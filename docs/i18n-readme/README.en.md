@@ -58,6 +58,10 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remot
 
 <p align="center"><img src="../screenshots/live-dark.jpg" alt="SkMate IPTV — live TV" width="900"></p>
 
+<br>
+
+<h2 align="center">SkMate in Media Station X (beta)</h2>
+
 <p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV in Media Station X" width="800"></a><br><sub>New: SkMate in Media Station X (beta) on any TV, no files to install. Address <code>skmate.uz</code>, <a href="../msx/README.en.md">setup</a></sub></p>
 
 <p align="center"><b>Setup in Media Station X</b></p>
