@@ -27,9 +27,9 @@ import { SyncDialog } from "./SyncDialog";
 import { UpdatePopup } from "./UpdateDialog";
 import "./settings.css";
 
-/** The sheet's pages: the eleven groups, the lower block of the list, and "playlists" (opened straight from a screen). */
+/** The sheet's pages: the twelve groups, the lower block of the list, and "playlists" (opened straight from a screen). */
 export type Page =
-  | "quick" | "profile" | "sources" | "appearance" | "layout" | "content" | "player" | "picture" | "live" | "watching" | "app"
+  | "quick" | "profile" | "sources" | "guide" | "appearance" | "layout" | "content" | "player" | "picture" | "live" | "watching" | "app"
   | "backup" | "sync" | "telegram" | "help" | "about" | "playlists";
 
 /** The list (MorePages.kt SettingsCards + MoreScreen.kt extras): icon and the short name, which is also the page title. */
@@ -37,6 +37,7 @@ const GROUPS: Array<{ id: Page; icon: string; title: Key }> = [
   { id: "quick", icon: "STAR", title: "sa_settings_short_quick" },
   { id: "profile", icon: "PERSON", title: "sa_settings_short_profile" },
   { id: "sources", icon: "LIST", title: "sa_settings_short_sources" },
+  { id: "guide", icon: "EPG", title: "sa_settings_short_guide" },
   { id: "appearance", icon: "PALETTE", title: "sa_settings_short_appearance" },
   { id: "layout", icon: "GRID", title: "sa_settings_short_layout" },
   { id: "content", icon: "MOVIES", title: "sa_settings_short_content" },
@@ -71,7 +72,7 @@ const SUBS: Record<string, Key> = {
 };
 /** "Закреплено из раздела «…»" names the full group (SettingsGroup.titleRes). */
 const GROUP_NAME: Record<string, Key> = {
-  player: "sa_settings_vp_cat_player", picture: "sa_settings_vp_cat_picture", live: "sa_settings_live_tv", watching: "sa_settings_group_watching_recording",
+  guide: "sa_settings_short_guide", layout: "sa_settings_short_layout", player: "sa_settings_vp_cat_player", picture: "sa_settings_vp_cat_picture", live: "sa_settings_live_tv", watching: "sa_settings_group_watching_recording",
 };
 
 interface Props {

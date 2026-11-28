@@ -582,26 +582,28 @@ function TickIcon() {
 
 /** Which rows each group page lists, under which headings (SettingsScreen.kt partDefs, VideoPlayerSettingsScreen.kt parts). */
 export const GROUP_ITEMS: Record<string, Item[]> = {
-  sources: [{ h: "sa_settings_sources_title", first: true }, "tab_SOURCES", "tab_EPG",
-    { h: "sa_settings_part_guide_catchup" }, "epg_offset", "reminders", "reminder_lead", "guide_days", "catchup", "catchup_sources"],
+  sources: [{ h: "sa_settings_sources_title", first: true }, "tab_SOURCES", "tab_EPG"],
+  guide: ["epg_offset", "guide_days", "catchup", "catchup_sources", "reminders", "reminder_lead", "tab_GUIDE_WIDTH", "vp_programme_posters"],
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_size", "popup_size", "ui_zoom",
-    { h: "sa_settings_part_extras" }, "animations", "motion_speed", "motion_auto", "tab_WEATHER"],
-  layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",
-    { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "tab_GUIDE_WIDTH", "browsing_lists", "tab_CONTENT_MENUS"],
-  content: ["tab_CUSTOMIZE"],
-  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_external", { h: "sa_settings_vp_cat_controls" }, "vp_tiles", "vp_columns", "vp_recents", "vp_clock",
-    "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha"],
+    { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
+  layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "live_layout", "live_opens_in", "tab_CH_NAV", "vp_channel_numbers",
+    { h: "sa_settings_part_lists_panels" }, "tab_PANEL_WIDTH", "vp_tiles", "vp_columns", "vp_recents", "vp_live_preview", "vp_preview_audio",
+    "browsing_lists", "tab_CONTENT_MENUS",
+    { h: "sa_settings_part_separate" }, "tab_WEATHER"],
+  content: ["tab_CUSTOMIZE", "tab_SPORTS"],
+  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_external", "vp_clock",
+    "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_hide", "vp_mini", "vp_vod_buffer"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
-  live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources",
-    { h: "sa_settings_vp_cat_streaming" }, "vp_vod_buffer", { h: "sa_settings_live_tv" }, "vp_channel_numbers", "vp_live_preview", "vp_preview_audio", "vp_programme_posters", "vp_info_hide"],
-  // The Resume part has no rows left, so its heading is gone and this one is drawn as a second heading (26 above).
-  watching: [{ h: "sa_settings_vp_cat_multiview" }, "vp_multiview", "vp_multiview_tiles", "vp_mini",
-    // screens 2.5.4 (Android a8ce6c4 RecordingSettingsRows): the recording rows after the watching ones. A TV browser cannot
-    // record a stream, so each opens the page that says it is only in the Android TV app.
+  live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources"],
+  watching: [{ h: "sa_settings_vp_cat_multiview", first: true }, "vp_multiview", "vp_multiview_tiles",
+    // screens 2.5.4 (Android a8ce6c4 RecordingSettingsRows): a TV browser cannot record a stream, so each opens the page
+    // that says it is only in the Android TV app.
     { h: "sa_recording_settings_group" }, "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll"],
-  app: [{ h: "sa_settings_app_group", first: true }, "tab_SPORTS", "tab_LANGUAGE", "app_startup", "check_updates", "update_startup", "update_auto",
-    "update_every", "update_window", "tab_TG_REMOTE", { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS", "vp_logging"],
+  app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup",
+    { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window",
+    { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS", "tab_TG_REMOTE",
+    { h: "sa_settings_part_diagnostics" }, "vp_logging"],
 };
 
 /** The group a row lives in (for "Закреплено из раздела …" on a pinned player row). */
