@@ -269,9 +269,6 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .home-3col .home-list { width: 470px; }
 .home-3col > .gs { left: 519px; width: 619px; top: 120px; bottom: 0; border-radius: 18px; animation: none; }
 .home-3col .hp-pane { left: 1162px; width: 540px; }
-/* Categories open: the programme column hides, so the picture moves up beside the channels and stays whole. */
-.home-3col.pushed .home-list { width: 700px; }
-.home-3col.pushed .hp-pane { left: 750px; }
 .home-3col .hp-card { height: 304px; border-radius: 22px; }
 .home-3col .hp-logo { width: 200px; height: 200px; margin: -100px 0 0 -100px; }
 .home-3col .hp-title { font-size: 32px; }

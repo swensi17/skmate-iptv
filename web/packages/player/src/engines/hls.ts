@@ -45,6 +45,17 @@ export function capLevelFor(heights: readonly number[], maxHeight: number): numb
   return best >= 0 ? best : Math.max(0, lowest);
 }
 
+/**
+ * What the last stream measured of the connection, carried to the next one: a fresh hls.js guesses 0.5 Mbit/s,
+ * starts on the lowest picture and spends a fragment or two climbing. Starting from the real figure, a zap opens
+ * on the level it will stay on.
+ */
+let lastBandwidth = 0;
+/** Load hls.js ahead (it is the larger part of the player), so the first channel does not wait for it. */
+export function preloadHls(): void { void import("hls.js").catch(() => undefined); }
+/** Played live picture kept behind the playhead: a TV's memory is small and an evening of live TV is long. */
+const LIVE_BACK_BUFFER_S = 10;
+
 /** How much played live picture hls.js keeps to wind back in while timeshifting (the browser may keep less). */
 const TIMESHIFT_BACK_BUFFER_S = 900;
 
@@ -95,7 +106,14 @@ export class HlsJsEngine implements PlayerEngine {
       const hls = new HlsLib({
         debug: debugOn(),
         ...(this.options.bufferSeconds ? { maxBufferLength: this.options.bufferSeconds, maxMaxBufferLength: this.options.bufferSeconds * 2 } : {}),
-        ...(this.options.liveBehindSeconds ? { liveSyncDuration: this.options.liveBehindSeconds, backBufferLength: TIMESHIFT_BACK_BUFFER_S } : {}),
+        ...(this.options.liveBehindSeconds ? { liveSyncDuration: this.options.liveBehindSeconds, backBufferLength: TIMESHIFT_BACK_BUFFER_S } : { backBufferLength: LIVE_BACK_BUFFER_S }),
+        ...(lastBandwidth > 0 ? { abrEwmaDefaultEstimate: lastBandwidth } : {}),
+        // The first fragment is asked for while the playlist is still being read, not after.
+        startFragPrefetch: true,
+        // A small picture (the preview, a multiview tile) takes the level that fits it; full screen lifts the cap.
+        capLevelToPlayerSize: true,
+        // Bytes of picture kept ahead: hls.js' 60 MB is more than a TV's browser comfortably holds.
+        maxBufferSize: 30 * 1000 * 1000,
         enableWorker: true,
         lowLatencyMode: false,
         // A fragment is parsed as it downloads, not after: on a slow provider with 10 s fragments the picture comes
@@ -159,6 +177,8 @@ export class HlsJsEngine implements PlayerEngine {
   }
 
   private destroy(): void {
+    const bw = this.hls?.bandwidthEstimate;
+    if (bw && Number.isFinite(bw) && bw > 0) lastBandwidth = bw;
     this.hls?.destroy();
     this.hls = null;
   }
