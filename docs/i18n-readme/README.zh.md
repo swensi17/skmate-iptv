@@ -56,6 +56,8 @@
 
 <p align="center"><a href="../../README.md">Русский</a> · <a href="README.en.md">English</a> · <b>中文</b></p>
 
+<p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV 在 Media Station X 中" width="800"></a><br><sub>新功能：通过 Media Station X（测试版）在任何电视上使用 SkMate，无需安装文件。地址 <code>skmate.uz</code>，<a href="../msx/README.en.md">设置说明</a></sub></p>
+
 <p align="center"><img src="../screenshots/live-dark.jpg" alt="SkMate IPTV 直播" width="900"></p>
 
 ## 功能

@@ -62,6 +62,8 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
 
 <p align="center"><b>Русский</b> · <a href="docs/i18n-readme/README.en.md">English</a> · <a href="docs/i18n-readme/README.zh.md">中文</a></p>
 
+<p align="center"><a href="docs/msx/README.md"><img src="docs/msx/skmate-msx.gif" alt="SkMate IPTV в Media Station X" width="800"></a><br><sub>Новое: SkMate в Media Station X (бета) на любом телевизоре, без установки файлов. Адрес <code>skmate.uz</code>, <a href="docs/msx/README.md">как подключить</a></sub></p>
+
 <p align="center"><img src="docs/screenshots/live-dark.jpg" alt="SkMate IPTV — прямой эфир" width="900"></p>
 
 ## Возможности
