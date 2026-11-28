@@ -51,6 +51,35 @@ function indexOf(all: readonly Channel[]): Map<string, Channel[]> {
   return idx;
 }
 
+/**
+ * Builds the copy index of [all] in the background, a short slice at a time, so that the first [pickMirrors] (the player
+ * opening) finds it ready instead of reading every name of the playlist in one go (seconds on a tablet, with a big list).
+ * [pause] is awaited between slices (the app hands in the guide's "give the thread back, wait while a finger is down").
+ * Returns the function that stops it. A list that already has its index is left alone.
+ */
+export function warmMirrorIndex(all: readonly Channel[], pause: () => Promise<void> = () => new Promise((r) => { setTimeout(r, 20); }), sliceMs = 6): () => void {
+  if (INDEXES.has(all)) return () => undefined;
+  let stopped = false;
+  const now = (): number => (typeof performance !== "undefined" ? performance.now() : Date.now());
+  void (async () => {
+    const idx = new Map<string, Channel[]>();
+    let i = 0;
+    while (i < all.length) {
+      const t0 = now();
+      do { // at least one name per slice, so a slice of 0 ms still goes forward
+        const c = all[i++] as Channel;
+        const k = mirrorKey(c.name);
+        if (k === "") continue;
+        const bucket = idx.get(k);
+        if (bucket) bucket.push(c); else idx.set(k, [c]);
+      } while (i < all.length && now() - t0 < sliceMs);
+      if (i < all.length) { await pause(); if (stopped) return; }
+    }
+    if (!stopped && !INDEXES.has(all)) INDEXES.set(all, idx);
+  })();
+  return () => { stopped = true; };
+}
+
 export function pickMirrors(channel: Channel, all: readonly Channel[], tried: ReadonlySet<string> = new Set()): Channel[] {
   const key = mirrorKey(channel.name);
   if (key === "") return [];

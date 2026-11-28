@@ -119,6 +119,9 @@ export function installLayout(win: Window = window, doc: Document = win.document
   };
   let lastTouch = 0;
   const onTouch = () => { lastTouch = Date.now(); set({ input: "touch" }, doc); };
+  // The browser's mouse events come after the finger LEAVES the glass, not after it lands: a held finger (a long press
+  // opens the menu) would otherwise end as a "mouse" 800 ms after the touchstart, and the page restyles twice (touch, mouse).
+  const onTouchEnd = () => { lastTouch = Date.now(); };
   // A tap makes the browser send mouse events a moment later: they are not a mouse.
   const onMouse = (e: MouseEvent) => {
     if (Date.now() - lastTouch < 800) return;
@@ -130,6 +133,8 @@ export function installLayout(win: Window = window, doc: Document = win.document
   win.addEventListener("resize", update);
   win.addEventListener("orientationchange", update);
   doc.addEventListener("touchstart", onTouch, { capture: true, passive: true });
+  doc.addEventListener("touchend", onTouchEnd, { capture: true, passive: true });
+  doc.addEventListener("touchcancel", onTouchEnd, { capture: true, passive: true });
   doc.addEventListener("mousedown", onMouse, true);
   doc.addEventListener("mousemove", onMouse, { capture: true, passive: true });
   doc.addEventListener("keydown", onKey, true);
@@ -137,6 +142,8 @@ export function installLayout(win: Window = window, doc: Document = win.document
     win.removeEventListener("resize", update);
     win.removeEventListener("orientationchange", update);
     doc.removeEventListener("touchstart", onTouch, true);
+    doc.removeEventListener("touchend", onTouchEnd, true);
+    doc.removeEventListener("touchcancel", onTouchEnd, true);
     doc.removeEventListener("mousedown", onMouse, true);
     doc.removeEventListener("mousemove", onMouse, true);
     doc.removeEventListener("keydown", onKey, true);

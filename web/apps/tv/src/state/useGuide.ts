@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { resolveArchiveZone, setArchiveZone, type Channel } from "@skmate/core";
 import {
   BASE_AHEAD_MS, clearStoredGuide, DAY_MS, GuideCache, GuideData, guidesForPlaylist, GuideWriter, MEMORY_PAST_MS, MemoryKv,
-  openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
+  openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, whenQuiet, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
 } from "@skmate/epg";
 import { isCompact } from "@skmate/ui";
 import { t } from "../i18n";
@@ -85,10 +85,14 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   }, [settings.epgAuto, settings.epgSources, active?.id, active?.url, headerGuides.join(",")]);
 
   // --- Reading the stored guide: what is on and the day after, plus what the grid asked for ---
+  // On a tablet a new guide snapshot redraws every row: it waits until the finger has left the screen for 2 s.
+  const publishing = useRef<(() => void) | null>(null);
   const publish = (c: GuideCache) => {
     if (cache.current !== c) return;
-    setData(c.snapshot(Date.now(), need.current));
+    publishing.current?.();
+    publishing.current = whenQuiet(() => { publishing.current = null; if (cache.current === c) setData(c.snapshot(Date.now(), need.current)); });
   };
+  useEffect(() => () => publishing.current?.(), []);
   const reloading = useRef(false);
   const reload = useRef(async (c: GuideCache, first = false): Promise<void> => {
     const at = Date.now();
@@ -171,12 +175,18 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   }, [active?.id]);
 
   useEffect(() => {
+    let waiting: (() => void) | null = null;
     const id = setInterval(() => {
-      setNow(Date.now());
-      const c = cache.current;
-      if (c) void reload.current(c).catch(() => undefined);
+      // The minute's tick redraws every row (they show the time left): not while a finger is busy with the screen.
+      waiting?.();
+      waiting = whenQuiet(() => {
+        waiting = null;
+        setNow(Date.now());
+        const c = cache.current;
+        if (c) void reload.current(c).catch(() => undefined);
+      });
     }, MINUTE);
-    return () => clearInterval(id);
+    return () => { clearInterval(id); waiting?.(); };
   }, []);
 
   // Settings › guide time shift: every programme moves; the stored guide is not rewritten (Android EpgShift).

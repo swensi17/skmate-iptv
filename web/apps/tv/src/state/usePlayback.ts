@@ -86,8 +86,12 @@ export function usePlayback(
   video: { current: HTMLVideoElement | null },
   channel: Channel,
   o: PlaybackOptions,
-  /** Copies of this channel to try, in order, when it does not open (see `pickMirrors`). */
-  mirrors: readonly Channel[] = [],
+  /**
+   * Copies of this channel to try, in order, when it does not open (see `pickMirrors`). A function is asked only when
+   * a copy is needed (the first engine failed): looking for copies reads every name of the playlist, which must not
+   * happen in the tap that opens the player.
+   */
+  mirrors: readonly Channel[] | (() => readonly Channel[]) = [],
 ) {
   const [state, setState] = useState<PlayState>("loading");
   const [engine, setEngine] = useState<string | null>(null);
@@ -96,7 +100,8 @@ export function usePlayback(
   const [tracks, setTracks] = useState<Tracks>(NO_TRACKS);
   // 0 = the channel itself, n = the n-th copy.
   const [hop, setHop] = useState(0);
-  const source0 = hop > 0 ? mirrors[hop - 1] ?? channel : channel;
+  const mirrorList = (): readonly Channel[] => (typeof mirrors === "function" ? mirrors() : mirrors);
+  const source0 = hop > 0 ? mirrorList()[hop - 1] ?? channel : channel;
   const restarts = useRef(0);
   /** The running tune's deadline: set when a channel (or Retry) starts one, null once a picture came or with no budget. */
   const tune = useRef<{ url: string; deadline: number | null } | null>(null);
@@ -226,7 +231,8 @@ export function usePlayback(
           if (!alive) return;
           clearTimeout(stall);
           if (outOfTime()) { giveUp(`no picture within ${Math.round((o.tuneBudgetMs ?? 0) / 1000)}s of tuning`); return; }
-          if (hop < mirrors.length) { log(`'${channel.name}' trying copy ${hop + 1} of ${mirrors.length}`); setHop(hop + 1); } // the next copy, not an error screen yet
+          const copies = mirrorList();
+          if (hop < copies.length) { log(`'${channel.name}' trying copy ${hop + 1} of ${copies.length}`); setHop(hop + 1); } // the next copy, not an error screen yet
           else { log(`'${channel.name}' — no engine left`); alive = false; gaveUpOn = source0.url; setState("failed"); explain(); }
         },
       );

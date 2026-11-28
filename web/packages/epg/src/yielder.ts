@@ -64,5 +64,27 @@ export function breathe(): Promise<void> | void {
   return yieldNow();
 }
 
+/** Milliseconds since the last key, touch or wheel (large before the first one). */
+export function sinceInput(): number { return clock() - lastInput; }
+
+/**
+ * Runs [fn] once the screen has been left alone for [quiet] ms (compact only: a TV, where a press is a few ms of work,
+ * runs it at once). A finger's tap starts a screen change that takes a second on the tablet; a guide redraw (every row
+ * reads the guide) scheduled by a timer must not land in the middle of it. Returns the function that cancels it.
+ */
+export function whenQuiet(fn: () => void, quiet = 2000): () => void {
+  if (!lean()) { fn(); return () => undefined; }
+  let id: ReturnType<typeof setTimeout> | undefined;
+  let gone = false;
+  const check = () => {
+    if (gone) return;
+    const wait = quiet - sinceInput();
+    if (wait <= 0) { fn(); return; }
+    id = setTimeout(check, wait + 20);
+  };
+  check();
+  return () => { gone = true; clearTimeout(id); };
+}
+
 /** Tests: a key was pressed now. */
 export function noteInput(at: number = clock()): void { lastInput = at; }

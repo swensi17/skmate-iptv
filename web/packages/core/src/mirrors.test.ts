@@ -1,8 +1,28 @@
 import { describe, expect, it } from "vitest";
-import { MAX_HOPS, mirrorKey, pickMirrors, quality } from "./mirrors";
+import { MAX_HOPS, mirrorKey, pickMirrors, quality, warmMirrorIndex } from "./mirrors";
 import type { Channel } from "./m3u/parse";
 
 const ch = (id: string, name: string, url = `http://s/${id}`): Channel => ({ id, name, url, group: "" });
+
+describe("warmMirrorIndex", () => {
+  it("gives the same copies as the plain lookup, built in slices", async () => {
+    const list = Array.from({ length: 300 }, (_, i) => ch(String(i), `Канал ${i % 40} ${i % 3 === 0 ? "HD" : "SD"}`));
+    const plain = pickMirrors(list[0] as Channel, list.slice()).map((c) => c.id);
+    let pauses = 0;
+    const stop = warmMirrorIndex(list, async () => { pauses++; }, 0);
+    await new Promise((r) => { setTimeout(r, 30); });
+    expect(pauses).toBeGreaterThan(5);
+    expect(pickMirrors(list[0] as Channel, list).map((c) => c.id)).toEqual(plain);
+    stop();
+  });
+  it("can be stopped before it finishes", async () => {
+    const list = Array.from({ length: 200 }, (_, i) => ch(String(i), `Имя ${i}`));
+    let n = 0;
+    const stop = warmMirrorIndex(list, async () => { n++; if (n === 2) stop(); }, 0);
+    await new Promise((r) => { setTimeout(r, 30); });
+    expect(n).toBe(2);
+  });
+});
 
 describe("mirrors (as the Android ChannelMirrors)", () => {
   it("drops quality marks and filler from the key", () => {

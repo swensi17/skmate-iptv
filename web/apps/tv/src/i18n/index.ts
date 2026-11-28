@@ -54,10 +54,14 @@ export function applyLanguage(choice: string): void {
   const code = codeOf(choice);
   table = loaded[code] ?? en; // a language still being fetched shows English for that moment (loadLanguage)
   if (typeof document !== "undefined") {
-    document.documentElement.lang = code;
+    // Only when it really changes: App calls this on every render, and even writing the same `lang` makes the engine
+    // restyle the whole document and re-pick fonts (about 0.6 s on a slow tablet, at every tap).
+    const root = document.documentElement;
+    if (root.lang !== code) root.lang = code;
     // Arabic reads right to left; the TV layout stays as it is, the text inside it is set right to left (app.css).
-    if (isRtl(code)) document.documentElement.dataset.rtl = "";
-    else delete document.documentElement.dataset.rtl;
+    const rtl = isRtl(code);
+    if (rtl && root.dataset.rtl === undefined) root.dataset.rtl = "";
+    else if (!rtl && root.dataset.rtl !== undefined) delete root.dataset.rtl;
   }
 }
 

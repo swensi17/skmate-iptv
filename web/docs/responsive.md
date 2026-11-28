@@ -129,3 +129,20 @@ Not verifiable without the device: real finger momentum feel on the 1.3 GB table
 - A held finger (550 ms) on a row or category = the remote's held OK: `holdProps(onHold)` / `holdSpent()` in `views/longPress.ts` (spread on a button, ignore the click that follows when `holdSpent()`).
 - The channels screen: category chips + a categories sheet, a list that measures itself (rows 64 px), the preview and programme beside the list only in landscape from 900 px wide; a channel's guide and archive
   open from the preview's "Телегид" button or the row's menu, as a column beside the list (wide) or a page under the heading row (narrow).
+
+## Tap latency on a weak tablet: rules (round 2)
+
+Measured on the Galaxy Tab 4 (and with a 30x CPU throttle on a desktop for relative numbers):
+
+- **Never write an attribute on `<html>` (or any high ancestor) in a tap, scroll or render path unless its value changes.** Even writing the
+  same `lang` restyled the whole document (about 0.45 s of style recalculation at every tap, because `App` calls `applyLanguage` on each render).
+  `applyLanguage`, `applyMotion`, `setVar` and `installLayout` now compare first. `data-input` is written only when it changes, and the mouse
+  events that follow a finger are ignored for 800 ms after it leaves the glass (not after it lands), so a long press no longer flips `touch` > `mouse` > `touch`.
+- **A tap that changes the whole screen answers at once**: `App.open` (compact only) puts a one-element cover (`views/openShield.ts`) on the page, and
+  mounts the player after the frame that shows it; `PlayerView` removes the cover when it has drawn itself (a 6 s guard removes it anyway).
+- **Nothing proportional to the playlist runs while opening the player.** The copy index (`mirrors.ts`) used to be built on the tap (every name
+  normalised: seconds with a big list); it is now warmed in the background by `warmMirrorIndex` (App, 4 s after the channels arrive, in slices through the
+  guide's `yieldNow`) and looked up lazily, only when the first engine fails. `normalize` has a fast path for plain names.
+- **Timers that redraw rows wait for a quiet screen**: the guide's minute tick and its snapshots go through `whenQuiet` (epg `yielder.ts`, compact only, 2 s after
+  the last touch).
+- Portrait player: the channel list under the picture is mounted in a task of its own, 80 ms after the picture.

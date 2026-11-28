@@ -1,0 +1,5 @@
+/* The cover put on the page the moment a finger opens a channel (openShield.ts). Only transform and opacity move. */
+.opening-shield { position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 10000; background: #000; display: flex; align-items: center; justify-content: center; }
+.opening-ring { width: 48px; height: 48px; border-radius: 50%; border: 4px solid rgba(255, 255, 255, .18); border-top-color: rgba(255, 255, 255, .9); animation: opening-spin 900ms linear infinite; }
+@keyframes opening-spin { to { transform: rotate(360deg); } }
+:root[data-motion="off"] .opening-ring { animation: none; }

@@ -66,3 +66,53 @@ describe("fitStage in the compact layout", () => {
     expect(Number(t.props["--stage-scale"])).toBeCloseTo(960 / 1728, 5);
   });
 });
+
+import { getLayout, installLayout } from "./layout";
+
+describe("installLayout: the input used last", () => {
+  function fakePage() {
+    const handlers = new Map<string, Array<(e: unknown) => void>>();
+    const writes: string[] = [];
+    const attrs: Record<string, string> = {};
+    const root = { setAttribute: (k: string, v: string) => { writes.push(`${k}=${v}`); attrs[k] = v; } };
+    const doc = {
+      documentElement: root,
+      querySelector: () => null,
+      addEventListener: (t: string, f: (e: unknown) => void) => { handlers.set(t, [...(handlers.get(t) ?? []), f]); },
+      removeEventListener: () => undefined,
+    } as unknown as Document;
+    const win = {
+      navigator: { userAgent: "Mozilla/5.0 (Linux; Android 5.1.1; SM-T235) Chrome/95" },
+      location: { search: "?layout=compact" }, innerWidth: 962, innerHeight: 578,
+      matchMedia: (q: string) => ({ matches: q === "(pointer: coarse)" }),
+      addEventListener: () => undefined, removeEventListener: () => undefined, document: doc,
+    } as unknown as Window;
+    const fire = (t: string, e: unknown = {}) => (handlers.get(t) ?? []).forEach((f) => f(e));
+    return { win, doc, fire, writes };
+  }
+
+  it("a touch device stays 'touch' and a tap does not write the page again", () => {
+    const p = fakePage();
+    installLayout(p.win, p.doc);
+    expect(getLayout().input).toBe("touch");
+    const before = p.writes.length;
+    for (let i = 0; i < 5; i++) p.fire("touchstart");
+    expect(p.writes.length).toBe(before);
+  });
+
+  it("mouse events right after a finger leaves the glass are not a mouse, however long the finger stayed", () => {
+    vi.useFakeTimers();
+    try {
+      const p = fakePage();
+      installLayout(p.win, p.doc);
+      p.fire("touchstart");
+      vi.advanceTimersByTime(1500); // a held finger (a long press)
+      p.fire("touchend");
+      p.fire("mousedown", { type: "mousedown", movementX: 0, movementY: 0 });
+      expect(getLayout().input).toBe("touch");
+      vi.advanceTimersByTime(900);
+      p.fire("mousedown", { type: "mousedown", movementX: 0, movementY: 0 });
+      expect(getLayout().input).toBe("mouse");
+    } finally { vi.useRealTimers(); }
+  });
+});

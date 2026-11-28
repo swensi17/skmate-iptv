@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { watchFrames } from "./motion";
+import { applyMotion, watchFrames } from "./motion";
 
 function fakeRaf() {
   let cb: ((t: number) => void) | null = null;
@@ -42,5 +42,21 @@ describe("watchFrames", () => {
     expect(asked).toBe(before);
     listeners[0]?.(); // a key press
     expect(asked).toBe(before + 1);
+  });
+});
+
+
+describe("applyMotion", () => {
+  it("writes the root's attributes only when they change", () => {
+    const attrs: Record<string, string> = {};
+    let writes = 0;
+    const root = { getAttribute: (k: string) => attrs[k] ?? null, setAttribute: (k: string, v: string) => { writes++; attrs[k] = v; } } as unknown as HTMLElement;
+    expect(applyMotion("auto", false, root)).toBe(true);
+    expect(writes).toBe(2);
+    for (let i = 0; i < 10; i++) applyMotion("auto", false, root);
+    expect(writes).toBe(2);
+    expect(applyMotion("auto", true, root)).toBe(false);
+    expect(attrs["data-motion"]).toBe("off");
+    expect(writes).toBe(3);
   });
 });

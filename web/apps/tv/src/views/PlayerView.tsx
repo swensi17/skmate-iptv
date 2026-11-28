@@ -28,6 +28,7 @@ import { CompactBelow, CompactHud, CompactList, CompactSheet, type CompactSeek, 
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
+import { hideOpening } from "./openShield";
 import "./player.css";
 
 export type { Go, PanelTab };
@@ -152,16 +153,32 @@ export function PlayerView(p: Props) {
   // Compact (tablet, phone): a finger drives the player; portrait puts the picture on top with the list under it.
   const { compact, orient } = useLayout();
   const portrait = compact && orient === "portrait";
+  // The cover App put up at the tap (openShield.ts) goes once this has been drawn: effects run after the first paint.
+  useEffect(() => { hideOpening(); }, []);
+  // Portrait: the channel list under the picture (dozens of rows) is mounted in a task of its own, after the picture, the
+  // heading and the tools are on screen, so the tap that opened the player is not one long block.
+  const [listLate, setListLate] = useState(false);
+  useEffect(() => {
+    if (!portrait || listLate) return undefined;
+    const id = setTimeout(() => setListLate(true), 80);
+    return () => clearTimeout(id);
+  }, [portrait, listLate]);
   const surface = useRef<HTMLDivElement>(null);
   const full = useFullScreen();
   const ui = useContext(UiContext);
   const guide = useContext(GuideContext);
   // A recording plays from its own address; its only fallback is the PHP form some Xtream panels need instead.
   const target = useMemo(() => (archive ? { ...channel, url: archive.url } : channel), [channel, archive?.url]);
+  // Looked up only when the first engine fails (usePlayback asks), not while the player opens: the index of copies reads
+  // every name of the playlist the first time (warmed in the background by App, see warmMirrorIndex).
   const mirrors = useMemo(() => {
-    if (!archive) return pickMirrors(channel, catalog);
-    const alt = timeshiftPhpAlternate(archive.url);
-    return alt ? [{ ...channel, url: alt }] : [];
+    let found: readonly Channel[] | null = null;
+    return (): readonly Channel[] => {
+      if (found) return found;
+      if (!archive) found = pickMirrors(channel, catalog);
+      else { const alt = timeshiftPhpAlternate(archive.url); found = alt ? [{ ...channel, url: alt }] : []; }
+      return found;
+    };
   }, [channel.id, catalog, archive?.url]);
   // Timeshift: the live stream opened this far behind its edge, on hls.js (the TV's own decoder cannot); 0 = live.
   const [liveBehind, setLiveBehind] = useState(0);
@@ -977,10 +994,12 @@ export function PlayerView(p: Props) {
                 </>
               )}
             >
-              <CompactList
-                kind="channels" channels={channels} catalog={catalog} playing={channel} recents={p.recents} favorites={p.favorites}
-                onPick={(c, list) => { if (c.id !== channel.id) p.onPick(c, list); }}
-              />
+              {listLate ? (
+                <CompactList
+                  kind="channels" channels={channels} catalog={catalog} playing={channel} recents={p.recents} favorites={p.favorites}
+                  onPick={(c, list) => { if (c.id !== channel.id) p.onPick(c, list); }}
+                />
+              ) : null}
             </CompactBelow>
           ) : null}
         </>

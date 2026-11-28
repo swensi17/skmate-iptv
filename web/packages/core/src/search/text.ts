@@ -10,9 +10,16 @@ function isMark(ch: string): boolean {
   return (c >= 0x0300 && c <= 0x036f) || (c >= 0x1ab0 && c <= 0x1aff) || (c >= 0x20d0 && c <= 0x20ff);
 }
 
+/** Only ASCII and the basic Cyrillic а-я (й included: its decomposition is put back together below): nothing to decompose. */
+const PLAIN = /^[\u0000-\u007f\u0430-\u044f]*$/;
+
 /** Lower case, ё as е, no accents, no apostrophes, one space between words. */
 export function normalize(s: string): string {
   const lower = s.toLowerCase().replace(/ё/g, "е");
+  // The usual channel name (Latin, Russian, digits, a bracket or a dash): no accents to take off, so the character loop
+  // below is only a slow way to say "keep letters and digits, apostrophes vanish, anything else is one space".
+  // It is a measurable part of opening the player on a weak tablet (a copy index of the whole playlist uses it).
+  if (PLAIN.test(lower)) return lower.replace(/['\x60]/g, "").replace(/[^a-z0-9\u0430-\u044f]+/g, " ").trim();
   const decomposed = lower.normalize("NFD");
   let out = "";
   let pendingSpace = false;

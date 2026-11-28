@@ -61,7 +61,18 @@ export interface ProgrammeTitle { title: string; kind: ArtKind | null }
  * "Х/ф «Брат 2» (16+)" → "Брат 2", a film; the age mark, the episode and anything in brackets are dropped. News,
  * sport, talk shows and the like are never films: null for them, and for a documentary.
  */
+const PARSED = new Map<string, ProgrammeTitle | null>();
 export function parseProgrammeTitle(raw: string): ProgrammeTitle | null {
+  // The player reads it at every redraw (a dozen regular expressions); the same title comes back all the time.
+  const hit = PARSED.get(raw);
+  if (hit !== undefined) return hit;
+  const found = parseTitle(raw);
+  if (PARSED.size >= 256) PARSED.clear();
+  PARSED.set(raw, found);
+  return found;
+}
+
+function parseTitle(raw: string): ProgrammeTitle | null {
   let t = raw.trim();
   let kind: ArtKind | null = null;
   if (MOVIE_MARK.test(t)) { kind = "movie"; t = t.replace(MOVIE_MARK, ""); }

@@ -1,8 +1,9 @@
 import { Ticks } from "./views/Spinner";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, visibleTo, type Channel, type Reminder } from "@skmate/core";
-import type { Programme } from "@skmate/epg";
-import { Icon, installDpad, Presence, useLayout, watchFrames, type IconName } from "@skmate/ui";
+import { warmMirrorIndex, archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, visibleTo, type Channel, type Reminder } from "@skmate/core";
+import { yieldNow, type Programme } from "@skmate/epg";
+import { Icon, installDpad, isCompact, Presence, useLayout, watchFrames, type IconName } from "@skmate/ui";
+import { showOpening } from "./views/openShield";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
 import skLogo from "./assets/skmate-sk.png";
 import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, toggle } from "./state/favorites";
@@ -278,6 +279,16 @@ export function App() {
   // The Windows app with an external player chosen: the channel goes to VLC or mpv, as Android's external player;
   // if that player does not start, the channel plays here after all.
   const open = (c: Channel, list: readonly Channel[]) => {
+    // A finger on a tablet: the cover goes up at once and the player is mounted after the frame that shows it (the mount
+    // is a second of work there; the finger must see an answer first). TV and desktop open at once, as before.
+    if (isCompact() && !desktop() && !playing) {
+      showOpening();
+      requestAnimationFrame(() => { setTimeout(() => openNow(c, list), 0); });
+      return;
+    }
+    openNow(c, list);
+  };
+  const openNow = (c: Channel, list: readonly Channel[]) => {
     const app = desktop();
     if (!app || settings.externalPlayer === "off") { openHere(c, list); return; }
     const player = settings.externalPlayer;
@@ -316,6 +327,14 @@ export function App() {
   // A kids profile, or any while the adult lock is closed, sees no adult category anywhere: one filter here, every screen
   // gets the same list. Films and series are not channels: they leave Live TV for their own sections, as on Android.
   const channels = useMemo(() => visibleTo(pl.channels.filter((c) => !c.media), hideAdult) as Channel[], [pl.channels, hideAdult]);
+  // The index of copies of a channel (for the player's fallback) is built now, in the background, a slice at a time while
+  // the thread is idle: built at the tap that opens the player it took seconds on a tablet with a big playlist.
+  useEffect(() => {
+    if (channels.length === 0) return undefined;
+    let stop = () => undefined as void;
+    const id = setTimeout(() => { stop = warmMirrorIndex(channels, yieldNow); }, 4000);
+    return () => { clearTimeout(id); stop(); };
+  }, [channels]);
   const vod = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, pl.channels, hideAdult) : null), [pl.active?.url, pl.channels, hideAdult]);
   const playlistId = pl.active?.id ?? "";
   const [progressTick, setProgressTick] = useState(0);
