@@ -6,6 +6,8 @@ SkMate IPTV работает в [Media Station X](https://msx.benzac.de/info/) (
 
 Видео: как подключить за 15 секунд, [skmate-msx.mp4](skmate-msx.mp4).
 
+<p align="center"><img src="skmate-msx.gif" width="800"></p>
+
 ## Как подключить
 
 1. Установите Media Station X из магазина приложений телевизора (Google Play, LG Content Store, Samsung Apps и др.).
@@ -15,6 +17,8 @@ SkMate IPTV работает в [Media Station X](https://msx.benzac.de/info/) (
 5. В меню выберите плитку skmate. Откроется SkMate IPTV: добавьте свой плейлист M3U, Xtream Codes или Stalker, как в приложении.
 
 Адрес вводится один раз. Дальше MSX при каждом запуске сразу открывает меню SkMate.
+
+<table><tr><td align="center"><img src="step-1.jpg" width="220"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="step-2.jpg" width="220"><br><sub>2. Адрес skmate.uz</sub></td><td align="center"><img src="step-3.jpg" width="220"><br><sub>3. SkMate IPTV найден, Yes</sub></td><td align="center"><img src="step-4.jpg" width="220"><br><sub>4. Плитка skmate</sub></td></tr></table>
 
 ## Как это устроено
 

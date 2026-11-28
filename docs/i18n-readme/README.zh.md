@@ -56,9 +56,12 @@
 
 <p align="center"><a href="../../README.md">Русский</a> · <a href="README.en.md">English</a> · <b>中文</b></p>
 
+<p align="center"><img src="../screenshots/live-dark.jpg" alt="SkMate IPTV 直播" width="900"></p>
+
 <p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV 在 Media Station X 中" width="800"></a><br><sub>新功能：通过 Media Station X（测试版）在任何电视上使用 SkMate，无需安装文件。地址 <code>skmate.uz</code>，<a href="../msx/README.en.md">设置说明</a></sub></p>
 
-<p align="center"><img src="../screenshots/live-dark.jpg" alt="SkMate IPTV 直播" width="900"></p>
+<p align="center"><b>在 Media Station X 中设置</b></p>
+<table align="center"><tr><td align="center"><img src="../msx/step-1.jpg" width="400"><br><sub>1. Settings、Start Parameter、Setup</sub></td><td align="center"><img src="../msx/step-2.jpg" width="400"><br><sub>2. 输入 skmate.uz</sub></td></tr><tr><td align="center"><img src="../msx/step-3.jpg" width="400"><br><sub>3. MSX 找到 SkMate IPTV，按 Yes</sub></td><td align="center"><img src="../msx/step-4.jpg" width="400"><br><sub>4. 菜单中的 skmate 图块</sub></td></tr></table>
 
 ## 功能
 

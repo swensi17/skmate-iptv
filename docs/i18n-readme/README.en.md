@@ -56,9 +56,12 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remot
 
 <p align="center"><a href="../../README.md">Русский</a> · <b>English</b> · <a href="README.zh.md">中文</a></p>
 
+<p align="center"><img src="../screenshots/live-dark.jpg" alt="SkMate IPTV — live TV" width="900"></p>
+
 <p align="center"><a href="../msx/README.en.md"><img src="../msx/skmate-msx.gif" alt="SkMate IPTV in Media Station X" width="800"></a><br><sub>New: SkMate in Media Station X (beta) on any TV, no files to install. Address <code>skmate.uz</code>, <a href="../msx/README.en.md">setup</a></sub></p>
 
-<p align="center"><img src="../screenshots/live-dark.jpg" alt="SkMate IPTV — live TV" width="900"></p>
+<p align="center"><b>Setup in Media Station X</b></p>
+<table align="center"><tr><td align="center"><img src="../msx/step-1.jpg" width="400"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="../msx/step-2.jpg" width="400"><br><sub>2. Enter skmate.uz</sub></td></tr><tr><td align="center"><img src="../msx/step-3.jpg" width="400"><br><sub>3. MSX finds SkMate IPTV, press Yes</sub></td><td align="center"><img src="../msx/step-4.jpg" width="400"><br><sub>4. The skmate tile in the menu</sub></td></tr></table>
 
 ## Features
 

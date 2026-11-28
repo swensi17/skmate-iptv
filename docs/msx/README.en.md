@@ -6,6 +6,8 @@ SkMate IPTV runs inside [Media Station X](https://msx.benzac.de/info/) (MSX), a 
 
 Video, setup in 15 seconds: [skmate-msx.mp4](skmate-msx.mp4).
 
+<p align="center"><img src="skmate-msx.gif" width="800"></p>
+
 ## Setup
 
 1. Install Media Station X from your TV's app store (Google Play, LG Content Store, Samsung Apps and others).
@@ -15,6 +17,8 @@ Video, setup in 15 seconds: [skmate-msx.mp4](skmate-msx.mp4).
 5. Pick the skmate tile in the menu. SkMate IPTV opens: add your M3U, Xtream Codes or Stalker playlist as in the app.
 
 You enter the address once. After that MSX opens the SkMate menu on every start.
+
+<table><tr><td align="center"><img src="step-1.jpg" width="220"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="step-2.jpg" width="220"><br><sub>2. Address skmate.uz</sub></td><td align="center"><img src="step-3.jpg" width="220"><br><sub>3. SkMate IPTV found, Yes</sub></td><td align="center"><img src="step-4.jpg" width="220"><br><sub>4. The skmate tile</sub></td></tr></table>
 
 ## How it works
 

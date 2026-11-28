@@ -62,9 +62,12 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
 
 <p align="center"><b>Русский</b> · <a href="docs/i18n-readme/README.en.md">English</a> · <a href="docs/i18n-readme/README.zh.md">中文</a></p>
 
+<p align="center"><img src="docs/screenshots/live-dark.jpg" alt="SkMate IPTV — прямой эфир" width="900"></p>
+
 <p align="center"><a href="docs/msx/README.md"><img src="docs/msx/skmate-msx.gif" alt="SkMate IPTV в Media Station X" width="800"></a><br><sub>Новое: SkMate в Media Station X (бета) на любом телевизоре, без установки файлов. Адрес <code>skmate.uz</code>, <a href="docs/msx/README.md">как подключить</a></sub></p>
 
-<p align="center"><img src="docs/screenshots/live-dark.jpg" alt="SkMate IPTV — прямой эфир" width="900"></p>
+<p align="center"><b>Как подключить в Media Station X</b></p>
+<table align="center"><tr><td align="center"><img src="docs/msx/step-1.jpg" width="400"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="docs/msx/step-2.jpg" width="400"><br><sub>2. Введите адрес skmate.uz</sub></td></tr><tr><td align="center"><img src="docs/msx/step-3.jpg" width="400"><br><sub>3. MSX нашёл SkMate IPTV, нажмите Yes</sub></td><td align="center"><img src="docs/msx/step-4.jpg" width="400"><br><sub>4. Плитка skmate в меню</sub></td></tr></table>
 
 ## Возможности
 
