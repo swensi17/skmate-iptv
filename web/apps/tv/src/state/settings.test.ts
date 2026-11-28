@@ -52,3 +52,16 @@ describe("the system's look on old TVs", () => {
     expect(systemDark(mm(false, true))).toBe(false);
   });
 });
+
+describe("Media Station X: no preview by itself", () => {
+  it("opens from MSX with the preview off, once even where it was saved on", async () => {
+    const { vi } = await import("vitest");
+    const store = new Map<string, string>([["skmate.settings.v1", JSON.stringify({ preview: true })]]);
+    vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } });
+    vi.stubGlobal("location", { search: "?msx=1" });
+    const { load } = await import("./settings");
+    expect(load().preview).toBe(false);
+    expect(load().preview).toBe(true); // the second start keeps what the viewer saved
+    vi.unstubAllGlobals();
+  });
+});

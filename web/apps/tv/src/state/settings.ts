@@ -242,12 +242,30 @@ export function accentColor(s: Pick<Settings, "accent" | "accentHex">, dark: boo
   return ACCENTS[s.accent][dark ? "dark" : "light"];
 }
 
+/**
+ * Opened from Media Station X (its menu links to skmate.uz/?msx=1): no picture starts by itself in the preview there,
+ * only a channel the viewer picks plays (MSX has its own player around ours). Remembered for the next starts.
+ */
+export function inMsx(): boolean {
+  try {
+    if (typeof location !== "undefined" && /[?&]msx(=|&|$)/.test(location.search)) { localStorage.setItem("skmate.msx", "1"); return true; }
+    return localStorage.getItem("skmate.msx") === "1";
+  } catch { return false; }
+}
+
 export function load(): Settings {
+  const base = inMsx() ? { ...DEFAULTS, preview: false } : DEFAULTS;
   try {
     const raw = localStorage.getItem(KEY);
-    return raw ? { ...DEFAULTS, ...(JSON.parse(raw) as Partial<Settings>) } : DEFAULTS;
+    const got: Settings = raw ? { ...base, ...(JSON.parse(raw) as Partial<Settings>) } : base;
+    // MSX: the preview that played by itself goes off once, also where it was saved on; the viewer may turn it on.
+    if (base !== DEFAULTS && localStorage.getItem("skmate.msx.preview") !== "1") {
+      localStorage.setItem("skmate.msx.preview", "1");
+      return { ...got, preview: false };
+    }
+    return got;
   } catch {
-    return DEFAULTS; // storage can be unavailable or hold something else: start from the defaults
+    return base; // storage can be unavailable or hold something else: start from the defaults
   }
 }
 

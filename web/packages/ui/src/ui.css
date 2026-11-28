@@ -476,3 +476,8 @@ button.card-stop:focus { background: rgba(255, 255, 255, .10); box-shadow: inset
 .card-stop .ratings { margin-top: 0; }
 .credit { font-size: 18px; line-height: 1.45; color: var(--st-muted); }
 .credit > b { color: var(--st-text); font-weight: 700; }
+/* Android 2.7.2: the menu card has no bottom padding and clips to its rounding; the last item's highlight runs to the
+   bottom and follows the rounded corners, no strip of the card under it. */
+.st-menu { padding-bottom: 0; overflow: hidden; }
+.st-menu-list > .st-menu-item:last-child, .st-menu > .st-menu-item:last-child { border-radius: 0 0 var(--st-r-menu) var(--st-r-menu); }
+.st-menu-list > .st-menu-item:last-child::after, .st-menu > .st-menu-item:last-child::after { display: none; }
