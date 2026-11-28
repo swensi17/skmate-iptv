@@ -492,9 +492,9 @@ function MiniEditor(p: { s: Settings; set: (x: Partial<Settings>) => void; close
   ];
   return (
     <div class="set-mini">
-      <div class="set-label">{t("sa_settings_size").toUpperCase()}</div>
+      <div class="set-label">{t("sa_settings_size")}</div>
       <BigStepper value={pct(p.s.miniSize)} onDone={p.close} onStep={(d) => p.set({ miniSize: Math.max(10, Math.min(50, p.s.miniSize + d * 5)) })} />
-      <div class="set-label">{t("sa_settings_position").toUpperCase()}</div>
+      <div class="set-label">{t("sa_settings_position")}</div>
       <div class="set-pills">
         {pos.map(([v, k]) => (
           <button key={v} class={`st-focusable set-pill${p.s.miniPos === v ? " on" : ""}`} data-focus={`set-mini-${v}`} onClick={() => p.set({ miniPos: v })}>{t(k)}</button>

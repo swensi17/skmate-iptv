@@ -552,7 +552,7 @@ export function LiveView(p: Props) {
                 const counting = countdown > 0 && catFocus === g.key;
                 return (
                   <Fragment key={g.key}>
-                    {i === firstGroup && catQuery.trim() === "" ? <div class="home-cats-head" key="__groups__">{t("homeGroups").toUpperCase()}</div> : null}
+                    {i === firstGroup && catQuery.trim() === "" ? <div class="home-cats-head" key="__groups__">{t("homeGroups")}</div> : null}
                     <button class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
                       aria-pressed={g.key === group} onClick={() => pickCategory(g.key)}>
                       <GroupIcon id={g.key} size={28} />

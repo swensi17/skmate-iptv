@@ -13,7 +13,7 @@ function Notes({ release }: { release: Release }) {
       <div class="set-update-version">{tf("sa_update_available_version", release.version)}</div>
       {release.notes ? (
         <>
-          <div class="set-label">{t("sa_update_whats_new").toUpperCase()}</div>
+          <div class="set-label">{t("sa_update_whats_new")}</div>
           <div class="set-update-notes">{release.notes}</div>
         </>
       ) : null}

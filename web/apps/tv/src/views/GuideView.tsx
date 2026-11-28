@@ -562,7 +562,6 @@ function GuideMenu(p: {
   const name = [p.number, channel.name].filter((x) => x !== undefined && x !== "").join(" ");
   useEffect(() => { focusFirst(wrap.current ?? document, programme && p.onRemind ? "gm-remind" : "gm-watch"); }, []);
   const lead = p.lead === 0 ? t("gssRemindAtStart") : t("gssRemindBefore", { d: t("gssMinutes", { n: p.lead }) });
-  const upper = (s: string) => s.toLocaleUpperCase();
   return (
     <div ref={wrap}>
       <Menu
@@ -572,12 +571,12 @@ function GuideMenu(p: {
       >
         {programme ? (
           <>
-            <div class="st-menu-group">{upper(t("gssGroupNew"))}</div>
+            <div class="st-menu-group">{t("gssGroupNew")}</div>
             <MenuItem id="gm-remind" icon="bell" text={t(p.reminded ? "gssReminderSet" : "gssRemindMe")} value={p.reminded ? undefined : lead}
               checked={p.reminded} disabled={!p.onRemind} onClick={() => p.onRemind?.()} />
           </>
         ) : null}
-        <div class="st-menu-group">{upper(t("gssGroupWatch"))}</div>
+        <div class="st-menu-group">{t("gssGroupWatch")}</div>
         <MenuItem id="gm-watch" icon="live_tv" text={t("gssWatchChannel")} onClick={p.onWatch} />
         {programme ? (
           <MenuItem id="gm-start" icon="rewind" text={t("gssWatchStart")} disabled={!p.onFromStart}
@@ -586,7 +585,7 @@ function GuideMenu(p: {
         ) : null}
         {p.onFav ? (
           <>
-            <div class="st-menu-group">{upper(t("gssGroupChannel"))}</div>
+            <div class="st-menu-group">{t("gssGroupChannel")}</div>
             <MenuItem id="gm-fav" icon="favorite" text={t(p.favorite ? "gssRemoveFav" : "gssAddFav")} onClick={() => p.onFav?.()} />
           </>
         ) : null}
