@@ -245,7 +245,7 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 /* 2.6.3: one day at a time, the day on top with ‹ › (as asked in the chat) */
 .gs-depth { padding: 8px 32px 4px; font-size: 16px; color: rgba(255, 255, 255, .55); }
 .gs-at { flex: 0 0 64px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; font-variant-numeric: tabular-nums; }
-.gs-at > .live-tag { align-self: flex-start; }
+.gs-line > .live-tag { flex: none; }
 .gs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
 .gs-left { font-size: 15px; opacity: .7; }
 .gs-bar { display: block; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .2); }
