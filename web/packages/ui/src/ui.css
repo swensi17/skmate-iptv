@@ -173,7 +173,7 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-popup-layer.top { align-items: flex-start; padding-top: 40px; }
 .st-popup {
   width: 880px; max-width: calc(100% - 80px); max-height: calc(100% - 80px); overflow-x: hidden; overflow-y: auto;
-  padding: 30px 12px; border-radius: var(--st-r-popup);
+  padding: 30px 12px 12px; border-radius: var(--st-r-popup); /* no buttons: the bottom as the sides */
   background: var(--st-card-fill); color: var(--st-text); box-shadow: var(--st-card-shadow);
   font-family: var(--st-font); font-size: 19px; font-weight: 500; scrollbar-width: none;
 }
@@ -184,7 +184,7 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .st-popup-eyebrow + .st-popup-title { margin-top: 6px; }
 .st-popup-body { margin-top: 10px; font-size: 18px; font-weight: 400; line-height: 1.45; color: var(--st-muted); overflow-wrap: break-word; }
-.st-popup-buttons { display: flex; justify-content: flex-end; align-items: center; padding: 24px 18px 0; }
+.st-popup-buttons { display: flex; justify-content: flex-end; align-items: center; padding: 24px 18px 18px; }
 .st-popup-buttons > * + * { margin-left: 14px; }
 .st-divider { height: 1px; margin: 18px 0; background: var(--st-divider); }
 
