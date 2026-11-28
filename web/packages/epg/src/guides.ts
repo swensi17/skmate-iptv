@@ -1,3 +1,4 @@
+import { distinctGuides } from "@skmate/core";
 import data from "./guides.json";
 
 export interface DefaultGuide { name: string; url: string; logos?: boolean }

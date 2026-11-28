@@ -1,3 +1,5 @@
+import { capacitorApp } from "./android";
+
 export type PlatformId = "webos" | "tizen" | "browser";
 
 /** Which TV the page runs on; decides the key registration and the packaging, nothing else. */
@@ -16,7 +18,7 @@ interface TizenApi { tvinputdevice?: { registerKey(name: string): void } }
  */
 const TIZEN_KEYS = [
   "MediaPlayPause", "MediaPlay", "MediaPause", "MediaStop", "MediaRewind", "MediaFastForward", "MediaTrackPrevious", "MediaTrackNext",
-  "ChannelUp", "ChannelDown", "PreviousChannel", "ChannelList", "Info",
+  "ChannelUp", "ChannelDown", "PreviousChannel", "ChannelList", "Info", "Menu",
   "ColorF0Red", "ColorF1Green", "ColorF2Yellow", "ColorF3Blue",
   "0", "1", "2", "3", "4", "5", "6", "7", "8", "9",
 ];
@@ -40,21 +42,21 @@ export function registerRemoteKeys(platform: PlatformId): void {
 export type RemoteKey =
   | "up" | "down" | "left" | "right" | "ok"
   | "chUp" | "chDown" | "playPause" | "play" | "pause" | "stop" | "rewind" | "forward" | "next" | "prev"
-  | "lastChannel" | "channelList" | "info" | "red" | "green" | "yellow" | "blue"
+  | "lastChannel" | "channelList" | "info" | "menu" | "red" | "green" | "yellow" | "blue"
   | { digit: number };
 
 const CODES: Record<number, RemoteKey> = {
   38: "up", 40: "down", 37: "left", 39: "right", 13: "ok",
   427: "chUp", 428: "chDown", 33: "chUp", 34: "chDown",
   10252: "playPause", 415: "play", 19: "pause", 413: "stop", 412: "rewind", 417: "forward",
-  10232: "prev", 10233: "next", 10190: "lastChannel", 10073: "channelList", 457: "info",
+  10232: "prev", 10233: "next", 10190: "lastChannel", 10073: "channelList", 457: "info", 82: "menu", 93: "menu",
   403: "red", 404: "green", 405: "yellow", 406: "blue",
 };
 const NAMES: Record<string, RemoteKey> = {
   ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", Enter: "ok",
   MediaPlayPause: "playPause", MediaPlay: "play", MediaPause: "pause", MediaStop: "stop",
   MediaRewind: "rewind", MediaFastForward: "forward", MediaTrackNext: "next", MediaTrackPrevious: "prev",
-  ChannelUp: "chUp", ChannelDown: "chDown", PageUp: "chUp", PageDown: "chDown",
+  ChannelUp: "chUp", ChannelDown: "chDown", PageUp: "chUp", PageDown: "chDown", ContextMenu: "menu", Menu: "menu",
 };
 
 export function remoteKey(e: KeyboardEvent): RemoteKey | null {
@@ -67,6 +69,7 @@ export function remoteKey(e: KeyboardEvent): RemoteKey | null {
   return CODES[code] ?? null;
 }
 
+interface TizenApp { application?: { getCurrentApplication(): { exit(): void } } }
 interface WebOsApi { platformBack?(): void }
 interface PalmSystemApi { platformBack?(): void }
 
@@ -75,12 +78,25 @@ interface PalmSystemApi { platformBack?(): void }
  * Tizen closes the application; webOS (appinfo `disableBackHistoryAPI: true`, so the app owns Back) calls
  * `webOS.platformBack()` — webOSTV.js, or the system's own `PalmSystem` when that library is not loaded — which on
  * webOS 6+ shows the system's exit question and on older webOS returns to the launcher; `window.close()` as the last
- * resort. In a desktop browser there is nothing to leave to: false, and the page stays.
+ * resort. In the Android shell Capacitor's App.exitApp closes the app. In a desktop browser there is nothing to leave to: false, and the page stays.
  */
 export function exitApp(platform: PlatformId = detectPlatform()): boolean {
-  const w = window as unknown as { tizen?: { application?: { getCurrentApplication(): { exit(): void } } }; webOS?: WebOsApi; PalmSystem?: PalmSystemApi };
+  // The Android shell (Capacitor): its App plugin closes the app. `platform` is "browser" there (no TV user agent).
+  if (platform === "browser") {
+    const app = capacitorApp();
+    if (app) { try { app.exitApp(); return true; } catch { /* fall through */ } }
+  }
+  const w = window as unknown as { tizen?: TizenApp; webOS?: WebOsApi; PalmSystem?: PalmSystemApi; parent?: Window; top?: Window };
+  // The page may sit in a frame of another app (Media Station X opens a site in one): the Tizen API is then on the frame above.
+  const tizenOf = (): TizenApp | undefined => {
+    for (const win of [w, w.parent, w.top]) {
+      try { const t = (win as unknown as { tizen?: TizenApp } | undefined)?.tizen; if (t?.application) return t; } catch { /* a frame of another origin */ }
+    }
+    return undefined;
+  };
   try {
-    if (platform === "tizen") { w.tizen?.application?.getCurrentApplication().exit(); return true; }
+    const t = tizenOf();
+    if (t) { t.application?.getCurrentApplication().exit(); return true; }
     if (platform === "webos") {
       if (w.webOS?.platformBack) { w.webOS.platformBack(); return true; }
       if (w.PalmSystem?.platformBack) { w.PalmSystem.platformBack(); return true; }
@@ -88,7 +104,9 @@ export function exitApp(platform: PlatformId = detectPlatform()): boolean {
       return true;
     }
   } catch { /* fall through: try closing the window */ }
-  if (platform === "browser") return false;
+  // No TV API here (a site opened inside Media Station X, or a plain browser): go back to whatever opened the page, so the
+  // Back key does not end up dead. A page with nothing behind it closes itself where the host allows it.
+  try { if (window.history.length > 1) { window.history.back(); return true; } } catch { /* no history */ }
   try { window.close(); } catch { /* nothing else to try */ }
-  return true;
+  return platform !== "browser";
 }

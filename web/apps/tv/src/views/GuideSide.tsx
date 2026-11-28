@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, type Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { Icon, isBack } from "@skmate/ui";
+import { Icon, isCompact, isBack, isMenuKey } from "@skmate/ui";
 import { t } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import { useProgrammeArt, type ArtSettings, type ProgrammeArt } from "../state/tmdb";
@@ -21,6 +21,10 @@ function dayTitle(day: number, today: number): { name: string; date: string } {
   const diff = Math.round((day - today) / DAY);
   const date = new Date(day);
   const dd = `${String(date.getDate()).padStart(2, "0")}.${String(date.getMonth() + 1).padStart(2, "0")}`;
+  // 2.7.2: "Today", "Yesterday", "Tomorrow" in the app's own words (Tizen 5 / Chromium 63 has no RelativeTimeFormat).
+  if (diff === 0) return { name: t("gsToday"), date: dd };
+  if (diff === -1) return { name: t("gsYesterday"), date: dd };
+  if (diff === 1) return { name: t("gsTomorrow"), date: dd };
   try {
     // Older TVs (webOS 4, Tizen 4) have no RelativeTimeFormat: the weekday stands in for "today".
     const rel = (Intl as unknown as { RelativeTimeFormat?: new (l?: string, o?: object) => { format(n: number, u: string): string } }).RelativeTimeFormat;
@@ -48,6 +52,7 @@ interface Line { p: Programme; archive: boolean }
 export function GuideSide(p: {
   channel: Channel;
   art: ArtSettings;
+  /** Back: the column goes away. */
   onClose: () => void;
   /** ◀ from the programmes: focus back to the channels, the column staying (2.6.7). */
   onLeave: () => void;
@@ -137,6 +142,8 @@ export function GuideSide(p: {
     const stop = () => { e.preventDefault(); e.stopPropagation(); };
     if (big) { if (isBack(e) || e.key === "Enter") { stop(); if (!e.repeat) setBig(null); } return; }
     if (isBack(e)) { stop(); p.onClose(); return; }
+    // The Menu key shows the poster, as holding OK does (LiveGuideSide.kt:448).
+    if (isMenuKey(e)) { stop(); if (art) setBig(art); return; }
     const k = e.key;
     if (head) {
       // The days, right of the programmes: ▲ ▼ go to the day before and after, ◀ or OK back to the programmes.
@@ -176,6 +183,8 @@ export function GuideSide(p: {
       <div class="gs-head">
         <span class="gs-logo"><ChannelLogo channel={ch} /></span>
         <span class="gs-name">{ch.name}</span>
+        {/* Compact: a finger has no Back key; the column is closed with this. */}
+        {isCompact() ? <button class="st-focusable gs-close" data-focus="gs-close" aria-label={t("sa_settings_close")} onClick={() => p.onClose()}><Icon name="close" size={24} /></button> : null}
       </div>
       {depth > 0 ? <div class="gs-depth">{t("groupArchive")} · {daysText(depth)}</div> : null}
       <div class="gs-body">

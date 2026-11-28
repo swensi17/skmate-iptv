@@ -12,6 +12,8 @@
 main.content.home-on { padding: 0; }
 main.content { transition: transform 300ms var(--st-ease); }
 main.content.menu-pushed { transform: translateX(84px); }
+/* The Settings sheet covers the right 37 %: what is centred on a screen with nothing else (no playlist yet) is centred in what is left of it. */
+main.content.sheet-open .screen.empty { padding-right: 37%; }
 :root[data-motion="off"] main.content { transition: none; }
 
 /* --- The side menu (StageRail.kt, TV-box strip) --- */
@@ -104,6 +106,8 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow-text { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; }
 .lrow-name, .lrow-prog { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lrow-name { font-size: 23px; font-weight: 700; color: var(--st-text); }
+/* 2.7.2: the archive tag sits in the row's top corner; the name stops short of it (LiveStage.kt ARCHIVE_TAG_ROOM 70). */
+.lrow.has-arch .lrow-name { margin-right: 70px; }
 .lrow-prog { margin-top: 2px; font-size: 18px; font-weight: 400; color: var(--st-muted); }
 .lrow:focus .lrow-prog { color: var(--st-fx-line); }
 .mq-tail { opacity: 0.6; }
@@ -121,8 +125,11 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 
 /* The logo plate (LivePlate): the logo as it is, contained; a grey plate with the TV glyph when there is none. */
 .logo-tile { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--st-r-plate); }
-.logo-tile > img { display: block; width: 100%; height: 100%; object-fit: contain; }
-.logo-tile.loading { background: rgba(241, 242, 243, 0.06); }
+/* A logo that has not come yet is a skeleton plate (the list is moving, or the picture is on its way); it fades in when it has. */
+.logo-tile > img { display: block; width: 100%; height: 100%; object-fit: contain; opacity: 1; transition: opacity 160ms linear; }
+.logo-tile.wait > img { opacity: 0; }
+.logo-tile.wait { background: rgba(241, 242, 243, 0.1); }
+:root[data-theme="light"] .logo-tile.wait { background: rgba(18, 18, 18, 0.08); }
 .logo-tile.none { background: rgba(var(--st-ink-rgb), 0.06); color: var(--st-dim); }
 .logo-tile.none > svg { width: 78%; height: 78%; }
 
@@ -147,7 +154,7 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .hp-ring { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 28px; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); pointer-events: none; }
 .hp-logo { position: absolute; left: 50%; top: 50%; width: 288px; height: 288px; margin: -144px 0 0 -144px; }
 .hp-logo > .logo-tile { width: 100%; height: 100%; border-radius: 0; }
-.hp-logo > .logo-tile.none, .hp-logo > .logo-tile.loading { background: none; }
+.hp-logo > .logo-tile.none, .hp-logo > .logo-tile.wait { background: none; }
 .hp-logo > .logo-tile.none > svg { width: 84px; height: 84px; }
 .hp-card video.hp-video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 260ms var(--st-ease); }
 .hp-card video.hp-video.on { opacity: 1; }
@@ -240,6 +247,15 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .gs-arch { display: flex; opacity: .7; }
 .gs-none { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; font-size: 22px; color: rgba(255, 255, 255, .7); outline: none; }
 .lrow-seen { display: flex; opacity: .55; }
+/* key parity home (Android): category long-OK menu, restore confirmation, move list */
+.home-menu .st-menu-item > svg { flex: none; width: 28px; height: 28px; margin-right: 14px; color: var(--st-muted); }
+.home-menu .st-menu-item:focus > svg { color: #121212; }
+.home-menu .st-menu-note { padding: 8px 14px 12px; font-size: 18px; font-weight: 600; color: var(--st-text); }
+.home-menu .st-menu-bullet { position: relative; padding: 0 14px 10px 36px; font-size: 17px; font-weight: 500; color: var(--st-muted); }
+.home-menu .st-menu-bullet::before { content: ""; position: absolute; left: 22px; top: 8px; width: 6px; height: 6px; border-radius: 3px; background: var(--st-muted); }
+.home-move-list { max-height: 520px; overflow-y: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
+.home-move-list .st-option-lead > svg { color: var(--st-muted); }
+
 .hp-hint { margin-top: 12px; font-size: 17px; font-weight: 600; color: var(--st-blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* 2.6.3: one day at a time, the day on top with ‹ › (as asked in the chat) */

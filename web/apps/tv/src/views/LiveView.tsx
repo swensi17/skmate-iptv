@@ -1,12 +1,15 @@
 import { isFavorite } from "../state/favorites";
+import { LoadingState } from "./Spinner";
 import { GuideSide } from "./GuideSide";
 import { useFocusInside } from "./focusInside";
 import type { ArtSettings } from "../state/tmdb";
 import { Fragment } from "preact";
-import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { groupsOf, type Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { focusFirst, isBack, Menu, MenuItem, Presence, VirtualList } from "@skmate/ui";
+import { focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, useLayout, VirtualList } from "@skmate/ui";
+import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, type CategoryState } from "../state/categories";
+import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { scoped } from "../state/scope";
@@ -20,6 +23,7 @@ import { ChannelRow } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
 import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
+import { holdProps, holdSpent } from "./longPress";
 import "./home.css";
 
 /*
@@ -38,6 +42,10 @@ const ROW_PITCH = 92;
 /** Channels as tiles: four in a row, a row this high (a tile and the gap under it). */
 const TILES_PER_ROW = 4;
 const TILE_PITCH = 196;
+/** Compact: one row's pitch (a finger needs 48 and more; the logo and two lines fit in 64). */
+const ROW_C = 64;
+/** Compact: the preview and the programme go beside the list from this width (a 7" tablet in landscape is 960). */
+const WIDE_MIN = 900;
 /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
 const LIST_TOP = 186;
 const LIST_HEIGHT = 972 - LIST_TOP;
@@ -146,7 +154,6 @@ interface Props {
   onOpen: (c: Channel, list: readonly Channel[]) => void;
   onFav: (c: Channel) => void;
   onAddPlaylist: () => void;
-  onDemo: () => void;
   greeting: string;
   playlistName: string | null;
   onPickPlaylist: () => void;
@@ -168,10 +175,34 @@ interface Props {
 }
 
 export function LiveView(p: Props) {
+  // Compact (tablet, phone): a list that measures itself, category chips, the preview only when there is room beside the list.
+  const { compact, orient } = useLayout();
+  const [wideWin, setWideWin] = useState(() => window.innerWidth >= WIDE_MIN);
+  useEffect(() => {
+    if (!compact) return;
+    const f = () => setWideWin(window.innerWidth >= WIDE_MIN);
+    f();
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, [compact]);
+  const sidePane = !compact || (orient === "landscape" && wideWin);
+  // Settings › Player › "Programme in the middle, three columns" (2.7.2): on, the programme stands beside the list all
+  // the time; off (the default), as before: the programme opens with ▶ over the picture and goes with ◀ or Back.
+  // Compact (tablet, phone) opens it on a tap and keeps its own layout either way.
+  const cols = !compact && p.settings.threeColumns === true;
+  const shape = cols || compact;
+  const rowsBox = useRef<HTMLDivElement>(null);
+  const chipsBox = useRef<HTMLDivElement>(null);
+  const [rowsH, setRowsH] = useState(LIST_HEIGHT);
   const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
   const favs = useMemo(() => p.channels.filter((c) => isFavorite(p.favorites, c)), [p.channels, p.favorites]);
   const numbers = useMemo(() => new Map(p.channels.map((c, i) => [c.id, i + 1])), [p.channels]);
   const [group, setGroupState] = useState<string>(memory.group);
+  // The long-press menu of a provider category (Android CategoryContextMenu): hide, move, restore.
+  const [cats, setCatsState] = useState<CategoryState>(loadCategories);
+  const [catLayer, setCatLayer] = useState<null | { kind: "menu" | "restore" | "move"; name: string }>(null);
+  const setCats = (c: CategoryState) => { saveCategories(c); setCatsState(c); };
+  const closeCatLayer = (refocus = true) => { const n = catLayer?.name; setCatLayer(null); if (refocus && n) setTimeout(() => focusFirst(document, `g:${n}`), 0); };
   const [sort, setSortState] = useState<Sort>(loadSort);
   const [query, setQueryState] = useState(memory.query);
   const [settled, setSettled] = useState(memory.query);
@@ -179,10 +210,10 @@ export function LiveView(p: Props) {
   // A remembered provider category that this playlist no longer has: back to "All channels" (Android restores it only
   // while it still exists).
   useEffect(() => {
-    if (p.channels.length === 0 || group.charAt(0) === "~" || groups.some((g) => g.name === group)) return;
+    if (p.channels.length === 0 || group.charAt(0) === "~" || groups.some((g) => g.name === group && !cats.hidden.includes(g.name))) return;
     memory.channel = null;
     setGroup(ALL);
-  }, [groups, group]);
+  }, [groups, group, cats]);
   const setSort = (v: Sort) => { try { localStorage.setItem(SORT_KEY, v); } catch { /* this session only */ } setSortState(v); };
   const setQuery = (q: string) => { memory.query = q; memory.channel = null; setQueryState(q); };
   const [catsOpen, setCatsOpen] = useState(false);
@@ -193,6 +224,7 @@ export function LiveView(p: Props) {
   const focusedRef = useRef<Channel | null>(null);
   const [away, setAway] = useState(false);
   // ▶ on a channel puts its guide in the list's place; ◀ or Back bring the list back (2.6.0 LiveGuideSide).
+  // 2.6.7 / 2.7.0: the guide is a column beside the list, following the channel under the cursor (compact: only on a tap).
   const [guideCh, setGuideCh] = useState<Channel | null>(null);
   const artSettings = useMemo<ArtSettings>(() => ({
     metadataOn: p.settings.metadataOn, tmdbKey: p.settings.tmdbKey, tmdbLanguage: p.settings.tmdbLanguage, programmePosters: p.settings.programmePosters,
@@ -202,18 +234,21 @@ export function LiveView(p: Props) {
   // 2.6.7: the programme is a column in the preview's place; the list stays. ◀ from it back to the list, the column
   // following the channel the list is on; ▶ into it again; ◀ on the list (or Back) closes it.
   const [guideActive, setGuideActive] = useState(false);
-  /** Settings › player › "programme beside the channel list" (2.7.2): off, the old screen, the programme by ▶ only. */
-  const cols = p.settings.threeColumns === true;
-  const colsRef = useRef(cols);
-  colsRef.current = cols;
+  const colsRef = useRef(shape);
+  colsRef.current = shape;
   /** Settings › channels as tiles (#936): four in a row; with three columns the list stays a list. */
-  const tiles = !cols && p.settings.channelTiles === true;
-  const closeGuide = () => { setGuideCh(null); setGuideActive(false); setTimeout(() => focusCurrentRow(), 30); };
+  const tiles = !cols && !compact && p.settings.channelTiles === true;
   const [lineProg, setLineProg] = useState<Programme | null>(null);
   // The list stays shrunk only while the focus is in the programme column (its days included).
   // Focus gone from the programme: with three columns it stays beside; without, the list it covers comes back.
   useFocusInside(guideActive, ".gs", () => { setGuideActive(false); if (!colsRef.current) setGuideCh(null); });
   const guideFollow = useRef<ReturnType<typeof setTimeout>>();
+  // Off: the column is closed (Back, ◀ on the list, its close button, a channel opened from it).
+  const closeGuide = () => {
+    setGuideActive(false);
+    setGuideCh(null);
+    setTimeout(() => focusCurrentRow(), 30);
+  };
   const leaveGuide = () => {
     setGuideActive(false);
     const id = guideCh?.id;
@@ -229,7 +264,19 @@ export function LiveView(p: Props) {
   const base = group === FAV ? favs : group === RECENT ? p.recents : group === ARCHIVE ? archive : group === ALL ? p.channels : groups.find((g) => g.name === group)?.channels ?? [];
   const guide = useContext(GuideContext);
   const index = useMemo(() => new ChannelSearch(base, guide.data, guide.now), [base, guide.data, Math.floor(guide.now / 60_000)]);
-  const found = useMemo(() => (settled.trim() === "" ? base : index.search(settled)), [base, index, settled]);
+  // The search runs in short slices (the remote and the picture stay alive: one pass over thousands of names is seconds on a TV);
+  // the list on screen stays until the answer is ready.
+  const [answer, setAnswer] = useState<{ q: string; list: Channel[] } | null>(null);
+  useEffect(() => {
+    const q = settled.trim();
+    if (q === "") { setAnswer(null); return; }
+    let live = true;
+    index.searchSliced(q, () => new Promise<void>((r) => { setTimeout(r, 2); }), () => !live).then((list) => { if (live && list) setAnswer({ q, list }); });
+    return () => { live = false; };
+  }, [index, settled]);
+  // The answer of the last Done / pause is still being worked out: the list gives way to a spinner, then the result appears at once.
+  const searching = settled.trim() !== "" && (answer === null || answer.q !== settled.trim());
+  const found = settled.trim() === "" ? base : (answer ? answer.list : base);
   const shown = useMemo(() => {
     if (sort === "provider" || sort === "number" || settled.trim() !== "") return found;
     if (sort === "recent") {
@@ -247,9 +294,12 @@ export function LiveView(p: Props) {
     { key: RECENT, label: t("homeRecent"), count: p.recents.length },
     ...(archive.length > 0 ? [{ key: ARCHIVE, label: t("homeArchive"), count: archive.length }] : []),
     { key: ALL, label: t("homeAll"), count: p.channels.length },
-    ...groups.map((g) => ({ key: g.name, label: g.name, count: g.channels.length }))
-      .map((g, i) => ({ g, i })).sort((a, b) => interestRank(a.g.label, p.settings.interests) - interestRank(b.g.label, p.settings.interests) || a.i - b.i).map((x) => x.g),
-  ], [p.channels, favs.length, p.recents.length, archive.length, groups, p.settings.interests]);
+    ...arrangeCategories(
+      groups.map((g) => ({ key: g.name, name: g.name, label: g.name, count: g.channels.length }))
+        .map((g, i) => ({ g, i })).sort((a, b) => interestRank(a.g.label, p.settings.interests) - interestRank(b.g.label, p.settings.interests) || a.i - b.i).map((x) => x.g),
+      cats,
+    ),
+  ], [p.channels, favs.length, p.recents.length, archive.length, groups, p.settings.interests, cats]);
   const groupLabel = groupItems.find((g) => g.key === group)?.label ?? t("homeAll");
   const firstGroup = groupItems.findIndex((g) => !g.key.startsWith("~"));
   const catSearch = groupItems.length > CATEGORY_SEARCH_MIN || catQuery !== "";
@@ -315,12 +365,33 @@ export function LiveView(p: Props) {
   }
   useEffect(() => () => { if (p.entry) p.entry.current = null; }, []);
 
+  // The focus must never be lost: if a fast press left it on nothing (a row recycled under it, a list rebuilt), the next
+  // arrow puts it back on the row in the preview, or on the open category, instead of doing nothing.
+  const lost = useRef<() => boolean>(() => false);
+  lost.current = () => (catsRef.current ? focusSelectedCategory() : focusCurrentRow());
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!(e.keyCode >= 37 && e.keyCode <= 40)) return;
+      const a = document.activeElement as HTMLElement | null;
+      if (a && a !== document.body && a.closest("[data-focus]")) return;
+      if (a instanceof HTMLInputElement || document.querySelector("[data-modal]")) return;
+      if (lost.current()) { e.preventDefault(); e.stopImmediatePropagation(); }
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, []);
+
   // Back while the focus is in the categories: a typed search is cleared first, then the sheet closes (before the
   // app's own Back, which would leave the screen). Back in a toolbar menu closes it and returns to its tool.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!isBack(e) || document.querySelector(".st-popup-layer[data-modal]")) return; // the text entry's own Back
+      if (!isBack(e)) return;
+      if (catLayer) { e.stopPropagation(); e.preventDefault(); if (catLayer.kind === "restore") setCatLayer({ kind: "menu", name: catLayer.name }); else closeCatLayer(); return; }
+      if (document.querySelector(".st-popup-layer[data-modal]")) return; // the text entry's own Back
       if (menu !== null) { e.stopPropagation(); e.preventDefault(); closeMenu(); return; }
+      // The column beside the list closes on Back wherever the remote is (LiveGuideSide BackHandler); in it, it answers itself.
+      // Off: the same, but in the column itself Back is answered there (its poster first).
+      if (!cols && guideCh && !catsOpen && (compact || !guideActive) && !document.querySelector("[data-modal]")) { e.stopPropagation(); e.preventDefault(); closeGuide(); return; }
       const inCats = !!(document.activeElement as HTMLElement | null)?.closest(".home-cats");
       if (!(catsOpen && inCats)) return;
       e.stopPropagation(); e.preventDefault();
@@ -329,7 +400,7 @@ export function LiveView(p: Props) {
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, [catsOpen, catQuery, menu, shown, preview]);
+  }, [catsOpen, catQuery, menu, shown, preview, catLayer, guideCh, compact, cols, guideActive]);
 
   // The preview follows the cursor only after it has rested on a channel: listing fast must not open a stream per row.
   const onFocusChannel = (c: Channel) => {
@@ -338,21 +409,22 @@ export function LiveView(p: Props) {
     saveLast();
     focusedRef.current = c;
     // The middle column always shows the programme of the channel the cursor rests on (#760).
-    if (cols || guideCh) { clearTimeout(guideFollow.current); guideFollow.current = setTimeout(() => setGuideCh(c), 150); }
+    // Compact: the column opens only on a tap (see onSchedule), it does not follow the finger's focus.
+    if (!compact && (cols || guideCh)) { clearTimeout(guideFollow.current); guideFollow.current = setTimeout(() => setGuideCh(c), 150); }
     setAway(!!preview && c.id !== preview.id);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => setDwelled(c), DWELL_MS);
   };
 
   // 2.6.9 (#651): the list beside follows the category the cursor rests on, after a short pause (not on every step),
-  // the categories staying open; OK or ▶ go into the list.
+  // the categories staying open; OK or ▶ go into the list. The rest keeps rows passed on the way from loading channels.
   const [catFocus, setCatFocus] = useState<string | null>(null);
   const countdown = 0;
   useEffect(() => {
-    if (!catsOpen || catFocus === null || catFocus === group || menu !== null) return;
+    if (!catsOpen || catFocus === null || catFocus === group || menu !== null || catLayer !== null) return;
     const id = setTimeout(() => { memory.channel = null; setGroup(catFocus); }, CATEGORY_FOLLOW_MS);
     return () => clearTimeout(id);
-  }, [catFocus, catsOpen, group, menu]);
+  }, [catFocus, catsOpen, group, menu, catLayer]);
   const pickCategory = (key: string) => {
     if (key !== group) { memory.channel = preview?.id ?? null; setGroup(key); }
     setCatsOpen(false);
@@ -382,7 +454,6 @@ export function LiveView(p: Props) {
         <div class="empty-hint">{p.status.kind === "error" ? p.status.message : t("emptyHint")}</div>
         <div class="empty-actions">
           <button class="btn" data-focus="empty-add" onClick={p.onAddPlaylist}>{t("emptyAdd")}</button>
-          <button class="btn" data-focus="empty-demo" onClick={p.onDemo}>{t("emptyDemo")}</button>
         </div>
       </div>
     );
@@ -394,7 +465,8 @@ export function LiveView(p: Props) {
   // leaves the toolbar for the stage beside it (LiveScreen.kt focus rules).
   const onToolsKey = (e: KeyboardEvent) => {
     const id = (document.activeElement as HTMLElement | null)?.dataset.focus;
-    if (key(e, "ArrowUp", 38)) { stop(e); return; }
+    // Compact: ▲ from the toolbar reaches the category chips (the TV has none: ▲ goes nowhere).
+    if (key(e, "ArrowUp", 38)) { stop(e); if (compact) focusFirst(document, `chip:${group}`); return; }
     if (key(e, "ArrowDown", 40)) { stop(e); if (!focusCurrentRow()) focusFirst(document); return; }
     if (key(e, "ArrowLeft", 37) && id === "live-search") { stop(e); openCats(); return; }
     if (key(e, "ArrowRight", 39) && id === "live-more") { stop(e); }
@@ -408,14 +480,18 @@ export function LiveView(p: Props) {
       const next = key(e, "ArrowLeft", 37) ? tile?.previousElementSibling : tile?.nextElementSibling;
       if (next instanceof HTMLElement && next.classList.contains("ltile")) { stop(e); next.focus(); return; }
     }
-    if (key(e, "ArrowLeft", 37)) { stop(e); if (!cols && guideCh) closeGuide(); else openCats(); return; }
-    if (!cols && isBack(e) && guideCh) { stop(e); closeGuide(); return; }
+    if (key(e, "ArrowLeft", 37)) { stop(e); if (!cols && !compact && guideCh) closeGuide(); else openCats(); return; }
+    if (!cols && !compact && isBack(e) && guideCh) { stop(e); closeGuide(); return; }
     if (key(e, "ArrowRight", 39)) {
       stop(e);
       if (focusedRef.current && !catsOpen) { clearTimeout(guideFollow.current); setGuideCh(focusedRef.current); setGuideActive(true); }
       return;
     }
-    if (key(e, "ArrowDown", 40)) stop(e); // the list handles every Down it can; this one is past the last row
+    if (key(e, "ArrowDown", 40)) {
+      stop(e); // the list handles every Down it can; this one is past the last row
+      // Compact portrait: the menu is the bar under the list, so ▼ past the last row goes to it.
+      if (compact && orient === "portrait") (document.querySelector<HTMLElement>(".tb-rail .active") ?? document.querySelector<HTMLElement>(".tb-rail [data-focus]"))?.focus();
+    }
     // ▲ on the first channel: up to the search and buttons above the list, never across to the programme beside.
     if (key(e, "ArrowUp", 38) && (e.target as HTMLElement).closest?.("[data-index]")?.getAttribute("data-index") === "0") {
       stop(e);
@@ -423,7 +499,37 @@ export function LiveView(p: Props) {
     }
   };
   // The categories: ▲/▼ walk them in order and stop at the ends, ▶ closes the sheet; ◀ is left to the app (the menu).
+  const catPress = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const catPager = useRef(createPager());
+  const catEl = () => (document.activeElement as HTMLElement | null);
+  const catKeyOf = (el: HTMLElement | null) => (el?.dataset.focus?.startsWith("g:") ? el.dataset.focus.slice(2) : null);
+  /** A provider group has the menu; Favourites, All, Recent and Archive have none (LiveScreen.kt onCategoryLongSelect). */
+  const hasCatMenu = (k: string | null): k is string => k !== null && k.charAt(0) !== "~";
+  const onCatsKeyUp = (e: KeyboardEvent) => {
+    if (e.key === "Enter" || e.keyCode === 13) {
+      const k = catKeyOf(catEl());
+      if (catPress.current !== null) { clearTimeout(catPress.current); catPress.current = null; if (k !== null) pickCategory(k); }
+      return;
+    }
+    // CH+/CH-, rewind / forward move the highlight by the skip, a long press to the first / last (chNavPaging on the rail).
+    const all = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>('[data-focus^="g:"]'));
+    const r = catPager.current.up(e, all.indexOf(catEl() as HTMLElement), all.length - 1);
+    if (!r.handled) return;
+    e.preventDefault(); e.stopPropagation();
+    if (r.to !== null) all[r.to]?.focus();
+  };
   const onCatsKey = (e: KeyboardEvent) => {
+    const k = catKeyOf(catEl());
+    if (hasCatMenu(k)) {
+      // OK held (or the Menu key) opens the category menu; a short OK picks it on the release.
+      if (isMenuKey(e)) { stop(e); if (catPress.current !== null) clearTimeout(catPress.current); catPress.current = null; setCatLayer({ kind: "menu", name: k }); return; }
+      if (e.key === "Enter" || e.keyCode === 13) {
+        stop(e);
+        if (catPress.current === null && !catLayer) catPress.current = setTimeout(() => { catPress.current = null; setCatLayer({ kind: "menu", name: k }); }, 600);
+        return;
+      }
+    }
+    if (pagingDirection(e) !== 0 && catPager.current.down(e)) { stop(e); return; }
     if (key(e, "ArrowRight", 39)) { stop(e); closeCats(); return; }
     const dir = key(e, "ArrowUp", 38) ? -1 : key(e, "ArrowDown", 40) ? 1 : 0;
     if (dir === 0) return;
@@ -446,32 +552,61 @@ export function LiveView(p: Props) {
     else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
   };
   const listKey = `${group}|${settled}|${sort}`;
+  // Compact: the list is as tall as the room it has (the window changes with rotation and the soft keyboard).
+  useLayoutEffect(() => {
+    if (!compact) return;
+    let late: ReturnType<typeof setTimeout> | undefined;
+    const measure = () => { const h = rowsBox.current?.clientHeight ?? 0; if (h > 0) setRowsH(h); };
+    // Once at once, once more after the layout attributes (orientation) have followed a rotation.
+    const onSize = () => { measure(); clearTimeout(late); late = setTimeout(measure, 150); };
+    onSize();
+    window.addEventListener("resize", onSize);
+    window.addEventListener("orientationchange", onSize);
+    return () => { window.removeEventListener("resize", onSize); window.removeEventListener("orientationchange", onSize); clearTimeout(late); };
+  }, [compact, orient, sidePane, listKey, p.channels.length === 0]);
+  // Compact: the chosen category's chip stays in view.
+  useEffect(() => {
+    if (!compact) return;
+    const box = chipsBox.current;
+    const el = box?.querySelector<HTMLElement>(`[data-focus="chip:${group}"]`);
+    if (box && el) box.scrollLeft = Math.max(0, el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2);
+  }, [compact, group, groupItems.length]);
+  const chooseChip = (key: string) => { if (key !== group) { memory.channel = null; setGroup(key); } };
   const playing = p.settings.preview && !p.paused ? preview?.id ?? null : null;
   const empty = shown.length === 0;
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
   return (
     <div class="screen home">
-      <div class={`home-side${cols ? " home-3col" : ""}${!cols && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${cols && guideActive ? " guide-on" : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
+      <div class={`home-side${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{t("navLive")}</h1>
         <div class="home-list">
+          {compact ? (
+            <div class="home-chips" ref={chipsBox} role="tablist" aria-label={t("homeCategories")}>
+              <button class="st-focusable home-chip all" data-focus="chip-all" aria-label={t("homeCategories")} onClick={openCats}><Icon name="list" size={24} /></button>
+              {groupItems.map((g) => (
+                <button key={g.key} class={`st-focusable home-chip${g.key === group ? " sel" : ""}`} data-focus={`chip:${g.key}`} role="tab" aria-selected={g.key === group}
+                  onClick={() => chooseChip(g.key)}><span>{g.label}</span></button>
+              ))}
+            </div>
+          ) : null}
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
             <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
               entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
-              count={(q) => index.search(q).length} results=".home-rows .vlist"
+              results=".home-rows .vlist"
               onDone={(v) => { setQuery(v); setSettled(v); }} />
-            <button class="st-focusable st-tool boxed home-tool" data-focus="live-sort" onClick={() => openMenu("sort", "live-sort")}>
+            <button class="st-focusable st-tool boxed home-tool" data-focus="live-sort" aria-label={t("homeSortTitle")} onClick={() => openMenu("sort", "live-sort")}>
               <StageIcon name="sort" size={20} /><span class="st-tool-value">{sort === "provider" ? t("homeProvider") : t(SORT_TEXT[sort].name)}</span>
             </button>
-            <button class="st-focusable st-tool boxed home-tool" data-focus="live-guide" onClick={() => p.onGuideView?.()}>
+            <button class="st-focusable st-tool boxed home-tool" data-focus="live-guide" aria-label={t("homeGuideView")} onClick={() => p.onGuideView?.()}>
               <StageIcon name="grid" size={20} /><span>{t("homeGuideView")}</span>
             </button>
             <button class="st-focusable st-tool boxed home-tool" data-focus="live-more" aria-label={t("homeMoreTitle")} onClick={() => openMenu("more", "live-more")}>
               <StageIcon name="more" size={20} />
             </button>
           </div>
-          <div class="home-rows" key={listKey} onKeyDown={onListKey as unknown as (e: Event) => void}>
-            {p.channels.length === 0 ? <ListSkeleton /> : empty ? (
+          <div class="home-rows" key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+            {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />
                 <div class="home-empty-text">{emptyText}</div>
@@ -491,43 +626,47 @@ export function LiveView(p: Props) {
                 )}
               />
             ) : (
-              <VirtualList
-                items={shown} rowHeight={ROW_PITCH} height={LIST_HEIGHT} pageSize={10} room={1} initialIndex={Math.max(0, back)}
+              <VirtualList key={compact ? rowsH : 0}
+                items={shown} rowHeight={compact ? ROW_C : ROW_PITCH} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} initialIndex={Math.max(0, back)}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
                   <ChannelRow variant="live" channel={c} index={i} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
-                    previewing={playing === c.id} opened={cols && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
-                    onOpen={(ch) => { clearTimeout(timer.current); p.onOpen(ch, shown); }} onFav={p.onFav} onFocus={onFocusChannel} />
+                    previewing={sidePane && playing === c.id} opened={shape && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
+                    onOpen={(ch) => { clearTimeout(timer.current); if (!cols) setGuideCh(null); p.onOpen(ch, shown); }} onFav={p.onFav} onFocus={onFocusChannel}
+                    onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />
                 )}
               />
             )}
           </div>
         </div>
         {/* Three columns (#760): channels, the programme of the one under the cursor, the picture. Hidden while the
-            categories are open, so the sheet never covers it halfway. "Back" in it goes back to the channels. */}
-        {!cols && guideCh ? (
-          <GuideSide channel={guideCh} art={artSettings} onClose={closeGuide} onLeave={closeGuide} active={guideActive} onLine={setLineProg}
-            onWatch={(c) => { closeGuide(); clearTimeout(timer.current); p.onOpen(c, shown); }}
-            onArchive={(c, prog) => { closeGuide(); p.onArchive?.(c, prog, shown); }}
+            categories are open, so the sheet never covers it halfway. "Back" in it goes back to the channels.
+            Compact: the column opens only on a tap (a finger has no ▶ key) and is closed with its own button. */}
+        {(cols ? (guideCh ?? preview) : guideCh) && !catsOpen ? (
+          <GuideSide channel={(guideCh ?? preview) as Channel} art={artSettings} onClose={cols ? leaveGuide : closeGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg}
+            onWatch={(c) => { setGuideActive(false); if (!cols) setGuideCh(null); clearTimeout(timer.current); p.onOpen(c, shown); }}
+            onArchive={(c, prog) => { setGuideActive(false); if (!cols) setGuideCh(null); p.onArchive?.(c, prog, shown); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
-        {cols && (guideCh ?? preview) && !catsOpen ? (
-          <GuideSide channel={(guideCh ?? preview) as Channel} art={artSettings} onClose={leaveGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg}
-            onWatch={(c) => { setGuideActive(false); clearTimeout(timer.current); p.onOpen(c, shown); }}
-            onArchive={(c, prog) => { setGuideActive(false); p.onArchive?.(c, prog, shown); }}
-            onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
+        {sidePane ? (
+          <PreviewPane channel={p.paused ? null : preview} away={away} settings={p.settings}
+            number={preview ? numbers.get(preview.id) : undefined}
+            onBack={() => focusCurrentRow()}
+            onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={cols && guideActive ? lineProg : null}
+            onGuide={compact && preview ? () => { setGuideCh(preview); setGuideActive(true); } : undefined} />
         ) : null}
-        <PreviewPane channel={p.paused ? null : preview} away={away} settings={p.settings}
-          number={preview ? numbers.get(preview.id) : undefined}
-          onBack={() => focusCurrentRow()}
-          onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null} />
       </div>
 
+      {/* Compact: a tap outside the sheet closes it. */}
+      {compact ? <div class={`home-cats-scrim${catsOpen ? " open" : ""}`} onClick={closeCats} aria-hidden="true" /> : null}
       {/* Built once and only slid in and out (2.6.3): no long first frame on ◀, the list and the panel move as one. */}
       {(
-          <aside class={`home-cats${catsOpen ? " open" : ""}`} aria-hidden={!catsOpen} onKeyDown={onCatsKey as unknown as (e: Event) => void}
+          <aside class={`home-cats${catsOpen ? " open" : ""}`} aria-hidden={!catsOpen} onKeyDown={onCatsKey as unknown as (e: Event) => void} onKeyUp={onCatsKeyUp as unknown as (e: Event) => void}
             onFocusIn={onCatsFocus as unknown as (e: Event) => void} onFocusOut={() => setCatFocus(null)}>
-            <div class="home-cats-title">{t("homeCategories")}</div>
+            <div class="home-cats-title">
+              {t("homeCategories")}
+              {compact ? <button class="st-focusable home-cats-close" data-focus="cats-close" aria-label={t("sa_settings_close")} onClick={closeCats}><Icon name="close" size={24} /></button> : null}
+            </div>
             <div class="home-cats-list" ref={catList}>
               {catSearch ? (
                 <div class="home-cats-search">
@@ -538,15 +677,16 @@ export function LiveView(p: Props) {
               ) : null}
               {catShown.map((g) => {
                 const i = groupItems.indexOf(g);
-                const counting = countdown > 0 && catFocus === g.key;
                 return (
                   <Fragment key={g.key}>
                     {i === firstGroup && catQuery.trim() === "" ? <div class="home-cats-head" key="__groups__">{t("homeGroups").toUpperCase()}</div> : null}
                     <button class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
-                      aria-pressed={g.key === group} onClick={() => pickCategory(g.key)}>
+                      {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
+                      onContextMenu={compact && hasCatMenu(g.key) ? ((e: Event) => { e.preventDefault(); setCatLayer({ kind: "menu", name: g.key }); }) : undefined}
+                      aria-pressed={g.key === group} onClick={() => { if (holdSpent()) return; pickCategory(g.key); }}>
                       <GroupIcon id={g.key} size={28} />
                       <span class="home-cat-name">{g.label}</span>
-                      {counting ? <Countdown n={countdown} /> : <span class="home-cat-count">{g.count.toLocaleString(document.documentElement.lang || undefined)}</span>}
+                      <span class="home-cat-count">{g.count.toLocaleString(document.documentElement.lang || undefined)}</span>
                     </button>
                   </Fragment>
                 );
@@ -555,6 +695,35 @@ export function LiveView(p: Props) {
           </aside>
       )}
 
+      <Presence show={catLayer?.kind === "menu"}>
+        {(out) => (
+          <CategoryMenu name={catLayer?.name ?? ""} closing={out} onClose={() => closeCatLayer()}
+            onMove={() => setCatLayer({ kind: "move", name: catLayer?.name ?? "" })}
+            onHide={() => {
+              const n = catLayer?.name ?? "";
+              setCatLayer(null);
+              if (group === n) { memory.channel = null; setGroup(ALL); }
+              setCats(hideCategory(cats, n));
+              setTimeout(() => focusFirst(document, `g:${group === n ? ALL : group}`), 0);
+            }}
+            onRestore={() => setCatLayer({ kind: "restore", name: catLayer?.name ?? "" })} />
+        )}
+      </Presence>
+      <Presence show={catLayer?.kind === "restore"}>
+        {(out) => (
+          <RestoreConfirm name={catLayer?.name ?? ""} state={cats} closing={out}
+            onRestore={() => { setCats(restoreAll()); closeCatLayer(); }} onClose={() => setCatLayer({ kind: "menu", name: catLayer?.name ?? "" })} />
+        )}
+      </Presence>
+      <Presence show={catLayer?.kind === "move"}>
+        {(out) => {
+          const names = groupItems.filter((g) => !g.key.startsWith("~")).map((g) => g.key);
+          return (
+            <MoveOrder title={t("kp_move")} names={names} start={Math.max(0, names.indexOf(catLayer?.name ?? ""))} closing={out}
+              onCancel={() => closeCatLayer()} onSave={(order) => { setCats({ ...cats, order }); closeCatLayer(); }} />
+          );
+        }}
+      </Presence>
       <Presence show={menu === "sort"}>
         {(out) => (
           <Menu title={t("homeSortTitle")} subtitle={t("homeSortApplies")} width={560} onClose={closeMenu} closing={out} className="home-menu">

@@ -38,7 +38,7 @@ const ROW = 92;
 const LIST_H = Math.floor((972 - 36 - 31 - 14 - 24) / ROW) * ROW;
 const CAT_ROW = 56;
 const CATS_H = Math.floor((972 - 30 - 50) / CAT_ROW) * CAT_ROW;
-/** DwellTiming: a channel rests 1.5 s before 3-2-1, a category 7 s. */
+/** DwellTiming: a channel rests 1.5 s before 3-2-1. */
 const CHANNEL_QUIET_MS = 1500;
 const CATEGORY_FOLLOW_MS = 300;
 /** OK held this long on a channel opens its programme instead of tuning it. */
@@ -258,6 +258,7 @@ export function PlayerPanel(p: {
       const down = e.key === "ArrowDown" || e.keyCode === 40;
       const ok = e.key === "Enter" || e.keyCode === 13;
       const back = isBack(e);
+      if (back && e.repeat) return; // a held Back is counted by installDpad (about a second closes the app), not a new Back
       if (guideOpen.current) return; // the programme column takes its own keys
       const u = under.current;
       // The poster over the whole screen: nothing behind it moves; OK or Back closes it, back on the poster.
@@ -385,7 +386,7 @@ export function PlayerPanel(p: {
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
-                  key={`${p.kind}|${catKey}|${listActive}`} items={list} rowHeight={ROW} height={LIST_H} pageSize={9} autofocus={listActive}
+                  key={`${p.kind}|${catKey}|${listActive}`} items={list} rowHeight={ROW} height={LIST_H} paging={false} autofocus={listActive}
                   initialIndex={Math.max(0, focused ? list.findIndex((c) => c.id === focused.id) : start)}
                   idOf={(c) => `pc-${c.id}`}
                   renderRow={(c, i) => {
@@ -437,7 +438,7 @@ export function PlayerPanel(p: {
           <div class="tp-cats">
             <div class="tp-cats-title">{t("tbCategories")}</div>
             <VirtualList
-              key="cats" items={cats} rowHeight={CAT_ROW} height={CATS_H} pageSize={10} autofocus={!menuOpen}
+              key="cats" items={cats} rowHeight={CAT_ROW} height={CATS_H} autofocus={!menuOpen}
               initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
               idOf={(c) => `pg:${c.key}`}
               renderRow={(c) => (
@@ -445,7 +446,7 @@ export function PlayerPanel(p: {
                   onFocus={() => setCatFocus(c.key)} onClick={() => pickCat(c.key)}>
                   <Icon name="live_tv" size={28} />
                   <span class="st-sheet-item-text">{c.label}</span>
-                  {catDwell.n > 0 && catFocus === c.key ? <CountdownRing n={catDwell.n} totalMs={3000} startedAt={catDwell.startedAt} /> : <span class="st-count">{c.count}</span>}
+                  <span class="st-count">{c.count}</span>
                 </button>
               )}
             />

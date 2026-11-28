@@ -1,9 +1,11 @@
 import { Title } from "./ChannelRow";
 import { hasArchive } from "@skmate/core";
+import { LoadingState } from "./Spinner";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { memo } from "preact/compat";
 import { SearchIndex, type Channel, type Movie, type Show } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, Progress } from "@skmate/ui";
+import { focusFirst, Icon, isBack, logoGate, Progress } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import type { VodSource } from "../state/library";
@@ -137,19 +139,32 @@ export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props
   const movieIndex = useMemo(() => (library ? new SearchIndex(library.movies, (m) => m.name) : null), [library]);
   const showIndex = useMemo(() => (library ? new SearchIndex(library.shows, (s) => s.name) : null), [library]);
 
-  const results = useMemo(() => {
-    if (!searching) return { live: [] as Channel[], tv: [] as ProgrammeHit[], movies: [] as Movie[], series: [] as Show[] };
-    return {
-      live: channelIndex.search(q).map((r) => r.item),
-      tv: (() => {
-        const near = programmes.search(q, now);
-        const seen = new Set(near.map((h) => `${h.channel.id}|${h.programme.start}`));
-        return near.concat(stored.q === q ? stored.hits.filter((h) => !seen.has(`${h.channel.id}|${h.programme.start}`)) : []);
-      })(),
-      movies: movieIndex ? movieIndex.search(q, 200).map((r) => r.item) : [],
-      series: showIndex ? showIndex.search(q, 200).map((r) => r.item) : [],
-    };
+  // The answer is worked out in short slices after the spinner has been drawn (a TV needs seconds for one pass over thousands
+  // of names): the screen shows the spinner while it runs, then the whole result at once.
+  const [answer, setAnswer] = useState<{ q: string; res: typeof NONE } | null>(null);
+  useEffect(() => {
+    if (!searching) { setAnswer(null); return; }
+    let live = true;
+    const pause = () => new Promise<void>((r) => { setTimeout(r, 2); });
+    const stop = () => !live;
+    void (async () => {
+      await pause();
+      const live_ = await channelIndex.searchSliced(q, pause, { cancelled: stop });
+      if (!live_) return;
+      const movies = movieIndex ? await movieIndex.searchSliced(q, pause, { cancelled: stop, limit: 200 }) : [];
+      if (!movies) return;
+      const series = showIndex ? await showIndex.searchSliced(q, pause, { cancelled: stop, limit: 200 }) : [];
+      if (!series) return;
+      await pause();
+      const near = programmes.search(q, now);
+      const seen = new Set(near.map((h) => `${h.channel.id}|${h.programme.start}`));
+      const tv = near.concat(stored.q === q ? stored.hits.filter((h) => !seen.has(`${h.channel.id}|${h.programme.start}`)) : []);
+      if (live) setAnswer({ q, res: { live: live_.map((r) => r.item), tv, movies: movies.map((r) => r.item), series: series.map((r) => r.item) } });
+    })();
+    return () => { live = false; };
   }, [q, searching, channelIndex, programmes, movieIndex, showIndex, stored]);
+  const busy = searching && (answer === null || answer.q !== q);
+  const results = answer && answer.q === q ? answer.res : answer ? answer.res : NONE;
   const on = (k: Kind) => kinds.size === 0 || kinds.has(k);
   const shown = {
     live: on("live") ? results.live : [], tv: on("tv") ? results.tv : [],
@@ -185,6 +200,12 @@ export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props
 
   const filterEntry = () => `sr-k-${KINDS.find((k) => kinds.has(k)) ?? "live"}`;
   const remember = () => { const next = pushQuery(recent, q); setRecent(next); saveQueries(next); };
+  // The rows are drawn again only when their own entry changed: a step of the cursor must not redraw the whole page (the callbacks below keep one identity).
+  const goRef = useRef<(e: Entry) => void>(() => undefined);
+  const allRef = useRef<() => void>(() => undefined);
+  const openers = useRef(new WeakMap<Entry, () => void>());
+  const openerOf = (e: Entry) => { let fn = openers.current.get(e); if (!fn) { fn = () => goRef.current(e); openers.current.set(e, fn); } return fn; };
+  const onAll = useRef(() => allRef.current()).current;
   const goTo = (e: Entry) => {
     saved.lastKey = e.key;
     remember();
@@ -227,6 +248,12 @@ export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props
   };
   // ▲ out of the results: the first kind button that is on, not the one nearest the row.
   const onListKey = (e: KeyboardEvent) => {
+    logoGate.busy(); // the list is moving: no picture starts loading until it has stood still
+    // ▶ on a channel row reaches the schedule under the preview, as on Live TV (SearchScreen.kt:446): only when a next programme exists.
+    if ((e.key === "ArrowRight" || e.keyCode === 39) && active?.k === "ch" && (document.activeElement as HTMLElement | null)?.dataset.focus === `sr-${active.key}`) {
+      if (data.of(active.channel.id).some((x) => x.start > now)) { e.preventDefault(); e.stopPropagation(); focusFirst(document, "sr-sched-0"); }
+      return;
+    }
     if (!(e.key === "ArrowUp" || e.keyCode === 38)) return;
     const first = entries.find((x) => x.k !== "head");
     if (!first || (document.activeElement as HTMLElement | null)?.dataset.focus !== `sr-${first.key}`) return;
@@ -244,6 +271,8 @@ export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props
     return () => clearTimeout(id);
   }, [wantPreview?.id]);
 
+  goRef.current = goTo;
+  allRef.current = () => { setKinds(new Set<Kind>(["live"])); const c = shown.live[0]; if (c) setTimeout(() => focusFirst(document, `sr-c${c.id}`), 0); };
   const shownEntries = entries.slice(0, limit);
   const recentLogo = (term: string) => { const c = channelIndex.search(term, 1)[0]?.item; return c ? c.logo ?? data.logoOf(c.id) : undefined; };
 
@@ -254,8 +283,7 @@ export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props
       ) : <Caption />}
       <div class="sr-field">
         <SearchField id="sr-field" value={query} placeholder={t("gssFieldHint")} title={t("gssSearchTitle")} hint={t("gssFieldHint")}
-          onChange={setQuery} onDone={(v) => { setSettled(v); }} onKeyDown={onFieldKey}
-          note={(v) => (v.trim().length >= MIN_CHARS ? t("searchFound", { n: channelIndex.search(v.trim()).length + programmes.search(v.trim(), now).length }) : "")} />
+          onChange={setQuery} onDone={(v) => { setSettled(v); }} onKeyDown={onFieldKey} />
       </div>
 
       {!searching ? (
@@ -291,9 +319,11 @@ export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props
               );
             })}
           </div>
-          {total === 0 ? (
+          {busy || (total === 0 && vodBusy) ? (
+            <LoadingState title={t("gssSearching")} class="sr-loading" />
+          ) : total === 0 ? (
             vodBusy ? (
-              <div class="sr-busy"><div>{t("gssSearching")}</div><span class="sr-sweep"><i /></span></div>
+              <LoadingState title={t("gssSearching")} class="sr-loading" />
             ) : (
               <div class="sr-none">
                 <div class="sr-none-t">{t("gssNothingFound", { q })}</div>
@@ -313,12 +343,12 @@ export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props
             >
               {shownEntries.map((e, i) => (
                 <ResultRow key={e.key} entry={e} first={i === 0} now={now} data={data} numberOf={numberOf}
-                  onOpen={() => goTo(e)}
-                  onAll={() => { setKinds(new Set<Kind>(["live"])); const c = shown.live[0]; if (c) setTimeout(() => focusFirst(document, `sr-c${c.id}`), 0); }} />
+                  onOpen={openerOf(e)} onAll={onAll} />
               ))}
             </div>
           )}
-          {active ? <Panel entry={active} now={now} playing={playing} settings={settings} numberOf={numberOf} /> : null}
+          {active ? <Panel entry={active} now={now} playing={playing} settings={settings} numberOf={numberOf}
+            onOpen={() => goTo(active)} onBack={() => focusFirst(document, `sr-${active.key}`)} /> : null}
         </>
       )}
     </div>
@@ -344,11 +374,24 @@ function Caption() {
 
 function Plate({ src, icon }: { src?: string | undefined; icon: "live_tv" | "movies" | "series" }) {
   const [broken, setBroken] = useState(false);
-  return src && !broken ? <img src={src} alt="" decoding="async" onError={() => setBroken(true)} /> : <Icon name={icon} size={icon === "live_tv" ? 42 : 22} />;
+  // A picture starts loading only once the list has stood still (see logoGate); until then the plate's glyph holds the place.
+  const [armed, setArmed] = useState<string | null>(null);
+  useEffect(() => {
+    if (!src) return;
+    const cancel = logoGate.request(src, () => setArmed(src));
+    return () => { cancel(); logoGate.done(src, false); };
+  }, [src]);
+  const ready = !!src && (armed === src || logoGate.isSeen(src));
+  return src && ready && !broken
+    ? <img src={src} alt="" decoding="async" onLoad={() => logoGate.done(src, true)} onError={() => { logoGate.done(src, false); setBroken(true); }} />
+    : <Icon name={icon} size={icon === "live_tv" ? 42 : 22} />;
 }
 
 /** A result row (`SearchRow`): 84 high, the plate or poster, the title 21/700 and a 16 px line under it. */
-function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideData; numberOf: Map<string, number>; onOpen: () => void; onAll: () => void }) {
+/** No results yet: one object, so the lists below keep their identity between draws. */
+const NONE = { live: [] as Channel[], tv: [] as ProgrammeHit[], movies: [] as Movie[], series: [] as Show[] };
+
+const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideData; numberOf: Map<string, number>; onOpen: () => void; onAll: () => void }) {
   const e = p.entry;
   if (e.k === "head") return <div class={`sr-group${p.first ? " first" : ""}`}>{e.text}</div>;
   if (e.k === "all") {
@@ -384,10 +427,10 @@ function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideDa
       <span class="sr-row-b"><span class="sr-row-t">{title}</span><span class="sr-row-l">{line}</span></span>
     </button>
   );
-}
+});
 
 /** The right side: Live TV's preview pane for a channel (picture, what is on, how far), the poster panel for a film. */
-function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings?: Settings | undefined; numberOf: Map<string, number> }) {
+function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings?: Settings | undefined; numberOf: Map<string, number>; onOpen: () => void; onBack: () => void }) {
   const { data } = useContext(GuideContext);
   const e = p.entry;
   if (e.k === "ch" || e.k === "pr") {
@@ -415,6 +458,7 @@ function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings
             {pr.desc ? <div class="sr-info-s">{pr.desc}</div> : null}
           </div>
         ) : null}
+        {e.k === "ch" ? <Schedule channel={c} now={p.now} onOpen={p.onOpen} onBack={p.onBack} /> : null}
       </aside>
     );
   }
@@ -435,4 +479,30 @@ function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings
     );
   }
   return null;
+}
+
+/** Next and later under the preview (LiveStage.kt LiveStagePane): Left goes back to the row, Down stops on the last line; OK on one opens the channel (Search only shows, SearchScreen.kt onOpenProgramme). */
+function Schedule(p: { channel: Channel; now: number; onOpen: () => void; onBack: () => void }) {
+  const { data } = useContext(GuideContext);
+  const upcoming = useMemo(() => data.of(p.channel.id).filter((x) => x.start > p.now).sort((a, b) => a.start - b.start).slice(0, 14), [p.channel.id, data, Math.floor(p.now / 60_000)]);
+  if (upcoming.length === 0) return null;
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === "ArrowLeft" || e.keyCode === 37) { e.preventDefault(); e.stopPropagation(); p.onBack(); return; }
+    if (e.key === "ArrowRight" || e.keyCode === 39) { e.preventDefault(); e.stopPropagation(); return; }
+    const dir = e.key === "ArrowUp" || e.keyCode === 38 ? -1 : e.key === "ArrowDown" || e.keyCode === 40 ? 1 : 0;
+    if (dir === 0) return;
+    e.preventDefault(); e.stopPropagation();
+    const all = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>("[data-focus]"));
+    const at = all.indexOf(document.activeElement as HTMLElement);
+    all[Math.max(0, Math.min(all.length - 1, at + dir))]?.focus();
+  };
+  return (
+    <div class="hp-sched sr-sched" onKeyDown={onKey as unknown as (e: Event) => void}>
+      {upcoming.map((x, i) => (
+        <button key={x.start} class={"st-focusable hp-sched-item" + (i === 0 ? " next" : "")} data-focus={"sr-sched-" + i} onClick={p.onOpen}>
+          <b>{clock(x.start)}</b>{"  "}{x.title}
+        </button>
+      ))}
+    </div>
+  );
 }

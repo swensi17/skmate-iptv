@@ -1,19 +1,21 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { hashPin } from "@skmate/core";
-import { Button, Drawer, focusFirst, Icon, isBack, Option, Popup, Presence, Segmented, Stepper, Toggle, type IconName } from "@skmate/ui";
+import { Button, Drawer, focusFirst, Icon, isBack, Option, Popup, Presence, Segmented, Stepper, Toggle, isCompact, useLayout, type IconName } from "@skmate/ui";
 import { applyLanguage, t, type Key } from "../i18n";
 import { LANGUAGES, resolveLanguage } from "../i18n/languages";
 import logo from "../assets/skmate-logo.png";
 import { detectPlatform } from "../platform";
 import { parseBackup, restoreBackup } from "../state/backup";
 import { desktop, type CompanionPayload } from "../state/desktop";
-import { setKids, setPinHash, type ProfileBook } from "../state/scope";
+import { setAvatar, setKids, setPinHash, type ProfileBook } from "../state/scope";
+import { AVATAR_COUNT } from "../avatars";
+import { Avatar } from "./AvatarPicker";
 import { clampZoom, type Settings } from "../state/settings";
 import { stalkerSource, xtreamUrl } from "../state/playlists";
 import type { usePlaylists } from "../state/usePlaylists";
 import { LinkDialog } from "./LinkDialog";
-import { SourceForm } from "./SourceForm";
+import { AddSourceForm } from "./AddSource";
 import { Ticks } from "./Spinner";
 import { SyncDialog } from "./SyncDialog";
 import { TextEntry } from "./TextEntry";
@@ -36,14 +38,17 @@ export interface WizardResult {
   /** The new profile is a kids profile, and its PIN (4-6 digits) or null (Android ProfileStep). */
   kids: boolean;
   pin: string | null;
+  /** The picture of the new profile (Android ProfileStep avatar: 0..6). */
+  avatar?: number;
   settings: Partial<Settings>;
   /** The playlist step adds to the app's playlists itself; "none" is all that is left for the host. */
-  playlist: { kind: "url"; url: string } | { kind: "file"; name: string; text: string } | { kind: "demo" } | { kind: "none" };
+  playlist: { kind: "url"; url: string } | { kind: "file"; name: string; text: string } | { kind: "none" };
 }
 
 /** The kids mark and the PIN the wizard asked for, put on the profile the host has just created. */
 export function withWizardProfile(book: ProfileBook, r: WizardResult): ProfileBook {
   let b = book;
+  if (r.avatar !== undefined) b = setAvatar(b, b.activeId, r.avatar);
   if (r.kids) b = setKids(b, b.activeId, true);
   if (r.pin) b = setPinHash(b, b.activeId, hashPin(r.pin));
   return b;
@@ -114,12 +119,26 @@ interface Action { id: string; label: string; onClick: () => void; kind: "back" 
  * to the focused one (200 ms) and fades in and out with the row's focus; entering the row it is put straight under it.
  */
 function Buttons(p: { actions: Action[]; width?: number; trailing?: ComponentChildren }) {
-  const each = p.width ?? (p.actions.length === 1 ? 520 : 260);
+  const { compact } = useLayout(); // a tablet or phone: the buttons share the width by CSS, no sliding bar
+  const base = p.width ?? (p.actions.length === 1 ? 520 : 260);
+  // The buttons share one width, but it grows to the longest label (any language), so no text is clipped.
+  const [need, setNeed] = useState(0);
+  const sig = p.actions.map((a) => a.label + a.kind).join("|");
+  const each = Math.max(base, need);
   const [at, setAt] = useState(0);
   const [inRow, setInRow] = useState(false);
   const [slide, setSlide] = useState(false);
   const inside = useRef(false);
   const row = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    let w = 0;
+    const btns = row.current ? row.current.querySelectorAll<HTMLElement>(".sw-btn") : [];
+    btns.forEach((b) => {
+      const l = b.querySelector<HTMLElement>(".sw-btn-label");
+      if (l) w = Math.max(w, l.scrollWidth + b.querySelectorAll("svg").length * 38 + 64);
+    });
+    setNeed(Math.ceil(w));
+  }, [sig]);
   const onFocus = (i: number) => {
     setSlide(inside.current); // moving inside the row slides; coming in from above snaps
     inside.current = true;
@@ -134,11 +153,11 @@ function Buttons(p: { actions: Action[]; width?: number; trailing?: ComponentChi
   return (
     <div class="sw-buttons">
       <div class="sw-btn-row" ref={row}>
-        <span class={`sw-btn-bar${slide ? " slide" : ""}`} style={{ width: `${each}px`, opacity: inRow ? 1 : 0, transform: `translateX(${at * (each + 14)}px)` }} />
+        {compact ? null : <span class={`sw-btn-bar${slide ? " slide" : ""}`} style={{ width: `${each}px`, opacity: inRow ? 1 : 0, transform: `translateX(${at * (each + 14)}px)` }} />}
         {p.actions.map((a, i) => {
           const enabled = a.enabled !== false;
           return (
-            <button key={a.id} class={`sw-btn${a.kind === "primary" ? " primary" : ""}${enabled ? "" : " off"}`} style={{ width: `${each}px` }}
+            <button key={a.id} class={`sw-btn${a.kind === "primary" ? " primary" : ""}${enabled ? "" : " off"}`} style={compact ? undefined : { width: `${each}px` }}
               data-focus={enabled ? a.id : undefined} tabIndex={enabled ? 0 : -1} aria-disabled={!enabled || undefined}
               onFocus={() => onFocus(i)} onBlur={onBlur} onClick={() => { if (enabled) a.onClick(); }}>
               {a.kind === "back" ? <Icon name="back" size={26} /> : null}
@@ -150,6 +169,19 @@ function Buttons(p: { actions: Action[]; width?: number; trailing?: ComponentChi
       </div>
       {p.trailing}
     </div>
+  );
+}
+
+/** The pictures to choose from, six from the chosen one on (SetupWizard.kt AvatarStrip), the chosen ringed. */
+function AvatarStrip({ chosen, onPick }: { chosen: number; onPick?: (id: number) => void }) {
+  const shown = Array.from({ length: Math.min(6, AVATAR_COUNT) }, (_, i) => (chosen + i) % AVATAR_COUNT);
+  return (
+    <span class="sw-avatars">
+      {shown.map((id) => (
+        <span key={id} class={`sw-av${id === chosen ? " on" : ""}`} onClick={onPick ? (e) => { e.stopPropagation(); onPick(id); } : undefined}><Avatar id={id} initial="" /></span>
+      ))}
+      {AVATAR_COUNT > shown.length ? <span class="sw-av-more">+{AVATAR_COUNT - shown.length}</span> : null}
+    </span>
   );
 }
 
@@ -203,7 +235,7 @@ function Field(p: { id: string; label: string; value: string; placeholder: strin
       </button>
       <Presence show={open}>
         {(out) => (
-          <TextEntry title={p.label} hint={t("wizFieldHelp")} label={p.label} value={p.value} closing={out} type={p.secret ? "password" : "text"}
+          <TextEntry title={p.label} hint={isCompact() ? "" : t("wizFieldHelp")} /* the remote's hint is no use to a finger */ label={p.label} value={p.value} closing={out} type={p.secret ? "password" : "text"} inputMode={p.secret ? "numeric" : undefined}
             onDone={(v) => { setOpen(false); back(); p.onDone(v); }}
             onCancel={() => { setOpen(false); back(); }} />
         )}
@@ -250,6 +282,7 @@ function StepNumbers({ current }: { current: number }) {
  */
 export function Wizard(p: Props) {
   const pl = p.playlists;
+  const { compact } = useLayout();
   // Restoring a backup reads a file (a browser, the Windows app); a sync talks to another SkMate (the Windows app). A
   // TV's own browser can do neither, so there the setup choice would offer one card only and is left out.
   const canPickFile = detectPlatform() === "browser";
@@ -262,6 +295,8 @@ export function Wizard(p: Props) {
   const [name, setName] = useState(() => t("wizGuest"));
   const [nameTouched, setNameTouched] = useState(false);
   const [kids, setKidsOn] = useState(false);
+  // Android suggests one of the pictures at random; ◀ ▶ on its row go round them.
+  const [avatar, setAvatarId] = useState(() => Math.floor(Math.random() * AVATAR_COUNT));
   const [pin, setPin] = useState("");
   const [sample, setSample] = useState(true);
   const [lowZoomOk, setLowZoomOk] = useState(p.settings.uiScale < LOW_RAM_WARN);
@@ -296,7 +331,7 @@ export function Wizard(p: Props) {
   // The first control of each step takes the focus once it is on screen (Android rememberFirstFocus, 60 ms).
   const FIRST: Record<Page, string | undefined> = {
     welcome: "sw-next", display: "sw-zoom", choice: "sw-card-profile", profile: "sw-name", playlist: undefined, remote: undefined,
-    type: undefined, importing: "sw-next", failed: "sw-next", ready: "sw-next", restoreFailed: "sw-next",
+    type: "sw-type", importing: "sw-next", failed: "sw-next", ready: "sw-next", restoreFailed: "sw-next",
   };
   useEffect(() => {
     const id = setTimeout(() => {
@@ -336,6 +371,7 @@ export function Wizard(p: Props) {
       name: p.hasProfile ? null : name.trim() || t("wizGuest"),
       guest: false,
       kids: !p.hasProfile && kids,
+      ...(p.hasProfile ? {} : { avatar }),
       pin: !p.hasProfile && pin.length >= 4 ? pin : null,
       settings: { language: s.language, theme: s.theme, uiScale: s.uiScale },
       playlist: { kind: "none" },
@@ -525,6 +561,8 @@ export function Wizard(p: Props) {
     body = (
       <>
         <Field id="sw-name" label={t("wizName")} value={name} placeholder={t("wizNameHint")} onDone={(v) => { setName(v); setNameTouched(true); }} />
+        <Row id="sw-avatar" icon="person" title={t("kp_setup_avatar")} line={t("kp_setup_avatar_line")} end={<AvatarStrip chosen={avatar} onPick={setAvatarId} />}
+          onClick={() => setAvatarId((a) => (a + 1) % AVATAR_COUNT)} onStep={(d) => setAvatarId((a) => (a + d + AVATAR_COUNT) % AVATAR_COUNT)} />
         <Row id="sw-kids" icon="favorite" title={t("wizKids")} line={t("wizKidsLine")} end={<Toggle on={kids} />} onClick={() => setKidsOn((v) => !v)} />
         <Field id="sw-pin" label={t("wizPin")} value={pin} placeholder={t("wizPinHint")} secret onDone={(v) => setPin(v.replace(/\D/g, "").slice(0, 6))} />
       </>
@@ -608,9 +646,12 @@ export function Wizard(p: Props) {
         {page === "type" ? (
           // Type it here (Android AddSourceScreen in a StageFormPage): the path line, then the source form.
           <div class={`sw-col sw-form ${forward ? "fwd" : "bwd"}`} key={page}>
-            <div class="sw-path"><span class="sw-path-parent">{t("wizAddSource")}</span><span class="sw-path-sep">›</span><span>{t("wizTypeHere")}</span></div>
+            <div class="sw-path">
+              {/* A finger has no Back key: the arrow beside the path (a tablet's own Back button does the same). */}
+              {compact ? <button class="sw-path-back" data-focus="sw-back" aria-label={t("wizBack")} onClick={() => go("playlist")}><Icon name="back" size={26} /></button> : null}
+              <span class="sw-path-parent">{t("wizAddSource")}</span><span class="sw-path-sep">›</span><span>{t("wizTypeHere")}</span></div>
             <div class="sw-form-body">
-              <SourceForm idPrefix="sw" onSubmit={(link) => addLink(link, "type")} onFile={addFile} />
+              <AddSourceForm idPrefix="sw" onSubmit={(link) => addLink(link, "type")} onFile={addFile} />
             </div>
           </div>
         ) : (

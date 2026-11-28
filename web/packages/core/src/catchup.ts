@@ -255,7 +255,6 @@ export function forM3u(
   const end = endMs + shift;
   if (template !== undefined && kind === "append") return joinQuery(liveUrl, fromTemplate(template, start, end, nowMs, tz));
   if (template !== undefined) return fromTemplate(template, start, end, nowMs, tz);
-  if (kind === "shift" || kind === "timeshift" || kind === "default") return joinQuery(liveUrl, fromTemplate(SHIFT_TEMPLATE, start, end, nowMs));
   // "append" with no template: the common ?utc=&lutc= query, as "shift" (Kodi's convention).
   if (kind === "shift" || kind === "timeshift" || kind === "default" || kind === "append") return joinQuery(liveUrl, fromTemplate(SHIFT_TEMPLATE, start, end, nowMs));
   if (kind !== undefined && (kind.startsWith("flussonic") || kind === "fs")) return flussonic(liveUrl, start, end);

@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { focusFirst, Icon, Presence } from "@skmate/ui";
 import { t } from "../i18n";
-import { TextEntry } from "./TextEntry";
+import { moveFrom, TextEntry } from "./TextEntry";
 import "./screens.css";
 
 /**
@@ -19,6 +19,8 @@ export function EntryRow(p: {
   entryTitle?: string;
   entryHint?: string;
   secret?: boolean;
+  /** The soft keyboard on a tablet or phone: "url" for a link. */
+  inputMode?: "text" | "url" | "numeric";
   /** The panel starts empty (an "add" row), not with [value]. */
   fresh?: boolean;
   onDone: (value: string) => void;
@@ -37,7 +39,7 @@ export function EntryRow(p: {
       <Presence show={open}>
         {(out) => (
           <TextEntry title={p.entryTitle ?? p.title} hint={p.entryHint ?? ""} value={p.fresh ? "" : p.value} closing={out}
-            type={p.secret ? "password" : "text"}
+            type={p.secret ? "password" : "text"} inputMode={p.inputMode}
             onDone={(v) => { setOpen(false); back(); p.onDone(v); }}
             onCancel={() => { setOpen(false); back(); }} />
         )}
@@ -47,7 +49,8 @@ export function EntryRow(p: {
 }
 
 /** A TV is slow: the live count waits for a short pause in typing instead of searching on every key. */
-const COUNT_PAUSE_MS = 250;
+/** The count under the field is worked out only after this long without a key: a search over thousands of names takes a TV seconds, and while the word is still being typed it is wasted (Done searches at once). */
+const COUNT_PAUSE_MS = 10_000;
 
 /**
  * The search of a screen, the same everywhere (channels, sport, films, the Search screen): a box at the left of the
@@ -83,9 +86,11 @@ export function SearchEntry(p: {
     return () => clearTimeout(id);
   }, [open, draft]);
   const begin = () => { setDraft(p.value); setOpen(true); };
-  const done = (v: string) => {
+  const done = (v: string, how: "ok" | "back" | "up" | "down" = "ok") => {
     setOpen(false);
     p.onDone(v);
+    // Back, Up and Down end the typing and leave the cursor on the box (Android: pillFocus), Up / Down then go on from it.
+    if (how !== "ok") { back(p.id); if (how !== "back") moveFrom(p.id, how); return; }
     // Once the results are drawn: the first of them, or the box again when nothing was found.
     setTimeout(() => {
       const first = v.trim() !== "" && p.results ? document.querySelector<HTMLElement>(`${p.results} [data-focus]`) : null;
@@ -103,9 +108,9 @@ export function SearchEntry(p: {
       ) : null}
       <Presence show={open}>
         {(out) => (
-          <TextEntry title={p.entryTitle} hint={p.entryHint} value={p.value} closing={out}
+          <TextEntry plain title={p.entryTitle} hint={p.entryHint} value={p.value} closing={out}
             onInput={p.count ? setDraft : undefined} note={p.count ? note ?? "" : undefined}
-            onDone={done}
+            leave onDone={done}
             onCancel={() => { setOpen(false); back(p.id); }} />
         )}
       </Presence>

@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { Button, Icon, isBack, Popup } from "@skmate/ui";
 import { OverSheet } from "./SettingsKit";
+import { keepVisible } from "./keepVisible";
 import { t } from "../i18n";
+import "./textEntry.css";
 
 /**
  * Typing one value with a remote, the way the Android app asks for text (components/TextInputDialog.kt): a popup
  * (`StagePopup`, 820 wide) with the title and what to type, one field row (`StageFieldRow`: the pencil, an optional
  * [label], the text) and Cancel / Done at the bottom right. The field is focused at once, so the TV's keyboard opens
- * on it; the popup sits 40 px from the top edge (Android moves it there while the keyboard is up), so what is being
- * typed stays above the keys. OK in the field is Done, Back is Cancel. The rest of the app does not see these keys
- * while it is open, so Back never closes the settings behind it.
+ * on it; the popup is centered and sits 40 px from the top edge only while the keyboard is up (as on Android), so what is being
+ * typed stays above the keys. OK in the field is Done. Back ends the typing and keeps the text (Android: the field stops
+ * being edited, StageControls.kt:153-160); "Cancel" is the button that puts the old text back. In a search field (a
+ * [leave] handler is given) Up and Down also end the typing and move on (StageControls.kt:162-175). The rest of the app
+ * does not see these keys while it is open, so Back never closes the settings behind it.
  */
 export function TextEntry(p: {
   title: string;
@@ -18,8 +22,15 @@ export function TextEntry(p: {
   /** The field's own name above the text (Android: "Name"); without it the field shows the text alone. */
   label?: string;
   type?: "text" | "password";
-  onDone: (value: string) => void;
+  /** The soft keyboard to show on a tablet or phone ("url", "numeric"); a TV ignores it. */
+  inputMode?: "text" | "url" | "numeric" | "email";
+  /** [how]: "ok" the Done button / OK key; "back", "up" and "down" the keys that end typing and keep the text. */
+  onDone: (value: string, how?: "ok" | "back" | "up" | "down") => void;
   onCancel: () => void;
+  /** Without the Cancel / Done buttons: the TV keyboard's own Done (or Back) ends the typing. For a search box. */
+  plain?: boolean;
+  /** A search field: Up / Down end the typing (Done) and the focus goes on from the field in that direction. */
+  leave?: boolean;
   /** Leaving (see `Presence`): it no longer takes keys. */
   closing?: boolean;
   /** Every change while typing (a search counts what it would find); [note] is shown under the field. */
@@ -29,7 +40,17 @@ export function TextEntry(p: {
   const [value, setValue] = useState(p.value);
   const [typing, setTyping] = useState(true);
   const input = useRef<HTMLInputElement>(null);
-  const done = () => p.onDone(value.trim());
+  // Android moves the popup up only while the keyboard is visible (StagePopup.kt:92); the TV's keyboard shrinks the window.
+  const [keyboard, setKeyboard] = useState(false);
+  useEffect(() => {
+    const full = window.innerHeight;
+    const on = () => setKeyboard(window.innerHeight < full * 0.85);
+    window.addEventListener("resize", on);
+    return () => window.removeEventListener("resize", on);
+  }, []);
+  const done = (how: "ok" | "back" | "up" | "down" = "ok") => p.onDone(value.trim(), how);
+  const doneRef = useRef(done);
+  doneRef.current = done;
 
   useEffect(() => {
     const el = input.current;
@@ -40,25 +61,29 @@ export function TextEntry(p: {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (p.closing) return;
+      // The TV keyboard's own Done / Cancel keys (Tizen: 65376 / 65385) end the typing like OK / Back.
+      if (e.keyCode === 65376 || e.keyCode === 65385) { e.preventDefault(); e.stopImmediatePropagation(); doneRef.current(e.keyCode === 65376 ? "ok" : "back"); return; }
       const inField = document.activeElement instanceof HTMLInputElement;
-      if (isBack(e) && !(inField && e.key === "Backspace")) { e.preventDefault(); e.stopImmediatePropagation(); p.onCancel(); }
+      if (isBack(e) && !(inField && e.key === "Backspace")) { e.preventDefault(); e.stopImmediatePropagation(); doneRef.current("back"); }
     };
-    const onContext = (e: MouseEvent) => { e.preventDefault(); e.stopImmediatePropagation(); p.onCancel(); };
+    const onContext = (e: MouseEvent) => { e.preventDefault(); e.stopImmediatePropagation(); if (document.documentElement.getAttribute("data-input") !== "touch") p.onCancel(); }; // a long press is not a right click
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("contextmenu", onContext, true);
     return () => {
       document.removeEventListener("keydown", onKey, true);
       document.removeEventListener("contextmenu", onContext, true);
     };
-  }, [p.onCancel, p.closing]);
+  }, [p.closing]);
 
+  // A search box leaves at once when it is done (no fade): what is searched shows its own spinner behind it.
+  if (p.plain && p.closing) return null;
   return (
     <OverSheet app>
-      <Popup top width={820} title={p.title} body={p.hint || undefined} onClose={p.onCancel} closing={p.closing}
-        buttons={(
+      <Popup top={keyboard || !!p.plain} width={820} title={p.title} body={p.hint || undefined} onClose={p.onCancel} closing={p.closing}
+        buttons={p.plain ? undefined : (
           <>
-            <Button small id="entry-cancel" text={t("confirmCancel")} onClick={p.onCancel} />
-            <Button small id="entry-done" text={t("done")} onClick={done} />
+            <Button small className="entry-cancel" id="entry-cancel" text={t("confirmCancel")} onClick={p.onCancel} />
+            <Button small className="entry-done" id="entry-done" text={t("done")} onClick={done} />
           </>
         )}>
         {/* The row is drawn focused while its field holds the focus (Android: highlighted while editing). */}
@@ -68,10 +93,16 @@ export function TextEntry(p: {
             {p.label ? <span class="st-setting-title">{p.label}</span> : null}
             <input
               ref={input} class={`st-field-input${p.label ? "" : " solo"}`} data-focus="entry-field" value={value} placeholder={t("entTypeHere")}
-              type={p.type ?? "text"} autocomplete="off" spellcheck={false} autocapitalize="off"
-              onFocus={() => setTyping(true)} onBlur={() => setTyping(false)}
+              type={p.type ?? "text"} inputMode={p.inputMode} enterKeyHint="done" autocomplete={p.type === "password" ? "new-password" : "off"} autocorrect="off" spellcheck={false} autocapitalize="off"
+              onFocus={(e) => { setTyping(true); keepVisible(e); }} onBlur={() => setTyping(false)}
               onInput={(e) => { const v = (e.currentTarget as HTMLInputElement).value; setValue(v); p.onInput?.(v); }}
-              onKeyDown={(e) => { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); done(); } }}
+              onKeyDown={(e) => {
+                if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); done(); return; }
+                if (p.leave && (e.key === "ArrowUp" || e.keyCode === 38 || e.key === "ArrowDown" || e.keyCode === 40)) {
+                  e.preventDefault(); e.stopPropagation();
+                  done(e.key === "ArrowUp" || e.keyCode === 38 ? "up" : "down");
+                }
+              }}
             />
           </span>
         </label>
@@ -79,4 +110,18 @@ export function TextEntry(p: {
       </Popup>
     </OverSheet>
   );
+}
+
+/**
+ * After a search popup closed on Up or Down: the box has the focus again; the arrow is pressed on it, so the screen's own
+ * handlers send it on (Android: focusManager.moveFocus). Waits for the popup to be gone.
+ */
+export function moveFrom(id: string, dir: "up" | "down"): void {
+  setTimeout(() => {
+    const el = document.querySelector<HTMLElement>(`[data-focus="${id}"]`);
+    if (!el) return;
+    el.focus();
+    const key = dir === "up" ? "ArrowUp" : "ArrowDown";
+    el.dispatchEvent(new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true }));
+  }, 40);
 }

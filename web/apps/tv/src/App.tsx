@@ -1,8 +1,8 @@
 import { Ticks } from "./views/Spinner";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { archiveUrl, canRemind, clampTiles, nextEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, visibleTo, type Channel, type Reminder } from "@skmate/core";
+import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, visibleTo, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { Icon, installDpad, Presence, watchFrames, type IconName } from "@skmate/ui";
+import { Icon, installDpad, Presence, useLayout, watchFrames, type IconName } from "@skmate/ui";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
 import skLogo from "./assets/skmate-sk.png";
 import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, toggle } from "./state/favorites";
@@ -15,7 +15,8 @@ import { useUpdates } from "./state/useUpdates";
 import { useReminders } from "./state/useReminders";
 import { ProgrammeDialog, ReminderNote, ReminderPrompt } from "./views/Reminders";
 import { desktop, useFullScreen, useRecordingEnd } from "./state/desktop";
-import { addProfile, firstBook, loadBook, purgeProfile, removeProfile, renameProfile, saveBook, setKids, setPinHash, switchProfile, type ProfileBook } from "./state/scope";
+import { Avatar, AvatarPicker } from "./views/AvatarPicker";
+import { addProfile, firstBook, loadBook, purgeProfile, removeProfile, renameProfile, saveBook, setAvatar, setKids, setPinHash, switchProfile, type ProfileBook } from "./state/scope";
 import { usePlaylists } from "./state/usePlaylists";
 import { Confirm } from "./views/Confirm";
 import { PinDialog } from "./views/PinDialog";
@@ -63,6 +64,8 @@ const EXIT_BACK_MS = 2000;
 const UNLOCKED_KEY = "skmate.unlocked";
 /** The PIN that opens adult categories on a profile without one of its own (Android AdultLock.DEFAULT_PIN). */
 const ADULT_DEFAULT_PIN = "0000";
+/** Stands in for the channel list while it is still being read: the guide starts only on the whole list. */
+const NO_CHANNELS: Channel[] = [];
 
 export function App() {
   // settings functions (Android): «Прямой эфир открывается в виде» Телегид = Live TV is drawn as the guide
@@ -74,7 +77,7 @@ export function App() {
   // A film or an episode full screen, and the card it was opened from.
   const [vodPlay, setVodPlay] = useState<{
     key: string; title: string; subtitle?: string; url: string; headers?: Record<string, string>; startMs: number;
-    meta: Omit<Progress, "positionMs" | "durationMs" | "at">; next?: { label: string; play: () => void } | null;
+    meta: Omit<Progress, "positionMs" | "durationMs" | "at">; next?: { label: string; play: () => void } | null; prev?: { label: string; play: () => void } | null;
   } | null>(null);
   // The multiview: several live channels on one screen; the provider's connection limit comes with it.
   const [multiview, setMultiview] = useState<{ grid: Grid; limit: number } | null>(null);
@@ -109,6 +112,9 @@ export function App() {
     return !active?.pinHash || just;
   });
   const [picking, setPicking] = useState(false);
+  // The avatar picker: long OK on the menu's avatar (Android StageRail.kt onPickAvatar). `avatarHold` times that press.
+  const [pickingAvatar, setPickingAvatar] = useState(false);
+  const avatarHold = useRef<ReturnType<typeof setTimeout> | null>(null);
   // A programme still to come, picked in the guide or the search: watch its channel or set a reminder.
   const [upcoming, setUpcoming] = useState<{ channel: Channel; programme: Programme; list: readonly Channel[] } | null>(null);
   const [note, setNote] = useState<Reminder | null>(null);
@@ -123,7 +129,26 @@ export function App() {
   useEffect(() => { if (!backAt) return; const id = setTimeout(() => setBackAt(0), EXIT_BACK_MS); return () => clearTimeout(id); }, [backAt]);
   const [redo, setRedo] = useState(false);
   const [sheet, setSheet] = useState(false);
+  // Read by the menu's focus entry in the very event that closes the sheet, before the screen is drawn again.
+  const sheetRef = useRef(false);
+  sheetRef.current = sheet;
+  // The sheet closes the moment focus lands on the screen or the picture behind it (a dialog over it keeps it open).
+  useEffect(() => {
+    if (!sheet) return;
+    const away = (e: FocusEvent) => {
+      const el = e.target as HTMLElement | null;
+      if (!el || !el.dataset || !el.dataset.focus) return;
+      if (el.closest(".st-sheet-layer, [data-modal], .tb-rail")) return;
+      sheetRef.current = false;
+      setSheet(false);
+    };
+    document.addEventListener("focusin", away);
+    return () => document.removeEventListener("focusin", away);
+  }, [sheet]);
   const full = useFullScreen();
+  // Compact (tablet, phone): the menu is a bar that is always there, at the bottom in portrait and at the side in landscape.
+  const { compact, orient } = useLayout();
+  const bottomBar = compact && orient === "portrait";
   // Updates wait for the picture to end: nothing interrupts a channel.
   const update = useUpdates({ auto: settings.autoUpdate, onStart: settings.updateOnStart, every: settings.updateEvery, window: settings.updateWindow }, playing !== null);
   const [sheetPage, setSheetPage] = useState<Page | null>(null);
@@ -151,7 +176,7 @@ export function App() {
   // The reminder whose moment has come first; asked about only in the "ask" mode, and never over the lock screen.
   const firstDue = rem.due[0] ?? null;
   const prompt = unlocked && settings.reminderMode === "ask" ? firstDue : null;
-  const guide = useGuide(pl.channels, pl.active, pl.headerGuides, settings);
+  const guide = useGuide(pl.loaded ? pl.channels : NO_CHANNELS, pl.active, pl.headerGuides, settings);
   // The playlist was read again and changed (or "Update now"): the guide follows it (#668).
   useEffect(() => { if (pl.renewed > 0) void guide.sync(); }, [pl.renewed]);
   const guideValue = useMemo(() => ({ data: guide.data, now: guide.now }), [guide.data, guide.now]);
@@ -190,7 +215,7 @@ export function App() {
       // 2.5.9: ◀ on the settings sheet's own rows opens the menu too, the sheet staying where it is; a dialog or an
       // editor over the sheet keeps ◀ for itself.
       const sheetLayer = before.closest(".st-sheet-layer");
-      const onSheet = !!sheetLayer && !!before.closest(".st-sheet-body") && document.querySelectorAll("[data-modal]").length === 1;
+      const onSheet = !!sheetLayer && !!before.closest(".st-sheet-body") && (() => { const m = document.querySelectorAll("[data-modal]"); return m[m.length - 1] === sheetLayer; })();
       if (!onSheet && (!before.closest(".content") || document.querySelector("[data-modal]"))) return;
       sheetRow = onSheet ? before as HTMLElement : null;
       document.querySelector<HTMLElement>(".tb-rail [data-focus]")?.focus(); // the menu puts it on the open place
@@ -223,7 +248,7 @@ export function App() {
 
   // Back: dialog → closes, player → list, any section but the first → the first, in the first → leave the app to the TV.
   useEffect(() => installDpad(() => {
-    if (!unlocked) return true; // the lock screen stays until a PIN or another profile is chosen
+    if (!unlocked) return exitApp(); // the lock screen: Back leaves the app (Android ProfileGate has no Back handler)
     if (prompt) { rem.remove(prompt); return true; }
     if (upcoming) { setUpcoming(null); return true; }
     if (pinAsk) { setPinAsk(null); return true; }
@@ -232,6 +257,7 @@ export function App() {
     if (qr) { setQr(null); return true; }
     if (deletingProfile) { setDeletingProfile(null); return true; }
     if (picking) { setPicking(false); return true; }
+    if (pickingAvatar) { setPickingAvatar(false); setTimeout(() => document.querySelector<HTMLElement>('.tb-rail [data-focus="nav-profile"]')?.focus(), 0); return true; }
     if (multiview) return true; // the multiview takes Back itself
     if (details) { setDetails(null); return true; }
     if (sheet) { sheetBack(); return true; }
@@ -247,7 +273,7 @@ export function App() {
     if (Date.now() - backAt < EXIT_BACK_MS) return exitApp();
     setBackAt(Date.now());
     return true;
-  }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
+  }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
 
   const openHere = (c: Channel, list: readonly Channel[]) => setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) });
   // A note at the top that goes by itself: a recording saved, an external player that did not start.
@@ -338,10 +364,12 @@ export function App() {
   const playEpisode = (show: Show, episodes: Episode[], e: Episode, startMs: number) => {
     setDetails(null);
     const n = nextEpisode(episodes, e.id);
+    const pv = previousEpisode(episodes, e.id);
     setVodPlay({
       key: progressKey(playlistId, "series", e.id), title: show.name, subtitle: `${episodeLabel(e)}${e.title ? `  ${e.title}` : ""}`, url: e.url,
       headers: e.headers, startMs, meta: { kind: "series", itemId: show.id, name: show.name, poster: show.poster, item: show, episodeId: e.id, episodeLabel: episodeLabel(e) },
       next: n ? { label: `${episodeLabel(n)}${n.title ? `  ${n.title}` : ""}`, play: () => playEpisode(show, episodes, n, 0) } : null,
+      prev: pv ? { label: `${episodeLabel(pv)}${pv.title ? `  ${pv.title}` : ""}`, play: () => playEpisode(show, episodes, pv, 0) } : null,
     });
   };
   const recents = useMemo(() => recentChannels(channels, history), [channels, history]);
@@ -423,7 +451,6 @@ export function App() {
     }
     if (r.playlist.kind === "url") pl.add(r.playlist.url);
     else if (r.playlist.kind === "file") void pl.addFile(r.playlist.name, r.playlist.text);
-    else if (r.playlist.kind === "demo") pl.addDemo();
     setRedo(false);
   };
   const startBook = (name: string, guest: boolean) => { const b = firstBook(name, guest); saveBook(b); setBook(b); };
@@ -485,7 +512,7 @@ export function App() {
     setSection(view === "guide" ? "guide" : "live");
   };
   /** The menu's item of the place open now (or the gear while Settings is up): where focus lands on entering the menu. */
-  const railTarget = () => (sheet ? "nav-settings" : `nav-${NAV.some(([id]) => id === railSection) ? railSection : "live"}`);
+  const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${NAV.some(([id]) => id === railSection) ? railSection : "live"}`);
   const focusRail = () => { document.querySelector<HTMLElement>(`.tb-rail [data-focus="${railTarget()}"]`)?.focus(); };
   /** Closes the menu: focus back into the screen (the channels: the open categories, else the current row). */
   const closeMenuToContent = () => { backToContent(); setRailOpen(false); };
@@ -546,6 +573,27 @@ export function App() {
     );
   }
 
+  // The Settings sheet (Android: the side menu's gear): over the screens and over the live picture alike.
+  const settingsLayer = (
+    <Presence show={sheet} ms={300}>
+      {(out) => (
+        <SettingsSheet
+          show={!out} page={sheetPage} onPage={(pg) => { setSheetFrom("menu"); setSheetPage(pg); }} onClose={() => setSheet(false)} onBack={sheetBack}
+          settings={settings} onChange={setSettings} store={pl.store} status={pl.status}
+          onAddPlaylist={pl.add} onAddPlaylistFile={pl.addFile} onSelectPlaylist={pl.select} onRefreshPlaylist={pl.refresh} onEditPlaylist={pl.update} onAskDeletePlaylist={setDeleting}
+          onAskReset={() => setResetting(true)}
+          guide={{ data: guide.data, status: guide.status, outcomes: guide.outcomes, onRefresh: () => void guide.sync(), onClear: guide.clear }}
+          channelCount={pl.channels.length} active={pl.active} headerGuides={pl.headerGuides}
+          book={book ?? firstBook("", true)} onSwitchProfile={switchTo} onAddProfile={addOne}
+          onRenameProfile={(name) => { if (book) updateBook(renameProfile(book, book.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
+          onSetPin={askNewPin} onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock}
+          onQr={(name, address) => setQr({ name, address })}
+          update={update} onRedoWizard={() => { setSheet(false); setRedo(true); }} channels={channels}
+        />
+      )}
+    </Presence>
+  );
+
   if (multiview) {
     return (
       <UiContext.Provider value={ui}>
@@ -564,7 +612,7 @@ export function App() {
       <UiContext.Provider value={ui}>
         <VodPlayer
           key={vodPlay.url} title={vodPlay.title} subtitle={vodPlay.subtitle} url={vodPlay.url} headers={vodPlay.headers} startMs={vodPlay.startMs}
-          settings={settings} next={vodPlay.next}
+          settings={settings} next={vodPlay.next} prev={vodPlay.prev}
           // player functions (Android): zoom and audio/subtitle choice are remembered per film or whole series
           trackKey={`${playlistId}:${vodPlay.meta.kind}:${vodPlay.meta.itemId}`}
           onProgress={(positionMs, durationMs) => saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
@@ -590,10 +638,12 @@ export function App() {
         onGo={(to) => { setSection(to); exitPlayer(); }}
         settings={liveSettings} onChangeSettings={changeFromPlayer}
         suspended={prompt !== null || upcoming !== null}
+        settingsOpen={sheet} onOpenSettings={() => openSheet(null, "menu")}
         // player functions (Android): the playlist's own "Stop retrying after"
         playlistId={playlistId}
         playlistName={pl.store.list.length > 1 ? pl.active?.name : undefined}
       />
+      {settingsLayer}
       {programmeDialog}
       {prompt ? <ReminderPrompt reminder={prompt} now={Date.now()} onWatch={() => watchReminder(prompt)} onClose={() => rem.remove(prompt)} /> : null}
       {note ? <ReminderNote reminder={note} now={Date.now()} /> : null}
@@ -606,12 +656,12 @@ export function App() {
   return (
     <UiContext.Provider value={ui}>
     <GuideContext.Provider value={guideValue}>
-      <main class={`content${section === "live" ? " home-on" : ""}${railOpen ? " menu-pushed" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
+      <main class={`content${section === "live" ? " home-on" : ""}${railOpen ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
         {section === "live" ? (
           <LiveView
-            channels={channels} favorites={favorites} status={pl.status} settings={liveSettings}
+            channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings}
             onOpen={open} onFav={toggleFavorite}
-            onAddPlaylist={() => openSheet("playlists", "screen")} onDemo={pl.addDemo}
+            onAddPlaylist={() => openSheet("playlists", "screen")}
             greeting={greeting} playlistName={pl.active?.name ?? null} onPickPlaylist={() => setPicking(true)}
             recents={recents} paused={book === null || redo} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
             onGuideView={() => showLiveAs("guide")} onUpcoming={openUpcoming} onArchive={openArchive} entry={liveEntry}
@@ -640,12 +690,12 @@ export function App() {
       {/* After the page in the document, so a plain "first control" is never in the menu. The side menu (StageRail.kt, TV-box): out of sight until ◀ brings the focus to it; then an 84-wide strip at the
           left edge, the screen pushed right by its width. "sk" on top, the places in the middle, the profile at the bottom. */}
       <nav
-        class={`tb-rail${railOpen ? " open" : ""}`} data-collapsed={railOpen ? undefined : ""}
+        class={`tb-rail${railOpen ? " open" : ""}`} data-collapsed={railOpen || compact ? undefined : ""}
         onFocusIn={(e) => {
           setRailOpen(true);
-          // Every entry from the screen lands on the place open now, not on whatever icon lines up.
+          // Every entry from the screen lands on the place open now, not on whatever icon lines up (a finger's tap stays on what it hit).
           const from = (e as FocusEvent).relatedTarget as Node | null;
-          if (!from || !(e.currentTarget as HTMLElement).contains(from)) {
+          if ((!from || !(e.currentTarget as HTMLElement).contains(from)) && !(compact && document.documentElement.dataset.input === "touch")) {
             const target = (e.currentTarget as HTMLElement).querySelector<HTMLElement>(`[data-focus="${railTarget()}"]`);
             if (target && target !== e.target) target.focus();
           }
@@ -653,11 +703,14 @@ export function App() {
         onKeyDown={(e) => {
           const k = e.key;
           const code = e.keyCode;
-          // ▶ always leaves for the screen, back to where the viewer was; ◀ goes nowhere.
-          if (k === "ArrowRight" || code === 39) { e.preventDefault(); e.stopPropagation(); closeMenuToContent(); return; }
-          if (k === "ArrowLeft" || code === 37) { e.preventDefault(); e.stopPropagation(); return; }
+          const up = k === "ArrowUp" || code === 38, down = k === "ArrowDown" || code === 40;
+          const left = k === "ArrowLeft" || code === 37, right = k === "ArrowRight" || code === 39;
+          // ▶ always leaves for the screen, back to where the viewer was; ◀ goes nowhere. (The bottom bar of a tablet in
+          // portrait lies along the foot of the screen: ▲ leaves, ◀ ▶ walk the items.)
+          if (bottomBar ? up : right) { e.preventDefault(); e.stopPropagation(); closeMenuToContent(); return; }
+          if (bottomBar ? down : left) { e.preventDefault(); e.stopPropagation(); return; }
           // ▲/▼ walk the items in order and stop at the ends (never into the screen beside the menu).
-          const dir = k === "ArrowUp" || code === 38 ? -1 : k === "ArrowDown" || code === 40 ? 1 : 0;
+          const dir = bottomBar ? (left ? -1 : right ? 1 : 0) : up ? -1 : down ? 1 : 0;
           if (dir === 0) return;
           e.preventDefault(); e.stopPropagation();
           const all = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>("[data-focus]"));
@@ -666,49 +719,48 @@ export function App() {
         }}
         onFocusOut={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) setRailOpen(false); }}
       >
-        <img class="tb-rail-logo" src={skLogo} alt="" onClick={() => goTo("live")} />
+        {compact ? null : <img class="tb-rail-logo" src={skLogo} alt="" onClick={() => goTo("live")} />}
         <div class="tb-rail-mid">
           {NAV.map(([id, icon, label]) => (
             <button class={`st-focusable tb-rail-item${railSection === id && !sheet ? " active" : ""}`} key={id} data-focus={`nav-${id}`} aria-label={t(label)} aria-current={railSection === id && !sheet} onClick={() => goTo(id)}>
               <StageIcon name={icon} size={32} />
+              {compact ? <span class="tb-rail-label">{t(id === "guide" ? "navGuide" : label)}</span> : null}
             </button>
           ))}
           <button class={`st-focusable tb-rail-item${sheet ? " active" : ""}`} data-focus="nav-settings" aria-label={t("homeNavMore")} aria-current={sheet}
             onClick={() => { if (section === "live") liveEntry.current?.closeBeside(); openSheet(null, "menu"); }}>
             <StageIcon name="gear" size={32} />
+            {compact ? <span class="tb-rail-label">{t("homeNavMore")}</span> : null}
           </button>
-          {full ? (
+          {full && !compact ? (
             <button class="st-focusable tb-rail-item" data-focus="nav-full" aria-label={t(full.on ? "fullScreenExit" : "fullScreen")} onClick={full.toggle}>
               <Icon name={full.on ? "fullscreen_exit" : "fullscreen"} size={32} />
             </button>
           ) : null}
         </div>
-        {me ? (
-          <button class="tb-rail-avatar" data-focus="nav-profile" aria-label={me.guest ? t("guestName") : me.name} onClick={() => openSheet("profile", "menu")}>
-            <span>{((me.guest ? t("guestName") : me.name).trim().slice(0, 1) || "?").toUpperCase()}</span>
+        {me && !compact ? (
+          <button class={`tb-rail-avatar${me.avatar !== undefined && me.avatar >= 0 ? " pic" : ""}`} data-focus="nav-profile" aria-label={me.guest ? t("guestName") : me.name}
+            onClick={() => openSheet("profile", "menu")}
+            // OK short switches / opens the profile on the release, OK held (600 ms) opens the avatar picker (StageRail.kt onLongClick).
+            onKeyDown={(e) => {
+              if (e.key !== "Enter" && e.keyCode !== 13) return;
+              e.preventDefault();
+              if (e.repeat || avatarHold.current !== null) return;
+              avatarHold.current = setTimeout(() => { avatarHold.current = null; setPickingAvatar(true); }, 600);
+            }}
+            onKeyUp={(e) => {
+              if (e.key !== "Enter" && e.keyCode !== 13) return;
+              if (avatarHold.current !== null) { clearTimeout(avatarHold.current); avatarHold.current = null; openSheet("profile", "menu"); }
+            }}
+            onBlur={() => { if (avatarHold.current !== null) { clearTimeout(avatarHold.current); avatarHold.current = null; } }}>
+            <Avatar id={me.avatar} initial={((me.guest ? t("guestName") : me.name).trim().slice(0, 1) || "?").toUpperCase()} />
           </button>
         ) : null}
       </nav>
       {/* The clock, the date and the weather (StageStatus.kt): on every screen but Settings; the menu does not move it. */}
       {!sheet ? <HomeStatus look={settings} /> : null}
       {backAt ? <div class="toast home-exit-toast" role="status"><span>{t("homePressBackAgain")}</span></div> : null}
-      <Presence show={sheet} ms={300}>
-        {(out) => (
-          <SettingsSheet
-            show={!out} page={sheetPage} onPage={(pg) => { setSheetFrom("menu"); setSheetPage(pg); }} onClose={() => setSheet(false)} onBack={sheetBack}
-            settings={settings} onChange={setSettings} store={pl.store} status={pl.status}
-            onAddPlaylist={pl.add} onAddPlaylistFile={pl.addFile} onSelectPlaylist={pl.select} onRefreshPlaylist={pl.refresh} onEditPlaylist={pl.update} onAskDeletePlaylist={setDeleting}
-            onAskReset={() => setResetting(true)}
-            guide={{ data: guide.data, status: guide.status, outcomes: guide.outcomes, onRefresh: () => void guide.sync(), onClear: guide.clear }}
-            channelCount={pl.channels.length} active={pl.active} headerGuides={pl.headerGuides}
-            book={book ?? firstBook("", true)} onSwitchProfile={switchTo} onAddProfile={addOne}
-            onRenameProfile={(name) => { if (book) updateBook(renameProfile(book, book.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
-            onSetPin={askNewPin} onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock}
-            onQr={(name, address) => setQr({ name, address })}
-            update={update} onRedoWizard={() => { setSheet(false); setRedo(true); }} channels={channels}
-          />
-        )}
-      </Presence>
+      {settingsLayer}
       <Presence show={picking}>
         {(out) => (
           <PlaylistPicker store={pl.store} onSelect={pl.select} onClose={() => setPicking(false)} closing={out}
@@ -719,6 +771,17 @@ export function App() {
         <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} onInstall={update.install} onLater={update.later} />
       ) : null}
       {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
+      <Presence show={pickingAvatar && !!me}>
+        {(out) => (
+          <AvatarPicker selected={me?.avatar} initial={(((me?.guest ? t("guestName") : me?.name) ?? "").trim().slice(0, 1) || "?").toUpperCase()} closing={out}
+            onSelect={(id) => {
+              if (book && me) updateBook(setAvatar(book, me.id, id));
+              setPickingAvatar(false);
+              setTimeout(() => document.querySelector<HTMLElement>('.tb-rail [data-focus="nav-profile"]')?.focus(), 0);
+            }}
+            onClose={() => { setPickingAvatar(false); setTimeout(() => document.querySelector<HTMLElement>('.tb-rail [data-focus="nav-profile"]')?.focus(), 0); }} />
+        )}
+      </Presence>
       {doomedProfile ? (
         <Confirm
           title={t("profileDeleteTitle")} body={doomedProfile.name} confirm={t("playlistDelete")}
