@@ -148,6 +148,7 @@
 | Amazon Fire TV | Fire OS 6 及以上 | [同一 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | 三星智能电视 | Tizen 4.0 及以上 | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG 智能电视 | webOS 4.0 及以上 | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
+| 任何装有 Media Station X 的电视（测试版） | Tizen、webOS、Android TV、Apple TV、VIDAA 等 | 地址 `skmate.uz`，[设置说明](../msx/README.en.md) |
 
 三星和 LG 版本：[swensi17/skmate-tv](https://github.com/swensi17/skmate-tv)。动态：[频道 @skmates](https://t.me/skmates)，提问：[群组 @skmatetv](https://t.me/skmatetv)。
 

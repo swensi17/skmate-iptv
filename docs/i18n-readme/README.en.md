@@ -132,6 +132,7 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 
 **How is SkMate different from other IPTV players?** Free, no ads, open source. Runs on Android TV, Google TV and Fire TV.
 **Does it include channels?** No. It is only a player: you add your own M3U, Xtream Codes or Stalker source.
+**Can I use it without installing files?** Yes, through Media Station X (beta): in MSX open Settings, Start Parameter, Setup and enter `skmate.uz`. Details and video: [docs/msx](../msx/README.en.md).
 **How do I add a playlist without typing with the remote?** Scan the QR code on the TV with your phone; both must be on the same Wi-Fi.
 
 ## Screenshots
@@ -196,6 +197,8 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 | Amazon Fire TV | Fire OS 6+ | [the same APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 4.0+ | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG Smart TV | webOS 4.0+ | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
+| Any TV with Media Station X (beta) | Tizen, webOS, Android TV, Apple TV, VIDAA and more | address `skmate.uz`, [setup](../msx/README.en.md) |
+
 
 Samsung and LG builds: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). News: [@skmates channel](https://t.me/skmates), questions: [@skmatetv chat](https://t.me/skmatetv).
 
