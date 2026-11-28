@@ -2,23 +2,43 @@ import { m3uStart, m3uStep, type Channel } from "./parse";
 
 /** One time slice on a weak TV: what is left of a 16 ms frame goes to drawing and key presses. */
 export const SLICE_MS = 8;
+/** After a key press the reading of a list waits this long for the next one. */
+const QUIET_MS = 120;
 
 const now = (): number => (typeof performance !== "undefined" && performance.now ? performance.now() : Date.now());
 
 type Yielder = () => Promise<void>;
+
+let lastKey = -Infinity;
+let watching = false;
+/** One listener for every list that is read: the time of the last key press. */
+function watchKeys(): void {
+  if (watching || typeof document === "undefined" || typeof document.addEventListener !== "function") return;
+  watching = true;
+  try { document.addEventListener("keydown", () => { lastKey = now(); }, { capture: true, passive: true }); } catch { /* an engine without options */ }
+}
 
 /**
  * Gives the browser a turn: a MessageChannel message (no 4 ms floor like setTimeout, and drawing and input run between
  * messages), setTimeout where there is no MessageChannel. Chromium 63 has both.
  */
 export function makeYield(): Yielder {
-  if (typeof MessageChannel === "function") {
-    const ch = new MessageChannel();
-    const waiting: Array<() => void> = [];
-    ch.port1.onmessage = () => { const f = waiting.shift(); if (f) f(); };
-    return () => new Promise<void>((resolve) => { waiting.push(resolve); ch.port2.postMessage(0); });
-  }
-  return () => new Promise<void>((resolve) => { setTimeout(resolve, 0); });
+  // Reading a long list must not take the remote from the viewer: while keys are being pressed the work waits (QUIET_MS after
+  // the last key), and every third turn is a real timer, not a message (a chain of messages leaves the browser no time to draw).
+  watchKeys();
+  let turns = 0;
+  const sleep = (ms: number) => new Promise<void>((resolve) => { setTimeout(resolve, ms); });
+  const turn = (): Promise<void> => {
+    if (typeof MessageChannel !== "function") return sleep(0);
+    return new Promise<void>((resolve) => { waiting.push(resolve); channel.port2.postMessage(0); });
+  };
+  const waiting: Array<() => void> = [];
+  const channel = typeof MessageChannel === "function" ? new MessageChannel() : (null as unknown as MessageChannel);
+  if (channel) channel.port1.onmessage = () => { const f = waiting.shift(); if (f) f(); };
+  return async () => {
+    if (++turns % 3 === 0) await sleep(3); else await turn();
+    while (now() - lastKey < QUIET_MS) await sleep(QUIET_MS - (now() - lastKey) + 1);
+  };
 }
 
 export interface ChunkedOptions {

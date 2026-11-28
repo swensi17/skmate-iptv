@@ -5,6 +5,9 @@ import { createPager, getChNavConfig, pagingDirection } from "./chNav";
 import { flingStep } from "./touch";
 import { centerTop, clampIndex, revealTop, visibleWindow } from "./virtual";
 
+/** Two steps closer than this are a held key: the list does not slide between them, it follows at once. */
+const SNAP_MS = 170;
+
 export interface VirtualListProps<T> {
   items: readonly T[];
   rowHeight: number;
@@ -41,6 +44,10 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   const column = useRef(0);
   const topRef = useRef(top);
   topRef.current = top;
+  /** Steps that come faster than the slide takes (a held key) snap: a slide restarted every 45 ms makes the rows wobble. */
+  const lastStep = useRef(0);
+  const snap = useRef(false);
+  const stepped = () => { const t = Date.now(); snap.current = t - lastStep.current < SNAP_MS; lastStep.current = t; };
   const win = visibleWindow(top, p.height, p.rowHeight, p.items.length);
   const pager = useRef(createPager());
 
@@ -62,6 +69,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     const row = (e.target as HTMLElement).closest<HTMLElement>("[data-index]");
     if (!row) return;
     logoGate.busy();
+    if (heading.current === null) stepped(); // a focus the keys caused was counted with the key
     const index = Number(row.dataset.index);
     setTop((t) => revealTop(t, index, p.rowHeight, p.height, p.items.length, p.room));
   };
@@ -89,6 +97,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     const to = clampIndex(from, step, p.items.length);
     heading.current = to;
     logoGate.busy();
+    stepped();
     setWanted(to);
   };
   const onKeyUp = (e: KeyboardEvent) => {
@@ -174,7 +183,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   return (
     <div class="vlist" ref={box} style={{ height: `${p.height}px` }} onFocusIn={onFocusIn} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
       onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} onClickCapture={onClickCapture}>
-      <div class="vinner" style={{ transform: `translateY(${-top}px)` }}>{rows}</div>
+      <div class="vinner" style={{ transform: `translateY(${-top}px)`, ...(snap.current ? { transition: "none" } : {}) }}>{rows}</div>
     </div>
   );
 }

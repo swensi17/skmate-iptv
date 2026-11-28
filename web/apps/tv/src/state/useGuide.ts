@@ -1,5 +1,5 @@
 import { cacheGet } from "./fetchPlaylist";
-import { distinctGuides, parseM3U } from "@skmate/core";
+import { distinctGuides, parseM3UChunked } from "@skmate/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { resolveArchiveZone, setArchiveZone, type Channel } from "@skmate/core";
 import {
@@ -160,7 +160,11 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         if (gone) return;
         // A guide linked before 2.7.0 keeps its channels by their place in the list ("0", "1", …): turned into the
         // lasting ids through the copy of the very list it was linked for, so it shows at once, not after a download.
-        const m = read ? relinkLegacy(read, () => { const text = cacheGet(pid); return text ? parseM3U(text) : null; }) : null;
+        // The copy is read in short slices (a whole-list parse was 0.7 s of a frozen screen at the start, while the first channels are scrolled).
+        let list: Awaited<ReturnType<typeof parseM3UChunked>> = null;
+        if (read && read.links.some(([k]) => /^d+$/.test(k))) { const text = cacheGet(pid); list = text ? await parseM3UChunked(text, { cancelled: () => gone }) : null; }
+        if (gone) return;
+        const m = read ? relinkLegacy(read, () => list) : null;
         if (m) {
           await adopt(kv, pid, m);
           // The guide is in IndexedDB now: the old localStorage copy only costs a parse at every start.
