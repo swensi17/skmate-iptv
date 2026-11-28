@@ -289,3 +289,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .cw-btn:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-theme="light"] .cw-cell, :root[data-theme="light"] .cw-btn { background: rgba(18, 18, 18, .06); }
 :root[data-theme="light"] .cw-code { box-shadow: inset 0 0 0 2px rgba(18, 18, 18, .25); }
+/* The sheet's list of groups: a thin line between the items, the same as between channels (white 8 %, 20 in). */
+.st-line { position: relative; }
+.st-line + .st-line::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; height: 1px; background: rgba(255, 255, 255, .08); background: var(--st-divider); pointer-events: none; }
+.st-line:focus::before, .st-line:focus + .st-line::before { display: none; }

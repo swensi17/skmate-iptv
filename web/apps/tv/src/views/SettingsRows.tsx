@@ -236,7 +236,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     end: <Stepper value={t(FOCUS_WIDTHS[s.focusWidth] ?? FOCUS_WIDTHS[1]!)} onStep={(d) => set({ focusWidth: (((s.focusWidth + d) % 4 + 4) % 4) as Settings["focusWidth"] })} />,
     step: (d) => set({ focusWidth: (((s.focusWidth + d) % 4 + 4) % 4) as Settings["focusWidth"] }),
   });
-  add({ key: "tab_GLASS_EFFECT", icon: "SPARKLE", title: t("sa_settings_glass_bg_title"), line: `Stage · ${pct(s.glassOpacity)}` });
+  add({ key: "tab_GLASS_EFFECT", icon: "LAYERS", title: t("sa_settings_glass_bg_title"), line: `Stage · ${pct(s.glassOpacity)}` });
   // Logo size right in the list too: ◀ ▶ on the row, the channel list behind shows it at once.
   add({
     key: "logo_size", icon: "ZOOM", title: t("setLogoSize"), line: t("setLogoSizeHint"),
@@ -253,7 +253,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   });
   add({ key: "fonts", icon: "TEXT_SIZE", title: t("sa_settings_title_fonts"), line: `${fontName(s.fontFamily)} · ${pct(s.fontSize)}` });
   add({
-    key: "popup_size", icon: "ZOOM", title: t("sa_settings_popup_size"), line: t("sa_settings_line_popup_size"), end: <Stepper value={pct(s.popupSize)} onStep={(d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) })} />,
+    key: "popup_size", icon: "PIP", title: t("sa_settings_popup_size"), line: t("sa_settings_line_popup_size"), end: <Stepper value={pct(s.popupSize)} onStep={(d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) })} />,
     step: (d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) }),
     editor: () => <BigStepper value={pct(s.popupSize)} onDone={close} onStep={(d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) })} />,
   });

@@ -322,7 +322,6 @@ export function SettingsSheet(p: Props) {
   const list = (
     <>
       {GROUPS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
-      <div class="set-sep" />
       {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
       <Line id="sheet-switch" icon="PERSON" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
     </>
@@ -380,7 +379,7 @@ function PinMenu(p: { row: RowDef; pinned: string[]; inQuick: boolean; onChange:
   const at = p.pinned.indexOf(p.row.key);
   const items: Array<{ icon: string; text: Key; run: () => void }> = [
     {
-      icon: "SPARKLE", text: at >= 0 ? "sa_settings_row_menu_unpin" : "sa_settings_row_menu_pin",
+      icon: "STAR", text: at >= 0 ? "sa_settings_row_menu_unpin" : "sa_settings_row_menu_pin",
       run: () => {
         if (at < 0) { p.onChange([...p.pinned, p.row.key], p.row.key); return; }
         const rest = p.pinned.filter((k) => k !== p.row.key);

@@ -42,7 +42,7 @@ export function GlassPage({ s, set }: P) {
       { h: "sa_settings_bg_background", first: true },
       { id: "g-bg", icon: "PALETTE", title: t("sa_settings_bg_background"), line: t(bg[s.bgMode] ?? bg[0]!), onOk: () => set({ bgMode: (s.bgMode + 1) % 3 }), onStep: (d) => set({ bgMode: clamp(s.bgMode + d, 0, 2) }) },
       { id: "g-pic", icon: "FOLDER", title: t("sa_settings_bg_picture"), line: t("sa_settings_bg_none"), disabled: true },
-      { id: "g-look", icon: "SPARKLE", title: t("sa_settings_bg_look"), line: picture ? t(looks[s.bgLook] ?? looks[0]!) : t("sa_settings_bg_picture_only"), disabled: !picture,
+      { id: "g-look", icon: "IMAGE", title: t("sa_settings_bg_look"), line: picture ? t(looks[s.bgLook] ?? looks[0]!) : t("sa_settings_bg_picture_only"), disabled: !picture,
         onOk: () => set({ bgLook: (s.bgLook + 1) % 3 }), onStep: (d) => set({ bgLook: clamp(s.bgLook + d, 0, 2) }) },
       { id: "g-dim", icon: "LAYERS", title: t("sa_settings_bg_darken"), line: t("sa_settings_line_bg_darken"), end: <Stepper value={pct(s.bgDim)} />, onStep: (d) => set({ bgDim: clamp(s.bgDim + d * 5, 0, 90) }) },
       { id: "g-blur", icon: "LAYERS", title: t("sa_settings_bg_blur"), line: t("sa_settings_line_bg_blur"), end: <Stepper value={pct(s.bgBlur)} />, onStep: (d) => set({ bgBlur: clamp(s.bgBlur + d * 10, 0, 100) }) },

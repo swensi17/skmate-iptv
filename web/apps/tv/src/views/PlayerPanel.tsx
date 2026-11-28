@@ -11,7 +11,7 @@ import { capitalize } from "../text";
 import { ChannelLogo } from "./ChannelLogo";
 import { CountdownRing, useDwell, useTick } from "./PlayerChrome";
 import { useProgrammeArt, type ArtSettings, type ProgrammeArt } from "../state/tmdb";
-import { AroundPoster, PosterViewer } from "./ProgrammeArt";
+import { PosterViewer, ProgDetails } from "./ProgrammeArt";
 import { GuideSide } from "./GuideSide";
 import { NoGuide } from "./PreviewPane";
 import { daysText } from "./Left";
@@ -164,7 +164,7 @@ export function PlayerPanel(p: {
   const [cardProg, setCardProg] = useState<Programme | null>(null);
   guideOpen.current = guideCh !== null || colActive;
   // As on the channels screen: the list shrinks to its logos only while the focus is in the programme (with its days).
-  useFocusInside(colActive, ".tp-mid", () => setColActive(false));
+  useFocusInside(colActive, ".tp-mid, .tp-under", () => setColActive(false));
   const leaveCol = () => { setColActive(false); setTimeout(() => focusFirst(document, `pc-${focused?.id}`), 0); };
   const closeGuide = () => { const c = guideCh; setGuideCh(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
   const start = Math.max(0, list.findIndex((c) => c.id === p.playing.id));
@@ -258,6 +258,7 @@ export function PlayerPanel(p: {
       const down = e.key === "ArrowDown" || e.keyCode === 40;
       const ok = e.key === "Enter" || e.keyCode === 13;
       const back = isBack(e);
+      if ((document.activeElement as HTMLElement | null)?.closest?.(".card-stops")) return; // the card takes its own keys
       if (guideOpen.current) return; // the programme column takes its own keys
       const u = under.current;
       // The poster over the whole screen: nothing behind it moves; OK or Back closes it, back on the poster.
@@ -334,7 +335,11 @@ export function PlayerPanel(p: {
       if (back) { p.onDismiss(); return; }
       if (left) { if (history) p.onDismiss(); else { setCatFocus(catKey); setCatsOpen(true); } return; }
       // ▶ in the list: the channel's programme with the archive's days, as on the channels screen (#735).
-      if (right && !e.repeat && focused) { if (cols) setColActive(true); else setGuideCh(focused); }
+      if (right && !e.repeat && focused) {
+        // No programme for this channel: ▶ goes straight to the card beside, not into an empty column (Android 2.7.2).
+        if (data.of(focused.id).length === 0) { focusFirst(document, "tc-0"); return; }
+        if (cols) setColActive(true); else setGuideCh(focused);
+      }
     };
     const onKeyUp = (e: KeyboardEvent) => {
       const h = okHold.current;
@@ -355,6 +360,13 @@ export function PlayerPanel(p: {
     p.onGo(go);
   };
 
+  /** ◀ from the programme card: back to the programme's days when it is open, else to the channel's row. */
+  const leaveCard = () => {
+    const day = document.querySelector<HTMLElement>(".tp .gs-day.on") ?? document.querySelector<HTMLElement>(".tp .gs [data-focus]");
+    if (day && (guideCh || colActive)) { day.focus(); return; }
+    const row = focused ? document.querySelector<HTMLElement>(`[data-focus="pc-${focused.id}"]`) : null;
+    row?.focus();
+  };
   const underTop = dock.y + dock.h + 24;
   const underBox = { left: `${dock.x}px`, top: `${underTop}px`, width: `${dock.w}px` };
   const listIndex = (c: Channel) => list.findIndex((x) => x.id === c.id);
@@ -362,7 +374,7 @@ export function PlayerPanel(p: {
     <div class={`tp${p.closing ? " out" : ""}${cols ? " tp-cols" : " tp-home"}${!cols && guideCh ? " tp-home-guide" : ""}${cols && colActive ? " tp-guide-on" : ""}`} role="dialog" aria-label={title}>
       {guideCh ? (
         <div class="tp-guide">
-          <GuideSide channel={guideCh} art={p.art} active onClose={closeGuide} onLeave={closeGuide} onLine={setCardProg}
+          <GuideSide channel={guideCh} art={p.art} active onClose={closeGuide} onLeave={closeGuide} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
             onWatch={(c) => { setGuideCh(null); p.onPick(c, list); }}
             onArchive={(c, prog) => { setGuideCh(null); p.onArchive(c, prog, list); }} />
         </div>
@@ -418,13 +430,13 @@ export function PlayerPanel(p: {
           </div>
           {cols && head && !catsOpen && !menuOpen ? (
             <div class="tp-mid">
-              <GuideSide channel={head} art={p.art} compact active={colActive} onClose={leaveCol} onLeave={leaveCol} onLine={setCardProg}
+              <GuideSide channel={head} art={p.art} compact active={colActive} onClose={leaveCol} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
                 onWatch={(c) => { setColActive(false); p.onPick(c, list); }}
                 onArchive={(c, prog) => { setColActive(false); p.onArchive(c, prog, list); }} />
             </div>
           ) : null}
           <div class="tp-under" style={underBox}>
-            {(cols ? !catsOpen : true) && head ? <ProgCard channel={guideCh ?? head} prog={cardProg} now={now} art={p.art} /> : head ? (
+            {(cols ? !catsOpen : true) && head ? <ProgCard channel={guideCh ?? head} prog={cardProg} now={now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : head ? (
               <PanelGuide
                 channel={head} number={ui.numbers && listIndex(head) >= 0 ? listIndex(head) + 1 : null} now={now}
                 lines={lines} first={first} art={art} at={uAt} view={view} viewH={Math.max(UNDER_HEAD, 972 - underTop)}
@@ -462,7 +474,7 @@ export function PlayerPanel(p: {
  * Under the picture in three columns: the programme the remote is on in the column, else what is on the channel now:
  * its title (two lines), its time, how far it has got and what is left while it is on, its description.
  */
-function ProgCard({ channel, prog, now, art: artSettings }: { channel: Channel; prog: Programme | null; now: number; art: ArtSettings }) {
+function ProgCard({ channel, prog, now, art: artSettings, onLeave, onPoster }: { channel: Channel; prog: Programme | null; now: number; art: ArtSettings; onLeave?: () => void; onPoster?: (a: ProgrammeArt) => void }) {
   const { data } = useContext(GuideContext);
   const p = prog ?? data.nowNext(channel.id, now).now;
   const poster = useProgrammeArt(p?.title ?? null, artSettings);
@@ -484,7 +496,7 @@ function ProgCard({ channel, prog, now, art: artSettings }: { channel: Channel; 
         {on ? <span class="tp-card-bar"><i style={{ width: `${(done * 100).toFixed(1)}%` }} /></span> : null}
         {on ? <span>{t("tbMinutes", { n: Math.max(0, Math.round((p.stop - now) / 60_000)) })}</span> : null}
       </div>
-      {desc || poster ? <AroundPoster class="tp-card-around" text={desc ?? ""} posterUrl={poster?.posterUrl} width={130} /> : null}
+      {desc || poster ? <div class="tp-card-around"><ProgDetails prefix="tc" text={desc ?? ""} posterUrl={poster?.posterUrl} width={130} onLeave={onLeave} onPoster={poster && onPoster ? () => onPoster(poster) : undefined} /></div> : null}
     </div>
   );
 }
