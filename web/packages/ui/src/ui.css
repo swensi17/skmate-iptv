@@ -173,20 +173,19 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
 .st-popup-layer.top { align-items: flex-start; padding-top: 40px; }
 .st-popup {
   width: 880px; max-width: calc(100% - 80px); max-height: calc(100% - 80px); overflow-x: hidden; overflow-y: auto;
-  padding: 30px 12px 12px; border-radius: var(--st-r-popup); /* no buttons: the bottom as the sides */
+  padding: 30px; border-radius: var(--st-r-popup); /* the same on every side, rows or buttons last */
   background: var(--st-card-fill); color: var(--st-text); box-shadow: var(--st-card-shadow);
   font-family: var(--st-font); font-size: 19px; font-weight: 500; scrollbar-width: none;
 }
 .st-popup::-webkit-scrollbar { display: none; }
-.st-popup-head { padding: 0 18px; margin-bottom: 22px; }
+.st-popup-head { padding: 0; margin-bottom: 20px; }
+.st-popup > :last-child { margin-bottom: 0; }
 .st-popup-eyebrow { font-size: 15px; font-weight: 800; letter-spacing: 0.12em; color: var(--st-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-popup-title { font-size: 38px; font-weight: 800; letter-spacing: -0.5px; color: var(--st-text);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .st-popup-eyebrow + .st-popup-title { margin-top: 6px; }
 .st-popup-body { margin-top: 10px; font-size: 18px; font-weight: 400; line-height: 1.45; color: var(--st-muted); overflow-wrap: break-word; }
-/* Text in a popup starts on the title's line (30 from the card edge); rows, buttons and lists keep to the edges. */
-.st-popup > :not(button):not(.st-popup-head):not(.st-popup-buttons):not(.st-divider):not([class*="row"]):not([class*="list"]):not([class*="option"]):not([class*="field"]) { margin-left: 18px; margin-right: 18px; }
-.st-popup-buttons { display: flex; justify-content: flex-end; align-items: center; padding: 24px 18px 18px; }
+.st-popup-buttons { display: flex; justify-content: flex-end; align-items: center; padding: 24px 0 0; }
 .st-popup-buttons > * + * { margin-left: 14px; }
 .st-divider { height: 1px; margin: 18px 0; background: var(--st-divider); }
 
