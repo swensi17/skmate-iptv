@@ -513,15 +513,15 @@ export function LiveView(p: Props) {
             )}
           </div>
         </div>
-        {/* Three columns (#760): channels, the programme of the one under the cursor, the picture. Hidden while the
-            categories are open, so the sheet never covers it halfway. "Back" in it goes back to the channels. */}
+        {/* Three columns (#760): channels, the programme of the one under the cursor, the picture. Kept while the
+            categories are open: all three slide right together (Android). "Back" in it goes back to the channels. */}
         {!cols && guideCh ? (
           <GuideSide channel={guideCh} art={artSettings} onClose={closeGuide} onLeave={closeGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
             onWatch={(c) => { closeGuide(); clearTimeout(timer.current); p.onOpen(c, shown); }}
             onArchive={(c, prog) => { closeGuide(); p.onArchive?.(c, prog, shown); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
-        {cols && (guideCh ?? preview) && !catsOpen ? (
+        {cols && (guideCh ?? preview) ? (
           <GuideSide channel={(guideCh ?? preview) as Channel} art={artSettings} onClose={leaveGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
             onWatch={(c) => { setGuideActive(false); clearTimeout(timer.current); p.onOpen(c, shown); }}
             onArchive={(c, prog) => { setGuideActive(false); p.onArchive?.(c, prog, shown); }}
