@@ -48,6 +48,9 @@ const NO_TRACKS: Tracks = { audio: [], subs: [] };
 /** hls.js before the page's own decoder; off by default. `localStorage.setItem("skmate.hlsfirst", "0" | "1")` overrides it, to compare the two orders on a stream. */
 function hlsFirstHere(): boolean {
   try { const v = localStorage.getItem("skmate.hlsfirst"); if (v === "0") return false; if (v === "1") return true; } catch { /* no storage: the default */ }
+  // The Android app (Capacitor): the system WebView says it can play HLS itself, but its media player (a 2014 tablet's
+  // AwesomePlayer) does not open most live streams: a grey "play" picture and no sound. hls.js through MSE does.
+  if (typeof window !== "undefined" && (window as unknown as { Capacitor?: unknown }).Capacitor) return true;
   return false; // not measured to be faster yet (a provider that is slow to start hides the difference), so the TV order stays
 }
 
