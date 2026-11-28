@@ -484,3 +484,9 @@ button.card-stop:focus { background: rgba(255, 255, 255, .10); box-shadow: inset
 .st-menu { padding-bottom: 0; overflow: hidden; }
 .st-menu-list > .st-menu-item:last-child, .st-menu > .st-menu-item:last-child { border-radius: 0 0 var(--st-r-menu) var(--st-r-menu); }
 .st-menu-list > .st-menu-item:last-child::after, .st-menu > .st-menu-item:last-child::after { display: none; }
+
+/* The LIVE tag of what is on now, one look everywhere (Android LiveTag). No outline in the row's colour. */
+.live-tag { display: inline-flex; align-items: center; padding: 3px 10px; border-radius: 999px; background: #E5484D; color: #fff;
+  font-size: 15px; font-weight: 800; letter-spacing: 0.08em; line-height: 1.2; white-space: nowrap; box-shadow: none; }
+.live-tag > i { width: 7px; height: 7px; margin-right: 6px; border-radius: 50%; background: #fff; flex: none; }
+.live-tag.sm { font-size: 14px; }

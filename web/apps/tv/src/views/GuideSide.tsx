@@ -10,6 +10,7 @@ import { clock } from "../time";
 import { ChannelLogo } from "./ChannelLogo";
 import { daysText, timeLeftText } from "./Left";
 import { PosterViewer } from "./ProgrammeArt";
+import { LiveTag } from "./LiveTag";
 import { Marquee } from "./ChannelRow";
 
 const DAY = 86_400_000;
@@ -190,7 +191,7 @@ export function GuideSide(p: {
                 <button key={l.p.start} tabIndex={-1} data-focus={`gs-${i}`}
                   class={`st-row gs-line${live ? " gs-onair" : ""}${gone ? " gs-gone" : ""}${i === 0 ? " st-row-first" : ""}`}
                   onFocus={() => { if (at !== i) { setAt(i); setOnHead(false); } }} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) play(l); }}>
-                  <span class="gs-at">{clock(l.p.start)}{live ? <span class="gs-live">LIVE</span> : null}</span>
+                  <span class="gs-at">{clock(l.p.start)}{live ? <LiveTag small /> : null}</span>
                   <span class="gs-main">
                     <Marquee class="gs-t" text={l.p.title} on={p.active && !onHead && i === at} />
                     {live ? <span class="gs-left">{timeLeftText(l.p.stop, now)}</span> : null}
