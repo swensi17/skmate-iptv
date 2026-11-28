@@ -4,6 +4,7 @@ import {
   BASE_AHEAD_MS, clearStoredGuide, DAY_MS, GuideCache, GuideData, guidesForPlaylist, GuideWriter, MEMORY_PAST_MS, MemoryKv,
   openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
 } from "@skmate/epg";
+import { isCompact } from "@skmate/ui";
 import { t } from "../i18n";
 import { guideOpener } from "./guideTransport";
 import { scoped } from "./scope";
@@ -27,6 +28,8 @@ const MEMORY_DAYS = 2;
 const NEAR_EVERY_MS = 15 * MINUTE;
 /** While a first guide arrives, how often what is written so far is shown (Android LiveViewModel GUIDE_PROGRESS_MS). */
 const GUIDE_PROGRESS_MS = 8_000;
+/** Compact layout: the guide refresh starts this long after the stored guide is read. */
+const COMPACT_SYNC_DELAY_MS = 15_000;
 
 /** IndexedDB, opened once for the app; the in-memory stand-in where there is none. */
 let kvOnce: Promise<GuideKv> | null = null;
@@ -288,7 +291,12 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     const stale = data.linked === 0 || (persistent && m === null)
       || Date.now() - data.updatedAt > settings.epgEvery * 3_600_000
       || (m !== null && m.days < settings.guideDays && persistent);
-    if (stale) void sync();
+    if (!stale) return;
+    if (!isCompact()) { void sync(); return; }
+    // A phone or tablet: the first seconds belong to the screen and the finger; the download and the matching of a big
+    // guide (a minute of the page's thread on a 2014 tablet) wait for them.
+    const id = setTimeout(() => void sync(), COMPACT_SYNC_DELAY_MS);
+    return () => clearTimeout(id);
   }, [restored, active?.id, channels.length, sources.length, settings.guideDays]);
 
   const clear = useCallback(() => {

@@ -35,7 +35,14 @@ export function isAdultCategory(name: string | null | undefined): boolean {
 
 /** The channels a profile sees: a kids profile none of an adult category. */
 export function visibleTo<T extends { group: string }>(channels: readonly T[], kids: boolean): readonly T[] {
-  return kids ? channels.filter((c) => !isAdultCategory(c.group)) : channels;
+  if (!kids) return channels;
+  // A playlist of thousands of channels has a few dozen categories: each name is judged once, not once per channel.
+  const verdict = new Map<string, boolean>();
+  return channels.filter((c) => {
+    let adult = verdict.get(c.group);
+    if (adult === undefined) { adult = isAdultCategory(c.group); verdict.set(c.group, adult); }
+    return !adult;
+  });
 }
 
 // SHA-256, small and synchronous: crypto.subtle exists only in secure contexts, which a TV app may not be.

@@ -62,3 +62,14 @@ describe("PIN", () => {
     expect(["123", "1234567", "12a4", ""].map(validPin)).toEqual([false, false, false, false]);
   });
 });
+
+describe("visibleTo on a long list", () => {
+  it("keeps the same channels as judging each one, with a verdict per category", () => {
+    const groups = ["News", "Adult 18+", "Кино", "XXX", "Спорт"];
+    const channels = Array.from({ length: 2000 }, (_, i) => ({ id: String(i), group: groups[i % groups.length] as string }));
+    const expected = channels.filter((c) => !isAdultCategory(c.group));
+    expect(visibleTo(channels, true)).toEqual(expected);
+    expect(visibleTo(channels, false)).toBe(channels);
+    expect(expected.length).toBeLessThan(channels.length);
+  });
+});

@@ -6,6 +6,20 @@
 
 /** Work done before the thread is given back: short enough that a key press waits at most this long. */
 const SLICE_MS = 8;
+/** The same on a touch device (the compact layout): a finger's frame is 16 ms and its CPU is slow, so slices are shorter... */
+const LEAN_SLICE_MS = 4;
+/** ...and after each slice the thread rests this many times as long, so background work takes at most a third of it. */
+const LEAN_REST = 2;
+const LEAN_REST_MAX_MS = 40;
+/** A finger's tap starts a screen change that takes a second on the tablet (a player, a preview): guide work waits that long. */
+const LEAN_QUIET_MS = 1200;
+
+/** The Android app's phones and tablets (data-layout set by installLayout); a TV keeps the original pace. */
+function lean(): boolean {
+  return typeof document !== "undefined" && document.documentElement?.getAttribute("data-layout") === "compact";
+}
+const sliceMs = (): number => (lean() ? LEAN_SLICE_MS : SLICE_MS);
+const quietMs = (): number => (lean() ? LEAN_QUIET_MS : QUIET_MS);
 /** After a key press, background work waits this long for the next one before it goes on. */
 const QUIET_MS = 200;
 
@@ -16,7 +30,7 @@ let sliceStart = clock();
 
 if (typeof document !== "undefined" && typeof document.addEventListener === "function") {
   const touch = () => { lastInput = clock(); };
-  for (const type of ["keydown", "keyup", "wheel", "pointerdown"]) {
+  for (const type of ["keydown", "keyup", "wheel", "pointerdown", "touchstart", "touchmove"]) {
     try { document.addEventListener(type, touch, { capture: true, passive: true }); } catch { /* an engine without options */ }
   }
 }
@@ -37,14 +51,16 @@ const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve,
 
 /** Gives the thread back now (a key press, a frame), and waits while the remote is in use. */
 export async function yieldNow(): Promise<void> {
+  const worked = clock() - sliceStart;
   await new Promise<void>((resolve) => post(resolve));
-  while (clock() - lastInput < QUIET_MS) await sleep(QUIET_MS - (clock() - lastInput) + 1);
+  if (worked > 1 && lean()) await sleep(Math.min(worked * LEAN_REST, LEAN_REST_MAX_MS));
+  while (clock() - lastInput < quietMs()) await sleep(quietMs() - (clock() - lastInput) + 1);
   sliceStart = clock();
 }
 
 /** Gives the thread back when the current slice of work has run long enough; otherwise goes straight on. */
 export function breathe(): Promise<void> | void {
-  if (clock() - sliceStart < SLICE_MS && clock() - lastInput >= QUIET_MS) return undefined;
+  if (clock() - sliceStart < sliceMs() && clock() - lastInput >= quietMs()) return undefined;
   return yieldNow();
 }
 

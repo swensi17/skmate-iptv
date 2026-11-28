@@ -31,12 +31,20 @@ export interface EngineOptions {
    * A TV's own decoder is the lightest and knows its codecs, so there native stays first.
    */
   hlsFirst?: boolean;
+  /** A weak device (the tablet): small hls.js buffers (see HlsOptions.lean). */
+  lean?: boolean;
+  /** hls.worker.js's address: with [lean], hls.js demuxes in a Web Worker instead of on the page's thread. */
+  workerUrl?: string;
+  /** Capacitor: a loader that fixes the bridge's addresses (see HlsOptions.direct). */
+  direct?: boolean;
+  /** Also load by the WebView's own fetch first (off: slower on the tablet, see HlsOptions.tryDirect). */
+  tryDirect?: boolean;
 }
 
 /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
 export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
   const native = new NativeEngine();
-  const hls = new HlsJsEngine({ bufferSeconds: options.bufferSeconds, liveBehindSeconds: options.liveBehindSeconds, maxHeight: options.maxHeight });
+  const hls = new HlsJsEngine({ bufferSeconds: options.bufferSeconds, liveBehindSeconds: options.liveBehindSeconds, maxHeight: options.maxHeight, lean: options.lean, workerUrl: options.workerUrl, direct: options.direct, tryDirect: options.tryDirect });
   if (options.liveBehindSeconds) return [hls];
   // A capped picture is only possible on hls.js: it goes first, the TV's own decoder takes what hls.js cannot open.
   if (options.maxHeight && (options.preference ?? "auto") === "auto") return [hls, native, new MpegTsEngine()];

@@ -95,9 +95,10 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
 
   // A finger drags the list and lets it glide on (touch-action: pan-x in ui.css leaves vertical moves to us). Only `top`
   // changes, so the rows just slide; the click that ends a drag is swallowed so a scroll does not open a channel.
-  const drag = useRef({ on: false, moved: false, y: 0, startY: 0, t: 0, v: 0, frame: 0, quiet: 0 });
+  const drag = useRef({ on: false, moved: false, y: 0, startY: 0, t: 0, v: 0, frame: 0, quiet: 0, paint: 0 });
   const maxTop = () => Math.max(0, p.items.length * p.rowHeight - p.height);
-  const stopFling = () => { if (drag.current.frame) { cancelAnimationFrame(drag.current.frame); drag.current.frame = 0; box.current?.classList.remove("drag"); } };
+  const stopFling = () => { if (drag.current.paint) { cancelAnimationFrame(drag.current.paint); drag.current.paint = 0; setTop(topRef.current); }
+    if (drag.current.frame) { cancelAnimationFrame(drag.current.frame); drag.current.frame = 0; box.current?.classList.remove("drag"); } };
   const onTouchStart = (e: TouchEvent) => {
     stopFling();
     const d = drag.current, y = e.touches[0]?.clientY ?? 0;
@@ -117,7 +118,9 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     d.v = d.v * 0.6 + (dy / dt) * 0.4; // px/ms, smoothed
     d.y = y; d.t = now;
     const next = Math.max(0, Math.min(topRef.current + dy, maxTop()));
-    topRef.current = next; setTop(next);
+    topRef.current = next;
+    // A touch screen reports moves faster than it draws (120 Hz on a phone): one redraw per frame, at the latest position.
+    if (!d.paint) d.paint = requestAnimationFrame(() => { d.paint = 0; setTop(topRef.current); });
   };
   const onTouchEnd = () => {
     const d = drag.current;
@@ -141,6 +144,30 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     if (Date.now() < drag.current.quiet) { e.preventDefault(); e.stopPropagation(); }
   };
   useEffect(() => stopFling, []);
+  // The touch handlers are passive listeners (they never cancel a gesture): the compositor need not wait for the page's
+  // thread before it moves on. They are attached by hand because Preact's onTouch* props are not passive. The closures of the
+  // latest render are called through [touch].
+  const touch = useRef({ start: onTouchStart, move: onTouchMove, end: onTouchEnd });
+  touch.current = { start: onTouchStart, move: onTouchMove, end: onTouchEnd };
+  useEffect(() => {
+    const el = box.current;
+    if (!el) return;
+    const start = (e: TouchEvent) => touch.current.start(e);
+    const move = (e: TouchEvent) => touch.current.move(e);
+    const end = () => touch.current.end();
+    const opts: AddEventListenerOptions = { passive: true };
+    let passive = true;
+    try { el.addEventListener("touchstart", start, opts); } catch { passive = false; }
+    const flag = passive ? opts : false;
+    if (!passive) el.addEventListener("touchstart", start);
+    el.addEventListener("touchmove", move, flag);
+    el.addEventListener("touchend", end, flag);
+    el.addEventListener("touchcancel", end, flag);
+    return () => {
+      el.removeEventListener("touchstart", start); el.removeEventListener("touchmove", move);
+      el.removeEventListener("touchend", end); el.removeEventListener("touchcancel", end);
+    };
+  }, []);
 
   const rows: ComponentChildren[] = [];
   for (let i = win.first; i <= win.last; i++) {
@@ -154,7 +181,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
 
   return (
     <div class="vlist" ref={box} style={{ height: `${p.height}px` }} onFocusIn={onFocusIn} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
-      onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} onClickCapture={onClickCapture}>
+      onClickCapture={onClickCapture}>
       <div class="vinner">{rows}</div>
     </div>
   );

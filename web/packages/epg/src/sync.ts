@@ -52,7 +52,7 @@ export interface GuideSink {
 }
 
 const MATCH_CHUNK = 120;
-const FEED_SLICE = 48 * 1024;
+const FEED_SLICE = 12 * 1024;
 
 /**
  * Fills the guide for [channels] from [sources] in order, as the Android app does: a source links the channels

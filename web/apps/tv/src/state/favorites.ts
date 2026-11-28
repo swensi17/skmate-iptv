@@ -26,7 +26,7 @@ export const isFavorite = (favs: ReadonlySet<string>, c: Channel): boolean => fa
 const hostOf = (url: string): string => { try { return new URL(url).host; } catch { return ""; } };
 
 export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly Channel[]): Set<string> | null {
-  if (channels.length === 0) return null;
+  if (channels.length === 0 || favs.size === 0) return null;
   const keys = new Set(channels.map(favKey));
   const byName = new Map<string, Channel[]>();
   const byTvg = new Map<string, Channel>();

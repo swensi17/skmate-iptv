@@ -17,7 +17,7 @@ import { ChannelSearch } from "../state/channelSearch";
 import { interestRank } from "../state/interests";
 import { GuideContext } from "../state/GuideContext";
 import { GroupIcon, StageIcon } from "./GroupIcon";
-import { ChannelRow } from "./ChannelRow";
+import { LiveRow } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
 import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
@@ -39,6 +39,8 @@ const ARCHIVE = "~archive";
 const ROW_PITCH = 100;
 /** Compact: one row's pitch (a finger needs 48 and more; the logo and two lines fit in 64). */
 const ROW_C = 64;
+/** A provider group has the menu; Favourites, All, Recent and Archive have none (LiveScreen.kt onCategoryLongSelect). */
+const hasCatMenu = (k: string | null): k is string => k !== null && k.charAt(0) !== "~";
 /** Compact: the preview and the programme go beside the list from this width (a 7" tablet in landscape is 960). */
 const WIDE_MIN = 900;
 /** The list runs from 186 (toolbar 118 + 48 + 20) to the bottom of the stage. */
@@ -239,8 +241,10 @@ export function LiveView(p: Props) {
   const archive = useMemo(() => p.channels.filter((c) => (c.catchupDays ?? 0) > 0), [p.channels]);
   const base = group === FAV ? favs : group === RECENT ? p.recents : group === ARCHIVE ? archive : group === ALL ? p.channels : groups.find((g) => g.name === group)?.channels ?? [];
   const guide = useContext(GuideContext);
-  const index = useMemo(() => new ChannelSearch(base, guide.data, guide.now), [base, guide.data, Math.floor(guide.now / 60_000)]);
-  const found = useMemo(() => (settled.trim() === "" ? base : index.search(settled)), [base, index, settled]);
+  // The search index normalises every name and programme: built only while a query is typed, never for plain browsing.
+  const searching = settled.trim() !== "" || query.trim() !== "";
+  const index = useMemo(() => (searching ? new ChannelSearch(base, guide.data, guide.now) : null), [searching, base, guide.data, Math.floor(guide.now / 60_000)]);
+  const found = useMemo(() => (settled.trim() === "" || !index ? base : index.search(settled)), [base, index, settled]);
   const shown = useMemo(() => {
     if (sort === "provider" || sort === "number" || settled.trim() !== "") return found;
     if (sort === "recent") {
@@ -270,6 +274,41 @@ export function LiveView(p: Props) {
     const q = catQuery.trim().toLowerCase();
     return q === "" ? groupItems : groupItems.filter((g) => g.label.toLowerCase().indexOf(q) >= 0);
   }, [groupItems, catQuery]);
+
+  // The category chips and the category sheet are the heaviest part of this screen (a hundred buttons each, with an icon,
+  // and a number formatted per row). They are built only when their data changes and handed to Preact as the very same
+  // vnodes, which it does not even diff; their handlers go through [act], filled in on every render below.
+  const act = useRef<{ openCats: () => void; chooseChip: (k: string) => void; pickCategory: (k: string) => void; catMenu: (name: string) => void }>({
+    openCats: () => undefined, chooseChip: () => undefined, pickCategory: () => undefined, catMenu: () => undefined,
+  });
+  // The rows' handlers: the same functions for the life of the screen, so a row is redrawn only when its data changes.
+  const rowLatest = useRef<{ open: (c: Channel) => void; fav: (c: Channel) => void; focus: (c: Channel) => void; schedule: (c: Channel) => void }>({
+    open: () => undefined, fav: () => undefined, focus: () => undefined, schedule: () => undefined,
+  });
+  const rowAct = useMemo(() => ({
+    open: (c: Channel) => rowLatest.current.open(c), fav: (c: Channel) => rowLatest.current.fav(c),
+    focus: (c: Channel) => rowLatest.current.focus(c), schedule: (c: Channel) => rowLatest.current.schedule(c),
+  }), []);
+  const chipNodes = useMemo(() => (compact ? groupItems.map((g) => (
+    <button key={g.key} class={`st-focusable home-chip${g.key === group ? " sel" : ""}`} data-focus={`chip:${g.key}`} role="tab" aria-selected={g.key === group}
+      onClick={() => act.current.chooseChip(g.key)}><span>{g.label}</span></button>
+  )) : null), [compact, groupItems, group]);
+  const catNodes = useMemo(() => catShown.map((g) => {
+    const i = catQuery.trim() === "" ? groupItems.indexOf(g) : -1;
+    return (
+      <Fragment key={g.key}>
+        {i === firstGroup && catQuery.trim() === "" ? <div class="home-cats-head" key="__groups__">{t("homeGroups").toUpperCase()}</div> : null}
+        <button class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
+          {...(compact && hasCatMenu(g.key) ? holdProps(() => act.current.catMenu(g.key)) : {})}
+          onContextMenu={compact && hasCatMenu(g.key) ? ((e: Event) => { e.preventDefault(); act.current.catMenu(g.key); }) : undefined}
+          aria-pressed={g.key === group} onClick={() => { if (holdSpent()) return; act.current.pickCategory(g.key); }}>
+          <GroupIcon id={g.key} size={28} />
+          <span class="home-cat-name">{g.label}</span>
+          <span class="home-cat-count">{g.count.toLocaleString(document.documentElement.lang || undefined)}</span>
+        </button>
+      </Fragment>
+    );
+  }), [catShown, groupItems, group, compact, firstGroup, catQuery]);
 
   // The row the cursor was on before a channel was opened, while it is still in the list; else the first.
   if (pendingKey !== null && p.channels.length > 0) {
@@ -451,8 +490,6 @@ export function LiveView(p: Props) {
   const catPager = useRef(createPager());
   const catEl = () => (document.activeElement as HTMLElement | null);
   const catKeyOf = (el: HTMLElement | null) => (el?.dataset.focus?.startsWith("g:") ? el.dataset.focus.slice(2) : null);
-  /** A provider group has the menu; Favourites, All, Recent and Archive have none (LiveScreen.kt onCategoryLongSelect). */
-  const hasCatMenu = (k: string | null): k is string => k !== null && k.charAt(0) !== "~";
   const onCatsKeyUp = (e: KeyboardEvent) => {
     if (e.key === "Enter" || e.keyCode === 13) {
       const k = catKeyOf(catEl());
@@ -527,6 +564,13 @@ export function LiveView(p: Props) {
   const empty = shown.length === 0;
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
+  rowLatest.current = {
+    open: (ch) => { clearTimeout(timer.current); setGuideCh(null); p.onOpen(ch, shown); },
+    fav: p.onFav, focus: onFocusChannel,
+    schedule: (ch) => { clearTimeout(timer.current); setGuideCh(ch); setInGuide(true); setGuideRefocus((n) => n + 1); },
+  };
+  act.current = { openCats, chooseChip, pickCategory, catMenu: (name) => setCatLayer({ kind: "menu", name }) };
+
   return (
     <div class="screen home">
       <div class={`home-side${catsOpen ? " pushed" : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
@@ -535,16 +579,13 @@ export function LiveView(p: Props) {
           {compact ? (
             <div class="home-chips" ref={chipsBox} role="tablist" aria-label={t("homeCategories")}>
               <button class="st-focusable home-chip all" data-focus="chip-all" aria-label={t("homeCategories")} onClick={openCats}><Icon name="list" size={24} /></button>
-              {groupItems.map((g) => (
-                <button key={g.key} class={`st-focusable home-chip${g.key === group ? " sel" : ""}`} data-focus={`chip:${g.key}`} role="tab" aria-selected={g.key === group}
-                  onClick={() => chooseChip(g.key)}><span>{g.label}</span></button>
-              ))}
+              {chipNodes}
             </div>
           ) : null}
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
             <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
               entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
-              count={(q) => index.search(q).length} results=".home-rows .vlist"
+              count={(q) => (index ?? new ChannelSearch(base, guide.data, guide.now)).search(q).length} results=".home-rows .vlist"
               onDone={(v) => { setQuery(v); setSettled(v); }} />
             <button class="st-focusable st-tool boxed home-tool" data-focus="live-sort" aria-label={t("homeSortTitle")} onClick={() => openMenu("sort", "live-sort")}>
               <StageIcon name="sort" size={20} /><span class="st-tool-value">{sort === "provider" ? t("homeProvider") : t(SORT_TEXT[sort].name)}</span>
@@ -568,10 +609,9 @@ export function LiveView(p: Props) {
                 items={shown} rowHeight={compact ? ROW_C : ROW_PITCH} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} initialIndex={Math.max(0, back)}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
-                  <ChannelRow variant="live" channel={c} index={i} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                  <LiveRow variant="live" channel={c} index={i} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                     previewing={sidePane && playing === c.id} watched={watchedIds.has(c.id)}
-                    onOpen={(ch) => { clearTimeout(timer.current); setGuideCh(null); p.onOpen(ch, shown); }} onFav={p.onFav} onFocus={onFocusChannel}
-                    onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setInGuide(true); setGuideRefocus((n) => n + 1); } : undefined} />
+                    onOpen={rowAct.open} onFav={rowAct.fav} onFocus={rowAct.focus} onSchedule={compact ? rowAct.schedule : undefined} />
                 )}
               />
             )}
@@ -610,22 +650,7 @@ export function LiveView(p: Props) {
                     onDone={(v) => setCatQuery(v)} />
                 </div>
               ) : null}
-              {catShown.map((g) => {
-                const i = groupItems.indexOf(g);
-                return (
-                  <Fragment key={g.key}>
-                    {i === firstGroup && catQuery.trim() === "" ? <div class="home-cats-head" key="__groups__">{t("homeGroups").toUpperCase()}</div> : null}
-                    <button class={`st-focusable home-cat${g.key === group ? " sel" : ""}`} data-focus={`g:${g.key}`}
-                      {...(compact && hasCatMenu(g.key) ? holdProps(() => setCatLayer({ kind: "menu", name: g.key })) : {})}
-                      onContextMenu={compact && hasCatMenu(g.key) ? ((e: Event) => { e.preventDefault(); setCatLayer({ kind: "menu", name: g.key }); }) : undefined}
-                      aria-pressed={g.key === group} onClick={() => { if (holdSpent()) return; pickCategory(g.key); }}>
-                      <GroupIcon id={g.key} size={28} />
-                      <span class="home-cat-name">{g.label}</span>
-                      <span class="home-cat-count">{g.count.toLocaleString(document.documentElement.lang || undefined)}</span>
-                    </button>
-                  </Fragment>
-                );
-              })}
+              {catNodes}
             </div>
           </aside>
       )}

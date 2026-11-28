@@ -132,8 +132,13 @@ export interface Look {
 
 /** Applies the text sizes, the popup size and the animation speed; cheap when nothing changed. */
 export function applyLook(l: Look, root: HTMLElement = document.documentElement): void {
-  scan();
-  watch();
+  // The rewrite of every rule of the stylesheets (a second or two on a weak tablet) only matters once a size or a speed
+  // is not the default: at 100 % and normal speed every var(--fs, 1) is 1 and every duration is its own. Once a
+  // non-default value was chosen, the sheets are taken (and watched for lazily loaded ones) from then on.
+  if (l.fontSize !== 100 || l.popupFontSize !== 100 || l.motionSpeed !== "normal" || watching) {
+    scan();
+    watch();
+  }
   const pctOf = (n: number, a: number, b: number) => String(Math.max(a, Math.min(b, n)) / 100);
   setVar(root, "--fs", pctOf(l.fontSize, 60, 140));
   setVar(root, "--fs-popup", pctOf(l.popupFontSize, 50, 120));

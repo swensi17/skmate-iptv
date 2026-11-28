@@ -555,3 +555,7 @@ button.gs-day > span + span { font-weight: 700; }
 /* The list is moved only by the virtual list's own offset: a native scroll (focus on a row that sticks out) must not shift it
    (the first row went under the toolbar). `clip` has no scroll position at all (WebView 90+); the script resets older ones. */
 :root[data-layout="compact"] .home-rows .vlist { overflow: hidden; overflow: clip; }
+
+/* Weak GPU / CPU (tablet): a row is laid out and painted on its own, so a tap, a progress bar or a marquee in one row does not
+   restyle or repaint the others. The list's rows only ever move by transform. */
+:root[data-layout="compact"] .home-rows .vrow { contain: layout style paint; }

@@ -4,6 +4,9 @@ import {
   audioToSelect, classifyFailure, defaultEngines, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
 } from "@skmate/player";
+import { isCompact } from "@skmate/ui";
+// hls.js' own Web Worker (ES-module hls.js has none inlined): copied to the build as a file and used on the tablet only.
+import hlsWorkerUrl from "hls.js/dist/hls.worker.js?url";
 
 export type PlayState = "loading" | "playing" | "failed";
 
@@ -44,6 +47,14 @@ export interface PlaybackOptions {
 
 export interface Tracks { audio: TrackOption[]; subs: TrackOption[] }
 const NO_TRACKS: Tracks = { audio: [], subs: [] };
+
+/** `localStorage.setItem("skmate.worker", "0")` turns the tablet's hls.js worker off; `setItem("skmate.direct", "1")` makes it try the WebView's own network first (slower on the tablet), to compare. */
+function debugOff(name: "worker"): boolean {
+  try { return localStorage.getItem(`skmate.${name}`) === "0"; } catch { return false; }
+}
+function debugOn(name: "direct"): boolean {
+  try { return localStorage.getItem(`skmate.${name}`) === "1"; } catch { return false; }
+}
 
 /** hls.js before the page's own decoder; off by default. `localStorage.setItem("skmate.hlsfirst", "0" | "1")` overrides it, to compare the two orders on a stream. */
 function hlsFirstHere(): boolean {
@@ -103,7 +114,7 @@ export function usePlayback(
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     const ladder = new PlayerLadder(
-      defaultEngines({ preference: o.engine, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) }),
+      defaultEngines({ preference: o.engine, hlsFirst: hlsFirstHere(), ...(isCompact() ? { lean: true, ...(debugOff("worker") ? {} : { workerUrl: hlsWorkerUrl }), direct: true, tryDirect: debugOn("direct") } : {}), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) }),
       { onFail: (f) => { if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => log(`'${source0.name}' trying ${id}`) },
       { openTimeoutMs: o.openTimeoutMs },
     );

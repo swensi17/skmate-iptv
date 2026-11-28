@@ -2,6 +2,7 @@ import type Hls from "hls.js";
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import { isDenyClip } from "../diagnose";
 import type { EngineFacts } from "../facts";
+import { BridgeHosts, directLoader, webViewFetch } from "./directLoader";
 import { hlsTracks, type HlsTrackApi, type TrackSource } from "../tracks";
 
 /** How many times the whole decoder is rebuilt, and how many times one decoder tries to heal itself. */
@@ -29,6 +30,52 @@ export interface HlsOptions {
   liveBehindSeconds?: number | undefined;
   /** The tallest picture to take, in lines (a multiview tile without the sound: 720, as on Android); absent for the best there is. */
   maxHeight?: number | undefined;
+  /**
+   * A weak, small-memory device (the Android tablet): hls.js keeps no more than ~30 s ahead and ~10 s behind, in at most
+   * 20 MB. Without it the live buffer reached 78 s on a 1.3 GB tablet (maxMaxBufferLength, not maxBufferLength, is the
+   * limit hls.js really obeys). The TV's own numbers are not touched.
+   */
+  lean?: boolean | undefined;
+  /**
+   * Where hls.worker.js is served. hls.js taken as an ES module has no worker of its own, so every segment was
+   * demuxed on the page's thread (700 ms stalls per 10 s segment on the tablet); with this address it is done in a
+   * Web Worker. Only used together with [lean]: the old TV engines keep what they have been tested with.
+   */
+  workerUrl?: string | undefined;
+  /**
+   * Inside Capacitor (CapacitorHttp on) every request of hls.js goes through Java. With this, hls.js uses a loader that
+   * names the real address of a manifest the bridge answered (relative segment names of an https channel resolved against
+   * Capacitor's proxy address and never loaded). Without Capacitor nothing changes. See directLoader.ts.
+   */
+  direct?: boolean | undefined;
+  /**
+   * Also try the WebView's own fetch first, the bridge only for a host that fails. Off by default: on the Galaxy Tab 4
+   * (Android 5.1, WebView 95) it was measured slower than the bridge (a 2 MB segment not done in 9 s, 2.2 s by the bridge).
+   */
+  tryDirect?: boolean | undefined;
+}
+
+/** Hosts that failed the direct way, shared by every player of the page (a preview, the player, a multiview tile). */
+const bridgeHosts = new BridgeHosts();
+
+/** Seconds ahead (and the size) a lean device buffers. */
+export const LEAN_BUFFER_S = 30;
+export const LEAN_BUFFER_BYTES = 20 * 1000 * 1000;
+export const LEAN_BACK_BUFFER_S = 10;
+
+/** The buffer part of the hls.js config for [o]; pure, so the numbers are tested. */
+export function bufferConfig(o: HlsOptions): Record<string, number> {
+  if (o.lean) {
+    const ahead = Math.min(o.bufferSeconds || LEAN_BUFFER_S, LEAN_BUFFER_S);
+    return {
+      maxBufferLength: ahead, maxMaxBufferLength: ahead, maxBufferSize: LEAN_BUFFER_BYTES,
+      backBufferLength: o.liveBehindSeconds ? TIMESHIFT_BACK_BUFFER_S : LEAN_BACK_BUFFER_S,
+    };
+  }
+  return {
+    ...(o.bufferSeconds ? { maxBufferLength: o.bufferSeconds, maxMaxBufferLength: o.bufferSeconds * 2 } : {}),
+    ...(o.liveBehindSeconds ? { backBufferLength: TIMESHIFT_BACK_BUFFER_S } : {}),
+  };
 }
 
 /**
@@ -92,12 +139,16 @@ export class HlsJsEngine implements PlayerEngine {
   }
 
   private once(HlsLib: typeof Hls, video: HTMLVideoElement, source: Source): Promise<void> {
+    const webView = this.options.direct ? webViewFetch() : null; // non-null only inside Capacitor
+    const hasHeaders = Object.keys(source.headers ?? {}).length > 0;
     return new Promise<void>((resolve, reject) => {
       const hls = new HlsLib({
         debug: debugOn(),
-        ...(this.options.bufferSeconds ? { maxBufferLength: this.options.bufferSeconds, maxMaxBufferLength: this.options.bufferSeconds * 2 } : {}),
-        ...(this.options.liveBehindSeconds ? { liveSyncDuration: this.options.liveBehindSeconds, backBufferLength: TIMESHIFT_BACK_BUFFER_S } : {}),
+        ...bufferConfig(this.options),
+        ...(this.options.liveBehindSeconds ? { liveSyncDuration: this.options.liveBehindSeconds } : {}),
         enableWorker: true,
+        ...(webView ? { loader: directLoader(HlsLib.DefaultConfig.loader as never, { fetch: this.options.tryDirect ? webView : null, headers: hasHeaders ? source.headers : undefined, hosts: bridgeHosts }) } : {}),
+        ...(this.options.lean && this.options.workerUrl && typeof Worker !== "undefined" ? { workerPath: this.options.workerUrl } : {}),
         lowLatencyMode: false,
         xhrSetup: (xhr) => {
           for (const [k, v] of Object.entries(source.headers ?? {})) xhr.setRequestHeader(k, v);

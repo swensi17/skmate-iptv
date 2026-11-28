@@ -1,3 +1,4 @@
+import { memo } from "preact/compat";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
 import { focusFirst, Icon, isCompact, isMenuKey, Presence } from "@skmate/ui";
@@ -175,6 +176,21 @@ export function ChannelRow(props: {
     </>
   );
 }
+
+type RowProps = Parameters<typeof ChannelRow>[0];
+
+/**
+ * The channels screen's row: the same row, redrawn only when what it shows changes. A tap on one row used to redraw
+ * all of them (a hundred ms each on the tablet); the handlers are ignored in the comparison, so the screen hands over
+ * functions that stay the same and reach the latest state through a ref.
+ */
+export const LiveRow = memo(ChannelRow, (a: RowProps, b: RowProps) => {
+  const x = a as unknown as Record<string, unknown>;
+  const y = b as unknown as Record<string, unknown>;
+  for (const k in x) if (typeof x[k] !== "function" && x[k] !== y[k]) return false;
+  for (const k in y) if (!(k in x)) return false;
+  return true;
+});
 
 /** Android's basicMarquee speed (MarqueeDefaults.Velocity, 30 dp/s = 54 design px/s) and FocusMarquee's delays. */
 const MARQUEE_PX_S = 54;

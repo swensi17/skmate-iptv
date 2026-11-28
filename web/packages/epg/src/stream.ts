@@ -1,7 +1,7 @@
 import { Gunzip } from "fflate";
 import { breathe } from "./yielder";
 
-const UNPACK_STEP = 16 * 1024;
+const UNPACK_STEP = 6 * 1024;
 
 /**
  * Reads a guide response chunk by chunk into [onText]; gzip (the usual `.xml.gz`) is unpacked on the fly,

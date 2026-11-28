@@ -157,7 +157,7 @@ export function m3uStep(st: M3UState, stop?: () => boolean): boolean {
     if (nl < 0) nl = n;
     m3uLine(st, text.slice(st.pos, nl));
     st.pos = nl + 1;
-    if (stop && ++sinceCheck >= 64) {
+    if (stop && ++sinceCheck >= 16) {
       sinceCheck = 0;
       if (stop()) return st.pos >= n;
     }
