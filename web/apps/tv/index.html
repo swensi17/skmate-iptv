@@ -2,7 +2,13 @@
 <html lang="ru">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=1920, initial-scale=1" />
+    <meta name="viewport" id="vp" content="width=1920, initial-scale=1" />
+    <script>
+      // An Android WebView (Media Station X) lays the page out 1920 wide but does not zoom it out: the picture comes
+      // twice too large and cut. There the page takes the real width and the stage is fitted to it (fitStage).
+      if (/[?&]msx=1/.test(location.search) || /; wv\)/.test(navigator.userAgent))
+        document.getElementById("vp").setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
+    </script>
     <title>SkMate IPTV</title>
   </head>
   <body>
