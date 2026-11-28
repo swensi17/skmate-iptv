@@ -551,3 +551,7 @@ button.gs-day > span + span { font-weight: 700; }
   :root[data-layout="compact"][data-orient="landscape"] main.content.home-on ~ .home-status { display: none; }
   :root[data-layout="compact"][data-orient="landscape"] .home-side > .gs { top: var(--safe-top); }
 }
+
+/* The list is moved only by the virtual list's own offset: a native scroll (focus on a row that sticks out) must not shift it
+   (the first row went under the toolbar). `clip` has no scroll position at all (WebView 90+); the script resets older ones. */
+:root[data-layout="compact"] .home-rows .vlist { overflow: hidden; overflow: clip; }

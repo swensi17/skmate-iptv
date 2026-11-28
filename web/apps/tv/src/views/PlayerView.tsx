@@ -7,7 +7,7 @@ import {
 import type { Programme } from "@skmate/epg";
 import { useLogoTint } from "./logoTint";
 import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
-import { focusFirst, Icon, isBack, Presence, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, isBack, onSwipe, Presence, useLayout, type IconName, type SwipeInfo } from "@skmate/ui";
 import { t } from "../i18n";
 import { remoteKey, type RemoteKey } from "../platform";
 import { liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
@@ -24,6 +24,7 @@ import {
   TrackDialog, TrackGlyph, useTick, useZoomStyle,
 } from "./PlayerChrome";
 import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPanel";
+import { CompactBelow, CompactHud, CompactList, CompactSheet, type CompactSeek, type CompactTool } from "./PlayerCompact";
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
@@ -148,6 +149,10 @@ export function PlayerView(p: Props) {
   const { channels, catalog, index, settings, archive, suspended = false } = p;
   const channel = channels[index] as Channel;
   const video = useRef<HTMLVideoElement>(null);
+  // Compact (tablet, phone): a finger drives the player; portrait puts the picture on top with the list under it.
+  const { compact, orient } = useLayout();
+  const portrait = compact && orient === "portrait";
+  const surface = useRef<HTMLDivElement>(null);
   const full = useFullScreen();
   const ui = useContext(UiContext);
   const guide = useContext(GuideContext);
@@ -264,7 +269,8 @@ export function PlayerView(p: Props) {
   const lastTile = useRef<string | null>(null);
   const inert = panel !== null || sheet || dialog !== null || suspended;
 
-  const tick = useTick(1000, shown || panel !== null);
+  // Portrait keeps the programme under the picture on screen: it moves on every few seconds even with the controls away.
+  const tick = useTick(portrait && !shown ? 5000 : 1000, shown || panel !== null || portrait);
   // Seconds behind live and the moment on screen: the clock less that.
   const offsetSec = scrubFrom !== undefined ? Math.max(0, (tick - (scrubFrom + position)) / 1000) : archive ? 0 : behind;
 
@@ -283,7 +289,7 @@ export function PlayerView(p: Props) {
 
   const wake = (busy = hud.current.step !== "info") => {
     clearTimeout(hideTimer.current);
-    hideTimer.current = setTimeout(() => { hud.current.shown = false; setShown(false); }, busy ? BUSY_HIDE_MS : settings.osdSeconds * 1000);
+    hideTimer.current = setTimeout(() => { hud.current.shown = false; setShown(false); }, busy || compact ? BUSY_HIDE_MS : settings.osdSeconds * 1000);
   };
   // The info a channel shows by itself is only to read (2.6.0): the keys still do what they do with nothing on
   // screen, OK opens the controls.
@@ -296,6 +302,9 @@ export function PlayerView(p: Props) {
   useEffect(() => { show("info"); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
   useEffect(() => { if (paused && tvLive) { clearTimeout(hideTimer.current); hud.current.shown = true; setShown(true); } else if (shown) wake(); }, [paused]);
   useEffect(() => { if (inert) clearTimeout(hideTimer.current); else if (shown) wake(); }, [inert]);
+
+  // Compact: the list is a sheet in landscape and part of the page in portrait; turning the device settles which.
+  useEffect(() => { if (portrait && panel !== null) { hud.current.panel = null; setPanel(null); } }, [portrait, panel]);
 
   const toLive = () => {
     setRun(null);
@@ -752,7 +761,7 @@ export function PlayerView(p: Props) {
   useEffect(() => { played.current = false; }, [channel.id]);
 
   // The picture in the docked corner is always fitted (no scale spilling over the panel); full screen has the zoom.
-  const look = useZoomStyle(video, dock ? "fit" : aspect);
+  const look = useZoomStyle(video, dock || portrait ? "fit" : aspect);
   const videoStyle = dock
     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
     : look;
@@ -769,7 +778,7 @@ export function PlayerView(p: Props) {
   const art = useProgrammeArt(tvLive && cur && watching < cur.stop ? cur.title : null, artSettings);
   const about = art ? aboutText(art) : "";
   // What the stream is (2.5.3/2.5.4): on the right of the line of what follows, refreshed every two seconds while shown.
-  const streamFacts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
+  const streamFacts = useStreamFacts(video, engineFacts, (shown || portrait) && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
   const progress = cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
   const info = (
     <>
@@ -859,9 +868,44 @@ export function PlayerView(p: Props) {
     if (hud.current.shown) hide(); else show("info");
   };
 
+  // Compact: a tap on the picture shows or hides the controls (the sides open nothing); swipes up / down change the channel,
+  // sideways they wind where there is an archive to wind through. The surface is only the picture's own box.
+  const onSurface = () => {
+    if (inert || panel !== null || failed) return;
+    if (hud.current.shown) hide(); else show("info");
+  };
+  const onSwipeRef = useRef<(s: SwipeInfo) => void>(() => undefined);
+  onSwipeRef.current = (s) => {
+    if (inert || failed || panel !== null) return;
+    if (s.dir === "up") zap(1);
+    else if (s.dir === "down") zap(-1);
+    else if (canScrub && (archive || offsetSec > 1)) scrub(s.dir === "left", 0, 30);
+  };
+  useEffect(() => {
+    const el = surface.current;
+    if (!compact || !el) return undefined;
+    return onSwipe(el, (s) => onSwipeRef.current(s));
+  }, [compact, failed]);
+  const touchWake = () => { if (!paused) wake(true); };
+  const compactTools: CompactTool[] = compact ? tiles
+    .filter((x) => x.id !== "tb-fav" && !(portrait && (x.id === "tb-list" || x.id === "tb-history")))
+    .map((x): CompactTool => ({
+      id: x.id, icon: x.icon, label: x.label, run: () => { touchWake(); runTile(x); },
+      ...(x.active !== undefined ? { active: x.active } : {}), ...(x.glyph ? { glyph: x.glyph } : {}),
+    })) : [];
+  const compactSeek: CompactSeek | null = compact && cur ? {
+    value: progress, enabled: canScrub, behind: offsetSec > 1,
+    left: clock(cur.start), right: clock(cur.stop),
+    bubble: (f) => { const target = Math.min(cur.start + f * (cur.stop - cur.start), Date.now()); return t("tbSeekCounter", { d: signed(Math.round((target - Date.now()) / 1000)), t: clockSec(target) }); },
+    onCommit: (f) => { applyScrub(Math.min(cur.start + f * (cur.stop - cur.start), Date.now())); wake(true); },
+  } : null;
+  const hudChannel = (number ? `${number} · ` : "") + channel.name;
+  const hudTitle = cur ? cur.title : t("tbNoGuide");
+
   return (
-    <div class={`player pv${p.closing ? " closing" : ""}`} onClick={onPointer}>
+    <div class={`player pv${p.closing ? " closing" : ""}${compact ? " cp" : ""}${portrait ? " cp-portrait" : ""}${compact && shown && !inert && !failed ? " hud-on" : ""}`} onClick={compact ? undefined : onPointer}>
       <video ref={video} class="video pv-video" style={videoStyle} autoplay playsInline />
+      {compact && !failed ? <div class="pv-surface" ref={surface} onClick={onSurface} /> : null}
       {coverGone ? null : <div class={`pv-cover${revealed ? " off" : ""}`} />}
 
       <Loading on={state === "loading" && panel === null} classic={!tvLive} stalled={stalled} />
@@ -870,7 +914,7 @@ export function PlayerView(p: Props) {
         <CornerClock size={settings.clockSize} weight={settings.clockWeight} bg={settings.clockBg} color={settings.clockColor} alpha={settings.clockAlpha} />
       ) : null}
       {recording ? <RecBadge /> : null}
-      {paused && tvLive && !failed && !inert ? <PauseMark /> : null}
+      {paused && tvLive && !failed && !inert && !compact ? <PauseMark /> : null}
 
       {/* Top-start: the digits being typed, or what they found. */}
       {digits !== "" || tuneNote ? (
@@ -894,7 +938,53 @@ export function PlayerView(p: Props) {
         </div>
       ) : null}
 
-      {tvLive ? (
+      {tvLive && compact ? (
+        <>
+          <Presence show={shown && !failed && !inert}>
+            {(out) => (
+              <CompactHud
+                closing={out} portrait={portrait} channel={hudChannel} title={hudTitle} paused={paused} seek={compactSeek} tools={compactTools}
+                onLive={offsetSec > 1 ? () => { toLive(); wake(true); } : null}
+                onBack={() => { hide(); p.onExit(); }} onPlayPause={() => { playPause(); wake(true); }}
+                onPrev={() => zap(-1)} onNext={() => zap(1)}
+                onBackward={canScrub ? () => scrub(true, 0, 30) : null} onForward={canScrub ? () => scrub(false, 0, 30) : null}
+                onFav={() => p.onFav(channel)} favorite={favorite} onTouch={touchWake}
+              />
+            )}
+          </Presence>
+          {portrait && !failed ? (
+            <CompactBelow
+              onTouch={touchWake} tools={compactTools}
+              head={(
+                <>
+                  <div class="cp-now-row">
+                    {art
+                      ? <div class="cp-now-art"><ProgrammePoster url={art.posterUrl} width={64} /></div>
+                      : <div class="cp-now-logo"><ChannelLogo channel={channel} /></div>}
+                    <div class="cp-now-text">
+                      <div class="cp-now-title">{hudTitle}</div>
+                      <div class="cp-now-line">
+                        {cur ? <span>{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
+                        {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
+                        {cur ? <span>{t("tbMinutes", { n: Math.max(0, Math.floor((cur.stop - watching) / 60_000)) })}</span> : null}
+                      </div>
+                      <div class="cp-now-line cp-now-ch"><b>{hudChannel}</b>{chips.slice(0, 2).map((c) => <span class="tb-chip" key={c}>{c}</span>)}</div>
+                      {at.next ? <div class="cp-now-line dim"><span>{t("tbRange", { a: clock(at.next.start), b: clock(at.next.stop) })}</span><span class="cp-now-next">{at.next.title}</span></div> : null}
+                    </div>
+                  </div>
+                  {about ? <div class="cp-about">{about}</div> : null}
+                  {streamFacts ? <div class="cp-facts"><StreamFactsLine facts={streamFacts} /></div> : null}
+                </>
+              )}
+            >
+              <CompactList
+                kind="channels" channels={channels} catalog={catalog} playing={channel} recents={p.recents} favorites={p.favorites}
+                onPick={(c, list) => { if (c.id !== channel.id) p.onPick(c, list); }}
+              />
+            </CompactBelow>
+          ) : null}
+        </>
+      ) : tvLive ? (
         <Presence show={shown && !failed && !inert}>
           {(out) => (
             <div class={`tb-hud${out ? " out" : ""}${step === "tiles" ? " tiles" : ""}`}>
@@ -948,9 +1038,22 @@ export function PlayerView(p: Props) {
         </Presence>
       )}
 
-      {failed ? <PlayerError quiet={panel !== null} frame={dock} onRetry={retry} retryId="pl-retry" reason={reason} /> : null}
+      {failed ? <PlayerError quiet={panel !== null && !compact} frame={dock} onRetry={retry} retryId="pl-retry" reason={reason} {...(compact ? { onBack: () => p.onExit() } : {})} /> : null}
 
-      <Presence show={panel !== null}>
+      {compact && !portrait ? (
+        <Presence show={panel !== null}>
+          {(out) => (
+            <CompactSheet closing={out} title={panel === "history" ? t("tbRecent") : t("tbChannels")} onClose={closePanel}>
+              <CompactList
+                kind={panel ?? "channels"} channels={channels} catalog={catalog} playing={channel} recents={p.recents} favorites={p.favorites}
+                onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
+              />
+            </CompactSheet>
+          )}
+        </Presence>
+      ) : null}
+
+      {!compact ? <Presence show={panel !== null}>
         {(out) => (
           <PlayerPanel
             kind={panel ?? "channels"} closing={out}
@@ -967,7 +1070,7 @@ export function PlayerView(p: Props) {
             onArchive={(c, prog, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onArchiveOf?.(c, prog, list); }}
           />
         )}
-      </Presence>
+      </Presence> : null}
 
       {dialog === "aspect" ? (
         <AspectDialog value={aspect} onClose={() => setDialog(null)} onPick={(a) => { setDialog(null); pickZoom(a); }} />

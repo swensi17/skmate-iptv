@@ -47,6 +47,39 @@ export function useTick(ms: number, on = true): number {
   return now;
 }
 
+/**
+ * A bar a finger (or a mouse) drags: [frac] is where it is held now (null while nobody holds it), [onCommit] gets the place
+ * it was let go at. Pointer events, no per-frame work: a state change per move event only while dragging.
+ */
+export function useSlider(p: { enabled: boolean; onMove?: (f: number) => void; onCommit: (f: number) => void }) {
+  const el = useRef<HTMLElement>(null);
+  const [frac, setFrac] = useState<number | null>(null);
+  const at = useRef<number | null>(null);
+  const read = (e: PointerEvent): number => {
+    const b = el.current?.getBoundingClientRect();
+    return b && b.width > 0 ? Math.max(0, Math.min(1, (e.clientX - b.left) / b.width)) : 0;
+  };
+  const end = (commit: boolean) => {
+    const f = at.current;
+    at.current = null;
+    setFrac(null);
+    if (commit && f !== null) p.onCommit(f);
+  };
+  return {
+    ref: el, frac,
+    handlers: {
+      onPointerDown: (e: PointerEvent) => {
+        if (!p.enabled || (e.pointerType === "mouse" && e.button !== 0)) return;
+        try { el.current?.setPointerCapture(e.pointerId); } catch { /* not capturable: the moves still come while over the bar */ }
+        at.current = read(e); setFrac(at.current); p.onMove?.(at.current);
+      },
+      onPointerMove: (e: PointerEvent) => { if (at.current === null) return; at.current = read(e); setFrac(at.current); p.onMove?.(at.current); },
+      onPointerUp: () => end(true),
+      onPointerCancel: () => end(false),
+    },
+  };
+}
+
 /** "FHD", "HD", "4K" from the picture's own height: the one stream fact a browser can read (Android's chips). */
 export function resolutionChip(height: number): string | null {
   if (height >= 2000) return "4K";
@@ -112,7 +145,7 @@ const REASON_TEXT: Record<FailureReason, Key> = {
   http400: "plReason400", ssl: "plReasonSsl", format: "plReasonFormat", network: "plReasonNetwork",
 };
 
-export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: string; reason?: FailureReason | null; frame?: { x: number; y: number; w: number; h: number } | null }) {
+export function PlayerError(p: { quiet?: boolean; /** Touch: a way out (the controls are not drawn over an error). */ onBack?: () => void; onRetry: () => void; retryId: string; reason?: FailureReason | null; frame?: { x: number; y: number; w: number; h: number } | null }) {
   const offline = typeof navigator !== "undefined" && navigator.onLine === false;
   const kind = offline ? "internet" : "signal";
   // 2.5.8: behind the channel panel the failure stands in the middle of the picture's window, its mark and headline.
@@ -129,6 +162,7 @@ export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: 
   }
   return (
     <div class="pv-error" data-modal>
+      {p.onBack ? <button class="pv-error-back" data-focus="pl-back" aria-label={t("playerBack")} onClick={p.onBack}><Icon name="back" size={28} /></button> : null}
       <div class="pv-error-col">
         <ErrorArt kind={kind} />
         <div class="pv-error-title">{t(offline ? "tbErrInternet" : "tbErrSignal")}</div>
@@ -259,16 +293,21 @@ export function HudClock(p: { now: number; watching?: number | null }) {
 }
 
 /** The film / recording seek bar with its time caps (VodTimeline + SeekBar): ◀ ▶ on it move by [stepS]. */
-export function SeekBar(p: { position: number; duration: number }) {
-  const f = p.duration > 0 ? Math.max(0, Math.min(1, p.position / p.duration)) : 0;
+export function SeekBar(p: { position: number; duration: number; /** Touch: the bar is dragged; [onSeek] gets the place (ms) it was let go at. */ onSeek?: (ms: number) => void; onTouch?: () => void }) {
+  const slider = useSlider({
+    enabled: !!p.onSeek && p.duration > 0, onMove: () => p.onTouch?.(),
+    onCommit: (x) => p.onSeek?.(Math.round(x * p.duration)),
+  });
+  const held = slider.frac;
+  const f = held ?? (p.duration > 0 ? Math.max(0, Math.min(1, p.position / p.duration)) : 0);
   const pct = `${(f * 100).toFixed(2)}%`;
   return (
     <div class="ch-band-a">
-      <span class="ch-cap">{hms(p.position)}</span>
-      <button class="ch-seek" data-focus="ch-seek" aria-label={hms(p.position)}>
+      <span class="ch-cap">{hms(held !== null ? held * p.duration : p.position)}</span>
+      <button class={`ch-seek${held !== null ? " held" : ""}`} data-focus="ch-seek" aria-label={hms(p.position)} ref={slider.ref as { current: HTMLButtonElement | null }} {...slider.handlers}>
         <span class="ch-seek-track"><i style={{ width: pct }} /></span>
         <span class="ch-head" style={{ left: pct }}><i /></span>
-        <span class="ch-bubble" style={{ left: pct, transform: "translateX(-50%)" }}>{t("tbTimeRemaining", { t: hms(p.duration - p.position) })}</span>
+        <span class="ch-bubble" style={{ left: pct, transform: held !== null ? `translateX(-${(f * 100).toFixed(2)}%)` : "translateX(-50%)" }}>{held !== null ? hms(held * p.duration) : t("tbTimeRemaining", { t: hms(p.duration - p.position) })}</span>
       </button>
       <span class="ch-cap end">{t("tbTimeRemaining", { t: hms(Math.max(0, p.duration - p.position)) })}</span>
     </div>
@@ -300,12 +339,16 @@ export function ClassicHud(p: {
   duration: number;
   media?: ComponentChildren;
   tools?: ComponentChildren;
+  /** Touch: a drag on the seek bar. */
+  onSeek?: (ms: number) => void;
+  /** Touch: any finger on the controls keeps them on screen. */
+  onTouch?: () => void;
 }) {
   const chips = p.chips.length > 0 ? (
     <div class="ch-chips">{p.chips.map((c, i) => <span key={c}>{i > 0 ? <i /> : null}{c}</span>)}</div>
   ) : null;
   return (
-    <div class={`ch-hud${p.closing ? " out" : ""}`}>
+    <div class={`ch-hud${p.closing ? " out" : ""}`} onPointerDown={p.onTouch}>
       <div class="ch-top-shade" />
       <div class="ch-bottom-shade" />
       <div class="ch-top">
@@ -329,7 +372,7 @@ export function ClassicHud(p: {
         </div>
       </div>
       <div class="ch-dock">
-        {p.duration > 0 ? <SeekBar position={p.position} duration={p.duration} /> : null}
+        {p.duration > 0 ? <SeekBar position={p.position} duration={p.duration} {...(p.onSeek ? { onSeek: p.onSeek } : {})} {...(p.onTouch ? { onTouch: p.onTouch } : {})} /> : null}
         <div class="ch-band-b">
           <div class="ch-cluster">{p.media}</div>
           <div class="ch-spacer" />

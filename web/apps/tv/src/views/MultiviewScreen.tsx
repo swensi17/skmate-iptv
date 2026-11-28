@@ -5,7 +5,7 @@ import {
   addTile, BACKGROUND_TILE_HEIGHT, canAddTile, clear, connectionBudget, fill, focus as focusTile, giveSound, groupsOf, LONG_PRESS_MS, rowsOf,
   silenceFailed, type Channel, type Grid, type Refusal,
 } from "@skmate/core";
-import { focusFirst, Icon, isBack, Menu, MenuItem, VirtualList, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, isBack, Menu, MenuItem, useLayout, VirtualList, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import type { Settings } from "../state/settings";
@@ -13,6 +13,7 @@ import { UiContext } from "../state/UiContext";
 import { usePlayback } from "../state/usePlayback";
 import { detectPlatform } from "../platform";
 import { ChannelRow } from "./ChannelRow";
+import { holdProps, holdSpent } from "./longPress";
 import "./player.css";
 
 /**
@@ -56,6 +57,7 @@ function Picture(p: { channel: Channel; audible: boolean; hidden: boolean; setti
 /** One tile: the channel's picture, the name, the sound mark, and why it did not open. */
 function Tile(p: TileProps) {
   const down = useRef<number | null>(null);
+  const { compact } = useLayout();
   const retry = useRef<() => void>(() => undefined);
   const [state, setState] = useState<"loading" | "playing" | "failed">("loading");
   const live = p.channel !== null && p.refusal === null && !p.noDecoder;
@@ -83,8 +85,9 @@ function Tile(p: TileProps) {
     <button
       class={`mv-tile${p.focused ? " on" : ""}`} data-focus={tileId(p.index)} aria-label={p.channel?.name ?? t("mvAddChannel")}
       onKeyDown={onKeyDown as unknown as (e: Event) => void} onKeyUp={onKeyUp as unknown as (e: Event) => void}
-      onClick={(e) => { if ((e as MouseEvent).detail > 0) p.onOk(p.index); }}
+      onClick={(e) => { if (compact && holdSpent()) return; if ((e as MouseEvent).detail > 0) p.onOk(p.index); }}
       onContextMenu={(e) => { e.preventDefault(); p.onMenu(p.index); }}
+      {...(compact ? holdProps(() => p.onMenu(p.index)) : {})}
     >
       {live && p.channel ? (
         <Picture key={p.channel.url} channel={p.channel} audible={p.audible} hidden={p.soundOnly} settings={p.settings}
@@ -108,7 +111,17 @@ const refusalText = (r: Refusal): string => (r.kind === "single" ? t("mvRefusedS
 
 /** A category, then a channel of it, for the tile that is being filled. */
 function Picker(p: { channels: readonly Channel[]; favorites: ReadonlySet<string>; onPick: (c: Channel) => void; onClose: () => void }) {
-  const ROW = useContext(UiContext).rowH;
+  const { compact } = useLayout();
+  // Compact: rows for a finger, and a list as tall as the window leaves room for (a fixed 760 px would not fit a tablet).
+  const uiRow = useContext(UiContext).rowH;
+  const ROW = compact ? 64 : uiRow;
+  const [room, setRoom] = useState(() => window.innerHeight);
+  useEffect(() => {
+    if (!compact) return undefined;
+    const f = () => setRoom(window.innerHeight);
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, [compact]);
   const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
   const [group, setGroup] = useState<string | null>(null);
   const list = useMemo(() => (group === null ? [] : groups.find((g) => g.name === group)?.channels ?? []), [group, groups]);
@@ -135,7 +148,7 @@ function Picker(p: { channels: readonly Channel[]; favorites: ReadonlySet<string
           </div>
         ) : (
           <VirtualList
-            key={group} items={list} rowHeight={ROW} height={760} autofocus
+            key={`${group}|${room}`} items={list} rowHeight={ROW} height={compact ? Math.max(ROW * 3, room - 150) : 760} autofocus
             idOf={(c) => `ch-${c.id}`}
             renderRow={(c, i) => <ChannelRow channel={c} index={i} favorite={isFavorite(p.favorites, c)} onOpen={p.onPick} onFav={() => undefined} />}
           />
@@ -160,6 +173,7 @@ export function MultiviewScreen(p: {
   onFullscreen: (c: Channel) => void;
   onExit: () => void;
 }) {
+  const { compact } = useLayout();
   const [grid, setGrid] = useState<Grid>(p.initial);
   const [failed, setFailed] = useState<ReadonlySet<number>>(new Set());
   const failedNow = useRef<ReadonlySet<number>>(failed);
@@ -231,7 +245,8 @@ export function MultiviewScreen(p: {
   /** The tile's place among those that would decode a picture, in grid order. */
   const decoderRank = (i: number) => grid.tiles.slice(0, i).filter((c, j) => c !== null && !refused.has(j)).length;
   return (
-    <div class="multiview mv">
+    <div class={`multiview mv${compact ? " cp" : ""}`}>
+      {compact ? <button class="mv-back" data-focus="mv-back" aria-label={t("playerBack")} onClick={p.onExit}><Icon name="back" size={28} /></button> : null}
       {rowsOf(grid.tiles.length).map((row) => (
         <div class="mv-row" key={row[0]}>
           {row.map((i) => (

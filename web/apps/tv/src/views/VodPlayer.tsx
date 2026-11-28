@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { NEXT_EPISODE_AT_END_MS, NEXT_EPISODE_CARD_MS, type Channel } from "@skmate/core";
-import { Button, focusFirst, isBack } from "@skmate/ui";
+import { Button, focusFirst, isBack, onSwipe, useLayout, type SwipeInfo } from "@skmate/ui";
 import { t } from "../i18n";
 import { remoteKey } from "../platform";
 import type { Settings } from "../state/settings";
@@ -45,6 +45,8 @@ interface Props {
  */
 export function VodPlayer(p: Props) {
   const video = useRef<HTMLVideoElement>(null);
+  const { compact } = useLayout();
+  const surface = useRef<HTMLDivElement>(null);
   const target = useMemo<Channel>(() => ({ id: p.url, name: p.title, url: p.url, group: "", ...(p.headers ? { headers: p.headers } : {}) }), [p.url]);
   const itemKey = p.trackKey ?? p.url;
   const { state, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason } = usePlayback(video, target, {
@@ -124,6 +126,29 @@ export function VodPlayer(p: Props) {
   };
   const leave = () => { report(); p.onExit(); };
 
+  // Compact: a tap on the picture shows or hides the controls; a swipe sideways winds by three steps; the bar is dragged.
+  const swipeRef = useRef<(s: SwipeInfo) => void>(() => undefined);
+  swipeRef.current = (s) => {
+    if (dialog || card || state === "failed") return;
+    if (s.dir === "left" || s.dir === "right") { seek((s.dir === "left" ? -3 : 3) * stepS); show(); }
+  };
+  useEffect(() => {
+    const el = surface.current;
+    if (!compact || !el) return undefined;
+    return onSwipe(el, (s) => swipeRef.current(s));
+  }, [compact, state === "failed"]);
+  const onSurface = () => {
+    if (dialog || card || state === "failed") return;
+    if (shown) { clearTimeout(hide.current); setShown(false); } else show();
+  };
+  const dragSeek = (ms: number) => {
+    const el = video.current;
+    if (!el || !Number.isFinite(el.duration)) return;
+    el.currentTime = Math.max(0, Math.min(el.duration - 1, ms / 1000));
+    setPos(el.currentTime * 1000);
+    wake();
+  };
+
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const swallow = () => { e.stopPropagation(); e.preventDefault(); };
@@ -160,8 +185,9 @@ export function VodPlayer(p: Props) {
   const failed = state === "failed";
   const durMin = Math.round(dur / 60_000);
   return (
-    <div class="player pv vod-player">
+    <div class={`player pv vod-player${compact ? " cp" : ""}${compact && shown && !failed ? " hud-on" : ""}`}>
       <video ref={video} class="video pv-video" style={look} autoplay playsInline />
+      {compact && state !== "failed" ? <div class="pv-surface" ref={surface} onClick={onSurface} /> : null}
       {/* Settings › player clock, over the whole picture (PlayerCornerClock.kt). */}
       {p.settings.playerClock ? (
         <CornerClock size={p.settings.clockSize} weight={p.settings.clockWeight} bg={p.settings.clockBg} color={p.settings.clockColor} alpha={p.settings.clockAlpha} />
@@ -173,6 +199,7 @@ export function VodPlayer(p: Props) {
           now={now} paused={paused} onBack={leave} onPlayPause={() => { togglePause(); wake(); }}
           onRewind={() => { seek(-stepS); wake(); }} onForward={() => { seek(stepS); wake(); }}
           position={pos} duration={dur}
+          {...(compact ? { onSeek: dragSeek, onTouch: wake } : {})}
           media={(
             <>
               {/* Both always in the classic dock, with a count badge (PlayerHudChrome.kt:404-407). */}
@@ -198,7 +225,7 @@ export function VodPlayer(p: Props) {
           </div>
         </div>
       ) : null}
-      {failed ? <PlayerError onRetry={retry} retryId="vod-retry" reason={reason} /> : null}
+      {failed ? <PlayerError onRetry={retry} retryId="vod-retry" reason={reason} {...(compact ? { onBack: leave } : {})} /> : null}
       {dialog === "aspect" ? <AspectDialog value={aspect} onClose={() => setDialog(null)} onPick={(a) => { pickZoom(a); setDialog(null); }} /> : null}
       {dialog === "audio" || dialog === "subs" ? (
         <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? tracks.audio : tracks.subs} onClose={() => setDialog(null)}

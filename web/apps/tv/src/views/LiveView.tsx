@@ -519,6 +519,9 @@ export function LiveView(p: Props) {
     const el = box?.querySelector<HTMLElement>(`[data-focus="chip:${group}"]`);
     if (box && el) box.scrollLeft = Math.max(0, el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2);
   }, [compact, group, groupItems.length]);
+  // Focusing a row that sticks out of the list box makes the browser scroll the (overflow: hidden) list itself, on top of the
+  // virtual list's own offset: the first row then ends up under the toolbar. The list only ever moves by its own offset.
+  const keepListTop = (e: Event) => { const el = e.target as HTMLElement; if (el.scrollTop !== 0 && el.classList.contains("vlist")) el.scrollTop = 0; };
   const chooseChip = (key: string) => { if (key !== group) { memory.channel = null; setGroup(key); } };
   const playing = p.settings.preview && !p.paused ? preview?.id ?? null : null;
   const empty = shown.length === 0;
@@ -553,7 +556,8 @@ export function LiveView(p: Props) {
               <StageIcon name="more" size={20} />
             </button>
           </div>
-          <div class="home-rows" key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+          <div class="home-rows" key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}
+            onScrollCapture={compact ? (keepListTop as unknown as (e: Event) => void) : undefined}>
             {p.channels.length === 0 ? <ListSkeleton /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />
@@ -580,7 +584,7 @@ export function LiveView(p: Props) {
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
         {sidePane ? (
-          <PreviewPane channel={p.paused ? null : preview} away={away} settings={p.settings}
+          <PreviewPane channel={p.paused ? null : preview ?? (compact ? shown[0] ?? null : null)} away={away} settings={p.settings}
             number={preview ? numbers.get(preview.id) : undefined}
             onBack={() => focusCurrentRow()}
             onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)}

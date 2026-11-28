@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { Icon } from "@skmate/ui";
+import { Icon, useLayout } from "@skmate/ui";
 import { t } from "../i18n";
 import { Spinner } from "./Spinner";
 import type { Settings } from "../state/settings";
@@ -47,6 +47,10 @@ export function PreviewPane(p: {
   onGuide?: () => void;
 }) {
   const { channel, away, settings } = p;
+  // A finger has no cursor that "moves away" from the channel in the preview: on touch the picture keeps playing (this one
+  // <video> is still the only preview decoder; it is released whenever the channel changes or the screen closes).
+  const lay = useLayout();
+  const noCursor = lay.compact && lay.input === "touch";
   const { data, now } = useContext(GuideContext);
   const nn = channel ? data.nowNext(channel.id, now) : null;
   // The stream of the preview: only for the channel the cursor is still on, after the rest; any move releases it.
@@ -58,7 +62,7 @@ export function PreviewPane(p: {
     const id = setTimeout(() => setRested(channel.url), TV_REST_MS);
     return () => clearTimeout(id);
   }, [channel?.url, away]);
-  const live = channel && rested === channel.url && !away ? channel : null;
+  const live = channel && rested === channel.url && (!away || noCursor) ? channel : null;
   // Bars stand in for the programme for a moment after the channel changes; then "no guide" if there is none.
   const [textWait, setTextWait] = useState(true);
   useEffect(() => {
