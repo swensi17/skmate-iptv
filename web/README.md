@@ -67,6 +67,8 @@ VITE_SKMATE_TMDB_KEY=<ключ> npm run build   # в CI: из секрета, к
 | `uz.skmate.iptv_X.Y.Z_all.ipk` | LG webOS 4+ | телевизор в Developer Mode, затем `ares-install uz.skmate.iptv_X.Y.Z_all.ipk` |
 | `SkMate-IPTV-tizen-vX.Y.Z.wgt` | Samsung Tizen 4+ | пакет без подписи: подписать своим сертификатом Samsung в Tizen Studio (`tizen package -t wgt -s <профиль>`), затем `tizen install` на телевизор в режиме разработчика |
 
+Сборки для ТВ выкладываются в релиз `swensi17/skmate-tv` и сразу же рядом с Android: `scripts/publish-iptv.sh X.Y.Z <папка>` кладёт `.wgt` и `.ipk` с версией в имени в релиз `skmate-iptv` с тем же тегом, а если его нет, в последний вышедший, и добавляет в его заметки раздел «samsung и lg X.Y.Z» с суммами sha-256 (один раз, старые файлы не трогает).
+
 Samsung и LG не дают ставить приложения в обход своих магазинов без режима разработчика, поэтому для обычного зрителя удобнее демо-адрес или свой веб-сервер: там работает и обновление по `version.json`.
 
 ## Обновления
