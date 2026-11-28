@@ -184,6 +184,8 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .st-popup-eyebrow + .st-popup-title { margin-top: 6px; }
 .st-popup-body { margin-top: 10px; font-size: 18px; font-weight: 400; line-height: 1.45; color: var(--st-muted); overflow-wrap: break-word; }
+/* Text in a popup starts on the title's line (30 from the card edge); rows, buttons and lists keep to the edges. */
+.st-popup > :not(button):not(.st-popup-head):not(.st-popup-buttons):not(.st-divider):not([class*="row"]):not([class*="list"]):not([class*="option"]):not([class*="field"]) { margin-left: 18px; margin-right: 18px; }
 .st-popup-buttons { display: flex; justify-content: flex-end; align-items: center; padding: 24px 18px 18px; }
 .st-popup-buttons > * + * { margin-left: 14px; }
 .st-divider { height: 1px; margin: 18px 0; background: var(--st-divider); }
