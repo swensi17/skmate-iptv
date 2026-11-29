@@ -50,8 +50,6 @@ const DEBOUNCE_MS = 250;
 const MIN_CHARS = 2;
 const ALL_TAB_CHANNELS = 4;
 const RECENT_SHOWN = 8;
-/** The phone's Search: so many category tags, the rest behind one more tap, so "Recently watched" stays in sight. */
-const TAGS_SHOWN = 12;
 const CAPTION_HOLD_MS = 2400;
 const CAPTION_ROLL_MS = 420;
 const PREVIEW_DELAY_MS = 700;
@@ -91,7 +89,6 @@ const vodCache = new WeakMap<VodSource, Promise<{ movies: Movie[]; shows: Show[]
 export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settings, recents = [], onGroup }: Props) {
   const { data, now } = useContext(GuideContext);
   const { compact } = useLayout();
-  const [allTags, setAllTags] = useState(false);
   const tags = useMemo(() => (compact
     ? categoryList(channels, channels.filter((c) => isFavorite(favorites, c)).length, recents.length, settings?.interests ?? [], loadCategories()).filter((g) => g.count > 0 && g.key !== "~recent")
     : []), [compact, channels, favorites, recents.length, settings?.interests]);
@@ -315,16 +312,11 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
             </div>
           ) : null}
           <div class="sr-tags">
-            {(allTags ? tags : tags.slice(0, TAGS_SHOWN)).map((g) => (
+            {tags.map((g) => (
               <button key={g.key} class="st-focusable sr-tag" data-focus={`sr-tag-${g.key}`} onClick={() => onGroup?.(g.key)}>
                 <GroupIcon id={g.key} size={18} /><span>{g.label}</span>
               </button>
             ))}
-            {tags.length > TAGS_SHOWN ? (
-              <button class="st-focusable sr-tag more" data-focus="sr-tags-more" aria-expanded={allTags} onClick={() => setAllTags(!allTags)}>
-                <span>{allTags ? "−" : `+${tags.length - TAGS_SHOWN}`}</span>
-              </button>
-            ) : null}
           </div>
           {recents.length > 0 ? (
             <div class="sr-card">

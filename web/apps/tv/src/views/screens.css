@@ -245,8 +245,12 @@
 .sr-idle { flex: 1 1 0%; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
   padding: 0 var(--pad-r) 16px var(--pad-x); scrollbar-width: none; }
 .sr-idle::-webkit-scrollbar { display: none; }
-.sr-tags { display: flex; flex-wrap: wrap; margin: 0 -8px 8px 0; }
-button.sr-tag { display: flex; align-items: center; max-width: calc(100% - 8px); min-height: 40px; margin: 0 8px 8px 0; padding: 0 12px; border: 0;
+/* The tags: one row each, swept sideways by the finger, from edge to edge of the screen. */
+.sr-tags { display: flex; margin: 0 calc(-1 * var(--pad-r)) 8px calc(-1 * var(--pad-x)); padding-left: var(--pad-x); overflow-x: auto; overflow-y: hidden;
+  overscroll-behavior: contain; touch-action: pan-x; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.sr-tags::-webkit-scrollbar { display: none; }
+.sr-tags::after { content: ""; flex: none; width: var(--pad-r); height: 1px; }
+button.sr-tag { flex: none; display: flex; align-items: center; max-width: 80%; min-height: 40px; margin: 0 8px 0 0; padding: 0 12px; border: 0;
   border-radius: var(--st-r-focus); background: var(--st-control-solid); color: var(--st-text); font: 600 var(--fs-body) var(--st-font); cursor: pointer; }
 button.sr-tag > .st-icon { flex: none; margin-right: 6px; color: var(--st-muted); }
 button.sr-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
