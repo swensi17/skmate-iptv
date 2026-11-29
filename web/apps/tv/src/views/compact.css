@@ -84,6 +84,9 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .home button.home-chip.sel:focus, :root[data-layout="compact"][data-input="touch"] .home button.home-chip.sel:focus { background: var(--st-focus-fill); color: #121212; box-shadow: none; }
 :root[data-layout="compact"] .sr button.sr-tag { min-height: 34px; margin-right: 6px; padding: 0 12px; border-radius: 17px; font-size: 14px; }
 :root[data-layout="compact"] .home .home-tools .in-search { margin-right: 8px; }
+/* The toolbar's buttons (sort, view, more) round, as the search field beside them. */
+:root[data-layout="compact"] .home button.home-tool { width: 44px; height: 44px; border-radius: 50%; }
+:root[data-layout="compact"] .home button.home-tool + button.home-tool { margin-left: 6px; }
 
 /* --- Bottom sheets: the categories and every menu rise from the foot of the screen, over the heading, the clock and the
    tab bar. Only transform and opacity move, so a weak phone keeps up. --- */
@@ -123,14 +126,26 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 .set-nav { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 20px; background: var(--st-control-solid); color: var(--st-text); cursor: pointer; }
 .set-nav.back > svg { transform: rotate(180deg); }
 :root[data-layout="compact"] .st-sheet .st-sheet-head { padding: calc(var(--safe-top) + 10px) 12px 8px; }
-:root[data-layout="compact"] .st-sheet .st-sheet-head > .st-sheet-tools { order: -1; margin: 0 10px 0 0; }
+:root[data-layout="compact"] .st-sheet .st-sheet-head { display: flex; align-items: center; }
+/* Inside a page the way back stands before the title; on the first page the close cross on the right, level with it. */
+:root[data-layout="compact"] .st-sheet .st-sheet-head > .st-sheet-tools { order: 2; margin: 0 0 0 auto; }
+:root[data-layout="compact"] .st-sheet .st-sheet-head > .st-sheet-tools:has(.set-nav.back) { order: -1; margin: 0 10px 0 0; }
 :root[data-layout="compact"] .st-sheet .st-sheet-title { font-size: 20px; }
 :root[data-layout="compact"] .st-sheet .st-sheet-body { padding: 4px 0 calc(var(--safe-bottom) + 24px); overscroll-behavior: contain; touch-action: pan-y; }
 :root[data-layout="compact"] .st-sheet .st-section { padding: 18px 20px 8px; font-size: 13px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--st-dim); }
+/* Rows as on the channels screen: one plain list with thin rules between, no card inside a card; the chosen row is the
+   light plate with rounded corners. A finger leaves no plate behind: it lights only while pressed. */
 :root[data-layout="compact"] .st-sheet .st-setting, :root[data-layout="compact"] .st-sheet .st-field, :root[data-layout="compact"] .st-sheet .st-line {
-  width: auto; align-self: stretch; height: auto; min-height: 54px; margin: 0 12px 6px; padding: 6px 12px; border-radius: 14px; background: rgba(var(--st-ink-rgb), 0.05);
+  width: auto; align-self: stretch; height: auto; min-height: 56px; margin: 0 8px; padding: 8px 12px; border-radius: 12px; box-shadow: none;
+  background: linear-gradient(rgba(var(--st-ink-rgb), 0.08), rgba(var(--st-ink-rgb), 0.08)) center bottom / calc(100% - 24px) 1px no-repeat; -webkit-tap-highlight-color: transparent;
 }
-:root[data-layout="compact"] .st-sheet button.st-setting, :root[data-layout="compact"] .st-sheet button.st-field, :root[data-layout="compact"] .st-sheet button.st-line { width: calc(100% - 24px); }
+:root[data-layout="compact"] .st-sheet .st-focusable:focus, :root[data-layout="compact"] .st-sheet .st-focusable.st-lit { border-radius: 12px; background: var(--st-focus-fill); }
+:root[data-layout="compact"][data-input="touch"] .st-sheet .st-focusable:focus:not(:active) {
+  background: linear-gradient(rgba(var(--st-ink-rgb), 0.08), rgba(var(--st-ink-rgb), 0.08)) center bottom / calc(100% - 24px) 1px no-repeat;
+  --st-text: inherit; --st-muted: inherit; --st-dim: inherit; --st-fx-line: inherit; --st-item: inherit; --st-body: inherit; --st-menu-item: inherit; --st-tag-text: inherit;
+}
+:root[data-layout="compact"][data-input="touch"] .st-sheet .st-focusable:active { background: var(--st-focus-fill); }
+:root[data-layout="compact"] .st-sheet button.st-setting, :root[data-layout="compact"] .st-sheet button.st-field, :root[data-layout="compact"] .st-sheet button.st-line { width: calc(100% - 16px); }
 :root[data-layout="compact"] .st-sheet .st-line::after { display: none; }
 :root[data-layout="compact"] .st-sheet .st-line-icon, :root[data-layout="compact"] .st-sheet .st-setting-icon { width: 24px; height: 24px; margin-right: 12px; }
 :root[data-layout="compact"] .st-sheet .st-line-icon svg, :root[data-layout="compact"] .st-sheet .st-setting-icon svg { width: 24px; height: 24px; }

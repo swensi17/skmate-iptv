@@ -518,7 +518,11 @@
 :root[data-layout="compact"] .tb-chip { padding: 1px 5px; font-size: 10px; border-radius: 4px; }
 :root[data-layout="compact"] .tb-about { margin-top: 6px; font-size: 13px; }
 :root[data-layout="compact"] .tb-side { flex-basis: 100%; margin: 10px 0 0; }
-:root[data-layout="compact"] .tb-facts { flex-wrap: wrap; }
+:root[data-layout="compact"] .tb-side { min-width: 0; max-width: 100%; pointer-events: auto; }
+/* However many facts the stream has, one line a finger slides sideways. */
+:root[data-layout="compact"] .tb-facts { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+:root[data-layout="compact"] .tb-facts::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] .tb-facts > * { flex: none; }
 :root[data-layout="compact"] .tb-facts > * + * { margin-left: 6px; }
 :root[data-layout="compact"] .tb-tag { padding: 0 6px; border-width: 1.5px; border-radius: 5px; font-size: 12px; }
 :root[data-layout="compact"] .tb-time { margin-top: 14px; }
@@ -531,7 +535,11 @@
 :root[data-layout="compact"] .tb-tiles { overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 :root[data-layout="compact"] .tb-tiles::-webkit-scrollbar { display: none; }
 :root[data-layout="compact"] .tb-tile { flex: 0 0 25%; }
-:root[data-layout="compact"] .tb-disc { width: 48px; height: 48px; background: rgba(255, 255, 255, .12); }
+:root[data-layout="compact"] .tb-disc { width: 48px; height: 48px; background: rgba(255, 255, 255, .22); color: #fff; transition: background-color 120ms, transform 120ms; }
+:root[data-layout="compact"] .tb-tile { color: #fff; -webkit-tap-highlight-color: transparent; }
+:root[data-layout="compact"] .tb-tile:active .tb-disc { background: #fff; color: #16181d; transform: scale(.94); }
+:root[data-layout="compact"][data-input="touch"] .tb-tile:focus .tb-disc, :root[data-layout="compact"][data-input="mouse"] .tb-tile:focus:not(:active) .tb-disc { background: rgba(255, 255, 255, .22); color: #fff; }
+:root[data-layout="compact"] .tb-tile-label { color: rgba(255, 255, 255, .9); }
 :root[data-layout="compact"] .tb-disc svg { width: 24px; height: 24px; }
 :root[data-layout="compact"] .tb-tile-label { margin-top: 6px; font-size: 12px; }
 :root[data-layout="compact"] .tr-wrap { margin-top: 16px; }
@@ -559,3 +567,29 @@
 :root[data-layout="compact"] .tp-row-name .n { margin-right: 6px; }
 :root[data-layout="compact"] .tp-row-prog { margin-top: 3px; font-size: 13px; }
 :root[data-layout="compact"] .tp-row-end { margin-left: 10px; font-size: 13px; }
+/* Phone shutters: the top one (back, clock) slides down from the top edge, the bottom one (info, timeline, tiles)
+   up from the bottom edge, and back out the same ways. On a TV the top wrapper is inert and the button hidden. */
+.tb-back { display: none; }
+:root[data-layout="compact"] .tb-hud, :root[data-layout="compact"] .tb-hud.out { animation: none; }
+:root[data-layout="compact"] .tb-top { position: absolute; left: 0; right: 0; top: 0; height: calc(84px + var(--safe-top, 0px));
+  background: linear-gradient(rgba(0, 0, 0, .62), rgba(0, 0, 0, 0)); pointer-events: auto;
+  animation: tb-top-in 240ms cubic-bezier(.2, 0, 0, 1) both; }
+:root[data-layout="compact"] .tb-hud.out .tb-top { animation: tb-top-out 200ms cubic-bezier(.4, 0, 1, 1) both; }
+:root[data-layout="compact"] .tb-shade, :root[data-layout="compact"] .tb-col { animation: tb-bottom-in 240ms cubic-bezier(.2, 0, 0, 1) both; }
+:root[data-layout="compact"] .tb-hud.out .tb-shade, :root[data-layout="compact"] .tb-hud.out .tb-col { animation: tb-bottom-out 200ms cubic-bezier(.4, 0, 1, 1) both; }
+@keyframes tb-top-in { from { transform: translateY(-100%); } to { transform: none; } }
+@keyframes tb-top-out { from { transform: none; } to { transform: translateY(-100%); } }
+@keyframes tb-bottom-in { from { transform: translateY(100%); } to { transform: none; } }
+@keyframes tb-bottom-out { from { transform: none; } to { transform: translateY(100%); } }
+:root[data-layout="compact"][data-motion="off"] .tb-top, :root[data-layout="compact"][data-motion="off"] .tb-shade,
+:root[data-layout="compact"][data-motion="off"] .tb-col { animation: none; }
+:root[data-layout="compact"] .tb-back { position: absolute; left: calc(12px + var(--safe-left, 0px)); top: calc(14px + var(--safe-top, 0px));
+  display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 50%;
+  background: rgba(255, 255, 255, .16); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:root[data-layout="compact"] .tb-back:active { background: rgba(255, 255, 255, .3); }
+:root[data-layout="compact"] .tb-top .tb-corner { top: calc(12px + var(--safe-top, 0px)); }
+/* The timeline under a finger: a taller touch strip, the dot grows while dragged. */
+:root[data-layout="compact"] .tb-time.touchable { pointer-events: auto; cursor: pointer; touch-action: none; }
+:root[data-layout="compact"] .tb-time.touchable::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: -14px; }
+:root[data-layout="compact"] .tb-time.dragging .tb-track { top: 8px; height: 8px; border-radius: 4px; }
+:root[data-layout="compact"] .tb-time.dragging .tb-dot { width: 22px; height: 22px; margin: -11px 0 0 -11px; }

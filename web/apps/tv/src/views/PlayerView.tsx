@@ -331,6 +331,30 @@ export function PlayerView(p: Props) {
     else { const el = video.current; const w = el ? liveWindow(el) : null; if (el && w) el.currentTime = w.end - (edge.current ?? 3); else retry(); }
   };
   /** Opens the moment [target] (wall clock): live at the edge, else the archive, else the live window behind. */
+  // A finger or a mouse on the timeline (archive channels): the dot follows it, letting go plays from there, never
+  // past now. The bar's own share of the programme is the place: [cur.start, cur.stop].
+  const [drag, setDragState] = useState<number | null>(null);
+  const dragRef = useRef<number | null>(null);
+  const setDrag = (v: number | null) => { dragRef.current = v; setDragState(v); };
+  const fracOf = (e: PointerEvent): number => {
+    const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    return Math.max(0, Math.min(1, (e.clientX - box.left) / Math.max(1, box.width)));
+  };
+  const barDown = (e: PointerEvent, cur: Programme | null | undefined) => {
+    if (!canScrub || !cur) return;
+    e.stopPropagation();
+    try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* old engines */ }
+    setDrag(fracOf(e)); wake(true);
+  };
+  const barMove = (e: PointerEvent) => { if (dragRef.current !== null) { e.stopPropagation(); setDrag(fracOf(e)); wake(true); } };
+  const barUp = (e: PointerEvent, cur: Programme | null | undefined) => {
+    if (dragRef.current === null || !cur) { setDrag(null); return; }
+    e.stopPropagation();
+    const f = fracOf(e);
+    setDrag(null);
+    applyScrub(Math.min(Date.now(), cur.start + f * (cur.stop - cur.start)));
+    wake(true);
+  };
   const applyScrub = (target: number) => {
     const now = Date.now();
     if (target >= now - LIVE_EDGE_S * 1000) { toLive(); return; }
@@ -897,9 +921,10 @@ export function PlayerView(p: Props) {
         {/* What the stream is, on the right, in the middle of the block (Android). */}
         {streamFacts ? <div class="tb-side"><StreamFactsLine facts={streamFacts} /></div> : null}
       </div>
-      <div class={`tb-time${step === "seek" ? " seeking" : ""}`} data-focus={step === "seek" ? "tp-bar" : undefined} tabIndex={step === "seek" ? -1 : undefined}>
-        <div class="tb-track"><i style={{ width: `${(progress * 100).toFixed(2)}%` }} /></div>
-        <div class={`tb-dot${offsetSec > 1 || (run && run.moved < 0) ? " behind" : ""}`} style={{ left: `${(progress * 100).toFixed(2)}%` }} />
+      <div class={`tb-time${step === "seek" ? " seeking" : ""}${canScrub && cur ? " touchable" : ""}${drag !== null ? " dragging" : ""}`} data-focus={step === "seek" ? "tp-bar" : undefined} tabIndex={step === "seek" ? -1 : undefined}
+        onPointerDown={(e) => barDown(e, cur)} onPointerMove={(e) => barMove(e)} onPointerUp={(e) => barUp(e, cur)} onPointerCancel={() => setDrag(null)}>
+        <div class="tb-track"><i style={{ width: `${((drag ?? progress) * 100).toFixed(2)}%` }} /></div>
+        <div class={`tb-dot${offsetSec > 1 || (run && run.moved < 0) ? " behind" : ""}`} style={{ left: `${((drag ?? progress) * 100).toFixed(2)}%` }} />
         {run && Date.now() - runAt.current <= SEEK_RUN_SHOW_MS + 100 ? (
           <div class="tb-counter" style={{ left: `${(progress * 100).toFixed(2)}%`, transform: `translateX(-${(progress * 100).toFixed(2)}%)` }}>
             {t("tbSeekCounter", { d: signed(Math.round(run.moved)), t: clockSec(watching) })}
@@ -942,7 +967,7 @@ export function PlayerView(p: Props) {
   const onPointer = (e: MouseEvent) => {
     if (inert || panel !== null) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest("button, a, input, .tp, .tb-tiles, .ch-hud, [data-modal]")) return;
+    if (target?.closest("button, a, input, .tp, .tb-tiles, .tb-time.touchable, .tb-side, .ch-hud, [data-modal]")) return;
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const x = e.clientX - box.left;
     const edge = box.width * POINTER_EDGE;
@@ -996,7 +1021,11 @@ export function PlayerView(p: Props) {
             <div class={`tb-hud${out ? " out" : ""}${step === "tiles" ? " tiles" : ""}`}>
               <div class="tb-shade" />
               {/* Top right, as on other TV players: the clock and the date (TvBoxStreamCorner.kt). */}
-              <StreamCorner />
+              {/* Phone: a top shutter with the way back and the clock (on a TV the corner stands alone; the button is hidden). */}
+              <div class="tb-top">
+                <button class="tb-back" aria-label={t("wzBack")} onClick={(ev) => { ev.stopPropagation(); hide(); p.onExit(); }}><Icon name="back" size={24} /></button>
+                <StreamCorner />
+              </div>
               <div class="tb-col">
                 {info}
                 {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
