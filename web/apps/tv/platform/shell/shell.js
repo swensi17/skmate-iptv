@@ -126,6 +126,7 @@
   function wanted(m, s, running) {
     if (!m || typeof m.build !== "number" || !m.files || !m.entry || !m.polyfills) return false;
     if ((m.minShell || 1) > SHELL) return false;
+    if ((m.line === "old") !== OLD) return false; // a build of the other line (signed too) is never taken
     if (s.bad.indexOf(m.build) >= 0) return false;
     if (s.candidate && s.candidate.build >= m.build) return false;
     return m.build > (running || 0);
@@ -320,7 +321,7 @@
           if (!mb) throw new Error("no manifest");
           return blobText(mb).then(function (t) {
             var m = opened(JSON.parse(t), root.nacl);
-            if (!m || m.build !== chosen.build.build) throw new Error("kept manifest not signed");
+            if (!m || m.build !== chosen.build.build || (m.line === "old") !== OLD) throw new Error("kept manifest not signed");
             if (chosen.trial) {
               s.tries += 1; writeState(store, s);
               // Told once by the app on this start: "Updated to X.Y.Z".

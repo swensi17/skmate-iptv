@@ -73,7 +73,8 @@ const assetsOld = readdirSync(join(distOld, "assets")).filter((n) => !n.endsWith
 const filesOfOld = {};
 for (const n of assetsOld) { const b = readFileSync(join(distOld, "assets", n)); filesOfOld[n] = { size: b.length, sha256: sha(b) }; }
 const manifestOld = {
-  version, build: JSON.parse(readFileSync(join(distOld, "version.json"), "utf8")).build, minShell: 1, path: "old/assets/",
+  // line "old": signed into the payload, so a shell on one line never takes the other line's build.
+  version, build: JSON.parse(readFileSync(join(distOld, "version.json"), "utf8")).build, minShell: 1, line: "old", path: "old/assets/",
   polyfills: pickOld(/id="vite-legacy-polyfill" src="([^"]+)"/), entry: pickOld(/id="vite-legacy-entry" data-src="([^"]+)"/),
   css: [...htmlOld.matchAll(/<link rel="stylesheet"[^>]*href="\.\/assets\/([^"]+)"/g)].map((m) => m[1]), files: filesOfOld,
 };

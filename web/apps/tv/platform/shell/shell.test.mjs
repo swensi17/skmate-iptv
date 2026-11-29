@@ -34,6 +34,7 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
     expect(sh.wanted({ ...m, minShell: sh.SHELL + 1 }, blank, 4)).toBe(false);
     expect(sh.wanted(m, { ...blank, bad: [5] }, 4)).toBe(false);
     expect(sh.wanted({ ...m, entry: undefined }, blank, 4)).toBe(false);
+    expect(sh.wanted({ ...m, line: "old" }, blank, 4)).toBe(false); // the light line's build, on the full line
   });
   it("checks files with SHA-256 like any other tool", () => {
     const b = Buffer.from("SkMate".repeat(5000));
