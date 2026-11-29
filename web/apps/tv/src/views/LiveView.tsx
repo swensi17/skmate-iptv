@@ -664,6 +664,7 @@ export function LiveView(p: Props) {
             ) : (
               <VirtualList key={compact ? rowsH : 0}
                 items={shown} rowHeight={compact ? ROW_C : ROW_PITCH} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} initialIndex={Math.max(0, back)}
+                toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
                   <ChannelRow variant="live" channel={c} index={i} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}

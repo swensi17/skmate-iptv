@@ -28,6 +28,8 @@ export interface VirtualListProps<T> {
   room?: number;
   /** Rows of several items (a grid): ▲ ▼ land on the same column of the next row, the nearest when it is shorter. */
   columns?: boolean;
+  /** A phone or tablet: past a screen and a half down, a round "to the top" button (its label) glides the list back up. */
+  toTop?: string;
 }
 
 /**
@@ -169,6 +171,21 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     if (Date.now() < drag.current.quiet) { e.preventDefault(); e.stopPropagation(); }
   };
   useEffect(() => stopFling, []);
+  // "To the top": a short ease-out glide (≤ 450 ms however far down), then the first row has the focus.
+  const glideTop = () => {
+    stopFling();
+    const from = topRef.current, start = Date.now(), ms = Math.min(450, 180 + from / 40);
+    const step = () => {
+      const k = Math.min(1, (Date.now() - start) / ms), ease = 1 - Math.pow(1 - k, 3);
+      const next = Math.round(from * (1 - ease));
+      topRef.current = next; setTop(next); logoGate.busy();
+      if (k < 1) drag.current.frame = requestAnimationFrame(step);
+      else { drag.current.frame = 0; box.current?.classList.remove("drag"); setTimeout(() => box.current?.querySelector<HTMLElement>('[data-index="0"] [data-focus]')?.focus(), 0); }
+    };
+    box.current?.classList.add("drag");
+    drag.current.frame = requestAnimationFrame(step);
+  };
+  const showTop = !!p.toTop && top > p.height * 1.5;
 
   const rows: ComponentChildren[] = [];
   for (let i = win.first; i <= win.last; i++) {
@@ -184,6 +201,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     <div class="vlist" ref={box} style={{ height: `${p.height}px` }} onFocusIn={onFocusIn} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
       onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} onClickCapture={onClickCapture}>
       <div class="vinner" style={{ transform: `translateY(${-top}px)`, ...(snap.current ? { transition: "none" } : {}) }}>{rows}</div>
+      {p.toTop ? (
+        <button type="button" class={`vlist-top${showTop ? " on" : ""}`} aria-label={p.toTop} tabIndex={-1} onClick={glideTop}>
+          <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5l-7 7 1.4 1.4L11 8.8V20h2V8.8l4.6 4.6L19 12z" fill="currentColor" /></svg>
+        </button>
+      ) : null}
     </div>
   );
 }

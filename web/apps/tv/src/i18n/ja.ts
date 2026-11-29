@@ -794,6 +794,7 @@ export const ja: Record<keyof typeof en, string> = {
   cmHiddenHint: "OK: show again",
   cmHiddenNone: "No hidden channels",
   cmShowAgain: "Show channel",
+  homeToTop: "Back to top",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

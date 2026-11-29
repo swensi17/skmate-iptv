@@ -792,6 +792,7 @@ export const ru = {
   cmHiddenHint: "OK: показать снова",
   cmHiddenNone: "Скрытых каналов нет",
   cmShowAgain: "Показать канал",
+  homeToTop: "Наверх",
   wizTermsContact: "Вопросы и сообщения об ошибках: чат t.me/skmatetv и github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "Нажимая «Принять», вы подтверждаете, что прочитали эти условия и согласны с ними.",
   wizTermsAccept: "Принять",
