@@ -107,6 +107,8 @@ const DIRECT_TUNE_FEEDBACK_MS = 1_500;
 const MAX_DIRECT_TUNE_DIGITS = 5;
 /** The share of the screen's width at each side where a pointer click opens the channel lists (POINTER_EDGE). */
 const POINTER_EDGE = 0.22;
+/** The phone and narrow-window layout (packages/ui layout.ts sets it on the root). */
+const compactLayout = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
 /** A stall longer than this gets the "reconnecting" line under the spinner. */
 const RECONNECT_NOTICE_MS = 10_000;
 
@@ -947,6 +949,9 @@ export function PlayerView(p: Props) {
     if (tvLive && !failed && x < edge) { hide(); openPanel("channels"); return; }
     if (tvLive && !failed && x > box.width - edge && p.recents.length > 0) { hide(); openPanel("history"); return; }
     if (failed) return;
+    // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
+    // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
+    if (compactLayout()) { if (hud.current.shown && hud.current.step === "tiles") hide(); else show("tiles"); return; }
     if (hud.current.shown) hide(); else show("info");
   };
 
@@ -995,7 +1000,7 @@ export function PlayerView(p: Props) {
               <div class="tb-col">
                 {info}
                 {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
-                {step === "tiles" && (toolsOpen || rowCards.length === 0) ? (
+                {step === "tiles" && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
                   <div class="tb-tiles" role="toolbar">
                     {tiles.map((x) => (
                       <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
