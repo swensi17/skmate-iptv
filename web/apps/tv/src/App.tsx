@@ -676,8 +676,6 @@ export function App() {
     <UiContext.Provider value={ui}>
     <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}>
       <main class={`content${section === "live" ? " home-on" : ""}${railOpen ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
-        {/* In season: snow and lights over the channels screen (Settings › Внешний вид); the oldest TVs and "animations off" get the lights only. */}
-        {section === "live" && settings.festive !== false && festiveSeason() ? <Festive snow={!OLD_TV && settings.motion !== "off"} /> : null}
         {section === "live" ? (
           <LiveView
             channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings}
@@ -709,6 +707,9 @@ export function App() {
           settings={settings} vod={vod} onOpenVod={(item, kind) => setDetails({ item, kind })}
           recents={recents} onGroup={(key) => { rememberLivePlace(key, ""); goTo("live"); }} /> : null}
       </main>
+      {/* In season: snowflakes over the whole channels screen, the side menu and the categories too (Settings › Внешний
+          вид), under the sheets and popups; the oldest TVs and "animations off" show none. */}
+      {section === "live" && settings.festive !== false && festiveSeason() && !OLD_TV && settings.motion !== "off" ? <Festive snow /> : null}
       {/* After the page in the document, so a plain "first control" is never in the menu. The side menu (StageRail.kt, TV-box): out of sight until ◀ brings the focus to it; then an 84-wide strip at the
           left edge, the screen pushed right by its width. "sk" on top, the places in the middle, the profile at the bottom. */}
       <nav

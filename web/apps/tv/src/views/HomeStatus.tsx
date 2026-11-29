@@ -75,10 +75,16 @@ async function locate(place: string): Promise<{ lat: number; lon: number; city: 
   if (typed) {
     const ll = parseLatLon(typed);
     if (ll) return { ...ll, city: typed };
-    const g = await getJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(typed)}&count=1&language=en&format=json`);
-    const first = (g.results as Array<Record<string, unknown>> | undefined)?.[0];
-    if (!first || !isFinite(Number(first.latitude)) || !isFinite(Number(first.longitude))) throw new Error("place not found");
-    return { lat: Number(first.latitude), lon: Number(first.longitude), city: String(first.name ?? typed) };
+    // The place is looked up in Russian, then in English; a place that cannot be found (a typo: "Гусь Хрусальный")
+    // falls back to the TV's own place by its address, so the weather never just disappears.
+    for (const lang of ["ru", "en"]) {
+      let g: Record<string, unknown>;
+      try { g = await getJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(typed)}&count=1&language=${lang}&format=json`); } catch { continue; }
+      const first = (g.results as Array<Record<string, unknown>> | undefined)?.[0];
+      if (first && isFinite(Number(first.latitude)) && isFinite(Number(first.longitude))) {
+        return { lat: Number(first.latitude), lon: Number(first.longitude), city: String(first.name ?? typed) };
+      }
+    }
   }
   const found = await Promise.all(IP_LOCATORS.map(async ([url, latKey, lonKey]): Promise<Found | null> => {
     try {
