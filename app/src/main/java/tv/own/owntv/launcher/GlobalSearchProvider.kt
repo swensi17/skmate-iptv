@@ -11,12 +11,17 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.context.GlobalContext
+import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.content.SearchReader
+import tv.own.owntv.core.customize.CustomizationStore
+import tv.own.owntv.core.customize.CustomizeKeys
+import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.launcher.LauncherDeepLink
+import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 
@@ -26,6 +31,9 @@ import tv.own.owntv.core.settings.SettingsRepository
  *
  * Read-only and bounded: the name index answers, a handful of rows come back, and a slow database gives
  * an empty answer after a short wait instead of holding the system search.
+ *
+ * Hidden channels and groups stay hidden, and adult groups never show here on any profile: this search
+ * is outside the app, where there is no PIN to ask for.
  */
 class GlobalSearchProvider : ContentProvider() {
 
@@ -44,15 +52,29 @@ class GlobalSearchProvider : ContentProvider() {
                     val ids = sources.liveSourceIds.ifEmpty { return@withTimeoutOrNull }
                     val epg = koin.get<EpgDao>()
                     val now = System.currentTimeMillis()
-                    koin.get<ChannelDao>().searchListDetailedFts(fts, ids, MAX_RESULTS).forEach { found ->
+                    val cust = koin.get<CustomizationStore>().observe(sources.profileId, MediaType.LIVE).first()
+                    val hiddenGroups = AdultCategoryClassifier.hiddenCategoryIds(
+                        koin.get<CategoryDao>().observe(ids, MediaType.LIVE).first(),
+                        cust.hiddenCategories,
+                        isKidsProfile = true,
+                    )
+                    val shown = koin.get<ChannelDao>().searchListDetailedFts(fts, ids, MAX_ROWS_READ).asSequence()
+                        .filter {
+                            val ch = it.channel
+                            CustomizeKeys.channel(ch) !in cust.hiddenItems && ch.categoryId !in hiddenGroups
+                        }
+                        .take(MAX_RESULTS)
+                        .toList()
+                    shown.forEach { found ->
                         val ch = found.channel
+                        val name = cust.itemNames[CustomizeKeys.channel(ch)] ?: ch.name
                         val onAir = ch.epgChannelId?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
                             ?.let { key -> epg.upcomingOnce(key, now, 1).firstOrNull()?.takeIf { it.startMs <= now }?.title }
                         val link = LauncherDeepLink.Live(sourceId = ch.sourceId, remoteId = ch.remoteId, name = ch.name, itemId = ch.id).toUri()
                         cursor.addRow(
                             arrayOf<Any?>(
                                 ch.id,
-                                ch.name,
+                                name,
                                 onAir ?: found.categoryName,
                                 ch.displayLogoUrl,
                                 link.toString(),
@@ -86,6 +108,9 @@ class GlobalSearchProvider : ContentProvider() {
         )
         const val MIN_QUERY = 2
         const val MAX_RESULTS = 12
+
+        /** Read past the answers wanted, so hidden rows do not leave the list short. */
+        const val MAX_ROWS_READ = 80
         const val TIMEOUT_MS = 1_500L
     }
 }
