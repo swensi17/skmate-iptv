@@ -265,7 +265,7 @@ export function inMsx(): boolean {
 
 export function load(): Settings {
   // MSX loads this page from the site, so it has no store to update it: the page replaces itself with the newest build (autoUpdate).
-  const base = inMsx() ? { ...DEFAULTS, preview: false, autoUpdate: true } : DEFAULTS;
+  const base = inMsx() ? { ...DEFAULTS, preview: false } : DEFAULTS;
   try {
     const raw = localStorage.getItem(KEY);
     const stored = raw ? (JSON.parse(raw) as Partial<Settings>) : null;
@@ -291,10 +291,11 @@ export function load(): Settings {
       out = { ...out, preview: false };
       save(out);
     }
-    // Once, also where "ask first" was saved: from MSX the newest build is taken by itself (the viewer may turn it off).
-    if (base !== DEFAULTS && localStorage.getItem("skmate.msx.autoupdate") !== "1") {
-      localStorage.setItem("skmate.msx.autoupdate", "1");
-      out = { ...out, autoUpdate: true };
+    // From MSX a new build is announced ("an update is out: install"), never installed by itself: a page that reloads on its own while the
+    // TV is busy took it down. Once, the automatic install that an earlier build switched on goes off again.
+    if (base !== DEFAULTS && localStorage.getItem("skmate.msx.autoupdate274") !== "1") {
+      localStorage.setItem("skmate.msx.autoupdate274", "1");
+      out = { ...out, autoUpdate: false };
       save(out);
     }
     return out;

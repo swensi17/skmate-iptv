@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { alreadyTried, fetchRelease, install, isUpdate, mayInstallNow, releaseUrl, updateEveryMs, type Release } from "./updates";
+import { alreadyTried, fetchRelease, install, installedRecently, isUpdate, mayInstallNow, releaseUrl, updateEveryMs, type Release } from "./updates";
 
 /** Android OwnTVShell: the look at start waits 5 s. */
 const FIRST = 5000;
@@ -61,6 +61,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       // The same build already tried and still here: a cache holds the old page; do not reload in a loop.
       let tried = false;
       try { tried = alreadyTried(rel.build, sessionStorage); } catch { /* storage blocked */ }
+      if (installedRecently()) tried = true; // one install per half hour at most, so nothing can loop
       setState(tried ? { kind: "failed", release: rel } : { kind: "found", release: rel });
     } finally {
       running.current = false;

@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { alreadyTried, compareVersions, fetchRelease, install, isUpdate, parseRelease, releaseUrl } from "./updates";
+import { alreadyTried, compareVersions, fetchRelease, install, installedRecently, isUpdate, parseRelease, releaseUrl } from "./updates";
 
 describe("versions", () => {
   it("compares number by number", () => {
@@ -74,5 +74,16 @@ describe("install", () => {
   });
   it("asks for the version file next to the app, never from the cache", () => {
     expect(releaseUrl("http://tv.local/app/index.html?v=3", 99)).toBe("http://tv.local/app/version.json?t=99");
+  });
+});
+
+describe("one install per half hour", () => {
+  it("is recent for 30 minutes after an install, never otherwise", () => {
+    const store = new Map<string, string>();
+    const get = { getItem: (k: string) => store.get(k) ?? null };
+    expect(installedRecently(1_000_000, get)).toBe(false);
+    store.set("skmate.update.at", String(1_000_000));
+    expect(installedRecently(1_000_000 + 60_000, get)).toBe(true);
+    expect(installedRecently(1_000_000 + 31 * 60_000, get)).toBe(false);
   });
 });

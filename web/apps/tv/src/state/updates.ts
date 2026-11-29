@@ -48,6 +48,14 @@ export async function fetchRelease(url: string, open: typeof fetch = fetch, time
 }
 
 const TRIED = "skmate.update.tried";
+const INSTALLED_AT = "skmate.update.at";
+/** After an install the page does not install again for this long, whatever the files say: a cache that keeps the old page must never make a reload loop. */
+export const INSTALL_COOLDOWN_MS = 30 * 60_000;
+
+/** True when this page installed a release a moment ago (kept in localStorage: a frame whose sessionStorage is blocked cannot be trusted to remember). */
+export function installedRecently(now = Date.now(), store: Pick<Storage, "getItem"> = localStorage): boolean {
+  try { const at = Number(store.getItem(INSTALLED_AT)); return at > 0 && now - at < INSTALL_COOLDOWN_MS; } catch { return false; }
+}
 
 /** The address of this app's own version file, with a changing query so no cache answers for it. */
 export function releaseUrl(base: string, now = Date.now()): string {
@@ -69,6 +77,7 @@ export async function install(
   env: { caches?: CacheStorage; workers?: ServiceWorkerContainer; session: Pick<Storage, "setItem">; go: (url: string) => void; here: string },
 ): Promise<void> {
   try { env.session.setItem(TRIED, String(release.build)); } catch { /* the loop guard is best effort */ }
+  try { localStorage.setItem(INSTALLED_AT, String(Date.now())); } catch { /* storage blocked */ }
   try {
     if (env.caches) for (const k of await env.caches.keys()) await env.caches.delete(k);
   } catch { /* nothing cached */ }

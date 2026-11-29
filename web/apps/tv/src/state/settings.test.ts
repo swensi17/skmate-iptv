@@ -70,17 +70,16 @@ describe("Media Station X: no preview by itself", () => {
   });
 });
 
-describe("Media Station X: the newest build by itself", () => {
-  it("turns the automatic update on once, also where it was saved off", async () => {
+describe("Media Station X: an update is announced, never installed by itself", () => {
+  it("turns the automatic install off once, also where an earlier build switched it on", async () => {
     const { vi } = await import("vitest");
-    const store = new Map<string, string>([["skmate.settings.v1", JSON.stringify({ autoUpdate: false })]]);
+    const store = new Map<string, string>([["skmate.settings.v1", JSON.stringify({ autoUpdate: true })]]);
     vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } });
     vi.stubGlobal("location", { search: "?msx=1" });
     const { load } = await import("./settings");
-    expect(load().autoUpdate).toBe(true);
-    expect(load().autoUpdate).toBe(true); // it was kept, not only returned once
-    store.set("skmate.settings.v1", JSON.stringify({ autoUpdate: false })); // the viewer turns it off
-    expect(load().autoUpdate).toBe(false); // the next start keeps what the viewer saved
+    expect(load().autoUpdate).toBe(false);
+    store.set("skmate.settings.v1", JSON.stringify({ autoUpdate: true })); // the viewer turns it on in the settings
+    expect(load().autoUpdate).toBe(true); // the next start keeps what the viewer saved
     vi.unstubAllGlobals();
   });
 });
