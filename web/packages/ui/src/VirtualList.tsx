@@ -171,21 +171,39 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     if (Date.now() < drag.current.quiet) { e.preventDefault(); e.stopPropagation(); }
   };
   useEffect(() => stopFling, []);
-  // "To the top": a short ease-out glide (≤ 450 ms however far down), then the first row has the focus.
+  // "To the top": a jump to a screen and a half above the start, then a short ease-out glide (≈ 260 ms), so the rows in
+  // between are never drawn and the tap answers at once; the first row then has the focus.
   const glideTop = () => {
     stopFling();
-    const from = topRef.current, start = Date.now(), ms = Math.min(450, 180 + from / 40);
+    upRef.current = { last: 0, up: 0, gliding: true };
+    setShowTop(false);
+    const from = Math.min(topRef.current, Math.round(p.height * 1.5)), start = Date.now(), ms = 260;
     const step = () => {
       const k = Math.min(1, (Date.now() - start) / ms), ease = 1 - Math.pow(1 - k, 3);
       const next = Math.round(from * (1 - ease));
       topRef.current = next; setTop(next); logoGate.busy();
       if (k < 1) drag.current.frame = requestAnimationFrame(step);
-      else { drag.current.frame = 0; box.current?.classList.remove("drag"); setTimeout(() => box.current?.querySelector<HTMLElement>('[data-index="0"] [data-focus]')?.focus(), 0); }
+      else {
+        drag.current.frame = 0; upRef.current.gliding = false; box.current?.classList.remove("drag");
+        setTimeout(() => box.current?.querySelector<HTMLElement>('[data-index="0"] [data-focus]')?.focus({ preventScroll: true }), 0);
+      }
     };
     box.current?.classList.add("drag");
     drag.current.frame = requestAnimationFrame(step);
   };
-  const showTop = !!p.toTop && top > p.height * 1.5;
+  // The button shows only on the way back up: a pull of 40 px towards the start (far enough from it) brings it in, any
+  // move down or the first screens hide it, as in phone apps.
+  const [showTop, setShowTop] = useState(false);
+  const upRef = useRef({ last: top, up: 0, gliding: false });
+  useEffect(() => {
+    if (!p.toTop) return;
+    const u = upRef.current, dy = top - u.last;
+    u.last = top;
+    if (u.gliding) return;
+    if (top < p.height) { u.up = 0; setShowTop(false); return; }
+    if (dy > 0) { u.up = 0; setShowTop(false); }
+    else if (dy < 0) { u.up -= dy; if (u.up >= 40) setShowTop(true); }
+  }, [top]);
 
   const rows: ComponentChildren[] = [];
   for (let i = win.first; i <= win.last; i++) {

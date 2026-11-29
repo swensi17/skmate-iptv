@@ -410,12 +410,14 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"][data-orient="landscape"] .home-side, :root[data-layout="compact"][data-orient="landscape"] nav.tb-rail { animation: c-turn-l 260ms var(--st-ease) both; }
 :root[data-layout="compact"][data-motion="off"] .home-side, :root[data-layout="compact"][data-motion="off"] nav.tb-rail { animation: none; }
 /* --- The clock: only on the channels screen, small, in the heading row --- */
-:root[data-layout="compact"] .home-status { display: none; top: calc(var(--safe-top) + 8px); right: var(--pad-r); }
+:root[data-layout="compact"] .home-status { display: none; top: var(--safe-top); right: var(--pad-r); height: 56px; }
+:root[data-layout="compact"][data-orient="landscape"] .home-status { height: 52px; }
 :root[data-layout="compact"] main.content.home-on ~ .home-status { display: flex; }
 :root[data-layout="compact"][data-orient="landscape"] .home-status { right: calc(var(--gutter) + var(--safe-right)); }
 :root[data-layout="compact"] .home-status-icon { width: 30px; height: 30px; margin-right: 8px; }
-:root[data-layout="compact"] .home-status-sub { font-size: 13px; line-height: 16px; }
-:root[data-layout="compact"] .home-status-time { margin-left: 12px; font-size: 28px; line-height: 32px; }
+:root[data-layout="compact"] .home-status-sub { font-size: 12px; line-height: 15px; }
+/* The clock in the heading's own size and weight, on the heading's line: one row, one size. */
+:root[data-layout="compact"] .home-status-time { margin-left: 12px; font-size: var(--fs-head); font-weight: 800; letter-spacing: -0.02em; line-height: 1; }
 :root[data-layout="compact"][data-size="phone"] .home-status-icon { display: none; }
 :root[data-layout="compact"] .toast { top: calc(var(--safe-top) + 12px); max-width: calc(100% - 32px); padding: 12px 18px; font-size: var(--fs-body); }
 :root[data-layout="compact"] .toast.home-exit-toast { top: auto; bottom: calc(var(--tab-h) + var(--safe-bottom) + 16px); font-size: var(--fs-body); }
@@ -426,7 +428,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
   left: var(--pad-x); top: var(--safe-top); width: auto; max-width: calc(100% - 230px); height: 56px; line-height: 56px;
   font-size: var(--fs-head); letter-spacing: -0.02em;
 }
-:root[data-layout="compact"][data-size="phone"] .home-title { max-width: calc(100% - 120px); }
+:root[data-layout="compact"][data-size="phone"] .home-title { max-width: calc(100% - 190px); }
 :root[data-layout="compact"][data-orient="landscape"] .home-title { height: 52px; line-height: 52px; }
 /* The list column: category chips, the toolbar, the rows (a column; the whole width, or the left part when the preview is beside it) */
 :root[data-layout="compact"] .home-list { left: 0; right: 0; top: var(--hd); bottom: 0; width: auto; display: flex; flex-direction: column; }
