@@ -343,7 +343,6 @@ export function SyncPage({ onDesktop }: { onDesktop: (() => void) | null }) {
   // Rows like every other page (no cards in the sheet): the name, its whole description under it, the state on the right.
   return (
     <>
-      <div class="set-intro">{t("sa_more_sync_description")}</div>
       <SRow id="sync-mode" icon="PHONE" title={t("sa_local_sync_mode")} line={t("sa_more_sync_mode_description")}
         end={<span class="set-err-end">{t("sa_common_off")}</span>} onOk={open} />
       <SRow id="sync-connect" icon="SEARCH" title={t("sa_local_sync_connect")} line={t("sa_local_sync_connect_description")} onOk={open} />
