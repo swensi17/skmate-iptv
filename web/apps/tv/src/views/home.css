@@ -588,3 +588,5 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"][data-input="touch"] .gs-line.gs-onair:focus, :root[data-layout="compact"][data-input="touch"] .gs-line.gs-onair:focus .gs-at { color: #0086fc; }
 :root[data-layout="compact"][data-input="touch"] .gs-day:focus { background: none; color: rgba(255, 255, 255, .6); }
 :root[data-layout="compact"][data-input="touch"] .gs-day.on:focus { background: rgba(255, 255, 255, .1); color: #fff; }
+/* The active tab is told by its colour alone: no bar over it. */
+:root[data-layout="compact"] button.tb-rail-item::before { display: none; }

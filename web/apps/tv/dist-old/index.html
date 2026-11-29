@@ -5,6 +5,15 @@
     <meta name="viewport" id="vp" content="width=1920, initial-scale=1" />
     <!-- Compact layout (tablet, phone): the viewport follows the device before the first paint. The full rule is packages/ui/src/layout.ts; here only what is known at once: ?layout=, a TV user agent, the Android shell, a touch screen. -->
     <script>
+      // A browser too old for the app (no CSS variables: Samsung Tizen 2.4/3.0 of 2016-2017 and the like) opens the
+      // light version kept at old/ (ES5, no variables, no heavy effects). Only on the site, never inside a package.
+      (function () {
+        try {
+          var l = window.location, css = window.CSS;
+          if (/^https?:$/.test(l.protocol) && !/\/old\//.test(l.pathname) && !(css && css.supports && css.supports("--a", "0")))
+            l.replace("./old/" + l.search);
+        } catch (e) {}
+      })();
       (function () {
         try {
           var w = window, vp = document.getElementById("vp"), m = /[?&]layout=(tv|compact)(&|$)/.exec(w.location.search), c;
@@ -29,6 +38,6 @@
   <body>
     <div id="app"></div>
     <script crossorigin id="vite-legacy-polyfill" src="./assets/polyfills-legacy-lhFteEch.js"></script>
-    <script crossorigin id="vite-legacy-entry" data-src="./assets/index-legacy-CpVvvylz.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
+    <script crossorigin id="vite-legacy-entry" data-src="./assets/index-legacy-C9BhFVmm.js">System.import(document.getElementById('vite-legacy-entry').getAttribute('data-src'))</script>
   </body>
 </html>
