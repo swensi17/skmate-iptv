@@ -13,6 +13,7 @@ import { CountdownRing, useDwell, useTick } from "./PlayerChrome";
 import { useProgrammeArt, type ArtSettings, type ProgrammeArt } from "../state/tmdb";
 import { PosterViewer, ProgDetails } from "./ProgrammeArt";
 import { GuideSide } from "./GuideSide";
+import { rememberLivePlace } from "./LiveView";
 import { NoGuide } from "./PreviewPane";
 import { daysText } from "./Left";
 import { useFocusInside } from "./focusInside";
@@ -56,8 +57,8 @@ const COLS_GUIDE_W = 644;
 export function dockRect(inset: number, menu: number, cols = false): DockRect {
   if (cols) {
     const w = COLS_PICTURE_W;
-    // The categories open beside the list take the programme column's place: the picture stays where and as big as it is.
-    return { x: STAGE_W - 36 - w, y: DOCK_TOP, w, h: Math.round((w * 9) / 16) };
+    // With the categories open all three columns slide right together (Android); the picture goes partly off.
+    return { x: STAGE_W - 36 - w + inset, y: DOCK_TOP, w, h: Math.round((w * 9) / 16) };
   }
   // One layout with the channels screen (2.7.2): the picture exactly where and as big as the screen's preview.
   return { x: HOME_PREVIEW.x + inset + menu, y: HOME_PREVIEW.y, w: HOME_PREVIEW.w, h: HOME_PREVIEW.h };
@@ -149,8 +150,8 @@ export function PlayerPanel(p: {
   const inset = catsOpen ? CATS_W : 0;
   const menu = menuOpen ? MENU_W : 0;
   const cols = !!p.columns && !history;
-  const dock = dockRect(inset, 0, cols && !catsOpen); // the group is pushed by the menu as a whole (tp-group), the picture with it
-  useEffect(() => { p.onDock(dockRect(inset, menu, cols && !catsOpen)); }, [inset, menu, cols, catsOpen]);
+  const dock = dockRect(inset, 0, cols); // the group is pushed by the menu as a whole (tp-group), the picture with it
+  useEffect(() => { p.onDock(dockRect(inset, menu, cols)); }, [inset, menu, cols]);
   useEffect(() => () => p.onDock(null), []);
 
   // Focus is kept by channel: on opening, and back from the categories, the playing one.
@@ -169,7 +170,10 @@ export function PlayerPanel(p: {
   const closeGuide = () => { const c = guideCh; setGuideCh(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
   const start = Math.max(0, list.findIndex((c) => c.id === p.playing.id));
   const listActive = !catsOpen && !menuOpen;
-  const choose = (c: Channel) => { if (!p.preview && c.id !== p.playing.id) p.onPreview(c, list); else p.onPick(c, list); };
+  // Picked here: the channels screen under the player follows to this category, so Back lands there.
+  const keepPlace = (c: Channel) => { if (!history) rememberLivePlace(catKey, c.id); };
+  const pick = (c: Channel) => { keepPlace(c); p.onPick(c, list); };
+  const choose = (c: Channel) => { if (!p.preview && c.id !== p.playing.id) { keepPlace(c); p.onPreview(c, list); } else pick(c); };
   // With the preview off (the default) the picture stays on its channel however long the cursor rests: no countdown. OK on another
   // channel puts it in the picture (the panel stays), OK on the channel in the picture closes the panel.
   const dwell = useDwell(focused?.id ?? null, !history && p.preview && listActive && !!focused && focused.id !== p.playing.id,
@@ -218,7 +222,7 @@ export function PlayerPanel(p: {
     const l = lines?.[i];
     if (!l || !head) return;
     if (l.archive) p.onArchive(head, l.archive, list);
-    else if (l.start <= Date.now() && Date.now() < l.stop) p.onPick(head, list);
+    else if (l.start <= Date.now() && Date.now() < l.stop) pick(head);
   };
 
   // Categories: the playing list's category focused first. 2.6.9 (#667): resting ~300 ms on another shows its channels
@@ -379,7 +383,7 @@ export function PlayerPanel(p: {
       {guideCh ? (
         <div class="tp-guide">
           <GuideSide channel={guideCh} art={p.art} active onClose={closeGuide} onLeave={closeGuide} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
-            onWatch={(c) => { setGuideCh(null); p.onPick(c, list); }}
+            onWatch={(c) => { setGuideCh(null); pick(c); }}
             onArchive={(c, prog) => { setGuideCh(null); p.onArchive(c, prog, list); }} />
         </div>
       ) : null}
@@ -432,15 +436,15 @@ export function PlayerPanel(p: {
               )}
             </div>
           </div>
-          {cols && head && !catsOpen && !menuOpen ? (
-            <div class="tp-mid">
+          {cols && head && !menuOpen ? (
+            <div class="tp-mid tp-shift" style={{ transform: `translateX(${inset}px)` }}>
               <GuideSide channel={head} art={p.art} compact active={colActive} onClose={leaveCol} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
-                onWatch={(c) => { setColActive(false); p.onPick(c, list); }}
+                onWatch={(c) => { setColActive(false); pick(c); }}
                 onArchive={(c, prog) => { setColActive(false); p.onArchive(c, prog, list); }} />
             </div>
           ) : null}
           <div class="tp-under" style={underBox}>
-            {(cols ? !catsOpen : true) && head ? <ProgCard channel={guideCh ?? head} prog={cardProg} now={now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : head ? (
+            {head ? <ProgCard channel={guideCh ?? head} prog={cardProg} now={now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : head ? (
               <PanelGuide
                 channel={head} number={ui.numbers && listIndex(head) >= 0 ? listIndex(head) + 1 : null} now={now}
                 lines={lines} first={first} art={art} at={uAt} view={view} viewH={Math.max(UNDER_HEAD, 972 - underTop)}

@@ -135,6 +135,13 @@ if (typeof window !== "undefined") {
 }
 
 /** Before the channels screen first opens: where it starts. Off = "All channels", at the top (Android LiveKey.All). */
+/** A channel picked in the player from another category: Back lands in that category, on it (not in the one left). */
+export function rememberLivePlace(group: string, channelId: string): void {
+  memory.group = group;
+  memory.channel = channelId;
+  saveLast();
+}
+
 export function primeLive(o: { favorites: boolean; rememberGroup: boolean; rememberItem: boolean }): void {
   if (primed) return; // once per start: a shell drawn again must not send the screen back to where it began
   primed = true;
@@ -559,7 +566,8 @@ export function LiveView(p: Props) {
     stop(e);
     const all = Array.from((e.currentTarget as HTMLElement).querySelectorAll<HTMLElement>("[data-focus]"));
     const at = all.indexOf(document.activeElement as HTMLElement);
-    all[Math.max(0, Math.min(all.length - 1, at + dir))]?.focus();
+    // The categories go round: ▲ on the first lands on the last and back (a held arrow stops at the ends).
+    all[e.repeat ? Math.max(0, Math.min(all.length - 1, at + dir)) : (at + dir + all.length) % all.length]?.focus();
   };
   // Edge scrolling in the categories: the focused row and one more stay in view (LiveStage.kt edgeScrollSpec).
   const catList = useRef<HTMLDivElement>(null);

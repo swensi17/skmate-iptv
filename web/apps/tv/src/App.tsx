@@ -390,9 +390,13 @@ export function App() {
       if (pl.status.kind !== "loading" && pl.store.list.length === 0) startupDone.current = true; // nothing to play yet
       return;
     }
+    // "Last": the one watched last by its own key. While the playlist is still being read it may not be there yet:
+    // wait for it rather than open an older one of the recents.
+    const lastOne = mode === "last" && history[0] ? channels.find((x) => channelKey(x) === history[0]) : undefined;
+    if (mode === "last" && history[0] && !lastOne && pl.status.kind === "loading") return;
     startupDone.current = true;
     if (playing || vodPlay || multiview) return;
-    const c = mode === "last" ? recents[0] : channels.find((x) => channelKey(x) === settings.startupChannel);
+    const c = mode === "last" ? lastOne ?? recents[0] : channels.find((x) => channelKey(x) === settings.startupChannel);
     if (c) { setPlaying({ list: channels, index: channels.indexOf(c) }); return; }
     if (mode === "channel") setFlash({ icon: "warning", text: t("sa_settings_startup_channel_unavailable") });
   }, [unlocked, book, redo, channels, pl.status.kind]);
