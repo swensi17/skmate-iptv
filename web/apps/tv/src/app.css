@@ -687,3 +687,6 @@ html.old-tv *, html.old-tv *::before, html.old-tv *::after {
   -webkit-filter: none !important; filter: none !important; will-change: auto !important;
 }
 html.old-tv.video-on::before { display: none; }
+/* The player panel's backdrop is one wide solid shadow round the picture's hole (player.css .tp-hole): no blur, cheap,
+   and without it the panel would stand on the black video plane. */
+html.old-tv .tp-hole { box-shadow: 0 0 0 3000px rgba(35, 38, 41, .95) !important; }
