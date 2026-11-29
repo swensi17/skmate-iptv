@@ -132,7 +132,7 @@
 .set-choices + .set-bigstep { margin-top: 16px; }
 
 /* Mini player editor: caps labels and the position pills (StageMenuChoice: 46 high, radius 13). */
-.set-label { padding: 18px 8px 6px; font-size: 14px; font-weight: 800; letter-spacing: 0.12em; color: var(--st-dim); }
+.set-label { padding: 18px 8px 6px; font-size: 19px; font-weight: 700; color: var(--st-dim); }
 .set-mini > .set-label:first-child { padding-top: 0; }
 .set-pills { display: flex; flex-wrap: wrap; padding-top: 2px; }
 .set-pill { flex: none; height: 46px; padding: 0 18px; margin: 0 8px 8px 0; border-radius: 13px; background: var(--st-control); color: var(--st-muted);

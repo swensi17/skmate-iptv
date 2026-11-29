@@ -75,7 +75,7 @@ export function ChannelMenu(p: {
           <span class="st-menu-title ch-menu-name">{p.channel.name}</span>
         </div>
         {/* LiveScreen.kt ChannelContextMenu: the WATCH group, favourite first («Добавить в избранное» / «Удалить из избранного»). */}
-        <div class="st-menu-group">{t("homeMenuWatch").toUpperCase()}</div>
+        <div class="st-menu-group">{t("homeMenuWatch")}</div>
         <button class="st-focusable st-menu-item" data-focus="cm-fav" aria-pressed={p.favorite} onClick={p.onFav}>
           <Icon name="favorite" size={28} /><span class="st-menu-item-text">{t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")}</span>
         </button>
