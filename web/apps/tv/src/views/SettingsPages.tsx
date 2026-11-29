@@ -339,17 +339,16 @@ export function DnsPage({ s, set }: P) {
  */
 export function SyncPage({ onDesktop }: { onDesktop: (() => void) | null }) {
   const [note, setNote] = useState(false);
+  const open = () => (onDesktop ? onDesktop() : setNote(true));
+  // Rows like every other page (no cards in the sheet): the name, its whole description under it, the state on the right.
   return (
-    <div class="set-pad">
-      <div class="set-desc">{t("sa_more_sync_description")}</div>
-      <div class="set-cards">
-        <InfoCard id="sync-mode" icon="PHONE" title={t("sa_local_sync_mode")} label={t("sa_common_off")} body={t("sa_more_sync_mode_description")}
-          onOk={() => (onDesktop ? onDesktop() : setNote(true))} />
-        <InfoCard id="sync-connect" icon="SEARCH" title={t("sa_local_sync_connect")} body={t("sa_local_sync_connect_description")}
-          onOk={() => (onDesktop ? onDesktop() : setNote(true))} />
-      </div>
+    <>
+      <div class="set-intro">{t("sa_more_sync_description")}</div>
+      <SRow id="sync-mode" icon="PHONE" title={t("sa_local_sync_mode")} line={t("sa_more_sync_mode_description")}
+        end={<span class="set-err-end">{t("sa_common_off")}</span>} onOk={open} />
+      <SRow id="sync-connect" icon="SEARCH" title={t("sa_local_sync_connect")} line={t("sa_local_sync_connect_description")} onOk={open} />
       {note ? <div class="set-status">{t("sa_web_sync_tv")}</div> : null}
-    </div>
+    </>
   );
 }
 
