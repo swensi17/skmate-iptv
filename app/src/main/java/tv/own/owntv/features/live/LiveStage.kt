@@ -1028,7 +1028,7 @@ private fun LiveColumnItem(
 @Composable
 private fun PreviewSkeleton(modifier: Modifier) {
     // On a weak TV the placeholder stands still: a sweeping light redraws the picture's area every frame.
-    val sweep: androidx.compose.runtime.State<Float> = if (tv.own.owntv.ui.theme.DevicePerf.lite) androidx.compose.runtime.mutableFloatStateOf(2f) else androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton").animateFloat(
+    val sweep: androidx.compose.runtime.State<Float> = if (tv.own.owntv.ui.theme.DevicePerf.lite) androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(2f) } else androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton").animateFloat(
         initialValue = -1f, targetValue = 2f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween<Float>(1300, easing = androidx.compose.animation.core.LinearEasing)),
         label = "skeletonSweep",
@@ -1055,7 +1055,7 @@ private val SkeletonBase = Color(0xFF1A1C1F)
 /** Bars standing in for the programme's title, time and synopsis while they load. */
 @Composable
 private fun TextSkeleton() {
-    val pulse: androidx.compose.runtime.State<Float> = if (tv.own.owntv.ui.theme.DevicePerf.lite) androidx.compose.runtime.mutableFloatStateOf(0.08f) else androidx.compose.animation.core.rememberInfiniteTransition(label = "textSkeleton").animateFloat(
+    val pulse: androidx.compose.runtime.State<Float> = if (tv.own.owntv.ui.theme.DevicePerf.lite) androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0.08f) } else androidx.compose.animation.core.rememberInfiniteTransition(label = "textSkeleton").animateFloat(
         initialValue = 0.05f, targetValue = 0.11f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             androidx.compose.animation.core.tween<Float>(900), androidx.compose.animation.core.RepeatMode.Reverse,
@@ -1113,7 +1113,7 @@ private const val ROW_RULE_INSET = 20
 /** Channel rows standing in while the list loads. */
 @Composable
 internal fun ChannelListSkeleton(modifier: Modifier = Modifier) {
-    val pulse: androidx.compose.runtime.State<Float> = if (tv.own.owntv.ui.theme.DevicePerf.lite) androidx.compose.runtime.mutableFloatStateOf(0.075f) else androidx.compose.animation.core.rememberInfiniteTransition(label = "listSkeleton").animateFloat(
+    val pulse: androidx.compose.runtime.State<Float> = if (tv.own.owntv.ui.theme.DevicePerf.lite) androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(0.075f) } else androidx.compose.animation.core.rememberInfiniteTransition(label = "listSkeleton").animateFloat(
         initialValue = 0.05f, targetValue = 0.10f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween<Float>(900), androidx.compose.animation.core.RepeatMode.Reverse),
         label = "listSkeletonPulse",
