@@ -1,3 +1,4 @@
+import { OLD_TV } from "./oldTv";
 /**
  * A Samsung Tizen TV draws the picture on its own plane under the page: the page must be see-through where the video is,
  * or the TV shows a flat lilac screen with the sound still playing (found on a UE75RU7100). But the plane is lilac (or
@@ -17,11 +18,37 @@ function shown(v: HTMLVideoElement, r: DOMRect): boolean {
   return true;
 }
 
-export function installVideoPlane(root: HTMLElement = document.documentElement): void {
+/**
+ * The oldest TVs (the light build: no CSS variables, no clip-path) cannot cut the hole: there four plain strips in the
+ * page's colour stand around the first playing picture instead, so the page stays its grey and only the video shows
+ * through. [color] is the page's own background, read while it was still opaque.
+ */
+function frameAround(strips: HTMLDivElement[], r: { x1: number; y1: number; x2: number; y2: number } | null, color: string): HTMLDivElement[] {
+  if (!r) { strips.forEach((d) => d.parentNode && d.parentNode.removeChild(d)); return []; }
+  const out = strips.length === 4 ? strips : [0, 1, 2, 3].map(() => {
+    const d = document.createElement("div");
+    d.setAttribute("aria-hidden", "true");
+    d.style.cssText = "position:fixed;z-index:-1;pointer-events:none;";
+    document.body.insertBefore(d, document.body.firstChild);
+    return d;
+  });
+  const w = window.innerWidth, h = window.innerHeight;
+  const boxes = [[0, 0, w, r.y1], [0, r.y2, w, h - r.y2], [0, r.y1, r.x1, r.y2 - r.y1], [r.x2, r.y1, w - r.x2, r.y2 - r.y1]];
+  boxes.forEach((b, i) => {
+    const st = (out[i] as HTMLDivElement).style;
+    st.left = `${b[0]}px`; st.top = `${b[1]}px`; st.width = `${Math.max(0, b[2] as number)}px`; st.height = `${Math.max(0, b[3] as number)}px`; st.background = color;
+  });
+  return out;
+}
+
+export function installVideoPlane(root: HTMLElement = document.documentElement, light = OLD_TV): void {
   let last = "";
+  let strips: HTMLDivElement[] = [];
+  let pageColor = "";
   const sync = () => {
     const vs = document.getElementsByTagName("video");
     const holes: string[] = [];
+    let first: { x1: number; y1: number; x2: number; y2: number } | null = null;
     for (let i = 0; i < vs.length; i++) {
       const v = vs[i];
       if (!v || v.paused || v.ended || v.readyState < 3 || !v.videoWidth) continue;
@@ -29,10 +56,16 @@ export function installVideoPlane(root: HTMLElement = document.documentElement):
       if (r.width < 2 || r.height < 2 || !shown(v, r)) continue;
       const x1 = Math.round(r.left), y1 = Math.round(r.top), x2 = Math.round(r.right), y2 = Math.round(r.bottom);
       holes.push(`${x1}px ${y1}px, ${x1}px ${y2}px, ${x2}px ${y2}px, ${x2}px ${y1}px, ${x1}px ${y1}px`);
+      if (!first) first = { x1, y1, x2, y2 };
     }
     const key = holes.join("|");
     if (key === last) return;
     last = key;
+    if (light && !root.classList.contains("video-on")) {
+      const bg = window.getComputedStyle(document.body).backgroundColor;
+      pageColor = bg && bg !== "transparent" && bg !== "rgba(0, 0, 0, 0)" ? bg : window.getComputedStyle(root).backgroundColor || "#232629";
+    }
+    if (light) strips = frameAround(strips, holes.length ? first : null, pageColor || "#232629");
     if (!holes.length) { root.classList.remove("video-on"); root.style.removeProperty("--video-hole"); return; }
     root.style.setProperty("--video-hole", `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
     root.classList.add("video-on");

@@ -679,10 +679,10 @@ nav.rail { background: var(--control); }
    size replaces the main one inside, the popup size scales the whole card). --fs is read by every font size (state/look.ts). */
 .st-popup { --fs: var(--fs-popup, 1); zoom: var(--popup-zoom, 1); }
 
-/* The oldest Samsung TVs (Tizen 2.4, the "old" package): every effect that costs drawing time is off, the picture
-   behind the page shows through as it is (no hole cut with CSS variables). */
+/* The oldest TVs (the light build): shadows, blurs and filters are off, they cost drawing time; the light motion stays
+   (fades, slides, the waiting wheel: opacity and transform only). The page around a playing picture is framed by four
+   strips in platform/videoPlane.ts, as no hole can be cut there without CSS variables. */
 html.old-tv *, html.old-tv *::before, html.old-tv *::after {
-  -webkit-transition: none !important; transition: none !important; -webkit-animation: none !important; animation: none !important;
   box-shadow: none !important; text-shadow: none !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important;
   -webkit-filter: none !important; filter: none !important; will-change: auto !important;
 }

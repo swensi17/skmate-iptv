@@ -201,7 +201,7 @@ export interface Settings {
 
 const KEY = "skmate.settings.v1";
 export const DEFAULTS: Settings = {
-  theme: "system", motion: OLD_TV ? "off" : "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
+  theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
   openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false,
   epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], proxy: "",
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, showProgram: true, interests: [], autoUpdate: false,
@@ -285,6 +285,12 @@ export function load(): Settings {
       try { localStorage.setItem(PREVIEW_RESET_KEY, "1"); } catch { /* no storage */ }
       stored.preview = false;
       save({ ...DEFAULTS, ...stored });
+    }
+    // The light build first had motion off by default (2.7.4): once, a saved "off" there goes back to the light motion it
+    // now has (fades and slides only); the viewer may turn it off again.
+    if (OLD_TV && stored && localStorage.getItem("skmate.oldMotion275") === null) {
+      try { localStorage.setItem("skmate.oldMotion275", "1"); } catch { /* no storage */ }
+      if (stored.motion === "off") { stored.motion = "auto"; save({ ...DEFAULTS, ...stored }); }
     }
     const got: Settings = stored ? { ...base, ...stored } : base;
     // MSX: the preview that played by itself goes off once, also where it was saved on; the viewer may turn it on.
