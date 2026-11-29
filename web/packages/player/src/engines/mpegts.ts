@@ -25,7 +25,11 @@ export class MpegTsEngine implements PlayerEngine {
     return new Promise<void>((resolve, reject) => {
       const player = lib.createPlayer(
         { type: "mpegts", isLive: true, url: source.url, ...(source.headers ? { headers: source.headers } : {}) },
-        { enableWorker: true, liveBufferLatencyChasing: true, lazyLoad: false },
+        {
+          enableWorker: true, liveBufferLatencyChasing: true, lazyLoad: false,
+          // Live: no stash before the first frame (it only holds the picture back), and played picture is let go.
+          enableStashBuffer: false, autoCleanupSourceBuffer: true,
+        },
       );
       this.player = player;
       // An HTTP status of the request goes with the failure ("http error 404"): it names the reason on the error screen.
