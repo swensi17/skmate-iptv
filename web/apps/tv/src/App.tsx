@@ -346,7 +346,7 @@ export function App() {
   const adultPinOk = (pin: string) => (settings.adultPin ? verifyPin(pin, settings.adultPin) : me?.pinHash ? verifyPin(pin, me.pinHash) : pin === ADULT_DEFAULT_PIN);
   const [adultForgot, setAdultForgot] = useState(false);
   const askAdultPin = (then: () => void) => setPinAsk({
-    title: t("sa_live_adult_pin_title"), hint: t("adultPinHint"), check: adultPinOk, forgot: settings.adultPin ? () => { setPinAsk(null); setAdultForgot(true); } : undefined,
+    title: t("sa_live_adult_pin_title"), hint: t(settings.adultPin ? "adultPinHint" : "sa_live_adult_open_hint"), check: adultPinOk, forgot: settings.adultPin ? () => { setPinAsk(null); setAdultForgot(true); } : undefined,
     // The right PIN also stops a reset someone started: the one who knows it is here.
     onDone: () => { setPinAsk(null); if (settings.adultResetLeft !== undefined) setSettings((cur) => ({ ...cur, adultResetLeft: undefined })); then(); },
   });

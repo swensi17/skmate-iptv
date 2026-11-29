@@ -63,10 +63,11 @@ export function ProfilesPanel(p: Props) {
         );
       })}
       <SRow id="pf-add" icon="ADD" title={t("sa_settings_profile_add")} line={t("sa_settings_profile_add_line")} onOk={() => setAdding(true)} />
-      {/* 18+: off until the viewer turns it on and sets its own PIN once; switching it off takes that PIN. Channels can be
+      {/* 18+: off until the viewer turns it on and sets its own PIN once; switching it off takes that PIN. A lock from before
+          it had a PIN of its own stays on (as on Android) and opens with the profile PIN or the code from the chat. Channels can be
           marked by hand from their menu (long OK › Канал для взрослых), both ways. */}
       <SHeading text={t("adultHeading")} />
-      <SRow id="pf-adult" icon="LOCK" title={t("adultLockTitle")} line={t("adultLockLine")} end={<Toggle on={p.adultLock} />}
+      <SRow id="pf-adult" icon="LOCK" title={t("adultLockTitle")} line={t(p.adultLock && !p.adultPinSet ? "sa_settings_adult_lock_line" : "adultLockLine")} end={<Toggle on={p.adultLock} />}
         onOk={p.onToggleAdultLock} />
       {p.adultPinSet ? <SRow id="pf-adult-pin" icon="PENCIL" title={t("adultPinChange")} line={t("adultPinChangeLine")} onOk={p.onChangeAdultPin} /> : null}
       {p.adultResetLeft !== undefined ? (

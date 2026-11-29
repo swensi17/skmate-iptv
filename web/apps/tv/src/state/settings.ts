@@ -301,12 +301,6 @@ export function load(): Settings {
       try { localStorage.setItem("skmate.dwell276", "1"); } catch { /* no storage */ }
       if (stored.panelDwell !== false) { stored.panelDwell = false; save({ ...DEFAULTS, ...stored }); }
     }
-    // The 18+ lock was on by default with the profile PIN or 0000 (to 2.7.6); now it is off until the viewer turns it on and
-    // sets its own PIN. A lock that never got a PIN of its own was that old default: once, it goes off.
-    if (stored && localStorage.getItem("skmate.adult277") === null) {
-      try { localStorage.setItem("skmate.adult277", "1"); } catch { /* no storage */ }
-      if (!stored.adultPin && stored.adultLock !== false) { stored.adultLock = false; save({ ...DEFAULTS, ...stored }); }
-    }
     // The light build first had motion off by default (2.7.4): once, a saved "off" there goes back to the light motion it
     // now has (fades and slides only); the viewer may turn it off again.
     if (OLD_TV && stored && localStorage.getItem("skmate.oldMotion275") === null) {
