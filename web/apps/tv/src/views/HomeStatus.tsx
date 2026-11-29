@@ -6,7 +6,8 @@ import { clock } from "../time";
 /*
  * The top-right cluster of the shell (Android features/shell/components/StageStatus.kt StageClock, TV-box look):
  * [weather mark 42] [date over "9° Tashkent", 19/600 muted] [6] [time 40/700], each changed character rolling up.
- * Weather as Android's WeatherRepository: the approximate place from a free IP-location service (three tried in turn),
+ * Weather as Android's WeatherRepository: the approximate place from free IP-location services (asked together, the
+ * city most of them agree on wins, so one service that is wrong or rate-limited does not move the TV to another city),
  * then Open-Meteo's current weather; both are free and need no key. Kept 30 minutes (here in localStorage too, so a
  * restart does not ask again). Nothing is shown for the weather when it cannot be had: the date and time stay.
  * Settings › Дата, время и погода (WeatherSettingsScreen.kt): weather off hides only the mark and the degrees; a typed
@@ -17,11 +18,32 @@ export interface Weather { temperatureC: number; city: string; code: number; isD
 
 const CACHE_KEY = "skmate.weather";
 const CACHE_MS = 30 * 60_000;
+/** In order of trust: a tie between cities goes to the one named by the service higher in this list. */
 const IP_LOCATORS: Array<[string, string, string]> = [
-  ["https://ipapi.co/json/", "latitude", "longitude"],
   ["https://ipwho.is/", "latitude", "longitude"],
   ["http://ip-api.com/json/", "lat", "lon"],
+  ["https://get.geojs.io/v1/ip/geo.json", "latitude", "longitude"],
+  ["https://ipapi.co/json/", "latitude", "longitude"],
 ];
+
+export interface Found { lat: number; lon: number; city: string }
+
+/**
+ * The place most services agree on: answers grouped by city name (case and spaces aside), the biggest group wins, a
+ * tie goes to the earliest answer in [IP_LOCATORS] order; its first answer's coordinates are used. Null when none.
+ */
+export function pickPlace(found: Array<Found | null>): Found | null {
+  const groups = new Map<string, { first: Found; n: number; at: number }>();
+  found.forEach((f, at) => {
+    if (!f) return;
+    const key = f.city.trim().toLowerCase();
+    const g = groups.get(key);
+    if (g) g.n++; else groups.set(key, { first: f, n: 1, at });
+  });
+  let best: { first: Found; n: number; at: number } | null = null;
+  groups.forEach((g) => { if (!best || g.n > best.n || (g.n === best.n && g.at < best.at)) best = g; });
+  return best ? (best as { first: Found }).first : null;
+}
 
 async function getJson(url: string, ms = 8000): Promise<Record<string, unknown>> {
   // fetch with a timeout; XMLHttpRequest-free: Chromium 63 has fetch, not AbortController (66), so a race does it.
@@ -58,15 +80,17 @@ async function locate(place: string): Promise<{ lat: number; lon: number; city: 
     if (!first || !isFinite(Number(first.latitude)) || !isFinite(Number(first.longitude))) throw new Error("place not found");
     return { lat: Number(first.latitude), lon: Number(first.longitude), city: String(first.name ?? typed) };
   }
-  for (const [url, latKey, lonKey] of IP_LOCATORS) {
-    let loc: Record<string, unknown>;
-    try { loc = await getJson(url); } catch { continue; }
-    const lat = Number(loc[latKey]);
-    const lon = Number(loc[lonKey]);
-    if (!isFinite(lat) || !isFinite(lon) || loc[latKey] === undefined) continue;
-    return { lat, lon, city: String(loc.city ?? loc.region ?? "") };
-  }
-  throw new Error("no IP location");
+  const found = await Promise.all(IP_LOCATORS.map(async ([url, latKey, lonKey]): Promise<Found | null> => {
+    try {
+      const loc = await getJson(url);
+      const lat = Number(loc[latKey]), lon = Number(loc[lonKey]);
+      if (loc[latKey] === undefined || loc[latKey] === null || !isFinite(lat) || !isFinite(lon)) return null;
+      return { lat, lon, city: String(loc.city || loc.region || "") };
+    } catch { return null; }
+  }));
+  const best = pickPlace(found);
+  if (!best) throw new Error("no IP location");
+  return best;
 }
 
 async function fetchWeather(place: string): Promise<Weather> {
