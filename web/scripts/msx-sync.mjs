@@ -20,6 +20,10 @@ const EXTRA = [
   { title: "Мини-игры", titleFooter: "ofmjo", icon: "msx-white-soft:videogame-asset", action: "link:https://ofmjo.github.io/msx/game/index.html" },
 ];
 const known = (list, x) => list.some((y) => String(y.action || "") === x.action);
+// MSX remembers a page by its address: the build number in the link makes every release load fresh, never the copy it kept.
+import { readFileSync, existsSync } from "node:fs";
+const built = process.argv[3] || (existsSync(new URL("../apps/tv/dist/version.json", import.meta.url)) ? String(JSON.parse(readFileSync(new URL("../apps/tv/dist/version.json", import.meta.url), "utf8")).build) : "");
+const LINK_ACTION = `link:http://skmate.uz/?msx=1${built ? `&b=${built}` : ""}`;
 const ours = (x) => String(x.action || "").includes("skmate.uz");
 
 const get = async (path) => { const r = await fetch(`${SRC}/${path}.json`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); };
@@ -33,8 +37,8 @@ for (const item of menu.menu) {
 write("menu", menu);
 for (const [name, path] of Object.entries(SECTIONS)) {
   const j = await get(path);
-  if (name === "iptv") j.items = [{ titleHeader: "", description: `{col:white}SkMate IPTV{col} {br}${TEXT}`, image: ICON, action: "link:http://skmate.uz/?msx=1" }, ...j.items.filter((x) => !ours(x))];
-  if (name === "all") j.items = [{ selection: { important: true, action: "update:content:underlay:text", data: { headline: "SkMate IPTV", text: TEXT } }, image: ICON, action: "link:http://skmate.uz/?msx=1" }, ...j.items.filter((x) => !ours(x)), ...EXTRA.filter((x) => !known(j.items, x))];
+  if (name === "iptv") j.items = [{ titleHeader: "", description: `{col:white}SkMate IPTV{col} {br}${TEXT}`, image: ICON, action: LINK_ACTION }, ...j.items.filter((x) => !ours(x))];
+  if (name === "all") j.items = [{ selection: { important: true, action: "update:content:underlay:text", data: { headline: "SkMate IPTV", text: TEXT } }, image: ICON, action: LINK_ACTION }, ...j.items.filter((x) => !ours(x)), ...EXTRA.filter((x) => !known(j.items, x))];
   write(name, j);
 }
 write("dictionary", await get("dictionary"));
