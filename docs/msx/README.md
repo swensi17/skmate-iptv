@@ -20,6 +20,10 @@ SkMate IPTV работает в [Media Station X](https://msx.benzac.de/info/) (
 
 <table><tr><td align="center"><img src="step-1.jpg" width="220"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="step-2.jpg" width="220"><br><sub>2. Адрес skmate.uz</sub></td><td align="center"><img src="step-3.jpg" width="220"><br><sub>3. SkMate IPTV найден, Yes</sub></td><td align="center"><img src="step-4.jpg" width="220"><br><sub>4. Плитка skmate</sub></td></tr></table>
 
+## Как выглядит внутри
+
+<table><tr><td align="center"><img src="inside-1.jpg" width="220"><br><sub>Список каналов</sub></td><td align="center"><img src="inside-2.jpg" width="220"><br><sub>Плеер и меню</sub></td><td align="center"><img src="inside-3.jpg" width="220"><br><sub>Плейлист SkMate</sub></td><td align="center"><img src="inside-4.jpg" width="220"><br><sub>Канал на весь экран</sub></td></tr></table>
+
 ## Как это устроено
 
 - По адресу `skmate.uz` лежит файл `msx/start.json`. MSX читает его и загружает меню `msx/menu.json`.

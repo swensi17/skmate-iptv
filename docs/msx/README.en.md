@@ -20,6 +20,10 @@ You enter the address once. After that MSX opens the SkMate menu on every start.
 
 <table><tr><td align="center"><img src="step-1.jpg" width="220"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="step-2.jpg" width="220"><br><sub>2. Address skmate.uz</sub></td><td align="center"><img src="step-3.jpg" width="220"><br><sub>3. SkMate IPTV found, Yes</sub></td><td align="center"><img src="step-4.jpg" width="220"><br><sub>4. The skmate tile</sub></td></tr></table>
 
+## How it looks inside
+
+<table><tr><td align="center"><img src="inside-1.jpg" width="220"><br><sub>Channel list</sub></td><td align="center"><img src="inside-2.jpg" width="220"><br><sub>Player and menu</sub></td><td align="center"><img src="inside-3.jpg" width="220"><br><sub>SkMate playlist</sub></td><td align="center"><img src="inside-4.jpg" width="220"><br><sub>Full-screen channel</sub></td></tr></table>
+
 ## How it works
 
 - `skmate.uz` serves `msx/start.json`; MSX reads it and loads the menu `msx/menu.json`.

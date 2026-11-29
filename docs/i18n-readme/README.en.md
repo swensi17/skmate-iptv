@@ -67,6 +67,9 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remot
 <p align="center"><b>Setup in Media Station X</b></p>
 <table align="center"><tr><td align="center"><img src="../msx/step-1.jpg" width="400"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="../msx/step-2.jpg" width="400"><br><sub>2. Enter skmate.uz</sub></td></tr><tr><td align="center"><img src="../msx/step-3.jpg" width="400"><br><sub>3. MSX finds SkMate IPTV, press Yes</sub></td><td align="center"><img src="../msx/step-4.jpg" width="400"><br><sub>4. The skmate tile in the menu</sub></td></tr></table>
 
+<p align="center"><b>How it looks inside</b></p>
+<table align="center"><tr><td align="center"><img src="../msx/inside-1.jpg" width="400"><br><sub>Channel list, channel 27</sub></td><td align="center"><img src="../msx/inside-2.jpg" width="400"><br><sub>Player and menu</sub></td></tr><tr><td align="center"><img src="../msx/inside-3.jpg" width="400"><br><sub>SkMate playlist in one step</sub></td><td align="center"><img src="../msx/inside-4.jpg" width="400"><br><sub>Full-screen channel</sub></td></tr></table>
+
 ## Features
 
 **Sources**

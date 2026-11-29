@@ -67,6 +67,9 @@
 <p align="center"><b>在 Media Station X 中设置</b></p>
 <table align="center"><tr><td align="center"><img src="../msx/step-1.jpg" width="400"><br><sub>1. Settings、Start Parameter、Setup</sub></td><td align="center"><img src="../msx/step-2.jpg" width="400"><br><sub>2. 输入 skmate.uz</sub></td></tr><tr><td align="center"><img src="../msx/step-3.jpg" width="400"><br><sub>3. MSX 找到 SkMate IPTV，按 Yes</sub></td><td align="center"><img src="../msx/step-4.jpg" width="400"><br><sub>4. 菜单中的 skmate 图块</sub></td></tr></table>
 
+<p align="center"><b>内部界面</b></p>
+<table align="center"><tr><td align="center"><img src="../msx/inside-1.jpg" width="400"><br><sub>频道列表，第 27 频道</sub></td><td align="center"><img src="../msx/inside-2.jpg" width="400"><br><sub>播放器和菜单</sub></td></tr><tr><td align="center"><img src="../msx/inside-3.jpg" width="400"><br><sub>一步添加 SkMate 播放列表</sub></td><td align="center"><img src="../msx/inside-4.jpg" width="400"><br><sub>全屏频道</sub></td></tr></table>
+
 ## 功能
 
 **来源**

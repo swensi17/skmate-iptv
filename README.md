@@ -73,6 +73,9 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
 <p align="center"><b>Как подключить в Media Station X</b></p>
 <table align="center"><tr><td align="center"><img src="docs/msx/step-1.jpg" width="400"><br><sub>1. Settings, Start Parameter, Setup</sub></td><td align="center"><img src="docs/msx/step-2.jpg" width="400"><br><sub>2. Введите адрес skmate.uz</sub></td></tr><tr><td align="center"><img src="docs/msx/step-3.jpg" width="400"><br><sub>3. MSX нашёл SkMate IPTV, нажмите Yes</sub></td><td align="center"><img src="docs/msx/step-4.jpg" width="400"><br><sub>4. Плитка skmate в меню</sub></td></tr></table>
 
+<p align="center"><b>Как выглядит внутри</b></p>
+<table align="center"><tr><td align="center"><img src="docs/msx/inside-1.jpg" width="400"><br><sub>Список каналов, канал 27</sub></td><td align="center"><img src="docs/msx/inside-2.jpg" width="400"><br><sub>Плеер и меню</sub></td></tr><tr><td align="center"><img src="docs/msx/inside-3.jpg" width="400"><br><sub>Плейлист SkMate в один шаг</sub></td><td align="center"><img src="docs/msx/inside-4.jpg" width="400"><br><sub>Канал на весь экран</sub></td></tr></table>
+
 ## Возможности
 
 **Источники**
