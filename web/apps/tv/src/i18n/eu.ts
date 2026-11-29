@@ -1631,4 +1631,5 @@ export const eu: Record<keyof typeof en, string> = {
   adultResetCancel: "Ezeztatu 18+ PINaren berrezarpena",
   adultResetDone: "18+ PINa berrezarri da, babesa desaktibatuta",
   cmAdult: "Helduentzako kanala (18+)",
+  themeBlack: "Beltza (OLED)",
 };

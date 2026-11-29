@@ -1631,4 +1631,5 @@ export const ja: Record<keyof typeof en, string> = {
   adultResetCancel: "18+ の PIN のリセットを取り消す",
   adultResetDone: "18+ の PIN をリセットしました。保護はオフです",
   cmAdult: "アダルトチャンネル (18+)",
+  themeBlack: "ブラック (OLED)",
 };

@@ -209,3 +209,10 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
 }
 /* A phone: a little tighter. */
 :root[data-layout="compact"][data-size="phone"] { --gutter: 12px; --row-c: 52px; --fs-body: 15px; --fs-title: 18px; --fs-head: 22px; }
+
+/* The black theme (OLED): the grounds are true black, panels over them a shade up so their edges still read. */
+:root[data-theme="dark"][data-black] {
+  --st-page: #000000; --st-sheet-fill: #000000; --st-card-fill: #101112; --st-side-panel-fill: #0b0c0d;
+  --st-control-solid: #141517; --st-wash-rgb: 0, 0, 0; --st-still-back: #0a0b0c;
+}
+:root[data-black] .tp-cats, :root[data-black] .tp-rail, :root[data-black] .terms, :root[data-black] .terms-buttons { background-color: #000000; }

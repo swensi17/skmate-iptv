@@ -1631,4 +1631,5 @@ export const hu: Record<keyof typeof en, string> = {
   adultResetCancel: "18+ PIN visszaállításának visszavonása",
   adultResetDone: "A 18+ PIN visszaállt, a védelem kikapcsolt",
   cmAdult: "Felnőtt csatorna (18+)",
+  themeBlack: "Fekete (OLED)",
 };

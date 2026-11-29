@@ -9,6 +9,7 @@ import { App } from "./App";
 import { fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
 import { detectPlatform, registerRemoteKeys } from "./platform";
 import { installAndroidBack } from "./platform/android";
+import { installWebBack } from "./platform/webBack";
 import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
@@ -23,6 +24,7 @@ registerRemoteKeys(detectPlatform());
 installLayout(); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
 fitStage();
 installAndroidBack();
+installWebBack();
 installPointer();
 // Phone: a light buzz under the finger on taps (Android vibrate, the iPhone switch tick); Settings › vibration turns it off.
 setHaptics(load().haptics !== false);

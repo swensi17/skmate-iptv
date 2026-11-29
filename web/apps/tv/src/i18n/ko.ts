@@ -1631,4 +1631,5 @@ export const ko: Record<keyof typeof en, string> = {
   adultResetCancel: "18+ PIN 재설정 취소",
   adultResetDone: "18+ PIN이 재설정되어 보호가 꺼졌습니다",
   cmAdult: "성인 채널 (18+)",
+  themeBlack: "블랙 (OLED)",
 };

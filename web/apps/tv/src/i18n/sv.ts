@@ -1631,4 +1631,5 @@ export const sv: Record<keyof typeof en, string> = {
   adultResetCancel: "Avbryt återställning av 18+-PIN",
   adultResetDone: "18+-PIN har återställts, skyddet är av",
   cmAdult: "Vuxenkanal (18+)",
+  themeBlack: "Svart (OLED)",
 };

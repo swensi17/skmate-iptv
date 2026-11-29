@@ -1631,4 +1631,5 @@ export const ml: Record<keyof typeof en, string> = {
   adultResetCancel: "18+ PIN റീസെറ്റ് റദ്ദാക്കുക",
   adultResetDone: "18+ PIN റീസെറ്റ് ചെയ്തു, സംരക്ഷണം ഓഫാണ്",
   cmAdult: "മുതിർന്നവർക്കുള്ള ചാനൽ (18+)",
+  themeBlack: "കറുപ്പ് (OLED)",
 };

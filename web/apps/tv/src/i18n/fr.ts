@@ -1631,4 +1631,5 @@ export const fr: Record<keyof typeof en, string> = {
   adultResetCancel: "Annuler la réinitialisation du PIN 18+",
   adultResetDone: "Le PIN 18+ a été réinitialisé, la protection est désactivée",
   cmAdult: "Chaîne pour adultes (18+)",
+  themeBlack: "Noir (OLED)",
 };

@@ -1631,4 +1631,5 @@ export const nl: Record<keyof typeof en, string> = {
   adultResetCancel: "Reset van 18+-pincode annuleren",
   adultResetDone: "De 18+-pincode is gereset, de beveiliging staat uit",
   cmAdult: "Zender voor volwassenen (18+)",
+  themeBlack: "Zwart (OLED)",
 };

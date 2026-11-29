@@ -2,7 +2,8 @@ import { applyMotion, setChNavConfig, type MotionSetting } from "@skmate/ui";
 import { OLD_TV } from "../platform/oldTv";
 import { applyLook, fontStack, setVar } from "./look";
 
-export type ThemeSetting = "system" | "dark" | "light";
+/** "black": the dark look on a full black ground (OLED screens). */
+export type ThemeSetting = "system" | "dark" | "light" | "black";
 export type EngineSetting = "auto" | "native" | "hls" | "mpegts";
 export type AspectSetting = "fit" | "fill" | "cover";
 /** Seconds of video the web player keeps buffered: the live delay presets (10 / 30 / 60) or a custom 1–60. */
@@ -334,7 +335,7 @@ export function save(s: Settings): void {
 
 /** The theme that is actually drawn: "system" follows the TV. */
 export function resolveTheme(theme: ThemeSetting, systemDark: boolean): "dark" | "light" {
-  return theme === "system" ? (systemDark ? "dark" : "light") : theme;
+  return theme === "system" ? (systemDark ? "dark" : "light") : theme === "black" ? "dark" : theme;
 }
 
 /**
@@ -354,6 +355,8 @@ export function applyTheme(theme: ThemeSetting, root: HTMLElement = document.doc
   const dark = systemDark(typeof matchMedia === "function" ? matchMedia : undefined);
   const next = resolveTheme(theme, dark);
   if (root.getAttribute("data-theme") !== next) root.setAttribute("data-theme", next);
+  // The black theme is the dark one (every dark rule holds) with its grounds turned black (tokens.css [data-black]).
+  if ((theme === "black") !== root.hasAttribute("data-black")) { if (theme === "black") root.setAttribute("data-black", ""); else root.removeAttribute("data-black"); }
 }
 
 export function applyAll(s: Settings, throttled: boolean): void {

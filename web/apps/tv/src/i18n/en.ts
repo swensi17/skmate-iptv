@@ -1631,4 +1631,5 @@ export const en: Record<keyof typeof ru, string> = {
   adultResetCancel: "Cancel the 18+ PIN reset",
   adultResetDone: "The 18+ PIN was reset, protection is off",
   cmAdult: "Adult channel (18+)",
+  themeBlack: "Black (OLED)",
 };
