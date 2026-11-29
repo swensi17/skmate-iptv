@@ -1,4 +1,5 @@
 import type Hls from "hls.js";
+import { playWithSound } from "../autoplay";
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import { isDenyClip } from "../diagnose";
 import type { EngineFacts } from "../facts";
@@ -156,7 +157,7 @@ export class HlsJsEngine implements PlayerEngine {
       hls.on(HlsLib.Events.MANIFEST_PARSED, (_e, data) => {
         const cap = this.options.maxHeight;
         if (cap) hls.autoLevelCapping = capLevelFor(data.levels.map((l) => l.height), cap);
-        void video.play().catch(() => undefined);
+        playWithSound(video);
       });
       hls.loadSource(source.url);
       hls.attachMedia(video);

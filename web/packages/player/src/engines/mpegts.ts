@@ -1,4 +1,5 @@
 import type Mpegts from "mpegts.js";
+import { playWithSound } from "../autoplay";
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import type { EngineFacts } from "../facts";
 import { elementTracks, type TrackSource } from "../tracks";
@@ -38,7 +39,7 @@ export class MpegTsEngine implements PlayerEngine {
       video.addEventListener("playing", () => resolve(), { once: true });
       player.attachMediaElement(video);
       player.load();
-      void Promise.resolve(player.play()).catch(() => undefined);
+      void Promise.resolve(player.play()).catch(() => playWithSound(video)); // refused: muted until the next key
     });
   }
 

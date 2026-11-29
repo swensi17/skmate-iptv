@@ -1,4 +1,5 @@
 import { PlayFailure, type PlayerEngine, type Source } from "../engine";
+import { playWithSound } from "../autoplay";
 import { elementTracks, type TrackSource } from "../tracks";
 
 /** The TV's own decoder through `<video src>`: the lightest path, and the one that knows the TV's codecs. */
@@ -20,8 +21,7 @@ export class NativeEngine implements PlayerEngine {
       video.addEventListener("playing", onPlaying);
       video.addEventListener("error", onError);
       video.src = source.url;
-      const p = video.play();
-      if (p) p.catch(() => undefined); // autoplay refusal is reported by the missing "playing" event (timeout)
+      playWithSound(video); // refused for want of a gesture: muted until the next key (autoplay.ts)
     });
   }
 
