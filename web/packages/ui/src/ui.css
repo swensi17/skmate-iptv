@@ -430,7 +430,7 @@ label.st-field { cursor: text; }
 /* Virtual list: only the drawn rows exist, each slides to its place under a fixed window. */
 .vlist { position: relative; overflow: hidden; }
 .vinner { position: relative; height: 100%; }
-.vrow { position: absolute; left: 0; top: 0; right: 0; transition: transform 140ms cubic-bezier(.2, 0, 0, 1); will-change: transform; }
+.vrow { position: absolute; left: 0; top: 0; right: 0; transition: transform 140ms cubic-bezier(.2, 0, 0, 1); }
 
 /* 2.7.1: one row for every list of the app (as Android Modifier.tableRule): the channel lists, the player's panel and
    the programme. 92 high, the table rule above it (white 8% dark, black 8% light, 20 px in from each side; none above
