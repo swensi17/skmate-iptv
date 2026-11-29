@@ -326,11 +326,11 @@ class LivePreviewEngine(
                 // Interlaced sport (1080i50): on the hardware decoder the box's own video processor deinterlaces it to
                 // 50 pictures a second on its direct path. A libVLC filter there took every frame off that path
                 // (a duller picture) and its yadif made 25 of the 50 fields (football that stutters). In software
-                // the filter is the only one, and its 2x mode keeps all 50; small cores drop one field instead, which
-                // costs nothing, where either yadif left the picture behind the sound.
+                // the filter is the only one, and its 2x mode keeps all 50. Small cores bob instead: still 50 pictures,
+                // for next to nothing. Dropping a field there left 25 of them, and viewers saw it as stutter.
                 if (software) {
                     addOption(":deinterlace=-1")
-                    addOption(if (weakCpu) ":deinterlace-mode=discard" else ":deinterlace-mode=yadif2x")
+                    addOption(if (weakCpu) ":deinterlace-mode=bob" else ":deinterlace-mode=yadif2x")
                 } else {
                     addOption(":deinterlace=0")
                 }
