@@ -557,6 +557,9 @@ internal val TvBoxHiddenSections = setOf(MainSection.HOME, MainSection.MOVIES, M
 object TvBoxPanels {
     var besideOpen by androidx.compose.runtime.mutableStateOf(false)
 
+    /** How far the open side menu pushes the screen right now; 0 while it is closed. */
+    var menuWidth by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.Dp(0f))
+
     /** The player's channel panel in three columns (a setting); off, it is laid out as the channels screen. */
     var threeColumns by androidx.compose.runtime.mutableStateOf(false)
 

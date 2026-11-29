@@ -771,8 +771,19 @@ fun LiveScreen(
             ),
             label = "liveListPush",
         )
+        // The side menu pushes the screen too: the picture gives up its width, so nothing runs off the right edge.
+        val menuW by androidx.compose.animation.core.animateDpAsState(
+            if (tvBox) tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth else 0.dp,
+            androidx.compose.animation.core.tween(
+                tv.own.owntv.ui.theme.MotionPrefs.slideMs(SHEET_SLIDE_MS),
+                easing = androidx.compose.animation.core.FastOutSlowInEasing,
+            ),
+            label = "liveMenuWidth",
+        )
         val listX = if (separate) margin + colW + gapCat else margin
-        val listWidth = (if (previewShown) listW else row - (listX - margin)) - listSqueeze
+        // The categories push the list aside and it gives up their width, so the picture keeps its place.
+        val pushed = if (tvBox) listPush else 0.dp
+        val listWidth = (if (previewShown) listW else row - (listX - margin)) - listSqueeze - pushed
         SideEffect { guideInListPlace = !threeColumns && guideChannel != null }
 
         if (separate) {
@@ -934,11 +945,12 @@ fun LiveScreen(
                         boxed = tv.own.owntv.features.shell.TvBoxNav,
                         modifier = Modifier.focusRequester(sortToolFocus),
                         // Three columns leave the list narrow: the tools as icons, so the search keeps its room.
-                        iconOnly = threeColumnsNow,
+                        iconOnly = threeColumnsNow || categoriesOpen,
                         onClick = { sortOpen = true },
                     )
                     tv.own.owntv.ui.stage.StageTool(
-                        text = if (threeColumnsNow) null else stringResource(R.string.content_live_guide_view),
+                        text = stringResource(R.string.content_live_guide_view)
+                            .takeUnless { threeColumnsNow || categoriesOpen },
                         icon = OwnTVIcon.GRID,
                         onClick = onOpenGuide,
                         boxed = tv.own.owntv.features.shell.TvBoxNav,
@@ -1178,8 +1190,8 @@ fun LiveScreen(
                     besideGuide = threeColumns,
                     modifier = Modifier
                         // Never below zero: laid out at no width for a frame (a panel opening over it), it threw.
-                        .padding(start = (screenW - margin - stageW).coerceAtLeast(0.mpx), top = 120.mpx)
-                        .width(stageW),
+                        .padding(start = (screenW - margin - stageW - (if (tvBox) listPush else 0.dp)).coerceAtLeast(0.mpx), top = 120.mpx)
+                        .width((stageW - menuW).coerceAtLeast(0.mpx)),
                 )
             }
         }
@@ -1976,3 +1988,158 @@ private const val WATCHED_SETTLE_MS = 1_500L
 
 /** After the categories close, a ▶ this soon is the one that closed them, not a request for the guide. */
 private const val GUIDE_AFTER_SHEET_MS = 350L
+
+/**
+ * The held-OK menu of a channel in the player's channel panel: the same menu and the same dialogs as on the
+ * channels screen. Only reordering by hand is left to that screen, where the list can be moved in place.
+ */
+@Suppress("FunctionNaming", "LongMethod")
+@Composable
+internal fun PlayerChannelMenu(
+    vm: LiveViewModel,
+    channel: ChannelEntity,
+    categoryKey: LiveKey?,
+    categoryTitle: String,
+    onPlayCatchup: () -> Unit,
+    onDone: () -> Unit,
+) {
+    val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
+    val recordingIds by vm.recordingChannelIds.collectAsStateWithLifecycle()
+    val moveTargets by vm.moveTargets.collectAsStateWithLifecycle()
+    val settings = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    val multiviewEnabled by settings.multiviewEnabled.collectAsStateWithLifecycle(false)
+    val tiles by settings.multiviewTiles.collectAsStateWithLifecycle(tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES)
+    val toast = tv.own.owntv.ui.components.rememberInAppToast()
+    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val day = tv.own.owntv.ui.format.rememberBestDateFormatter("EEEMMMd")
+    val time = tv.own.owntv.ui.format.rememberSystemTimeFormatter()
+    // The menu first; an item that needs more opens its own dialog in the menu's place.
+    var step by remember { mutableStateOf(PlayerMenuStep.MENU) }
+    var creatingCategory by remember { mutableStateOf(false) }
+    val originKey = when (categoryKey) {
+        is LiveKey.Folder -> vm.folderKey(categoryKey.id)
+        is LiveKey.Custom -> categoryKey.id
+        LiveKey.Favorites -> ContentOrderEntity.FAV_CONTEXT
+        else -> null
+    }
+    tv.own.owntv.ui.components.InAppToast(toast)
+    fun then(action: () -> Unit) {
+        action()
+        onDone()
+    }
+    when (step) {
+        PlayerMenuStep.MENU -> ChannelContextMenu(
+            channel = channel,
+            title = channel.name,
+            subtitle = listOfNotNull(categoryTitle, vm.sourceNameOf(channel.sourceId)).joinToString(" · "),
+            isFavorite = channel.id in favoriteIds,
+            epgMatchManual = vm.currentEpgMatch(channel) != null,
+            epgShiftMinutes = vm.currentEpgShift(channel),
+            canMove = false,
+            isHistory = categoryKey == LiveKey.History,
+            onToggleFavorite = { then { vm.toggleFavorite(channel) } },
+            onRename = { step = PlayerMenuStep.RENAME },
+            onChangeLogo = { step = PlayerMenuStep.LOGO },
+            onHide = { then { vm.hideChannel(channel) } },
+            onMatchEpg = { step = PlayerMenuStep.MATCH },
+            onEpgOffset = { step = PlayerMenuStep.OFFSET },
+            onCatchup = { step = PlayerMenuStep.CATCHUP },
+            isRecording = channel.id in recordingIds,
+            onRecord = {
+                then { if (channel.id in recordingIds) vm.stopRecordingOn(channel) else vm.recordNow(channel) }
+            },
+            onScheduleRecord = { step = PlayerMenuStep.SCHEDULE },
+            onPlayExternal = { then { vm.playExternal(channel) } },
+            onAddToMultiview = if (multiviewEnabled) {
+                {
+                    vm.addToMultiview(channel, tiles)
+                    toast.show(resources.getString(R.string.multiview_added, vm.multiviewSelection.value.size, tiles))
+                    onDone()
+                }
+            } else {
+                null
+            },
+            onMove = {},
+            onMoveToCategory = { if (originKey != null) step = PlayerMenuStep.MOVE },
+            onRemoveFromHistory = { then { vm.removeFromHistory(channel.id) } },
+            onRemoveFromCategory = (categoryKey as? LiveKey.Custom)?.let { k ->
+                { then { vm.removeFromCustomCategory(channel, k) } }
+            },
+            onDismiss = onDone,
+        )
+        PlayerMenuStep.RENAME -> TextInputDialog(
+            title = stringResource(R.string.content_rename_channel),
+            initial = channel.name,
+            hint = stringResource(R.string.content_rename_hint),
+            onConfirm = { then { vm.renameChannel(channel, it.takeIf { t -> t.isNotBlank() }) } },
+            onDismiss = onDone,
+        )
+        PlayerMenuStep.LOGO -> TextInputDialog(
+            title = stringResource(R.string.content_channel_logo),
+            initial = vm.ownChannelLogo(channel),
+            hint = stringResource(R.string.content_channel_logo_hint),
+            label = stringResource(R.string.content_channel_logo_link),
+            onConfirm = { then { vm.setChannelLogo(channel, it) } },
+            onDismiss = onDone,
+        )
+        PlayerMenuStep.MATCH -> EpgMatchDialog(
+            channelName = channel.name,
+            currentMatch = vm.currentEpgMatch(channel),
+            loadChannels = { q -> vm.availableEpgChannels(channel.name, q) },
+            onPick = { epgId -> then { vm.setEpgMatch(channel, epgId) } },
+            onClear = { then { vm.setEpgMatch(channel, null) } },
+            onDismiss = onDone,
+        )
+        PlayerMenuStep.OFFSET -> EpgOffsetDialog(
+            channelName = channel.name,
+            currentMinutes = vm.currentEpgShift(channel),
+            globalMinutes = vm.globalEpgShift(),
+            onSet = { vm.setEpgShift(channel, it) },
+            onDismiss = onDone,
+        )
+        PlayerMenuStep.CATCHUP -> CatchupDialog(
+            channelName = channel.name,
+            loadProgrammes = { vm.catchupProgrammes(channel) },
+            onPick = { prog -> vm.playCatchupProgramme(channel, prog); onPlayCatchup() },
+            jumpOffsetsSec = remember(channel.id) { vm.catchupJumpOptions(channel) },
+            jumpWindowSec = remember(channel.id) { vm.catchupWindowOf(channel) },
+            onJump = { offset -> vm.playCatchupAt(channel, offset); onPlayCatchup() },
+            onDismiss = onDone,
+        )
+        PlayerMenuStep.SCHEDULE -> ScheduleRecordingDialog(
+            channelName = channel.name,
+            clashesFor = { start, stop -> vm.recordingClashes(channel, start, stop) },
+            onSchedule = { start, stop ->
+                vm.scheduleRecording(channel, start, stop) { at ->
+                    toast.show(resources.getString(R.string.recording_scheduled_for, day(at) + " " + time(at)))
+                }
+                onDone()
+            },
+            onDismiss = onDone,
+        )
+        PlayerMenuStep.MOVE -> if (creatingCategory) {
+            TextInputDialog(
+                title = stringResource(R.string.settings_customize_new_category_title),
+                hint = stringResource(R.string.settings_customize_new_category_description),
+                confirmLabel = stringResource(R.string.common_create),
+                allowBlank = false,
+                onConfirm = { vm.createCustomCategory(it); creatingCategory = false },
+                onDismiss = { creatingCategory = false },
+            )
+        } else if (originKey != null) {
+            MoveToCategoryDialog(
+                moveTargets = moveTargets.filterNot { it.id == originKey },
+                originName = categoryTitle,
+                onNewCategory = { creatingCategory = true },
+                onMove = { targetId, keepInOrigin ->
+                    val key = CustomizeKeys.channel(channel)
+                    then { vm.moveToCategory(key, channel.id, originKey, targetId, keepInOrigin) }
+                },
+                onDismiss = onDone,
+            )
+        }
+    }
+}
+
+/** What [PlayerChannelMenu] shows: the menu itself, or the dialog one of its items opened. */
+private enum class PlayerMenuStep { MENU, RENAME, LOGO, MATCH, OFFSET, CATCHUP, SCHEDULE, MOVE }

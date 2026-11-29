@@ -56,6 +56,7 @@ internal fun TvBoxPlayerPanels(
     // The channel that was on when the panel opened, while the panel previews others.
     var startChannel by remember { mutableStateOf<ChannelEntity?>(null) }
     var categoryMenu by remember { mutableStateOf<LiveRailItem?>(null) }
+    var channelMenu by remember { mutableStateOf<ChannelEntity?>(null) }
     if (zapChannels.isNotEmpty()) {
         val playingGuide by liveVm.nowNext.collectAsStateWithLifecycle()
         val loading by liveVm.previewEngine.buffering.collectAsStateWithLifecycle()
@@ -79,6 +80,7 @@ internal fun TvBoxPlayerPanels(
                 liveVm.ensurePlaying(ch)
             }.takeIf { previewOn },
             inset = inset, menuShift = menuShift,
+            onChannelMenu = { channelMenu = it },
             // The channel's archive under the picture: OK on an aired programme plays it.
             archiveFor = liveVm::catchupProgrammes,
             onPlayArchive = { ch, programme ->
@@ -86,10 +88,20 @@ internal fun TvBoxPlayerPanels(
                 liveVm.playCatchupProgramme(ch, programme)
                 onClose()
             },
-            active = !categoriesOpen,
+            active = !categoriesOpen && channelMenu == null,
             loading = loading,
             dockProgress = dockProgress,
             modifier = Modifier.fillMaxSize().slideInFromLeft(Unit),
+        )
+    }
+    channelMenu?.let { ch ->
+        tv.own.owntv.features.live.PlayerChannelMenu(
+            vm = liveVm,
+            channel = ch,
+            categoryKey = categoryKey,
+            categoryTitle = title,
+            onPlayCatchup = { channelMenu = null; startChannel = null; onClose() },
+            onDone = { channelMenu = null },
         )
     }
     if (categoriesOpen) {
@@ -225,11 +237,12 @@ internal fun rememberVideoDock(
             val dock = tv.own.owntv.features.shell.components.TvBoxDock
             // The menu pushes the panels aside: the picture narrows to stay on screen, and the panel's window
             // narrows with it (TvBoxChannelPanel's menuShift), so the two never part.
-            val dockW = dock.width(w.toDp(), inset.value + menuShift() + guideShift)
+            // The categories' width is left out: they take their room from the list, the picture stays as it is.
+            val dockW = dock.width(w.toDp(), menuShift() + guideShift)
             val dw = lerp(w.toFloat(), dockW.toPx()).roundToInt().coerceAtLeast(1)
             val dh = lerp(h.toFloat(), (dockW * 9f / 16f).toPx()).roundToInt().coerceAtLeast(1)
             val p = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(dw, dh))
-            val x = lerp(0f, (dock.Left + inset.value + menuShift() + guideShift).toPx()).roundToInt()
+            val x = lerp(0f, (dock.Left + menuShift() + guideShift).toPx()).roundToInt()
             layout(w, h) { p.place(x, lerp(0f, dock.Top.toPx()).roundToInt()) }
         }
     }

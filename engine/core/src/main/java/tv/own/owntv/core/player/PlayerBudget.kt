@@ -29,6 +29,12 @@ data class PlayerBudget(
      * for any caller that doesn't set it. See `SmartBuffer` in player-core.
      */
     val filmCeilingBytes: Long = 0L,
+    /**
+     * The processor has small cores only (Cortex-A53, A35, A55 and older), as most TV boxes do, however much
+     * memory they carry: a 4 GB box with an S905W2 cannot afford what its memory suggests. Software decoding
+     * takes the cheap path there.
+     */
+    val weakCpu: Boolean = lowSpec,
 ) {
     companion object {
         /** Aggressive shrink target applied live when the OS signals critical memory pressure. */
@@ -49,7 +55,23 @@ data class PlayerBudget(
         // engine build, the diagnostics log and the settings repository.
         @Volatile private var cached: PlayerBudget? = null
 
-        fun of(context: Context): PlayerBudget = cached ?: compute(context).also { cached = it }
+        fun of(context: Context): PlayerBudget = cached ?: compute(context)
+            .let { it.copy(weakCpu = it.lowSpec || onlySmallCores(cpuInfo())) }
+            .also { cached = it }
+
+        private fun cpuInfo(): String = runCatching { java.io.File("/proc/cpuinfo").readText() }.getOrDefault("")
+
+        /** ARM part numbers of the small cores: A5, A7, A9, A32, A53, A35, A55. */
+        private val SMALL_CORES = setOf("0xc05", "0xc07", "0xc09", "0xd01", "0xd03", "0xd04", "0xd05")
+
+        /** True when every core `/proc/cpuinfo` lists is a small one; false when it says nothing. */
+        fun onlySmallCores(cpuInfo: String): Boolean {
+            val parts = cpuInfo.lineSequence()
+                .filter { it.startsWith("CPU part") }
+                .map { it.substringAfter(':').trim().lowercase() }
+                .toList()
+            return parts.isNotEmpty() && parts.all { it in SMALL_CORES }
+        }
 
         private fun compute(context: Context): PlayerBudget {
             val am = context.getSystemService(Context.ACTIVITY_SERVICE) as ActivityManager

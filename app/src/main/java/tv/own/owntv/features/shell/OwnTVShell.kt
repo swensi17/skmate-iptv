@@ -803,6 +803,9 @@ fun OwnTVShell(
     } else {
         0.dp
     }
+    androidx.compose.runtime.SideEffect {
+        tv.own.owntv.features.shell.components.TvBoxPanels.menuWidth = menuPushTarget
+    }
     // Eased; read only inside layer and placement lambdas, so a step redraws layers, never recomposes.
     val menuPushEased by androidx.compose.animation.core.animateDpAsState(
         menuPushTarget,

@@ -829,7 +829,8 @@ class OwnTVPlayer(
      * off (the previous default) rather than filtering every progressive frame.
      */
     private fun MPVLib.applyDeinterlace() {
-        if (useDirect()) {
+        // Small cores have nothing left for a filter once they decode the picture themselves.
+        if (useDirect() || playerBudget?.weakCpu == true) {
             setPropertyString("deinterlace", "no")
             return
         }
@@ -2603,7 +2604,7 @@ class OwnTVPlayer(
             setOptionString("demuxer-max-back-bytes", budget.demuxerBackBytes)
             setOptionString("demuxer-readahead-secs", budget.readaheadSecs)
             setOptionString("cache-secs", budget.cacheSecs)
-            if (budget.lowSpec) {
+            if (budget.lowSpec || budget.weakCpu) {
                 // GL diet for TV-class GPUs (e.g. PowerVR BXE on budget 4K panels): mpv's default
                 // render path tone-maps 4K HDR in rgba16f with quality scalers — that alone drops
                 // a TCL G10 to half-speed video. "fast" = bilinear scalers, no dither/deband.

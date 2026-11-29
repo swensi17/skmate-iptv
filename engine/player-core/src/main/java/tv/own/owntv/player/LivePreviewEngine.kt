@@ -72,6 +72,7 @@ class LivePreviewEngine(
     private val softwareMemory by lazy { SoftwareDecodeMemory(context) }
 
     private val lowSpec: Boolean by lazy { tv.own.owntv.core.player.PlayerBudget.of(context).lowSpec }
+    private val weakCpu: Boolean by lazy { tv.own.owntv.core.player.PlayerBudget.of(context).weakCpu }
 
     private val vlc: LibVLC get() = SharedLibVlc.get(context)
     private var player: MediaPlayer? = null
@@ -296,8 +297,13 @@ class LivePreviewEngine(
         surface?.let { attach(p, it) }
         val software = softwareTried || hardwareOff
         _softwareDecoding.value = software
-        // A weak box never asks an adaptive stream for more than 1080p: 4K only filled its memory.
-        val maxHeight = maxVideoHeight ?: if (lowSpec) LOW_SPEC_MAX_HEIGHT else null
+        // A weak box never asks an adaptive stream for more than 1080p: 4K only filled its memory. On small cores
+        // the software decoder asks for 720p at most, all they can decode in time.
+        val maxHeight = maxVideoHeight ?: when {
+            software && weakCpu -> SOFTWARE_WEAK_MAX_HEIGHT
+            lowSpec -> LOW_SPEC_MAX_HEIGHT
+            else -> null
+        }
         val caching = cachingMs()
         val agent = userAgent ?: DEFAULT_UA
         val referer = headerValue("Referer")
@@ -320,10 +326,11 @@ class LivePreviewEngine(
                 // Interlaced sport (1080i50): on the hardware decoder the box's own video processor deinterlaces it to
                 // 50 pictures a second on its direct path. A libVLC filter there took every frame off that path
                 // (a duller picture) and its yadif made 25 of the 50 fields (football that stutters). In software
-                // the filter is the only one, and its 2x mode keeps all 50; a weak box keeps the cheaper 1x.
+                // the filter is the only one, and its 2x mode keeps all 50; small cores drop one field instead, which
+                // costs nothing, where either yadif left the picture behind the sound.
                 if (software) {
                     addOption(":deinterlace=-1")
-                    addOption(if (lowSpec) ":deinterlace-mode=yadif" else ":deinterlace-mode=yadif2x")
+                    addOption(if (weakCpu) ":deinterlace-mode=discard" else ":deinterlace-mode=yadif2x")
                 } else {
                     addOption(":deinterlace=0")
                 }
@@ -338,7 +345,7 @@ class LivePreviewEngine(
                 }
                 // Software decoding on a box that asked for it, or has little to give: the in-loop deblocking
                 // skipped, which is most of its cost on a TV chip and barely shows on a TV picture.
-                if (software && (lowSpec || hardwareOff)) {
+                if (software && (weakCpu || hardwareOff)) {
                     addOption(":avcodec-skiploopfilter=$SKIP_LOOP_FILTER_NON_KEY")
                     // FFmpeg's fast shortcuts, late frames dropped rather than shown late, and every core put to work.
                     addOption(":avcodec-fast")
@@ -892,6 +899,7 @@ class LivePreviewEngine(
         )
         private const val LOW_SPEC_WATCH_MS = 2_000L
         private const val LOW_SPEC_MAX_HEIGHT = 1080
+        private const val SOFTWARE_WEAK_MAX_HEIGHT = 720
         /** The longest the main thread waits for libVLC to let go of a surface. */
         private const val DETACH_WAIT_MS = 400L
         /** No byte received this long after opening: the server is not answering. */

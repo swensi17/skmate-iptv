@@ -81,7 +81,7 @@ fun RemoteSetupScreen(
     if (windowed) {
         val newPin = remember { FocusRequester() }
         androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(120); runCatching { newPin.requestFocus() } }
-        CenterWindow(onDismiss = onBack, modifier = modifier, width = 760.mpx) {
+        CenterWindow(onDismiss = onBack, modifier = modifier, width = REMOTE_WINDOW_W.mpx) {
             Text(
                 stringResource(R.string.setup_from_phone),
                 style = stageText(30, 800, (-0.02f).em),
@@ -94,7 +94,7 @@ fun RemoteSetupScreen(
                 stringResource(R.string.remote_setup_hint), style = stageText(18, 500), color = StageColors.Muted,
                 maxLines = 3, overflow = Ellipsis, modifier = Modifier.padding(top = 10.mpx),
             )
-            RemoteCompact(state, Modifier.padding(top = 24.mpx))
+            RemoteCompact(state, Modifier.padding(top = 20.mpx).align(Alignment.CenterHorizontally))
             val problem = when (state) {
                 is CompanionServerState.Failed -> state.failure.displayText()
                 CompanionServerState.Locked -> companionLockedText()
@@ -106,13 +106,12 @@ fun RemoteSetupScreen(
                     overflow = Ellipsis, modifier = Modifier.padding(top = 16.mpx),
                 )
             }
-            Row(Modifier.padding(top = 28.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
+            Row(Modifier.padding(top = 20.mpx).align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
                 tv.own.owntv.ui.stage.StageButton(
                     stringResource(R.string.settings_remote_new_pin),
                     onClick = { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) },
                     modifier = Modifier.focusRequester(newPin),
                 )
-                tv.own.owntv.ui.stage.StageButton(stringResource(R.string.common_back), onClick = onBack)
             }
         }
         return
@@ -183,43 +182,52 @@ private fun RemotePanel(state: CompanionServerState) {
     }
 }
 
-/** QR on the left; the address and the PIN on the right, large. No headings, no notes. */
+/**
+ * One white card, read top to bottom: the address, the QR, the PIN. The words stay outside the code's
+ * own squares, with its quiet margin around it, so a camera still reads it.
+ */
 @Suppress("FunctionNaming")
 @Composable
 private fun RemoteCompact(state: CompanionServerState, modifier: Modifier = Modifier) {
     val listening = state as? CompanionServerState.Listening
-    Row(modifier, horizontalArrangement = Arrangement.spacedBy(32.mpx), verticalAlignment = Alignment.CenterVertically) {
-        Box(Modifier.size(220.mpx).clip(RoundedCornerShape(4.mpx)).background(Color.White).padding(14.mpx)) {
+    Column(
+        modifier.clip(RoundedCornerShape(18.mpx)).background(Color.White)
+            .padding(horizontal = 20.mpx, vertical = 14.mpx),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Text(
+            listening?.urls?.firstOrNull()?.removePrefix("http://")?.trimEnd('/').orEmpty(),
+            style = stageText(REMOTE_URL_TEXT, 700),
+            color = CardInk,
+            maxLines = 1,
+            overflow = Ellipsis,
+        )
+        Box(Modifier.padding(vertical = 8.mpx).size(REMOTE_QR.mpx)) {
             listening?.qr?.let { qr ->
                 Image(
                     bitmap = qr.asImageBitmap(),
                     contentDescription = stringResource(R.string.common_qr_code_companion_url),
                     contentScale = ContentScale.Fit,
+                    modifier = Modifier.size(REMOTE_QR.mpx),
                 )
             }
         }
-        Column {
-            listening?.urls?.firstOrNull()?.let { url ->
-                Text(
-                    url.removePrefix("http://").trimEnd('/'),
-                    style = stageText(REMOTE_URL_TEXT, 700),
-                    color = StageColors.Text,
-                    maxLines = 1,
-                    overflow = Ellipsis,
-                )
-            }
-            Text(
-                listening?.pin.orEmpty(),
-                style = stageText(REMOTE_PIN_TEXT, 800, 0.3.em),
-                color = tv.own.owntv.ui.theme.liveAccent,
-                maxLines = 1, overflow = Ellipsis, modifier = Modifier.padding(top = 12.mpx),
-            )
-        }
+        Text(
+            listening?.pin.orEmpty(),
+            style = stageText(REMOTE_PIN_TEXT, 800, 0.3.em),
+            color = CardInk,
+            maxLines = 1,
+            overflow = Ellipsis,
+        )
     }
 }
 
-private const val REMOTE_URL_TEXT = 26
-private const val REMOTE_PIN_TEXT = 52
+private const val REMOTE_WINDOW_W = 620
+private const val REMOTE_QR = 280
+private const val REMOTE_URL_TEXT = 28
+private const val REMOTE_PIN_TEXT = 44
+private const val CARD_INK = 0xFF16181B
+private val CardInk = Color(CARD_INK)
 private val Ellipsis = androidx.compose.ui.text.style.TextOverflow.Ellipsis
 
 private val PanelText: Color @Composable get() = stageTone(Color(0xFFD3DCD8), StageColors.Body)
