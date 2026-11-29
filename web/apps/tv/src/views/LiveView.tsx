@@ -291,7 +291,9 @@ export function LiveView(p: Props) {
   }), []);
   const chipNodes = useMemo(() => (compact ? groupItems.map((g) => (
     <button key={g.key} class={`st-focusable home-chip${g.key === group ? " sel" : ""}`} data-focus={`chip:${g.key}`} role="tab" aria-selected={g.key === group}
-      onClick={() => act.current.chooseChip(g.key)}><span>{g.label}</span></button>
+      // A held finger on a provider category's chip opens its menu (move, hide, restore), as on a row of the categories sheet.
+      {...(hasCatMenu(g.key) ? holdProps(() => act.current.catMenu(g.key)) : {})}
+      onClick={() => { if (holdSpent()) return; act.current.chooseChip(g.key); }}><span>{g.label}</span></button>
   )) : null), [compact, groupItems, group]);
   const catNodes = useMemo(() => catShown.map((g) => {
     const i = catQuery.trim() === "" ? groupItems.indexOf(g) : -1;

@@ -1535,4 +1535,12 @@ export const eu: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "Vietnamera",
   sa_settings_line_metadata: "Posterrak, sinopsiak, aktoreak eta balorazioak Filmetarako eta Telesailetarako",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "Ezkutatu kanala",
+  sa_content_remove_history: "Kendu historiatik",
+  sa_content_menu_group_channel: "Kanala",
+  sa_settings_customize_hidden_channels: "Ezkutatutako kanalak",
+  sa_settings_customize_unhide: "Erakutsi",
+  sa_settings_customize_unhide_description: "Erakutsi elementu bat zerrendetara itzultzeko.",
+  sa_content_rename: "Aldatu izena",
+  sa_settings_key_open: "Ireki",
 };

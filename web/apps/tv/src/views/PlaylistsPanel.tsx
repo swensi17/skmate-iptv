@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, Popup, Presence, Toggle, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, isCompact, Popup, Presence, Toggle, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionPayload } from "../state/desktop";
 import { isLocal } from "../state/localFiles";
@@ -21,6 +21,8 @@ interface Props {
   onSelect: (id: string) => void;
   onEdit: (id: string, name: string, url: string) => string | null;
   onAskDelete: (id: string) => void;
+  /** Compact only: fetch the playlist in use again. */
+  onRefresh?: () => void;
 }
 
 /** The line under a playlist's name: where it comes from, never the whole link (it may carry a login or a token). */
@@ -173,6 +175,8 @@ export function PlaylistsPanel(p: Props) {
       {acting ? (
         <ActionsPopup title={acting.name} onClose={() => setActions(null)} actions={[
           ...(p.store.activeId !== acting.id ? [{ icon: "PLAYLIST", text: t("sa_settings_show_playlist"), run: () => p.onSelect(acting.id) }] : []),
+          // A finger has no restart to fetch the list again: the playlist in use can be re-synced from here (compact only).
+          ...(p.onRefresh && isCompact() && p.store.activeId === acting.id && !isLocal(acting.url) ? [{ icon: "REFRESH", text: t("sa_settings_sources_resync"), run: () => p.onRefresh?.() }] : []),
           { icon: "PENCIL", text: t("sa_settings_sources_edit"), run: () => setEditing(acting.id) },
           { icon: "TRASH", text: t("sa_settings_sources_delete"), danger: true, run: () => p.onAskDelete(acting.id) },
         ]} />

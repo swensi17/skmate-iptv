@@ -18,7 +18,7 @@ import { PlaylistsPanel } from "./PlaylistsPanel";
 import { ProfilesPanel } from "./ProfilesPanel";
 import { SheetCtx, SHeading, SIcon, SNote, SRow, EditorLayer, tf, type SheetApi, OverSheet } from "./SettingsKit";
 import {
-  BrowsingPage, ChNavPage, DnsPage, FontsPage, GlassPage, GuideWidthPage, LanguagePage, MenusPage, MetadataPage, NotHerePage, PanelWidthPage,
+  BrowsingPage, ChNavPage, CustomizePage, DnsPage, FontsPage, GlassPage, GuideWidthPage, LanguagePage, MenusPage, MetadataPage, NotHerePage, PanelWidthPage,
   ProxyPage, SyncPage, TelegramPage, WeatherPage,
 } from "./SettingsPages";
 import { HelpPage } from "./HelpPages";
@@ -90,6 +90,8 @@ interface Props {
   onAddPlaylistFile: (name: string, text: string) => Promise<string | null>;
   onSelectPlaylist: (id: string) => void;
   onEditPlaylist: (id: string, name: string, url: string) => string | null;
+  /** Compact: fetch the playlist in use again (Android's Re-sync). */
+  onRefreshPlaylist?: () => void;
   onAskDeletePlaylist: (id: string) => void;
   onAskReset: () => void;
   guide: { data: GuideData; status: GuideStatus; outcomes: SourceOutcome[]; onRefresh: () => void; onClear: () => void };
@@ -107,6 +109,8 @@ interface Props {
   onToggleKids: () => void;
   /** screens 2.5.4: Мой профиль › «Взрослые каналы по PIN» (off asks the PIN). */
   onToggleAdultLock: () => void;
+  /** Compact: opens the avatar picker from Мой профиль. */
+  onPickAvatar?: () => void;
   onQr: (name: string, address: string) => void;
   onRedoWizard: () => void;
   update: { state: UpdateState; check: () => void; install: () => void };
@@ -306,13 +310,14 @@ export function SettingsSheet(p: Props) {
       case "tab_TG_REMOTE": return <TelegramPage />;
       case "tab_NETWORK": return <ProxyPage {...P} />;
       case "tab_DNS": return <DnsPage {...P} />;
+      case "tab_CUSTOMIZE": return compact ? <CustomizePage /> : <NotHerePage />;
       default: return <NotHerePage />;
     }
   };
 
   const playlists = () => (
     <PlaylistsPanel store={p.store} status={p.status} channelCount={p.channelCount} onAdd={p.onAddPlaylist} onAddFile={p.onAddPlaylistFile}
-      onSelect={p.onSelectPlaylist} onEdit={p.onEditPlaylist} onAskDelete={p.onAskDeletePlaylist} />
+      onSelect={p.onSelectPlaylist} onEdit={p.onEditPlaylist} onAskDelete={p.onAskDeletePlaylist} {...(p.onRefreshPlaylist ? { onRefresh: p.onRefreshPlaylist } : {})} />
   );
 
   const pageBody = (pg: Page) => {
@@ -322,7 +327,7 @@ export function SettingsSheet(p: Props) {
       case "profile": return (
         <ProfilesPanel book={p.book} onSwitch={p.onSwitchProfile} onAdd={p.onAddProfile} onRename={p.onRenameProfile} onAskDelete={p.onAskDeleteProfile}
           onSetPin={p.onSetPin} onRemovePin={p.onRemovePin} onToggleKids={p.onToggleKids}
-          adultLock={s.adultLock} onToggleAdultLock={p.onToggleAdultLock} />
+          adultLock={s.adultLock} onToggleAdultLock={p.onToggleAdultLock} onPickAvatar={p.onPickAvatar} />
       );
       case "backup": return <BackupPanel playlists={p.store.list.length} />;
       case "sync": return <SyncPage onDesktop={desktop() ? () => setSyncing(true) : null} />;

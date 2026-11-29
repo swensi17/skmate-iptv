@@ -1535,4 +1535,12 @@ export const cs: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "Vietnamština",
   sa_settings_line_metadata: "Plakáty, děj, obsazení a hodnocení pro filmy a seriály",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "Skrýt kanál",
+  sa_content_remove_history: "Odebrat z historie",
+  sa_content_menu_group_channel: "Kanál",
+  sa_settings_customize_hidden_channels: "Skryté kanály",
+  sa_settings_customize_unhide: "Znovu zobrazit",
+  sa_settings_customize_unhide_description: "Znovu zobrazte položku, aby se vrátila do seznamů.",
+  sa_content_rename: "Přejmenovat",
+  sa_settings_key_open: "Otevřít",
 };

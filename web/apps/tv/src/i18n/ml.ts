@@ -1535,4 +1535,12 @@ export const ml: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "വിയറ്റ്നാമീസ്",
   sa_settings_line_metadata: "സിനിമകൾക്കും സീരീസുകൾക്കും പോസ്റ്ററുകൾ, കഥ, അഭിനേതാക്കൾ, റേറ്റിംഗുകൾ",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "ചാനൽ മറയ്ക്കുക",
+  sa_content_remove_history: "കണ്ടവയുടെ ചരിത്രത്തിൽ നിന്ന് നീക്കുക",
+  sa_content_menu_group_channel: "ചാനൽ",
+  sa_settings_customize_hidden_channels: "മറച്ച ചാനലുകൾ",
+  sa_settings_customize_unhide: "വീണ്ടും കാണിക്കുക",
+  sa_settings_customize_unhide_description: "ഒരു ഇനം പട്ടികകളിലേക്ക് തിരികെ കൊണ്ടുവരാൻ വീണ്ടും കാണിക്കുക.",
+  sa_content_rename: "പേര് മാറ്റുക",
+  sa_settings_key_open: "തുറക്കുക",
 };

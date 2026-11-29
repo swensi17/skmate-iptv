@@ -1535,4 +1535,12 @@ export const ko: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "베트남어",
   sa_settings_line_metadata: "영화와 시리즈의 포스터, 줄거리, 출연진, 평점",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "채널 숨기기",
+  sa_content_remove_history: "시청 기록에서 삭제",
+  sa_content_menu_group_channel: "채널",
+  sa_settings_customize_hidden_channels: "숨겨진 채널",
+  sa_settings_customize_unhide: "숨기기 해제",
+  sa_settings_customize_unhide_description: "항목을 목록에 다시 표시하려면 숨기기를 해제하세요.",
+  sa_content_rename: "이름 변경",
+  sa_settings_key_open: "열기",
 };

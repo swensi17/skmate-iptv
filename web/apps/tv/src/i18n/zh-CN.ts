@@ -1535,4 +1535,12 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "越南语",
   sa_settings_line_metadata: "电影和剧集的海报、剧情、演员和评分",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "隐藏频道",
+  sa_content_remove_history: "从观看记录中移除",
+  sa_content_menu_group_channel: "频道",
+  sa_settings_customize_hidden_channels: "已隐藏的频道",
+  sa_settings_customize_unhide: "取消隐藏",
+  sa_settings_customize_unhide_description: "取消隐藏可让项目重新出现在列表中。",
+  sa_content_rename: "重命名",
+  sa_settings_key_open: "打开",
 };

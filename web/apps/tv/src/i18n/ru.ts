@@ -1533,4 +1533,12 @@ export const ru = {
   sa_settings_language_vietnamese: "Вьетнамский",
   sa_settings_line_metadata: "Постеры, сюжеты, актёры и рейтинги фильмов и сериалов",
   sa_web_remote_buttons: "Свои команды на кнопки пульта назначаются только в приложении для Android TV. Здесь работают стандартные назначения.",
+  sa_content_hide_channel: "Скрыть канал",
+  sa_content_remove_history: "Удалить из истории",
+  sa_content_menu_group_channel: "Канал",
+  sa_settings_customize_hidden_channels: "Скрытые каналы",
+  sa_settings_customize_unhide: "Показать",
+  sa_settings_customize_unhide_description: "Покажите элемент, чтобы вернуть его в списки.",
+  sa_content_rename: "Переименовать",
+  sa_settings_key_open: "Открыть",
 } as const;

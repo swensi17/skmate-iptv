@@ -2,6 +2,8 @@ import { memo } from "preact/compat";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
 import { focusFirst, Icon, isCompact, isMenuKey, Presence } from "@skmate/ui";
+import { hiddenChannels, removeFromRecent } from "../state/channelPrefs";
+import { channelKey } from "../state/favorites";
 import { t } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import { UiContext } from "../state/UiContext";
@@ -90,6 +92,11 @@ export function ChannelRow(props: {
             onSchedule={() => {
               if (props.onSchedule) { close(false); props.onSchedule(channel); } else setLayer("schedule");
             }}
+            // Compact only (the TV's menu stays as it was): Android's "Hide channel" and, on a watched one, "Remove from History".
+            {...(isCompact() ? {
+              onHide: () => { close(false); hiddenChannels.hide(channel); },
+              ...(props.watched ? { onRemoveRecent: () => { close(false); removeFromRecent(channelKey(channel)); } } : {}),
+            } : {})}
           />
         )}
       </Presence>

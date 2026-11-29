@@ -36,6 +36,10 @@ export function usePlaylists() {
   const shownText = useRef<string | null>(null);
 
   const active = store.list.find((p) => p.id === store.activeId) ?? null;
+  /** "Re-sync" (a finger has no restart to fetch the list again): bumps the load below; [manual] makes it show the loading cover. */
+  const [reloads, setReloads] = useState(0);
+  const manual = useRef(false);
+  const refresh = useCallback(() => { manual.current = true; setReloads((n) => n + 1); }, []);
 
   useEffect(() => { saveStore(store); }, [store]);
 
@@ -81,7 +85,9 @@ export function usePlaylists() {
       });
       return () => { live = false; };
     }
-    setStatus(cached ? { kind: "idle" } : { kind: "loading" });
+    const asked = manual.current;
+    manual.current = false;
+    setStatus(cached && !asked ? { kind: "idle" } : { kind: "loading" });
     // A Stalker portal is read by the Windows app, which hands back an ordinary M3U on this computer.
     const stalker = isStalker(active.url);
     const address = stalker ? (desktop()?.stalkerPlaylist(active.url) ?? Promise.resolve(null)) : Promise.resolve(active.url);
@@ -97,14 +103,16 @@ export function usePlaylists() {
         void show(text, isLive, false).then(() => { if (live) setStatus({ kind: "idle" }); });
       },
       (e: unknown) => {
-        if (!live || cached) return; // a stale list beats an error screen
+        if (!live) return;
+        if (cached) { if (asked) setStatus({ kind: "idle" }); return; } // a stale list beats an error screen
+
         // A portal says 401 when it refuses the MAC (desktop/stalker.cjs), anything else when it cannot be reached.
         if (stalker) { setStatus({ kind: "error", message: t(e instanceof PlaylistError && e.message === "http: 401" ? "stkMacRefused" : "stkPortalFailed") }); return; }
         setStatus({ kind: "error", message: t(ERRORS[e instanceof PlaylistError ? e.kind : "network"]) });
       },
     );
     return () => { live = false; };
-  }, [active?.id, active?.url]);
+  }, [active?.id, active?.url, reloads]);
 
   // The author's playlist stays current while the app is open, as on Android: its fingerprint is asked every few
   // seconds (a few bytes). The author's own change brings the whole list at once; what the background checks change
@@ -191,5 +199,5 @@ export function usePlaylists() {
     });
   }, []);
 
-  return { store, active, channels, loaded, status, headerGuides, add, addFile, select, update, remove };
+  return { store, active, channels, loaded, status, headerGuides, add, addFile, select, update, remove, refresh };
 }

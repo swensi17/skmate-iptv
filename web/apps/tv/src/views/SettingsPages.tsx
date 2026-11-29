@@ -4,6 +4,8 @@ import { Presence, Stepper, Toggle } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
 import type { Settings } from "../state/settings";
+import { hiddenChannels, useHiddenChannels } from "../state/channelPrefs";
+import { loadCategories, restoreAll, restorePlan, saveCategories } from "../state/categories";
 import { FONTS, fontName } from "./SettingsRows";
 import { BigStepper, ChoiceList, InfoCard, SHeading, SIcon, SNote, SRow, tf, useSheet, useSheetBack, EditorLayer, type RowProps } from "./SettingsKit";
 import { TextEntry } from "./TextEntry";
@@ -281,6 +283,31 @@ export function MenusPage() {
       { note: t("sa_web_not_here_title"), body: t("sa_web_not_here_body") },
     ]} />
   );
+}
+
+/**
+ * Настройка категорий и элементов (CustomizeScreen.kt) on a finger-driven screen: what was hidden from the lists comes back
+ * here (the channels hidden from a channel's menu, the categories hidden from a category's menu), as Android's "Unhide".
+ * Renaming and a channel's own logo are only in the Android TV app: the row says so instead of doing nothing.
+ */
+export function CustomizePage() {
+  const hidden = useHiddenChannels();
+  const [cats, setCats] = useState(loadCategories);
+  const keys = Object.keys(hidden);
+  const plan = restorePlan(cats);
+  const items: Line[] = [
+    { h: "sa_settings_customize_hidden_channels", first: true },
+    ...keys.map((k): Line => ({ id: `hc-${k}`, icon: "EYE_OFF", title: hidden[k] ?? k, line: t("sa_settings_customize_unhide"), onOk: () => hiddenChannels.show(k) })),
+    ...(keys.length === 0 ? [{ note: t("sa_settings_customize_unhide_description") } as Line] : []),
+    ...(plan.hidden > 0 || plan.order ? [
+      { h: "kp_restore_playlist" } as Line,
+      { id: "cat-restore", icon: "REFRESH", title: t("kp_restore_playlist"), line: plan.hidden > 0 ? t(plan.hidden === 1 ? "kp_restore_hidden_one" : "kp_restore_hidden", { n: plan.hidden }) : t("kp_restore_order"),
+        onOk: () => { const next = restoreAll(); saveCategories(next); setCats(next); } } as Line,
+    ] : []),
+    { h: "sa_content_menu_group_channel" },
+    { id: "ch-rename", icon: "PENCIL", title: t("sa_content_rename"), line: t("sa_web_not_here_title"), disabled: true },
+  ];
+  return <Lines items={items} />;
 }
 
 /** A page whose Android screen is not built in the web app yet: said plainly, nothing pretends to work. */

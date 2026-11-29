@@ -10,6 +10,7 @@ import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, tog
 import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "./state/settings";
 import { GuideContext } from "./state/GuideContext";
 import { loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
+import { dropHidden, setRecentRemover, useHiddenChannels } from "./state/channelPrefs";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
 import { useUpdates } from "./state/useUpdates";
@@ -326,7 +327,9 @@ export function App() {
   };
   // A kids profile, or any while the adult lock is closed, sees no adult category anywhere: one filter here, every screen
   // gets the same list. Films and series are not channels: they leave Live TV for their own sections, as on Android.
-  const channels = useMemo(() => visibleTo(pl.channels.filter((c) => !c.media), hideAdult) as Channel[], [pl.channels, hideAdult]);
+  // Channels the viewer hid from a long-press menu (Settings > Categories brings them back) leave every list too.
+  const hidden = useHiddenChannels();
+  const channels = useMemo(() => dropHidden(visibleTo(pl.channels.filter((c) => !c.media), hideAdult) as Channel[], hidden) as Channel[], [pl.channels, hideAdult, hidden]);
   // The index of copies of a channel (for the player's fallback) is built now, in the background, a slice at a time while
   // the thread is idle: built at the tap that opens the player it took seconds on a tablet with a big playlist.
   useEffect(() => {
@@ -359,6 +362,11 @@ export function App() {
     });
   };
   const recents = useMemo(() => recentChannels(channels, history), [channels, history]);
+  // "Remove from History" in a channel's menu (compact): the list is this screen's, the menu reaches it through the store.
+  useEffect(() => {
+    setRecentRemover((key) => setHistory((h) => { const next = h.filter((k) => k !== key); saveHistory(next); return next; }));
+    return () => setRecentRemover(null);
+  }, []);
   // settings functions (Android): the live delay of the playing playlist (Эфир и буфер › per playlist) for the player
   // and the preview. What the player changes goes back into the general settings, never the playlist's own value.
   const liveSettings = useMemo(() => liveSettingsFor(settings, pl.active?.id), [settings, pl.active?.id]);
@@ -491,6 +499,7 @@ export function App() {
   };
   /** The menu's place lit now: Live TV drawn as the guide is still Home. */
   const railSection: Section = section === "guide" && guideAsLive ? "live" : section;
+  const vodTab = section === "movies" || section === "series";
   /** Live TV as the list or as the guide (Вид экрана › Прямой эфир открывается в виде; the toolbar's «Вид телегида»). */
   const showLiveAs = (view: "list" | "guide") => {
     if (settings.liveOpensIn !== view) setSettings((cur) => ({ ...cur, liveOpensIn: view }));
@@ -566,13 +575,14 @@ export function App() {
         <SettingsSheet
           show={!out} page={sheetPage} onPage={(pg) => { setSheetFrom("menu"); setSheetPage(pg); }} onClose={() => setSheet(false)} onBack={sheetBack}
           settings={settings} onChange={setSettings} store={pl.store} status={pl.status}
-          onAddPlaylist={pl.add} onAddPlaylistFile={pl.addFile} onSelectPlaylist={pl.select} onEditPlaylist={pl.update} onAskDeletePlaylist={setDeleting}
+          onAddPlaylist={pl.add} onAddPlaylistFile={pl.addFile} onSelectPlaylist={pl.select} onRefreshPlaylist={pl.refresh} onEditPlaylist={pl.update} onAskDeletePlaylist={setDeleting}
           onAskReset={() => setResetting(true)}
           guide={{ data: guide.data, status: guide.status, outcomes: guide.outcomes, onRefresh: () => void guide.sync(), onClear: guide.clear }}
           channelCount={pl.channels.length} active={pl.active} headerGuides={pl.headerGuides}
           book={book ?? firstBook("", true)} onSwitchProfile={switchTo} onAddProfile={addOne}
           onRenameProfile={(name) => { if (book) updateBook(renameProfile(book, book.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
           onSetPin={askNewPin} onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock}
+          {...(compact ? { onPickAvatar: () => setPickingAvatar(true) } : {})}
           onQr={(name, address) => setQr({ name, address })}
           update={update} onRedoWizard={() => { setSheet(false); setRedo(true); }} channels={channels}
         />
@@ -661,6 +671,7 @@ export function App() {
         {section === "movies" || section === "series" ? (
           <VodView kind={section === "movies" ? "movie" : "series"} source={vod}
             continueRow={continueRow.filter((r) => r.kind === (section === "movies" ? "movie" : "series"))}
+            onKind={compact ? (k) => setSection(k === "movie" ? "movies" : "series") : undefined}
             onOpen={(item) => setDetails({ item, kind: section === "movies" ? "movie" : "series" })}
             onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
@@ -712,6 +723,13 @@ export function App() {
               {compact ? <span class="tb-rail-label">{t(id === "guide" ? "navGuide" : label)}</span> : null}
             </button>
           ))}
+          {/* Phone and tablet only (Android's Movies and Series tabs; the TV-box menu hides them, TvBoxHiddenSections): one tab, a switch inside. */}
+          {compact ? (
+            <button class={`st-focusable tb-rail-item${vodTab && !sheet ? " active" : ""}`} data-focus="nav-movies" aria-label={`${t("navMovies")} / ${t("navSeries")}`} aria-current={vodTab && !sheet} onClick={() => goTo(section === "series" ? "series" : "movies")}>
+              <Icon name="movies" size={32} />
+              <span class="tb-rail-label">{t("navMovies")}</span>
+            </button>
+          ) : null}
           <button class={`st-focusable tb-rail-item${sheet ? " active" : ""}`} data-focus="nav-settings" aria-label={t("homeNavMore")} aria-current={sheet}
             onClick={() => { if (section === "live") liveEntry.current?.closeBeside(); openSheet(null, "menu"); }}>
             <StageIcon name="gear" size={32} />

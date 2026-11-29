@@ -63,6 +63,8 @@ function useLayerKeys(root: { current: HTMLElement | null }, onBack: () => void)
 export function ChannelMenu(p: {
   channel: Channel; favorite: boolean; closing: boolean;
   onFav: () => void; onWatch: () => void; onSchedule: () => void; onClose: () => void;
+  /** A finger's menu (compact) also has Android's "Channel" and "History" rows: hide the channel, take it out of the history. */
+  onHide?: () => void; onRemoveRecent?: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   useLayerKeys(root, p.onClose);
@@ -85,6 +87,17 @@ export function ChannelMenu(p: {
         <button class="st-focusable st-menu-item" data-focus="cm-epg" onClick={p.onSchedule}>
           <Icon name="epg" size={28} /><span class="st-menu-item-text">{t("navGuide")}</span>
         </button>
+        {p.onHide || p.onRemoveRecent ? <div class="st-menu-group">{t("sa_content_menu_group_channel").toUpperCase()}</div> : null}
+        {p.onHide ? (
+          <button class="st-focusable st-menu-item" data-focus="cm-hide" onClick={p.onHide}>
+            <Icon name="close" size={28} /><span class="st-menu-item-text">{t("sa_content_hide_channel")}</span>
+          </button>
+        ) : null}
+        {p.onRemoveRecent ? (
+          <button class="st-focusable st-menu-item" data-focus="cm-unrecent" onClick={p.onRemoveRecent}>
+            <Icon name="history" size={28} /><span class="st-menu-item-text">{t("sa_content_remove_history")}</span>
+          </button>
+        ) : null}
       </div>
     </div>,
     stage(),

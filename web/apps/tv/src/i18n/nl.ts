@@ -1535,4 +1535,12 @@ export const nl: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "Vietnamees",
   sa_settings_line_metadata: "Posters, verhalen, cast en beoordelingen voor films en series",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "Zender verbergen",
+  sa_content_remove_history: "Uit kijkgeschiedenis verwijderen",
+  sa_content_menu_group_channel: "Zender",
+  sa_settings_customize_hidden_channels: "Verborgen zenders",
+  sa_settings_customize_unhide: "Weer zichtbaar maken",
+  sa_settings_customize_unhide_description: "Maak een item weer zichtbaar om het terug te zetten in de lijsten.",
+  sa_content_rename: "Naam wijzigen",
+  sa_settings_key_open: "Openen",
 };

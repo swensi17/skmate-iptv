@@ -1535,4 +1535,12 @@ export const sv: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "Vietnamesiska",
   sa_settings_line_metadata: "Affischer, handling, rollista och betyg för filmer och serier",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "Dölj kanal",
+  sa_content_remove_history: "Ta bort från visningshistoriken",
+  sa_content_menu_group_channel: "Kanal",
+  sa_settings_customize_hidden_channels: "Dolda kanaler",
+  sa_settings_customize_unhide: "Visa igen",
+  sa_settings_customize_unhide_description: "Visa ett objekt igen för att återställa det i listorna.",
+  sa_content_rename: "Byt namn",
+  sa_settings_key_open: "Öppna",
 };

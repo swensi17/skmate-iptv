@@ -1535,4 +1535,12 @@ export const hi: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "वियतनामी",
   sa_settings_line_metadata: "मूवी और सीरीज़ के पोस्टर, कहानी, कलाकार और रेटिंग",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "चैनल छिपाएँ",
+  sa_content_remove_history: "देखने के इतिहास से हटाएँ",
+  sa_content_menu_group_channel: "चैनल",
+  sa_settings_customize_hidden_channels: "छिपे हुए चैनल",
+  sa_settings_customize_unhide: "फिर दिखाएँ",
+  sa_settings_customize_unhide_description: "किसी आइटम को सूचियों में वापस लाने के लिए उसे फिर से दिखाएँ।",
+  sa_content_rename: "नाम बदलें",
+  sa_settings_key_open: "खोलें",
 };

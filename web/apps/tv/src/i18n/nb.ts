@@ -1535,4 +1535,12 @@ export const nb: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "Vietnamesisk",
   sa_settings_line_metadata: "Plakater, handling, rolleliste og vurderinger for filmer og serier",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "Skjul kanal",
+  sa_content_remove_history: "Fjern fra seerhistorikken",
+  sa_content_menu_group_channel: "Kanal",
+  sa_settings_customize_hidden_channels: "Skjulte kanaler",
+  sa_settings_customize_unhide: "Vis igjen",
+  sa_settings_customize_unhide_description: "Vis et element igjen for å legge det tilbake i listene.",
+  sa_content_rename: "Gi nytt navn",
+  sa_settings_key_open: "Åpne",
 };

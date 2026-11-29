@@ -1535,4 +1535,12 @@ export const hu: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "Vietnami",
   sa_settings_line_metadata: "Plakátok, cselekmény, szereplők és értékelések filmekhez és sorozatokhoz",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "Csatorna elrejtése",
+  sa_content_remove_history: "Eltávolítás az előzményekből",
+  sa_content_menu_group_channel: "Csatorna",
+  sa_settings_customize_hidden_channels: "Rejtett csatornák",
+  sa_settings_customize_unhide: "Megjelenítés",
+  sa_settings_customize_unhide_description: "A megjelenítéssel visszahozod az elemet a listákba.",
+  sa_content_rename: "Átnevezés",
+  sa_settings_key_open: "Megnyitás",
 };

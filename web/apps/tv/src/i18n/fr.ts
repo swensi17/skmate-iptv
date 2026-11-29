@@ -1535,4 +1535,12 @@ export const fr: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "Vietnamien",
   sa_settings_line_metadata: "Affiches, résumés, distribution et notes des films et séries",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "Masquer la chaîne",
+  sa_content_remove_history: "Retirer de l’historique",
+  sa_content_menu_group_channel: "Chaîne",
+  sa_settings_customize_hidden_channels: "Chaînes masquées",
+  sa_settings_customize_unhide: "Réafficher",
+  sa_settings_customize_unhide_description: "Réaffichez un élément pour le restaurer dans les listes.",
+  sa_content_rename: "Renommer",
+  sa_settings_key_open: "Ouvrir",
 };

@@ -413,3 +413,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 :root[data-layout="compact"] .set-update { padding: 0 4px; }
 :root[data-layout="compact"] .set-update-notes { max-height: none; overflow: visible; font-size: 16px; }
 :root[data-layout="compact"] .set-update-text, :root[data-layout="compact"] .set-update-busy { padding: 0 4px; font-size: 16px; }
+
+/* Parity audit: a visible delete on a profile row (compact only; the TV holds OK). */
+:root[data-layout="compact"] .set-del { display: flex; align-items: center; justify-content: center; width: var(--touch-min); height: var(--touch-min); margin: calc(var(--u) * -1) 0; color: var(--st-muted); cursor: pointer; }
+:root[data-layout="compact"] .set-del:active { opacity: 0.6; }

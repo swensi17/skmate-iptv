@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Popup, PopupButton, Presence, Toggle, useOwnBack } from "@skmate/ui";
+import { focusFirst, isCompact, Popup, PopupButton, Presence, Toggle, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import type { ProfileBook } from "../state/scope";
 import { SIcon, SRow, Tag, useSheet, OverSheet } from "./SettingsKit";
@@ -18,6 +18,8 @@ interface Props {
   /** screens 2.5.4: adult categories behind the PIN on every profile, and its switch (off takes the PIN). */
   adultLock: boolean;
   onToggleAdultLock: () => void;
+  /** Compact: the avatar picker (the TV opens it by holding OK on the menu's avatar, which a phone's bar does not have). */
+  onPickAvatar?: (() => void) | undefined;
 }
 
 type Profile = ProfileBook["profiles"][number];
@@ -50,6 +52,10 @@ export function ProfilesPanel(p: Props) {
                 {inUse ? <Tag tint text={t("sa_settings_profile_in_use").toUpperCase()} /> : null}
                 {x.kids ? <Tag text={t("sa_profiles_kids_tag").toUpperCase()} /> : null}
                 {x.pinHash ? <Tag text={t("sa_profiles_pin").toUpperCase()} /> : null}
+                {/* A finger has a visible way to delete (the TV holds OK): compact only, and only on a profile that is not in use. */}
+                {!inUse && p.book.profiles.length > 1 && isCompact() ? (
+                  <span class="set-del" role="button" aria-label={t("playlistDelete")} onClick={(e) => { e.stopPropagation(); p.onAskDelete(x.id); }}><SIcon name="TRASH" size={22} /></span>
+                ) : null}
                 {!inUse ? <span class="set-chev-icon"><SIcon name="CHEVRON" size={20} /></span> : null}
               </span>
             )}
@@ -57,6 +63,7 @@ export function ProfilesPanel(p: Props) {
             onHold={p.book.profiles.length > 1 ? () => p.onAskDelete(x.id) : undefined} />
         );
       })}
+      {p.onPickAvatar && isCompact() ? <SRow id="pf-avatar" icon="PERSON" title={t("kp_setup_avatar")} line={t("kp_setup_avatar_line")} onOk={p.onPickAvatar} /> : null}
       <SRow id="pf-add" icon="SPARKLE" title={t("sa_settings_profile_add")} line={t("sa_settings_profile_add_line")} onOk={() => setAdding(true)} />
       {/* ProfileSettingsRows.kt adultLockRow (Android 2.5.2): on by default; switching it off asks the PIN, the profile's own or 0000. */}
       <SRow id="pf-adult" icon="EYE_OFF" title={t("sa_settings_adult_lock")} line={t("sa_settings_adult_lock_line")} end={<Toggle on={p.adultLock} />}

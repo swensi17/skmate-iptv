@@ -1535,4 +1535,12 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_language_vietnamese: "Vietnamca",
   sa_settings_line_metadata: "Filmler ve diziler için afiş, konu, oyuncular ve puanlar",
   sa_web_remote_buttons: "Your own commands for remote buttons can be set only in the Android TV app. The standard ones work here.",
+  sa_content_hide_channel: "Kanalı gizle",
+  sa_content_remove_history: "İzleme geçmişinden kaldır",
+  sa_content_menu_group_channel: "Kanal",
+  sa_settings_customize_hidden_channels: "Gizli kanallar",
+  sa_settings_customize_unhide: "Yeniden göster",
+  sa_settings_customize_unhide_description: "Bir öğeyi listelere geri getirmek için yeniden gösterin.",
+  sa_content_rename: "Yeniden adlandır",
+  sa_settings_key_open: "Aç",
 };

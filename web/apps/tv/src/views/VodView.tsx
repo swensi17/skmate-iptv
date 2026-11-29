@@ -49,6 +49,8 @@ export function VodView(p: {
   continueRow: Progress[];
   onOpen: (item: Item) => void;
   onContinue: (p: Progress) => void;
+  /** Compact only: the Films / Series switch under the heading (the menu has one tab for both). */
+  onKind?: ((k: VodKind) => void) | undefined;
 }) {
   const [cats, setCats] = useState<VodCategory[]>([]);
   const [cat, setCat] = useState<string | null>(null);
@@ -101,6 +103,14 @@ export function VodView(p: {
     return (
       <div class="screen vod vc">
         <h2 class="vc-title">{title}</h2>
+        {p.onKind ? (
+          <div class="vc-chips vc-kinds" role="tablist">
+            {(["movie", "series"] as const).map((k) => (
+              <button type="button" class="vc-chip" key={k} data-focus={`vod-kind-${k}`} role="tab" aria-selected={p.kind === k} aria-pressed={p.kind === k}
+                onClick={() => { if (p.kind !== k) p.onKind?.(k); }}>{t(k === "movie" ? "navMovies" : "navSeries")}</button>
+            ))}
+          </div>
+        ) : null}
         <div class="vc-top">
           <div class="vc-find">
             <CompactFind id="vod-search" value={query} placeholder={t("searchTitlesHint")} label={`${t("filterSearch")}: ${title}`} onChange={setQuery} />
