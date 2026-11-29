@@ -5,7 +5,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { memo } from "preact/compat";
 import { SearchIndex, type Channel, type Movie, type Show } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, logoGate, Progress, useLayout } from "@skmate/ui";
+import { focusFirst, Icon, isBack, logoGate, Progress, SocialIcon, useLayout } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { loadCategories } from "../state/categories";
 import { isFavorite } from "../state/favorites";
@@ -22,6 +22,7 @@ import { leftLabel } from "./Left";
 import { categoryList } from "./LiveView";
 import { PreviewVideo } from "./PreviewPane";
 import { SearchField } from "./SearchField";
+import { CHAT_HANDLE } from "./TelegramWelcome";
 import "./screens.css";
 
 /*
@@ -335,6 +336,10 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
               })}
             </div>
           ) : null}
+          <a class="st-focusable sr-tg" data-focus="sr-tg" href={`https://t.me/${CHAT_HANDLE}`} target="_blank" rel="noopener noreferrer">
+            <span class="sr-tg-mark"><SocialIcon mark="telegram" /></span>
+            <span class="sr-row-b"><span class="sr-row-t">{t("tgWelcomeTitle")}</span><span class="sr-row-l">@{CHAT_HANDLE}</span></span>
+          </a>
         </div>
       ) : !searching ? (
         recent.length > 0 ? (

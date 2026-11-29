@@ -259,6 +259,16 @@ button.sr-tag:focus, button.sr-tag:focus > .st-icon { background-color: var(--st
 :root[data-input="touch"] button.sr-tag:focus { background-color: var(--st-control-solid); color: var(--st-text); }
 :root[data-input="touch"] button.sr-tag:focus > .st-icon { background: none; color: var(--st-muted); }
 .sr-card { margin-top: 4px; padding: 6px 0; border-radius: 14px; background: rgba(var(--st-ink-rgb), 0.04); }
+/* Our chat in Telegram, under the recently watched card: a phone opens the link itself, no QR code needed. */
+a.sr-tg { display: flex; align-items: center; height: 60px; margin-top: 12px; padding: 0 12px; border-radius: 14px; background: rgba(var(--st-ink-rgb), 0.04);
+  color: var(--st-text); text-decoration: none; }
+.sr-tg-mark { flex: none; width: 38px; height: 38px; margin: 0 19px 0 7px; }
+.sr-tg-mark > .social-mark { display: block; width: 100%; height: 100%; }
+a.sr-tg:focus { background: var(--st-focus-fill); color: #121212; }
+a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
+:root[data-input="touch"] a.sr-tg:focus { background: rgba(var(--st-ink-rgb), 0.04); color: var(--st-text); }
+:root[data-input="touch"] a.sr-tg:focus .sr-row-t { color: var(--st-text); }
+:root[data-input="touch"] a.sr-tg:focus .sr-row-l { color: var(--st-muted); }
 .sr-card-t { padding: 8px 12px 4px; font-size: var(--fs-title); font-weight: 800; color: var(--st-text); }
 :root[data-layout="compact"] .sr-row { height: 60px; margin-bottom: 0; padding: 0 12px; }
 :root[data-layout="compact"] .sr-plate { width: 52px; height: 38px; margin-right: 12px; border-radius: 8px; }
