@@ -476,3 +476,21 @@
 .tp-home .tp-guide { left: 25px; right: auto; width: 826px; top: 0; bottom: 0; background: var(--st-page, #1d1f23); }
 .tp-home .tp-guide .gs { left: 0; right: 0; top: 36px; bottom: 36px; width: auto; }
 .tp-home-guide .tp-list { visibility: hidden; }
+/* ЭФИР: the word in a capsule; "С начала" says its name under itself while the cursor is on it. */
+.tp-key.live { width: auto; padding: 0 20px; font-size: 18px; font-weight: 700; white-space: nowrap; }
+.tp-key.live > .tp-dot { flex: none; margin-right: 9px; }
+.tp-key.named { position: relative; }
+.tp-key-name { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 600; color: #fff; white-space: nowrap; opacity: 0; }
+.tp-key.named:focus > .tp-key-name { opacity: 1; }
+/* Time left, transport centred, "С начала" and ЭФИР right. */
+.tp-row3 { display: flex; align-items: center; }
+.tp-row3 > .tpk-side { flex: 1 1 0%; display: flex; align-items: center; min-width: 0; }
+.tp-row3 > .tpk-side.end { justify-content: flex-end; }
+.tp-row3 > .tpk-side.end > * + * { margin-left: 12px; }
+.tp-row3 > .tpk-mid { flex: none; display: flex; align-items: center; }
+.tp-row3 > .tpk-mid > * + * { margin-left: 14px; }
+.tp-row3 .tp-time { margin: 0; }
+.tp-row3 .tp-key { width: 56px; padding: 0; border-radius: 28px; }
+.tp-row3 .tp-key.live { width: auto; padding: 0 20px; flex-direction: row; align-items: center; }
+.tp-row3 { gap: 0; }
+.tp-row3 > .tpk-side.end > .tp-key + .tp-key { margin-left: 12px; }

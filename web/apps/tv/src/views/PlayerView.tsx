@@ -1,4 +1,5 @@
 import { Title } from "./ChannelRow";
+import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
@@ -135,6 +136,9 @@ function scrubUrl(channel: Channel, list: readonly Programme[], at: number, now:
 }
 
 type Step = "info" | "seek" | "tiles";
+/** The key last pressed in the row under the timeline: opening the archive or going live must not move the cursor off it. */
+let keptKey: { id: string; at: number } | null = null;
+const keepKey = (): string | null => keptKey && Date.now() - keptKey.at < 6000 ? keptKey.id : null;
 interface RowCard { id: string; label: string; run: () => void; icon?: IconName; channel?: Channel }
 const RECENT_MAX = 10;
 /** Into a programme by more than this, |◀ goes back to its start; within it, to the programme before. */
@@ -257,7 +261,7 @@ export function PlayerView(p: Props) {
   const canShift = typeof MediaSource !== "undefined" && /\.m3u8(\?|$)/i.test(channel.url);
   const nowAtOpen = guide.data.nowNext(channel.id, Date.now()).now;
   /** Android: the timeline steps exist only with something to rewind and a guide to draw them on. */
-  const canScrub = tvLive && (canArchive || canShift) && (nowAtOpen !== null || scrubFrom !== undefined);
+  const canScrub = tvLive && canArchive && (nowAtOpen !== null || scrubFrom !== undefined);
 
   // ---- The HUD's state (PlayerHud.kt) ----
   const [shown, setShown] = useState(true);
@@ -313,7 +317,7 @@ export function PlayerView(p: Props) {
   };
   const hide = () => { lastTile.current = null; clearTimeout(hideTimer.current); hud.current.shown = false; setShown(false); };
   // Every channel opened shows the info, which then goes by itself; a paused picture (TV-box) keeps it.
-  useEffect(() => { show("info"); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
+  useEffect(() => { const kept = keepKey(); show(kept ? "seek" : "info"); if (kept) setTimeout(() => focusFirst(document, kept), 60); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
   useEffect(() => { if (paused && tvLive) { clearTimeout(hideTimer.current); hud.current.shown = true; setShown(true); } else if (shown) wake(); }, [paused]);
   useEffect(() => { if (inert) clearTimeout(hideTimer.current); else if (shown) wake(); }, [inert]);
 
@@ -525,9 +529,11 @@ export function PlayerView(p: Props) {
     { id: "tr-history", icon: "history", label: t("tbHistory"), run: () => openPanel("history") },
     ...recentRow.map((c, i): RowCard => ({ id: `tr-${i}`, channel: c, label: c.name, run: () => { hide(); p.onPick(c, channels.some((x) => x.id === c.id) ? channels : catalog); } })),
   ];
-  // The keys under the timeline (2.6.0 TvBoxTransport): |◀ ◀◀ ⏸ ▶▶ ▶|, live when behind it, record.
-  const transport: Array<{ id: string; icon: IconName; label: string; run: (rep: number) => void; active?: boolean }> = [
-    { id: "tp-prev", icon: "skip_previous", label: t("tbPrevChannel"), run: () => {
+  // The keys under the timeline (Android TvBoxTransport): |◀ ◀◀ ⏸ ▶▶ ▶| in the middle, "С начала" and ЭФИР on the
+  // right, record after them. Only a channel with an archive has the row (canScrub).
+  const startOver = () => { if (at.now) applyScrub(at.now.start); wake(true); };
+  const transport: Array<{ id: string; icon: string; label: string; run: (rep: number) => void; active?: boolean }> = [
+    { id: "tp-prev", icon: "prev", label: t("tbPrevChannel"), run: () => {
       // Some way in: back to this programme's start; at its start, the one before.
       const into = at.now ? (watching - at.now.start) / 1000 : null;
       const before = programmes.filter((x) => x.stop <= (at.now?.start ?? watching)).pop();
@@ -535,19 +541,17 @@ export function PlayerView(p: Props) {
       if (to !== undefined) applyScrub(to);
       wake(true);
     } },
-    { id: "tp-back", icon: "rewind", label: "◀◀", run: (r) => scrub(true, r) },
+    { id: "tp-back", icon: "back", label: "◀◀", run: (r) => scrub(true, r) },
     { id: "tp-pause", icon: paused ? "play" : "pause", label: paused ? "▶" : "⏸", run: () => { playPause(); wake(true); } },
-    { id: "tp-fwd", icon: "fast_forward", label: "▶▶", run: (r) => scrub(false, r) },
-    { id: "tp-next", icon: "skip_next", label: t("tbGoLive"), run: () => {
+    { id: "tp-fwd", icon: "fwd", label: "▶▶", run: (r) => scrub(false, r) },
+    { id: "tp-next", icon: "next", label: t("tbGoLive"), run: () => {
       const next = programmes.find((x) => x.start > watching);
       if (next && next.start < Date.now()) applyScrub(next.start); else toLive();
       wake(true);
     } },
-    ...(offsetSec > 1 ? [{ id: "tp-live", icon: "live_tv" as IconName, label: t("tbGoLive"), run: () => {
-      // The live key goes away once live: focus moves to pause first (2.6.1).
-      focusFirst(document, "tp-pause"); toLive(); wake(true);
-    } }] : []),
-    ...(canRecord ? [{ id: "tp-rec", icon: "record" as IconName, label: t(recording ? "tbRecordStop" : "tbRecord"), run: () => { toggleRecord(); wake(true); }, active: recording }] : []),
+    { id: "tp-start", icon: "restart", label: t("playerStartOver"), run: startOver },
+    { id: "tp-live", icon: "live", label: t("tbLive"), run: () => { if (archive || offsetSec > 1) toLive(); wake(true); } },
+    ...(canRecord ? [{ id: "tp-rec", icon: "record", label: t(recording ? "tbRecordStop" : "tbRecord"), run: () => { toggleRecord(); wake(true); }, active: recording }] : []),
   ];
   // The row opens on its first tile; back from a tile's dialog, the focus returns to that tile.
   useEffect(() => {
@@ -559,7 +563,7 @@ export function PlayerView(p: Props) {
   }, [shown, step, inert, toolsOpen]);
   // The timeline step lands on pause (2.6.0).
   // The timeline step lands on the bar itself (#674): ◀ ▶ there wind; ▼ goes down to the keys under it.
-  useEffect(() => { if (shown && step === "seek" && !inert) setTimeout(() => focusFirst(document, "tp-bar"), 16); }, [shown, step, inert]);
+  useEffect(() => { if (shown && step === "seek" && !inert) setTimeout(() => focusFirst(document, keepKey() ?? "tp-bar"), 16); }, [shown, step, inert]);
   const runTile = (x: TileDef) => { lastTile.current = x.id; x.run(); };
 
   /** A job from Settings › remote keys (SettingsPages KEY_ACTIONS). */
@@ -742,7 +746,7 @@ export function PlayerView(p: Props) {
         }
         if (k === "ok") {
           const key = transport[at];
-          if (key && (!e.repeat || key.id === "tp-back" || key.id === "tp-fwd")) key.run(rep);
+          if (key && (!e.repeat || key.id === "tp-back" || key.id === "tp-fwd")) { keptKey = { id: key.id, at: Date.now() }; key.run(rep); }
           return;
         }
         if (k === "down") { show("tiles"); return; }
@@ -853,6 +857,13 @@ export function PlayerView(p: Props) {
   // What the stream is (2.5.3/2.5.4): on the right of the line of what follows, refreshed every two seconds while shown.
   const streamFacts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
   const progress = cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
+  const transportKey = (x: (typeof transport)[number]) => (
+    <button key={x.id} class={`tp-key${x.active ? " active" : ""}${x.id === "tp-live" ? " live" : ""}${x.id === "tp-start" ? " named" : ""}`} data-focus={x.id} aria-label={x.label}
+      onClick={(ev) => { if ((ev as MouseEvent).detail > 0) { keptKey = { id: x.id, at: Date.now() }; x.run(0); } }}>
+      {x.id === "tp-live" ? <><i class="tp-dot" />{x.label}</> : x.id === "tp-rec" ? <Icon name="record" size={30} /> : <TransportIcon name={x.icon} />}
+      {x.id === "tp-start" ? <span class="tp-key-name">{x.label}</span> : null}
+    </button>
+  );
   const info = (
     <>
       <div class={`tb-row${art ? " art" : ""}`}>
@@ -894,14 +905,11 @@ export function PlayerView(p: Props) {
         ) : null}
       </div>
       {step === "seek" ? (
-        <div class="tp-row" role="toolbar">
-          {transport.map((x) => (
-            <button key={x.id} class={`tp-key${x.active ? " active" : ""}${x.id === "tp-live" ? " live" : ""}`} data-focus={x.id} aria-label={x.label}
-              onClick={(ev) => { if ((ev as MouseEvent).detail > 0) x.run(0); }}>
-              {x.id === "tp-live" ? <><i class="tp-dot" />{x.label}</> : <Icon name={x.icon} size={30} />}
-            </button>
-          ))}
-          {cur ? <span class="tp-time">{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
+        // The programme's time on the left, the transport in the middle, "С начала" and ЭФИР on the right (Android).
+        <div class="tp-row tp-row3" role="toolbar">
+          <span class="tpk-side">{cur ? <span class="tp-time">{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}</span>
+          <span class="tpk-mid">{transport.slice(0, 5).map(transportKey)}</span>
+          <span class="tpk-side end">{transport.slice(5).map(transportKey)}</span>
         </div>
       ) : null}
     </>
