@@ -684,7 +684,7 @@ export function App() {
           />
         ) : null}
         {/* guide-sport-search: the programme menu sets or cancels a reminder and (un)favours the channel in place (Android GuideProgrammeMenu). */}
-        {section === "guide" ? <GuideView settings={settings} channels={channels} favorites={favorites} status={guide.status} onRefresh={() => void guide.sync()} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded}
+        {section === "guide" ? <GuideView onList={guideAsLive ? () => showLiveAs("list") : undefined} settings={settings} channels={channels} favorites={favorites} status={guide.status} onRefresh={() => void guide.sync()} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded}
           onFav={toggleFavorite}
           onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: channelKey(c), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: channelKey(c), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
         {section === "sport" ? <SportView channels={channels} favorites={favorites} onOpen={open} onFav={toggleFavorite} /> : null}

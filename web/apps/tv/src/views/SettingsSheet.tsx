@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { Drawer, focusFirst, isBack, useOwnBack } from "@skmate/ui";
+import { Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
 import type { Channel } from "@skmate/core";
 import { t, type Key } from "../i18n";
@@ -26,6 +26,7 @@ import { buildRows, GROUP_ITEMS, homeGroup, type Confirmation, type RowDef } fro
 import { SyncDialog } from "./SyncDialog";
 import { UpdatePopup } from "./UpdateDialog";
 import "./settings.css";
+import "./compact.css";
 
 /** The sheet's pages: the twelve groups, the lower block of the list, and "playlists" (opened straight from a screen). */
 export type Page =
@@ -320,6 +321,14 @@ export function SettingsSheet(p: Props) {
     : page ? t(PAGE_TITLE[page] ?? [...GROUPS, ...EXTRAS].find((g) => g.id === page)?.title ?? "sa_common_nav_settings")
       : t("sa_common_nav_settings");
   const editorRow = editor ? rows[editor] : undefined;
+  // A phone has no Back key of its own on the screen: the head carries it (a close cross on the first page).
+  const { compact } = useLayout();
+  const navButton = compact ? (
+    <button class={`set-nav${page ? " back" : ""}`} data-focus="set-nav" aria-label={page ? t("wizBack") : t("sa_settings_close")}
+      onClick={() => (page ? p.onBack() : p.onClose())}>
+      <Icon name={page ? "chevron" : "close"} size={22} />
+    </button>
+  ) : null;
 
   const list = (
     <>
@@ -335,9 +344,9 @@ export function SettingsSheet(p: Props) {
         <Drawer
           variant="sheet" label={title} onClose={() => (page ? p.onBack() : p.onClose())} closing={!p.show} returnFocus
           // 2.5.8: How to use has no title of its own: the questions start at once.
-          title={page === "help" && !sub ? undefined : title}
+          title={page === "help" && !sub && !compact ? undefined : title}
           className={page && !sub ? `set-page-${page}` : undefined}
-          tools={page === "about" && !sub ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
+          tools={compact ? navButton : page === "about" && !sub ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
         >
           <div class="set-body-wrap">
             <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>

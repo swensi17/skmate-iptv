@@ -30,6 +30,7 @@ interface Props {
   onArchive: (c: Channel, p: Programme, list: readonly Channel[]) => void;
   onUpcoming: (c: Channel, p: Programme, list: readonly Channel[]) => void;
   reminded: (c: Channel, p: Programme) => boolean;
+  onList?: (() => void) | undefined;
 }
 
 /** The channel and day left open: back from the player, the guide is where it was. */
@@ -77,7 +78,10 @@ export function GuideCompact(p: Props) {
   if (open) return <Day {...p} channel={open} rows={shown.length > 0 ? shown : rows} onBack={() => setOpenId(null)} />;
   return (
     <div class="screen gc">
-      <div class="gc-head">{t("navGuide")}</div>
+      <div class="gc-head">
+        {t("navGuide")}
+        {p.onList ? <button class="st-focusable gc-list-view" data-focus="gc-list-view" onClick={p.onList}><Icon name="list" size={18} />{t("sa_settings_view_list")}</button> : null}
+      </div>
       <div class="gc-search">
         <InlineSearch id="guide-search" value={query} placeholder={t("filterSearch")} onChange={(v) => { setQuery(v); setLimit(PAGE); saved.scroll = 0; }} />
       </div>

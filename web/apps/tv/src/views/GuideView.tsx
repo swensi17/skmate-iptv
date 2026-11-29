@@ -71,6 +71,8 @@ interface Props {
   onRemind?: (c: Channel, p: Programme) => void;
   /** Add or remove the channel from favourites (the programme menu). */
   onFav?: (c: Channel) => void;
+  /** Live TV opened as the guide (phone): the way back to the channel list, which has no Back key to go by. */
+  onList?: (() => void) | undefined;
 }
 
 type MenuFor = { channel: Channel; programme: Programme | null } | null;
