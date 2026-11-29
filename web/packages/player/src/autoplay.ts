@@ -20,10 +20,32 @@ function unmuteOnGesture(video: HTMLVideoElement): void {
   window.addEventListener("pointerdown", give, true);
 }
 
+/**
+ * Some WebViews (MSX on Android) neither play nor refuse: the promise just waits for a gesture and the picture stays
+ * black. If the picture still stands after a moment, the next key or touch starts it.
+ */
+function startOnGesture(video: HTMLVideoElement): void {
+  if (typeof window === "undefined") return;
+  setTimeout(() => {
+    if (!video.paused || video.ended || !video.isConnected) return;
+    const go = () => {
+      window.removeEventListener("keydown", go, true);
+      window.removeEventListener("pointerdown", go, true);
+      if (video.paused && video.isConnected) void video.play().catch(() => undefined);
+    };
+    // Started by itself after all (a slow stream): the armed key must not undo a pause the viewer makes later.
+    const drop = () => { window.removeEventListener("keydown", go, true); window.removeEventListener("pointerdown", go, true); };
+    video.addEventListener("playing", drop, { once: true });
+    window.addEventListener("keydown", go, true);
+    window.addEventListener("pointerdown", go, true);
+  }, 1500);
+}
+
 /** play(), and if the browser refuses it for want of a gesture, play muted until the next key or touch. */
 export function playWithSound(video: HTMLVideoElement): void {
   let p: Promise<void> | undefined;
   try { p = video.play(); } catch { return; }
+  startOnGesture(video);
   if (!p) return;
   p.catch((e: unknown) => {
     const name = (e as { name?: string } | null)?.name;
