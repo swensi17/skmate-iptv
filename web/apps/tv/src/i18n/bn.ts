@@ -1456,7 +1456,7 @@ export const bn: Record<keyof typeof en, string> = {
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",
   sa_settings_adult_lock: "Adult channels behind a PIN",
-  sa_settings_adult_lock_line: "18+ groups stay hidden until the profile PIN is entered",
+  sa_settings_adult_lock_line: "প্রোফাইলের PIN না দেওয়া পর্যন্ত 18+ গ্রুপ লুকানো থাকে। PIN নেই? কোডটি @skmatetv চ্যাটের পিন করা বার্তায় আছে",
   sa_settings_adult_lock_help: "Groups with adult content are hidden with their channels on every profile. Live channels › More › Show adult channels opens them until the app restarts. Switching this off also asks for the PIN.",
   sa_settings_programme_posters: "সিনেমার পোস্টার",
   sa_settings_programme_posters_description: "চলতে থাকা সিনেমা বা সিরিজ চ্যানেলের লোগোর জায়গায় TMDB থেকে নেওয়া পোস্টার দেখায়",

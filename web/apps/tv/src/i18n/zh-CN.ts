@@ -1456,7 +1456,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",
   sa_settings_adult_lock: "Adult channels behind a PIN",
-  sa_settings_adult_lock_line: "18+ groups stay hidden until the profile PIN is entered",
+  sa_settings_adult_lock_line: "输入用户档案 PIN 之前，18+ 分组保持隐藏。没有设置 PIN？代码在 @skmatetv 聊天的置顶消息中",
   sa_settings_adult_lock_help: "Groups with adult content are hidden with their channels on every profile. Live channels › More › Show adult channels opens them until the app restarts. Switching this off also asks for the PIN.",
   sa_settings_programme_posters: "电影海报",
   sa_settings_programme_posters_description: "正在播放电影或剧集时，用 TMDB 的海报取代频道图标显示",

@@ -48,10 +48,10 @@ export function PinDialog(props: {
           <PopupButton id="pin-ok" text={t("sa_common_ok")} disabled={pin.length < PIN_MIN} onClick={submit} />
         </>
       )}>
-      {/* Android TV style: one cell per digit, a dot in each typed one, the next one outlined; the real input lies over
+      {/* Android TV style: four cells (a fifth and sixth only while a longer PIN is typed), a dot in each typed one, the next one outlined; the real input lies over
           the cells (invisible), so the remote's digits, the TV keyboard and a phone keyboard all type into it. */}
       <label class={`pin-cells${typing ? " on" : ""}${wrong ? " wrong" : ""}`}>
-        {Array.from({ length: Math.min(PIN_MAX, Math.max(PIN_MIN, pin.length + 1)) }, (_, i) => (
+        {Array.from({ length: Math.min(PIN_MAX, Math.max(PIN_MIN, pin.length)) }, (_, i) => (
           <span key={i} class={`pin-cell${i < pin.length ? " full" : ""}${typing && i === pin.length ? " next" : ""}`}>
             {i < pin.length ? <i class="pin-dot" /> : null}
           </span>

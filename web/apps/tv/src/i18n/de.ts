@@ -1456,7 +1456,7 @@ export const de: Record<keyof typeof en, string> = {
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",
   sa_settings_adult_lock: "Adult channels behind a PIN",
-  sa_settings_adult_lock_line: "18+ groups stay hidden until the profile PIN is entered",
+  sa_settings_adult_lock_line: "18+-Gruppen bleiben verborgen, bis die Profil-PIN eingegeben wird. Keine PIN festgelegt? Der Code steht in den angehefteten Nachrichten im Chat @skmatetv",
   sa_settings_adult_lock_help: "Groups with adult content are hidden with their channels on every profile. Live channels › More › Show adult channels opens them until the app restarts. Switching this off also asks for the PIN.",
   sa_settings_programme_posters: "Film-Poster",
   sa_settings_programme_posters_description: "Läuft ein Film oder eine Serie, erscheint das TMDB-Poster statt des Senderlogos",
