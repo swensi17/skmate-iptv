@@ -23,39 +23,38 @@ function seq(i: number, k: number): number {
 /** One arm of the crystal: a stem with two pairs of branches and a small tip; six of them turned 60° apart. */
 const ARM = "M0 0V-44M0-16l-9-8M0-16l9-8M0-30l-7-6M0-30l7-6M0-44l-3-3M0-44l3-3";
 
+/** The crystal as a picture, drawn once by the browser and then only moved: [color] white, or blue on the light theme. */
+function flakeUrl(color: string): string {
+  const arms = [0, 60, 120, 180, 240, 300].map((a) => `<path d='${ARM}' transform='rotate(${a})'/>`).join("");
+  const svg = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-50 -50 100 100'><g fill='none' stroke='${color}' stroke-width='5' ` +
+    `stroke-linecap='round' stroke-linejoin='round'>${arms}</g><circle r='6' fill='${color}'/></svg>`;
+  return `url("data:image/svg+xml,${encodeURIComponent(svg)}")`;
+}
+const FLAKE_DARK = flakeUrl("#ffffff");
+const FLAKE_LIGHT = flakeUrl("#8fb3d6");
+
+/**
+ * Each flake is one small picture with one animation (falls, sways and turns in the same transform), so the TV only
+ * moves ready layers: nothing is redrawn while it snows.
+ */
 export function Festive(p: { snow: boolean }) {
+  if (!p.snow) return null;
+  const light = typeof document !== "undefined" && document.documentElement.getAttribute("data-theme") === "light";
+  const img = light ? FLAKE_LIGHT : FLAKE_DARK;
   return (
     <div class="festive" aria-hidden="true">
-      {/* The crystal drawn once; every flake shows it through <use>. */}
-      <svg class="festive-defs" width="0" height="0">
-        <defs>
-          <symbol id="festive-flake" viewBox="-50 -50 100 100">
-            <g fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
-              {[0, 60, 120, 180, 240, 300].map((a) => <path key={a} d={ARM} transform={`rotate(${a})`} />)}
-            </g>
-            <circle r="6" fill="currentColor" />
-          </symbol>
-        </defs>
-      </svg>
-      {p.snow ? (
-        <div class="festive-snow">
-          {Array.from({ length: FLAKES }, (_, i) => {
-            const size = Math.round(14 + seq(i, 1) * 20);
-            return (
-              <i key={i} class="festive-fall" style={{
-                left: `${(seq(i, 2) * 100).toFixed(2)}%`,
-                animationDuration: `${(11 + seq(i, 4) * 10).toFixed(1)}s`,
-                animationDelay: `${(-seq(i, 6) * 21).toFixed(1)}s`,
-              }}>
-                <svg class="festive-flake" width={size} height={size} style={{
-                  opacity: (0.45 + seq(i, 3) * 0.45).toFixed(2),
-                  animationDuration: `${(5 + seq(i, 5) * 5).toFixed(1)}s`, animationDelay: `${(-seq(i, 7) * 10).toFixed(1)}s`,
-                }}><use href="#festive-flake" xlinkHref="#festive-flake" /></svg>
-              </i>
-            );
-          })}
-        </div>
-      ) : null}
+      {Array.from({ length: FLAKES }, (_, i) => {
+        const size = Math.round(14 + seq(i, 1) * 20);
+        return (
+          <i key={i} class={`festive-fall${seq(i, 8) < 0.5 ? " ccw" : ""}`} style={{
+            left: `${(seq(i, 2) * 100).toFixed(2)}%`,
+            width: `${size}px`, height: `${size}px`, backgroundImage: img,
+            opacity: (0.45 + seq(i, 3) * 0.45).toFixed(2),
+            animationDuration: `${(11 + seq(i, 4) * 10).toFixed(1)}s`,
+            animationDelay: `${(-seq(i, 6) * 21).toFixed(1)}s`,
+          }} />
+        );
+      })}
     </div>
   );
 }

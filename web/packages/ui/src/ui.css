@@ -48,7 +48,7 @@
  *   .st-sheet-item         a category row (StageSheetItem): 56 high, 20/600, .st-count (16/600 dim); .sel = accent.
  *
  * Text
- *   .st-section            section header in a page ("Плеер"): 24/800, 26 above (.first: 6), 10 below, inset 22
+ *   .st-section            section header in a page ("Плеер"): 24/800, 26 above (.first: 6), 10 below, inset 30 (on the page title's line)
  *   .st-caps               dim caps label (13/800, +0.12em)
  *   .st-value              a row's value: 18/700 accent (blue in Settings); .plain = text colour
  *   .st-chevron            the 20 px muted › after a value
@@ -121,6 +121,8 @@ button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; 
   display: flex; flex-direction: column;
   background: var(--st-sheet-fill); color: var(--st-text); font-family: var(--st-font);
   border-radius: var(--st-r-sheet-edge) 0 0 var(--st-r-sheet-edge); overflow: hidden;
+  /* Its left edge is seen against a screen of the same colour: a thin light line along it and a soft shade outside. */
+  box-shadow: inset 2px 0 0 rgba(var(--st-ink-rgb), 0.16), -16px 0 40px rgba(0, 0, 0, 0.35);
   /* Inside the sheet the accent is SkMate blue on white (switches, values), whatever the theme's accent. */
   --st-accent: var(--st-blue);
   --st-on-accent: #ffffff;
@@ -299,7 +301,7 @@ label.st-field { cursor: text; }
 .st-count { flex: none; margin-left: 14px; font-size: 16px; font-weight: 600; color: var(--st-dim); }
 
 /* ===== Text ===== */
-.st-section { padding: 26px 22px 10px; font-size: 24px; font-weight: 800; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.st-section { padding: 26px 30px 10px; font-size: 24px; font-weight: 800; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-section.first { padding-top: 6px; }
 .st-caps { padding: 14px 16px 6px; font-size: 19px; font-weight: 700; color: var(--st-dim); }
 .st-value { font-size: 18px; font-weight: 700; color: var(--st-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

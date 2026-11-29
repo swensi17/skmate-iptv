@@ -1,17 +1,27 @@
 /* The New Year look (Festive.tsx): over the channels screen, never in the way of a click or a key. */
-.festive { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 8; pointer-events: none; overflow: hidden; }
-.festive-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
+.festive { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 8; pointer-events: none; overflow: hidden; contain: strict; }
 
-/* The snow: each flake falls the whole height (the outer box) and turns slowly while it sways (the crystal inside),
-   both moved by transform only. */
-.festive-snow { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.festive-fall { position: absolute; top: -40px; animation: festive-fall linear infinite; will-change: transform; }
-.festive-flake { display: block; color: #fff; animation: festive-turn ease-in-out infinite alternate; }
-@keyframes festive-fall { from { transform: translate3d(0, -40px, 0); } to { transform: translate3d(0, 105vh, 0); } }
-@keyframes festive-turn { from { transform: translateX(-14px) rotate(-30deg); } to { transform: translateX(14px) rotate(60deg); } }
+/* The snow: each flake is one ready picture on its own layer; a single transform makes it fall the whole height,
+   sway a little from side to side and turn slowly, so nothing is laid out or painted again while it snows. */
+.festive-fall { position: absolute; top: 0; display: block; background: no-repeat center / contain;
+  transform: translate3d(0, -40px, 0); animation: festive-fall linear infinite; will-change: transform; backface-visibility: hidden; }
+.festive-fall.ccw { animation-name: festive-fall-ccw; }
+@keyframes festive-fall {
+  0%   { transform: translate3d(0, -40px, 0) rotate(0deg); }
+  25%  { transform: translate3d(14px, 25vh, 0) rotate(45deg); }
+  50%  { transform: translate3d(-14px, 52vh, 0) rotate(90deg); }
+  75%  { transform: translate3d(14px, 78vh, 0) rotate(135deg); }
+  100% { transform: translate3d(0, 105vh, 0) rotate(180deg); }
+}
+@keyframes festive-fall-ccw {
+  0%   { transform: translate3d(0, -40px, 0) rotate(0deg); }
+  25%  { transform: translate3d(-14px, 25vh, 0) rotate(-45deg); }
+  50%  { transform: translate3d(14px, 52vh, 0) rotate(-90deg); }
+  75%  { transform: translate3d(-14px, 78vh, 0) rotate(-135deg); }
+  100% { transform: translate3d(0, 105vh, 0) rotate(-180deg); }
+}
 
-:root[data-theme="light"] .festive-flake { color: #8fb3d6; }
 /* Phone: fewer and smaller flakes (a narrow screen). */
 :root[data-layout="compact"] .festive-fall:nth-child(2n) { display: none; }
-:root[data-layout="compact"] .festive-flake { width: 14px; height: 14px; }
-:root[data-layout="compact"] .festive-fall:nth-child(3n+1) .festive-flake { width: 20px; height: 20px; }
+:root[data-layout="compact"] .festive-fall { width: 14px !important; height: 14px !important; }
+:root[data-layout="compact"] .festive-fall:nth-child(3n+1) { width: 20px !important; height: 20px !important; }
