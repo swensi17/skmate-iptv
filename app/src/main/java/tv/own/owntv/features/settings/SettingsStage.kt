@@ -586,7 +586,8 @@ private fun Modifier.sheetEdge(): Modifier = drawWithCache {
         endX = 0f,
     )
     onDrawWithContent {
-        drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(-reach, 0f), size = androidx.compose.ui.geometry.Size(reach, size.height))
+        val area = androidx.compose.ui.geometry.Size(reach, size.height)
+        drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(-reach, 0f), size = area)
         drawContent()
         val inset = SHEET_RADIUS.mpx.toPx()
         drawRect(

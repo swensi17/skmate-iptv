@@ -217,8 +217,7 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_channel_numbers", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_channel_numbers, R.string.settings_channel_numbers_description),
     VideoQuickRef("vp_live_preview", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_quick_live_preview, R.string.settings_live_preview_description),
     VideoQuickRef("vp_preview_audio", SECTION_LISTS, OwnTVIcon.AUDIO, R.string.settings_preview_audio, R.string.settings_preview_audio_description),
-    VideoQuickRef(
-        "vp_panel_dwell", SECTION_LISTS, OwnTVIcon.LIVE_TV,
+    VideoQuickRef("vp_panel_dwell", SECTION_LISTS, OwnTVIcon.LIVE_TV,
         R.string.settings_player_panel_dwell, R.string.settings_player_panel_dwell_description,
     ),
     VideoQuickRef("vp_programme_posters", SECTION_GUIDE, OwnTVIcon.IMAGE, R.string.settings_programme_posters, R.string.settings_programme_posters_description),
