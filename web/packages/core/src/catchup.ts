@@ -262,6 +262,15 @@ export function forM3u(
   return null;
 }
 
+/**
+ * The edem / ilook / megogo panel shape, `…/iptv/<TOKEN>/<id>/index.m3u8`: it looks like Flussonic but is not one — a
+ * `timeshift_abs-…` path there quietly plays the live stream; its archive is the live address with `?utc=&lutc=`
+ * (checked 2026-11-30 on ilook.epg.one and the author's playlist: `/arch/` segments come back).
+ */
+export function looksEdem(url: string): boolean {
+  return /\/iptv\/[A-Za-z0-9]{6,}\/\d+\/(index|video|mono)\.m3u8(\?|$)/i.test(url);
+}
+
 /** A Flussonic stream address (`…/index.m3u8`, `…/video.m3u8`, `…/mpegts`, `…/mono.m3u8`): its archive is in the path. */
 export function looksFlussonic(url: string): boolean {
   return /\/(index|video|mono|tracks-[^/]*)(-[^/]*)?\.(m3u8|ts)(\?|$)|\/mpegts(\?|$)/i.test(url);
@@ -317,6 +326,7 @@ export function archiveUrl(channel: ArchiveChannel, startMs: number, stopMs: num
     // Only the days are given: an Xtream panel's address, else a Flussonic one (its archive is in the path).
     const x = xtreamStyle(channel.url, startMs + correction * 60_000, stopMs + correction * 60_000, tz);
     if (x !== null) return x;
+    if (looksEdem(channel.url)) return joinQuery(channel.url, fromTemplate(SHIFT_TEMPLATE, startMs + correction * 60_000, stopMs + correction * 60_000, nowMs));
     if (looksFlussonic(channel.url)) return flussonic(channel.url, startMs + correction * 60_000, stopMs + correction * 60_000);
   }
   return null;

@@ -223,3 +223,16 @@ describe("archive of more playlists (#840)", () => {
     expect(archiveUrl({ url: "http://h/ch/mpegts", catchupDays: 7 }, s, e, now)).toBe(`http://h/ch/archive-${s / 1000}-3600.ts`);
   });
 });
+
+describe("edem / ilook panel addresses (only the days given)", () => {
+  it("take ?utc=&lutc= on the live address, never a Flussonic path that plays live", async () => {
+    const { archiveUrl, looksEdem } = await import("./catchup");
+    const url = "http://host.example/iptv/SE9VMG6FX63VRG/2402/index.m3u8";
+    expect(looksEdem(url)).toBe(true);
+    expect(looksEdem("http://host.example/channel1/index.m3u8")).toBe(false);
+    const now = Date.UTC(2026, 10, 30, 12, 0, 0);
+    const start = now - 2 * 3_600_000, stop = now - 3_600_000;
+    const got = archiveUrl({ url, catchupDays: 7 }, start, stop, now);
+    expect(got).toBe(`${url}?utc=${start / 1000}&lutc=${now / 1000}`);
+  });
+});

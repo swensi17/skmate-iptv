@@ -93,3 +93,12 @@ describe("Android 2.7.2 parser and guide rules", () => {
     expect(guidesInHeader('#EXTM3U url-tvg="http://a/g.xml.gz,https://a/g.xml" x-tvg-url="https://b/e.xml"')).toEqual(["http://a/g.xml.gz", "https://b/e.xml"]);
   });
 });
+
+describe("edem / ilook playlists", () => {
+  it("a channel with only tvg-rec on a panel address gets the shift archive", async () => {
+    const { parseM3U } = await import("./parse");
+    const ch = parseM3U('#EXTM3U\n#EXTINF:0 tvg-id="146" tvg-rec="7",Первый\nhttp://h.example/iptv/SE9VMG6FX63VRG/2402/index.m3u8\n')[0]!;
+    expect(ch.catchupDays).toBe(7);
+    expect(ch.catchupType).toBe("shift");
+  });
+});

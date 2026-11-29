@@ -1,4 +1,4 @@
-import { looksFlussonic } from "../catchup";
+import { looksEdem, looksFlussonic } from "../catchup";
 
 export interface Channel {
   /** Stable within one playlist: the position of the entry, so reloads keep favourites in place. */
@@ -148,8 +148,8 @@ function m3uLine(st: M3UState, raw: string): void {
     const shiftDays = type === undefined ? Number(a["timeshift"] ?? 0) : 0;
     const days = Number(a["catchup-days"] ?? (shiftDays > 0 ? shiftDays : a["tvg-rec"] ?? 0));
     if (Number.isFinite(days) && days > 0) channel.catchupDays = days;
-    // Only `catchup-days` on a Flussonic address: its archive is found by the address alone.
-    const kind = type ?? (shiftDays > 0 ? "shift" : channel.catchupDays && looksFlussonic(line) ? "days" : undefined);
+    // Only the days: an edem / ilook panel address takes ?utc=&lutc= (looksEdem), a Flussonic one is found by the address alone.
+    const kind = type ?? (shiftDays > 0 ? "shift" : channel.catchupDays && looksEdem(line) ? "shift" : channel.catchupDays && looksFlussonic(line) ? "days" : undefined);
     if (kind) channel.catchupType = kind;
     if (a["catchup-source"]) channel.catchupSource = a["catchup-source"];
     const correction = correctionMinutes(a["catchup-correction"]) ?? st.headerCorrection;
