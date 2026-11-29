@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Popup, PopupButton, Presence, Toggle, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import type { ProfileBook } from "../state/scope";
-import { SIcon, SRow, Tag, useSheet, OverSheet } from "./SettingsKit";
+import { SHeading, SIcon, SRow, Tag, useSheet, OverSheet } from "./SettingsKit";
 import { TextEntry } from "./TextEntry";
 
 interface Props {
@@ -18,6 +18,11 @@ interface Props {
   /** screens 2.5.4: adult categories behind the PIN on every profile, and its switch (off takes the PIN). */
   adultLock: boolean;
   onToggleAdultLock: () => void;
+  adultPinSet: boolean;
+  /** When a "Forgot the PIN" reset ends (ms), while one is under way. */
+  adultResetAt?: number;
+  onChangeAdultPin: () => void;
+  onCancelAdultReset: () => void;
 }
 
 type Profile = ProfileBook["profiles"][number];
@@ -58,9 +63,16 @@ export function ProfilesPanel(p: Props) {
         );
       })}
       <SRow id="pf-add" icon="ADD" title={t("sa_settings_profile_add")} line={t("sa_settings_profile_add_line")} onOk={() => setAdding(true)} />
-      {/* ProfileSettingsRows.kt adultLockRow (Android 2.5.2): on by default; switching it off asks the PIN, the profile's own or 0000. */}
-      <SRow id="pf-adult" icon="EYE_OFF" title={t("sa_settings_adult_lock")} line={t("sa_settings_adult_lock_line")} end={<Toggle on={p.adultLock} />}
+      {/* 18+: off until the viewer turns it on and sets its own PIN once; switching it off takes that PIN. Channels can be
+          marked by hand from their menu (long OK › Канал для взрослых), both ways. */}
+      <SHeading text={t("adultHeading")} />
+      <SRow id="pf-adult" icon="LOCK" title={t("adultLockTitle")} line={t("adultLockLine")} end={<Toggle on={p.adultLock} />}
         onOk={p.onToggleAdultLock} />
+      {p.adultPinSet ? <SRow id="pf-adult-pin" icon="PENCIL" title={t("adultPinChange")} line={t("adultPinChangeLine")} onOk={p.onChangeAdultPin} /> : null}
+      {p.adultResetAt ? (
+        <SRow id="pf-adult-reset" icon="WARNING" title={t("adultResetCancel")}
+          line={t("adultResetPending", { hours: Math.max(1, Math.ceil((p.adultResetAt - Date.now()) / 3_600_000)) })} onOk={p.onCancelAdultReset} />
+      ) : null}
       {editing ? (
         <ProfileEditor book={p.book} onRename={p.onRename} onToggleKids={p.onToggleKids} onSetPin={p.onSetPin} onRemovePin={p.onRemovePin}
           onClose={() => { setEditing(false); setTimeout(() => sheet.focus(`pf-${p.book.activeId}`), 0); }} />

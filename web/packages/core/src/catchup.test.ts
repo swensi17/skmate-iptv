@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { archiveUrl, looksFlussonic, forM3u, fromTemplate, resolveArchiveZone, setArchiveZone, timeshiftPhpAlternate } from "./catchup";
+import { archiveUrl, earlierArchiveUrls, looksFlussonic, forM3u, fromTemplate, resolveArchiveZone, setArchiveZone, timeshiftPhpAlternate } from "./catchup";
 import { startOverUrl } from "./timeshift";
 
 // The same cases as the Android app's CatchupUrlTest, so both build the same archive address.
@@ -234,5 +234,19 @@ describe("edem / ilook panel addresses (only the days given)", () => {
     const start = now - 2 * 3_600_000, stop = now - 3_600_000;
     const got = archiveUrl({ url, catchupDays: 7 }, start, stop, now);
     expect(got).toBe(`${url}?utc=${start / 1000}&lutc=${now / 1000}`);
+  });
+});
+
+describe("earlierArchiveUrls", () => {
+  const now = 1_800_000_000_000;
+  const at = (s: number) => `http://h/iptv/ABCDEFGH/2402/index.m3u8?utc=${s}&lutc=${now / 1000}`;
+  it("starts the archive 2 then 10 minutes earlier near the live edge (a TV clock running ahead gets a 404)", () => {
+    expect(earlierArchiveUrls(at(now / 1000 - 10), now)).toEqual([at(now / 1000 - 130), at(now / 1000 - 610)]);
+    expect(earlierArchiveUrls(at(now / 1000 + 60), now)).toEqual([at(now / 1000 - 60), at(now / 1000 - 540)]);
+  });
+  it("leaves an old programme and an address without utc alone", () => {
+    expect(earlierArchiveUrls(at(now / 1000 - 7200), now)).toEqual([]);
+    expect(earlierArchiveUrls("http://h/live/index-1799990000-3600.m3u8", now)).toEqual([]);
+    expect(earlierArchiveUrls(null, now)).toEqual([]);
   });
 });

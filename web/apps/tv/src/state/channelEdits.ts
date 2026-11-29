@@ -1,4 +1,4 @@
-import type { Channel } from "@skmate/core";
+import { isAdultCategory, isAdultChannel, type Channel } from "@skmate/core";
 import { GuideData, type Programme } from "@skmate/epg";
 import { scoped } from "./scope";
 
@@ -17,6 +17,8 @@ export interface ChannelEdit {
   epgFrom?: string;
   /** Minutes this channel's guide is moved by, on top of the general shift. */
   shiftMin?: number;
+  /** 18+ set by hand from the channel menu: "yes" always adult, "no" never (a name the words took wrongly). */
+  adult?: "yes" | "no";
 }
 export type ChannelEdits = Record<string, ChannelEdit>;
 
@@ -35,6 +37,7 @@ export function loadEdits(store: Pick<Storage, "getItem"> = localStorage): Chann
       if (typeof e.logo === "string" && /^https?:\/\//i.test(e.logo)) clean.logo = e.logo;
       if (e.hidden === true) clean.hidden = true;
       if (typeof e.epgFrom === "string" && e.epgFrom) clean.epgFrom = e.epgFrom;
+      if (e.adult === "yes" || e.adult === "no") clean.adult = e.adult;
       if (typeof e.shiftMin === "number" && Number.isFinite(e.shiftMin) && e.shiftMin !== 0) clean.shiftMin = Math.max(-1440, Math.min(1440, Math.round(e.shiftMin)));
       if (Object.keys(clean).length > 0) out[k] = clean;
     }
@@ -114,4 +117,12 @@ export function editGuide(data: GuideData, channels: readonly Channel[], edits: 
     });
   }
   return view;
+}
+
+/** Whether a channel is for adults: as set by hand from its menu, else by the words of its group and its name (parental.ts). */
+export function isAdultFor(c: Pick<Channel, "url" | "id" | "group" | "name">, edits: ChannelEdits): boolean {
+  const mark = edits[editKey(c)]?.adult;
+  if (mark === "yes") return true;
+  if (mark === "no") return false;
+  return isAdultCategory(c.group) || isAdultChannel(c.name);
 }

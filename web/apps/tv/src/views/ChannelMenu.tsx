@@ -1,6 +1,6 @@
 import { createPortal } from "preact/compat";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { Channel } from "@skmate/core";
+import { isAdultCategory, isAdultChannel, type Channel } from "@skmate/core";
 import { Drawer, focusFirst, Icon, isBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { ChannelLogo } from "./ChannelLogo";
@@ -88,6 +88,10 @@ export function ChannelMenu(p: {
   }, [step]);
   const done = (patch: Parameters<typeof edit>[1]) => { edit(p.channel, patch); p.onClose(); };
   const original = all.find((c) => editKey(c) === editKey(p.channel));
+  // 18+ by hand: the words of its group and name decide unless the viewer said otherwise here (both ways).
+  const autoAdult = isAdultCategory(original?.group ?? p.channel.group) || isAdultChannel(original?.name ?? p.channel.name);
+  const adult = own.adult === "yes" || (own.adult !== "no" && autoAdult);
+  const toggleAdult = () => done({ adult: adult ? (autoAdult ? "no" : undefined) : (autoAdult ? undefined : "yes") });
   const epgFromName = own.epgFrom ? all.find((c) => editKey(c) === own.epgFrom)?.name : undefined;
 
   // Channels with a guide, the ones named most like this channel first (a +2 copy finds its own channel at the top).
@@ -160,6 +164,7 @@ export function ChannelMenu(p: {
             {item("cm-rename", "PENCIL", t("cmRename"), () => setStep("rename"))}
             {item("cm-logo", "IMAGE", t("cmLogo"), () => setStep("logo"))}
             {item("cm-hide", "EYE_OFF", t("cmHide"), () => done({ hidden: true }))}
+            {item("cm-adult", "LOCK", t("cmAdult"), toggleAdult, undefined, adult)}
             <div class="st-menu-group">{t("cmGuideData")}</div>
             {item("cm-match", "EPG", t("cmMatchEpg"), () => setStep("epg"), epgFromName ?? t("cmAuto"))}
             {item("cm-shift", "CLOCK", t("cmEpgShift"), () => setStep("shift"), own.shiftMin ? hoursLabel(own.shiftMin) : t("cmCommon"))}

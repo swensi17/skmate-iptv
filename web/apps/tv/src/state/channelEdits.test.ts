@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GuideData } from "@skmate/epg";
 import type { Channel } from "@skmate/core";
-import { applyEdits, editGuide, editKey, loadEdits, patchEdit, saveEdits } from "./channelEdits";
+import { applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits } from "./channelEdits";
 
 const ch = (id: string, name: string): Channel => ({ id, name, url: `http://x/${id}`, group: "" });
 const a = ch("a", "Первый"), b = ch("b", "Первый +2"), c = ch("c", "Россия");
@@ -42,5 +42,25 @@ describe("channel edits", () => {
     expect(g.of("b")[0]!.start).toBe(1_000_000 + 3_600_000);
     expect(g.of("a")[0]!.start).toBe(1_000_000);
     expect(g.of("b")).toBe(g.of("b"));
+  });
+});
+
+describe("18+ set by hand from the channel menu", () => {
+  const ch = (name: string, group: string) => ({ id: name, url: `http://x/${encodeURIComponent(name)}`, name, group });
+  it("follows the words unless the viewer said otherwise, both ways, and survives a reload", () => {
+    const film = ch("Кино 1", "Кино");
+    const wrong = ch("Эротик Клуб", "Развлекательные");
+    expect(isAdultFor(film, {})).toBe(false);
+    expect(isAdultFor(wrong, {})).toBe(true);
+    let edits = patchEdit({}, editKey(film), { adult: "yes" });
+    edits = patchEdit(edits, editKey(wrong), { adult: "no" });
+    expect(isAdultFor(film, edits)).toBe(true);
+    expect(isAdultFor(wrong, edits)).toBe(false);
+    const store = new Map<string, string>();
+    saveEdits(edits, { setItem: (k, v) => store.set(k, v) });
+    const back = loadEdits({ getItem: (k) => store.get(k) ?? null });
+    expect(isAdultFor(film, back)).toBe(true);
+    expect(isAdultFor(wrong, back)).toBe(false);
+    expect(isAdultFor(film, patchEdit(back, editKey(film), { adult: undefined }))).toBe(false);
   });
 });

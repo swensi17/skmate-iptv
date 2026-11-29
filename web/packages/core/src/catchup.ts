@@ -295,6 +295,19 @@ export function timeshiftPhpAlternate(url: string | null | undefined): string | 
   return `${g[1]}/streaming/timeshift.php?username=${queryValue(g[2] as string)}&password=${queryValue(g[3] as string)}&stream=${g[6]}&start=${g[5]}&duration=${g[4]}`;
 }
 
+/**
+ * Archive addresses that start a little earlier, tried when [url] fails: a provider such as edem / ilook answers 404 when
+ * the archive is asked to start after its own clock's now, which happens near the live edge (Rewind a few seconds) on a
+ * TV whose clock runs ahead. Only an address with `utc=` within half an hour of [nowMs]; 2 then 10 minutes earlier.
+ */
+export function earlierArchiveUrls(url: string | null | undefined, nowMs: number = Date.now()): string[] {
+  const m = url ? /([?&]utc=)(\d{9,11})(?=&|$)/.exec(url) : null;
+  if (!url || !m) return [];
+  const utc = Number(m[2]);
+  if (nowMs / 1000 - utc > 1800) return [];
+  return [120, 600].map((back) => url.slice(0, m.index) + m[1] + String(utc - back) + url.slice(m.index + m[0].length));
+}
+
 /** What [archiveUrl] needs from a channel (a parsed M3U entry). */
 export interface ArchiveChannel {
   url: string;

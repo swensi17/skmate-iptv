@@ -1,6 +1,6 @@
 import { Ticks } from "./views/Spinner";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, visibleTo, type Channel, type Reminder } from "@skmate/core";
+import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { Icon, installDpad, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
@@ -9,7 +9,7 @@ import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, tog
 import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "./state/settings";
 import { GuideContext } from "./state/GuideContext";
 import { EditsContext, type EditsApi } from "./state/EditsContext";
-import { applyEdits, editGuide, editKey, loadEdits, patchEdit, saveEdits, type ChannelEdits } from "./state/channelEdits";
+import { applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits, type ChannelEdits } from "./state/channelEdits";
 import { loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
@@ -69,6 +69,8 @@ const EXIT_BACK_MS = 2000;
 const UNLOCKED_KEY = "skmate.unlocked";
 /** The PIN that opens adult categories on a profile without one of its own (Android AdultLock.DEFAULT_PIN). */
 const ADULT_DEFAULT_PIN = "0000";
+/** How long "Forgot the PIN" takes before the 18+ lock goes (a day: time for the parent to see it and stop it). */
+const ADULT_RESET_MS = 24 * 3_600_000;
 /** Stands in for the channel list while it is still being read: the guide starts only on the whole list. */
 const NO_CHANNELS: Channel[] = [];
 
@@ -107,7 +109,7 @@ export function App() {
   const [book, setBook] = useState<ProfileBook | null>(loadBook);
   const [deletingProfile, setDeletingProfile] = useState<string | null>(null);
   // A PIN asked for something (switching to a locked profile, changing the lock); null when none is asked.
-  const [pinAsk, setPinAsk] = useState<{ title: string; hint?: string; check: (pin: string) => boolean; onDone: (pin: string) => void } | null>(null);
+  const [pinAsk, setPinAsk] = useState<{ title: string; hint?: string; check: (pin: string) => boolean; onDone: (pin: string) => void; forgot?: () => void } | null>(null);
   // A locked profile opens with its PIN, as on Android; a switch that was just unlocked is not asked twice.
   const [unlocked, setUnlocked] = useState(() => {
     const b = loadBook();
@@ -336,27 +338,62 @@ export function App() {
     setTimeout(() => { setPlaying(null); setLeaving(false); }, 200); // the player fades out before it is gone
   };
   const me = book?.profiles.find((x) => x.id === book.activeId);
-  // screens 2.5.4 (Android AdultLock): adult groups are closed on every profile while the lock is on, until the profile's
-  // PIN (or 0000 on a profile without one) opens them for this run of the app; a kids profile never sees them.
+  // Мой профиль › 18+: off by default. Turned on, it asks for its own PIN once; adult groups and channels (their words, or
+  // the viewer's own marks from a channel's menu) are then hidden on every profile until that PIN opens them for this run.
+  // A kids profile never sees them.
   const [adultOpen, setAdultOpen] = useState(false);
   const adultLocked = settings.adultLock && !adultOpen;
   const hideAdult = !!me?.kids || adultLocked;
-  const adultPinOk = (pin: string) => (me?.pinHash ? verifyPin(pin, me.pinHash) : pin === ADULT_DEFAULT_PIN);
+  // A lock from before it had a PIN of its own (an old backup) still opens with the profile's PIN, or 0000 without one.
+  const adultPinOk = (pin: string) => (settings.adultPin ? verifyPin(pin, settings.adultPin) : me?.pinHash ? verifyPin(pin, me.pinHash) : pin === ADULT_DEFAULT_PIN);
+  const [adultForgot, setAdultForgot] = useState(false);
   const askAdultPin = (then: () => void) => setPinAsk({
-    title: t("sa_live_adult_pin_title"), hint: t("sa_live_adult_open_hint"), check: adultPinOk, onDone: () => { setPinAsk(null); then(); },
+    title: t("sa_live_adult_pin_title"), hint: t("adultPinHint"), check: adultPinOk, forgot: settings.adultPin ? () => { setPinAsk(null); setAdultForgot(true); } : undefined,
+    // The right PIN also stops a reset someone started: the one who knows it is here.
+    onDone: () => { setPinAsk(null); if (settings.adultResetAt) setSettings((cur) => ({ ...cur, adultResetAt: undefined })); then(); },
   });
-  /** Каналы › Ещё › «Показать / Скрыть взрослые каналы» (LiveScreen.kt onAdult). */
+  /** A new 18+ PIN, typed twice. */
+  const askNewAdultPin = (then: (hash: string) => void) => setPinAsk({
+    title: t("adultPinNew"), hint: t("adultPinNewHint"), check: validPin, onDone: (first) => setPinAsk({
+      title: t("pinRepeat"), check: (again) => again === first, onDone: () => { setPinAsk(null); then(hashPin(first)); },
+    }),
+  });
+  /** Каналы › Ещё › «Показать / Скрыть взрослые каналы». */
   const toggleAdult = () => { if (adultLocked) askAdultPin(() => setAdultOpen(true)); else setAdultOpen(false); };
-  /** Мой профиль › «Взрослые каналы по PIN»: switching it off takes the PIN too (ProfileSettingsRows.kt adultLockRow). */
+  /** Мой профиль › «Скрывать 18+»: on asks for the PIN the first time; off always takes it. */
   const toggleAdultLock = () => {
-    if (settings.adultLock) askAdultPin(() => setSettings((cur) => ({ ...cur, adultLock: false })));
-    else setSettings((cur) => ({ ...cur, adultLock: true }));
+    if (settings.adultLock) askAdultPin(() => { setAdultOpen(false); setSettings((cur) => ({ ...cur, adultLock: false })); });
+    else if (settings.adultPin) { setAdultOpen(false); setSettings((cur) => ({ ...cur, adultLock: true })); }
+    else askNewAdultPin((hash) => { setAdultOpen(false); setSettings((cur) => ({ ...cur, adultLock: true, adultPin: hash, adultResetAt: undefined })); });
   };
-  // A kids profile, or any while the adult lock is closed, sees no adult category anywhere: one filter here, every screen
-  // gets the same list. Films and series are not channels: they leave Live TV for their own sections, as on Android.
-  const allChannels = useMemo(() => visibleTo(pl.channels.filter((c) => !c.media), hideAdult) as Channel[], [pl.channels, hideAdult]);
-  // The channel menu's own changes (Android: rename, own logo, hide, guide of another channel, guide shift).
+  /** Мой профиль › «Сменить PIN 18+»: the old one first. */
+  const changeAdultPin = () => askAdultPin(() => askNewAdultPin((hash) => setSettings((cur) => ({ ...cur, adultPin: hash }))));
+  /** Forgot the PIN: nothing opens at once (a child could do that too); in 24 hours the lock and its PIN go, and until then
+   *  the profile page and every start of the app say so, and anyone can stop it. */
+  const startAdultReset = () => { setAdultForgot(false); setSettings((cur) => ({ ...cur, adultResetAt: Date.now() + ADULT_RESET_MS })); };
+  const cancelAdultReset = () => setSettings((cur) => ({ ...cur, adultResetAt: undefined }));
+  useEffect(() => {
+    const at = settings.adultResetAt;
+    if (!at) return;
+    const finish = () => {
+      setAdultOpen(false);
+      setSettings((cur) => ({ ...cur, adultLock: false, adultPin: undefined, adultResetAt: undefined }));
+      setFlash({ icon: "check", text: t("adultResetDone") });
+    };
+    if (Date.now() >= at) { finish(); return; }
+    const id = setTimeout(finish, Math.min(at - Date.now(), 2 ** 31 - 1));
+    return () => clearTimeout(id);
+  }, [settings.adultResetAt]);
+  // A reset under way is said at every start, so the parent sees it before it is done.
+  useEffect(() => {
+    const at = settings.adultResetAt;
+    if (at && at > Date.now()) setFlash({ icon: "warning", text: t("adultResetPending", { hours: Math.max(1, Math.ceil((at - Date.now()) / 3_600_000)) }) });
+  }, []);
+  // The channel menu's own changes (Android: rename, own logo, hide, guide of another channel, guide shift, 18+).
   const [edits, setEdits] = useState<ChannelEdits>(loadEdits);
+  // A kids profile, or any while the adult lock is closed, sees no adult group or channel anywhere: one filter here, every
+  // screen gets the same list. Films and series are not channels: they leave Live TV for their own sections, as on Android.
+  const allChannels = useMemo(() => pl.channels.filter((c) => !c.media && !(hideAdult && isAdultFor(c, edits))), [pl.channels, hideAdult, edits]);
   const edited = useMemo(() => applyEdits(allChannels, edits), [allChannels, edits]);
   const channels = edited.shown;
   const editsApi = useMemo<EditsApi>(() => ({
@@ -605,7 +642,7 @@ export function App() {
           channelCount={pl.channels.length} active={pl.active} headerGuides={pl.headerGuides}
           book={book ?? firstBook("", true)} onSwitchProfile={switchTo} onAddProfile={addOne}
           onRenameProfile={(name) => { if (book) updateBook(renameProfile(book, book.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
-          onSetPin={askNewPin} onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock}
+          onSetPin={askNewPin} onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock} onChangeAdultPin={changeAdultPin} onCancelAdultReset={cancelAdultReset}
           onQr={(name, address) => setQr({ name, address })}
           update={update} onRedoWizard={() => { setSheet(false); setRedo(true); }} channels={channels}
         />
@@ -826,7 +863,11 @@ export function App() {
         </div>
       ) : null}
       {/* A fresh dialog for every question: the digits of "New PIN" must not carry over into "Repeat the PIN". */}
-      {pinAsk ? <PinDialog key={pinAsk.title} title={pinAsk.title} hint={pinAsk.hint} check={pinAsk.check} onDone={pinAsk.onDone} onCancel={() => setPinAsk(null)} /> : null}
+      {pinAsk ? <PinDialog key={pinAsk.title} title={pinAsk.title} hint={pinAsk.hint} check={pinAsk.check} onDone={pinAsk.onDone} onCancel={() => setPinAsk(null)} onForgot={pinAsk.forgot} /> : null}
+      {adultForgot ? (
+        <Confirm title={t("adultResetTitle")} body={t("adultResetBody")} confirm={t("adultResetStart")}
+          onConfirm={startAdultReset} onCancel={() => setAdultForgot(false)} />
+      ) : null}
       {book === null || redo ? (
         // Wizard port (Android SetupWizard): it adds the playlist and watches the import itself (`playlists`), shows the
         // guide's state on its last step and can open Settings › TV guide; the new profile gets the kids mark and PIN.

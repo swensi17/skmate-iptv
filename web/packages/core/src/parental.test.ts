@@ -65,7 +65,8 @@ describe("PIN", () => {
 
 describe("adult groups and channels named in other words", () => {
   it("knows the Russian and other names providers give the 18+ groups", () => {
-    for (const g of ["Эротика", "Эротические", "Клубничка", "Порно", "Секс", "ХХХ", "XXX 18+", "Для дорослих", "Еротика", "Hentai", "NSFW"]) {
+    for (const g of ["Эротика", "Эротические", "Эротичекие", "Клубничка", "Порно", "Порнуха", "Секс", "ХХХ", "XXX 18+", "Для дорослих", "Еротика",
+      "Hentai", "NSFW", "Erotika", "Eroticheskie", "Pornos", "Kattalar uchun", "Ересектерге"]) {
       expect(isAdultCategory(g), g).toBe(true);
     }
   });
@@ -75,7 +76,7 @@ describe("adult groups and channels named in other words", () => {
     }
   });
   it("hides an adult channel put in an ordinary group, by its own name", () => {
-    for (const n of ["Playboy TV", "Brazzers TV Europe", "Русская ночь", "О-ля-ля", "Шалун HD", "Penthouse Gold", "Dorcel TV HD", "Erotic HD 18+"]) {
+    for (const n of ["Playboy TV", "PlayboyTV HD", "Brazzers TV Europe", "Русская ночь", "О-ля-ля", "Шалун HD", "Penthouse Gold", "Dorcel TV HD", "Erotic HD 18+", "Eroxxx HD"]) {
       expect(isAdultChannel(n), n).toBe(true);
     }
     for (const n of ["Первый канал", "СТС", "Ночной Гость (2024)", "Sex Education", "TLC", "Дом кино"]) {

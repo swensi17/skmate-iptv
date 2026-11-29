@@ -3,7 +3,7 @@ import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
-  archiveUrl, behindLive, lagBehind, LIVE_EDGE_S, pickMirrors, startOverUrl, timeshiftPhpAlternate,
+  archiveUrl, behindLive, earlierArchiveUrls, lagBehind, LIVE_EDGE_S, pickMirrors, startOverUrl, timeshiftPhpAlternate,
   type Channel, type LiveAnchor, type SeekWindow,
 } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -167,7 +167,9 @@ export function PlayerView(p: Props) {
   const mirrors = useMemo(() => {
     if (!archive) return pickMirrors(channel, catalog);
     const alt = timeshiftPhpAlternate(archive.url);
-    return alt ? [{ ...channel, url: alt }] : [];
+    // Near the live edge a TV clock running ahead asks for an archive that has not begun yet (404): a little earlier then.
+    const earlier = earlierArchiveUrls(archive.url).map((url) => ({ ...channel, url }));
+    return [...(alt ? [{ ...channel, url: alt }] : []), ...earlier];
   }, [channel.id, catalog, archive?.url]);
   // Timeshift: the live stream opened this far behind its edge, on hls.js (the TV's own decoder cannot); 0 = live.
   const [liveBehind, setLiveBehind] = useState(0);

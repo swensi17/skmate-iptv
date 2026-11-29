@@ -25,6 +25,8 @@ export function PinDialog(props: {
   check: (pin: string) => boolean;
   onDone: (pin: string) => void;
   onCancel?: () => void;
+  /** "Forgot the PIN?" (the 18+ lock): a button before Cancel. */
+  onForgot?: () => void;
   extra?: preact.ComponentChildren;
 }) {
   const [pin, setPin] = useState("");
@@ -44,6 +46,7 @@ export function PinDialog(props: {
     <Popup title={props.title} body={wrong ? t("pinWrong") : props.hint ?? undefined} width={700} onClose={dismiss}
       buttons={(
         <>
+          {props.onForgot ? <PopupButton id="pin-forgot" primary={false} text={t("adultForgot")} onClick={props.onForgot} /> : null}
           {props.onCancel ? <PopupButton id="pin-cancel" primary={false} text={t("sa_common_cancel")} onClick={props.onCancel} /> : null}
           <PopupButton id="pin-ok" text={t("sa_common_ok")} disabled={pin.length < PIN_MIN} onClick={submit} />
         </>

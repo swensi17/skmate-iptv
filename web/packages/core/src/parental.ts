@@ -17,6 +17,8 @@ const ADULT_MARKERS = [
   // More words providers use for the same groups (Cyrillic has no \b in a JS pattern, so word starts are matched).
   /\b(?:nsfw|hentai|brazzers|dorcel|penthouse|milf|18plus|xxl\s+adult|for\s+adults|night\s+club\s+18)\b/,
   /(?:^|\s)(?:эрот|еротик|порн|секс|интим|клубничк|для\s+дорослих|дорослі|взросл|ххх|xxx|ночн\S*\s+клуб|18\s+плюс)/,
+  // Word starts, so any ending or a typo after the root still counts: erotic, erotika, eroticheskie, pornos...
+  /(?:^|\s)(?:erot|porn|xxx|hentai|nsfw|adult|18plus|kattalar\s+uchun|ересек|kattalarga)/,
 ];
 
 /**
@@ -25,7 +27,7 @@ const ADULT_MARKERS = [
  */
 const ADULT_CHANNELS = [
   /\b(?:playboy|hustler|brazzers|dorcel|penthouse|redlight|private\s+tv|vivid|babes\s+tv|passion\s+xxx|barely\s+legal|xxx|porn|porno|erotic|erotica|erotik|eroxxx|hot\s+pleasure|reality\s+kings|nsfw)\b/,
-  /(?:^|\s)(?:эрот|порн|русская\s+ночь|о\s+ля\s+ля|шалун|ххх|xxx|интим\s+тв)/,
+  /(?:^|\s)(?:эрот|порн|русская\s+ночь|о\s+ля\s+ля|шалун|ххх|xxx|интим\s+тв|erot|porn|playboy|brazzers|hustler|dorcel|penthouse)/,
   /(?:^|\s)(?:18\+|\+18|21\+)(?:$|\s)/,
 ];
 

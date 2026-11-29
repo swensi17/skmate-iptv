@@ -109,6 +109,8 @@ interface Props {
   onToggleKids: () => void;
   /** screens 2.5.4: Мой профиль › «Взрослые каналы по PIN» (off asks the PIN). */
   onToggleAdultLock: () => void;
+  onChangeAdultPin: () => void;
+  onCancelAdultReset: () => void;
   onQr: (name: string, address: string) => void;
   onRedoWizard: () => void;
   update: { state: UpdateState; check: () => void; install: () => void };
@@ -305,7 +307,8 @@ export function SettingsSheet(p: Props) {
       case "profile": return (
         <ProfilesPanel book={p.book} onSwitch={p.onSwitchProfile} onAdd={p.onAddProfile} onRename={p.onRenameProfile} onAskDelete={p.onAskDeleteProfile}
           onSetPin={p.onSetPin} onRemovePin={p.onRemovePin} onToggleKids={p.onToggleKids}
-          adultLock={s.adultLock} onToggleAdultLock={p.onToggleAdultLock} />
+          adultLock={s.adultLock} adultPinSet={!!s.adultPin} adultResetAt={s.adultResetAt}
+          onToggleAdultLock={p.onToggleAdultLock} onChangeAdultPin={p.onChangeAdultPin} onCancelAdultReset={p.onCancelAdultReset} />
       );
       case "backup": return <BackupPanel playlists={p.store.list.length} />;
       case "sync": return <SyncPage onDesktop={desktop() ? () => setSyncing(true) : null} />;

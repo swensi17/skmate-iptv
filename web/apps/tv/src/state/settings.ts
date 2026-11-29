@@ -190,8 +190,12 @@ export interface Settings {
   dnsServer: string;
   /** Detailed playback log (stored). */
   playbackLog: boolean;
-  /** screens 2.5.4 (Android SettingsRepository adultLockEnabled): 18+ groups closed behind the profile's PIN on every profile. */
+  /** Мой профиль › 18+: adult groups and channels hidden on every profile until the lock's own PIN opens them. Off by default. */
   adultLock: boolean;
+  /** The lock's own PIN, set once when it is turned on: `salt:sha256` as the profile PINs (parental.ts hashPin). */
+  adultPin?: string;
+  /** "Forgot the PIN": when (ms) the lock and its PIN go away by themselves; until then the reset is shown and can be stopped. */
+  adultResetAt?: number;
   /** screens 2.5.4 (Android programmePosters): a film's TMDB poster in the channel logo's place (Эфир и буфер › Постеры фильмов). */
   programmePosters: boolean;
   /**
@@ -225,7 +229,7 @@ export const DEFAULTS: Settings = {
   liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0,
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
   clockTimeColor: "", clockDateColor: "", clockWeatherColor: "", proxyOn: true, dnsOn: false, dnsServer: "", playbackLog: false,
-  adultLock: true, programmePosters: true,
+  adultLock: false, programmePosters: true,
   metadataOn: true, tmdbKey: "", tmdbLanguage: "",
 };
 
@@ -295,6 +299,12 @@ export function load(): Settings {
     if (stored && localStorage.getItem("skmate.dwell276") === null) {
       try { localStorage.setItem("skmate.dwell276", "1"); } catch { /* no storage */ }
       if (stored.panelDwell !== false) { stored.panelDwell = false; save({ ...DEFAULTS, ...stored }); }
+    }
+    // The 18+ lock was on by default with the profile PIN or 0000 (to 2.7.6); now it is off until the viewer turns it on and
+    // sets its own PIN. A lock that never got a PIN of its own was that old default: once, it goes off.
+    if (stored && localStorage.getItem("skmate.adult277") === null) {
+      try { localStorage.setItem("skmate.adult277", "1"); } catch { /* no storage */ }
+      if (!stored.adultPin && stored.adultLock !== false) { stored.adultLock = false; save({ ...DEFAULTS, ...stored }); }
     }
     // The light build first had motion off by default (2.7.4): once, a saved "off" there goes back to the light motion it
     // now has (fades and slides only); the viewer may turn it off again.
