@@ -122,8 +122,10 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow-fav { display: flex; color: var(--st-accent); }
 
 /* The logo plate (LivePlate): the logo as it is, contained; a grey plate with the TV glyph when there is none. */
-.logo-tile { position: relative; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--st-r-plate); }
-.logo-tile > img { display: block; width: 100%; height: 100%; object-fit: contain; }
+.logo-tile { display: flex; align-items: center; justify-content: center; border-radius: var(--st-r-plate); }
+/* The corners on the picture itself, not a clip on the tile: a clipped rounded tile is a mask layer, which a scaled
+   stage (MSX, a narrow window, some TVs) used to paint beside the channel's name. */
+.logo-tile > img { display: block; width: 100%; height: 100%; object-fit: contain; border-radius: inherit; }
 .logo-tile.loading { background: rgba(241, 242, 243, 0.06); }
 .logo-tile.none { background: rgba(var(--st-ink-rgb), 0.06); color: var(--st-dim); }
 .logo-tile.none > svg { width: 78%; height: 78%; }

@@ -1,4 +1,4 @@
-import { useContext, useState } from "preact/hooks";
+import { useContext, useLayoutEffect, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
 import { GuideContext } from "../state/GuideContext";
 import { hueOf, monogram } from "../text";
@@ -17,10 +17,26 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
   const [broken, setBroken] = useState<string | null>(null);
   const [loaded, setLoaded] = useState<string | null>(null);
   const src = channel.logo ?? data.logoOf(channel.id);
+  const box = useRef<HTMLSpanElement>(null);
+  const failed = !!src && broken === src;
+  // A logo that fails swaps the picture for the TV glyph. Chromium (TVs, MSX, a scaled stage) then kept painting the
+  // row as it was laid out before: the plate beside the name, the name over the plate. One fresh layout of the row
+  // puts both where they are.
+  useLayoutEffect(() => {
+    if (!failed) return;
+    const id = requestAnimationFrame(() => {
+      const row = box.current?.parentElement;
+      if (!row) return;
+      row.style.display = "none";
+      void row.offsetWidth;
+      row.style.display = "";
+    });
+    return () => cancelAnimationFrame(id);
+  }, [failed]);
   if (tile) {
-    const show = !!src && broken !== src;
+    const show = !!src && !failed;
     return (
-      <span class={`logo-tile${show ? (loaded === src ? "" : " loading") : " none"}`} aria-hidden="true">
+      <span ref={box} class={`logo-tile${show ? (loaded === src ? "" : " loading") : " none"}`} aria-hidden="true">
         {show
           ? <img src={src} alt="" decoding="async" onLoad={() => setLoaded(src)} onError={() => setBroken(src)} />
           : <StageIcon name="tv" size={24} />}
