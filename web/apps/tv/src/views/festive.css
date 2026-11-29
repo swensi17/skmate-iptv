@@ -2,12 +2,6 @@
 .festive { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 .festive-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* The frosted edge along the top: a soft white band, icicles under it (a downward triangle each, translucent ice). */
-.festive-frost { position: absolute; left: 0; right: 0; top: 0; height: 60px;
-  background: linear-gradient(rgba(240, 247, 255, .55), rgba(240, 247, 255, .2) 4px, rgba(240, 247, 255, 0) 10px); }
-.festive-icicle { position: absolute; top: 2px; width: 0; height: 0; margin-left: -8px;
-  border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 18px solid rgba(220, 238, 255, .55); }
-
 /* The snow: each flake falls the whole height (the outer box) and turns slowly while it sways (the crystal inside),
    both moved by transform only. */
 .festive-snow { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
@@ -17,12 +11,7 @@
 @keyframes festive-turn { from { transform: translateX(-14px) rotate(-30deg); } to { transform: translateX(14px) rotate(60deg); } }
 
 :root[data-theme="light"] .festive-flake { color: #8fb3d6; }
-:root[data-theme="light"] .festive-frost { background: linear-gradient(rgba(140, 180, 220, .3), rgba(140, 180, 220, 0) 9px); }
-:root[data-theme="light"] .festive-icicle { border-top-color: rgba(120, 170, 220, .35); }
-/* Phone: shorter icicles, every other one (a narrow screen). */
-:root[data-layout="compact"] .festive-frost { height: 36px; }
-:root[data-layout="compact"] .festive-icicle { margin-left: -5px; border-left-width: 5px; border-right-width: 5px; }
-:root[data-layout="compact"] .festive-icicle:nth-child(2n) { display: none; }
+/* Phone: fewer and smaller flakes (a narrow screen). */
 :root[data-layout="compact"] .festive-fall:nth-child(2n) { display: none; }
 :root[data-layout="compact"] .festive-flake { width: 14px; height: 14px; }
 :root[data-layout="compact"] .festive-fall:nth-child(3n+1) .festive-flake { width: 20px; height: 20px; }

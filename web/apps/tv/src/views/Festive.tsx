@@ -2,8 +2,8 @@ import "./festive.css";
 
 /**
  * The New Year look on the channels screen (25 November – 14 January, Settings › Внешний вид › Новогоднее оформление):
- * a frosted edge with icicles along the top and real six-armed snowflakes falling, turning slowly. Only transform moves
- * (no blur, no shadow), so a TV box keeps up; the oldest TVs and "animations off" get the icicles without the snow.
+ * real six-armed snowflakes falling, turning slowly. Only transform moves (no blur, no shadow), so a TV box keeps up;
+ * the oldest TVs and "animations off" show nothing.
  */
 
 /** Whether [d] falls in the season: from 25 November to 14 January. */
@@ -13,7 +13,6 @@ export function festiveSeason(d: Date = new Date()): boolean {
 }
 
 const FLAKES = 22;
-const ICICLES = 34;
 
 /** A small fixed pseudo-random sequence: the same flakes every time, no Math.random flicker between renders. */
 function seq(i: number, k: number): number {
@@ -38,15 +37,6 @@ export function Festive(p: { snow: boolean }) {
           </symbol>
         </defs>
       </svg>
-      {/* The frosted top edge and the icicles hanging from it. */}
-      <div class="festive-frost">
-        {Array.from({ length: ICICLES }, (_, i) => (
-          <i key={i} class="festive-icicle" style={{
-            left: `${((i + 0.3 + seq(i, 8) * 0.4) / ICICLES) * 100}%`,
-            borderTopWidth: `${Math.round(10 + seq(i, 9) * (i % 3 === 0 ? 34 : 18))}px`,
-          }} />
-        ))}
-      </div>
       {p.snow ? (
         <div class="festive-snow">
           {Array.from({ length: FLAKES }, (_, i) => {
