@@ -13,6 +13,13 @@ const OURS = "http://skmate.uz/msx";
 const SECTIONS = { all: "mooviestile/all", iptv: "mooviestile/iptv", free_kino: "mooviestile/free_kino", full_kino: "mooviestile/full_kino", social: "mooviestile/social", store: "mooviestile/store", panel_tems: "tema/panel_tems" };
 const TEXT = "IPTV плеер для телевизора: каналы из вашего плейлиста, программа передач, архив, избранное. Работает с m3u, m3u8, Xtream и Stalker.";
 const ICON = "http://skmate.uz/icon.png";
+// Extra public MSX web apps found on GitHub (each link answered 200 on 2026-11-28); added only when the catalogue lacks them.
+const EXTRA = [
+  { title: "KinoPub MSX (GitHub)", titleFooter: "Каталог KinoPub, osmaevrsh", icon: "msx-white-soft:movie", action: "menu:request:interaction:init@https://osmaevrsh.github.io/msx/app/index.html" },
+  { title: "Радио онлайн", titleFooter: "Станции, ofmjo", icon: "msx-white-soft:radio", action: "link:https://ofmjo.github.io/msx/apps/radio/index.html" },
+  { title: "Мини-игры", titleFooter: "ofmjo", icon: "msx-white-soft:videogame-asset", action: "link:https://ofmjo.github.io/msx/game/index.html" },
+];
+const known = (list, x) => list.some((y) => String(y.action || "") === x.action);
 const ours = (x) => String(x.action || "").includes("skmate.uz");
 
 const get = async (path) => { const r = await fetch(`${SRC}/${path}.json`); if (!r.ok) throw new Error(`${path}: ${r.status}`); return r.json(); };
@@ -26,8 +33,8 @@ for (const item of menu.menu) {
 write("menu", menu);
 for (const [name, path] of Object.entries(SECTIONS)) {
   const j = await get(path);
-  if (name === "iptv") j.items = [{ titleHeader: "", description: `{col:white}SkMate IPTV{col} {br}${TEXT}`, image: ICON, action: "link:http://skmate.uz/" }, ...j.items.filter((x) => !ours(x))];
-  if (name === "all") j.items = [{ selection: { important: true, action: "update:content:underlay:text", data: { headline: "SkMate IPTV", text: TEXT } }, image: ICON, action: "link:http://skmate.uz/" }, ...j.items.filter((x) => !ours(x))];
+  if (name === "iptv") j.items = [{ titleHeader: "", description: `{col:white}SkMate IPTV{col} {br}${TEXT}`, image: ICON, action: "link:http://skmate.uz/?msx=1" }, ...j.items.filter((x) => !ours(x))];
+  if (name === "all") j.items = [{ selection: { important: true, action: "update:content:underlay:text", data: { headline: "SkMate IPTV", text: TEXT } }, image: ICON, action: "link:http://skmate.uz/?msx=1" }, ...j.items.filter((x) => !ours(x)), ...EXTRA.filter((x) => !known(j.items, x))];
   write(name, j);
 }
 write("dictionary", await get("dictionary"));

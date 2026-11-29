@@ -68,3 +68,16 @@ describe("Media Station X: no preview by itself", () => {
     vi.unstubAllGlobals();
   });
 });
+
+describe("Media Station X: the newest build by itself", () => {
+  it("turns the automatic update on once, also where it was saved off", async () => {
+    const { vi } = await import("vitest");
+    const store = new Map<string, string>([["skmate.settings.v1", JSON.stringify({ autoUpdate: false })]]);
+    vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } });
+    vi.stubGlobal("location", { search: "?msx=1" });
+    const { load } = await import("./settings");
+    expect(load().autoUpdate).toBe(true);
+    expect(load().autoUpdate).toBe(false); // the second start keeps what the viewer saved
+    vi.unstubAllGlobals();
+  });
+});

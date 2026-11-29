@@ -263,7 +263,8 @@ export function inMsx(): boolean {
 }
 
 export function load(): Settings {
-  const base = inMsx() ? { ...DEFAULTS, preview: false } : DEFAULTS;
+  // MSX loads this page from the site, so it has no store to update it: the page replaces itself with the newest build (autoUpdate).
+  const base = inMsx() ? { ...DEFAULTS, preview: false, autoUpdate: true } : DEFAULTS;
   try {
     const raw = localStorage.getItem(KEY);
     const stored = raw ? (JSON.parse(raw) as Partial<Settings>) : null;
@@ -276,11 +277,17 @@ export function load(): Settings {
     }
     const got: Settings = stored ? { ...base, ...stored } : base;
     // MSX: the preview that played by itself goes off once, also where it was saved on; the viewer may turn it on.
+    let out = got;
     if (base !== DEFAULTS && localStorage.getItem("skmate.msx.preview") !== "1") {
       localStorage.setItem("skmate.msx.preview", "1");
-      return { ...got, preview: false };
+      out = { ...out, preview: false };
     }
-    return got;
+    // Once, also where "ask first" was saved: from MSX the newest build is taken by itself (the viewer may turn it off).
+    if (base !== DEFAULTS && localStorage.getItem("skmate.msx.autoupdate") !== "1") {
+      localStorage.setItem("skmate.msx.autoupdate", "1");
+      out = { ...out, autoUpdate: true };
+    }
+    return out;
   } catch {
     return base; // storage can be unavailable or hold something else: start from the defaults
   }
