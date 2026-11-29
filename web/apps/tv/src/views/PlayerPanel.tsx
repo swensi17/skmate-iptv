@@ -15,6 +15,7 @@ import { useProgrammeArt, type ArtSettings, type ProgrammeArt } from "../state/t
 import { PosterViewer, ProgDetails } from "./ProgrammeArt";
 import { GuideSide } from "./GuideSide";
 import { rememberLivePlace } from "./LiveView";
+import { createOkHold } from "../okHold";
 import { NoGuide } from "./PreviewPane";
 import { daysText } from "./Left";
 import { useFocusInside } from "./focusInside";
@@ -44,7 +45,6 @@ const CATS_H = Math.floor((972 - 30 - 50) / CAT_ROW) * CAT_ROW;
 const CHANNEL_QUIET_MS = 1500;
 const CATEGORY_FOLLOW_MS = 300;
 /** OK held this long on a channel opens its programme instead of tuning it. */
-const OK_HOLD_MS = 600;
 
 export interface DockRect { x: number; y: number; w: number; h: number }
 
@@ -164,7 +164,7 @@ export function PlayerPanel(p: {
   // ▶ on a channel: its programme with the archive's days as a column, the same as on the channels screen (#735).
   const [guideCh, setGuideCh] = useState<Channel | null>(() => (p.archive && !p.columns ? p.playing : null));
   const guideOpen = useRef(false);
-  const okHold = useRef<{ held: boolean; timer: ReturnType<typeof setTimeout> } | null>(null);
+  const okHold = useRef(createOkHold()).current;
   // Three columns: the programme follows the list; ▶ or a held OK put the remote into it, ◀ or Back out again.
   const [colActive, setColActive] = useState(() => !!p.archive && !!p.columns);
   const [cardProg, setCardProg] = useState<Programme | null>(null);
@@ -316,9 +316,8 @@ export function PlayerPanel(p: {
       if (down && onRow && !menuOpen && !catsOpen && list.length > 0 && (document.activeElement as HTMLElement).dataset.focus === `pc-${list[list.length - 1]!.id}`) { e.stopPropagation(); e.preventDefault(); return; }
       if (ok && onRow && !menuOpen && !catsOpen && focused) {
         e.stopPropagation(); e.preventDefault();
-        if (e.repeat || okHold.current) return;
         const c = focused;
-        okHold.current = { held: false, timer: setTimeout(() => { if (okHold.current) okHold.current.held = true; if (cols) setColActive(true); else setGuideCh(c); }, OK_HOLD_MS) };
+        okHold.down(() => { if (cols) setColActive(true); else setGuideCh(c); }, e.repeat);
         return;
       }
       // ▲ ▼ in the side menu stay in it, the ends are walls: never down into the categories beside (#889).
@@ -355,12 +354,8 @@ export function PlayerPanel(p: {
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      const h = okHold.current;
-      if (!h || !(e.key === "Enter" || e.keyCode === 13)) return;
-      okHold.current = null;
-      clearTimeout(h.timer);
-      e.stopPropagation(); e.preventDefault();
-      if (!h.held && focused) choose(focused);
+      if (!(e.key === "Enter" || e.keyCode === 13)) return;
+      if (okHold.up(() => { if (focused) choose(focused); })) { e.stopPropagation(); e.preventDefault(); }
     };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("keyup", onKeyUp, true);

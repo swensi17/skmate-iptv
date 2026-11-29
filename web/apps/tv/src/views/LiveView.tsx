@@ -1,4 +1,5 @@
 import { isFavorite } from "../state/favorites";
+import { createOkHold } from "../okHold";
 import { LoadingState } from "./Spinner";
 import { GuideSide } from "./GuideSide";
 import { useFocusInside } from "./focusInside";
@@ -529,7 +530,7 @@ export function LiveView(p: Props) {
     }
   };
   // The categories: ▲/▼ walk them in order and stop at the ends, ▶ closes the sheet; ◀ is left to the app (the menu).
-  const catPress = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const catPress = useRef(createOkHold()).current;
   const catPager = useRef(createPager());
   const catEl = () => (document.activeElement as HTMLElement | null);
   const catKeyOf = (el: HTMLElement | null) => (el?.dataset.focus?.startsWith("g:") ? el.dataset.focus.slice(2) : null);
@@ -538,7 +539,7 @@ export function LiveView(p: Props) {
   const onCatsKeyUp = (e: KeyboardEvent) => {
     if (e.key === "Enter" || e.keyCode === 13) {
       const k = catKeyOf(catEl());
-      if (catPress.current !== null) { clearTimeout(catPress.current); catPress.current = null; if (k !== null) pickCategory(k); }
+      catPress.up(() => { if (k !== null) pickCategory(k); });
       return;
     }
     // CH+/CH-, rewind / forward move the highlight by the skip, a long press to the first / last (chNavPaging on the rail).
@@ -552,10 +553,10 @@ export function LiveView(p: Props) {
     const k = catKeyOf(catEl());
     if (hasCatMenu(k)) {
       // OK held (or the Menu key) opens the category menu; a short OK picks it on the release.
-      if (isMenuKey(e)) { stop(e); if (catPress.current !== null) clearTimeout(catPress.current); catPress.current = null; setCatLayer({ kind: "menu", name: k }); return; }
+      if (isMenuKey(e)) { stop(e); catPress.cancel(); setCatLayer({ kind: "menu", name: k }); return; }
       if (e.key === "Enter" || e.keyCode === 13) {
         stop(e);
-        if (catPress.current === null && !catLayer) catPress.current = setTimeout(() => { catPress.current = null; setCatLayer({ kind: "menu", name: k }); }, 600);
+        if (!catLayer) catPress.down(() => setCatLayer({ kind: "menu", name: k }), e.repeat);
         return;
       }
     }

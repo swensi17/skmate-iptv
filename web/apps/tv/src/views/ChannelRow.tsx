@@ -1,4 +1,5 @@
 import { liveTitle } from "@skmate/epg";
+import { createOkHold } from "../okHold";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
 import { focusFirst, Icon, isCompact, isMenuKey, Presence } from "@skmate/ui";
@@ -14,7 +15,6 @@ import "./channel.css";
 
 const isEnter = (e: KeyboardEvent) => e.key === "Enter" || e.keyCode === 13;
 /** OK held this long opens the channel's menu instead of the channel. */
-const LONG_MS = 600;
 
 /** The archive in few words: "3 дн." (the word "archive" is dropped; the clock beside it says it), the unit as the language writes it. */
 function archiveShort(n: number): string {
@@ -58,8 +58,8 @@ export function ChannelRow(props: {
   const [layer, setLayer] = useState<null | "menu" | "schedule">(null);
   // The "live" row: drawn as focused (its progress bar, the scrolling lines) only while it has focus.
   const [lit, setLit] = useState(false);
-  const press = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const cancel = () => { if (press.current !== null) clearTimeout(press.current); press.current = null; };
+  const press = useRef(createOkHold()).current;
+  const cancel = () => press.cancel();
   useEffect(() => cancel, []);
   const close = (refocus = true) => {
     setLayer(null);
@@ -70,15 +70,13 @@ export function ChannelRow(props: {
     if (isMenuKey(e)) { e.preventDefault(); cancel(); setLayer("menu"); return; }
     if (!isEnter(e)) return;
     e.preventDefault(); // no click on the press: the release decides
-    if (press.current !== null || layer !== null) return; // a held key repeats
+    if (layer !== null) return;
     // Held long enough: the menu, and this press is spent (its release lands in the menu, or nowhere).
-    press.current = setTimeout(() => { press.current = null; setLayer("menu"); }, LONG_MS);
+    press.down(() => setLayer("menu"), e.repeat);
   };
   const onKeyUp = (e: KeyboardEvent) => {
     if (!isEnter(e)) return;
-    const pending = press.current !== null;
-    cancel();
-    if (pending) props.onOpen(channel);
+    press.up(() => props.onOpen(channel));
   };
 
   const layers = (
