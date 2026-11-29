@@ -16,6 +16,7 @@ import { PosterViewer, ProgDetails } from "./ProgrammeArt";
 import { GuideSide } from "./GuideSide";
 import { rememberLivePlace } from "./LiveView";
 import { createOkHold } from "../okHold";
+import { ChannelMenu } from "./ChannelMenu";
 import { NoGuide } from "./PreviewPane";
 import { daysText } from "./Left";
 import { useFocusInside } from "./focusInside";
@@ -118,6 +119,8 @@ export function PlayerPanel(p: {
   art: ArtSettings;
   /** OK on an aired programme under the picture: it plays from the archive and the panel closes (2.5.3). */
   onArchive: (c: Channel, p: Programme, list: readonly Channel[]) => void;
+  /** Favourite on or off from the channel's menu (long OK). */
+  onFav: (c: Channel) => void;
   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
   columns?: boolean;
 }) {
@@ -168,6 +171,8 @@ export function PlayerPanel(p: {
   const [guideCh, setGuideCh] = useState<Channel | null>(() => (p.archive && !p.columns ? p.playing : null));
   const guideOpen = useRef(false);
   const okHold = useRef(createOkHold()).current;
+  const [menuCh, setMenuCh] = useState<Channel | null>(null);
+  const closeMenuCh = () => { const c = menuCh; setMenuCh(null); setTimeout(() => focusFirst(document, `pc-${c?.id}`), 30); };
   // Three columns: the programme follows the list; ▶ or a held OK put the remote into it, ◀ or Back out again.
   const [colActive, setColActive] = useState(() => !!p.archive && !!p.columns);
   const [cardProg, setCardProg] = useState<Programme | null>(null);
@@ -320,7 +325,8 @@ export function PlayerPanel(p: {
       if (ok && onRow && !menuOpen && !catsOpen && focused) {
         e.stopPropagation(); e.preventDefault();
         const c = focused;
-        okHold.down(() => { if (cols) setColActive(true); else setGuideCh(c); }, e.repeat);
+        // Held: the channel's menu, the same as on the channels screen; its programme stays on ▶.
+        okHold.down(() => setMenuCh(c), e.repeat);
         return;
       }
       // ▲ ▼ in the side menu stay in it, the ends are walls: never down into the categories beside (#889).
@@ -389,6 +395,14 @@ export function PlayerPanel(p: {
             onWatch={(c) => { setGuideCh(null); pick(c); }}
             onArchive={(c, prog) => { setGuideCh(null); p.onArchive(c, prog, list); }} />
         </div>
+      ) : null}
+      {menuCh ? (
+        <ChannelMenu
+          channel={menuCh} favorite={isFavorite(p.favorites, menuCh)} closing={false} onClose={closeMenuCh}
+          onFav={() => { p.onFav(menuCh); closeMenuCh(); }}
+          onWatch={() => { setMenuCh(null); pick(menuCh); }}
+          onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (data.of(c.id).length === 0) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}
+        />
       ) : null}
       {menuOpen ? (
         <nav class="tp-rail" aria-label={t("playerMenu")}>

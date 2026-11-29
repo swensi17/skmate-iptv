@@ -50,6 +50,16 @@ interface Line { p: Programme; archive: boolean }
  * what is on watches the channel, on one to come asks about a reminder; held OK on one with a poster shows the
  * poster. ◀ on a programme or Back go back to the list.
  */
+/** The row to the middle of its own list only: scrollIntoView also moved every box around it (the whole panel jumped up). */
+function centerInList(row: HTMLElement): void {
+  const list = row.closest<HTMLElement>(".gs-lines");
+  if (!list || !list.clientHeight) return;
+  const a = row.getBoundingClientRect();
+  const b = list.getBoundingClientRect();
+  const scale = b.height / list.clientHeight || 1; // the stage is scaled to the screen
+  list.scrollTop += (a.top + a.height / 2 - (b.top + b.height / 2)) / scale;
+}
+
 export function GuideSide(p: {
   channel: Channel;
   art: ArtSettings;
@@ -114,7 +124,7 @@ export function GuideSide(p: {
   useEffect(() => {
     if (big) return;
     const line = box.current?.querySelector<HTMLElement>(`[data-focus="gs-${at}"]`);
-    line?.scrollIntoView?.({ block: "center" });
+    if (line) centerInList(line);
     if (!p.active) return;
     const el = head ? box.current?.querySelector<HTMLElement>(`[data-focus="gs-day-${day}"]`) : line;
     el?.focus();

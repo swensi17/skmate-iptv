@@ -1045,7 +1045,7 @@ export function PlayerView(p: Props) {
         {(out) => (
           <PlayerPanel
             kind={panel ?? "channels"} archive={panelArchive} closing={out} columns={settings.threeColumns}
-            channels={channels} catalog={catalog} playing={channel} recents={p.recents} favorites={p.favorites}
+            channels={channels} catalog={catalog} playing={channel} recents={p.recents} favorites={p.favorites} onFav={p.onFav}
             preview={settings.preview} loading={state === "loading"}
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
             onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels }; p.onPick(c, list); }}
