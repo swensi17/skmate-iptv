@@ -200,12 +200,13 @@ export function GuideSide(p: {
                 <button key={l.p.start} tabIndex={-1} data-focus={`gs-${i}`}
                   class={`st-row gs-line${live ? " gs-onair" : ""}${gone ? " gs-gone" : ""}${i === 0 ? " st-row-first" : ""}`}
                   onFocus={() => { if (at !== i) { setAt(i); setOnHead(false); } }} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) play(l); }}>
-                  <span class="gs-at">{clock(l.p.start)}{live ? <LiveTag small /> : null}</span>
+                  <span class="gs-at">{clock(l.p.start)}</span>
                   <span class="gs-main">
                     <Marquee class="gs-t" text={l.p.title} on={p.active && !onHead && i === at} />
                     {live ? <span class="gs-left">{timeLeftText(l.p.stop, now)}</span> : null}
                     {live ? <span class="gs-bar"><i style={{ width: `${(done * 100).toFixed(1)}%` }} /></span> : null}
                   </span>
+                  {live ? <LiveTag small /> : null}
                   {l.archive ? <span class="gs-arch"><Icon name="rewind" size={18} /></span> : null}
                 </button>
               </>
