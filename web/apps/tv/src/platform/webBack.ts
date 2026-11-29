@@ -9,7 +9,7 @@ import { backKey, capacitorApp } from "./android";
 
 const MARK = "skmateBack";
 /** What Back still has to close. */
-const OPEN = "[data-modal], .st-sheet:not(.out), .player:not(.closing)";
+const OPEN = "[data-modal], .st-sheet:not(.out), .player:not(.closing), .home-cats.open";
 
 export function installWebBack(w: Window = window, platform = detectPlatform()): () => void {
   const doc = w.document;
