@@ -71,6 +71,13 @@
 /* The rows area and the editor drawn over it (SettingsSidePage: the choices open in the same sheet, under the title). */
 .set-body-wrap { position: relative; flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column; }
 .set-body-wrap > .st-sheet-body { position: relative; flex: 1 1 0%; }
+/* Under the rows, as iOS settings: the focused row's whole name and description, never cut (a row shows one line of each).
+   Always the same height, so the rows above never jump while the focus moves. */
+.set-foot { flex: none; height: 136px; padding: 16px 30px 12px; box-sizing: border-box; overflow: hidden; border-top: 1px solid rgba(var(--st-ink-rgb), 0.10); }
+.set-foot-title { font-size: 21px; font-weight: 700; line-height: 1.25; color: var(--st-text);
+  display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+.set-foot-line { margin-top: 4px; font-size: 19px; font-weight: 500; line-height: 1.3; color: var(--st-muted);
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .st-sheet-body.flush { padding: 8px 0 24px; }
 .set-slot { position: absolute; left: 0; top: 0; right: 0; bottom: 0; pointer-events: none; }
 .set-slot:empty { display: none; }

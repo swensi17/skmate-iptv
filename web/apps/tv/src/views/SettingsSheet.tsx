@@ -223,10 +223,15 @@ export function SettingsSheet(p: Props) {
   }, [sub]);
 
   /** Keep one row of room ahead of the focused row (LiveStage.kt edgeScrollSpec). */
+  // The focused row's whole name and description, under the rows (iOS settings' footer): a row keeps one line each.
+  const [foot, setFoot] = useState<{ title: string; line: string } | null>(null);
   const onFocusIn = (e: FocusEvent) => {
     const box = body.current;
     const el = e.target as HTMLElement;
     if (!box || !box.contains(el)) return;
+    const text = (sel: string) => (el.querySelector(sel)?.textContent ?? "").trim();
+    const line = text(".st-setting-value") || text(".srow-hint") || text(".set-card-body");
+    setFoot(line ? { title: text(".st-setting-title") || text(".srow-title") || text(".set-card-title"), line } : null);
     if (el.dataset.focus) lastFocus.current = el.dataset.focus;
     let top = 0;
     for (let n: HTMLElement | null = el; n && n !== box; n = n.offsetParent as HTMLElement | null) top += n.offsetTop;
@@ -352,6 +357,11 @@ export function SettingsSheet(p: Props) {
             <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
               {page ? pageBody(page) : list}
             </div>
+            {!compact && page && page !== "help" && page !== "about" ? (
+              <div class="set-foot" aria-hidden="true">
+                {foot ? <><div class="set-foot-title">{foot.title}</div><div class="set-foot-line">{foot.line}</div></> : null}
+              </div>
+            ) : null}
             <div class="set-slot" ref={setSlot as never} />
             {editorRow?.editor ? <EditorLayer title={editorRow.title}>{editorRow.editor()}</EditorLayer> : null}
           </div>
