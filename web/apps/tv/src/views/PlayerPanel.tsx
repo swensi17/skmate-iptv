@@ -1,6 +1,7 @@
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { groupsOf, type Channel } from "@skmate/core";
+import { arrangeCategories, loadCategories } from "../state/categories";
 import type { Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, VirtualList, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
@@ -131,7 +132,8 @@ export function PlayerPanel(p: {
       ...(p.recents.length > 0 ? [{ key: "~recent", label: t("groupRecent"), count: p.recents.length, channels: p.recents }] : []),
       ...(archive.length > 0 ? [{ key: "~archive", label: t("groupArchive"), count: archive.length, channels: archive }] : []),
       { key: "~all", label: t("allChannels"), count: p.catalog.length, channels: p.catalog },
-      ...groupsOf(p.catalog).map((g) => ({ key: g.name, label: capitalize(g.name) || "—", count: g.channels.length, channels: g.channels })),
+      // The viewer's own order and hidden categories, as on the channels screen.
+      ...arrangeCategories(groupsOf(p.catalog), loadCategories()).map((g) => ({ key: g.name, label: capitalize(g.name) || "—", count: g.channels.length, channels: g.channels })),
     ];
   }, [p.catalog, p.favorites, p.recents]);
   // The category the playing list is: the one picked here last, else the playing channel's own group, else all.

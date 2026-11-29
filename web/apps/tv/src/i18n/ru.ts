@@ -1496,7 +1496,7 @@ export const ru = {
   kp_restore_nothing: "Категория уже в исходном состоянии плейлиста",
   kp_restore_order: "Ваш порядок будет сброшен",
   kp_restore_hidden: "Снова показаны {n} скрытых элементов",
-  kp_move_instructions: "▲/▼ выбор · OK взять или положить · В конце «Сохранить»",
+  kp_move_instructions: "▲/▼ выбор · OK взять или положить · ◀▶ к «Сохранить» · «Назад» тоже сохраняет",
   kp_avatar_picker_title: "Выберите аватар",
   gsDays: "Дни",
   gsToday: "Сегодня",

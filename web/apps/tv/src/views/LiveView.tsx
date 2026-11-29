@@ -414,7 +414,7 @@ export function LiveView(p: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!isBack(e)) return;
-      if (catLayer) { e.stopPropagation(); e.preventDefault(); if (catLayer.kind === "restore") setCatLayer({ kind: "menu", name: catLayer.name }); else closeCatLayer(); return; }
+      if (catLayer) { e.stopPropagation(); e.preventDefault(); const save = catLayer.kind === "move" ? document.querySelector<HTMLElement>('[data-focus="mv-save"]') : null; if (save) save.click(); else if (catLayer.kind === "restore") setCatLayer({ kind: "menu", name: catLayer.name }); else closeCatLayer(); return; }
       if (document.querySelector(".st-popup-layer[data-modal]")) return; // the text entry's own Back
       if (menu !== null) { e.stopPropagation(); e.preventDefault(); closeMenu(); return; }
       // The column beside the list closes on Back wherever the remote is (LiveGuideSide BackHandler); in it, it answers itself.

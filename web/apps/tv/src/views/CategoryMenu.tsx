@@ -43,7 +43,7 @@ export function RestoreConfirm(p: { name: string; state: CategoryState; closing:
 
 /**
  * Reordering (MoveOrderOverlay.kt): the row carried starts as the long-pressed one; Up / Down carry it (OK puts it down
- * or picks it up again; a row that is not carried is only walked to), Save keeps the order, Cancel / Back drops it.
+ * or picks it up again; a row that is not carried is only walked to), Save and Back keep the order, Cancel drops it.
  */
 export function MoveOrder(p: { title: string; names: readonly string[]; start: number; closing: boolean; onSave: (order: string[]) => void; onCancel: () => void }) {
   const [list, setList] = useState<string[]>(() => p.names.slice());
@@ -65,6 +65,8 @@ export function MoveOrder(p: { title: string; names: readonly string[]; start: n
   const onKeyDown = (e: KeyboardEvent) => {
     const inList = !!(document.activeElement as HTMLElement | null)?.dataset.focus?.startsWith("mv-");
     if (!inList) return;
+    // ◀ ▶: straight to "Save" — it must not take walking to the end of a long list.
+    if (e.key === "ArrowLeft" || e.keyCode === 37 || e.key === "ArrowRight" || e.keyCode === 39) { e.preventDefault(); e.stopPropagation(); setPicked(null); focusFirst(root.current ?? document, "mv-save"); return; }
     const dir = e.key === "ArrowUp" || e.keyCode === 38 ? -1 : e.key === "ArrowDown" || e.keyCode === 40 ? 1 : 0;
     if (dir === 0) return;
     e.preventDefault(); e.stopPropagation();
