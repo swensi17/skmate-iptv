@@ -28,7 +28,7 @@ const TOPICS: Topic[] = [
   { label: "sa_help_section_guide", items: [{ icon: "EPG", n: 6 }] },
   {
     label: "sa_help_section_settings",
-    items: [{ icon: "LANGUAGE", n: 31 }, { icon: "PALETTE", n: 32 }, { icon: "PERSON", n: 33 }, { icon: "HOME", n: 34 }, { icon: "SPARKLE", n: 35 }, { icon: "SEND", n: 36 }],
+    items: [{ icon: "LANGUAGE", n: 31 }, { icon: "PALETTE", n: 32 }, { icon: "PERSON", n: 33 }, { icon: "HOME", n: 34 }, { icon: "LAYERS", n: 35 }, { icon: "SEND", n: 36 }],
   },
   { label: "sa_help_section_trouble", items: [{ icon: "DOWNLOADS", n: 7 }, { icon: "PLAY", n: 8 }, { icon: "WARNING", n: 9 }, { icon: "BACKUP", n: 14 }] },
 ];

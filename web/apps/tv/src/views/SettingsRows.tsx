@@ -1,3 +1,4 @@
+import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { focusFirst, Stepper, Toggle } from "@skmate/ui";
@@ -210,7 +211,12 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     key: "accent", icon: "PALETTE", title: t("sa_settings_accent"), line: t("sa_settings_line_accent"),
     end: <span class="set-swatch-end"><i class="set-swatch" style={{ background: accentNow }} /><span class="set-hex" style={{ color: accentNow }}>{accentNow.toUpperCase()}</span></span>,
     step: (d) => set({ accent: cyc(ACCENT_ORDER, s.accent, d), accentHex: "" }),
-    editor: choice(ACCENT_ORDER.map((a) => ({ value: a, label: t(ACCENT_NAMES[a]) })), s.accentHex ? (null as unknown as Settings["accent"]) : s.accent, (v) => set({ accent: v, accentHex: "" })),
+    editor: () => (
+      <ColorWindow title={t("sa_settings_accent")} value={s.accentHex || s.accent}
+        own={ACCENT_ORDER.map((a) => ({ value: a, label: t(ACCENT_NAMES[a]), hex: ACCENTS[a][dark ? "dark" : "light"] }))}
+        onApply={(v) => { if (v.charAt(0) === "#") set({ accentHex: v }); else set({ accent: v as Settings["accent"], accentHex: "" }); close(); }}
+        onClose={close} />
+    ),
   });
   add({
     key: "focus_highlight", icon: "FOCUS_HIGHLIGHT", title: t("sa_settings_focus_highlight"), line: t("sa_settings_focus_highlight_description"),
@@ -218,13 +224,19 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     // The colour popup's presets and the four widths (SettingsScreen.kt FocusHighlightPopup). On the TV-box look the
     // colour reaches the ring styles only; Android reads the width nowhere but in the popup's sample.
     editor: () => (
-      <SwitchListish items={[
-        ...FOCUS_PRESETS.map((f) => ({ label: t(f.key as Key), swatch: f.hex || accentNow, on: s.focusColor.toUpperCase() === f.hex, ok: () => set({ focusColor: f.hex }) })),
-        { label: t("sa_settings_focus_thickness"), value: t(FOCUS_WIDTHS[s.focusWidth] ?? FOCUS_WIDTHS[1]!), ok: () => set({ focusWidth: ((s.focusWidth + 1) % 4) as Settings["focusWidth"] }) },
-      ]} />
+      <ColorWindow title={t("sa_settings_focus_highlight")} value={s.focusColor ? s.focusColor.toUpperCase() : "accent"}
+        own={FOCUS_PRESETS.map((f) => ({ value: f.hex ? f.hex.toUpperCase() : "accent", label: t(f.key as Key), hex: f.hex || accentNow }))}
+        onApply={(v) => { set({ focusColor: v === "accent" ? "" : v }); close(); }}
+        onClose={close} />
     ),
   });
-  add({ key: "tab_GLASS_EFFECT", icon: "SPARKLE", title: t("sa_settings_glass_bg_title"), line: `Stage · ${pct(s.glassOpacity)}` });
+  // The highlight's thickness, apart from its colour (the colour window has the colours only).
+  add({
+    key: "focus_width", icon: "FOCUS_HIGHLIGHT", title: t("sa_settings_focus_thickness"), line: t(FOCUS_WIDTHS[s.focusWidth] ?? FOCUS_WIDTHS[1]!),
+    end: <Stepper value={t(FOCUS_WIDTHS[s.focusWidth] ?? FOCUS_WIDTHS[1]!)} onStep={(d) => set({ focusWidth: (((s.focusWidth + d) % 4 + 4) % 4) as Settings["focusWidth"] })} />,
+    step: (d) => set({ focusWidth: (((s.focusWidth + d) % 4 + 4) % 4) as Settings["focusWidth"] }),
+  });
+  add({ key: "tab_GLASS_EFFECT", icon: "LAYERS", title: t("sa_settings_glass_bg_title"), line: `Stage · ${pct(s.glassOpacity)}` });
   // Logo size right in the list too: ◀ ▶ on the row, the channel list behind shows it at once.
   add({
     key: "logo_size", icon: "ZOOM", title: t("setLogoSize"), line: t("setLogoSizeHint"),
@@ -241,7 +253,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   });
   add({ key: "fonts", icon: "TEXT_SIZE", title: t("sa_settings_title_fonts"), line: `${fontName(s.fontFamily)} · ${pct(s.fontSize)}` });
   add({
-    key: "popup_size", icon: "ZOOM", title: t("sa_settings_popup_size"), line: t("sa_settings_line_popup_size"), end: <Stepper value={pct(s.popupSize)} onStep={(d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) })} />,
+    key: "popup_size", icon: "PIP", title: t("sa_settings_popup_size"), line: t("sa_settings_line_popup_size"), end: <Stepper value={pct(s.popupSize)} onStep={(d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) })} />,
     step: (d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) }),
     editor: () => <BigStepper value={pct(s.popupSize)} onDone={close} onStep={(d) => set({ popupSize: Math.max(50, Math.min(120, s.popupSize + d * 5)) })} />,
   });
@@ -578,7 +590,7 @@ function TickIcon() {
 export const GROUP_ITEMS: Record<string, Item[]> = {
   sources: [{ h: "sa_settings_sources_title", first: true }, "tab_SOURCES", "tab_EPG",
     { h: "sa_settings_part_guide_catchup" }, "epg_offset", "reminders", "reminder_lead", "guide_days", "catchup", "catchup_sources"],
-  appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "tab_GLASS_EFFECT",
+  appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_extras" }, "animations", "motion_speed", "motion_auto", "tab_WEATHER"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",

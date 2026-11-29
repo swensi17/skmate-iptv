@@ -251,21 +251,38 @@ export function accentColor(s: Pick<Settings, "accent" | "accentHex">, dark: boo
 
 const COLUMNS_RESET_KEY = "skmate.columns272";
 
+/**
+ * Opened from Media Station X (its menu links to skmate.uz/?msx=1): no picture starts by itself in the preview there,
+ * only a channel the viewer picks plays (MSX has its own player around ours). Remembered for the next starts.
+ */
+export function inMsx(): boolean {
+  try {
+    if (typeof location !== "undefined" && /[?&]msx(=|&|$)/.test(location.search)) { localStorage.setItem("skmate.msx", "1"); return true; }
+    return localStorage.getItem("skmate.msx") === "1";
+  } catch { return false; }
+}
+
 export function load(): Settings {
+  const base = inMsx() ? { ...DEFAULTS, preview: false } : DEFAULTS;
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) return DEFAULTS;
-    const stored = JSON.parse(raw) as Partial<Settings>;
+    const stored = raw ? (JSON.parse(raw) as Partial<Settings>) : null;
     // Android 2.7.2 turned the three columns off by default. The whole settings object was saved with the old default (on),
     // so a stored "on" cannot be told from a choice: once, it is put back to the new default; the choice made after this holds.
-    if (localStorage.getItem(COLUMNS_RESET_KEY) === null) {
+    if (stored && localStorage.getItem(COLUMNS_RESET_KEY) === null) {
       try { localStorage.setItem(COLUMNS_RESET_KEY, "1"); } catch { /* no storage */ }
       stored.threeColumns = DEFAULTS.threeColumns;
       save({ ...DEFAULTS, ...stored });
     }
-    return { ...DEFAULTS, ...stored };
+    const got: Settings = stored ? { ...base, ...stored } : base;
+    // MSX: the preview that played by itself goes off once, also where it was saved on; the viewer may turn it on.
+    if (base !== DEFAULTS && localStorage.getItem("skmate.msx.preview") !== "1") {
+      localStorage.setItem("skmate.msx.preview", "1");
+      return { ...got, preview: false };
+    }
+    return got;
   } catch {
-    return DEFAULTS; // storage can be unavailable or hold something else: start from the defaults
+    return base; // storage can be unavailable or hold something else: start from the defaults
   }
 }
 

@@ -54,6 +54,8 @@ export function GuideSide(p: {
   art: ArtSettings;
   /** Back: the column goes away. */
   onClose: () => void;
+  /** ▶ from the days: into the programme card beside (Android 2.7.2); absent: ▶ stays. */
+  onRight?: () => void;
   /** ◀ from the programmes: focus back to the channels, the column staying (2.6.7). */
   onLeave: () => void;
   /** The column has the focus; when it follows the list it must not take it. */
@@ -150,7 +152,7 @@ export function GuideSide(p: {
       if (k === "ArrowUp") { stop(); if (day > firstDay) go(-1); return; }
       if (k === "ArrowDown") { stop(); if (day < lastDay) go(1); return; }
       if (k === "ArrowLeft" || k === "Enter") { stop(); if (lines.length > 0) setOnHead(false); else p.onLeave(); return; }
-      if (k === "ArrowRight") stop();
+      if (k === "ArrowRight") { stop(); p.onRight?.(); }
       return;
     }
     if (k === "ArrowUp") { stop(); moved.current = true; if (at > 0) setAt(at - 1); return; } // the ends are walls

@@ -10,7 +10,7 @@ import { usePlayback } from "../state/usePlayback";
 import { GuideContext } from "../state/GuideContext";
 import { clock } from "../time";
 import { timeLeftText } from "./Left";
-import { Ratings, splitRatings } from "./ProgrammeArt";
+import { ProgDetails, Ratings, splitRatings } from "./ProgrammeArt";
 import { ChannelLogo } from "./ChannelLogo";
 import { StageIcon } from "./GroupIcon";
 import { detectPlatform } from "../platform";
@@ -49,6 +49,8 @@ export function PreviewPane(p: {
   onGuide?: () => void;
   /** The programme the remote is on in the programme column: shown in place of what is on now. */
   prog?: Programme | null;
+  /** ◀ from the card: back to the programme (or the list). */
+  onCardLeave?: () => void;
 }) {
   const { channel, away, settings } = p;
   const { data, now } = useContext(GuideContext);
@@ -145,7 +147,7 @@ export function PreviewPane(p: {
           <>
             <div class="hp-title"><Title text={pick.title} /></div>
             <div class="hp-details">{t("homeTimeRange", { a: clock(pick.start), b: clock(pick.stop) })}</div>
-            {pickDesc ? <RatedText class="hp-desc" text={pickDesc} /> : null}
+            {pickDesc ? <div class="hp-desc"><ProgDetails prefix="hp" text={pickDesc} onLeave={p.onCardLeave} /></div> : null}
           </>
         ) : null}
         {!pick && channel && !nn?.now ? (textWait ? <TextSkeleton /> : <NoGuide />) : null}
@@ -159,7 +161,7 @@ export function PreviewPane(p: {
             </div>
             {/* The archive by day lives behind ▶: a channel that has one says so, or nobody finds it (2.6.2). */}
             {(channel?.catchupDays ?? 0) > 0 ? <div class="hp-hint">{t("homeArchiveDays")}</div> : null}
-            {nn.now.desc ? <RatedText class="hp-desc" text={nn.now.desc} /> : null}
+            {nn.now.desc ? <div class="hp-desc"><ProgDetails prefix="hp" text={nn.now.desc} onLeave={p.onCardLeave} /></div> : null}
           </>
         ) : null}
         {channel && upcoming.length > 0 ? (

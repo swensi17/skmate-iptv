@@ -78,6 +78,8 @@ const PICKS: Array<{ id: Pick; label: Parameters<typeof t>[0]; words: string[] }
   { id: "kids", label: "homePickKids", words: ["мульт", "детск", "cartoon", "kids"] },
 ];
 const PICK_LIMIT = 40;
+/** "On now" in the More menu, an icon each as on Android: sport, films, the TV for news, play for children. */
+const PICK_ICON: Record<Pick, "SPORTS" | "MOVIES" | "LIVE_TV" | "PLAY"> = { sport: "SPORTS", movies: "MOVIES", news: "LIVE_TV", kids: "PLAY" };
 
 interface GroupItem { key: string; label: string; count: number }
 
@@ -241,7 +243,7 @@ export function LiveView(p: Props) {
   const [lineProg, setLineProg] = useState<Programme | null>(null);
   // The list stays shrunk only while the focus is in the programme column (its days included).
   // Focus gone from the programme: with three columns it stays beside; without, the list it covers comes back.
-  useFocusInside(guideActive, ".gs", () => { setGuideActive(false); if (!colsRef.current) setGuideCh(null); });
+  useFocusInside(guideActive, ".gs, .hp-pane", () => { setGuideActive(false); if (!colsRef.current) setGuideCh(null); });
   const guideFollow = useRef<ReturnType<typeof setTimeout>>();
   // Off: the column is closed (Back, ◀ on the list, its close button, a channel opened from it).
   const closeGuide = () => {
@@ -338,6 +340,12 @@ export function LiveView(p: Props) {
     const first = document.querySelector<HTMLElement>(".home-rows [data-focus]");
     if (first) { first.focus(); return true; }
     return false;
+  };
+  /** ◀ from the card or the schedule under it: back to the programme's days when it is open, else to the list. */
+  const cardLeave = () => {
+    const day = document.querySelector<HTMLElement>(".home .gs-day.on");
+    if (day && guideCh) { day.focus(); return; }
+    focusCurrentRow();
   };
   const focusSelectedCategory = () => {
     const box = document.querySelector(".home-cats");
@@ -484,6 +492,8 @@ export function LiveView(p: Props) {
     if (!cols && !compact && isBack(e) && guideCh) { stop(e); closeGuide(); return; }
     if (key(e, "ArrowRight", 39)) {
       stop(e);
+      // No programme for this channel: ▶ goes straight to the card beside, not into an empty column (Android 2.7.2).
+      if (focusedRef.current && !catsOpen && guide.data.of(focusedRef.current.id).length === 0) { focusFirst(document, "hp-0"); return; }
       if (focusedRef.current && !catsOpen) { clearTimeout(guideFollow.current); setGuideCh(focusedRef.current); setGuideActive(true); }
       return;
     }
@@ -640,19 +650,25 @@ export function LiveView(p: Props) {
           </div>
         </div>
         {/* Three columns (#760): channels, the programme of the one under the cursor, the picture. Hidden while the
-            categories are open, so the sheet never covers it halfway. "Back" in it goes back to the channels.
-            Compact: the column opens only on a tap (a finger has no ▶ key) and is closed with its own button. */}
-        {(cols ? (guideCh ?? preview) : guideCh) && !catsOpen ? (
-          <GuideSide channel={(guideCh ?? preview) as Channel} art={artSettings} onClose={cols ? leaveGuide : closeGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg}
-            onWatch={(c) => { setGuideActive(false); if (!cols) setGuideCh(null); clearTimeout(timer.current); p.onOpen(c, shown); }}
-            onArchive={(c, prog) => { setGuideActive(false); if (!cols) setGuideCh(null); p.onArchive?.(c, prog, shown); }}
+            categories are open, so the sheet never covers it halfway. "Back" in it goes back to the channels. */}
+        {!cols && guideCh ? (
+          <GuideSide channel={guideCh} art={artSettings} onClose={closeGuide} onLeave={closeGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
+            onWatch={(c) => { closeGuide(); clearTimeout(timer.current); p.onOpen(c, shown); }}
+            onArchive={(c, prog) => { closeGuide(); p.onArchive?.(c, prog, shown); }}
+            onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
+        ) : null}
+        {cols && (guideCh ?? preview) && !catsOpen ? (
+          <GuideSide channel={(guideCh ?? preview) as Channel} art={artSettings} onClose={leaveGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
+            onWatch={(c) => { setGuideActive(false); clearTimeout(timer.current); p.onOpen(c, shown); }}
+            onArchive={(c, prog) => { setGuideActive(false); p.onArchive?.(c, prog, shown); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
         {sidePane ? (
           <PreviewPane channel={p.paused ? null : preview} away={away} settings={p.settings}
             number={preview ? numbers.get(preview.id) : undefined}
-            onBack={() => focusCurrentRow()}
-            onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={cols && guideActive ? lineProg : null}
+            onBack={cardLeave}
+            onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null}
+            onCardLeave={cardLeave}
             onGuide={compact && preview ? () => { setGuideCh(preview); setGuideActive(true); } : undefined} />
         ) : null}
       </div>
@@ -739,7 +755,7 @@ export function LiveView(p: Props) {
         {(out) => (
           <Menu title={t("homeMoreTitle")} width={760} onClose={closeMenu} closing={out} className="home-menu">
             {PICKS.map((x) => (
-              <MenuItem key={x.id} id={`pick-${x.id}`} lead={<LiveDot />} text={t("homePickNow", { what: t(x.label) })}
+              <MenuItem key={x.id} id={`pick-${x.id}`} lead={<SIcon name={PICK_ICON[x.id]} size={28} />} text={t("homePickNow", { what: t(x.label) })}
                 onClick={() => setMenu(x.id)} />
             ))}
             {p.adultLocked !== null && p.adultLocked !== undefined ? (

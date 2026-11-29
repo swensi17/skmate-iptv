@@ -1,3 +1,4 @@
+import type { ComponentChildren } from "preact";
 import { t } from "../i18n";
 import { useEffect, useState } from "preact/hooks";
 import { largePosterUrl, type ProgrammeArt } from "../state/tmdb";
@@ -98,6 +99,81 @@ export function Ratings({ list }: { list: readonly Rating[] }) {
     <div class="ratings">
       <b>{t("ratingsLabel")}:</b>
       {list.map((r) => <span key={r.name} class="rating">{r.name} <span class={`rv ${ratingTone(r.value)}`}>{num(r.value)}</span></span>)}
+    </div>
+  );
+}
+
+/** A credit of a description: its label as shown and what follows it. */
+export interface Credit { label: string; text: string }
+
+/** "Реж.: X. В ролях: A, B" as the guides write them; short ones (genre, country, year) end at the sentence. */
+const CREDIT = /(^|[\s.,;])(Реж\.|Режисс[её]р[ыа]?|Продюсер[ыа]?|Сценари[йи]|В ролях|Композитор|Оператор|Ведущи[йе]|Жанр|Страна|Год)\s*:\s*/g;
+const CREDIT_NAME: Record<string, string> = {
+  "реж.": "Режиссёр", "режиссер": "Режиссёр", "режиссёр": "Режиссёр", "режиссеры": "Режиссёры", "режиссёры": "Режиссёры",
+  "продюсер": "Продюсер", "продюсеры": "Продюсеры", "продюсера": "Продюсер", "сценарий": "Сценарий", "сценарии": "Сценарий",
+  "в ролях": "В ролях", "композитор": "Композитор", "оператор": "Оператор", "ведущий": "Ведущий", "ведущие": "Ведущие",
+  "жанр": "Жанр", "страна": "Страна", "год": "Год",
+};
+const SHORT = new Set(["Жанр", "Страна", "Год"]);
+const CREDIT_ORDER = ["Жанр", "Страна", "Год", "Режиссёр", "Режиссёры", "Продюсер", "Продюсеры", "Сценарий", "В ролях", "Композитор", "Оператор", "Ведущий", "Ведущие"];
+
+/** A description split into its story and its credits (each a stop of the programme card, Android 2.7.2). */
+export function splitCredits(text: string): { story: string; credits: Credit[] } {
+  const marks: Array<{ at: number; from: number; label: string }> = [];
+  CREDIT.lastIndex = 0;
+  for (let m = CREDIT.exec(text); m; m = CREDIT.exec(text)) {
+    const at = m.index + (m[1] as string).length;
+    marks.push({ at, from: m.index + m[0].length, label: CREDIT_NAME[(m[2] as string).toLowerCase()] ?? (m[2] as string) });
+  }
+  if (marks.length === 0) return { story: text.trim(), credits: [] };
+  const credits: Credit[] = [];
+  let story = text.slice(0, marks[0]!.at);
+  marks.forEach((mk, i) => {
+    const end = i + 1 < marks.length ? marks[i + 1]!.at : text.length;
+    let body = text.slice(mk.from, end);
+    if (SHORT.has(mk.label)) {
+      // "Жанр: триллер. Страна: Россия. Отец с сыном…": the short credit ends at its sentence, the story goes on.
+      const dot = body.search(/\.\s/);
+      if (dot >= 0) { story += " " + body.slice(dot + 1); body = body.slice(0, dot); }
+    }
+    body = body.trim().replace(/[\s.,;]+$/, "");
+    if (body) credits.push({ label: mk.label, text: body });
+  });
+  credits.sort((a, b) => CREDIT_ORDER.indexOf(a.label) - CREDIT_ORDER.indexOf(b.label));
+  return { story: story.replace(/\s{2,}/g, " ").trim(), credits };
+}
+
+/**
+ * The programme card's details, one for the channels screen and the player (Android 2.7.2): the story with the poster
+ * beside it, one stop; then the ratings and each credit, a stop each with a soft plate. ◀ leaves to the programme,
+ * OK on the first stop opens the poster. The focused stop scrolls into view.
+ */
+export function ProgDetails(p: { text: string; posterUrl?: string | null; prefix: string; onLeave?: () => void; onPoster?: () => void; width?: number }) {
+  const { rest, ratings } = splitRatings(p.text);
+  const { story, credits } = splitCredits(rest);
+  const onKey = (first: boolean) => (e: KeyboardEvent) => {
+    if (e.key === "ArrowLeft" || e.keyCode === 37) { e.preventDefault(); e.stopPropagation(); p.onLeave?.(); return; }
+    if (first && (e.key === "Enter" || e.keyCode === 13) && p.onPoster) { e.preventDefault(); e.stopPropagation(); p.onPoster(); }
+  };
+  const reveal = (e: FocusEvent) => { (e.currentTarget as HTMLElement).scrollIntoView?.({ block: "nearest" }); };
+  const lang = (typeof document !== "undefined" && document.documentElement.lang) || "ru";
+  let n = 0;
+  const stop = (body: ComponentChildren, cls: string) => {
+    const i = n++;
+    return (
+      <button key={i} type="button" tabIndex={-1} class={`st-focusable card-stop ${cls}`} data-focus={`${p.prefix}-${i}`}
+        onKeyDown={onKey(i === 0) as unknown as (e: Event) => void} onFocus={reveal as unknown as (e: Event) => void}>{body}</button>
+    );
+  };
+  return (
+    <div class="card-stops" lang={lang}>
+      {story || p.posterUrl ? stop(
+        <div class="around">
+          {p.posterUrl ? <div class="around-poster" style={{ width: `${p.width ?? 120}px` }}><ProgrammePoster url={p.posterUrl} width={p.width ?? 120} /></div> : null}
+          {story}
+        </div>, "card-story") : null}
+      {ratings.length > 0 ? stop(<Ratings list={ratings} />, "card-line") : null}
+      {credits.map((c) => stop(<div class="credit"><b>{c.label}:</b> {c.text}</div>, "card-line"))}
     </div>
   );
 }

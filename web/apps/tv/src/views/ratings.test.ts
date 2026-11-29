@@ -18,3 +18,18 @@ describe("ratings out of a description", () => {
     expect([ratingTone(8), ratingTone(5.7), ratingTone(4.1)]).toEqual(["good", "mid", "bad"]);
   });
 });
+
+import { splitCredits } from "./ProgrammeArt";
+describe("credits out of a description", () => {
+  it("splits the story from the director, the cast and the short facts", () => {
+    const r = splitCredits("Жанр: триллер. Страна: Россия. Отец с сыном отправляются в поход. Реж.: Анарио Мамедов. В ролях: Екатерина Волкова, Дмитрий Миллер");
+    expect(r.story).toBe("Отец с сыном отправляются в поход.");
+    expect(r.credits).toEqual([
+      { label: "Жанр", text: "триллер" }, { label: "Страна", text: "Россия" },
+      { label: "Режиссёр", text: "Анарио Мамедов" }, { label: "В ролях", text: "Екатерина Волкова, Дмитрий Миллер" },
+    ]);
+  });
+  it("leaves a plain story alone", () => {
+    expect(splitCredits("Новости дня.")).toEqual({ story: "Новости дня.", credits: [] });
+  });
+});

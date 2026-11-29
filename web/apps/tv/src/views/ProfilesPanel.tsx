@@ -57,7 +57,7 @@ export function ProfilesPanel(p: Props) {
             onHold={p.book.profiles.length > 1 ? () => p.onAskDelete(x.id) : undefined} />
         );
       })}
-      <SRow id="pf-add" icon="SPARKLE" title={t("sa_settings_profile_add")} line={t("sa_settings_profile_add_line")} onOk={() => setAdding(true)} />
+      <SRow id="pf-add" icon="ADD" title={t("sa_settings_profile_add")} line={t("sa_settings_profile_add_line")} onOk={() => setAdding(true)} />
       {/* ProfileSettingsRows.kt adultLockRow (Android 2.5.2): on by default; switching it off asks the PIN, the profile's own or 0000. */}
       <SRow id="pf-adult" icon="EYE_OFF" title={t("sa_settings_adult_lock")} line={t("sa_settings_adult_lock_line")} end={<Toggle on={p.adultLock} />}
         onOk={p.onToggleAdultLock} />

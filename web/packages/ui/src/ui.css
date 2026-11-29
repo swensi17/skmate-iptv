@@ -538,3 +538,17 @@ html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
    (videoPlane.ts cuts --video-hole); the page colour sits on a layer behind, so translucent panels never show the plane. */
 html.video-on, html.video-on body, html.video-on #root, html.video-on #app, html.video-on .player, html.video-on .pv-video { background: transparent !important; }
 html.video-on::before { content: ""; position: fixed; left: 0; top: 0; right: 0; bottom: 0; z-index: -1; pointer-events: none; background: var(--page); clip-path: var(--video-hole, none); }
+/* The programme card's stops (ProgDetails): a soft plate on the one the remote is on, never a hard white one. */
+.card-stops { display: block; }
+button.card-stop { display: block; width: 100%; margin: 0 0 4px; padding: 8px 12px; box-sizing: border-box; border: 0; border-radius: 12px; background: none;
+  color: inherit; font: inherit; text-align: left; outline: none; }
+button.card-stop:focus { background: rgba(255, 255, 255, .10); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .18); }
+:root[data-theme="light"] button.card-stop:focus { background: rgba(18, 18, 18, .06); box-shadow: inset 0 0 0 2px rgba(18, 18, 18, .14); }
+.card-stop .ratings { margin-top: 0; }
+.credit { font-size: 18px; line-height: 1.45; color: var(--st-muted); }
+.credit > b { color: var(--st-text); font-weight: 700; }
+/* Android 2.7.2: the menu card has no bottom padding and clips to its rounding; the last item's highlight runs to the
+   bottom and follows the rounded corners, no strip of the card under it. */
+.st-menu { padding-bottom: 0; overflow: hidden; }
+.st-menu-list > .st-menu-item:last-child, .st-menu > .st-menu-item:last-child { border-radius: 0 0 var(--st-r-menu) var(--st-r-menu); }
+.st-menu-list > .st-menu-item:last-child::after, .st-menu > .st-menu-item:last-child::after { display: none; }
