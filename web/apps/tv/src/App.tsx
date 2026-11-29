@@ -8,6 +8,8 @@ import skLogo from "./assets/skmate-sk.png";
 import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, toggle } from "./state/favorites";
 import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "./state/settings";
 import { GuideContext } from "./state/GuideContext";
+import { EditsContext, type EditsApi } from "./state/EditsContext";
+import { applyEdits, editGuide, editKey, loadEdits, patchEdit, saveEdits, type ChannelEdits } from "./state/channelEdits";
 import { loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
@@ -180,7 +182,6 @@ export function App() {
   const guide = useGuide(pl.loaded ? pl.channels : NO_CHANNELS, pl.active, pl.headerGuides, settings);
   // The playlist was read again and changed (or "Update now"): the guide follows it (#668).
   useEffect(() => { if (pl.renewed > 0) void guide.sync(); }, [pl.renewed]);
-  const guideValue = useMemo(() => ({ data: guide.data, now: guide.now }), [guide.data, guide.now]);
   applyLanguage(settings.language); // before anything is drawn: the whole screen speaks one language
   // Another language chosen: its table is fetched, then the screen is drawn again in it.
   const [, setLangReady] = useState(0);
@@ -349,7 +350,16 @@ export function App() {
   };
   // A kids profile, or any while the adult lock is closed, sees no adult category anywhere: one filter here, every screen
   // gets the same list. Films and series are not channels: they leave Live TV for their own sections, as on Android.
-  const channels = useMemo(() => visibleTo(pl.channels.filter((c) => !c.media), hideAdult) as Channel[], [pl.channels, hideAdult]);
+  const allChannels = useMemo(() => visibleTo(pl.channels.filter((c) => !c.media), hideAdult) as Channel[], [pl.channels, hideAdult]);
+  // The channel menu's own changes (Android: rename, own logo, hide, guide of another channel, guide shift).
+  const [edits, setEdits] = useState<ChannelEdits>(loadEdits);
+  const edited = useMemo(() => applyEdits(allChannels, edits), [allChannels, edits]);
+  const channels = edited.shown;
+  const editsApi = useMemo<EditsApi>(() => ({
+    edits, hidden: edited.hidden, all: allChannels,
+    edit: (c, patch) => setEdits((cur) => { const next = patchEdit(cur, editKey(c), patch); saveEdits(next); return next; }),
+  }), [edits, edited.hidden, allChannels]);
+  const guideValue = useMemo(() => ({ data: editGuide(guide.data, allChannels, edits), now: guide.now }), [guide.data, guide.now, allChannels, edits]);
   const vod = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, pl.channels, hideAdult) : null), [pl.active?.url, pl.channels, hideAdult]);
   const playlistId = pl.active?.id ?? "";
   const [progressTick, setProgressTick] = useState(0);
@@ -631,7 +641,7 @@ export function App() {
     const current = playing.list[playing.index] as Channel;
     return (
       <UiContext.Provider value={ui}>
-      <GuideContext.Provider value={guideValue}>
+      <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}>
       <PlayerView
         channels={playing.list} catalog={channels} index={playing.index} favorites={favorites} recents={recents} closing={leaving}
         onPick={(c, list) => setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) })}
@@ -653,14 +663,14 @@ export function App() {
       {prompt ? <ReminderPrompt reminder={prompt} now={Date.now()} onWatch={() => watchReminder(prompt)} onClose={() => rem.remove(prompt)} /> : null}
       {note ? <ReminderNote reminder={note} now={Date.now()} /> : null}
       {flash ? <div class="toast" role="status"><Icon name={flash.icon} size={28} /><span>{flash.text}</span></div> : null}
-      </GuideContext.Provider>
+      </EditsContext.Provider></GuideContext.Provider>
       </UiContext.Provider>
     );
   }
 
   return (
     <UiContext.Provider value={ui}>
-    <GuideContext.Provider value={guideValue}>
+    <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}>
       <main class={`content${section === "live" ? " home-on" : ""}${railOpen ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
         {section === "live" ? (
           <LiveView
@@ -834,7 +844,7 @@ export function App() {
           onConfirm={() => { pl.remove(doomed.id); setDeleting(null); }}
         />
       ) : null}
-    </GuideContext.Provider>
+    </EditsContext.Provider></GuideContext.Provider>
     </UiContext.Provider>
   );
 }

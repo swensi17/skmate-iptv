@@ -1,0 +1,117 @@
+import type { Channel } from "@skmate/core";
+import { GuideData, type Programme } from "@skmate/epg";
+import { scoped } from "./scope";
+
+/*
+ * What the viewer changed on one channel from its menu (Android: the channel menu's Channel and Guide data groups):
+ * another name, its own logo, hidden, the guide of another channel, the guide moved by some minutes. Kept per
+ * profile, keyed by the stream address (a name can be changed, and the provider's tvg-id is shared by copies).
+ */
+const KEY = "skmate.channelEdits.v1";
+
+export interface ChannelEdit {
+  name?: string;
+  logo?: string;
+  hidden?: boolean;
+  /** The stream address of the channel whose guide this one shows. */
+  epgFrom?: string;
+  /** Minutes this channel's guide is moved by, on top of the general shift. */
+  shiftMin?: number;
+}
+export type ChannelEdits = Record<string, ChannelEdit>;
+
+export const editKey = (c: Pick<Channel, "url" | "id">): string => c.url || c.id;
+
+export function loadEdits(store: Pick<Storage, "getItem"> = localStorage): ChannelEdits {
+  try {
+    const raw = JSON.parse(store.getItem(scoped(KEY)) ?? "null") as unknown;
+    if (!raw || typeof raw !== "object") return {};
+    const out: ChannelEdits = {};
+    for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+      if (!v || typeof v !== "object") continue;
+      const e = v as Record<string, unknown>;
+      const clean: ChannelEdit = {};
+      if (typeof e.name === "string" && e.name.trim()) clean.name = e.name.trim().slice(0, 120);
+      if (typeof e.logo === "string" && /^https?:\/\//i.test(e.logo)) clean.logo = e.logo;
+      if (e.hidden === true) clean.hidden = true;
+      if (typeof e.epgFrom === "string" && e.epgFrom) clean.epgFrom = e.epgFrom;
+      if (typeof e.shiftMin === "number" && Number.isFinite(e.shiftMin) && e.shiftMin !== 0) clean.shiftMin = Math.max(-1440, Math.min(1440, Math.round(e.shiftMin)));
+      if (Object.keys(clean).length > 0) out[k] = clean;
+    }
+    return out;
+  } catch { return {}; }
+}
+
+export function saveEdits(edits: ChannelEdits, store: Pick<Storage, "setItem"> = localStorage): void {
+  try { store.setItem(scoped(KEY), JSON.stringify(edits)); } catch { /* kept for this run only */ }
+}
+
+/** [edits] with [patch] laid over the channel's own; a field set to undefined (or "") goes back to the playlist's. */
+export function patchEdit(edits: ChannelEdits, key: string, patch: ChannelEdit): ChannelEdits {
+  const next: ChannelEdit = { ...edits[key] };
+  for (const [f, v] of Object.entries(patch) as Array<[keyof ChannelEdit, unknown]>) {
+    if (v === undefined || v === "" || v === false || v === 0) delete next[f]; else (next as Record<string, unknown>)[f] = v;
+  }
+  const out = { ...edits };
+  if (Object.keys(next).length === 0) delete out[key]; else out[key] = next;
+  return out;
+}
+
+/** The channels as the viewer set them: renamed, with their own logo; the hidden ones left out (and returned apart). */
+export function applyEdits(channels: readonly Channel[], edits: ChannelEdits): { shown: Channel[]; hidden: Channel[] } {
+  if (Object.keys(edits).length === 0) return { shown: channels as Channel[], hidden: [] };
+  const shown: Channel[] = [];
+  const hidden: Channel[] = [];
+  for (const c of channels) {
+    const e = edits[editKey(c)];
+    if (!e) { shown.push(c); continue; }
+    const out = e.name || e.logo ? { ...c, ...(e.name ? { name: e.name } : {}), ...(e.logo ? { logo: e.logo } : {}) } : c;
+    (e.hidden ? hidden : shown).push(out);
+  }
+  return { shown, hidden };
+}
+
+/**
+ * The guide as the viewer set it: a channel may show another one's guide, and be moved by some minutes. The guide
+ * itself is not copied: the same object is seen through these links, so this costs nothing when nothing is set.
+ */
+export function editGuide(data: GuideData, channels: readonly Channel[], edits: ChannelEdits): GuideData {
+  const redirects = new Map<string, string>();
+  const shifts = new Map<string, number>();
+  const idOf = new Map<string, string>();
+  for (const c of channels) idOf.set(editKey(c), c.id);
+  for (const c of channels) {
+    const e = edits[editKey(c)];
+    if (!e) continue;
+    if (e.epgFrom) { const from = idOf.get(e.epgFrom); const epg = from ? data.links.get(from) : undefined; if (epg) redirects.set(c.id, epg); }
+    if (e.shiftMin) shifts.set(c.id, e.shiftMin);
+  }
+  if (redirects.size === 0 && shifts.size === 0) return data;
+  const view = Object.create(data) as GuideData;
+  const links = new Map(data.links);
+  redirects.forEach((epg, id) => links.set(id, epg));
+  Object.defineProperty(view, "links", { value: links });
+  if (shifts.size > 0) {
+    const moved = new Map<string, { from: Programme[]; to: Programme[] }>();
+    Object.defineProperty(view, "of", {
+      value(channelId: string): Programme[] {
+        const list = GuideData.prototype.of.call(view, channelId);
+        const s = shifts.get(channelId);
+        if (!s) return list;
+        const hit = moved.get(channelId);
+        if (hit && hit.from === list) return hit.to;
+        const d = s * 60_000;
+        const to = list.map((p) => ({ ...p, start: p.start + d, stop: p.stop + d }));
+        moved.set(channelId, { from: list, to });
+        return to;
+      },
+    });
+    Object.defineProperty(view, "describe", {
+      value(channelId: string, p: Programme) {
+        const d = (shifts.get(channelId) ?? 0) * 60_000;
+        return GuideData.prototype.describe.call(view, channelId, d ? { ...p, start: p.start - d, stop: p.stop - d } : p);
+      },
+    });
+  }
+  return view;
+}

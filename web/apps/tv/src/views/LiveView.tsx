@@ -1,4 +1,6 @@
 import { isFavorite } from "../state/favorites";
+import { HiddenChannels } from "./ChannelMenu";
+import { EditsContext } from "../state/EditsContext";
 import { createOkHold } from "../okHold";
 import { LoadingState } from "./Spinner";
 import { GuideSide } from "./GuideSide";
@@ -531,6 +533,8 @@ export function LiveView(p: Props) {
   };
   // The categories: ▲/▼ walk them in order and stop at the ends, ▶ closes the sheet; ◀ is left to the app (the menu).
   const catPress = useRef(createOkHold()).current;
+  const [hiddenOpen, setHiddenOpen] = useState(false);
+  const hiddenCount = useContext(EditsContext).hidden.length;
   const catPager = useRef(createPager());
   const catEl = () => (document.activeElement as HTMLElement | null);
   const catKeyOf = (el: HTMLElement | null) => (el?.dataset.focus?.startsWith("g:") ? el.dataset.focus.slice(2) : null);
@@ -786,9 +790,14 @@ export function LiveView(p: Props) {
                 value={p.adultLocked ? t("sa_live_adult_open_hint") : undefined}
                 onClick={() => { setMenu(null); setTimeout(() => { focusFirst(document, menuFrom); p.onAdult?.(); }, 0); }} />
             ) : null}
+            <MenuItem id="more-hidden" lead={<SIcon name="EYE_OFF" size={28} />} text={t("cmHidden")} value={hiddenCount > 0 ? String(hiddenCount) : undefined}
+              onClick={() => { setMenu(null); setHiddenOpen(true); }} />
             <FocusOnOpen id="pick-sport" />
           </Menu>
         )}
+      </Presence>
+      <Presence show={hiddenOpen}>
+        {(out) => <HiddenChannels closing={out} onClose={() => { setHiddenOpen(false); setTimeout(() => focusFirst(document, menuFrom), 0); }} />}
       </Presence>
       <Presence show={menu !== null && menu !== "sort" && menu !== "more"}>
         {(out) => {

@@ -74,3 +74,7 @@ button.row.ch .redge .tag > svg { flex: none; margin-right: 6px; }
 :root[data-layout="compact"][data-input="touch"] .ch-menu .st-menu-item:focus { background: none; }
 :root[data-layout="compact"] .ch-sched .st-side-panel { padding: calc(var(--u) * 2 + var(--safe-top)) 0 calc(var(--u) * 2 + var(--safe-bottom)); }
 :root[data-layout="compact"] .ch-sched .ch-sched-watch { min-height: var(--touch-min); padding: 0 var(--pad-x); }
+/* The channel menu grew (Android: Watch, Channel, Guide data): it scrolls inside the card, the head stays. */
+.ch-menu-panel { display: flex; flex-direction: column; max-height: 900px; }
+.ch-menu-list { flex: 1 1 auto; min-height: 0; overflow-y: auto; }
+.ch-menu-list .st-menu-lead { width: 56px; height: 36px; margin-right: 14px; }

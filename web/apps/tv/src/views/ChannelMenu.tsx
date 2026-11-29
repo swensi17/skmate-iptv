@@ -1,9 +1,15 @@
 import { createPortal } from "preact/compat";
-import { useEffect, useRef } from "preact/hooks";
+import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
 import { Drawer, focusFirst, Icon, isBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { ChannelLogo } from "./ChannelLogo";
+import { jaroWinkler, normalizeForEpg } from "@skmate/epg";
+import { EditsContext } from "../state/EditsContext";
+import { GuideContext } from "../state/GuideContext";
+import { editKey } from "../state/channelEdits";
+import { TextEntry } from "./TextEntry";
+import { SIcon } from "./SettingsKit";
 import { Schedule } from "./Schedule";
 import "./channel.css";
 
@@ -55,36 +61,135 @@ function useLayerKeys(root: { current: HTMLElement | null }, onBack: () => void)
   }, []);
 }
 
+/** How far a channel's guide may be moved, in hours (Android: the channel menu's "EPG time shift"). */
+const SHIFT_HOURS = [-12, -10, -8, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10, 12];
+const hoursLabel = (min: number) => `${min > 0 ? "+" : "−"}${Math.abs(min) / 60} ч`;
+
 /**
- * The menu of one channel, opened by a long OK on its row: favourite on or off, watch, its programme. As Android's
- * channel menu (live/LiveScreen.kt ChannelContextMenu): a menu card (StageMenu, 640 wide) in the middle of the screen
- * over the wash, the logo and the name on top, one line per action.
+ * The menu of one channel, opened by a long OK on its row (Android live/LiveScreen.kt ChannelContextMenu): a menu card
+ * (StageMenu, 640 wide) over the wash, the logo and the name on top. Watch: favourite, watch, its programme. Channel:
+ * rename, own logo, hide. Guide data: the guide of another channel, the guide moved by hours. Recording and an external
+ * player are left out: a TV's browser can do neither.
  */
 export function ChannelMenu(p: {
   channel: Channel; favorite: boolean; closing: boolean;
   onFav: () => void; onWatch: () => void; onSchedule: () => void; onClose: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
-  useLayerKeys(root, p.onClose);
-  useEffect(() => { focusFirst(root.current ?? document, "cm-fav"); }, []);
+  const { edits, edit, all } = useContext(EditsContext);
+  const { data } = useContext(GuideContext);
+  const [step, setStep] = useState<"menu" | "rename" | "logo" | "epg" | "shift">("menu");
+  const own = edits[editKey(p.channel)] ?? {};
+  const back = () => { if (step === "menu") p.onClose(); else setStep("menu"); };
+  useLayerKeys(root, back);
+  useEffect(() => {
+    if (step === "menu") focusFirst(root.current ?? document, "cm-fav");
+    else if (step === "epg" || step === "shift") setTimeout(() => (root.current?.querySelector<HTMLElement>(".on[data-focus]") ?? root.current?.querySelector<HTMLElement>("[data-focus]"))?.focus(), 0);
+  }, [step]);
+  const done = (patch: Parameters<typeof edit>[1]) => { edit(p.channel, patch); p.onClose(); };
+  const original = all.find((c) => editKey(c) === editKey(p.channel));
+  const epgFromName = own.epgFrom ? all.find((c) => editKey(c) === own.epgFrom)?.name : undefined;
+
+  // Channels with a guide, the ones named most like this channel first (a +2 copy finds its own channel at the top).
+  const candidates = useMemo(() => {
+    if (step !== "epg") return [];
+    const me = normalizeForEpg(original?.name ?? p.channel.name);
+    return all
+      .filter((c) => editKey(c) !== editKey(p.channel) && data.stored(c.id))
+      .map((c) => ({ c, s: jaroWinkler(me, normalizeForEpg(c.name)) }))
+      .sort((x, y) => y.s - x.s)
+      .slice(0, 40)
+      .map((x) => x.c);
+  }, [step]);
+
+  if (step === "rename" || step === "logo") {
+    const logo = step === "logo";
+    return createPortal(
+      <TextEntry title={t(logo ? "cmLogo" : "cmRename")} hint={t(logo ? "cmLogoHint" : "cmRenameHint")}
+        value={logo ? own.logo ?? "" : own.name ?? p.channel.name} inputMode={logo ? "url" : "text"}
+        onCancel={() => setStep("menu")}
+        onDone={(v) => {
+          const text = v.trim();
+          if (logo) done({ logo: /^https?:\/\//i.test(text) ? text : undefined });
+          else done({ name: text && text !== original?.name ? text : undefined });
+        }} />,
+      stage(),
+    );
+  }
+
+  const item = (id: string, icon: string, text: string, onClick: () => void, value?: string, on?: boolean) => (
+    <button key={id} class={`st-focusable st-menu-item${on ? " on" : ""}`} data-focus={id} onClick={onClick}>
+      <SIcon name={icon} size={28} /><span class="st-menu-item-text">{text}</span>
+      {value ? <span class="st-menu-value">{value}</span> : null}
+      {on ? <span class="st-check"><Icon name="check" size={22} /></span> : null}
+    </button>
+  );
+
   return createPortal(
     <div class={`ch-menu${p.closing ? " out" : ""}`} ref={root} data-modal={p.closing ? undefined : ""} onClick={p.onClose}>
       <div class="st-menu ch-menu-panel" role="dialog" aria-label={p.channel.name} onClick={(e) => e.stopPropagation()}>
         <div class="st-menu-head ch-menu-head">
           <span class="st-menu-lead"><ChannelLogo channel={p.channel} /></span>
-          <span class="st-menu-title ch-menu-name">{p.channel.name}</span>
+          <span class="st-menu-title ch-menu-name">{step === "epg" ? t("cmMatchEpg") : step === "shift" ? t("cmEpgShift") : p.channel.name}</span>
         </div>
-        {/* LiveScreen.kt ChannelContextMenu: the WATCH group, favourite first («Добавить в избранное» / «Удалить из избранного»). */}
-        <div class="st-menu-group">{t("homeMenuWatch")}</div>
-        <button class="st-focusable st-menu-item" data-focus="cm-fav" aria-pressed={p.favorite} onClick={p.onFav}>
-          <Icon name="favorite" size={28} /><span class="st-menu-item-text">{t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")}</span>
-        </button>
-        <button class="st-focusable st-menu-item" data-focus="cm-watch" onClick={p.onWatch}>
-          <Icon name="play" size={28} /><span class="st-menu-item-text">{t("remindWatch")}</span>
-        </button>
-        <button class="st-focusable st-menu-item" data-focus="cm-epg" onClick={p.onSchedule}>
-          <Icon name="epg" size={28} /><span class="st-menu-item-text">{t("navGuide")}</span>
-        </button>
+        {step === "epg" ? (
+          <div class="st-menu-list ch-menu-list">
+            <div class="st-menu-group">{t("cmMatchEpgHint")}</div>
+            {item("cme-auto", "EPG", t("cmAuto"), () => done({ epgFrom: undefined }), undefined, !own.epgFrom)}
+            {candidates.map((c) => item(`cme-${c.id}`, "LIVE_TV", c.name, () => done({ epgFrom: editKey(c) }), undefined, own.epgFrom === editKey(c)))}
+          </div>
+        ) : step === "shift" ? (
+          <div class="st-menu-list ch-menu-list">
+            {item("cms-0", "CLOCK", t("cmCommon"), () => done({ shiftMin: undefined }), undefined, !own.shiftMin)}
+            {SHIFT_HOURS.map((h) => item(`cms-${h}`, "CLOCK", hoursLabel(h * 60), () => done({ shiftMin: h * 60 }), undefined, own.shiftMin === h * 60))}
+          </div>
+        ) : (
+          <div class="st-menu-list ch-menu-list">
+            {/* LiveScreen.kt ChannelContextMenu: the WATCH group, favourite first («Добавить в избранное» / «Удалить из избранного»). */}
+            <div class="st-menu-group">{t("homeMenuWatch")}</div>
+            <button class="st-focusable st-menu-item" data-focus="cm-fav" aria-pressed={p.favorite} onClick={p.onFav}>
+              <Icon name="favorite" size={28} /><span class="st-menu-item-text">{t(p.favorite ? "homeRemoveFavourite" : "homeAddFavourite")}</span>
+            </button>
+            <button class="st-focusable st-menu-item" data-focus="cm-watch" onClick={p.onWatch}>
+              <Icon name="play" size={28} /><span class="st-menu-item-text">{t("remindWatch")}</span>
+            </button>
+            <button class="st-focusable st-menu-item" data-focus="cm-epg" onClick={p.onSchedule}>
+              <Icon name="epg" size={28} /><span class="st-menu-item-text">{t("navGuide")}</span>
+            </button>
+            <div class="st-menu-group">{t("gssGroupChannel")}</div>
+            {item("cm-rename", "PENCIL", t("cmRename"), () => setStep("rename"))}
+            {item("cm-logo", "IMAGE", t("cmLogo"), () => setStep("logo"))}
+            {item("cm-hide", "EYE_OFF", t("cmHide"), () => done({ hidden: true }))}
+            <div class="st-menu-group">{t("cmGuideData")}</div>
+            {item("cm-match", "EPG", t("cmMatchEpg"), () => setStep("epg"), epgFromName ?? t("cmAuto"))}
+            {item("cm-shift", "CLOCK", t("cmEpgShift"), () => setStep("shift"), own.shiftMin ? hoursLabel(own.shiftMin) : t("cmCommon"))}
+          </div>
+        )}
+      </div>
+    </div>,
+    stage(),
+  );
+}
+
+/** The channels hidden from their menu, to show again (Live › More › Hidden channels). */
+export function HiddenChannels(p: { closing: boolean; onClose: () => void }) {
+  const root = useRef<HTMLDivElement>(null);
+  const { hidden, edit } = useContext(EditsContext);
+  useLayerKeys(root, p.onClose);
+  useEffect(() => { root.current?.querySelector<HTMLElement>("[data-focus]")?.focus(); }, [hidden.length]);
+  return createPortal(
+    <div class={`ch-menu${p.closing ? " out" : ""}`} ref={root} data-modal={p.closing ? undefined : ""} onClick={p.onClose}>
+      <div class="st-menu ch-menu-panel" role="dialog" aria-label={t("cmHidden")} onClick={(e) => e.stopPropagation()}>
+        <div class="st-menu-head ch-menu-head"><span class="st-menu-title ch-menu-name">{t("cmHidden")}</span></div>
+        <div class="st-menu-list ch-menu-list">
+          {hidden.length === 0 ? <div class="st-menu-group">{t("cmHiddenNone")}</div> : <div class="st-menu-group">{t("cmHiddenHint")}</div>}
+          {hidden.map((c) => (
+            <button key={c.id} class="st-focusable st-menu-item" data-focus={`hid-${c.id}`} onClick={() => edit(c, { hidden: undefined })}>
+              <span class="st-menu-lead"><ChannelLogo channel={c} /></span><span class="st-menu-item-text">{c.name}</span>
+              <span class="st-menu-value">{t("cmShowAgain")}</span>
+            </button>
+          ))}
+        </div>
       </div>
     </div>,
     stage(),
