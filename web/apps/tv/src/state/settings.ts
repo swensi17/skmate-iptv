@@ -1,4 +1,5 @@
 import { applyMotion, setChNavConfig, type MotionSetting } from "@skmate/ui";
+import { OLD_TV } from "../platform/oldTv";
 import { applyLook, fontStack, setVar } from "./look";
 
 export type ThemeSetting = "system" | "dark" | "light";
@@ -198,7 +199,7 @@ export interface Settings {
 
 const KEY = "skmate.settings.v1";
 export const DEFAULTS: Settings = {
-  theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
+  theme: "system", motion: OLD_TV ? "off" : "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
   openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false,
   epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], proxy: "",
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, showProgram: true, interests: [], autoUpdate: false,

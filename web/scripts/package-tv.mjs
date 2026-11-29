@@ -97,6 +97,23 @@ writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip({
   "icon.png": readFileSync(join(platform, "icon-tizen.png")),
 }));
 
+// The oldest Samsung TVs (Tizen 2.4, 2016): their own package from `npm run build:old` (apps/tv/dist-old), ES5 and
+// CSS without variables, the heavy effects off. No update shell (it and the updates are built for newer engines):
+// it is updated by installing the next package. Same app id: it simply replaces the other one on such a TV.
+const distOld = join(app, "dist-old");
+if (statSync(distOld, { throwIfNoEntry: false })?.isDirectory()) {
+  const old = files(distOld);
+  const oldHtml = readFileSync(join(distOld, "index.html"), "utf8").replace("</head>", '  <script src="$WEBAPIS/webapis/webapis.js"></script>\n  </head>');
+  const oldConfig = config.replace(/required_version="[^"]*"/, 'required_version="2.4"');
+  for (const name of readdirSync(fonts).filter((n) => n.startsWith("OFL-"))) old[`licenses/${name}`] = readFileSync(join(fonts, name));
+  writeFileSync(join(out, `SkMate-IPTV-tizen-old-v${version}.wgt`), zip({
+    ...old,
+    "index.html": new TextEncoder().encode(oldHtml),
+    "config.xml": new TextEncoder().encode(oldConfig),
+    "icon.png": readFileSync(join(platform, "icon-tizen.png")),
+  }));
+}
+
 const webos = join(out, "webos");
 cpSync(dist, webos, { recursive: true, filter: (p) => !p.endsWith(".map") });
 writeFileSync(join(webos, "index.html"), shellHtml);

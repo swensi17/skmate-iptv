@@ -4,3 +4,5 @@
 declare const __APP_VERSION__: string;
 /** When this build was made, ms since 1970: a later build is an update. */
 declare const __APP_BUILD__: number;
+/** The package for the oldest Samsung TVs (Tizen 2.4): `vite build --mode old`. */
+declare const __OLD_TV__: boolean;

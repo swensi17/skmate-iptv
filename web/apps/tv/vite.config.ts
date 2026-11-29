@@ -88,16 +88,30 @@ function versionFile(): Plugin {
 }
 
 // The oldest target is webOS 4 (Chromium 53) and Tizen 4 (Chromium 56): a legacy bundle goes next to the modern one.
-export default defineConfig({
+const inlineVars = nodeRequire("./postcss/inline-vars.cjs") as (o: { files: string[] }) => { postcssPlugin: string };
+
+/*
+ * `vite build --mode old`: the package for the oldest Samsung TVs (Tizen 2.4, 2016), into dist-old. Their browser
+ * knows neither ES2015 nor CSS custom properties: the one bundle is plain ES5 with polyfills, every var() has a plain
+ * value before it, and the heavy effects are off (html.old-tv). The ordinary build is not touched by any of it.
+ */
+export default defineConfig(({ mode }) => {
+  const old = mode === "old";
+  return {
   base: "./",
   // One Preact for the whole bundle. The workspaces hold different copies (10.x beside the app, another one at the
   // root); two copies in one bundle break hooks ("Cannot read properties of undefined (reading '__H')").
   resolve: { dedupe: ["preact"] },
-  define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD) },
-  plugins: [devProxy(), versionFile(), preact(), legacy({ targets: ["chrome >= 53", "safari >= 10"] })],
-  css: { postcss: { plugins: [legacyCssPlugin] } },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old) },
+  plugins: [devProxy(), versionFile(), preact(), old
+    ? legacy({ targets: ["ie >= 11"], renderModernChunks: false })
+    : legacy({ targets: ["chrome >= 53", "safari >= 10"] })],
+  css: { postcss: { plugins: old ? [legacyCssPlugin, inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] })] : [legacyCssPlugin] } },
   // esbuild minifies the CSS for the oldest engine too: it must not fold the fallbacks back (top/right/bottom/left
   // into `inset`, for one).
-  build: { target: "es2017", cssTarget: "chrome53", sourcemap: false },
+  build: old
+    ? { target: "es2015", cssTarget: "safari9", sourcemap: false, outDir: "dist-old" }
+    : { target: "es2017", cssTarget: "chrome53", sourcemap: false },
   server: { port: 5173, host: true },
+  };
 });

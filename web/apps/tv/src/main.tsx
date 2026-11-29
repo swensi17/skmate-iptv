@@ -1,4 +1,7 @@
 import { render } from "preact";
+import { OLD_TV } from "./platform/oldTv";
+import { installFetch } from "./platform/fetchXhr";
+import { installTextDecoder } from "./platform/textDecoder";
 import "@skmate/ui/src/tokens.css";
 import "@skmate/ui/src/ui.css";
 import "./app.css";
@@ -12,6 +15,8 @@ import { loadLanguage } from "./i18n";
 import { load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
 
+// The oldest Samsung TVs (Tizen 2.4): no fetch, no CSS variables; the heavy effects off (app.css html.old-tv).
+if (OLD_TV) { installFetch(); installTextDecoder(); document.documentElement.classList.add("old-tv"); }
 // First: old TV engines (Chromium 53-63) get `html.no-flex-gap` and a few polyfills before anything is drawn.
 installLegacySupport();
 registerRemoteKeys(detectPlatform());
@@ -25,4 +30,4 @@ installDiag();
 const start = () => render(<App />, document.getElementById("app") as HTMLElement);
 void loadLanguage(load().language).then(start, start);
 // The stream library while the list draws, not when OK is pressed on the first channel.
-setTimeout(preloadHls, 1500);
+if (!OLD_TV) setTimeout(preloadHls, 1500); // the old TVs play through their own decoder

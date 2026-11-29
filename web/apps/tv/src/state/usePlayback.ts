@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { OLD_TV } from "../platform/oldTv";
 import type { Channel } from "@skmate/core";
 import {
   audioToSelect, classifyFailure, defaultEngines, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
@@ -100,7 +101,7 @@ export function usePlayback(
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     const ladder = new PlayerLadder(
-      defaultEngines({ preference: o.engine, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) }),
+      defaultEngines({ preference: o.engine, hlsFirst: hlsFirstHere(), avplayLast: OLD_TV, bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) }),
       { onFail: (f) => { if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => log(`'${source0.name}' trying ${id}`) },
       { openTimeoutMs: o.openTimeoutMs },
     );

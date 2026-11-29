@@ -26,6 +26,8 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
     const el = win.document.activeElement;
     return el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
   };
+  const css = (win as unknown as { CSS?: { supports?: (a: string, b?: string) => boolean } }).CSS;
+  const varsWork = !!(css && css.supports && css.supports("--a", "0"));
   const apply = () => {
     // The compact layout (tablets, phones) has no stage: #app fills the window by CSS.
     if (root.getAttribute("data-layout") === "compact") {
@@ -46,6 +48,11 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
     root.style.setProperty("--stage-scale", String(fitScale(w, h)));
     root.style.setProperty("--stage-left", `${left}px`);
     root.style.setProperty("--stage-top", `${top}px`);
+    // A browser without CSS variables (Tizen 2.4): the stage is placed by its own style.
+    if (!varsWork) {
+      const app = typeof win.document.getElementById === "function" ? win.document.getElementById("app") : null;
+      if (app) { app.style.left = `${left}px`; app.style.top = `${top}px`; app.style.transform = `scale(${fitScale(w, h)})`; (app.style as unknown as Record<string, string>).webkitTransform = `scale(${fitScale(w, h)})`; }
+    }
   };
   apply();
   // Leaving a field may come with the keyboard closing and no resize at all: fit again then.
