@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, Presence } from "@skmate/ui";
+import { focusFirst, Icon, Presence, useLayout } from "@skmate/ui";
+import { InlineSearch } from "./InlineSearch";
 import { moveFrom, TextEntry } from "./TextEntry";
 
 /**
@@ -29,6 +30,7 @@ export function SearchField(p: {
   style?: Record<string, string>;
 }) {
   const [open, setOpen] = useState(false);
+  const { compact } = useLayout();
   const [draft, setDraft] = useState("");
   /** What the note under the field counts: the text as it stood when the typing paused. */
   const [settled, setSettled] = useState("");
@@ -41,6 +43,7 @@ export function SearchField(p: {
   }, [open, draft]);
   const back = () => setTimeout(() => focusFirst(document, p.id), 0);
   const leave = (how: string) => { if (how === "up" || how === "down") moveFrom(p.id, how); };
+  if (compact) return <InlineSearch id={p.id} value={p.value} placeholder={p.placeholder} onChange={(v) => { p.onChange(v); p.onDone?.(v); }} />;
   return (
     <>
       <button

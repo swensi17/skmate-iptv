@@ -11,6 +11,7 @@ import {
 import { clock } from "../time";
 import { SearchField } from "./SearchField";
 import "./screens.css";
+import "./compact.css";
 
 /*
  * Sport, as the Android app's TV-box Sports screen (features/sports/SportsBoard.kt, SportsHubScreen.kt `simple`): the
@@ -89,7 +90,7 @@ export function SportView({ channels, onOpen }: Props) {
   useEffect(() => {
     const back = lastKey;
     if (back) { lastKey = null; const el = document.querySelector<HTMLElement>(`[data-focus="${cssId(`sp-${back}`)}"]`); if (el) { el.focus(); return; } }
-    focusFirst(document, "sp-search");
+    if (document.documentElement.dataset.layout !== "compact") focusFirst(document, "sp-search"); // a phone would raise its keyboard
   }, []);
 
   const shownCount = useCountUp(shown.length);

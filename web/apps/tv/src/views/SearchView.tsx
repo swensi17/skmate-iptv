@@ -232,7 +232,8 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
     const back = saved.lastKey;
     saved.lastKey = null;
     const el = back ? Array.from(document.querySelectorAll<HTMLElement>("[data-focus]")).find((x) => x.dataset.focus === `sr-${back}`) : undefined;
-    if (el) el.focus(); else focusFirst(document, "sr-field");
+    // A phone's field is a real text box: focusing it by itself would raise the keyboard.
+    if (el) el.focus(); else if (!compact) focusFirst(document, "sr-field");
   }, []);
 
   // Back clears an active search (and goes back to the field) before it leaves the screen.

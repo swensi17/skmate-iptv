@@ -1,6 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
-import { focusFirst, Icon, Presence } from "@skmate/ui";
+import { focusFirst, Icon, Presence, useLayout } from "@skmate/ui";
 import { t } from "../i18n";
+import { InlineSearch } from "./InlineSearch";
 import { moveFrom, TextEntry } from "./TextEntry";
 import "./screens.css";
 
@@ -77,6 +78,7 @@ export function SearchEntry(p: {
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState("");
   const [note, setNote] = useState<string | undefined>(undefined);
+  const { compact } = useLayout();
   const back = (id: string) => setTimeout(() => focusFirst(document, id), 0);
   useEffect(() => {
     if (!open || !p.count) { setNote(undefined); return; }
@@ -97,6 +99,13 @@ export function SearchEntry(p: {
       if (first) first.focus(); else focusFirst(document, p.id);
     }, 0);
   };
+  if (compact) {
+    return (
+      <div class="search-entry">
+        <InlineSearch id={p.id} value={p.value} placeholder={p.placeholder ?? t("filterSearch")} onChange={p.onDone} />
+      </div>
+    );
+  }
   return (
     <div class={`search-entry${p.wide ? " wide" : ""}`}>
       <button class="search-box" data-focus={p.id} aria-label={t("filterSearch")} onClick={begin}>

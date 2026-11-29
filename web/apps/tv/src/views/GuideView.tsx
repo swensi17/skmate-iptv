@@ -4,7 +4,7 @@ import { memo } from "preact/compat";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { hasArchive, type Channel } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { Button, focusFirst, focusWithoutScroll, Icon, isBack, isMenuKey, Menu, MenuItem, useOwnBack } from "@skmate/ui";
+import { Button, focusFirst, focusWithoutScroll, Icon, isBack, isMenuKey, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
@@ -14,6 +14,7 @@ import {
   cellsIn, cursorStep, followCursor, gapAround, guideWindow, programmeAt, pxAt, ROW_GAP, ROW_STEP, SLOT_MIN, stepScroll, timeAt,
 } from "../state/guideGrid";
 import { clock } from "../time";
+import { GuideCompact } from "./GuideCompact";
 import { PreviewVideo } from "./PreviewPane";
 import { Ticks } from "./Spinner";
 import "./guide.css";
@@ -74,7 +75,13 @@ interface Props {
 
 type MenuFor = { channel: Channel; programme: Programme | null } | null;
 
+/** The hours grid needs a wide screen: a phone and a tablet get the list (GuideCompact). */
 export function GuideView(p: Props) {
+  const { compact } = useLayout();
+  return compact ? <GuideCompact {...p} /> : <GuideGrid {...p} />;
+}
+
+function GuideGrid(p: Props) {
   const { settings, channels, favorites, status } = p;
   const { data, now } = useContext(GuideContext);
   const syncing = status.kind === "syncing";
