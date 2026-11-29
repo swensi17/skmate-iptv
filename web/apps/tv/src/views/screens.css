@@ -230,3 +230,45 @@
 
 /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
 .sr-loading.empty-idle { position: absolute; left: 57.6px; top: 250px; width: 761.4px; height: auto; }
+
+/* The phone and the tablet: Search is a column — the heading, the field, the tags under it, "Recently watched" as a
+   small card; the results fill the rest. No stage coordinates, no preview beside. */
+:root[data-layout="compact"] .screen.sr { position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; display: flex; flex-direction: column; overflow: hidden; }
+:root[data-layout="compact"] .sr-head, :root[data-layout="compact"] .sr-field, :root[data-layout="compact"] .sr-kinds,
+:root[data-layout="compact"] .sr-list, :root[data-layout="compact"] .sr-none, :root[data-layout="compact"] .sr-loading.empty-idle,
+:root[data-layout="compact"] .screen.sr .sr-loading { position: static; width: auto; height: auto; transform: none; transition: none; }
+:root[data-layout="compact"] .sr-head { flex: none; align-items: center; height: var(--hd); padding: var(--safe-top) var(--pad-r) 0 var(--pad-x);
+  font-size: var(--fs-head); letter-spacing: -0.02em; line-height: 1; }
+:root[data-layout="compact"] .sr-count { margin-left: 10px; }
+:root[data-layout="compact"] .sr-field { flex: none; padding: 0 var(--pad-r) 10px var(--pad-x); }
+:root[data-layout="compact"] .sr-field .ss-field { height: 48px; }
+.sr-idle { flex: 1 1 0%; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
+  padding: 0 var(--pad-r) 16px var(--pad-x); scrollbar-width: none; }
+.sr-idle::-webkit-scrollbar { display: none; }
+.sr-tags { display: flex; flex-wrap: wrap; margin: 0 -8px 8px 0; }
+button.sr-tag { display: flex; align-items: center; max-width: calc(100% - 8px); min-height: 40px; margin: 0 8px 8px 0; padding: 0 12px; border: 0;
+  border-radius: var(--st-r-focus); background: var(--st-control-solid); color: var(--st-text); font: 600 var(--fs-body) var(--st-font); cursor: pointer; }
+button.sr-tag > .st-icon { flex: none; margin-right: 6px; color: var(--st-muted); }
+button.sr-tag > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+button.sr-tag.clear > .st-icon { margin-right: 0; }
+button.sr-tag:focus, button.sr-tag:focus > .st-icon { background-color: var(--st-focus-fill); color: #121212; }
+:root[data-input="touch"] button.sr-tag:focus { background-color: var(--st-control-solid); color: var(--st-text); }
+:root[data-input="touch"] button.sr-tag:focus > .st-icon { background: none; color: var(--st-muted); }
+.sr-card { margin-top: 4px; padding: 6px 0; border-radius: 14px; background: rgba(var(--st-ink-rgb), 0.04); }
+.sr-card-t { padding: 8px 12px 4px; font-size: var(--fs-title); font-weight: 800; color: var(--st-text); }
+:root[data-layout="compact"] .sr-row { height: 60px; margin-bottom: 0; padding: 0 12px; }
+:root[data-layout="compact"] .sr-plate { width: 52px; height: 38px; margin-right: 12px; border-radius: 8px; }
+:root[data-layout="compact"] .sr-poster { width: 34px; height: 50px; margin-right: 12px; }
+:root[data-layout="compact"] .sr-row-t { font-size: var(--fs-body); line-height: 20px; }
+:root[data-layout="compact"] .sr-row-l { margin-top: 2px; font-size: 13px; line-height: 17px; }
+:root[data-layout="compact"] .sr-kinds { flex: none; display: flex; padding: 0 var(--pad-r) 8px var(--pad-x); overflow-x: auto; scrollbar-width: none; }
+:root[data-layout="compact"] .sr-kinds::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] .sr-kinds > .sp-tab { flex: 1 0 auto; height: 40px; padding: 0 12px; font-size: var(--fs-body); }
+:root[data-layout="compact"] .sr-kinds .sp-tab-l, :root[data-layout="compact"] .sr-kinds .sp-tab-n { font-size: var(--fs-body); }
+:root[data-layout="compact"] .sr-list { flex: 1 1 0%; min-height: 0; padding: 0 0 12px; overscroll-behavior: contain; touch-action: pan-y; }
+:root[data-layout="compact"] .sr-list .sr-group { padding-left: var(--pad-x); }
+:root[data-layout="compact"] .sr-list .sr-row { padding: 0 var(--pad-r) 0 var(--pad-x); }
+:root[data-layout="compact"] .sr-all { margin-left: var(--pad-x); }
+:root[data-layout="compact"] .sr-none, :root[data-layout="compact"] .screen.sr .sr-loading { padding: 32px var(--pad-r) 0 var(--pad-x); }
+:root[data-layout="compact"] .sr-none-t { font-size: var(--fs-title); line-height: 24px; max-height: none; }
+:root[data-layout="compact"] .sr-none-b { font-size: var(--fs-body); line-height: 22px; }

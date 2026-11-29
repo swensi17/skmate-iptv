@@ -84,7 +84,24 @@ const PICK_LIMIT = 40;
 /** "On now" in the More menu, an icon each as on Android: sport, films, the TV for news, play for children. */
 const PICK_ICON: Record<Pick, "SPORTS" | "MOVIES" | "LIVE_TV" | "PLAY"> = { sport: "SPORTS", movies: "MOVIES", news: "LIVE_TV", kids: "PLAY" };
 
-interface GroupItem { key: string; label: string; count: number }
+export interface GroupItem { key: string; label: string; count: number }
+
+/** The categories as the screen lists them (also the tags of the phone's Search). Favourites and Recently watched
+ *  always; Archive only when some channel keeps one (LiveViewModel.kt railItems). */
+export function categoryList(channels: readonly Channel[], favCount: number, recentCount: number, interests: Settings["interests"], cats: CategoryState): GroupItem[] {
+  const archived = channels.filter((c) => (c.catchupDays ?? 0) > 0).length;
+  return [
+    { key: FAV, label: t("homeFavorites"), count: favCount },
+    { key: RECENT, label: t("homeRecent"), count: recentCount },
+    ...(archived > 0 ? [{ key: ARCHIVE, label: t("homeArchive"), count: archived }] : []),
+    { key: ALL, label: t("homeAll"), count: channels.length },
+    ...arrangeCategories(
+      groupsOf(channels as Channel[]).map((g) => ({ key: g.name, name: g.name, label: g.name, count: g.channels.length }))
+        .map((g, i) => ({ g, i })).sort((a, b) => interestRank(a.g.label, interests) - interestRank(b.g.label, interests) || a.i - b.i).map((x) => x.g),
+      cats,
+    ),
+  ];
+}
 
 /** What leaving the side menu does here (Android's onEntryHook): into the open categories, else onto the channel row. */
 export interface LiveEntry {
@@ -303,17 +320,10 @@ export function LiveView(p: Props) {
   const tileRows = useMemo(() => { const out: Channel[][] = []; for (let i = 0; i < shown.length; i += TILES_PER_ROW) out.push(shown.slice(i, i + TILES_PER_ROW)); return out; }, [shown]);
 
   // Favourites and Recently watched always; Archive only when some channel keeps one (LiveViewModel.kt railItems).
-  const groupItems = useMemo<GroupItem[]>(() => [
-    { key: FAV, label: t("homeFavorites"), count: favs.length },
-    { key: RECENT, label: t("homeRecent"), count: p.recents.length },
-    ...(archive.length > 0 ? [{ key: ARCHIVE, label: t("homeArchive"), count: archive.length }] : []),
-    { key: ALL, label: t("homeAll"), count: p.channels.length },
-    ...arrangeCategories(
-      groups.map((g) => ({ key: g.name, name: g.name, label: g.name, count: g.channels.length }))
-        .map((g, i) => ({ g, i })).sort((a, b) => interestRank(a.g.label, p.settings.interests) - interestRank(b.g.label, p.settings.interests) || a.i - b.i).map((x) => x.g),
-      cats,
-    ),
-  ], [p.channels, favs.length, p.recents.length, archive.length, groups, p.settings.interests, cats]);
+  const groupItems = useMemo<GroupItem[]>(
+    () => categoryList(p.channels, favs.length, p.recents.length, p.settings.interests, cats),
+    [p.channels, favs.length, p.recents.length, p.settings.interests, cats],
+  );
   const groupLabel = groupItems.find((g) => g.key === group)?.label ?? t("homeAll");
   const firstGroup = groupItems.findIndex((g) => !g.key.startsWith("~"));
   const catSearch = groupItems.length > CATEGORY_SEARCH_MIN || catQuery !== "";

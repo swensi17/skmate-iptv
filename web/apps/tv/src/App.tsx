@@ -28,7 +28,7 @@ import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
 import { GuideView } from "./views/GuideView";
-import { LiveView, primeLive, type LiveEntry } from "./views/LiveView";
+import { LiveView, primeLive, rememberLivePlace, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
 import { detectPlatform, exitApp } from "./platform";
@@ -700,7 +700,8 @@ export function App() {
         ) : null}
         {/* guide-sport-search: films and series are searched too (Android SearchScreen); OK on one opens its card. */}
         {section === "search" ? <SearchView channels={channels} favorites={favorites} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded} onFav={toggleFavorite}
-          settings={settings} vod={vod} onOpenVod={(item, kind) => setDetails({ item, kind })} /> : null}
+          settings={settings} vod={vod} onOpenVod={(item, kind) => setDetails({ item, kind })}
+          recents={recents} onGroup={(key) => { rememberLivePlace(key, ""); goTo("live"); }} /> : null}
       </main>
       {/* After the page in the document, so a plain "first control" is never in the menu. The side menu (StageRail.kt, TV-box): out of sight until ◀ brings the focus to it; then an 84-wide strip at the
           left edge, the screen pushed right by its width. "sk" on top, the places in the middle, the profile at the bottom. */}

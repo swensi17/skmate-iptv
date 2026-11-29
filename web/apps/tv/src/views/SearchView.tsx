@@ -5,8 +5,10 @@ import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { memo } from "preact/compat";
 import { SearchIndex, type Channel, type Movie, type Show } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, logoGate, Progress } from "@skmate/ui";
+import { focusFirst, Icon, isBack, logoGate, Progress, useLayout } from "@skmate/ui";
 import { t, type Key } from "../i18n";
+import { loadCategories } from "../state/categories";
+import { isFavorite } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
 import type { VodSource } from "../state/library";
 import { programmeAt } from "../state/guideGrid";
@@ -15,7 +17,9 @@ import { loadQueries, pushQuery, saveQueries } from "../state/recentQueries";
 import type { Settings } from "../state/settings";
 import { capitalize } from "../text";
 import { clock } from "../time";
+import { GroupIcon } from "./GroupIcon";
 import { leftLabel } from "./Left";
+import { categoryList } from "./LiveView";
 import { PreviewVideo } from "./PreviewPane";
 import { SearchField } from "./SearchField";
 import "./screens.css";
@@ -46,6 +50,8 @@ const DEBOUNCE_MS = 250;
 const MIN_CHARS = 2;
 const ALL_TAB_CHANNELS = 4;
 const RECENT_SHOWN = 8;
+/** The phone's Search: so many category tags, the rest behind one more tap, so "Recently watched" stays in sight. */
+const TAGS_SHOWN = 12;
 const CAPTION_HOLD_MS = 2400;
 const CAPTION_ROLL_MS = 420;
 const PREVIEW_DELAY_MS = 700;
@@ -72,6 +78,9 @@ interface Props {
   vod?: VodSource | null;
   onOpenVod?: (item: Movie | Show, kind: "movie" | "series") => void;
   settings?: Settings;
+  /** Recently watched, newest first, and the way to a category of the channels screen: the phone's Search shows both. */
+  recents?: readonly Channel[];
+  onGroup?: (key: string) => void;
 }
 
 // The search outlives the screen while the app runs (Android keeps it in its view model): back from a channel, the
@@ -79,8 +88,13 @@ interface Props {
 let saved = { query: "", kinds: [] as Kind[], lastKey: null as string | null };
 const vodCache = new WeakMap<VodSource, Promise<{ movies: Movie[]; shows: Show[] }>>();
 
-export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props) {
+export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settings, recents = [], onGroup }: Props) {
   const { data, now } = useContext(GuideContext);
+  const { compact } = useLayout();
+  const [allTags, setAllTags] = useState(false);
+  const tags = useMemo(() => (compact
+    ? categoryList(channels, channels.filter((c) => isFavorite(favorites, c)).length, recents.length, settings?.interests ?? [], loadCategories()).filter((g) => g.count > 0 && g.key !== "~recent")
+    : []), [compact, channels, favorites, recents.length, settings?.interests]);
   const [query, setQuery] = useState(saved.query);
   const [settled, setSettled] = useState(saved.query);
   const [kinds, setKinds] = useState<ReadonlySet<Kind>>(new Set(saved.kinds));
@@ -278,15 +292,59 @@ export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props
 
   return (
     <div class={`screen sr${searching ? " results" : ""}`}>
-      {searching ? (
-        <div class="sr-head"><span>{t("gssSearchTitle")}</span><span class="sr-count">{total}</span></div>
+      {searching || compact ? (
+        <div class="sr-head"><span>{t("gssSearchTitle")}</span>{searching ? <span class="sr-count">{total}</span> : null}</div>
       ) : <Caption />}
       <div class="sr-field">
         <SearchField id="sr-field" value={query} placeholder={t("gssFieldHint")} title={t("gssSearchTitle")} hint={t("gssFieldHint")}
           onChange={setQuery} onDone={(v) => { setSettled(v); }} onKeyDown={onFieldKey} />
       </div>
 
-      {!searching ? (
+      {!searching && compact ? (
+        <div class="sr-idle">
+          {recent.length > 0 ? (
+            <div class="sr-tags">
+              {recent.slice(0, RECENT_SHOWN).map((term, i) => (
+                <button key={term} class="st-focusable sr-tag" data-focus={`sr-recent-${i}`} onClick={() => { setQuery(term); setSettled(term); }}>
+                  <Icon name="history" size={18} /><span>{term}</span>
+                </button>
+              ))}
+              <button class="st-focusable sr-tag clear" data-focus="sr-clear" aria-label={t("gssClearRecent")} onClick={() => { setRecent([]); saveQueries([]); }}>
+                <Icon name="trash" size={18} />
+              </button>
+            </div>
+          ) : null}
+          <div class="sr-tags">
+            {(allTags ? tags : tags.slice(0, TAGS_SHOWN)).map((g) => (
+              <button key={g.key} class="st-focusable sr-tag" data-focus={`sr-tag-${g.key}`} onClick={() => onGroup?.(g.key)}>
+                <GroupIcon id={g.key} size={18} /><span>{g.label}</span>
+              </button>
+            ))}
+            {tags.length > TAGS_SHOWN ? (
+              <button class="st-focusable sr-tag more" data-focus="sr-tags-more" aria-expanded={allTags} onClick={() => setAllTags(!allTags)}>
+                <span>{allTags ? "−" : `+${tags.length - TAGS_SHOWN}`}</span>
+              </button>
+            ) : null}
+          </div>
+          {recents.length > 0 ? (
+            <div class="sr-card">
+              <div class="sr-card-t">{t("homeRecent")}</div>
+              {recents.slice(0, RECENT_SHOWN).map((c) => {
+                const on = programmeAt(data.of(c.id), now);
+                return (
+                  <button key={c.id} class="st-focusable sr-row" data-focus={`sr-seen-${c.id}`} onClick={() => onOpen(c, recents)}>
+                    <span class="sr-plate"><Plate src={c.logo ?? data.logoOf(c.id)} icon="live_tv" /></span>
+                    <span class="sr-row-b">
+                      <span class="sr-row-t">{c.name}</span>
+                      <span class="sr-row-l">{on && now < on.stop ? on.title : c.group ? capitalize(c.group) : ""}</span>
+                    </span>
+                  </button>
+                );
+              })}
+            </div>
+          ) : null}
+        </div>
+      ) : !searching ? (
         recent.length > 0 ? (
           <div class="sr-recent">
             <div class="sr-group">{t("gssRecent").toLocaleUpperCase()}</div>
@@ -347,7 +405,7 @@ export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props
               ))}
             </div>
           )}
-          {active ? <Panel entry={active} now={now} playing={playing} settings={settings} numberOf={numberOf}
+          {active && !compact ? <Panel entry={active} now={now} playing={playing} settings={settings} numberOf={numberOf}
             onOpen={() => goTo(active)} onBack={() => focusFirst(document, `sr-${active.key}`)} /> : null}
         </>
       )}
