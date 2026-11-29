@@ -410,7 +410,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     editor: choice([0, 10, 20, 30, 60, 120, 300].map((n) => ({ value: n, label: vodBufferLabel(n), recommended: n === 0 })), s.vodBuffer, (v) => set({ vodBuffer: v })) });
   add({ key: "vp_channel_numbers", icon: "LIVE_TV", title: t("sa_settings_channel_numbers"), line: t("sa_settings_line_channel_numbers"), end: sw(s.showNumbers), ok: () => set({ showNumbers: !s.showNumbers }) });
   add({ key: "vp_live_preview", icon: "LIVE_TV", title: t("sa_settings_quick_live_preview"), line: t("sa_settings_line_live_preview"), end: sw(s.preview), ok: () => preview(!s.preview) });
-  add({ key: "vp_panel_dwell", icon: "LIVE_TV", title: t("sa_settings_panel_dwell"), line: t("sa_settings_panel_dwell_desc"), end: sw(s.panelDwell !== false), ok: () => set({ panelDwell: s.panelDwell === false }), hidden: !s.preview });
+  add({ key: "vp_panel_dwell", icon: "LIVE_TV", title: t("sa_settings_panel_dwell"), line: t("sa_settings_panel_dwell_desc"), end: sw(s.panelDwell === true), ok: () => set({ panelDwell: s.panelDwell !== true }), hidden: !s.preview });
   add({ key: "vp_preview_audio", icon: "AUDIO", title: t("sa_settings_preview_audio"), line: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: () => set({ previewAudio: !s.previewAudio }), hidden: !s.preview });
   // screens 2.5.4 (Android VideoPlayerSettingsScreen vp_programme_posters): a film's poster from TMDB in the logo's place.
   add({ key: "vp_programme_posters", icon: "IMAGE", title: t("sa_settings_programme_posters"), line: t("sa_settings_programme_posters_description"),

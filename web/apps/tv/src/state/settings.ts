@@ -218,7 +218,7 @@ export const DEFAULTS: Settings = {
   fontFamily: "PLUS_JAKARTA_SANS", fontSize: 100, logoSize: 100, popupFontSize: 100, popupSize: 100, motionSpeed: "normal",
   weatherOn: true, weatherPlace: "", tempUnit: "c", navStyle: "docked", navSize: 0, navLength: 0, liveLayout: "stage", liveOpensIn: "list",
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
-  chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, panelDwell: true, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
+  chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, panelDwell: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
   playerRecents: true, threeColumns: false, channelTiles: false, haptics: true, festive: true, playerClock: false, clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
@@ -289,6 +289,12 @@ export function load(): Settings {
       try { localStorage.setItem(PREVIEW_RESET_KEY, "1"); } catch { /* no storage */ }
       stored.preview = false;
       save({ ...DEFAULTS, ...stored });
+    }
+    // The list over the player switched by itself (3-2-1) by default until 2.7.6: now only OK switches. A saved "on" cannot
+    // be told from that old default, so once it goes off; the viewer may turn it on again.
+    if (stored && localStorage.getItem("skmate.dwell276") === null) {
+      try { localStorage.setItem("skmate.dwell276", "1"); } catch { /* no storage */ }
+      if (stored.panelDwell !== false) { stored.panelDwell = false; save({ ...DEFAULTS, ...stored }); }
     }
     // The light build first had motion off by default (2.7.4): once, a saved "off" there goes back to the light motion it
     // now has (fades and slides only); the viewer may turn it off again.
