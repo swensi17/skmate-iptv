@@ -315,3 +315,13 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .st-line { position: relative; }
 .st-line + .st-line::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; height: 1px; background: rgba(255, 255, 255, .08); background: var(--st-divider); pointer-events: none; }
 .st-line:focus::before, .st-line:focus + .st-line::before { display: none; }
+/* The Telegram note (Android TelegramWelcome): the QR, what the chat is for, its name, two answers under each other. */
+.tgw { display: flex; flex-direction: column; align-items: center; text-align: center; }
+.tgw-title { margin-top: 18px; font-size: 26px; font-weight: 800; color: var(--st-text); }
+.tgw-body { max-width: 500px; margin-top: 8px; font-size: 17px; font-weight: 500; line-height: 1.4; color: var(--st-muted); }
+.tgw-handle { margin-top: 14px; font-size: 24px; font-weight: 800; color: var(--st-blue, #0a84ff); }
+.tgw-addr { margin: 2px 0 20px; font-size: 18px; font-weight: 600; color: var(--st-text); }
+.tgw > .st-pbutton { width: 320px; }
+.tgw-qr { position: relative; }
+.tgw-mark { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -32px 0 0 -32px; padding: 6px; border-radius: 50%; background: #fff; }
+.tgw-mark > .social-mark { display: block; width: 52px; height: 52px; margin: 0; }

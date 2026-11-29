@@ -22,6 +22,7 @@ import { Confirm } from "./views/Confirm";
 import { PinDialog } from "./views/PinDialog";
 import { UpdateDialog } from "./views/UpdateDialog";
 import { QrDialog } from "./views/QrDialog";
+import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
 import { GuideView } from "./views/GuideView";
@@ -770,6 +771,7 @@ export function App() {
       {update.dialog ? (
         <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} onInstall={update.install} onLater={update.later} />
       ) : null}
+      <TelegramWelcome quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog && section === "live"} />
       {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
       <Presence show={pickingAvatar && !!me}>
         {(out) => (

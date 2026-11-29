@@ -1,0 +1,53 @@
+import { useEffect, useState } from "preact/hooks";
+import { focusFirst, Popup, PopupButton, Qr, SocialIcon } from "@skmate/ui";
+import { OverSheet } from "./SettingsKit";
+import { t } from "../i18n";
+
+/*
+ * The note about our Telegram chat (Android TelegramWelcome): at the first entry, then every five days. A
+ * television cannot open a link, so the chat's QR code stands where Android shows the mark.
+ */
+const KEY = "skmate.tgWelcome";
+const EVERY_MS = 5 * 24 * 3_600_000;
+export const CHAT_HANDLE = "skmatetv";
+
+export function tgWelcomeDue(now = Date.now(), raw: string | null = readRaw()): boolean {
+  const at = Number(raw);
+  return !(at > 0) || now - at >= EVERY_MS;
+}
+function readRaw(): string | null { try { return localStorage.getItem(KEY); } catch { return String(Date.now()); } } // no storage: never shown
+const keep = (v: string) => { try { localStorage.setItem(KEY, v); } catch { /* shown again next start */ } };
+
+/** Mounted while the screen is quiet; asks itself whether to show, a moment after, once per start. */
+let asked = false;
+export function TelegramWelcome({ quiet }: { quiet: boolean }) {
+  const [open, setOpen] = useState(false);
+  useEffect(() => {
+    if (!quiet || asked || !tgWelcomeDue()) return;
+    const id = setTimeout(() => {
+      if (document.querySelector("[data-modal]")) return; // another window is up: next quiet moment
+      asked = true;
+      setOpen(true);
+    }, 4000);
+    return () => clearTimeout(id);
+  }, [quiet]);
+  const shown = open && quiet;
+  useEffect(() => { if (shown) setTimeout(() => focusFirst(document, "tgw-ok"), 60); }, [shown]);
+  if (!shown) return null;
+  const done = () => { keep(String(Date.now())); setOpen(false); };
+  return (
+    <OverSheet>
+      <Popup label={t("tgWelcomeTitle")} width={620} onClose={done} returnFocus>
+        <div class="tgw">
+          {/* The mark covers the middle: the code's error correction (level M) reads round it. */}
+          <div class="set-qr-box tgw-qr"><Qr text={`https://t.me/${CHAT_HANDLE}`} size={232} /><span class="tgw-mark"><SocialIcon mark="telegram" /></span></div>
+          <div class="tgw-title">{t("tgWelcomeTitle")}</div>
+          <div class="tgw-body">{t("tgWelcomeBody")}</div>
+          <div class="tgw-handle">@{CHAT_HANDLE}</div>
+          <div class="tgw-addr">t.me/{CHAT_HANDLE}</div>
+          <PopupButton id="tgw-ok" compact text={t("tgWelcomeOk")} onClick={done} />
+        </div>
+      </Popup>
+    </OverSheet>
+  );
+}
