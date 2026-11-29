@@ -438,7 +438,7 @@ export function PlayerPanel(p: {
               )}
             </div>
           </div>
-          {cols && head && !menuOpen ? (
+          {cols && head && !menuOpen && !catsOpen ? (
             <div class="tp-mid tp-shift" style={{ transform: `translateX(${inset}px)` }}>
               <GuideSide channel={head} art={p.art} compact active={colActive} onClose={leaveCol} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
                 onWatch={(c) => { setColActive(false); pick(c); }}
