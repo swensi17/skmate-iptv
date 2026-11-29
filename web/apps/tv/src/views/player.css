@@ -479,8 +479,9 @@
 .tp-home-guide .tp-list { visibility: hidden; }
 /* Categories open: the list gives up their width (826 − 440); long names end in an ellipsis. */
 .tp-home .tp-list.narrow { width: 386px; }
-/* Three columns: the programme steps aside, the channels reach up to the picture (1324 − 440 − 24). */
-.tp-cols .tp-list.narrow { width: 860px; }
+/* Three columns: the programme steps aside, the channels reach up to the picture and stop 24 short of it: the picture
+   starts at 1132 (stage 1728 − 36 − 560), the list at 440 (the categories): 1132 − 440 − 24. */
+.tp-cols .tp-list.narrow { width: 668px; }
 /* ЭФИР: the word in a capsule; "С начала" says its name under itself while the cursor is on it. */
 .tp-key.live { width: auto; padding: 0 20px; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .tp-key.live > .tp-dot { flex: none; margin-right: 9px; }
