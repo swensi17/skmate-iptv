@@ -118,7 +118,9 @@ fun StagePopup(
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalSheetEditorInset provides (POPUP_SIDE_PADDING + POPUP_TEXT_STEP).mpx,
                 ) {
-                    Column(Modifier.padding(horizontal = POPUP_TEXT_STEP.mpx)) {
+                    // A list that scrolls itself takes what is left after the buttons, never their place.
+                    val held = if (scroll) Modifier else Modifier.weight(1f, fill = false)
+                    Column(held.padding(horizontal = POPUP_TEXT_STEP.mpx)) {
                         androidx.tv.material3.ProvideTextStyle(stageText(19, 500)) { content() }
                     }
                 }

@@ -34,8 +34,8 @@ import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupIcon
 import tv.own.owntv.ui.stage.StagePopupOption
 import tv.own.owntv.ui.theme.StageColors
+import tv.own.owntv.ui.theme.liveAccent
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageAccent
 
 /**
  * The Move window, as Sports and leagues has it: ▲ ▼ choose a row, OK picks it up and puts it down, so
@@ -62,9 +62,12 @@ fun MoveOrderOverlay(
     var picked by remember { mutableStateOf<Int?>(start) }
     var focusPos by remember { mutableIntStateOf(start) }
     var focusTick by remember { mutableIntStateOf(0) }
+    // The popup focuses the first row by itself; that must not replace the row it was opened for.
+    var placed by remember { mutableStateOf(false) }
     // ▲ ▼ carry the row only from the list; from Cancel/Save they move the focus as usual.
     var listFocused by remember { mutableStateOf(false) }
     val rowFocus = remember { FocusRequester() }
+    val saveFocus = remember { FocusRequester() }
     val listState = rememberLazyListState()
     // Brings the focus row on screen (a page jump can land far off it), then focuses it.
     LaunchedEffect(focusTick) {
@@ -75,6 +78,7 @@ fun MoveOrderOverlay(
         if (!fullyVisible) listState.scrollToItem((focusPos - 2).coerceAtLeast(0))
         withFrameNanos { }
         runCatching { rowFocus.requestFocus() }
+        placed = true
     }
     // Carries the picked row to [pos], or moves only the focus when nothing is picked up.
     fun goTo(pos: Int) {
@@ -101,8 +105,14 @@ fun MoveOrderOverlay(
                 onJumpToIndex = ::goTo,
             )
             .onPreviewKeyEvent { e ->
-                val carried = picked?.takeIf { listFocused } ?: return@onPreviewKeyEvent false
-                if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                if (!listFocused || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+                // ▶ goes straight to Save: with a hundred groups the end of the list is far.
+                if (e.key == Key.DirectionRight) {
+                    picked = null
+                    runCatching { saveFocus.requestFocus() }
+                    return@onPreviewKeyEvent true
+                }
+                val carried = picked ?: return@onPreviewKeyEvent false
                 when (e.key) {
                     Key.DirectionUp -> { goTo(carried - 1); true }
                     Key.DirectionDown -> { goTo(carried + 1); true }
@@ -111,10 +121,12 @@ fun MoveOrderOverlay(
             },
         buttons = {
             StageButton(stringResource(R.string.common_cancel), onClick = onCancel, height = 56.mpx, textSize = 19)
-            StageButton(stringResource(R.string.common_save), onClick = onCommit, height = 56.mpx, textSize = 19, tinted = true)
+            StageButton(
+                stringResource(R.string.common_save), onClick = onCommit, height = 56.mpx, textSize = 19, tinted = true,
+                modifier = Modifier.focusRequester(saveFocus),
+            )
         },
     ) {
-        val accent = stageAccent.accent
         LazyColumn(
             state = listState,
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth().padding(top = 18.mpx)
@@ -128,8 +140,10 @@ fun MoveOrderOverlay(
                     chosen = carried,
                     onClick = { picked = if (carried) null else idx },
                     modifier = (if (idx == focusPos) Modifier.focusRequester(rowFocus) else Modifier)
-                        .onFocusChanged { if (it.isFocused) focusPos = idx },
-                    leading = { _ -> StagePopupIcon(OwnTVIcon.MOVE, if (carried) accent else StageColors.Dim) },
+                        .onFocusChanged { if (it.isFocused && placed) focusPos = idx },
+                    leading = { _ ->
+                        StagePopupIcon(OwnTVIcon.MOVE, if (carried) liveAccent else StageColors.Dim)
+                    },
                 )
             }
         }
