@@ -1451,7 +1451,7 @@ export const cs: Record<keyof typeof en, string> = {
   sa_settings_title: "Nastavení",
   sa_content_key_channels: "Kanály",
   sa_live_adult_open: "Zobrazit kanály pro dospělé",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "PIN profilu. Nemáte PIN? Kód najdete v připnutých zprávách chatu @skmatetv",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

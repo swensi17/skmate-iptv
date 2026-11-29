@@ -1451,7 +1451,7 @@ export const eu: Record<keyof typeof en, string> = {
   sa_settings_title: "Ezarpenak",
   sa_content_key_channels: "Kanalak",
   sa_live_adult_open: "Erakutsi helduentzako kanalak",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "Profilaren PINa. Ez duzu PINik? Kodea @skmatetv txateko mezu finkatuetan dago",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

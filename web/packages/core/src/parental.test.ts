@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashPin, isAdultCategory, sha256Hex, validPin, verifyPin, visibleTo } from "./parental";
+import { hashPin, isAdultCategory, isAdultChannel, sha256Hex, validPin, verifyPin, visibleTo } from "./parental";
 
 // The cases of the Android app's AdultCategoryClassifierTest, so both apps hide the same categories.
 describe("isAdultCategory", () => {
@@ -60,5 +60,29 @@ describe("PIN", () => {
   it("is 4 to 6 digits", () => {
     expect(["1234", "123456"].map(validPin)).toEqual([true, true]);
     expect(["123", "1234567", "12a4", ""].map(validPin)).toEqual([false, false, false, false]);
+  });
+});
+
+describe("adult groups and channels named in other words", () => {
+  it("knows the Russian and other names providers give the 18+ groups", () => {
+    for (const g of ["Эротика", "Эротические", "Клубничка", "Порно", "Секс", "ХХХ", "XXX 18+", "Для дорослих", "Еротика", "Hentai", "NSFW"]) {
+      expect(isAdultCategory(g), g).toBe(true);
+    }
+  });
+  it("leaves ordinary groups alone", () => {
+    for (const g of ["Кино", "Детские", "Познавательные", "Музыка", "Развлекательные", "Ночные новости", "Adult Swim"]) {
+      expect(isAdultCategory(g), g).toBe(false);
+    }
+  });
+  it("hides an adult channel put in an ordinary group, by its own name", () => {
+    for (const n of ["Playboy TV", "Brazzers TV Europe", "Русская ночь", "О-ля-ля", "Шалун HD", "Penthouse Gold", "Dorcel TV HD", "Erotic HD 18+"]) {
+      expect(isAdultChannel(n), n).toBe(true);
+    }
+    for (const n of ["Первый канал", "СТС", "Ночной Гость (2024)", "Sex Education", "TLC", "Дом кино"]) {
+      expect(isAdultChannel(n), n).toBe(false);
+    }
+    const all = [{ group: "Кино", name: "Playboy TV" }, { group: "Кино", name: "Дом кино" }, { group: "Эротика", name: "Канал" }];
+    expect(visibleTo(all, true).map((c) => c.name)).toEqual(["Дом кино"]);
+    expect(visibleTo(all, false)).toHaveLength(3);
   });
 });

@@ -1451,7 +1451,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_settings_title: "设置",
   sa_content_key_channels: "频道",
   sa_live_adult_open: "显示成人频道",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "用户档案 PIN。没有设置 PIN？代码在 @skmatetv 聊天的置顶消息中",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

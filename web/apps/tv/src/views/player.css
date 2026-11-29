@@ -43,7 +43,7 @@
 .tb-mini { position: relative; width: 64px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .3); overflow: hidden; }
 .tb-mini i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #fff; }
 /* A stream fact ("FHD", "HLS"): 14/700 caps in a thin outlined box. */
-.tb-chip { padding: 2px 7px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 5px; font-size: 14px; font-weight: 700; line-height: 1.3; color: rgba(255, 255, 255, .85); text-transform: uppercase; }
+.tb-chip { padding: 2px 7px; border: 1px solid rgba(255, 255, 255, .45); border-radius: 5px; font-size: 16px; font-weight: 700; line-height: 1.3; color: rgba(255, 255, 255, .85); text-transform: uppercase; }
 
 /* The timeline: 24 high, track 4 (8 on the step), blue fill, the watched moment as a dot (7 / 12 radius, halo +5). */
 .tb-time { position: relative; height: 24px; margin-top: 18px; }
@@ -250,15 +250,15 @@
 .tp-row-name .n { flex: none; margin-right: 10px; color: rgba(255, 255, 255, .55); }
 .tp-row-name .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tp-row.playing .tp-row-name .t { color: var(--st-blue); }
-.tp-row-prog { margin-top: 5px; font-size: 16px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-row-prog { margin-top: 5px; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-row-bar { position: relative; height: 4px; margin-top: 5px; border-radius: 2px; background: rgba(255, 255, 255, .16); overflow: hidden; }
 .tp-row-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #fff; }
-.tp-row-end { flex: none; margin-left: 16px; display: flex; align-items: center; color: var(--st-blue); font-size: 15px; font-weight: 500; }
+.tp-row-end { flex: none; margin-left: 16px; display: flex; align-items: center; color: var(--st-blue); font-size: 18px; font-weight: 500; }
 .tp-row-end.time { color: rgba(255, 255, 255, .55); }
 /* The 3-2-1 ring: 32, a 2.5 px blue arc over a .2 track, the digit 15/800. */
 .tp-ring { position: relative; width: 32px; height: 32px; }
 .tp-ring svg { position: absolute; left: 0; top: 0; width: 32px; height: 32px; transform: rotate(-90deg); }
-.tp-ring b { position: absolute; left: 0; top: 0; width: 32px; line-height: 32px; text-align: center; font-size: 15px; font-weight: 800; color: var(--st-blue); }
+.tp-ring b { position: absolute; left: 0; top: 0; width: 32px; line-height: 32px; text-align: center; font-size: 18px; font-weight: 800; color: var(--st-blue); }
 
 /* Under the picture: the focused channel (logo 68×48, number and name 24/700) and its day, rows 50 high. */
 .tp-under { position: absolute; left: 680px; }
@@ -320,7 +320,7 @@
 /* ToolTile count badge: a 16 dp (29) accent circle at the glyph's top-end. */
 .ch-tool-glyph { position: relative; }
 .ch-tool-badge { position: absolute; top: -8px; right: -20px; min-width: 29px; height: 29px; padding: 0 6px; box-sizing: border-box; border-radius: 15px;
-  background: #f2f0ed; color: #121212; font-size: 16px; font-weight: 700; line-height: 29px; text-align: center; }
+  background: #f2f0ed; color: #121212; font-size: 18px; font-weight: 700; line-height: 29px; text-align: center; }
 /* TrackDialog with no track: player_no_tracks, 18/400 muted, 10 above and below. */
 .pv-no-tracks { padding: 10px 18px; font-size: 18px; font-weight: 400; color: var(--st-muted); }
 /* PlayerCornerClock.kt: end 40, top 28 (0 with a plate, which hangs from the top edge, bottom corners 8), padding 16 × 6. */
@@ -407,7 +407,7 @@
 .tr-card:focus { transform: scale(1.06); box-shadow: inset 0 0 0 2px #fff; filter: brightness(1.18); }
 .tr-logo { width: 62px; height: 62px; display: flex; align-items: center; justify-content: center; }
 .tr-logo img { max-width: 100%; max-height: 100%; object-fit: contain; }
-.tr-name { max-width: 100%; font-size: 16px; font-weight: 500; color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tr-name { max-width: 100%; font-size: 18px; font-weight: 500; color: rgba(255, 255, 255, .8); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tr-card:focus .tr-name { color: #fff; font-weight: 600; }
 .tr-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, .14); }
 .tr-bar i { display: block; height: 100%; background: rgba(255, 255, 255, .7); }
@@ -439,7 +439,7 @@
 /* #735: the programme column in the player's channel panel, over the picture's side */
 .tp-guide { position: absolute; top: 0; right: 0; bottom: 0; left: 700px; z-index: 6; background: var(--st-page, #1d1f23); }
 .tp-guide .gs { left: 24px; right: 24px; top: 40px; bottom: 40px; width: auto; }
-.tb-pl { padding: 1px 8px; border-radius: 6px; background: rgba(255, 255, 255, .12); font-size: 15px; color: rgba(255, 255, 255, .8); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
+.tb-pl { padding: 1px 8px; border-radius: 6px; background: rgba(255, 255, 255, .12); font-size: 18px; color: rgba(255, 255, 255, .8); white-space: nowrap; max-width: 260px; overflow: hidden; text-overflow: ellipsis; }
 
 /* 2.7.1: the player's channel panel in three columns (as TiviMate): channels | programme | picture with a card */
 .tp-cols .tp-list { width: 440px; }
@@ -449,11 +449,11 @@
 .tp-mid .gs { left: 0; right: 0; top: 0; bottom: 0; width: auto; background: none; animation: none; }
 .tp-card { padding: 18px 22px; border-radius: 16px; background: rgba(255, 255, 255, .06); color: #fff; }
 .tp-card-title { font-size: 24px; font-weight: 700; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.tp-card-time { display: flex; align-items: center; margin-top: 10px; font-size: 17px; color: rgba(255, 255, 255, .7); }
+.tp-card-time { display: flex; align-items: center; margin-top: 10px; font-size: 18px; color: rgba(255, 255, 255, .7); }
 .tp-card-time > * + * { margin-left: 12px; }
 .tp-card-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .18); }
 .tp-card-bar i { display: block; height: 100%; border-radius: 2px; background: #fff; }
-.tp-card-desc { margin-top: 12px; font-size: 17px; line-height: 1.45; color: rgba(255, 255, 255, .78); }
+.tp-card-desc { margin-top: 12px; font-size: 18px; line-height: 1.45; color: rgba(255, 255, 255, .78); }
 .tp-cols .tp-under { padding: 0; box-sizing: border-box; }
 .tp-cols .tp-card { width: 100%; box-sizing: border-box; }
 .tp-card-body { margin-top: 12px; overflow: hidden; }
@@ -486,7 +486,7 @@
 .tp-key.live { width: auto; padding: 0 20px; font-size: 18px; font-weight: 700; white-space: nowrap; }
 .tp-key.live > .tp-dot { flex: none; margin-right: 9px; }
 .tp-key.named { position: relative; }
-.tp-key-name { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); font-size: 15px; font-weight: 600; color: #fff; white-space: nowrap; opacity: 0; }
+.tp-key-name { position: absolute; top: 60px; left: 50%; transform: translateX(-50%); font-size: 18px; font-weight: 600; color: #fff; white-space: nowrap; opacity: 0; }
 .tp-key.named:focus > .tp-key-name { opacity: 1; }
 /* Time left, transport centred, "С начала" and ЭФИР right. */
 .tp-row3 { display: flex; align-items: center; }

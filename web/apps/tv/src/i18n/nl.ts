@@ -1451,7 +1451,7 @@ export const nl: Record<keyof typeof en, string> = {
   sa_settings_title: "Instellingen",
   sa_content_key_channels: "Zenders",
   sa_live_adult_open: "Volwassenenzenders tonen",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "Pincode van het profiel. Geen pincode? De code staat in de vastgezette berichten van de chat @skmatetv",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

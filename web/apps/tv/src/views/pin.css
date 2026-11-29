@@ -1,0 +1,26 @@
+/* The PIN cells (PinDialog): as on Android TV, one rounded cell per digit, centred; a dot in each typed one, the next
+   one outlined in blue while typing, all red for a wrong PIN. */
+.pin-cells { position: relative; display: flex; justify-content: center; padding: 10px 0 6px; cursor: text; }
+.pin-cell { display: flex; align-items: center; justify-content: center; width: 84px; height: 96px; margin: 0 9px; box-sizing: border-box;
+  border-radius: 18px; background: rgba(var(--st-ink-rgb), 0.08); box-shadow: inset 0 0 0 2px rgba(var(--st-ink-rgb), 0.10); }
+.pin-cell.full { background: rgba(var(--st-ink-rgb), 0.14); }
+.pin-cell.next { box-shadow: inset 0 0 0 3px var(--st-blue); }
+.pin-dot { display: block; width: 20px; height: 20px; border-radius: 50%; background: var(--st-text); }
+.pin-cells.wrong .pin-cell { box-shadow: inset 0 0 0 3px var(--st-danger); }
+/* The real field: over the cells, unseen (no caret, no text), still focusable and typed into. */
+.pin-input { position: absolute; left: 0; top: 0; width: 100%; height: 100%; margin: 0; padding: 0; border: 0; outline: none;
+  background: transparent; color: transparent; caret-color: transparent; font-size: 16px; opacity: 0.01; }
+:root[data-layout="compact"] .pin-cell { width: 52px; height: 60px; margin: 0 6px; border-radius: 12px; }
+:root[data-layout="compact"] .pin-dot { width: 14px; height: 14px; }
+
+/* A text field in a popup (TextEntry): a rounded box on the popup, the label small above the text, a blue outline and
+   a blue caret while typing. */
+.st-popup .st-field.entry-box { min-height: 96px; padding: 0 24px; border-radius: 18px; background: rgba(var(--st-ink-rgb), 0.08);
+  box-shadow: inset 0 0 0 2px rgba(var(--st-ink-rgb), 0.10); }
+.st-popup .st-field.entry-box.on { background: rgba(var(--st-ink-rgb), 0.12); box-shadow: inset 0 0 0 3px var(--st-blue); }
+.entry-box .st-setting-icon { color: var(--st-muted); }
+.entry-box.on .st-setting-icon { color: var(--st-blue); }
+.entry-box .st-setting-title { font-size: 18px !important; font-weight: 700; color: var(--st-muted); }
+.entry-box .st-field-input { font-size: 24px !important; font-weight: 600; color: var(--st-text); caret-color: var(--st-blue); }
+:root[data-layout="compact"] .st-popup .st-field.entry-box { min-height: 60px; padding: 0 14px; border-radius: 12px; }
+:root[data-layout="compact"] .entry-box .st-field-input { font-size: 17px !important; }

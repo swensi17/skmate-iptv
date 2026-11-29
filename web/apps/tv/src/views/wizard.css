@@ -23,14 +23,14 @@ html.sw-open .loading { display: none; }
 .sw-step-line { width: 22px; height: 2px; margin-right: 10px; background: #4a5059; }
 .sw-step-num {
   width: 34px; height: 34px; border-radius: 50%; box-sizing: border-box; border: 2px solid #4a5059;
-  display: flex; align-items: center; justify-content: center; font-size: 16px; font-weight: 800; color: var(--st-muted);
+  display: flex; align-items: center; justify-content: center; font-size: 18px; font-weight: 800; color: var(--st-muted);
 }
 :root[data-theme="light"] .sw-step-line { background: #d9d3cb; }
 :root[data-theme="light"] .sw-step-num { border-color: #d9d3cb; }
 .sw-step.on .sw-step-line { background: var(--st-blue); }
 .sw-step.on .sw-step-num { background: var(--st-blue); border-color: var(--st-blue); color: #ffffff; }
 /* The current step's name beside its circle; it fades in as the step changes (Android also opens its width, 320 ms). */
-.sw-step-name { margin-left: 10px; font-size: 16px; font-weight: 700; color: var(--st-text); white-space: nowrap;
+.sw-step-name { margin-left: 10px; font-size: 18px; font-weight: 700; color: var(--st-text); white-space: nowrap;
   animation: sw-fade 320ms cubic-bezier(0.4, 0, 0.2, 1) both; }
 @keyframes sw-fade { from { opacity: 0; } to { opacity: 1; } }
 
@@ -140,7 +140,7 @@ html.sw-open .loading { display: none; }
 .sw-card:focus .sw-card-icon { color: var(--st-text); }
 .sw-card-title { display: block; max-width: 100%; margin-top: 18px; font-size: 23px; font-weight: 800; line-height: 1.2; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw-card-line {
-  display: block; max-width: 100%; margin-top: 6px; font-size: 16px; font-weight: 500; line-height: 23px; color: var(--st-muted);
+  display: block; max-width: 100%; margin-top: 6px; font-size: 18px; font-weight: 500; line-height: 23px; color: var(--st-muted);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 

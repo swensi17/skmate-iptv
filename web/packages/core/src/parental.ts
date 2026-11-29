@@ -14,6 +14,19 @@ const ADULT_MARKERS = [
   /\b(?:dla\s+doros.ych|pro\s+dospele|pro\s+dospely|fur\s+erwachsene|para\s+adultos)\b/,
   /(?:yetiskin|для\s+взрослых|взрослые|للكبار|بالغين|成人|成年人|성인)/,
   /\brated\s+r\b/,
+  // More words providers use for the same groups (Cyrillic has no \b in a JS pattern, so word starts are matched).
+  /\b(?:nsfw|hentai|brazzers|dorcel|penthouse|milf|18plus|xxl\s+adult|for\s+adults|night\s+club\s+18)\b/,
+  /(?:^|\s)(?:эрот|еротик|порн|секс|интим|клубничк|для\s+дорослих|дорослі|взросл|ххх|xxx|ночн\S*\s+клуб|18\s+плюс)/,
+];
+
+/**
+ * Channel names that are adult whatever group the provider put them in (a Playboy channel in "Кино"): brand names and
+ * plain words only, never a film title.
+ */
+const ADULT_CHANNELS = [
+  /\b(?:playboy|hustler|brazzers|dorcel|penthouse|redlight|private\s+tv|vivid|babes\s+tv|passion\s+xxx|barely\s+legal|xxx|porn|porno|erotic|erotica|erotik|eroxxx|hot\s+pleasure|reality\s+kings|nsfw)\b/,
+  /(?:^|\s)(?:эрот|порн|русская\s+ночь|о\s+ля\s+ля|шалун|ххх|xxx|интим\s+тв)/,
+  /(?:^|\s)(?:18\+|\+18|21\+)(?:$|\s)/,
 ];
 
 /** Letters, digits and "+" kept, everything else one space. */
@@ -33,9 +46,17 @@ export function isAdultCategory(name: string | null | undefined): boolean {
   return false;
 }
 
-/** The channels a profile sees: a kids profile none of an adult category. */
-export function visibleTo<T extends { group: string }>(channels: readonly T[], kids: boolean): readonly T[] {
-  return kids ? channels.filter((c) => !isAdultCategory(c.group)) : channels;
+/** Whether a channel is for adults by its own name, whatever its group (see ADULT_CHANNELS). */
+export function isAdultChannel(name: string | null | undefined): boolean {
+  if (!name || name.trim() === "") return false;
+  const raw = compact(name.toLowerCase());
+  const withoutMarks = compact(name.normalize("NFKD").replace(/\p{M}+/gu, "").toLowerCase());
+  return [raw, withoutMarks].some((v) => ADULT_CHANNELS.some((m) => m.test(v)));
+}
+
+/** The channels a profile sees: with adults hidden, none of an adult category and none with an adult name. */
+export function visibleTo<T extends { group: string; name?: string }>(channels: readonly T[], kids: boolean): readonly T[] {
+  return kids ? channels.filter((c) => !isAdultCategory(c.group) && !isAdultChannel(c.name)) : channels;
 }
 
 // SHA-256, small and synchronous: crypto.subtle exists only in secure contexts, which a TV app may not be.

@@ -178,7 +178,7 @@
 .sr-poster img { width: 100%; height: 100%; object-fit: cover; }
 .sr-row-b { flex: 1 1 0%; min-width: 0; }
 .sr-row-t { display: block; font-size: 21px; font-weight: 700; line-height: 26px; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sr-row-l { display: block; margin-top: 4px; font-size: 16px; line-height: 20px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 23px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-all { margin: 2px 0 8px; }
 .sr-none { position: absolute; left: 57.6px; top: 300px; width: 761.4px; }
 .sr-none-t { font-size: 30px; font-weight: 800; line-height: 38px; max-height: 76px; overflow: hidden; overflow-wrap: break-word; }
@@ -201,7 +201,7 @@
   display: flex; align-items: center; justify-content: center; color: #6e7378; }
 .sr-chan-plate img { width: 100%; height: 100%; object-fit: contain; }
 .sr-chan-t { min-width: 0; }
-.sr-chan-n { display: block; font-size: 15px; font-weight: 600; color: #cfd8d4; }
+.sr-chan-n { display: block; font-size: 18px; font-weight: 600; color: #cfd8d4; }
 .sr-chan-name { display: block; font-size: 22px; font-weight: 700; color: #ffffff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-poster-big { position: absolute; right: 40px; top: 36px; height: calc(100% - 72px); border-radius: 14px; }
 .sr-vod-title { position: absolute; left: 26px; right: 26px; bottom: 20px; font-size: 44px; font-weight: 800; letter-spacing: -1px; color: #ffffff;
@@ -212,7 +212,7 @@
 .sr-info-d { padding: 8px 0 16px; font-size: 19px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-info-p { display: flex; align-items: center; }
 .sr-info-p > .st-progress { flex: 1 1 0%; }
-.sr-info-p > span:last-child { flex: none; margin-left: 16px; font-size: 17px; color: var(--st-muted); font-variant-numeric: tabular-nums; }
+.sr-info-p > span:last-child { flex: none; margin-left: 16px; font-size: 18px; color: var(--st-muted); font-variant-numeric: tabular-nums; }
 .sr-info-s { padding-top: 18px; font-size: 19px; line-height: 29.45px; max-height: 136px; overflow: hidden; color: #ccd6d2;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
 .sr-info-s.vod { max-height: 106px; -webkit-line-clamp: 3; }

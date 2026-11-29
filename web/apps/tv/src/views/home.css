@@ -181,11 +181,11 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .hp-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.72) 100%); }
 .hp-facts { position: absolute; left: 20px; top: 18px; display: flex; }
 .hp-fact { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 5px; background: rgba(0, 0, 0, 0.18);
-  font-size: 14px; font-weight: 700; line-height: normal; color: rgba(255, 255, 255, 0.92); text-transform: uppercase; white-space: nowrap; }
+  font-size: 16px; font-weight: 700; line-height: normal; color: rgba(255, 255, 255, 0.92); text-transform: uppercase; white-space: nowrap; }
 .hp-chan { position: absolute; left: 26px; bottom: 22px; right: 26px; display: flex; align-items: center; }
 .hp-chan > .logo-tile { flex: none; width: 64px; height: 46px; margin-right: 14px; }
 .hp-chan-text { min-width: 0; }
-.hp-chan-num { font-size: 15px; font-weight: 600; color: #cfd8d4; line-height: normal; }
+.hp-chan-num { font-size: 18px; font-weight: 600; color: #cfd8d4; line-height: normal; }
 .hp-chan-name { font-size: 22px; font-weight: 700; color: #ffffff; line-height: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hp-pick { position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; color: var(--st-dim); }
 .hp-pick-text { margin-top: 12px; font-size: 19px; font-weight: 600; color: var(--st-muted); }
@@ -196,7 +196,7 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .hp-details { padding: 8px 0 16px; font-size: 19px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hp-progress { display: flex; align-items: center; }
 .hp-progress > .st-progress { flex: 1 1 0%; }
-.hp-left { flex: none; margin-left: 16px; font-size: 17px; color: var(--st-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hp-left { flex: none; margin-left: 16px; font-size: 18px; color: var(--st-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hp-desc { padding-top: 18px; font-size: 19px; line-height: 1.55; color: #ccd6d2; }
 :root[data-theme="light"] .hp-desc { color: var(--st-body); }
 /* Next and later: one line each, 20 px; next with the accent time and full-colour title, the rest muted. Max 240 high. */
@@ -234,7 +234,7 @@ button.home-cat { position: relative; display: flex; align-items: center; width:
 button.home-cat::after { content: ""; position: absolute; left: 16px; right: 16px; bottom: 0; height: 1px; background: rgba(0, 0, 0, 0.07); pointer-events: none; }
 button.home-cat > .st-icon { flex: none; margin-right: 14px; color: var(--st-muted); }
 .home-cat-name { flex: 1 1 0%; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; word-break: break-word; }
-.home-cat-count { flex: none; margin-left: 14px; font-size: 16px; font-weight: 600; color: var(--st-dim); }
+.home-cat-count { flex: none; margin-left: 14px; font-size: 18px; font-weight: 600; color: var(--st-dim); }
 button.home-cat.sel:not(:focus), button.home-cat.sel:not(:focus) > .st-icon { color: var(--st-accent); }
 button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .home-cat-count { color: #121212; }
 /* The 3-2-1 before a category opens by itself (CountdownRing.kt): 30, a blue arc filling clockwise over 3 s. */
@@ -242,7 +242,7 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .home-countdown > svg { display: block; }
 .home-countdown-arc { stroke-dasharray: 86.4; stroke-dashoffset: 86.4; animation: home-countdown 3000ms linear forwards; }
 @keyframes home-countdown { to { stroke-dashoffset: 0; } }
-.home-countdown > b { position: absolute; left: 0; top: 0; width: 30px; line-height: 30px; text-align: center; font-size: 15px; font-weight: 800; color: var(--st-blue); }
+.home-countdown > b { position: absolute; left: 0; top: 0; width: 30px; line-height: 30px; text-align: center; font-size: 18px; font-weight: 800; color: var(--st-blue); }
 
 /* The toolbar menus (GuideMenuHost): the shared StageMenu card, centred. */
 .home-menu .st-menu-item > .st-icon { flex: none; width: 28px; height: 28px; margin-right: 14px; color: var(--st-muted); }
@@ -268,21 +268,21 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .home-menu .st-menu-item > svg { flex: none; width: 28px; height: 28px; margin-right: 14px; color: var(--st-muted); }
 .home-menu .st-menu-item:focus > svg { color: #121212; }
 .home-menu .st-menu-note { padding: 8px 14px 12px; font-size: 18px; font-weight: 600; color: var(--st-text); }
-.home-menu .st-menu-bullet { position: relative; padding: 0 14px 10px 36px; font-size: 17px; font-weight: 500; color: var(--st-muted); }
+.home-menu .st-menu-bullet { position: relative; padding: 0 14px 10px 36px; font-size: 18px; font-weight: 500; color: var(--st-muted); }
 .home-menu .st-menu-bullet::before { content: ""; position: absolute; left: 22px; top: 8px; width: 6px; height: 6px; border-radius: 3px; background: var(--st-muted); }
 .home-move-list { max-height: 520px; overflow-y: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
 .home-move-list .st-option-lead > svg { color: var(--st-muted); }
 /* The group being carried: its move mark in blue (Android ed7cdf4d, liveAccent). */
 .home-move-list .st-option.chosen .st-option-lead > svg { color: var(--st-blue); }
 
-.hp-hint { margin-top: 12px; font-size: 17px; font-weight: 600; color: var(--st-blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hp-hint { margin-top: 12px; font-size: 18px; font-weight: 600; color: var(--st-blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
 /* 2.6.3: one day at a time, the day on top with ‹ › (as asked in the chat) */
-.gs-depth { padding: 8px 32px 4px; font-size: 16px; color: rgba(255, 255, 255, .55); }
+.gs-depth { padding: 8px 32px 4px; font-size: 18px; color: rgba(255, 255, 255, .55); }
 .gs-at { flex: 0 0 64px; display: flex; flex-direction: column; gap: 6px; font-size: 18px; font-variant-numeric: tabular-nums; }
 .gs-line > .live-tag { flex: none; }
 .gs-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
-.gs-left { font-size: 15px; opacity: .7; }
+.gs-left { font-size: 18px; opacity: .7; }
 .gs-bar { display: block; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .2); }
 .gs-bar i { display: block; height: 100%; border-radius: 2px; background: currentColor; }
 /* No padding at the bottom: a clamped line would show through it (#878); the gap below is a margin. */
@@ -297,8 +297,8 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .gs-day.on { background: rgba(255, 255, 255, .1); color: #fff; }
 .gs-day:focus { background: var(--st-focus-plate, #fff); color: #16181d; }
 .gs-days:focus-within .gs-day.on:not(:focus) { background: none; }
-.gs-day-name { font-size: 17px; font-weight: 700; }
-.gs-day-date { font-size: 14px; opacity: .75; }
+.gs-day-name { font-size: 18px; font-weight: 700; }
+.gs-day-date { font-size: 16px; opacity: .75; }
 
 /* #760: three columns as on Android (1920: programme 620, picture 640, the list the rest). The content ends at 1702. */
 .home-3col .home-list { width: 470px; }
@@ -329,7 +329,7 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .home-3col .gs-day, .tp-mid .gs-day { padding-left: 12px; padding-right: 8px; }
 .home-3col .gs-days, .tp-mid .gs-days { padding-right: 6px; }
 .home-3col .gs-day-name, .tp-mid .gs-day-name { font-size: 19px; }
-.home-3col .gs-day-date, .tp-mid .gs-day-date { font-size: 15px; }
+.home-3col .gs-day-date, .tp-mid .gs-day-date { font-size: 18px; }
 /* The catch-up tag sits in the row's top right corner: the channel's name stops short of it. */
 .lrow.has-days .lrow-name { padding-right: 70px; box-sizing: border-box; }
 /* Three columns off (2.7.2): ▶ puts the programme in the list's place, the preview stays where it is. */
@@ -342,13 +342,13 @@ button.ltile { position: relative; flex: 0 0 auto; width: 194px; height: 184px; 
   padding: 10px 12px 10px; box-sizing: border-box; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .05); color: var(--st-text);
   font-family: var(--st-font); text-align: left; outline: none; overflow: hidden; }
 button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
-.ltile-num { position: absolute; left: 12px; top: 8px; font-size: 15px; font-weight: 700; color: var(--st-dim); }
+.ltile-num { position: absolute; left: 12px; top: 8px; font-size: 18px; font-weight: 700; color: var(--st-dim); }
 .ltile:focus .ltile-num { color: rgba(18, 18, 18, .6); }
 .ltile-logo { flex: none; display: flex; justify-content: center; margin: 22px 0 10px; }
 .ltile-logo .logo-tile { width: 104px; height: 62px; margin: 0; }
 .ltile-name, .ltile-prog { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ltile-name { font-size: 18px; font-weight: 700; line-height: 1.25; }
-.ltile-prog { margin-top: 2px; font-size: 14px; line-height: 1.3; color: var(--st-muted); }
+.ltile-prog { margin-top: 2px; font-size: 16px; line-height: 1.3; color: var(--st-muted); }
 .ltile:focus .ltile-prog { color: rgba(18, 18, 18, .62); }
 .ltile-bar { display: block; position: relative; height: 3px; margin-top: auto; border-radius: 2px; background: rgba(255, 255, 255, .12); overflow: hidden; }
 .ltile-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--st-blue); }

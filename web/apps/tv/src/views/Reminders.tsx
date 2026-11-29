@@ -1,7 +1,7 @@
 import { useEffect } from "preact/hooks";
 import type { Channel, Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { Button, focusFirst, Icon, Popup, PopupButton } from "@skmate/ui";
+import { focusFirst, Icon, Popup, PopupButton } from "@skmate/ui";
 import { t } from "../i18n";
 import { clock } from "../time";
 
@@ -20,16 +20,14 @@ export function ProgrammeDialog(p: {
 }) {
   useEffect(() => { setTimeout(() => focusFirst(document, "pd-remind"), 30); }, []);
   return (
-    <Popup width={760} returnFocus label={p.programme.title} onClose={p.onClose}
+    <Popup width={640} className="stack" returnFocus label={p.programme.title} onClose={p.onClose}
       eyebrow={t("remindStartsAt", { channel: p.channel.name, time: clock(p.programme.start) })} title={p.programme.title}
       buttons={(
         <>
-          {/* StagePopupButton (2.5.2), as the guide programme popup (GuideCore.kt): "Watch channel" the main one, with
-              the play mark; the rest grey. */}
-          <PopupButton primary={false} id="pd-close" text={t("remindClose")} onClick={p.onClose} />
+          {/* One column of equal buttons, as Android TV dialogs: "Watch channel" the main one on top, then the reminder; Back closes it (no Close button). */}
           <PopupButton id="pd-watch" icon="play" text={t("remindWatchChannel")} onClick={p.onWatch} />
           {p.reminded
-            ? <PopupButton primary={false} id="pd-remind" text={t("remindCancel")} onClick={p.onCancelRemind} />
+            ? <PopupButton primary={false} id="pd-remind" icon="bell" text={t("remindCancel")} onClick={p.onCancelRemind} />
             : <PopupButton primary={false} id="pd-remind" icon="bell" text={t("remind")} onClick={p.onRemind} />}
         </>
       )}
@@ -46,11 +44,10 @@ export function ReminderPrompt(p: { reminder: Reminder; now: number; onWatch: ()
   const r = p.reminder;
   const line = r.start <= p.now ? t("remindOnNow", { channel: r.channelName }) : t("remindStartsAt", { channel: r.channelName, time: clock(r.start) });
   return (
-    <Popup width={760} returnFocus label={t("remindSoon")} onClose={p.onClose} eyebrow={line} title={r.title}
+    <Popup width={640} className="stack" returnFocus label={t("remindSoon")} onClose={p.onClose} eyebrow={line} title={r.title}
       buttons={(
         <>
-          <Button small id="rp-watch" icon="live_tv" text={t("remindWatch")} onClick={p.onWatch} />
-          <Button small id="rp-close" text={t("remindClose")} onClick={p.onClose} />
+          <PopupButton id="rp-watch" icon="play" text={t("remindWatch")} onClick={p.onWatch} />
         </>
       )}
     />

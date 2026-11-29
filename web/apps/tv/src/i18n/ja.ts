@@ -1451,7 +1451,7 @@ export const ja: Record<keyof typeof en, string> = {
   sa_settings_title: "設定",
   sa_content_key_channels: "チャンネル",
   sa_live_adult_open: "アダルトチャンネルを表示",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "プロフィールの PIN。PIN を設定していない場合、コードは @skmatetv チャットの固定メッセージにあります",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

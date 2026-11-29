@@ -1451,7 +1451,7 @@ export const hi: Record<keyof typeof en, string> = {
   sa_settings_title: "सेटिंग",
   sa_content_key_channels: "चैनल",
   sa_live_adult_open: "वयस्क चैनल दिखाएँ",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "प्रोफ़ाइल का PIN। PIN नहीं है? कोड @skmatetv चैट के पिन किए गए संदेशों में है",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

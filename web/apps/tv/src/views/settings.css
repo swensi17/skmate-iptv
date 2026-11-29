@@ -108,7 +108,7 @@
 .set-hex { font-size: 18px; font-weight: 700; white-space: nowrap; }
 .set-hex.blue { color: var(--st-accent); }
 .set-chev { margin-left: 10px; font-size: 26px; line-height: 1; color: var(--st-muted); }
-.set-err-end { display: block; max-width: 420px; font-size: 17px; font-weight: 600; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-err-end { display: block; max-width: 420px; font-size: 18px; font-weight: 600; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .set-sep { height: 1px; margin: 10px 24px; background: rgba(var(--st-ink-rgb), 0.12); }
 .set-version { font-size: 32px; font-weight: 800; color: var(--st-muted); white-space: nowrap; }
 
@@ -142,14 +142,14 @@
 .set-mini > .set-label:first-child { padding-top: 0; }
 .set-pills { display: flex; flex-wrap: wrap; padding-top: 2px; }
 .set-pill { flex: none; height: 46px; padding: 0 18px; margin: 0 8px 8px 0; border-radius: 13px; background: var(--st-control); color: var(--st-muted);
-  font-size: 17px; font-weight: 700; white-space: nowrap; }
+  font-size: 18px; font-weight: 700; white-space: nowrap; }
 .set-pill.on:not(:focus) { background: rgba(var(--st-blue-rgb), 0.18); box-shadow: inset 0 0 0 1.5px rgba(var(--st-blue-rgb), 0.6); color: var(--st-blue); }
 
 /* An empty page's note (StageSettingsNote). */
 .set-note-box { padding: 16px 22px; }
 .set-note-title { font-size: 21px; font-weight: 700; color: var(--st-text); }
 .set-note-title:empty { display: none; }
-.set-note-body { margin-top: 6px; font-size: 17px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
+.set-note-body { margin-top: 6px; font-size: 18px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
 .set-note-title:empty + .set-note-body { margin-top: 0; }
 
 /* Info cards (StageInfoCard): radius 16, 24/20 inside, icon 34, title 26/800, label 15/700, body 20/500. */
@@ -163,7 +163,7 @@
 .set-card-text { flex: 1 1 0%; min-width: 0; display: block; }
 .set-card-title { display: block; font-size: 26px; font-weight: 800; line-height: 1.25; color: var(--st-text);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.set-card-label { display: block; margin-top: 4px; font-size: 15px; font-weight: 700; color: var(--st-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.set-card-label { display: block; margin-top: 4px; font-size: 18px; font-weight: 700; color: var(--st-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .set-card-body { display: block; margin-top: 4px; font-size: 20px; font-weight: 500; line-height: 1.26; color: var(--st-muted);
   display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
 .set-mark { flex: none; display: flex; width: 44px; height: 44px; margin-right: 20px; }
@@ -173,8 +173,8 @@
 /* What the backup holds: plain text on the title's line, no box of its own (no card in the sheet). */
 .set-status-card { display: flex; align-items: center; padding: 6px 30px 14px; }
 .set-status-title { display: block; font-size: 24px; font-weight: 800; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.set-status-body { display: block; margin-top: 4px; font-size: 17px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
-.set-status { margin: 16px 30px 0; font-size: 17px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
+.set-status-body { display: block; margin-top: 4px; font-size: 18px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
+.set-status { margin: 16px 30px 0; font-size: 18px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
 .set-status.error { color: var(--st-danger); }
 .set-status.ok { color: var(--st-blue); }
 .set-desc { margin-top: 10px; font-size: 18px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
@@ -224,7 +224,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-thanks-title { font-size: 30px; font-weight: 800; color: var(--st-text); }
 .set-heart { flex: none; display: flex; margin-left: 12px; color: var(--st-danger); }
 .set-thanks-body { padding: 8px 30px 14px; font-size: 19px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
-.set-disclaimer { padding: 18px 30px 0; font-size: 17px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
+.set-disclaimer { padding: 18px 30px 0; font-size: 18px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
 .st-focusable:focus .set-card-body { color: var(--st-fx-line); }
 
 /* Telegram remote: the pairing card. */
@@ -243,7 +243,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .st-popup .st-option > .st-switch { margin-left: 18px; }
 .set-update { padding: 0 18px; }
 .set-update-version { font-size: 19px; font-weight: 600; color: var(--st-text); }
-.set-update-notes { font-size: 17px; font-weight: 400; line-height: 1.5; color: var(--st-muted); white-space: pre-line; max-height: 420px; overflow: hidden; }
+.set-update-notes { font-size: 18px; font-weight: 400; line-height: 1.5; color: var(--st-muted); white-space: pre-line; max-height: 420px; overflow: hidden; }
 .set-update-busy { display: flex; align-items: center; padding: 0 18px; font-size: 18px; color: var(--st-muted); }
 .set-update-busy > * + * { margin-left: 14px; }
 .set-update-text { padding: 0 18px; font-size: 18px; line-height: 1.45; color: var(--st-muted); }
@@ -294,7 +294,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .cw-cell.on { box-shadow: inset 0 0 0 2px var(--st-text); }
 .cw-cell:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 .cw-swatch { display: block; width: 52px; height: 52px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
-.cw-label { display: block; max-width: 100%; margin-top: 8px; font-size: 14px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cw-label { display: block; max-width: 100%; margin-top: 8px; font-size: 16px; font-weight: 600; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cw-pick { flex: 1 1 auto; margin-left: 36px; min-width: 0; }
 .cw-sv { position: relative; display: block; width: 100%; height: 250px; padding: 0; border: 0; border-radius: 14px; overflow: visible; outline: none; }
 .cw-sv-white, .cw-sv-black { position: absolute; left: 0; top: 0; right: 0; bottom: 0; border-radius: 14px; pointer-events: none; }
@@ -311,7 +311,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .cw-code { position: relative; display: flex; align-items: center; width: 520px; height: 72px; padding: 0 20px; box-sizing: border-box;
   border-radius: 14px; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .25); }
 .cw-code:focus-within { box-shadow: inset 0 0 0 3px var(--st-blue); }
-.cw-code-label { flex: none; font-size: 17px; color: var(--st-muted); margin-right: 14px; }
+.cw-code-label { flex: none; font-size: 18px; color: var(--st-muted); margin-right: 14px; }
 .cw-code-input { flex: 1 1 auto; min-width: 0; height: 100%; border: 0; outline: none; background: none; color: var(--st-text); font: 700 24px var(--st-font); letter-spacing: 1px; }
 .cw-code-dot { flex: none; width: 34px; height: 34px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, .25); }
 .cw-btn { height: 72px; margin-left: 16px; padding: 0 30px; border: 0; border-radius: 14px; background: rgba(255, 255, 255, .08); color: var(--st-text);
@@ -327,7 +327,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 /* The Telegram note (Android TelegramWelcome): the QR, what the chat is for, its name, two answers under each other. */
 .tgw { display: flex; flex-direction: column; align-items: center; text-align: center; }
 .tgw-title { margin-top: 18px; font-size: 26px; font-weight: 800; color: var(--st-text); }
-.tgw-body { max-width: 500px; margin-top: 8px; font-size: 17px; font-weight: 500; line-height: 1.4; color: var(--st-muted); }
+.tgw-body { max-width: 500px; margin-top: 8px; font-size: 18px; font-weight: 500; line-height: 1.4; color: var(--st-muted); }
 .tgw-handle { margin-top: 14px; font-size: 24px; font-weight: 800; color: var(--st-blue, #0a84ff); }
 .tgw-addr { margin: 2px 0 20px; font-size: 18px; font-weight: 600; color: var(--st-text); }
 .tgw > .st-pbutton { width: 320px; }
@@ -338,4 +338,4 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-choice { position: relative; margin-bottom: 0; }
 .set-choice + .set-choice::before { content: ""; position: absolute; left: 30px; right: 30px; top: 0; height: 1px; background: var(--st-divider, rgba(255, 255, 255, .1)); }
 .set-choice:focus::before, .set-choice:focus + .set-choice::before { display: none; }
-.set-choice .set-rec { flex: none; margin-left: 14px; padding: 5px 12px; border-radius: var(--st-r-tag, 6px); font-size: 16px; font-weight: 800; letter-spacing: 0.04em; }
+.set-choice .set-rec { flex: none; margin-left: 14px; padding: 5px 12px; border-radius: var(--st-r-tag, 6px); font-size: 18px; font-weight: 800; letter-spacing: 0.04em; }

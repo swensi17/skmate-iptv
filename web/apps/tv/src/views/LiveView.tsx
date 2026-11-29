@@ -799,7 +799,7 @@ export function LiveView(p: Props) {
             {p.adultLocked !== null && p.adultLocked !== undefined ? (
               <MenuItem id="more-adult" lead={<SIcon name="EYE_OFF" size={28} />}
                 text={t(p.adultLocked ? "sa_live_adult_open" : "sa_live_adult_close")}
-                value={p.adultLocked ? t("sa_live_adult_open_hint") : undefined}
+                value={p.adultLocked ? t("sa_profiles_pin") : undefined}
                 onClick={() => { setMenu(null); setTimeout(() => { focusFirst(document, menuFrom); p.onAdult?.(); }, 0); }} />
             ) : null}
             <MenuItem id="more-hidden" lead={<SIcon name="EYE_OFF" size={28} />} text={t("cmHidden")} value={hiddenCount > 0 ? String(hiddenCount) : undefined}

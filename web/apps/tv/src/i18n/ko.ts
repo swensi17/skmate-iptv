@@ -1451,7 +1451,7 @@ export const ko: Record<keyof typeof en, string> = {
   sa_settings_title: "설정",
   sa_content_key_channels: "채널",
   sa_live_adult_open: "성인 채널 표시",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "프로필 PIN. PIN이 없나요? 코드는 @skmatetv 채팅의 고정 메시지에 있습니다",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

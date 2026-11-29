@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import "./pin.css";
 import { Button, Icon, isBack, Popup } from "@skmate/ui";
 import { OverSheet } from "./SettingsKit";
 import { keepVisible } from "./keepVisible";
@@ -86,8 +87,8 @@ export function TextEntry(p: {
             <Button small className="entry-done" id="entry-done" text={t("done")} onClick={done} />
           </>
         )}>
-        {/* The row is drawn focused while its field holds the focus (Android: highlighted while editing). */}
-        <label class={`st-field entry-row${typing ? " st-focusable st-lit" : ""}`}>
+        {/* Android TV style: a rounded field of its own, outlined in blue while it is being typed into (no white plate). */}
+        <label class={`st-field entry-row entry-box${typing ? " on" : ""}`}>
           <span class="st-setting-icon"><Icon name="edit" size={32} /></span>
           <span class="st-setting-body">
             {p.label ? <span class="st-setting-title">{p.label}</span> : null}

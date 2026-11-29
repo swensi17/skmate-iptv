@@ -38,22 +38,22 @@
 .gd-day { position: absolute; left: 59.2px; top: 434px; width: 242.4px; font-size: 19px; font-weight: 700; line-height: 24px; color: var(--st-blue);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-ruler { position: absolute; left: 309.6px; top: 434px; width: 1360.8px; height: 40px; }
-.gd-mark { position: absolute; left: 0; top: 4px; font-size: 17px; font-weight: 700; line-height: 22px; color: var(--st-muted);
+.gd-mark { position: absolute; left: 0; top: 4px; font-size: 18px; font-weight: 700; line-height: 22px; color: var(--st-muted);
   font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gd-chip { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: 8px; background: var(--st-blue); color: #ffffff;
-  font-size: 15px; font-weight: 800; line-height: 19px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  font-size: 18px; font-weight: 800; line-height: 22px; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gd-nowline { position: absolute; left: 0; top: 472px; bottom: 0; width: 3px; border-radius: 1.5px; background: var(--st-blue);
   box-shadow: 0 0 14px var(--st-blue); pointer-events: none; z-index: 2; }
 
 .gd-labels { position: absolute; left: 43.2px; top: 482px; width: 266.4px; height: 490px; overflow: hidden; contain: strict; }
 .gd-plane { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
 .gd-label { position: absolute; left: 0; width: 266.4px; height: 56px; display: flex; align-items: center; padding-left: 8px; cursor: pointer; }
-.gd-num { flex: none; margin-right: 10px; font-size: 17px; font-weight: 700; color: var(--st-dim); font-variant-numeric: tabular-nums;
+.gd-num { flex: none; margin-right: 10px; font-size: 18px; font-weight: 700; color: var(--st-dim); font-variant-numeric: tabular-nums;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-plate { flex: none; width: 58px; height: 40px; margin-right: 10px; border-radius: 10px; overflow: hidden; background: var(--st-control);
   display: flex; align-items: center; justify-content: center; color: var(--st-dim); }
 .gd-plate img { width: 100%; height: 100%; object-fit: contain; }
-.gd-name { flex: 1 1 0%; min-width: 0; font-size: 17px; font-weight: 700; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gd-name { flex: 1 1 0%; min-width: 0; font-size: 18px; font-weight: 700; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-label > svg { flex: none; width: 20px; height: 20px; margin: 0 8px 0 10px; color: var(--st-dim); }
 .gd-label.sel .gd-num, .gd-label.sel .gd-name, .gd-label.sel > svg { color: var(--st-blue); }
 
@@ -69,14 +69,14 @@
 .gd-cell.empty { background: rgba(var(--st-ink-rgb), 0.03); }
 .gd-in { position: absolute; left: 0; top: 8px; right: 14px; padding-left: 14px; }
 .gd-t { font-size: 18px; font-weight: 700; line-height: 23px; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gd-s { display: flex; align-items: center; margin-top: 3px; height: 18px; font-size: 14px; line-height: 18px; color: var(--st-dim);
+.gd-s { display: flex; align-items: center; margin-top: 3px; height: 21px; font-size: 16px; line-height: 21px; color: var(--st-dim);
   font-variant-numeric: tabular-nums; white-space: nowrap; }
 .gd-s > svg { flex: none; width: 14px; height: 14px; margin-right: 8px; color: var(--st-accent); }
 .gd-s > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .gd-cell.past .gd-in { opacity: 0.5; }
 .gd-dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--st-dim); opacity: 0.7; }
 .gd-cell.past .gd-dot { opacity: 0.35; }
-.gd-none { position: absolute; left: 14px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 14px; color: var(--st-dim); white-space: nowrap; }
+.gd-none { position: absolute; left: 14px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 16px; color: var(--st-dim); white-space: nowrap; }
 .gd-cell.gap .gd-none { color: var(--st-text); }
 .gd-row.lit .gd-cell { background: rgba(0, 0, 0, 0.035); }
 .gd-row.lit .gd-cell.now { background: rgba(0, 0, 0, 0.06); }
@@ -90,14 +90,14 @@
 .gd-state { position: absolute; left: 0; right: 0; top: 434px; bottom: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
 .gd-spin { display: block; width: 44px; height: 44px; }
 .gd-spin .ticks rect { fill: var(--st-text); }
-.gd-state-hint { margin-top: 14px; max-width: 900px; font-size: 17px; color: var(--st-muted); }
+.gd-state-hint { margin-top: 14px; max-width: 900px; font-size: 18px; color: var(--st-muted); }
 .gd-state-title { max-width: 900px; font-size: 24px; font-weight: 700; color: var(--st-text); }
 .gd-state-body { max-width: 900px; margin-top: 8px; font-size: 19px; color: var(--st-muted); }
 .gd-state-act { margin-top: 24px; }
 
 /* A new guide downloading while the stored one is shown: one quiet line above the programme, not a spinner over it. */
 .gd-sync { position: absolute; left: 743.6px; top: 66px; max-width: 926.8px; height: 28px; display: flex; align-items: center;
-  font-size: 17px; line-height: 28px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  font-size: 18px; line-height: 28px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-sync-spin { flex: none; display: block; width: 22px; height: 22px; margin-right: 10px; }
 .gd-sync-spin .ticks rect { fill: var(--st-muted); }
 

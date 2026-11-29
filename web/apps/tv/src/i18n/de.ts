@@ -1451,7 +1451,7 @@ export const de: Record<keyof typeof en, string> = {
   sa_settings_title: "Einstellungen",
   sa_content_key_channels: "Sender",
   sa_live_adult_open: "Sender ab 18 anzeigen",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "Profil-PIN. Keine PIN festgelegt? Der Code steht in den angehefteten Nachrichten im Chat @skmatetv",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

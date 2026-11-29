@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, Popup, PopupButton } from "@skmate/ui";
+import { focusFirst, Popup, PopupButton } from "@skmate/ui";
 import { t } from "../i18n";
 import { keepVisible } from "./keepVisible";
+import "./pin.css";
 
 /** Android PinDialog: digits only, up to 6, OK from 4 (ProfileComponents.kt:60-100). */
 export const PIN_MIN = 4;
@@ -47,24 +48,27 @@ export function PinDialog(props: {
           <PopupButton id="pin-ok" text={t("sa_common_ok")} disabled={pin.length < PIN_MIN} onClick={submit} />
         </>
       )}>
-      <label class={`st-field entry-row${typing ? " st-focusable st-lit" : ""}`}>
-        <span class="st-setting-icon"><Icon name="edit" size={32} /></span>
-        <span class="st-setting-body">
-          <span class="st-setting-title">{t("sa_profiles_pin")}</span>
-          <input
-            ref={input} class="st-field-input" data-focus="pin-field" value={pin} placeholder="····" type="password"
-            inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autocomplete="off" spellcheck={false} maxLength={PIN_MAX}
-            onFocus={(e) => { setTyping(true); keepVisible(e); }} onBlur={() => setTyping(false)}
-            onInput={(e) => {
-              const el = e.currentTarget as HTMLInputElement;
-              const next = pinInput(el.value);
-              if (next === null) { el.value = pin; return; } // a letter or a seventh digit: the edit is dropped
-              setWrong(false);
-              setPin(next);
-            }}
-            onKeyDown={(e) => { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); if (pin.length >= PIN_MIN) submit(); else focusFirst(document, "pin-ok"); } }}
-          />
-        </span>
+      {/* Android TV style: one cell per digit, a dot in each typed one, the next one outlined; the real input lies over
+          the cells (invisible), so the remote's digits, the TV keyboard and a phone keyboard all type into it. */}
+      <label class={`pin-cells${typing ? " on" : ""}${wrong ? " wrong" : ""}`}>
+        {Array.from({ length: Math.min(PIN_MAX, Math.max(PIN_MIN, pin.length + 1)) }, (_, i) => (
+          <span key={i} class={`pin-cell${i < pin.length ? " full" : ""}${typing && i === pin.length ? " next" : ""}`}>
+            {i < pin.length ? <i class="pin-dot" /> : null}
+          </span>
+        ))}
+        <input
+          ref={input} class="pin-input" data-focus="pin-field" value={pin} type="password" aria-label={t("sa_profiles_pin")}
+          inputMode="numeric" pattern="[0-9]*" enterKeyHint="done" autocomplete="off" spellcheck={false} maxLength={PIN_MAX}
+          onFocus={(e) => { setTyping(true); keepVisible(e); }} onBlur={() => setTyping(false)}
+          onInput={(e) => {
+            const el = e.currentTarget as HTMLInputElement;
+            const next = pinInput(el.value);
+            if (next === null) { el.value = pin; return; } // a letter or a seventh digit: the edit is dropped
+            setWrong(false);
+            setPin(next);
+          }}
+          onKeyDown={(e) => { if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); if (pin.length >= PIN_MIN) submit(); else focusFirst(document, "pin-ok"); } }}
+        />
       </label>
       {props.extra ? <div class="dialog-actions pin-extra">{props.extra}</div> : null}
     </Popup>

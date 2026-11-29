@@ -1451,7 +1451,7 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_title: "Ayarlar",
   sa_content_key_channels: "Kanallar",
   sa_live_adult_open: "Yetişkin kanallarını göster",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "Profil PIN’i. PIN yok mu? Kod @skmatetv sohbetinin sabitlenmiş mesajlarında",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

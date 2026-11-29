@@ -1451,7 +1451,7 @@ export const ar: Record<keyof typeof en, string> = {
   sa_settings_title: "الإعدادات",
   sa_content_key_channels: "القنوات",
   sa_live_adult_open: "إظهار قنوات البالغين",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "رمز PIN للملف الشخصي. لا يوجد PIN؟ الرمز في الرسائل المثبتة في دردشة @skmatetv",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

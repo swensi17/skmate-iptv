@@ -1451,7 +1451,7 @@ export const hu: Record<keyof typeof en, string> = {
   sa_settings_title: "Beállítások",
   sa_content_key_channels: "Csatornák",
   sa_live_adult_open: "Felnőtt csatornák megjelenítése",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "Profil PIN-kód. Nincs PIN? A kód a @skmatetv chat kitűzött üzeneteiben van",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",

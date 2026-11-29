@@ -1451,7 +1451,7 @@ export const ml: Record<keyof typeof en, string> = {
   sa_settings_title: "ക്രമീകരണങ്ങൾ",
   sa_content_key_channels: "ചാനലുകൾ",
   sa_live_adult_open: "മുതിർന്നവർക്കുള്ള ചാനലുകൾ കാണിക്കുക",
-  sa_live_adult_open_hint: "Profile PIN",
+  sa_live_adult_open_hint: "പ്രൊഫൈലിന്റെ PIN. PIN ഇല്ലേ? കോഡ് @skmatetv ചാറ്റിലെ പിൻ ചെയ്ത സന്ദേശങ്ങളിലുണ്ട്",
   sa_live_adult_close: "Hide adult channels",
   sa_live_adult_pin_title: "PIN for adult channels",
   sa_live_adult_pin_wrong: "Wrong PIN",
