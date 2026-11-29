@@ -143,7 +143,7 @@ internal fun GlassBackgroundPage(
         val lookTitle = stringResource(R.string.settings_bg_look)
         val pictureOnly = stringResource(R.string.settings_bg_picture_only)
         StageSettingRow(
-            icon = OwnTVIcon.SPARKLE,
+            icon = OwnTVIcon.IMAGE,
             title = lookTitle,
             desc = stringResource(R.string.settings_line_bg_look),
             value = if (pic) SettingValue.Segmented(lookLabels, lookIndex) else dimValue(pictureOnly),

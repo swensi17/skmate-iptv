@@ -1,5 +1,6 @@
 package tv.own.owntv.features.more
 
+import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.theme.stageTone
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
@@ -211,19 +212,20 @@ private data class SettingsGroupCard(val icon: OwnTVIcon, val nameRes: Int, val 
 
 private val SettingsCards = listOf(
     SettingsGroupCard(OwnTVIcon.STAR, R.string.settings_group_quick, R.string.settings_group_summary_quick, null, R.string.settings_short_quick),
-    SettingsGroupCard(OwnTVIcon.PERSON, R.string.settings_group_profile, R.string.settings_card_profile, 3, R.string.settings_short_profile),
-    SettingsGroupCard(OwnTVIcon.LIST, R.string.settings_group_sources, R.string.settings_card_sources, 8, R.string.settings_short_sources),
-    SettingsGroupCard(OwnTVIcon.PALETTE, R.string.settings_group_appearance, R.string.settings_card_appearance, 9, R.string.settings_short_appearance),
-    SettingsGroupCard(OwnTVIcon.GRID, R.string.settings_group_layout, R.string.settings_card_layout, 10, R.string.settings_short_layout),
-    SettingsGroupCard(OwnTVIcon.MOVIES, R.string.settings_group_content_metadata, R.string.settings_card_content, 3, R.string.settings_short_content),
-    SettingsGroupCard(OwnTVIcon.PLAY_CIRCLE, R.string.settings_vp_cat_player, R.string.settings_card_player, 10, R.string.settings_short_player),
-    SettingsGroupCard(OwnTVIcon.EXPAND, R.string.settings_vp_cat_picture, R.string.settings_card_picture, 9, R.string.settings_short_picture),
-    SettingsGroupCard(OwnTVIcon.HEADPHONES, R.string.settings_group_sound_subtitles, R.string.settings_card_sound, 12, R.string.settings_short_sound),
+    SettingsGroupCard(OwnTVIcon.PERSON, R.string.settings_group_profile, R.string.settings_card_profile, null, R.string.settings_short_profile),
+    SettingsGroupCard(OwnTVIcon.LIST, R.string.settings_group_sources, R.string.settings_card_sources, null, R.string.settings_short_sources),
+    SettingsGroupCard(OwnTVIcon.EPG, R.string.settings_group_guide, R.string.settings_card_guide, null, R.string.settings_group_guide),
+    SettingsGroupCard(OwnTVIcon.PALETTE, R.string.settings_group_appearance, R.string.settings_card_appearance, null, R.string.settings_short_appearance),
+    SettingsGroupCard(OwnTVIcon.GRID, R.string.settings_group_layout, R.string.settings_card_layout, null, R.string.settings_short_layout),
+    SettingsGroupCard(OwnTVIcon.MOVIES, R.string.settings_group_content_metadata, R.string.settings_card_content, null, R.string.settings_short_content),
+    SettingsGroupCard(OwnTVIcon.PLAY_CIRCLE, R.string.settings_vp_cat_player, R.string.settings_card_player, null, R.string.settings_short_player),
+    SettingsGroupCard(OwnTVIcon.EXPAND, R.string.settings_vp_cat_picture, R.string.settings_card_picture, null, R.string.settings_short_picture),
+    SettingsGroupCard(OwnTVIcon.HEADPHONES, R.string.settings_group_sound_subtitles, R.string.settings_card_sound, null, R.string.settings_short_sound),
     SettingsGroupCard(
-        OwnTVIcon.LIVE_TV, R.string.settings_live_tv, R.string.settings_card_live, 12, R.string.settings_short_live,
+        OwnTVIcon.LIVE_TV, R.string.settings_live_tv, R.string.settings_card_live, null, R.string.settings_short_live,
     ),
-    SettingsGroupCard(OwnTVIcon.REC, R.string.settings_group_watching_recording, R.string.settings_card_watching, 11, R.string.settings_short_watching),
-    SettingsGroupCard(OwnTVIcon.GEAR, R.string.settings_group_app, R.string.settings_card_app, 10, R.string.settings_short_app),
+    SettingsGroupCard(OwnTVIcon.REC, R.string.settings_group_watching_recording, R.string.settings_card_watching, null, R.string.settings_short_watching),
+    SettingsGroupCard(OwnTVIcon.GEAR, R.string.settings_group_app, R.string.settings_card_app, null, R.string.settings_short_app),
 )
 
 /** Where the group list was scrolled when a group opened over it. */
@@ -275,7 +277,8 @@ internal fun SettingsPage(entry: FocusRequester, pinned: Int, onOpenGroup: (Int)
                                 Row(verticalAlignment = Alignment.CenterVertically) {
                                     OwnTVIcon(card.icon, if (focused) StageColors.Text else StageColors.Muted, Modifier.size(28.mpx))
                                     Spacer(Modifier.weight(1f))
-                                    Text((if (index == 1) profiles else card.count ?: pinned).toString(), style = stageText(17, 700), color = StageColors.Dim)
+                                    // Only counts that cannot go stale: pins and profiles. Group sizes change with the rows they hold.
+                                    if (index <= 1) Text((if (index == 1) profiles else pinned).toString(), style = stageText(17, 700), color = StageColors.Dim)
                                 }
                                 Text(stringResource(card.nameRes), style = stageText(24, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 14.mpx))
                                 Text(stringResource(card.summaryRes), style = stageText(16, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
@@ -315,7 +318,6 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
                 }
             }
             // What used to be More's own list: backup, sync, the error log, About, switching profile.
-            if (extras.isNotEmpty()) Box(Modifier.padding(horizontal = 24.mpx, vertical = 10.mpx).fillMaxWidth().height(1.mpx).background(StageColors.Text.copy(alpha = 0.12f)))
             extras.forEachIndexed { i, e ->
                 GroupLine(e.icon, e.title, Modifier.then(if (lastOpenedExtra == i) Modifier.focusRequester(entry) else Modifier), onClick = { lastOpenedCard = null; lastOpenedExtra = i; e.onClick() })
             }
@@ -326,7 +328,8 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
 @Composable
 internal fun GroupLine(icon: OwnTVIcon, title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     // As Android TV's own settings list: a tall row, a large icon and one bold word.
-    StageSurface(onClick = onClick, radius = 0.mpx, focusStyle = StageFocus.FX, modifier = modifier.fillMaxWidth().height(80.mpx)) { focused ->
+    // The same hairline as between channels and programmes: the menu reads as a table.
+    StageSurface(onClick = onClick, radius = 0.mpx, focusStyle = StageFocus.FX, modifier = modifier.fillMaxWidth().height(80.mpx).tableRule()) { focused ->
         Row(Modifier.padding(horizontal = 30.mpx), horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.CenterVertically) {
             OwnTVIcon(icon, StageColors.Text.copy(alpha = if (focused) 1f else 0.85f), Modifier.size(32.mpx))
             Text(title, style = stageText(25, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)

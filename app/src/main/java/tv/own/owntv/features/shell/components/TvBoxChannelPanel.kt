@@ -2,10 +2,13 @@
 
 package tv.own.owntv.features.shell.components
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -81,7 +84,8 @@ import tv.own.owntv.ui.theme.stageText
  * In design pixels (1920 wide); the shell lays the video out here and the panel puts its card under it.
  */
 object TvBoxDock {
-    val Left: Dp = 540.mpx
+    // The usual look puts the picture exactly where the channels screen has its preview: one layout for both.
+    val Left: Dp get() = if (TvBoxPanels.threeColumns) 540.mpx else SCREEN_PREVIEW_LEFT.mpx
     val Top: Dp = 36.mpx
     val Radius: Dp = 14.mpx
 
@@ -175,6 +179,7 @@ fun TvBoxChannelPanel(
         while (true) {
             delay(NOW_TICK_MS - System.currentTimeMillis() % NOW_TICK_MS)
             value = System.currentTimeMillis()
+            tv.own.owntv.features.live.LiveClock.now.longValue = value
         }
     }
     // The focused channel's guide, and the poster and description of a film or series on it (TMDB).
@@ -194,13 +199,15 @@ fun TvBoxChannelPanel(
         delay(ScheduleSettleMs)
         value = runCatching { read(ch) }.getOrDefault(emptyList())
     }
-    val lines = remember(entries, archive) { scheduleLines(entries, archive, System.currentTimeMillis()) }
+    val lines = remember(entries, archive, now) { scheduleLines(entries, archive, now) }
     // ▶ on a channel: its guide where the list is, the same panel as on the channels screen; ◀ brings the list back.
     var sideFor by remember { mutableStateOf<ChannelEntity?>(null) }
+    val cardFocus = remember { FocusRequester() }
     // The remote is in the programme column (after ▶ or a held OK); otherwise the column only follows the list.
     var inSide by remember { mutableStateOf(false) }
     // The programme the remote rests on in the guide: the card under the picture shows it.
     var picked by remember { mutableStateOf<XtEpgEntry?>(null) }
+    LaunchedEffect(sideFor?.id) { picked = null }
     // Settings › Player: the three columns, or the panel as it was (the guide only on ▶).
     val threeColumns by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
         .playerPanelColumns.collectAsStateWithLifecycle(false)
@@ -214,10 +221,13 @@ fun TvBoxChannelPanel(
     }
     // The picture beside steps right and narrows while the guide is open (the shell moves the video the same way).
     // Three columns keep the picture's size whatever the guide does: a resize blanked the video for a moment.
-    LaunchedEffect(sideFor != null, threeColumns, inset > 1.mpx) { TvBoxPanels.guideOpen = inset <= 1.mpx && (threeColumns || sideFor != null) }
+    LaunchedEffect(threeColumns, inset > 1.mpx) {
+        TvBoxPanels.threeColumns = threeColumns
+        TvBoxPanels.guideOpen = inset <= 1.mpx && threeColumns
+    }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { TvBoxPanels.guideOpen = false } }
     val guideShift by androidx.compose.animation.core.animateDpAsState(
-        if (inset <= 1.mpx && (threeColumns || sideFor != null)) TvBoxGuideDockShift else 0.mpx,
+        if (inset <= 1.mpx && threeColumns) TvBoxGuideDockShift else 0.mpx,
         androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.slideMs(tv.own.owntv.features.live.GUIDE_SLIDE_MS)),
         label = "panelGuideShift",
     )
@@ -257,7 +267,8 @@ fun TvBoxChannelPanel(
                     // so the picture is seen shrinking, not jumping inside a fixed frame.
                     val t = dockProgress()
                     fun lerp(a: Float, b: Float) = a + (b - a) * t
-                    drawRect(c.fill.copy(alpha = c.fill.alpha * t))
+                    // Opaque, the same grey as the guide column: one colour across the panel, no seam between.
+                    drawRect(c.fill.copy(alpha = t))
                     val left = lerp(0f, (TvBoxDock.Left + inset + guideShift).toPx())
                     val top = lerp(0f, TvBoxDock.Top.toPx())
                     drawRoundRect(
@@ -282,6 +293,8 @@ fun TvBoxChannelPanel(
             // Channels.
             Column(
                 Modifier.width(ListWidth - squeeze).fillMaxHeight()
+                    // The usual look: ▶ puts the programme where the channels were, so they step out of sight.
+                    .graphicsLayer { alpha = if (!threeColumns && sideFor != null) 0f else 1f }
                     .onPreviewKeyEvent { e ->
                         if (!active) false
                         else if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
@@ -312,20 +325,25 @@ fun TvBoxChannelPanel(
                     contentPadding = PaddingValues(bottom = 24.mpx),
                     verticalArrangement = Arrangement.spacedBy(4.mpx),
                 ) {
-                    itemsIndexed(channels, key = { _, ch -> ch.id }) { index, ch ->
+                    itemsIndexed(channels, key = { _, ch -> ch.id }, contentType = { _, _ -> "channel" }) { index, ch ->
+                        // Each row reads only whether it is the focused or lit one: a step down the list redraws
+                        // the two rows it changes, not every row on screen.
+                        val isFocused by remember(ch.id) { derivedStateOf { focusedId == ch.id } }
+                        val isLit by remember(ch.id) { derivedStateOf { sideFor?.id == ch.id } }
+                        val onFocus = remember(ch.id) { { focusedId = ch.id } }
                         ChannelLine(
                             channel = ch,
                             now = nowProgrammes[ch.id]?.takeIf { now in it.startMs until it.stopMs },
                             playing = index == playingIndex,
                             trailing = watchedAt?.get(ch.id)?.let { if (index == playingIndex) null else formatTime(it) },
                             nowMs = now,
-                            countdown = if (ch.id == focusedId) countdown else 0,
-                            onFocus = { focusedId = ch.id },
+                            countdown = if (isFocused) countdown else 0,
+                            onFocus = onFocus,
                             onClick = { onSelect(ch) },
                             // Held OK: the channel's programme and archive beside the list, as ▶ opens it.
                             onLongClick = { sideFor = ch; inSide = true; sideRefocus++ },
                             logosOnly = threeColumns && inSide,
-                            lit = ch.id == sideFor?.id,
+                            lit = isLit,
                             modifier = (if (index == focusedIndex) Modifier.focusRequester(firstFocus) else Modifier)
                                 .tableRule(index < channels.lastIndex),
                         )
@@ -347,7 +365,17 @@ fun TvBoxChannelPanel(
             // The guide is open on the left: no second schedule here, only the channel, a larger poster with what it
             // is about, and what is on now.
             if (head != null && sideFor != null) {
-                if (threeColumns) programmeCard(picked ?: onAir, now, formatTime) else guideCompanion(head, art, onAir, now, formatTime)
+                // ▶ from the guide comes here: ▼ ▲ read a long text, OK opens the poster, ◀ goes back to the guide.
+                val cardP = picked ?: onAir
+                val cardArt = tv.own.owntv.ui.components.rememberProgrammeArt(cardP?.title)
+                val cardScroll = androidx.compose.foundation.rememberScrollState()
+                Column(Modifier.fillMaxWidth().verticalScroll(cardScroll)) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        LocalCardFocus provides CardFocus(cardFocus, onPoster = { cardArt?.let { bigPoster = it } }, onBack = { sideRefocus++ }),
+                    ) {
+                    if (threeColumns || picked != null) programmeCard(cardP, now, formatTime) else guideCompanion(head, art, onAir, now, formatTime)
+                    }
+                }
             } else if (head != null) {
                 val scheduleState = rememberLazyListState()
                 val onAirIndex = lines.indexOfFirst { now < it.stopMs }.coerceAtLeast(0)
@@ -363,6 +391,7 @@ fun TvBoxChannelPanel(
                 val rowsFrom = if (art != null) ROWS_AFTER_ART else ROWS_AFTER_HEAD
                 // The line just brought in above is laid out first, then focused: asked while it was still above the
                 // list's edge, the request found nothing to focus.
+                val shownLines = remember(lines, firstShown) { lines.drop(firstShown) }
                 LaunchedEffect(firstShown) {
                     if (!focusTopRow) return@LaunchedEffect
                     runCatching { scheduleState.scrollToItem((rowsFrom - 1).coerceAtLeast(0)) }
@@ -420,7 +449,7 @@ fun TvBoxChannelPanel(
                         }
                     } else {
                         item(key = "gap") { androidx.compose.foundation.layout.Spacer(Modifier.height(12.mpx)) }
-                        itemsIndexed(lines.drop(firstShown), key = { _, l -> l.startMs }) { i, line ->
+                        itemsIndexed(shownLines, key = { _, l -> l.startMs }) { i, line ->
                             val index = i + firstShown
                             scheduleLine(
                                 line, now, formatTime, pick,
@@ -468,13 +497,22 @@ fun TvBoxChannelPanel(
             },
             takeFocus = inSide || !threeColumns,
             onFocusInside = { inside -> if (threeColumns) { if (inside) inSide = true else if (inSide) inSide = false } },
-            stay = threeColumns,
-            onLine = { picked = it },
+            // The column is narrow either way: what a programme is about goes to the card under the picture.
+            stay = true,
+            // The last programme the cursor was on stays on the card while the remote reads it.
+            onLine = { if (it != null) picked = it },
+            onRightEdge = { runCatching { cardFocus.requestFocus() } },
             refocus = sideRefocus,
             onShowPoster = { bigPoster = it },
             // Between the list and the picture, never over the list.
-            modifier = Modifier.padding(start = (inset + TvBoxDock.Left - SIDE_GAP.mpx - squeeze).coerceAtLeast(0.mpx)).fillMaxHeight()
-                .width((guideShift - SIDE_GAP.mpx + squeeze).coerceAtLeast(0.mpx)),
+            modifier = if (threeColumns) {
+                Modifier.padding(start = (inset + TvBoxDock.Left - SIDE_GAP.mpx - squeeze).coerceAtLeast(0.mpx)).fillMaxHeight()
+                    .width((guideShift - SIDE_GAP.mpx + squeeze).coerceAtLeast(0.mpx))
+            } else {
+                // In the channels' place; the picture beside keeps its size.
+                Modifier.padding(start = inset.coerceAtLeast(0.mpx)).fillMaxHeight()
+                    .width(ListWidth)
+            },
         )
         // The poster over the whole screen, from OK on it; focus goes back to it when it closes.
         bigPoster?.let { a ->
@@ -506,7 +544,7 @@ private fun panelProgrammeArt(
     val about = listOfNotNull(art.year?.toString(), art.overview).joinToString(stringResource(R.string.content_epg_bits_separator))
     aroundPoster(
         posterW = ART_POSTER_WIDTH + ART_RING * 2,
-        title = art.title, about = about, ink = ink, soft = soft,
+        title = art.title, fullAbout = about, ink = ink, soft = soft,
         modifier = Modifier.padding(top = 18.mpx),
     ) {
         Box(
@@ -530,7 +568,7 @@ private fun panelProgrammeArt(
 internal fun aroundPoster(
     posterW: Int,
     title: String?,
-    about: String,
+    fullAbout: String,
     ink: Color,
     soft: Color,
     modifier: Modifier = Modifier,
@@ -545,7 +583,19 @@ internal fun aroundPoster(
     val titleStyle = stageText(ART_TITLE_TEXT, BOLD)
     val measurer = androidx.compose.ui.text.rememberTextMeasurer()
     val density = androidx.compose.ui.platform.LocalDensity.current
+    // The story beside the poster; the cast and crew under it, one role to a line.
+    val (story, credits) = remember(fullAbout) { splitCredits(fullAbout) }
+    val about = story
+    val cf = LocalCardFocus.current
     androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxWidth()) {
+        // Too narrow for a poster and text side by side (the categories open beside): text only, plainly set.
+        if (maxWidth < AROUND_MIN_WIDTH.mpx) {
+            Column(verticalArrangement = Arrangement.spacedBy(ART_TITLE_GAP.mpx)) {
+                title?.let { Text(it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+                if (story.isNotEmpty()) Text(story, style = stageText(ART_TEXT, MEDIUM), color = soft, modifier = Modifier.cardStop(cf, first = true))
+            }
+            return@BoxWithConstraints
+        }
         val besideW = with(density) { (maxWidth - posterW.mpx - ART_GAP.mpx).roundToPx().coerceAtLeast(1) }
         val posterH = with(density) { (posterW * ART_POSTER_RATIO).mpx.roundToPx() }
         val gap = with(density) { ART_TITLE_GAP.mpx.roundToPx() }
@@ -560,16 +610,136 @@ internal fun aroundPoster(
         val beside = about.substring(0, split).trimEnd()
         val below = about.substring(split).trimStart()
         Column(verticalArrangement = Arrangement.spacedBy(ART_TITLE_GAP.mpx)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(ART_GAP.mpx)) {
-                poster()
-                Column(verticalArrangement = Arrangement.spacedBy(ART_TITLE_GAP.mpx)) {
+            // The poster and the text beside it are one stop: the whole row lights up, OK opens the poster.
+            Row(Modifier.cardStop(cf, first = true, onOk = cf?.onPoster), horizontalArrangement = Arrangement.spacedBy(ART_GAP.mpx)) {
+                androidx.compose.foundation.layout.Box(Modifier.width(posterW.mpx)) { poster() }
+                // Exactly the width the text was measured at: wider or narrower, a last word fell onto a line alone.
+                Column(Modifier.width(with(density) { besideW.toDp() }), verticalArrangement = Arrangement.spacedBy(ART_TITLE_GAP.mpx)) {
                     title?.let { Text(it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                     if (beside.isNotEmpty()) Text(beside, style = aboutStyle, color = soft)
                 }
             }
-            if (below.isNotEmpty()) Text(below, style = aboutStyle, color = soft)
+            if (below.isNotEmpty()) Text(below, style = aboutStyle, color = soft, modifier = Modifier.cardStop(cf))
+            val (ratings, roles) = remember(credits) { credits.partition { it.first in RatingSources } }
+            if (ratings.isNotEmpty()) {
+                // One line, as on the TVs: "Оценки: Кинопоиск 5,7  IMDb 6,1", each score in its colour.
+                Text(
+                    androidx.compose.ui.text.buildAnnotatedString {
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+                        append(androidx.compose.ui.res.stringResource(R.string.content_ratings_label))
+                        pop()
+                        ratings.forEach { (source, value) ->
+                            append("  ")
+                            append(source)
+                            append(" ")
+                            pushStyle(
+                                androidx.compose.ui.text.SpanStyle(
+                                    color = ratingColor(value.replace(',', '.').toFloatOrNull() ?: 0f),
+                                    fontWeight = androidx.compose.ui.text.font.FontWeight.Bold,
+                                ),
+                            )
+                            append(value)
+                            pop()
+                        }
+                    },
+                    style = aboutStyle, color = soft, modifier = Modifier.cardStop(cf),
+                )
+            }
+            roles.forEach { (role, names) ->
+                val score: Float? = null
+                Text(
+                    androidx.compose.ui.text.buildAnnotatedString {
+                        pushStyle(androidx.compose.ui.text.SpanStyle(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+                        append(role)
+                        pop()
+                        append(": ")
+                        if (score != null) {
+                            pushStyle(androidx.compose.ui.text.SpanStyle(color = ratingColor(score), fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
+                            append(names)
+                            pop()
+                        } else {
+                            append(names)
+                        }
+                    },
+                    style = aboutStyle, color = soft, modifier = Modifier.cardStop(cf),
+                )
+            }
         }
     }
+}
+
+/**
+ * The remote reading a poster card (the channels screen's pane, the card under the player's picture): the poster and
+ * each paragraph or credit line take the cursor in turn; OK on the poster opens it, ◀ goes back. Null: a card that
+ * only shows.
+ */
+internal class CardFocus(val first: FocusRequester, val onPoster: () -> Unit, val onBack: () -> Unit)
+
+internal val LocalCardFocus = androidx.compose.runtime.staticCompositionLocalOf<CardFocus?> { null }
+
+/** One stop of the cursor in a poster card: a soft plate when it is there; ◀ leaves the card, ▶ goes nowhere. */
+@Composable
+internal fun Modifier.cardStop(cf: CardFocus?, first: Boolean = false, onOk: (() -> Unit)? = null): Modifier {
+    if (cf == null) return this
+    var on by remember { mutableStateOf(false) }
+    return this
+        .then(if (first) Modifier.focusRequester(cf.first) else Modifier)
+        .onFocusChanged { on = it.isFocused }
+        .onPreviewKeyEvent { e ->
+            if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
+            when (e.key) {
+                Key.DirectionLeft -> { cf.onBack(); true }
+                Key.DirectionRight -> true
+                Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> { onOk?.invoke(); onOk != null }
+                else -> false
+            }
+        }
+        .focusable()
+        .background(if (on) Color.White.copy(alpha = CARD_STOP_TINT) else Color.Transparent, RoundedCornerShape(8.mpx))
+}
+
+private const val CARD_STOP_TINT = 0.12f
+
+/** A score in a guide's text: "Кинопоиск: [7.1/10]", "IMDb 6.5/10", with or without brackets. */
+private val MultiSpace = Regex("\\s{2,}")
+private val RatingMark = Regex("(Кинопоиск|КиноПоиск|IMDb|IMDB)\\s*:?\\s*\\[?\\s*(\\d{1,2}(?:[.,]\\d)?)(?![\\d.,]*\\d)\\s*(?:/\\s*10)?\\s*\\]?\\.?")
+private val RatingSources = setOf("Кинопоиск", "IMDb")
+
+/** Green from 7, yellow from 5, red below: as the film sites colour their scores. */
+private fun ratingColor(score: Float): Color = when {
+    score >= RATING_GOOD -> Color(0xFF3BB33B)
+    score >= RATING_FAIR -> Color(0xFFE0A100)
+    else -> Color(0xFFE0453A)
+}
+private const val RATING_GOOD = 7f
+private const val RATING_FAIR = 5f
+
+/** Where a guide's text turns to its credits: these roles start one, each on a line of its own. */
+private val CreditRole = Regex(
+    "(В ролях|Реж\\.|Режисс[её]ры?|Продюсеры?|Авторы сценария|Сценари[йс]ты?|Сценарий|Композиторы?|Операторы?|Художники?|Монтаж)\\s*:",
+)
+
+/** The story and its credits ("В ролях: …", "Режиссёр: …"), taken apart; a text without credits is all story. */
+internal fun splitCredits(raw: String): Pair<String, List<Pair<String, String>>> {
+    // "Кинопоиск: [7.1/10]", "IMDb: 6.5/10": the score alone, as "7,1", on a line of its own.
+    val ratings = RatingMark.findAll(raw).map { m ->
+        val source = if (m.groupValues[1].startsWith("I", ignoreCase = true)) "IMDb" else "Кинопоиск"
+        source to m.groupValues[2].replace('.', ',')
+    }.toList()
+    val text = raw.replace(RatingMark, " ").replace(MultiSpace, " ").replace(" .", ".").trim()
+    val (story, credits) = splitRoles(text)
+    return story to (credits + ratings)
+}
+
+private fun splitRoles(text: String): Pair<String, List<Pair<String, String>>> {
+    val hits = CreditRole.findAll(text).toList()
+    if (hits.isEmpty()) return text to emptyList()
+    val story = text.substring(0, hits.first().range.first).trim().trimEnd('.', ',', ';').let { if (it.isNotEmpty()) "$it." else it }
+    val credits = hits.mapIndexed { i, m ->
+        val end = hits.getOrNull(i + 1)?.range?.first ?: text.length
+        m.groupValues[1] to text.substring(m.range.last + 1, end).trim().trimEnd('.', ',', ';')
+    }.filter { it.second.isNotEmpty() }
+    return story to credits
 }
 
 
@@ -580,6 +750,7 @@ private const val ART_RING_RADIUS = 13
 private const val ART_TITLE_TEXT = 22
 private const val ART_TEXT = 20
 private const val ART_GAP = 16
+private const val AROUND_MIN_WIDTH = 420
 private const val ART_TITLE_GAP = 6
 private const val BOLD = 700
 private const val MEDIUM = 500
@@ -637,7 +808,7 @@ private fun guideCompanion(
         val about = listOfNotNull(art?.year?.toString(), art?.overview ?: onAir?.description)
             .joinToString(stringResource(R.string.content_epg_bits_separator))
         if (art != null) {
-            aroundPoster(posterW = COMPANION_POSTER, title = art.title, about = about, ink = c.text, soft = c.soft) {
+            aroundPoster(posterW = COMPANION_POSTER, title = art.title, fullAbout = about, ink = c.text, soft = c.soft) {
                 tv.own.owntv.ui.components.programmePoster(art.posterUrl, COMPANION_POSTER.mpx)
             }
         } else if (about.isNotBlank()) {
@@ -681,7 +852,7 @@ private fun programmeCard(p: XtEpgEntry?, now: Long, formatTime: (Long) -> Strin
         }
         // The poster and the text round it, as every poster card: never cut with "…".
         if (art != null) {
-            aroundPoster(posterW = CARD_POSTER, title = null, about = about.orEmpty(), ink = c.text, soft = c.soft) {
+            aroundPoster(posterW = CARD_POSTER, title = null, fullAbout = about.orEmpty(), ink = c.text, soft = c.soft) {
                 tv.own.owntv.ui.components.programmePoster(art.posterUrl, CARD_POSTER.mpx)
             }
         } else {
@@ -693,6 +864,8 @@ private fun programmeCard(p: XtEpgEntry?, now: Long, formatTime: (Long) -> Strin
 private const val CARD_TINT = 0.06f
 private const val CARD_RADIUS = 18
 private const val CARD_TITLE = 26
+internal const val ROW_LOGO_W = 100
+internal const val ROW_LOGO_H = 66
 private const val CARD_POSTER = 130
 private const val COMPANION_POSTER = 170
 private const val COMPANION_TEXT = 19
@@ -856,7 +1029,8 @@ private fun ChannelLine(
             }
             return@Row
         }
-        Logo(channel, 72.mpx, 52.mpx)
+        // Larger logos, the same on the channels screen: the row has the room (#976).
+        Logo(channel, ROW_LOGO_W.mpx * TvBoxPanels.logoScale, ROW_LOGO_H.mpx * TvBoxPanels.logoScale)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
                 channel.number?.let { Text(it.toString(), style = stageText(20, 700), color = soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
@@ -916,7 +1090,11 @@ private fun Bar(progress: Float, width: Dp, base: Color, thick: Boolean = false)
     )
 }
 
-private val ListWidth = 500.mpx
+private val ListWidth: Dp get() = if (TvBoxPanels.threeColumns) 500.mpx else SCREEN_LIST_WIDTH.mpx
+
+/** The channels screen's list width and preview start, in design pixels: the panel matches them. */
+private const val SCREEN_LIST_WIDTH = 918
+private const val SCREEN_PREVIEW_LEFT = 980
 /** The player panels' colours: dark glass in the dark theme, light glass in the light one. */
 internal data class TvBoxPanelColors(val fill: Color, val text: Color, val soft: Color, val faint: Color, val focus: Color, val focusInk: Color, val line: Color)
 

@@ -394,8 +394,19 @@ internal fun BottomBar(
                         // and falling behind inserts it and pushes them right. onGoToLive alone is
                         // non-null on every tuned live channel, so onScrubLive is what says the
                         // channel has an archive at all.
+                        // A channel with an archive: "From start" of the programme being watched, then
+                        // "Live", always there — red while behind, quiet at the live edge.
                         PlayerControl.GO_LIVE -> if (onGoToLive != null && onScrubLive != null) {
-                            GoLivePill(enabled = (timeshiftOffsetSec ?: 0) > 1) { onGoToLive() }
+                            val offset = timeshiftOffsetSec ?: 0
+                            val watching = System.currentTimeMillis() - offset * 1000L
+                            val programme = liveProgrammes.firstOrNull { watching in it.startMs until it.stopMs }
+                            if (programme != null) {
+                                FromStartPill {
+                                    val target = ((System.currentTimeMillis() - programme.startMs) / 1000L).toInt()
+                                    onScrubLive(target - (timeshiftOffset() ?: 0))
+                                }
+                            }
+                            GoLivePill(behind = offset > 1) { onGoToLive() }
                         }
                         PlayerControl.VOLUME ->
                             CtrlButton(volumeIcon(volume), label = stringResource(R.string.player_tool_volume)) { onOpenDialog(HudDialog.VOLUME) }

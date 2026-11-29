@@ -575,7 +575,7 @@ fun EpgScreen(
                     Text(stringResource(R.string.content_epg_matching), style = stageText(18, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             } else {
-                StageTool(text = stringResource(R.string.content_epg_match_button), icon = OwnTVIcon.SPARKLE, onClick = vm::autoMatchEpg)
+                StageTool(text = stringResource(R.string.content_epg_match_button), icon = OwnTVIcon.EPG, onClick = vm::autoMatchEpg)
             }
         }
 
@@ -598,7 +598,7 @@ fun EpgScreen(
                 state.channels.isEmpty() && state.message == EpgMessage.MismatchedIds -> GuideEmpty(
                     title = stringResource(R.string.content_epg_no_guide),
                     body = epgMessageText(EpgMessage.MismatchedIds),
-                    action = stringResource(R.string.content_epg_match_button), actionIcon = OwnTVIcon.SPARKLE, onAction = vm::autoMatchEpg,
+                    action = stringResource(R.string.content_epg_match_button), actionIcon = OwnTVIcon.EPG, onAction = vm::autoMatchEpg,
                 )
                 state.channels.isEmpty() -> GuideEmpty(title = state.message?.let { epgMessageText(it) } ?: stringResource(R.string.content_epg_no_guide))
                 else -> {

@@ -213,14 +213,14 @@ internal fun LiveStateBadge(offsetSec: Int?) {
  *  return to. At the live edge it is not drawn at all and the tools sit flush with the left of the
  *  dock; falling behind inserts it and pushes them right. */
 @Composable
-internal fun GoLivePill(enabled: Boolean, onClick: () -> Unit) {
-    if (!enabled) return
+internal fun GoLivePill(behind: Boolean, onClick: () -> Unit) {
     StageSurface(
         onClick = onClick,
         radius = 12.dp,
         modifier = Modifier.width(GO_LIVE_SLOT_DP.dp).heightIn(min = 44.dp),
         focusStyle = StageFocus.FILLED,
-        idle = Modifier.background(Color(0xFFDC3232).copy(alpha = 0.85f), RoundedCornerShape(12.dp)),
+        // Red while the picture is behind live; at the live edge the same button, quiet.
+        idle = Modifier.background(if (behind) Color(0xFFDC3232).copy(alpha = 0.85f) else Color.White.copy(alpha = 0.12f), RoundedCornerShape(12.dp)),
         accent = hudFocus(ring = hudInk),
         contentAlignment = Alignment.Center,
     ) { focused ->
@@ -228,6 +228,26 @@ internal fun GoLivePill(enabled: Boolean, onClick: () -> Unit) {
             val tint = if (focused) hudOnAccent else Color.White
             OwnTVIcon(OwnTVIcon.LIVE_DOT, tint = tint, filled = true, modifier = Modifier.size(16.dp))
             Text(stringResource(R.string.player_go_live), style = tv.own.owntv.ui.theme.stageText(25, 600), color = tint, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
+}
+
+/** "From start": back to where the programme being watched began, through the archive. */
+@Composable
+internal fun FromStartPill(onClick: () -> Unit) {
+    StageSurface(
+        onClick = onClick,
+        radius = 12.dp,
+        modifier = Modifier.heightIn(min = 44.dp),
+        focusStyle = StageFocus.FILLED,
+        idle = Modifier.background(Color.White.copy(alpha = 0.12f), RoundedCornerShape(12.dp)),
+        accent = hudFocus(ring = hudInk),
+        contentAlignment = Alignment.Center,
+    ) { focused ->
+        Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            val tint = if (focused) hudOnAccent else Color.White
+            OwnTVIcon(OwnTVIcon.SKIP_PREVIOUS, tint = tint, modifier = Modifier.size(18.dp))
+            Text(stringResource(R.string.player_from_start), style = tv.own.owntv.ui.theme.stageText(25, 600), color = tint, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
 }

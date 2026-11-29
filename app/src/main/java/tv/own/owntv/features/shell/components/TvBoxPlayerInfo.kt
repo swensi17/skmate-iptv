@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.components
 
+import kotlinx.coroutines.launch
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.graphicsLayer
@@ -125,7 +126,8 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             tv.own.owntv.player.LocalTvBoxSeekRun.current?.let { moved -> seekCounter(progress, moved, watching) }
         }
         // On the timeline: how far into the programme, and back, pause and forward as the keys there use them.
-        if (tv.own.owntv.player.LocalTvBoxSeeking.current) {
+        // Only a channel with an archive has a timeline and these keys: with nothing to go back to there is no row.
+        if (tv.own.owntv.player.LocalTvBoxSeeking.current && tv.own.owntv.player.LocalTvBoxTransport.current != null) {
             transportRow(
                 elapsedMs = current?.let { (watching - it.startMs).coerceAtLeast(0) },
                 totalMs = current?.let { it.stopMs - it.startMs },
@@ -206,18 +208,24 @@ private fun transportRow(elapsedMs: Long?, totalMs: Long?, paused: Boolean, move
             transportKey(tv.own.owntv.ui.components.OwnTVIcon.FORWARD, null, lit = moved != null && moved > 0, repeats = true, onPress = t?.onForward, onKey = t?.onKey)
             transportKey(
                 tv.own.owntv.ui.components.OwnTVIcon.SKIP_PREVIOUS, null, mirrored = true,
-                last = t?.onLive == null && t?.onRecord == null, onPress = t?.let { { _: Int -> it.onNext() } }, onKey = t?.onKey,
+                last = t == null, onPress = t?.let { { _: Int -> it.onNext() } }, onKey = t?.onKey,
             )
         }
         Row(
             Modifier.align(Alignment.CenterEnd),
-            horizontalArrangement = Arrangement.spacedBy(TRANSPORT_GAP.mpx),
+            horizontalArrangement = Arrangement.spacedBy(TRANSPORT_PAIR_GAP.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            t?.onLive?.let { live ->
+            // Watch the programme from its start, then back to live: both always here, as on every TV box.
+            // At the live edge LIVE stays (quietly does nothing) so the row never shifts under the remote.
+            if (t != null) {
+                transportKey(
+                    tv.own.owntv.ui.components.OwnTVIcon.CATCHUP, stringResource(R.string.player_from_start),
+                    onPress = { _ -> t.onPrevious() }, onKey = t.onKey,
+                )
                 transportKey(
                     tv.own.owntv.ui.components.OwnTVIcon.LIVE_DOT, null, badge = stringResource(R.string.player_live),
-                    last = t.onRecord == null, onPress = { _ -> live() }, onKey = t.onKey,
+                    last = t.onRecord == null, onPress = { _ -> t.onLive?.invoke() }, onKey = t.onKey,
                 )
             }
             t?.onRecord?.let { rec ->
@@ -247,6 +255,8 @@ private fun transportKey(
     mirrored: Boolean = false,
     /** A word in a frame in place of the glyph (LIVE). */
     badge: String? = null,
+    /** One width for the keys beside each other on the right, glyph or word alike. */
+    wide: Boolean = false,
     focus: androidx.compose.ui.focus.FocusRequester? = null,
     onPress: ((Int) -> Unit)?,
     onKey: (() -> Unit)?,
@@ -254,14 +264,22 @@ private fun transportKey(
     val size = if (big) TRANSPORT_BIG else TRANSPORT_KEY
     val interaction = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }
     val focused by interaction.collectIsFocusedAsState()
+    val own = remember { androidx.compose.ui.focus.FocusRequester() }
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val on = focused || lit
     val ink = if (on) Color(0xFF16181D) else Color.White
     // Every key on one line: the same slot height whatever its size, the name hung under it without moving it.
     Box(Modifier.height(TRANSPORT_BIG.mpx), contentAlignment = Alignment.Center) {
         Box(
             Modifier
-                .then(if (badge != null) Modifier.height(TRANSPORT_KEY.mpx) else Modifier.size(size.mpx))
-                .then(if (focus != null) Modifier.focusRequester(focus) else Modifier)
+                .then(
+                    when {
+                        wide -> Modifier.size(TRANSPORT_WIDE.mpx, TRANSPORT_KEY.mpx)
+                        badge != null -> Modifier.height(TRANSPORT_KEY.mpx)
+                        else -> Modifier.size(size.mpx)
+                    },
+                )
+                .focusRequester(focus ?: own)
                 .onPreviewKeyEvent { e ->
                     if (e.type != androidx.compose.ui.input.key.KeyEventType.KeyDown) return@onPreviewKeyEvent false
                     onKey?.invoke()
@@ -270,7 +288,11 @@ private fun transportKey(
                     when {
                         ok -> {
                             val r = e.nativeKeyEvent.repeatCount
-                            if (r == 0 || repeats) onPress?.invoke(r)
+                            if (r == 0 || repeats) {
+                                onPress?.invoke(r)
+                                // The press moves the picture and the row redraws: the key keeps the remote.
+                                scope.launch { androidx.compose.runtime.withFrameNanos { }; runCatching { (focus ?: own).requestFocus() } }
+                            }
                             true
                         }
                         e.key == androidx.compose.ui.input.key.Key.DirectionLeft -> first
@@ -281,9 +303,10 @@ private fun transportKey(
                 .focusable(interactionSource = interaction)
                 .background(
                     if (on) Color.White else Color.Transparent,
-                    if (badge != null) RoundedCornerShape(TRANSPORT_KEY.mpx / 2) else androidx.compose.foundation.shape.CircleShape,
+                    // Round, as on every TV player: a circle behind a glyph, a capsule behind a word.
+                    RoundedCornerShape(50),
                 )
-                .then(if (badge != null) Modifier.padding(horizontal = 18.mpx) else Modifier),
+                .then(if (badge != null && !wide) Modifier.padding(horizontal = 10.mpx) else Modifier),
             contentAlignment = Alignment.Center,
         ) {
             if (badge != null) {
@@ -292,9 +315,11 @@ private fun transportKey(
                     modifier = Modifier.border(2.mpx, ink, RoundedCornerShape(6.mpx)).padding(horizontal = 8.mpx, vertical = 1.mpx),
                 )
             } else {
+                // Solid glyphs, as on every player: the outline set read as hollow "00" bars on the pause key.
                 tv.own.owntv.ui.components.OwnTVIcon(
                     icon, ink,
                     Modifier.size((size * TRANSPORT_GLYPH).mpx).then(if (mirrored) Modifier.graphicsLayer { scaleX = -1f } else Modifier),
+                    filled = true,
                 )
             }
         }
@@ -318,6 +343,8 @@ private const val TRANSPORT_H = 96
 private const val TRANSPORT_TIME = 22
 private const val TRANSPORT_GAP = 34
 private const val TRANSPORT_KEY = 60
+private const val TRANSPORT_WIDE = 100
+private const val TRANSPORT_PAIR_GAP = 12
 private const val TRANSPORT_BIG = 76
 private const val TRANSPORT_GLYPH = 0.46f
 private const val TRANSPORT_BADGE = 16

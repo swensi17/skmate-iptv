@@ -4,13 +4,14 @@ import tv.own.owntv.R
 import tv.own.owntv.features.settings.VideoGroup
 
 /**
- * The twelve Settings groups, in the order of More › Settings' cards — a card's index is the
+ * The Settings groups, in the order of More › Settings' cards — a card's index is the
  * group it opens. [video] marks the five groups whose rows are the Video player's.
  */
 internal enum class SettingsGroup(val titleRes: Int, val video: VideoGroup? = null, val shortRes: Int = titleRes) {
     QUICK(R.string.settings_group_quick, shortRes = R.string.settings_short_quick),
     PROFILE(R.string.settings_group_profile, shortRes = R.string.settings_short_profile),
     SOURCES(R.string.settings_group_sources, shortRes = R.string.settings_short_sources),
+    GUIDE(R.string.settings_group_guide, shortRes = R.string.settings_group_guide),
     APPEARANCE(R.string.settings_group_appearance, shortRes = R.string.settings_short_appearance),
     LAYOUT(R.string.settings_group_layout, shortRes = R.string.settings_short_layout),
     CONTENT(R.string.settings_group_content_metadata, shortRes = R.string.settings_short_content),
@@ -24,6 +25,10 @@ internal enum class SettingsGroup(val titleRes: Int, val video: VideoGroup? = nu
 
     companion object {
         /** The group a Video player row lives in; Diagnostics sits at the end of App. */
-        fun of(group: VideoGroup): SettingsGroup = entries.firstOrNull { it.video == group } ?: APP
+        fun of(group: VideoGroup): SettingsGroup = when (group) {
+            VideoGroup.LISTS -> LAYOUT
+            VideoGroup.GUIDE -> GUIDE
+            else -> entries.firstOrNull { it.video == group } ?: APP
+        }
     }
 }

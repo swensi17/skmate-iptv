@@ -427,6 +427,12 @@ interface ChannelDao {
     @Query("SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND catchup = 1 AND name LIKE '%' || :query || '%' ORDER BY name ASC")
     fun searchCatchup(query: String, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
 
+    @Query(
+        "SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND catchup = 1 " +
+            "AND id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :query) ORDER BY name ASC",
+    )
+    fun searchCatchupFts(query: String, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
+
     /** Bounded list for global search (across all of a profile's sources). */
     @Query("SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY name ASC LIMIT :limit")
     suspend fun searchList(query: String, sourceIds: List<Long>, limit: Int): List<ChannelEntity>

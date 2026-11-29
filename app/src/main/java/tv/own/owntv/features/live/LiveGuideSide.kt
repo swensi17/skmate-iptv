@@ -98,6 +98,8 @@ internal fun LiveGuideSide(
     takeFocus: Boolean = true,
     /** Tells the screen whether the remote is inside the column, so the list beside it can squeeze or widen. */
     onFocusInside: (Boolean) -> Unit = {},
+    /** ▶ at the guide's right edge (the days, or the lines without days): on to what stands beside it. */
+    onRightEdge: (() -> Unit)? = null,
     stay: Boolean = false,
     /** The programme the remote rests on, for a card beside the guide; null when the remote leaves it. */
     onLine: (tv.own.owntv.core.parser.XtEpgEntry?) -> Unit = {},
@@ -115,6 +117,7 @@ internal fun LiveGuideSide(
     val lineFocus = remember { FocusRequester() }
     val dayFocus = remember { FocusRequester() }
     val loaded = items
+    val firstLineIndex = remember(loaded) { loaded?.indexOfFirst { it is SideItem.Line } ?: -1 }
     // What is on, or — a channel with only its archive — the last aired line; never a day's heading.
     val onAirIndex = loaded?.let { items ->
         items.indexOfFirst { it is SideItem.Line && now < it.line.stopMs }
@@ -151,6 +154,12 @@ internal fun LiveGuideSide(
         if (loaded == null) return@LaunchedEffect
         if (loaded.isNotEmpty() && !hasFocus) runCatching { list.scrollToItem((onAirIndex - LINES_ABOVE).coerceAtLeast(0)) }
         if (!takeFocus) return@LaunchedEffect
+        // No programme to stand on: straight on to the card beside (the poster and what is on), not an empty column.
+        if (loaded.isEmpty() && onRightEdge != null) {
+            androidx.compose.runtime.withFrameNanos { }
+            onRightEdge()
+            return@LaunchedEffect
+        }
         repeat(FOCUS_TRIES) {
             if (hasFocus) return@LaunchedEffect
             androidx.compose.runtime.withFrameNanos { }
@@ -230,7 +239,7 @@ internal fun LiveGuideSide(
                             modifier = Modifier.padding(start = 16.mpx, top = 18.mpx, bottom = 6.mpx),
                         )
                         is SideItem.Line -> sideLine(
-                            firstLine = i == loaded.indexOfFirst { it is SideItem.Line },
+                            firstLine = i == firstLineIndex,
                             lastLine = i == loaded.lastIndex,
                             item.line, now, formatTime,
                             poster = art?.takeIf { !stay && focusedLine == item.line && restingTitle == item.line.title },
@@ -238,8 +247,10 @@ internal fun LiveGuideSide(
                             onShowPoster = onShowPoster,
                             onFocused = { focusedLine = item.line; wantLine = i },
                             onRight = if (days.size > 1) {
-                                { wantDay = dayOf(item.line.startMs); focusDayAsk++ }
-                            } else null,
+                                { wantDay = dayOf(item.line.startMs); focusDayAsk++; Unit }
+                            } else {
+                                onRightEdge
+                            },
                             onPick = { l ->
                                 val aired = l.archive
                                 when {
@@ -283,6 +294,7 @@ internal fun LiveGuideSide(
         ) {
             itemsIndexed(days, key = { _, d -> d }) { di, day ->
                 dayCell(
+                    onRight = onRightEdge,
                     day, now, lit = day == lit,
                     first = di == 0, last = di == days.lastIndex,
                     onFocused = {
@@ -328,6 +340,8 @@ internal fun LiveGuideSideHost(
     takeFocus: Boolean = true,
     /** Tells the screen whether the remote is inside the column, so the list beside it can squeeze or widen. */
     onFocusInside: (Boolean) -> Unit = {},
+    /** ▶ at the guide's right edge (the days, or the lines without days): on to what stands beside it. */
+    onRightEdge: (() -> Unit)? = null,
     /** A column that stands beside the list: Back belongs to it only while it has the focus. */
     stay: Boolean = false,
     onLine: (tv.own.owntv.core.parser.XtEpgEntry?) -> Unit = {},
@@ -352,6 +366,7 @@ internal fun LiveGuideSideHost(
             archiveFor = archiveFor,
             takeFocus = takeFocus,
             onFocusInside = onFocusInside,
+            onRightEdge = onRightEdge,
             stay = stay,
             onLine = onLine,
             onWatch = { onWatch(ch) },
@@ -373,6 +388,7 @@ private const val GUIDE_SLIDE_PART = 4
 /** One day: weekday over date; the day being read is marked, today in brand blue. */
 @Composable
 private fun dayCell(
+    onRight: (() -> Unit)?,
     day: Long,
     now: Long,
     lit: Boolean,
@@ -415,7 +431,7 @@ private fun dayCell(
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
                 when (e.key) {
                     Key.DirectionLeft -> { onEnter(); true }
-                    Key.DirectionRight -> true
+                    Key.DirectionRight -> { onRight?.invoke(); true }
                     // The column's ends are walls: ▲ on the first day, ▼ on the last, never leave it for the picture.
                     Key.DirectionUp -> first
                     Key.DirectionDown -> last
@@ -509,11 +525,7 @@ private fun sideLine(
             )
             if (line.archive != null) OwnTVIcon(OwnTVIcon.REWIND, ink, Modifier.size(20.mpx))
             if (onAir) {
-                Text(
-                    stringResource(R.string.player_live), style = stageText(LIVE_TEXT, 700), color = ink,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.border(2.mpx, ink, RoundedCornerShape(6.mpx)).padding(horizontal = 8.mpx, vertical = 1.mpx),
-                )
+                tv.own.owntv.ui.stage.StageLiveTag(stringResource(R.string.player_live), LIVE_TEXT)
             }
         }
         if (about != null || (focused && posterUrl != null)) {
@@ -521,7 +533,7 @@ private fun sideLine(
             val soft = c.focusInk.copy(alpha = 0.78f)
             if (posterUrl != null) {
                 tv.own.owntv.features.shell.components.aroundPoster(
-                    posterW = POSTER_W, title = null, about = about.orEmpty(), ink = c.focusInk, soft = soft,
+                    posterW = POSTER_W, title = null, fullAbout = about.orEmpty(), ink = c.focusInk, soft = soft,
                     modifier = Modifier.padding(bottom = 14.mpx),
                 ) { tv.own.owntv.ui.components.programmePoster(posterUrl, POSTER_W.mpx) }
             } else if (about != null) {

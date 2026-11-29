@@ -32,7 +32,9 @@ val databaseModule = module {
             //
             // Revert path, if 3.x ever misbehaves on a specific device: change this to
             // AndroidSQLiteDriver(). Nothing else in the codebase knows the difference.
-            .setDriver(BundledSQLiteDriver())
+            // Every pooled connection gets the cache and sync settings, not only the first one onOpen sees:
+            // the readers serving the guide and home kept SQLite's small default cache.
+            .setDriver(TunedDriver(BundledSQLiteDriver()))
             .addMigrations(*OwnTVDatabase.ALL_MIGRATIONS)
             .addCallback(object : RoomDatabase.Callback() {
                 // Self-heal index/FTS drift on every open (no-op when healthy): an interrupted bulk
@@ -122,4 +124,14 @@ val databaseModule = module {
     single { get<OwnTVDatabase>().metadataDao() }
     single { get<OwnTVDatabase>().trendingDao() }
     single { get<OwnTVDatabase>().subtitleDao() }
+}
+
+/** Opens each connection with the page cache and sync mode the database is tuned for. */
+private class TunedDriver(private val delegate: androidx.sqlite.SQLiteDriver) : androidx.sqlite.SQLiteDriver by delegate {
+    override fun open(fileName: String): androidx.sqlite.SQLiteConnection = delegate.open(fileName).also { c ->
+        runCatching {
+            c.execSQL("PRAGMA cache_size=-8000")
+            c.execSQL("PRAGMA synchronous=NORMAL")
+        }
+    }
 }

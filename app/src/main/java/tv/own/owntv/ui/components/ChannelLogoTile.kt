@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.components
 
+import coil3.request.crossfade
 import android.graphics.Bitmap
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
@@ -85,9 +86,15 @@ fun ChannelLogoTile(
     val request = remember(logoUrl, platformContext) {
         // Decoded at the size it is drawn at (a channel logo can be a 1000 px picture): a bitmap that big
         // costs a slow decode, a slow upload to the GPU and memory, which is what made a fast scroll stutter.
-        ImageRequest.Builder(platformContext).data(logoUrl).allowHardware(false)
+        // A logo already measured goes to the GPU once (a hardware bitmap) instead of being uploaded from
+        // memory every time a row is drawn; only a logo seen for the first time stays readable for measuring.
+        val measured = logoUrl != null && logoInk.containsKey(logoUrl)
+        ImageRequest.Builder(platformContext).data(logoUrl).allowHardware(measured)
             .size(coil3.size.Size(LogoDecodePx, LogoDecodePx))
             .precision(coil3.size.Precision.INEXACT)
+            // No fade per logo: a fast scroll brought a dozen fades at once, each one redrawing its row for
+            // every frame of it, all while the list moved. The grey placeholder already softens the change.
+            .crossfade(false)
             .build()
     }
 

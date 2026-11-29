@@ -69,6 +69,10 @@ private const val SECTION_LANGUAGES = 9
 private const val SECTION_RESUME = 10
 private const val SECTION_DIAGNOSTICS = 11
 
+// Rows that belong to Screen layout and to the TV guide, shown inside those groups (see VideoGroup.LISTS, .GUIDE).
+private const val SECTION_LISTS = 12
+private const val SECTION_GUIDE = 13
+
 /**
  * The Settings groups that hold Video player rows: each part is a sub-heading and the sections
  * listed under it. App adds Diagnostics under its own rows; Watching & recording adds Recording after.
@@ -83,22 +87,19 @@ internal enum class VideoGroup(val titleRes: Int, val parts: List<Pair<Int, List
     ),
     PICTURE(R.string.settings_vp_cat_picture, listOf(R.string.settings_vp_cat_picture to listOf(SECTION_PICTURE), R.string.settings_vp_cat_frame_rate to listOf(SECTION_FRAME_RATE))),
     SOUND(R.string.settings_group_sound_subtitles, listOf(R.string.settings_vp_section_sound to listOf(SECTION_SOUND), R.string.settings_vp_cat_languages to listOf(SECTION_LANGUAGES))),
-    // Live TV and every buffer in one place: "where is the buffer" was asked again and again while the
-    // films' and archive's buffer sat in a section no group listed at all.
-    LIVE(
-        R.string.settings_live_tv,
-        listOf(
-            R.string.settings_vp_cat_live_tuning to listOf(SECTION_LIVE_TUNING),
-            R.string.settings_vp_cat_streaming to listOf(SECTION_STREAMING),
-            R.string.settings_live_tv to listOf(SECTION_LIVE),
-        ),
-    ),
-    WATCHING(R.string.settings_group_watching_recording, listOf(R.string.settings_vp_cat_resume to listOf(SECTION_RESUME), R.string.settings_vp_cat_multiview to listOf(SECTION_MULTIVIEW))),
+
+    // Live TV keeps only how the stream is tuned; what the list shows went to Screen layout, posters to the guide.
+    LIVE(R.string.settings_live_tv, listOf(R.string.settings_vp_cat_live_tuning to listOf(SECTION_LIVE_TUNING, SECTION_STREAMING, SECTION_LIVE))),
+    WATCHING(R.string.settings_group_watching_recording, listOf(R.string.settings_vp_cat_multiview to listOf(SECTION_MULTIVIEW, SECTION_RESUME))),
+
+    // Shown inside root groups, as Diagnostics is inside App.
+    LISTS(R.string.settings_group_layout, listOf(R.string.settings_part_live_list to listOf(SECTION_LISTS))),
+    GUIDE(R.string.settings_group_guide, listOf(R.string.settings_part_guide_look to listOf(SECTION_GUIDE))),
     DIAGNOSTICS(R.string.settings_group_app, listOf(R.string.settings_diagnostics to listOf(SECTION_DIAGNOSTICS))),
 }
 
 /** Which group a Video player row lives in, for a Quick pin or search result that jumps to it. */
-internal fun videoGroupOf(section: Int): VideoGroup = VideoGroup.entries.first { g -> g.parts.any { section in it.second } }
+internal fun videoGroupOf(section: Int): VideoGroup = VideoGroup.entries.firstOrNull { g -> g.parts.any { section in it.second } } ?: VideoGroup.PLAYER
 
 /** Where a Video player row lives, as Settings search shows it: "Sound & subtitles › Languages & subtitles". */
 @Composable
@@ -116,20 +117,18 @@ internal fun videoRowPath(key: String): String {
 internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
     val sources by vm.sources.collectAsStateWithLifecycle()
     val livePreview by vm.livePreviewEnabled.collectAsStateWithLifecycle()
-    val timeshift by vm.timeshiftEnabled.collectAsStateWithLifecycle()
     val multiview by vm.multiviewEnabled.collectAsStateWithLifecycle()
     val perPlaylist = sources.isNotEmpty()
-    return listOf(
-        3 + (if (perPlaylist) 1 else 0),
-        5 + (if (vm.tunnelingSupported) 1 else 0),
-        3,
-        3,
-        5 + (if (livePreview) 1 else 0) + (if (timeshift) 1 else 0),
-        3 + (if (perPlaylist) 3 else 0),
-        3,
-        2 + (if (multiview) 1 else 0),
-        9, 3, 2, 2,
-    )
+
+    // Counted from the rows themselves, so a moved or hidden row can never leave a number behind.
+    fun shown(key: String): Boolean = key !in RemovedVideoRows && when (key) {
+        "vp_preview_audio" -> livePreview
+        "vp_multiview_tiles" -> multiview
+        "vp_latency_sources", "vp_tune_timeout_sources" -> perPlaylist
+        "vp_tunneled" -> vm.tunnelingSupported
+        else -> true
+    }
+    return (0..SECTION_GUIDE).map { sec -> VIDEO_QUICK_ROWS.count { it.section == sec && shown(it.key) } }
 }
 
 /** Rows a [VideoGroup] shows right now. */
@@ -145,6 +144,7 @@ internal fun videoGroupCount(group: VideoGroup, vm: SettingsViewModel): Int {
  * from — so the catalogue below is what lets the pinned copy appear there and jump back to the real
  * row. Keep an entry in step with its row: the key on the row's `quickKey`, the same icon and title.
  */
+
 /**
  * Pass as `stringResource(id, *NO_ARGS)` for a string with a literal `%` and no placeholder. The i18n
  * validator requires every `%` to be written `%%`, and only the formatting overload turns it back into
@@ -198,7 +198,7 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_vod_engine_sources", SECTION_PLAYER, OwnTVIcon.PLAY, R.string.settings_vod_engine_per_playlist, R.string.settings_vod_engine_per_playlist_description),
     VideoQuickRef("vp_reset_pins", SECTION_PLAYER, OwnTVIcon.PLAY, R.string.settings_reset_player_choices, R.string.settings_reset_player_choices_description),
     VideoQuickRef("vp_external", SECTION_PLAYER, OwnTVIcon.PLAY, R.string.settings_external_player, R.string.settings_external_player_row_description),
-    VideoQuickRef("vp_hw", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_hardware_decoding, R.string.settings_hardware_decoding_description),
+    VideoQuickRef("vp_hw", SECTION_PLAYER, OwnTVIcon.VIDEO, R.string.settings_hardware_decoding, R.string.settings_hardware_decoding_description),
     VideoQuickRef("vp_sw_above_1080p", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_software_decode_above_1080p, R.string.settings_software_decode_above_1080p_description),
     VideoQuickRef("vp_hdr", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_quick_prefer_sdr, R.string.settings_prefer_sdr_description),
     VideoQuickRef("vp_max_quality", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_max_video_quality, R.string.settings_max_video_quality_description),
@@ -206,19 +206,19 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_zoom", SECTION_PICTURE, OwnTVIcon.ASPECT, R.string.settings_default_zoom, R.string.settings_default_zoom_description),
     VideoQuickRef("vp_reset_zoom", SECTION_PICTURE, OwnTVIcon.ASPECT, R.string.settings_reset_saved_zoom, R.string.settings_reset_saved_zoom_description),
     VideoQuickRef("vp_clock", SECTION_CONTROLS, OwnTVIcon.CLOCK, PLAYER_CLOCK_TITLE, PLAYER_CLOCK_DESC),
-    VideoQuickRef("vp_recents", SECTION_CONTROLS, OwnTVIcon.HISTORY, RECENTS_TITLE, RECENTS_DESC),
-    VideoQuickRef("vp_panel_columns", SECTION_CONTROLS, OwnTVIcon.LIST, COLUMNS_TITLE, COLUMNS_DESC),
+    VideoQuickRef("vp_recents", SECTION_LISTS, OwnTVIcon.HISTORY, RECENTS_TITLE, RECENTS_DESC),
+    VideoQuickRef("vp_panel_columns", SECTION_LISTS, OwnTVIcon.LIST, COLUMNS_TITLE, COLUMNS_DESC),
     VideoQuickRef("vp_afr", SECTION_FRAME_RATE, OwnTVIcon.VIDEO, R.string.settings_auto_frame_rate, R.string.settings_auto_frame_rate_description),
     VideoQuickRef("vp_afr_pause", SECTION_FRAME_RATE, OwnTVIcon.PAUSE, R.string.settings_afr_pause, R.string.settings_afr_pause_description),
     VideoQuickRef("vp_afr_resolution", SECTION_FRAME_RATE, OwnTVIcon.ASPECT, R.string.settings_afr_resolution, R.string.settings_afr_resolution_description),
-    VideoQuickRef("vp_vod_buffer", SECTION_STREAMING, OwnTVIcon.DOWNLOADS, R.string.settings_vod_buffer, R.string.settings_vod_buffer_description),
+    VideoQuickRef("vp_vod_buffer", SECTION_PLAYER, OwnTVIcon.DOWNLOADS, R.string.settings_vod_buffer, R.string.settings_vod_buffer_description),
     VideoQuickRef("vp_vod_timeout", SECTION_STREAMING, OwnTVIcon.NETWORK, R.string.settings_vod_network_timeout, R.string.settings_vod_network_timeout_description),
     VideoQuickRef("vp_vod_reconnects", SECTION_STREAMING, OwnTVIcon.REFRESH, R.string.settings_vod_reconnects, R.string.settings_vod_reconnects_description),
-    VideoQuickRef("vp_channel_numbers", SECTION_LIVE, OwnTVIcon.LIVE_TV, R.string.settings_channel_numbers, R.string.settings_channel_numbers_description),
-    VideoQuickRef("vp_live_preview", SECTION_LIVE, OwnTVIcon.LIVE_TV, R.string.settings_quick_live_preview, R.string.settings_live_preview_description),
-    VideoQuickRef("vp_preview_audio", SECTION_LIVE, OwnTVIcon.AUDIO, R.string.settings_preview_audio, R.string.settings_preview_audio_description),
-    VideoQuickRef("vp_programme_posters", SECTION_LIVE, OwnTVIcon.IMAGE, R.string.settings_programme_posters, R.string.settings_programme_posters_description),
-    VideoQuickRef("vp_info_hide", SECTION_LIVE, OwnTVIcon.CLOCK, R.string.settings_info_hide, R.string.settings_info_hide_description),
+    VideoQuickRef("vp_channel_numbers", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_channel_numbers, R.string.settings_channel_numbers_description),
+    VideoQuickRef("vp_live_preview", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_quick_live_preview, R.string.settings_live_preview_description),
+    VideoQuickRef("vp_preview_audio", SECTION_LISTS, OwnTVIcon.AUDIO, R.string.settings_preview_audio, R.string.settings_preview_audio_description),
+    VideoQuickRef("vp_programme_posters", SECTION_GUIDE, OwnTVIcon.IMAGE, R.string.settings_programme_posters, R.string.settings_programme_posters_description),
+    VideoQuickRef("vp_info_hide", SECTION_CONTROLS, OwnTVIcon.CLOCK, R.string.settings_info_hide, R.string.settings_info_hide_description),
     VideoQuickRef("vp_timeshift", SECTION_LIVE, OwnTVIcon.REWIND, R.string.settings_timeshift, R.string.settings_timeshift_description),
     VideoQuickRef("vp_timeshift_window", SECTION_LIVE, OwnTVIcon.REWIND, R.string.settings_timeshift_window, R.string.settings_timeshift_window_description),
     VideoQuickRef("vp_timeshift_resume", SECTION_LIVE, OwnTVIcon.PLAY, R.string.settings_timeshift_resume, R.string.settings_timeshift_resume_description),
@@ -233,7 +233,7 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_rewind_step", SECTION_CONTROLS, OwnTVIcon.REWIND, R.string.settings_live_rewind_step, R.string.settings_live_rewind_step_description),
     VideoQuickRef("vp_multiview", SECTION_MULTIVIEW, OwnTVIcon.LIST_GRID, R.string.settings_multiview, R.string.settings_multiview_description),
     VideoQuickRef("vp_multiview_tiles", SECTION_MULTIVIEW, OwnTVIcon.LIST_GRID, R.string.settings_multiview_tiles_max, R.string.settings_multiview_description),
-    VideoQuickRef("vp_mini", SECTION_MULTIVIEW, OwnTVIcon.PIP, R.string.settings_mini_player_root, R.string.settings_mini_player_root_description),
+    VideoQuickRef("vp_mini", SECTION_PLAYER, OwnTVIcon.PIP, R.string.settings_mini_player_root, R.string.settings_mini_player_root_description),
     VideoQuickRef("vp_volume", SECTION_SOUND, OwnTVIcon.VOLUME_HIGH, R.string.settings_default_volume, R.string.settings_default_volume_description),
     VideoQuickRef("vp_reset_volume", SECTION_SOUND, OwnTVIcon.VOLUME_HIGH, R.string.settings_reset_saved_volume, R.string.settings_reset_saved_volume_description),
     VideoQuickRef("vp_surround", SECTION_SOUND, OwnTVIcon.AUDIO, R.string.settings_surround_sound),
@@ -701,11 +701,13 @@ internal fun VideoPlayerGroupRows(
     // are declared before the early return so they survive while the sub-screen is shown — that's
     // what lets Back land focus on the row that opened it instead of the top of the list.
     var dialog by remember { mutableStateOf(Dialog.NONE) }
+
     /** Whether the Custom-latency stepper actually set a value this time round — the mode switch to
      *  Custom, and the low-latency acknowledgement, both hang off that rather than off merely opening it. */
     var customCommitted by remember { mutableStateOf(false) }
     // Rows here can be pinned to Quick just like the ones on the Settings root: hold OK for the menu.
     val quickPinned by vm.quickPinnedKeys.collectAsStateWithLifecycle()
+
     /** The row whose hold-OK menu is open, then the row that menu owes its focus back to. */
     var menuKey by remember { mutableStateOf<String?>(null) }
     var menuReturnKey by remember { mutableStateOf<String?>(null) }
@@ -815,7 +817,7 @@ internal fun VideoPlayerGroupRows(
         group.parts.forEachIndexed { partIndex, (headingRes, sections) ->
             if (onlyPart != null && partIndex != onlyPart) return@forEachIndexed
             // Counted from the rows still shown: a part whose rows all went (they belonged to the old engines) has no heading.
-            val shown = VIDEO_QUICK_ROWS.count { it.section in sections }
+            val shown = VIDEO_QUICK_ROWS.count { it.section in sections && it.key !in RemovedVideoRows }
             if (onlyPart == null && group.parts.size > 1 && shown > 0) StageSettingsHeading(stringResource(headingRes), shown, first = firstHeading && partIndex == 0)
             sections.forEach { section ->
                 when (section) {
@@ -906,8 +908,6 @@ internal fun VideoPlayerGroupRows(
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.EXTERNAL_PLAYER)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.EXTERNAL_PLAYER },
         )
-                    }
-                    SECTION_PICTURE -> {
         KeyedSettingRow(
             quickKey = "vp_hw",
             icon = OwnTVIcon.VIDEO,
@@ -916,6 +916,29 @@ internal fun VideoPlayerGroupRows(
             value = SettingValue.Switch(hw),
             onClick = { vm.setHwDecoding(!hw) },
         )
+        KeyedSettingRow(
+            quickKey = "vp_mini",
+            icon = OwnTVIcon.PIP,
+            title = stringResource(R.string.settings_mini_player_root),
+            desc = stringResource(R.string.settings_mini_player_root_description),
+            value = SettingValue.Opens(null),
+            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.MINI_PLAYER)),
+            onClick = { savedScroll = scrollState.value; dialog = Dialog.MINI_PLAYER },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_vod_buffer",
+            choices = vm.vodBufferChoicesSecs.map { vodAutoOrSeconds(it) },
+            chosen = vm.vodBufferChoicesSecs.indexOf(vodBufferSecs),
+            recommended = vm.vodBufferChoicesSecs.indexOf(0),
+            icon = OwnTVIcon.DOWNLOADS,
+            title = stringResource(R.string.settings_vod_buffer),
+            desc = stringResource(R.string.settings_vod_buffer_description),
+            value = SettingValue.Choice(vodAutoOrSeconds(vodBufferSecs)),
+            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.VOD_BUFFER)),
+            onClick = { savedScroll = scrollState.value; dialog = Dialog.VOD_BUFFER },
+        )
+                    }
+                    SECTION_PICTURE -> {
         KeyedSettingRow(
             quickKey = "vp_sw_above_1080p",
             icon = OwnTVIcon.VIDEO,
@@ -1012,18 +1035,6 @@ internal fun VideoPlayerGroupRows(
                     SECTION_STREAMING -> {
         // Films, episodes and catch-up only; live keeps its own latency and give-up settings.
         KeyedSettingRow(
-            quickKey = "vp_vod_buffer",
-            choices = vm.vodBufferChoicesSecs.map { vodAutoOrSeconds(it) },
-            chosen = vm.vodBufferChoicesSecs.indexOf(vodBufferSecs),
-            recommended = vm.vodBufferChoicesSecs.indexOf(0),
-            icon = OwnTVIcon.DOWNLOADS,
-            title = stringResource(R.string.settings_vod_buffer),
-            desc = stringResource(R.string.settings_vod_buffer_description),
-            value = SettingValue.Choice(vodAutoOrSeconds(vodBufferSecs)),
-            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.VOD_BUFFER)),
-            onClick = { savedScroll = scrollState.value; dialog = Dialog.VOD_BUFFER },
-        )
-        KeyedSettingRow(
             quickKey = "vp_vod_timeout",
             choices = vm.vodNetworkTimeoutChoicesSecs.map { vodAutoOrSeconds(it) },
             chosen = vm.vodNetworkTimeoutChoicesSecs.indexOf(vodNetworkTimeoutSecs),
@@ -1048,53 +1059,6 @@ internal fun VideoPlayerGroupRows(
         )
                     }
                     SECTION_LIVE -> {
-        KeyedSettingRow(
-            quickKey = "vp_channel_numbers",
-            icon = OwnTVIcon.LIVE_TV,
-            title = stringResource(R.string.settings_channel_numbers),
-            desc = stringResource(R.string.settings_channel_numbers_description),
-            value = SettingValue.Switch(directTune),
-            onClick = { vm.setDirectTune(!directTune) },
-        )
-        KeyedSettingRow(
-            quickKey = "vp_live_preview",
-            icon = OwnTVIcon.LIVE_TV,
-            title = stringResource(R.string.settings_quick_live_preview),
-            desc = stringResource(R.string.settings_live_preview_description),
-            value = SettingValue.Switch(livePreview),
-            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_PREVIEW_PANEL)),
-            onClick = toggleLivePreview,
-        )
-        if (livePreview) {
-            KeyedSettingRow(
-                quickKey = "vp_preview_audio",
-                icon = OwnTVIcon.AUDIO,
-                title = stringResource(R.string.settings_preview_audio),
-                desc = stringResource(R.string.settings_preview_audio_description),
-                value = SettingValue.Switch(previewAudio),
-                onClick = { vm.setLivePreviewAudio(!previewAudio) },
-            )
-        }
-        KeyedSettingRow(
-            quickKey = "vp_programme_posters",
-            icon = OwnTVIcon.IMAGE,
-            title = stringResource(R.string.settings_programme_posters),
-            desc = stringResource(R.string.settings_programme_posters_description),
-            value = SettingValue.Switch(programmePosters),
-            onClick = { vm.setProgrammePosters(!programmePosters) },
-        )
-        KeyedSettingRow(
-            quickKey = "vp_info_hide",
-            choices = InfoHide.CHOICES.map { stringResource(R.string.settings_live_buffer_seconds, it) },
-            chosen = InfoHide.CHOICES.indexOf(infoHideSecs),
-            recommended = InfoHide.CHOICES.indexOf(InfoHide.DEFAULT_SECS),
-            icon = OwnTVIcon.CLOCK,
-            title = stringResource(R.string.settings_info_hide),
-            desc = stringResource(R.string.settings_info_hide_description),
-            value = SettingValue.Choice(stringResource(R.string.settings_live_buffer_seconds, infoHideSecs)),
-            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.INFO_HIDE)),
-            onClick = { savedScroll = scrollState.value; dialog = Dialog.INFO_HIDE },
-        )
         KeyedSettingRow(
             quickKey = "vp_timeshift",
             icon = OwnTVIcon.REWIND,
@@ -1240,22 +1204,6 @@ internal fun VideoPlayerGroupRows(
         )
         if (playerClock) ClockStyleRows(vm)
         KeyedSettingRow(
-            quickKey = "vp_panel_columns",
-            icon = OwnTVIcon.LIST,
-            title = stringResource(R.string.settings_player_panel_columns),
-            desc = stringResource(R.string.settings_player_panel_columns_description),
-            value = SettingValue.Switch(playerPanelColumns),
-            onClick = { vm.setPlayerPanelColumns(!playerPanelColumns) },
-        )
-        KeyedSettingRow(
-            quickKey = "vp_recents",
-            icon = OwnTVIcon.HISTORY,
-            title = stringResource(R.string.settings_player_recents),
-            desc = stringResource(R.string.settings_player_recents_description),
-            value = SettingValue.Switch(playerRecents),
-            onClick = { vm.setPlayerRecents(!playerRecents) },
-        )
-        KeyedSettingRow(
             quickKey = "vp_seek_step",
             choices = tv.own.owntv.core.settings.SeekSteps.SEEK_CHOICES.map { stringResource(R.string.settings_live_buffer_seconds, it) },
             chosen = tv.own.owntv.core.settings.SeekSteps.SEEK_CHOICES.indexOf(seekStep),
@@ -1278,6 +1226,18 @@ internal fun VideoPlayerGroupRows(
             value = SettingValue.Choice(stringResource(R.string.settings_live_buffer_seconds, liveRewindStep)),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_REWIND_STEP)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_REWIND_STEP },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_info_hide",
+            choices = InfoHide.CHOICES.map { stringResource(R.string.settings_live_buffer_seconds, it) },
+            chosen = InfoHide.CHOICES.indexOf(infoHideSecs),
+            recommended = InfoHide.CHOICES.indexOf(InfoHide.DEFAULT_SECS),
+            icon = OwnTVIcon.CLOCK,
+            title = stringResource(R.string.settings_info_hide),
+            desc = stringResource(R.string.settings_info_hide_description),
+            value = SettingValue.Choice(stringResource(R.string.settings_live_buffer_seconds, infoHideSecs)),
+            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.INFO_HIDE)),
+            onClick = { savedScroll = scrollState.value; dialog = Dialog.INFO_HIDE },
         )
                     }
                     SECTION_MULTIVIEW -> {
@@ -1303,15 +1263,6 @@ internal fun VideoPlayerGroupRows(
                 onClick = { savedScroll = scrollState.value; dialog = Dialog.MULTIVIEW_TILES },
             )
         }
-        KeyedSettingRow(
-            quickKey = "vp_mini",
-            icon = OwnTVIcon.PIP,
-            title = stringResource(R.string.settings_mini_player_root),
-            desc = stringResource(R.string.settings_mini_player_root_description),
-            value = SettingValue.Opens(null),
-            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.MINI_PLAYER)),
-            onClick = { savedScroll = scrollState.value; dialog = Dialog.MINI_PLAYER },
-        )
                     }
                     SECTION_SOUND -> {
         KeyedSettingRow(
@@ -1463,6 +1414,61 @@ internal fun VideoPlayerGroupRows(
             desc = stringResource(R.string.settings_autoplay_next_description),
             value = SettingValue.Switch(autoPlayNext),
             onClick = { vm.setAutoPlayNext(!autoPlayNext) },
+        )
+                    }
+                    SECTION_LISTS -> {
+        KeyedSettingRow(
+            quickKey = "vp_channel_numbers",
+            icon = OwnTVIcon.LIVE_TV,
+            title = stringResource(R.string.settings_channel_numbers),
+            desc = stringResource(R.string.settings_channel_numbers_description),
+            value = SettingValue.Switch(directTune),
+            onClick = { vm.setDirectTune(!directTune) },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_live_preview",
+            icon = OwnTVIcon.LIVE_TV,
+            title = stringResource(R.string.settings_quick_live_preview),
+            desc = stringResource(R.string.settings_live_preview_description),
+            value = SettingValue.Switch(livePreview),
+            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_PREVIEW_PANEL)),
+            onClick = toggleLivePreview,
+        )
+        if (livePreview) {
+            KeyedSettingRow(
+                quickKey = "vp_preview_audio",
+                icon = OwnTVIcon.AUDIO,
+                title = stringResource(R.string.settings_preview_audio),
+                desc = stringResource(R.string.settings_preview_audio_description),
+                value = SettingValue.Switch(previewAudio),
+                onClick = { vm.setLivePreviewAudio(!previewAudio) },
+            )
+        }
+        KeyedSettingRow(
+            quickKey = "vp_panel_columns",
+            icon = OwnTVIcon.LIST,
+            title = stringResource(R.string.settings_player_panel_columns),
+            desc = stringResource(R.string.settings_player_panel_columns_description),
+            value = SettingValue.Switch(playerPanelColumns),
+            onClick = { vm.setPlayerPanelColumns(!playerPanelColumns) },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_recents",
+            icon = OwnTVIcon.HISTORY,
+            title = stringResource(R.string.settings_player_recents),
+            desc = stringResource(R.string.settings_player_recents_description),
+            value = SettingValue.Switch(playerRecents),
+            onClick = { vm.setPlayerRecents(!playerRecents) },
+        )
+                    }
+                    SECTION_GUIDE -> {
+        KeyedSettingRow(
+            quickKey = "vp_programme_posters",
+            icon = OwnTVIcon.IMAGE,
+            title = stringResource(R.string.settings_programme_posters),
+            desc = stringResource(R.string.settings_programme_posters_description),
+            value = SettingValue.Switch(programmePosters),
+            onClick = { vm.setProgrammePosters(!programmePosters) },
         )
                     }
                     else -> {
@@ -2406,8 +2412,10 @@ private fun subtitlePositionName(position: SubtitleStyle.Position): String = str
  * renderer, so Live TV keeps the broadcaster's own (CEA-608/teletext) styling; each option then has
  * its own "Default".
  */
+
 /** Opens Subtitle appearance's page; provided by the Settings screen. */
 val LocalOpenSubtitleStyle = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
 /** The Settings screen's return target for that page: Back lands on the row that opened it. */
 val LocalSubtitleStyleRowFocus = androidx.compose.runtime.staticCompositionLocalOf<FocusRequester?> { null }
 

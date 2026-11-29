@@ -886,7 +886,7 @@ fun PlayerHud(
                     }
                     focusSeekOnShow = true
                     controlsVisible = true
-                    if (tvLive) tvSeek = true
+                    if (tvLive && onScrubLive != null) tvSeek = true
                     true
                 }
                 // The category list lives at logical Start; history lives at logical End.

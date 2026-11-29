@@ -434,6 +434,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PLAYER_CLOCK = booleanPreferencesKey("player_clock")
         val PLAYER_RECENTS = booleanPreferencesKey("player_recents")
         val PLAYER_PANEL_COLUMNS = booleanPreferencesKey("player_panel_columns")
+        val LIST_LOGO_SCALE = intPreferencesKey("list_logo_scale")
         val GUIDE_AUTOLINK_KEY = stringPreferencesKey("guide_autolink_key")
         val PLAYER_CLOCK_SIZE = intPreferencesKey("player_clock_size")
         val PLAYER_CLOCK_WEIGHT = intPreferencesKey("player_clock_weight")
@@ -2688,6 +2689,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.PLAYER_PANEL_COLUMNS] = enabled }
     }
 
+    /** Channel logos in the lists (channels screen and the player's panel), in percent of their usual size. */
+    val listLogoScale: Flow<Int> = prefsFlow { it[Keys.LIST_LOGO_SCALE] ?: LIST_LOGO_DEFAULT }
+
+    suspend fun setListLogoScale(percent: Int) {
+        context.dataStore.edit { it[Keys.LIST_LOGO_SCALE] = percent.coerceIn(LIST_LOGO_MIN, LIST_LOGO_MAX) }
+    }
+
     /** The row of recently watched channels (with the guide and history cards) under the live player. */
     val playerRecents: Flow<Boolean> = prefsFlow { it[Keys.PLAYER_RECENTS] ?: true }
 
@@ -3299,7 +3307,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.NAV_MENU_HIDDEN,
             Keys.REMOTE_SHORTCUT_BINDINGS,
         )
-        val ints = listOf(Keys.GUIDE_DAYS_TO_KEEP, Keys.FOCUS_HIGHLIGHT_WIDTH, Keys.DEFAULT_VOLUME, Keys.SEEK_STEP_SEC, Keys.LIVE_REWIND_STEP_SEC, Keys.UI_ZOOM_PCT, Keys.FONT_SIZE_PCT, Keys.AUDIO_DELAY_MS, Keys.CATCHUP_OFFSET_MIN, Keys.EPG_OFFSET_MIN, Keys.PROXY_PORT, Keys.DNS_PORT, Keys.CH_NAV_UP_SKIP, Keys.CH_NAV_DOWN_SKIP, Keys.MINI_PLAYER_SIZE_PCT, Keys.LIVE_LATENCY_CUSTOM_SECS, Keys.LIVE_PREROLL_SECS, Keys.LIVE_TUNE_TIMEOUT_SECS, Keys.GLASS_SCOPE, Keys.GLASS_ALPHA, Keys.BG_DIM, Keys.BG_BLUR, Keys.SUB_BG_OPACITY,
+        val ints = listOf(Keys.GUIDE_DAYS_TO_KEEP, Keys.LIST_LOGO_SCALE, Keys.FOCUS_HIGHLIGHT_WIDTH, Keys.DEFAULT_VOLUME, Keys.SEEK_STEP_SEC, Keys.LIVE_REWIND_STEP_SEC, Keys.UI_ZOOM_PCT, Keys.FONT_SIZE_PCT, Keys.AUDIO_DELAY_MS, Keys.CATCHUP_OFFSET_MIN, Keys.EPG_OFFSET_MIN, Keys.PROXY_PORT, Keys.DNS_PORT, Keys.CH_NAV_UP_SKIP, Keys.CH_NAV_DOWN_SKIP, Keys.MINI_PLAYER_SIZE_PCT, Keys.LIVE_LATENCY_CUSTOM_SECS, Keys.LIVE_PREROLL_SECS, Keys.LIVE_TUNE_TIMEOUT_SECS, Keys.GLASS_SCOPE, Keys.GLASS_ALPHA, Keys.BG_DIM, Keys.BG_BLUR, Keys.SUB_BG_OPACITY,
             Keys.PLAYER_CLOCK_SIZE, Keys.PLAYER_CLOCK_WEIGHT, Keys.PLAYER_CLOCK_BG, Keys.PLAYER_CLOCK_COLOR, Keys.PLAYER_CLOCK_ALPHA,
             Keys.PANEL_W_LIVE_CAT, Keys.PANEL_W_LIVE_LIST, Keys.PANEL_W_LIVE_PREVIEW,
             Keys.LIVE_STAGE_SHEET, Keys.LIVE_STAGE_LIST, Keys.LIVE_STAGE_PREVIEW,
@@ -3879,3 +3887,8 @@ internal fun activeProfileLangKey(prefs: Preferences, prefix: String): Preferenc
 /** The active profile's own choice, else the shared setting, else no preference. */
 internal fun profileLang(prefs: Preferences, prefix: String, shared: Preferences.Key<String>): String =
     prefs[activeProfileLangKey(prefs, prefix)] ?: prefs[shared] ?: ""
+
+const val LIST_LOGO_DEFAULT = 100
+const val LIST_LOGO_MIN = 70
+const val LIST_LOGO_MAX = 130
+const val LIST_LOGO_STEP = 10

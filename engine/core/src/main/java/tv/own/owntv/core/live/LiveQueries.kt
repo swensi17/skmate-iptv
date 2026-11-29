@@ -64,10 +64,12 @@ fun livePagingSource(
         }
     } else {
         when (key) {
-            LiveKey.All -> channelDao.searchAll(query, ids)
+            // Across the whole playlist the name index answers: a substring LIKE read every channel, twice
+            // with the paging count, on each key. Symbols-only text still falls back to it.
+            LiveKey.All -> tv.own.owntv.core.content.SearchReader.ftsQuery(query)?.let { channelDao.search(it, ids) } ?: channelDao.searchAll(query, ids)
             LiveKey.Favorites -> channelDao.searchFavorites(query, profileId, ids)
             LiveKey.History -> channelDao.searchHistory(query, profileId, ids)
-            LiveKey.Catchup -> channelDao.searchCatchup(query, ids)
+            LiveKey.Catchup -> tv.own.owntv.core.content.SearchReader.ftsQuery(query)?.let { channelDao.searchCatchupFts(it, ids) } ?: channelDao.searchCatchup(query, ids)
             is LiveKey.Custom -> customCategoryDao.searchChannels(query, profileId, key.id, ids)
             is LiveKey.Folder -> group?.let { channelDao.searchInCategories(query, it) } ?: channelDao.searchInCategory(query, key.id)
         }

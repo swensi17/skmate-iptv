@@ -19,6 +19,7 @@
     <string name="player_behind_live">● लाइव से <xliff:g id="offset">%1$s</xliff:g> पीछे</string>
     <string name="player_live_offset">−<xliff:g id="offset">%1$s</xliff:g></string>
     <string name="player_go_live">लाइव पर जाएँ</string>
+    <string name="player_from_start">From start</string>
     <string name="player_timeshift_resume_title">जहाँ छोड़ा था वहीं से जारी रखें?</string>
     <string name="player_timeshift_resume_message">आपकी अनुपस्थिति में यह चैनल सहेजा गया।</string>
     <string name="player_previous_channel">पिछला चैनल</string>

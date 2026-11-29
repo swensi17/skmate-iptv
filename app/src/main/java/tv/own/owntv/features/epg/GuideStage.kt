@@ -496,7 +496,7 @@ internal fun GuideProgrammeMenu(title: String, subtitle: String, actions: GuideP
             onClick = { actions.onFavorite(); onDismiss() },
         )
         if (actions.onAutoMatch != null) {
-            StageMenuItem(text = stringResource(R.string.content_epg_match_button), icon = OwnTVIcon.SPARKLE, onClick = { onDismiss(); actions.onAutoMatch.invoke() })
+            StageMenuItem(text = stringResource(R.string.content_epg_match_button), icon = OwnTVIcon.EPG, onClick = { onDismiss(); actions.onAutoMatch.invoke() })
         }
         if (actions.onPickEpg != null) {
             StageMenuItem(text = stringResource(R.string.content_epg_pick_manually), icon = OwnTVIcon.EPG, onClick = { onDismiss(); actions.onPickEpg.invoke() })
@@ -600,7 +600,7 @@ internal fun GuideChannelMenu(
             text = stringResource(if (isFavorite) R.string.content_epg_remove_favourite else R.string.content_epg_add_favourite),
             icon = OwnTVIcon.FAVORITE, onClick = { onFavorite(); onDismiss() },
         )
-        StageMenuItem(text = stringResource(R.string.content_epg_match_button), icon = OwnTVIcon.SPARKLE, onClick = { onDismiss(); onAutoMatch() })
+        StageMenuItem(text = stringResource(R.string.content_epg_match_button), icon = OwnTVIcon.EPG, onClick = { onDismiss(); onAutoMatch() })
         StageMenuItem(text = stringResource(R.string.content_epg_pick_manually), icon = OwnTVIcon.EPG, onClick = { onDismiss(); onPickEpg() })
         StageMenuItem(text = stringResource(R.string.content_epg_time_offset), icon = OwnTVIcon.CLOCK, value = epgOffsetValue, onClick = { onDismiss(); onEpgOffset() })
     }
@@ -719,7 +719,7 @@ internal fun GuideReviewPopup(
                     .focusGroup(),
             ) {
                 Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    OwnTVIcon(OwnTVIcon.SPARKLE, a.accent, Modifier.size(18.mpx))
+                    OwnTVIcon(OwnTVIcon.EPG, a.accent, Modifier.size(18.mpx))
                     Text(
                         listOfNotNull(
                             stringResource(R.string.content_epg_match_button),

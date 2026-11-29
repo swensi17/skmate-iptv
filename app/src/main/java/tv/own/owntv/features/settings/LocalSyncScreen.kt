@@ -129,21 +129,24 @@ fun LocalSyncScreen(
             .trapVerticalFocusExit(),
     ) {
         if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Text(stringResource(R.string.local_sync_title), style = stageText(42, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(stringResource(R.string.more_sync_description), style = stageText(18, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
+        // In the popup the window says it under its title; here only on the full page.
+        if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Text(stringResource(R.string.more_sync_description), style = stageText(20, 500), color = StageColors.Muted, modifier = Modifier.padding(top = 4.mpx))
         // One column of cards, ▲ ▼ between them: Sync mode (a switch), Connect, then the devices.
-        Column(Modifier.padding(top = 22.mpx), verticalArrangement = Arrangement.spacedBy(10.mpx)) {
-            StageInfoCard(
-                title = stringResource(R.string.local_sync_mode),
-                label = stringResource(if (listening != null) R.string.common_on else R.string.common_off),
-                body = stringResource(R.string.more_sync_mode_description),
+        Column(Modifier.padding(top = if (tv.own.owntv.ui.theme.LocalInSettingsSheet.current) 0.mpx else 18.mpx), verticalArrangement = Arrangement.spacedBy(8.mpx)) {
+            // Plain settings rows: a switch for the mode, an arrow for connecting. No small "Off" label to read.
+            StageSettingRow(
                 icon = OwnTVIcon.PHONE,
+                title = stringResource(R.string.local_sync_mode),
+                desc = stringResource(R.string.more_sync_mode_description),
+                value = SettingValue.Switch(listening != null),
                 modifier = Modifier.focusRequester(firstFocus),
                 onClick = { if (listening != null) vm.stopHosting() else vm.startHosting() },
             )
-            StageInfoCard(
-                title = stringResource(R.string.local_sync_connect),
-                body = stringResource(R.string.local_sync_connect_description),
+            StageSettingRow(
                 icon = OwnTVIcon.SEARCH,
+                title = stringResource(R.string.local_sync_connect),
+                desc = stringResource(R.string.local_sync_connect_description),
+                value = SettingValue.Opens(null),
                 modifier = Modifier.focusRequester(connectFocus),
                 onClick = { stepFocus.value = connectFocus; vm.beginPairing() },
             )
@@ -186,7 +189,14 @@ fun LocalSyncScreen(
                     tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_close), onClick = vm::dismissError, modifier = Modifier.padding(top = 8.mpx))
                 }
             }
-            listening?.let { Box(Modifier.padding(top = 20.mpx)) { HostingCard(it, vm.deviceName) } }
+            // Its own small window over everything: the code to scan and the PIN, nothing else. Back closes it
+            // and turns the mode off.
+            listening?.let {
+                tv.own.owntv.ui.stage.StagePopup(
+                    onDismiss = vm::stopHosting, title = null, eyebrow = null,
+                    width = HOSTING_POPUP_W.mpx, scroll = false,
+                ) { HostingCard(it) }
+            }
         }
 
         // Each step is a popup over the page, not a block spliced into it: a popup owns its focus.
@@ -199,7 +209,7 @@ fun LocalSyncScreen(
             is LocalSyncViewModel.Step.Confirm -> StepPopup(vm::cancel) { ConfirmBlock(vm, step) }
             is LocalSyncViewModel.Step.Result -> StepPopup(vm::cancel) { ResultBlock(vm, step) }
         }
-        Spacer(Modifier.height(40.mpx))
+        if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Spacer(Modifier.height(40.mpx))
     }
 }
 
@@ -455,51 +465,27 @@ private fun lastSyncedText(at: Long): String = if (at <= 0) {
  * with the user's focus already on them.
  */
 @Composable
-private fun HostingCard(state: CompanionServerState.Listening, deviceName: String) {
-    Column(
-        modifier = Modifier
-            .width(HOSTING_CARD_WIDTH)
-            .clip(RoundedCornerShape(26.mpx))
-            .background(StageColors.Ink.copy(alpha = 0.05f))
-            .padding(horizontal = 18.dp, vertical = 18.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(deviceName, style = tv.own.owntv.ui.theme.stageText(32, 600), color = tv.own.owntv.ui.theme.StageColors.Text)
-        Spacer(Modifier.height(6.dp))
-        Text(
-            stringResource(R.string.local_sync_host_hint),
-            style = tv.own.owntv.ui.theme.stageText(25, 400),
-            color = tv.own.owntv.ui.theme.StageColors.Muted,
-            textAlign = TextAlign.Center,
-        )
-        Spacer(Modifier.height(10.dp))
-        Text(
-            state.pin,
-            style = tv.own.owntv.ui.theme.stageText(54, 700),
-            fontWeight = FontWeight.Bold,
-            color = tv.own.owntv.ui.theme.stageAccent.accent,
-            letterSpacing = 8.sp,
-        )
-        Spacer(Modifier.height(12.dp))
+private fun HostingCard(state: CompanionServerState.Listening) {
+    Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
         state.qr?.let { qr ->
             Image(
                 bitmap = qr.asImageBitmap(),
                 contentDescription = stringResource(R.string.local_sync_qr_description),
-                modifier = Modifier.size(QR_SIZE).clip(RoundedCornerShape(14.dp)).background(Color.White).padding(9.dp),
+                modifier = Modifier.size(QR_SIZE.mpx).clip(RoundedCornerShape(18.mpx)).background(Color.White).padding(14.mpx),
                 contentScale = ContentScale.Fit,
             )
-            Spacer(Modifier.height(10.dp))
         }
-        state.urls.forEach { url ->
-            Text(
-                url,
-                style = tv.own.owntv.ui.theme.stageText(25, 400),
-                color = tv.own.owntv.ui.theme.StageColors.Muted,
-                textAlign = TextAlign.Center,
-            )
-        }
+        Text(
+            state.pin,
+            style = tv.own.owntv.ui.theme.stageText(48, 700),
+            color = tv.own.owntv.ui.theme.stageAccent.accent,
+            letterSpacing = 8.sp,
+            modifier = Modifier.padding(top = 18.mpx),
+        )
     }
 }
+
+private const val HOSTING_POPUP_W = 420
 
 /** Discovery, plus an address typed with the remote for the networks where discovery fails. */
 @Composable
@@ -771,7 +757,6 @@ private val DestructiveRed = Color(0xFFEF4444)
  * Wide enough for [QR_SIZE] plus the card's padding, and no wider — the list beside it is what the
  * screen is for. The QR keeps its size: it is read by a phone camera from across the room.
  */
-private val HOSTING_CARD_WIDTH = 250.dp
-private val QR_SIZE = 188.dp
+private const val QR_SIZE = 300
 
 private const val PIN_LENGTH = 6

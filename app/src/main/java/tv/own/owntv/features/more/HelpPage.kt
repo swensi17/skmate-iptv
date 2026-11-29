@@ -127,7 +127,7 @@ private val HelpTopics = listOf(
             HelpItem(OwnTVIcon.PALETTE, R.string.help_q32, R.string.help_d32, R.string.help_a32),
             HelpItem(OwnTVIcon.PERSON, R.string.help_q33, R.string.help_d33, R.string.help_a33),
             HelpItem(OwnTVIcon.HOME, R.string.help_q34, R.string.help_d34, R.string.help_a34),
-            HelpItem(OwnTVIcon.SPARKLE, R.string.help_q35, R.string.help_d35, R.string.help_a35),
+            HelpItem(OwnTVIcon.HELP, R.string.help_q35, R.string.help_d35, R.string.help_a35),
             HelpItem(OwnTVIcon.SEND, R.string.help_q36, R.string.help_d36, R.string.help_a36),
         ),
     ),

@@ -6,6 +6,9 @@ import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import androidx.compose.foundation.background
+import tv.own.owntv.features.shell.components.cardStop
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -200,7 +203,7 @@ internal fun LiveStageRow(
                     modifier = Modifier.width(50.mpx),
                 )
             }
-            if (!logosOnly) LivePlate(channel.displayLogoUrl, 76.mpx, 54.mpx)
+            if (!logosOnly) LivePlate(channel.displayLogoUrl, tv.own.owntv.features.shell.components.ROW_LOGO_W.mpx * tv.own.owntv.features.shell.components.TvBoxPanels.logoScale, tv.own.owntv.features.shell.components.ROW_LOGO_H.mpx * tv.own.owntv.features.shell.components.TvBoxPanels.logoScale)
             if (!logosOnly) Column(Modifier.weight(1f)) {
                 // The archive tag sits in the row's top corner: the name stops short of it.
                 val nameRoom = if (archiveTag != null) ARCHIVE_TAG_ROOM.mpx else 0.mpx
@@ -273,6 +276,7 @@ private fun ArchiveCornerTag(text: String, modifier: Modifier = Modifier) {
 }
 
 private const val WATCHED_MARK = 20
+private const val STAGE_POSTER = 130
 private const val ARCHIVE_TAG_ROOM = 70
 private const val LOGO_ONLY_W = 96
 private const val LOGO_ONLY_H = 46
@@ -315,11 +319,19 @@ internal fun archiveTagText(days: Int): String =
         stringResource(R.string.content_catchup)
     }
 
-internal fun minutesLeft(p: XtEpgEntry): Long = ((p.stopMs - System.currentTimeMillis()).coerceAtLeast(0) + 59_999) / 60_000
+/**
+ * One minute clock for every row's progress and time left: rows read it, so they move on with the time
+ * instead of freezing until something else redraws them. The screens tick it on the minute.
+ */
+internal object LiveClock {
+    val now = androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis())
+}
+
+internal fun minutesLeft(p: XtEpgEntry): Long = ((p.stopMs - LiveClock.now.longValue).coerceAtLeast(0) + 59_999) / 60_000
 
 internal fun progressOf(p: XtEpgEntry): Float {
     val span = (p.stopMs - p.startMs).coerceAtLeast(1)
-    return ((System.currentTimeMillis() - p.startMs).toFloat() / span).coerceIn(0f, 1f)
+    return ((LiveClock.now.longValue - p.startMs).toFloat() / span).coerceIn(0f, 1f)
 }
 
 /** "18:45 – 20:30 · Horror · 2026 · FSK 16": the time range, then only the details the feed carries. */
@@ -357,6 +369,11 @@ internal fun LiveStagePane(
     modifier: Modifier = Modifier,
     /** The programme column stands beside: no second schedule and no hint here. */
     besideGuide: Boolean = false,
+    /** ▶ from the programme lands here: ▼ ▲ read the whole text, ◀ goes back. Null: the pane takes no focus. */
+    infoFocus: FocusRequester? = null,
+    onInfoLeft: () -> Unit = {},
+    /** OK on the focused pane: the programme's poster over the whole screen. */
+    onInfoOk: () -> Unit = {},
 ) {
     val previewState by previewEngine.state.collectAsStateWithLifecycle()
     val streamChips by previewEngine.streamChips.collectAsStateWithLifecycle()
@@ -403,6 +420,8 @@ internal fun LiveStagePane(
     ) {
     Column(
         modifier.then(
+            Modifier
+        ).then(
             if (tvBox) {
                 Modifier.paneTopFade(paneScroll.value > 0).verticalScroll(paneScroll)
             } else {
@@ -532,13 +551,33 @@ internal fun LiveStagePane(
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.mpx),
                     )
                 }
-                now.description?.takeIf { it.isNotBlank() }?.let {
-                    Text(
-                        it, style = stageText(19, 400).copy(lineHeight = (19 * 1.55f).mpxSp, textAlign = TextAlign.Justify, hyphens = androidx.compose.ui.text.style.Hyphens.Auto, lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = stageTone(Color(0xFFCCD6D2), StageColors.Body),
-                        // Beside the programme the column has the room: the whole text, never cut with "…".
-                        maxLines = Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
+                // The same poster card as the player's: the poster, the story round it, the credits under it.
+                val stageArt = tv.own.owntv.ui.components.rememberProgrammeArt(now.title)
+                val story = now.description?.takeIf { it.isNotBlank() } ?: stageArt?.overview
+                if (stageArt?.posterUrl != null) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        tv.own.owntv.features.shell.components.LocalCardFocus provides infoFocus?.let {
+                            tv.own.owntv.features.shell.components.CardFocus(it, onPoster = onInfoOk, onBack = onInfoLeft)
+                        },
+                    ) {
+                    tv.own.owntv.features.shell.components.aroundPoster(
+                        posterW = STAGE_POSTER, title = null, fullAbout = story.orEmpty(),
+                        ink = StageColors.Text, soft = stageTone(Color(0xFFCCD6D2), StageColors.Body),
                         modifier = Modifier.padding(top = 18.mpx),
-                    )
+                    ) { tv.own.owntv.ui.components.programmePoster(stageArt.posterUrl, STAGE_POSTER.mpx) }
+                    }
+                } else {
+                    story?.let {
+                        Text(
+                            it, style = stageText(19, 400).copy(lineHeight = (19 * 1.55f).mpxSp, textAlign = TextAlign.Justify, hyphens = androidx.compose.ui.text.style.Hyphens.Auto, lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = stageTone(Color(0xFFCCD6D2), StageColors.Body),
+                            maxLines = Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
+                            // No poster: the text itself takes the cursor that ▶ brings over.
+                            modifier = Modifier.padding(top = 18.mpx).cardStop(
+                                infoFocus?.let { tv.own.owntv.features.shell.components.CardFocus(it, onPoster = {}, onBack = onInfoLeft) },
+                                first = true,
+                            ),
+                        )
+                    }
                 }
             }
             val next = nowNext?.next
@@ -989,17 +1028,17 @@ private fun LiveColumnItem(
 @Composable
 private fun PreviewSkeleton(modifier: Modifier) {
     // On a weak TV the placeholder stands still: a sweeping light redraws the picture's area every frame.
-    val sweep = if (tv.own.owntv.ui.theme.DevicePerf.lite) 2f else androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton").animateFloat(
+    val sweep: androidx.compose.runtime.State<Float> = if (tv.own.owntv.ui.theme.DevicePerf.lite) androidx.compose.runtime.mutableFloatStateOf(2f) else androidx.compose.animation.core.rememberInfiniteTransition(label = "skeleton").animateFloat(
         initialValue = -1f, targetValue = 2f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween<Float>(1300, easing = androidx.compose.animation.core.LinearEasing)),
         label = "skeletonSweep",
-    ).value
+    )
     Box(
         modifier
             .background(SkeletonBase)
             .drawBehind {
                 val w = size.width
-                val x = sweep * w
+                val x = sweep.value * w
                 drawRect(
                     Brush.linearGradient(
                         0f to Color.Transparent, 0.5f to Color.White.copy(alpha = 0.07f), 1f to Color.Transparent,
@@ -1016,15 +1055,16 @@ private val SkeletonBase = Color(0xFF1A1C1F)
 /** Bars standing in for the programme's title, time and synopsis while they load. */
 @Composable
 private fun TextSkeleton() {
-    val pulse = if (tv.own.owntv.ui.theme.DevicePerf.lite) 0.08f else androidx.compose.animation.core.rememberInfiniteTransition(label = "textSkeleton").animateFloat(
+    val pulse: androidx.compose.runtime.State<Float> = if (tv.own.owntv.ui.theme.DevicePerf.lite) androidx.compose.runtime.mutableFloatStateOf(0.08f) else androidx.compose.animation.core.rememberInfiniteTransition(label = "textSkeleton").animateFloat(
         initialValue = 0.05f, targetValue = 0.11f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(
             androidx.compose.animation.core.tween<Float>(900), androidx.compose.animation.core.RepeatMode.Reverse,
         ),
         label = "textSkeletonPulse",
-    ).value
-    val bar = StageColors.Text.copy(alpha = pulse)
-    Column(verticalArrangement = Arrangement.spacedBy(14.mpx)) {
+    )
+    // The pulse only fades one layer: the bars themselves stay put, so nothing recomposes every frame.
+    val bar = StageColors.Text
+    Column(Modifier.graphicsLayer { alpha = pulse.value }, verticalArrangement = Arrangement.spacedBy(14.mpx)) {
         Box(Modifier.fillMaxWidth(0.7f).height(40.mpx).background(bar, RoundedCornerShape(10.mpx)))
         Box(Modifier.fillMaxWidth(0.25f).height(16.mpx).background(bar, RoundedCornerShape(8.mpx)))
         Box(Modifier.fillMaxWidth().height(6.mpx).background(bar, RoundedCornerShape(3.mpx)))
@@ -1073,13 +1113,14 @@ private const val ROW_RULE_INSET = 20
 /** Channel rows standing in while the list loads. */
 @Composable
 internal fun ChannelListSkeleton(modifier: Modifier = Modifier) {
-    val pulse = if (tv.own.owntv.ui.theme.DevicePerf.lite) 0.075f else androidx.compose.animation.core.rememberInfiniteTransition(label = "listSkeleton").animateFloat(
+    val pulse: androidx.compose.runtime.State<Float> = if (tv.own.owntv.ui.theme.DevicePerf.lite) androidx.compose.runtime.mutableFloatStateOf(0.075f) else androidx.compose.animation.core.rememberInfiniteTransition(label = "listSkeleton").animateFloat(
         initialValue = 0.05f, targetValue = 0.10f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween<Float>(900), androidx.compose.animation.core.RepeatMode.Reverse),
         label = "listSkeletonPulse",
-    ).value
-    val bar = StageColors.Text.copy(alpha = pulse)
-    Column(modifier) {
+    )
+    // The pulse only fades one layer: the bars themselves stay put, so nothing recomposes every frame.
+    val bar = StageColors.Text
+    Column(modifier.graphicsLayer { alpha = pulse.value }) {
         repeat(8) {
             Row(Modifier.fillMaxWidth().height(84.mpx).padding(horizontal = 20.mpx), horizontalArrangement = Arrangement.spacedBy(18.mpx), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.width(40.mpx).height(16.mpx).background(bar, RoundedCornerShape(8.mpx)))

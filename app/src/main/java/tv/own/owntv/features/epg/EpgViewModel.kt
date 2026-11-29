@@ -286,7 +286,8 @@ class EpgViewModel(
             size > MAX_CACHED_ROWS
     }
 
-    private fun cacheKey(channel: ChannelEntity, shift: Int) = "${channel.id}|$shift"
+    // The window is part of the key: a read still running when the window moves must not land as the new window's row.
+    private fun cacheKey(channel: ChannelEntity, shift: Int) = "${channel.id}|$shift|${_state.value.windowStart}"
 
     private fun cachedRow(key: String): List<EpgProgrammeEntity>? = synchronized(rowCache) { rowCache[key] }
 
@@ -354,9 +355,14 @@ class EpgViewModel(
      * [PREFETCH_AHEAD] small indexed reads are ever in flight, sequentially, and the LRU bounds what
      * they cost to keep.
      */
+    private var channelIndex: Pair<List<ChannelEntity>, Map<Long, Int>>? = null
+
     private fun prefetchAfter(channel: ChannelEntity) {
         val channels = _state.value.channels
-        val from = channels.indexOfFirst { it.id == channel.id }
+        // One id → position map per channel list, not a scan of up to 20 000 channels for each row in view.
+        val index = channelIndex?.takeIf { it.first === channels }?.second
+            ?: channels.withIndex().associate { (i, c) -> c.id to i }.also { channelIndex = channels to it }
+        val from = index[channel.id] ?: -1
         if (from < 0) return
         val next = channels.subList((from + 1).coerceAtMost(channels.size), (from + 1 + PREFETCH_AHEAD).coerceAtMost(channels.size))
         if (next.isEmpty()) return
@@ -420,15 +426,16 @@ class EpgViewModel(
         epgSourceStore.sources
             .map { sources -> sources.map { it.id } }
             .distinctUntilChanged()
-            .flatMapLatest { ids ->
-                if (ids.isEmpty()) flowOf(0) else combine(ids.map { epgDao.countForSource(it) }) { it.sum() }
+            // No count is observed while a feed syncs: every written batch re-ran the counts over millions of
+            // rows. When the sync ends the counts are read again and the change is picked up then.
+            .combine(epgActivity.active.map { it.isEmpty() }.distinctUntilChanged()) { ids, idle -> ids to idle }
+            .flatMapLatest { (ids, idle) ->
+                when {
+                    !idle -> kotlinx.coroutines.flow.emptyFlow()
+                    ids.isEmpty() -> flowOf(0)
+                    else -> combine(ids.map { epgDao.countForSource(it) }) { it.sum() }
+                }
             }
-            // A big feed writes for minutes, one batch every few seconds; the debounce alone rebuilt the
-            // whole grid (≈2 s of database work) every time a pause crossed it, all through the sync.
-            // So nothing reloads while a feed is still syncing — the change is picked up when it ends.
-            .combine(epgActivity.active.map { it.isEmpty() }.distinctUntilChanged()) { count, idle -> count to idle }
-            .filter { (_, idle) -> idle }
-            .map { (count, _) -> count }
             .distinctUntilChanged()
             .debounce(GUIDE_DATA_SETTLE_MS)
             // The first value is the guide as it already stands — unless a sync was running when the

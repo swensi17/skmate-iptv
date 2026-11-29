@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import kotlinx.coroutines.flow.distinctUntilChangedBy
 import tv.own.owntv.core.epg.displayLogoUrl
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
@@ -163,9 +164,11 @@ fun LiveScreen(
     // used to re-query every loaded channel on every append and again every 60 seconds, which deep
     // in a large category was a dozen chunked queries a minute to learn nothing new.
     val nowPlaying by vm.nowPlaying.collectAsStateWithLifecycle()
-    val loadedChannels = channels.itemSnapshotList.items.filterNotNull()
-    LaunchedEffect(loadedChannels.size, loadedChannels.firstOrNull()?.id, loadedChannels.lastOrNull()?.id) {
-        vm.ensureNowPlaying(loadedChannels)
+    // Read outside composition: copying every loaded channel on each recomposition cost a lot in big groups.
+    LaunchedEffect(channels) {
+        androidx.compose.runtime.snapshotFlow { channels.itemSnapshotList.items.filterNotNull() }
+            .distinctUntilChangedBy { Triple(it.size, it.firstOrNull()?.id, it.lastOrNull()?.id) }
+            .collect { vm.ensureNowPlaying(it) }
     }
     // Turnover happens on the minute, so wait for the next one rather than 60s from mount — otherwise
     // rows change late and at different instants from each other.
@@ -173,6 +176,7 @@ fun LiveScreen(
         while (true) {
             val now = System.currentTimeMillis()
             kotlinx.coroutines.delay(60_000 - (now % 60_000))
+            LiveClock.now.longValue = System.currentTimeMillis()
             vm.refreshNowPlaying(channels.itemSnapshotList.items.filterNotNull())
         }
     }
@@ -560,14 +564,18 @@ fun LiveScreen(
     val railCounts by (if (categoriesVisible) vm.railCounts else remember { kotlinx.coroutines.flow.MutableStateFlow(emptyMap<LiveKey, Int>()) })
         .collectAsStateWithLifecycle()
     val scheduleFocus = remember { FocusRequester() }
+    val stageInfoFocus = remember { FocusRequester() }
     // TV-box look: ▶ on a channel puts its guide in the list's place; ◀ brings the list back.
     var guideChannel by remember { mutableStateOf<ChannelEntity?>(null) }
     // The guide is a column beside the list: this says which of the two has the remote.
     var inGuide by remember { mutableStateOf(false) }
     // Read by the list's keys, written by the layout: whether the programme column stands beside the list.
     var threeColumnsNow by remember { mutableStateOf(false) }
+    // The programme stands in the channels' place (the usual look after ▶): the list is hidden meanwhile.
+    var guideInListPlace by remember { mutableStateOf(false) }
     // The programme under the cursor in the programme column: the stage beside tells about it.
     var guidePicked by remember { mutableStateOf<tv.own.owntv.core.parser.XtEpgEntry?>(null) }
+    LaunchedEffect(guideChannel?.id) { guidePicked = null }
     var guideRefocus by remember { mutableIntStateOf(0) }
     var guidePoster by remember { mutableStateOf<tv.own.owntv.core.metadata.ProgrammeArt?>(null) }
     // The categories closed beside the guide: focus back into it. Another category picked: its list, not the guide.
@@ -752,8 +760,20 @@ fun LiveScreen(
             androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.slideMs(GUIDE_SLIDE_MS)),
             label = "liveListSqueeze",
         )
+        val tvBox = tv.own.owntv.features.shell.TvBoxNav
+        // The list side, dimmed to 40% while the sheet is over it — or, TV-box style, pushed aside by it.
+        val listPush by androidx.compose.animation.core.animateDpAsState(
+            if (tvBox && categoriesOpen) sheetW else 0.mpx,
+            // The sheet's own time and curve, both ways: the list and the sheet move as one piece.
+            androidx.compose.animation.core.tween(
+                tv.own.owntv.ui.theme.MotionPrefs.slideMs(if (categoriesOpen) SHEET_SLIDE_MS else SHEET_HIDE_MS),
+                easing = androidx.compose.animation.core.FastOutSlowInEasing,
+            ),
+            label = "liveListPush",
+        )
         val listX = if (separate) margin + colW + gapCat else margin
         val listWidth = (if (previewShown) listW else row - (listX - margin)) - listSqueeze
+        SideEffect { guideInListPlace = !threeColumns && guideChannel != null }
 
         if (separate) {
             LiveCategories(
@@ -786,17 +806,6 @@ fun LiveScreen(
         }
         val targetChannelId by targetChannelIdState
 
-        // The list side, dimmed to 40% while the sheet is over it — or, TV-box style, pushed aside by it.
-        val tvBox = tv.own.owntv.features.shell.TvBoxNav
-        val listPush by androidx.compose.animation.core.animateDpAsState(
-            if (tvBox && categoriesOpen) sheetW else 0.mpx,
-            // The sheet's own time and curve, both ways: the list and the sheet move as one piece.
-            androidx.compose.animation.core.tween(
-                tv.own.owntv.ui.theme.MotionPrefs.slideMs(if (categoriesOpen) SHEET_SLIDE_MS else SHEET_HIDE_MS),
-                easing = androidx.compose.animation.core.FastOutSlowInEasing,
-            ),
-            label = "liveListPush",
-        )
         Box(
             Modifier
                 .fillMaxSize()
@@ -822,6 +831,8 @@ fun LiveScreen(
                     .padding(start = listX, top = 118.mpx)
                     .width(listWidth)
                     .fillMaxHeight()
+                    // The usual look: ▶ puts the programme where the channels were, so they step out of sight.
+                    .graphicsLayer { alpha = if (guideInListPlace) 0f else 1f }
                     .onFocusChanged { channelPaneFocused = it.hasFocus; if (!it.hasFocus) pendingPreview.value = null }
                     .chNavPaging(
                         enabled = chNavEnabled,
@@ -1121,9 +1132,11 @@ fun LiveScreen(
                     if (!externalPlayerOn) onFullscreen()
                 },
                 onClose = { if (!threeColumns) guideChannel = null; inGuide = false; focusCurrentRow() },
-                onLeft = { inGuide = false; focusCurrentRow() },
+                // The usual look: the programme stands in the list's place, so one ◀ puts the list back.
+                onLeft = { if (!threeColumns) guideChannel = null; inGuide = false; focusCurrentRow() },
                 takeFocus = inGuide,
-                onLine = { guidePicked = it },
+                onLine = { if (it != null) guidePicked = it },
+                onRightEdge = { runCatching { stageInfoFocus.requestFocus() } },
                 onFocusInside = { inside -> if (inside) inGuide = true else if (inGuide) inGuide = false },
                 refocus = guideRefocus,
                 onShowPoster = { guidePoster = it },
@@ -1133,26 +1146,33 @@ fun LiveScreen(
                         .fillMaxHeight()
                         .width(guideW + listSqueeze)
                 } else {
+                    // In the channels' place, the picture beside it stays as it is.
                     Modifier
                         .zIndex(1f)
-                        .padding(start = (screenW - margin - stageW).coerceAtLeast(0.mpx), top = 112.mpx)
+                        .padding(start = listX, top = 112.mpx, bottom = 24.mpx)
                         .fillMaxHeight()
-                        .width(stageW + margin)
+                        .width(listWidth)
                 },
-                stay = threeColumns,
+                // What a programme is about lives in the pane beside, never twice under the line too.
+                stay = true,
             )
 
             if (previewShown) {
+                // The programme on the pane, its poster ready for OK.
+                val stageArt = tv.own.owntv.ui.components.rememberProgrammeArt((guidePicked ?: nowNext?.now)?.title)
                 LiveStagePane(
                     channel = previewChannel,
                     channelName = previewChannel?.let { ProviderTags.parse(it.name).name },
-                    nowNext = guidePicked?.takeIf { threeColumns && inGuide && guideChannel?.id == previewChannel?.id }
+                    nowNext = guidePicked?.takeIf { guideChannel != null && guideChannel?.id == previewChannel?.id }
                         ?.let { tv.own.owntv.core.live.EpgNowNext(it, null) } ?: nowNext,
                     previewEngine = vm.previewEngine,
                     mpvPlayer = vm.player.takeIf { previewChannel?.id != null && previewOnMpv == previewChannel?.id },
                     showVideo = effectivePreview,
                     singleSessionBlocked = previewBlockedSingleSession,
                     scheduleFocus = scheduleFocus,
+                    infoFocus = stageInfoFocus.takeIf { guideChannel != null },
+                    onInfoLeft = { guideRefocus++ },
+                    onInfoOk = { stageArt?.let { guidePoster = it } },
                     onOpenProgramme = { p -> previewChannel?.let { openProgramme = it to p } },
                     onBackToList = { focusCurrentRow() },
                     besideGuide = threeColumns,

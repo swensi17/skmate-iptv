@@ -104,7 +104,8 @@ fun StagePopup(
                     .pointerInput(Unit) { detectTapGestures { } }
                     .then(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier)
                     // Close to the sides, so the rows get the width; the heading lines up with their text.
-                    .padding(horizontal = POPUP_SIDE_PADDING.mpx, vertical = 30.mpx),
+                    // Without buttons the last row is the foot: no empty band left under it.
+                    .padding(start = POPUP_SIDE_PADDING.mpx, end = POPUP_SIDE_PADDING.mpx, top = 30.mpx, bottom = (POPUP_SIDE_PADDING + POPUP_TEXT_STEP).mpx),
             ) {
                 // A column, not a box: the heading is several lines stacked one under another.
                 Column(Modifier.padding(horizontal = 18.mpx)) {
@@ -112,10 +113,14 @@ fun StagePopup(
                 }
                 // Text given no style of its own reads as the popup's body text. Rows reach past the side padding
                 // to the card's edges, their text on the heading's line, as in the settings sheet.
+                // Plain text in a popup starts on the title's line ([SHEET_TEXT_INSET] from the card's edge); rows
+                // still reach the card's edges, bleeding past that inset as well as the side padding.
                 androidx.compose.runtime.CompositionLocalProvider(
-                    LocalSheetEditorInset provides POPUP_SIDE_PADDING.mpx,
+                    LocalSheetEditorInset provides (POPUP_SIDE_PADDING + POPUP_TEXT_STEP).mpx,
                 ) {
-                    androidx.tv.material3.ProvideTextStyle(stageText(19, 500)) { content() }
+                    Column(Modifier.padding(horizontal = POPUP_TEXT_STEP.mpx)) {
+                        androidx.tv.material3.ProvideTextStyle(stageText(19, 500)) { content() }
+                    }
                 }
                 if (buttons != null) {
                     Row(
@@ -203,7 +208,7 @@ private fun StagePopupHeading(title: String?, eyebrow: String?, accent: Boolean,
             modifier = Modifier.padding(top = 10.mpx),
         )
     }
-    if (title != null || body != null || eyebrow != null) Box(Modifier.height(22.mpx))
+    if (title != null || body != null || eyebrow != null) Box(Modifier.height(20.mpx))
 }
 
 /**
@@ -236,6 +241,9 @@ const val SHEET_TEXT_INSET = 30
 
 /** A popup's side padding; its heading starts [SHEET_TEXT_INSET] in, on its rows' line. */
 private const val POPUP_SIDE_PADDING = 12
+
+/** From the side padding to the title's line: 12 + 18 = [SHEET_TEXT_INSET]. */
+private const val POPUP_TEXT_STEP = 18
 
 /**
  * `.opt`: a popup row — [leading] (a radio, a check or an icon), a 25/600 title over an optional 19 px

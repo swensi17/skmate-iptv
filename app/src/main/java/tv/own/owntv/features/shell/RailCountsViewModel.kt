@@ -25,6 +25,7 @@ import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.util.throttleLatest
 
 /** The rail's details lines (Size = Extra wide), as data; the shell turns them into text. */
 data class RailDetails(
@@ -64,9 +65,10 @@ class RailCountsViewModel(
             // An empty id list would make the IN clause meaningless; -1 matches nothing.
             fun ids(type: MediaType) = c.sourceIdsFor(type).ifEmpty { listOf(-1L) }
             combine(
-                channelDao.countAll(ids(MediaType.LIVE)),
-                movieDao.countAll(ids(MediaType.MOVIE)),
-                seriesDao.countAll(ids(MediaType.SERIES)),
+                // At most one count a second each: a sync writes in chunks, and every chunk re-ran all three.
+                channelDao.countAll(ids(MediaType.LIVE)).throttleLatest(),
+                movieDao.countAll(ids(MediaType.MOVIE)).throttleLatest(),
+                seriesDao.countAll(ids(MediaType.SERIES)).throttleLatest(),
                 downloadDao.count(c.profileId),
             ) { live, movies, series, downloads ->
                 mapOf(

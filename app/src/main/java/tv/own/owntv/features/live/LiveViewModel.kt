@@ -27,6 +27,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -633,6 +634,8 @@ class LiveViewModel(
     val timelineProgrammes: StateFlow<List<LiveProgramme>> =
         combine(_previewChannel, epgRefresh) { ch, tick -> ch to tick }
             .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
+            // Zapping: a week's guide per channel press piled up behind the tune; read the one the viewer stays on.
+            .debounce(350)
             .mapLatest { (ch, _) ->
                 ch?.let { catchupProgrammes(it).map { p -> LiveProgramme(p.startMs, p.stopMs, p.title) } }.orEmpty()
             }
@@ -836,9 +839,9 @@ class LiveViewModel(
                 )
                 mergedFolders.value = groups.filterValues { it.size > 1 }
                 val dropped = groups.values.flatMap { it.drop(1) }.toSet()
-                railWithCatchup(catchupCount > 0) + folders.filter { it.categoryId !in dropped }.map { e ->
+                railWithCatchup(catchupCount > 0) + folders.filter { it.categoryId !in dropped }.mapNotNull { e ->
                     LiveRailItem(
-                        key = e.categoryId?.let { LiveKey.Folder(it) } ?: LiveKey.Custom(e.customId!!),
+                        key = e.categoryId?.let { LiveKey.Folder(it) } ?: e.customId?.let { LiveKey.Custom(it) } ?: return@mapNotNull null,
                         title = e.displayName,
                         providerName = e.categoryId
                             ?.let(categoriesById::get)
@@ -849,6 +852,9 @@ class LiveViewModel(
                 }
             }
         }
+        // Sorting and merging the folders off the main thread: a playlist sync re-emits categories often.
+        .flowOn(kotlinx.coroutines.Dispatchers.Default)
+        .distinctUntilChanged()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), defaultRail)
 
     val channels: Flow<PagingData<ChannelEntity>> = combine(

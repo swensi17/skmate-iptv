@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -269,7 +270,21 @@ fun MoreScreen(
                     onPlayChannel = onPlayChannel, onPlayMovie = onPlayMovie, onPlayEpisode = onPlayEpisode, onOpenSeries = onOpenSeries,
                 )
                 MoreItem.BACKUP -> InSheet(sheetOnly, stringResource(R.string.settings_backup_restore)) { BackupScreen(entry = pageTarget, modifier = Modifier.fillMaxSize()) }
-                MoreItem.LOCAL_SYNC -> InSheet(sheetOnly, stringResource(R.string.local_sync_title)) { LocalSyncScreen(entry = pageTarget, modifier = Modifier.fillMaxSize()) }
+                // A small window in the middle, like adding a playlist by QR code: not a sheet over the list.
+                MoreItem.LOCAL_SYNC -> tv.own.owntv.ui.stage.StagePopup(
+                    onDismiss = { if (sheetOnly) { selected = MoreItem.SETTINGS; pageEntry = null } else backToSheet() },
+                    title = stringResource(R.string.local_sync_title),
+                    // The line under the title is the popup's own, so it starts exactly under the title.
+                    body = stringResource(R.string.more_sync_description),
+                    eyebrow = null,
+                    width = SYNC_POPUP_W.mpx,
+                    // The sync page scrolls itself: a second scroll around it had no height to measure and crashed.
+                    scroll = false,
+                ) {
+                    androidx.compose.runtime.CompositionLocalProvider(tv.own.owntv.ui.theme.LocalInSettingsSheet provides true) {
+                        LocalSyncScreen(entry = pageTarget, modifier = Modifier.fillMaxWidth().heightIn(max = SYNC_POPUP_MAX_H.mpx))
+                    }
+                }
                 MoreItem.ABOUT -> InSheet(sheetOnly, stringResource(R.string.settings_about), trailing = tv.own.owntv.BuildConfig.VERSION_NAME.substringBefore('-'), edgeToEdge = true) { AboutPage(vm = vm, entry = pageTarget) }
                 // The questions speak for themselves: no title over them.
                 MoreItem.HELP -> InSheet(sheetOnly, "", edgeToEdge = true) {
@@ -347,3 +362,6 @@ private fun InSheet(sheet: Boolean, title: String, trailing: String? = null, edg
         Box(Modifier.fillMaxWidth().weight(1f).padding(start = if (edgeToEdge) 0.mpx else 18.mpx, end = if (edgeToEdge) 0.mpx else 18.mpx, top = 8.mpx, bottom = 24.mpx)) { content() }
     }
 }
+
+private const val SYNC_POPUP_W = 760
+private const val SYNC_POPUP_MAX_H = 820

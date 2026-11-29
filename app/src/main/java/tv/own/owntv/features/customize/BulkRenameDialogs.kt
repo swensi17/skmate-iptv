@@ -103,7 +103,7 @@ private fun BulkRenameChoicePopup(session: BulkRenameSession) {
         )
         tv.own.owntv.ui.stage.StagePopupOption(
             title = stringResource(R.string.settings_bulk_rename_auto_cleanup), onClick = { session.autoCleanup() },
-            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.SPARKLE) },
+            leading = { tv.own.owntv.ui.stage.StagePopupIcon(OwnTVIcon.PENCIL) },
         )
         tv.own.owntv.ui.stage.StagePopupOption(
             title = stringResource(R.string.settings_bulk_rename_restore_original), onClick = { session.requestRestore() },

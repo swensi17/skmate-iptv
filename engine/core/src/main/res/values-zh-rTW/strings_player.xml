@@ -19,6 +19,7 @@
     <string name="player_behind_live">● 落後直播 <xliff:g id="offset">%1$s</xliff:g></string>
     <string name="player_live_offset">−<xliff:g id="offset">%1$s</xliff:g></string>
     <string name="player_go_live">回到直播</string>
+    <string name="player_from_start">From start</string>
     <string name="player_timeshift_resume_title">要從上次離開的地方繼續嗎？</string>
     <string name="player_timeshift_resume_message">你離開期間，這個頻道一直在儲存。</string>
     <string name="player_previous_channel">前一個頻道</string>

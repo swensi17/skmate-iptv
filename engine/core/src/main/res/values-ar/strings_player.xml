@@ -19,6 +19,7 @@
     <string name="player_behind_live">● <xliff:g id="offset">%1$s</xliff:g> تأخيرًا عن البث المباشر</string>
     <string name="player_live_offset">−<xliff:g id="offset">%1$s</xliff:g></string>
     <string name="player_go_live">الانتقال للبث</string>
+    <string name="player_from_start">From start</string>
     <string name="player_timeshift_resume_title">المتابعة من حيث توقفت؟</string>
     <string name="player_timeshift_resume_message">حُفظت هذه القناة أثناء غيابك.</string>
     <string name="player_previous_channel">القناة السابقة</string>

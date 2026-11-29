@@ -69,6 +69,12 @@
                 android:resource="@xml/file_paths" />
         </provider>
 
+        <!-- Channels for the TV's own search (the home screen's microphone and search field). -->
+        <provider
+            android:name=".launcher.GlobalSearchProvider"
+            android:authorities="${applicationId}.search"
+            android:exported="true" />
+
         <!-- Disable WorkManager default auto-init; OwnTVApp provides Configuration. -->
         <provider
             android:name="androidx.startup.InitializationProvider"
@@ -118,6 +124,13 @@
                     android:host="open"
                     android:scheme="owntv" />
             </intent-filter>
+            <!-- The TV's own search: channels from GlobalSearchProvider. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
         </activity>
 
         <activity
@@ -148,6 +161,13 @@
                     android:host="open"
                     android:scheme="owntv" />
             </intent-filter>
+            <!-- The TV's own search: channels from GlobalSearchProvider. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
         </activity>
 
         <activity
@@ -178,6 +198,13 @@
                     android:host="open"
                     android:scheme="owntv" />
             </intent-filter>
+            <!-- The TV's own search: channels from GlobalSearchProvider. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
         </activity>
 
         <activity
@@ -208,6 +235,13 @@
                     android:host="open"
                     android:scheme="owntv" />
             </intent-filter>
+            <!-- The TV's own search: channels from GlobalSearchProvider. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
         </activity>
 
         <activity
@@ -238,6 +272,13 @@
                     android:host="open"
                     android:scheme="owntv" />
             </intent-filter>
+            <!-- The TV's own search: channels from GlobalSearchProvider. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
         </activity>
 
         <activity
@@ -268,6 +309,13 @@
                     android:host="open"
                     android:scheme="owntv" />
             </intent-filter>
+            <!-- The TV's own search: channels from GlobalSearchProvider. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
         </activity>
 
         <activity
@@ -298,6 +346,13 @@
                     android:host="open"
                     android:scheme="owntv" />
             </intent-filter>
+            <!-- The TV's own search: channels from GlobalSearchProvider. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
         </activity>
 
         <activity
@@ -328,6 +383,13 @@
                     android:host="open"
                     android:scheme="owntv" />
             </intent-filter>
+            <!-- The TV's own search: channels from GlobalSearchProvider. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
         </activity>
 
 
@@ -359,6 +421,13 @@
                     android:host="open"
                     android:scheme="owntv" />
             </intent-filter>
+            <!-- The TV's own search: channels from GlobalSearchProvider. -->
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/searchable" />
         </activity>
 
         <receiver

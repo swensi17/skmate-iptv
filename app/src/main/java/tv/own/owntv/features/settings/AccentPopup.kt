@@ -2,6 +2,7 @@ package tv.own.owntv.features.settings
 
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -164,24 +165,25 @@ fun StageColorPopup(
             Modifier.fillMaxSize().background(StageColors.Scrim).trapAllFocusExit().focusGroup(),
             contentAlignment = Alignment.TopCenter,
         ) {
-            Row(
+            Column(
                 Modifier
-                    .padding(top = 210.mpx)
+                    .padding(top = 170.mpx)
                     .width(1100.mpx)
                     .stageGlass(30.mpx, overContent = true)
                     .verticalScroll(rememberScrollState())
                     .padding(30.mpx),
-                horizontalArrangement = Arrangement.spacedBy(34.mpx),
+                verticalArrangement = Arrangement.spacedBy(26.mpx),
             ) {
+            Row(horizontalArrangement = Arrangement.spacedBy(34.mpx)) {
                 Column(Modifier.width(520.mpx)) {
-                    Text(eyebrow.uppercase(), style = stageText(15, 800, 0.12.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(title, style = stageText(38, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx, bottom = 22.mpx))
-                    SectionLabel(stringResource(R.string.settings_presets))
                     @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    // An even grid, five to a row, every cell the same width: names never push the circles apart.
                     androidx.compose.foundation.layout.FlowRow(
-                        Modifier.padding(bottom = 26.mpx),
-                        horizontalArrangement = Arrangement.spacedBy(16.mpx),
-                        verticalArrangement = Arrangement.spacedBy(14.mpx),
+                        Modifier.fillMaxWidth().padding(bottom = 26.mpx),
+                        horizontalArrangement = Arrangement.spacedBy(SWATCH_GAP.mpx),
+                        verticalArrangement = Arrangement.spacedBy(18.mpx),
+                        maxItemsInEachRow = SWATCHES_PER_ROW,
                     ) {
                         presets.forEachIndexed { i, choice ->
                             Swatch(
@@ -199,9 +201,46 @@ fun StageColorPopup(
                                 modifier = if (i == 0) Modifier.focusRequester(firstFocus) else Modifier,
                             )
                         }
+                        // More ready colours, so the grid is whole rows of five, never a lone pair at the end.
+                        val filler = SwatchFiller.take(
+                            ((presets.size + 1 + SWATCHES_PER_ROW - 1) / SWATCHES_PER_ROW).coerceAtLeast(MIN_SWATCH_ROWS) * SWATCHES_PER_ROW - presets.size - 1,
+                        )
+                        filler.forEach { (c, name) ->
+                            Swatch(
+                                color = c, label = stringResource(name), chosen = false,
+                                onClick = {
+                                    val hsv = FloatArray(3)
+                                    android.graphics.Color.colorToHSV(c.toArgb(), hsv)
+                                    moved = true
+                                    hue = hsv[0]; sat = hsv[1]; value = hsv[2]
+                                    hexInput = hsvToHex(hue, sat, value).removePrefix("#")
+                                },
+                            )
+                        }
                         Swatch(current, stringResource(R.string.settings_accent_yours), chosen = true, onClick = {})
                     }
+                }
+                Column(Modifier.weight(1f)) {
+                    ColorField(
+                        hue = hue, sat = sat, value = value,
+                        onHue = { moved = true; hue = it },
+                        onSat = { moved = true; sat = it },
+                        onValue = { moved = true; value = it },
+                    )
+                    Text(
+                        stringResource(R.string.settings_accent_picker_hint),
+                        style = stageText(18, 500).copy(lineHeight = (18f * 1.45f).mpxSpUnit()),
+                        color = StageColors.Muted,
+                        modifier = Modifier.padding(top = 16.mpx),
+                    )
+                }
+            }
+            // The code and the two buttons on one line at the foot, as one row of choices.
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
                     StageFieldRow(
+                        // The height of the buttons beside it, outlined like them: one row of three controls.
+                        modifier = Modifier.width(520.mpx).height(BOTTOM_ROW_H.mpx)
+                            .border(1.5.mpx, StageColors.Text.copy(alpha = 0.25f), RoundedCornerShape(12.mpx)),
                         icon = OwnTVIcon.PENCIL,
                         label = stringResource(R.string.settings_hex_code),
                         value = hexInput,
@@ -216,32 +255,14 @@ fun StageColorPopup(
                         },
                         placeholder = "4E952A",
                     )
-                    SectionLabel(stringResource(R.string.settings_panel_width_preview), Modifier.padding(top = 26.mpx))
-                    preview()
-                }
-                Column(Modifier.weight(1f)) {
-                    ColorField(
-                        hue = hue, sat = sat, value = value,
-                        onHue = { moved = true; hue = it },
-                        onSat = { moved = true; sat = it },
-                        onValue = { moved = true; value = it },
-                    )
-                    Text(
-                        stringResource(R.string.settings_accent_picker_hint),
-                        style = stageText(15.5f, 500).copy(lineHeight = (15.5f * 1.5f).mpxSpUnit()),
-                        color = StageColors.Muted,
-                        modifier = Modifier.padding(top = 16.mpx),
-                    )
-                    Row(Modifier.fillMaxWidth().padding(top = 34.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
-                        Spacer(Modifier.weight(1f))
-                        StageButton(stringResource(R.string.common_cancel), onClick = cancel, height = 56.mpx, textSize = 19)
-                        StageButton(
-                            stringResource(R.string.settings_use_color),
-                            onClick = { onDone(if (moved) picked else null); onDismiss() },
-                            height = 56.mpx, textSize = 19, tinted = true,
-                        )
-                    }
-                }
+                Spacer(Modifier.weight(1f))
+                StageButton(stringResource(R.string.common_cancel), onClick = cancel, height = BOTTOM_ROW_H.mpx, textSize = 19)
+                StageButton(
+                    stringResource(R.string.settings_use_color),
+                    onClick = { onDone(if (moved) picked else null); onDismiss() },
+                    height = BOTTOM_ROW_H.mpx, textSize = 19, tinted = true,
+                )
+            }
             }
         }
     }
@@ -249,11 +270,6 @@ fun StageColorPopup(
 
 @Composable
 private fun Float.mpxSpUnit() = with(androidx.compose.ui.platform.LocalDensity.current) { this@mpxSpUnit.mpx.toSp() }
-
-@Composable
-private fun SectionLabel(text: String, modifier: Modifier = Modifier) {
-    Text(text.uppercase(), style = stageText(13, 800, 0.12.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier.padding(bottom = 12.mpx))
-}
 
 /**
  * The keys of a box you enter with OK: OK toggles editing, Back leaves it, and while editing ◀ ▶ go to
@@ -290,7 +306,7 @@ private val Arrows = setOf(Key.DirectionLeft, Key.DirectionRight, Key.DirectionU
 /** A 62 px preset swatch with its name; the chosen one ringed white over a 50% dark ring. */
 @Composable
 private fun Swatch(color: Color, label: String, chosen: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.width(SWATCH_CELL.mpx), horizontalAlignment = Alignment.CenterHorizontally) {
         StageSurface(onClick = onClick, radius = 31.mpx, focusStyle = StageFocus.POSTER, modifier = modifier.size(62.mpx)) { _ ->
             Box(
                 Modifier
@@ -395,3 +411,28 @@ private fun EditBox(
             .focusable(interactionSource = interaction),
     ) { content() }
 }
+
+private const val SWATCHES_PER_ROW = 5
+private const val SWATCH_CELL = 92
+private const val SWATCH_GAP = 10
+private const val MIN_SWATCH_ROWS = 4
+
+/** Ready colours that complete the grid after a screen's own presets: calm, readable on dark and light. */
+private val SwatchFiller = listOf(
+    Color(0xFFFF6B6B) to R.string.settings_color_coral,
+    Color(0xFFFF8E53) to R.string.settings_color_peach,
+    Color(0xFFFFC857) to R.string.settings_color_honey,
+    Color(0xFFB8E986) to R.string.settings_color_lime,
+    Color(0xFF4ECDC4) to R.string.settings_color_sea,
+    Color(0xFF45B7D1) to R.string.settings_color_sky,
+    Color(0xFF5C7CFA) to R.string.settings_color_cornflower,
+    Color(0xFF9775FA) to R.string.settings_color_lavender,
+    Color(0xFFF783AC) to R.string.settings_color_pink,
+    Color(0xFFE599F7) to R.string.settings_color_lilac,
+    Color(0xFF63E6BE) to R.string.settings_color_mint,
+    Color(0xFF74C0FC) to R.string.settings_color_azure,
+    Color(0xFFFFA8A8) to R.string.settings_color_blush,
+    Color(0xFFFFD8A8) to R.string.settings_color_cream,
+    Color(0xFFADB5BD) to R.string.settings_color_grey,
+)
+private const val BOTTOM_ROW_H = 72

@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.stage
 
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -238,6 +239,24 @@ fun StageLiveBadge(text: String) {
         Text(text, style = stageText(15, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+/**
+ * The one "on air now" tag for every list and card: a small red pill, white caps, a white dot. Red reads
+ * as live on every background, focused or not, so it never needs an outline in the row's ink.
+ */
+@Composable
+fun StageLiveTag(text: String, size: Int = 15) {
+    Row(
+        Modifier.background(LiveRed, RoundedCornerShape(50)).padding(horizontal = 10.mpx, vertical = 3.mpx),
+        horizontalArrangement = Arrangement.spacedBy(6.mpx),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Box(Modifier.size(7.mpx).background(Color.White, CircleShape))
+        Text(text, style = stageText(size, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+private val LiveRed = Color(0xFFE5484D)
 
 /** `.spec span`: one stream fact on a video ("FHD", "50 FPS"), 13/800 on black 50%. */
 @Composable

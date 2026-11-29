@@ -198,10 +198,14 @@ class LivePreviewEngine(
         player?.let { attach(it, s) }
     }
 
-    fun detachSurface(s: Surface) {
-        if (surface !== s) return
+    fun detachSurface(s: Surface, afterDetach: (() -> Unit)? = null) {
+        if (surface !== s) { afterDetach?.invoke(); return }
         surface = null
-        player?.vlcVout?.let { detachBounded(it) }
+        val vout = player?.vlcVout
+        if (vout == null || detachBounded(vout)) afterDetach?.invoke()
+        // Still attached after the wait: freeing the surface now would leave libVLC drawing into freed memory,
+        // so it is freed on the control thread, right after the detach that is queued there has run.
+        else ctlPost { afterDetach?.invoke() }
     }
 
     /**
@@ -209,11 +213,11 @@ class LivePreviewEngine(
      * lock: called on the main thread that froze the whole interface (an ANR the moment the preview gave
      * way to full screen). The detach runs on the control thread and the caller waits a short, bounded time.
      */
-    private fun detachBounded(vout: org.videolan.libvlc.interfaces.IVLCVout) {
-        if (!vout.areViewsAttached()) return
+    private fun detachBounded(vout: org.videolan.libvlc.interfaces.IVLCVout): Boolean {
+        if (!vout.areViewsAttached()) return true
         val done = java.util.concurrent.CountDownLatch(1)
         ctlPost { try { if (vout.areViewsAttached()) vout.detachViews() } finally { done.countDown() } }
-        done.await(DETACH_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+        return done.await(DETACH_WAIT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
     }
 
     @Volatile private var surfaceW = 0
@@ -419,6 +423,8 @@ class LivePreviewEngine(
             MediaPlayer.Event.EncounteredError -> lost("error")
             MediaPlayer.Event.EndReached -> lost("end of stream")
             MediaPlayer.Event.Stopped -> { _isPlaying.value = false }
+            // A pause is said by its own event; without it the player's pause key kept showing "playing".
+            MediaPlayer.Event.Paused -> { _isPlaying.value = false }
             else -> Unit
         }
     }
@@ -734,7 +740,8 @@ class LivePreviewEngine(
     fun release() {
         settingsScope.cancel()
         stop()
-        player?.let { p -> p.setEventListener(null); p.vlcVout.detachViews(); ctlPost { p.release() } }
+        // Detached on the control thread too: a stuck stream holds libVLC's lock, and waiting for it here froze the screen.
+        player?.let { p -> p.setEventListener(null); ctlPost { runCatching { p.vlcVout.detachViews() }; p.release() } }
         player = null
         ctl.post { control.quitSafely() }
     }

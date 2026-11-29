@@ -19,6 +19,7 @@
     <string name="player_behind_live">● <xliff:g id="offset">%1$s</xliff:g> zuzenekoaren atzetik</string>
     <string name="player_live_offset">−<xliff:g id="offset">%1$s</xliff:g></string>
     <string name="player_go_live">Joan zuzenekora</string>
+    <string name="player_from_start">From start</string>
     <string name="player_timeshift_resume_title">Utzi zenuen tokitik jarraitu?</string>
     <string name="player_timeshift_resume_message">Kanal hau zu kanpoan zeundela gorde zen.</string>
     <string name="player_previous_channel">Aurreko kanala</string>

@@ -348,6 +348,10 @@ open class MainActivity : ComponentActivity() {
             val accent by viewModel.accent.collectAsStateWithLifecycle()
             val customAccent by viewModel.customAccent.collectAsStateWithLifecycle()
             val focusHighlight by viewModel.focusHighlight.collectAsStateWithLifecycle()
+            val listLogoScale by viewModel.listLogoScale.collectAsStateWithLifecycle()
+            androidx.compose.runtime.LaunchedEffect(listLogoScale) {
+                tv.own.owntv.features.shell.components.TvBoxPanels.logoScale = listLogoScale / 100f
+            }
             val focusHighlightWidth by viewModel.focusHighlightWidth.collectAsStateWithLifecycle()
             val uiZoomPercent by viewModel.uiZoomPercent.collectAsStateWithLifecycle()
             val fontCustomization by viewModel.fontCustomization.collectAsStateWithLifecycle()

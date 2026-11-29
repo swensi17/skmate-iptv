@@ -1,0 +1,91 @@
+package tv.own.owntv.launcher
+
+import android.app.SearchManager
+import android.content.ContentProvider
+import android.content.ContentValues
+import android.database.Cursor
+import android.database.MatrixCursor
+import android.net.Uri
+import android.provider.BaseColumns
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withTimeoutOrNull
+import org.koin.core.context.GlobalContext
+import tv.own.owntv.core.content.SearchReader
+import tv.own.owntv.core.database.dao.ChannelDao
+import tv.own.owntv.core.database.dao.EpgDao
+import tv.own.owntv.core.database.dao.SourceDao
+import tv.own.owntv.core.epg.displayLogoUrl
+import tv.own.owntv.core.launcher.LauncherDeepLink
+import tv.own.owntv.core.repository.activeProfileSources
+import tv.own.owntv.core.settings.SettingsRepository
+
+/**
+ * The TV's own search (the microphone on the home screen) asks this for channels: each answer is the
+ * channel's logo, its name and what is on now, and choosing it opens the channel in SkMate.
+ *
+ * Read-only and bounded: the name index answers, a handful of rows come back, and a slow database gives
+ * an empty answer after a short wait instead of holding the system search.
+ */
+class GlobalSearchProvider : ContentProvider() {
+
+    override fun onCreate(): Boolean = true
+
+    override fun query(uri: Uri, projection: Array<out String>?, selection: String?, selectionArgs: Array<out String>?, sortOrder: String?): Cursor {
+        val cursor = MatrixCursor(COLUMNS)
+        val text = (selectionArgs?.firstOrNull() ?: uri.lastPathSegment).orEmpty().trim()
+        if (text.length < MIN_QUERY || text == SearchManager.SUGGEST_URI_PATH_QUERY) return cursor
+        val koin = GlobalContext.getOrNull() ?: return cursor
+        val fts = SearchReader.ftsQuery(text) ?: return cursor
+        runCatching {
+            runBlocking {
+                withTimeoutOrNull(TIMEOUT_MS) {
+                    val sources = activeProfileSources(koin.get<SettingsRepository>(), koin.get<SourceDao>()).first()
+                    val ids = sources.liveSourceIds.ifEmpty { return@withTimeoutOrNull }
+                    val epg = koin.get<EpgDao>()
+                    val now = System.currentTimeMillis()
+                    koin.get<ChannelDao>().searchListDetailedFts(fts, ids, MAX_RESULTS).forEach { found ->
+                        val ch = found.channel
+                        val onAir = ch.epgChannelId?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+                            ?.let { key -> epg.upcomingOnce(key, now, 1).firstOrNull()?.takeIf { it.startMs <= now }?.title }
+                        val link = LauncherDeepLink.Live(sourceId = ch.sourceId, remoteId = ch.remoteId, name = ch.name, itemId = ch.id).toUri()
+                        cursor.addRow(
+                            arrayOf<Any?>(
+                                ch.id,
+                                ch.name,
+                                onAir ?: found.categoryName,
+                                ch.displayLogoUrl,
+                                link.toString(),
+                                "application/vnd.skmate.channel",
+                                1,
+                                ch.id.toString(),
+                            ),
+                        )
+                    }
+                }
+            }
+        }
+        return cursor
+    }
+
+    override fun getType(uri: Uri): String = SearchManager.SUGGEST_MIME_TYPE
+    override fun insert(uri: Uri, values: ContentValues?): Uri? = null
+    override fun delete(uri: Uri, selection: String?, selectionArgs: Array<out String>?): Int = 0
+    override fun update(uri: Uri, values: ContentValues?, selection: String?, selectionArgs: Array<out String>?): Int = 0
+
+    private companion object {
+        val COLUMNS = arrayOf(
+            BaseColumns._ID,
+            SearchManager.SUGGEST_COLUMN_TEXT_1,
+            SearchManager.SUGGEST_COLUMN_TEXT_2,
+            SearchManager.SUGGEST_COLUMN_RESULT_CARD_IMAGE,
+            SearchManager.SUGGEST_COLUMN_INTENT_DATA,
+            SearchManager.SUGGEST_COLUMN_CONTENT_TYPE,
+            SearchManager.SUGGEST_COLUMN_IS_LIVE,
+            SearchManager.SUGGEST_COLUMN_INTENT_DATA_ID,
+        )
+        const val MIN_QUERY = 2
+        const val MAX_RESULTS = 12
+        const val TIMEOUT_MS = 1_500L
+    }
+}

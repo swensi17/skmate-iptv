@@ -258,9 +258,11 @@ fun ExoPreviewSurface(
                                 override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) = engine.setSurfaceSize(width, height)
 
                                 override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
-                                    surface?.let { engine.detachSurface(it); it.release() }
+                                    // Freed only once libVLC has let go of it; the texture goes with it, not before.
+                                    val s = surface ?: return true
                                     surface = null
-                                    return true
+                                    engine.detachSurface(s) { s.release(); texture.release() }
+                                    return false
                                 }
 
                                 override fun onSurfaceTextureUpdated(texture: SurfaceTexture) = Unit

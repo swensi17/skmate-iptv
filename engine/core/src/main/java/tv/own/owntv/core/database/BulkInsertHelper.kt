@@ -68,6 +68,9 @@ class BulkInsertHelper(
     suspend fun analyzeTables(vararg tables: String) {
         tables.forEach { requireKnownAnalyzeTable(it) }
         db.useWriterConnection { connection ->
+            // A sample, not every row of every index: a full pass over millions of guide rows took tens of seconds
+            // on a slow box and held the writer the whole time.
+            connection.execSQL("PRAGMA analysis_limit=1000")
             tables.forEach { connection.execSQL("ANALYZE `$it`") }
         }
     }
@@ -75,7 +78,7 @@ class BulkInsertHelper(
     suspend fun tableIsEmpty(table: String): Boolean {
         requireKnownTable(table)
         return db.useWriterConnection { connection ->
-            connection.usePrepared("SELECT COUNT(*) FROM `$table`") { it.step() && it.getLong(0) == 0L }
+            connection.usePrepared("SELECT EXISTS(SELECT 1 FROM `$table`)") { it.step() && it.getLong(0) == 0L }
         }
     }
 

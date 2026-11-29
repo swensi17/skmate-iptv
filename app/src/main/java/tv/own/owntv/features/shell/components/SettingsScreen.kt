@@ -287,6 +287,7 @@ fun SettingsScreen(
         }
     }
     val settingsVm: SettingsViewModel = koinViewModel()
+    val listLogoScale by settingsVm.listLogoScale.collectAsStateWithLifecycle()
     val appIcon by settingsVm.appIcon.collectAsStateWithLifecycle()
     val brandAccent by settingsVm.brandAccentTriangle.collectAsStateWithLifecycle()
     val languageVm: LanguageSettingsViewModel = koinViewModel()
@@ -386,7 +387,11 @@ fun SettingsScreen(
         deepReturnKey = if (fromQuick) key else null
         videoRowKey = key
         openPart = tv.own.owntv.features.settings.videoGroupOf(ref.section).let { g ->
-            if (g == VideoGroup.DIAGNOSTICS) APP_DIAGNOSTICS_PART else g.parts.indexOfFirst { ref.section in it.second }
+            when (g) {
+                VideoGroup.DIAGNOSTICS -> APP_DIAGNOSTICS_PART
+                VideoGroup.LISTS, VideoGroup.GUIDE -> null
+                else -> g.parts.indexOfFirst { ref.section in it.second }
+            }
         }
         // Leave search too: an empty query while still searching draws no page at all.
         searchQuery = ""; searchMode = false
@@ -454,7 +459,7 @@ fun SettingsScreen(
         // The most-used toggles, pinned above the nine real groups and separated from them by a
         // hairline. They are ordinary rows that flip in place — the header strip they replace could
         // only ever show whatever six the app chose, and it cost the root a fifth of its height.
-        RootGroup("group_quick", stringResource(R.string.settings_group_quick), OwnTVIcon.SPARKLE, stringResource(R.string.settings_group_summary_quick)),
+        RootGroup("group_quick", stringResource(R.string.settings_group_quick), OwnTVIcon.STAR, stringResource(R.string.settings_group_summary_quick)),
         RootRow(
             "quick_live_preview", TileTone.PRIMARY, OwnTVIcon.LIVE_TV,
             title = stringResource(R.string.settings_quick_live_preview),
@@ -513,11 +518,11 @@ fun SettingsScreen(
             focus = rowFocus.getValue(SettingsTab.EPG),
             onClick = { open(SettingsTab.EPG) },
         ),
+        RootGroup("group_guide", stringResource(R.string.settings_group_guide), OwnTVIcon.EPG, stringResource(R.string.settings_group_summary_guide)),
         // The guide's own settings, under a divider of their own: they tune the guide, they are not
         // sources, and sitting straight under the two source lists they read as if they were.
         RootRow(
             "epg_offset", TileTone.SECONDARY, OwnTVIcon.EPG,
-            heading = stringResource(R.string.settings_part_guide_catchup),
             title = stringResource(R.string.content_epg_time_offset),
             desc = stringResource(R.string.settings_epg_offset_root_description),
             chip = epgShiftLabel(epgOffset),
@@ -562,6 +567,15 @@ fun SettingsScreen(
             focus = catchupSourcesRowFocus,
             onClick = { saveScroll(); dialogReturn = catchupSourcesRowFocus; showCatchupSources = true },
         ) else null,
+        RootRow(
+            tabRowKey(SettingsTab.GUIDE_WIDTH), TileTone.PRIMARY, OwnTVIcon.EPG,
+            title = stringResource(R.string.settings_guide_width),
+            desc = stringResource(R.string.settings_guide_width_description),
+            chip = if (guideWidthCustom) stringResource(R.string.settings_live_latency_custom) else stringResource(R.string.settings_subtitle_default),
+            chipTone = if (guideWidthCustom) TileTone.PRIMARY else TileTone.SECONDARY,
+            focus = rowFocus.getValue(SettingsTab.GUIDE_WIDTH),
+            onClick = { open(SettingsTab.GUIDE_WIDTH) },
+        ),
         RootGroup("group_appearance", stringResource(R.string.settings_appearance_group), OwnTVIcon.PALETTE, stringResource(R.string.settings_group_summary_appearance)),
         RootRow(
             "theme", TileTone.PRIMARY, OwnTVIcon.THEME,
@@ -589,7 +603,7 @@ fun SettingsScreen(
         ),
         // Glass & background has enough controls to be a page of its own; the root row only summarizes it.
         RootRow(
-            tabRowKey(SettingsTab.GLASS_EFFECT), TileTone.PRIMARY, OwnTVIcon.SPARKLE,
+            tabRowKey(SettingsTab.GLASS_EFFECT), TileTone.PRIMARY, OwnTVIcon.LAYERS,
             title = stringResource(R.string.settings_glass_bg_title), desc = stringResource(R.string.settings_line_glass_bg),
             chip = glassBackgroundSummary(settingsVm.backgroundConfig.collectAsStateWithLifecycle().value, glassConfig),
             chipTone = if (glassOn) TileTone.PRIMARY else TileTone.SECONDARY,
@@ -614,8 +628,24 @@ fun SettingsScreen(
             focus = rowFocus.getValue(SettingsTab.FONTS),
             onClick = { open(SettingsTab.FONTS) },
         ),
+        // The channel logos in both lists, as the TVs have it under "Text and scale".
         RootRow(
-            "popup_size", TileTone.SECONDARY, OwnTVIcon.ZOOM,
+            "logo_size", TileTone.SECONDARY, OwnTVIcon.IMAGE,
+            title = stringResource(R.string.settings_list_logo_size),
+            desc = stringResource(R.string.settings_list_logo_size_description),
+            chip = stringResource(R.string.common_percent, listLogoScale),
+            chipTone = TileTone.SECONDARY,
+            value = SettingValue.Stepper(stringResource(R.string.common_percent, listLogoScale)),
+            onStep = { settingsVm.setListLogoScale(listLogoScale + it * tv.own.owntv.core.settings.LIST_LOGO_STEP) },
+            onClick = {
+                settingsVm.setListLogoScale(
+                    if (listLogoScale >= tv.own.owntv.core.settings.LIST_LOGO_MAX) tv.own.owntv.core.settings.LIST_LOGO_MIN
+                    else listLogoScale + tv.own.owntv.core.settings.LIST_LOGO_STEP,
+                )
+            },
+        ),
+        RootRow(
+            "popup_size", TileTone.SECONDARY, OwnTVIcon.PIP,
             title = stringResource(R.string.settings_popup_size),
             desc = stringResource(R.string.settings_popup_size_description),
             chip = stringResource(R.string.common_percent, fontCustomization.popupSizePercent),
@@ -658,15 +688,6 @@ fun SettingsScreen(
             chipTone = if (tv.own.owntv.ui.theme.MotionPrefs.auto) TileTone.PRIMARY else TileTone.SECONDARY,
             onClick = { tv.own.owntv.ui.theme.MotionPrefs.toggleAuto() },
         ),
-        RootRow(
-            tabRowKey(SettingsTab.WEATHER), TileTone.SECONDARY, OwnTVIcon.WEATHER,
-            title = stringResource(R.string.settings_weather),
-            desc = stringResource(R.string.settings_weather_description_root),
-            chip = if (weatherEnabled) stringResource(R.string.common_on) else stringResource(R.string.common_off),
-            chipTone = if (weatherEnabled) TileTone.PRIMARY else TileTone.SECONDARY,
-            focus = rowFocus.getValue(SettingsTab.WEATHER),
-            onClick = { open(SettingsTab.WEATHER) },
-        ),
         RootGroup("group_layout", stringResource(R.string.settings_group_layout), OwnTVIcon.LIST_GRID, stringResource(R.string.settings_group_summary_layout)),
         navigationRootRow(settingsVm, navigationRowFocus) { saveScroll(); dialogReturn = navigationRowFocus; showNavigation = true },
         liveLayoutRootRow(settingsVm, liveLayoutRowFocus) { saveScroll(); dialogReturn = liveLayoutRowFocus; showLiveLayout = true },
@@ -688,15 +709,6 @@ fun SettingsScreen(
             chipTone = if (panelWidthCustom) TileTone.PRIMARY else TileTone.SECONDARY,
             focus = rowFocus.getValue(SettingsTab.PANEL_WIDTH),
             onClick = { open(SettingsTab.PANEL_WIDTH) },
-        ),
-        RootRow(
-            tabRowKey(SettingsTab.GUIDE_WIDTH), TileTone.PRIMARY, OwnTVIcon.EPG,
-            title = stringResource(R.string.settings_guide_width),
-            desc = stringResource(R.string.settings_guide_width_description),
-            chip = if (guideWidthCustom) stringResource(R.string.settings_live_latency_custom) else stringResource(R.string.settings_subtitle_default),
-            chipTone = if (guideWidthCustom) TileTone.PRIMARY else TileTone.SECONDARY,
-            focus = rowFocus.getValue(SettingsTab.GUIDE_WIDTH),
-            onClick = { open(SettingsTab.GUIDE_WIDTH) },
         ),
         RootRow(
             "browsing_lists", TileTone.PRIMARY, OwnTVIcon.LIST_GRID,
@@ -726,6 +738,15 @@ fun SettingsScreen(
             focus = rowFocus.getValue(SettingsTab.CH_NAV),
             onClick = { open(SettingsTab.CH_NAV) },
         ),
+        RootRow(
+            tabRowKey(SettingsTab.WEATHER), TileTone.SECONDARY, OwnTVIcon.WEATHER,
+            title = stringResource(R.string.settings_weather),
+            desc = stringResource(R.string.settings_weather_description_root),
+            chip = if (weatherEnabled) stringResource(R.string.common_on) else stringResource(R.string.common_off),
+            chipTone = if (weatherEnabled) TileTone.PRIMARY else TileTone.SECONDARY,
+            focus = rowFocus.getValue(SettingsTab.WEATHER),
+            onClick = { open(SettingsTab.WEATHER) },
+        ),
         RootGroup("group_content_metadata", stringResource(R.string.settings_group_content_metadata), OwnTVIcon.IMAGE, stringResource(R.string.settings_group_summary_content_metadata)),
         RootRow(
             tabRowKey(SettingsTab.CUSTOMIZE), TileTone.PRIMARY, OwnTVIcon.SORT,
@@ -745,6 +766,14 @@ fun SettingsScreen(
             focus = rowFocus.getValue(SettingsTab.OPEN_SUBTITLES),
             onClick = { open(SettingsTab.OPEN_SUBTITLES) },
         ),
+        // Sports Hub: one row in App, opening the page with every Sports setting. Not a group of its
+        // own: More › Settings opens groups by position (SettingsGroup), and its 12 cards fill the page.
+        RootRow(
+            tabRowKey(SettingsTab.SPORTS), TileTone.PRIMARY, OwnTVIcon.SPORTS,
+            title = stringResource(R.string.sports_title), desc = stringResource(R.string.sports_leagues),
+            focus = rowFocus.getValue(SettingsTab.SPORTS),
+            onClick = { open(SettingsTab.SPORTS) },
+        ),
         RootGroup("group_player", stringResource(R.string.settings_vp_cat_player), OwnTVIcon.PLAY, ""),
         RootGroup("group_picture", stringResource(R.string.settings_vp_cat_picture), OwnTVIcon.VIDEO, ""),
         RootGroup("group_sound", stringResource(R.string.settings_group_sound_subtitles), OwnTVIcon.HEADPHONES, ""),
@@ -754,14 +783,6 @@ fun SettingsScreen(
         // and are More rows now; Clear history moved onto the History screen it acts on; the download
         // folder moved to the Downloads screen. With all four gone the group had nothing left in it.
         RootGroup("group_app", stringResource(R.string.settings_app_group), OwnTVIcon.GEAR, stringResource(R.string.settings_group_summary_app)),
-        // Sports Hub: one row in App, opening the page with every Sports setting. Not a group of its
-        // own: More › Settings opens groups by position (SettingsGroup), and its 12 cards fill the page.
-        RootRow(
-            tabRowKey(SettingsTab.SPORTS), TileTone.PRIMARY, OwnTVIcon.SPORTS,
-            title = stringResource(R.string.sports_title), desc = stringResource(R.string.sports_leagues),
-            focus = rowFocus.getValue(SettingsTab.SPORTS),
-            onClick = { open(SettingsTab.SPORTS) },
-        ),
         RootRow(
             tabRowKey(SettingsTab.LANGUAGE), TileTone.PRIMARY, OwnTVIcon.LANGUAGE,
             heading = stringResource(R.string.settings_group_app),
@@ -1083,6 +1104,15 @@ fun SettingsScreen(
         ) { open(SettingsTab.FONTS) },
         SettingsSearchEntry(
             stringResource(R.string.settings_group_appearance),
+            stringResource(R.string.settings_list_logo_size),
+            stringResource(R.string.settings_list_logo_size_description),
+            OwnTVIcon.IMAGE,
+            TileTone.SECONDARY,
+            chip = stringResource(R.string.common_percent, listLogoScale),
+            chipTone = TileTone.SECONDARY,
+        ) { searchQuery = ""; searchMode = false; selectedGroup = SettingsGroup.APPEARANCE.ordinal },
+        SettingsSearchEntry(
+            stringResource(R.string.settings_group_appearance),
             stringResource(R.string.settings_popup_size),
             stringResource(R.string.settings_popup_size_description),
             OwnTVIcon.ZOOM,
@@ -1157,7 +1187,7 @@ fun SettingsScreen(
             SettingsSearchEntry(stringResource(R.string.settings_group_watching_recording), stringResource(R.string.recording_settings_group), stringResource(R.string.settings_search_keywords_recording), OwnTVIcon.LIVE_TV, TileTone.TERTIARY) { searchQuery = ""; searchMode = false; selectedGroup = SettingsGroup.WATCHING.ordinal },
             SettingsSearchEntry(stringResource(R.string.settings_group_content_metadata), stringResource(R.string.settings_open_subtitles), stringResource(R.string.settings_search_keywords_subtitle_appearance), OwnTVIcon.SUBTITLE, TileTone.PRIMARY) { open(SettingsTab.OPEN_SUBTITLES) },
             SettingsSearchEntry(
-                stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_glass_bg_title), stringResource(R.string.settings_search_keywords_glass), OwnTVIcon.SPARKLE, TileTone.PRIMARY,
+                stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_glass_bg_title), stringResource(R.string.settings_search_keywords_glass), OwnTVIcon.LAYERS, TileTone.PRIMARY,
                 chip = glassBackgroundSummary(settingsVm.backgroundConfig.collectAsStateWithLifecycle().value, glassConfig), chipTone = if (glassOn) TileTone.PRIMARY else TileTone.SECONDARY
             ) { open(SettingsTab.GLASS_EFFECT) },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_content_menus_title), stringResource(R.string.settings_search_keywords_customize), OwnTVIcon.MENU, TileTone.PRIMARY) { open(SettingsTab.CONTENT_MENUS) },
@@ -2858,7 +2888,7 @@ internal fun SettingsRowMenu(
                 tv.own.owntv.ui.stage.StageMenuItem(
                     stringResource(if (pinned) R.string.settings_row_menu_unpin else R.string.settings_row_menu_pin),
                     onClick = { onPinToggle(); onDismiss() },
-                    icon = OwnTVIcon.SPARKLE,
+                    icon = OwnTVIcon.STAR,
                     modifier = Modifier.focusRequester(first),
                 )
                 if (canMoveUp) {
@@ -3160,20 +3190,19 @@ private val RemovedRootKeys = setOf(
 )
 
 /** Where App's diagnostics part sits among its parts. */
-private const val APP_DIAGNOSTICS_PART = 2
+private const val APP_DIAGNOSTICS_PART = 3
 
 private class PartDef(val titleRes: Int, val icon: OwnTVIcon, val keys: Set<String>)
 
 /** The root-row groups that split into subsections; the part with no keys takes the rows left over. */
 private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
-    SettingsGroup.SOURCES -> listOf(
-        PartDef(R.string.settings_sources_title, OwnTVIcon.PLAYLIST, setOf("tab_SOURCES", "tab_EPG")),
+    SettingsGroup.GUIDE -> listOf(
         PartDef(R.string.settings_part_guide_catchup, OwnTVIcon.EPG, emptySet()),
     )
     SettingsGroup.APPEARANCE -> listOf(
         PartDef(R.string.settings_part_theme, OwnTVIcon.PALETTE, setOf("theme", "accent", "focus_highlight", "tab_GLASS_EFFECT", "ambient_glow")),
-        PartDef(R.string.settings_part_text, OwnTVIcon.TEXT_SIZE, setOf("fonts", "popup_size", "ui_zoom")),
-        PartDef(R.string.settings_part_extras, OwnTVIcon.SPARKLE, emptySet()),
+        PartDef(R.string.settings_part_text, OwnTVIcon.TEXT_SIZE, setOf("fonts", "logo_size", "popup_size", "ui_zoom")),
+        PartDef(R.string.settings_part_animation, OwnTVIcon.MOTION, emptySet()),
     )
     SettingsGroup.LAYOUT -> listOf(
         PartDef(R.string.settings_part_navigation, OwnTVIcon.MENU, setOf("navigation", "live_layout", "live_opens_in", "tab_CH_NAV")),
@@ -3181,7 +3210,8 @@ private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
     )
     SettingsGroup.APP -> listOf(
         PartDef(R.string.settings_app_group, OwnTVIcon.GEAR, emptySet()),
-        PartDef(R.string.settings_group_network, OwnTVIcon.NETWORK, setOf("tab_NETWORK", "tab_DNS")),
+        PartDef(R.string.settings_part_updates, OwnTVIcon.REFRESH, setOf("check_updates", "update_startup", "update_auto", "update_every", "update_window")),
+        PartDef(R.string.settings_group_network, OwnTVIcon.NETWORK, setOf("tab_NETWORK", "tab_DNS", "tab_TG_REMOTE")),
     )
     else -> emptyList()
 }
@@ -3210,8 +3240,14 @@ private fun settingsParts(group: SettingsGroup, rows: List<RootRow>): List<Setti
             rows = if (def.keys.isEmpty()) rows.filter { it.key !in claimed } else rows.filter { it.key in def.keys },
         )
     }.filter { it.rows.isNotEmpty() }
-    // App closes with the player diagnostics, which are not root rows.
-    return if (group == SettingsGroup.APP) result + SettingsPart(stringResource(R.string.settings_diagnostics), OwnTVIcon.WARNING, video = VideoGroup.DIAGNOSTICS) else result
+    // Player rows that belong to a root group: Diagnostics closes App, the list's own switches close Screen layout,
+    // the posters close the guide.
+    return when (group) {
+        SettingsGroup.APP -> result + SettingsPart(stringResource(R.string.settings_diagnostics), OwnTVIcon.WARNING, video = VideoGroup.DIAGNOSTICS)
+        SettingsGroup.LAYOUT -> result + SettingsPart(stringResource(R.string.settings_part_live_list), OwnTVIcon.LIVE_TV, video = VideoGroup.LISTS)
+        SettingsGroup.GUIDE -> result + SettingsPart(stringResource(R.string.settings_part_guide_look), OwnTVIcon.IMAGE, video = VideoGroup.GUIDE)
+        else -> result
+    }
 }
 
 /** The rows of one open subsection. */

@@ -107,7 +107,7 @@ internal fun ProfileSettingsRows() {
         )
     }
     StageSettingRow(
-        icon = OwnTVIcon.SPARKLE,
+        icon = OwnTVIcon.ADD,
         title = stringResource(R.string.settings_profile_add),
         desc = stringResource(R.string.settings_profile_add_line),
         value = null,

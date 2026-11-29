@@ -10,7 +10,11 @@ object EpgText {
     private val lineBreaks = Regex("""(\\r\\n|\\n|\\r)+""")
     private val spaces = Regex("""[ \t]{2,}""")
 
+    private val pictographs = Regex("[\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{25A0}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{1F000}-\\x{1FAFF}\\x{FE0F}\\x{200D}]")
+
     fun clean(text: String?): String? = text
+        // Emoji, arrows and pictographs: most TVs have no glyph for them and draw an empty box.
+        ?.replace(pictographs, "")
         ?.replace(lineBreaks, "\n")
         ?.replace("\\t", " ")
         ?.replace(spaces, " ")

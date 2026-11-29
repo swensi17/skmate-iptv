@@ -178,7 +178,7 @@ fun CustomizeItemsScreen(
                 tv.own.owntv.ui.stage.StageTool(
                     stringResource(R.string.settings_bulk_rename_auto_cleanup),
                     onClick = { dialogReturn = autoCleanupFocus; vm.bulkRenameAll(autocleanup = true) },
-                    icon = OwnTVIcon.SPARKLE, boxed = true, modifier = Modifier.focusRequester(autoCleanupFocus),
+                    icon = OwnTVIcon.LAYERS, boxed = true, modifier = Modifier.focusRequester(autoCleanupFocus),
                 )
             }
             Spacer(Modifier.weight(1f))

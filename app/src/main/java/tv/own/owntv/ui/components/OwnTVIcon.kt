@@ -66,7 +66,10 @@ private val StagePaths: Map<OwnTVIcon, Path> by lazy {
 }
 
 /** Only these are drawn solid; every other glyph ignores [filled]. */
-private val StageFillable = setOf(OwnTVIcon.PLAY, OwnTVIcon.STAR, OwnTVIcon.FAVORITE, OwnTVIcon.REC)
+private val StageFillable = setOf(
+    OwnTVIcon.PLAY, OwnTVIcon.STAR, OwnTVIcon.FAVORITE, OwnTVIcon.REC,
+    OwnTVIcon.PAUSE, OwnTVIcon.REWIND, OwnTVIcon.FORWARD, OwnTVIcon.SKIP_PREVIOUS, OwnTVIcon.HISTORY,
+)
 
 /** A Stage glyph drawn straight into a Canvas (the guide's programme cells), [sizePx] square at [topLeft]. */
 internal fun androidx.compose.ui.graphics.drawscope.DrawScope.drawStageGlyph(

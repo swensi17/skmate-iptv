@@ -89,21 +89,21 @@ internal fun LiveMoreMenu(
         StageMenuHeader(title = stringResource(R.string.live_more_title), subtitle = null)
         StageMenuItem(
             text = stringResource(R.string.live_fix_guide),
-            icon = OwnTVIcon.SPARKLE,
+            icon = OwnTVIcon.EPG,
             value = stringResource(if (fixing) R.string.live_fix_guide_running else R.string.live_fix_guide_hint),
             onClick = { if (!fixing) onFixGuide(); onDismiss() },
             modifier = Modifier.focusRequester(focus),
         )
         StageMenuItem(
             text = stringResource(R.string.live_cleanup),
-            icon = OwnTVIcon.LAYERS,
+            icon = OwnTVIcon.PLAYLIST,
             value = stringResource(R.string.live_cleanup_hint),
             onClick = { onCleanup(); onDismiss() },
         )
         SmartPick.entries.forEach { pick ->
             StageMenuItem(
                 text = stringResource(R.string.live_pick_now, stringResource(pickName(pick))),
-                icon = OwnTVIcon.LIVE_DOT,
+                icon = pickIcon(pick),
                 onClick = { onPick(pick); onDismiss() },
             )
         }
@@ -116,6 +116,14 @@ internal fun LiveMoreMenu(
             )
         }
     }
+}
+
+/** Each pick its own mark, not one dot four times over. */
+private fun pickIcon(pick: SmartPick): OwnTVIcon = when (pick) {
+    SmartPick.SPORT -> OwnTVIcon.SPORTS
+    SmartPick.MOVIES -> OwnTVIcon.MOVIES
+    SmartPick.NEWS -> OwnTVIcon.LIVE_TV
+    SmartPick.KIDS -> OwnTVIcon.PLAY_CIRCLE
 }
 
 private fun pickName(pick: SmartPick): Int = when (pick) {

@@ -132,6 +132,8 @@ class ShellViewModel(
         .stateIn(viewModelScope, SharingStarted.Eagerly, "")
 
     /** Focus ring color hex; blank = follow the accent. */
+    val listLogoScale: StateFlow<Int> = settings.listLogoScale
+        .stateIn(viewModelScope, SharingStarted.Eagerly, tv.own.owntv.core.settings.LIST_LOGO_DEFAULT)
     val focusHighlight: StateFlow<String> = settings.focusHighlight
         .stateIn(viewModelScope, SharingStarted.Eagerly, "")
 

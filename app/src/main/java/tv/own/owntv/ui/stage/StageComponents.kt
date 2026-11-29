@@ -703,7 +703,9 @@ fun StageMenu(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
             .heightIn(max = (screenHeight - MenuScreenMargin).coerceAtLeast(MenuMinHeight))
             // TV-box look: a solid card, never see-through.
             .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.solidCard(StageRadii.Menu) else Modifier.stageGlass(StageRadii.Menu, overContent = true))
-            .padding(start = MENU_SIDE_PADDING.mpx, end = MENU_SIDE_PADDING.mpx, top = 22.mpx, bottom = 16.mpx),
+            // The last item's highlight reaches the card's foot and takes its rounded corners: no strip below it.
+            .clip(androidx.compose.foundation.shape.RoundedCornerShape(StageRadii.Menu))
+            .padding(start = MENU_SIDE_PADDING.mpx, end = MENU_SIDE_PADDING.mpx, top = 22.mpx, bottom = 0.mpx),
     ) {
         // Items reach past the side padding to the card's edges, their text on the heading's line.
         androidx.compose.runtime.CompositionLocalProvider(LocalSheetEditorInset provides MENU_SIDE_PADDING.mpx) {
@@ -716,6 +718,8 @@ fun StageMenu(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
 @Composable
 fun sheetRowInset(own: androidx.compose.ui.unit.Dp): androidx.compose.ui.unit.Dp =
     if (LocalSheetEditorInset.current > 0.mpx || LocalEdgeToEdgeRows.current) SHEET_TEXT_INSET.mpx else own
+
+private const val GROUP_LABEL_SIZE = 19
 
 /** A menu card's side padding; its heading and items' text start [SHEET_TEXT_INSET] in from the card's edge. */
 private const val MENU_SIDE_PADDING = 16
@@ -750,10 +754,11 @@ fun StageMenuHeader(title: String, subtitle: String?, leading: (@Composable () -
 @Composable
 fun StageGroupLabel(text: String, sheet: Boolean = false) {
     // TV-box look: a hairline above each group of a menu, so its parts read apart.
+    // Read like the settings' section headings ("Тема и цвета"): sentence case, a readable size, not tiny capitals.
     Text(
-        text,
-        style = if (sheet) stageText(13, 800, 0.12.em) else stageText(12.5f, 800, 0.13.em),
-        color = StageColors.Dim,
+        text.lowercase().replaceFirstChar { it.titlecase() },
+        style = stageText(GROUP_LABEL_SIZE, 700),
+        color = StageColors.Muted,
         maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = if (sheet) {
             // On the rows' text line when they reach the edges ([sheetBleed]).

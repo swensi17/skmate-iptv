@@ -327,7 +327,7 @@
     <!-- Translators: Quick toggle label for the auto-play next episode setting. -->
     <string name="settings_quick_autoplay">Auto-play</string>
     <!-- Translators: Quick action label to check for app updates. -->
-    <string name="settings_quick_check_update">Check for update</string>
+    <string name="settings_quick_check_update">Check for updates at start</string>
     <!-- Translators: Row-menu action that adds the chosen setting to the Quick group. -->
     <string name="settings_row_menu_pin">Pin to Quick</string>
     <!-- Translators: Row-menu action that takes the chosen setting back out of the Quick group. -->
@@ -616,7 +616,7 @@
     <!-- Translators: Section header for accent color presets. -->
     <string name="settings_presets">Presets</string>
     <!-- Translators: Text-field label for entering a hex color code. -->
-    <string name="settings_hex_code">Hex code</string>
+    <string name="settings_hex_code">Colour code</string>
     <!-- Translators: Button to apply the selected accent color. -->
     <string name="settings_apply">Apply</string>
     <!-- Translators: Error when the hex code is invalid. '52DBC8' is an example. -->
@@ -687,7 +687,7 @@
     <!-- Translators: Settings sheet summary line under the "Profile" group heading. -->
     <string name="settings_group_summary_profile">Profiles and who can watch what</string>
     <!-- Translators: Settings sheet summary line under the "Sources &amp; guide" group heading. -->
-    <string name="settings_group_summary_sources">Playlists, guide data and their clocks</string>
+    <string name="settings_group_summary_sources">Playlists and guide sources</string>
     <!-- Translators: Settings sheet summary line under the "Appearance" group heading. -->
     <string name="settings_group_summary_appearance">Theme, accent, glass, motion and text size</string>
     <!-- Translators: Settings sheet summary line under the "Layout" group heading. -->
@@ -2292,25 +2292,25 @@
     <!-- Translators: More › Settings, card under "Profile": what the group holds. -->
     <string name="settings_card_profile">Viewers, kids mode, PIN locks</string>
     <!-- Translators: More › Settings, card under "Sources & guide": what the group holds. -->
-    <string name="settings_card_sources">Playlists, EPG, reminders, catch-up</string>
+    <string name="settings_card_sources">Playlists and guide sources</string>
     <!-- Translators: More › Settings, card under "Appearance": what the group holds. -->
-    <string name="settings_card_appearance">Theme, accent, glass, text</string>
+    <string name="settings_card_appearance">Theme, accent, text, logos, animation</string>
     <!-- Translators: More › Settings, card under "Layout": what the group holds. -->
-    <string name="settings_card_layout">Navigation, panels, Home, menus</string>
+    <string name="settings_card_layout">Navigation, lists, preview, weather</string>
     <!-- Translators: More › Settings, card under "Content & metadata": what the group holds. -->
-    <string name="settings_card_content">Categories, TMDB, subtitles</string>
+    <string name="settings_card_content">Categories, TMDB, sports</string>
     <!-- Translators: More › Settings, card under "Player": what the group holds. -->
-    <string name="settings_card_player">Which player, streaming</string>
+    <string name="settings_card_player">Player, decoder, controls, mini player</string>
     <!-- Translators: More › Settings, card under "Picture": what the group holds. -->
-    <string name="settings_card_picture">Decoder, HDR, zoom, frame rate</string>
+    <string name="settings_card_picture">Zoom and frame rate</string>
     <!-- Translators: More › Settings, card under "Sound & subtitles": what the group holds. -->
     <string name="settings_card_sound">Volume, surround, languages</string>
     <!-- Translators: More › Settings, card under "Live TV": what the group holds. -->
-    <string name="settings_card_live">Preview, rewind, latency, start-up</string>
+    <string name="settings_card_live">Buffer, delay, connection tries</string>
     <!-- Translators: More › Settings, card under "Watching & recording": what the group holds. -->
-    <string name="settings_card_watching">Skip, resume, multiview, recording</string>
+    <string name="settings_card_watching">Multiview and recording</string>
     <!-- Translators: More › Settings, card under "App": what the group holds. -->
-    <string name="settings_card_app">Language, updates, network, diagnostics</string>
+    <string name="settings_card_app">Language, startup, updates, network, diagnostics</string>
     <!-- Translators: More › Local sync: line under the title. -->
     <string name="more_sync_description">Share your data with your other device over Wi-Fi. Nothing leaves your home network.</string>
     <!-- Translators: More › Local sync: line on the Sync mode tile. -->
@@ -2821,7 +2821,7 @@
     <!-- Translators: Name under the last swatch in the Accent color popup: the user's own color. -->
     <string name="settings_accent_yours">Yours</string>
     <!-- Translators: Hint under the color picker in the Accent color popup. The arrows are the remote's keys. -->
-    <string name="settings_accent_picker_hint">OK on the field or the hue bar, then the arrows move it; OK or Back to finish.</string>
+    <string name="settings_accent_picker_hint">Press OK on the colour field or the hue bar and change the colour with the arrows. To finish, press OK again or Back.</string>
     <!-- Translators: Value on the OpenSubtitles settings row when no account is signed in. -->
     <string name="settings_signed_out">Signed out</string>
     <!-- Translators: Value on the EPG Sources settings row: how many guide feeds are added, e.g. “2 feeds”. -->
@@ -3449,4 +3449,28 @@
     <string name="help_d37">Sync moves data between two TVs on the same Wi-Fi, with no files or USB sticks.</string>
     <string name="settings_info_hide">Info display time</string>
     <string name="settings_info_hide_description">How many seconds the channel info stays on screen after OK or a channel change</string>
+    <string name="settings_list_logo_size">Channel logo size</string>
+    <string name="settings_list_logo_size_description">Logos in the channel list and in the player\'s panel</string>
+    <string name="settings_color_coral">Coral</string>
+    <string name="settings_color_peach">Peach</string>
+    <string name="settings_color_honey">Honey</string>
+    <string name="settings_color_lime">Lime</string>
+    <string name="settings_color_sea">Sea</string>
+    <string name="settings_color_sky">Sky</string>
+    <string name="settings_color_cornflower">Cornflower</string>
+    <string name="settings_color_lavender">Lavender</string>
+    <string name="settings_color_pink">Pink</string>
+    <string name="settings_color_lilac">Lilac</string>
+    <string name="settings_color_mint">Mint</string>
+    <string name="settings_color_azure">Azure</string>
+    <string name="settings_color_blush">Blush</string>
+    <string name="settings_color_cream">Cream</string>
+    <string name="settings_color_grey">Grey</string>
+    <string name="settings_group_guide">TV guide</string>
+    <string name="settings_group_summary_guide">Time shift, archive, reminders and how the guide looks</string>
+    <string name="settings_card_guide">Time, archive, reminders, look</string>
+    <string name="settings_part_animation">Animation</string>
+    <string name="settings_part_updates">Updates</string>
+    <string name="settings_part_live_list">Channels in the list</string>
+    <string name="settings_part_guide_look">How the guide looks</string>
 </resources>

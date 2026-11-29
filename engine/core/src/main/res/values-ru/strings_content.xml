@@ -399,4 +399,5 @@
     <string name="content_epg_match_linked">Привязан</string>
     <string name="content_guide_days">Дни</string>
     <string name="content_hint_archive_days">▶ Программа и архив по дням</string>
+    <string name="content_ratings_label">Оценки:</string>
 </resources>

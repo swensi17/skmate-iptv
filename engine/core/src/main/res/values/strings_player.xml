@@ -39,6 +39,7 @@
     <string name="player_live_offset">\u2212<xliff:g id="offset">%1$s</xliff:g></string>
     <!-- Translators: Button on the player controls that jumps from the rewound archive back to the live broadcast. Keep this very short (14 characters maximum) \u2014 it sits on a small pill on the remote-driven player bar. -->
     <string name="player_go_live">Go live</string>
+    <string name="player_from_start">From start</string>
     <!-- Translators: Popup title when the user returns to a live channel whose saved copy (timeshift) was kept while they were away. Buttons: common_resume and player_go_live. -->
     <string name="player_timeshift_resume_title">Continue where you left off?</string>
     <!-- Translators: Message of player_timeshift_resume_title. -->

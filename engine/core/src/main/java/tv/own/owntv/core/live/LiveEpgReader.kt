@@ -40,6 +40,7 @@ private const val NEXT_PROGRAMME_GAP_CAP_MS = 3L * 60 * 60 * 1000
  * nothing, short enough that a programme changing over is noticed.
  */
 private const val CACHE_TTL_MS = 5 * 60_000L
+private const val NO_GUIDE_TTL_MS = 60_000L
 
 /** How many entries the provider's short-EPG endpoint is asked for. Its own practical maximum. */
 private const val SHORT_EPG_LIMIT = 8
@@ -73,6 +74,7 @@ class LiveEpgReader(
      *  changes), so it cannot be a plain HashMap — concurrent structural modification of one is
      *  undefined, up to a corrupt table or an infinite loop inside `get`. */
     private val cache = java.util.concurrent.ConcurrentHashMap<Long, CachedEpg>()
+    private val noGuide = java.util.concurrent.ConcurrentHashMap<Long, Long>()
 
     private data class CachedRows(val at: Long, val rows: List<EpgProgrammeEntity>)
 
@@ -81,12 +83,13 @@ class LiveEpgReader(
 
     /** Drop every cached now/next — the global guide offset moved, so all of them are stale. */
     fun clearCache() {
-        cache.clear()
+        cache.clear(); noGuide.clear()
     }
 
     /** Drop one channel's cached now/next (its EPG match or per-channel shift changed). */
     fun invalidate(channelId: Long) {
         cache.remove(channelId)
+        noGuide.remove(channelId)
     }
 
     /** Now/next for [ch], cached ~5 min. Prefers a manual EPG match / stored bulk guide, then falls
@@ -95,6 +98,8 @@ class LiveEpgReader(
         withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
             cache[ch.id]?.takeIf { now - it.at < CACHE_TTL_MS }?.let { return@withContext it.data }
+            // A channel with no guide anywhere: not asked again on every focus for a minute.
+            noGuide[ch.id]?.takeIf { now - it < NO_GUIDE_TTL_MS }?.let { return@withContext null }
 
             // 1) Bulk guide via the effective EPG id (manual match overrides the channel's own id).
             val epgKey = (cust.epgMatchResolver.epgIdFor(ch) ?: ch.epgChannelId)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
@@ -107,7 +112,7 @@ class LiveEpgReader(
                 // the same title in Next AND at the head of Later, and Now came from whichever feed's
                 // block started last. Now is read from the same resolved rows, so it is the
                 // higher-priority feed's programme too.
-                val rows = epgSourceStore.priority().resolve(epgDao.upcoming(epgKey, at, UPCOMING_LIMIT).first())
+                val rows = epgSourceStore.priority().resolve(epgDao.upcomingOnce(epgKey, at, UPCOMING_LIMIT))
                 val nowProg = rows.onAirAt(at)
                 val future = rows.filter { it.startMs > (nowProg?.startMs ?: 0) }
                 val nextProg = future.firstOrNull()
@@ -124,7 +129,7 @@ class LiveEpgReader(
             }
 
             // 2) Provider short-EPG API fallback (Xtream get_short_epg / Stalker get_short_epg).
-            val entries = providerEntries(ch, shift) ?: return@withContext null
+            val entries = providerEntries(ch, shift) ?: run { noGuide[ch.id] = now; return@withContext null }
             // A gap in the provider's own guide data around "now" (nothing covers this instant) must leave
             // current null — picking the next entry that simply hasn't ended yet would mislabel an upcoming
             // programme as live. "Next"/"Later" are computed independently below, so a genuine
@@ -355,7 +360,7 @@ class LiveEpgReader(
         // instant and move what comes back, or the card would disagree with the archive it describes.
         val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
         val at = EpgShift.toStored(atMs, shift)
-        val rows = epgSourceStore.priority().resolve(epgDao.upcoming(epgKey, at, UPCOMING_LIMIT).first())
+        val rows = epgSourceStore.priority().resolve(epgDao.upcomingOnce(epgKey, at, UPCOMING_LIMIT))
         val playing = rows.onAirAt(at)
         val then = rows.firstOrNull { it.startMs > (playing?.startMs ?: 0) }
         if (playing == null && then == null) return@withContext null

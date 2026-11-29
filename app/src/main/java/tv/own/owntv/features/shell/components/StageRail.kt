@@ -80,10 +80,13 @@ import java.text.NumberFormat
 enum class RailState {
     /** A 7 px accent glow at the screen edge; the items stay focusable so ◀ can still reach them. */
     HIDDEN,
+
     /** The 84 px icon capsule: Floating at rest, or Size = Compact. */
     CAPSULE,
+
     /** The chosen Size over a scrim: the floating rail while it holds focus. */
     OPEN,
+
     /** The chosen Size without the scrim: Navigation = Docked. */
     PINNED,
 }
@@ -109,6 +112,7 @@ private val NavSize.openWidth get() = when (this) {
 }
 
 /** The space a docked rail takes from the content, from the screen edge: 28 + 84 capsule, 24 + width with names. */
+
 /** How far the TV-box menu pushes the screen to the right while it is open. */
 @Suppress("UNUSED_PARAMETER")
 fun tvBoxMenuWidth(size: NavSize) = 84.mpx
@@ -552,8 +556,16 @@ internal val TvBoxHiddenSections = setOf(MainSection.HOME, MainSection.MOVIES, M
  */
 object TvBoxPanels {
     var besideOpen by androidx.compose.runtime.mutableStateOf(false)
+
+    /** The player's channel panel in three columns (a setting); off, it is laid out as the channels screen. */
+    var threeColumns by androidx.compose.runtime.mutableStateOf(false)
+
+    /** Settings › Player: the channel logos in both lists, as a share of their usual size. */
+    var logoScale by androidx.compose.runtime.mutableFloatStateOf(1f)
+
     /** Bumped by OK on the menu's open screen: the panel beside the menu closes, focus goes to the list. */
     var closeBeside by androidx.compose.runtime.mutableIntStateOf(0)
+
     /** Where the channels screen's preview is, in root pixels: full screen grows out of it and back into it. */
     var previewRect by androidx.compose.runtime.mutableStateOf<androidx.compose.ui.geometry.Rect?>(null)
 
