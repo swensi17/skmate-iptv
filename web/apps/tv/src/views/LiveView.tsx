@@ -97,6 +97,8 @@ export interface LiveEntry {
  * top of "All channels". A profile switch reloads the page, which starts this afresh.
  */
 const memory: { group: string; query: string; channel: string | null } = { group: ALL, query: "", channel: null };
+/** The channel in the mini window while the preview does not follow the cursor (Android's weak-device way): the one the viewer opened with OK. */
+let pinnedId: string | null = null;
 
 /*
  * settings functions (Android): Просмотр и списки › remember the last category / the last channel of Live TV across
@@ -317,11 +319,22 @@ export function LiveView(p: Props) {
     memory.channel = p.channels.find((c) => rowKey(c) === key)?.id ?? null;
   }
   const back = memory.channel !== null ? shown.findIndex((c) => c.id === memory.channel) : -1;
-  const [preview, setPreview] = useState<Channel | null>(() => (back >= 0 ? shown[back] : shown[0]) ?? null);
-  useEffect(() => { if (dwelled) setPreview(dwelled); }, [dwelled]);
-  useEffect(() => { setAway(!!preview && !!focusedRef.current && focusedRef.current.id !== preview.id); }, [preview?.id]);
+  // Preview off (the default, as on Android's weak devices): the mini window keeps its channel while the cursor walks; OK on another
+  // channel puts that one in the window, OK on the one in the window opens it full screen.
+  const manual = !p.settings.preview;
+  const [preview, setPreview] = useState<Channel | null>(() => (manual ? shown.find((c) => c.id === pinnedId) ?? null : back >= 0 ? shown[back] : shown[0]) ?? null);
+  useEffect(() => { if (dwelled && !manual) setPreview(dwelled); }, [dwelled]);
+  useEffect(() => { setAway(!manual && !!preview && !!focusedRef.current && focusedRef.current.id !== preview.id); }, [preview?.id]);
   // A playlist that arrives after the screen opened: the preview starts on the remembered (or the first) channel.
-  useEffect(() => { if (!preview && shown.length > 0) setPreview((back >= 0 ? shown[back] : shown[0]) ?? null); }, [shown.length > 0]);
+  useEffect(() => { if (!preview && shown.length > 0) setPreview((manual ? shown.find((c) => c.id === pinnedId) ?? null : back >= 0 ? shown[back] : shown[0]) ?? null); }, [shown.length > 0]);
+  /** OK on a channel row. */
+  const okChannel = (ch: Channel, leaveGuide: boolean) => {
+    clearTimeout(timer.current);
+    if (manual && preview?.id !== ch.id) { pinnedId = ch.id; setPreview(ch); setAway(false); return; }
+    if (manual) pinnedId = ch.id;
+    if (leaveGuide) setGuideCh(null);
+    p.onOpen(ch, shown);
+  };
   useEffect(() => {
     if (catsRef.current) return; // the list follows the category the cursor is on (2.6.9): the cursor stays there
     const id = back >= 0 ? memory.channel : shown[0]?.id;
@@ -419,9 +432,9 @@ export function LiveView(p: Props) {
     // The middle column always shows the programme of the channel the cursor rests on (#760).
     // Compact: the column opens only on a tap (see onSchedule), it does not follow the finger's focus.
     if (!compact && (cols || guideCh)) { clearTimeout(guideFollow.current); guideFollow.current = setTimeout(() => setGuideCh(c), 150); }
-    setAway(!!preview && c.id !== preview.id);
+    setAway(!manual && !!preview && c.id !== preview.id);
     clearTimeout(timer.current);
-    timer.current = setTimeout(() => setDwelled(c), DWELL_MS);
+    if (!manual) timer.current = setTimeout(() => setDwelled(c), DWELL_MS);
   };
 
   // 2.6.9 (#651): the list beside follows the category the cursor rests on, after a short pause (not on every step),
@@ -582,7 +595,7 @@ export function LiveView(p: Props) {
     if (box && el) box.scrollLeft = Math.max(0, el.offsetLeft - (box.clientWidth - el.offsetWidth) / 2);
   }, [compact, group, groupItems.length]);
   const chooseChip = (key: string) => { if (key !== group) { memory.channel = null; setGroup(key); } };
-  const playing = p.settings.preview && !p.paused ? preview?.id ?? null : null;
+  const playing = (p.settings.preview || manual) && !p.paused ? preview?.id ?? null : null;
   const empty = shown.length === 0;
   const emptyText = settled.trim() !== "" ? t("homeNoChannelsFound", { q: settled.trim() }) : p.channels.length === 0 ? t("homeNoPlaylist") : t("homeNoChannelsHere");
 
@@ -630,7 +643,7 @@ export function LiveView(p: Props) {
                     {row.map((c, k) => (
                       <ChannelRow key={c.id} variant="tile" channel={c} index={r * TILES_PER_ROW + k} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                         previewing={playing === c.id} watched={watchedIds.has(c.id)}
-                        onOpen={(ch) => { clearTimeout(timer.current); p.onOpen(ch, shown); }} onFav={p.onFav} onFocus={onFocusChannel} />
+                        onOpen={(ch) => okChannel(ch, false)} onFav={p.onFav} onFocus={onFocusChannel} />
                     ))}
                   </div>
                 )}
@@ -642,7 +655,7 @@ export function LiveView(p: Props) {
                 renderRow={(c, i) => (
                   <ChannelRow variant="live" channel={c} index={i} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                     previewing={sidePane && playing === c.id} opened={shape && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
-                    onOpen={(ch) => { clearTimeout(timer.current); if (!cols) setGuideCh(null); p.onOpen(ch, shown); }} onFav={p.onFav} onFocus={onFocusChannel}
+                    onOpen={(ch) => okChannel(ch, !cols)} onFav={p.onFav} onFocus={onFocusChannel}
                     onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />
                 )}
               />
@@ -664,7 +677,7 @@ export function LiveView(p: Props) {
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
         {sidePane ? (
-          <PreviewPane channel={p.paused ? null : preview} away={away} settings={p.settings}
+          <PreviewPane channel={p.paused ? null : preview} away={away} pinned={manual} settings={p.settings}
             number={preview ? numbers.get(preview.id) : undefined}
             onBack={cardLeave}
             onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null}

@@ -39,6 +39,8 @@ const SCHEDULE_MAX = 14;
  */
 export function PreviewPane(p: {
   channel: Channel | null; away: boolean; settings: Settings;
+  /** The preview does not follow the cursor: this channel's picture plays in the window all the same (the viewer opened it). */
+  pinned?: boolean;
   /** The channel's number as the list shows it. */
   number?: number;
   /** ◀ from the schedule: back to the channel's row. */
@@ -118,7 +120,7 @@ export function PreviewPane(p: {
         {channel ? (
           <>
             <span class="hp-logo"><ChannelLogo channel={channel} tile /></span>
-            {live && settings.preview ? <PreviewVideo key={live.url} channel={live} settings={settings} stage /> : null}
+            {live && (settings.preview || p.pinned) ? <PreviewVideo key={live.url} channel={live} settings={settings} stage /> : null}
             <div class="hp-shade" />
             <div class="hp-facts"><span class="hp-fact">{t("homeLive")}</span></div>
             <div class="hp-chan">

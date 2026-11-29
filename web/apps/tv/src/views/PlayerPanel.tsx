@@ -169,8 +169,10 @@ export function PlayerPanel(p: {
   const closeGuide = () => { const c = guideCh; setGuideCh(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
   const start = Math.max(0, list.findIndex((c) => c.id === p.playing.id));
   const listActive = !catsOpen && !menuOpen;
-  // Armed whatever the list-preview setting says (Android: armed = active, focused, not the playing channel, onPreview given): resting on a channel always counts 3, 2, 1.
-  const dwell = useDwell(focused?.id ?? null, !history && listActive && !!focused && focused.id !== p.playing.id,
+  const choose = (c: Channel) => { if (!p.preview && c.id !== p.playing.id) p.onPreview(c, list); else p.onPick(c, list); };
+  // With the preview off (the default) the picture stays on its channel however long the cursor rests: no countdown. OK on another
+  // channel puts it in the picture (the panel stays), OK on the channel in the picture closes the panel.
+  const dwell = useDwell(focused?.id ?? null, !history && p.preview && listActive && !!focused && focused.id !== p.playing.id,
     CHANNEL_QUIET_MS, () => { if (focused) p.onPreview(focused, list); });
 
   // ---- Under the picture (2.5.3): the focused channel once it rests (120 ms the name, 250 ms its day), the poster
@@ -349,12 +351,12 @@ export function PlayerPanel(p: {
       okHold.current = null;
       clearTimeout(h.timer);
       e.stopPropagation(); e.preventDefault();
-      if (!h.held && focused) p.onPick(focused, list);
+      if (!h.held && focused) choose(focused);
     };
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("keyup", onKeyUp, true);
     return () => { document.removeEventListener("keydown", onKey, true); document.removeEventListener("keyup", onKeyUp, true); };
-  }, [menuOpen, catsOpen, history, catKey, list, focused, p.playing.id, head, cols]);
+  }, [menuOpen, catsOpen, history, catKey, list, focused, p.playing.id, p.preview, head, cols]);
 
   const rail = (go: Go | "home" | "settings") => {
     if (go === "home") { setMenuOpen(false); p.onDismiss(); return; } // Home is the picture itself
@@ -407,7 +409,7 @@ export function PlayerPanel(p: {
                     const playing = c.id === p.playing.id;
                     const counting = !playing && dwell.n > 0 && focused?.id === c.id;
                     return (
-                      <button class={`st-row tp-row${playing ? " playing" : ""}${head?.id === c.id ? " opened" : ""}${i === 0 ? " st-row-first" : ""}`} data-focus={`pc-${c.id}`} onFocus={() => { setFocused(c); setUAt(null); }} onClick={() => p.onPick(c, list)}>
+                      <button class={`st-row tp-row${playing ? " playing" : ""}${head?.id === c.id ? " opened" : ""}${i === 0 ? " st-row-first" : ""}`} data-focus={`pc-${c.id}`} onFocus={() => { setFocused(c); setUAt(null); }} onClick={() => choose(c)}>
                         {ui.logos ? <span class="tp-row-logo"><ChannelLogo channel={c} /></span> : null}
                         <span class="tp-row-text">
                           <span class="tp-row-name">{ui.numbers ? <span class="n">{i + 1}</span> : null}<Marquee class="t" text={c.name} on={focused?.id === c.id && !colActive && guideCh === null} />{(c.catchupDays ?? 0) > 0 ? <span class="tp-row-arch"><Icon name="rewind" size={18} /></span> : null}</span>
