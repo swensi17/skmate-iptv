@@ -1,7 +1,7 @@
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { focusFirst, Stepper, Toggle } from "@skmate/ui";
+import { focusFirst, haptic, setHaptics, Stepper, Toggle } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
 import { SearchIndex, type Channel } from "@skmate/core";
@@ -439,6 +439,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "app_startup", icon: "POWER", title: t("sa_settings_app_startup"),
     line: s.startup === "channel" && s.startupChannelName ? s.startupChannelName : t(STARTUPS.find((x) => x.v === s.startup)?.k ?? "sa_settings_startup_home"),
     editor: () => <StartupEditor s={s} set={set} channels={c.channels} close={close} /> });
+  // A phone only (a TV, a remote and a mouse never vibrate): the light buzz under the finger (packages/ui haptics).
+  const touchHere = typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
+  add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), line: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
+    ok: () => { setHaptics(!s.haptics); if (!s.haptics) haptic("select"); set({ haptics: !s.haptics }); } });
   add({ key: "check_updates", icon: "REFRESH", title: t("sa_settings_check_updates"), line: t("sa_settings_check_now"), ok: c.openUpdate });
   add({ key: "update_startup", icon: "REFRESH", title: t("sa_settings_update_startup"), line: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
   add({ key: "update_auto", icon: "REFRESH", title: t("sa_settings_update_auto"), line: t("sa_settings_update_auto_desc"), end: sw(s.autoUpdate), ok: () => set({ autoUpdate: !s.autoUpdate }) });
@@ -612,7 +616,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     // screens 2.5.4 (Android a8ce6c4 RecordingSettingsRows): a TV browser cannot record a stream, so each opens the page
     // that says it is only in the Android TV app.
     { h: "sa_recording_settings_group" }, "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll"],
-  app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup",
+  app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics",
     { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window",
     { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS", "tab_TG_REMOTE",
     { h: "sa_settings_part_diagnostics" }, "vp_logging"],

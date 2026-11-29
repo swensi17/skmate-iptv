@@ -9,7 +9,7 @@ import {
 import type { Programme } from "@skmate/epg";
 import { useLogoTint } from "./logoTint";
 import { fetchRenditions, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, type ZoomMode } from "@skmate/player";
-import { focusFirst, Icon, isBack, Presence, type IconName } from "@skmate/ui";
+import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { detectPlatform, remoteKey, type RemoteKey } from "../platform";
 import { liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
@@ -344,7 +344,7 @@ export function PlayerView(p: Props) {
     if (!canScrub || !cur) return;
     e.stopPropagation();
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* old engines */ }
-    setDrag(fracOf(e)); wake(true);
+    setDrag(fracOf(e)); haptic("tap"); wake(true);
   };
   const barMove = (e: PointerEvent) => { if (dragRef.current !== null) { e.stopPropagation(); setDrag(fracOf(e)); wake(true); } };
   const barUp = (e: PointerEvent, cur: Programme | null | undefined) => {
@@ -353,6 +353,7 @@ export function PlayerView(p: Props) {
     const f = fracOf(e);
     setDrag(null);
     applyScrub(Math.min(Date.now(), cur.start + f * (cur.stop - cur.start)));
+    haptic("select");
     wake(true);
   };
   const applyScrub = (target: number) => {

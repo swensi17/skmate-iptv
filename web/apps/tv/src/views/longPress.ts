@@ -3,6 +3,8 @@
  * `contextmenu` on a long press is not relied on: this timer works the same everywhere. One finger at a time, so the
  * state is the module's, not a component's.
  */
+import { haptic } from "@skmate/ui";
+
 const HOLD_MS = 550;
 const SLOP = 10;
 
@@ -23,7 +25,7 @@ export function holdProps(onHold: () => void): {
       const t = e.touches[0];
       if (!t || e.touches.length > 1) return;
       startX = t.clientX; startY = t.clientY; firedAt = 0;
-      timer = setTimeout(() => { timer = undefined; firedAt = Date.now(); onHold(); }, HOLD_MS);
+      timer = setTimeout(() => { timer = undefined; firedAt = Date.now(); haptic("press"); onHold(); }, HOLD_MS);
     },
     onTouchMove: (e) => {
       const t = e.touches[0];

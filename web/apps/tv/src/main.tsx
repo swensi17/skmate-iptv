@@ -6,7 +6,7 @@ import "@skmate/ui/src/tokens.css";
 import "@skmate/ui/src/ui.css";
 import "./app.css";
 import { App } from "./App";
-import { fitStage, installLayout, installLegacySupport, installPointer } from "@skmate/ui";
+import { fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
 import { detectPlatform, registerRemoteKeys } from "./platform";
 import { installAndroidBack } from "./platform/android";
 import { installVideoPlane } from "./platform/videoPlane";
@@ -24,6 +24,9 @@ installLayout(); // data-layout / data-input on <html>; before fitStage, which s
 fitStage();
 installAndroidBack();
 installPointer();
+// Phone: a light buzz under the finger on taps (Android vibrate, the iPhone switch tick); Settings › vibration turns it off.
+setHaptics(load().haptics !== false);
+installHaptics();
 installVideoPlane();
 installDiag();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.

@@ -795,6 +795,8 @@ export const cs: Record<keyof typeof en, string> = {
   cmHiddenNone: "No hidden channels",
   cmShowAgain: "Show channel",
   homeToTop: "Back to top",
+  sa_settings_haptics: "Vibration",
+  sa_settings_haptics_desc: "A light buzz of the phone on taps",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",
