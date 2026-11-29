@@ -593,3 +593,28 @@
 :root[data-layout="compact"] .tb-time.touchable::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: -14px; }
 :root[data-layout="compact"] .tb-time.dragging .tb-track { top: 8px; height: 8px; border-radius: 4px; }
 :root[data-layout="compact"] .tb-time.dragging .tb-dot { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+/* Phone: the stream facts as a line above the logo and the title, starting where the logo starts. */
+:root[data-layout="compact"] .tb-side { order: -1; margin: 0 0 10px; }
+/* Phone: the waiting wheel, the pause mark, the reconnect line, the record badge and every error in phone sizes,
+   kept inside the screen however narrow it is. */
+:root[data-layout="compact"] .pv-loading .spinner, :root[data-layout="compact"] .pv-loading.classic .spinner { left: -24px; top: -24px; width: 48px; height: 48px; }
+:root[data-layout="compact"] .pv-reconnect { left: calc(16px - 50vw); width: calc(100vw - 32px); top: 40px; font-size: 14px; line-height: 1.35; }
+:root[data-layout="compact"] .pv-paused { width: 88px; height: 88px; margin: -44px 0 0 -44px; }
+:root[data-layout="compact"] .pv-paused svg { width: 40px; height: 40px; }
+:root[data-layout="compact"] .pv-rec { top: calc(70px + var(--safe-top, 0px)); right: 16px; padding: 4px 10px; border-radius: 8px; font-size: 12px; }
+:root[data-layout="compact"] .pv-rec span { width: 8px; height: 8px; margin-right: 6px; }
+:root[data-layout="compact"] .pv-error-col { width: auto; max-width: calc(100% - 48px); }
+:root[data-layout="compact"] .pv-error-art { width: 120px; height: 120px; }
+:root[data-layout="compact"] .pv-error-title { margin-top: 20px; font-size: 20px; }
+:root[data-layout="compact"] .pv-error-text, :root[data-layout="compact"] .pv-error-reason { margin-top: 8px; font-size: 14px; }
+:root[data-layout="compact"] .pv-error-btn { margin-top: 20px; padding: 12px 28px; border-radius: 22px; font-size: 15px; }
+:root[data-layout="compact"] .pv-error.quiet .pv-error-art { width: 96px; height: 96px; }
+:root[data-layout="compact"] .pv-error-quiet-title { font-size: 17px; }
+/* Phone: the panel's title with a close cross on its right; rows as low as the channels screen's. */
+.tp-close { display: none; }
+:root[data-layout="compact"] .tp-title { display: flex; align-items: center; height: 44px; }
+:root[data-layout="compact"] .tp-close { display: flex; align-items: center; justify-content: center; flex: none; width: 40px; height: 40px; margin-left: auto;
+  padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .12); color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+:root[data-layout="compact"] .tp-close:active { background: rgba(255, 255, 255, .25); }
+:root[data-layout="compact"] .tp-rows { margin-top: 8px; }
+:root[data-layout="compact"] .tp-row { height: 100%; }

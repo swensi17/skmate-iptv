@@ -40,6 +40,10 @@ const MENU_W = 84;
 /** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 24 below). */
 const ROW = 92;
 const LIST_H = Math.floor((972 - 36 - 31 - 14 - 24) / ROW) * ROW;
+/** A phone (layout "compact"): lower rows as on the channels screen, the list as tall as the screen allows. */
+const ROW_PHONE = 68;
+const phone = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
+const phoneListH = (): number => Math.max(ROW_PHONE * 3, Math.floor((window.innerHeight - 72) / ROW_PHONE) * ROW_PHONE);
 const CAT_ROW = 56;
 const CATS_H = Math.floor((972 - 30 - 50) / CAT_ROW) * CAT_ROW;
 /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
@@ -418,11 +422,11 @@ export function PlayerPanel(p: {
           <div class="tp-hole" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }} />
           {p.loading ? <div class="tp-spin" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }}><div class="spinner"><Ticks /></div></div> : null}
           <div class={`tp-list tp-shift${catsOpen ? " narrow" : ""}`} style={{ transform: `translateX(${inset}px)` }}>
-            <div class="tp-title">{title}</div>
+            <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={p.onDismiss}><Icon name="close" size={22} /></button> : null}</div>
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
-                  key={`${p.kind}|${catKey}|${listActive}`} items={list} rowHeight={ROW} height={LIST_H} paging={false} autofocus={listActive}
+                  key={`${p.kind}|${catKey}|${listActive}`} items={list} rowHeight={phone() ? ROW_PHONE : ROW} height={phone() ? phoneListH() : LIST_H} paging={false} autofocus={listActive}
                   initialIndex={Math.max(0, focused ? list.findIndex((c) => c.id === focused.id) : start)}
                   idOf={(c) => `pc-${c.id}`}
                   renderRow={(c, i) => {
