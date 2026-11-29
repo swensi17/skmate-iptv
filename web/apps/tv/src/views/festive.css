@@ -1,14 +1,20 @@
 /* The New Year look (Festive.tsx): over the channels screen, never in the way of a click or a key. */
 .festive { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 3; pointer-events: none; overflow: hidden; }
 
-/* The string of lights along the top edge: a thin wavy wire, bulbs that glow in turn (opacity only). */
-.festive-lights { position: absolute; left: 0; right: 0; top: 0; height: 40px; }
-.festive-wire { position: absolute; left: 0; top: 0; width: 100%; height: 22px; }
-.festive-wire path { fill: none; stroke: rgba(255, 255, 255, .28); stroke-width: .35; vector-effect: non-scaling-stroke; }
-.festive-bulb { position: absolute; width: 15px; height: 20px; margin-left: -7px; border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  animation: festive-glow 1.8s ease-in-out infinite alternate; }
-.festive-bulb::before { content: ""; position: absolute; left: 4px; top: -4px; width: 7px; height: 5px; border-radius: 1px; background: #8a8f96; }
-@keyframes festive-glow { from { opacity: .35; } to { opacity: 1; } }
+/* The string of lights along the top: the wire sags in arcs between hooks (a bottom border with round corners), a bulb
+   hangs from the lowest point of each arc, a glass highlight on it and a soft halo round it (a gradient, no blur);
+   bulb and halo glow in turn (opacity only). */
+.festive-lights { position: absolute; left: 0; right: 0; top: -6px; height: 52px; display: flex; }
+.festive-swag { position: relative; flex: 1 1 0%; height: 22px; border-bottom: 2px solid rgba(190, 198, 206, .5);
+  border-radius: 0 0 50% 50% / 0 0 100% 100%; box-sizing: border-box; }
+.festive-bulb { position: absolute; left: 50%; top: 100%; width: 13px; height: 18px; margin: -1px 0 0 -6.5px;
+  border-radius: 45% 45% 50% 50% / 40% 40% 60% 60%;
+  background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, .85) 0, rgba(255, 255, 255, 0) 32%), currentColor;
+  animation: festive-glow 2.2s ease-in-out infinite alternate; }
+.festive-bulb::before { content: ""; position: absolute; left: 3.5px; top: -4px; width: 6px; height: 5px; border-radius: 1.5px 1.5px 0 0; background: #9aa1a9; }
+.festive-bulb::after { content: ""; position: absolute; left: -12px; top: -8px; width: 37px; height: 37px; border-radius: 50%;
+  background: radial-gradient(circle, currentColor 0, rgba(0, 0, 0, 0) 68%); opacity: .45; }
+@keyframes festive-glow { from { opacity: .55; } to { opacity: 1; } }
 
 /* The snow: each flake falls the whole height (the outer box) and sways a little on its own (the dot inside), both
    moved by transform only. */
@@ -19,10 +25,12 @@
 @keyframes festive-sway { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
 
 :root[data-theme="light"] .festive-flake > b { background: #9fb4c8; }
-:root[data-theme="light"] .festive-wire path { stroke: rgba(0, 0, 0, .2); }
-:root[data-motion="off"] .festive-bulb { animation: none; opacity: .9; }
-:root[data-layout="compact"] .festive-lights { height: 20px; right: 46%; } /* over the title only: the date and clock stay clear */
-:root[data-layout="compact"] .festive-wire { height: 14px; }
-:root[data-layout="compact"] .festive-bulb { width: 8px; height: 11px; margin-left: -4px; }
-:root[data-layout="compact"] .festive-bulb::before { left: 2px; top: -3px; width: 4px; height: 3px; }
-:root[data-layout="compact"] .festive-bulb:nth-of-type(2n) { display: none; }
+:root[data-theme="light"] .festive-swag { border-bottom-color: rgba(0, 0, 0, .25); }
+:root[data-motion="off"] .festive-bulb { animation: none; }
+/* Phone: over the title only (the date and clock stay clear), fewer and smaller bulbs. */
+:root[data-layout="compact"] .festive-lights { right: 46%; top: -4px; height: 34px; }
+:root[data-layout="compact"] .festive-swag { height: 14px; border-bottom-width: 1.5px; }
+:root[data-layout="compact"] .festive-swag:nth-child(2n) { display: none; }
+:root[data-layout="compact"] .festive-bulb { width: 9px; height: 12px; margin-left: -4.5px; }
+:root[data-layout="compact"] .festive-bulb::before { left: 2.5px; top: -3px; width: 4px; height: 3.5px; }
+:root[data-layout="compact"] .festive-bulb::after { left: -8px; top: -6px; width: 25px; height: 25px; }

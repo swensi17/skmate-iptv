@@ -13,8 +13,8 @@ export function festiveSeason(d: Date = new Date()): boolean {
 }
 
 const FLAKES = 28;
-const BULBS = 26;
-const COLORS = ["#ff5a5f", "#ffd166", "#06d6a0", "#4cc9f0", "#f72585"];
+const SWAGS = 16;
+const COLORS = ["#ff4d5a", "#ffc93c", "#2ee59d", "#46b3ff", "#ff6bd6"];
 
 /** A small fixed pseudo-random sequence: the same flakes every time, no Math.random flicker between renders. */
 function seq(i: number, k: number): number {
@@ -25,15 +25,12 @@ function seq(i: number, k: number): number {
 export function Festive(p: { snow: boolean }) {
   return (
     <div class="festive" aria-hidden="true">
+      {/* The wire sags between hooks; a bulb hangs from the lowest point of each sag. */}
       <div class="festive-lights">
-        <svg class="festive-wire" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 2 Q 5 8 10 2 T 20 2 T 30 2 T 40 2 T 50 2 T 60 2 T 70 2 T 80 2 T 90 2 T 100 2" /></svg>
-        {Array.from({ length: BULBS }, (_, i) => (
-          <i key={i} class="festive-bulb" style={{
-            left: `${((i + 0.5) / BULBS) * 100}%`,
-            top: `${i % 2 === 0 ? 10 : 4}px`,
-            background: COLORS[i % COLORS.length],
-            animationDelay: `${-(i % 5) * 0.37}s`,
-          }} />
+        {Array.from({ length: SWAGS }, (_, i) => (
+          <span key={i} class="festive-swag">
+            <i class="festive-bulb" style={{ color: COLORS[i % COLORS.length], animationDelay: `${-(i % 4) * 0.45}s` }} />
+          </span>
         ))}
       </div>
       {p.snow ? (
