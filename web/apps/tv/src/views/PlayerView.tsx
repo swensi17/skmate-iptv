@@ -871,7 +871,6 @@ export function PlayerView(p: Props) {
             {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
             {chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>)}
             {/* With nothing to follow there is no next line: the tags sit level with the channel (2.5.9). */}
-            {!at.next && streamFacts ? <><span class="tb-grow" /><StreamFactsLine facts={streamFacts} /></> : null}
           </div>
           {about ? <div class="tb-about">{about}</div> : null}
           {/* What follows on the left; on its right, level with it, what the stream is (2.5.4 nextLine). */}
@@ -879,10 +878,11 @@ export function PlayerView(p: Props) {
             <div class="tb-line tb-next">
               {at.next ? <span>{t("tbRange", { a: clock(at.next.start), b: clock(at.next.stop) })}</span> : null}
               <span class="tb-next-title">{at.next ? at.next.title : ""}</span>
-              {streamFacts ? <StreamFactsLine facts={streamFacts} /> : null}
             </div>
           ) : null}
         </div>
+        {/* What the stream is, on the right, in the middle of the block (Android). */}
+        {streamFacts ? <div class="tb-side"><StreamFactsLine facts={streamFacts} /></div> : null}
       </div>
       <div class={`tb-time${step === "seek" ? " seeking" : ""}`} data-focus={step === "seek" ? "tp-bar" : undefined} tabIndex={step === "seek" ? -1 : undefined}>
         <div class="tb-track"><i style={{ width: `${(progress * 100).toFixed(2)}%` }} /></div>
