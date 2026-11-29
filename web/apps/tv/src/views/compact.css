@@ -162,3 +162,7 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .st-sheet .set-note-body { font-size: 13px; line-height: 18px; }
 .gc-list-view { display: flex; align-items: center; height: 36px; margin-left: auto; padding: 0 12px; border: 0; border-radius: 18px; background: var(--st-control-solid); color: var(--st-text); font: 600 14px var(--st-font); letter-spacing: 0; cursor: pointer; }
 .gc-list-view > svg { margin-right: 6px; }
+
+/* --- Typing a search on the channels screen: the field takes the whole line, the three buttons beside it step aside --- */
+:root[data-layout="compact"] .home .home-tools:has(.in-search input:focus, .in-search input:not(:placeholder-shown)) button.home-tool { display: none; }
+:root[data-layout="compact"] .home .home-tools:has(.in-search input:focus, .in-search input:not(:placeholder-shown)) .in-search { margin-right: 0; }

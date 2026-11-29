@@ -626,3 +626,8 @@
 :root[data-layout="compact"] .tb-play:active { background: rgba(255, 255, 255, .3); transform: scale(.94); }
 :root[data-layout="compact"] .tb-hud.out .tb-play { animation: st-fade-out 200ms linear both; }
 :root[data-layout="compact"] .player:has(.tb-play) .pv-paused { display: none; }
+/* Phone: the info's lines as marquees (ChannelRow Marquee): block boxes so a line cut with "…" can run sideways. */
+:root[data-layout="compact"] span.tb-title { display: block; }
+:root[data-layout="compact"] .tb-line .tb-ch { display: flex; align-items: center; }
+:root[data-layout="compact"] .tb-ch-name, :root[data-layout="compact"] span.tb-next-title { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+:root[data-layout="compact"] .tb-ch-name.mq-run, :root[data-layout="compact"] span.tb-title.mq-run, :root[data-layout="compact"] span.tb-next-title.mq-run { text-overflow: clip; }

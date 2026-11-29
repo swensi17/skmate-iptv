@@ -1,4 +1,4 @@
-import { Title } from "./ChannelRow";
+import { Marquee, Title } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -898,12 +898,13 @@ export function PlayerView(p: Props) {
           ? <div class="tb-art" key={art.posterUrl}><ProgrammePoster url={art.posterUrl} width={120} /></div>
           : <div class="tb-logo" key="logo"><ChannelLogo channel={channel} /></div>}
         <div class="tb-text">
-          <div class="tb-title">{cur ? cur.title : t("tbNoGuide")}</div>
+          {/* A line too long for the screen runs sideways while the info is up (the channel list's marquee), on a phone. */}
+          <Marquee class="tb-title" text={cur ? cur.title : t("tbNoGuide")} on={shown && compactLayout()} />
           <div class="tb-line">
             {cur ? <span>{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
             {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
             {cur ? <span>{t("tbMinutes", { n: Math.max(0, Math.floor((cur.stop - watching) / 60_000)) })}</span> : null}
-            <span class="tb-ch">{number ? <span class="tb-num">{number}</span> : null}{channel.name}</span>
+            <span class="tb-ch">{number ? <span class="tb-num">{number}</span> : null}{compactLayout() ? <Marquee class="tb-ch-name" text={channel.name} on={shown} /> : channel.name}</span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
             {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
             {chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>)}
@@ -914,7 +915,7 @@ export function PlayerView(p: Props) {
           {at.next ? (
             <div class="tb-line tb-next">
               {at.next ? <span>{t("tbRange", { a: clock(at.next.start), b: clock(at.next.stop) })}</span> : null}
-              <span class="tb-next-title">{at.next ? at.next.title : ""}</span>
+              {compactLayout() ? <Marquee class="tb-next-title" text={at.next ? at.next.title : ""} on={shown} /> : <span class="tb-next-title">{at.next ? at.next.title : ""}</span>}
             </div>
           ) : null}
         </div>
