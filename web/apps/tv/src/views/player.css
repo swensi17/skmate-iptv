@@ -618,3 +618,11 @@
 :root[data-layout="compact"] .tp-close:active { background: rgba(255, 255, 255, .25); }
 :root[data-layout="compact"] .tp-rows { margin-top: 8px; }
 :root[data-layout="compact"] .tp-row { height: 100%; }
+/* Phone: a round pause / play in the middle of the picture while the shutters are out; the paused mark gives way to it. */
+.tb-play { display: none; }
+:root[data-layout="compact"] .tb-play { position: absolute; left: 50%; top: 50%; z-index: 2; display: flex; align-items: center; justify-content: center;
+  width: 72px; height: 72px; margin: -36px 0 0 -36px; padding: 0; border: 0; border-radius: 50%; background: rgba(0, 0, 0, .45); color: #fff;
+  pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; animation: st-fade-in 200ms linear both; }
+:root[data-layout="compact"] .tb-play:active { background: rgba(255, 255, 255, .3); transform: scale(.94); }
+:root[data-layout="compact"] .tb-hud.out .tb-play { animation: st-fade-out 200ms linear both; }
+:root[data-layout="compact"] .player:has(.tb-play) .pv-paused { display: none; }

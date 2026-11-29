@@ -1022,6 +1022,10 @@ export function PlayerView(p: Props) {
               <div class="tb-shade" />
               {/* Top right, as on other TV players: the clock and the date (TvBoxStreamCorner.kt). */}
               {/* Phone: a top shutter with the way back and the clock (on a TV the corner stands alone; the button is hidden). */}
+              {/* Phone: pause and play in the middle of the picture, with the shutters (hidden on a TV, where OK does it). */}
+              {state === "loading" ? null : <button class="tb-play" aria-label={paused ? t("tbPlay") : t("playerPause")} onClick={(ev) => { ev.stopPropagation(); playPause(); wake(true); }}>
+                <Icon name={paused ? "play" : "pause"} size={34} />
+              </button>}
               <div class="tb-top">
                 <button class="tb-back" aria-label={t("wzBack")} onClick={(ev) => { ev.stopPropagation(); hide(); p.onExit(); }}><Icon name="back" size={24} /></button>
                 <StreamCorner />
