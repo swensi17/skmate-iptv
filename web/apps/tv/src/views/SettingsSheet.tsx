@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { Drawer, focusFirst, isBack, useOwnBack } from "@skmate/ui";
+import { Drawer, focusFirst, isBack, useLayout, useOwnBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
 import type { Channel } from "@skmate/core";
 import { t, type Key } from "../i18n";
@@ -25,6 +25,7 @@ import { HelpPage } from "./HelpPages";
 import { buildRows, GROUP_ITEMS, homeGroup, type Confirmation, type RowDef } from "./SettingsRows";
 import { SyncDialog } from "./SyncDialog";
 import { UpdatePopup } from "./UpdateDialog";
+import { isTwoPane } from "./settingsLayout";
 import "./settings.css";
 
 /** The sheet's pages: the eleven groups, the lower block of the list, and "playlists" (opened straight from a screen). */
@@ -118,8 +119,27 @@ interface Props {
  * groups, a group's page (headings and rows), a row's own page, and the choice list or stepper a row opens over the
  * rows. Pages change at once, as on Android; Back goes one step: editor → page → group → list → closed.
  */
+function useTwoPane(compact: boolean): boolean {
+  const calc = () => typeof window !== "undefined" && isTwoPane(compact, window.innerWidth, window.innerHeight);
+  const [two, setTwo] = useState(calc);
+  useEffect(() => {
+    setTwo(calc());
+    if (!compact) return;
+    let timer = 0;
+    // A soft keyboard shrinks the window's height: only a change of the answer redraws.
+    const on = () => { clearTimeout(timer); timer = window.setTimeout(() => setTwo((was) => { const now = calc(); return now === was ? was : now; }), 150); };
+    window.addEventListener("resize", on);
+    return () => { clearTimeout(timer); window.removeEventListener("resize", on); };
+  }, [compact]);
+  return two;
+}
+
 export function SettingsSheet(p: Props) {
-  const { settings: s, page } = p;
+  const { settings: s } = p;
+  const { compact } = useLayout();
+  const two = useTwoPane(compact);
+  // Two panes: the right one always shows a page (the first of the list, Quick, until another is chosen).
+  const page: Page | null = p.page ?? (two ? "quick" : null);
   const players = usePlayers();
   const [sub, setSub] = useState<string | null>(null);
   const [editor, setEditor] = useState<string | null>(null);
@@ -169,7 +189,8 @@ export function SettingsSheet(p: Props) {
     if (own) { own(); return; }
     if (editor) { closeEditor(); return; }
     if (sub) { closeSub(); return; }
-    if (page) p.onBack(); else p.onClose();
+    // Two panes: the page stands beside the list, so Back leaves Settings; one pane: page, list, closed.
+    if (p.page && !two) p.onBack(); else p.onClose();
   };
   useEffect(() => {
     const mineOnTop = () => {
@@ -318,32 +339,53 @@ export function SettingsSheet(p: Props) {
       : t("sa_common_nav_settings");
   const editorRow = editor ? rows[editor] : undefined;
 
+  // Two panes: the list stays on the left and the open section is lit; a tap on it again goes back to its first level.
+  const pick = (id: Page) => { if (two && page === id) { setSub(null); setEditor(null); } p.onPage(id); };
   const list = (
     <>
-      {GROUPS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
+      {GROUPS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} on={two && page === g.id} onClick={() => pick(g.id)} />)}
       <div class="set-sep" />
-      {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
+      {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} on={two && page === g.id} onClick={() => pick(g.id)} />)}
       <Line id="sheet-switch" icon="PERSON" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
     </>
+  );
+
+  const tools = page === "about" && !sub ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined;
+  const bodyWrap = (
+    <div class="set-body-wrap">
+      <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
+        {page ? pageBody(page) : list}
+      </div>
+      <div class="set-slot" ref={setSlot as never} onClick={compact ? ((e: MouseEvent) => { if (e.target === e.currentTarget) step.current(); }) as never : undefined} />
+      {editorRow?.editor ? <EditorLayer title={editorRow.title}>{editorRow.editor()}</EditorLayer> : null}
+    </div>
   );
 
   return (
     <SheetCtx.Provider value={api}>
       <div ref={root}>
         <Drawer
-          variant="sheet" label={title} onClose={() => (page ? p.onBack() : p.onClose())} closing={!p.show} returnFocus
-          // 2.5.8: How to use has no title of its own: the questions start at once.
-          title={page === "help" && !sub ? undefined : title}
-          className={page && !sub ? `set-page-${page}` : undefined}
-          tools={page === "about" && !sub ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
+          variant="sheet" label={title} onClose={() => (p.page && !two ? p.onBack() : p.onClose())} closing={!p.show} returnFocus
+          // 2.5.8: How to use has no title of its own: the questions start at once. Compact draws its own header (with the back arrow).
+          title={compact || (page === "help" && !sub) ? undefined : title}
+          className={compact ? `set-sheet${two ? " set-two" : ""}${page && !sub ? ` set-page-${page}` : ""}` : page && !sub ? `set-page-${page}` : undefined}
+          tools={compact ? undefined : tools}
         >
-          <div class="set-body-wrap">
-            <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
-              {page ? pageBody(page) : list}
+          {compact ? (
+            <div class="set-frame">
+              {two ? <nav class="set-nav">{list}</nav> : null}
+              <div class="set-main">
+                <header class="set-chead">
+                  <button class="st-focusable set-back" data-focus="set-back" aria-label={t("wzBack")} onClick={() => step.current()}>
+                    <SIcon name={two && !sub ? "CLOSE" : "BACK"} size={26} />
+                  </button>
+                  <div class="set-chead-title">{title}</div>
+                  {tools}
+                </header>
+                {bodyWrap}
+              </div>
             </div>
-            <div class="set-slot" ref={setSlot as never} />
-            {editorRow?.editor ? <EditorLayer title={editorRow.title}>{editorRow.editor()}</EditorLayer> : null}
-          </div>
+          ) : bodyWrap}
         </Drawer>
         <div class="set-dialogs" ref={setDialogs as never} />
       </div>
@@ -365,9 +407,9 @@ export function SettingsSheet(p: Props) {
 }
 
 /** A group in the list (MorePages.kt GroupLine): 80 high, a 32 icon at 85%, one bold name. */
-function Line(p: { id: string; icon: string; title: string; onClick: () => void }) {
+function Line(p: { id: string; icon: string; title: string; on?: boolean; onClick: () => void }) {
   return (
-    <button class="st-focusable st-line" data-focus={p.id} onClick={p.onClick}>
+    <button class={`st-focusable st-line${p.on ? " on" : ""}`} data-focus={p.id} aria-current={p.on || undefined} onClick={p.onClick}>
       <span class="st-line-icon"><SIcon name={p.icon} size={32} /></span>
       <span class="st-line-text">{p.title}</span>
     </button>

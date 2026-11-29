@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { focusFirst, Stepper, Toggle } from "@skmate/ui";
+import { focusFirst, isCompact, Stepper, Toggle } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
 import { SearchIndex, type Channel } from "@skmate/core";
@@ -417,9 +417,13 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_logging", icon: "CODE", title: t("sa_settings_detailed_playback_logging"), line: t("sa_settings_line_logging"), end: sw(s.playbackLog), ok: () => set({ playbackLog: !s.playbackLog }) });
 
   const out: Record<string, RowDef> = {};
-  for (const r of list) out[r.key] = r;
+  const gone = isCompact() ? TV_ONLY : null;
+  for (const r of list) out[r.key] = gone && gone.has(r.key) ? { ...r, hidden: true } : r;
   return out;
 }
+
+/** Rows that do nothing on a finger-driven screen: the stage zoom (the window is the stage), the focus ring, the TV's side menu and its panel widths. */
+export const TV_ONLY: ReadonlySet<string> = new Set(["ui_zoom", "focus_highlight", "navigation", "tab_PANEL_WIDTH", "tab_GUIDE_WIDTH"]);
 
 function hostOf(url: string): string {
   try { return new URL(url).host || url; } catch { return url; }

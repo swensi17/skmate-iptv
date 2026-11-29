@@ -5,6 +5,7 @@ import { useContext, useEffect, useRef } from "preact/hooks";
 import { focusFirst, isBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { SET_ICONS } from "./settingsIcons";
+import { holdProps, holdSpent } from "./longPress";
 
 /*
  * The Android settings sheet's building blocks (SettingsStage.kt, side mode), on the st-* classes of packages/ui:
@@ -147,7 +148,17 @@ export function SRow(p: RowProps) {
     <button
       class={cls("st-focusable st-setting set-row", p.disabled && "off", p.marked && "marked", p.className)}
       data-focus={p.id} aria-disabled={p.disabled || undefined}
-      onClick={(e) => { if ((e as MouseEvent).detail !== 0 && !p.disabled) p.onOk?.(); }}
+      onClick={(e) => {
+        if (p.onHold && holdSpent()) return;
+        // A finger on the − or + of the stepper at the row's end: the same step the remote's ◀ ▶ makes (the stepper is only drawn there).
+        const hit = (e.target as HTMLElement | null)?.closest?.(".st-step");
+        if (hit && p.onStep) {
+          if (!p.disabled) p.onStep(hit === e.currentTarget.querySelector(".st-step") ? -1 : 1);
+          return;
+        }
+        if ((e as MouseEvent).detail !== 0 && !p.disabled) p.onOk?.();
+      }}
+      {...(p.onHold ? holdProps(p.onHold) : {})}
       onKeyDown={onKeyDown as never} onKeyUp={onKeyUp as never}
       onFocus={(e) => startMarquee(e.currentTarget as HTMLElement)}
       onBlur={(e) => { held.current = null; stopMarquee(e.currentTarget as HTMLElement); }}
@@ -295,6 +306,28 @@ export function ChoiceList<T>(p: { options: ReadonlyArray<Choice<T>>; value: T; 
  */
 export function BigStepper(p: { value: string; onStep: (d: number) => void; onDone: () => void; preview?: ComponentChildren }) {
   useEffect(() => { setTimeout(() => focusFirst(document, "set-big-step"), 0); }, []);
+  const step = useRef(p.onStep);
+  step.current = p.onStep;
+  const hold = useRef<{ wait: number; tick: number; fired: boolean }>({ wait: 0, tick: 0, fired: false });
+  const stop = () => { clearTimeout(hold.current.wait); clearInterval(hold.current.tick); };
+  useEffect(() => stop, []);
+  // A finger on a chevron: one step on the tap, and a held finger repeats (so a 50-step range is not 50 taps).
+  const down = (d: number) => () => {
+    stop();
+    hold.current.fired = false;
+    hold.current.wait = window.setTimeout(() => {
+      hold.current.fired = true;
+      step.current(d);
+      hold.current.tick = window.setInterval(() => step.current(d), 130);
+    }, 420);
+  };
+  const tap = (d: number) => (e: Event) => {
+    e.stopPropagation();
+    stop();
+    if (hold.current.fired) { hold.current.fired = false; return; }
+    step.current(d);
+  };
+  const chev = (d: number) => ({ onTouchStart: down(d), onTouchEnd: stop, onTouchCancel: stop, onMouseDown: down(d), onMouseUp: stop, onMouseLeave: stop, onClick: tap(d) });
   return (
     <>
       {p.preview ? <div class="set-step-preview">{p.preview}</div> : null}
@@ -303,9 +336,9 @@ export function BigStepper(p: { value: string; onStep: (d: number) => void; onDo
           const d = e.key === "ArrowLeft" || e.keyCode === 37 ? -1 : e.key === "ArrowRight" || e.keyCode === 39 ? 1 : 0;
           if (d !== 0) { e.preventDefault(); e.stopPropagation(); p.onStep(d); }
         }}>
-        <span class="set-bigstep-chev left"><SIcon name="CHEVRON" size={26} /></span>
+        <span class="set-bigstep-chev left" {...chev(-1)}><SIcon name="CHEVRON" size={26} /></span>
         <span class="set-bigstep-value">{p.value}</span>
-        <span class="set-bigstep-chev"><SIcon name="CHEVRON" size={26} /></span>
+        <span class="set-bigstep-chev" {...chev(1)}><SIcon name="CHEVRON" size={26} /></span>
       </button>
     </>
   );

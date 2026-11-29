@@ -2,7 +2,8 @@ import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { groupsOf, type Channel } from "@skmate/core";
 import { Icon, isBack, VirtualList, type IconName } from "@skmate/ui";
-import { t } from "../i18n";
+import { ZOOM_MODES, type ZoomMode } from "@skmate/player";
+import { t, type Key } from "../i18n";
 import { isFavorite } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
 import { UiContext } from "../state/UiContext";
@@ -11,6 +12,7 @@ import { ChannelLogo } from "./ChannelLogo";
 import { TrackGlyph, useSlider, useTick } from "./PlayerChrome";
 import type { PanelTab } from "./PlayerPanel";
 import "./player.css";
+import "./playerFormat.css";
 
 /*
  * The player on a tablet or a phone (data-layout="compact"; the TV keeps its own HUD in PlayerView). Nothing here moves per
@@ -258,6 +260,44 @@ export function CompactList(p: {
             }}
           />
         ) : null}
+      </div>
+    </div>
+  );
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// The picture format (zoom) for a finger
+// ---------------------------------------------------------------------------------------------------------------
+
+const FORMAT_LABEL: Record<ZoomMode, Key> = {
+  fit: "sa_player_zoom_fit_screen", crop: "sa_player_zoom_fill_crop", stretch: "sa_player_zoom_stretch",
+  original: "sa_player_zoom_original", "16_9": "sa_player_zoom_force_16_9", "4_3": "sa_player_zoom_force_4_3",
+};
+
+/** The six formats as a bottom sheet: one tap picks (and closes), a tap on the wash or Back closes without a change. */
+export function CompactFormat(p: { value: ZoomMode; onPick: (z: ZoomMode) => void; onClose: () => void }) {
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (!isBack(e) || e.repeat) return;
+      e.stopPropagation(); e.preventDefault(); e.stopImmediatePropagation();
+      p.onClose();
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, [p.onClose]);
+  return (
+    <div class="cf-wrap" data-modal>
+      <div class="cf-scrim" onClick={p.onClose} aria-hidden="true" />
+      <div class="cf-sheet" role="dialog" aria-label={t("tbZoom")}>
+        <div class="cf-title">{t("tbZoom")}</div>
+        <div class="cf-list">
+          {ZOOM_MODES.map((z) => (
+            <button key={z} class={`cf-row${z === p.value ? " on" : ""}`} data-focus={`za-${z}`} aria-pressed={z === p.value} onClick={() => p.onPick(z)}>
+              <span class="cf-label">{t(FORMAT_LABEL[z])}</span>
+              {z === p.value ? <span class="cf-tick"><Icon name="check" size={24} /></span> : null}
+            </button>
+          ))}
+        </div>
       </div>
     </div>
   );

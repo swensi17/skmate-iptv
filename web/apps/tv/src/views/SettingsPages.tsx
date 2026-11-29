@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { Presence, Stepper, Toggle } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
@@ -32,6 +32,27 @@ interface P { s: Settings; set: (x: Partial<Settings>) => void }
 const pct = (n: number) => tf("sa_common_percent", n);
 const clamp = (n: number, a: number, b: number) => Math.max(a, Math.min(b, n));
 
+/**
+ * A value changed by taps that is expensive to apply (the text size rewrites every rule of the stylesheets): the page shows the new
+ * figure at once and hands it over once the taps pause, so a run of taps costs one apply. A pending value is handed over when the page closes.
+ */
+export function useLagged(value: number, commit: (v: number) => void, ms = 400): [number, (v: number) => void] {
+  const [pending, setPending] = useState<number | null>(null);
+  const timer = useRef(0);
+  const send = useRef(commit);
+  send.current = commit;
+  const last = useRef<number | null>(null);
+  useEffect(() => { if (last.current === null) setPending(null); }, [value]);
+  useEffect(() => () => { clearTimeout(timer.current); if (last.current !== null) send.current(last.current); }, []);
+  const put = (v: number) => {
+    last.current = v;
+    setPending(v);
+    clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => { const n = last.current; last.current = null; if (n !== null) send.current(n); }, ms);
+  };
+  return [pending ?? value, put];
+}
+
 /** Стекло и фон (GlassEffectPage.kt). Stored: the TV-box look draws flat panels, on Android as here. */
 export function GlassPage({ s, set }: P) {
   const bg: Key[] = ["sa_settings_bg_stage", "sa_settings_bg_picture", "sa_settings_bg_plain"];
@@ -62,6 +83,8 @@ export function GlassPage({ s, set }: P) {
 /** Шрифты и размер текста (FontSettingsScreen.kt): applied by state/look.ts (every text, popups their own size). */
 export function FontsPage({ s, set }: P) {
   const sheet = useSheet();
+  const [size, putSize] = useLagged(s.fontSize, (v) => set({ fontSize: v }));
+  const [popupSize, putPopupSize] = useLagged(s.popupFontSize, (v) => set({ popupFontSize: v }));
   const [choosing, setChoosing] = useState(false);
   const done = () => { setChoosing(false); setTimeout(() => sheet.focus("f-font"), 0); };
   useSheetBack(choosing, done);
@@ -74,9 +97,9 @@ export function FontsPage({ s, set }: P) {
   return (
     <>{editor}<Lines items={[
       { id: "f-font", icon: "TEXT_SIZE", title: t("sa_settings_main_interface_font"), line: fontName(s.fontFamily), onOk: () => setChoosing(true) },
-      { id: "f-size", icon: "TEXT_SIZE", title: t("sa_settings_font_size"), line: t("sa_settings_line_fonts"), end: <Stepper value={pct(s.fontSize)} />, onStep: (d) => set({ fontSize: clamp(s.fontSize + d * 5, 60, 140) }) },
-      { id: "f-popup", icon: "TEXT_SIZE", title: t("sa_settings_popup_font_size"), line: t("sa_settings_popup_font_size_description"), end: <Stepper value={pct(s.popupFontSize)} />,
-        onStep: (d) => set({ popupFontSize: clamp(s.popupFontSize + d * 5, 50, 120) }) },
+      { id: "f-size", icon: "TEXT_SIZE", title: t("sa_settings_font_size"), line: t("sa_settings_line_fonts"), end: <Stepper value={pct(size)} />, onStep: (d) => putSize(clamp(size + d * 5, 60, 140)) },
+      { id: "f-popup", icon: "TEXT_SIZE", title: t("sa_settings_popup_font_size"), line: t("sa_settings_popup_font_size_description"), end: <Stepper value={pct(popupSize)} />,
+        onStep: (d) => putPopupSize(clamp(popupSize + d * 5, 50, 120)) },
       { id: "f-reset", icon: "REFRESH", title: t("sa_common_reset"), onOk: () => set({ fontFamily: "PLUS_JAKARTA_SANS", fontSize: 100 }) },
     ]} /></>
   );

@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { SearchIndex, type Channel, type Movie, type Show } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, Progress } from "@skmate/ui";
+import { focusFirst, Icon, isBack, Progress, useLayout } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import type { VodSource } from "../state/library";
@@ -13,6 +13,7 @@ import { capitalize } from "../text";
 import { clock } from "../time";
 import { leftLabel } from "./Left";
 import { PreviewVideo } from "./PreviewPane";
+import { SearchCompact } from "./SearchCompact";
 import { SearchField } from "./SearchField";
 import "./screens.css";
 
@@ -56,7 +57,7 @@ type Entry =
   | { k: "se"; key: string; show: Show }
   | { k: "all"; key: string; count: number };
 
-interface Props {
+export interface SearchProps {
   channels: Channel[];
   favorites: ReadonlySet<string>;
   onOpen: (c: Channel, list: readonly Channel[]) => void;
@@ -75,7 +76,13 @@ interface Props {
 let saved = { query: "", kinds: [] as Kind[], lastKey: null as string | null };
 const vodCache = new WeakMap<VodSource, Promise<{ movies: Movie[]; shows: Show[] }>>();
 
-export function SearchView({ channels, onOpen, vod, onOpenVod, settings }: Props) {
+/** The TV's Search screen, or the page for a finger (SearchCompact). */
+export function SearchView(p: SearchProps) {
+  const { compact } = useLayout();
+  return compact ? <SearchCompact {...p} /> : <SearchTv {...p} />;
+}
+
+function SearchTv({ channels, onOpen, vod, onOpenVod, settings }: SearchProps) {
   const { data, now } = useContext(GuideContext);
   const [query, setQuery] = useState(saved.query);
   const [settled, setSettled] = useState(saved.query);

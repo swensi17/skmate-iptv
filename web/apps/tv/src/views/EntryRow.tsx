@@ -1,5 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
-import { focusFirst, Icon, Presence } from "@skmate/ui";
+import { focusFirst, Icon, isCompact, Presence } from "@skmate/ui";
 import { t } from "../i18n";
 import { moveFrom, TextEntry } from "./TextEntry";
 import "./screens.css";
@@ -78,7 +78,8 @@ export function SearchEntry(p: {
   const [note, setNote] = useState<string | undefined>(undefined);
   const back = (id: string) => setTimeout(() => focusFirst(document, id), 0);
   useEffect(() => {
-    if (!open || !p.count) { setNote(undefined); return; }
+    // A finger-driven screen is a weak tablet: counting the matches of a big playlist at every pause in typing would stall the keys, the list shows them after Done.
+    if (!open || !p.count || isCompact()) { setNote(undefined); return; }
     const q = draft.trim();
     if (q === "") { setNote(""); return; }
     const id = setTimeout(() => setNote(t("searchFound", { n: p.count?.(q) ?? 0 })), COUNT_PAUSE_MS);

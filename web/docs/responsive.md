@@ -146,3 +146,20 @@ Measured on the Galaxy Tab 4 (and with a 30x CPU throttle on a desktop for relat
 - **Timers that redraw rows wait for a quiet screen**: the guide's minute tick and its snapshots go through `whenQuiet` (epg `yielder.ts`, compact only, 2 s after
   the last touch).
 - Portrait player: the channel list under the picture is mounted in a task of its own, 80 ms after the picture.
+
+## Settings and Search in compact (round 3)
+
+- **Settings** (`SettingsSheet.tsx`, css at the end of `settings.css`): in compact the sheet is a full-screen page flow with its own header (`.set-chead`: back arrow, title).
+  One pane: the list of sections, a tap opens the section as a page, a row can open a sub page; Back (Escape, the arrow) goes up exactly one step: editor, sub page, page, list, closed.
+  From 900 px wide in landscape (`isTwoPane`, `settingsLayout.ts`) two panes: sections on the left (`.set-nav`, the open one lit), the page on the right; Back there leaves Settings.
+  Rows are 64 px (`.st-setting`), titles and descriptions wrap to two lines, nothing under 16 px. The choice lists, steppers and switch lists open as a bottom sheet (`.set-editor` in `.set-slot`, a tap on the wash is Back).
+  The stepper `−` `+` of a row (`.st-step`, 48 px) is a tap target (`SRow` hands the tap to the row's `onStep`); `BigStepper` repeats while a finger is held. A held finger on a row is the remote's held OK (the pin menu).
+  A run of taps on the text size is applied once (`useLagged`): applying it rewrites every stylesheet rule.
+  Rows that do nothing on a finger-driven screen are hidden (`TV_ONLY` in `SettingsRows.tsx`: UI zoom, focus highlight, side-menu style, panel and guide widths).
+  A dialog that opens a text entry (`EditPlaylist`) must live in the sheet's dialog box (`OverSheet`), or Back closes both.
+- **Search** (`SearchView.tsx` picks, `SearchCompact.tsx` for compact, css `search.css`): a real `<input>` (enterkeyhint search), kind chips, grouped result rows, recent searches as chips.
+  The query is searched 220 ms after the last key, in slices (`searchEngine.ts`: shards of 250 names, 10 ms per slice, a newer query cancels the old one); the guide's index is built lazily, once per guide;
+  rows are drawn a page at a time as the list is scrolled; a finger on the list closes the keyboard. The TV keeps `SearchTv` untouched.
+  The search box of the channels screen (`SearchEntry`) does not count matches while typing in compact (it stalled the keys on a big playlist); the list shows them after Done.
+- **Player format**: in compact the Формат tool opens `CompactFormat` (six rows, bottom sheet); the choice applies at once and is remembered per channel. In the portrait player the picture is one box above the list,
+  so `boxedLook` keeps every format inside the box (crop = `object-fit: cover`, no scale above 1).

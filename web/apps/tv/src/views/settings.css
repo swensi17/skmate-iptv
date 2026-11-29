@@ -271,3 +271,140 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .src-go > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .src-go.off { background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-dim); cursor: default; }
 .src-go:focus { background: var(--st-blue); color: #ffffff; }
+
+/* ===================================================================================================================
+ * Compact layout (tablet / phone, touch): the sheet is a full-screen page flow. One column: the list of sections, a tap opens a
+ * section as a page under a header with a back arrow; from 900 px wide (landscape) two panes: sections left, the page right.
+ * Choices, steppers and switches open as a bottom sheet. Only transform and opacity move. Every selector starts with
+ * :root[data-layout="compact"], so the TV is untouched. (docs/responsive.md)
+ * =================================================================================================================== */
+:root[data-layout="compact"] .st-sheet.set-sheet {
+  width: 100%; min-width: 0; max-width: 100%; border-radius: 0; will-change: auto;
+  padding-left: var(--safe-left); padding-right: var(--safe-right);
+}
+:root[data-layout="compact"] .set-frame { flex: 1 1 0%; min-height: 0; display: flex; }
+:root[data-layout="compact"] .set-main { flex: 1 1 0%; min-width: 0; min-height: 0; display: flex; flex-direction: column; }
+:root[data-layout="compact"] .set-chead { flex: none; display: flex; align-items: center; min-height: 56px; padding: 4px 12px 4px 4px; }
+:root[data-layout="compact"] .set-back { flex: none; display: flex; align-items: center; justify-content: center; width: var(--touch-min); height: var(--touch-min);
+  margin-right: 4px; border-radius: 50%; background: none; color: var(--st-text); }
+:root[data-layout="compact"] .set-chead-title { flex: 1 1 0%; min-width: 0; font-size: 22px; font-weight: 800; line-height: 1.25; color: var(--st-text);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-layout="compact"] .set-version { font-size: 18px; }
+
+/* The list of sections (and the left pane): 60 high rows. */
+:root[data-layout="compact"] .st-sheet .st-line { height: 60px; padding: 0 var(--gutter); font-size: 18px; }
+:root[data-layout="compact"] .st-sheet .st-line-icon { width: 26px; height: 26px; margin-right: 16px; }
+:root[data-layout="compact"] .st-sheet .st-line-icon svg { width: 26px; height: 26px; }
+:root[data-layout="compact"] .st-sheet .st-line-text { font-size: 18px; font-weight: 700; }
+:root[data-layout="compact"] .set-sep { margin: 6px var(--gutter); }
+:root[data-layout="compact"] .set-nav { flex: none; width: 300px; overflow-x: hidden; overflow-y: auto; padding: 8px 0 24px; border-right: 1px solid rgba(var(--st-ink-rgb), 0.12);
+  -webkit-overflow-scrolling: touch; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
+:root[data-layout="compact"] .set-nav::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] .set-nav .st-line { border-radius: 0; }
+:root[data-layout="compact"] .set-nav .st-line.on,
+:root[data-layout="compact"][data-input="touch"] .set-nav .st-line.on:focus:not(.st-lit) { background-color: var(--st-marked); }
+:root[data-layout="compact"] .set-nav .st-line.on .st-line-icon { opacity: 1; color: var(--st-accent); }
+:root[data-layout="compact"] .set-two .set-chead { padding-left: 12px; }
+
+/* The rows of a page: 64 high, icon, a bold title, a one-line description under it, the value or the switch on the right. */
+:root[data-layout="compact"] .st-sheet-body { padding: 4px 0 calc(24px + var(--safe-bottom)); -webkit-overflow-scrolling: touch; }
+:root[data-layout="compact"] .st-sheet .st-setting, :root[data-layout="compact"] .st-sheet .st-field { min-height: 64px; padding: 0 var(--gutter); }
+:root[data-layout="compact"] .st-sheet .st-setting-icon { width: 28px; height: 28px; margin-right: 16px; }
+:root[data-layout="compact"] .st-sheet .st-setting-icon svg { width: 28px; height: 28px; }
+:root[data-layout="compact"] .st-sheet .st-setting-body { padding: 8px 0; }
+:root[data-layout="compact"] .st-sheet .st-setting-title { font-size: 17px; font-weight: 600; line-height: 1.3; }
+:root[data-layout="compact"] .st-sheet .st-setting-value { margin-top: 2px; font-size: 16px; line-height: 1.3; }
+:root[data-layout="compact"] .st-sheet .st-setting-end { margin-left: 12px; }
+:root[data-layout="compact"] .st-sheet .st-section { padding: 20px var(--gutter) 6px; font-size: 18px; }
+:root[data-layout="compact"] .st-sheet .st-section.first { padding-top: 8px; }
+:root[data-layout="compact"] .st-sheet .set-chev-icon svg { width: 22px; height: 22px; }
+:root[data-layout="compact"] .st-sheet .st-tag { font-size: 16px; }
+:root[data-layout="compact"] .st-sheet .set-err-end { max-width: 40vw; font-size: 16px; }
+:root[data-layout="compact"] .st-sheet .set-hex { font-size: 16px; }
+:root[data-layout="compact"] .st-sheet .set-swatch { width: 24px; height: 24px; }
+:root[data-layout="compact"] .st-sheet .set-swatch.sq { width: 28px; height: 28px; }
+:root[data-layout="compact"] .st-sheet .set-note-box { padding: 16px var(--gutter); }
+:root[data-layout="compact"] .st-sheet .set-note-title { font-size: 18px; }
+:root[data-layout="compact"] .st-sheet .set-note-body { font-size: 16px; }
+:root[data-layout="compact"] .set-title-line .set-pin { width: 8px; height: 8px; }
+
+/* Older rows and notes inside the pages (guide, categories, fonts, proxy ...): the same scale. */
+:root[data-layout="compact"] .st-sheet .set-intro, :root[data-layout="compact"] .st-sheet .set-note { margin: 0 var(--gutter) 12px; font-size: 16px; }
+:root[data-layout="compact"] .st-sheet .srow { min-height: 64px; padding: 8px var(--gutter); }
+:root[data-layout="compact"] .st-sheet .srow-title { font-size: 17px; }
+:root[data-layout="compact"] .st-sheet .srow-hint { font-size: 16px; }
+:root[data-layout="compact"] .st-sheet .srow > .srow-text { flex: 1 1 200px; margin-right: 12px; }
+:root[data-layout="compact"] .st-sheet .chip { min-height: 40px; font-size: 16px; }
+:root[data-layout="compact"] .st-sheet .menu-row { height: 60px; padding: 0 var(--gutter); font-size: 17px; }
+:root[data-layout="compact"] .st-sheet .menu-row.two { height: 68px; }
+:root[data-layout="compact"] .st-sheet .caption { padding: 20px var(--gutter) 6px; font-size: 18px; }
+:root[data-layout="compact"] .st-sheet .row, :root[data-layout="compact"] .st-sheet .irow, :root[data-layout="compact"] .st-sheet .link-row { padding-left: var(--gutter); padding-right: var(--gutter); }
+:root[data-layout="compact"] .pl-item .pl-act { width: auto; min-width: var(--touch-min); min-height: var(--touch-min); font-size: 16px; }
+
+/* Info cards (backup, sync, about). */
+:root[data-layout="compact"] .set-pad { padding: 0 var(--gutter); }
+:root[data-layout="compact"] .set-cards { margin-top: 12px; }
+:root[data-layout="compact"] .set-card { padding: 14px var(--gutter); border-radius: var(--r-card); margin-bottom: 8px; }
+:root[data-layout="compact"] .set-card-icon { margin-right: 14px; }
+:root[data-layout="compact"] .set-card-icon svg { width: 28px; height: 28px; }
+:root[data-layout="compact"] .set-card-title { font-size: 18px; }
+:root[data-layout="compact"] .set-card-label { font-size: 16px; }
+:root[data-layout="compact"] .set-card-body { font-size: 16px; }
+:root[data-layout="compact"] .set-mark, :root[data-layout="compact"] .set-mark > svg, :root[data-layout="compact"] .set-mark > img { width: 36px; height: 36px; }
+:root[data-layout="compact"] .set-status-card { margin: 12px var(--gutter) 0; padding: 16px; border-radius: var(--r-card); }
+:root[data-layout="compact"] .set-status-title { font-size: 18px; }
+:root[data-layout="compact"] .set-status-body, :root[data-layout="compact"] .set-status { font-size: 16px; }
+:root[data-layout="compact"] .set-status { margin: 12px var(--gutter) 0; }
+:root[data-layout="compact"] .set-desc { font-size: 16px; }
+:root[data-layout="compact"] .set-thanks { padding: 0 var(--gutter); }
+:root[data-layout="compact"] .set-thanks-title { font-size: 22px; }
+:root[data-layout="compact"] .set-thanks-body, :root[data-layout="compact"] .set-disclaimer { padding-left: var(--gutter); padding-right: var(--gutter); font-size: 16px; }
+:root[data-layout="compact"] .set-tg-qr { width: 220px; height: 220px; }
+:root[data-layout="compact"] .set-tg-state { font-size: 18px; }
+:root[data-layout="compact"] .set-tg-hint { font-size: 16px; }
+:root[data-layout="compact"] .set-divider { margin: 0 var(--gutter); }
+
+/* Choices, steppers and switches: a bottom sheet over a wash (a tap on the wash is Back). */
+:root[data-layout="compact"] .set-slot:not(:empty) { pointer-events: auto; background: var(--st-scrim); animation: set-wash 180ms var(--st-ease) both; }
+:root[data-layout="compact"] .set-editor {
+  top: auto; height: auto; max-height: 100%; padding: 8px 0 calc(12px + var(--safe-bottom)); border-radius: var(--r-card) var(--r-card) 0 0;
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.35); overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+  animation: set-rise 220ms var(--st-ease) both;
+}
+:root[data-layout="compact"] .set-editor-title { padding: 8px var(--gutter) 8px; margin-bottom: 4px; font-size: 18px; }
+:root[data-layout="compact"] .set-editor-sub { padding: 0 var(--gutter) 8px; font-size: 16px; }
+:root[data-layout="compact"] .set-editor-note { padding: 8px var(--gutter) 0; font-size: 16px; }
+:root[data-layout="compact"] .set-choice, :root[data-layout="compact"] .set-editor .set-choice { width: 100%; margin: 0; min-height: 56px; padding: 6px var(--gutter); }
+:root[data-layout="compact"] .set-choice-label { font-size: 18px; }
+:root[data-layout="compact"] .set-choice-desc { font-size: 16px; }
+:root[data-layout="compact"] .set-choice-value { font-size: 16px; }
+:root[data-layout="compact"] .set-choice-swatch { margin-right: 14px; }
+:root[data-layout="compact"] .set-bigstep { height: 64px; padding: 0 4px; }
+:root[data-layout="compact"] .set-bigstep-chev { align-items: center; justify-content: center; width: 72px; height: 64px; }
+:root[data-layout="compact"] .set-bigstep-value { font-size: 28px; }
+:root[data-layout="compact"] .set-choices + .set-bigstep { margin-top: 8px; }
+:root[data-layout="compact"] .set-label { padding: 14px var(--gutter) 6px; font-size: 16px; }
+:root[data-layout="compact"] .set-pills { padding: 2px var(--gutter) 0; }
+:root[data-layout="compact"] .set-pill { height: var(--touch-min); font-size: 16px; padding: 0 16px; }
+@keyframes set-wash { from { opacity: 0; } to { opacity: 1; } }
+@keyframes set-rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+/* How to use: the questions are rows; the answer is a window. */
+:root[data-layout="compact"] .hlp-topic { padding: 18px var(--gutter) 6px; font-size: 18px; }
+:root[data-layout="compact"] .hlp-card { width: 100%; max-width: 100%; max-height: 100%; padding: 16px var(--gutter) 20px; border-radius: var(--r-card); }
+:root[data-layout="compact"] .hlp-layer { padding: calc(var(--u) * 2 + var(--safe-top)) calc(var(--u) * 2 + var(--safe-right)) calc(var(--u) * 2 + var(--safe-bottom)) calc(var(--u) * 2 + var(--safe-left)); }
+:root[data-layout="compact"] .hlp-title { font-size: 20px; }
+:root[data-layout="compact"] button.hlp-close { width: var(--touch-min); height: var(--touch-min); margin: -4px -4px 0 12px; }
+:root[data-layout="compact"] .hlp-text { overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+:root[data-layout="compact"] .hlp-line { font-size: 17px; }
+:root[data-layout="compact"] .hlp-step { width: 32px; height: 32px; font-size: 18px; }
+
+/* A long title or description wraps to two lines instead of running off (a finger has no marquee). */
+:root[data-layout="compact"] .st-sheet .set-mq { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; text-overflow: clip; }
+:root[data-layout="compact"] .st-sheet .set-mq > .set-mq-in { display: inline; }
+
+/* The in-row stepper and segmented control: every part is a finger target. */
+:root[data-layout="compact"] .st-sheet .st-stepper { padding: 4px; }
+:root[data-layout="compact"] .st-sheet .st-step { width: var(--touch-min); height: var(--touch-min); font-size: 24px; }
+:root[data-layout="compact"] .st-sheet .st-step-value { min-width: 56px; font-size: 17px; }
+:root[data-layout="compact"] .st-sheet .st-seg-opt { min-height: var(--touch-min); min-width: var(--touch-min); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }

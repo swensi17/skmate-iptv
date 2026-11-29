@@ -1,10 +1,10 @@
-import { createPortal } from "preact/compat";
 import { useEffect, useState } from "preact/hooks";
 import { focusFirst, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
 import { isLocal } from "../state/localFiles";
 import type { PlaylistEntry } from "../state/playlists";
 import { EntryRow } from "./EntryRow";
+import { OverSheet } from "./SettingsKit";
 
 /**
  * A playlist's name and link, as rows that open the entry panel (the remote never lands in a bare field). A playlist
@@ -26,7 +26,9 @@ export function EditPlaylist(p: { entry: PlaylistEntry; onSave: (name: string, u
     p.onClose();
   };
 
-  return createPortal(
+  // Inside Settings it lives in the sheet's own dialog box, like the entry popup it opens: then Back (the later listener) reaches that popup first.
+  return (
+    <OverSheet app>
     <div class="scrim pe-scrim" data-modal ref={root}>
       <div class="dialog wide pe-dialog" role="dialog" aria-label={t("playlistEdit")}>
         <div class="dialog-title">{t("playlistEdit")}</div>
@@ -42,7 +44,7 @@ export function EditPlaylist(p: { entry: PlaylistEntry; onSave: (name: string, u
           <button class="btn" data-focus="pe-save" onClick={save}>{t("playlistSave")}</button>
         </div>
       </div>
-    </div>,
-    document.getElementById("app") ?? document.body, // inside the scaled stage, above the settings sheet
+    </div>
+    </OverSheet>
   );
 }

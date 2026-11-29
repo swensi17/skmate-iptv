@@ -24,7 +24,8 @@ import {
   TrackDialog, TrackGlyph, useTick, useZoomStyle,
 } from "./PlayerChrome";
 import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPanel";
-import { CompactBelow, CompactHud, CompactList, CompactSheet, type CompactSeek, type CompactTool } from "./PlayerCompact";
+import { boxedLook } from "./boxedLook";
+import { CompactBelow, CompactFormat, CompactHud, CompactList, CompactSheet, type CompactSeek, type CompactTool } from "./PlayerCompact";
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
@@ -778,7 +779,9 @@ export function PlayerView(p: Props) {
   useEffect(() => { played.current = false; }, [channel.id]);
 
   // The picture in the docked corner is always fitted (no scale spilling over the panel); full screen has the zoom.
-  const look = useZoomStyle(video, dock || portrait ? "fit" : aspect);
+  // (the portrait player's picture is one box of the page above the list: every format is drawn inside the box, nothing spills over the list)
+  const zoomed = useZoomStyle(video, dock ? "fit" : aspect);
+  const look = portrait && !dock ? boxedLook(zoomed, aspect) : zoomed;
   const videoStyle = dock
     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
     : look;
@@ -1091,7 +1094,10 @@ export function PlayerView(p: Props) {
         )}
       </Presence> : null}
 
-      {dialog === "aspect" ? (
+      {dialog === "aspect" && compact ? (
+        <CompactFormat value={aspect} onClose={() => setDialog(null)} onPick={(a) => { setDialog(null); pickZoom(a); }} />
+      ) : null}
+      {dialog === "aspect" && !compact ? (
         <AspectDialog value={aspect} onClose={() => setDialog(null)} onPick={(a) => { setDialog(null); pickZoom(a); }} />
       ) : null}
       {dialog === "audio" || dialog === "subs" ? (

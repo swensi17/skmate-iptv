@@ -1,0 +1,22 @@
+/* The picture format (zoom) sheet of the compact player: a bottom sheet over the picture, six rows of 56 px, only transform and opacity move.
+   Classes exist only in the compact layout (PlayerCompact.tsx CompactFormat). */
+:root[data-layout="compact"] .cf-wrap { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 12; font-family: var(--st-font); }
+:root[data-layout="compact"] .cf-scrim { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: rgba(0, 0, 0, 0.5); animation: cf-fade 180ms linear both; }
+:root[data-layout="compact"] .cf-sheet {
+  position: absolute; left: 50%; bottom: 0; width: 100%; max-width: 480px; max-height: 100%; margin-left: -240px; display: flex; flex-direction: column;
+  padding: 4px 0 calc(8px + var(--safe-bottom)); border-radius: var(--r-card) var(--r-card) 0 0; background: var(--st-sheet-fill, #232629); color: var(--st-text, #f1f2f3);
+  box-shadow: 0 -6px 24px rgba(0, 0, 0, 0.4); animation: cf-rise 220ms cubic-bezier(.4, 0, .2, 1) both;
+}
+@media (max-width: 480px) { :root[data-layout="compact"] .cf-sheet { left: 0; margin-left: 0; max-width: none; } }
+:root[data-layout="compact"] .cf-title { flex: none; padding: 14px 16px 8px; font-size: 18px; font-weight: 800; }
+:root[data-layout="compact"] .cf-list { flex: 1 1 0%; min-height: 0; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+:root[data-layout="compact"] .cf-row {
+  display: flex; align-items: center; width: 100%; min-height: 56px; padding: 0 16px; border: 0; background: none; color: inherit;
+  font-family: inherit; font-size: 17px; font-weight: 600; text-align: left; cursor: pointer;
+}
+:root[data-layout="compact"] .cf-row:active { opacity: 0.7; }
+:root[data-layout="compact"] .cf-label { flex: 1 1 0%; min-width: 0; }
+:root[data-layout="compact"] .cf-row.on { color: var(--st-accent, #0086fc); font-weight: 800; }
+:root[data-layout="compact"] .cf-tick { flex: none; display: flex; margin-left: 12px; }
+@keyframes cf-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes cf-rise { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }

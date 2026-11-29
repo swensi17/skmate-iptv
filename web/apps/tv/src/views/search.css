@@ -1,0 +1,97 @@
+/* Search on a tablet or a phone (SearchCompact.tsx). Only the compact layout renders these classes; the TV's Search uses screens.css.
+   Only transform and opacity move. Margins instead of flex gap (Chromium 63). (docs/responsive.md) */
+
+:root[data-layout="compact"] .scs {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; display: flex; flex-direction: column;
+  padding: var(--safe-top) var(--pad-r) 0 var(--pad-x); font-family: var(--st-font); color: var(--st-text);
+}
+
+/* The field: a real input, a 48 px clear button inside its right end. */
+:root[data-layout="compact"] .scs-bar { flex: none; display: flex; align-items: center; padding: 8px 0 4px; }
+:root[data-layout="compact"] .scs-field {
+  flex: 1 1 0%; min-width: 0; display: flex; align-items: center; min-height: var(--touch-min); padding: 0 14px;
+  border-radius: var(--r-card); background: var(--st-control-solid); color: var(--st-dim);
+}
+:root[data-layout="compact"] .scs-field > svg { flex: none; margin-right: 12px; }
+:root[data-layout="compact"] .scs-input {
+  flex: 1 1 0%; min-width: 0; height: var(--touch-min); padding: 0; border: 0; outline: none; background: transparent; color: var(--st-text);
+  font-family: var(--st-font); font-size: 17px; font-weight: 500; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text;
+}
+:root[data-layout="compact"] .scs-input::placeholder { color: var(--st-dim); opacity: 1; }
+:root[data-layout="compact"] .scs-bar:focus-within .scs-field { box-shadow: inset 0 0 0 2px var(--st-accent); color: var(--st-text); }
+:root[data-layout="compact"] .scs-clear {
+  flex: none; display: flex; align-items: center; justify-content: center; width: var(--touch-min); height: var(--touch-min); margin-left: 4px;
+  border-radius: 50%; background: none; color: var(--st-muted);
+}
+
+/* The kinds: chips that wrap on a narrow window. */
+:root[data-layout="compact"] .scs-kinds { flex: none; display: flex; flex-wrap: wrap; padding: 4px 0 0; }
+:root[data-layout="compact"] .scs-kind {
+  flex: none; display: flex; align-items: center; min-height: var(--touch-min); margin: 0 8px 8px 0; padding: 0 16px; border-radius: 24px;
+  background: var(--st-control-solid); color: var(--st-muted); font-size: 16px; font-weight: 700; white-space: nowrap;
+}
+:root[data-layout="compact"] .scs-kind-n { margin-left: 8px; font-variant-numeric: tabular-nums; color: var(--st-dim); }
+:root[data-layout="compact"] .scs-kind.on { background: var(--st-accent); color: var(--st-on-accent); }
+:root[data-layout="compact"] .scs-kind.on .scs-kind-n { color: var(--st-on-accent); opacity: 0.8; }
+:root[data-layout="compact"][data-input="touch"] .scs-kind.on:focus:not(.st-lit) { background-color: var(--st-accent); color: var(--st-on-accent); }
+
+/* The list: a native scroller (momentum by finger). */
+:root[data-layout="compact"] .scs-body {
+  flex: 1 1 0%; min-height: 0; overflow-x: hidden; overflow-y: auto; padding-bottom: calc(16px + var(--safe-bottom));
+  overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+:root[data-layout="compact"] .scs-body::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] .scs-group {
+  padding: 16px 4px 6px; font-size: 16px; font-weight: 800; letter-spacing: 0.08em; color: var(--st-dim);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+:root[data-layout="compact"] .scs-group.first { padding-top: 6px; }
+:root[data-layout="compact"] .scs-row {
+  display: flex; align-items: center; width: 100%; min-height: 64px; padding: 6px 4px; background: none; color: var(--st-text);
+  border-bottom: 1px solid rgba(var(--st-ink-rgb), 0.08);
+}
+:root[data-layout="compact"] .scs-plate {
+  flex: none; width: 60px; height: 44px; margin-right: 14px; border-radius: 10px; overflow: hidden; background: var(--st-control);
+  display: flex; align-items: center; justify-content: center; color: var(--st-dim);
+}
+:root[data-layout="compact"] .scs-plate img { width: 100%; height: 100%; object-fit: contain; }
+:root[data-layout="compact"] .scs-poster {
+  flex: none; width: 44px; height: 60px; margin-right: 14px; border-radius: 8px; overflow: hidden; background: rgba(var(--st-ink-rgb), 0.06);
+  display: flex; align-items: center; justify-content: center; color: var(--st-dim);
+}
+:root[data-layout="compact"] .scs-poster img { width: 100%; height: 100%; object-fit: cover; }
+:root[data-layout="compact"] .scs-row-b { flex: 1 1 0%; min-width: 0; }
+:root[data-layout="compact"] .scs-row-t { display: block; font-size: 17px; font-weight: 700; line-height: 1.3; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-layout="compact"] .scs-row-l { display: block; margin-top: 2px; font-size: 16px; line-height: 1.3; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-layout="compact"] .scs-all {
+  display: flex; align-items: center; min-height: var(--touch-min); margin: 8px 0; padding: 0 16px; border-radius: var(--r-card);
+  background: var(--st-control-solid); color: var(--st-text); font-size: 16px; font-weight: 700;
+}
+:root[data-layout="compact"] .scs-all > svg { flex: none; margin-right: 12px; }
+
+/* Before anything is typed. */
+:root[data-layout="compact"] .scs-recent { padding-top: 8px; }
+:root[data-layout="compact"] .scs-chips { display: flex; flex-wrap: wrap; padding: 4px 0 8px; }
+:root[data-layout="compact"] .scs-chip {
+  flex: none; display: flex; align-items: center; max-width: 100%; min-height: var(--touch-min); margin: 0 8px 8px 0; padding: 0 16px 0 12px; border-radius: 24px;
+  background: var(--st-control-solid); color: var(--st-text); font-size: 16px; font-weight: 600;
+}
+:root[data-layout="compact"] .scs-chip > svg { flex: none; margin-right: 8px; color: var(--st-dim); }
+:root[data-layout="compact"] .scs-chip > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-layout="compact"] .scs-wipe {
+  display: flex; align-items: center; min-height: var(--touch-min); padding: 0 12px 0 4px; background: none; color: var(--st-muted); font-size: 16px; font-weight: 600;
+}
+:root[data-layout="compact"] .scs-wipe > svg { flex: none; margin-right: 8px; }
+:root[data-layout="compact"] .scs-hint { display: flex; flex-direction: column; align-items: center; padding: 48px 16px 0; color: var(--st-dim); font-size: 17px; text-align: center; }
+:root[data-layout="compact"] .scs-hint > div { margin-top: 12px; }
+
+/* Waiting and nothing found. */
+:root[data-layout="compact"] .scs-busy { padding: 40px 0 0; text-align: center; font-size: 17px; font-weight: 600; color: var(--st-muted); }
+:root[data-layout="compact"] .scs-more { padding: 12px 0; }
+:root[data-layout="compact"] .scs-sweep { position: relative; display: block; width: 240px; max-width: 80%; height: 4px; margin: 16px auto 0; border-radius: 2px; overflow: hidden; background: var(--st-dim); }
+:root[data-layout="compact"] .scs-sweep > i { position: absolute; left: 0; top: 0; width: 30%; height: 100%; border-radius: 2px; background: var(--st-muted); animation: sr-sweep 1100ms linear infinite; }
+:root[data-layout="compact"] .scs-none { padding: 40px 8px 0; text-align: center; }
+:root[data-layout="compact"] .scs-none-t { font-size: 20px; font-weight: 800; line-height: 1.3; overflow-wrap: break-word; }
+:root[data-layout="compact"] .scs-none-b { margin-top: 8px; font-size: 16px; line-height: 1.4; color: var(--st-muted); }
+
+/* A tap on a row, a chip or a button shows no focus plate (the global touch rules); a key still does. */
