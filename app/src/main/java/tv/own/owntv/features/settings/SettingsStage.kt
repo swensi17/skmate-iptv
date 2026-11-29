@@ -48,6 +48,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -523,7 +524,8 @@ fun SettingsSheet(
                 detectTapGestures { backDispatcher?.onBackPressed() }
             },
         )
-        Box(Modifier.align(Alignment.CenterEnd).graphicsLayer { translationX = panelIn.value * size.width }) {
+        val slide = Modifier.graphicsLayer { translationX = panelIn.value * size.width }
+        Box(Modifier.align(Alignment.CenterEnd).then(slide).sheetEdge()) {
             // Always the dark grey sheet, whatever the app's theme, with SkMate blue for switches.
             CompositionLocalProvider(
                 tv.own.owntv.ui.theme.LocalStagePalette provides (if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) tv.own.owntv.ui.theme.StagePalette.Light else tv.own.owntv.ui.theme.StagePalette.Dark),
@@ -573,6 +575,32 @@ fun SettingsSheet(
         }
     }
 }
+
+/** Keeps the sheet apart from the screen under it: a soft shadow left of its edge and a thin light line on it. */
+private fun Modifier.sheetEdge(): Modifier = drawWithCache {
+    val reach = SHEET_SHADOW.mpx.toPx()
+    val line = 1.mpx.toPx().coerceAtLeast(1f)
+    val shade = androidx.compose.ui.graphics.Brush.horizontalGradient(
+        listOf(Color.Transparent, Color(SHEET_SHADE)),
+        startX = -reach,
+        endX = 0f,
+    )
+    onDrawWithContent {
+        drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(-reach, 0f), size = androidx.compose.ui.geometry.Size(reach, size.height))
+        drawContent()
+        val inset = SHEET_RADIUS.mpx.toPx()
+        drawRect(
+            Color.White.copy(alpha = SHEET_LINE_ALPHA),
+            topLeft = androidx.compose.ui.geometry.Offset(0f, inset),
+            size = androidx.compose.ui.geometry.Size(line, size.height - inset * 2),
+        )
+    }
+}
+
+private const val SHEET_SHADOW = 36
+private const val SHEET_SHADE = 0x59000000
+private const val SHEET_RADIUS = 20
+private const val SHEET_LINE_ALPHA = 0.12f
 
 /** When the last settings sheet left the screen (uptime ms): a new one right after it is the next page, not a new opening. */
 private var lastSheetGoneAt = 0L
@@ -910,7 +938,12 @@ fun StageSettingsHeading(text: String, count: Int?, first: Boolean = false) {
         color = StageColors.Text,
         maxLines = 1,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = 22.mpx, top = if (first) 6.mpx else 26.mpx, bottom = 10.mpx),
+        // In the sheet on the line of the sheet's title and the rows' icons.
+        modifier = Modifier.padding(
+            start = if (LocalSettingsSide.current) 30.mpx else 22.mpx,
+            top = if (first) 6.mpx else 26.mpx,
+            bottom = 10.mpx,
+        ),
     )
 }
 
@@ -982,7 +1015,8 @@ fun StageSettingRow(
         // While focused the panel follows this row, value changes included.
         if ((focused || keepPanel) && panel != null) androidx.compose.runtime.SideEffect { panel.help = help }
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = if (side) 30.mpx else 22.mpx),
+            Modifier.fillMaxWidth()
+                .padding(horizontal = if (side) 30.mpx else 22.mpx, vertical = if (side) 10.mpx else 0.mpx),
             horizontalArrangement = Arrangement.spacedBy(18.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1001,12 +1035,13 @@ fun StageSettingRow(
                 }
                 if (side) {
                     // In the sheet the line under the title is the current value, as TV boxes show it.
+                    // The whole description under the title, on as many lines as it needs: no running text.
                     val line = sideValueLine(value) ?: desc
                     if (!line.isNullOrBlank()) Text(
-                        line, style = stageText(if (side) 20 else 16, 500),
+                        line, style = stageText(20, 500),
                         color = if (focused) FocusedDesc else StageColors.Muted,
-                        maxLines = 1, overflow = marqueeOverflow(focused),
-                        modifier = Modifier.padding(top = 3.mpx).focusMarquee(focused),
+                        maxLines = SIDE_DESC_LINES, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 3.mpx),
                     )
                 } else if (!desc.isNullOrBlank()) {
                     Text(
@@ -1683,6 +1718,7 @@ private const val SHEET_FIRST_FOCUS_MS = 250L
 private const val SHEET_REFOCUS_MS = 700L
 private const val UNTITLED_TOP = 28
 private const val CHOICE_HEADING_SHEET = 22
+private const val SIDE_DESC_LINES = 5
 private const val CHOICE_LINE_SHEET = 18f
 private const val CHOICE_LINE = 14.5f
 

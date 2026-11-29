@@ -765,7 +765,9 @@ fun StageGroupLabel(text: String, sheet: Boolean = false) {
             val bleed = LocalSheetEditorInset.current
             val start = when {
                 bleed > 0.mpx -> SHEET_TEXT_INSET.mpx - bleed
+                // In the settings sheet the group name stands on the line of the sheet's title and its rows.
                 LocalEdgeToEdgeRows.current -> SHEET_TEXT_INSET.mpx
+                tv.own.owntv.ui.theme.LocalInSettingsSheet.current -> SHEET_TEXT_INSET.mpx
                 else -> 16.mpx
             }
             Modifier.padding(start = start, end = 16.mpx, top = 14.mpx, bottom = 6.mpx)
