@@ -59,11 +59,14 @@ export function dockRect(inset: number, menu: number, cols = false): DockRect {
   if (cols) {
     const w = COLS_PICTURE_W;
     // With the categories open all three columns slide right together (Android); the picture goes partly off.
-    return { x: STAGE_W - 36 - w + inset, y: DOCK_TOP, w, h: Math.round((w * 9) / 16) };
+    return { x: STAGE_W - 36 - w + inset + menu, y: DOCK_TOP, w, h: Math.round((w * 9) / 16) };
   }
   // One layout with the channels screen (2.7.2): the picture exactly where and as big as the screen's preview.
   return { x: HOME_PREVIEW.x + inset + menu, y: HOME_PREVIEW.y, w: HOME_PREVIEW.w, h: HOME_PREVIEW.h };
 }
+
+/** The picture [by] px narrower, still 16:9: no black bars above and below it. */
+const narrowed = (r: DockRect, by: number): DockRect => (by ? { ...r, w: r.w - by, h: Math.round(((r.w - by) * 9) / 16) } : r);
 
 /** The category the panel was last on: reopening it lands there while the picture still plays from it. */
 const memory: { key: string | null } = { key: null };
@@ -155,8 +158,8 @@ export function PlayerPanel(p: {
   // The categories only narrow the list: the picture and what is under it keep their place and size.
   const full = dockRect(0, 0, cols);
   // The side menu pushes the screen right: the picture and what is under it give up its width, nothing leaves the edge.
-  const dock = { ...full, w: full.w - menu }; // the group is pushed by the menu as a whole (tp-group), the picture with it
-  useEffect(() => { const r = dockRect(0, menu, cols); p.onDock({ ...r, w: r.w - menu }); }, [menu, cols]);
+  const dock = narrowed(full, menu); // the group is pushed by the menu as a whole (tp-group), the picture with it
+  useEffect(() => { p.onDock(narrowed(dockRect(0, menu, cols), menu)); }, [menu, cols]);
   useEffect(() => () => p.onDock(null), []);
 
   // Focus is kept by channel: on opening, and back from the categories, the playing one.
