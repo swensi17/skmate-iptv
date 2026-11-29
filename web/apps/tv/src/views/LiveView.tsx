@@ -187,6 +187,10 @@ interface Props {
   onAddPlaylist: () => void;
   greeting: string;
   playlistName: string | null;
+  /** Every added playlist: with two or more, the categories column shows each as a section that opens and folds. */
+  playlists?: ReadonlyArray<{ id: string; name: string }>;
+  playlistId?: string | null;
+  onSelectPlaylist?: (id: string) => void;
   onPickPlaylist: () => void;
   recents: Channel[];
   /** A stream is playing full screen: the preview must not compete with it. */
@@ -204,6 +208,9 @@ interface Props {
   /** The More menu's adult row: open them (asks the PIN) or close them again. */
   onAdult?: () => void;
 }
+
+/** The open playlist's section folded by the viewer (kept while the app runs). */
+let plFoldedMemory = false;
 
 export function LiveView(p: Props) {
   // Compact (tablet, phone): a list that measures itself, category chips, the preview only when there is room beside the list.
@@ -380,11 +387,32 @@ export function LiveView(p: Props) {
     if (day && guideCh) { day.focus(); return; }
     focusCurrentRow();
   };
+  const [plFolded, setPlFolded] = useState(plFoldedMemory);
+  const plSections = (p.playlists?.length ?? 0) > 1 && p.playlistId ? p.playlists! : null;
+  const plAt = plSections ? plSections.findIndex((x) => x.id === p.playlistId) : -1;
+  /** OK on a playlist's line: the open one folds and unfolds, another one becomes the open one. */
+  const pickPlaylist = (id: string) => {
+    if (id === p.playlistId) { plFoldedMemory = !plFolded; setPlFolded(!plFolded); return; }
+    plFoldedMemory = false; setPlFolded(false);
+    memory.channel = null; setGroup(ALL);
+    p.onSelectPlaylist?.(id);
+    setTimeout(() => focusFirst(document, `pl:${id}`), 60);
+  };
+  const plHead = (x: { id: string; name: string }) => {
+    const here = x.id === p.playlistId, open = here && !plFolded;
+    return (
+      <button key={`pl:${x.id}`} class={`st-focusable home-cat home-pl${here ? " here" : ""}${open ? " unfolded" : ""}`} data-focus={`pl:${x.id}`}
+        aria-expanded={open} onClick={() => pickPlaylist(x.id)}>
+        <span class="home-cat-name">{x.name}</span>
+        <span class="home-pl-mark"><SIcon name="CHEVRON_DOWN" size={22} /></span>
+      </button>
+    );
+  };
   const focusSelectedCategory = () => {
     const box = document.querySelector(".home-cats");
     if (!box) return false;
     const all = Array.from(box.querySelectorAll<HTMLElement>("[data-focus]"));
-    const el = all.find((e) => e.dataset.focus === `g:${group}`) ?? all.find((e) => e.dataset.focus?.startsWith("g:")) ?? all[0];
+    const el = all.find((e) => e.dataset.focus === `g:${group}`) ?? all.find((e) => e.dataset.focus?.startsWith("g:")) ?? all.find((e) => e.dataset.focus === `pl:${p.playlistId}`) ?? all[0];
     el?.focus();
     return !!el;
   };
@@ -729,7 +757,8 @@ export function LiveView(p: Props) {
                     onDone={(v) => setCatQuery(v)} />
                 </div>
               ) : null}
-              {catShown.map((g) => {
+              {plSections ? plSections.slice(0, plAt + 1).map(plHead) : null}
+              {(plSections && plFolded ? [] : catShown).map((g) => {
                 const i = groupItems.indexOf(g);
                 return (
                   <Fragment key={g.key}>
@@ -745,6 +774,7 @@ export function LiveView(p: Props) {
                   </Fragment>
                 );
               })}
+              {plSections ? plSections.slice(plAt + 1).map(plHead) : null}
             </div>
           </aside>
       )}
