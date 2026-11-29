@@ -1,36 +1,28 @@
 /* The New Year look (Festive.tsx): over the channels screen, never in the way of a click or a key. */
 .festive { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 3; pointer-events: none; overflow: hidden; }
+.festive-defs { position: absolute; width: 0; height: 0; overflow: hidden; }
 
-/* The string of lights along the top: the wire sags in arcs between hooks (a bottom border with round corners), a bulb
-   hangs from the lowest point of each arc, a glass highlight on it and a soft halo round it (a gradient, no blur);
-   bulb and halo glow in turn (opacity only). */
-.festive-lights { position: absolute; left: 0; right: 0; top: -6px; height: 52px; display: flex; }
-.festive-swag { position: relative; flex: 1 1 0%; height: 22px; border-bottom: 2px solid rgba(190, 198, 206, .5);
-  border-radius: 0 0 50% 50% / 0 0 100% 100%; box-sizing: border-box; }
-.festive-bulb { position: absolute; left: 50%; top: 100%; width: 13px; height: 18px; margin: -1px 0 0 -6.5px;
-  border-radius: 45% 45% 50% 50% / 40% 40% 60% 60%;
-  background: radial-gradient(circle at 38% 32%, rgba(255, 255, 255, .85) 0, rgba(255, 255, 255, 0) 32%), currentColor;
-  animation: festive-glow 2.2s ease-in-out infinite alternate; }
-.festive-bulb::before { content: ""; position: absolute; left: 3.5px; top: -4px; width: 6px; height: 5px; border-radius: 1.5px 1.5px 0 0; background: #9aa1a9; }
-.festive-bulb::after { content: ""; position: absolute; left: -12px; top: -8px; width: 37px; height: 37px; border-radius: 50%;
-  background: radial-gradient(circle, currentColor 0, rgba(0, 0, 0, 0) 68%); opacity: .45; }
-@keyframes festive-glow { from { opacity: .55; } to { opacity: 1; } }
+/* The frosted edge along the top: a soft white band, icicles under it (a downward triangle each, translucent ice). */
+.festive-frost { position: absolute; left: 0; right: 0; top: 0; height: 60px;
+  background: linear-gradient(rgba(240, 247, 255, .55), rgba(240, 247, 255, .2) 4px, rgba(240, 247, 255, 0) 10px); }
+.festive-icicle { position: absolute; top: 2px; width: 0; height: 0; margin-left: -8px;
+  border-left: 8px solid transparent; border-right: 8px solid transparent; border-top: 18px solid rgba(220, 238, 255, .55); }
 
-/* The snow: each flake falls the whole height (the outer box) and sways a little on its own (the dot inside), both
-   moved by transform only. */
+/* The snow: each flake falls the whole height (the outer box) and turns slowly while it sways (the crystal inside),
+   both moved by transform only. */
 .festive-snow { position: absolute; left: 0; top: 0; right: 0; bottom: 0; }
-.festive-flake { position: absolute; top: -10px; animation: festive-fall linear infinite; will-change: transform; }
-.festive-flake > b { display: block; border-radius: 50%; background: #fff; animation: festive-sway ease-in-out infinite alternate; }
-@keyframes festive-fall { from { transform: translate3d(0, -10px, 0); } to { transform: translate3d(0, 105vh, 0); } }
-@keyframes festive-sway { from { transform: translateX(-12px); } to { transform: translateX(12px); } }
+.festive-fall { position: absolute; top: -40px; animation: festive-fall linear infinite; will-change: transform; }
+.festive-flake { display: block; color: #fff; animation: festive-turn ease-in-out infinite alternate; }
+@keyframes festive-fall { from { transform: translate3d(0, -40px, 0); } to { transform: translate3d(0, 105vh, 0); } }
+@keyframes festive-turn { from { transform: translateX(-14px) rotate(-30deg); } to { transform: translateX(14px) rotate(60deg); } }
 
-:root[data-theme="light"] .festive-flake > b { background: #9fb4c8; }
-:root[data-theme="light"] .festive-swag { border-bottom-color: rgba(0, 0, 0, .25); }
-:root[data-motion="off"] .festive-bulb { animation: none; }
-/* Phone: over the title only (the date and clock stay clear), fewer and smaller bulbs. */
-:root[data-layout="compact"] .festive-lights { right: 46%; top: -4px; height: 34px; }
-:root[data-layout="compact"] .festive-swag { height: 14px; border-bottom-width: 1.5px; }
-:root[data-layout="compact"] .festive-swag:nth-child(2n) { display: none; }
-:root[data-layout="compact"] .festive-bulb { width: 9px; height: 12px; margin-left: -4.5px; }
-:root[data-layout="compact"] .festive-bulb::before { left: 2.5px; top: -3px; width: 4px; height: 3.5px; }
-:root[data-layout="compact"] .festive-bulb::after { left: -8px; top: -6px; width: 25px; height: 25px; }
+:root[data-theme="light"] .festive-flake { color: #8fb3d6; }
+:root[data-theme="light"] .festive-frost { background: linear-gradient(rgba(140, 180, 220, .3), rgba(140, 180, 220, 0) 9px); }
+:root[data-theme="light"] .festive-icicle { border-top-color: rgba(120, 170, 220, .35); }
+/* Phone: shorter icicles, every other one (a narrow screen). */
+:root[data-layout="compact"] .festive-frost { height: 36px; }
+:root[data-layout="compact"] .festive-icicle { margin-left: -5px; border-left-width: 5px; border-right-width: 5px; }
+:root[data-layout="compact"] .festive-icicle:nth-child(2n) { display: none; }
+:root[data-layout="compact"] .festive-fall:nth-child(2n) { display: none; }
+:root[data-layout="compact"] .festive-flake { width: 14px; height: 14px; }
+:root[data-layout="compact"] .festive-fall:nth-child(3n+1) .festive-flake { width: 20px; height: 20px; }
