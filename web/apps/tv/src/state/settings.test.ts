@@ -64,7 +64,8 @@ describe("Media Station X: no preview by itself", () => {
     vi.stubGlobal("location", { search: "?msx=1" });
     const { load } = await import("./settings");
     expect(load().preview).toBe(false);
-    expect(load().preview).toBe(true); // the second start keeps what the viewer saved
+    store.set("skmate.settings.v1", JSON.stringify({ preview: true })); // the viewer turns it on in the settings
+    expect(load().preview).toBe(true); // the next start keeps what the viewer saved
     vi.unstubAllGlobals();
   });
 });
@@ -77,7 +78,9 @@ describe("Media Station X: the newest build by itself", () => {
     vi.stubGlobal("location", { search: "?msx=1" });
     const { load } = await import("./settings");
     expect(load().autoUpdate).toBe(true);
-    expect(load().autoUpdate).toBe(false); // the second start keeps what the viewer saved
+    expect(load().autoUpdate).toBe(true); // it was kept, not only returned once
+    store.set("skmate.settings.v1", JSON.stringify({ autoUpdate: false })); // the viewer turns it off
+    expect(load().autoUpdate).toBe(false); // the next start keeps what the viewer saved
     vi.unstubAllGlobals();
   });
 });

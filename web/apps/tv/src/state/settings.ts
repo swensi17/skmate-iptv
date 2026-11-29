@@ -199,7 +199,7 @@ export interface Settings {
 const KEY = "skmate.settings.v1";
 export const DEFAULTS: Settings = {
   theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
-  openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: true,
+  openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false,
   epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], proxy: "",
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, showProgram: true, interests: [], autoUpdate: false,
   reminderMode: "ask", reminderLead: 5, externalPlayer: "off", multiview: false, multiviewTiles: 2, multiviewWarned: false,
@@ -250,6 +250,7 @@ export function accentColor(s: Pick<Settings, "accent" | "accentHex">, dark: boo
 }
 
 const COLUMNS_RESET_KEY = "skmate.columns272";
+const PREVIEW_RESET_KEY = "skmate.preview273";
 
 /**
  * Opened from Media Station X (its menu links to skmate.uz/?msx=1): no picture starts by itself in the preview there,
@@ -275,17 +276,26 @@ export function load(): Settings {
       stored.threeColumns = DEFAULTS.threeColumns;
       save({ ...DEFAULTS, ...stored });
     }
+    // Like the Android app on a weak device (livePreviewDefault = !lowSpecDevice): no picture starts by itself under the cursor; the
+    // mini window shows the channel that was opened. Saved "on" cannot be told from the old default, so once it goes off; the viewer may turn it on.
+    if (stored && localStorage.getItem(PREVIEW_RESET_KEY) === null) {
+      try { localStorage.setItem(PREVIEW_RESET_KEY, "1"); } catch { /* no storage */ }
+      stored.preview = false;
+      save({ ...DEFAULTS, ...stored });
+    }
     const got: Settings = stored ? { ...base, ...stored } : base;
     // MSX: the preview that played by itself goes off once, also where it was saved on; the viewer may turn it on.
     let out = got;
     if (base !== DEFAULTS && localStorage.getItem("skmate.msx.preview") !== "1") {
       localStorage.setItem("skmate.msx.preview", "1");
       out = { ...out, preview: false };
+      save(out);
     }
     // Once, also where "ask first" was saved: from MSX the newest build is taken by itself (the viewer may turn it off).
     if (base !== DEFAULTS && localStorage.getItem("skmate.msx.autoupdate") !== "1") {
       localStorage.setItem("skmate.msx.autoupdate", "1");
       out = { ...out, autoUpdate: true };
+      save(out);
     }
     return out;
   } catch {
