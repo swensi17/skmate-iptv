@@ -23,6 +23,8 @@ import { usePlaylists } from "./state/usePlaylists";
 import { Confirm } from "./views/Confirm";
 import { PinDialog } from "./views/PinDialog";
 import { UpdateDialog } from "./views/UpdateDialog";
+import { Festive, festiveSeason } from "./views/Festive";
+import { OLD_TV } from "./platform/oldTv";
 import { QrDialog } from "./views/QrDialog";
 import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
@@ -674,6 +676,8 @@ export function App() {
     <UiContext.Provider value={ui}>
     <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}>
       <main class={`content${section === "live" ? " home-on" : ""}${railOpen ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
+        {/* In season: snow and lights over the channels screen (Settings › Внешний вид); the oldest TVs and "animations off" get the lights only. */}
+        {section === "live" && settings.festive !== false && festiveSeason() ? <Festive snow={!OLD_TV && settings.motion !== "off"} /> : null}
         {section === "live" ? (
           <LiveView
             channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings}

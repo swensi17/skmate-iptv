@@ -2,6 +2,7 @@ import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
 import { focusFirst, haptic, setHaptics, Stepper, Toggle } from "@skmate/ui";
+import { festiveSeason } from "./Festive";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
 import { SearchIndex, type Channel } from "@skmate/core";
@@ -236,6 +237,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     end: <Stepper value={t(FOCUS_WIDTHS[s.focusWidth] ?? FOCUS_WIDTHS[1]!)} onStep={(d) => set({ focusWidth: (((s.focusWidth + d) % 4 + 4) % 4) as Settings["focusWidth"] })} />,
     step: (d) => set({ focusWidth: (((s.focusWidth + d) % 4 + 4) % 4) as Settings["focusWidth"] }),
   });
+  // In season only (25 November – 14 January): the snow and the lights on the channels screen (views/Festive.tsx).
+  add({ key: "festive", icon: "THEME", title: t("sa_settings_festive"), line: t("sa_settings_festive_desc"), end: sw(s.festive), hidden: !festiveSeason(),
+    ok: () => set({ festive: !s.festive }) });
   add({ key: "tab_GLASS_EFFECT", icon: "LAYERS", title: t("sa_settings_glass_bg_title"), line: `Stage · ${pct(s.glassOpacity)}` });
   // Logo size right in the list too: ◀ ▶ on the row, the channel list behind shows it at once.
   add({
@@ -601,7 +605,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   sources: [{ h: "sa_settings_sources_title", first: true }, "tab_SOURCES", "tab_EPG"],
   guide: [{ h: "sa_settings_part_guide_catchup", first: true }, "epg_offset", "reminders", "reminder_lead", "guide_days", "catchup", "catchup_sources",
     "tab_GUIDE_WIDTH", { h: "sa_settings_part_programme" }, "vp_programme_posters"],
-  appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "tab_GLASS_EFFECT",
+  appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",

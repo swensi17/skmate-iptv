@@ -795,6 +795,8 @@ export const ru = {
   homeToTop: "Наверх",
   sa_settings_haptics: "Вибрация",
   sa_settings_haptics_desc: "Лёгкий отклик телефона при нажатиях",
+  sa_settings_festive: "Новогоднее оформление",
+  sa_settings_festive_desc: "Снег и гирлянда на главном экране",
   wizTermsContact: "Вопросы и сообщения об ошибках: чат t.me/skmatetv и github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "Нажимая «Принять», вы подтверждаете, что прочитали эти условия и согласны с ними.",
   wizTermsAccept: "Принять",
