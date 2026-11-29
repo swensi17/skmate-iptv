@@ -57,6 +57,30 @@ const payload = JSON.stringify(manifest);
 const sig = sign(null, Buffer.from(payload, "utf8"), createPrivateKey(readFileSync(keyPath))).toString("base64");
 writeFileSync(join(dist, "update.json"), JSON.stringify({ payload, sig }));
 const embedded = { ...manifest, files: Object.fromEntries(assets.map((n) => [n, 1])) };
+
+// One package for every TV (2.7.5): the light build (`npm run build:old` → apps/tv/dist-old: ES5, CSS without
+// variables, heavy effects off) travels inside it as old/. A TV whose engine has no CSS variables (Samsung Tizen
+// 2.4/3.0, LG webOS 1-3) starts it and follows update-old.json (signed the same way), served at the site's root next
+// to update.json; the site keeps the light build's files at old/, so old/assets/ is the same path in both places.
+const distOld = join(app, "dist-old");
+if (!statSync(distOld, { throwIfNoEntry: false })?.isDirectory()) {
+  console.error("apps/tv/dist-old is missing: run `npm run build:old` first");
+  process.exit(1);
+}
+const htmlOld = readFileSync(join(distOld, "index.html"), "utf8");
+const pickOld = (re) => { const m = htmlOld.match(re); if (!m) { console.error("old index.html: not found " + re); process.exit(1); } return m[1].replace(/^\.\/assets\//, ""); };
+const assetsOld = readdirSync(join(distOld, "assets")).filter((n) => !n.endsWith(".map"));
+const filesOfOld = {};
+for (const n of assetsOld) { const b = readFileSync(join(distOld, "assets", n)); filesOfOld[n] = { size: b.length, sha256: sha(b) }; }
+const manifestOld = {
+  version, build: JSON.parse(readFileSync(join(distOld, "version.json"), "utf8")).build, minShell: 1, path: "old/assets/",
+  polyfills: pickOld(/id="vite-legacy-polyfill" src="([^"]+)"/), entry: pickOld(/id="vite-legacy-entry" data-src="([^"]+)"/),
+  css: [...htmlOld.matchAll(/<link rel="stylesheet"[^>]*href="\.\/assets\/([^"]+)"/g)].map((m) => m[1]), files: filesOfOld,
+};
+const payloadOld = JSON.stringify(manifestOld);
+const sigOld = sign(null, Buffer.from(payloadOld, "utf8"), createPrivateKey(readFileSync(keyPath))).toString("base64");
+writeFileSync(join(dist, "update-old.json"), JSON.stringify({ payload: payloadOld, sig: sigOld }));
+const embeddedOld = { ...manifestOld, files: Object.fromEntries(assetsOld.map((n) => [n, 1])) };
 const shellHtml = `<!doctype html>
 <html lang="ru">
   <head>
@@ -66,7 +90,7 @@ const shellHtml = `<!doctype html>
   </head>
   <body>
     <div id="app"></div>
-    <script>window.__SKMATE_EMBEDDED__=${JSON.stringify(embedded)};</script>
+    <script>window.__SKMATE_EMBEDDED__=${JSON.stringify(embedded)};window.__SKMATE_EMBEDDED_OLD__=${JSON.stringify(embeddedOld)};</script>
     <script src="nacl.min.js"></script>
     <script src="shell.js"></script>
   </body>
@@ -79,6 +103,7 @@ const naclJs = readFileSync(join(web, "node_modules/tweetnacl/nacl-fast.min.js")
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 const app_ = files(dist);
+const old_ = Object.fromEntries(Object.entries(files(distOld)).map(([k, v]) => [`old/${k}`, v]));
 // The bundled fonts (Plus Jakarta Sans, Roboto Cyrillic) are SIL OFL 1.1: their licence travels with every package.
 const fonts = join(web, "packages/ui/src/fonts");
 for (const name of readdirSync(fonts).filter((n) => n.startsWith("OFL-"))) app_[`licenses/${name}`] = readFileSync(join(fonts, name));
@@ -86,9 +111,12 @@ const zip = (entries) => zipSync(entries, { level: 9, mtime: new Date("2026-01-0
 
 writeFileSync(join(out, `SkMate-IPTV-web-v${version}.zip`), zip(app_));
 
-const config = readFileSync(join(platform, "tizen/config.xml"), "utf8").replace(/(<widget[^>]*\sversion=")[^"]*/, `$1${version}`);
+// Tizen 2.4 and newer in one package: the light build inside covers 2.4 and 3.0.
+const config = readFileSync(join(platform, "tizen/config.xml"), "utf8").replace(/(<widget[^>]*\sversion=")[^"]*/, `$1${version}`)
+  .replace(/required_version="[^"]*"/, 'required_version="2.4"');
 writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip({
   ...app_,
+  ...old_,
   // Samsung's webapis (AVPlay: the sound of a raw stream, #822), only in the Tizen package.
   "index.html": new TextEncoder().encode(shellHtml.replace('<script src="nacl.min.js">', '<script src="$WEBAPIS/webapis/webapis.js"></script>\n    <script src="nacl.min.js">')),
   "shell.js": shellJs,
@@ -96,23 +124,6 @@ writeFileSync(join(out, `SkMate-IPTV-tizen-v${version}.wgt`), zip({
   "config.xml": new TextEncoder().encode(config),
   "icon.png": readFileSync(join(platform, "icon-tizen.png")),
 }));
-
-// The oldest Samsung TVs (Tizen 2.4, 2016): their own package from `npm run build:old` (apps/tv/dist-old), ES5 and
-// CSS without variables, the heavy effects off. No update shell (it and the updates are built for newer engines):
-// it is updated by installing the next package. Same app id: it simply replaces the other one on such a TV.
-const distOld = join(app, "dist-old");
-if (statSync(distOld, { throwIfNoEntry: false })?.isDirectory()) {
-  const old = files(distOld);
-  const oldHtml = readFileSync(join(distOld, "index.html"), "utf8").replace("</head>", '  <script src="$WEBAPIS/webapis/webapis.js"></script>\n  </head>');
-  const oldConfig = config.replace(/required_version="[^"]*"/, 'required_version="2.4"');
-  for (const name of readdirSync(fonts).filter((n) => n.startsWith("OFL-"))) old[`licenses/${name}`] = readFileSync(join(fonts, name));
-  writeFileSync(join(out, `SkMate-IPTV-tizen-old-v${version}.wgt`), zip({
-    ...old,
-    "index.html": new TextEncoder().encode(oldHtml),
-    "config.xml": new TextEncoder().encode(oldConfig),
-    "icon.png": readFileSync(join(platform, "icon-tizen.png")),
-  }));
-}
 
 const webos = join(out, "webos");
 cpSync(dist, webos, { recursive: true, filter: (p) => !p.endsWith(".map") });
@@ -126,17 +137,6 @@ writeFileSync(join(webos, "appinfo.json"), JSON.stringify({ ...info, version }, 
 cpSync(join(platform, "icon.png"), join(webos, "icon.png"));
 cpSync(join(platform, "icon-large.png"), join(webos, "icon-large.png"));
 cpSync(join(platform, "splash.png"), join(webos, "splash.png"));
-
-// The oldest LG TVs (webOS 1 to 3, Chromium 38): the same light build as the old Samsung package, its own folder for
-// `ares-package --no-minify web/release/webos-old`. No update shell either; same app id.
-if (statSync(distOld, { throwIfNoEntry: false })?.isDirectory()) {
-  const webosOld = join(out, "webos-old");
-  rmSync(webosOld, { recursive: true, force: true });
-  cpSync(distOld, webosOld, { recursive: true, filter: (p) => !p.endsWith(".map") });
-  mkdirSync(join(webosOld, "licenses"), { recursive: true });
-  for (const name of readdirSync(fonts).filter((n) => n.startsWith("OFL-"))) cpSync(join(fonts, name), join(webosOld, "licenses", name));
-  writeFileSync(join(webosOld, "appinfo.json"), JSON.stringify({ ...info, version }, null, 2) + "\n");
-  for (const f of ["icon.png", "icon-large.png", "splash.png"]) cpSync(join(platform, f), join(webosOld, f));
-}
+cpSync(distOld, join(webos, "old"), { recursive: true, filter: (p) => !p.endsWith(".map") });
 
 console.log(`packed v${version} into ${relative(process.cwd(), out) || out}`);

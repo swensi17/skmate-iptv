@@ -27,6 +27,11 @@ export type UpdateState =
   | { kind: "installing"; release: Release }
   | { kind: "failed"; release: Release };
 
+/** The TV package's update shell runs this app (it alone updates it). */
+function underShell(): boolean {
+  return typeof window !== "undefined" && !!(window as unknown as { __skmateShell?: unknown }).__skmateShell;
+}
+
 /**
  * Looks for a newer build 5 s after the start (when [UpdatePolicy.onStart]) and then as often as [UpdatePolicy.every]
  * says. With [UpdatePolicy.auto] on it installs by itself when the install window allows, but never in the middle of a
@@ -51,6 +56,9 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
   }, []);
 
   const check = useCallback(async (quiet = true) => {
+    // Inside the TV package the shell updates the app (platform/shell): the package's own version.json is not the
+    // running build's (the light build has another number), so asking it would offer an update that never comes.
+    if (underShell()) { setState(quiet ? { kind: "idle" } : { kind: "current" }); return; }
     if (running.current) return;
     running.current = true;
     if (!quiet) setState({ kind: "checking" });

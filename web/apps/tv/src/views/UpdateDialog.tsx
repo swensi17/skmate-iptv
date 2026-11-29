@@ -30,7 +30,7 @@ function Notes({ release }: { release: Release }) {
   }, []);
   return (
     <div class="set-update">
-      <div class="set-update-version">{tf("sa_update_available_version", release.version)}</div>
+      <div class="set-update-version">{tf("sa_update_available_version", release.version, __APP_VERSION__)}</div>
       {release.notes ? (
         <>
           <div class="set-label">{t("sa_update_whats_new")}</div>

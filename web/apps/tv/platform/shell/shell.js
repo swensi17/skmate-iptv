@@ -12,6 +12,11 @@
  * - At most two builds are kept (the one running and the one before it); "Updated to X.Y.Z" is told once, by the app.
  *
  * Written for the oldest TVs (webOS 4 = Chromium 53): no async functions, no crypto.subtle (not on file://).
+ *
+ * One package for every TV (2.7.5): it carries the light build too (old/, ES5, CSS without variables). An engine
+ * without CSS variables (Samsung Tizen 2.4/3.0, LG webOS 1-3) starts that one and follows its own signed
+ * update-old.json, with its own state; there fetch, Response and URL may be missing, so XMLHttpRequest, FileReader and
+ * a link element stand in, and Promise comes with the light build's polyfills, loaded before anything else.
  */
 (function (root) {
   "use strict";
@@ -21,6 +26,17 @@
   var HOLD_MS = 20000;
   var CHECK_AFTER_MS = 8000;
   var SOURCES = ["https://skmate.uz/update.json", "https://swensi17.github.io/skmate-tv/update.json"];
+  /** An engine too old for the full build (no CSS variables), or forced so for a test. */
+  function oldEngine(r) {
+    try { if (r.localStorage && r.localStorage.getItem("skmate.shell.old") === "1") return true; } catch (e) { /* none */ }
+    var css = r.CSS;
+    return !(css && css.supports && css.supports("--a", "0"));
+  }
+  var OLD = !!(root.__SKMATE_EMBEDDED_OLD__ && root.document && oldEngine(root));
+  if (OLD) {
+    STATE = "skmate.ota.old.v1";
+    SOURCES = ["https://skmate.uz/update-old.json", "https://swensi17.github.io/skmate-tv/update-old.json"];
+  }
   /**
    * The author's Ed25519 key: update.json is { payload, sig } and only a payload signed by its private half (kept
    * offline by the author, never in git) is ever downloaded or run. A site or domain taken over cannot push code.
@@ -33,6 +49,40 @@
     var bin = unescape(encodeURIComponent(s)); var out = new Uint8Array(bin.length);
     for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
     return out;
+  }
+  /** [rel] against [base] as a whole address; a link element does it where URL cannot. */
+  function absUrl(rel, base) {
+    try { return new URL(rel, base).href; } catch (e) { var a = root.document.createElement("a"); a.href = rel; return a.href; }
+  }
+  /** A kept file's text. */
+  function blobText(b) {
+    if (typeof Response === "function") return new Response(b).text();
+    return new Promise(function (ok, no) {
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result)); };
+      r.onerror = function () { no(r.error); };
+      r.readAsText(b);
+    });
+  }
+  /** GET [url] as "json" or "buffer": null for an answer that is not 200, a rejection for no answer. */
+  function httpGet(url, kind) {
+    if (typeof fetch === "function") {
+      return fetch(url, { cache: "no-store" }).then(function (r) {
+        if (!r.ok) return null;
+        return kind === "json" ? r.json() : r.arrayBuffer();
+      });
+    }
+    return new Promise(function (ok, no) {
+      var x = new XMLHttpRequest();
+      x.open("GET", url, true);
+      x.responseType = kind === "json" ? "text" : "arraybuffer";
+      x.onload = function () {
+        if (x.status !== 200) { ok(null); return; }
+        try { ok(kind === "json" ? JSON.parse(x.responseText) : x.response); } catch (e) { no(e); }
+      };
+      x.onerror = function () { no(new Error("network")); };
+      x.send();
+    });
   }
   /** The manifest inside a signed update.json, or null when it is not signed by the author's key. */
   function opened(signed, nacl, key) {
@@ -189,7 +239,7 @@
       // address the file would have in the package; what it names was written in as kept copies already.
       proto.createContext = function (url) {
         var c = context.call(this, url);
-        if (nameOf[url] && /^blob:/.test(url)) c.url = new URL(m.path + nameOf[url], root.location.href).href;
+        if (nameOf[url] && /^blob:/.test(url)) c.url = absUrl(m.path + nameOf[url], root.location.href);
         return c;
       };
       // Chunks ask for each other by "./assets/name": answered with the kept copy of that name.
@@ -212,7 +262,7 @@
       return Promise.all(list.map(function (n) {
         return getFile(d, m.build + "/" + n).then(function (b) {
           if (!b) throw new Error("missing " + n);
-          return new Response(b).text().then(function (text) {
+          return blobText(b).then(function (text) {
             urls[n] = URL.createObjectURL(new Blob([rewrite(text, urls)], { type: /\.css$/.test(n) ? "text/css" : "text/javascript" }));
           });
         });
@@ -229,8 +279,7 @@
   function getJson(urls, i) {
     i = i || 0;
     if (i >= urls.length) return Promise.resolve(null);
-    return fetch(urls[i] + "?t=" + Date.now(), { cache: "no-store" })
-      .then(function (r) { return r.ok ? r.json() : null; })
+    return httpGet(urls[i] + "?t=" + Date.now(), "json")
       .catch(function () { return null; })
       .then(function (m) { return m || getJson(urls, i + 1); });
   }
@@ -242,10 +291,8 @@
       if (at >= names.length) return Promise.resolve(files);
       var n = names[at++];
       var want = m.files[n];
-      return fetch(base + m.path + n, { cache: "no-store" }).then(function (r) {
-        if (!r.ok) throw new Error("http " + r.status + " " + n);
-        return r.arrayBuffer();
-      }).then(function (buf) {
+      return httpGet(base + m.path + n, "buffer").then(function (buf) {
+        if (!buf) throw new Error("http " + n);
         if (buf.byteLength !== want.size || sha256(buf) !== want.sha256) throw new Error("check " + n);
         files[n] = new Blob([buf]);
         return next();
@@ -258,20 +305,20 @@
   function boot() {
     var store = root.localStorage;
     var s = readState(store);
-    var embedded = root.__SKMATE_EMBEDDED__;
+    var embedded = OLD ? root.__SKMATE_EMBEDDED_OLD__ : root.__SKMATE_EMBEDDED__;
     var chosen = pick(s);
     var running = embedded.build;
     var dbp = root.indexedDB ? db() : Promise.reject(new Error("no indexedDB"));
 
     function fromPackage() {
       running = embedded.build;
-      return start(embedded, function (n) { return embedded.files[n] ? new URL(embedded.path + n, root.location.href).href : null; });
+      return start(embedded, function (n) { return embedded.files[n] ? absUrl(embedded.path + n, root.location.href) : null; });
     }
     var started = chosen && chosen.build.build > embedded.build
       ? dbp.then(function (d) {
         return getFile(d, chosen.build.build + "/@manifest").then(function (mb) {
           if (!mb) throw new Error("no manifest");
-          return new Response(mb).text().then(function (t) {
+          return blobText(mb).then(function (t) {
             var m = opened(JSON.parse(t), root.nacl);
             if (!m || m.build !== chosen.build.build) throw new Error("kept manifest not signed");
             if (chosen.trial) {
@@ -317,8 +364,8 @@
         var m = opened(signed, root.nacl);
         var s2 = readState(store);
         if (!wanted(m, s2, Math.max(run, (s2.current && s2.current.build) || 0))) return null;
-        var base = sources[0].replace(/update\.json(\?.*)?$/, "");
-        var other = (sources[1] || sources[0]).replace(/update\.json(\?.*)?$/, "");
+        var base = sources[0].replace(/update(-old)?\.json(\?.*)?$/, "");
+        var other = (sources[1] || sources[0]).replace(/update(-old)?\.json(\?.*)?$/, "");
         return download(m, base).catch(function () { return download(m, other); }).then(function (files) {
           files["@manifest"] = new Blob([JSON.stringify(signed)]);
           return dbp.then(function (d) { return putFiles(d, m.build, files); }).then(function () {
@@ -332,6 +379,14 @@
     }
   }
 
-  root.__skmateShell = { SHELL: SHELL, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, wanted: wanted, sha256: sha256, rewrite: rewrite };
-  if (!root.__SKMATE_TEST__ && root.document) boot();
+  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, wanted: wanted, sha256: sha256, rewrite: rewrite };
+  // On the light line Promise may be missing until its polyfills (core-js) are in: they are loaded first.
+  function go() {
+    if (typeof Promise !== "undefined") { boot(); return; }
+    var e = root.__SKMATE_EMBEDDED_OLD__, sc = root.document.createElement("script");
+    sc.src = e.path + e.polyfills;
+    sc.onload = function () { boot(); };
+    root.document.body.appendChild(sc);
+  }
+  if (!root.__SKMATE_TEST__ && root.document) go();
 })(typeof window !== "undefined" ? window : globalThis);

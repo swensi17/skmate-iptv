@@ -45,6 +45,16 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
   });
 });
 
+describe("one package for every TV (2.7.5)", () => {
+  it("an engine without CSS variables is old, as is one forced so for a test", () => {
+    const store = (v) => ({ getItem: () => v });
+    expect(sh.oldEngine({ CSS: { supports: () => true }, localStorage: store(null) })).toBe(false);
+    expect(sh.oldEngine({ CSS: { supports: () => false }, localStorage: store(null) })).toBe(true);
+    expect(sh.oldEngine({ localStorage: store(null) })).toBe(true);
+    expect(sh.oldEngine({ CSS: { supports: () => true }, localStorage: store("1") })).toBe(true);
+  });
+});
+
 describe("update.json must carry the author's signature", () => {
   it("opens only what the key signed", async () => {
     const { generateKeyPairSync, sign } = await import("node:crypto");
