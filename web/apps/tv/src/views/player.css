@@ -383,6 +383,7 @@
   display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 /* 2.5.4 nextLine: what follows on the left, the stream facts on its right, level with it. */
 .tb-next .tb-next-title { flex: 1 1 0%; }
+.tb-side { flex: none; align-self: center; margin-left: 24px; }
 .tb-facts { flex: none; display: flex; align-items: center; }
 .tb-facts > * + * { margin-left: 10px; }
 /* 2.5.9: every figure in the same thin white frame, as the preview's LIVE mark. */

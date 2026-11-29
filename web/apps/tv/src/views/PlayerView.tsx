@@ -29,6 +29,7 @@ import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPane
 import { PlayerSettingRows } from "./PlayerRows";
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
+import { LiveTag } from "./LiveTag";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
 import "./player.css";
 
@@ -808,12 +809,13 @@ export function PlayerView(p: Props) {
             {cur ? <span>{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
             {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
             {cur ? <span>{t("tbMinutes", { n: Math.max(0, Math.floor((cur.stop - watching) / 60_000)) })}</span> : null}
+            {/* On air now (not the archive, not wound back): the one LIVE tag, as in the programme. */}
+            {cur && !archive && offsetSec < 30 ? <LiveTag /> : null}
             <span class="tb-ch">{number ? <span class="tb-num">{number}</span> : null}{channel.name}</span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
             {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
             {chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>)}
             {/* With nothing to follow there is no next line: the tags sit level with the channel (2.5.9). */}
-            {!at.next && streamFacts ? <><span class="tb-grow" /><StreamFactsLine facts={streamFacts} /></> : null}
           </div>
           {about ? <div class="tb-about">{about}</div> : null}
           {/* What follows on the left; on its right, level with it, what the stream is (2.5.4 nextLine). */}
@@ -821,10 +823,11 @@ export function PlayerView(p: Props) {
             <div class="tb-line tb-next">
               {at.next ? <span>{t("tbRange", { a: clock(at.next.start), b: clock(at.next.stop) })}</span> : null}
               <span class="tb-next-title">{at.next ? at.next.title : ""}</span>
-              {streamFacts ? <StreamFactsLine facts={streamFacts} /> : null}
             </div>
           ) : null}
         </div>
+        {/* What the stream is, on the right, in the middle of the block (Android). */}
+        {streamFacts ? <div class="tb-side"><StreamFactsLine facts={streamFacts} /></div> : null}
       </div>
       <div class={`tb-time${step === "seek" ? " seeking" : ""}`} data-focus={step === "seek" ? "tp-bar" : undefined} tabIndex={step === "seek" ? -1 : undefined}>
         <div class="tb-track"><i style={{ width: `${(progress * 100).toFixed(2)}%` }} /></div>
