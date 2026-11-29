@@ -127,4 +127,16 @@ cpSync(join(platform, "icon.png"), join(webos, "icon.png"));
 cpSync(join(platform, "icon-large.png"), join(webos, "icon-large.png"));
 cpSync(join(platform, "splash.png"), join(webos, "splash.png"));
 
+// The oldest LG TVs (webOS 1 to 3, Chromium 38): the same light build as the old Samsung package, its own folder for
+// `ares-package --no-minify web/release/webos-old`. No update shell either; same app id.
+if (statSync(distOld, { throwIfNoEntry: false })?.isDirectory()) {
+  const webosOld = join(out, "webos-old");
+  rmSync(webosOld, { recursive: true, force: true });
+  cpSync(distOld, webosOld, { recursive: true, filter: (p) => !p.endsWith(".map") });
+  mkdirSync(join(webosOld, "licenses"), { recursive: true });
+  for (const name of readdirSync(fonts).filter((n) => n.startsWith("OFL-"))) cpSync(join(fonts, name), join(webosOld, "licenses", name));
+  writeFileSync(join(webosOld, "appinfo.json"), JSON.stringify({ ...info, version }, null, 2) + "\n");
+  for (const f of ["icon.png", "icon-large.png", "splash.png"]) cpSync(join(platform, f), join(webosOld, f));
+}
+
 console.log(`packed v${version} into ${relative(process.cwd(), out) || out}`);
