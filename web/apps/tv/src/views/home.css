@@ -67,6 +67,9 @@ button.tb-rail-avatar:focus { transform: scale(1.08); box-shadow: 0 0 0 3px var(
 .home-side.pushed .home-tool > span:not(.st-icon):not(svg) { display: none; }
 .home-side.pushed .home-tool { padding-left: 12px; padding-right: 12px; }
 .home-3col.pushed > .gs { visibility: hidden; }
+/* The side menu pushes everything 84 right: the picture and its description give up that width, nothing leaves the edge. */
+main.content.menu-pushed .home-side.pushed .hp-pane { width: 736.8px; }
+main.content.menu-pushed .home-side.home-3col.pushed .hp-pane { width: 456px; }
 :root[data-motion="off"] .home-side { transition: none; }
 
 /* "Ваши каналы" 46/800, level with the clock (LiveStage.kt LiveHeader, LiveScreen.kt: x fx(48), top 28). */

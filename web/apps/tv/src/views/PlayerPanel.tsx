@@ -153,8 +153,10 @@ export function PlayerPanel(p: {
   const menu = menuOpen ? MENU_W : 0;
   const cols = !!p.columns && !history;
   // The categories only narrow the list: the picture and what is under it keep their place and size.
-  const dock = dockRect(0, 0, cols); // the group is pushed by the menu as a whole (tp-group), the picture with it
-  useEffect(() => { p.onDock(dockRect(0, menu, cols)); }, [menu, cols]);
+  const full = dockRect(0, 0, cols);
+  // The side menu pushes the screen right: the picture and what is under it give up its width, nothing leaves the edge.
+  const dock = { ...full, w: full.w - menu }; // the group is pushed by the menu as a whole (tp-group), the picture with it
+  useEffect(() => { const r = dockRect(0, menu, cols); p.onDock({ ...r, w: r.w - menu }); }, [menu, cols]);
   useEffect(() => () => p.onDock(null), []);
 
   // Focus is kept by channel: on opening, and back from the categories, the playing one.
