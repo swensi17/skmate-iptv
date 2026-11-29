@@ -392,6 +392,12 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
         onPick={(id, v) => { const next = { ...s.tuneTimeoutPerPlaylist }; if (v === undefined) delete next[id]; else next[id] = v; set({ tuneTimeoutPerPlaylist: next }); }} />
     ),
   });
+  // The TV's own decoder (NATIVE) or the page's players; hls.js also tells the frame rate and bitrate (chat).
+  const engines: Array<{ value: Settings["engine"]; label: string }> = [
+    { value: "auto", label: t("sa_settings_auto") }, { value: "native", label: "NATIVE" }, { value: "hls", label: "HLS" }, { value: "mpegts", label: "MPEG-TS" },
+  ];
+  add({ key: "vp_engine", icon: "PLAY_CIRCLE", title: t("setEngine"), line: engines.find((o) => o.value === s.engine)?.label ?? t("sa_settings_auto"),
+    editor: choice(engines.map((o) => ({ ...o, recommended: o.value === "auto" })), s.engine, (v) => set({ engine: v })) });
   add({ key: "vp_vod_buffer", icon: "DOWNLOADS", title: t("sa_settings_vod_buffer"), line: vodBufferLabel(s.vodBuffer),
     editor: choice([0, 10, 20, 30, 60, 120, 300].map((n) => ({ value: n, label: vodBufferLabel(n), recommended: n === 0 })), s.vodBuffer, (v) => set({ vodBuffer: v })) });
   add({ key: "vp_channel_numbers", icon: "LIVE_TV", title: t("sa_settings_channel_numbers"), line: t("sa_settings_line_channel_numbers"), end: sw(s.showNumbers), ok: () => set({ showNumbers: !s.showNumbers }) });
@@ -598,7 +604,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_live_preview", "vp_preview_audio", "vp_columns", "vp_recents", "vp_tiles"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
-  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_external", "vp_mini", "vp_vod_buffer",
+  player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_clock", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources"],
