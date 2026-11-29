@@ -93,8 +93,19 @@ export function removePlaylist(list: readonly PlaylistEntry[], id: string): Play
   return list.filter((p) => p.id !== id);
 }
 
+/** The id of "All playlists": every added playlist read together, offered once there are two. Not a stored entry. */
+export const ALL_PLAYLISTS = "*all";
+
+/** Channels of several playlists in one list: each keeps its place, its id marked with the playlist so no two collide. */
+export function joinPlaylists<T extends { id: string }>(parts: ReadonlyArray<{ playlist: string; channels: readonly T[] }>): T[] {
+  const out: T[] = [];
+  for (const part of parts) for (const c of part.channels) out.push({ ...c, id: `${c.id}@${part.playlist}` });
+  return out;
+}
+
 /** After a removal the active playlist stays, or falls to the first one that is left. */
 export function nextActive(list: readonly PlaylistEntry[], activeId: string | null): string | null {
+  if (activeId === ALL_PLAYLISTS && list.length > 1) return activeId;
   return list.some((p) => p.id === activeId) ? activeId : list[0]?.id ?? null;
 }
 

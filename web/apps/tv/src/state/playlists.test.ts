@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addPlaylist, canonicalMac, isStalker, nameFromUrl, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, stalkerSource, updatePlaylist } from "./playlists";
+import { addPlaylist, canonicalMac, isStalker, nameFromUrl, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, stalkerSource, updatePlaylist, ALL_PLAYLISTS, joinPlaylists } from "./playlists";
 import { channelKey, toggle } from "./favorites";
 import { fetchPlaylist, looksLikeM3U, PlaylistError } from "./fetchPlaylist";
 
@@ -119,5 +119,17 @@ describe("editing a playlist", () => {
   it("refuses a link that is another playlist's, but accepts its own", () => {
     expect(updatePlaylist(list, "1", "Первый", "http://b.example/y.m3u")).toBeNull();
     expect(updatePlaylist(list, "1", "Новое имя", "http://a.example/x.m3u")?.[0]?.name).toBe("Новое имя");
+  });
+});
+
+describe("All playlists", () => {
+  const list = [{ id: "1", name: "a", url: "http://a" }, { id: "2", name: "b", url: "http://b" }];
+  it("stays chosen while there are two, and falls back with one", () => {
+    expect(nextActive(list, ALL_PLAYLISTS)).toBe(ALL_PLAYLISTS);
+    expect(nextActive(list.slice(0, 1), ALL_PLAYLISTS)).toBe("1");
+  });
+  it("joins the channels in order, with no two ids alike", () => {
+    const all = joinPlaylists([{ playlist: "1", channels: [{ id: "x" }] }, { playlist: "2", channels: [{ id: "x" }, { id: "y" }] }]);
+    expect(all.map((c) => c.id)).toEqual(["x@1", "x@2", "y@2"]);
   });
 });

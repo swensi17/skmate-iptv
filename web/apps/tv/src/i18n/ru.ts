@@ -1630,4 +1630,5 @@ export const ru = {
   adultResetDone: "PIN 18+ сброшен, защита выключена",
   cmAdult: "Канал для взрослых (18+)",
   themeBlack: "Чёрная (OLED)",
+  allPlaylists: "Все плейлисты",
 } as const;

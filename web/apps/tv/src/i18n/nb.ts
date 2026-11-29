@@ -1632,4 +1632,5 @@ export const nb: Record<keyof typeof en, string> = {
   adultResetDone: "18+-PIN er tilbakestilt, beskyttelsen er av",
   cmAdult: "Kanal for voksne (18+)",
   themeBlack: "Svart (OLED)",
+  allPlaylists: "Alle spillelister",
 };

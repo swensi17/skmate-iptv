@@ -1632,4 +1632,5 @@ export const ar: Record<keyof typeof en, string> = {
   adultResetDone: "تمت إعادة تعيين رمز PIN لـ 18+ والحماية متوقفة",
   cmAdult: "قناة للبالغين (18+)",
   themeBlack: "أسود (OLED)",
+  allPlaylists: "كل قوائم التشغيل",
 };

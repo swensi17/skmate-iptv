@@ -1632,4 +1632,5 @@ export const pl: Record<keyof typeof en, string> = {
   adultResetDone: "PIN 18+ zresetowany, ochrona wyłączona",
   cmAdult: "Kanał dla dorosłych (18+)",
   themeBlack: "Czarny (OLED)",
+  allPlaylists: "Wszystkie playlisty",
 };

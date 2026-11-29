@@ -6,7 +6,7 @@ import { playlistOpener } from "./guideTransport";
 import { fileDrop, fileGet, filePut, isLocal, localUrl, readPlaylistFile } from "./localFiles";
 import { AUTHOR_CHECK_MS, AUTHOR_URL, AUTHOR_VERSION_URL, needsReload, versionOf, type AuthorVersion } from "./authorPlaylist";
 import { desktop } from "./desktop";
-import { addPlaylist, updatePlaylist, isStalker, xtreamGuide, loadStore, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, saveStore, type PlaylistStore } from "./playlists";
+import { addPlaylist, updatePlaylist, isStalker, xtreamGuide, loadStore, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, saveStore, ALL_PLAYLISTS, joinPlaylists, type PlaylistEntry, type PlaylistStore } from "./playlists";
 
 export type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string };
 
@@ -15,6 +15,20 @@ const ERRORS: Record<PlaylistError["kind"], Key> = {
   network: "playlistErrNetwork", http: "playlistErrHttp", invalid: "playlistErrInvalid", timeout: "playlistErrTimeout",
 };
 
+
+/** One playlist's text for "All playlists": the kept copy (unless [fresh]), its file, or its link; the copy if the link fails. */
+async function textOf(p: PlaylistEntry, fresh: boolean): Promise<string | null> {
+  const cached = cacheGet(p.id);
+  if (cached && !fresh) return cached;
+  try {
+    if (isLocal(p.url)) return await fileGet(p.url);
+    const address = isStalker(p.url) ? await (desktop()?.stalkerPlaylist(p.url) ?? Promise.resolve(null)) : p.url;
+    if (!address) return cached;
+    const text = await fetchPlaylist(address, playlistOpener());
+    cachePut(p.id, text);
+    return text;
+  } catch { return cached; }
+}
 
 /** The playlists, the one in use and its channels: everything the screens need, nothing about how they look. */
 /**
@@ -46,7 +60,12 @@ export function usePlaylists(every = -1) {
   /** The text the channels on screen were read from: the same text again is not read again. */
   const shownText = useRef<string | null>(null);
 
-  const active = store.list.find((p) => p.id === store.activeId) ?? null;
+  const together = store.activeId === ALL_PLAYLISTS && store.list.length > 1;
+  const active: PlaylistEntry | null = together
+    ? { id: ALL_PLAYLISTS, name: t("allPlaylists"), url: ALL_PLAYLISTS }
+    : store.list.find((p) => p.id === store.activeId) ?? null;
+  /** What "All playlists" is made of: a playlist added, removed or re-linked is read again. */
+  const members = together ? store.list.map((p) => p.url).join("\n") : "";
 
   useEffect(() => { saveStore(store); }, [store]);
 
@@ -75,6 +94,36 @@ export function usePlaylists(every = -1) {
     let live = true;
     const isLive = () => live;
     shownText.current = null;
+    // All playlists: read one after another and put on screen as each arrives; read only while this is chosen, so one
+    // playlist alone costs no more memory than before.
+    if (active.id === ALL_PLAYLISTS) {
+      const fresh = forced.current;
+      forced.current = false;
+      setStatus({ kind: "loading" });
+      setLoaded(false);
+      void (async () => {
+        const parts: Array<{ playlist: string; channels: Channel[] }> = [];
+        const guides: string[] = [];
+        for (const p of store.list) {
+          const text = await textOf(p, fresh);
+          if (!live) return;
+          if (text === null) continue;
+          const channels = await parseM3UChunked(text, { cancelled: () => !live });
+          if (!channels || !live) return;
+          const own = xtreamGuide(p.url);
+          for (const g of own ? [...guidesInHeader(text), own] : guidesInHeader(text)) if (!guides.includes(g)) guides.push(g);
+          parts.push({ playlist: p.id, channels });
+          setChannels(joinPlaylists(parts));
+        }
+        if (!live) return;
+        setHeaderGuides(guides);
+        setLoaded(true);
+        if (parts.length === 0) { setChannels([]); setStatus({ kind: "error", message: t(ERRORS.network) }); return; }
+        if (fresh) setRenewed((n) => n + 1);
+        setStatus({ kind: "idle" });
+      })();
+      return () => { live = false; };
+    }
     const cached = cacheGet(active.id);
     if (cached) {
       const own = xtreamGuide(active.url);
@@ -126,11 +175,11 @@ export function usePlaylists(every = -1) {
       },
     );
     return () => { live = false; };
-  }, [active?.id, active?.url, tick]);
+  }, [active?.id, active?.url, members, tick]);
 
   // Every [every] hours while the app is open: read again (asked every 10 minutes, nothing while the screen is off).
   useEffect(() => {
-    if (!active || every <= 0) return;
+    if (!active || active.id === ALL_PLAYLISTS || every <= 0) return;
     const id = active.id;
     const timer = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;

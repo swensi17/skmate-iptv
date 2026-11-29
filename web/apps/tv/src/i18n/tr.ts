@@ -1632,4 +1632,5 @@ export const tr: Record<keyof typeof en, string> = {
   adultResetDone: "18+ PIN’i sıfırlandı, koruma kapalı",
   cmAdult: "Yetişkin kanalı (18+)",
   themeBlack: "Siyah (OLED)",
+  allPlaylists: "Tüm oynatma listeleri",
 };

@@ -1632,4 +1632,5 @@ export const bn: Record<keyof typeof en, string> = {
   adultResetDone: "18+ PIN রিসেট হয়েছে, সুরক্ষা বন্ধ",
   cmAdult: "প্রাপ্তবয়স্ক চ্যানেল (18+)",
   themeBlack: "কালো (OLED)",
+  allPlaylists: "সব প্লেলিস্ট",
 };

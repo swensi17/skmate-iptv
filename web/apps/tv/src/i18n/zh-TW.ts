@@ -1632,4 +1632,5 @@ export const zhTW: Record<keyof typeof en, string> = {
   adultResetDone: "18+ PIN 已重設，保護已關閉",
   cmAdult: "成人頻道 (18+)",
   themeBlack: "純黑 (OLED)",
+  allPlaylists: "所有播放清單",
 };
