@@ -372,6 +372,26 @@ export function applyAll(s: Settings, throttled: boolean): void {
   setVar(root, "--st-focus-ring", /^#[0-9a-fA-F]{6}$/.test(s.focusColor) ? s.focusColor : null);
   // The focus plates take the chosen colour too (#webos: "the highlight stays white whatever colour is picked").
   setVar(root, "--st-focus-plate", /^#[0-9a-fA-F]{6}$/.test(s.focusColor) ? s.focusColor : null);
+  // On a dark chosen colour the text on the plate turns white (ui.css [data-plate="dark"]): whichever reads better.
+  if (!OLD_TV && /^#[0-9a-fA-F]{6}$/.test(s.focusColor) && plateWantsLightText(s.focusColor)) root.setAttribute("data-plate", "dark");
+  else root.removeAttribute("data-plate");
+}
+
+/** WCAG relative luminance of a #rrggbb colour. */
+function luminance(hex: string): number {
+  const ch = (i: number) => {
+    const v = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);
+  };
+  return 0.2126 * ch(1) + 0.7152 * ch(3) + 0.0722 * ch(5);
+}
+
+/** Whether white text reads better than the near-black one (#121212) on a plate of [hex]. */
+export function plateWantsLightText(hex: string): boolean {
+  const l = luminance(hex);
+  const onWhite = 1.05 / (l + 0.05);
+  const onDark = (l + 0.05) / (luminance("#121212") + 0.05);
+  return onWhite > onDark;
 }
 
 /**

@@ -571,3 +571,13 @@ button.card-stop:focus { background: rgba(255, 255, 255, .10); box-shadow: inset
   opacity: 0; transform: translateY(12px) scale(.9); pointer-events: none; transition: opacity 180ms ease, transform 180ms ease; cursor: pointer; }
 .vlist-top.on { opacity: 1; transform: none; pointer-events: auto; }
 .vlist-top:active { transform: scale(.94); }
+
+/* ===== A dark focus colour of the viewer's own (Settings › Внешний вид, data-plate="dark" from state/settings.ts):
+   on every focused plate the text and icons turn white, so whatever colour is picked the focused row still reads. ===== */
+:root[data-plate="dark"] .st-focusable:focus, :root[data-plate="dark"] .st-focusable.st-lit, :root[data-plate="dark"] [data-focus]:focus {
+  color: #fff !important;
+  --st-text: #fff; --st-muted: rgba(255, 255, 255, .82); --st-dim: rgba(255, 255, 255, .66); --st-item: #fff; --st-menu-item: #fff;
+  --st-tag-text: rgba(255, 255, 255, .82); --st-body: rgba(255, 255, 255, .82); --st-fx-line: rgba(255, 255, 255, .82);
+}
+:root[data-plate="dark"] .st-focusable:focus *:not([class*="tag"]):not([class*="archive"]):not([class*="live"]),
+:root[data-plate="dark"] [data-focus]:focus *:not([class*="tag"]):not([class*="archive"]):not([class*="live"]) { color: inherit; }
