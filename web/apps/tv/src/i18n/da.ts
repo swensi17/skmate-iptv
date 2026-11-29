@@ -799,6 +799,8 @@ export const da: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "Venstre og højre spoler live-tv",
+  sa_settings_live_left_right_desc: "Når betjeningen er skjult, spoler venstre og højre tilbage og frem på kanaler, der kan spoles tilbage (catch-up eller gemt af Pause og spol tilbage i live-tv), i stedet for at åbne kanallisten og historikken.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

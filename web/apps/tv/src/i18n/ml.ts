@@ -799,6 +799,8 @@ export const ml: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "ഇടത്തും വലത്തും ലൈവ് ടിവി പിന്നോട്ടാക്കുന്നു",
+  sa_settings_live_left_right_desc: "നിയന്ത്രണങ്ങൾ മറഞ്ഞിരിക്കുമ്പോൾ, പിന്നോട്ടാക്കാവുന്ന ചാനലുകളിൽ (ക്യാച്ച്-അപ്പ്, അല്ലെങ്കിൽ ലൈവ് ടിവി താൽക്കാലികമായി നിർത്തുകയും പിന്നോട്ടാക്കുകയും ചെയ്യുക സംരക്ഷിച്ചത്) ഇടത്തും വലത്തും ചാനൽ ലിസ്റ്റും ചരിത്രവും തുറക്കുന്നതിന് പകരം പിന്നോട്ടും മുന്നോട്ടും നീക്കുന്നു.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

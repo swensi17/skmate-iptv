@@ -799,6 +799,8 @@ export const it: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "Sinistra e destra riavvolgono la diretta",
+  sa_settings_live_left_right_desc: "Con i controlli nascosti, sinistra e destra riavvolgono e mandano avanti sui canali che si possono riavvolgere (catch-up, o salvati da Metti in pausa e riavvolgi la diretta), invece di aprire l’elenco dei canali e la cronologia.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

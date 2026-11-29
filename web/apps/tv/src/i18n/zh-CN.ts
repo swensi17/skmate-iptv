@@ -799,6 +799,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "左右键倒回直播",
+  sa_settings_live_left_right_desc: "控制栏隐藏时，在可以倒回的频道上（支持回看，或由“暂停和倒回直播”保存），左右键会快退和快进，而不是打开频道列表和历史记录。",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

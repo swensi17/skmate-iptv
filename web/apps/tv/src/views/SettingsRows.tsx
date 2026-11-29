@@ -366,6 +366,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const lowWarning = (yes: () => void, no?: () => void) => c.ask({
     title: t("sa_settings_low_latency_warning"), body: t("sa_settings_low_latency_warning_description"), confirm: t("sa_settings_low_latency_understand"), onConfirm: yes, onCancel: no,
   });
+  // Android vp_live_left_right (VideoPlayerSettingsScreen): with the controls hidden ◀ ▶ rewind a channel with an archive,
+  // instead of opening the channel list and the recently watched.
+  add({ key: "vp_live_left_right", icon: "CATCHUP", title: t("sa_settings_live_left_right"), line: t("sa_settings_live_left_right_desc"),
+    end: sw(s.liveLeftRightRewinds), ok: () => set({ liveLeftRightRewinds: !s.liveLeftRightRewinds }) });
   add({
     key: "vp_live_latency", icon: "LIVE_TV", title: t("sa_settings_live_latency"), line: latencyLabel(s.liveLatency, s.liveCustomSec),
     editor: () => <LatencyEditor s={s} options={latencyOptions(false)} close={close} setLatency={setLatency} lowWarning={lowWarning} />,
@@ -615,7 +619,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_clock", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
-  live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources"],
+  live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_live_left_right"],
   watching: [{ h: "sa_settings_vp_cat_multiview", first: true }, "vp_multiview", "vp_multiview_tiles",
     // screens 2.5.4 (Android a8ce6c4 RecordingSettingsRows): a TV browser cannot record a stream, so each opens the page
     // that says it is only in the Android TV app.

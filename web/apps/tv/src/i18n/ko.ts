@@ -799,6 +799,8 @@ export const ko: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "좌우 키로 실시간 TV 되감기",
+  sa_settings_live_left_right_desc: "컨트롤이 숨겨져 있을 때 되감을 수 있는 채널(다시보기, 또는 실시간 TV 일시정지 및 되감기로 저장)에서 좌우 키로 채널 목록과 기록을 여는 대신 되감기와 앞으로 감기를 합니다.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

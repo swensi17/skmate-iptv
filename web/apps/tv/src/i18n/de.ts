@@ -799,6 +799,8 @@ export const de: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "Links/Rechts spult Live-TV zurück",
+  sa_settings_live_left_right_desc: "Bei ausgeblendeter Steuerung spulen Links und Rechts auf Sendern, die sich zurückspulen lassen (Catch-up oder gespeichert von Live-TV anhalten und zurückspulen), zurück und vor, statt die Senderliste und den Verlauf zu öffnen.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

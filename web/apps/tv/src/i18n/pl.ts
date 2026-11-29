@@ -799,6 +799,8 @@ export const pl: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "Lewo i prawo przewijają telewizję na żywo",
+  sa_settings_live_left_right_desc: "Gdy elementy sterujące są ukryte, lewo i prawo przewijają do tyłu i do przodu na kanałach, które można przewijać (catch-up lub zapisane przez Wstrzymywanie i przewijanie telewizji na żywo), zamiast otwierać listę kanałów i historię.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

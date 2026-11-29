@@ -799,6 +799,8 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "Sol ve sağ canlı TV’yi geri sarar",
+  sa_settings_live_left_right_desc: "Kontroller gizliyken, geri sarılabilen kanallarda (geri izleme veya Canlı TV’yi duraklat ve geri sar ile kaydedilen) sol ve sağ, kanal listesini ve geçmişi açmak yerine geri ve ileri sarar.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

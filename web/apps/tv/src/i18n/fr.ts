@@ -799,6 +799,8 @@ export const fr: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "Gauche et droite reculent en direct",
+  sa_settings_live_left_right_desc: "Quand les commandes sont masquées, gauche et droite reculent et avancent sur les chaînes que l’on peut reculer (replay, ou enregistrées par Mettre en pause et reculer le direct), au lieu d’ouvrir la liste des chaînes et l’historique.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

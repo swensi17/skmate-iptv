@@ -799,6 +799,8 @@ export const hu: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "Balra és jobbra tekeri az élő adást",
+  sa_settings_live_left_right_desc: "Rejtett vezérlőknél a balra és jobbra gomb visszatekeri és előretekeri a visszatekerhető csatornákat (visszanézés, vagy az Élő adás szüneteltetése és visszatekerése által mentve), ahelyett hogy megnyitná a csatornalistát és az előzményeket.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

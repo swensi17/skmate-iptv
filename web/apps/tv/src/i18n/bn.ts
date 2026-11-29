@@ -799,6 +799,8 @@ export const bn: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "বাম ও ডান দিয়ে লাইভ টিভি পিছোনো",
+  sa_settings_live_left_right_desc: "নিয়ন্ত্রণ লুকানো থাকলে, যে চ্যানেল পিছোনো যায় (ক্যাচ-আপ, অথবা লাইভ টিভি থামান ও পিছোন দিয়ে সংরক্ষিত) সেখানে বাম ও ডান চ্যানেল তালিকা ও ইতিহাস খোলার বদলে পিছিয়ে ও এগিয়ে দেয়।",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

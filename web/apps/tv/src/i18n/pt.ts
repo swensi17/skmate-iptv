@@ -799,6 +799,8 @@ export const pt: Record<keyof typeof en, string> = {
   sa_settings_haptics_desc: "A light buzz of the phone on taps",
   sa_settings_festive: "Holiday look",
   sa_settings_festive_desc: "Snowflakes on the home screen",
+  sa_settings_live_left_right: "Esquerda e direita retrocedem a TV ao vivo",
+  sa_settings_live_left_right_desc: "Com os controles ocultos, esquerda e direita retrocedem e avançam nos canais que podem ser retrocedidos (catch-up, ou salvos por Pausar e retroceder a TV ao vivo), em vez de abrir a lista de canais e o histórico.",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",
