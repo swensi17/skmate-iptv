@@ -161,7 +161,7 @@ export function VodPlayer(p: Props) {
   const durMin = Math.round(dur / 60_000);
   return (
     <div class="player pv vod-player">
-      <video ref={video} class="video pv-video" style={look} autoplay playsInline />
+      <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="video pv-video" style={look} autoplay playsInline />
       {/* Settings › player clock, over the whole picture (PlayerCornerClock.kt). */}
       {p.settings.playerClock ? (
         <CornerClock size={p.settings.clockSize} weight={p.settings.clockWeight} bg={p.settings.clockBg} color={p.settings.clockColor} alpha={p.settings.clockAlpha} />

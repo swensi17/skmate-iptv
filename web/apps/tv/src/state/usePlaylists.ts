@@ -33,7 +33,7 @@ export function usePlaylists(every = -1) {
     const fromAddress = typeof location === "undefined" ? null : playlistFromSearch(location.search);
     if (!fromAddress) return stored;
     // The link leaves the address bar at once: it often carries a personal key.
-    try { history.replaceState(null, "", location.pathname); } catch { /* the address just stays as it is */ }
+    try { history.replaceState(null, "", location.pathname + (/[?&]msx=1/.test(location.search) ? "?msx=1" : "")); } catch { /* the address just stays as it is */ }
     const list = addPlaylist(stored.list, fromAddress);
     return { list, activeId: list.find((p) => p.url === fromAddress)?.id ?? stored.activeId };
   });

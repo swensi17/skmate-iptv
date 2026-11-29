@@ -50,7 +50,7 @@ function Picture(p: { channel: Channel; audible: boolean; hidden: boolean; setti
   });
   useEffect(() => { p.onState(state, retry); }, [state]);
   useEffect(() => { if (video.current) video.current.muted = !p.audible; }, [p.audible, state]);
-  return <video ref={video} class="mv-video" style={{ visibility: p.hidden ? "hidden" : "visible" }} autoplay playsInline muted />;
+  return <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="mv-video" style={{ visibility: p.hidden ? "hidden" : "visible" }} autoplay playsInline muted />;
 }
 
 /** One tile: the channel's picture, the name, the sound mark, and why it did not open. */

@@ -225,14 +225,14 @@ export function PreviewVideo({ channel, settings, stage }: { channel: Channel; s
     return (
       <>
         {state !== "failed" ? <div class={`hp-skeleton${state === "playing" ? " gone" : ""}`} /> : null}
-        <video ref={video} class={`pv hp-video${state === "playing" ? " on" : ""}`} muted={muted} autoplay playsInline style={{ objectFit: "cover" }} />
+        <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class={`pv hp-video${state === "playing" ? " on" : ""}`} muted={muted} autoplay playsInline style={{ objectFit: "cover" }} />
         {state === "loading" ? <Spinner class="hp-spin on" /> : null}
       </>
     );
   }
   return (
     <>
-      <video ref={video} class="pv" muted={muted} autoplay playsInline style={{ objectFit: "cover" }} />
+      <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="pv" muted={muted} autoplay playsInline style={{ objectFit: "cover" }} />
       {state === "loading" ? <Spinner class="small" /> : null}
       {state === "failed" ? <div class="preview-empty"><Icon name="warning" size={56} /></div> : null}
     </>

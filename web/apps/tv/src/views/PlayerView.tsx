@@ -944,7 +944,7 @@ export function PlayerView(p: Props) {
 
   return (
     <div class={`player pv${p.closing ? " closing" : ""}`} onClick={onPointer}>
-      <video ref={video} class="video pv-video" style={videoStyle} autoplay playsInline />
+      <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="video pv-video" style={videoStyle} autoplay playsInline />
       {coverGone ? null : <div class={`pv-cover${revealed ? " off" : ""}`} />}
 
       <Loading on={state === "loading" && panel === null} classic={!tvLive} stalled={stalled} />
