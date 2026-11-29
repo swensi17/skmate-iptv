@@ -150,8 +150,10 @@ export function PlayerPanel(p: {
   const inset = catsOpen ? CATS_W : 0;
   const menu = menuOpen ? MENU_W : 0;
   const cols = !!p.columns && !history;
-  const dock = dockRect(inset, 0, cols); // the group is pushed by the menu as a whole (tp-group), the picture with it
-  useEffect(() => { p.onDock(dockRect(inset, menu, cols)); }, [inset, menu, cols]);
+  // The categories take the picture's side: it is hidden under the panel's own fill, never shrunk or moved, and is
+  // back at once when they close (Android). Its sound goes on.
+  const dock = dockRect(0, 0, cols); // the group is pushed by the menu as a whole (tp-group), the picture with it
+  useEffect(() => { p.onDock(dockRect(0, menu, cols)); }, [menu, cols]);
   useEffect(() => () => p.onDock(null), []);
 
   // Focus is kept by channel: on opening, and back from the categories, the playing one.
@@ -398,8 +400,8 @@ export function PlayerPanel(p: {
       ) : null}
       <div class={`tp-group${menuOpen ? " menu" : ""}`}>
         <div class={`tp-in${history ? " from-right" : ""}`}>
-          <div class="tp-hole" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }} />
-          {p.loading ? <div class="tp-spin" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }}><div class="spinner"><Ticks /></div></div> : null}
+          <div class={`tp-hole${catsOpen ? " shut" : ""}`} style={catsOpen ? { left: "0px", top: "0px", width: "0px", height: "0px" } : { left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }} />
+          {p.loading && !catsOpen ? <div class="tp-spin" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }}><div class="spinner"><Ticks /></div></div> : null}
           <div class="tp-list tp-shift" style={{ transform: `translateX(${inset}px)` }}>
             <div class="tp-title">{title}</div>
             <div class="tp-rows">
@@ -443,7 +445,7 @@ export function PlayerPanel(p: {
                 onArchive={(c, prog) => { setColActive(false); p.onArchive(c, prog, list); }} />
             </div>
           ) : null}
-          <div class="tp-under" style={underBox}>
+          <div class="tp-under" style={catsOpen ? { ...underBox, visibility: "hidden" } : underBox}>
             {head ? <ProgCard channel={guideCh ?? head} prog={cardProg} now={now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : head ? (
               <PanelGuide
                 channel={head} number={ui.numbers && listIndex(head) >= 0 ? listIndex(head) + 1 : null} now={now}

@@ -226,6 +226,7 @@
 .tp-group.menu { transform: translateX(84px); }
 /* Dark glass over everything but the picture's corner: a clear box at the dock rect whose spread shadow is the fill. */
 .tp-hole { position: absolute; left: 680px; top: 36px; border-radius: 14px; box-shadow: 0 0 0 3000px rgba(35, 38, 41, .95); }
+.tp-hole.shut { border-radius: 0; box-shadow: 0 0 0 3000px #232629; }
 .tp-shift { transition: transform 220ms cubic-bezier(.4, 0, .2, 1); }
 .tp-spin { position: absolute; left: 680px; top: 36px; display: flex; align-items: center; justify-content: center; pointer-events: none; }
 .tp-spin .spinner { position: relative; left: auto; top: auto; width: 79px; height: 79px; margin: 0; opacity: 1; }
