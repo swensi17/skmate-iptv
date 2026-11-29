@@ -61,6 +61,8 @@ internal fun TvBoxPlayerPanels(
         val playingGuide by liveVm.nowNext.collectAsStateWithLifecycle()
         val loading by liveVm.previewEngine.buffering.collectAsStateWithLifecycle()
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
+        val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+            .playerPanelDwell.collectAsStateWithLifecycle(false)
         TvBoxChannelPanel(
             channels = zapChannels,
             currentId = previewChannel?.id,
@@ -78,7 +80,7 @@ internal fun TvBoxPlayerPanels(
             onPreview = { ch: ChannelEntity ->
                 if (startChannel == null) startChannel = previewChannel
                 liveVm.ensurePlaying(ch)
-            }.takeIf { previewOn },
+            }.takeIf { previewOn && dwellOn },
             inset = inset, menuShift = menuShift,
             onChannelMenu = { channelMenu = it },
             // The channel's archive under the picture: OK on an aired programme plays it.

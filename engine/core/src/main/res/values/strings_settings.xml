@@ -3473,4 +3473,6 @@
     <string name="settings_part_updates">Updates</string>
     <string name="settings_part_live_list">Channels in the list</string>
     <string name="settings_part_guide_look">How the guide looks</string>
+    <string name="settings_player_panel_dwell">Switch channels in the list by itself</string>
+    <string name="settings_player_panel_dwell_description">Rest on a channel in the list over the player and after a 3-2-1 countdown it plays. Off: the channel changes only on OK.</string>
 </resources>

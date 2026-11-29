@@ -281,6 +281,22 @@ object CatchupUrl {
         else -> null
     }
 
+    private val UTC_PARAM = Regex("([?&]utc=)(\\d{9,11})(?=&|$)")
+    private const val LIVE_EDGE_SEC = 1800L
+    private val EARLIER_SEC = longArrayOf(120, 600)
+
+    /**
+     * What else to ask when an archive near the live edge does not open: the same address two, then ten minutes
+     * earlier. ilook answers 404 for a start later than its own clock, which a TV with a fast clock asks for.
+     * Empty for an address without `utc=` and for anything older than half an hour.
+     */
+    fun earlierArchiveUrls(url: String, nowMs: Long): List<String> {
+        val m = UTC_PARAM.find(url) ?: return emptyList()
+        val utc = m.groupValues[2].toLong()
+        if (nowMs / 1000 - utc > LIVE_EDGE_SEC) return emptyList()
+        return EARLIER_SEC.map { url.replaceRange(m.range, "${m.groupValues[1]}${utc - it}") }
+    }
+
     private val FLUSSONIC_ENDS = setOf("index.m3u8", "video.m3u8", "mono.m3u8", "mpegts")
 
     /** The `shift` convention's fixed query. */

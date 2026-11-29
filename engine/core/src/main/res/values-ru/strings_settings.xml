@@ -2071,4 +2071,6 @@
     <string name="settings_part_updates">Обновления</string>
     <string name="settings_part_live_list">Каналы в списке</string>
     <string name="settings_part_guide_look">Вид программы</string>
+    <string name="settings_player_panel_dwell">Автопереключение канала в списке</string>
+    <string name="settings_player_panel_dwell_description">Если задержаться на канале в списке поверх плеера, через отсчёт 3-2-1 он включится. Выключено: канал меняется только по OK.</string>
 </resources>

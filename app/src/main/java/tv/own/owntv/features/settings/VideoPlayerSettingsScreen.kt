@@ -122,7 +122,7 @@ internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
 
     // Counted from the rows themselves, so a moved or hidden row can never leave a number behind.
     fun shown(key: String): Boolean = key !in RemovedVideoRows && when (key) {
-        "vp_preview_audio" -> livePreview
+        "vp_preview_audio", "vp_panel_dwell" -> livePreview
         "vp_multiview_tiles" -> multiview
         "vp_latency_sources", "vp_tune_timeout_sources" -> perPlaylist
         "vp_tunneled" -> vm.tunnelingSupported
@@ -217,6 +217,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_channel_numbers", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_channel_numbers, R.string.settings_channel_numbers_description),
     VideoQuickRef("vp_live_preview", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_quick_live_preview, R.string.settings_live_preview_description),
     VideoQuickRef("vp_preview_audio", SECTION_LISTS, OwnTVIcon.AUDIO, R.string.settings_preview_audio, R.string.settings_preview_audio_description),
+    VideoQuickRef(
+        "vp_panel_dwell", SECTION_LISTS, OwnTVIcon.LIVE_TV,
+        R.string.settings_player_panel_dwell, R.string.settings_player_panel_dwell_description,
+    ),
     VideoQuickRef("vp_programme_posters", SECTION_GUIDE, OwnTVIcon.IMAGE, R.string.settings_programme_posters, R.string.settings_programme_posters_description),
     VideoQuickRef("vp_info_hide", SECTION_CONTROLS, OwnTVIcon.CLOCK, R.string.settings_info_hide, R.string.settings_info_hide_description),
     VideoQuickRef("vp_timeshift", SECTION_LIVE, OwnTVIcon.REWIND, R.string.settings_timeshift, R.string.settings_timeshift_description),
@@ -324,6 +328,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_clock" -> {
             val on by vm.playerClock.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setPlayerClock(!on) }
+        }
+        "vp_panel_dwell" -> {
+            val on by vm.playerPanelDwell.collectAsStateWithLifecycle()
+            toggle(onOff(on), on) { vm.setPlayerPanelDwell(!on) }
         }
         "vp_panel_columns" -> {
             val on by vm.playerPanelColumns.collectAsStateWithLifecycle()
@@ -670,6 +678,7 @@ internal fun VideoPlayerGroupRows(
     val playerClock by vm.playerClock.collectAsStateWithLifecycle()
     val playerRecents by vm.playerRecents.collectAsStateWithLifecycle()
     val playerPanelColumns by vm.playerPanelColumns.collectAsStateWithLifecycle()
+    val playerPanelDwell by vm.playerPanelDwell.collectAsStateWithLifecycle()
     val multiviewEnabled by vm.multiviewEnabled.collectAsStateWithLifecycle()
     val multiviewTiles by vm.multiviewTiles.collectAsStateWithLifecycle()
     val multiviewWarningAccepted by vm.multiviewWarningAccepted.collectAsStateWithLifecycle()
@@ -1442,6 +1451,16 @@ internal fun VideoPlayerGroupRows(
                 desc = stringResource(R.string.settings_preview_audio_description),
                 value = SettingValue.Switch(previewAudio),
                 onClick = { vm.setLivePreviewAudio(!previewAudio) },
+            )
+        }
+        if (livePreview) {
+            KeyedSettingRow(
+                quickKey = "vp_panel_dwell",
+                icon = OwnTVIcon.LIVE_TV,
+                title = stringResource(R.string.settings_player_panel_dwell),
+                desc = stringResource(R.string.settings_player_panel_dwell_description),
+                value = SettingValue.Switch(playerPanelDwell),
+                onClick = { vm.setPlayerPanelDwell(!playerPanelDwell) },
             )
         }
         KeyedSettingRow(

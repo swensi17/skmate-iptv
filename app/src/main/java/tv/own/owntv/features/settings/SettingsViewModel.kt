@@ -328,6 +328,11 @@ class SettingsViewModel(
 
     fun setPlayerPanelColumns(enabled: Boolean) { viewModelScope.launch { settings.setPlayerPanelColumns(enabled) } }
 
+    val playerPanelDwell: StateFlow<Boolean> = settings.playerPanelDwell
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setPlayerPanelDwell(enabled: Boolean) { viewModelScope.launch { settings.setPlayerPanelDwell(enabled) } }
+
     val listLogoScale: StateFlow<Int> = settings.listLogoScale
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.LIST_LOGO_DEFAULT)
 

@@ -262,4 +262,15 @@ class CatchupUrlTest {
         assertEquals(null, CatchupUrl.daysOnlyType("http://h.example/iptv/ABCDEF1234/101/index.m3u8", 0))
         assertEquals(null, CatchupUrl.daysOnlyType("http://h.example/a.ts", 3))
     }
+
+    @Test
+    fun anArchiveAtTheLiveEdgeIsAskedAgainEarlier() {
+        val now = 1_700_000_000_000L
+        assertEquals(
+            listOf("http://h/a.m3u8?utc=1699999780&lutc=1700000000", "http://h/a.m3u8?utc=1699999300&lutc=1700000000"),
+            CatchupUrl.earlierArchiveUrls("http://h/a.m3u8?utc=1699999900&lutc=1700000000", now),
+        )
+        assertTrue(CatchupUrl.earlierArchiveUrls("http://h/a.m3u8?utc=1699990000&lutc=1700000000", now).isEmpty())
+        assertTrue(CatchupUrl.earlierArchiveUrls("http://h/timeshift_abs-1699999900.m3u8", now).isEmpty())
+    }
 }

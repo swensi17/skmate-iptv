@@ -562,7 +562,8 @@ class LiveViewModel(
         playback = object : LiveTimeshift.Playback {
             override val positionMs: Long get() = if (archiveOnLive) live.archivePositionMs() else player.position.value
             override val hasError: Boolean
-                get() = (if (archiveOnLive) previewEngine.error.value else player.error.value) != null
+                get() = (if (archiveOnLive) previewEngine.error.value else player.error.value) != null &&
+                    !retryArchiveEarlier()
             override val hasActiveStream: Boolean get() = if (archiveOnLive) true else player.hasActiveStream
         },
         loadArchive = ::loadArchiveStream,
@@ -2213,7 +2214,18 @@ class LiveViewModel(
      *  to call this — see [LiveTimeshift.clear]. */
     private fun clearTimeshift() {
         archiveOnLive = false
+        earlierArchive.clear()
         timeshift.clear()
+    }
+
+    /** Earlier starts still to try for the archive on screen (see [CatchupUrl.earlierArchiveUrls]). */
+    private var earlierArchive = ArrayDeque<() -> Unit>()
+
+    /** The archive failed at the live edge: ask a little earlier before giving the rewind up. */
+    private fun retryArchiveEarlier(): Boolean {
+        val next = if (archiveOnLive) earlierArchive.removeFirstOrNull() else null
+        next?.invoke()
+        return next != null
     }
 
     /** A rewind into the provider's archive is playing on the live engine, not on mpv. */
@@ -2252,6 +2264,10 @@ class LiveViewModel(
         val source = withContext(Dispatchers.IO) { sourceDao.getById(ch.sourceId) }
         archiveOnLive = true
         live.playArchiveOnLive(ch, archive.url, source)
+        earlierArchive = ArrayDeque(
+            tv.own.owntv.core.epg.CatchupUrl.earlierArchiveUrls(archive.url, System.currentTimeMillis())
+                .map { url -> { live.playArchiveOnLive(ch, url, source) } },
+        )
         return archive.startMs
     }
 
