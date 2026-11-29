@@ -267,6 +267,20 @@ object CatchupUrl {
     fun looksFlussonic(url: String): Boolean =
         url.substringBefore('?').substringAfterLast('/').lowercase() in FLUSSONIC_ENDS
 
+    /**
+     * The edem / ilook panel address, `…/iptv/<token>/<id>/index.m3u8`: it looks like Flussonic but a
+     * `timeshift_abs-…` path there quietly plays the live stream; its archive is the `shift` query.
+     */
+    private val EDEM_URL = Regex("/iptv/[A-Za-z0-9]{6,}/\\d+/(index|video|mono)\\.m3u8(\\?|$)", RegexOption.IGNORE_CASE)
+
+    /** The catch-up type of a channel that gives only its archive days, or null when its address says nothing. */
+    fun daysOnlyType(url: String, days: Int?): String? = when {
+        days == null || days <= 0 -> null
+        EDEM_URL.containsMatchIn(url) -> "shift"
+        looksFlussonic(url) -> "days"
+        else -> null
+    }
+
     private val FLUSSONIC_ENDS = setOf("index.m3u8", "video.m3u8", "mono.m3u8", "mpegts")
 
     /** The `shift` convention's fixed query. */

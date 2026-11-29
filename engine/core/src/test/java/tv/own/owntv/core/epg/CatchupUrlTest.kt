@@ -254,4 +254,12 @@ class CatchupUrlTest {
             ),
         )
     }
+
+    @Test
+    fun daysAloneOnAnEdemAddressAskWithTheShiftQuery() {
+        assertEquals("shift", CatchupUrl.daysOnlyType("http://h.example/iptv/ABCDEF1234/101/index.m3u8", 3))
+        assertEquals("days", CatchupUrl.daysOnlyType("http://h.example/channel/index.m3u8", 3))
+        assertEquals(null, CatchupUrl.daysOnlyType("http://h.example/iptv/ABCDEF1234/101/index.m3u8", 0))
+        assertEquals(null, CatchupUrl.daysOnlyType("http://h.example/a.ts", 3))
+    }
 }
