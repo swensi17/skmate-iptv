@@ -112,7 +112,9 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow:focus .lrow-prog { color: var(--st-fx-line); }
 .mq-tail { opacity: 0.6; }
 .mq-run { text-overflow: clip; }
-.mq-in { display: inline-block; white-space: nowrap; will-change: transform; }
+.mq-in { display: inline-block; white-space: nowrap; }
+/* A layer of its own only while it moves: one per row breaks the painting of the logos on a scaled stage. */
+.mq-run .mq-in { will-change: transform; }
 .mq-copy { display: inline-block; }
 /* The progress: 4 high, the text's ink on ink 16%. A weak TV draws it only on the focused row (the room is kept). */
 .lrow-bar { display: block; height: 4px; margin-top: 8px; border-radius: 2px; overflow: hidden; }
