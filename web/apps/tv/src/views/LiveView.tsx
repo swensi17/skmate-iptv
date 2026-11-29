@@ -627,15 +627,6 @@ export function LiveView(p: Props) {
       <div class={`home-side${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{t("navLive")}</h1>
         <div class="home-list">
-          {compact ? (
-            <div class="home-chips" ref={chipsBox} role="tablist" aria-label={t("homeCategories")}>
-              <button class="st-focusable home-chip all" data-focus="chip-all" aria-label={t("homeCategories")} onClick={openCats}><Icon name="list" size={24} /></button>
-              {groupItems.map((g) => (
-                <button key={g.key} class={`st-focusable home-chip${g.key === group ? " sel" : ""}`} data-focus={`chip:${g.key}`} role="tab" aria-selected={g.key === group}
-                  onClick={() => chooseChip(g.key)}><span>{g.label}</span></button>
-              ))}
-            </div>
-          ) : null}
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>
             <SearchEntry id="live-search" value={query} placeholder={t("homeSearchIn", { name: groupLabel })}
               entryTitle={t("homeSearchIn", { name: groupLabel })} entryHint={t("searchChannelsHint")}
@@ -651,6 +642,16 @@ export function LiveView(p: Props) {
               <StageIcon name="more" size={20} />
             </button>
           </div>
+          {/* The phone and the tablet: the search field first, the categories under it. */}
+          {compact ? (
+            <div class="home-chips" ref={chipsBox} role="tablist" aria-label={t("homeCategories")}>
+              <button class="st-focusable home-chip all" data-focus="chip-all" aria-label={t("homeCategories")} onClick={openCats}><Icon name="list" size={24} /></button>
+              {groupItems.map((g) => (
+                <button key={g.key} class={`st-focusable home-chip${g.key === group ? " sel" : ""}`} data-focus={`chip:${g.key}`} role="tab" aria-selected={g.key === group}
+                  onClick={() => chooseChip(g.key)}><span>{g.label}</span></button>
+              ))}
+            </div>
+          ) : null}
           <div class="home-rows" key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
             {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
