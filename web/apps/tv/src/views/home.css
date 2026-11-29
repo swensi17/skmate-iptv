@@ -590,3 +590,8 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"][data-input="touch"] .gs-day.on:focus { background: rgba(255, 255, 255, .1); color: #fff; }
 /* The active tab is told by its colour alone: no bar over it. */
 :root[data-layout="compact"] button.tb-rail-item::before { display: none; }
+/* Phone: channel numbers up to four digits are shown whole; the archive tag takes only its own width from the name
+   (not the TV's 70 px), the programme line runs to the row's end. */
+:root[data-layout="compact"] .lrow-num { width: auto; min-width: 30px; max-width: 48px; overflow: visible; text-overflow: clip; white-space: nowrap; font-size: 13px; margin-right: 8px; }
+:root[data-layout="compact"] .lrow.has-days .lrow-name { padding-right: 54px; }
+:root[data-layout="compact"] .lrow > .st-archive.corner { top: 6px; right: var(--hr); }
