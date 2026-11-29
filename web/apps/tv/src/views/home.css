@@ -272,6 +272,8 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .home-menu .st-menu-bullet::before { content: ""; position: absolute; left: 22px; top: 8px; width: 6px; height: 6px; border-radius: 3px; background: var(--st-muted); }
 .home-move-list { max-height: 520px; overflow-y: auto; padding-top: 18px; display: flex; flex-direction: column; gap: 6px; }
 .home-move-list .st-option-lead > svg { color: var(--st-muted); }
+/* The group being carried: its move mark in blue (Android ed7cdf4d, liveAccent). */
+.home-move-list .st-option.chosen .st-option-lead > svg { color: var(--st-blue); }
 
 .hp-hint { margin-top: 12px; font-size: 17px; font-weight: 600; color: var(--st-blue); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
