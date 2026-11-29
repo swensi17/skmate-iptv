@@ -325,3 +325,8 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .tgw-qr { position: relative; }
 .tgw-mark { position: absolute; left: 50%; top: 50%; width: 52px; height: 52px; margin: -32px 0 0 -32px; padding: 6px; border-radius: 50%; background: #fff; }
 .tgw-mark > .social-mark { display: block; width: 52px; height: 52px; margin: 0; }
+/* Choices: a thin line between them (none next to the focused one), the "recommended" tag readable at a distance. */
+.set-choice { position: relative; margin-bottom: 0; }
+.set-choice + .set-choice::before { content: ""; position: absolute; left: 30px; right: 30px; top: 0; height: 1px; background: var(--st-divider, rgba(255, 255, 255, .1)); }
+.set-choice:focus::before, .set-choice:focus + .set-choice::before { display: none; }
+.set-choice .set-rec { flex: none; margin-left: 14px; padding: 5px 12px; border-radius: var(--st-r-tag, 6px); font-size: 16px; font-weight: 800; letter-spacing: 0.04em; }

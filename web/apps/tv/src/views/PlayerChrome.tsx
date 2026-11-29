@@ -117,7 +117,13 @@ export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: 
   const kind = offline ? "internet" : "signal";
   // 2.5.8: behind the channel panel the failure stands in the middle of the picture's window, its mark and headline.
   if (p.quiet) {
-    const at = p.frame ? { left: `${p.frame.x}px`, top: `${p.frame.y}px`, width: `${p.frame.w}px`, height: `${p.frame.h}px` } : undefined;
+    // Sized by the window it stands in: the mark a third of its height, the headline under it, all of it inside.
+    const h = p.frame?.h ?? 0;
+    const at = p.frame ? {
+      left: `${p.frame.x}px`, top: `${p.frame.y}px`, width: `${p.frame.w}px`, height: `${p.frame.h}px`,
+      "--err-art": `${Math.round(Math.max(72, Math.min(173, h * 0.36)))}px`,
+      "--err-title": `${Math.round(Math.max(20, Math.min(47, h * 0.075)))}px`,
+    } : undefined;
     return (
       <div class="pv-error quiet">
         <div class={`pv-error-frame${at ? " framed" : ""}`} style={at}>

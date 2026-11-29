@@ -503,7 +503,7 @@ html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
    the first row, so none under the last), the light plate for focus. Plain pseudo-elements: drawn on the slowest TVs. */
 :root { --st-divider: rgba(255, 255, 255, .08); }
 :root[data-theme="light"] { --st-divider: rgba(0, 0, 0, .08); }
-.st-row { position: relative; box-sizing: border-box; height: 92px; border: 0; border-radius: 12px; background: none; outline: none; }
+.st-row { position: relative; box-sizing: border-box; height: 92px; border: 0; border-radius: var(--st-r-focus); background: none; outline: none; }
 .st-row::before { content: ""; position: absolute; left: 20px; right: 20px; top: 0; height: 1px; background: rgba(255, 255, 255, .08); background: var(--st-divider); pointer-events: none; }
 .st-row.st-row-first::before, .st-row:focus::before { display: none; }
 .st-row:focus { background: var(--st-focus-plate, #fff); color: #121212; }
