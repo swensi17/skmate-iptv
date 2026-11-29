@@ -61,7 +61,12 @@ button.tb-rail-avatar:focus { transform: scale(1.08); box-shadow: 0 0 0 3px var(
 /* ===== The channels screen ===== */
 .screen.home { position: relative; height: 100%; overflow: hidden; animation: none; color: var(--st-text); font-family: var(--st-font); }
 .home-side { position: absolute; left: 0; top: 0; right: 0; bottom: 0; transition: transform 280ms var(--st-ease); }
-.home-side.pushed { transform: translateX(405px); }
+/* Categories open: the channels give up their width and the picture with what is under it stays where and as big as it is. */
+.home-side.pushed .home-title { left: 448.2px; width: 403px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.home-side.pushed .home-list { left: 430.2px; width: 421.2px; }
+.home-side.pushed .home-tool > span:not(.st-icon):not(svg) { display: none; }
+.home-side.pushed .home-tool { padding-left: 12px; padding-right: 12px; }
+.home-3col.pushed > .gs { visibility: hidden; }
 :root[data-motion="off"] .home-side { transition: none; }
 
 /* "Ваши каналы" 46/800, level with the clock (LiveStage.kt LiveHeader, LiveScreen.kt: x fx(48), top 28). */
