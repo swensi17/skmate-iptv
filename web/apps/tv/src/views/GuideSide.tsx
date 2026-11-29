@@ -9,7 +9,7 @@ import { capitalize } from "../text";
 import { clock } from "../time";
 import { ChannelLogo } from "./ChannelLogo";
 import { daysText, timeLeftText } from "./Left";
-import { AroundPoster, PosterViewer } from "./ProgrammeArt";
+import { PosterViewer } from "./ProgrammeArt";
 import { Marquee } from "./ChannelRow";
 
 const DAY = 86_400_000;
@@ -94,7 +94,6 @@ export function GuideSide(p: {
   };
   const [at, setAt] = useState(() => startAt(lines));
   const [onHead, setOnHead] = useState(false);
-  const [desc, setDesc] = useState<string | undefined>();
   const [big, setBig] = useState<ProgrammeArt | null>(null);
   useEffect(() => { setDay(today); setOnHead(false); }, [ch.id]);
   useEffect(() => { if (p.active) setOnHead(false); }, [p.active]);
@@ -109,13 +108,6 @@ export function GuideSide(p: {
   const line = lines[Math.min(at, Math.max(0, lines.length - 1))];
   const art = useProgrammeArt(line?.p.title ?? null, p.art);
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    setDesc(undefined);
-    if (!line) return;
-    let live = true;
-    data.describe(ch.id, line.p).then((d) => { if (live) setDesc(d); });
-    return () => { live = false; };
-  }, [line?.p.start, ch.id]);
   const head = onHead || lines.length === 0;
   useEffect(() => { p.onLine?.(p.active && line ? line.p : null); }, [line?.p.start, p.active, ch.id]);
   useEffect(() => {
@@ -215,9 +207,6 @@ export function GuideSide(p: {
                   </span>
                   {l.archive ? <span class="gs-arch"><Icon name="rewind" size={18} /></span> : null}
                 </button>
-                {i === at && !onHead && !p.compact && (desc || art) ? (
-                  <AroundPoster key={`d${l.p.start}`} class="gs-about" text={[art?.year, desc ?? art?.overview].filter(Boolean).join(" · ")} posterUrl={art?.posterUrl} width={110} />
-                ) : null}
               </>
             );
           })}
