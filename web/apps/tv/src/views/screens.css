@@ -227,3 +227,193 @@
 /* key parity home (Android): the schedule under the Search preview (Right on a channel row) */
 .sr-sched { margin: 10px 0 0 -8px; max-height: 190px; overflow-y: auto; }
 .sr-sched::-webkit-scrollbar { display: none; }
+
+/* =====================================================================================================================
+   Compact layout (tablet, phone): Sport, Films and Series, the film card. Everything below is under :root[data-layout="compact"];
+   the TV rules above are not touched. Margins instead of flex gap; only transform and opacity move. (docs/responsive.md)
+   ===================================================================================================================== */
+
+/* --- A real text field (CompactFind.tsx) --- */
+:root[data-layout="compact"] .cfind { flex: 1 1 100%; min-width: 0; display: flex; align-items: center; margin: 0 8px 8px 0; }
+:root[data-layout="compact"] .cfind-field {
+  flex: 1 1 0%; min-width: 0; display: flex; align-items: center; min-height: var(--touch-min); padding: 0 4px 0 14px; border-radius: var(--r-card);
+  background: var(--st-control-solid); color: var(--st-dim);
+}
+:root[data-layout="compact"] .cfind-field > svg { flex: none; margin-right: 12px; }
+:root[data-layout="compact"] .cfind-input {
+  flex: 1 1 0%; min-width: 0; height: var(--touch-min); padding: 0; border: 0; outline: none; background: transparent; color: var(--st-text);
+  font-family: var(--st-font); font-size: 17px; font-weight: 500; -webkit-appearance: none; appearance: none; -webkit-user-select: text; user-select: text;
+}
+:root[data-layout="compact"] .cfind-input::placeholder { color: var(--st-dim); opacity: 1; }
+:root[data-layout="compact"] .cfind-field:focus-within { box-shadow: inset 0 0 0 2px var(--st-accent); color: var(--st-text); }
+:root[data-layout="compact"] .cfind-clear {
+  flex: none; display: flex; align-items: center; justify-content: center; width: var(--touch-min); height: var(--touch-min); padding: 0; border: 0; border-radius: 50%;
+  background: none; color: var(--st-muted);
+}
+
+/* --- Sport: title, search, tools, sport chips, then the cards in one column (two on a wide window) --- */
+:root[data-layout="compact"] .screen.sp {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; padding: var(--safe-top) 0 0; overflow: hidden; animation: none;
+}
+:root[data-layout="compact"] .sp-head { padding: 0 var(--pad-r) 0 var(--pad-x); }
+:root[data-layout="compact"] .sp-title { height: 56px; font-size: var(--fs-head); line-height: 56px; letter-spacing: -0.02em; }
+:root[data-layout="compact"][data-orient="landscape"] .sp-title { height: 48px; line-height: 48px; }
+:root[data-layout="compact"] .sp-search { flex-wrap: wrap; align-items: stretch; margin: 0 -8px 0 0; }
+:root[data-layout="compact"] .sp-search > * + * { margin-left: 0; }
+:root[data-layout="compact"] .sp-search > .sp-tool { flex: 1 1 140px; min-width: 0; max-width: 100%; margin: 0 8px 8px 0; background: var(--st-control-solid); }
+:root[data-layout="compact"] .sp-tool .st-tool-value { flex: 1 1 0%; min-width: 0; font-size: 16px; }
+:root[data-layout="compact"] .sp-tool > svg { color: var(--st-muted); }
+@media (min-width: 760px) {
+  :root[data-layout="compact"] .cfind.sp-find { flex: 1 1 320px; }
+  :root[data-layout="compact"] .sp-search > .sp-tool { flex: 0 1 auto; max-width: 260px; }
+}
+/* The sports: a row a finger sweeps sideways. */
+:root[data-layout="compact"] .sp-tabs {
+  margin: 0 calc(-1 * var(--pad-r)) 0 calc(-1 * var(--pad-x)); padding: 0 0 8px var(--pad-x); overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain;
+  touch-action: pan-x; -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+:root[data-layout="compact"] .sp-tabs::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] .sp-tabs::after { content: ""; flex: none; width: var(--pad-r); height: 1px; }
+:root[data-layout="compact"] .sp-tab { flex: none; min-height: var(--touch-min); padding: 0 16px; border-radius: var(--r-card); align-items: center; }
+:root[data-layout="compact"] .sp-tab-l, :root[data-layout="compact"] .sp-tab-n { font-size: 16px; line-height: 20px; }
+:root[data-layout="compact"][data-input="touch"] .sp-tab:focus { box-shadow: inset 0 0 0 1.5px rgba(110, 115, 120, 0.45); }
+:root[data-layout="compact"][data-input="touch"] .sp-tab.on:focus { box-shadow: inset 0 0 0 1.5px var(--st-accent); }
+:root[data-layout="compact"][data-input="touch"] .sp-tab:focus .sp-tab-l { color: var(--st-muted); }
+:root[data-layout="compact"][data-input="touch"] .sp-tab.on:focus .sp-tab-l { color: var(--st-text); }
+:root[data-layout="compact"][data-input="touch"] .sp-tab:focus .sp-tab-n { color: var(--st-text); opacity: 0.9; }
+:root[data-layout="compact"][data-input="touch"] .sp-tool:focus > svg, :root[data-layout="compact"][data-input="touch"] .sp-tool:focus .sp-down { color: var(--st-muted); }
+/* The cards. */
+:root[data-layout="compact"] .sp-grid {
+  padding: 4px var(--pad-r) 16px var(--pad-x); overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch;
+}
+:root[data-layout="compact"] .sp-card {
+  width: 100%; height: auto; min-height: 76px; margin-bottom: 8px; padding: 8px 12px 8px 8px; border-radius: var(--r-card); background: rgba(var(--st-ink-rgb), 0.05);
+}
+:root[data-layout="compact"] .sp-card:nth-child(even) { margin-left: 0; }
+:root[data-layout="compact"] .sp-logo { width: 72px; height: 48px; margin-right: 12px; }
+:root[data-layout="compact"] .sp-l1 {
+  font-size: 17px; line-height: 22px; white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+}
+:root[data-layout="compact"] .sp-l2 { font-size: 16px; line-height: 21px; }
+:root[data-layout="compact"][data-input="touch"] .sp-card:focus { background: rgba(var(--st-ink-rgb), 0.05); }
+@media (min-width: 760px) {
+  :root[data-layout="compact"] .sp-card { width: calc((100% - 12px) / 2); }
+  :root[data-layout="compact"] .sp-card:nth-child(even) { margin-left: 12px; }
+}
+:root[data-layout="compact"] .sp-empty { padding-top: 48px; font-size: 17px; line-height: 1.4; }
+:root[data-layout="compact"] .sp-wait { width: 100%; display: flex; flex-direction: column; align-items: center; }
+:root[data-layout="compact"] .sp-skel { display: flex; align-items: center; width: 100%; height: 76px; margin-bottom: 8px; animation: sp-pulse 1.4s ease-in-out infinite; }
+:root[data-layout="compact"] .sp-skel > i { flex: none; width: 72px; height: 48px; margin: 0 12px 0 8px; border-radius: 10px; background: rgba(var(--st-ink-rgb), 0.08); }
+:root[data-layout="compact"] .sp-skel > b { flex: 1 1 0%; height: 48px; margin-right: 12px; border-radius: 8px; background: rgba(var(--st-ink-rgb), 0.05); }
+:root[data-layout="compact"] .sp-spin { display: block; width: 32px; height: 32px; margin-top: 12px; }
+:root[data-layout="compact"] .sp-spin .ticks rect { fill: var(--st-muted); }
+@keyframes sp-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+
+/* --- Films and series: search + sort, category chips, a poster grid (2 columns on a phone, 3 from 600 px, 4 from 900 px) --- */
+:root[data-layout="compact"] .screen.vod.vc {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; padding: var(--safe-top) 0 0; display: flex; flex-direction: column; overflow: hidden;
+  animation: none; font-family: var(--st-font); color: var(--st-text);
+}
+:root[data-layout="compact"] .screen.vod.vc h2.vc-title { flex: none; height: 56px; margin: 0; padding: 0 var(--pad-r) 0 var(--pad-x); font-size: var(--fs-head); line-height: 56px; font-weight: 800; letter-spacing: -0.02em; }
+:root[data-layout="compact"] .vc-top { flex: none; }
+:root[data-layout="compact"] .vc-find { display: flex; align-items: flex-start; padding: 0 var(--pad-r) 0 var(--pad-x); }
+:root[data-layout="compact"] .vc-find .cfind { flex: 1 1 0%; margin-right: 8px; }
+:root[data-layout="compact"] .vc-sort {
+  flex: none; display: flex; align-items: center; max-width: 150px; min-height: var(--touch-min); padding: 0 14px; border: 0; border-radius: var(--r-card);
+  background: var(--st-control-solid); color: var(--st-text); font: 700 16px var(--st-font); cursor: pointer;
+}
+:root[data-layout="compact"] .vc-sort > svg { flex: none; margin-right: 8px; color: var(--st-muted); }
+:root[data-layout="compact"] .vc-sort > span { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-layout="compact"] .vc-chips, :root[data-layout="compact"] .vdc-seasons {
+  display: flex; align-items: center; padding: 0 0 8px var(--pad-x); overflow-x: auto; overflow-y: hidden; overscroll-behavior: contain; touch-action: pan-x;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+:root[data-layout="compact"] .vc-chips::-webkit-scrollbar, :root[data-layout="compact"] .vdc-seasons::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] .vc-chips::after, :root[data-layout="compact"] .vdc-seasons::after { content: ""; flex: none; width: var(--pad-r); height: 1px; }
+:root[data-layout="compact"] .vc-chip, :root[data-layout="compact"] .vdc-chip {
+  flex: none; display: flex; align-items: center; min-height: var(--touch-min); max-width: 260px; margin-right: 8px; padding: 0 16px; border: 0; border-radius: var(--r-card);
+  background: var(--st-control-solid); color: var(--st-muted); font: 600 16px var(--st-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer;
+}
+:root[data-layout="compact"] .vc-chip[aria-pressed="true"], :root[data-layout="compact"] .vdc-chip[aria-pressed="true"] { background: var(--st-accent); color: var(--st-on-accent); font-weight: 800; }
+:root[data-layout="compact"] .vc-scroll {
+  position: relative; flex: 1 1 0%; min-height: 0; overflow-x: hidden; overflow-y: auto; padding: 4px var(--pad-r) 16px var(--pad-x); overscroll-behavior: contain; touch-action: pan-y;
+  -webkit-overflow-scrolling: touch; scrollbar-width: none;
+}
+:root[data-layout="compact"] .vc-scroll::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] .vc-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-column-gap: 12px; grid-row-gap: 16px; }
+@media (min-width: 600px) { :root[data-layout="compact"] .vc-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (min-width: 900px) { :root[data-layout="compact"] .vc-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+:root[data-layout="compact"] .vc-card { display: block; align-self: start; width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: var(--st-text); font-family: var(--st-font); text-align: left; cursor: pointer; }
+:root[data-layout="compact"] .vc-card:active { opacity: 0.7; }
+/* A poster is 2:3 (no aspect-ratio on older WebViews: the padding makes the box). */
+:root[data-layout="compact"] .vc-img { position: relative; display: block; width: 100%; padding-top: 150%; border-radius: var(--r-card); overflow: hidden; background: var(--st-control); }
+:root[data-layout="compact"] .vc-img .poster-img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; border-radius: 0; object-fit: cover; font-size: 40px; }
+:root[data-layout="compact"] .vc-name {
+  display: -webkit-box; margin-top: 8px; font-size: 16px; font-weight: 700; line-height: 20px; overflow: hidden; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+}
+:root[data-layout="compact"] .vc-meta { display: block; margin-top: 2px; font-size: 16px; line-height: 20px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-layout="compact"] .vc-sub { padding: 4px 0 8px; font-size: var(--fs-title); font-weight: 800; }
+:root[data-layout="compact"] .vc-strip { display: flex; margin: 0 calc(-1 * var(--pad-r)) 12px calc(-1 * var(--pad-x)); padding: 0 var(--pad-r) 4px var(--pad-x); overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+:root[data-layout="compact"] .vc-strip::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] .vc-card.wide { flex: none; width: 128px; margin-right: 12px; }
+:root[data-layout="compact"] .vc-card.wide .poster-bar { margin-top: 6px; }
+:root[data-layout="compact"] .vc-sk { animation: vc-pulse 1.4s ease-in-out infinite; }
+:root[data-layout="compact"] .vc-sk > i { display: block; width: 100%; padding-top: 150%; border-radius: var(--r-card); background: rgba(var(--st-ink-rgb), 0.07); }
+:root[data-layout="compact"] .vc-sk > b { display: block; height: 14px; margin-top: 10px; border-radius: 7px; background: rgba(var(--st-ink-rgb), 0.06); }
+:root[data-layout="compact"] .vc-sk > b.s { width: 60%; margin-top: 6px; }
+:root[data-layout="compact"] .vc-state { padding: 56px 8px 0; text-align: center; }
+:root[data-layout="compact"] .vc-state-t { font-size: 20px; font-weight: 800; line-height: 1.3; }
+:root[data-layout="compact"] .vc-state-b { margin-top: 8px; font-size: 16px; line-height: 1.4; color: var(--st-muted); overflow-wrap: anywhere; }
+:root[data-layout="compact"] .vc-retry, :root[data-layout="compact"] .vdc-btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 20px; border: 0; border-radius: var(--r-card); background: var(--st-control-solid);
+  color: var(--st-text); font: 700 17px var(--st-font); cursor: pointer;
+}
+:root[data-layout="compact"] .vc-retry { margin-top: 20px; }
+:root[data-layout="compact"] .vc-retry > svg, :root[data-layout="compact"] .vdc-btn > svg { flex: none; margin-right: 10px; }
+:root[data-layout="compact"] .vc-chip:focus, :root[data-layout="compact"] .vc-sort:focus, :root[data-layout="compact"] .vc-retry:focus, :root[data-layout="compact"] .vdc-btn:focus, :root[data-layout="compact"] .vdc-chip:focus,
+:root[data-layout="compact"] .vdc-ep:focus, :root[data-layout="compact"] .vdc-back:focus { outline: none; box-shadow: inset 0 0 0 2px var(--st-accent); }
+:root[data-layout="compact"] .vc-card:focus .vc-img { box-shadow: 0 0 0 3px var(--st-accent); }
+:root[data-layout="compact"] .vc-card:focus { outline: none; }
+:root[data-layout="compact"][data-input="touch"] .vc-chip:focus, :root[data-layout="compact"][data-input="touch"] .vc-sort:focus, :root[data-layout="compact"][data-input="touch"] .vc-retry:focus,
+:root[data-layout="compact"][data-input="touch"] .vdc-btn:focus, :root[data-layout="compact"][data-input="touch"] .vdc-chip:focus, :root[data-layout="compact"][data-input="touch"] .vdc-ep:focus,
+:root[data-layout="compact"][data-input="touch"] .vdc-back:focus { box-shadow: none; }
+:root[data-layout="compact"][data-input="touch"] .vc-card:focus .vc-img { box-shadow: none; }
+@keyframes vc-pulse { 0%, 100% { opacity: 0.55; } 50% { opacity: 1; } }
+@media (max-height: 480px) { :root[data-layout="compact"][data-orient="landscape"] .screen.vod.vc h2.vc-title { display: none; } }
+
+/* --- The film card: a full page; poster, title and facts, the play button, the story, seasons as chips, episodes as rows --- */
+:root[data-layout="compact"] .vdc {
+  position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 10; display: flex; flex-direction: column; padding-top: var(--safe-top); background: var(--st-page);
+  color: var(--st-text); font-family: var(--st-font); animation: vc-fade 160ms linear both;
+}
+:root[data-layout="compact"] .vdc-bar { flex: none; display: flex; align-items: center; height: 56px; padding: 0 var(--pad-r) 0 8px; }
+:root[data-layout="compact"] .vdc-back { flex: none; display: flex; align-items: center; justify-content: center; width: var(--touch-min); height: var(--touch-min); padding: 0; border: 0; border-radius: 50%; background: none; color: var(--st-text); }
+:root[data-layout="compact"] .vdc-bar-t { flex: 1 1 0%; min-width: 0; margin-left: 4px; font-size: var(--fs-title); font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+:root[data-layout="compact"] .vdc-scroll { flex: 1 1 0%; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 4px 0 24px; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+:root[data-layout="compact"] .vdc-scroll::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] .vdc-head { display: flex; align-items: flex-start; padding: 0 var(--pad-r) 0 var(--pad-x); }
+:root[data-layout="compact"] .vdc-poster { flex: none; display: block; width: 120px; margin-right: 16px; }
+:root[data-layout="compact"] .vdc-info { flex: 1 1 0%; min-width: 0; }
+:root[data-layout="compact"] .vdc-title { font-size: 22px; font-weight: 800; line-height: 1.25; overflow-wrap: anywhere; }
+:root[data-layout="compact"] .vdc-meta { margin-top: 6px; font-size: 17px; font-weight: 600; color: var(--st-muted); }
+:root[data-layout="compact"] .vdc-actions { padding: 16px var(--pad-r) 0 var(--pad-x); }
+:root[data-layout="compact"] .vdc-actions .vdc-btn { width: 100%; margin-bottom: 8px; text-align: left; justify-content: flex-start; }
+:root[data-layout="compact"] .vdc-actions .vdc-btn > span { min-width: 0; text-align: left; }
+:root[data-layout="compact"] .vdc-btn.primary { background: var(--st-accent); color: var(--st-on-accent); }
+:root[data-layout="compact"] .vdc-btn:active, :root[data-layout="compact"] .vdc-ep:active { opacity: 0.7; }
+:root[data-layout="compact"] .vdc-plot { padding: 8px var(--pad-r) 0 var(--pad-x); font-size: 17px; line-height: 1.5; color: var(--st-body, var(--st-muted)); overflow-wrap: anywhere; }
+:root[data-layout="compact"] .vdc-seasons { margin-top: 16px; }
+:root[data-layout="compact"] .vdc-eps { padding: 0 var(--pad-r) 0 var(--pad-x); }
+:root[data-layout="compact"] .vdc-ep { display: flex; align-items: center; width: 100%; min-height: 56px; padding: 6px 4px; border: 0; border-radius: 10px; background: none; color: var(--st-text); font-family: var(--st-font); text-align: left; cursor: pointer; }
+:root[data-layout="compact"] .vdc-ep-n { flex: none; width: 40px; font-size: 17px; font-weight: 700; color: var(--st-muted); font-variant-numeric: tabular-nums; }
+:root[data-layout="compact"] .vdc-ep-t { flex: 1 1 0%; min-width: 0; font-size: 17px; font-weight: 600; line-height: 22px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; overflow-wrap: anywhere; }
+:root[data-layout="compact"] .vdc-ep-d { flex: none; display: flex; margin-left: 8px; color: var(--st-accent); }
+:root[data-layout="compact"] .vdc-ep .vd-ep-bar { flex: none; width: 56px; margin-left: 8px; }
+:root[data-layout="compact"] .vdc-wait { padding: 16px var(--pad-r) 0 var(--pad-x); }
+:root[data-layout="compact"] .vdc-sk { height: 48px; margin-bottom: 8px; border-radius: 10px; background: rgba(var(--st-ink-rgb), 0.06); animation: vc-pulse 1.4s ease-in-out infinite; }
+:root[data-layout="compact"] .vdc-state { padding: 24px var(--pad-r) 0 var(--pad-x); text-align: center; }
+:root[data-layout="compact"] .vdc-state-t { margin-bottom: 16px; font-size: 17px; line-height: 1.4; color: var(--st-muted); overflow-wrap: anywhere; }
+@media (min-width: 600px) { :root[data-layout="compact"] .vdc-poster { width: 160px; } :root[data-layout="compact"] .vdc-title { font-size: 26px; } }
+@media (min-width: 900px) { :root[data-layout="compact"] .vdc-actions .vdc-btn { width: auto; min-width: 280px; margin-right: 8px; } }
+:root[data-layout="compact"] .vdc-ep .vd-ep-bar span { background: var(--st-text); opacity: 0.8; }
+@keyframes vc-fade { from { opacity: 0; } to { opacity: 1; } }

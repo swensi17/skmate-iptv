@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
 import { GuideData, type Programme } from "@skmate/epg";
-import { cellsIn, cursorStep, followCursor, guideWindow, programmeAt, pxAt, stepScroll } from "./guideGrid";
+import { cellsIn, cellsScaled, cursorStep, followCursor, guideWindow, programmeAt, pxAt, stepScroll } from "./guideGrid";
 import { applyBoard, countryOfName, sportOf, sportOnChannels } from "./guideSport";
 
 const M = 60_000;
@@ -101,5 +101,32 @@ describe("sport on channels", () => {
     ]);
     expect(applyBoard(items, "зенит", new Set(), new Set(), "RELEVANCE").length).toBe(1);
     expect(applyBoard(items, "", new Set(["OTHER"]), new Set(), "TIME").map((i) => i.title)).toEqual(["Kiel – Magdeburg"]);
+  });
+});
+
+describe("compact guide cells", () => {
+  const ws = T0 - 120 * M;
+  const we = T0 + 600 * M;
+  const list = [prog(0, 30), prog(30, 90), prog(180, 210)];
+
+  it("places cells at 4 px a minute, 2 in from each side", () => {
+    const cells = cellsScaled(list, ws, we, 0, 10_000, 4);
+    const first = cells[0];
+    expect(first?.p.title).toBe("p0");
+    expect(first?.x).toBe(120 * 4 + 2);
+    expect(first?.w).toBe(30 * 4 - 4);
+    expect(cells.map((c) => c.p.title)).toEqual(["p0", "p30", "p180"]);
+  });
+
+  it("returns only what reaches into the asked stretch", () => {
+    const cells = cellsScaled(list, ws, we, 120 * 4 + 150, 120 * 4 + 200, 4);
+    expect(cells.map((c) => c.p.title)).toEqual(["p30"]);
+  });
+
+  it("never lets two programmes for the same time overlap", () => {
+    const cells = cellsScaled([prog(0, 60), prog(30, 90)], ws, we, 0, 10_000, 4);
+    expect(cells).toHaveLength(2);
+    const [a, b] = cells;
+    expect((a?.x ?? 0) + (a?.w ?? 0)).toBeLessThanOrEqual((b?.x ?? 0));
   });
 });

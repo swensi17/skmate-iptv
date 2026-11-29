@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
-import { focusFirst, Icon, Menu, MenuItem, Progress, useOwnBack, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, Menu, MenuItem, Progress, useLayout, useOwnBack, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import {
@@ -9,7 +9,9 @@ import {
   type BoardSort, type GuideSport, type GuideSportItem,
 } from "../state/guideSport";
 import { clock } from "../time";
+import { CompactFind } from "./CompactFind";
 import { SearchField } from "./SearchField";
+import { Ticks } from "./Spinner";
 import "./screens.css";
 
 /*
@@ -24,6 +26,8 @@ const ROW_SPORTS = 7;
 /** The board waits this long before it says there is nothing (Android `SKELETON_MS`). */
 const SETTLE_MS = 3_000;
 const COUNT_MS = 500;
+/** Compact: cards are drawn a page at a time as the list is scrolled (a tablet has 1.3 GB). */
+const PAGE = 40;
 const REFRESH_MS = 5 * 60_000;
 
 const SPORT_LABEL: Record<GuideSport, Key> = {
@@ -68,6 +72,8 @@ export function SportView({ channels, onOpen }: Props) {
   const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
   const [menu, setMenu] = useState<"countries" | "sort" | "more" | null>(null);
   const [settled, setSettled] = useState(false);
+  const { compact } = useLayout();
+  const [limit, setLimit] = useState(PAGE);
   useEffect(() => { savedQuery = query; }, [query]);
   useEffect(() => { savedSort = sort; }, [sort]);
   useEffect(() => { const id = setTimeout(() => setSettled(true), SETTLE_MS); return () => clearTimeout(id); }, []);
@@ -89,9 +95,11 @@ export function SportView({ channels, onOpen }: Props) {
   useEffect(() => {
     const back = lastKey;
     if (back) { lastKey = null; const el = document.querySelector<HTMLElement>(`[data-focus="${cssId(`sp-${back}`)}"]`); if (el) { el.focus(); return; } }
-    focusFirst(document, "sp-search");
+    // A touch screen must not open the soft keyboard by itself.
+    if (!compact) focusFirst(document, "sp-search");
   }, []);
 
+  useEffect(() => { setLimit(PAGE); }, [shown]);
   const shownCount = useCountUp(shown.length);
   const play = (it: GuideSportItem) => { lastKey = cardKey(it); onOpen(it.channels[0] as Channel, it.channels); };
   const filtered = query.trim() !== "" || sports.size > 0 || chosen.size > 0;
@@ -101,8 +109,12 @@ export function SportView({ channels, onOpen }: Props) {
       <div class="sp-head">
         <div class="sp-title">{t("gssSportsTitle")}<span class="sp-count"> {shownCount}</span></div>
         <div class="sp-search">
-          <SearchField id="sp-search" value={query} placeholder={t("gssBoardSearch")} title={t("gssSportsTitle")} hint={t("gssBoardSearch")}
-            onChange={setQuery} className="sp-field" />
+          {compact ? (
+            <CompactFind id="sp-search" value={query} placeholder={t("gssBoardSearch")} label={t("gssSportsTitle")} onChange={setQuery} className="sp-find" />
+          ) : (
+            <SearchField id="sp-search" value={query} placeholder={t("gssBoardSearch")} title={t("gssSportsTitle")} hint={t("gssBoardSearch")}
+              onChange={setQuery} className="sp-field" />
+          )}
           {countryList.length > 1 ? (
             <Tool id="sp-countries" icon="language" className="sp-countries" onClick={() => setMenu("countries")}
               value={chosen.size === 0 ? t("gssAllCountries") : [...chosen].map(countryName).sort().join(", ")} />
@@ -122,10 +134,19 @@ export function SportView({ channels, onOpen }: Props) {
           </div>
         ) : null}
       </div>
-      <div class="sp-grid">
+      <div
+        class="sp-grid"
+        onScroll={compact ? (e) => { const el = e.currentTarget as HTMLElement; if (limit < shown.length && el.scrollHeight - el.scrollTop - el.clientHeight < 800) setLimit((n) => n + PAGE); } : undefined}
+      >
         {shown.length === 0 ? (
-          <div class="sp-empty">{t(!settled ? "gssLooking" : filtered ? "gssNothingFiltered" : "gssSportsEmpty")}</div>
-        ) : shown.map((it) => <Card key={cardKey(it)} item={it} now={now} onClick={() => play(it)} />)}
+          compact && !settled ? (
+            <div class="sp-wait" role="status" aria-label={t("gssLooking")}>
+              {Array.from({ length: 6 }, (_, k) => <div class="sp-skel" key={k} style={{ opacity: 1 - k * 0.14, animationDelay: `${k * 90}ms` }}><i /><b /></div>)}
+              <span class="sp-spin"><Ticks /></span>
+              <div class="sp-empty">{t("gssLooking")}</div>
+            </div>
+          ) : <div class="sp-empty">{t(!settled ? "gssLooking" : filtered ? "gssNothingFiltered" : "gssSportsEmpty")}</div>
+        ) : (compact ? shown.slice(0, limit) : shown).map((it) => <Card key={cardKey(it)} item={it} now={now} onClick={() => play(it)} />)}
       </div>
 
       {menu === "countries" ? (

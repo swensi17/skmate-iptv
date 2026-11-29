@@ -163,3 +163,20 @@ Measured on the Galaxy Tab 4 (and with a 30x CPU throttle on a desktop for relat
   The search box of the channels screen (`SearchEntry`) does not count matches while typing in compact (it stalled the keys on a big playlist); the list shows them after Done.
 - **Player format**: in compact the Формат tool opens `CompactFormat` (six rows, bottom sheet); the choice applies at once and is remembered per channel. In the portrait player the picture is one box above the list,
   so `boxedLook` keeps every format inside the box (crop = `object-fit: cover`, no scale above 1).
+
+## Guide, Sport, Films and Series in compact (round 4)
+
+- **Guide** (`GuideView.tsx` picks, `GuideCompact.tsx` for compact, css `guideCompact.css`; the TV's `GuideTv` is untouched). The window decides the form (`useRoomy`: 600 x 500 CSS px or more = grid, else list):
+  - *Grid* (tablet, either way up): a native scroller both ways. Sticky channel column (156 px, `.gc-label`) and sticky time ruler (`.gc-ruler`), blue now-line and chip, 4 px per minute
+    (`C_PX_PER_MIN`, `cellsScaled` in `guideGrid.ts`), rows 68 px. A programme's title is `position: sticky` inside its cell, so it stays beside the channel column while the cell is swept under it.
+    Only the rows in view and the cells within 600 px of the view exist (the scroll handler runs once per frame and sets state only when a row or a 240 px bucket changes); the hours in view are asked of `data.need`.
+    Header: day (`‹ day ›` steps a day) and "Сейчас". A tap on a cell opens the programme sheet, a tap on a channel plate watches the channel.
+  - *List* (phone, or a window under 500 px high): one channel (arrows, swipe sideways, or the picker page with every channel and what is on), the days as chips (sticky; they scroll away on a short window), the day's programmes as rows. Same sheet.
+  - *Sheet* (`ProgSheet`): watch / watch from the start (archive) / remind (`onRemind`, else `onUpcoming`) / favourite, the story is read in with `data.describe`. Back (Escape) and a tap on the wash close it.
+  - Loading = skeleton rows; no guide = title, hint and a "refresh" button; a guide downloading = one line at the foot.
+- **Sport** (`SportView.tsx`, css in `screens.css`): a real input (`CompactFind.tsx`), country and sort as 48 px tools that wrap under it, the sports as a row a finger sweeps, cards in one column (two from 760 px), drawn 40 at a time as the list is scrolled; skeleton cards while the board settles.
+  The country / sort / more menus are the app's `Menu` (a full-width sheet in compact already).
+- **Films and Series** (`VodView.tsx`, `VodDetails.tsx`, css in `screens.css`; no tab of the menu opens them yet, the card opens from Search): search + sort button, category chips, a 2:3 poster grid (2 columns under 600 px, 3 under 900, 4 above; the box is made by padding because older WebViews have no `aspect-ratio`),
+  48 posters at a time; skeleton / empty / error with a "refresh" button. The card is a full page (`.vdc`): back arrow, poster + title + facts, the play (or resume) button, the story, seasons as chips, episodes as 56 px rows; the page scrolls as a whole.
+- A screen that has an input must not focus it on entry in compact (the soft keyboard would open by itself): Sport and the films screen skip their `focusFirst`.
+- Test page trick used for this round: the Browser pane may crop a big emulated window, so the screens were checked inside an `<iframe>` of the target size scaled to fit (same origin, so scripts can drive and measure it).

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "preact/hooks";
 import type { Movie, Show, VodCategory } from "@skmate/core";
-import { focusFirst, VirtualList } from "@skmate/ui";
+import { focusFirst, Icon, useLayout, VirtualList } from "@skmate/ui";
 import { t } from "../i18n";
 import type { VodKind, VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
 import { hueOf, monogram } from "../text";
+import { CompactFind } from "./CompactFind";
 import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import "./screens.css";
@@ -13,6 +14,8 @@ const PER_ROW = 5;
 /** One row of posters (the card's size is in screens.css): two whole rows fit under the toolbar, one under "Continue watching". */
 const ROW_H = 428;
 const TYPING_PAUSE_MS = 180;
+/** Compact: posters are drawn a page at a time as the grid is scrolled (a tablet has 1.3 GB). */
+const PAGE = 48;
 
 type Sort = "provider" | "az" | "added" | "rating";
 const SORTS: Array<[Sort, "vodSortProvider" | "vodSortAz" | "vodSortAdded" | "vodSortRating"]> = [
@@ -54,6 +57,9 @@ export function VodView(p: {
   const [sort, setSort] = useState<Sort>("provider");
   const [query, setQuery] = useState("");
   const [settled, setSettled] = useState("");
+  const { compact } = useLayout();
+  const [limit, setLimit] = useState(PAGE);
+  const [reload, setReload] = useState(0);
   useEffect(() => { const id = setTimeout(() => setSettled(query), TYPING_PAUSE_MS); return () => clearTimeout(id); }, [query]);
 
   useEffect(() => {
@@ -69,14 +75,15 @@ export function VodView(p: {
       (e: unknown) => { if (live) { setItems([]); setError(String(e instanceof Error ? e.message : e)); } },
     );
     return () => { live = false; };
-  }, [p.source, p.kind, cat]);
-  useEffect(() => { focusFirst(document, "vod-cat-all"); }, [p.kind]);
+  }, [p.source, p.kind, cat, reload]);
+  useEffect(() => { if (!compact) focusFirst(document, "vod-cat-all"); }, [p.kind]);
 
   const shown = useMemo(() => {
     const q = settled.trim().toLowerCase();
     const list = q ? (items ?? []).filter((i) => i.name.toLowerCase().includes(q)) : items ?? [];
     return sorted(list, sort);
   }, [items, settled, sort]);
+  useEffect(() => { setLimit(PAGE); }, [shown]);
   const rows = useMemo(() => {
     const out: Item[][] = [];
     for (let i = 0; i < shown.length; i += PER_ROW) out.push(shown.slice(i, i + PER_ROW));
@@ -86,6 +93,69 @@ export function VodView(p: {
   const empty = p.kind === "movie"
     ? (settled.trim() ? t("vodNoMoviesFound", { q: settled.trim() }) : t("vodNoMovies"))
     : (settled.trim() ? t("vodNoSeriesFound", { q: settled.trim() }) : t("vodNoSeries"));
+
+  if (compact) {
+    const title = t(p.kind === "movie" ? "navMovies" : "navSeries");
+    const sortLabel = t((SORTS.find(([k]) => k === sort) ?? SORTS[0] as (typeof SORTS)[number])[1]);
+    const nextSort = () => setSort((cur) => (SORTS[(SORTS.findIndex(([k]) => k === cur) + 1) % SORTS.length] as (typeof SORTS)[number])[0]);
+    return (
+      <div class="screen vod vc">
+        <h2 class="vc-title">{title}</h2>
+        <div class="vc-top">
+          <div class="vc-find">
+            <CompactFind id="vod-search" value={query} placeholder={t("searchTitlesHint")} label={`${t("filterSearch")}: ${title}`} onChange={setQuery} />
+            <button type="button" class="vc-sort" data-focus="vod-sort" aria-label={sortLabel} onClick={nextSort}><Icon name="sort" size={22} /><span>{sortLabel}</span></button>
+          </div>
+          <div class="vc-chips" role="tablist">
+            <button type="button" class="vc-chip" data-focus="vod-cat-all" role="tab" aria-selected={cat === null} aria-pressed={cat === null} onClick={() => setCat(null)}>{t(p.kind === "movie" ? "vodAllMovies" : "vodAllSeries")}</button>
+            {cats.map((c) => (
+              <button type="button" class="vc-chip" key={c.id} data-focus={`vod-cat-${c.id}`} role="tab" aria-selected={cat === c.id} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}>{c.name}</button>
+            ))}
+          </div>
+        </div>
+        <div
+          class="vc-scroll"
+          onScroll={(e) => { const el = e.currentTarget as HTMLElement; if (limit < shown.length && el.scrollHeight - el.scrollTop - el.clientHeight < 900) setLimit((n) => n + PAGE); }}
+        >
+          {resume.length > 0 ? (
+            <div class="vc-cont">
+              <div class="vc-sub">{t("vodContinue")}</div>
+              <div class="vc-strip">
+                {resume.map((r) => (
+                  <button type="button" class="vc-card wide" key={`${r.itemId}|${r.episodeId ?? ""}`} data-focus={`vod-cont-${r.itemId}`} onClick={() => p.onContinue(r)}>
+                    <span class="vc-img"><Poster src={r.poster} name={r.name} /></span>
+                    <span class="vc-name">{r.name}{r.episodeLabel ? ` · ${r.episodeLabel}` : ""}</span>
+                    <span class="poster-bar"><span style={{ width: `${Math.round((r.positionMs / Math.max(1, r.durationMs)) * 100)}%` }} /></span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : null}
+          {items === null ? (
+            <div class="vc-grid" role="status" aria-label={t("playlistLoading")}>
+              {Array.from({ length: 8 }, (_, k) => <div class="vc-sk" key={k} style={{ animationDelay: `${k * 90}ms` }}><i /><b /><b class="s" /></div>)}
+            </div>
+          ) : shown.length === 0 ? (
+            <div class="vc-state">
+              <div class="vc-state-t">{error ? t("playlistErrNetwork") : empty}</div>
+              {error ? <div class="vc-state-b">{error}</div> : null}
+              {error ? <button type="button" class="vc-retry" data-focus="vod-retry" onClick={() => setReload((n) => n + 1)}><Icon name="refresh" size={22} /><span>{t("guideRefresh")}</span></button> : null}
+            </div>
+          ) : (
+            <div class="vc-grid">
+              {shown.slice(0, limit).map((it) => (
+                <button type="button" class="vc-card" key={it.id} data-focus={`vod-${it.id}`} onClick={() => p.onOpen(it)}>
+                  <span class="vc-img"><Poster src={it.poster} name={it.name} /></span>
+                  <span class="vc-name">{it.name}</span>
+                  <span class="vc-meta">{[it.year, it.rating ? t("vodRating", { r: it.rating.toFixed(1) }) : null].filter(Boolean).join(" · ")}</span>
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div class="screen vod">

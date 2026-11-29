@@ -408,3 +408,8 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 :root[data-layout="compact"] .st-sheet .st-step { width: var(--touch-min); height: var(--touch-min); font-size: 24px; }
 :root[data-layout="compact"] .st-sheet .st-step-value { min-width: 56px; font-size: 17px; }
 :root[data-layout="compact"] .st-sheet .st-seg-opt { min-height: var(--touch-min); min-width: var(--touch-min); display: inline-flex; align-items: center; justify-content: center; font-size: 16px; }
+
+/* The update notes (UpdateDialog): on a finger-driven screen the whole popup scrolls, so the notes are not cut at 420 px with no way to read the rest. */
+:root[data-layout="compact"] .set-update { padding: 0 4px; }
+:root[data-layout="compact"] .set-update-notes { max-height: none; overflow: visible; font-size: 16px; }
+:root[data-layout="compact"] .set-update-text, :root[data-layout="compact"] .set-update-busy { padding: 0 4px; font-size: 16px; }

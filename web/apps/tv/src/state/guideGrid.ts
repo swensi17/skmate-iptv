@@ -140,3 +140,34 @@ export function gapAround(list: readonly Programme[], t: number, windowStart: nu
   }
   return [start, end];
 }
+
+/* ---- The compact guide (tablet): the same programmes on a touch-scrolled grid with its own scale ---- */
+
+/** Compact grid: px per minute (a half hour is 120), row height and the gap between rows. */
+export const C_PX_PER_MIN = 4;
+export const C_ROW_H = 68;
+export const C_ROW_GAP = 4;
+export const C_ROW_STEP = C_ROW_H + C_ROW_GAP;
+
+/** [cellsIn] at another scale: 2 in from each side. [from] and [to] are px of the timeline. */
+export function cellsScaled(list: readonly Programme[], windowStart: number, windowEnd: number, from: number, to: number, pxPerMin: number): Cell[] {
+  const out: Cell[] = [];
+  const tFrom = windowStart + Math.round((from / pxPerMin) * 60_000);
+  let lo = 0;
+  let hi = list.length;
+  while (lo < hi) { const mid = (lo + hi) >> 1; if ((list[mid] as Programme).stop <= tFrom) lo = mid + 1; else hi = mid; }
+  let shownUntil = windowStart;
+  for (let i = Math.max(0, lo - 1); i < list.length; i++) {
+    const p = list[i] as Programme;
+    const s0 = Math.max(shownUntil, Math.min(windowEnd, Math.max(windowStart, p.start)));
+    const e0 = Math.min(windowEnd, Math.max(windowStart, p.stop));
+    if (e0 <= s0) continue;
+    shownUntil = e0;
+    const x = ((s0 - windowStart) / 60_000) * pxPerMin + 2;
+    const w = ((e0 - s0) / 60_000) * pxPerMin - 4;
+    if (x >= to) break;
+    if (w <= 0 || x + w <= from) continue;
+    out.push({ p, x, w });
+  }
+  return out;
+}

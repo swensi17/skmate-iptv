@@ -3,7 +3,7 @@ import { memo } from "preact/compat";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { hasArchive, type Channel } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { Button, focusFirst, focusWithoutScroll, Icon, isBack, isMenuKey, Menu, MenuItem, useOwnBack } from "@skmate/ui";
+import { Button, focusFirst, focusWithoutScroll, Icon, isBack, isMenuKey, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
@@ -13,6 +13,7 @@ import {
   cellsIn, cursorStep, followCursor, gapAround, guideWindow, programmeAt, pxAt, ROW_GAP, ROW_STEP, SLOT_MIN, stepScroll, timeAt,
 } from "../state/guideGrid";
 import { clock } from "../time";
+import { GuideCompact } from "./GuideCompact";
 import { PreviewVideo } from "./PreviewPane";
 import { Ticks } from "./Spinner";
 import "./guide.css";
@@ -52,7 +53,7 @@ const MINUTE = 60_000;
 /** The row the viewer last watched from, so the guide reopens on it (Android: `lastTunedChannelId`). */
 let lastTuned: string | null = null;
 
-interface Props {
+export interface GuideProps {
   settings: Settings;
   channels: Channel[];
   favorites: ReadonlySet<string>;
@@ -71,9 +72,14 @@ interface Props {
   onFav?: (c: Channel) => void;
 }
 
+/** The guide: the stage of the TV box, or on a tablet / phone the touch grid and day list (GuideCompact). */
+export function GuideView(p: GuideProps) {
+  return useLayout().compact ? <GuideCompact {...p} /> : <GuideTv {...p} />;
+}
+
 type MenuFor = { channel: Channel; programme: Programme | null } | null;
 
-export function GuideView(p: Props) {
+function GuideTv(p: GuideProps) {
   const { settings, channels, favorites, status } = p;
   const { data, now } = useContext(GuideContext);
   const syncing = status.kind === "syncing";
