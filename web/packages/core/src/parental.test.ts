@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { hashPin, isAdultCategory, isAdultChannel, sha256Hex, validPin, verifyPin, visibleTo } from "./parental";
+import { adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, hashPin, isAdultCategory, isAdultChannel, sha256Hex, validPin, verifyPin, visibleTo } from "./parental";
 
 // The cases of the Android app's AdultCategoryClassifierTest, so both apps hide the same categories.
 describe("isAdultCategory", () => {
@@ -85,5 +85,19 @@ describe("adult groups and channels named in other words", () => {
     const all = [{ group: "Кино", name: "Playboy TV" }, { group: "Кино", name: "Дом кино" }, { group: "Эротика", name: "Канал" }];
     expect(visibleTo(all, true).map((c) => c.name)).toEqual(["Дом кино"]);
     expect(visibleTo(all, false)).toHaveLength(3);
+  });
+});
+
+describe("18+ PIN reset", () => {
+  it("counts down by app-on time only, a jump counting for no more than one step", () => {
+    expect(adultResetLeftAfter(ADULT_RESET_MS, 60_000)).toBe(ADULT_RESET_MS - 60_000);
+    expect(adultResetLeftAfter(ADULT_RESET_MS, 48 * 3_600_000)).toBe(ADULT_RESET_MS - ADULT_RESET_TICK_MS);
+    expect(adultResetLeftAfter(ADULT_RESET_MS, -3_600_000)).toBe(ADULT_RESET_MS);
+    expect(adultResetLeftAfter(1000, ADULT_RESET_TICK_MS)).toBe(0);
+  });
+  it("needs a whole day of steps", () => {
+    let left = ADULT_RESET_MS, steps = 0;
+    while (left > 0) { left = adultResetLeftAfter(left, ADULT_RESET_TICK_MS); steps++; }
+    expect(steps).toBe(ADULT_RESET_MS / ADULT_RESET_TICK_MS);
   });
 });

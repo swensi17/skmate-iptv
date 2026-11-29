@@ -19,8 +19,8 @@ interface Props {
   adultLock: boolean;
   onToggleAdultLock: () => void;
   adultPinSet: boolean;
-  /** When a "Forgot the PIN" reset ends (ms), while one is under way. */
-  adultResetAt?: number;
+  /** App-on time (ms) left of a "Forgot the PIN" reset, while one is under way. */
+  adultResetLeft?: number;
   onChangeAdultPin: () => void;
   onCancelAdultReset: () => void;
 }
@@ -69,9 +69,9 @@ export function ProfilesPanel(p: Props) {
       <SRow id="pf-adult" icon="LOCK" title={t("adultLockTitle")} line={t("adultLockLine")} end={<Toggle on={p.adultLock} />}
         onOk={p.onToggleAdultLock} />
       {p.adultPinSet ? <SRow id="pf-adult-pin" icon="PENCIL" title={t("adultPinChange")} line={t("adultPinChangeLine")} onOk={p.onChangeAdultPin} /> : null}
-      {p.adultResetAt ? (
+      {p.adultResetLeft !== undefined ? (
         <SRow id="pf-adult-reset" icon="WARNING" title={t("adultResetCancel")}
-          line={t("adultResetPending", { hours: Math.max(1, Math.ceil((p.adultResetAt - Date.now()) / 3_600_000)) })} onOk={p.onCancelAdultReset} />
+          line={t("adultResetPending", { hours: Math.max(1, Math.ceil(p.adultResetLeft / 3_600_000)) })} onOk={p.onCancelAdultReset} />
       ) : null}
       {editing ? (
         <ProfileEditor book={p.book} onRename={p.onRename} onToggleKids={p.onToggleKids} onSetPin={p.onSetPin} onRemovePin={p.onRemovePin}

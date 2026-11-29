@@ -1,6 +1,6 @@
 import { Ticks } from "./views/Spinner";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, type Channel, type Reminder } from "@skmate/core";
+import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { Icon, installDpad, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
@@ -69,8 +69,6 @@ const EXIT_BACK_MS = 2000;
 const UNLOCKED_KEY = "skmate.unlocked";
 /** The PIN that opens adult categories on a profile without one of its own (Android AdultLock.DEFAULT_PIN). */
 const ADULT_DEFAULT_PIN = "0000";
-/** How long "Forgot the PIN" takes before the 18+ lock goes (a day: time for the parent to see it and stop it). */
-const ADULT_RESET_MS = 24 * 3_600_000;
 /** Stands in for the channel list while it is still being read: the guide starts only on the whole list. */
 const NO_CHANNELS: Channel[] = [];
 
@@ -350,7 +348,7 @@ export function App() {
   const askAdultPin = (then: () => void) => setPinAsk({
     title: t("sa_live_adult_pin_title"), hint: t("adultPinHint"), check: adultPinOk, forgot: settings.adultPin ? () => { setPinAsk(null); setAdultForgot(true); } : undefined,
     // The right PIN also stops a reset someone started: the one who knows it is here.
-    onDone: () => { setPinAsk(null); if (settings.adultResetAt) setSettings((cur) => ({ ...cur, adultResetAt: undefined })); then(); },
+    onDone: () => { setPinAsk(null); if (settings.adultResetLeft !== undefined) setSettings((cur) => ({ ...cur, adultResetLeft: undefined })); then(); },
   });
   /** A new 18+ PIN, typed twice. */
   const askNewAdultPin = (then: (hash: string) => void) => setPinAsk({
@@ -364,30 +362,36 @@ export function App() {
   const toggleAdultLock = () => {
     if (settings.adultLock) askAdultPin(() => { setAdultOpen(false); setSettings((cur) => ({ ...cur, adultLock: false })); });
     else if (settings.adultPin) { setAdultOpen(false); setSettings((cur) => ({ ...cur, adultLock: true })); }
-    else askNewAdultPin((hash) => { setAdultOpen(false); setSettings((cur) => ({ ...cur, adultLock: true, adultPin: hash, adultResetAt: undefined })); });
+    else askNewAdultPin((hash) => { setAdultOpen(false); setSettings((cur) => ({ ...cur, adultLock: true, adultPin: hash, adultResetLeft: undefined })); });
   };
   /** Мой профиль › «Сменить PIN 18+»: the old one first. */
   const changeAdultPin = () => askAdultPin(() => askNewAdultPin((hash) => setSettings((cur) => ({ ...cur, adultPin: hash }))));
-  /** Forgot the PIN: nothing opens at once (a child could do that too); in 24 hours the lock and its PIN go, and until then
-   *  the profile page and every start of the app say so, and anyone can stop it. */
-  const startAdultReset = () => { setAdultForgot(false); setSettings((cur) => ({ ...cur, adultResetAt: Date.now() + ADULT_RESET_MS })); };
-  const cancelAdultReset = () => setSettings((cur) => ({ ...cur, adultResetAt: undefined }));
+  /** Forgot the PIN: nothing opens at once (a child could do that too). The lock and its PIN go after 24 hours of the app
+   *  being on, counted by a clock the TV's time setting does not move; until then the profile page and every start say so,
+   *  and anyone can stop it. */
+  const startAdultReset = () => { setAdultForgot(false); setSettings((cur) => ({ ...cur, adultResetLeft: ADULT_RESET_MS })); };
+  const cancelAdultReset = () => setSettings((cur) => ({ ...cur, adultResetLeft: undefined }));
+  const resetting18 = settings.adultResetLeft !== undefined;
   useEffect(() => {
-    const at = settings.adultResetAt;
-    if (!at) return;
-    const finish = () => {
-      setAdultOpen(false);
-      setSettings((cur) => ({ ...cur, adultLock: false, adultPin: undefined, adultResetAt: undefined }));
-      setFlash({ icon: "check", text: t("adultResetDone") });
-    };
-    if (Date.now() >= at) { finish(); return; }
-    const id = setTimeout(finish, Math.min(at - Date.now(), 2 ** 31 - 1));
-    return () => clearTimeout(id);
-  }, [settings.adultResetAt]);
+    if (!resetting18) return;
+    let last = performance.now();
+    const id = setInterval(() => {
+      const now = performance.now(), elapsed = now - last;
+      last = now;
+      setSettings((cur) => (cur.adultResetLeft === undefined ? cur : { ...cur, adultResetLeft: adultResetLeftAfter(cur.adultResetLeft, elapsed) }));
+    }, ADULT_RESET_TICK_MS);
+    return () => clearInterval(id);
+  }, [resetting18]);
+  useEffect(() => {
+    if (settings.adultResetLeft === undefined || settings.adultResetLeft > 0) return;
+    setAdultOpen(false);
+    setSettings((cur) => ({ ...cur, adultLock: false, adultPin: undefined, adultResetLeft: undefined }));
+    setFlash({ icon: "check", text: t("adultResetDone") });
+  }, [settings.adultResetLeft]);
   // A reset under way is said at every start, so the parent sees it before it is done.
   useEffect(() => {
-    const at = settings.adultResetAt;
-    if (at && at > Date.now()) setFlash({ icon: "warning", text: t("adultResetPending", { hours: Math.max(1, Math.ceil((at - Date.now()) / 3_600_000)) }) });
+    const left = settings.adultResetLeft;
+    if (left) setFlash({ icon: "warning", text: t("adultResetPending", { hours: Math.max(1, Math.ceil(left / 3_600_000)) }) });
   }, []);
   // The channel menu's own changes (Android: rename, own logo, hide, guide of another channel, guide shift, 18+).
   const [edits, setEdits] = useState<ChannelEdits>(loadEdits);

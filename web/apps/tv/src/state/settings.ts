@@ -194,8 +194,9 @@ export interface Settings {
   adultLock: boolean;
   /** The lock's own PIN, set once when it is turned on: `salt:sha256` as the profile PINs (parental.ts hashPin). */
   adultPin?: string;
-  /** "Forgot the PIN": when (ms) the lock and its PIN go away by themselves; until then the reset is shown and can be stopped. */
-  adultResetAt?: number;
+  /** "Forgot the PIN": app-on time (ms) left until the lock and its PIN go away; until then it is shown and can be stopped.
+   *  Not a date: moving the TV's clock must not finish it. */
+  adultResetLeft?: number;
   /** screens 2.5.4 (Android programmePosters): a film's TMDB poster in the channel logo's place (Эфир и буфер › Постеры фильмов). */
   programmePosters: boolean;
   /**

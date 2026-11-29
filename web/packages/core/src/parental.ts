@@ -125,6 +125,19 @@ function digest(salt: Uint8Array, pin: string): string {
   return sha256Hex(all);
 }
 
+/** How much app-on time "Forgot the PIN" takes before the 18+ lock goes. */
+export const ADULT_RESET_MS = 24 * 3_600_000;
+/** The step the remaining time is counted down by while the app is on. */
+export const ADULT_RESET_TICK_MS = 5 * 60_000;
+
+/**
+ * What is left of an 18+ PIN reset after [elapsedMs] of the app being on, measured by a clock that setting the TV's
+ * time cannot move (performance.now). One step never counts for more than a tick, so a TV that slept does not either.
+ */
+export function adultResetLeftAfter(leftMs: number, elapsedMs: number): number {
+  return Math.max(0, leftMs - Math.min(Math.max(0, elapsedMs), ADULT_RESET_TICK_MS));
+}
+
 /** A PIN as stored: `salt:sha256(salt+pin)`, both hex, an 8-byte random salt ([salt] is for tests). */
 export function hashPin(pin: string, salt?: Uint8Array): string {
   const s = salt ?? (() => {

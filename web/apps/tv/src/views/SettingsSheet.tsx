@@ -307,7 +307,7 @@ export function SettingsSheet(p: Props) {
       case "profile": return (
         <ProfilesPanel book={p.book} onSwitch={p.onSwitchProfile} onAdd={p.onAddProfile} onRename={p.onRenameProfile} onAskDelete={p.onAskDeleteProfile}
           onSetPin={p.onSetPin} onRemovePin={p.onRemovePin} onToggleKids={p.onToggleKids}
-          adultLock={s.adultLock} adultPinSet={!!s.adultPin} adultResetAt={s.adultResetAt}
+          adultLock={s.adultLock} adultPinSet={!!s.adultPin} adultResetLeft={s.adultResetLeft}
           onToggleAdultLock={p.onToggleAdultLock} onChangeAdultPin={p.onChangeAdultPin} onCancelAdultReset={p.onCancelAdultReset} />
       );
       case "backup": return <BackupPanel playlists={p.store.list.length} />;
