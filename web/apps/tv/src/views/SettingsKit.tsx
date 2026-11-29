@@ -55,8 +55,7 @@ export function tf(key: Key, ...args: Array<string | number>): string {
 
 /** Text that does not fit scrolls while its row is focused (Android `basicMarquee`: 900 ms before it starts, endless). */
 function startMarquee(row: HTMLElement): void {
-  // Only the name moves: the whole description is shown under the rows (SettingsSheet .set-foot).
-  row.querySelectorAll<HTMLElement>(".set-mq:not(.st-setting-value)").forEach((box) => {
+  row.querySelectorAll<HTMLElement>(".set-mq").forEach((box) => {
     const inner = box.firstElementChild as HTMLElement | null;
     const over = box.scrollWidth - box.clientWidth;
     if (!inner || over <= 1 || typeof inner.animate !== "function") return;
