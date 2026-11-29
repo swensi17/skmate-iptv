@@ -14,7 +14,7 @@
           if (c) vp.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
           // An Android WebView (Media Station X) lays the page out 1920 wide but does not zoom it out: the picture comes
           // twice too large and cut. There the page takes the real width and the stage is fitted to it (fitStage).
-          if (/[?&]msx=1/.test(w.location.search) || /; wv)/.test(navigator.userAgent))
+          if (/[?&]msx=1/.test(w.location.search) || /; wv\)/.test(navigator.userAgent))
             vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
         } catch (e) {}
       })();
