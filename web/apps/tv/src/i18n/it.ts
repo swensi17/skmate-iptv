@@ -801,6 +801,8 @@ export const it: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Sinistra e destra riavvolgono la diretta",
   sa_settings_live_left_right_desc: "Con i controlli nascosti, sinistra e destra riavvolgono e mandano avanti sui canali che si possono riavvolgere (catch-up, o salvati da Metti in pausa e riavvolgi la diretta), invece di aprire l’elenco dei canali e la cronologia.",
+  sa_settings_panel_dwell: "Cambia canale nella lista da solo",
+  sa_settings_panel_dwell_desc: "Quando il cursore si ferma su un canale nella lista sopra il lettore, parte dopo il conto 3-2-1. Disattivato: cambia solo con OK",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

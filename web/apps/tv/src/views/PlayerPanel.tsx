@@ -108,6 +108,8 @@ export function PlayerPanel(p: {
   favorites: ReadonlySet<string>;
   /** "Live preview": a channel the focus rests on plays in the corner. */
   preview: boolean;
+  /** Settings › switch by itself: off, resting on a channel never counts down. */
+  dwell?: boolean;
   /** The picture is opening a channel: a spinner in its window. */
   loading: boolean;
   /** OK on a channel: it plays and the panel closes. */
@@ -193,7 +195,7 @@ export function PlayerPanel(p: {
   const choose = (c: Channel) => { if (!p.preview && c.id !== p.playing.id) { keepPlace(c); p.onPreview(c, list); } else pick(c); };
   // With the preview off (the default) the picture stays on its channel however long the cursor rests: no countdown. OK on another
   // channel puts it in the picture (the panel stays), OK on the channel in the picture closes the panel.
-  const dwell = useDwell(focused?.id ?? null, !history && p.preview && listActive && !!focused && focused.id !== p.playing.id,
+  const dwell = useDwell(focused?.id ?? null, !history && p.preview && p.dwell !== false && listActive && !!focused && focused.id !== p.playing.id,
     CHANNEL_QUIET_MS, () => { if (focused) p.onPreview(focused, list); });
 
   // ---- Under the picture (2.5.3): the focused channel once it rests (120 ms the name, 250 ms its day), the poster

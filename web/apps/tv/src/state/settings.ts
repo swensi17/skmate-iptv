@@ -128,6 +128,8 @@ export interface Settings {
   seekStep: number;
   /** Settings › "Left and right rewind live TV": with the controls hidden ◀ ▶ rewind a channel that has a guide and an archive (default off). */
   liveLeftRightRewinds: boolean;
+  /** The channel list over the player switches the picture to the channel the cursor rests on (3-2-1); off, only OK does. */
+  panelDwell: boolean;
   liveKeys: Record<string, string>;
   /** Remember the last category / item, for live, films, series (live applied in LiveView; films and series have no TV-box screen). */
   browseLastCat: boolean[];
@@ -216,7 +218,7 @@ export const DEFAULTS: Settings = {
   fontFamily: "PLUS_JAKARTA_SANS", fontSize: 100, logoSize: 100, popupFontSize: 100, popupSize: 100, motionSpeed: "normal",
   weatherOn: true, weatherPlace: "", tempUnit: "c", navStyle: "docked", navSize: 0, navLength: 0, liveLayout: "stage", liveOpensIn: "list",
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
-  chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
+  chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, panelDwell: true, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
   playerRecents: true, threeColumns: false, channelTiles: false, haptics: true, festive: true, playerClock: false, clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,

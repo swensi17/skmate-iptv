@@ -801,6 +801,8 @@ export const eu: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Ezkerrak eta eskuinak zuzeneko telebista atzeratzen dute",
   sa_settings_live_left_right_desc: "Kontrolak ezkutatuta daudela, Ezkerrak eta Eskuinak atzeratzen eta aurreratzen dute atzera daitezkeen kanaletan (berrikustea, edo Pausatu eta atzeratu zuzeneko telebistak gordeta), kanal-zerrenda eta historia ireki beharrean.",
+  sa_settings_panel_dwell: "Aldatu katea zerrendan bere kabuz",
+  sa_settings_panel_dwell_desc: "Erreproduzitzailearen gaineko zerrendan kate batean gelditzean, 3-2-1 zenbatu ondoren jartzen da. Itzalita: OK-k bakarrik aldatzen du",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

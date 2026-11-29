@@ -801,6 +801,8 @@ export const hi: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "बाएँ और दाएँ से लाइव टीवी पीछे करें",
   sa_settings_live_left_right_desc: "कंट्रोल छिपे होने पर, जिन चैनलों को पीछे किया जा सकता है (कैच-अप, या लाइव टीवी रोकें और पीछे करें से सहेजे गए) उन पर बाएँ और दाएँ चैनल सूची और इतिहास खोलने के बजाय पीछे और आगे करते हैं।",
+  sa_settings_panel_dwell: "सूची में चैनल अपने आप बदले",
+  sa_settings_panel_dwell_desc: "प्लेयर के ऊपर की सूची में किसी चैनल पर रुकने पर 3-2-1 गिनती के बाद वह चलता है। बंद होने पर केवल OK से बदलता है",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",
