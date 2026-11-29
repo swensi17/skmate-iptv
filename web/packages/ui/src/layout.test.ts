@@ -20,6 +20,10 @@ describe("decideLayout", () => {
     expect(decideLayout(env({ width: 1000, height: 700 }))).toBe("compact");
     expect(decideLayout(env({ width: 412, height: 915, coarse: true, fine: false }))).toBe("compact");
   });
+  it("Media Station X is a television, however small its WebView is", () => {
+    expect(decideLayout(env({ search: "?msx=1", width: 960, height: 540, coarse: true, fine: false }))).toBe("tv");
+    expect(decideLayout(env({ msx: true, width: 960, height: 540, fine: false }))).toBe("tv");
+  });
   it("a window with no pointer information and a big side is the TV layout", () => {
     expect(decideLayout(env({ width: 1100, height: 950, fine: false }))).toBe("tv");
   });

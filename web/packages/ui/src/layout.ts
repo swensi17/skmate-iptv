@@ -27,6 +27,8 @@ export interface LayoutEnv {
   fine: boolean;
   /** Running inside the Capacitor (Android) shell. */
   capacitor: boolean;
+  /** Opened from Media Station X (?msx=1, remembered): a television, whatever its WebView's size says. */
+  msx?: boolean;
 }
 
 export const WIDE_PX = 1280; // a non-touch window at least this wide is the TV layout
@@ -39,6 +41,7 @@ const TV_UA = /web0s|webos|tizen/i;
 export function decideLayout(env: LayoutEnv): Layout {
   const q = /[?&]layout=(tv|compact)\b/.exec(env.search);
   if (q) return q[1] as Layout;
+  if (env.msx || /[?&]msx=1\b/.test(env.search)) return "tv";
   if (TV_UA.test(env.ua)) return "tv";
   if (env.capacitor) return "compact";
   if (env.width >= WIDE_PX && env.fine) return "tv";
@@ -69,6 +72,7 @@ export function readEnv(win: Window = window): LayoutEnv {
     coarse: mq("(pointer: coarse)"),
     fine: mq("(pointer: fine)"),
     capacitor: !!(win as unknown as { Capacitor?: unknown }).Capacitor,
+    msx: (() => { try { return win.localStorage.getItem("skmate.msx") === "1"; } catch { return false; } })(),
   };
 }
 

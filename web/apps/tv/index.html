@@ -11,12 +11,13 @@
           if (m) c = m[1] === "compact";
           else if (/web0s|webos|tizen/i.test(navigator.userAgent)) c = false;
           else c = !!w.Capacitor || !!(w.matchMedia && w.matchMedia("(pointer: coarse)").matches);
+          // Media Station X's WebView is small (960x540) but it is a television: never the compact layout there.
+          var msx = /[?&]msx=1/.test(w.location.search);
+          try { if (msx) w.localStorage.setItem("skmate.msx", "1"); else msx = w.localStorage.getItem("skmate.msx") === "1"; } catch (e) {}
+          if (msx) c = false;
           if (c) vp.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover");
           // An Android WebView (Media Station X) lays the page out 1920 wide but does not zoom it out: the picture comes
           // twice too large and cut. There the page takes the real width and the stage is fitted to it (fitStage).
-          // MSX reloads the page without ?msx=1 at times: once seen, it is remembered.
-          var msx = /[?&]msx=1/.test(w.location.search);
-          try { if (msx) w.localStorage.setItem("skmate.msx", "1"); else msx = w.localStorage.getItem("skmate.msx") === "1"; } catch (e) {}
           if (msx || /; wv\)/.test(navigator.userAgent))
             vp.setAttribute("content", "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no");
         } catch (e) {}
