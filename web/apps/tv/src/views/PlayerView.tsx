@@ -29,7 +29,6 @@ import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPane
 import { PlayerSettingRows } from "./PlayerRows";
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
-import { LiveTag } from "./LiveTag";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
 import "./player.css";
 
@@ -809,8 +808,6 @@ export function PlayerView(p: Props) {
             {cur ? <span>{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
             {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
             {cur ? <span>{t("tbMinutes", { n: Math.max(0, Math.floor((cur.stop - watching) / 60_000)) })}</span> : null}
-            {/* On air now (not the archive, not wound back): the one LIVE tag, as in the programme. */}
-            {cur && !archive && offsetSec < 30 ? <LiveTag /> : null}
             <span class="tb-ch">{number ? <span class="tb-num">{number}</span> : null}{channel.name}</span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
             {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
