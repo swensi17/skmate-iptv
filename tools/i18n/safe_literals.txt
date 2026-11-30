@@ -129,6 +129,7 @@
 1	regex	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	FunctionNaming
 1	regex	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	LongMethod
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	add_to_multiview
+1	regex	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	adult_mark
 2	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	catchup
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	channel
 2	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	epg_offset
@@ -569,6 +570,8 @@
 1	locale	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesAccountScreen.kt	zh-tw
 2	log	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesViewModel.kt	OpenSubtitles
 1	log	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesViewModel.kt	user-info refresh failed: ${it.message}
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProfileSettingsRows.kt	\0
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProfileSettingsRows.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/settings/RecordingSettingsScreen.kt	rec_post_roll
 1	technical	app/src/main/java/tv/own/owntv/features/settings/RecordingSettingsScreen.kt	rec_pre_roll
 1	technical	app/src/main/java/tv/own/owntv/features/settings/RecordingSettingsScreen.kt	rec_reserve

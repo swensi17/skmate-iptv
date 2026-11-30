@@ -186,7 +186,7 @@ class RoomWatchData(
         val isKids = profileDao.getById(sources.profileId)?.isKids == true
         val hiddenCats = if (cust.hiddenCategories.isEmpty() && !isKids || ids.isEmpty()) emptySet()
         else AdultCategoryClassifier.hiddenCategoryIds(categoryDao.observe(ids, MediaType.LIVE).first(), cust.hiddenCategories, isKids)
-        return Scope(ids, { ch -> CustomizeKeys.channel(ch) !in cust.hiddenItems && (ch.categoryId == null || ch.categoryId !in hiddenCats) }, cust)
+        return Scope(ids, { ch -> !cust.hidesChannel(ch) && (ch.categoryId == null || ch.categoryId !in hiddenCats) }, cust)
     }
 
     override suspend fun fingerprint(): String = withContext(Dispatchers.IO) {
@@ -196,7 +196,7 @@ class RoomWatchData(
             sources.profileId,
             sources.sources.filter { it.syncLive }.joinToString(",") { "${it.id}@${it.lastSyncAt}" },
             epgDao.newestProgrammeId(),
-            cust.epgMatches.hashCode(), cust.hiddenItems.keys.hashCode(), cust.hiddenCategories.hashCode(),
+            cust.epgMatches.hashCode(), cust.hiddenItems.keys.hashCode(), cust.hiddenCategories.hashCode(), cust.hideAdult, cust.adultMarks.hashCode(),
         ).joinToString("|")
     }
 

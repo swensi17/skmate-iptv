@@ -1932,7 +1932,7 @@
     <string name="help_q12">Как отключить плейлист, не удаляя?</string>
     <string name="help_a12">Настройки › Источники каналов › Плейлисты.\n\n1. Выберите плейлист в списке.\n2. Нажмите «Отключить, не удаляя».\n3. Чтобы вернуть, откройте его там же и нажмите «Включить».\n\nПолезно знать:\n• Каналы отключённого плейлиста пропадают из списков, а данные и настройки остаются.\n\n✓ Удобно, если плейлист временно не работает или нужен не всегда.</string>
     <string name="settings_adult_lock">Взрослые каналы по PIN</string>
-    <string name="settings_adult_lock_line">Группы 18+ скрыты, пока не введён PIN профиля или 0000</string>
+    <string name="settings_adult_lock_line">Группы и каналы 18+ скрыты, пока не введён PIN</string>
     <string name="settings_adult_lock_help">Группы со взрослым содержимым скрыты вместе с каналами во всех профилях. «Каналы › Ещё › Показать взрослые каналы» открывает их до перезапуска приложения. Выключить это тоже можно только по PIN.</string>
     <string name="menu_line_catchup">Прошедшие передачи из архива провайдера</string>
     <string name="menu_line_favourite">Канал появится в «Избранном»</string>
@@ -2075,4 +2075,14 @@
     <string name="settings_player_panel_dwell_description">Если задержаться на канале в списке поверх плеера, через отсчёт 3-2-1 он включится. Выключено: канал меняется только по OK.</string>
     <string name="settings_festive">Новогоднее оформление</string>
     <string name="settings_festive_description">Снежинки на экране каналов с 25 ноября по 14 января</string>
+    <string name="settings_adult_change_pin">Сменить PIN 18+</string>
+    <string name="settings_adult_new_pin">Новый PIN 18+</string>
+    <string name="settings_adult_repeat_pin">Повторите новый PIN</string>
+    <string name="settings_adult_forgot">Забыли PIN?</string>
+    <string name="settings_adult_forgot_line">Замок снимется после 24 часов работы приложения</string>
+    <string name="settings_adult_reset_cancel">Отменить сброс PIN</string>
+    <string name="settings_adult_reset_left">Замок 18+ снимется примерно через <xliff:g id="hours">%1$d</xliff:g> ч работы</string>
+    <string name="settings_adult_reset_running">Идёт сброс PIN 18+. Отменить можно в настройках</string>
+    <string name="content_adult_mark">Канал для взрослых (18+)</string>
+    <string name="content_adult_unmark">Не канал для взрослых</string>
 </resources>

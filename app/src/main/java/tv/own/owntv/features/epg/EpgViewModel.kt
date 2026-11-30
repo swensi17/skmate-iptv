@@ -940,7 +940,7 @@ class EpgViewModel(
         // the main thread (#3/#5) so a 50k-channel playlist never freezes the UI building the guide list.
         val channels = withContext(Dispatchers.Default) {
             val auto = rawChannels
-                .filter { CustomizeKeys.channel(it) !in cust.hiddenItems }
+                .filter { !cust.hidesChannel(it) }
                 .filter {
                     memberIds != null || it.categoryId == null || it.categoryId !in hiddenCatIds
                 }
@@ -1067,6 +1067,7 @@ class EpgViewModel(
                 val epgId = matches[key] ?: continue
                 val ch = resolved[CustomizeKeys.tailOf(key)]?.singleOrNull() ?: continue
                 if (CustomizeKeys.channel(ch) in byKey) continue // already in the list, already overridden
+                if (cust.hidesChannel(ch)) continue
                 val name = cust.itemNames[key] ?: ch.name
                 if (query.isNotBlank() && !name.contains(query, ignoreCase = true)) continue
                 overridden.add(ch.copy(epgChannelId = epgId, name = name))

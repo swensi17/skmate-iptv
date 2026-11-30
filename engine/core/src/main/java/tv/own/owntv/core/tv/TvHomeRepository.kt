@@ -638,7 +638,7 @@ class TvHomeRepository(
         "android.resource://${context.packageName}/$resId".toUri()
 
     private fun isHidden(customizations: SectionCustomizations, channel: tv.own.owntv.core.database.entity.ChannelEntity): Boolean =
-        CustomizeKeys.channel(channel) in customizations.hiddenItems
+        customizations.hidesChannel(channel)
 
     private fun channelDaoName(channel: tv.own.owntv.core.database.entity.ChannelEntity): String = channel.name
     private fun platformInternalId(surface: TvProviderSurface, profileId: Long, mediaType: MediaType, stableKey: String): String =

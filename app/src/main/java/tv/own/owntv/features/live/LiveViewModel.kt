@@ -156,9 +156,7 @@ class LiveViewModel(
     fun unlockAdult(pin: String, onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
             val profile = currentProfileId()?.let { profileDao.getById(it) }
-            val stored = profile?.pinHash
-            val ok = if (stored.isNullOrBlank()) pin == tv.own.owntv.core.content.AdultLock.DEFAULT_PIN
-                else tv.own.owntv.core.util.Pin.verify(pin, stored)
+            val ok = tv.own.owntv.core.content.AdultLock.matches(pin, settings.adultPinHash.first(), profile?.pinHash)
             if (ok) tv.own.owntv.core.content.AdultLock.unlock()
             onResult(ok)
         }
@@ -189,9 +187,9 @@ class LiveViewModel(
     fun checkDuplicates() {
         viewModelScope.launch {
             val sources = activeProfileSources(settings, sourceDao).first { it.profileId >= 0 }
-            val hidden = customize.observe(sources.profileId, MediaType.LIVE).first().hiddenItems
+            val cust = customize.observe(sources.profileId, MediaType.LIVE).first()
             _duplicates.value = channelDao.duplicatesByUrl(sources.liveSourceIds.ifEmpty { listOf(-1L) })
-                .filter { CustomizeKeys.channel(it) !in hidden }
+                .filterNot(cust::hidesChannel)
         }
     }
 
@@ -255,10 +253,10 @@ class LiveViewModel(
         if (mirrorsTried.size > tv.own.owntv.core.live.ChannelMirrors.MAX_HOPS) return
         val word = tv.own.owntv.core.live.ChannelMirrors.lookupWord(channel.name) ?: return
         val sources = activeProfileSources(settings, sourceDao).first { it.profileId >= 0 }
-        val hidden = customize.observe(sources.profileId, MediaType.LIVE).first().hiddenItems
+        val cust = customize.observe(sources.profileId, MediaType.LIVE).first()
         val candidates = channelDao.searchListDetailedFts("\"$word\"*", sources.liveSourceIds, MIRROR_LOOKUP_LIMIT)
             .map { it.channel }
-            .filter { CustomizeKeys.channel(it) !in hidden }
+            .filterNot(cust::hidesChannel)
         val mirror = tv.own.owntv.core.live.ChannelMirrors.pick(channel, candidates, mirrorsTried).firstOrNull() ?: return
         tv.own.owntv.ui.components.TvNotices.show(appContext.getString(tv.own.owntv.R.string.live_mirror_switched, mirror.name))
         hoppingToMirror = true
@@ -660,6 +658,9 @@ class LiveViewModel(
         .flatMapLatest { c ->
             if (c.profileId < 0) flowOf(SectionCustomizations())
             else customize.observe(c.profileId, MediaType.LIVE)
+                .combine(profileDao.observeById(c.profileId)) { cust, profile ->
+                    if (profile?.isKids == true) cust.copy(hideAdult = true) else cust
+                }
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SectionCustomizations())
 
@@ -882,7 +883,8 @@ class LiveViewModel(
                 val cust = cs.cust
                 val hiddenCats = cs.hiddenCats
                 val movedFrom = cust.movedFromOrigin
-                if (cust.hiddenItems.isEmpty() && cust.itemNames.isEmpty() && hiddenCats.isEmpty() && movedFrom.isEmpty()) paging
+                val nothingHidden = cust.hiddenItems.isEmpty() && !cust.hideAdult && hiddenCats.isEmpty()
+                if (nothingHidden && cust.itemNames.isEmpty() && movedFrom.isEmpty()) paging
                 else paging
                     .filter { ch ->
                         isChannelVisible(ch, cust, hiddenCats, key) &&
@@ -906,6 +908,19 @@ class LiveViewModel(
             customize.setItemHidden(pid, MediaType.LIVE, CustomizeKeys.channel(channel), channel.name, true)
         }
     }
+
+    /** The viewer's own mark on a channel: adult or not, over what its name says. */
+    fun setAdultChannel(channel: ChannelEntity, adult: Boolean) {
+        val hiddenNow = adult && tv.own.owntv.core.content.AdultLock.locked.value
+        if (hiddenNow && _previewChannel.value?.id == channel.id) stopPreview()
+        viewModelScope.launch {
+            val pid = currentProfileId() ?: return@launch
+            customize.setAdultMark(pid, CustomizeKeys.channel(channel), adult)
+        }
+    }
+
+    fun isAdultChannel(channel: ChannelEntity): Boolean =
+        custom.value.isAdultItem(CustomizeKeys.channel(channel), channel.name)
 
     /** Rename the channel for this profile (blank restores the provider's name). */
     fun renameChannel(channel: ChannelEntity, newName: String?) {
@@ -1090,7 +1105,7 @@ class LiveViewModel(
         .flatMapLatest { channelDao.recentlyWatched(it.profileId, 20) }
         .combine(custResolved) { list, cs ->
             list.filter {
-                CustomizeKeys.channel(it) !in cs.cust.hiddenItems &&
+                !cs.cust.hidesChannel(it) &&
                     (it.categoryId == null || it.categoryId !in cs.hiddenCats)
             }
                 .map { ch -> cs.cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
@@ -1390,7 +1405,7 @@ class LiveViewModel(
         val cust = custom.value
         val hiddenCats = hiddenCategoryIds.value
         return raw
-            .filter { CustomizeKeys.channel(it) !in cust.hiddenItems && (it.categoryId == null || it.categoryId !in hiddenCats) }
+            .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId !in hiddenCats) }
             .map { ch -> cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
     }
 
@@ -1433,7 +1448,7 @@ class LiveViewModel(
         val cust = custom.value
         val hiddenCats = hiddenCategoryIds.value
         return raw
-            .filter { CustomizeKeys.channel(it) !in cust.hiddenItems && (it.categoryId == null || it.categoryId !in hiddenCats) }
+            .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId !in hiddenCats) }
             .map { ch -> cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
     }
 
@@ -1444,7 +1459,7 @@ class LiveViewModel(
         val cust = custom.value
         val hiddenCats = hiddenCategoryIds.value
         return channelDao.recentlyWatchedWithTimestamp(pid, limit).first()
-            .filter { (ch) -> CustomizeKeys.channel(ch) !in cust.hiddenItems && (ch.categoryId == null || ch.categoryId !in hiddenCats) }
+            .filter { (ch) -> !cust.hidesChannel(ch) && (ch.categoryId == null || ch.categoryId !in hiddenCats) }
             .map { e -> cust.itemNames[CustomizeKeys.channel(e.channel)]?.let { e.copy(channel = e.channel.copy(name = it)) } ?: e }
     }
 
@@ -1512,7 +1527,7 @@ class LiveViewModel(
         if (channel.sourceId !in current.sourceIds) return false
         if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(current.profileId, channel.categoryId, profileDao, categoryDao)) return false
         val customizations = customize.observe(current.profileId, MediaType.LIVE).first()
-        if (CustomizeKeys.channel(channel) in customizations.hiddenItems) return false
+        if (customizations.hidesChannel(channel)) return false
         val category = channel.categoryId?.let { categoryDao.getById(it) }
         if (category == null || CustomizeKeys.category(category) !in customizations.hiddenCategories) return true
         // Its folder is hidden, but a custom category the user kept it in still shows it (as the lists do).

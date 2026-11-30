@@ -1374,6 +1374,8 @@ fun LiveScreen(
             onRename = { renaming = ch; contextChannel = null },
             onChangeLogo = { changingLogo = ch; contextChannel = null },
             onHide = { vm.hideChannel(ch); contextChannel = null },
+            isAdult = vm.isAdultChannel(ch),
+            onToggleAdult = { vm.setAdultChannel(ch, !vm.isAdultChannel(ch)); contextChannel = null },
             onMatchEpg = { matchingEpg = ch; contextChannel = null },
             onEpgOffset = { offsettingEpg = ch; contextChannel = null },
             onCatchup = { catchupChannel = ch; contextChannel = null },
@@ -1591,6 +1593,8 @@ private fun ChannelContextMenu(
     onRename: () -> Unit,
     onChangeLogo: () -> Unit,
     onHide: () -> Unit,
+    isAdult: Boolean,
+    onToggleAdult: () -> Unit,
     onMatchEpg: () -> Unit,
     onEpgOffset: () -> Unit,
     onCatchup: () -> Unit,
@@ -1640,6 +1644,8 @@ private fun ChannelContextMenu(
         val logoLabel = stringResource(R.string.content_channel_logo)
         add(MenuAction("logo", logoLabel, OwnTVIcon.IMAGE, group = chan, onClick = onChangeLogo))
         add(MenuAction("hide", stringResource(R.string.content_hide_channel), OwnTVIcon.EYE_OFF, group = chan, onClick = onHide))
+        val adultLabel = stringResource(if (isAdult) R.string.content_adult_unmark else R.string.content_adult_mark)
+        add(MenuAction("adult_mark", adultLabel, OwnTVIcon.EYE_OFF, group = chan, onClick = onToggleAdult))
         if (isHistory) add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = chan, onClick = onRemoveFromHistory))
         add(MenuAction("match_epg", stringResource(R.string.content_match_epg), OwnTVIcon.EPG, group = guide, onClick = onMatchEpg))
         add(MenuAction("epg_offset", stringResource(R.string.content_epg_time_offset), OwnTVIcon.CLOCK, group = guide, onClick = onEpgOffset))
@@ -2046,6 +2052,8 @@ internal fun PlayerChannelMenu(
             onRename = { step = PlayerMenuStep.RENAME },
             onChangeLogo = { step = PlayerMenuStep.LOGO },
             onHide = { then { vm.hideChannel(channel) } },
+            isAdult = vm.isAdultChannel(channel),
+            onToggleAdult = { then { vm.setAdultChannel(channel, !vm.isAdultChannel(channel)) } },
             onMatchEpg = { step = PlayerMenuStep.MATCH },
             onEpgOffset = { step = PlayerMenuStep.OFFSET },
             onCatchup = { step = PlayerMenuStep.CATCHUP },

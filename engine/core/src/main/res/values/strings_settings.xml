@@ -3333,7 +3333,7 @@
     <string name="help_a12">Settings › Channel sources › Playlists.\n\n1. Choose the playlist in the list.\n2. Press “Turn off, keep it”.\n3. To bring it back, open it in the same place and press “Turn on”.\n\nGood to know:\n• A turned-off playlist’s channels leave the lists while its data and settings stay.\n\n✓ Handy when a playlist is down for a while or not always needed.</string>
     <!-- Settings › Profile: adult categories closed behind the PIN on every profile. -->
     <string name="settings_adult_lock">Adult channels behind a PIN</string>
-    <string name="settings_adult_lock_line">18+ groups stay hidden until the profile PIN or 0000 is entered</string>
+    <string name="settings_adult_lock_line">18+ groups and channels stay hidden until the PIN is entered</string>
     <string name="settings_adult_lock_help">Groups with adult content are hidden with their channels on every profile. Live channels › More › Show adult channels opens them until the app restarts. Switching this off also asks for the PIN.</string>
     <!-- Settings › Long-press menus: what each live channel action does, one line under its name. -->
     <string name="menu_line_catchup">Aired programmes from the provider’s archive</string>
@@ -3477,4 +3477,14 @@
     <string name="settings_player_panel_dwell_description">Rest on a channel in the list over the player and after a 3-2-1 countdown it plays. Off: the channel changes only on OK.</string>
     <string name="settings_festive">New Year decoration</string>
     <string name="settings_festive_description">Snow on the channels screen from 25 November to 14 January</string>
+    <string name="settings_adult_change_pin">Change the 18+ PIN</string>
+    <string name="settings_adult_new_pin">New 18+ PIN</string>
+    <string name="settings_adult_repeat_pin">Repeat the new PIN</string>
+    <string name="settings_adult_forgot">Forgot the PIN?</string>
+    <string name="settings_adult_forgot_line">The lock is lifted after 24 hours of using the app</string>
+    <string name="settings_adult_reset_cancel">Cancel the PIN reset</string>
+    <string name="settings_adult_reset_left">The 18+ lock goes in about <xliff:g id="hours">%1$d</xliff:g> h of use</string>
+    <string name="settings_adult_reset_running">A reset of the 18+ PIN is running. It can be cancelled in Settings</string>
+    <string name="content_adult_mark">Adult channel (18+)</string>
+    <string name="content_adult_unmark">Not an adult channel</string>
 </resources>

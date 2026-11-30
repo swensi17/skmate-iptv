@@ -117,7 +117,7 @@ class SearchReader(
                     like = { q, n -> channelDao.searchListDetailed(q, sources.liveSourceIds, n) },
                 )
                     .filter {
-                        CustomizeKeys.channel(it.row.channel) !in custLive.hiddenItems &&
+                        !custLive.hidesChannel(it.row.channel) &&
                             (it.row.channel.categoryId == null || it.row.channel.categoryId !in hiddenLiveCats)
                     }
                     .map { f ->
@@ -233,7 +233,7 @@ class SearchReader(
         val globalShift = settings.epgOffsetMinutes.first()
         return candidates
             .distinctBy { it.id }
-            .filter { CustomizeKeys.channel(it) !in cust.hiddenItems && (it.categoryId == null || it.categoryId !in hiddenCats) }
+            .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId !in hiddenCats) }
             .sortedWith(compareBy({ liveSourceIds.indexOf(it.sourceId) }, { it.sortOrder }))
             .flatMap { ch ->
                 val key = epgKeyOf(ch, cust) ?: return@flatMap emptyList()

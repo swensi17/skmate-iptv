@@ -722,7 +722,7 @@ class SettingsViewModel(
         )
         return channelDao.searchList(query.trim(), sourceIds, 500)
             .asSequence()
-            .filter { tv.own.owntv.core.customize.CustomizeKeys.channel(it) !in customizations.hiddenItems }
+            .filter { !customizations.hidesChannel(it) }
             .filter { it.categoryId == null || it.categoryId !in hiddenCategoryIds }
             .take(300)
             .toList()

@@ -27,7 +27,27 @@ object AdultCategoryClassifier {
         Regex("\\b(?:dla\\s+doros.ych|pro\\s+dospele|pro\\s+dospely|fur\\s+erwachsene|para\\s+adultos)\\b"),
         Regex("(?:yetiskin|для\\s+взрослых|взрослые|للكبار|بالغين|成人|成年人|성인)"),
         Regex("\\brated\\s+r\\b"),
+        Regex("\\b(?:nsfw|hentai|brazzers|dorcel|penthouse|milf|18plus|xxl\\s+adult|for\\s+adults)\\b"),
+        // Word starts (Cyrillic has no \b), so any ending or a typo after the root still counts: ru, uk, uz, kk.
+        Regex("(?:^|\\s)(?:эрот|еротик|порн|секс|интим|клубничк|для\\s+дорослих|дорослі|взросл|ххх|ночн\\S*\\s+клуб|18\\s+плюс)"),
+        Regex("(?:^|\\s)(?:erot|porn|xxx|hentai|nsfw|adult|18plus|kattalar\\s+uchun|ересек|kattalarga)"),
     )
+
+    /**
+     * Channel names that are adult whatever group the provider put them in (a Playboy channel among the films):
+     * brand names and plain words only, never a film title.
+     */
+    private val adultChannels = listOf(
+        Regex(
+            "\\b(?:playboy|hustler|brazzers|dorcel|penthouse|redlight|private\\s+tv|vivid|babes\\s+tv|passion\\s+xxx|" +
+                "barely\\s+legal|xxx|porn|porno|erotic|erotica|erotik|eroxxx|hot\\s+pleasure|reality\\s+kings|nsfw)\\b",
+        ),
+        Regex("(?:^|\\s)(?:эрот|порн|русская\\s+ночь|о\\s+ля\\s+ля|шалун|ххх|интим\\s+тв|erot|porn|playboy|brazzers|hustler|dorcel)"),
+        Regex("(?:^|\\s)(?:18\\+|\\+18|21\\+)(?:$|\\s)"),
+    )
+
+    /** Asked for every channel of every list, so each name is looked at once. */
+    private val channelAnswers = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
     fun isAdult(categoryName: String?): Boolean {
         if (categoryName.isNullOrBlank()) return false
@@ -40,6 +60,15 @@ object AdultCategoryClassifier {
                 exception.replace(value, " ")
             }
             adultMarkers.any { it.containsMatchIn(withoutSafePhrases) }
+        }
+    }
+
+    /** Whether a channel is for adults by its own name, whatever its group. */
+    fun isAdultChannel(name: String?): Boolean {
+        if (name.isNullOrBlank()) return false
+        return channelAnswers.getOrPut(name) {
+            val plain = compact(name.lowercase(Locale.ROOT))
+            adultChannels.any { it.containsMatchIn(plain) }
         }
     }
 

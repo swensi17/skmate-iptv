@@ -43,6 +43,8 @@ class SettingsBackupCoverageTest {
         "playlist_auto_refresh", "epg_auto_refresh", "epg_use_logos", "refresh_source_ids",
         // Exported only in their portable forms (backupLastCategoryKeys).
         "last_live_category", "last_movies_category", "last_series_category",
+        // The 18+ PIN (salted hash) and the countdown of its reset belong to this device only.
+        "adult_pin_hash", "adult_reset_left_ms",
         // Secrets: sealed into the encrypted section, or never written in plain text.
         "proxy_pass", "tmdb_api_key", "open_subtitles_api_key",
     )

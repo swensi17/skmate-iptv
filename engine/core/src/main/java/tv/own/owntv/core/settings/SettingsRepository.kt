@@ -354,6 +354,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val UI_ZOOM_PCT = intPreferencesKey("ui_zoom_percent")
         val TERMS_ACCEPTED = intPreferencesKey("terms_accepted_version")
         val ADULT_LOCK = booleanPreferencesKey("adult_lock")
+        val ADULT_PIN = stringPreferencesKey("adult_pin_hash")
+        val ADULT_RESET_LEFT = androidx.datastore.preferences.core.longPreferencesKey("adult_reset_left_ms")
         val FONT_SIZE_PCT = intPreferencesKey("font_size_percent")
         val POPUP_FONT_SIZE_PCT = intPreferencesKey("popup_font_size_percent")
         val POPUP_SIZE_PCT = intPreferencesKey("popup_size_percent")
@@ -2331,8 +2333,50 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.TERMS_ACCEPTED] = version }
     }
 
-    /** Adult categories closed behind the profile's PIN on every profile (on unless switched off). */
-    val adultLockEnabled: Flow<Boolean> = prefsFlow { it[Keys.ADULT_LOCK] ?: true }
+    /** Adult categories and channels closed behind a PIN on every profile. Off on a new install. */
+    val adultLockEnabled: Flow<Boolean> = prefsFlow { it[Keys.ADULT_LOCK] ?: false }
+
+    /** An install that was already in use keeps the lock it had on by default: written down once. */
+    suspend fun keepAdultLockOnUpdate(updatedInstall: Boolean) {
+        context.dataStore.edit {
+            if (it[Keys.ADULT_LOCK] == null) it[Keys.ADULT_LOCK] = updatedInstall || (it[Keys.TERMS_ACCEPTED] ?: 0) > 0
+        }
+    }
+
+    /** The 18+ PIN of its own (salted hash); null on an older lock, which the profile's PIN opens. */
+    val adultPinHash: Flow<String?> = prefsFlow { it[Keys.ADULT_PIN] }
+
+    suspend fun setAdultPin(pin: String) {
+        context.dataStore.edit {
+            it[Keys.ADULT_PIN] = tv.own.owntv.core.util.Pin.hash(pin)
+            it.remove(Keys.ADULT_RESET_LEFT)
+        }
+    }
+
+    /** Time of the app being on still to pass before "Forgot the PIN" lifts the lock; null when not asked. */
+    val adultResetLeftMs: Flow<Long?> = prefsFlow { it[Keys.ADULT_RESET_LEFT] }
+
+    suspend fun setAdultReset(asked: Boolean) {
+        context.dataStore.edit {
+            if (asked) it[Keys.ADULT_RESET_LEFT] = tv.own.owntv.core.content.AdultLock.RESET_MS
+            else it.remove(Keys.ADULT_RESET_LEFT)
+        }
+    }
+
+    /** One step of the reset's countdown; at the end the lock is off and the PIN forgotten. */
+    suspend fun tickAdultReset(elapsedMs: Long) {
+        context.dataStore.edit {
+            val left = it[Keys.ADULT_RESET_LEFT] ?: return@edit
+            val next = tv.own.owntv.core.content.AdultLock.resetLeftAfter(left, elapsedMs)
+            if (next > 0L) {
+                it[Keys.ADULT_RESET_LEFT] = next
+            } else {
+                it.remove(Keys.ADULT_RESET_LEFT)
+                it.remove(Keys.ADULT_PIN)
+                it[Keys.ADULT_LOCK] = false
+            }
+        }
+    }
 
     suspend fun setAdultLock(on: Boolean) {
         context.dataStore.edit { it[Keys.ADULT_LOCK] = on }

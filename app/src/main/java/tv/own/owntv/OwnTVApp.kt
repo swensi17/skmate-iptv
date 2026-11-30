@@ -10,6 +10,7 @@ import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.allowRgb565
 import coil3.request.crossfade
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
@@ -26,6 +27,8 @@ import tv.own.owntv.core.di.dataModule
 import tv.own.owntv.di.appModule
 import tv.own.owntv.di.playerModule
 import tv.own.owntv.ui.theme.subtitleFontResource
+
+private const val ADULT_NOTICE_DELAY_MS = 8_000L
 
 class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Configuration.Provider {
 
@@ -144,13 +147,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
                 GlobalContext.get().get<tv.own.owntv.core.settings.SettingsRepository>().applyStageDefaults()
             }
         }
-        // Adult categories closed behind the PIN: the lock follows its setting for the whole run of the app.
-        appScope.launch {
-            runCatching {
-                GlobalContext.get().get<tv.own.owntv.core.settings.SettingsRepository>().adultLockEnabled
-                    .collect { tv.own.owntv.core.content.AdultLock.setEnabled(it) }
-            }
-        }
+        watchAdultLock()
         // Sports: core decides from Auto rebuild whether the stored board is due ("on every app start",
         // or older than the chosen hours). It reads one small file and touches no database.
         appScope.launch {
@@ -244,6 +241,37 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // The engines judge the level themselves: UI_HIDDEN (every Home press) is not pressure for them,
         // and used to leave mpv on a trimmed cache for the rest of the session.
         runCatching { GlobalContext.getOrNull()?.getOrNull<tv.own.owntv.player.PlaybackEngines>()?.onTrimMemory(level) }
+    }
+
+    /** The 18+ lock follows its setting for the whole run of the app, and counts a reset that was asked for. */
+    private fun watchAdultLock() {
+        // Adult categories closed behind the PIN: the lock follows its setting for the whole run of the app.
+        appScope.launch {
+            runCatching {
+                val settings = GlobalContext.get().get<tv.own.owntv.core.settings.SettingsRepository>()
+                // Before the lock is read: an update must not find it off by the new default.
+                val info = packageManager.getPackageInfo(packageName, 0)
+                settings.keepAdultLockOnUpdate(info.lastUpdateTime > info.firstInstallTime)
+                settings.adultLockEnabled.collect { tv.own.owntv.core.content.AdultLock.setEnabled(it) }
+            }
+        }
+        // "Forgot the 18+ PIN" counts the time the app is on, by a clock the TV's date cannot move.
+        appScope.launch {
+            runCatching {
+                val settings = GlobalContext.get().get<tv.own.owntv.core.settings.SettingsRepository>()
+                if (settings.adultResetLeftMs.first() != null) {
+                    kotlinx.coroutines.delay(ADULT_NOTICE_DELAY_MS)
+                    tv.own.owntv.ui.components.TvNotices.show(getString(R.string.settings_adult_reset_running))
+                }
+                var last = android.os.SystemClock.elapsedRealtime()
+                while (true) {
+                    kotlinx.coroutines.delay(tv.own.owntv.core.content.AdultLock.RESET_TICK_MS)
+                    val now = android.os.SystemClock.elapsedRealtime()
+                    settings.tickAdultReset(now - last)
+                    last = now
+                }
+            }
+        }
     }
 }
 

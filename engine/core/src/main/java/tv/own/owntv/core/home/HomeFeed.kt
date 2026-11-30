@@ -295,7 +295,7 @@ class HomeFeedReader(
         val seriesCats: Set<Long>,
     ) {
         val isEmpty: Boolean
-            get() = live.hiddenItems.isEmpty() && movie.hiddenItems.isEmpty() && series.hiddenItems.isEmpty() &&
+            get() = live.hiddenItems.isEmpty() && !live.hideAdult && movie.hiddenItems.isEmpty() && series.hiddenItems.isEmpty() &&
                 liveCats.isEmpty() && movieCats.isEmpty() && seriesCats.isEmpty()
     }
 
@@ -321,7 +321,7 @@ class HomeFeedReader(
     }
 
     private fun isChannelHidden(ch: ChannelEntity, h: HiddenState): Boolean =
-        CustomizeKeys.channel(ch) in h.live.hiddenItems || (ch.categoryId != null && ch.categoryId in h.liveCats)
+        h.live.hidesChannel(ch) || (ch.categoryId != null && ch.categoryId in h.liveCats)
 
     private suspend fun buildTrendingItems(
         movieSourceIds: Set<Long>,

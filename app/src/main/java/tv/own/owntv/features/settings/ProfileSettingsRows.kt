@@ -154,39 +154,101 @@ internal fun ProfileSettingsRows() {
     }
 }
 
+/** What the 18+ PIN window is being asked for. */
+private enum class AdultAsk { OFF, NEW, REPEAT, CURRENT }
+
 /**
- * Adult categories behind the PIN on every profile (on by default). Switching it off asks for the PIN as well,
- * the profile's own or 0000, or a child would switch it off in one press.
+ * The 18+ lock: off on a new install; switching it on the first time asks for a PIN of its own, twice.
+ * Switching it off and changing the PIN ask for that PIN. "Forgot the PIN" lifts the lock after a day of use.
  */
 @Composable
 private fun adultLockRow(active: ProfileEntity?) {
     val settings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
-    val on by settings.adultLockEnabled.collectAsStateWithLifecycle(initialValue = true)
+    val on by settings.adultLockEnabled.collectAsStateWithLifecycle(initialValue = false)
+    val ownPin by settings.adultPinHash.collectAsStateWithLifecycle(initialValue = null)
+    val resetLeft by settings.adultResetLeftMs.collectAsStateWithLifecycle(initialValue = null)
     val scope = androidx.compose.runtime.rememberCoroutineScope()
-    var askPin by remember { mutableStateOf(false) }
+    var ask by remember { mutableStateOf<AdultAsk?>(null) }
     val title = stringResource(R.string.settings_adult_lock)
     StageSettingRow(
         icon = OwnTVIcon.EYE_OFF,
         title = title,
         desc = stringResource(R.string.settings_adult_lock_line),
         value = SettingValue.Switch(on),
-        onClick = { if (on) askPin = true else scope.launch { settings.setAdultLock(true) } },
+        onClick = {
+            when {
+                on -> ask = AdultAsk.OFF
+                ownPin == null -> ask = AdultAsk.NEW
+                else -> scope.launch { settings.setAdultLock(true) }
+            }
+        },
         help = SettingHelp(title, stringResource(R.string.settings_adult_lock_help)),
     )
-    if (askPin) {
-        tv.own.owntv.features.profiles.PinDialog(
-            title = stringResource(R.string.live_adult_pin_title),
-            onSubmit = { pin ->
-                val stored = active?.pinHash
-                val ok = if (stored.isNullOrBlank()) pin == tv.own.owntv.core.content.AdultLock.DEFAULT_PIN
-                    else tv.own.owntv.core.util.Pin.verify(pin, stored)
-                if (ok) {
-                    askPin = false
-                    scope.launch { settings.setAdultLock(false) }
-                }
+    if (on) {
+        StageSettingRow(
+            icon = OwnTVIcon.PENCIL,
+            title = stringResource(R.string.settings_adult_change_pin),
+            desc = null,
+            value = null,
+            onClick = { ask = AdultAsk.CURRENT },
+        )
+        val hours = resetLeft?.let { ((it + HOUR_MS - 1) / HOUR_MS).toInt() }
+        StageSettingRow(
+            icon = OwnTVIcon.HISTORY,
+            title = stringResource(
+                if (hours == null) R.string.settings_adult_forgot else R.string.settings_adult_reset_cancel,
+            ),
+            desc = if (hours == null) stringResource(R.string.settings_adult_forgot_line)
+            else {
+                stringResource(R.string.settings_adult_reset_left, hours)
             },
-            onDismiss = { askPin = false },
-            compact = true,
+            value = null,
+            onClick = { scope.launch { settings.setAdultReset(hours == null) } },
         )
     }
+    ask?.let { step ->
+        AdultPinWindow(step, ownPin, active?.pinHash, onStep = { ask = it })
+    }
 }
+
+/** One window of the 18+ PIN: [onStep] gives the next one, or null when done. */
+@Suppress("FunctionNaming")
+@Composable
+private fun AdultPinWindow(step: AdultAsk, ownPin: String?, profilePin: String?, onStep: (AdultAsk?) -> Unit) {
+    val settings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    // Held above the steps: the new PIN is typed twice, and a wrong answer says so in the window's title.
+    var first by remember { mutableStateOf("") }
+    var wrong by remember { mutableStateOf(false) }
+    val heading = when (step) {
+        AdultAsk.OFF, AdultAsk.CURRENT -> R.string.live_adult_pin_title
+        AdultAsk.NEW -> R.string.settings_adult_new_pin
+        AdultAsk.REPEAT -> R.string.settings_adult_repeat_pin
+    }
+    fun submit(pin: String) {
+        wrong = false
+        val right = tv.own.owntv.core.content.AdultLock.matches(pin, ownPin, profilePin)
+        when (step) {
+            AdultAsk.OFF -> if (right) {
+                scope.launch { settings.setAdultLock(false) }
+                onStep(null)
+            } else wrong = true
+            AdultAsk.CURRENT -> if (right) onStep(AdultAsk.NEW) else wrong = true
+            AdultAsk.NEW -> { first = pin; onStep(AdultAsk.REPEAT) }
+            AdultAsk.REPEAT -> if (pin == first) {
+                scope.launch { settings.setAdultPin(pin); settings.setAdultLock(true) }
+                onStep(null)
+            } else {
+                wrong = true
+                onStep(AdultAsk.NEW)
+            }
+        }
+    }
+    val title = stringResource(if (wrong) R.string.live_adult_pin_wrong else heading)
+    androidx.compose.runtime.key(step) {
+        val close = { onStep(null) }
+        tv.own.owntv.features.profiles.PinDialog(title = title, onSubmit = ::submit, onDismiss = close, compact = true)
+    }
+}
+
+private const val HOUR_MS = 3_600_000L

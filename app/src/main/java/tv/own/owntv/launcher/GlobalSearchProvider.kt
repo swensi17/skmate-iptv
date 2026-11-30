@@ -61,7 +61,9 @@ class GlobalSearchProvider : ContentProvider() {
                     val shown = koin.get<ChannelDao>().searchListDetailedFts(fts, ids, MAX_ROWS_READ).asSequence()
                         .filter {
                             val ch = it.channel
-                            CustomizeKeys.channel(ch) !in cust.hiddenItems && ch.categoryId !in hiddenGroups
+                            // The TV's own search never shows adult channels, locked or not.
+                            !cust.hidesChannel(ch) && ch.categoryId !in hiddenGroups &&
+                                !cust.isAdultItem(CustomizeKeys.channel(ch), ch.name)
                         }
                         .take(MAX_RESULTS)
                         .toList()

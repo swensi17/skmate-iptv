@@ -7,6 +7,7 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -141,7 +142,20 @@ data class SectionCustomizations(
      *  folder — that's what makes a "sidebar of only my folders" possible. Stable keys, so a re-sync
      *  that re-lists the item does not undo the move. */
     val movedFromOrigin: Map<String, String> = emptyMap(),
+    /** The viewer's own word on a channel: item key → "1" adult, "0" not, over what its name says. */
+    val adultMarks: Map<String, String> = emptyMap(),
+    /** Adult channels are hidden right now (the 18+ lock, or a kids profile). Never stored. */
+    val hideAdult: Boolean = false,
 ) {
+    fun isAdultItem(key: String, name: String): Boolean =
+        adultMarks[key]?.let { it == "1" } ?: tv.own.owntv.core.content.AdultCategoryClassifier.isAdultChannel(name)
+
+    /** Whether this channel stays out of every list: hidden by the viewer, or adult while adults are hidden. */
+    fun hidesChannel(channel: ChannelEntity): Boolean {
+        val key = CustomizeKeys.channel(channel)
+        return key in hiddenItems || (hideAdult && isAdultItem(key, channel.name))
+    }
+
     /**
      * The match lookup for this snapshot, built once and reused.
      *
@@ -154,7 +168,7 @@ data class SectionCustomizations(
     val isEmpty: Boolean
         get() = hiddenCategories.isEmpty() && hiddenItems.isEmpty() && categoryNames.isEmpty() &&
             itemNames.isEmpty() && itemLogos.isEmpty() && categoryOrder.isEmpty() && epgMatches.isEmpty() &&
-            epgShifts.isEmpty() && customCategories.isEmpty() && movedFromOrigin.isEmpty()
+            epgShifts.isEmpty() && customCategories.isEmpty() && movedFromOrigin.isEmpty() && adultMarks.isEmpty()
 }
 
 /**
@@ -170,6 +184,9 @@ class CustomizationStore(private val context: Context) {
     fun observe(profileId: Long, type: MediaType): Flow<SectionCustomizations> =
         context.customizeStore.data
             .map { prefs -> parse(prefs[key(profileId, type)]) }
+            .combine(tv.own.owntv.core.content.AdultLock.locked) { stored, locked ->
+                if (type == MediaType.LIVE && locked) stored.copy(hideAdult = true) else stored
+            }
             .distinctUntilChanged()
 
     suspend fun update(profileId: Long, type: MediaType, transform: (SectionCustomizations) -> SectionCustomizations) {
@@ -204,6 +221,9 @@ class CustomizationStore(private val context: Context) {
         update(profileId, type) {
             it.copy(hiddenItems = if (hidden) it.hiddenItems + items else it.hiddenItems - items.keys)
         }
+
+    suspend fun setAdultMark(profileId: Long, itemKey: String, adult: Boolean) =
+        update(profileId, MediaType.LIVE) { it.copy(adultMarks = it.adultMarks + (itemKey to if (adult) "1" else "0")) }
 
     suspend fun renameCategory(profileId: Long, type: MediaType, catKey: String, name: String?) =
         update(profileId, type) {
@@ -342,6 +362,7 @@ class CustomizationStore(private val context: Context) {
                 epgShifts = o.optJSONObject("epgShift").toStringMap(),
                 customCategories = o.optJSONArray("customCats").toCustomCategories(),
                 movedFromOrigin = o.optJSONObject("movedFrom").toStringMap(),
+                adultMarks = o.optJSONObject("adult").toStringMap(),
             )
         }.getOrDefault(SectionCustomizations())
     }
@@ -349,6 +370,7 @@ class CustomizationStore(private val context: Context) {
     private fun serialize(c: SectionCustomizations): String = JSONObject().apply {
         put("hiddenCats", JSONArray(c.hiddenCategories.toList()))
         put("hiddenItems", JSONObject(c.hiddenItems as Map<*, *>))
+        put("adult", JSONObject(c.adultMarks as Map<*, *>))
         put("catNames", JSONObject(c.categoryNames as Map<*, *>))
         put("itemNames", JSONObject(c.itemNames as Map<*, *>))
         put("itemLogos", JSONObject(c.itemLogos as Map<*, *>))
