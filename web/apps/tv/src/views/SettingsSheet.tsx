@@ -35,7 +35,7 @@ export type Page =
 
 /** The list (MorePages.kt SettingsCards + MoreScreen.kt extras): icon and the short name, which is also the page title. */
 const GROUPS: Array<{ id: Page; icon: string; title: Key }> = [
-  { id: "quick", icon: "STAR", title: "sa_settings_short_quick" },
+  { id: "quick", icon: "BOLT", title: "sa_settings_short_quick" },
   { id: "profile", icon: "PERSON", title: "sa_settings_short_profile" },
   { id: "sources", icon: "LIST", title: "sa_settings_short_sources" },
   { id: "guide", icon: "EPG", title: "sa_settings_short_guide" },

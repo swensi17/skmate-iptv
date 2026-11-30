@@ -9,15 +9,15 @@ describe("help answers", () => {
 
   it("draws the path the answer starts with, quotes and all, and does not write that line again", () => {
     const a = parseAnswer(ru.sa_help_a1, roots);
-    expect(a.path).toEqual(["Настройки", "Источники каналов", "Плейлисты", "Добавить источник"]);
+    expect(a.path).toEqual(["Настройки", "Плейлисты и EPG", "Плейлисты", "Добавить источник"]);
     expect(a.lines[0]?.kind).toBe("path");
     expect(a.lines.filter((l) => l.kind === "step").map((l) => l.mark)).toEqual(["1", "2", "3"]);
   });
 
   it("keeps a comma inside «quotes» in the item", () => {
-    const a = parseAnswer("Настройки › Источники каналов › «Отключить, не удаляя».\n\n1. Готово.", roots);
+    const a = parseAnswer("Настройки › Плейлисты и EPG › «Отключить, не удаляя».\n\n1. Готово.", roots);
     expect(a.path[a.path.length - 1]).toBe("Отключить, не удаляя");
-    expect(parseAnswer(ru.sa_help_a12, roots).path).toEqual(["Настройки", "Источники каналов", "Плейлисты"]);
+    expect(parseAnswer(ru.sa_help_a12, roots).path).toEqual(["Настройки", "Плейлисты и EPG", "Плейлисты"]);
   });
 
   it("lights the keys of an answer without a path, and points", () => {

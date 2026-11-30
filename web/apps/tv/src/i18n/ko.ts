@@ -1332,7 +1332,7 @@ export const ko: Record<keyof typeof en, string> = {
   sa_settings_short_player: "Player options",
   sa_settings_short_profile: "My profile",
   sa_settings_short_quick: "Quick settings",
-  sa_settings_short_sources: "Channel sources",
+  sa_settings_short_sources: "재생목록 및 EPG",
   sa_settings_short_sync: "TV sync",
   sa_settings_short_telegram: "Telegram remote",
   sa_settings_short_watching: "멀티뷰 및 녹화",

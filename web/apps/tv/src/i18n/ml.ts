@@ -1332,7 +1332,7 @@ export const ml: Record<keyof typeof en, string> = {
   sa_settings_short_player: "Player options",
   sa_settings_short_profile: "My profile",
   sa_settings_short_quick: "Quick settings",
-  sa_settings_short_sources: "Channel sources",
+  sa_settings_short_sources: "പ്ലേലിസ്റ്റുകളും EPG-യും",
   sa_settings_short_sync: "TV sync",
   sa_settings_short_telegram: "Telegram remote",
   sa_settings_short_watching: "മൾട്ടിവ്യൂവും റെക്കോർഡിംഗും",
