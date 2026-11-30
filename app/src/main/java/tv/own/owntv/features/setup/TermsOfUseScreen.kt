@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -27,6 +28,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
@@ -76,8 +78,11 @@ fun termsOfUseScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
         runCatching { accept.requestFocus() }
     }
     val stepPx = with(androidx.compose.ui.platform.LocalDensity.current) { SCROLL_STEP.mpx.toPx() }
+    // The text follows the theme, so the page must too: a light theme's dark text vanished on the grey.
+    val palette = tv.own.owntv.ui.theme.LocalStagePalette.current
+    val fill = if (palette.isLight) palette.page else ScreenFill
     Box(
-        Modifier.fillMaxSize().background(ScreenFill).onPreviewKeyEvent { e ->
+        Modifier.fillMaxSize().background(fill).onPreviewKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
             val dir = when (e.key) {
                 Key.DirectionDown -> 1
@@ -90,7 +95,8 @@ fun termsOfUseScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
         contentAlignment = Alignment.TopCenter,
     ) {
         Column(
-            Modifier.widthIn(max = TEXT_WIDTH.mpx).fillMaxSize().padding(top = 56.mpx, bottom = 40.mpx),
+            Modifier.safeDrawingPadding().widthIn(max = TEXT_WIDTH.mpx).fillMaxSize()
+                .padding(start = SIDE_PADDING, end = SIDE_PADDING, top = 56.mpx, bottom = 40.mpx),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(stringResource(R.string.terms_title), style = stageText(TITLE_TEXT, BOLD), color = StageColors.Text)
@@ -133,6 +139,9 @@ private fun termsButtons(onAccept: () -> Unit, onDecline: () -> Unit, accept: Fo
 /** The wizard's dark grey, so the terms open as part of it. */
 private val ScreenFill = androidx.compose.ui.graphics.Color(SCREEN_FILL_ARGB)
 private const val SCREEN_FILL_ARGB = 0xFF232629
+
+/** Keeps the text off the edges of a narrow (phone) screen. */
+private val SIDE_PADDING = 20.dp
 
 private const val FOCUS_DELAY_MS = 150L
 private const val TEXT_WIDTH = 1100
