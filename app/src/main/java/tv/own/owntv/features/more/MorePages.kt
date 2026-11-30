@@ -211,7 +211,7 @@ private fun counted(nameRes: Int, n: Int) = stringResource(nameRes) + " " + n
 private data class SettingsGroupCard(val icon: OwnTVIcon, val nameRes: Int, val summaryRes: Int, val count: Int?, val shortRes: Int = nameRes)
 
 private val SettingsCards = listOf(
-    SettingsGroupCard(OwnTVIcon.STAR, R.string.settings_group_quick, R.string.settings_group_summary_quick, null, R.string.settings_short_quick),
+    SettingsGroupCard(OwnTVIcon.GLOW, R.string.settings_group_quick, R.string.settings_group_summary_quick, null, R.string.settings_short_quick),
     SettingsGroupCard(OwnTVIcon.PERSON, R.string.settings_group_profile, R.string.settings_card_profile, null, R.string.settings_short_profile),
     SettingsGroupCard(OwnTVIcon.LIST, R.string.settings_group_sources, R.string.settings_card_sources, null, R.string.settings_short_sources),
     SettingsGroupCard(OwnTVIcon.EPG, R.string.settings_group_guide, R.string.settings_card_guide, null, R.string.settings_group_guide),

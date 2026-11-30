@@ -114,6 +114,11 @@ data class StagePalette(
             chipWarnText = Color(0xFFFFD27A),
             chipWarnFill = Color(255, 200, 80).copy(alpha = 0.14f),
         )
+        /** The dark theme on a true black page, for OLED screens: focus and selection stay as they are. */
+        val Oled by lazy {
+            Dark.copy(page = Color.Black, glassTint = Color.Black, glassOff = Color.Black, wash = Color.Black)
+        }
+
         /** SkMate's light theme: the Family palette, cream paper and warm ink, flat, almost no shadow. */
         val Light = StagePalette(
             isLight = true,

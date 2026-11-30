@@ -1715,6 +1715,7 @@ private fun themeLabel(mode: ThemeMode): String = stringResource(
         ThemeMode.DARK -> R.string.settings_theme_dark
         ThemeMode.LIGHT -> R.string.settings_theme_light
         ThemeMode.SYSTEM -> R.string.settings_theme_system
+        ThemeMode.OLED -> R.string.settings_theme_oled
     },
 )
 
@@ -3218,7 +3219,7 @@ private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
         PartDef(R.string.settings_part_guide_catchup, OwnTVIcon.EPG, emptySet()),
     )
     SettingsGroup.APPEARANCE -> listOf(
-        PartDef(R.string.settings_part_theme, OwnTVIcon.PALETTE, setOf("theme", "accent", "focus_highlight", "tab_GLASS_EFFECT", "ambient_glow")),
+        PartDef(R.string.settings_part_theme, OwnTVIcon.PALETTE, setOf("theme", "festive", "accent", "focus_highlight", "tab_GLASS_EFFECT", "ambient_glow")),
         PartDef(R.string.settings_part_text, OwnTVIcon.TEXT_SIZE, setOf("fonts", "logo_size", "popup_size", "ui_zoom")),
         PartDef(R.string.settings_part_animation, OwnTVIcon.MOTION, emptySet()),
     )

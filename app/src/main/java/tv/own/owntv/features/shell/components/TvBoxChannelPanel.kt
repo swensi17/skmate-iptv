@@ -1111,7 +1111,7 @@ internal fun tvBoxPanelColors(): TvBoxPanelColors =
         TvBoxPanelColors(Color(0xF2EEF1F4), Color(0xFF16181D), Color(0xCC16181D), Color(0x8C16181D), Color(0xFFDDE0E4), Color(0xFF16181D), Color(0x1A000000))
     } else {
         // Dark: the side menu's grey (TvBoxMenuFill), the focus bar a step lighter on it.
-        TvBoxPanelColors(Color(0xF2232629), Color.White, Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.55f), Color(0xFF3A3F45), Color.White, Color(0x1FFFFFFF))
+        TvBoxPanelColors(tv.own.owntv.ui.theme.OledTheme.fill(Color(0xF2232629)), Color.White, Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.55f), Color(0xFF3A3F45), Color.White, Color(0x1FFFFFFF))
     }
 private const val ScheduleSettleMs = 250L
 private const val SIDE_GAP = 24

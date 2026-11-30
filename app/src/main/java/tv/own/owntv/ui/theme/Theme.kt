@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.ColorScheme
 import androidx.tv.material3.MaterialTheme
@@ -100,7 +101,7 @@ fun OwnTVTheme(
     content: @Composable () -> Unit,
 ) {
     val useDark = when (themeMode) {
-        ThemeMode.DARK -> true
+        ThemeMode.DARK, ThemeMode.OLED -> true
         ThemeMode.LIGHT -> false
         ThemeMode.SYSTEM -> systemInDarkTheme
     }
@@ -112,9 +113,18 @@ fun OwnTVTheme(
         focusHighlight = focusHighlight,
     )
 
+    // Set before anything below is composed, so the first frame is already in the chosen colours.
+    val oled = themeMode == ThemeMode.OLED
+    if (OledTheme.on != oled) OledTheme.on = oled
+    val palette = when {
+        oled -> StagePalette.Oled
+        useDark -> StagePalette.Dark
+        else -> StagePalette.Light
+    }
+
     CompositionLocalProvider(
-        LocalOwnTVColors provides colors,
-        LocalStagePalette provides if (useDark) StagePalette.Dark else StagePalette.Light,
+        LocalOwnTVColors provides if (oled) colors.copy(background = Color.Black) else colors,
+        LocalStagePalette provides palette,
         LocalThemeMode provides themeMode,
         LocalFocusBorderWidth provides focusBorderWidthDp.dp,
         LocalAnimationLevel provides animationLevel,

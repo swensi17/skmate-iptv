@@ -139,7 +139,7 @@ private const val PanelMs = 240
 
 /** Where text starts in a side panel, title and rows alike: the settings sheet's inset. */
 const val SIDE_PANEL_INSET = 30
-private val PanelFill = Color(0xFF1E2228)
+private val PanelFill get() = tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF1E2228))
 private val PanelScrim = Color(0x8C000000)
 
 /**

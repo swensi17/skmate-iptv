@@ -4222,6 +4222,7 @@
     <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.EPG, R.string.settings_group_guide, R.string.settings_card_guide, null, R.string.settings_group_guide)</ID>
     <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.EXPAND, R.string.settings_vp_cat_picture, R.string.settings_card_picture, null, R.string.settings_short_picture)</ID>
     <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.GEAR, R.string.settings_group_app, R.string.settings_card_app, null, R.string.settings_short_app)</ID>
+    <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.GLOW, R.string.settings_group_quick, R.string.settings_group_summary_quick, null, R.string.settings_short_quick)</ID>
     <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.GRID, R.string.settings_group_layout, R.string.settings_card_layout, null, R.string.settings_short_layout)</ID>
     <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.HEADPHONES, R.string.settings_group_sound_subtitles, R.string.settings_card_sound, null, R.string.settings_short_sound)</ID>
     <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.LIST, R.string.settings_group_sources, R.string.settings_card_sources, null, R.string.settings_short_sources)</ID>
@@ -4230,7 +4231,6 @@
     <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.PERSON, R.string.settings_group_profile, R.string.settings_card_profile, null, R.string.settings_short_profile)</ID>
     <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.PLAY_CIRCLE, R.string.settings_vp_cat_player, R.string.settings_card_player, null, R.string.settings_short_player)</ID>
     <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.REC, R.string.settings_group_watching_recording, R.string.settings_card_watching, null, R.string.settings_short_watching)</ID>
-    <ID>MaxLineLength:MorePages.kt$SettingsGroupCard(OwnTVIcon.STAR, R.string.settings_group_quick, R.string.settings_group_summary_quick, null, R.string.settings_short_quick)</ID>
     <ID>MaxLineLength:MorePages.kt$StageMenuItem(stringResource(R.string.content_move), onClick = { close(); vm.startMove(type, id) }, icon = OwnTVIcon.MOVE)</ID>
     <ID>MaxLineLength:MorePages.kt$StageMenuItem(stringResource(R.string.content_remove_favourite), onClick = { vm.removeFavourite(type, id); returnTo = segFocus; close() }, icon = OwnTVIcon.FAVORITE, modifier = Modifier.focusRequester(first))</ID>
     <ID>MaxLineLength:MorePages.kt$StageProgress((e.positionMs.toFloat() / e.durationMs).coerceIn(0f, 1f), Modifier.padding(top = 10.mpx).width(280.mpx))</ID>
@@ -5156,7 +5156,7 @@
     <ID>MaxLineLength:SettingsScreen.kt$LaunchedEffect(tier) { if (tier == tv.own.owntv.core.metadata.MetadataConfig.Tier.DEFAULT_WORKER) vm.refreshMetadataBudget() }</ID>
     <ID>MaxLineLength:SettingsScreen.kt$OwnTVIcon(OwnTVIcon.CHEVRON, tv.own.owntv.ui.theme.StageColors.Muted, Modifier.size(24.mpx).graphicsLayer { rotationZ = 180f })</ID>
     <ID>MaxLineLength:SettingsScreen.kt$PartDef(R.string.settings_part_navigation, OwnTVIcon.MENU, setOf("navigation", "live_layout", "live_opens_in", "tab_CH_NAV"))</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$PartDef(R.string.settings_part_theme, OwnTVIcon.PALETTE, setOf("theme", "accent", "focus_highlight", "tab_GLASS_EFFECT", "ambient_glow"))</ID>
+    <ID>MaxLineLength:SettingsScreen.kt$PartDef(R.string.settings_part_theme, OwnTVIcon.PALETTE, setOf("theme", "festive", "accent", "focus_highlight", "tab_GLASS_EFFECT", "ambient_glow"))</ID>
     <ID>MaxLineLength:SettingsScreen.kt$PartDef(R.string.settings_part_updates, OwnTVIcon.REFRESH, setOf("check_updates", "update_startup", "update_auto", "update_every", "update_window"))</ID>
     <ID>MaxLineLength:SettingsScreen.kt$RootGroup("group_app", stringResource(R.string.settings_app_group), OwnTVIcon.GEAR, stringResource(R.string.settings_group_summary_app))</ID>
     <ID>MaxLineLength:SettingsScreen.kt$RootGroup("group_appearance", stringResource(R.string.settings_appearance_group), OwnTVIcon.PALETTE, stringResource(R.string.settings_group_summary_appearance))</ID>
@@ -6101,8 +6101,8 @@
     <ID>MaxLineLength:TvBoxChannelPanel.kt$Text(p.title, style = stageText(CARD_TITLE, BOLD), color = c.text, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$Text(title, style = stageText(24, 700), color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 28.mpx))</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$TvBoxPanelColors$internal data</ID>
-    <ID>MaxLineLength:TvBoxChannelPanel.kt$TvBoxPanelColors(Color(0xF2232629), Color.White, Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.55f), Color(0xFF3A3F45), Color.White, Color(0x1FFFFFFF))</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$TvBoxPanelColors(Color(0xF2EEF1F4), Color(0xFF16181D), Color(0xCC16181D), Color(0x8C16181D), Color(0xFFDDE0E4), Color(0xFF16181D), Color(0x1A000000))</ID>
+    <ID>MaxLineLength:TvBoxChannelPanel.kt$TvBoxPanelColors(tv.own.owntv.ui.theme.OledTheme.fill(Color(0xF2232629)), Color.White, Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.55f), Color(0xFF3A3F45), Color.White, Color(0x1FFFFFFF))</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.slideMs(tv.own.owntv.features.live.GUIDE_SLIDE_MS))</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$androidx.compose.foundation.layout.Box(Modifier.fillMaxWidth().padding(horizontal = 6.mpx, vertical = 8.mpx)) { tv.own.owntv.features.live.NoGuideCard() }</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$androidx.compose.runtime</ID>

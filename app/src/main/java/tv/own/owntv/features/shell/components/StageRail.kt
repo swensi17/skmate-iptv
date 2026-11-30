@@ -545,7 +545,7 @@ internal fun RailAvatar(initial: String, size: Int = 46, textSize: Int = 20, ava
 }
 
 /** The TV-box menu's sheet: the grey of the settings sheet. */
-internal val TvBoxMenuFill = androidx.compose.ui.graphics.Color(0xFF232629)
+internal val TvBoxMenuFill get() = tv.own.owntv.ui.theme.OledTheme.fill(androidx.compose.ui.graphics.Color(0xFF232629))
 
 /** Sections the TV-box menu leaves out: Home is the channels themselves. */
 internal val TvBoxHiddenSections = setOf(MainSection.HOME, MainSection.MOVIES, MainSection.SERIES, MainSection.DOWNLOADS)

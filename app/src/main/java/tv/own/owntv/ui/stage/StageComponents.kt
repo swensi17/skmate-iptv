@@ -1369,7 +1369,7 @@ val stageStillBack: Color
 @Composable
 fun Modifier.solidCard(radius: Dp): Modifier {
     val light = LocalStagePalette.current.isLight
-    val fill = if (light) Color.White else Color(0xFF232629)
+    val fill = if (light) Color.White else tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF232629))
     val shadow = Color.Black.copy(alpha = if (light) 0.16f else 0.5f)
     return this
         .drawBehind { drawBoxShadow(shadow, 40.mpx.toPx(), radius.toPx(), dy = 14.mpx.toPx()) }

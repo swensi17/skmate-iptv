@@ -629,8 +629,8 @@ private val SideHeader = 132.mpx
 private val SideInMs: Int get() = 0
 
 // TV-box greys: the sheet, its header band.
-private val SideFill = Color(0xFF232629)
-private val SideHeaderFill = Color(0xFF333639)
+private val SideFill get() = tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF232629))
+private val SideHeaderFill get() = tv.own.owntv.ui.theme.OledTheme.fill(Color(0xFF333639))
 
 /** `.helpc h5`: 13/800 caps, +0.13em, dim. */
 @Composable
