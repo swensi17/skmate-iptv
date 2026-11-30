@@ -1633,4 +1633,6 @@ export const ml: Record<keyof typeof en, string> = {
   cmAdult: "മുതിർന്നവർക്കുള്ള ചാനൽ (18+)",
   themeBlack: "കറുപ്പ് (OLED)",
   allPlaylists: "എല്ലാ പ്ലേലിസ്റ്റുകളും",
+  colorIcons: "വർണ്ണ ഐക്കണുകൾ",
+  colorIconsDesc: "എല്ലാ വിഭാഗങ്ങളിലും നിറമുള്ള ഐക്കണുകൾ. ഓഫ്: സാധാരണം",
 };

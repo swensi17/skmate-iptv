@@ -1633,4 +1633,6 @@ export const tr: Record<keyof typeof en, string> = {
   cmAdult: "Yetişkin kanalı (18+)",
   themeBlack: "Siyah (OLED)",
   allPlaylists: "Tüm oynatma listeleri",
+  colorIcons: "Renkli simgeler",
+  colorIconsDesc: "Tüm bölümlerde renkli simgeler. Kapalı: sade olanlar",
 };

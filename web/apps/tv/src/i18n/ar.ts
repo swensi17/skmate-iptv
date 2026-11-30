@@ -1633,4 +1633,6 @@ export const ar: Record<keyof typeof en, string> = {
   cmAdult: "قناة للبالغين (18+)",
   themeBlack: "أسود (OLED)",
   allPlaylists: "كل قوائم التشغيل",
+  colorIcons: "أيقونات ملونة",
+  colorIconsDesc: "أيقونات ملونة في كل الأقسام. عند الإيقاف: العادية",
 };

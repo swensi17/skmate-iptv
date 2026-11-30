@@ -1633,4 +1633,6 @@ export const bn: Record<keyof typeof en, string> = {
   cmAdult: "প্রাপ্তবয়স্ক চ্যানেল (18+)",
   themeBlack: "কালো (OLED)",
   allPlaylists: "সব প্লেলিস্ট",
+  colorIcons: "রঙিন আইকন",
+  colorIconsDesc: "সব অংশে রঙিন আইকন। বন্ধ থাকলে সাধারণ",
 };

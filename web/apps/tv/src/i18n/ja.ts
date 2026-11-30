@@ -1633,4 +1633,6 @@ export const ja: Record<keyof typeof en, string> = {
   cmAdult: "アダルトチャンネル (18+)",
   themeBlack: "ブラック (OLED)",
   allPlaylists: "すべてのプレイリスト",
+  colorIcons: "カラーアイコン",
+  colorIconsDesc: "すべての項目で色付きアイコン。オフ: 通常のアイコン",
 };

@@ -1633,4 +1633,6 @@ export const de: Record<keyof typeof en, string> = {
   cmAdult: "Sender für Erwachsene (18+)",
   themeBlack: "Schwarz (OLED)",
   allPlaylists: "Alle Playlists",
+  colorIcons: "Farbige Symbole",
+  colorIconsDesc: "Symbole mit Farbe in allen Bereichen. Aus: die einfachen",
 };

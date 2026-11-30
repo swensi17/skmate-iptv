@@ -336,9 +336,9 @@ export function SettingsSheet(p: Props) {
 
   const list = (
     <>
-      {GROUPS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
-      {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
-      <Line id="sheet-switch" icon="PERSON" mark="profile" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
+      {GROUPS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} plain={p.settings.colorIcons !== true} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
+      {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} plain={p.settings.colorIcons !== true} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
+      <Line id="sheet-switch" plain={p.settings.colorIcons !== true} icon="PERSON" mark="profile" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
     </>
   );
 
@@ -380,10 +380,10 @@ export function SettingsSheet(p: Props) {
 }
 
 /** A group in the list (MorePages.kt GroupLine): 80 high, a 32 icon at 85%, one bold name. */
-function Line(p: { id: string; icon: string; title: string; onClick: () => void; mark?: string }) {
+function Line(p: { id: string; icon: string; title: string; onClick: () => void; mark?: string; plain?: boolean }) {
   return (
     <button class="st-focusable st-line" data-focus={p.id} onClick={p.onClick}>
-      <span class="st-line-icon duo-box"><DuoMark name={p.mark ?? p.id.replace("sheet-", "")} size={40} /></span>
+      {p.plain ? <span class="st-line-icon"><SIcon name={p.icon} size={32} /></span> : <span class="st-line-icon duo-box"><DuoMark name={p.mark ?? p.id.replace("sheet-", "")} size={40} /></span>}
       <span class="st-line-text">{p.title}</span>
     </button>
   );

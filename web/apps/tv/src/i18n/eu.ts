@@ -1633,4 +1633,6 @@ export const eu: Record<keyof typeof en, string> = {
   cmAdult: "Helduentzako kanala (18+)",
   themeBlack: "Beltza (OLED)",
   allPlaylists: "Zerrenda guztiak",
+  colorIcons: "Koloretako ikonoak",
+  colorIconsDesc: "Kolorea duten ikonoak atal guztietan. Itzalita: arruntak",
 };

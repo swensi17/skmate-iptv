@@ -1633,4 +1633,6 @@ export const nb: Record<keyof typeof en, string> = {
   cmAdult: "Kanal for voksne (18+)",
   themeBlack: "Svart (OLED)",
   allPlaylists: "Alle spillelister",
+  colorIcons: "Fargeikoner",
+  colorIconsDesc: "Ikoner med farge i alle seksjoner. Av: de vanlige",
 };
