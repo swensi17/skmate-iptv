@@ -56,8 +56,10 @@ export function applyLanguage(choice: string): void {
   if (typeof document !== "undefined") {
     document.documentElement.lang = code;
     // Arabic reads right to left; the TV layout stays as it is, the text inside it is set right to left (app.css).
-    if (isRtl(code)) document.documentElement.dataset.rtl = "";
-    else delete document.documentElement.dataset.rtl;
+    // Not `delete dataset.rtl`: the old WebKit of webOS 1-2 and Tizen 2.4 throws "Unable to delete property" when
+    // there is nothing to delete, and the app never drew its first frame (a dark screen on a webOS 2.2 TV).
+    if (isRtl(code)) document.documentElement.setAttribute("data-rtl", "");
+    else document.documentElement.removeAttribute("data-rtl");
   }
 }
 
