@@ -73,7 +73,8 @@
         <provider
             android:name=".launcher.GlobalSearchProvider"
             android:authorities="${applicationId}.search"
-            android:exported="true" />
+            android:exported="true"
+            android:readPermission="android.permission.GLOBAL_SEARCH" />
 
         <!-- Disable WorkManager default auto-init; OwnTVApp provides Configuration. -->
         <provider

@@ -76,60 +76,6 @@ fun moviePagingSource(
     }
 }
 
-/** [moviePagingSource] for shows. */
-fun seriesPagingSource(
-    key: LiveKey,
-    profileId: Long,
-    sourceIds: List<Long>,
-    query: String,
-    sort: SettingsRepository.SortMode,
-    seriesDao: SeriesDao,
-    customCategoryDao: CustomCategoryDao,
-    contextKey: (Long) -> String?,
-    hasManualOrder: (String) -> Boolean,
-): PagingSource<Int, SeriesEntity> {
-    val ids = sourceIds.ifEmpty { listOf(-1L) }
-    val rating = sort == SettingsRepository.SortMode.RATING
-    val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
-    val playlist = sort == SettingsRepository.SortMode.PLAYLIST
-    return if (query.isBlank()) {
-        when (key) {
-            LiveKey.All, LiveKey.Catchup -> when {
-                rating -> seriesDao.pagingAllRating(ids)
-                dateAdded -> seriesDao.pagingAllDateAdded(ids)
-                playlist -> seriesDao.pagingAllOriginal(ids)
-                else -> seriesDao.pagingAll(ids)
-            }
-            LiveKey.Favorites -> seriesDao.pagingFavoritesManual(profileId, ContentOrderEntity.FAV_CONTEXT, ids)
-            LiveKey.History -> seriesDao.pagingHistory(profileId, ids)
-            is LiveKey.Custom ->
-                if (playlist) customCategoryDao.pagingSeries(profileId, key.id, ids)
-                else customCategoryDao.pagingSeriesAlpha(profileId, key.id, ids)
-            is LiveKey.Folder -> {
-                val ctxKey = contextKey(key.id).orEmpty()
-                when {
-                    rating -> seriesDao.pagingByCategoryRating(key.id)
-                    dateAdded -> seriesDao.pagingByCategoryDateAdded(key.id)
-                    !hasManualOrder(ctxKey) -> if (playlist) seriesDao.pagingByCategory(key.id) else seriesDao.pagingByCategoryAlpha(key.id)
-                    playlist -> seriesDao.pagingByCategoryManual(key.id, profileId, ctxKey)
-                    else -> seriesDao.pagingByCategoryManualAlpha(key.id, profileId, ctxKey)
-                }
-            }
-        }
-    } else {
-        when (key) {
-            LiveKey.All, LiveKey.Catchup ->
-                if (dateAdded) seriesDao.searchAllDateAdded(query, ids) else seriesDao.searchAll(query, ids)
-            LiveKey.Favorites -> seriesDao.searchFavorites(query, profileId, ids)
-            LiveKey.History -> seriesDao.searchHistory(query, profileId, ids)
-            is LiveKey.Custom -> customCategoryDao.searchSeries(query, profileId, key.id, ids)
-            is LiveKey.Folder ->
-                if (dateAdded) seriesDao.searchInCategoryDateAdded(query, key.id)
-                else seriesDao.searchInCategory(query, key.id)
-        }
-    }
-}
-
 /** The film count for one selection. */
 fun movieCountFlow(
     key: LiveKey,
@@ -148,26 +94,5 @@ fun movieCountFlow(
         LiveKey.History -> movieDao.countHistory(profileId, ids)
         is LiveKey.Custom -> customCategoryDao.countMembers(profileId, MediaType.MOVIE, key.id, ids)
         is LiveKey.Folder -> movieDao.countByCategory(key.id)
-    }
-}
-
-/** [movieCountFlow] for shows. */
-fun seriesCountFlow(
-    key: LiveKey,
-    profileId: Long,
-    sourceIds: List<Long>,
-    hiddenCats: Set<Long>,
-    seriesDao: SeriesDao,
-    customCategoryDao: CustomCategoryDao,
-): Flow<Int> {
-    val ids = sourceIds.ifEmpty { listOf(-1L) }
-    return when (key) {
-        LiveKey.All, LiveKey.Catchup ->
-            if (hiddenCats.isEmpty()) seriesDao.countAll(ids)
-            else seriesDao.countAllExcluding(ids, hiddenCats.toList())
-        LiveKey.Favorites -> seriesDao.countFavorites(profileId, ids)
-        LiveKey.History -> seriesDao.countHistory(profileId, ids)
-        is LiveKey.Custom -> customCategoryDao.countMembers(profileId, MediaType.SERIES, key.id, ids)
-        is LiveKey.Folder -> seriesDao.countByCategory(key.id)
     }
 }

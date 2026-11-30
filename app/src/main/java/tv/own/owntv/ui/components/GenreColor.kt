@@ -59,14 +59,6 @@ enum class ChannelGenre(@param:StringRes val displayLabelRes: Int, val canonical
             return OTHER
         }
 
-        /**
-         * The dot colour for a category, or null when the category doesn't match a known genre.
-         * For Guide-style usage where no dot is preferable to a grey "other" dot.
-         */
-        fun dotFor(categoryName: String?): Color? = fromCategory(categoryName).let {
-            if (it == OTHER) null else it.dot
-        }
-
         // Precedence: specific/high-signal first, generic scripted-content buckets (MOVIES/SERIES)
         // last so a "NETFLIX ACTION" reads as Action and only a bare "NETFLIX MOVIES" reads as Movies.
     private val ORDER = listOf(

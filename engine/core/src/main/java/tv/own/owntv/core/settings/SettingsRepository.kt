@@ -122,9 +122,6 @@ data class PlaylistRefresh(
         const val MAX_MANUAL_DAYS = 99
         const val DEFAULT_MANUAL_DAYS = 7
 
-        /** Day counts offered directly where a stepper is not the right control — a phone's list. */
-        val PRESET_MANUAL_DAYS = listOf(1, 2, 3, 7, 14, 30)
-
         private const val SEPARATOR = ':'
 
         val OFF = PlaylistRefresh(PlaylistAutoRefresh.OFF)
@@ -165,8 +162,6 @@ object GuideRetention {
     const val MAX_DAYS = 14
     const val DEFAULT_DAYS = 7
 
-    /** The day counts the picker offers directly; any other value is still valid and is shown. */
-    val PRESET_DAYS = listOf(1, 2, 3, 5, 7, 10, 14)
 }
 
 /**

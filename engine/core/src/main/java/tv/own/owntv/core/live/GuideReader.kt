@@ -41,14 +41,6 @@ class GuideReader(
      */
     private val liveEpgReader: LiveEpgReader,
 ) {
-    /**
-     * Every playlist plus every EPG feed. Guide rows are keyed by epg id and routinely live under a
-     * different source than the channel showing them — one playlist's `xmltv.php` covering another's
-     * lineup — so narrowing this to the channels' own sources loses rows that are really there.
-     */
-    suspend fun guideSourceIds(): List<Long> = withContext(Dispatchers.IO) {
-        (sourceDao.allSourceIds() + epgSourceStore.getAll().map { it.id }).distinct()
-    }
 
     // A `window(from, to)` used to live here: it paged the WHOLE guide window into one ArrayList and
     // grouped it by channel, so the grid could be drawn from one batch. It is deleted, not fixed,

@@ -255,14 +255,9 @@ val LocalWhiteFocus = androidx.compose.runtime.compositionLocalOf { false }
 /** The white card's corners: softly rounded, not a pill. */
 internal val WhiteFocusRadius = 16.mpx
 
-/** The thin line round a focused row, button or tile: dark on a light page, light on a dark one. */
 /** The focus bar's corners: square, barely softened. */
 internal val FocusBarShape = androidx.compose.foundation.shape.RoundedCornerShape(4.mpx)
 
-internal val FocusLine = 1.mpx
-
-/** The thin line's colour: the page's ink, light-handed. */
-internal fun focusLineColor(ink: Color): Color = ink.copy(alpha = 0.35f)
 internal val WhiteFocusShadow = Color(0x33000000)
 
 /** The focused row of the settings sheet. */

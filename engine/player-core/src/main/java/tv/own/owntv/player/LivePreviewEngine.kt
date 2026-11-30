@@ -312,6 +312,8 @@ class LivePreviewEngine(
         val vol = if (muted) 0 else _volume.value
         val gen = ++openGen
         ctl.removeCallbacksAndMessages(null)
+        // A stats read waiting in the queue went with it: without this the health check stayed off for good.
+        snapshotBusy = false
         if (attachPending) surface?.let { attach(p, it) }
         // The window size goes in before every open, and after the queue is cleared: a new channel builds a new
         // video output, and a size request dropped with the queue left the picture at the preview's size in
@@ -366,7 +368,9 @@ class LivePreviewEngine(
             // the queue and the play() call.
             val mediaSetAt = SystemClock.elapsedRealtime()
             p.volume = vol
-            startedGen = gen
+            // Through the interface thread's queue: an error or an end the channel being left had already put
+            // there is read before this and dropped, not taken for the new channel's.
+            main.post { startedGen = gen }
             p.play()
             LiveDiagnosticsLog.event(
                 "open timing: queue ${startedAt - queuedAt}ms, stop+set ${mediaSetAt - startedAt}ms, " +
@@ -375,7 +379,7 @@ class LivePreviewEngine(
         }
         _error.value = null; _errorInfo.value = null
         _state.value = State.LOADING; _buffering.value = true; _isPlaying.value = false
-        lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false
+        lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
         _streamFacts.value = null // the last channel's facts are not this one's
         _videoSize.value = null // nor its picture's size: this channel's is read afresh
         _pictureReady.value = false
@@ -441,6 +445,7 @@ class LivePreviewEngine(
     private fun onFirstPicture() {
         if (!hasPlayed) LiveDiagnosticsLog.event("first frame after ${SystemClock.elapsedRealtime() - openedAt}ms")
         hasPlayed = true
+        shownThisOpen = true
         // A picture means playing: a "playing" event that came before this open was counted was lost, and the
         // player then took the channel for paused and never put its information away.
         _isPlaying.value = true
@@ -502,6 +507,9 @@ class LivePreviewEngine(
     /** Anything at all came back from the stream since the open: bytes, a decoded picture or a found track (HLS reports no bytes). */
     @Volatile private var sawLife = false
 
+    /** A picture came on screen since the last open (the first one, or a reconnect). */
+    private var shownThisOpen = false
+
     /** The last snapshot saw more bytes than the one before: the stream is flowing. */
     @Volatile private var receivingNow = false
 
@@ -516,8 +524,10 @@ class LivePreviewEngine(
             val url = currentUrl ?: return
             // Nothing has arrived since the open: an unreachable or silent server raises no event of its own,
             // and without this the picture stayed black for good. Two silent opens is a failure.
-            if (!hasPlayed && SystemClock.elapsedRealtime() - openedAt > OPEN_TIMEOUT_MS && !sawLife) {
-                lost(OPEN_TIMEOUT_WHY, fatalAfter = 1)
+            // The same for a reconnect of a channel that had played: a server that takes the connection and sends
+            // nothing raises no event, and the spinner stayed for good. That channel keeps its patience for drops.
+            if (!shownThisOpen && SystemClock.elapsedRealtime() - openedAt > OPEN_TIMEOUT_MS && !sawLife) {
+                lost(OPEN_TIMEOUT_WHY, fatalAfter = if (hasPlayed) MAX_RECONNECTS else 1)
                 return
             }
             if (!snapshotBusy) {
@@ -744,7 +754,7 @@ class LivePreviewEngine(
         LiveDiagnosticsLog.event("stop() — intentional")
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun)
         currentUrl = null
-        player?.let { p -> ctl.removeCallbacksAndMessages(null); ctlPost { p.stop() } }
+        player?.let { p -> ctl.removeCallbacksAndMessages(null); snapshotBusy = false; ctlPost { p.stop() } }
         _state.value = State.IDLE; _isPlaying.value = false; _buffering.value = false
         _error.value = null; _errorInfo.value = null; _stalledSinceMs.value = null
         _videoRes.value = null; _videoSize.value = null; _videoAspect.value = null; _videoFps.value = null
@@ -763,6 +773,8 @@ class LivePreviewEngine(
     fun abandon(reason: String) {
         LiveDiagnosticsLog.event("abandon: $reason")
         gaveUp = true
+        // A reopen already waiting would bring the spinner back over the error, with nothing left to end it.
+        main.removeCallbacks(reconnectRun); main.removeCallbacks(watchdog)
         player?.let { p -> ctlPost { p.stop() } }
         _state.value = State.ERROR
     }

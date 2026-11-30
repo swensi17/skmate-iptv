@@ -92,14 +92,6 @@ class OwnTelegramBot(
         wrongTries.clear()
     }
 
-    fun newPairingCode() {
-        prefs.remove(KEY_OWNER)
-        prefs.remove(KEY_OWNER_NAME)
-        startPairing()
-        loop?.cancel()
-        ensureLoop()
-    }
-
     fun remove() {
         loop?.cancel()
         loop = null

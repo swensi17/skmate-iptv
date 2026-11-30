@@ -137,9 +137,19 @@ class ExternalPlayerLauncher(private val context: Context) {
         // through with the read grant the intent already carries. Whether the other app is allowed
         // to open it is then between it and the provider; before this, a document simply fell
         // through to File(), did not exist, and the external player silently refused to start.
-        if (scheme == CONTENT_SCHEME) return url.toUri()
+        if (scheme == CONTENT_SCHEME) {
+            val uri = url.toUri()
+            // One of the app's own content addresses passes on its read grant: only for a video or a sound.
+            // "user@authority" names another user's provider: no playlist line has a reason to.
+            if ('@' in uri.authority.orEmpty()) return null
+            // The read grant goes with it: only for a video or a sound.
+            return if (isMediaFile(uri.lastPathSegment.orEmpty())) uri else null
+        }
         val file = File(url)
         if (!file.exists()) return null
+        // Only a video or a sound is handed over: a playlist line naming any other file (the app's settings,
+        // its database, a document on the storage) must not give another app the right to read it.
+        if (!isMediaFile(file.name)) return null
         val authority = context.packageName + ".fileprovider"
         return runCatching {
             FileProvider.getUriForFile(context, authority, file)
@@ -176,3 +186,8 @@ class ExternalPlayerLauncher(private val context: Context) {
         const val CONTENT_SCHEME = "content"
     }
 }
+
+/** What a download or a recording is saved as: the only local files handed to another player. */
+private val MEDIA_EXTENSIONS = setOf("mp4", "m4v", "mkv", "ts", "m2ts", "avi", "mov", "webm", "mpg", "mpeg", "mp3", "aac", "m4a", "flac", "ogg", "opus")
+
+internal fun isMediaFile(name: String): Boolean = name.substringAfterLast('.', "").lowercase() in MEDIA_EXTENSIONS

@@ -50,12 +50,6 @@ class AudioOnlyStore(
         emitAll(dao.observeAudioOnly().map { it.toSet() })
     }
 
-    /** Was this item last watched without a picture? */
-    suspend fun isAudioOnly(pinKey: String): Boolean {
-        copy.ensure()
-        return dao.get(pinKey)?.audioOnly == true
-    }
-
     /** Record — or clear — the sound-only choice for one item. */
     suspend fun set(pinKey: String, audioOnly: Boolean) {
         copy.ensure()

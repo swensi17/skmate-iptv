@@ -20,7 +20,7 @@ object Pin {
         val parts = stored.split(":")
         if (parts.size != 2) return false
         val salt = parts[0].fromHex() ?: return false
-        return digest(salt, pin) == parts[1]
+        return MessageDigest.isEqual(digest(salt, pin).toByteArray(), parts[1].toByteArray())
     }
 
     private fun digest(salt: ByteArray, pin: String): String =

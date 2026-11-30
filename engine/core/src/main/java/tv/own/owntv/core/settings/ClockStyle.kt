@@ -15,10 +15,6 @@ data class ClockStyle(
 ) {
     companion object {
         val DEFAULT = ClockStyle(size = 1, weight = 1, background = 1, color = 0)
-        const val SIZES = 3
-        const val WEIGHTS = 2
-        const val BACKGROUNDS = 4
-        const val COLORS = 3
         const val BG_LIGHT = 2
         val TRANSPARENCY_PCT = listOf(0, 25, 50, 75)
         const val DEFAULT_TRANSPARENCY = 1

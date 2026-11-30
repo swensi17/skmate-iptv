@@ -291,8 +291,6 @@ class EpgRepository(
      */
     fun guideUrls(source: SourceEntity): List<String> = splitGuideUrls(guideUrl(source))
 
-    fun hasGuide(source: SourceEntity): Boolean = guideUrl(source) != null
-
     /**
      * Refresh one playlist source's guide (used by the one-time migration). Returns programmes written.
      * Only the first feed of a comma-separated header is synced *here*: everything stored under one id

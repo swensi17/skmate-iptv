@@ -33,17 +33,6 @@ object DecoderNames {
      * Unknown is reported as unknown on purpose: a confidently wrong "software" in a diagnostic sends
      * the next reader down the wrong path, which costs more than saying nothing.
      */
-    /**
-     * Codec2 video decoders that cannot be moved to another surface while running: the move logs
-     * `setOutputSurface -- failed to set consumer usage (6/BAD_INDEX)` and every later frame goes nowhere
-     * while the sound carries on (the Android TV emulator's goldfish decoders, the Raspberry Pi's v4l2
-     * ones). A new codec on the new surface shows nothing either until a keyframe it never gets fed.
-     */
-    private val UNMOVABLE_PREFIXES = listOf("c2.goldfish.", "c2.v4l2.")
-
-    /** [name] has to be restarted on a new surface rather than moved to it, see [UNMOVABLE_PREFIXES]. */
-    fun cannotMoveSurface(name: String): Boolean = UNMOVABLE_PREFIXES.any { name.startsWith(it) }
-
     fun isHardware(name: String): Boolean? {
         if (name.isBlank()) return null
         val key = name.lowercase()

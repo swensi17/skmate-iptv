@@ -73,17 +73,6 @@ object LiveStreamQuirks {
     fun isSessionLimit(responseCode: Int): Boolean =
         responseCode == 458 || responseCode == PlayerErrors.HTTP_PROXY_AUTH
 
-    /**
-     * Statuses a WAF uses to refuse a request on *who is asking* rather than what was asked for — worth
-     * one retry under a different identity before the stream is written off.
-     *
-     * `403` is the Cloudflare managed-challenge answer traced on the panel in the quirk-3 note above;
-     * `503` is the same product's "checking your browser" variant. Only ever consulted **before the
-     * first frame** (see the caller): once a channel has played, a mid-stream `403` is a stale segment
-     * token, which is [isEdgeRefusal]'s business and a new UA cannot help it.
-     */
-    fun isIdentityRefusal(responseCode: Int): Boolean = responseCode == 403 || responseCode == 503
-
     /** `host:port` of [url], lowercased; the whole URL when it can't be parsed (still a stable key). */
     fun hostKey(url: String): String {
         val afterScheme = url.substringAfter("://", url)
@@ -123,14 +112,12 @@ object LiveStreamQuirks {
 
     private val hlsRedirectHosts = ConcurrentHashMap.newKeySet<String>()
     private val mixedHlsHosts = ConcurrentHashMap.newKeySet<String>()
-    private val dashRedirectHosts = ConcurrentHashMap.newKeySet<String>()
     private val segmentRefusingHosts = ConcurrentHashMap.newKeySet<String>()
     private val singleSessionHosts = ConcurrentHashMap.newKeySet<String>()
     private val brokenTimestampStreams = urlLessonSet()
     private val noHlsVariantStreams = urlLessonSet()
     private val noHlsVariantMpvStreams = urlLessonSet()
     private val tolerantDemuxStreams = urlLessonSet()
-    private val prerollDefeatedStreams = urlLessonSet()
     private val softwareArchiveHosts = ConcurrentHashMap.newKeySet<String>()
     private val uaBlockingHosts = ConcurrentHashMap.newKeySet<String>()
     private val providerMessages = ConcurrentHashMap<String, Pair<Int, String>>()
@@ -154,18 +141,6 @@ object LiveStreamQuirks {
         mixedHlsHosts += key
         hlsRedirectHosts -= key
     }
-
-    /**
-     * Record that [url]'s host serves DASH manifests from URLs that do not say `.mpd` (v43).
-     *
-     * The DASH twin of [rememberHlsRedirect], and it matters for the same reason: the traced proxy
-     * publishes every channel as `…/live/mpd/{id}` and only redirects to `…/render.mpd` once asked, so
-     * without a panel-wide lesson EVERY channel on it pays its own failed progressive attempt and
-     * retry before playing.
-     */
-    fun rememberDashRedirect(url: String) { dashRedirectHosts += hostKey(url) }
-
-    fun isKnownDashHost(url: String): Boolean = hostKey(url) in dashRedirectHosts
 
     /**
      * True when [url] itself asks for HLS — it ends in `.m3u8` — ignoring anything learned about its
@@ -319,24 +294,6 @@ object LiveStreamQuirks {
     fun needsTolerantDemux(url: String): Boolean = url in tolerantDemuxStreams
 
     /**
-     * Record that this stream can never satisfy the "Pre-buffer" threshold, so it must open without one.
-     *
-     * ExoPlayer's `DefaultLoadControl` starts (and *resumes*) playback once **either** the requested
-     * amount of media or the byte cap is reached. On a very high-bitrate feed — a 4K live channel is the
-     * traced case — the byte cap is hit long before 10 s of media exists, so the time threshold is
-     * unreachable: playback starts on the byte rule, drains a few frames, drops back under the cap, and
-     * re-buffers immediately. The result is a `READY`/`BUFFERING` oscillation several times a second that
-     * looks exactly like a frozen picture with a stuck spinner — and it defeats every stall watchdog,
-     * because each `READY` cancels them before they can fire.
-     *
-     * Keyed by the **whole URL**: it is a property of one feed's bitrate, not of the panel, and the same
-     * provider's HD channels satisfy the pre-roll fine. Session-only.
-     */
-    fun rememberPrerollDefeated(url: String) { prerollDefeatedStreams += url }
-
-    fun defeatsPreroll(url: String): Boolean = url in prerollDefeatedStreams
-
-    /**
      * Record that this panel's catch-up archive needs a SOFTWARE video decoder.
      *
      * Archive (timeshift) segments start mid-GOP, and some TV-class hardware decoders can't resync from
@@ -372,22 +329,6 @@ object LiveStreamQuirks {
 
     fun blocksDefaultUserAgent(url: String): Boolean = hostKey(url) in uaBlockingHosts
 
-    /**
-     * Keep the panel's own explanation of a refusal, so an error screen can quote it verbatim.
-     *
-     * "Channel limit has been reached. Stop one of your active streams before opening a new channel."
-     * says in one line what a status code can only hint at, and it is the difference between the user
-     * closing the TV in the other room and the user assuming the channel is dead. Only ExoPlayer can
-     * capture it — mpv/FFmpeg never exposes a response body, it just reports "HTTP error 429" — so it
-     * is kept panel-wide here and mpv's error screen reads it back.
-     *
-     * Stored with the status it explained: a stale "channel limit" line quoted under a later 404 would
-     * be worse than no message at all.
-     */
-    fun rememberProviderMessage(url: String, responseCode: Int, message: String) {
-        providerMessages[hostKey(url)] = responseCode to message
-    }
-
     /** The panel's own words for [responseCode], if it gave any this session; null otherwise. */
     fun providerMessage(url: String, responseCode: Int): String? =
         providerMessages[hostKey(url)]?.takeIf { it.first == responseCode }?.second
@@ -396,7 +337,7 @@ object LiveStreamQuirks {
     internal fun clearForTest() {
         hlsRedirectHosts.clear(); mixedHlsHosts.clear(); segmentRefusingHosts.clear(); singleSessionHosts.clear()
         brokenTimestampStreams.clear(); softwareArchiveHosts.clear()
-        noHlsVariantStreams.clear(); noHlsVariantMpvStreams.clear(); prerollDefeatedStreams.clear()
+        noHlsVariantStreams.clear(); noHlsVariantMpvStreams.clear()
         tolerantDemuxStreams.clear()
         uaBlockingHosts.clear(); providerMessages.clear()
     }

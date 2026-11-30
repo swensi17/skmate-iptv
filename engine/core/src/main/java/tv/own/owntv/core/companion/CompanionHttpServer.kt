@@ -220,9 +220,12 @@ class CompanionHttpServer(
             val queryPin = CompanionHttpProtocol.parseQuery(query)["pin"].orEmpty()
 
             val headers = LinkedHashMap<String, String>()
+            var headerLines = 0
             while (true) {
                 val line = readLine(input) ?: break
                 if (line.isEmpty()) break
+                // Read before any PIN check: a sender that never stops must not fill the heap.
+                if (++headerLines > MAX_HEADER_LINES) return sendText(socket, 431, localized(R.string.companion_error_bad_request))
                 val colon = line.indexOf(':')
                 if (colon <= 0) continue
                 headers[line.substring(0, colon).trim().lowercase()] = line.substring(colon + 1).trim()
@@ -535,6 +538,8 @@ class CompanionHttpServer(
             }
             if (next == '\n'.code) break
             if (next != '\r'.code) buffer.write(next)
+            // A line that never ends is not a request: give up rather than grow without limit.
+            if (buffer.size() > MAX_LINE_BYTES) return null
         }
         return buffer.toString(StandardCharsets.UTF_8.name())
     }
@@ -555,6 +560,12 @@ class CompanionHttpServer(
 
     companion object {
         private const val TAG = "CompanionServer"
+
+        /** The longest request or header line read; a browser's are well under 1 KB. */
+        private const val MAX_LINE_BYTES = 8 * 1024
+
+        /** The most header lines read before a request is refused. */
+        private const val MAX_HEADER_LINES = 64
 
         /** Kept as compatibility aliases; protocol-only tests use [CompanionHttpProtocol] directly. */
         internal const val UPLOAD_BODY_LIMIT = CompanionHttpProtocol.UPLOAD_BODY_LIMIT

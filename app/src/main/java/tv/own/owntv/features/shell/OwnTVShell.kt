@@ -959,10 +959,14 @@ fun OwnTVShell(
                 }
                 is LauncherLaunch.Live -> {
                     onSelectSection(MainSection.LIVE_TV)
-                    // A launcher tile has no browse rail, so arm the channel's provider context before
-                    // opening the player. A bare ensurePlaying() leaves CH+/CH- with no list to step through.
-                    liveVm.watchFullscreen(launch.channel, emptyList())
-                    openFullscreen(MainSection.LIVE_TV)
+                    // A link from outside opens only what the lists show this profile: a channel hidden, or
+                    // behind the 18+ lock or a kids profile, does not play because another app asked for it.
+                    if (liveVm.isVisibleToActiveProfile(launch.channel)) {
+                        // A launcher tile has no browse rail, so arm the channel's provider context before
+                        // opening the player. A bare ensurePlaying() leaves CH+/CH- with no list to step through.
+                        liveVm.watchFullscreen(launch.channel, emptyList())
+                        openFullscreen(MainSection.LIVE_TV)
+                    }
                     onDeepLinkConsumed()
                 }
                 is LauncherLaunch.Series -> {

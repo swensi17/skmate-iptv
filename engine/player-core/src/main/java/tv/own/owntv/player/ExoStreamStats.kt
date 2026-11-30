@@ -4,16 +4,6 @@ import androidx.media3.common.Format
 import androidx.media3.exoplayer.ExoPlayer
 
 /**
- * Live: the measured throughput (a live stream arrives at its own bitrate), else the declared value.
- * Null when neither is known — a row reading "0 Mbps" claimed a playing stream carried no data.
- */
-fun bitrateRow(f: Format, throughputTracker: ThroughputTracker): StreamInfoRow? {
-    val measured = throughputTracker.takeIf { it.hasMeasured }?.bitsPerSecond?.takeIf { it > 0 }
-    val bps = measured ?: f.bitrate.takeIf { it > 0 }?.toLong() ?: return null
-    return StreamInfoRow(StreamInfoLabel.BITRATE, StreamInfoValue.Bitrate(bps))
-}
-
-/**
  * A file's average bitrate: bytes downloaded over the media time they cover (how far the buffered
  * position moved). Network throughput is no use for a file — ExoPlayer fills its buffer in bursts at
  * line speed and then downloads nothing, so it read as the connection speed or as 0. This counts every

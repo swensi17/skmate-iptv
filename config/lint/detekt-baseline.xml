@@ -1845,7 +1845,6 @@
     <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$150</ID>
     <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$1_000</ID>
     <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$20</ID>
-    <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$2_000</ID>
     <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$300</ID>
     <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$350</ID>
     <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$5000</ID>
@@ -3918,7 +3917,6 @@
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, channel.categoryId, profileDao, categoryDao)) return@launch</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$is LiveKey.Custom -&gt; customCategoryDao.snapshotChannels(pid, key.id, ctx.value.sourceIds.ifEmpty { listOf(-1L) }, 5000)</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$key = e.categoryId?.let { LiveKey.Folder(it) } ?: e.customId?.let { LiveKey.Custom(it) } ?: return@mapNotNull null</ID>
-    <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -&gt; list.any { it.key == folder } } } != null</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$liveCountFlow(item.key, c.profileId, c.sourceIds, hidden, channelDao, customCategoryDao).map { mapOf(item.key to it) }</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$liveOnExo.collect { fullScreen -&gt; previewEngine.setMaxVideoHeight(if (fullScreen) null else PREVIEW_MAX_HEIGHT) }</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$originKey == ContentOrderEntity.FAV_CONTEXT -&gt; userDataWriter.removeFavorite(pid, MediaType.LIVE, itemId)</ID>

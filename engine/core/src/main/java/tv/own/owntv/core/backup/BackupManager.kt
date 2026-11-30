@@ -677,7 +677,6 @@ class BackupManager(
             val noSecrets: (Any?) -> String? = { v -> (v as? String)?.takeIf { it.isNotEmpty() } }
 
             val deviceProfiles = profileDao.getAllOnce()
-            val knownProfileNames = deviceProfiles.map { profileMatchKey(it.name) }.toSet()
             val profileIdByFileId = HashMap<Long, Long>()
             var newProfiles = 0
             val fileProfiles = root.optJSONArray("profiles") ?: JSONArray()
@@ -1652,9 +1651,6 @@ class BackupManager(
 
         /** What export writes since v4.2 — a [BackupContainer], not a bare JSON file. */
         const val BACKUP_FILENAME = "owntv-backup.own"
-
-        /** The pre-4.2 name. Export never produces it any more; restore still accepts such files. */
-        const val LEGACY_BACKUP_FILENAME = "owntv-backup.json"
 
         /** File-picker filter for restore: the new container plus every legacy `.json` in the wild. */
         val RESTORE_EXTENSIONS = setOf("own", "json")

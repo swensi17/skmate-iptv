@@ -44,10 +44,6 @@ object TimeshiftServer {
     /** True for an address this server hands out — so a proxy or a URL rewrite leaves it alone. */
     fun isLocal(url: String?): Boolean = url != null && url.startsWith("http://$HOST:")
 
-    /** Two addresses of the same buffer (different start pieces) — one channel continuing, not a zap. */
-    fun sameBuffer(a: String?, b: String?): Boolean =
-        isLocal(a) && isLocal(b) && a!!.substringBeforeLast('/') == b!!.substringBeforeLast('/')
-
     @Synchronized
     private fun ensureStarted(): Int {
         socket?.takeIf { !it.isClosed }?.let { return it.localPort }

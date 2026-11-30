@@ -1231,27 +1231,6 @@ class LiveViewModel(
         _previewChannel.value = channel
     }
 
-    /** Open [channel] where it lives: its own category, or All channels when that category is not in
-     *  the rail or the channel is not in it. It becomes the preview, as if the user had walked there. */
-    fun revealChannel(channel: ChannelEntity) {
-        _search.value = ""
-        _previewArmed.value = true
-        _previewChannel.value = channel
-        viewModelScope.launch {
-            val c = ctx.first { it.profileId >= 0 }
-            val sort = settings.sortLive.first()
-            val folder = channel.categoryId?.let { LiveKey.Folder(it) }
-            val inRail = folder != null &&
-                kotlinx.coroutines.withTimeoutOrNull(2_000) { railItems.first { list -> list.any { it.key == folder } } } != null
-            for (key in listOfNotNull(folder.takeIf { inRail }, LiveKey.All)) {
-                val position = pagingSource(key, c, "", sort).positionOf(channel.id, { it.id }) ?: continue
-                if (lockedKey == null) _selected.value = key
-                _reveal.value = tv.own.owntv.features.search.Reveal(key, channel.id, position)
-                return@launch
-            }
-        }
-    }
-
     fun revealDone() { _reveal.value = null }
 
     // The in-pane preview only plays once the user has actually focused a channel — so restoring the last

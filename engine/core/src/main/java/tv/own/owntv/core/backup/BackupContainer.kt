@@ -196,20 +196,34 @@ object BackupContainer {
         var wallpaper: Asset? = null
         val subtitles = LinkedHashMap<String, ByteArray>()
         val avatars = LinkedHashMap<String, ByteArray>()
+        var total = 0L
         ZipInputStream(input).use { zis ->
+            // A hand-made archive that unpacks to gigabytes must not run the heap out: each entry and the whole are capped.
+            fun read(): ByteArray {
+                val out = java.io.ByteArrayOutputStream()
+                val buf = ByteArray(BUFFER_BYTES)
+                while (true) {
+                    val n = zis.read(buf)
+                    if (n < 0) break
+                    out.write(buf, 0, n)
+                    total += n
+                    require(out.size() <= MAX_ENTRY_BYTES && total <= MAX_TOTAL_BYTES) { "Backup file is too large" }
+                }
+                return out.toByteArray()
+            }
             while (true) {
                 val entry = zis.nextEntry ?: break
                 val name = entry.name
                 when {
-                    name == JSON_ENTRY -> json = zis.readBytes().toString(Charsets.UTF_8)
+                    name == JSON_ENTRY -> json = read().toString(Charsets.UTF_8)
                     // Zip-slip guard: the name is only ever used as a leaf filename, never joined to a
                     // path, but reject traversal outright so a hand-made container can't get creative.
                     name.startsWith(WALLPAPER_DIR) && !entry.isDirectory && !name.contains("..") ->
-                        wallpaper = Asset(File(name).name, zis.readBytes())
+                        wallpaper = Asset(File(name).name, read())
                     name.startsWith(SUBTITLE_DIR) && !entry.isDirectory && !name.contains("..") ->
-                        subtitles[File(name).name] = zis.readBytes()
+                        subtitles[File(name).name] = read()
                     name.startsWith(AVATAR_DIR) && !entry.isDirectory && !name.contains("..") ->
-                        avatars[File(name).name] = zis.readBytes()
+                        avatars[File(name).name] = read()
                 }
                 zis.closeEntry()
             }
@@ -232,5 +246,8 @@ object BackupContainer {
 
     /** Sanity bound so a corrupt length field can't make us allocate wildly. */
     private const val MAX_HEADER_BYTES = 8 * 1024
+    private const val BUFFER_BYTES = 64 * 1024
+    private const val MAX_ENTRY_BYTES = 64 * 1024 * 1024
+    private const val MAX_TOTAL_BYTES = 128L * 1024 * 1024
     private const val CONTAINER_SCHEME = "container-aes-gcm"
 }

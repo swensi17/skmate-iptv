@@ -134,10 +134,6 @@ class LiveTuneController(
      *  still vets it (profile, playlists, adult filter) before tuning it. */
     val previousChannel: StateFlow<ChannelEntity?> = recall.previous
 
-    /** A channel the user is watching that did not go through [start] — the phone's cast hand-off, where
-     *  the receiver plays it. Without this, casting would leave "previous channel" pointing at the past. */
-    fun noteWatched(channel: ChannelEntity) = recall.onWatched(channel)
-
     /** The channel this controller is tuning or playing full-screen; null when it is not driving one. */
     private var current: ChannelEntity? = null
 

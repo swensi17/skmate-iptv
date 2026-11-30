@@ -3,5 +3,4 @@
     <!-- Launch-window background: the light page of the app, so the cold start has no dark screen before the first frame. -->
     <color name="owntv_window_bg">#f2f4f7</color>
     <!-- Adaptive launcher icon background. -->
-    <color name="owntv_icon_bg">#050914</color>
 </resources>

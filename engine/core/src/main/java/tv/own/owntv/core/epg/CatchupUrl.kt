@@ -65,7 +65,6 @@ object CatchupUrl {
     ): String {
         val filled = LEGACY.replace(template) { match -> legacyToken(match, startMs, endMs, tz) }
         val startS = startMs / 1000
-        val endS = endMs / 1000
         val durationS = ((endMs - startMs) / 1000).coerceAtLeast(0)
         val offsetS = ((nowMs - startMs) / 1000).coerceAtLeast(0)
         return TOKEN.replace(filled) { match ->

@@ -200,9 +200,11 @@ class RemoteCommands(
             val s = sourceDao.getById(id) ?: continue
             // The author's own playlist is not shown or touched from the bot: it is not the viewer's to manage.
             if (author.isNotBlank() && s.url.trim() == author.trim()) continue
-            // An Xtream password is a field of its own and never leaves the TV.
+            // An Xtream password is a field of its own and never leaves the TV; an M3U address often carries
+            // its login and password in the query, so it leaves with them masked.
+            val shown = tv.own.owntv.core.network.HttpClient.redactUrl(s.url)
             out.put(
-                JSONObject().put("id", s.id).put("name", s.name).put("url", s.url)
+                JSONObject().put("id", s.id).put("name", s.name).put("url", shown)
                     .put("type", s.type.name).put("channels", channelDao.countForSourceOnce(s.id)),
             )
         }
