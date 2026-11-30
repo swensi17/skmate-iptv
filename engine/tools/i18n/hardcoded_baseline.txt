@@ -306,6 +306,7 @@
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	${tv.own.owntv.core.brand.BrandName.NAME} ${CoreBuildInfo.versionName} (${CoreBuildInfo.versionCode})
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	--- live diagnostics leading up to the crash ---
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=bob
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	reconnect $reconnects, ${(now - droppedAt) / MS_PER_SEC}s after the drop: $why
 1	player-core/src/main/java/tv/own/owntv/player/LiveRouting.kt	vlc
 4	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	.m3u8
 3	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	.ts

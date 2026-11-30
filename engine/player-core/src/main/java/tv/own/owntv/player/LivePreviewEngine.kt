@@ -30,8 +30,9 @@ import tv.own.owntv.core.settings.LiveBuffer
  *  2. **Stuck picture → software decoding**: when frames stop arriving while the stream does, the channel
  *     reopens once with the software decoder (some TV decoders refuse field-coded pictures) and that is
  *     remembered for the channel for the rest of the session.
- *  3. **Lost stream → reconnect**: an error or an end of a live stream reopens it, at most [MAX_RECONNECTS]
- *     times in a row with a growing pause, then the error screen says so.
+ *  3. **Lost stream → reconnect**: an error or an end of a live stream reopens it with a growing pause. A channel
+ *     that never played gets [MAX_RECONNECTS] tries, one that dropped is tried for [DROP_PATIENCE_MS]; then the
+ *     error screen says so.
  *
  * The public surface is the one the app and [LiveTuneController] already used, so nothing above it changed.
  */
@@ -159,6 +160,7 @@ class LivePreviewEngine(
     private var hasPlayed = false
     private var gaveUp = false
     private var reconnects = 0
+    private var droppedAt = 0L
     private var softwareTried = false
     private var lastShown = 0
     private var bufferedOnce = false
@@ -649,7 +651,9 @@ class LivePreviewEngine(
     private fun lost(why: String, fatalAfter: Int = MAX_RECONNECTS) {
         val url = currentUrl ?: return
         if (gaveUp) return
-        if (reconnects >= fatalAfter) {
+        val now = SystemClock.elapsedRealtime()
+        if (reconnects == 0) droppedAt = now
+        if (reconnectSpent(hasPlayed, reconnects, fatalAfter, now - droppedAt)) {
             gaveUp = true
             LiveDiagnosticsLog.event("gave up after $reconnects reconnects ($why)")
             _state.value = State.ERROR; _isPlaying.value = false; _buffering.value = false
@@ -663,11 +667,11 @@ class LivePreviewEngine(
         }
         reconnects++
         if (hasPlayed) noteStall() // a stream that was playing and dropped: the connection, not the channel
-        LiveDiagnosticsLog.event("reconnect $reconnects/$MAX_RECONNECTS after $why")
+        LiveDiagnosticsLog.event("reconnect $reconnects, ${(now - droppedAt) / MS_PER_SEC}s after the drop: $why")
         _state.value = State.LOADING; _buffering.value = true
         if (_stalledSinceMs.value == null) _stalledSinceMs.value = SystemClock.elapsedRealtime()
         main.removeCallbacks(reconnectRun)
-        main.postDelayed(reconnectRun, RECONNECT_BASE_MS * reconnects)
+        main.postDelayed(reconnectRun, RECONNECT_BASE_MS * minOf(reconnects, MAX_RECONNECTS))
         val provider = reconnectUrlProvider ?: return
         Thread {
             val fresh = runCatching { kotlinx.coroutines.runBlocking { provider.freshUrl() } }.getOrNull()
@@ -912,6 +916,16 @@ class LivePreviewEngine(
         private const val FIRST_PICTURE_MS = 6_000L
         private const val AUDIO_ONLY_AFTER_MS = 5_000L
         private const val MAX_RECONNECTS = 6
+
+        /**
+         * How long a channel that was playing is tried again before it is called lost. A provider's channel can
+         * answer 404 for about a minute and come back by itself (measured: 53 to 65 s); six tries gave up at 25 s.
+         */
+        internal const val DROP_PATIENCE_MS = 150_000L
+
+        /** A channel that never played has [fatalAfter] tries; one that dropped has [DROP_PATIENCE_MS] of them. */
+        internal fun reconnectSpent(played: Boolean, tries: Int, fatalAfter: Int, droppedForMs: Long): Boolean =
+            if (played && fatalAfter == MAX_RECONNECTS) droppedForMs >= DROP_PATIENCE_MS else tries >= fatalAfter
         private const val RECONNECT_BASE_MS = 1_000L
         /** Channels that needed the software decoder this session: they open on it straight away. */
         private val SOFTWARE_URLS = java.util.Collections.synchronizedSet(HashSet<String>())
