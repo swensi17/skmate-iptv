@@ -1,7 +1,7 @@
 import { Fragment } from "preact";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, isBack, isCompact, Popup, Presence, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, isBack, isCompact, Popup, Presence, useOwnBack, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { detectPlatform } from "../platform";
 import { desktop } from "../state/desktop";
@@ -18,7 +18,10 @@ import { TextEntry } from "./TextEntry";
  * (StageFormPage with LocalFormWindow), in the wizard a page.
  */
 
-type Kind = "m3u" | "xtream" | "stalker";
+export type Kind = "m3u" | "xtream" | "stalker";
+
+/** The large mark of the source page by kind (AddSourceScreen.kt): a playlist, an account, a set-top box portal. */
+export const KIND_MARK: Record<Kind, IconName> = { m3u: "playlist", xtream: "person", stalker: "live_tv" };
 type FieldId = "url" | "server" | "user" | "pass" | "portal" | "mac";
 
 const RIGHT = (e: KeyboardEvent) => e.key === "ArrowRight" || e.keyCode === 39;
@@ -90,6 +93,8 @@ export function AddSourceForm(p: {
   onSubmit: (link: string, name?: string) => string | null;
   /** A playlist from a file of this device (a browser has a file dialog; the TVs' own browsers have none). */
   onFile?: (name: string, text: string) => Promise<string | null>;
+  /** The kind chosen now (the page beside the form shows its mark). */
+  onKind?: (kind: Kind) => void;
 }) {
   const id = (s: string) => `${p.idPrefix}-${s}`;
   const canPickFile = !!p.onFile && detectPlatform() === "browser";
@@ -97,6 +102,7 @@ export function AddSourceForm(p: {
   // A portal wants a MAG box's headers, which only the Windows app can send (desktop/stalker.cjs).
   const kinds: Kind[] = ["m3u", "xtream", ...(desktop() ? ["stalker" as const] : [])];
   const [kind, setKind] = useState<Kind>("m3u");
+  useEffect(() => { p.onKind?.(kind); }, [kind]);
   /** The first step: which kind of source. */
   const [choosing, setChoosing] = useState(true);
   const [name, setName] = useState("");
@@ -230,13 +236,18 @@ export function AddSourceForm(p: {
 }
 
 /**
- * The form as a window in the middle of the screen over a scrim (StageFormPage, windowed: 1000 wide, corners 26, the
- * sheet's fill, 40 / 34 inside), under the path "Add a source › Type it here". Back and a tap beside it close it.
+ * The source form (StageFormPage, 2.7.9). On a TV a page of its own, as TV boxes lay out a setup step: on the left, on
+ * the sheet's fill, a large mark of the source's kind, the path, the title and a line saying what it is for; on the
+ * right the fields, in the middle of their side. On a phone the window it was before, under the path. Back closes it.
  */
 export function SourceWindow(p: {
   closing: boolean;
   parents: string[];
   title: string;
+  /** The page's mark (a TV); the form's kind decides it. */
+  icon?: IconName;
+  /** One or two lines under the title (a TV). */
+  description?: string;
   onClose: () => void;
   children: ComponentChildren;
 }) {
@@ -246,11 +257,19 @@ export function SourceWindow(p: {
     <OverSheet app>
       <div ref={root}>
         <Popup className="src-window" label={p.title} onClose={p.onClose} closing={p.closing} returnFocus>
-          <div class="src-path">
-            {p.parents.map((x) => <Fragment key={x}><span class="src-path-parent">{x}</span><span class="src-path-sep">›</span></Fragment>)}
-            <span class="src-path-title">{p.title}</span>
+          <div class="src-side">
+            <Icon name={p.icon ?? "playlist"} size={120} />
+            {p.parents.length > 0 ? <div class="src-side-path">{p.parents.join(" › ")}</div> : null}
+            <div class={`src-side-title${p.parents.length > 0 ? "" : " first"}`}>{p.title}</div>
+            {p.description ? <div class="src-side-text">{p.description}</div> : null}
           </div>
-          <div class="src-body">{p.children}</div>
+          <div class="src-main">
+            <div class="src-path">
+              {p.parents.map((x) => <Fragment key={x}><span class="src-path-parent">{x}</span><span class="src-path-sep">›</span></Fragment>)}
+              <span class="src-path-title">{p.title}</span>
+            </div>
+            <div class="src-body">{p.children}</div>
+          </div>
         </Popup>
       </div>
     </OverSheet>

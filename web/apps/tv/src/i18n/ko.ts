@@ -1506,6 +1506,7 @@ export const ko: Record<keyof typeof en, string> = {
   sa_setup_error_portal_address: "Check the portal address, e.g. http://server:port/c/",
   sa_setup_start_import: "가져오기 시작",
   sa_setup_add_source: "소스 추가",
+  sa_setup_byo_source_description: "SkMate IPTV는 플레이어입니다. 사용할 Xtream, M3U 또는 Stalker 소스를 직접 추가하세요.",
   sa_settings_add_type_here: "여기서 입력",
   sa_setup_from_phone: "원격",
   sa_settings_line_add_from_phone: "다른 기기의 브라우저에서 양식 작성",

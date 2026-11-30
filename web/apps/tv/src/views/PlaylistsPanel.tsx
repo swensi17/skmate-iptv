@@ -10,7 +10,7 @@ import type { Status } from "../state/usePlaylists";
 import { EditPlaylist } from "./EditPlaylist";
 import { LinkDialog } from "./LinkDialog";
 import { ChoiceList, EditorLayer, SIcon, SNote, SRow, useSheet, useSheetBack, OverSheet } from "./SettingsKit";
-import { AddSourceForm, FormRow, SourceWindow } from "./AddSource";
+import { AddSourceForm, FormRow, KIND_MARK, SourceWindow, type Kind } from "./AddSource";
 
 interface Props {
   store: PlaylistStore;
@@ -44,13 +44,15 @@ function AddSource(p: {
   closing: boolean; busy: boolean; chooser: boolean; onPhone: () => void; onChooser: () => void; onClose: () => void; onDone: () => void;
   onAdd: (link: string, name?: string) => string | null; onAddFile: (name: string, text: string) => Promise<string | null>;
 }) {
+  const [kind, setKind] = useState<Kind>("m3u");
   return (
     <SourceWindow closing={p.closing} parents={p.chooser ? [t("sa_settings_playlists")] : [t("sa_setup_add_source")]} onClose={p.onClose}
-      title={p.chooser ? t("sa_setup_add_source") : t("sa_settings_add_type_here")}>
+      title={p.chooser ? t("sa_setup_add_source") : t("sa_settings_add_type_here")}
+      icon={p.chooser ? "playlist" : KIND_MARK[kind]} description={t("sa_setup_byo_source_description")}>
       {p.chooser ? (
         <ChooserRows onPhone={p.onPhone} onType={p.onChooser} />
       ) : (
-        <AddSourceForm idPrefix="pl" busy={p.busy}
+        <AddSourceForm idPrefix="pl" busy={p.busy} onKind={setKind}
           onSubmit={(link, name) => { const err = p.onAdd(link, name); if (!err) p.onDone(); return err; }}
           onFile={async (name, text) => { const err = await p.onAddFile(name, text); if (!err) p.onDone(); return err; }} />
       )}

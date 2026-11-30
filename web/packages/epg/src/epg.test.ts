@@ -231,6 +231,20 @@ describe("syncGuides: one guide per channel (2.6.6)", () => {
     expect(data.nowNext("1", now).now?.title).toBe("То");
   });
 
+  it("one programme from two guides with the same channel id is kept once; the later guide adds only new hours", async () => {
+    const added: Array<[string, number]> = [];
+    const sink = { full: false, add: (id: string, p: { start: number }) => { added.push([id, p.start]); }, flush: async () => {} };
+    await syncGuides({
+      sources: [0, 1].map((i) => ({ id: String(i), name: `g${i}`, url: `http://g/${i}` })),
+      // Linked by likeness in the first guide; the second has the same id under the exact name and takes it over.
+      channels: [ch("1", "Первый канал Евразия")], now, sink: sink as never,
+      open: async (url) => new Response(url.endsWith("0")
+        ? guide("x", "Первый канал Евразия Казахстан", prog("x", now - 600_000, now + 600_000, "Сейчас"))
+        : guide("x", "Первый канал Евразия", prog("x", now - 600_000, now + 600_000, "Сейчас") + prog("x", now + 600_000, now + 1_200_000, "Потом"))),
+    });
+    expect(added).toEqual([["x", now - 600_000], ["x", now + 600_000]]);
+  });
+
   it("the guide above with nothing now or ahead gives the channel to the one below, whole", async () => {
     const { data } = await run([
       guide("a", "Канал", prog("a", now - 7_200_000, now - 3_600_000, "Старое")),

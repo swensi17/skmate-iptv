@@ -1504,6 +1504,7 @@ export const ru = {
   sa_setup_error_portal_address: "Проверьте адрес портала, например http://сервер:порт/c/",
   sa_setup_start_import: "Начать импорт",
   sa_setup_add_source: "Добавить источник",
+  sa_setup_byo_source_description: "SkMate IPTV — это плеер: добавьте собственный источник Xtream, M3U или Stalker.",
   sa_settings_add_type_here: "Ввести здесь",
   sa_setup_from_phone: "Удалённо",
   sa_settings_line_add_from_phone: "Заполните форму в браузере на другом устройстве",

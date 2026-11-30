@@ -261,7 +261,20 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 
 /* ---------- Add a source (AddSourceScreen.kt in StageFormPage): the window, the rows, the one button ---------- */
 
-.st-popup.src-window { width: 1000px; max-width: calc(100% - 128px); max-height: 92%; padding: 34px 40px; border-radius: 26px; background: var(--st-sheet-fill); }
+/* The source page (StageFormPage 2.7.9): the whole screen, the left 40% on the sheet's fill with the mark, the path, the
+   title and what it is for; the fields on the right, in the middle of their side (a long form scrolls there). */
+.st-popup.src-window { display: flex; width: 100%; height: 100%; max-width: none; max-height: none; padding: 0; margin: 0; border-radius: 0; background: var(--page); }
+.src-side { flex: 0 0 40%; display: flex; flex-direction: column; justify-content: center; padding: 0 56px 0 96px; background: var(--st-sheet-fill); color: var(--st-text); }
+.src-side > .st-icon, .src-side > svg { flex: none; width: 120px; height: 120px; }
+.src-side-path { margin-top: 36px; font-size: 20px; font-weight: 600; color: var(--st-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.src-side-title { margin-top: 6px; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.15; color: var(--st-text);
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.src-side-title.first { margin-top: 36px; }
+.src-side-text { margin-top: 14px; font-size: 20px; font-weight: 500; line-height: 1.4; color: var(--st-muted);
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+.src-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; padding: 60px 72px; overflow-y: auto; }
+.src-main > .src-path { display: none; }
+.src-main .src-body { margin-top: 0; padding-bottom: 24px; }
 .src-path { display: flex; align-items: baseline; justify-content: center; font-size: 30px; font-weight: 800; letter-spacing: -0.02em; color: var(--st-text); white-space: nowrap; }
 .src-path-parent, .src-path-sep { font-weight: 700; color: var(--st-dim); margin-right: 14px; }
 .src-path-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; }

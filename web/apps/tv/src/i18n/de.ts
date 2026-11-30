@@ -1506,6 +1506,7 @@ export const de: Record<keyof typeof en, string> = {
   sa_setup_error_portal_address: "Check the portal address, e.g. http://server:port/c/",
   sa_setup_start_import: "Importieren starten",
   sa_setup_add_source: "Quelle hinzufügen",
+  sa_setup_byo_source_description: "SkMate IPTV ist ein Player — füge deine eigene Xtream-, M3U- oder Stalker-Quelle hinzu.",
   sa_settings_add_type_here: "Hier eingeben",
   sa_setup_from_phone: "Extern",
   sa_settings_line_add_from_phone: "Formular im Browser eines anderen Geräts ausfüllen",

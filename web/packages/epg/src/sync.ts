@@ -102,6 +102,12 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
     return out;
   };
 
+  /**
+   * The hours each guide channel got from the guides read before: one programme from several guides (the same channel
+   * id and start, guides share ids) is kept once, from the first; a later guide only adds what lies outside them.
+   * Two numbers a channel, not a list of every programme.
+   */
+  const covered = new Map<string, [number, number]>();
   for (const source of o.sources) {
     if ((unlinked.size === 0 && loose.size === 0 && dry().length === 0) || o.isCancelled?.()) break;
     const outcome: SourceOutcome = { source, ok: false, guideChannels: 0, linked: 0, programmes: 0 };
@@ -116,8 +122,14 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
       const pending: Array<[string, Programme]> = [];
       let wanted: Set<string> | null = null;
 
+      const spans = new Map<string, [number, number]>();
       const accept = (id: string, p: Programme) => {
         if (!wanted?.has(id) || p.stop <= from || p.start >= until) return;
+        const before = covered.get(id);
+        if (before && p.start >= before[0] && p.start < before[1]) return;
+        const span = spans.get(id);
+        if (!span) spans.set(id, [p.start, p.stop]);
+        else { if (p.start < span[0]) span[0] = p.start; if (p.stop > span[1]) span[1] = p.stop; }
         if (o.pastFor && p.stop <= shortFrom && p.stop <= o.now - (pastOf.get(id) ?? 0)) return;
         if (p.stop > o.now) live.add(id);
         if (sink) { sink.add(id, p); outcome.programmes++; return; }
@@ -237,6 +249,10 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
         outcome.programmes += list.length;
       }
       outcome.ok = true;
+      spans.forEach((span, id) => {
+        const before = covered.get(id);
+        covered.set(id, before ? [Math.min(before[0], span[0]), Math.max(before[1], span[1])] : span);
+      });
     } catch (e) {
       outcome.error = e instanceof Error ? e.message : String(e);
     }

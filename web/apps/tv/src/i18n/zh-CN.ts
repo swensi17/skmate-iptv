@@ -1506,6 +1506,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_setup_error_portal_address: "Check the portal address, e.g. http://server:port/c/",
   sa_setup_start_import: "开始导入",
   sa_setup_add_source: "添加源",
+  sa_setup_byo_source_description: "SkMate IPTV 是一款播放器——请自行添加 Xtream、M3U 或 Stalker 源。",
   sa_settings_add_type_here: "在此输入",
   sa_setup_from_phone: "远程",
   sa_settings_line_add_from_phone: "在另一台设备的浏览器中填写表单",

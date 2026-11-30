@@ -1506,6 +1506,7 @@ export const ml: Record<keyof typeof en, string> = {
   sa_setup_error_portal_address: "Check the portal address, e.g. http://server:port/c/",
   sa_setup_start_import: "ഇമ്പോർട്ട് ആരംഭിക്കുക",
   sa_setup_add_source: "ഒരു ഉറവിടം ചേർക്കുക",
+  sa_setup_byo_source_description: "SkMate IPTV ഒരു പ്ലെയറാണ് — നിങ്ങളുടെ സ്വന്തം Xtream, M3U, അല്ലെങ്കിൽ Stalker ഉറവിടം നൽകുക.",
   sa_settings_add_type_here: "ഇവിടെ ടൈപ്പ് ചെയ്യുക",
   sa_setup_from_phone: "വിദൂരമായി",
   sa_settings_line_add_from_phone: "മറ്റൊരു ഉപകരണത്തിലെ ബ്രൗസറിൽ ഫോം പൂരിപ്പിക്കുക",

@@ -1506,6 +1506,7 @@ export const cs: Record<keyof typeof en, string> = {
   sa_setup_error_portal_address: "Check the portal address, e.g. http://server:port/c/",
   sa_setup_start_import: "Spustit import",
   sa_setup_add_source: "Přidat zdroj",
+  sa_setup_byo_source_description: "SkMate IPTV je přehrávač — přidejte vlastní zdroj Xtream, M3U nebo Stalker.",
   sa_settings_add_type_here: "Zadat zde",
   sa_setup_from_phone: "Vzdáleně",
   sa_settings_line_add_from_phone: "Vyplňte formulář v prohlížeči na jiném zařízení",

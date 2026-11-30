@@ -310,7 +310,11 @@ html.sw-open .loading { display: none; }
 :root[data-layout="compact"] .src-go, :root[data-layout="compact"] .src-go:focus { background: var(--st-blue); color: #ffffff; }
 :root[data-layout="compact"] .src-go.off, :root[data-layout="compact"] .src-go.off:focus { background: rgba(var(--st-ink-rgb), 0.08); color: var(--st-dim); }
 /* Settings' window: a card at most 560 wide, the whole window on a phone. */
-:root[data-layout="compact"] .st-popup.src-window { width: 100%; max-width: 560px; max-height: 100%; padding: 16px 12px 0; border-radius: var(--r-card); }
+:root[data-layout="compact"] .st-popup.src-window { display: block; width: 100%; height: auto; max-width: 560px; max-height: 100%; padding: 16px 12px 0; border-radius: var(--r-card); background: var(--st-sheet-fill); }
+/* A phone keeps the window: no side, the path over the fields. */
+:root[data-layout="compact"] .src-side { display: none; }
+:root[data-layout="compact"] .src-main { display: block; padding: 0; overflow: visible; }
+:root[data-layout="compact"] .src-main > .src-path { display: flex; }
 :root[data-layout="compact"] .src-window .src-foot { background: var(--st-sheet-fill); }
 :root[data-layout="compact"] .src-path { font-size: 20px; flex-wrap: wrap; white-space: normal; }
 :root[data-layout="compact"] .src-path-parent, :root[data-layout="compact"] .src-path-sep { margin-right: 8px; }

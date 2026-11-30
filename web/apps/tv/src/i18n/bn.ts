@@ -1506,6 +1506,7 @@ export const bn: Record<keyof typeof en, string> = {
   sa_setup_error_portal_address: "Check the portal address, e.g. http://server:port/c/",
   sa_setup_start_import: "ইমপোর্ট শুরু করুন",
   sa_setup_add_source: "একটি উৎস যোগ করুন",
+  sa_setup_byo_source_description: "SkMate IPTV একটি প্লেয়ার — আপনার নিজস্ব Xtream, M3U বা Stalker উৎস যোগ করুন।",
   sa_settings_add_type_here: "এখানে লিখুন",
   sa_setup_from_phone: "দূরবর্তী",
   sa_settings_line_add_from_phone: "অন্য ডিভাইসের ব্রাউজারে ফর্ম পূরণ করুন",

@@ -1506,6 +1506,7 @@ export const nl: Record<keyof typeof en, string> = {
   sa_setup_error_portal_address: "Check the portal address, e.g. http://server:port/c/",
   sa_setup_start_import: "Importeren starten",
   sa_setup_add_source: "Een bron toevoegen",
+  sa_setup_byo_source_description: "SkMate IPTV is een speler — voeg je eigen Xtream-, M3U- of Stalker-bron toe.",
   sa_settings_add_type_here: "Hier invoeren",
   sa_setup_from_phone: "Op afstand",
   sa_settings_line_add_from_phone: "Vul het formulier in een browser op een ander apparaat in",

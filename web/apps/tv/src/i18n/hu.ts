@@ -1506,6 +1506,7 @@ export const hu: Record<keyof typeof en, string> = {
   sa_setup_error_portal_address: "Check the portal address, e.g. http://server:port/c/",
   sa_setup_start_import: "Importálás indítása",
   sa_setup_add_source: "Forrás hozzáadása",
+  sa_setup_byo_source_description: "Az SkMate IPTV egy lejátszó — hozd a saját Xtream-, M3U- vagy Stalker-forrásodat.",
   sa_settings_add_type_here: "Beírás itt",
   sa_setup_from_phone: "Távoli",
   sa_settings_line_add_from_phone: "Töltsd ki az űrlapot egy másik eszköz böngészőjében",

@@ -1506,6 +1506,7 @@ export const eu: Record<keyof typeof en, string> = {
   sa_setup_error_portal_address: "Check the portal address, e.g. http://server:port/c/",
   sa_setup_start_import: "Hasi inportazioa",
   sa_setup_add_source: "Gehitu iturburu bat",
+  sa_setup_byo_source_description: "SkMate IPTV erreproduzigailua da — ekarri zure Xtream, M3U edo Stalker iturburua.",
   sa_settings_add_type_here: "Idatzi hemen",
   sa_setup_from_phone: "Urrutikoa",
   sa_settings_line_add_from_phone: "Bete formularioa beste gailu bateko nabigatzailean",
