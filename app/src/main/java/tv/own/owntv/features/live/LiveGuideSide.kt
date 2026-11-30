@@ -28,6 +28,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.produceState
@@ -115,6 +116,19 @@ internal fun LiveGuideSide(
         value = sideItems(guide, aired, now)
     }
     val c = tv.own.owntv.features.shell.components.tvBoxPanelColors()
+    // Reminders for what has not started yet: OK on a coming programme sets one or takes it away.
+    val reminderManager = org.koin.compose.koinInject<tv.own.owntv.core.reminder.ReminderManager>()
+    val settings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    val profile by settings.activeProfileId.collectAsState(-1L)
+    val leadDefault = tv.own.owntv.core.reminder.ReminderSchedule.DEFAULT_LEAD_MINUTES
+    val leadMinutes by settings.reminderLeadMinutes.collectAsState(leadDefault)
+    val reminders by remember(profile) {
+        if (profile < 0) kotlinx.coroutines.flow.flowOf(emptyList()) else reminderManager.observe(profile)
+    }.collectAsState(emptyList())
+    val reminded = remember(reminders, channel.id) {
+        reminders.filter { it.channelId == channel.id }.associate { it.startMs to it.id }
+    }
+    val reminderSet = stringResource(R.string.content_reminder_set)
     val list = rememberLazyListState()
     val lineFocus = remember { FocusRequester() }
     val dayFocus = remember { FocusRequester() }
@@ -256,6 +270,7 @@ internal fun LiveGuideSide(
                             expand = !stay,
                             onShowPoster = onShowPoster,
                             onMenu = onMenu,
+                            reminded = item.line.startMs in reminded,
                             onFocused = { focusedLine = item.line; wantLine = i },
                             onRight = if (days.size > 1) {
                                 { wantDay = dayOf(item.line.startMs); focusDayAsk++; Unit }
@@ -267,6 +282,19 @@ internal fun LiveGuideSide(
                                 when {
                                     aired != null -> onPlayArchive(aired)
                                     now in l.startMs until l.stopMs -> onWatch()
+                                    l.startMs > now -> scope.launch {
+                                        val set = reminded[l.startMs]
+                                        if (set != null) {
+                                            reminderManager.dismiss(set)
+                                        } else if (profile >= 0 && reminderManager.add(
+                                                profile, channel.id, channel.name, channel.epgChannelId,
+                                                l.title, l.startMs, l.stopMs, leadMinutes,
+                                            )
+                                        ) {
+                                            val notices = tv.own.owntv.ui.components.TvNotices
+                                            notices.show(reminderSet, l.title, REMINDER_NOTICE_MS)
+                                        }
+                                    }
                                 }
                             },
                             modifier = if (i == target) Modifier.focusRequester(lineFocus) else Modifier,
@@ -477,6 +505,7 @@ private fun sideLine(
     /** A card beside the guide shows the focused programme: the line itself stays one row. */
     expand: Boolean = true,
     onMenu: (() -> Unit)? = null,
+    reminded: Boolean = false,
 ) {
     val c = tv.own.owntv.features.shell.components.tvBoxPanelColors()
     val interaction = remember { MutableInteractionSource() }
@@ -541,6 +570,7 @@ private fun sideLine(
                 modifier = Modifier.weight(1f).focusMarquee(focused),
             )
             if (line.archive != null) OwnTVIcon(OwnTVIcon.REWIND, ink, Modifier.size(20.mpx))
+            if (reminded) OwnTVIcon(OwnTVIcon.BELL, ink, Modifier.size(20.mpx))
             if (onAir) {
                 tv.own.owntv.ui.stage.StageLiveTag(stringResource(R.string.player_live), LIVE_TEXT)
             }
@@ -598,6 +628,7 @@ private fun dayName(day: Long, now: Long, formatDay: (Long) -> String): String {
     }
 }
 
+private const val REMINDER_NOTICE_MS = 2_500L
 private const val DAY_MS = 86_400_000L
 private const val HALF_DAY_MS = DAY_MS / 2
 private const val AIRED_MAX = 3000

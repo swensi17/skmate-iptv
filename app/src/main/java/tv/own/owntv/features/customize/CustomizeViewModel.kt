@@ -368,7 +368,16 @@ class CustomizeViewModel(
 
     fun unhideChannel(key: String) {
         viewModelScope.launch {
-            customize.setItemHidden(ctx.value.profileId, _section.value, key, "", false)
+            val profile = ctx.value.profileId
+            val section = _section.value
+            val hidden = customize.observe(profile, section).first().hiddenItems
+            // A channel hidden in every group at once comes back in every group at once.
+            val label = hidden[key].orEmpty()
+            val together = hidden.filter { (k, name) ->
+                val sameSource = k.substringBefore(':') == key.substringBefore(':')
+                section == MediaType.LIVE && label.isNotEmpty() && name == label && sameSource
+            }
+            customize.setItemsHidden(profile, section, together + (key to label), false)
         }
     }
 

@@ -1144,6 +1144,13 @@ fun LiveScreen(
             }
 
             // The guide of the focused channel as a third column, over the preview; the list stays beside it.
+            // With the remote in the programme the channels' logos step out: the programme takes their place.
+            val guideCover by androidx.compose.animation.core.animateFloatAsState(
+                if (threeColumns && inGuide) 1f else 0f,
+                androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.slideMs(GUIDE_SLIDE_MS)),
+                label = "guideCover",
+            )
+            val covered = (listWidth + gapStage) * guideCover
             LiveGuideSideHost(
                 channel = guideChannel,
                 scheduleFor = vm::scheduleFor,
@@ -1182,9 +1189,9 @@ fun LiveScreen(
                 onShowPoster = { guidePoster = it },
                 modifier = if (threeColumns) {
                     Modifier
-                        .padding(start = listX + listWidth + gapStage, top = 112.mpx, bottom = 24.mpx)
+                        .padding(start = listX + listWidth + gapStage - covered, top = 112.mpx, bottom = 24.mpx)
                         .fillMaxHeight()
-                        .width(guideW + listSqueeze)
+                        .width(guideW + listSqueeze + covered)
                 } else {
                     // In the channels' place, the picture beside it stays as it is.
                     Modifier

@@ -439,6 +439,9 @@ class LivePreviewEngine(
     private fun onFirstPicture() {
         if (!hasPlayed) LiveDiagnosticsLog.event("first frame after ${SystemClock.elapsedRealtime() - openedAt}ms")
         hasPlayed = true
+        // A picture means playing: a "playing" event that came before this open was counted was lost, and the
+        // player then took the channel for paused and never put its information away.
+        _isPlaying.value = true
         reconnects = 0
         _state.value = State.PLAYING; _buffering.value = false; _stalledSinceMs.value = null
         _audioOnlyMedia.value = false

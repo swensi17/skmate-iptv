@@ -906,7 +906,13 @@ class LiveViewModel(
         zapList.remove(channel.id)
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
-            customize.setItemHidden(pid, MediaType.LIVE, CustomizeKeys.channel(channel), channel.name, true)
+            // A playlist that lists one channel in several groups stores it once per group: hide them all at once.
+            val name = channelDao.getById(channel.id)?.name ?: channel.name
+            val found = channelDao.byRemoteIdsOrNames(listOf(channel.sourceId), listOf(name))
+            val copies = found.filter { it.name == name }
+            copies.forEach { zapList.remove(it.id) }
+            val keys = (copies + channel).associate { CustomizeKeys.channel(it) to channel.name }
+            customize.setItemsHidden(pid, MediaType.LIVE, keys, true)
         }
     }
 

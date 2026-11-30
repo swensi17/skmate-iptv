@@ -491,6 +491,14 @@ fun TvBoxChannelPanel(
             }
         }
         // The focused channel's guide over the list, as on the channels screen; the picture stays in its window.
+        // As on the channels screen: with the remote in the programme the logos step out and it takes their place.
+        val cover by androidx.compose.animation.core.animateFloatAsState(
+            if (threeColumns && inSide) 1f else 0f,
+            androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.slideMs(tv.own.owntv.features.live.GUIDE_SLIDE_MS)),
+            label = "panelGuideCover",
+        )
+        val sideStart = (inset + TvBoxDock.Left - SIDE_GAP.mpx - squeeze).coerceAtLeast(0.mpx)
+        val covered = (sideStart - inset).coerceAtLeast(0.mpx) * cover
         tv.own.owntv.features.live.LiveGuideSideHost(
             channel = sideFor,
             scheduleFor = scheduleFor,
@@ -525,8 +533,8 @@ fun TvBoxChannelPanel(
             onShowPoster = { bigPoster = it },
             // Between the list and the picture, never over the list.
             modifier = if (threeColumns) {
-                Modifier.padding(start = (inset + TvBoxDock.Left - SIDE_GAP.mpx - squeeze).coerceAtLeast(0.mpx)).fillMaxHeight()
-                    .width((guideShift - SIDE_GAP.mpx + squeeze).coerceAtLeast(0.mpx))
+                Modifier.padding(start = sideStart - covered).fillMaxHeight()
+                    .width((guideShift - SIDE_GAP.mpx + squeeze).coerceAtLeast(0.mpx) + covered)
             } else {
                 // In the channels' place; the picture beside keeps its size.
                 Modifier.padding(start = inset.coerceAtLeast(0.mpx)).fillMaxHeight()
