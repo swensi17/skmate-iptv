@@ -450,8 +450,11 @@ export class GuideCache {
     const key = `${slotOf(raw)}|${groupOf(epgId)}`;
     let table = this.tables.get(key);
     if (!table) {
-      table = this.readTable(key);
-      this.tables.set(key, table);
+      const read = this.readTable(key);
+      table = read;
+      this.tables.set(key, read);
+      // A read that failed (IndexedDB busy a moment) is not kept: the next look reads again.
+      read.catch(() => { if (this.tables.get(key) === read) this.tables.delete(key); });
       if (this.tables.size > DESC_TABLES) this.tables.delete(this.tables.keys().next().value as string);
     }
     return table.then((t) => t.get(epgId)?.get(raw));

@@ -90,6 +90,14 @@ const inner = (xml: string, tag: string): string | null => {
 };
 
 /**
+ * A copy of [s] that stands on its own. A piece cut out of a string (slice, a regex group, trim) is, in the engines of
+ * TVs, a view into the whole string it came from: a title kept from the guide kept the whole piece of the guide it was
+ * read from (tens of kilobytes per title, the whole download in the end). Joined to a character and cut off again, it
+ * is written out anew and the piece is free.
+ */
+const own = (s: string): string => (" " + s).slice(1);
+
+/**
  * Reads XMLTV as it arrives, chunk by chunk, so a guide of tens of megabytes never sits in memory whole:
  * each complete `<channel>` or `<programme>` is handed on and forgotten. It is not an XML parser, it
  * knows exactly these two elements, which is all a guide is made of.
@@ -133,9 +141,9 @@ export class XmltvScanner {
     const names: string[] = [];
     const re = /<display-name(?:\s[^>]*)?>([\s\S]*?)<\/display-name>/g;
     let m: RegExpExecArray | null;
-    while ((m = re.exec(el)) !== null) names.push(decodeEntities(m[1] as string));
+    while ((m = re.exec(el)) !== null) names.push(own(decodeEntities(m[1] as string)));
     const icon = /<icon\s[^>]*src="([^"]+)"/.exec(el);
-    this.handlers.onChannel({ id, names, ...(icon ? { icon: decodeEntities(icon[1] as string) } : {}) });
+    this.handlers.onChannel({ id: own(id), names, ...(icon ? { icon: own(decodeEntities(icon[1] as string)) } : {}) });
   }
 
   private programme(el: string): void {
@@ -153,7 +161,8 @@ export class XmltvScanner {
     if (!title) return;
     const rawDesc = inner(el, "desc");
     const desc = rawDesc ? noPictographs(rawDesc) || undefined : undefined;
-    this.handlers.onProgramme(channel, { start, stop, title, desc });
+    // Kept strings stand on their own (see [own]); the channel id is kept as a key of the writer.
+    this.handlers.onProgramme(own(channel), { start, stop, title: own(title), desc: desc === undefined ? undefined : own(desc) });
   }
 }
 

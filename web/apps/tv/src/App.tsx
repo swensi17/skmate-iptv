@@ -187,7 +187,7 @@ export function App() {
   useEffect(() => { if (pl.renewed > 0) void guide.sync(); }, [pl.renewed]);
   applyLanguage(settings.language); // before anything is drawn: the whole screen speaks one language
   // Another language chosen: its table is fetched, then the screen is drawn again in it.
-  const [, setLangReady] = useState(0);
+  const [langReady, setLangReady] = useState(0);
   // Settings › vibration (and a profile or a reset that changes it) reaches the phone's buzz at once.
   useEffect(() => { setHaptics(settings.haptics !== false); }, [settings.haptics]);
   useEffect(() => { void loadLanguage(settings.language).then(() => setLangReady((n) => n + 1)); }, [settings.language]);
@@ -208,7 +208,8 @@ export function App() {
   }, []);
   useEffect(() => { saveFavorites(favorites); }, [favorites]);
   // Favourites saved by the tvg-id alone move to the channel they stood for (2.6.2), once the playlist is in.
-  useEffect(() => { const next = migrateFavorites(favorites, pl.channels); if (next) setFavorites(next); }, [pl.channels]);
+  // Once the whole list is in (not again for each part of it shown while a stored copy is read).
+  useEffect(() => { if (!pl.loaded) return; const next = migrateFavorites(favorites, pl.channels); if (next) setFavorites(next); }, [pl.channels, pl.loaded]);
   // ◀ with nothing further left on the screen opens the side menu, however the screen was entered (OwnTVShell.kt: the
   // content box's onKeyEvent calls focusRail when moveFocus(Left) fails). Seen after every other handler had its turn:
   // one that took the key stops it, and the D-pad that found a place moved the focus.
@@ -405,7 +406,9 @@ export function App() {
     edits, hidden: edited.hidden, all: allChannels,
     edit: (c, patch) => setEdits((cur) => { const next = patchEdit(cur, editKey(c), patch); saveEdits(next); return next; }),
   }), [edits, edited.hidden, allChannels]);
-  const guideValue = useMemo(() => ({ data: editGuide(guide.data, allChannels, edits), now: guide.now }), [guide.data, guide.now, allChannels, edits]);
+  // The edited guide is made when the guide or the channels change, not with the minute: each minute only the time moves.
+  const editedGuide = useMemo(() => editGuide(guide.data, allChannels, edits), [guide.data, allChannels, edits]);
+  const guideValue = useMemo(() => ({ data: editedGuide, now: guide.now }), [editedGuide, guide.now]);
   const vod = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, pl.channels, hideAdult) : null), [pl.active?.url, pl.channels, hideAdult]);
   const playlistId = pl.active?.id ?? "";
   const [progressTick, setProgressTick] = useState(0);
@@ -501,8 +504,10 @@ export function App() {
     const id = setTimeout(() => setHistory((h) => { const next = pushRecent(h, channelKey(watching)); saveHistory(next); return next; }), 2500);
     return () => clearTimeout(id);
   }, [watching?.id]);
-  const ui = useMemo(() => ({ rowH: settings.rowSize, logos: settings.showLogos, numbers: settings.showNumbers, program: settings.showProgram }),
-    [settings.rowSize, settings.showLogos, settings.showNumbers, settings.showProgram]);
+  // [lang] changes with the language (and once its table is in): rows that draw again only when their data changes
+  // (memoRow) read this context, so they are drawn in the new language at once.
+  const ui = useMemo(() => ({ rowH: settings.rowSize, logos: settings.showLogos, numbers: settings.showNumbers, program: settings.showProgram, lang: `${settings.language}.${langReady}` }),
+    [settings.rowSize, settings.showLogos, settings.showNumbers, settings.showProgram, settings.language, langReady]);
   const finishWizard = (r: WizardResult) => {
     setSettings((cur) => ({ ...cur, ...r.settings }));
     if (!book) {

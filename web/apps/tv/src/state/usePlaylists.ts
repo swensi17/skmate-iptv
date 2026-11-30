@@ -59,6 +59,9 @@ export function usePlaylists(every = -1) {
   const [loaded, setLoaded] = useState(() => { const a = store.list.find((x) => x.id === store.activeId); return !(a && cacheGet(a.id)); });
   /** The text the channels on screen were read from: the same text again is not read again. */
   const shownText = useRef<string | null>(null);
+  /** The text being read now, and a count of readings: see [show]. */
+  const reading = useRef<{ text: string; live: () => boolean; done: Promise<boolean>; progressive: boolean } | null>(null);
+  const readings = useRef(0);
 
   const together = store.activeId === ALL_PLAYLISTS && store.list.length > 1;
   const active: PlaylistEntry | null = together
@@ -74,18 +77,32 @@ export function usePlaylists(every = -1) {
    * With [progressive] the first channels appear while the rest is read (a stored copy shown at start); otherwise the
    * list on screen stays until the new one is ready. Resolves false when [live] turned false (another playlist chosen).
    */
-  const show = async (text: string, live: () => boolean, progressive: boolean): Promise<boolean> => {
-    if (shownText.current === text) { setLoaded(true); return live(); }
-    if (progressive) setLoaded(false);
-    const all = await parseM3UChunked(text, {
-      cancelled: () => !live(),
-      ...(progressive ? { onPartial: (part: Channel[]) => { if (live()) setChannels(part); } } : {}),
-    });
-    if (!all || !live()) return false;
-    shownText.current = text;
-    setChannels(all);
-    setLoaded(true);
-    return true;
+  const show = (text: string, live: () => boolean, progressive: boolean): Promise<boolean> => {
+    if (shownText.current === text) { setLoaded(true); return Promise.resolve(live()); }
+    // The network copy often is the stored copy still being read: it is not read a second time.
+    const now = reading.current;
+    if (now && now.text === text && now.live === live) return now.done;
+    // It replaces a stored copy still coming onto the screen part by part: it comes the same way, not all at the end.
+    if (now && now.live === live && now.progressive) progressive = true;
+    // Only the newest reading may put channels on screen: an older one (the stored copy, slower than the network on
+    // an old TV) would otherwise end after it and put the stale list back.
+    const mine = ++readings.current;
+    const current = () => live() && readings.current === mine;
+    const done = (async () => {
+      if (progressive) setLoaded(false);
+      const all = await parseM3UChunked(text, {
+        cancelled: () => !current(),
+        ...(progressive ? { onPartial: (part: Channel[]) => { if (current()) setChannels(part); } } : {}),
+      });
+      if (!all || !current()) return false;
+      shownText.current = text;
+      setChannels(all);
+      setLoaded(true);
+      return true;
+    })();
+    reading.current = { text, live, done, progressive };
+    void done.then(() => { if (reading.current?.done === done) reading.current = null; });
+    return done;
   };
 
   // Load the active playlist: the cached copy shows at once, the network copy replaces it.
@@ -158,7 +175,7 @@ export function usePlaylists(every = -1) {
         // "Update now" brings the guide too. A list that only differs a little at a start (tokens in Xtream links) does
         // not: the guide links again by itself when its channels really changed (useGuide, at most every few hours).
         if (force) setRenewed((n) => n + 1);
-        cachePut(active.id, text);
+        cachePut(active.id, text, text === cached);
         // An Xtream login brings its own guide for the same account, even when the list does not name it.
         const own = xtreamGuide(active.url);
         const named = guidesInHeader(text);

@@ -10,4 +10,18 @@ describe("UTF-8 for old TVs", () => {
     expect(out).toBe("Привет, мир 📺!");
     expect(new Utf8Decoder().decode(bytes)).toBe(new TextDecoder().decode(bytes));
   });
+  it("reads like the engine's decoder, cut anywhere, and marks broken bytes", () => {
+    const text = "Канал №1 HD · ★ 📺 ok\n".repeat(900) + "日本語 العربية";
+    const bytes = new TextEncoder().encode(text);
+    for (const cut of [1, 7, 8191, 8192, 8193, 16000, bytes.length - 2]) {
+      const d = new Utf8Decoder();
+      expect(d.decode(bytes.subarray(0, cut), { stream: true }) + d.decode(bytes.subarray(cut))).toBe(text);
+    }
+    const d = new Utf8Decoder();
+    let out = "";
+    for (let i = 0; i < bytes.length; i += 333) out += d.decode(bytes.subarray(i, i + 333), { stream: true });
+    expect(out + d.decode()).toBe(text);
+    const broken = new Uint8Array([0x41, 0xff, 0x42, 0xd0]);
+    expect(new Utf8Decoder().decode(broken)).toBe("A\ufffdB\ufffd");
+  });
 });

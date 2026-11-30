@@ -1,4 +1,4 @@
-import { createPortal } from "preact/compat";
+import { createPortal } from "@skmate/ui";
 import { useState } from "preact/hooks";
 import { t } from "../i18n";
 import { buildBackup, parseBackup, restoreBackup, type Backup } from "../state/backup";

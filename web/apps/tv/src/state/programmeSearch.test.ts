@@ -22,7 +22,7 @@ const data = new GuideData(
 const channels = [ch("1", "Первый HD"), ch("2", "Первый SD"), ch("3", "Матч")];
 
 describe("ProgrammeSearch", () => {
-  const s = new ProgrammeSearch(data, channels, now);
+  const s = new ProgrammeSearch(data, channels);
   it("finds programmes by title and skips what is over", () => {
     expect(s.search("старая", now)).toEqual([]);
     expect(s.search("новости", now).map((h) => h.programme.title)).toEqual(["Новости дня"]);
@@ -45,7 +45,7 @@ describe("ProgrammeSearch", () => {
 describe("ProgrammeSearch with an archive", () => {
   // The same guide, but the channel keeps 3 days of recordings.
   const arch: Channel = { ...ch("1", "Первый HD"), catchupDays: 3, catchupType: "append", catchupSource: "?utc={utc}" };
-  const s = new ProgrammeSearch(data, [arch, ch("3", "Матч")], now);
+  const s = new ProgrammeSearch(data, [arch, ch("3", "Матч")]);
   it("finds a programme that is over when the channel keeps its recording", () => {
     expect(s.search("старая", now).map((h) => h.programme.title)).toEqual(["Старая передача"]);
     expect(s.search("старая", now)[0]?.live).toBe(false);
@@ -57,7 +57,7 @@ describe("ProgrammeSearch with an archive", () => {
         { start: now + H, stop: now + 2 * H, title: "Шоу" },
         { start: now - 60_000, stop: now + H, title: "Шоу" },
       ]]]), now),
-      [arch], now,
+      [arch],
     ).search("шоу", now).map((h) => h.programme.start);
     expect(starts).toEqual([now - 60_000, now + H, now - H]);
   });

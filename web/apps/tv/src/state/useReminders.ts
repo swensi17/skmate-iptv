@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useState } from "preact/hooks";
 import { addReminder, due, removeReminder, type Reminder } from "@skmate/core";
 import { scoped } from "./scope";
 
@@ -19,13 +19,24 @@ function saveAll(list: readonly Reminder[]): void {
   try { localStorage.setItem(scoped(KEY), JSON.stringify(list)); } catch { /* the reminder lives until the app closes */ }
 }
 
+const sameQueue = (a: readonly Reminder[], b: readonly Reminder[]): boolean =>
+  a.length === b.length && a.every((r, i) => r === b[i] || (r.channel === b[i]?.channel && r.start === b[i]?.start));
+
 /** The profile's programme reminders, and the ones whose moment has come (the start-time prompt's queue). */
 export function useReminders() {
   const [list, setList] = useState<Reminder[]>(loadAll);
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const id = setInterval(() => setNow(Date.now()), TICK_MS); return () => clearInterval(id); }, []);
+  // The queue changes only when a moment comes: the clock is looked at every 10 seconds, but the app draws again only
+  // when what is due changed (a new time each tick redrew the whole app every 10 seconds, the player and lists too).
+  // No reminders, no clock.
+  const [dueNow, setDue] = useState<Reminder[]>(() => due(list, Date.now()));
+  useEffect(() => {
+    const check = () => setDue((old) => { const next = due(list, Date.now()); return sameQueue(old, next) ? old : next; });
+    check();
+    if (list.length === 0) return;
+    const id = setInterval(check, TICK_MS);
+    return () => clearInterval(id);
+  }, [list]);
   const update = (next: Reminder[]) => { saveAll(next); setList(next); };
-  const dueNow = useMemo(() => due(list, now), [list, now]);
   return {
     list,
     due: dueNow,

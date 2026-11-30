@@ -1,4 +1,4 @@
-import { createPortal } from "preact/compat";
+import { createPortal } from "@skmate/ui";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, isBack } from "@skmate/ui";
 import { t } from "../i18n";

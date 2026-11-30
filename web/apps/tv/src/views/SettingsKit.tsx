@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { createContext } from "preact";
-import { createPortal } from "preact/compat";
+import { createPortal } from "@skmate/ui";
 import { useContext, useEffect, useRef } from "preact/hooks";
 import { focusFirst, isBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";

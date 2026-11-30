@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { logoGate } from "./logoGate";
+import { supportsPreventScroll } from "./legacy";
 import { createPager, getChNavConfig, pagingDirection } from "./chNav";
 import { flingStep } from "./touch";
 import { centerTop, clampIndex, revealTop, visibleWindow } from "./virtual";
@@ -53,15 +54,25 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   const win = visibleWindow(top, p.height, p.rowHeight, p.items.length);
   const pager = useRef(createPager());
 
+  /** Focuses row [index] if it is drawn; false when it is not (yet). */
+  const focusRow = (index: number): boolean => {
+    const el = box.current?.querySelector<HTMLElement>(`[data-index="${index}"]`);
+    if (!el) return false;
+    const items = el.querySelectorAll<HTMLElement>("[data-focus]");
+    const target = p.columns ? items[Math.min(column.current, items.length - 1)] : items[0];
+    // The list places the row itself (its slide): the browser need not work out a scroll of its own for the focus.
+    // An engine without the option focuses as before.
+    if (target) { if (supportsPreventScroll()) target.focus({ preventScroll: true }); else target.focus(); }
+    return target !== undefined && document.activeElement === target;
+  };
+
   // A page jump asks for a row that may not be drawn yet: scroll first, focus once it exists.
   useEffect(() => {
     if (wanted === null) return;
     const item = p.items[wanted];
     if (item === undefined) { setWanted(null); return; }
-    const el = box.current?.querySelector<HTMLElement>(`[data-index="${wanted}"]`);
-    if (el) {
-      const items = el.querySelectorAll<HTMLElement>("[data-focus]");
-      (p.columns ? items[Math.min(column.current, items.length - 1)] : items[0])?.focus();
+    if (box.current?.querySelector(`[data-index="${wanted}"]`)) {
+      focusRow(wanted);
       setWanted(null); if (heading.current === wanted) heading.current = null;
     }
     else setTop((t) => revealTop(t, wanted, p.rowHeight, p.height, p.items.length, p.room));
@@ -100,6 +111,10 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     heading.current = to;
     logoGate.busy();
     stepped();
+    // The next row is nearly always drawn already (rows of room around the screen): it gets the focus in this very
+    // task and the list draws once, for its scroll. Before, the press drew the list, waited a frame, focused, and drew
+    // it again: two renders and a frame per step, the most of a step's time on an old TV.
+    if (focusRow(to)) { heading.current = null; return; }
     setWanted(to);
   };
   const onKeyUp = (e: KeyboardEvent) => {

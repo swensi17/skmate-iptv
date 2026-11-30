@@ -94,10 +94,11 @@ export function cacheAt(id: string): number {
   try { return Number(localStorage.getItem(scoped(CACHE + id + ".at")) ?? 0) || 0; } catch { return 0; }
 }
 
-export function cachePut(id: string, text: string): void {
+/** [unchanged]: the kept copy is this very text; only the time is written (megabytes are not written again at each start). */
+export function cachePut(id: string, text: string, unchanged = false): void {
   try {
     localStorage.setItem(scoped(CACHE + id + ".at"), String(Date.now()));
-    if (text.length <= MAX_CACHE_CHARS) localStorage.setItem(scoped(CACHE + id), text);
+    if (!unchanged && text.length <= MAX_CACHE_CHARS) localStorage.setItem(scoped(CACHE + id), text);
   } catch { /* storage full: next time the playlist is fetched again */ }
 }
 

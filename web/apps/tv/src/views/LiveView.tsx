@@ -90,15 +90,17 @@ export interface GroupItem { key: string; label: string; count: number }
 
 /** The categories as the screen lists them (also the tags of the phone's Search). Favourites and Recently watched
  *  always; Archive only when some channel keeps one (LiveViewModel.kt railItems). */
-export function categoryList(channels: readonly Channel[], favCount: number, recentCount: number, interests: Settings["interests"], cats: CategoryState): GroupItem[] {
-  const archived = channels.filter((c) => (c.catchupDays ?? 0) > 0).length;
+export function categoryList(channels: readonly Channel[], favCount: number, recentCount: number, interests: Settings["interests"], cats: CategoryState,
+  /** What the caller has worked out already (the channels screen): two passes less over thousands of channels. */
+  known?: { groups: ReadonlyArray<{ name: string; channels: readonly Channel[] }>; archived: number }): GroupItem[] {
+  const archived = known ? known.archived : channels.filter((c) => (c.catchupDays ?? 0) > 0).length;
   return [
     { key: FAV, label: t("homeFavorites"), count: favCount },
     { key: RECENT, label: t("homeRecent"), count: recentCount },
     ...(archived > 0 ? [{ key: ARCHIVE, label: t("homeArchive"), count: archived }] : []),
     { key: ALL, label: t("homeAll"), count: channels.length },
     ...arrangeCategories(
-      groupsOf(channels as Channel[]).map((g) => ({ key: g.name, name: g.name, label: g.name, count: g.channels.length }))
+      (known ? known.groups : groupsOf(channels as Channel[])).map((g) => ({ key: g.name, name: g.name, label: g.name, count: g.channels.length }))
         .map((g, i) => ({ g, i })).sort((a, b) => interestRank(a.g.label, interests) - interestRank(b.g.label, interests) || a.i - b.i).map((x) => x.g),
       cats,
     ),
@@ -305,7 +307,13 @@ export function LiveView(p: Props) {
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
   const archive = useMemo(() => p.channels.filter((c) => (c.catchupDays ?? 0) > 0), [p.channels]);
-  const base = group === FAV ? favs : group === RECENT ? p.recents : group === ARCHIVE ? archive : group === ALL ? p.channels : orderChannels(groups.find((g) => g.name === group)?.channels ?? [], order[group]);
+  // Kept between renders: a new array each time made a new search index, the search ran again, its answer drew the
+  // screen again, and so on without end while a query was typed in a provider group (and that group was sorted again
+  // on every render).
+  const base = useMemo(
+    () => group === FAV ? favs : group === RECENT ? p.recents : group === ARCHIVE ? archive : group === ALL ? p.channels : orderChannels(groups.find((g) => g.name === group)?.channels ?? [], order[group]),
+    [group, favs, p.recents, archive, p.channels, groups, order],
+  );
   // A list with an order of its own: the favourites or a provider group, not a search's answer.
   const movable = (group === FAV || group.charAt(0) !== "~") && settled.trim() === "";
   const startMove = movable && base.length > 1 ? (c: Channel) => setMoving(c) : undefined;
@@ -353,9 +361,17 @@ export function LiveView(p: Props) {
 
   // Favourites and Recently watched always; Archive only when some channel keeps one (LiveViewModel.kt railItems).
   const groupItems = useMemo<GroupItem[]>(
-    () => categoryList(p.channels, favs.length, p.recents.length, p.settings.interests, cats),
-    [p.channels, favs.length, p.recents.length, p.settings.interests, cats],
+    () => categoryList(p.channels, favs.length, p.recents.length, p.settings.interests, cats, { groups, archived: archive.length }),
+    [p.channels, favs.length, p.recents.length, p.settings.interests, cats, groups, archive],
   );
+  // The count beside each category, written once per list and language (a number in the TV's language is slow on old
+  // engines), and each one's place, for the "Groups" heading: worked out once, not on every key press.
+  const lang = typeof document !== "undefined" ? document.documentElement.lang : "";
+  const catMeta = useMemo(() => {
+    const m = new Map<string, { at: number; count: string }>();
+    groupItems.forEach((g, at) => m.set(g.key, { at, count: g.count.toLocaleString(lang || undefined) }));
+    return m;
+  }, [groupItems, lang]);
   const groupLabel = groupItems.find((g) => g.key === group)?.label ?? t("homeAll");
   const firstGroup = groupItems.findIndex((g) => !g.key.startsWith("~"));
   const catSearch = groupItems.length > CATEGORY_SEARCH_MIN || catQuery !== "";
@@ -786,7 +802,8 @@ export function LiveView(p: Props) {
               ) : null}
               {plSections ? plSections.slice(0, plAt + 1).map(plHead) : null}
               {(plSections && plFolded ? [] : catShown).map((g) => {
-                const i = groupItems.indexOf(g);
+                const meta = catMeta.get(g.key);
+                const i = meta ? meta.at : -1;
                 return (
                   <Fragment key={g.key}>
                     {i === firstGroup && catQuery.trim() === "" ? <div class="home-cats-head" key="__groups__">{t("homeGroups")}</div> : null}
@@ -796,7 +813,7 @@ export function LiveView(p: Props) {
                       aria-pressed={g.key === group} onClick={() => { if (holdSpent()) return; pickCategory(g.key); }}>
                       <GroupIcon id={g.key} size={28} />
                       <span class="home-cat-name">{g.label}</span>
-                      <span class="home-cat-count">{g.count.toLocaleString(document.documentElement.lang || undefined)}</span>
+                      <span class="home-cat-count">{meta ? meta.count : g.count}</span>
                     </button>
                   </Fragment>
                 );

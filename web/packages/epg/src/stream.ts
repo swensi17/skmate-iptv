@@ -15,29 +15,12 @@ export async function readGuide(res: Response, onText: (text: string) => void | 
   // Pieces are handed on strictly in order, also when one push unpacks into several.
   const emit = (text: string) => { if (text !== "") pending = pending ? pending.then(() => onText(text)) : onText(text); };
 
-  const body = res.body;
-  if (!body) {
-    // No streaming (an old engine): the whole body at once, still unpacked if it is gzip.
-    const bytes = new Uint8Array(await res.arrayBuffer());
-    const g = new Gunzip((chunk) => emit(decoder.decode(chunk, { stream: true })));
-    if (bytes[0] === 0x1f && bytes[1] === 0x8b) g.push(bytes, true); else emit(decoder.decode(bytes));
-    await pending;
-    return;
-  }
-
-  const reader = body.getReader();
-  let first = true;
-  for (;;) {
-    const { done, value } = await reader.read();
-    if (done) break;
-    if (!value) continue;
+  /** One received piece, unpacked a quarter at a time: a packed piece grows to ten times its size. */
+  const feed = async (value: Uint8Array): Promise<void> => {
     if (first) {
       first = false;
-      if (value[0] === 0x1f && value[1] === 0x8b) {
-        gz = new Gunzip((chunk) => emit(decoder.decode(chunk, { stream: true })));
-      }
+      if (value[0] === 0x1f && value[1] === 0x8b) gz = new Gunzip((chunk) => emit(decoder.decode(chunk, { stream: true })));
     }
-    // A network piece of a packed guide unpacks to ten times its size: it is unpacked a quarter at a time.
     for (let i = 0; i < value.length; i += UNPACK_STEP) {
       const part = value.length <= UNPACK_STEP ? value : value.subarray(i, i + UNPACK_STEP);
       if (gz) gz.push(part, false); else emit(decoder.decode(part, { stream: true }));
@@ -45,8 +28,24 @@ export async function readGuide(res: Response, onText: (text: string) => void | 
       pending = undefined;
       await breathe();
     }
+  };
+  let first = true;
+
+  const body = res.body;
+  if (!body) {
+    // No streaming (an old engine, fetch on XMLHttpRequest): the file arrives whole, but it is still unpacked and
+    // read piece by piece. Unpacked in one go, a 20 MB guide became a string of hundreds of megabytes in one task,
+    // more than a TV with 1 GB has (a webOS 2 TV restarted).
+    await feed(new Uint8Array(await res.arrayBuffer()));
+  } else {
+    const reader = body.getReader();
+    for (;;) {
+      const { done, value } = await reader.read();
+      if (done) break;
+      if (value) await feed(value);
+    }
   }
-  if (gz) gz.push(new Uint8Array(0), true);
+  if (gz) (gz as Gunzip).push(new Uint8Array(0), true);
   emit(decoder.decode());
   await pending;
 }

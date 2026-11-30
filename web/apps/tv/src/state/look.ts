@@ -8,6 +8,8 @@
  * speed. Nothing changes layout boxes (dp in Android): only text and time.
  */
 
+import { OLD_TV } from "../platform/oldTv";
+
 /** Android MotionPrefs.Speed factors. */
 /** The text scale at 100 %. */
 export const TEXT_BASE = 1.08;
@@ -55,6 +57,12 @@ function rulesOf(list: CSSRuleList, out: CSSStyleRule[]): void {
 
 function prepare(rule: CSSStyleRule): void {
   const st = rule.style;
+  if (!OLD_TV) prepareFont(st);
+  prepareTimes(rule, st);
+}
+
+/** Font sizes made scalable. Not in the light build: its engines refuse var(), the rewritten size would be dropped. */
+function prepareFont(st: CSSStyleDeclaration): void {
   const size = st.getPropertyValue("font-size");
   const fixed = size ? scalableSize(size) : null;
   if (fixed) st.setProperty("font-size", fixed, st.getPropertyPriority("font-size"));
@@ -64,6 +72,9 @@ function prepare(rule: CSSStyleRule): void {
     const next = font ? scalableFont(font) : null;
     if (next) st.setProperty("font", next, st.getPropertyPriority("font"));
   }
+}
+
+function prepareTimes(rule: CSSStyleRule, st: CSSStyleDeclaration): void {
   const props: Array<[string, string, string]> = [];
   for (const what of ["transition", "animation"]) {
     if (st.getPropertyValue(`${what}-duration`)) {
@@ -135,14 +146,15 @@ export interface Look {
 
 /** Applies the text sizes, the popup size and the animation speed; cheap when nothing changed. */
 export function applyLook(l: Look, root: HTMLElement = document.documentElement): void {
-  scan();
-  watch();
+  const k = MOTION_FACTOR[l.motionSpeed] ?? 1;
+  // The light build has only the times to change: at the usual speed its stylesheets are not read at all (thousands
+  // of rules read and written at every start of an old TV, for nothing).
+  if (!OLD_TV || k !== 1 || timed.length > 0) { scan(); watch(); }
   const pctOf = (n: number, a: number, b: number) => String(Math.max(a, Math.min(b, n)) / 100);
   // 100 % is a little larger than the design sizes (2.7.1): easier to read from the sofa.
   setVar(root, "--fs", String(Math.round(Number(pctOf(l.fontSize, 60, 140)) * TEXT_BASE * 1000) / 1000));
   setVar(root, "--fs-popup", pctOf(l.popupFontSize, 50, 120));
   setVar(root, "--popup-zoom", pctOf(l.popupSize, 50, 120));
-  const k = MOTION_FACTOR[l.motionSpeed] ?? 1;
   if (k !== factor) {
     factor = k;
     timed.forEach(speed);

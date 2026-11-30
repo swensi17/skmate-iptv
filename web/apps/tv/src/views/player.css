@@ -258,6 +258,8 @@
 /* The 3-2-1 ring: 32, a 2.5 px blue arc over a .2 track, the digit 15/800. */
 .tp-ring { position: relative; width: 32px; height: 32px; }
 .tp-ring svg { position: absolute; left: 0; top: 0; width: 32px; height: 32px; transform: rotate(-90deg); }
+.tp-ring-arc { animation: tp-ring-fill 3000ms linear forwards; }
+@keyframes tp-ring-fill { to { stroke-dashoffset: 0; } }
 .tp-ring b { position: absolute; left: 0; top: 0; width: 32px; line-height: 32px; text-align: center; font-size: 18px; font-weight: 800; color: var(--st-blue); }
 
 /* Under the picture: the focused channel (logo 68×48, number and name 24/700) and its day, rows 50 high. */

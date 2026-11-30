@@ -163,7 +163,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         // lasting ids through the copy of the very list it was linked for, so it shows at once, not after a download.
         // The copy is read in short slices (a whole-list parse was 0.7 s of a frozen screen at the start, while the first channels are scrolled).
         let list: Awaited<ReturnType<typeof parseM3UChunked>> = null;
-        if (read && read.links.some(([k]) => /^d+$/.test(k))) { const text = cacheGet(pid); list = text ? await parseM3UChunked(text, { cancelled: () => gone }) : null; }
+        if (read && read.links.some(([k]) => /^\d+$/.test(k))) { const text = cacheGet(pid); list = text ? await parseM3UChunked(text, { cancelled: () => gone }) : null; }
         if (gone) return;
         const m = read ? relinkLegacy(read, () => list) : null;
         if (m) {
@@ -213,6 +213,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     setArchiveZone(resolveArchiveZone(settings.catchupTz, settings.catchupOffsetMin, own));
   }, [settings.catchupTz, settings.catchupOffsetMin, own]);
 
+  /** Counts the downloads given up for another playlist (see the end of [sync]). */
+  const [freed, setFreed] = useState(0);
   const sync = useCallback(async () => {
     if (running.current || !active || channels.length === 0 || sources.length === 0) return;
     running.current = true;
@@ -236,7 +238,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       writer.descFrom = span.from;
       writer.descUntil = OLD_TV ? span.from : span.until; // the old TVs store no descriptions at all
       const result = await syncGuides({
-        sources, channels, now: at, open: guideOpener(settings.proxy),
+        sources, channels, now: at, open: guideOpener(settings.proxy), isCancelled: () => activeId.current !== pid,
         aheadMs: days * DAY_MS, pastMs: writer.past, sink: writer,
         pastFor: (c) => (OLD_TV ? STORED_PAST_MS : Math.min(7, c.catchupDays ?? 0) * DAY_MS + 3_600_000), shortPastMs: STORED_PAST_MS,
         // Nothing to show yet (a first start): the first source's channels appear while the others still download.
@@ -275,6 +277,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       clearInterval(progress);
       progress = undefined;
       await inflight; // a look still reading must not undo the commit below
+      // Another playlist was chosen meanwhile: what was read of this guide is half of it, never stored as the whole.
+      if (activeId.current !== pid) { await writer.abort(); writer = null; return; }
       setOutcomes(result.outcomes);
       // A refresh that found nothing must not wipe a guide that worked: the old one stays then.
       if (result.data.linked === 0) { await writer.abort(); return; }
@@ -298,6 +302,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       clearInterval(progress);
       running.current = false;
       setStatus({ kind: "idle" });
+      // The playlist chosen while this one ran found the guide busy: it is looked at again now, not in ten minutes.
+      if (activeId.current !== pid) setFreed((n) => n + 1);
     }
   }, [active?.id, channels, sources, settings.proxy, settings.guideDays, settings.epgEvery]);
 
@@ -320,7 +326,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       // little at every start) and never for a guide that did not keep which channels it was linked for.
       || (m !== null && persistent && m.chans !== undefined && m.chans !== channelsPrint(channels) && Date.now() - data.updatedAt > RELINK_GAP);
     if (stale) void sync();
-  }, [restored, active?.id, channels, sources.length, settings.guideDays, settings.epgEvery, hourTick]);
+  }, [restored, active?.id, channels, sources.length, settings.guideDays, settings.epgEvery, hourTick, freed]);
 
   const clear = useCallback(() => {
     if (active) {

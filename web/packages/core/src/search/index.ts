@@ -18,8 +18,17 @@ export class SearchIndex<T> {
   private readonly parts: string[][];
 
   constructor(private readonly items: readonly T[], nameOf: (item: T) => string) {
-    this.names = items.map((i) => normalize(nameOf(i)));
-    this.parts = this.names.map((n) => words(n));
+    // A name met again (a programme title repeats all week) is normalised once, and shares its words.
+    const known = new Map<string, { name: string; parts: string[] }>();
+    this.names = new Array<string>(items.length);
+    this.parts = new Array<string[]>(items.length);
+    items.forEach((item, i) => {
+      const raw = nameOf(item);
+      let k = known.get(raw);
+      if (!k) { const name = normalize(raw); k = { name, parts: words(name) }; known.set(raw, k); }
+      this.names[i] = k.name;
+      this.parts[i] = k.parts;
+    });
   }
 
   /**

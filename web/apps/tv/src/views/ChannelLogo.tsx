@@ -23,16 +23,20 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
   // A picture whose server stayed silent: cancelled (its connection freed), the badge or the TV glyph in its place.
   const [late, setLate] = useState<string | null>(null);
   const picture = useRef<HTMLImageElement>(null);
+  /** The logo this one is loading now (its place among the few loads at a time), until it loads, fails or is given up. */
+  const loading = useRef<string | null>(null);
   useEffect(() => {
     if (!src) return;
-    const cancel = logoGate.request(src, () => setArmed(src), () => {
+    const cancel = logoGate.request(src, () => { loading.current = src; setArmed(src); }, () => {
+      loading.current = null;
       const img = picture.current;
       if (img && !(img.complete && img.naturalWidth)) { img.removeAttribute("src"); setLate(src); }
     });
-    return () => { cancel(); logoGate.done(src, false); };
+    // Gone mid-load: its place is freed. Only its own: another row loading the same logo keeps its place.
+    return () => { cancel(); if (loading.current === src) { loading.current = null; logoGate.done(src, false); } };
   }, [src]);
   const ready = !!src && (armed === src || logoGate.isSeen(src));
-  const finish = (ok: boolean) => logoGate.done(src as string, ok);
+  const finish = (ok: boolean) => { if (loading.current === src) loading.current = null; logoGate.done(src as string, ok); };
   const box = useRef<HTMLSpanElement>(null);
   const failed = !!src && broken === src;
   // A logo that fails swaps the picture for the TV glyph. Chromium (TVs, MSX, a scaled stage) then kept painting the

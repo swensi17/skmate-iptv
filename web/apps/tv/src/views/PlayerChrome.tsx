@@ -148,22 +148,21 @@ export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: 
   );
 }
 
-/** The 3-2-1 ring (CountdownRing.kt): the arc fills over the whole count, by the wall clock. */
+/**
+ * The 3-2-1 ring (CountdownRing.kt): the arc fills over the whole count, by the wall clock. A CSS animation draws it
+ * (player.css .tp-ring-arc): drawn by the page each frame, it redrew the panel 60 times a second over the picture.
+ * The time already gone is a negative delay, so a ring drawn again mid-count goes on from where it was.
+ */
 export function CountdownRing(p: { n: number; totalMs: number; startedAt: number }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => {
-    let id = 0;
-    const step = () => { setNow(Date.now()); id = requestAnimationFrame(step); };
-    id = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(id);
-  }, [p.startedAt]);
-  const f = Math.max(0, Math.min(1, (now - p.startedAt) / p.totalMs));
   const r = 14.75, c = 2 * Math.PI * r;
+  const gone = Math.max(0, Math.min(p.totalMs, Date.now() - p.startedAt));
+  const run = { animationDuration: `${p.totalMs}ms`, animationDelay: `${-gone}ms`, "-webkit-animation-duration": `${p.totalMs}ms`, "-webkit-animation-delay": `${-gone}ms` };
   return (
     <span class="tp-ring" aria-hidden="true">
       <svg viewBox="0 0 32 32">
         <circle cx="16" cy="16" r={r} fill="none" style={{ stroke: "rgba(var(--st-blue-rgb), .2)" }} stroke-width="2.5" />
-        <circle cx="16" cy="16" r={r} fill="none" style={{ stroke: "var(--st-blue)" }} stroke-width="2.5" stroke-linecap="round" stroke-dasharray={`${c * f} ${c}`} />
+        <circle key={p.startedAt} class="tp-ring-arc" cx="16" cy="16" r={r} fill="none" stroke-width="2.5" stroke-linecap="round"
+          style={{ stroke: "var(--st-blue)", strokeDasharray: `${c}`, strokeDashoffset: `${c}`, ...run }} />
       </svg>
       <b>{p.n}</b>
     </span>

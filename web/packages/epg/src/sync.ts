@@ -214,6 +214,8 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
         keep: (id, start, stop) => wanted === null || (wanted.has(id) && stop > from && start < until),
       });
       await readGuide(res, async (text) => {
+        // Another playlist was chosen: the rest of this download is not read (tens of megabytes on a TV).
+        if (o.isCancelled?.()) throw new Error("cancelled");
         // A big piece is fed in slices, so no single parse holds the screen for long.
         for (let i = 0; i < text.length; i += FEED_SLICE) {
           scanner.feed(text.slice(i, i + FEED_SLICE));

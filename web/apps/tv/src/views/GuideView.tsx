@@ -1,10 +1,9 @@
 import { Title } from "./ChannelRow";
 import { isFavorite } from "../state/favorites";
-import { memo } from "preact/compat";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { hasArchive, type Channel } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { Button, focusFirst, focusWithoutScroll, Icon, isBack, isMenuKey, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
+import { Button, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";

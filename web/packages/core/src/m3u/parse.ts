@@ -108,6 +108,8 @@ export interface M3UState {
   channels: Channel[];
   info: string | null;
   group: string;
+  /** The attributes of [info], read once (each entry's line was read twice). */
+  infoAttrs: Record<string, string>;
   headers: Record<string, string>;
   headerCorrection: number | undefined;
   /** Ids handed out so far, for telling copies of the same channel apart (stableId). */
@@ -116,7 +118,7 @@ export interface M3UState {
 
 export function m3uStart(text: string): M3UState {
   const t = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  return { text: t, pos: 0, channels: [], info: null, group: "", headers: {}, headerCorrection: undefined, seen: new Map() };
+  return { text: t, pos: 0, channels: [], info: null, group: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, seen: new Map() };
 }
 
 function m3uLine(st: M3UState, raw: string): void {
@@ -126,7 +128,8 @@ function m3uLine(st: M3UState, raw: string): void {
     st.headerCorrection = correctionMinutes(attrs(line)["catchup-correction"]);
   } else if (line.startsWith("#EXTINF:")) {
     st.info = line.slice(8);
-    st.group = attrs(st.info)["group-title"] ?? "";
+    st.infoAttrs = attrs(st.info);
+    st.group = st.infoAttrs["group-title"] ?? "";
     st.headers = {};
   } else if (line.startsWith("#EXTGRP:")) {
     if (st.group === "") st.group = line.slice(8).trim();
@@ -137,7 +140,7 @@ function m3uLine(st: M3UState, raw: string): void {
   } else if (line.startsWith("#")) {
     return;
   } else if (st.info !== null) {
-    const a = attrs(st.info);
+    const a = st.infoAttrs;
     const name = titleOf(st.info) || a["tvg-name"] || line;
     const channel: Channel = { id: stableId(a["tvg-id"] ?? "", name, st.seen), name, url: line, group: st.group };
     if (a["tvg-logo"]) channel.logo = a["tvg-logo"];

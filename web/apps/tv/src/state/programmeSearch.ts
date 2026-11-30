@@ -12,29 +12,37 @@ interface Entry { channel: Channel; programme: Programme }
  * several playlist channels (HD and SD of one channel) is reported once, under the first of them.
  */
 export class ProgrammeSearch {
-  private readonly index: SearchIndex<Entry>;
-  size = 0;
+  private index: SearchIndex<Entry> | null = null;
 
-  constructor(data: GuideData, channels: readonly Channel[], now: number) {
+  /**
+   * Nothing is worked out here: the index (every programme's title normalised) is made at the first search, and once
+   * for the guide in memory. Made when the screen opened and again each minute, it cost a pause on an old TV even
+   * when nobody searched a programme. What has ended is left out at search time, by the clock of that search.
+   */
+  constructor(private readonly data: GuideData, private readonly channels: readonly Channel[]) {}
+
+  private entries(): SearchIndex<Entry> {
+    if (this.index) return this.index;
     const firstOf = new Map<string, Channel>();
-    for (const c of channels) {
-      const epg = data.links.get(c.id);
+    for (const c of this.channels) {
+      const epg = this.data.links.get(c.id);
       if (epg !== undefined && !firstOf.has(epg)) firstOf.set(epg, c);
     }
     const entries: Entry[] = [];
     firstOf.forEach((channel, epg) => {
-      for (const programme of data.programmes.get(epg) ?? []) {
-        if (programme.stop > now || hasArchive(channel, programme.start, programme.stop, now)) entries.push({ channel, programme });
-      }
+      for (const programme of this.data.programmes.get(epg) ?? []) entries.push({ channel, programme });
     });
-    this.size = entries.length;
-    this.index = new SearchIndex(entries, (e) => e.programme.title);
+    return (this.index = new SearchIndex(entries, (e) => e.programme.title));
   }
 
-  /** Best title matches first; among equals, what is on now, then what comes soonest, then the recordings, latest first. */
+  /**
+   * Programmes that have not ended yet, and the ended ones the channel keeps a recording of. Best title matches first;
+   * among equals, what is on now, then what comes soonest, then the recordings, latest first.
+   */
   search(query: string, now: number, limit = 200): ProgrammeHit[] {
-    return this.index
+    return this.entries()
       .search(query)
+      .filter((r) => r.item.programme.stop > now || hasArchive(r.item.channel, r.item.programme.start, r.item.programme.stop, now))
       .map((r) => ({ channel: r.item.channel, programme: r.item.programme, rank: r.rank, live: r.item.programme.start <= now && now < r.item.programme.stop }))
       .sort((a, b) => a.rank - b.rank || Number(b.live) - Number(a.live) || order(a.programme, now) - order(b.programme, now))
       .slice(0, limit);

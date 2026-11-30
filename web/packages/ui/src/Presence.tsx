@@ -13,6 +13,7 @@ export function Presence(p: { show: boolean; ms?: number; children: (closing: bo
   if (p.show) last.current = p.children;
   useEffect(() => {
     if (p.show) { setMounted(true); return; }
+    if (!mounted) return; // never shown (every row's menu, at rest): nothing to take away, no timer
     const id = setTimeout(() => setMounted(false), p.ms ?? EXIT_MS);
     return () => clearTimeout(id);
   }, [p.show]);

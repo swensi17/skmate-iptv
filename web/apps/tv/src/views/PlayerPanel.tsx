@@ -1,10 +1,10 @@
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { createPortal } from "preact/compat";
+import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
 import { arrangeCategories, loadCategories } from "../state/categories";
 import type { Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, VirtualList, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, isBack, memoRow, VirtualList, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
@@ -215,7 +215,9 @@ export function PlayerPanel(p: {
   useFocusInside(colActive, ".tp-mid, .tp-under", () => setColActive(false));
   const leaveCol = () => { setColActive(false); setTimeout(() => focusFirst(document, `pc-${focused?.id}`), 0); };
   const closeGuide = () => { const c = guideCh; setGuideCh(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
-  const start = Math.max(0, list.findIndex((c) => c.id === p.playing.id));
+  // Each channel's place, once per list: looked up on every step, a walk through thousands of channels was not.
+  const places = useMemo(() => { const m = new Map<string, number>(); list.forEach((c, i) => m.set(c.id, i)); return m; }, [list]);
+  const start = places.get(p.playing.id) ?? 0;
   const listActive = !catsOpen && !menuOpen;
   // Picked here: the channels screen under the player follows to this category, so Back lands there.
   const keepPlace = (c: Channel) => { if (!history) rememberLivePlace(catKey, c.id); };
@@ -425,7 +427,7 @@ export function PlayerPanel(p: {
   };
   const underTop = dock.y + dock.h + 24;
   const underBox = { left: `${dock.x}px`, top: `${underTop}px`, width: `${dock.w}px` };
-  const listIndex = (c: Channel) => list.findIndex((x) => x.id === c.id);
+  const listIndex = (c: Channel) => places.get(c.id) ?? -1;
   return (
     <div class={`tp${p.closing ? " out" : ""}${cols ? " tp-cols" : " tp-home"}${!cols && guideCh ? " tp-home-guide" : ""}${cols && colActive ? " tp-guide-on" : ""}`} role="dialog" aria-label={title}>
       {guideCh ? (
@@ -468,30 +470,15 @@ export function PlayerPanel(p: {
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
                   key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : ROW} height={phone() ? phoneListH() : LIST_H} paging={false} autofocus={listActive}
-                  initialIndex={Math.max(0, focused ? list.findIndex((c) => c.id === focused.id) : start)}
+                  initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                   idOf={(c) => `pc-${c.id}`}
                   renderRow={(c, i) => {
-                    const on = ui.program ? data.nowNext(c.id, now) : { now: null, progress: 0 };
-                    const playing = c.id === p.playing.id;
-                    const counting = !playing && dwell.n > 0 && focused?.id === c.id;
+                    const lit = focused?.id === c.id;
+                    const counting = c.id !== p.playing.id && dwell.n > 0 && lit;
                     return (
-                      <button class={`st-row tp-row${playing ? " playing" : ""}${head?.id === c.id ? " opened" : ""}${i === 0 ? " st-row-first" : ""}`} data-focus={`pc-${c.id}`} onFocus={() => { setFocused(c); setUAt(null); }} onClick={() => choose(c)}>
-                        {ui.logos ? <span class="tp-row-logo"><ChannelLogo channel={c} /></span> : null}
-                        <span class="tp-row-text">
-                          <span class="tp-row-name">{ui.numbers ? <span class="n">{i + 1}</span> : null}<Marquee class="t" text={c.name} on={focused?.id === c.id && !colActive && guideCh === null} />{(c.catchupDays ?? 0) > 0 ? <span class="tp-row-arch"><Icon name="rewind" size={18} /></span> : null}</span>
-                          {on.now ? (
-                            <>
-                              <Marquee class="tp-row-prog" text={on.now.title} on={focused?.id === c.id && !colActive && guideCh === null} />
-                              <span class="tp-row-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span>
-                            </>
-                          ) : <span class="tp-row-prog">{t("tbNoGuideShort")}</span>}
-                        </span>
-                        {counting ? <span class="tp-row-end"><CountdownRing n={dwell.n} totalMs={3000} startedAt={dwell.startedAt} /></span>
-                          : playing ? <span class="tp-row-end" aria-label={t("tbLive")}><Icon name="pause" size={30} /></span> : null}
-                      {(c.catchupDays ?? 0) > 0 ? <span class="st-archive corner tp-row-days">{daysText(c.catchupDays as number)}</span> : null}
-                      <span class="mini-num">{i + 1}</span>
-                      {on.now ? <span class="mini-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span> : null}
-                        </button>
+                      <PanelRow channel={c} index={i} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
+                        lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
+                        onFocus={() => { setFocused(c); setUAt(null); }} onClick={() => choose(c)} />
                     );
                   }}
                 />
@@ -570,3 +557,40 @@ function ProgCard({ channel, prog, now, art: artSettings, onLeave, onPoster }: {
     </div>
   );
 }
+
+/**
+ * A channel of the player's list. Drawn again only when its own data changes (memoRow): a step redraws the two rows
+ * whose focus moved, not every row over the picture.
+ */
+const PanelRow = memoRow(function PanelRow(p: {
+  channel: Channel; index: number; now: number; playing: boolean; opened: boolean;
+  /** Focused, with the list in charge: its lines scroll. */
+  lit: boolean;
+  /** The 3-2-1 before the picture follows the cursor (0: none) and when it began. */
+  count: number; countFrom: number;
+  onFocus: () => void; onClick: () => void;
+}) {
+  const ui = useContext(UiContext);
+  const { data } = useContext(GuideContext);
+  const c = p.channel, i = p.index;
+  const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, progress: 0 };
+  return (
+    <button class={`st-row tp-row${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
+      {ui.logos ? <span class="tp-row-logo"><ChannelLogo channel={c} /></span> : null}
+      <span class="tp-row-text">
+        <span class="tp-row-name">{ui.numbers ? <span class="n">{i + 1}</span> : null}<Marquee class="t" text={c.name} on={p.lit} />{(c.catchupDays ?? 0) > 0 ? <span class="tp-row-arch"><Icon name="rewind" size={18} /></span> : null}</span>
+        {on.now ? (
+          <>
+            <Marquee class="tp-row-prog" text={on.now.title} on={p.lit} />
+            <span class="tp-row-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span>
+          </>
+        ) : <span class="tp-row-prog">{t("tbNoGuideShort")}</span>}
+      </span>
+      {p.count > 0 ? <span class="tp-row-end"><CountdownRing n={p.count} totalMs={3000} startedAt={p.countFrom} /></span>
+        : p.playing ? <span class="tp-row-end" aria-label={t("tbLive")}><Icon name="pause" size={30} /></span> : null}
+      {(c.catchupDays ?? 0) > 0 ? <span class="st-archive corner tp-row-days">{daysText(c.catchupDays as number)}</span> : null}
+      <span class="mini-num">{i + 1}</span>
+      {on.now ? <span class="mini-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span> : null}
+    </button>
+  );
+});

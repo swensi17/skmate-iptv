@@ -1,4 +1,4 @@
-import { createPortal } from "preact/compat";
+import { createPortal } from "@skmate/ui";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { isAdultCategory, isAdultChannel, type Channel } from "@skmate/core";
 import { Drawer, focusFirst, Icon, isBack } from "@skmate/ui";

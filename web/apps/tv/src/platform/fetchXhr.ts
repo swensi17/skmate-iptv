@@ -19,7 +19,8 @@ function makeResponse(xhr: XMLHttpRequest, url: string) {
     headers: { get: (n: string) => xhr.getResponseHeader(n), has: (n: string) => xhr.getResponseHeader(n) !== null },
     text: () => Promise.resolve(text()),
     json: () => Promise.resolve(text()).then((t) => JSON.parse(t) as unknown),
-    arrayBuffer: () => Promise.resolve(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength)),
+    // The received buffer itself, not a copy: a guide is tens of megabytes.
+    arrayBuffer: () => Promise.resolve(raw ?? new ArrayBuffer(0)),
     clone() { return this; },
   };
 }

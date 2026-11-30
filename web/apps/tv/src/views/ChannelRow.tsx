@@ -2,7 +2,7 @@ import { liveTitle } from "@skmate/epg";
 import { createOkHold } from "../okHold";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
-import { focusFirst, Icon, isCompact, isMenuKey, Presence } from "@skmate/ui";
+import { focusFirst, Icon, isCompact, isMenuKey, memoRow, Presence } from "@skmate/ui";
 import { t } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import { UiContext } from "../state/UiContext";
@@ -25,9 +25,10 @@ function archiveShort(n: number): string {
 
 /**
  * One channel in a list. OK opens it; OK held (or a right click) opens its menu: favourite, watch, programme.
- * The Menu key opens the same menu.
+ * The Menu key opens the same menu. Drawn again only when its own data changes (memoRow): a step in a list of
+ * thousands redraws the two rows whose focus moved, not every row on the screen.
  */
-export function ChannelRow(props: {
+export const ChannelRow = memoRow(function ChannelRow(props: {
   channel: Channel; index: number; favorite: boolean;
   onOpen: (c: Channel) => void; onFav: (c: Channel) => void; onFocus?: (c: Channel) => void;
   /** The channel on the screen now: marked with a play sign in the player's list. */
@@ -206,7 +207,7 @@ export function ChannelRow(props: {
       {layers}
     </>
   );
-}
+});
 
 /** Android's basicMarquee speed (MarqueeDefaults.Velocity, 30 dp/s = 54 design px/s) and FocusMarquee's delays. */
 const MARQUEE_PX_S = 54;

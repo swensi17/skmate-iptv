@@ -79,6 +79,10 @@ export function applyEdits(channels: readonly Channel[], edits: ChannelEdits): {
  * itself is not copied: the same object is seen through these links, so this costs nothing when nothing is set.
  */
 export function editGuide(data: GuideData, channels: readonly Channel[], edits: ChannelEdits): GuideData {
+  // No edits at all (the usual case): nothing to walk.
+  let any = false;
+  for (const _ in edits) { any = true; break; }
+  if (!any) return data;
   const redirects = new Map<string, string>();
   const shifts = new Map<string, number>();
   const idOf = new Map<string, string>();

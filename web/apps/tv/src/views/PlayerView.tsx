@@ -292,7 +292,9 @@ export function PlayerView(p: Props) {
   const lastTile = useRef<string | null>(null);
   const inert = panel !== null || sheet || dialog !== null || suspended;
 
-  const tick = useTick(1000, shown || panel !== null);
+  // The clock of the controls runs only while they are on screen: under the channel list (or a dialog) they are hidden,
+  // and a tick each second redrew the whole player with the list over it. Back on screen, it reads the time at once.
+  const tick = useTick(1000, shown && !inert);
   // Seconds behind live and the moment on screen: the clock less that.
   const offsetSec = scrubFrom !== undefined ? Math.max(0, (tick - (scrubFrom + position)) / 1000) : archive ? 0 : behind;
 

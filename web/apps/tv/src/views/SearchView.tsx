@@ -2,10 +2,9 @@ import { Title } from "./ChannelRow";
 import { hasArchive } from "@skmate/core";
 import { LoadingState } from "./Spinner";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { memo } from "preact/compat";
 import { SearchIndex, type Channel, type Movie, type Show } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, logoGate, Progress, SocialIcon, useLayout } from "@skmate/ui";
+import { focusFirst, Icon, isBack, logoGate, memo, Progress, SocialIcon, useLayout } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { loadCategories } from "../state/categories";
 import { isFavorite } from "../state/favorites";
@@ -124,7 +123,7 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
 
   const channelIndex = useMemo(() => new SearchIndex(channels, (c) => c.name), [channels]);
   const numberOf = useMemo(() => { const m = new Map<string, number>(); channels.forEach((c, i) => m.set(c.id, i + 1)); return m; }, [channels]);
-  const programmes = useMemo(() => new ProgrammeSearch(data, channels, now), [data, channels, Math.floor(now / 60_000)]);
+  const programmes = useMemo(() => new ProgrammeSearch(data, channels), [data, channels]);
   // The whole stored guide too, not only the hours in memory: a series later in the week or in the archive (#752).
   const [stored, setStored] = useState<{ q: string; hits: ProgrammeHit[] }>({ q: "", hits: [] });
   useEffect(() => {

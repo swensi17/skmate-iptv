@@ -26,8 +26,12 @@ export const isFavorite = (favs: ReadonlySet<string>, c: Channel): boolean => fa
 const hostOf = (url: string): string => { try { return new URL(url).host; } catch { return ""; } };
 
 export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly Channel[]): Set<string> | null {
-  if (channels.length === 0) return null;
+  if (channels.length === 0 || favs.size === 0) return null;
   const keys = new Set(channels.map(favKey));
+  // Every favourite found as it is (the usual start): nothing to move, no lookups to build.
+  let missing = false;
+  for (const k of favs) if (!keys.has(k)) { missing = true; break; }
+  if (!missing) return null;
   const byName = new Map<string, Channel[]>();
   const byTvg = new Map<string, Channel>();
   const byTvgName = new Map<string, Channel>();
