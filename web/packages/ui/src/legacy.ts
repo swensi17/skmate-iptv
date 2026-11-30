@@ -114,6 +114,31 @@ export function polyfillElementMethods(element: object, nodeList?: object): void
   if (list && !list.forEach) list.forEach = Array.prototype.forEach;
 }
 
+const KEY_NAMES: Record<number, string> = {
+  8: "Backspace", 9: "Tab", 13: "Enter", 27: "Escape", 32: " ", 33: "PageUp", 34: "PageDown", 35: "End", 36: "Home",
+  37: "ArrowLeft", 38: "ArrowUp", 39: "ArrowRight", 40: "ArrowDown", 46: "Delete", 93: "ContextMenu",
+};
+
+/** The name of a key from its code alone: arrows, OK and the like, digits and letters; "Unidentified" for the rest. */
+export function keyName(code: number, shift = false): string {
+  const named = KEY_NAMES[code];
+  if (named) return named;
+  if (code >= 48 && code <= 57) return String.fromCharCode(code);
+  if (code >= 96 && code <= 105) return String(code - 96);
+  if (code >= 65 && code <= 90) return String.fromCharCode(shift ? code : code + 32);
+  return "Unidentified";
+}
+
+/** `KeyboardEvent.key` (WebKit 601): the engine of webOS 1-2 and Tizen 2.4 sends only the code. */
+export function polyfillKeyName(proto: object): boolean {
+  if ("key" in proto) return false;
+  Object.defineProperty(proto, "key", {
+    configurable: true,
+    get(this: { keyCode: number; shiftKey?: boolean }) { return keyName(this.keyCode, this.shiftKey === true); },
+  });
+  return true;
+}
+
 /** The nearest ancestor that scrolls vertically (overflow other than visible, and taller content than its box). */
 function scrollParent(el: Element): HTMLElement | null {
   for (let p = el.parentElement; p; p = p.parentElement) {
@@ -185,6 +210,7 @@ export function installLegacySupport(doc: Document = document): string[] {
   const missing: string[] = [];
   try {
     if (typeof Element !== "undefined") polyfillElementMethods(Element.prototype, typeof NodeList !== "undefined" ? NodeList.prototype : undefined);
+    if (typeof KeyboardEvent !== "undefined") polyfillKeyName(KeyboardEvent.prototype);
     polyfillIsConnected();
     if (!supportsFlexGap(doc)) {
       missing.push("flex-gap");
