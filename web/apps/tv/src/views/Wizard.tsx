@@ -424,7 +424,7 @@ export function Wizard(p: Props) {
 
   // ----- Display size -----
   const setZoom = (z: Settings["uiScale"]) => change({ ...s, uiScale: z });
-  // Android UiZoom: 50–150 % in steps of 5, the same as Settings › Внешний вид › Масштаб интерфейса.
+  // 50–100 % in steps of 5, the same as Settings › Внешний вид › Масштаб интерфейса.
   const stepZoom = (d: number) => {
     const next = clampZoom(clampZoom(s.uiScale) + d * 5);
     if (next === s.uiScale) return;
@@ -530,7 +530,7 @@ export function Wizard(p: Props) {
     sub = t("wizDisplaySub");
     body = (
       <>
-        <Row id="sw-zoom" icon="zoom" title={t("wizZoom")} line={t("wizZoomLine")} end={<Stepper value={t("wizPercent", { n: s.uiScale })} onStep={stepZoom} />}
+        <Row id="sw-zoom" icon="zoom" title={t("wizZoom")} line={t("wizZoomLine")} end={<Stepper value={t("wizPercent", { n: clampZoom(s.uiScale) })} onStep={stepZoom} />}
           onClick={() => stepZoom(1)} onStep={stepZoom} />
         <Row id="sw-theme" icon="theme" title={t("wizTheme")} line={t("wizThemeLine")}
           end={<Segmented options={[t("wizThemeSystem"), t("wizThemeDark"), t("wizThemeLight")]} selected={themeAt} onPick={setTheme} />}

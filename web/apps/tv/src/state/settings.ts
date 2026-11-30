@@ -41,7 +41,7 @@ export interface Settings {
   proxy: string;
   /** Height of a row in the channel lists, px. */
   rowSize: 72 | 84 | 96;
-  /** Percent of the full-size interface (Android UI zoom: 50–150, step 5, default 100). */
+  /** Percent of the full-size interface (50–100, step 5, default 100): see clampZoom. */
   uiScale: number;
   showLogos: boolean;
   showNumbers: boolean;
@@ -235,9 +235,14 @@ export const DEFAULTS: Settings = {
   metadataOn: true, tmdbKey: "", tmdbLanguage: "",
 };
 
-/** Android UI zoom: 50–150 % in steps of 5 (C/theme/UiZoom.kt). */
+/**
+ * Interface size, 50–100 % in steps of 5. Android goes to 150 % because it lays the screens out anew; here the whole
+ * 1728×972 stage is scaled and already fills the TV at 100 %: anything above cuts it off at every edge, and the remote
+ * could no longer leave the size row (a report from a TV set to 120 %). A larger size saved before counts as 100 %.
+ */
+export const ZOOM_MAX = 100;
 export function clampZoom(n: number): number {
-  return Math.max(50, Math.min(150, Math.round(n / 5) * 5));
+  return Math.max(50, Math.min(ZOOM_MAX, Math.round(n / 5) * 5));
 }
 
 /** The live delay presets as seconds the web player buffers (Android LiveLatency: low, balanced, stable, custom). */

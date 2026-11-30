@@ -14,10 +14,10 @@ describe("resolveTheme", () => {
 
 describe("settings (Android)", async () => {
   const { accentColor, bufferFor, clampZoom, DEFAULTS } = await import("./settings");
-  it("UI zoom is 50-150 in steps of 5", () => {
+  it("UI zoom is 50-100 in steps of 5, a larger one saved before counts as 100", () => {
     expect(clampZoom(100)).toBe(100);
     expect(clampZoom(42)).toBe(50);
-    expect(clampZoom(151)).toBe(150);
+    expect(clampZoom(120)).toBe(100);
     expect(clampZoom(83)).toBe(85);
   });
   it("the live delay presets set the buffer", () => {
