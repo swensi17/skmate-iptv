@@ -339,3 +339,11 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-choice + .set-choice::before { content: ""; position: absolute; left: 30px; right: 30px; top: 0; height: 1px; background: var(--st-divider, rgba(255, 255, 255, .1)); }
 .set-choice:focus::before, .set-choice:focus + .set-choice::before { display: none; }
 .set-choice .set-rec { flex: none; margin-left: 14px; padding: 5px 12px; border-radius: var(--st-r-tag, 6px); font-size: 18px; font-weight: 800; letter-spacing: 0.04em; }
+
+/* The Settings list's two-tone marks (DuoMark): the patch takes the marks' colour; a little larger than a one-tone mark,
+   in the same 32 px column so the names stay on their line. */
+.duo-patch { fill: var(--st-blue); }
+.st-sheet .st-line > .duo-box { display: flex; align-items: center; justify-content: center; overflow: visible; }
+.st-sheet .st-line > .duo-box > .duo { flex: none; width: 40px; height: 40px; }
+:root[data-layout="compact"] .st-sheet .st-line > .duo-box > .duo { width: 28px; height: 28px; }
+:root[data-layout="compact"] .st-sheet .st-line-icon.duo-box svg { width: 28px; height: 28px; }

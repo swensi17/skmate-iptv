@@ -27,6 +27,7 @@ import { SyncDialog } from "./SyncDialog";
 import { UpdatePopup } from "./UpdateDialog";
 import "./settings.css";
 import "./compact.css";
+import { DuoMark } from "./DuoMark";
 
 /** The sheet's pages: the twelve groups, the lower block of the list, and "playlists" (opened straight from a screen). */
 export type Page =
@@ -337,7 +338,7 @@ export function SettingsSheet(p: Props) {
     <>
       {GROUPS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
       {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
-      <Line id="sheet-switch" icon="PERSON" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
+      <Line id="sheet-switch" icon="PERSON" mark="profile" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
     </>
   );
 
@@ -379,10 +380,10 @@ export function SettingsSheet(p: Props) {
 }
 
 /** A group in the list (MorePages.kt GroupLine): 80 high, a 32 icon at 85%, one bold name. */
-function Line(p: { id: string; icon: string; title: string; onClick: () => void }) {
+function Line(p: { id: string; icon: string; title: string; onClick: () => void; mark?: string }) {
   return (
     <button class="st-focusable st-line" data-focus={p.id} onClick={p.onClick}>
-      <span class="st-line-icon"><SIcon name={p.icon} size={32} /></span>
+      <span class="st-line-icon duo-box"><DuoMark name={p.mark ?? p.id.replace("sheet-", "")} size={40} /></span>
       <span class="st-line-text">{p.title}</span>
     </button>
   );

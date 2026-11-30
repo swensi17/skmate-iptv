@@ -34,6 +34,8 @@ export function AboutPanel({ onQr }: { onQr: (name: string, address: string) => 
       ))}
       <div class="set-divider inset24" />
       <div class="set-disclaimer">{t("sa_about_disclaimer")}</div>
+      {/* The licence of the Settings marks asks for the author's name (duoIcons.ts). */}
+      <div class="set-disclaimer">Icons: Solar by 480 Design, CC BY 4.0</div>
     </div>
   );
 }
