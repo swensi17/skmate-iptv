@@ -1633,6 +1633,6 @@ export const sv: Record<keyof typeof en, string> = {
   cmAdult: "Vuxenkanal (18+)",
   themeBlack: "Svart (OLED)",
   allPlaylists: "Alla spellistor",
-  colorIcons: "Färgikoner",
-  colorIconsDesc: "Ikoner med färg i alla avsnitt. Av: de vanliga",
+  colorIcons: "Nya ikoner",
+  colorIconsDesc: "Andra ikoner i inställningslistan. Av: de vanliga",
 };

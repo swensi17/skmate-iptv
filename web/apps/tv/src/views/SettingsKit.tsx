@@ -16,13 +16,10 @@ import { SET_ICONS } from "./settingsIcons";
 const cls = (...p: Array<string | false | null | undefined>) => p.filter(Boolean).join(" ");
 
 /** An `OwnTVIcon` as Android draws it: Unicons Line where it has the glyph, else Phosphor regular. */
-/** Arrows, ticks and crosses are signs of the controls, not of a topic: they keep the text colour. */
-const SIGNS = /^(CHEVRON|PAGE_TOWARD|CHECK|CLOSE|BACK|LIVE_DOT)/;
-
 export function SIcon({ name, size }: { name: string; size: number }) {
   const g = SET_ICONS[name] ?? SET_ICONS.INFO!;
   return (
-    <svg class={size >= 22 && !SIGNS.test(name) ? "si-mark" : undefined} viewBox={`0 0 ${g[0]} ${g[0]}`} width={size} height={size} fill="currentColor" aria-hidden="true">
+    <svg viewBox={`0 0 ${g[0]} ${g[0]}`} width={size} height={size} fill="currentColor" aria-hidden="true">
       <path d={g[1]} />
     </svg>
   );

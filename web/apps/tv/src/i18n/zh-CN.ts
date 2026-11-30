@@ -1633,6 +1633,6 @@ export const zhCN: Record<keyof typeof en, string> = {
   cmAdult: "成人频道 (18+)",
   themeBlack: "纯黑 (OLED)",
   allPlaylists: "所有播放列表",
-  colorIcons: "彩色图标",
-  colorIconsDesc: "所有分区使用彩色图标。关闭则为普通图标",
+  colorIcons: "新图标",
+  colorIconsDesc: "设置列表使用另一套图标。关闭则为常用图标",
 };

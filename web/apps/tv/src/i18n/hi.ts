@@ -1633,6 +1633,6 @@ export const hi: Record<keyof typeof en, string> = {
   cmAdult: "वयस्क चैनल (18+)",
   themeBlack: "काला (OLED)",
   allPlaylists: "सभी प्लेलिस्ट",
-  colorIcons: "रंगीन आइकन",
-  colorIconsDesc: "हर भाग में रंगीन आइकन। बंद: सादे आइकन",
+  colorIcons: "नए आइकन",
+  colorIconsDesc: "सेटिंग्स सूची में दूसरे आइकन। बंद: पहले वाले",
 };

@@ -131,7 +131,7 @@ export interface Settings {
   liveLeftRightRewinds: boolean;
   /** The channel list over the player switches the picture to the channel the cursor rests on (3-2-1); off, only OK does. */
   panelDwell: boolean;
-  /** Marks with a coloured patch everywhere in Settings and the menus; off (the default), the plain ones. */
+  /** The new outline marks in the Settings list; off (the default), the plain ones. The name is from when they had colour. */
   colorIcons: boolean;
   liveKeys: Record<string, string>;
   /** Remember the last category / item, for live, films, series (live applied in LiveView; films and series have no TV-box screen). */

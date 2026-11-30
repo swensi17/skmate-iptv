@@ -1633,6 +1633,6 @@ export const es: Record<keyof typeof en, string> = {
   cmAdult: "Canal para adultos (18+)",
   themeBlack: "Negro (OLED)",
   allPlaylists: "Todas las listas",
-  colorIcons: "Iconos de color",
-  colorIconsDesc: "Iconos con color en todas las secciones. Desactivado: los sencillos",
+  colorIcons: "Iconos nuevos",
+  colorIconsDesc: "Otros iconos en la lista de ajustes. Desactivado: los habituales",
 };

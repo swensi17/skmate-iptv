@@ -1633,6 +1633,6 @@ export const zhTW: Record<keyof typeof en, string> = {
   cmAdult: "成人頻道 (18+)",
   themeBlack: "純黑 (OLED)",
   allPlaylists: "所有播放清單",
-  colorIcons: "彩色圖示",
-  colorIconsDesc: "所有分區使用彩色圖示。關閉則為一般圖示",
+  colorIcons: "新圖示",
+  colorIconsDesc: "設定清單使用另一套圖示。關閉則為一般圖示",
 };

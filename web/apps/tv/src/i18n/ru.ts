@@ -1631,6 +1631,6 @@ export const ru = {
   cmAdult: "Канал для взрослых (18+)",
   themeBlack: "Чёрная (OLED)",
   allPlaylists: "Все плейлисты",
-  colorIcons: "Цветные значки",
-  colorIconsDesc: "Значки с цветом во всех разделах. Выключено: обычные",
+  colorIcons: "Новые значки",
+  colorIconsDesc: "Другие значки в списке настроек. Выключено: обычные",
 } as const;
