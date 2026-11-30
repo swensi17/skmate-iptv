@@ -579,4 +579,5 @@
     <string name="terms_decline">Decline and exit</string>
     <string name="storage_allow_files">Allow access to files</string>
     <string name="storage_allow_files_line">Without it Android hides files saved before clearing data or reinstalling, a backup too</string>
+    <string name="setup_phone_intro">SkMate IPTV is a video player only. It provides no content: add your own playlist to watch.</string>
 </resources>

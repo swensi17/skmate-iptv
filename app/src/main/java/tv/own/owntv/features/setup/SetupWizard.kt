@@ -107,9 +107,11 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
     LaunchedEffect(step) { if (step == Step.ADD_CONTENT) existing = runCatching { vm.availableExistingSources() }.getOrDefault(emptyList()) }
 
     val accent = stageAccent.accent
+    val phone = isPhoneDevice()
     var headerStep by remember { mutableStateOf(WizardStep.LANGUAGE) }
     Box(modifier = modifier.fillMaxSize().background(SetupBackdrop)) {
-        WizardHeader(headerStep)
+        // The phone's first page has its own wordmark and no step dots.
+        if (!(phone && step == Step.WELCOME)) WizardHeader(headerStep)
         // Steps slide: forward moves the page off to the left and brings the next one in from the
         // right, Back the other way round, with a short cross-fade so the backdrop never flashes.
         androidx.compose.animation.AnimatedContent(
@@ -129,7 +131,22 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
         ) { shown ->
         androidx.compose.runtime.CompositionLocalProvider(LocalWizardHeader provides { s: WizardStep -> headerStep = s }) {
         when (shown) {
-            Step.WELCOME -> WelcomeStep(onNext = { step = Step.DISPLAY_SIZE })
+            Step.WELCOME -> if (phone) {
+                val avatar = remember { (0 until OwnTVAvatars.COUNT).random() }
+                var creating by remember { mutableStateOf(false) }
+                PhoneWelcomeScreen(
+                    // A playlist belongs to a profile, so the default one is made on the way.
+                    onAddPlaylist = {
+                        if (!creating) {
+                            creating = true
+                            vm.createProfile(defaultProfileName, avatar, false, null, null) { step = Step.ADD_CONTENT }
+                        }
+                    },
+                    onSettings = { step = Step.DISPLAY_SIZE },
+                )
+            } else {
+                WelcomeStep(onNext = { step = Step.DISPLAY_SIZE })
+            }
             // Before the disclaimer, which is the first screen with a paragraph of real text on it:
             // if the interface is too small to read, that is the screen it first hurts on.
             // The disclaimer step is now part of the terms of use, accepted before the wizard opens.
