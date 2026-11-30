@@ -253,10 +253,13 @@ val LocalInSettingsSheet = staticCompositionLocalOf { false }
 @ReadOnlyComposable
 fun stageText(size: Number, weight: Int, letterSpacing: TextUnit = TextUnit.Unspecified) = TextStyle(
     fontFamily = LocalMainFontFamily.current,
-    fontSize = size.mpxSp,
+    // Nothing smaller than this is readable from the couch.
+    fontSize = size.toFloat().coerceAtLeast(SMALLEST_TEXT).mpxSp,
     fontWeight = FontWeight(weight),
     letterSpacing = letterSpacing,
 )
+
+private const val SMALLEST_TEXT = 16f
 
 /**
  * The app's live colour (on-air tags, progress, the playing channel, focus rings): the user's chosen accent,

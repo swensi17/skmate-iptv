@@ -3475,4 +3475,6 @@
     <string name="settings_part_guide_look">How the guide looks</string>
     <string name="settings_player_panel_dwell">Switch channels in the list by itself</string>
     <string name="settings_player_panel_dwell_description">Rest on a channel in the list over the player and after a 3-2-1 countdown it plays. Off: the channel changes only on OK.</string>
+    <string name="settings_festive">New Year decoration</string>
+    <string name="settings_festive_description">Snow on the channels screen from 25 November to 14 January</string>
 </resources>

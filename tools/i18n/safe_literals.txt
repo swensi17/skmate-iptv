@@ -865,6 +865,7 @@
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	epg_offset
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	exo
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	exoplayer
+1	regex	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	festive
 3	preference-key	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	focus_highlight
 3	preference-key	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	fonts
 1	url	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	github.com/swensi17/skmate-iptv
@@ -1187,6 +1188,7 @@
 1	file-path	app/src/main/java/tv/own/owntv/ui/components/BackgroundImageChooserDialog.kt	png
 1	log	app/src/main/java/tv/own/owntv/ui/components/BackgroundPicture.kt	BgImage
 1	log	app/src/main/java/tv/own/owntv/ui/components/BackgroundPicture.kt	background image load failed: ${it.result.throwable.message}
+1	regex	app/src/main/java/tv/own/owntv/ui/components/FestiveSnow.kt	FunctionNaming
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/GenreColor.kt	+18
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/GenreColor.kt	18+
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/GenreColor.kt	Action

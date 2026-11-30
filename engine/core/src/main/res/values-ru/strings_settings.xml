@@ -2073,4 +2073,6 @@
     <string name="settings_part_guide_look">Вид программы</string>
     <string name="settings_player_panel_dwell">Автопереключение канала в списке</string>
     <string name="settings_player_panel_dwell_description">Если задержаться на канале в списке поверх плеера, через отсчёт 3-2-1 он включится. Выключено: канал меняется только по OK.</string>
+    <string name="settings_festive">Новогоднее оформление</string>
+    <string name="settings_festive_description">Снежинки на экране каналов с 25 ноября по 14 января</string>
 </resources>

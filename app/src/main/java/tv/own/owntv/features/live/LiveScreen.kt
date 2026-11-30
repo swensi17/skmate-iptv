@@ -1238,6 +1238,11 @@ fun LiveScreen(
                     .fillMaxHeight(),
             )
         }
+
+        // Last, so the flakes pass over the screen; they are faint and take no focus.
+        val festive by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+            .festiveDecor.collectAsStateWithLifecycle(false)
+        tv.own.owntv.ui.components.FestiveSnow(festive)
     }
     }
 

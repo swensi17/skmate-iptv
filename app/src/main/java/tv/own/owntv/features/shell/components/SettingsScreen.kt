@@ -220,6 +220,10 @@ fun SettingsScreen(
     // Dialog-close focus return: closing a dialog/picker refocuses the row that opened it (focus
     // would otherwise fall spatially back to the sidebar).
     val themeRowFocus = remember { FocusRequester() }
+    val festiveRowFocus = remember { FocusRequester() }
+    val festiveSettings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    val festiveOn by festiveSettings.festiveDecor.collectAsStateWithLifecycle(true)
+    val festiveScope = androidx.compose.runtime.rememberCoroutineScope()
     val accentRowFocus = remember { FocusRequester() }
     val focusHighlightRowFocus = remember { FocusRequester() }
     val zoomRowFocus = remember { FocusRequester() }
@@ -583,6 +587,15 @@ fun SettingsScreen(
             chip = themeLabel(themeMode), chipTone = TileTone.PRIMARY,
             focus = themeRowFocus,
             onClick = { saveScroll(); dialogReturn = themeRowFocus; showTheme = true },
+        ),
+        RootRow(
+            "festive", TileTone.SECONDARY, OwnTVIcon.GLOW,
+            title = stringResource(R.string.settings_festive),
+            desc = stringResource(R.string.settings_festive_description),
+            chip = stringResource(if (festiveOn) R.string.common_on else R.string.common_off),
+            chipTone = if (festiveOn) TileTone.PRIMARY else TileTone.SECONDARY,
+            focus = festiveRowFocus,
+            onClick = { festiveScope.launch { festiveSettings.setFestiveDecor(!festiveOn) } },
         ),
         RootRow(
             "accent", TileTone.SECONDARY, OwnTVIcon.PALETTE,
@@ -1078,6 +1091,10 @@ fun SettingsScreen(
             // No entries for the download folder, Backup, Local sync or Clear history. They
             // are not in Settings any more, and a result for something that is not here is a lie
             // about where it lives. The no-results state deliberately says nothing else either.
+            SettingsSearchEntry(
+                stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_festive),
+                stringResource(R.string.settings_festive_description), OwnTVIcon.GLOW, TileTone.SECONDARY,
+            ) { festiveScope.launch { festiveSettings.setFestiveDecor(!festiveOn) } },
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_appearance), stringResource(R.string.settings_theme), stringResource(R.string.settings_search_keywords_theme), OwnTVIcon.THEME, TileTone.PRIMARY,
                 chip = themeLabel(themeMode)
