@@ -557,6 +557,14 @@ fun AddSourceScreen(
     StageFormPage(
         parents = listOf(parent),
         title = pageTitle,
+        icon = when (kind) {
+            SourceKind.XTREAM -> OwnTVIcon.PERSON
+            SourceKind.STALKER -> OwnTVIcon.LIVE_TV
+            SourceKind.M3U -> OwnTVIcon.PLAYLIST
+        },
+        description = stringResource(
+            if (editing) R.string.setup_edit_source_description else R.string.setup_byo_source_description,
+        ),
         onBack = { AddSourceDraft.clear(); onBack() },
         rowsFocus = firstFocus,
         footer = {

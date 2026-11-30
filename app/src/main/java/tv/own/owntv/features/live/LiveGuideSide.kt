@@ -386,8 +386,8 @@ internal fun LiveGuideSideHost(
     onLine: (tv.own.owntv.core.parser.XtEpgEntry?) -> Unit = {},
     onMenu: ((ChannelEntity) -> Unit)? = null,
 ) {
-    val slide = tv.own.owntv.ui.theme.MotionPrefs.slideMs(GUIDE_SLIDE_MS)
-    val fade = tv.own.owntv.ui.theme.MotionPrefs.dur(GUIDE_SLIDE_MS)
+    val slide = tv.own.owntv.ui.theme.MotionPrefs.layerMs(GUIDE_SLIDE_MS)
+    val fade = tv.own.owntv.ui.theme.MotionPrefs.layerMs(GUIDE_SLIDE_MS)
     // The channel stays drawn while the panel slides out, after the caller has let it go.
     var shown by remember { mutableStateOf(channel) }
     if (channel != null) shown = channel

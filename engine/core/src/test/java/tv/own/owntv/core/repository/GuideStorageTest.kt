@@ -53,4 +53,12 @@ class GuideStorageTest {
         val gz = ByteArrayOutputStream().also { o -> GZIPOutputStream(o).use { it.write("<tv/>".toByteArray()) } }.toByteArray()
         assertArrayEquals(gz, written(gz, 1))
     }
+
+    @Test
+    fun aProgrammeKeyTellsChannelsAndStartsApart() {
+        val a = programmeKey("perviy.ru", 1_000L)
+        assertEquals(a, programmeKey("perviy.ru", 1_000L))
+        assertTrue(a != programmeKey("perviy.ru", 1_001L))
+        assertTrue(a != programmeKey("rossiya1.ru", 1_000L))
+    }
 }

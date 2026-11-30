@@ -635,7 +635,7 @@
     <ID>FunctionNaming:SettingsStage.kt$@Composable private fun androidx.compose.foundation.layout.ColumnScope.SettingPanelEditor(editor: PanelEditor, help: SettingHelp?, onClosed: () -&gt; Unit)</ID>
     <ID>FunctionNaming:SettingsStage.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun StageSettingsPage( group: String, count: String, searchQuery: String, onSearchQuery: (String) -&gt; Unit, scroll: ScrollState, modifier: Modifier = Modifier, searchFocus: FocusRequester = remember { FocusRequester() }, /** On the rows column: requesting it puts focus on the page's first row. */ rowsFocus: FocusRequester = remember { FocusRequester() }, panel: SettingsPanelState = remember { SettingsPanelState() }, /** A short title with no "Settings ›" before it (the search results page). */ crumb: Boolean = true, panelTop: (@Composable ColumnScope.() -&gt; Unit)? = null, /** A full page's path between "Settings ›" and [group] ("Layout" for Settings › Layout › Panel widths). */ parents: List&lt;String&gt; = emptyList(), /** A full page's own tools in the band, left of the search (which then narrows to 360). */ tools: (@Composable RowScope.() -&gt; Unit)? = null, searchAutoEdit: Boolean = false, onSearchActivate: (() -&gt; Unit)? = null, /** A list page's tool row (Customize's tabs, Sort, Filter…), above the rows. */ toolbar: (@Composable RowScope.() -&gt; Unit)? = null, /** A list too long for one column (Customize): drawn in place of [rows], given the rows' position. */ list: (@Composable (Modifier) -&gt; Unit)? = null, /** Off: the path starts at [parents] ("Add a source › Type it here"), not at Settings. */ settingsRoot: Boolean = true, /** Off where there is no Settings to search (the setup wizard reuses the Add a source pages). */ showSearch: Boolean = true, rows: @Composable ColumnScope.() -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:SettingsStage.kt$@OptIn(ExperimentalFoundationApi::class) @Composable private fun SettingsSidePage( parent: String?, group: String, count: String, panel: SettingsPanelState, modifier: Modifier, search: (@Composable () -&gt; Unit)?, tools: (@Composable RowScope.() -&gt; Unit)?, toolbar: (@Composable RowScope.() -&gt; Unit)?, list: (@Composable (Modifier) -&gt; Unit)?, scroll: ScrollState, rowsFocus: FocusRequester, rows: @Composable ColumnScope.() -&gt; Unit, /** What a page shows above its rows (the remote pages' QR, address and PIN). */ top: (@Composable ColumnScope.() -&gt; Unit)? = null, )</ID>
-    <ID>FunctionNaming:SettingsStage.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable fun StageFormPage( parents: List&lt;String&gt;, title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, rowsFocus: FocusRequester = remember { FocusRequester() }, footer: @Composable () -&gt; Unit = {}, rows: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>FunctionNaming:SettingsStage.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable fun StageFormPage( parents: List&lt;String&gt;, title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, rowsFocus: FocusRequester = remember { FocusRequester() }, /** The step's mark on the left. */ icon: OwnTVIcon = OwnTVIcon.PLAYLIST, /** One or two lines under the title: what this step is for. */ description: String? = null, footer: @Composable () -&gt; Unit = {}, rows: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>FunctionNaming:SetupWizard.kt$@Composable fun Onboarding(firstRun: Boolean, onDone: (Long?) -&gt; Unit, onCancel: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SetupWizard.kt$@Composable private fun AvatarStrip(ids: List&lt;Int&gt;, chosen: Int)</ID>
     <ID>FunctionNaming:SetupWizard.kt$@Composable private fun DisplaySizeStep(onNext: () -&gt; Unit, onBack: () -&gt; Unit)</ID>
@@ -1119,7 +1119,7 @@
     <ID>LongParameterList:SettingsStage.kt$( key: String?, title: String, desc: String?, value: SettingValue?, choices: List&lt;String&gt; = emptyList(), chosen: Int = -1, recommended: Int = -1, pinnable: Boolean = true, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( parent: String?, group: String, count: String, panel: SettingsPanelState, modifier: Modifier, search: (@Composable () -&gt; Unit)?, tools: (@Composable RowScope.() -&gt; Unit)?, toolbar: (@Composable RowScope.() -&gt; Unit)?, list: (@Composable (Modifier) -&gt; Unit)?, scroll: ScrollState, rowsFocus: FocusRequester, rows: @Composable ColumnScope.() -&gt; Unit, /** What a page shows above its rows (the remote pages' QR, address and PIN). */ top: (@Composable ColumnScope.() -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( parents: List&lt;String&gt;, title: String, count: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, scroll: ScrollState = androidx.compose.foundation.rememberScrollState(), rowsFocus: FocusRequester = remember { FocusRequester() }, tools: (@Composable RowScope.() -&gt; Unit)? = null, panelTop: (@Composable ColumnScope.() -&gt; Unit)? = null, toolbar: (@Composable RowScope.() -&gt; Unit)? = null, list: (@Composable (Modifier) -&gt; Unit)? = null, /** Off when the page handles Back itself (Customize cancels a span first). */ handleBack: Boolean = true, /** Off for a page opened from another page: its path starts at that page. */ settingsRoot: Boolean = true, rows: @Composable ColumnScope.() -&gt; Unit = {}, )</ID>
-    <ID>LongParameterList:SettingsStage.kt$( parents: List&lt;String&gt;, title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, rowsFocus: FocusRequester = remember { FocusRequester() }, footer: @Composable () -&gt; Unit = {}, rows: @Composable ColumnScope.() -&gt; Unit, )</ID>
+    <ID>LongParameterList:SettingsStage.kt$( parents: List&lt;String&gt;, title: String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, rowsFocus: FocusRequester = remember { FocusRequester() }, /** The step's mark on the left. */ icon: OwnTVIcon = OwnTVIcon.PLAYLIST, /** One or two lines under the title: what this step is for. */ description: String? = null, footer: @Composable () -&gt; Unit = {}, rows: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( title: String, modifier: Modifier = Modifier, headerTools: (@Composable RowScope.() -&gt; Unit)? = null, /** Off where the screen beside the sheet is still in use (More's list, which opens it). */ scrim: Boolean = true, /** The list of groups comes back from the left; a group's page comes in from the right. */ fromStart: Boolean = false, /** Pages laid out for a wide screen (backup, sync, the log) take most of it instead of a third. */ wide: Boolean = false, /** Off for a list coming back as it was left: it appears in place, nothing slides or fades. */ slideIn: Boolean = true, content: @Composable ColumnScope.() -&gt; Unit, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( title: String, modifier: Modifier = Modifier, label: String? = null, body: String? = null, icon: OwnTVIcon? = null, onClick: (() -&gt; Unit)? = null, /** No fill behind the card: only the focus plate shows (the About page's rows, split by lines). */ plain: Boolean = false, /** Drawn in place of [icon] (a social mark). */ iconContent: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:SettingsStage.kt$( value: String, onStep: (Int) -&gt; Unit, onReset: (() -&gt; Unit)?, onDone: () -&gt; Unit, /** Drawn above the value: what the setting does, live (Popup size's sample popup). */ preview: (@Composable () -&gt; Unit)? = null, /** The value is kept only on OK (the day steppers): the button says OK and Back cancels. */ confirm: Boolean = false, )</ID>
@@ -2401,12 +2401,12 @@
     <ID>MagicNumber:SettingsStage.kt$21</ID>
     <ID>MagicNumber:SettingsStage.kt$26</ID>
     <ID>MagicNumber:SettingsStage.kt$3</ID>
-    <ID>MagicNumber:SettingsStage.kt$30</ID>
     <ID>MagicNumber:SettingsStage.kt$32</ID>
     <ID>MagicNumber:SettingsStage.kt$36</ID>
     <ID>MagicNumber:SettingsStage.kt$38</ID>
     <ID>MagicNumber:SettingsStage.kt$400</ID>
     <ID>MagicNumber:SettingsStage.kt$42</ID>
+    <ID>MagicNumber:SettingsStage.kt$44</ID>
     <ID>MagicNumber:SettingsStage.kt$46f</ID>
     <ID>MagicNumber:SettingsStage.kt$500</ID>
     <ID>MagicNumber:SettingsStage.kt$60</ID>
@@ -5062,7 +5062,6 @@
     <ID>MaxLineLength:SettingsStage.kt$Text(label, style = stageText(16, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(label, style = stageText(17, 700), color = if (on) StageColors.Text else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(p, style = stageText(42, 800, (-1f / 46f).em), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))</ID>
-    <ID>MaxLineLength:SettingsStage.kt$Text(parent, style = stageText(30, 700, (-0.02f).em), color = StageColors.Dim, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(path, style = stageText(15.5f, 500), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 3.mpx))</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(src.name, style = stageText(18, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(stringResource(R.string.common_cancel), style = stageText(19, 700), color = a.onAccent, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)</ID>
@@ -5074,13 +5073,12 @@
     <ID>MaxLineLength:SettingsStage.kt$Text(text.uppercase(), style = stageText(13, 800, 0.13.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier.padding(bottom = 8.mpx))</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(title, style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(title, style = stageText(26, 800), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:SettingsStage.kt$Text(title, style = stageText(30, 800, (-0.02f).em), color = StageColors.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(title, style = stageText(32, 800, (-1f / 46f).em), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(value, style = stageText(16, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(value, style = stageText(36, 800), color = a.accent, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f))</ID>
     <ID>MaxLineLength:SettingsStage.kt$Text(value.text, style = valueStyle, color = a.accent, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))</ID>
-    <ID>MaxLineLength:SettingsStage.kt$androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(SideInMs)))</ID>
-    <ID>MaxLineLength:SettingsStage.kt$androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(SideInMs)))</ID>
+    <ID>MaxLineLength:SettingsStage.kt$androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs)))</ID>
+    <ID>MaxLineLength:SettingsStage.kt$androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs)))</ID>
     <ID>MaxLineLength:SettingsStage.kt$androidx.compose.runtime.DisposableEffect(Unit) { onDispose { lastSheetGoneAt = android.os.SystemClock.uptimeMillis() } }</ID>
     <ID>MaxLineLength:SettingsStage.kt$androidx.compose.runtime.DisposableEffect(panel) { onDispose { if (panel.editor?.owner === token) panel.editor = null } }</ID>
     <ID>MaxLineLength:SettingsStage.kt$drawCircle(if (on) a.accent else dim, radius = r - ring / 2f, style = androidx.compose.ui.graphics.drawscope.Stroke(ring))</ID>
@@ -5106,7 +5104,6 @@
     <ID>MaxLineLength:SettingsStage.kt$if (pinnable) stringResource(R.string.content_key_hold_ok) to stringResource(R.string.settings_row_menu_pin) else null</ID>
     <ID>MaxLineLength:SettingsStage.kt$if (search != null &amp;&amp; parent == null) Box(Modifier.padding(start = 24.mpx, end = 24.mpx, bottom = 8.mpx)) { search() }</ID>
     <ID>MaxLineLength:SettingsStage.kt$if (tools != null) Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically, content = tools)</ID>
-    <ID>MaxLineLength:SettingsStage.kt$if (windowed) Modifier.background(windowScrim()).pointerInput(Unit) { detectTapGestures { onBack() } } else Modifier</ID>
     <ID>MaxLineLength:SettingsStage.kt$is SettingValue.Action -&gt; Text(value.text, style = valueStyle, color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SettingsStage.kt$is SettingValue.Segmented -&gt; SegmentedDisplay(value.options, value.selected, onStep?.let { step -&gt; { i: Int -&gt; if (i != value.selected) step(i - value.selected) } })</ID>
     <ID>MaxLineLength:SettingsStage.kt$keyboardType = if (password &amp;&amp; keyboardType == androidx.compose.ui.text.input.KeyboardType.Text) androidx.compose.ui.text.input.KeyboardType.Password else keyboardType</ID>
@@ -5627,10 +5624,10 @@
     <ID>MaxLineLength:StageRail.kt$}</ID>
     <ID>MaxLineLength:StageSidePanel.kt$.</ID>
     <ID>MaxLineLength:StageSidePanel.kt$Text(title, style = stageText(22, 700), color = tint, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:StageSidePanel.kt$enter = slideInHorizontally(tween(tv.own.owntv.ui.theme.MotionPrefs.dur(PanelMs))) { it } + fadeIn(tween(tv.own.owntv.ui.theme.MotionPrefs.dur(PanelMs)))</ID>
-    <ID>MaxLineLength:StageSidePanel.kt$exit = slideOutHorizontally(tween(tv.own.owntv.ui.theme.MotionPrefs.dur(PanelMs))) { it } + fadeOut(tween(tv.own.owntv.ui.theme.MotionPrefs.dur(PanelMs)))</ID>
+    <ID>MaxLineLength:StageSidePanel.kt$enter = slideInHorizontally(tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs))) { it } + fadeIn(tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs)))</ID>
+    <ID>MaxLineLength:StageSidePanel.kt$exit = slideOutHorizontally(tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs))) { it } + fadeOut(tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs)))</ID>
     <ID>MaxLineLength:StageSidePanel.kt$if (subtitle != null) Text(subtitle, style = stageText(15, 500), color = StageColors.Muted, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:StageSidePanel.kt$val scrim by animateFloatAsState(if (shown.targetState) 1f else 0f, tween(tv.own.owntv.ui.theme.MotionPrefs.dur(PanelMs)), label = "panelScrim")</ID>
+    <ID>MaxLineLength:StageSidePanel.kt$val scrim by animateFloatAsState(if (shown.targetState) 1f else 0f, tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(PanelMs)), label = "panelScrim")</ID>
     <ID>MaxLineLength:StageStatus.kt$(</ID>
     <ID>MaxLineLength:StageStatus.kt$)</ID>
     <ID>MaxLineLength:StageStatus.kt$ContinuePill$data</ID>
@@ -5815,7 +5812,7 @@
     <ID>MaxLineLength:TvBoxPlayerPanels.kt$resetLabel = stringResource(if (item.key is LiveKey.Custom) R.string.content_category_restore_custom else R.string.content_category_restore_playlist)</ID>
     <ID>MaxLineLength:TvBoxPlayerPanels.kt$tv.own.owntv.ui.theme.LocalStageAccentOverride provides tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White)</ID>
     <ID>MaxLineLength:TvBoxPlayerPanels.kt$val progress = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (duration == 0) 1f else 0f) }</ID>
-    <ID>MaxLineLength:TvBoxPlayerPanels.kt$val shift = androidx.compose.runtime.remember(key) { androidx.compose.animation.core.Animatable(if (smooth) 1f else 0f) }</ID>
+    <ID>MaxLineLength:TvBoxPlayerPanels.kt$val shift = androidx.compose.runtime.remember(key) { androidx.compose.animation.core.Animatable(if (time &gt; 0) 1f else 0f) }</ID>
     <ID>MaxLineLength:TvBoxPlayerPanels.kt$val spec = androidx.compose.animation.core.tween&lt;Float&gt;(DockAnimMs, easing = androidx.compose.animation.core.FastOutSlowInEasing)</ID>
     <ID>MaxLineLength:UpdateDialog.kt$StageButton(stringResource(R.string.settings_close), onClick = onDismiss, height = 56.mpx, textSize = 19)</ID>
     <ID>MaxLineLength:UpdateDialog.kt$StageButton(stringResource(R.string.settings_close), onClick = onDismiss, height = 56.mpx, textSize = 19, tinted = true, modifier = Modifier.focusRequester(focus))</ID>

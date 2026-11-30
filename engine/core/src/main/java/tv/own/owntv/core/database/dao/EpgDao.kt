@@ -39,6 +39,13 @@ interface EpgDao {
     @Query("DELETE FROM epg_programmes WHERE stopMs < :before")
     suspend fun prune(before: Long)
 
+    /** Every later copy of a programme another guide already holds, under the same channel id and start. */
+    @Query(
+        "DELETE FROM epg_programmes WHERE EXISTS (SELECT 1 FROM epg_programmes o " +
+            "WHERE o.epgChannelId = epg_programmes.epgChannelId AND o.startMs = epg_programmes.startMs AND o.id < epg_programmes.id)",
+    )
+    suspend fun deleteCopies()
+
     /** Titles only outside the description window (see EpgDescriptionWindow). */
     @Query("UPDATE epg_programmes SET description = NULL WHERE description IS NOT NULL AND (stopMs <= :from OR startMs >= :to)")
     suspend fun dropDescriptionsOutside(from: Long, to: Long)

@@ -810,14 +810,15 @@ fun OwnTVShell(
     val menuPushEased by androidx.compose.animation.core.animateDpAsState(
         menuPushTarget,
         androidx.compose.animation.core.tween(
-            if (tv.own.owntv.ui.theme.MotionPrefs.smoothMenu) tv.own.owntv.ui.theme.MotionPrefs.ms(MENU_PUSH_MS) else 0,
+            tv.own.owntv.ui.theme.MotionPrefs.layerMs(MENU_PUSH_MS),
             easing = androidx.compose.animation.core.FastOutSlowInEasing,
         ),
         label = "menuPush",
     )
     // With animations off (or held back on a struggling box) the screen moves in the same frame the menu
     // appears; an animation of no length still landed a frame late.
-    val menuPush = if (tv.own.owntv.ui.theme.MotionPrefs.smoothMenu) menuPushEased else menuPushTarget
+    // A weak box moves it too, briefly: the push is a layer offset, so it costs no layout.
+    val menuPush = if (tv.own.owntv.ui.theme.MotionPrefs.layerMs(MENU_PUSH_MS) > 0) menuPushEased else menuPushTarget
     // The playlist chip reflects the active filter: "All playlists" when none is chosen (id <= 0), the
     // chosen playlist's name otherwise. With a single playlist there's nothing to switch, so just its name.
     val playlistLabel = when {

@@ -1,14 +1,11 @@
 package tv.own.owntv.features.settings
 
-import tv.own.owntv.ui.components.focusMarquee
-import tv.own.owntv.ui.components.marqueeOverflow
-import tv.own.owntv.ui.theme.stageTone
-import tv.own.owntv.ui.theme.LocalStagePalette
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,35 +18,29 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import tv.own.owntv.ui.components.trapAllFocusExit
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.ui.input.key.utf16CodePoint
-import androidx.compose.ui.input.key.isAltPressed
-import androidx.compose.ui.input.key.isCtrlPressed
-import androidx.compose.foundation.gestures.detectTapGestures
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.positionInParent
-import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
@@ -58,9 +49,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.isAltPressed
+import androidx.compose.ui.input.key.isCtrlPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
@@ -68,22 +65,25 @@ import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.focusMarquee
+import tv.own.owntv.ui.components.marqueeOverflow
+import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageStepper
 import tv.own.owntv.ui.stage.StageSurface
-import tv.own.owntv.ui.stage.sheetBleed
-import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSwitch
 import tv.own.owntv.ui.stage.StageTag
+import tv.own.owntv.ui.stage.sheetBleed
 import tv.own.owntv.ui.stage.stageGlass
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.StageRadii
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.setValue
+import tv.own.owntv.ui.theme.stageTone
 
 /*
  * Stage Settings: a group is one page. The band (crumb as the title,
@@ -95,18 +95,25 @@ import androidx.compose.runtime.setValue
 sealed interface SettingValue {
     /** `.sw2`: a switch; OK flips it. */
     class Switch(val on: Boolean) : SettingValue
+
     /** A choice made in a picker, written in accent with ▾. */
     class Choice(val text: String) : SettingValue
+
     /** Opens a screen of its own: accent text (may be empty) and ›. The only place a chevron appears. */
     class Opens(val text: String?) : SettingValue
+
     /** `.stp`: "− 85% +"; ◀ ▶ change it in place. */
     class Stepper(val text: String) : SettingValue
+
     /** `.seg2`: the options side by side, the chosen one lit; ◀ ▶ (or OK) move the choice. */
     class Segmented(val options: List<String>, val selected: Int) : SettingValue
+
     /** "19 saved · Reset". With nothing saved, just the "None saved" text. */
     class Saved(val text: String, val any: Boolean) : SettingValue
+
     /** A plain action word in full text colour ("Forget", "Check now"). */
     class Action(val text: String) : SettingValue
+
     /** Anything else drawn there (accent swatches, profile tags). */
     class Custom(val content: @Composable () -> Unit) : SettingValue
 }
@@ -156,6 +163,7 @@ class PanelPicker(
 class SettingsPanelState {
     var help by mutableStateOf<SettingHelp?>(null)
     var editor by mutableStateOf<PanelEditor?>(null)
+
     /** The row that opened [editor]: focus goes back to it when the list closes. */
     var opener: FocusRequester? = null
 }
@@ -270,7 +278,8 @@ fun StageSettingsPage(
             SettingsSidePage(
                 parent = if (crumb) ((if (settingsRoot) listOf(stringResource(R.string.common_nav_settings)) else emptyList()) + parents).lastOrNull() else null,
                 group = group, count = count, panel = panel, modifier = modifier,
-                search = if (showSearch) ({
+                search = if (showSearch) (
+                    {
                     StageSearchField(
                         query = searchQuery,
                         onQueryChange = onSearchQuery,
@@ -282,7 +291,8 @@ fun StageSettingsPage(
                         autoEdit = searchAutoEdit,
                         onActivate = onSearchActivate,
                     )
-                }) else null,
+                }
+                ) else null,
                 tools = tools, toolbar = toolbar, list = list, scroll = scroll, rowsFocus = rowsFocus, rows = rows,
                 top = panelTop,
             )
@@ -423,10 +433,10 @@ private fun SettingsSidePage(
             if (editor != null) shownEditor = editor
             androidx.compose.animation.AnimatedVisibility(
                 visible = editor != null,
-                enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(SideInMs), easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it / 3 } +
-                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(SideInMs))),
-                exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(SideInMs))) { it / 3 } +
-                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(SideInMs))),
+                enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs), easing = androidx.compose.animation.core.FastOutSlowInEasing)) { it / 3 } +
+                    androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs))),
+                exit = androidx.compose.animation.slideOutHorizontally(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs))) { it / 3 } +
+                    androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs))),
                 modifier = Modifier.matchParentSize(),
             ) {
                 val current = shownEditor
@@ -544,8 +554,8 @@ fun SettingsSheet(
                 // the left on the way back.
                 androidx.compose.animation.AnimatedVisibility(
                     visibleState = shown,
-                    enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(SideInMs), easing = androidx.compose.animation.core.FastOutSlowInEasing)) { if (fromStart) -it / 3 else it / 3 } +
-                        androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(SideInMs))),
+                    enter = androidx.compose.animation.slideInHorizontally(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs), easing = androidx.compose.animation.core.FastOutSlowInEasing)) { if (fromStart) -it / 3 else it / 3 } +
+                        androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.layerMs(SideInMs))),
                 ) {
                     Column {
                         // The title on the sheet itself, no band behind it; a sheet with no title starts with its rows.
@@ -625,6 +635,7 @@ private val SheetEditorInset = 24.mpx
 private val SideFocusInset = 0.mpx
 private val SideHeader = 132.mpx
 /** The sheet's slide: short, and none to speak of on a weak TV. */
+
 /** Settings change pages at once: no slide, no fade, nothing for a weak TV to draw in between. */
 private val SideInMs: Int get() = 0
 
@@ -1289,9 +1300,9 @@ fun StageFullPage(
 }
 
 /**
- * A form as one centred column, the way a phone lays out a settings form: the path and title on top,
- * the rows under it, then [footer] (the form's main button) at the end of the list. No side panel
- * and no help text: each row's own line says what it is.
+ * A form on a page of its own, the way TV boxes lay out a setup step: on the left a large mark, the step's
+ * title and a line saying what it is for; on the right the fields one under another and, at their end,
+ * [footer] (the form's main button). No window over the screen behind it: the form is the whole screen.
  */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
 @Composable
@@ -1301,56 +1312,64 @@ fun StageFormPage(
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
     rowsFocus: FocusRequester = remember { FocusRequester() },
+    /** The step's mark on the left. */
+    icon: OwnTVIcon = OwnTVIcon.PLAYLIST,
+    /** One or two lines under the title: what this step is for. */
+    description: String? = null,
     footer: @Composable () -> Unit = {},
     rows: @Composable ColumnScope.() -> Unit,
 ) {
     androidx.activity.compose.BackHandler { onBack() }
-    val windowed = LocalFormWindow.current
+    val palette = tv.own.owntv.ui.theme.LocalStagePalette.current
     CompositionLocalProvider(
         LocalSettingsPanel provides null, LocalBringIntoViewSpec provides edgeScrollSpec,
-        tv.own.owntv.ui.theme.LocalStageAccentOverride provides (
-            if (windowed) tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White)
-            else tv.own.owntv.ui.theme.LocalStageAccentOverride.current
-        ),
+        tv.own.owntv.ui.theme.LocalStageAccentOverride provides
+            tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White),
     ) {
-        BoxWithConstraints(
-            modifier.fillMaxSize().then(
-                if (windowed) Modifier.background(windowScrim()).pointerInput(Unit) { detectTapGestures { onBack() } } else Modifier,
-            ),
+        Row(
+            modifier.fillMaxSize().background(palette.page)
+                // Taps on the page never reach the screen behind it.
+                .pointerInput(Unit) { detectTapGestures { } },
         ) {
             Column(
-                Modifier
-                    .align(Alignment.Center)
-                    .width(FormWidth.coerceAtMost(maxWidth - 128.mpx))
-                    .then(
-                        if (windowed) Modifier
-                            .heightIn(max = maxHeight * 0.92f)
-                            .clip(RoundedCornerShape(26.mpx))
-                            .background(sheetFill())
-                            .pointerInput(Unit) { detectTapGestures { } }
-                            .padding(horizontal = 40.mpx, vertical = 34.mpx)
-                        else Modifier.fillMaxHeight().padding(top = 116.mpx, bottom = 60.mpx),
-                    ),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                // A short form sits in the middle of the screen; a long one fills it and scrolls.
+                Modifier.weight(FORM_SIDE_SHARE).fillMaxHeight().background(sheetFill())
+                    .padding(start = 96.mpx, end = 56.mpx),
                 verticalArrangement = Arrangement.Center,
             ) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
-                    parents.forEach { parent ->
-                        Text(parent, style = stageText(30, 700, (-0.02f).em), color = StageColors.Dim, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
-                        Text("›", style = stageText(30, 700), color = StageColors.Dim)
-                    }
-                    Text(title, style = stageText(30, 800, (-0.02f).em), color = StageColors.Text, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                OwnTVIcon(icon, StageColors.Text, Modifier.size(FORM_MARK.mpx))
+                if (parents.isNotEmpty()) {
+                    Text(
+                        parents.joinToString(" › "), style = stageText(20, 600), color = StageColors.Dim,
+                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 36.mpx),
+                    )
                 }
+                Text(
+                    title, style = stageText(44, 700, (-0.02f).em), color = StageColors.Text,
+                    maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    modifier = Modifier.padding(top = if (parents.isEmpty()) 36.mpx else 6.mpx),
+                )
+                description?.let {
+                    Text(
+                        it, style = stageText(20, 500), color = StageColors.Muted,
+                        maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 14.mpx),
+                    )
+                }
+            }
+            Column(
+                Modifier.weight(1f - FORM_SIDE_SHARE).fillMaxHeight().padding(horizontal = 72.mpx, vertical = 60.mpx),
+                // A short form sits in the middle of its side; a long one fills it and scrolls.
+                verticalArrangement = Arrangement.Center,
+            ) {
                 Column(
                     Modifier
-                        .padding(top = 28.mpx)
                         .fillMaxWidth()
                         .weight(1f, fill = false)
                         .focusRequester(rowsFocus)
                         .focusGroup()
                         .verticalScroll(androidx.compose.foundation.rememberScrollState())
-                        .padding(bottom = if (windowed) 8.mpx else 48.mpx),
+                        .padding(bottom = 24.mpx),
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
                 ) {
                     rows()
@@ -1360,6 +1379,10 @@ fun StageFormPage(
         }
     }
 }
+
+/** The left side's share of a [StageFormPage], and the size of its mark. */
+private const val FORM_SIDE_SHARE = 0.4f
+private const val FORM_MARK = 120
 
 /** On while a form is drawn as a centred window with a scrim (the playlists and guides add / edit forms). */
 val LocalFormWindow = androidx.compose.runtime.staticCompositionLocalOf { false }
@@ -1416,9 +1439,6 @@ fun RowActionsPopup(title: String, actions: List<StageAction>, onDismiss: () -> 
         }
     }
 }
-
-/** The column a [StageFormPage] centres on the screen. */
-private val FormWidth = 1000.mpx
 
 /**
  * `fld`: a text field as a settings row — the label as the title, the value (or the dim

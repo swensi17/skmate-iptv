@@ -71,7 +71,8 @@ class EpgRepository(
         runCatching {
             context.cacheDir.listFiles()
                 ?.forEach {
-                    if (isOrphanedEpgTempCache(it.name, it.lastModified(), now, CACHE_TTL_MS) || isOldPlainEpgCache(it.name)) it.delete()
+                    val expired = epgCacheStoreId(it.name) != null && now - it.lastModified() >= CACHE_TTL_MS
+                    if (expired || isOrphanedEpgTempCache(it.name, it.lastModified(), now, CACHE_TTL_MS) || isOldPlainEpgCache(it.name)) it.delete()
                 }
         }
     }
@@ -104,13 +105,6 @@ class EpgRepository(
     }
 
     /**
-     * The set of normalised EPG ids the user's channels actually reference: every channel's tvg-id plus
-     * any persisted smart-match overrides. Public XMLTV feeds carry thousands of channels the user doesn't
-     * have, so the bulk sync filters programmes to this set instead of storing the whole feed. Returns null
-     * when we can't determine any ids (no channels / no tvg-ids) — caller then stores everything (never
-     * filter the guide down to empty).
-     */
-    /**
      * How far forward the guide is stored, from the user's "Guide days to keep".
      *
      * Read per sync rather than cached, so changing the setting takes effect on the next refresh
@@ -120,6 +114,14 @@ class EpgRepository(
     private suspend fun guideAheadMs(): Long =
         settings.guideDaysToKeep.first().toLong() * 24 * 60 * 60 * 1000
 
+
+    /**
+     * The set of normalised EPG ids the user's channels actually reference: every channel's tvg-id plus
+     * any persisted smart-match overrides. Public XMLTV feeds carry thousands of channels the user doesn't
+     * have, so the bulk sync filters programmes to this set instead of storing the whole feed. Returns null
+     * when we can't determine any ids (no channels / no tvg-ids) — caller then stores everything (never
+     * filter the guide down to empty).
+     */
     private suspend fun neededEpgIds(): Set<String>? {
         val ids = HashSet<String>()
         try {
@@ -161,22 +163,24 @@ class EpgRepository(
      * Resolved through [tv.own.owntv.core.customize.EpgMatchResolver], not the raw map, so a match
      * made before a playlist was deleted and re-added still protects its history.
      */
-    private suspend fun catchupGuideIds(): Set<String>? {
-        val ids = HashSet<String>()
+    private suspend fun catchupGuideIds(): Map<String, Int>? {
+        val ids = HashMap<String, Int>()
+        fun keep(id: String?, days: Int) {
+            val key = id?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return
+            // A channel that does not say how long its archive is keeps the whole window.
+            val d = if (days > 0) days else Int.MAX_VALUE
+            ids[key] = maxOf(ids[key] ?: 0, d)
+        }
         val catchupChannels = runCatching { channelDao.allCatchupChannels() }.getOrElse {
             Log.w("EpgRepository", "Unable to read catch-up channels — keeping all history this run", it)
             return null
         }
-        if (catchupChannels.isEmpty()) return emptySet()
-        catchupChannels.forEach { ch ->
-            ch.epgChannelId?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.let(ids::add)
-        }
+        if (catchupChannels.isEmpty()) return emptyMap()
+        catchupChannels.forEach { ch -> keep(ch.epgChannelId, ch.catchupDays) }
         try {
             for (profile in db.profileDao().getAllOnce()) {
                 val resolver = customize.observe(profile.id, MediaType.LIVE).first().epgMatchResolver
-                catchupChannels.forEach { ch ->
-                    resolver.epgIdFor(ch)?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }?.let(ids::add)
-                }
+                catchupChannels.forEach { ch -> keep(resolver.epgIdFor(ch), ch.catchupDays) }
             }
         } catch (c: CancellationException) {
             throw c
@@ -213,6 +217,8 @@ class EpgRepository(
             .onFailure { Log.w("EpgRepository", "Unable to prune beyond the guide horizon", it) }
         // Beyond the archive window nothing is replayable, whatever the channel is.
         epgDao.prune(archiveCutoff)
+        // One copy of a programme two guides both carry: the first one stored stays, as the screens already showed.
+        runCatching { epgDao.deleteCopies() }.onFailure { Log.w("EpgRepository", "Unable to drop copied programmes", it) }
         // Out of the description window a programme keeps its title only: most of the guide's size was text.
         runCatching { epgDao.dropDescriptionsOutside(EpgDescriptionWindow.from(now), EpgDescriptionWindow.to(now)) }
             .onFailure { Log.w("EpgRepository", "Unable to drop old descriptions", it) }
@@ -232,24 +238,29 @@ class EpgRepository(
             return@withContext
         }
         db.useWriterConnection { connection ->
-            connection.execSQL("CREATE TEMP TABLE IF NOT EXISTS `epg_keep_history` (`epgChannelId` TEXT PRIMARY KEY NOT NULL)")
+            connection.execSQL("DROP TABLE IF EXISTS `epg_keep_history`")
+            connection.execSQL(
+                "CREATE TEMP TABLE `epg_keep_history` (`epgChannelId` TEXT PRIMARY KEY NOT NULL, `cutoff` INTEGER NOT NULL)",
+            )
             connection.execSQL("DELETE FROM `epg_keep_history`")
             // Room's own transaction helper rather than hand-written BEGIN/COMMIT: this runs on a
             // pooled connection that Room may already have in a transaction, and immediateTransaction
             // handles the nesting.
             connection.immediateTransaction {
-                usePrepared("INSERT OR IGNORE INTO `epg_keep_history` VALUES (?)") { statement ->
-                    keep.forEach {
+                usePrepared("INSERT OR IGNORE INTO `epg_keep_history` VALUES (?, ?)") { statement ->
+                    keep.forEach { (id, days) ->
                         statement.clearBindings()
-                        statement.bindText(1, it)
+                        statement.bindText(1, id)
+                        statement.bindLong(2, archiveCutoff(now, days))
                         statement.step()
                         statement.reset()
                     }
                 }
             }
             connection.usePrepared(
-                "DELETE FROM `epg_programmes` WHERE `stopMs` < ? " +
-                    "AND `epgChannelId` NOT IN (SELECT `epgChannelId` FROM `epg_keep_history`)",
+                // A catch-up channel keeps its history only as far back as its own archive goes.
+                "DELETE FROM `epg_programmes` WHERE `stopMs` < ? AND NOT EXISTS (SELECT 1 FROM `epg_keep_history` k " +
+                    "WHERE k.`epgChannelId` = `epg_programmes`.`epgChannelId` AND k.`cutoff` <= `epg_programmes`.`stopMs`)",
             ) { statement ->
                 statement.bindLong(1, recentCutoff)
                 statement.step()
@@ -259,6 +270,10 @@ class EpgRepository(
         CorePerf.log { "epg_retention catchupIds=${keep.size} recentPastH=${RECENT_PAST_MS / 3_600_000} archiveH=${WINDOW_BACK_MS / 3_600_000}" }
     }
 
+    /** How far back a catch-up channel's history is kept: its own archive days and half a day, never past the window. */
+    private fun archiveCutoff(now: Long, days: Int): Long =
+        if (days == Int.MAX_VALUE) now - WINDOW_BACK_MS else maxOf(now - WINDOW_BACK_MS, now - days * DAY_MS - ARCHIVE_MARGIN_MS)
+
     /**
      * Per guide id, the earliest stop time a sync accepts — [pruneFinishedProgrammes]' rule, applied
      * before writing instead of after. Unknown catch-up set: the whole window, as retention does.
@@ -266,7 +281,7 @@ class EpgRepository(
     private suspend fun pastCutoff(now: Long, archiveFrom: Long): (String) -> Long {
         val keep = catchupGuideIds() ?: return { archiveFrom }
         val recent = now - RECENT_PAST_MS
-        return { key -> if (key in keep) archiveFrom else recent }
+        return { key -> keep[key]?.let { maxOf(archiveFrom, archiveCutoff(now, it)) } ?: recent }
     }
 
     /** The guide URL for a source, or null if it has no EPG feed. A manual EPG URL always wins. */
@@ -356,6 +371,9 @@ class EpgRepository(
         // must never be mirrored into one giant in-memory map on a low-RAM TV box. Channels beyond the
         // cap degrade to write-through (REPLACE on the natural-key unique index keeps that correct).
         val hashTracker = ProgrammeHashTracker(epgDao, storeId, freshSource, MAX_TRACKED_PROGRAMMES)
+        // The same programme another guide already holds is not stored twice: four guides on one playlist
+        // kept a quarter of their rows as copies the screens then hid.
+        val elsewhere = if (globallyEmpty) null else otherSourcesKeys(storeId)
         val preloadStartedAt = SystemClock.elapsedRealtime()
         hashTracker.preload(db)
         Log.d("EpgRepository", "EPG hash preload sourceId=$storeId ms=${SystemClock.elapsedRealtime() - preloadStartedAt}")
@@ -432,6 +450,7 @@ class EpgRepository(
                             onProgramme = { channelId, startMs, stopMs, title, desc, details ->
                                 val key = channelId.trim().lowercase()
                                 if (stopMs > pastCutoffFor(key) && startMs < to && (needed == null || key in needed) &&
+                                    elsewhere?.contains(programmeKey(key, startMs)) != true &&
                                     feedDedupe.accept(key, startMs, stopMs, title)
                                 ) {
                                     channelsWithProgrammes.add(key)
@@ -560,6 +579,7 @@ class EpgRepository(
                 Log.d("EpgRepository", "EPG analyze sourceId=$storeId ms=${SystemClock.elapsedRealtime() - analyzeStartedAt}")
             }
             .onFailure { Log.w("EpgRepository", "Unable to analyze EPG tables", it) }
+        trimLog()
         onProgress(channelsWithProgrammes.size, processedCount)
         Log.i(
             "EpgRepository",
@@ -897,6 +917,18 @@ class EpgRepository(
             .orEmpty()
     }
 
+    /** Every programme the other guides hold, as [programmeKey]s: about 12 bytes a programme while a sync runs. */
+    private suspend fun otherSourcesKeys(storeId: Long): LongSet? = runCatching {
+        db.useReaderConnection { connection ->
+            connection.usePrepared("SELECT epgChannelId, startMs FROM epg_programmes WHERE sourceId != ?") { statement ->
+                statement.bindLong(1, storeId)
+                val set = LongSet()
+                while (statement.step()) set.add(programmeKey(statement.getText(0), statement.getLong(1)))
+                set
+            }
+        }
+    }.getOrNull()
+
     /**
      * Gives the freed pages back to the device. SQLite keeps a file at its largest size, so the space the
      * description window and the prune free stayed taken until this. Runs once after an update brought the
@@ -925,6 +957,15 @@ class EpgRepository(
                 }
             }
         }.onFailure { Log.w("EpgRepository", "Unable to compact the database", it) }
+    }
+
+    /** At app start: a downloaded guide is let go an hour after its sync, not a day later at the next one. */
+    suspend fun sweepCaches() = withContext(Dispatchers.IO) { sweepOrphanedTempCaches(System.currentTimeMillis()) }
+
+    /** The log a sync wrote through, given back once it is done: it held tens of megabytes between syncs. */
+    private suspend fun trimLog() = withContext(Dispatchers.IO) {
+        runCatching { db.useWriterConnection { c -> c.usePrepared("PRAGMA wal_checkpoint(TRUNCATE)") { it.step() } } }
+            .onFailure { Log.w("EpgRepository", "Unable to trim the database log", it) }
     }
 
     /** An InputStream that mirrors every byte it reads into [out] — lets us parse a download while caching it. */
@@ -964,6 +1005,10 @@ class EpgRepository(
         // (still bounded, and ultimately limited by how much past data the EPG feed actually provides —
         // many xmltv.php feeds only return 1–2 days of past programmes, so storage rarely reaches 7 days).
         private const val WINDOW_BACK_MS = 7L * 24 * 60 * 60 * 1000
+        private const val DAY_MS = 24L * 60 * 60 * 1000
+
+        /** On top of a channel's archive days: its oldest programme often started the evening before. */
+        private const val ARCHIVE_MARGIN_MS = 12L * 60 * 60 * 1000
 
         /**
          * How much finished guide a channel that cannot replay it keeps.
@@ -987,7 +1032,9 @@ class EpgRepository(
         private const val UPSERT_PROGRAMME_SQL =
             "INSERT OR REPLACE INTO `epg_programmes` (`id`,`sourceId`,`epgChannelId`,`startMs`,`stopMs`,`title`,`description`," +
                 "`contentHash`,`categories`,`year`,`rating`,`lengthMin`,`episode`) VALUES (nullif(?, 0),?,?,?,?,?,?,?,?,?,?,?,?)"
-        private const val CACHE_TTL_MS = 24L * 60 * 60 * 1000 // reuse a cached XMLTV for incremental matches up to 24h
+        // A downloaded guide is kept an hour, for the matching and gap filling right after a sync; a day of it
+        // was over a hundred megabytes of the app's size on a playlist with four guides.
+        private const val CACHE_TTL_MS = 60L * 60 * 1000
         private const val PROGRESS_PROGRAMME_STEP = 500
         private const val EPG_DOWNLOAD_ATTEMPTS = 3
 
@@ -1017,6 +1064,16 @@ private sealed interface ProgrammeDecision {
  * programme). The old boxed `HashMap<Long, Pair<Long, Int>>` cost ≈100, which is why the cap had to
  * be 100,000 — and a 135,000-programme guide then rewrote everything past the cap on every sync.
  */
+/** One programme of one guide channel as a 64-bit number (FNV-1a over the id, then the start). */
+internal fun programmeKey(epgChannelId: String, startMs: Long): Long {
+    var h = FNV_OFFSET
+    for (c in epgChannelId) h = (h xor c.code.toLong()) * FNV_PRIME
+    return (h xor startMs) * FNV_PRIME
+}
+
+private const val FNV_OFFSET = -0x340d631b7bdddcdbL
+private const val FNV_PRIME = 0x100000001b3L
+
 /** A set of longs on one open-addressed array: about 12 bytes an entry instead of about 50 for HashSet<Long>. */
 private class LongSet {
     private var keys = LongArray(INITIAL)
@@ -1035,6 +1092,15 @@ private class LongSet {
         keys[i] = value
         size++
         return true
+    }
+
+    fun contains(value: Long): Boolean {
+        var i = slot(value, keys.size)
+        while (used[i]) {
+            if (keys[i] == value) return true
+            i = (i + 1) and (keys.size - 1)
+        }
+        return false
     }
 
     private fun grow() {

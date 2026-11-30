@@ -146,7 +146,7 @@ internal fun TvBoxPlayerPanels(
  */
 @Composable
 internal fun PanelEnter(fromX: Float = 0f, fromY: Float = 0f, startAlpha: Float = 0f, content: @Composable () -> Unit) {
-    val duration = tv.own.owntv.ui.theme.MotionPrefs.slideMs(PANEL_ENTER_MS)
+    val duration = tv.own.owntv.ui.theme.MotionPrefs.layerMs(PANEL_ENTER_MS)
     val progress = androidx.compose.runtime.remember { androidx.compose.animation.core.Animatable(if (duration == 0) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(Unit) {
         if (duration == 0) return@LaunchedEffect
@@ -259,13 +259,13 @@ private val DockAnimMs: Int get() = if (tv.own.owntv.ui.theme.MotionPrefs.smooth
  */
 @Composable
 private fun Modifier.slideInFromLeft(key: Any): Modifier {
-    val smooth = tv.own.owntv.ui.theme.MotionPrefs.smooth
-    val shift = androidx.compose.runtime.remember(key) { androidx.compose.animation.core.Animatable(if (smooth) 1f else 0f) }
+    val time = tv.own.owntv.ui.theme.MotionPrefs.layerMs(PANEL_SLIDE_MS)
+    val shift = androidx.compose.runtime.remember(key) { androidx.compose.animation.core.Animatable(if (time > 0) 1f else 0f) }
     androidx.compose.runtime.LaunchedEffect(shift) {
         shift.animateTo(
             0f,
             androidx.compose.animation.core.tween(
-                tv.own.owntv.ui.theme.MotionPrefs.dur(PANEL_SLIDE_MS),
+                time,
                 easing = androidx.compose.animation.core.FastOutSlowInEasing,
             ),
         )

@@ -1235,13 +1235,13 @@ fun LiveScreen(
             visible = categoriesOpen,
             enter = androidx.compose.animation.slideInHorizontally(
                 androidx.compose.animation.core.tween(
-                    tv.own.owntv.ui.theme.MotionPrefs.slideMs(SHEET_SLIDE_MS),
+                    tv.own.owntv.ui.theme.MotionPrefs.layerMs(SHEET_SLIDE_MS),
                     easing = androidx.compose.animation.core.FastOutSlowInEasing,
                 ),
             ) { -it },
             exit = androidx.compose.animation.slideOutHorizontally(
                 androidx.compose.animation.core.tween(
-                    tv.own.owntv.ui.theme.MotionPrefs.slideMs(SHEET_HIDE_MS),
+                    tv.own.owntv.ui.theme.MotionPrefs.layerMs(SHEET_HIDE_MS),
                     easing = androidx.compose.animation.core.FastOutSlowInEasing,
                 ),
             ) { -it },

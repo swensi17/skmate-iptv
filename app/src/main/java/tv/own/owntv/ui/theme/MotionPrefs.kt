@@ -115,6 +115,21 @@ object MotionPrefs {
     /** A sliding panel's time: the same rule as [dur], so the menu, panels and notices always agree. */
     fun slideMs(baseMs: Int): Int = dur(baseMs)
 
+    /**
+     * Full motion is held back because the box is weak, not because the viewer switched animations off: a panel
+     * then still arrives with a short move that only redraws a layer, instead of cutting in. An instant cut of a
+     * whole sheet read as a jerk; a tenth of a second of a moving layer costs a weak box nothing.
+     */
+    val gentle: Boolean get() = animationsOn && !active
+
+    /** Time of a motion that only moves or fades a layer: full where the box keeps up, short where it is weak. */
+    fun layerMs(baseMs: Int): Int = when {
+        active -> ms(baseMs)
+        gentle -> minOf(baseMs, GENTLE_MS)
+        else -> 0
+    }
+
+    private const val GENTLE_MS = 140
     private const val FILE = "motion"
     private const val KEY_SPEED = "speed"
     private const val KEY_AUTO = "auto"
