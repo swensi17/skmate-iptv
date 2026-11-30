@@ -1,9 +1,21 @@
 import { describe, expect, it } from "vitest";
-import { createLogoGate } from "./logoGate";
+import { createLogoGate, DEAD_MS, STALL_MS } from "./logoGate";
 
 function fake() {
-  let cb: (() => void) | null = null;
-  return { set: (f: () => void) => { cb = f; return 1; }, clear: () => { cb = null; }, fire: () => { const f = cb; cb = null; f && f(); }, pending: () => cb !== null };
+  let n = 0;
+  const timers = new Map<number, { f: () => void; ms: number }>();
+  const run = (pick: (ms: number) => boolean) => {
+    for (const [h, t] of Array.from(timers)) if (pick(t.ms) && timers.delete(h)) t.f();
+  };
+  return {
+    set: (f: () => void, ms: number) => { timers.set(++n, { f, ms }); return n; },
+    clear: (h: unknown) => { timers.delete(h as number); },
+    /** The quiet timer of the list (not the loads' own). */
+    fire: () => run((ms) => ms === 100),
+    /** Every load timer of [ms]. */
+    expire: (ms: number) => run((x) => x === ms),
+    pending: () => Array.from(timers.values()).some((t) => t.ms === 100),
+  };
 }
 
 describe("logoGate", () => {
@@ -43,5 +55,15 @@ describe("logoGate", () => {
     g.busy();
     g.request("b", () => got.push("b2"));
     expect(got).toEqual(["b", "b2"]);
+  });
+  it("a silent host does not stop the rest: its slot is freed, and its next logos wait only briefly", () => {
+    const t = fake(), g = createLogoGate(t, 100, 1);
+    const got: string[] = [];
+    ["http://dead/1.png", "http://dead/2.png", "http://ok/3.png"].forEach((s) => g.request(s, () => got.push(s)));
+    expect(got).toEqual(["http://dead/1.png"]);
+    t.expire(STALL_MS);
+    expect(got).toEqual(["http://dead/1.png", "http://dead/2.png"]);
+    t.expire(DEAD_MS);
+    expect(got).toEqual(["http://dead/1.png", "http://dead/2.png", "http://ok/3.png"]);
   });
 });

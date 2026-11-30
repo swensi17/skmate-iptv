@@ -1,5 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { logoGate } from "@skmate/ui";
+import { logoGate, STALL_MS } from "@skmate/ui";
 import type { Channel } from "@skmate/core";
 import { GuideContext } from "../state/GuideContext";
 import { hueOf, monogram } from "../text";
@@ -43,13 +43,21 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
     });
     return () => cancelAnimationFrame(id);
   }, [failed]);
+  // A picture that stays silent (its server is out of reach): the TV glyph instead of an empty grey box, the load goes on.
+  const [late, setLate] = useState<string | null>(null);
+  const pending = !!tile && ready && !failed && loaded !== src;
+  useEffect(() => {
+    if (!pending) return;
+    const id = setTimeout(() => setLate(src ?? null), STALL_MS);
+    return () => clearTimeout(id);
+  }, [pending, src]);
   if (tile) {
     const show = !!src && !failed;
+    const silent = show && late === src && loaded !== src;
     return (
-      <span ref={box} class={`logo-tile${show ? (loaded === src ? "" : " wait") : " none"}`} aria-hidden="true">
-        {show
-          ? (ready ? <img src={src} alt="" decoding="async" onLoad={() => { finish(true); setLoaded(src); }} onError={() => { finish(false); setBroken(src); }} /> : null)
-          : <StageIcon name="tv" size={24} />}
+      <span ref={box} class={`logo-tile${show && !silent ? (loaded === src ? "" : " wait") : " none"}`} aria-hidden="true">
+        {show && ready ? <img src={src} alt="" decoding="async" style={silent ? { display: "none" } : undefined} onLoad={() => { finish(true); setLoaded(src); }} onError={() => { finish(false); setBroken(src); }} /> : null}
+        {!show || silent ? <StageIcon name="tv" size={24} /> : null}
       </span>
     );
   }

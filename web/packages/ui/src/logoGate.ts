@@ -2,9 +2,16 @@
  * Keeps channel logos from competing with the D-pad on a weak TV: while the list is being moved (held ▲/▼, paging,
  * wheel, fling) no logo starts loading; once it has been still for [QUIET_MS] the pending logos load, at most
  * [MAX_LOADS] at a time. Logos already loaded once come straight from the cache and are never held back.
+ *
+ * A logo host that neither answers nor fails (blocked where the viewer is) must not stop the rest: a load silent for
+ * [STALL_MS] gives its slot away (the picture itself goes on loading), and that host's next logos get [DEAD_MS] only.
  */
 export const QUIET_MS = 160;
 export const MAX_LOADS = 4;
+export const STALL_MS = 6000;
+export const DEAD_MS = 400;
+
+const hostOf = (src: string): string => /^[a-z]+:\/\/([^/?#]+)/i.exec(src)?.[1] ?? "";
 
 export interface LogoGate {
   /** The list moved: hold new logo loads until it has been still for QUIET_MS. */
@@ -27,14 +34,23 @@ export function createLogoGate(
 ): LogoGate {
   const seen = new Set<string>();
   const waiting: Array<{ src: string; go: () => void }> = [];
-  const active = new Set<string>();
+  /** Loading now, and the timer that frees the slot of a silent one. */
+  const active = new Map<string, unknown>();
+  /** Hosts a load has already timed out on. */
+  const silent = new Set<string>();
   let isBusy = false;
   let handle: unknown = null;
 
   const pump = () => {
     while (!isBusy && active.size < maxLoads && waiting.length) {
       const next = waiting.shift()!;
-      active.add(next.src);
+      const src = next.src;
+      if (active.has(src)) timer.clear(active.get(src));
+      active.set(src, timer.set(() => {
+        active.delete(src);
+        silent.add(hostOf(src));
+        pump();
+      }, silent.has(hostOf(src)) ? DEAD_MS : STALL_MS));
       next.go();
     }
   };
@@ -56,8 +72,8 @@ export function createLogoGate(
       };
     },
     done(src, ok = true) {
-      if (ok) seen.add(src);
-      active.delete(src);
+      if (ok) { seen.add(src); silent.delete(hostOf(src)); }
+      if (active.has(src)) { timer.clear(active.get(src)); active.delete(src); }
       pump();
     },
     isSeen: (src) => seen.has(src),
