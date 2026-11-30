@@ -1,6 +1,27 @@
 package tv.own.owntv.features.setup
 
 import android.content.res.Configuration
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import kotlinx.coroutines.launch
+import tv.own.owntv.ui.theme.MotionPrefs
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -134,8 +155,10 @@ private fun LanguageButton(onClick: () -> Unit) {
 }
 
 /**
- * Every language on a full-screen page of its own: the title and a close cross clear of the status bar
- * and the camera, then one row per language with a check on the one in use. Picking closes it.
+ * Every language on a sheet that rises from the bottom over a dimmed page: a grab handle and the title,
+ * then one row per language with a check on the one in use. Tapping outside, Back or a pull down closes
+ * it; picking a language closes it first and then switches, so the switch never stutters the motion.
+ * Only translation and alpha move (graphicsLayer): nothing is re-measured while it slides.
  */
 @Composable
 private fun PhoneLanguageSheet(onDismiss: () -> Unit) {
@@ -143,40 +166,97 @@ private fun PhoneLanguageSheet(onDismiss: () -> Unit) {
     val currentTag by viewModel.currentTag.collectAsStateWithLifecycle()
     val rows = viewModel.pickerRows
     val start = remember(rows) { (rows.indexOfFirst { it.languageTag == currentTag } + 1).coerceAtLeast(0) }
-    val list = rememberLazyListState(initialFirstVisibleItemIndex = (start - 3).coerceAtLeast(0))
-    fun choose(tag: String) { viewModel.setLocale(tag); onDismiss() }
-    Dialog(onDismissRequest = onDismiss, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
-        // Opaque: the page colour may carry alpha for the glass look, and the welcome page showed through.
-        Column(Modifier.fillMaxSize().background(SetupBackdrop.copy(alpha = 1f)).safeDrawingPadding()) {
-            Row(
-                Modifier.fillMaxWidth().height(56.dp).padding(start = 20.dp, end = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
+    val list = rememberLazyListState(initialFirstVisibleItemIndex = (start - 2).coerceAtLeast(0))
+    val scope = rememberCoroutineScope()
+    val shown = remember { Animatable(0f) }
+    var sheetHeight by remember { mutableIntStateOf(0) }
+    var dragPx by remember { mutableFloatStateOf(0f) }
+    var closing by remember { mutableStateOf(false) }
+    fun close(then: () -> Unit = {}) {
+        if (closing) return
+        closing = true
+        scope.launch {
+            shown.animateTo(0f, tween(MotionPrefs.dur(SHEET_OUT_MS), easing = FastOutLinearInEasing))
+            then()
+            onDismiss()
+        }
+    }
+    LaunchedEffect(sheetHeight > 0) {
+        if (sheetHeight > 0) shown.animateTo(1f, tween(MotionPrefs.dur(SHEET_IN_MS), easing = LinearOutSlowInEasing))
+    }
+    Dialog(
+        onDismissRequest = { close() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        // The sheet draws its own dim and motion: the window's dim and fade would play on top of them.
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect { window?.setDimAmount(0f); window?.setWindowAnimations(0) }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize()
+                    .graphicsLayer { alpha = shown.value }
+                    .background(Color.Black.copy(alpha = SCRIM_ALPHA))
+                    .clickable(remember { MutableInteractionSource() }, indication = null) { close() },
+            )
+            Column(
+                Modifier.align(Alignment.BottomCenter)
+                    .widthIn(max = 560.dp)
+                    .fillMaxWidth()
+                    .heightIn(max = maxHeight * 0.75f)
+                    .onSizeChanged { sheetHeight = it.height }
+                    .graphicsLayer {
+                        alpha = if (sheetHeight == 0) 0f else 1f
+                        translationY = (1f - shown.value) * sheetHeight + dragPx
+                    }
+                    .clip(RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp))
+                    .background(SetupBackdrop.copy(alpha = 1f))
+                    .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                    .navigationBarsPadding(),
             ) {
-                Text(
-                    stringResource(R.string.settings_language), style = phoneText(22.sp, FontWeight.Bold),
-                    color = StageColors.Text, modifier = Modifier.weight(1f),
-                )
-                Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onDismiss), contentAlignment = Alignment.Center) {
-                    OwnTVIcon(OwnTVIcon.CLOSE, StageColors.Text, Modifier.size(24.dp))
+                // The handle and title pull the sheet down; a quarter of its height or a flick closes it.
+                Column(
+                    Modifier.fillMaxWidth().draggable(
+                        rememberDraggableState { d -> dragPx = (dragPx + d).coerceAtLeast(0f) },
+                        Orientation.Vertical,
+                        onDragStopped = { velocity ->
+                            if (dragPx > sheetHeight * 0.25f || velocity > FLING_PX) close()
+                            else animate(dragPx, 0f, animationSpec = tween(MotionPrefs.dur(SHEET_OUT_MS))) { v, _ -> dragPx = v }
+                        },
+                    ),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Box(
+                        Modifier.padding(top = 10.dp).size(width = 36.dp, height = 4.dp)
+                            .background(StageColors.Muted.copy(alpha = 0.4f), CircleShape),
+                    )
+                    Text(
+                        stringResource(R.string.settings_language), style = phoneText(20.sp, FontWeight.Bold),
+                        color = StageColors.Text, modifier = Modifier.fillMaxWidth().padding(start = 20.dp, top = 14.dp, bottom = 8.dp),
+                    )
                 }
-            }
-            LazyColumn(state = list, modifier = Modifier.fillMaxWidth().weight(1f)) {
-                item(key = SupportedLocales.SYSTEM_DEFAULT_TAG) {
-                    LanguageRow(
-                        stringResource(R.string.settings_language_system_default),
-                        stringResource(R.string.settings_language_system_default_description),
-                        selected = currentTag.isEmpty(),
-                    ) { choose(SupportedLocales.SYSTEM_DEFAULT_TAG) }
-                }
-                items(rows, key = { it.languageTag }) { locale ->
-                    LanguageRow(locale.endonym, locale.englishName, selected = locale.languageTag == currentTag) {
-                        choose(locale.languageTag)
+                LazyColumn(state = list, modifier = Modifier.fillMaxWidth().weight(1f, fill = false)) {
+                    item(key = SupportedLocales.SYSTEM_DEFAULT_TAG) {
+                        LanguageRow(
+                            stringResource(R.string.settings_language_system_default),
+                            stringResource(R.string.settings_language_system_default_description),
+                            selected = currentTag.isEmpty(),
+                        ) { close { viewModel.setLocale(SupportedLocales.SYSTEM_DEFAULT_TAG) } }
+                    }
+                    items(rows, key = { it.languageTag }) { locale ->
+                        LanguageRow(locale.endonym, locale.englishName, selected = locale.languageTag == currentTag) {
+                            close { viewModel.setLocale(locale.languageTag) }
+                        }
                     }
                 }
             }
         }
     }
 }
+
+private const val SHEET_IN_MS = 260
+private const val SHEET_OUT_MS = 200
+private const val SCRIM_ALPHA = 0.45f
+private const val FLING_PX = 1500f
 
 @Composable
 private fun LanguageRow(name: String, line: String, selected: Boolean, onClick: () -> Unit) {
