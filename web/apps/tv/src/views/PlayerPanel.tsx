@@ -1,5 +1,6 @@
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { createPortal } from "preact/compat";
 import { groupsOf, type Channel } from "@skmate/core";
 import { arrangeCategories, loadCategories } from "../state/categories";
 import type { Programme } from "@skmate/epg";
@@ -17,7 +18,9 @@ import { GuideSide } from "./GuideSide";
 import { rememberLivePlace } from "./LiveView";
 import { createOkHold } from "../okHold";
 import { ChannelMenu } from "./ChannelMenu";
-import { FAV_ORDER, loadChannelOrder, orderChannels } from "../state/channelOrder";
+import { FAV_ORDER, loadChannelOrder, mergeOrder, orderChannels, saveChannelOrder } from "../state/channelOrder";
+import { editKey } from "../state/channelEdits";
+import { MoveOrder } from "./CategoryMenu";
 import { NoGuide } from "./PreviewPane";
 import { daysText } from "./Left";
 import { useFocusInside } from "./focusInside";
@@ -136,6 +139,8 @@ export function PlayerPanel(p: {
   const now = useTick(30_000);
   const history = p.kind === "history";
 
+  // Counts the orders saved here, so the categories and the list are built anew (channel menu › Move).
+  const [orderRev, setOrderRev] = useState(0);
   // The categories (LiveCategories): Favourites, Recently watched, Catch-up, All channels, then the provider's groups.
   const cats = useMemo<CatItem[]>(() => {
     const order = loadChannelOrder();
@@ -149,7 +154,7 @@ export function PlayerPanel(p: {
       // The viewer's own order and hidden categories, as on the channels screen.
       ...arrangeCategories(groupsOf(p.catalog), loadCategories()).map((g) => ({ key: g.name, label: capitalize(g.name) || "—", count: g.channels.length, channels: orderChannels(g.channels, order[g.name]) })),
     ];
-  }, [p.catalog, p.favorites, p.recents]);
+  }, [p.catalog, p.favorites, p.recents, orderRev]);
   // The category the playing list is: the one picked here last, else the playing channel's own group, else all.
   const initialKey = useMemo(() => {
     const has = (key: string | null) => key !== null && cats.some((c) => c.key === key && c.channels.some((x) => x.id === p.playing.id));
@@ -181,6 +186,27 @@ export function PlayerPanel(p: {
   const okHold = useRef(createOkHold()).current;
   const [menuCh, setMenuCh] = useState<Channel | null>(null);
   const closeMenuCh = () => { const c = menuCh; setMenuCh(null); setTimeout(() => focusFirst(document, `pc-${c?.id}`), 30); };
+  // "Move": the same window as on the channels screen, for the favourites or a provider group.
+  const [movingCh, setMovingCh] = useState<Channel | null>(null);
+  const movingRef = useRef(false);
+  movingRef.current = movingCh !== null;
+  const movable = !history && (catKey === "~fav" || catKey.charAt(0) !== "~") && list.length > 1;
+  const endMove = (ids?: string[]) => {
+    const c = movingCh;
+    setMovingCh(null);
+    if (!c) return;
+    if (ids) {
+      const byId = new Map(list.map((x) => [x.id, x]));
+      const next = ids.map((id) => byId.get(id) as Channel);
+      const order = loadChannelOrder();
+      const at = catKey === "~fav" ? FAV_ORDER : catKey;
+      saveChannelOrder({ ...order, [at]: mergeOrder(order[at], next.map(editKey)) });
+      setList(next);
+      setOrderRev((n) => n + 1);
+    }
+    setFocused(c);
+    setTimeout(() => focusFirst(document, `pc-${c.id}`), 60);
+  };
   // Three columns: the programme follows the list; ▶ or a held OK put the remote into it, ◀ or Back out again.
   const [colActive, setColActive] = useState(() => !!p.archive && !!p.columns);
   const [cardProg, setCardProg] = useState<Programme | null>(null);
@@ -287,6 +313,11 @@ export function PlayerPanel(p: {
       const ok = e.key === "Enter" || e.keyCode === 13;
       const back = isBack(e);
       if (back && e.repeat) return; // a held Back is counted by installDpad (about a second closes the app), not a new Back
+      // The move window takes its own keys; Back keeps the order, as it says there.
+      if (movingRef.current) {
+        if (back) { e.stopPropagation(); e.preventDefault(); document.querySelector<HTMLElement>('[data-focus="mv-save"]')?.click(); }
+        return;
+      }
       if ((document.activeElement as HTMLElement | null)?.closest?.(".card-stops")) return; // the card takes its own keys
       if (guideOpen.current) return; // the programme column takes its own keys
       const u = under.current;
@@ -371,7 +402,7 @@ export function PlayerPanel(p: {
       }
     };
     const onKeyUp = (e: KeyboardEvent) => {
-      if (!(e.key === "Enter" || e.keyCode === 13)) return;
+      if (!(e.key === "Enter" || e.keyCode === 13) || movingRef.current) return;
       if (okHold.up(() => { if (focused) choose(focused); })) { e.stopPropagation(); e.preventDefault(); }
     };
     document.addEventListener("keydown", onKey, true);
@@ -408,9 +439,15 @@ export function PlayerPanel(p: {
         <ChannelMenu
           channel={menuCh} favorite={isFavorite(p.favorites, menuCh)} closing={false} onClose={closeMenuCh}
           onFav={() => { p.onFav(menuCh); closeMenuCh(); }}
+          onMove={movable ? () => { setMovingCh(menuCh); setMenuCh(null); } : undefined}
           onWatch={() => { setMenuCh(null); pick(menuCh); }}
           onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (data.of(c.id).length === 0) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}
         />
+      ) : null}
+      {movingCh ? createPortal(
+        <MoveOrder title={t("kp_move")} names={list.map((c) => c.id)} labels={new Map(list.map((c) => [c.id, c.name]))}
+          start={Math.max(0, list.findIndex((c) => c.id === movingCh.id))} closing={false} onCancel={() => endMove()} onSave={(ids) => endMove(ids)} />,
+        document.getElementById("app") ?? document.body,
       ) : null}
       {menuOpen ? (
         <nav class="tp-rail" aria-label={t("playerMenu")}>
@@ -430,7 +467,7 @@ export function PlayerPanel(p: {
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
-                  key={`${p.kind}|${catKey}|${listActive}`} items={list} rowHeight={phone() ? ROW_PHONE : ROW} height={phone() ? phoneListH() : LIST_H} paging={false} autofocus={listActive}
+                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : ROW} height={phone() ? phoneListH() : LIST_H} paging={false} autofocus={listActive}
                   initialIndex={Math.max(0, focused ? list.findIndex((c) => c.id === focused.id) : start)}
                   idOf={(c) => `pc-${c.id}`}
                   renderRow={(c, i) => {
