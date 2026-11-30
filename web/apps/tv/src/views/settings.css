@@ -347,3 +347,8 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .st-sheet .st-line > .duo-box > .duo { flex: none; width: 40px; height: 40px; }
 :root[data-layout="compact"] .st-sheet .st-line > .duo-box > .duo { width: 28px; height: 28px; }
 :root[data-layout="compact"] .st-sheet .st-line-icon.duo-box svg { width: 28px; height: 28px; }
+/* On the light plate (a focused row) and on the light theme the outline is dark: the patch turns pale under it, or the
+   two run together into one dark blot. A dark plate of the viewer's own colour keeps the full patch (white outline). */
+:root:not([data-plate="dark"]) .st-sheet .st-line:focus .duo-patch { fill-opacity: 0.3; }
+:root[data-theme="light"] .st-sheet .st-line:not(:focus) .duo-patch { fill-opacity: 0.3; }
+:root[data-input="touch"][data-theme="dark"] .st-sheet .st-line:focus:not(:active) .duo-patch { fill-opacity: 1; }
