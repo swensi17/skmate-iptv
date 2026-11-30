@@ -354,7 +354,7 @@
         }).catch(function () { /* nothing kept */ });
       }, HOLD_MS);
       setTimeout(function () { check(running); }, Number(store.getItem("skmate.ota.checkAfter")) || CHECK_AFTER_MS);
-    }).catch(function (e) { try { console.error("skmate shell: start failed", e); } catch (x) { /* no console */ } });
+    }).catch(function (e) { note("start failed: " + ((e && (e.message || e)) || "?")); try { console.error("skmate shell: start failed", e); } catch (x) { /* no console */ } });
 
     function check(run) {
       if (store.getItem("skmate.ota.off") === "1") return;
@@ -382,7 +382,39 @@
 
   root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, wanted: wanted, sha256: sha256, rewrite: rewrite };
   // On the light line Promise may be missing until its polyfills (core-js) are in: they are loaded first.
+  /**
+   * A TV where nothing gets drawn tells nothing about why (LG webOS 2.2: "a dark screen and that is all"). After
+   * BLANK_MS with the app still empty the screen says what failed and on what engine: a photo of it is the report.
+   */
+  var BLANK_MS = 20000;
+  var errors = [];
+  function note(text) { if (errors.length < 8) errors.push(String(text).slice(0, 220)); }
+  function watchBlank() {
+    if (root.addEventListener) {
+      root.addEventListener("error", function (e) {
+        var t = e && e.target;
+        if (t && t.src) note("load failed: " + String(t.src).split("/").pop());
+        else note((e && e.message) + " (" + String(e && e.filename).split("/").pop() + ":" + (e && e.lineno) + ")");
+      }, true);
+    }
+    setTimeout(function () {
+      var doc = root.document;
+      var app = doc.getElementById("app");
+      if (!app || app.firstChild) return;
+      var embedded = (OLD ? root.__SKMATE_EMBEDDED_OLD__ : root.__SKMATE_EMBEDDED__) || {};
+      var box = doc.createElement("pre");
+      box.setAttribute("style", "position:fixed;left:0;top:0;right:0;bottom:0;margin:0;padding:60px;overflow:hidden;white-space:pre-wrap;word-wrap:break-word;background:#111;color:#fff;font:28px/1.4 sans-serif;z-index:2147483647");
+      box.textContent = "SkMate IPTV не запустился. Сфотографируйте этот экран и пришлите в @skmatetv\n" +
+        "SkMate IPTV did not start. Send a photo of this screen to @skmatetv\n\n" +
+        embedded.version + " (" + embedded.build + (OLD ? ", light" : "") + ")\n" + (root.navigator && root.navigator.userAgent) + "\n\n" +
+        (errors.length ? errors.join("\n") : "no error reported") +
+        "\n\nSystem " + typeof root.System + ", Promise " + typeof root.Promise + ", storage " + typeof root.indexedDB;
+      doc.body.appendChild(box);
+    }, BLANK_MS);
+  }
+
   function go() {
+    watchBlank();
     if (typeof Promise !== "undefined") { boot(); return; }
     var e = root.__SKMATE_EMBEDDED_OLD__, sc = root.document.createElement("script");
     sc.src = e.path + e.polyfills;
