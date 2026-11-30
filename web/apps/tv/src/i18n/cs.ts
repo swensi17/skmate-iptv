@@ -1633,6 +1633,4 @@ export const cs: Record<keyof typeof en, string> = {
   cmAdult: "Kanál pro dospělé (18+)",
   themeBlack: "Černý (OLED)",
   allPlaylists: "Všechny playlisty",
-  colorIcons: "Nové ikony",
-  colorIconsDesc: "Jiné ikony v seznamu nastavení. Vypnuto: obvyklé",
 };

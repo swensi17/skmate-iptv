@@ -205,7 +205,6 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
 
   // ---- Внешний вид
   const themeAt = (d: number) => set({ theme: cyc(THEMES.map((x) => x.v), s.theme, d) });
-  add({ key: "color_icons", icon: "SPARKLE", title: t("colorIcons"), line: t("colorIconsDesc"), end: sw(s.colorIcons === true), ok: () => set({ colorIcons: s.colorIcons !== true }) });
   add({ key: "theme", icon: "THEME", title: t("sa_settings_theme"), line: t(THEMES.find((x) => x.v === s.theme)?.k ?? "sa_settings_theme_system"), ok: () => themeAt(1), step: themeAt });
   const dark = document.documentElement.getAttribute("data-theme") !== "light";
   const accentNow = accentColor(s, dark) ?? ACCENTS.ink[dark ? "dark" : "light"];
@@ -611,7 +610,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   sources: [{ h: "sa_settings_sources_title", first: true }, "tab_SOURCES", "tab_EPG"],
   guide: [{ h: "sa_settings_part_guide_catchup", first: true }, "epg_offset", "reminders", "reminder_lead", "guide_days", "catchup", "catchup_sources",
     "tab_GUIDE_WIDTH", { h: "sa_settings_part_programme" }, "vp_programme_posters"],
-  appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "color_icons", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
+  appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",

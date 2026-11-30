@@ -4,6 +4,7 @@ import { createPortal } from "preact/compat";
 import { useContext, useEffect, useRef } from "preact/hooks";
 import { focusFirst, isBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
+import { MarkShapes } from "./MarkShapes";
 import { SET_ICONS } from "./settingsIcons";
 
 /*
@@ -17,10 +18,9 @@ const cls = (...p: Array<string | false | null | undefined>) => p.filter(Boolean
 
 /** An `OwnTVIcon` as Android draws it: Unicons Line where it has the glyph, else Phosphor regular. */
 export function SIcon({ name, size }: { name: string; size: number }) {
-  const g = SET_ICONS[name] ?? SET_ICONS.INFO!;
   return (
-    <svg viewBox={`0 0 ${g[0]} ${g[0]}`} width={size} height={size} fill="currentColor" aria-hidden="true">
-      <path d={g[1]} />
+    <svg viewBox="0 0 24 24" width={size} height={size} aria-hidden="true">
+      <MarkShapes shapes={SET_ICONS[name] ?? SET_ICONS.INFO!} />
     </svg>
   );
 }

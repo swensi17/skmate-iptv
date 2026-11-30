@@ -1633,6 +1633,4 @@ export const nl: Record<keyof typeof en, string> = {
   cmAdult: "Zender voor volwassenen (18+)",
   themeBlack: "Zwart (OLED)",
   allPlaylists: "Alle afspeellijsten",
-  colorIcons: "Nieuwe pictogrammen",
-  colorIconsDesc: "Andere pictogrammen in de instellingenlijst. Uit: de gewone",
 };

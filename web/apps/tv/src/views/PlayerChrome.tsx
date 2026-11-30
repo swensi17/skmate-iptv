@@ -4,6 +4,7 @@ import { ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOpti
 import { Icon, Option, Popup, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { clock } from "../time";
+import { MarkShapes } from "./MarkShapes";
 import { SET_ICONS } from "./settingsIcons";
 import { Spinner } from "./Spinner";
 import "./player.css";
@@ -211,11 +212,12 @@ export function Tool(p: { id: string; icon: IconName; label: string; active?: bo
   );
 }
 
-/** OwnTVIcon.AUDIO and SUBTITLE (Phosphor, the paths the settings rows draw too): not in the shared icon set. */
+/** The audio and subtitle marks the settings rows draw too: not in the shared icon set. */
 export function TrackGlyph(p: { kind: "audio" | "subtitle"; size: number }) {
-  const g = SET_ICONS[p.kind === "audio" ? "AUDIO" : "SUBTITLE"] as [number, string];
   return (
-    <svg viewBox={`0 0 ${g[0]} ${g[0]}`} width={p.size} height={p.size} fill="currentColor" aria-hidden="true"><path d={g[1]} /></svg>
+    <svg viewBox="0 0 24 24" width={p.size} height={p.size} aria-hidden="true">
+      <MarkShapes shapes={SET_ICONS[p.kind === "audio" ? "AUDIO" : "SUBTITLE"]!} />
+    </svg>
   );
 }
 

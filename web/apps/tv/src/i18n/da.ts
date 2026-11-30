@@ -1633,6 +1633,4 @@ export const da: Record<keyof typeof en, string> = {
   cmAdult: "Kanal for voksne (18+)",
   themeBlack: "Sort (OLED)",
   allPlaylists: "Alle playlister",
-  colorIcons: "Nye ikoner",
-  colorIconsDesc: "Andre ikoner på indstillingslisten. Fra: de sædvanlige",
 };

@@ -1633,6 +1633,4 @@ export const ko: Record<keyof typeof en, string> = {
   cmAdult: "성인 채널 (18+)",
   themeBlack: "블랙 (OLED)",
   allPlaylists: "모든 재생목록",
-  colorIcons: "새 아이콘",
-  colorIconsDesc: "설정 목록에 다른 아이콘. 끄면 기존 아이콘",
 };

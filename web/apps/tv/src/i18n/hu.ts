@@ -1633,6 +1633,4 @@ export const hu: Record<keyof typeof en, string> = {
   cmAdult: "Felnőtt csatorna (18+)",
   themeBlack: "Fekete (OLED)",
   allPlaylists: "Minden lejátszási lista",
-  colorIcons: "Új ikonok",
-  colorIconsDesc: "Más ikonok a beállítások listájában. Kikapcsolva: a megszokottak",
 };
