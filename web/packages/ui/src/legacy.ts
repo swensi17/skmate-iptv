@@ -90,6 +90,30 @@ function polyfillIsConnected(): void {
   });
 }
 
+/**
+ * What WebKit 538 (LG webOS 1-2, Samsung Tizen 2.4) lacks of the DOM: `matches`, `closest` (without it the remote
+ * cannot move the focus at all), `NodeList.forEach`, `append` and `prepend`.
+ */
+export function polyfillElementMethods(element: object, nodeList?: object): void {
+  const e = element as Record<string, unknown>;
+  if (!e.matches) e.matches = e.webkitMatchesSelector;
+  if (!e.closest) {
+    e.closest = function (this: Element, selector: string): Element | null {
+      for (let n: Element | null = this; n && n.nodeType === 1; n = n.parentNode as Element | null) if (n.matches(selector)) return n;
+      return null;
+    };
+  }
+  const nodes = (all: unknown[]): Node => {
+    const box = document.createDocumentFragment();
+    for (const x of all) box.appendChild(x instanceof Node ? x : document.createTextNode(String(x)));
+    return box;
+  };
+  if (!e.append) e.append = function (this: Node, ...all: unknown[]) { this.appendChild(nodes(all)); };
+  if (!e.prepend) e.prepend = function (this: Node, ...all: unknown[]) { this.insertBefore(nodes(all), this.firstChild); };
+  const list = nodeList as Record<string, unknown> | undefined;
+  if (list && !list.forEach) list.forEach = Array.prototype.forEach;
+}
+
 /** The nearest ancestor that scrolls vertically (overflow other than visible, and taller content than its box). */
 function scrollParent(el: Element): HTMLElement | null {
   for (let p = el.parentElement; p; p = p.parentElement) {
@@ -160,6 +184,7 @@ export function focusWithoutScroll(el: HTMLElement): void {
 export function installLegacySupport(doc: Document = document): string[] {
   const missing: string[] = [];
   try {
+    if (typeof Element !== "undefined") polyfillElementMethods(Element.prototype, typeof NodeList !== "undefined" ? NodeList.prototype : undefined);
     polyfillIsConnected();
     if (!supportsFlexGap(doc)) {
       missing.push("flex-gap");

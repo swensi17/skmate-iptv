@@ -1,5 +1,6 @@
 import { render } from "preact";
 import { OLD_TV } from "./platform/oldTv";
+import { installIntlStub } from "./platform/intlStub";
 import { installFetch } from "./platform/fetchXhr";
 import { installTextDecoder } from "./platform/textDecoder";
 import "@skmate/ui/src/tokens.css";
@@ -17,6 +18,8 @@ import { finishClearing } from "./state/backup";
 import { load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
 
+// First of all: an engine without Intl (webOS 1-2).
+installIntlStub();
 // The oldest Samsung TVs (Tizen 2.4): no fetch, no CSS variables; the heavy effects off (app.css html.old-tv).
 if (OLD_TV) { installFetch(); installTextDecoder(); document.documentElement.classList.add("old-tv"); }
 // First: old TV engines (Chromium 53-63) get `html.no-flex-gap` and a few polyfills before anything is drawn.

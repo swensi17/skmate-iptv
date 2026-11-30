@@ -1,4 +1,5 @@
 import { cacheGet } from "./fetchPlaylist";
+import { OLD_TV } from "../platform/oldTv";
 import { distinctGuides, parseM3UChunked } from "@skmate/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { resolveArchiveZone, setArchiveZone, type Channel } from "@skmate/core";
@@ -226,18 +227,18 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     try {
       const kv = kvRef.current ?? (await guideKv());
       kvRef.current = kv;
-      const days = kv.persistent ? settings.guideDays : Math.min(settings.guideDays, MEMORY_DAYS);
+      const days = OLD_TV ? OLD_TV_DAYS : kv.persistent ? settings.guideDays : Math.min(settings.guideDays, MEMORY_DAYS);
       const at = Date.now();
       writer = new GuideWriter(kv, legacyKey(pid), at);
-      writer.past = kv.persistent ? archiveDepthMs(channels) : STORED_PAST_MS;
+      writer.past = kv.persistent && !OLD_TV ? archiveDepthMs(channels) : STORED_PAST_MS;
       writer.chans = channelsPrint(channels);
       const span = descSpan(at, settings.epgEvery);
       writer.descFrom = span.from;
-      writer.descUntil = span.until;
+      writer.descUntil = OLD_TV ? span.from : span.until; // the old TVs store no descriptions at all
       const result = await syncGuides({
         sources, channels, now: at, open: guideOpener(settings.proxy),
         aheadMs: days * DAY_MS, pastMs: writer.past, sink: writer,
-        pastFor: (c) => Math.min(7, c.catchupDays ?? 0) * DAY_MS + 3_600_000, shortPastMs: STORED_PAST_MS,
+        pastFor: (c) => (OLD_TV ? STORED_PAST_MS : Math.min(7, c.catchupDays ?? 0) * DAY_MS + 3_600_000), shortPastMs: STORED_PAST_MS,
         // Nothing to show yet (a first start): the first source's channels appear while the others still download.
         onSource: async (sofar) => {
           const w = writer;
@@ -310,9 +311,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       // Settings › guide update (2.6.9): never by itself (0), once at each start (-1), or every N hours.
       || (settings.epgEvery > 0 && Date.now() - data.updatedAt > settings.epgEvery * 3_600_000)
       || (settings.epgEvery === -1 && !syncedThisRun)
-      || (m !== null && m.days < settings.guideDays && persistent)
+      || (m !== null && m.days < (OLD_TV ? OLD_TV_DAYS : settings.guideDays) && persistent)
       // A guide kept from before 2.6.3 (or for a playlist with a shallower archive) lacks the archive's days.
-      || (m !== null && persistent && (m.past ?? STORED_PAST_MS) < archiveDepthMs(channels))
+      || (m !== null && persistent && !OLD_TV && (m.past ?? STORED_PAST_MS) < archiveDepthMs(channels))
       // Channels added, removed or renamed since the guide was linked: linked again for this playlist (2.6.9). A guide
       // linked before channels had lasting ids (by place in the list) is linked again too.
       // Channels added or removed since: linked again, but never more often than RELINK_GAP (an Xtream list may differ a
@@ -346,6 +347,12 @@ export function archiveDepthMs(channels: readonly { catchupDays?: number }[]): n
   for (const c of channels) if ((c.catchupDays ?? 0) > days) days = c.catchupDays as number;
   return days > 0 ? Math.min(7, days) * 86_400_000 + 3_600_000 : STORED_PAST_MS;
 }
+
+/**
+ * A TV of 2014-2016 has little memory (a webOS 2.2 set restarted itself after some minutes): its guide holds a day
+ * ahead, a few hours back and no descriptions.
+ */
+const OLD_TV_DAYS = 1;
 
 /**
  * Whose descriptions are stored: from the start of yesterday to the end of tomorrow, further when the guide is set to
