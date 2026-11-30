@@ -255,6 +255,14 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
                 settings.adultLockEnabled.collect { tv.own.owntv.core.content.AdultLock.setEnabled(it) }
             }
         }
+        appScope.launch {
+            runCatching {
+                GlobalContext.get().get<tv.own.owntv.core.database.dao.ProfileDao>().observeAll().collect { profiles ->
+                    val kids = profiles.filter { it.isKids }.map { it.id }.toSet()
+                    tv.own.owntv.core.content.AdultLock.setKidsProfiles(kids)
+                }
+            }
+        }
         // "Forgot the 18+ PIN" counts the time the app is on, by a clock the TV's date cannot move.
         appScope.launch {
             runCatching {

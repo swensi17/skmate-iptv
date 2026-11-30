@@ -2379,7 +2379,11 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     }
 
     suspend fun setAdultLock(on: Boolean) {
-        context.dataStore.edit { it[Keys.ADULT_LOCK] = on }
+        context.dataStore.edit {
+            it[Keys.ADULT_LOCK] = on
+            // A reset asked for earlier must not lift a lock switched since.
+            it.remove(Keys.ADULT_RESET_LEFT)
+        }
     }
 
     /**

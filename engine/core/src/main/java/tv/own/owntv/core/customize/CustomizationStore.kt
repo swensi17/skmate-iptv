@@ -184,8 +184,10 @@ class CustomizationStore(private val context: Context) {
     fun observe(profileId: Long, type: MediaType): Flow<SectionCustomizations> =
         context.customizeStore.data
             .map { prefs -> parse(prefs[key(profileId, type)]) }
-            .combine(tv.own.owntv.core.content.AdultLock.locked) { stored, locked ->
-                if (type == MediaType.LIVE && locked) stored.copy(hideAdult = true) else stored
+            .combine(tv.own.owntv.core.content.AdultLock.locked) { stored, locked -> stored to locked }
+            // Here, so that every list, search and playback check that reads this answers a kids profile alike.
+            .combine(tv.own.owntv.core.content.AdultLock.kidsProfiles) { (stored, locked), kids ->
+                if (type == MediaType.LIVE && (locked || profileId in kids)) stored.copy(hideAdult = true) else stored
             }
             .distinctUntilChanged()
 

@@ -37,6 +37,15 @@ object AdultLock {
         publish()
     }
 
+    private val _kidsProfiles = MutableStateFlow<Set<Long>>(emptySet())
+
+    /** Ids of the kids profiles, kept current by the app: adults are hidden from them whatever the lock says. */
+    val kidsProfiles: StateFlow<Set<Long>> = _kidsProfiles.asStateFlow()
+
+    fun setKidsProfiles(ids: Set<Long>) {
+        _kidsProfiles.value = ids
+    }
+
     private fun publish() {
         _locked.value = enabled && !unlocked
     }
