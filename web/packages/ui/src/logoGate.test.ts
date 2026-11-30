@@ -59,11 +59,14 @@ describe("logoGate", () => {
   it("a silent host does not stop the rest: its slot is freed, and its next logos wait only briefly", () => {
     const t = fake(), g = createLogoGate(t, 100, 1);
     const got: string[] = [];
-    ["http://dead/1.png", "http://dead/2.png", "http://ok/3.png"].forEach((s) => g.request(s, () => got.push(s)));
+    const given: string[] = [];
+    ["http://dead/1.png", "http://dead/2.png", "http://ok/3.png"].forEach((s) => g.request(s, () => got.push(s), () => given.push(s)));
     expect(got).toEqual(["http://dead/1.png"]);
     t.expire(STALL_MS);
     expect(got).toEqual(["http://dead/1.png", "http://dead/2.png"]);
     t.expire(DEAD_MS);
     expect(got).toEqual(["http://dead/1.png", "http://dead/2.png", "http://ok/3.png"]);
+    // Each one given up is told, so its picture can be cancelled and its connection freed.
+    expect(given).toEqual(["http://dead/1.png", "http://dead/2.png"]);
   });
 });

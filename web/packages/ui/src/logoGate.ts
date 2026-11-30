@@ -4,20 +4,25 @@
  * [MAX_LOADS] at a time. Logos already loaded once come straight from the cache and are never held back.
  *
  * A logo host that neither answers nor fails (blocked where the viewer is) must not stop the rest: a load silent for
- * [STALL_MS] gives its slot away (the picture itself goes on loading), and that host's next logos get [DEAD_MS] only.
+ * [STALL_MS] is given up (its owner is told and cancels the picture), and that host's next logos get [DEAD_MS] only.
+ * Cancelled, never left hanging: there are never more than [MAX_LOADS] logo connections, so a host that serves both
+ * logos and streams keeps connections free for the channel.
  */
 export const QUIET_MS = 160;
 export const MAX_LOADS = 4;
 export const STALL_MS = 6000;
-export const DEAD_MS = 400;
+export const DEAD_MS = 2500;
 
 const hostOf = (src: string): string => /^[a-z]+:\/\/([^/?#]+)/i.exec(src)?.[1] ?? "";
 
 export interface LogoGate {
   /** The list moved: hold new logo loads until it has been still for QUIET_MS. */
   busy(): void;
-  /** Ask to load [src]; [go] runs when allowed. Returns the cancel function (call it when the row goes away). */
-  request(src: string, go: () => void): () => void;
+  /**
+   * Ask to load [src]; [go] runs when allowed, [stall] when the load stayed silent and must be cancelled. Returns the
+   * cancel function (call it when the row goes away).
+   */
+  request(src: string, go: () => void, stall?: () => void): () => void;
   /** The load of [src] finished (loaded or failed): frees its slot. */
   done(src: string, ok?: boolean): void;
   /** Loaded before in this session (the browser has it: showing it is cheap). */
@@ -33,9 +38,9 @@ export function createLogoGate(
   maxLoads = MAX_LOADS,
 ): LogoGate {
   const seen = new Set<string>();
-  const waiting: Array<{ src: string; go: () => void }> = [];
-  /** Loading now, and the timer that frees the slot of a silent one. */
-  const active = new Map<string, unknown>();
+  const waiting: Array<{ src: string; go: () => void; stall?: (() => void) | undefined }> = [];
+  /** Loading now: the timer that gives a silent one up, and who to tell. */
+  const active = new Map<string, { timer: unknown; stalls: Array<() => void> }>();
   /** Hosts a load has already timed out on. */
   const silent = new Set<string>();
   let isBusy = false;
@@ -45,12 +50,17 @@ export function createLogoGate(
     while (!isBusy && active.size < maxLoads && waiting.length) {
       const next = waiting.shift()!;
       const src = next.src;
-      if (active.has(src)) timer.clear(active.get(src));
-      active.set(src, timer.set(() => {
+      const had = active.get(src);
+      if (had) timer.clear(had.timer);
+      const entry = { timer: null as unknown, stalls: had ? had.stalls : [] };
+      if (next.stall) entry.stalls.push(next.stall);
+      active.set(src, entry);
+      entry.timer = timer.set(() => {
         active.delete(src);
         silent.add(hostOf(src));
+        entry.stalls.forEach((f) => f());
         pump();
-      }, silent.has(hostOf(src)) ? DEAD_MS : STALL_MS));
+      }, silent.has(hostOf(src)) ? DEAD_MS : STALL_MS);
       next.go();
     }
   };
@@ -61,9 +71,9 @@ export function createLogoGate(
       if (handle !== null) timer.clear(handle);
       handle = timer.set(() => { handle = null; isBusy = false; pump(); }, quietMs);
     },
-    request(src, go) {
+    request(src, go, stall) {
       if (seen.has(src)) { go(); return () => {}; }
-      const entry = { src, go };
+      const entry = { src, go, stall };
       waiting.push(entry);
       pump();
       return () => {
@@ -73,7 +83,8 @@ export function createLogoGate(
     },
     done(src, ok = true) {
       if (ok) { seen.add(src); silent.delete(hostOf(src)); }
-      if (active.has(src)) { timer.clear(active.get(src)); active.delete(src); }
+      const entry = active.get(src);
+      if (entry) { timer.clear(entry.timer); active.delete(src); }
       pump();
     },
     isSeen: (src) => seen.has(src),

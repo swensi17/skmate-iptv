@@ -1,5 +1,5 @@
 import { useContext, useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
-import { logoGate, STALL_MS } from "@skmate/ui";
+import { logoGate } from "@skmate/ui";
 import type { Channel } from "@skmate/core";
 import { GuideContext } from "../state/GuideContext";
 import { hueOf, monogram } from "../text";
@@ -20,9 +20,15 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
   const src = channel.logo ?? data.logoOf(channel.id);
   // A logo starts loading only once the list has stood still (see logoGate); until then the badge / grey holds its place.
   const [armed, setArmed] = useState<string | null>(null);
+  // A picture whose server stayed silent: cancelled (its connection freed), the badge or the TV glyph in its place.
+  const [late, setLate] = useState<string | null>(null);
+  const picture = useRef<HTMLImageElement>(null);
   useEffect(() => {
     if (!src) return;
-    const cancel = logoGate.request(src, () => setArmed(src));
+    const cancel = logoGate.request(src, () => setArmed(src), () => {
+      const img = picture.current;
+      if (img && !(img.complete && img.naturalWidth)) { img.removeAttribute("src"); setLate(src); }
+    });
     return () => { cancel(); logoGate.done(src, false); };
   }, [src]);
   const ready = !!src && (armed === src || logoGate.isSeen(src));
@@ -43,26 +49,19 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
     });
     return () => cancelAnimationFrame(id);
   }, [failed]);
-  // A picture that stays silent (its server is out of reach): the TV glyph instead of an empty grey box, the load goes on.
-  const [late, setLate] = useState<string | null>(null);
-  const pending = !!tile && ready && !failed && loaded !== src;
-  useEffect(() => {
-    if (!pending) return;
-    const id = setTimeout(() => setLate(src ?? null), STALL_MS);
-    return () => clearTimeout(id);
-  }, [pending, src]);
+  const silent = !!src && late === src;
   if (tile) {
-    const show = !!src && !failed;
-    const silent = show && late === src && loaded !== src;
+    const show = !!src && !failed && !silent;
     return (
-      <span ref={box} class={`logo-tile${show && !silent ? (loaded === src ? "" : " wait") : " none"}`} aria-hidden="true">
-        {show && ready ? <img src={src} alt="" decoding="async" style={silent ? { display: "none" } : undefined} onLoad={() => { finish(true); setLoaded(src); }} onError={() => { finish(false); setBroken(src); }} /> : null}
-        {!show || silent ? <StageIcon name="tv" size={24} /> : null}
+      <span ref={box} class={`logo-tile${show ? (loaded === src ? "" : " wait") : " none"}`} aria-hidden="true">
+        {show
+          ? (ready ? <img ref={picture} src={src} alt="" decoding="async" onLoad={() => { finish(true); setLoaded(src); }} onError={() => { finish(false); setBroken(src); }} /> : null)
+          : <StageIcon name="tv" size={24} />}
       </span>
     );
   }
-  if (src && ready && broken !== src) {
-    return <img class="logo" src={src} alt="" decoding="async" onLoad={() => finish(true)} onError={() => { finish(false); setBroken(src); }} />;
+  if (src && ready && broken !== src && !silent) {
+    return <img ref={picture} class="logo" src={src} alt="" decoding="async" onLoad={() => finish(true)} onError={() => { finish(false); setBroken(src); }} />;
   }
   return <span class="logo badge" style={{ "--h": String(hueOf(channel.name)) }} aria-hidden="true">{monogram(channel.name)}</span>;
 }
