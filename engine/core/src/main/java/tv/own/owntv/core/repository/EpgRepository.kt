@@ -70,7 +70,9 @@ class EpgRepository(
     private fun sweepOrphanedTempCaches(now: Long) {
         runCatching {
             context.cacheDir.listFiles()
-                ?.forEach { if (isOrphanedEpgTempCache(it.name, it.lastModified(), now, CACHE_TTL_MS)) it.delete() }
+                ?.forEach {
+                    if (isOrphanedEpgTempCache(it.name, it.lastModified(), now, CACHE_TTL_MS) || isOldPlainEpgCache(it.name)) it.delete()
+                }
         }
     }
 
@@ -211,6 +213,9 @@ class EpgRepository(
             .onFailure { Log.w("EpgRepository", "Unable to prune beyond the guide horizon", it) }
         // Beyond the archive window nothing is replayable, whatever the channel is.
         epgDao.prune(archiveCutoff)
+        // Out of the description window a programme keeps its title only: most of the guide's size was text.
+        runCatching { epgDao.dropDescriptionsOutside(EpgDescriptionWindow.from(now), EpgDescriptionWindow.to(now)) }
+            .onFailure { Log.w("EpgRepository", "Unable to drop old descriptions", it) }
 
         val keep = catchupGuideIds()
         if (keep == null) {
@@ -404,7 +409,7 @@ class EpgRepository(
                 eligible = globallyEmpty,
                 ftsOnly = false,
             ) {
-                tmpFile.outputStream().use { out ->
+                GzipCacheStream(tmpFile.outputStream()).use { out ->
                     http.get(url, userAgent, maxAttempts = EPG_DOWNLOAD_ATTEMPTS) { input ->
                         XmltvParser.parse(
                             TeeInputStream(input, out),
@@ -438,7 +443,7 @@ class EpgRepository(
                                         startMs = startMs,
                                         stopMs = stopMs,
                                         title = title,
-                                        description = desc,
+                                        description = EpgDescriptionWindow.description(desc, startMs, stopMs, now),
                                     ).withDetails(details)
                                     val hash = programme.computeContentHash()
                                     when (val decision = hashTracker.observe(key, startMs, hash)) {
@@ -549,6 +554,7 @@ class EpgRepository(
         // sync. Copies inside one feed are now dropped while reading (FeedDedupe); copies across feeds
         // are left for EpgDedupe, which hides them on read as it always has.
         pruneMs = SystemClock.elapsedRealtime() - parsedAt
+        compactIfBloated()
         ensureEpgIndexes() // new/refreshed EPG → make sure the Guide read-index exists (no-op if already there)
         val analyzeStartedAt = SystemClock.elapsedRealtime()
         runCatching { bulkInsertHelper.analyzeTables("epg_programmes", "epg_channels") }
@@ -624,7 +630,7 @@ class EpgRepository(
                         startMs = it.startMs,
                         stopMs = it.stopMs,
                         title = it.title,
-                        description = it.description,
+                        description = EpgDescriptionWindow.description(it.description, it.startMs, it.stopMs, now),
                     )
                 },
             )
@@ -811,7 +817,7 @@ class EpgRepository(
                             val key = channelId.trim().lowercase()
                             if (key in keys && stopMs > pastCutoffFor(key) && startMs < to && feedDedupe.accept(key, startMs, stopMs, title)) {
                                 collected.getOrPut(key) { ArrayList() }
-                                    .add(EpgProgrammeEntity(sourceId = storeId, epgChannelId = key, startMs = startMs, stopMs = stopMs, title = title, description = desc).withDetails(details))
+                                    .add(EpgProgrammeEntity(sourceId = storeId, epgChannelId = key, startMs = startMs, stopMs = stopMs, title = title, description = EpgDescriptionWindow.description(desc, startMs, stopMs, now)).withDetails(details))
                                 foundHere++
                                 if (++pending >= CACHE_FILL_FLUSH) flush()
                             }
@@ -893,6 +899,36 @@ class EpgRepository(
             .orEmpty()
     }
 
+    /**
+     * Gives the freed pages back to the device. SQLite keeps a file at its largest size, so the space the
+     * description window and the prune free stayed taken until this. Runs once after an update brought the
+     * window, then only when at least [COMPACT_MIN_FREE] and a quarter of the file are free, and always only
+     * with room for the copy SQLite writes while compacting.
+     */
+    private suspend fun compactIfBloated() = withContext(Dispatchers.IO) {
+        runCatching {
+            db.useWriterConnection { connection ->
+                val pageSize = connection.usePrepared("PRAGMA page_size") { s -> if (s.step()) s.getLong(0) else 0L }
+                val pages = connection.usePrepared("PRAGMA page_count") { s -> if (s.step()) s.getLong(0) else 0L }
+                val free = connection.usePrepared("PRAGMA freelist_count") { s -> if (s.step()) s.getLong(0) else 0L }
+                val freeBytes = free * pageSize
+                val usedBytes = (pages - free) * pageSize
+                val room = context.cacheDir.usableSpace
+                // Once after the description window came in: the text it dropped left half-empty pages, not free ones.
+                val marker = java.io.File(context.noBackupFilesDir, COMPACT_MARKER)
+                val bloated = freeBytes >= COMPACT_MIN_FREE && free * COMPACT_SHARE >= pages
+                if ((bloated || !marker.exists()) && room > usedBytes * 2) {
+                    val startedAt = SystemClock.elapsedRealtime()
+                    connection.execSQL("VACUUM")
+                    // The copy went through the write-ahead log: give that space back too.
+                    connection.usePrepared("PRAGMA wal_checkpoint(TRUNCATE)") { it.step() }
+                    runCatching { marker.createNewFile() }
+                    Log.i("EpgRepository", "database compacted from=${pages * pageSize / MB}MB ms=${SystemClock.elapsedRealtime() - startedAt}")
+                }
+            }
+        }.onFailure { Log.w("EpgRepository", "Unable to compact the database", it) }
+    }
+
     /** An InputStream that mirrors every byte it reads into [out] — lets us parse a download while caching it. */
     private class TeeInputStream(
         private val src: java.io.InputStream,
@@ -939,6 +975,10 @@ class EpgRepository(
          * no user of that channel has any way to watch.
          */
         private const val RECENT_PAST_MS = 6L * 60 * 60 * 1000
+        private const val MB = 1024L * 1024
+        private const val COMPACT_MIN_FREE = 64L * MB
+        private const val COMPACT_SHARE = 4
+        private const val COMPACT_MARKER = "guide-compacted-1"
         // WINDOW_AHEAD_MS used to be a hard-coded 48h here. It is now [SettingsRepository.guideDaysToKeep],
         // because two days was throwing away most of what providers actually send: the grid could only
         // scroll two days, and two days after a sync the guide was empty. See [guideAheadMs].

@@ -11,10 +11,14 @@ package tv.own.owntv.core.repository
  */
 
 /** Suffix of a promoted, complete cache. */
-const val EPG_CACHE_SUFFIX = ".xmltv"
+const val EPG_CACHE_SUFFIX = ".xmltv.gz"
 
 /** Suffix of a download still in flight (or abandoned by a killed process). */
-const val EPG_CACHE_TEMP_SUFFIX = ".xmltv.tmp"
+const val EPG_CACHE_TEMP_SUFFIX = ".xmltv.gz.tmp"
+
+/** A cache written before the guide was compressed: plain XML, read by nothing now. */
+fun isOldPlainEpgCache(name: String): Boolean =
+    name.startsWith(EPG_CACHE_PREFIX) && (name.endsWith(".xmltv") || name.endsWith(".xmltv.tmp"))
 
 private const val EPG_CACHE_PREFIX = "epg_"
 

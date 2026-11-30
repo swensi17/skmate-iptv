@@ -39,6 +39,10 @@ interface EpgDao {
     @Query("DELETE FROM epg_programmes WHERE stopMs < :before")
     suspend fun prune(before: Long)
 
+    /** Titles only outside the description window (see EpgDescriptionWindow). */
+    @Query("UPDATE epg_programmes SET description = NULL WHERE description IS NOT NULL AND (stopMs <= :from OR startMs >= :to)")
+    suspend fun dropDescriptionsOutside(from: Long, to: Long)
+
     /** Drop programmes beyond the stored horizon — what lowering "Guide days to keep" frees. */
     @Query("DELETE FROM epg_programmes WHERE startMs > :after")
     suspend fun pruneFuture(after: Long)
