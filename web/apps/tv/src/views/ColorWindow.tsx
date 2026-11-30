@@ -71,10 +71,14 @@ export function ColorWindow(p: {
 
   useEffect(() => { setTimeout(() => focusFirst(root.current ?? document, `cw-${Math.max(0, cells.findIndex((c) => c.value === picked))}`), 30); }, []);
 
-  const pick = (c: ColorCell) => {
+  // The cursor on a colour only shows it in the palette; OK takes it and closes, as in every other list of the
+  // settings (a Samsung viewer pressed OK and nothing seemed to happen: the colour was only marked, and ▼ led to the
+  // code field, not to "Use this colour").
+  const show = (c: ColorCell) => {
     setPicked(c.value);
     if (c.value !== "yours") { setHsv(hexToHsv(c.hex)); setCode(c.hex); }
   };
+  const choose = (c: ColorCell) => p.onApply(c.value === "yours" ? yours : c.value);
   const moveHsv = (next: [number, number, number]) => { setHsv(next); setPicked("yours"); setCode(hsvToHex(next[0], next[1], next[2])); };
   const apply = () => p.onApply(picked === "yours" ? yours : picked);
 
@@ -87,7 +91,8 @@ export function ColorWindow(p: {
       const k = e.key, c = e.keyCode;
       const dx = k === "ArrowLeft" || c === 37 ? -1 : k === "ArrowRight" || c === 39 ? 1 : 0;
       const dy = k === "ArrowUp" || c === 38 ? -1 : k === "ArrowDown" || c === 40 ? 1 : 0;
-      if (k === "Enter" || c === 13) { e.preventDefault(); e.stopPropagation(); setEditing(null); return; }
+      // OK ends the choosing on the palette and leads straight to "Use this colour".
+      if (k === "Enter" || c === 13) { e.preventDefault(); e.stopPropagation(); setEditing(null); setTimeout(() => focusFirst(root.current ?? document, "cw-apply"), 30); return; }
       if (dx === 0 && dy === 0) return;
       e.preventDefault(); e.stopPropagation();
       const [h, s, v] = hsv;
@@ -107,7 +112,7 @@ export function ColorWindow(p: {
           <div class="cw-grid">
             {cells.map((c, i) => (
               <button key={c.value} type="button" class={`st-focusable cw-cell${picked === c.value ? " on" : ""}`} data-focus={`cw-${i}`}
-                onFocus={() => pick(c)} onClick={() => pick(c)}>
+                onFocus={() => show(c)} onClick={() => choose(c)}>
                 <span class="cw-swatch" style={{ background: c.hex }} />
                 <span class="cw-label">{c.label}</span>
               </button>
