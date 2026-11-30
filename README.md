@@ -16,6 +16,21 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
 
 <h3 align="center">Скачать</h3>
 <table align="center">
+  <tr><th>Чёрная (OLED)</th><th>Тёмная</th><th>Светлая</th></tr>
+  <tr>
+    <td width="33%"><a href="docs/screenshots/home-oled-guide.jpg"><img src="docs/screenshots/home-oled-guide.jpg" alt="Экран каналов с программой, Чёрная (OLED)"></a></td>
+    <td width="33%"><a href="docs/screenshots/home-dark-guide.jpg"><img src="docs/screenshots/home-dark-guide.jpg" alt="Экран каналов с программой, Тёмная"></a></td>
+    <td width="33%"><a href="docs/screenshots/home-light-guide.jpg"><img src="docs/screenshots/home-light-guide.jpg" alt="Экран каналов с программой, Светлая"></a></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="docs/screenshots/home-oled-plain.jpg"><img src="docs/screenshots/home-oled-plain.jpg" alt="Экран каналов без программы, Чёрная (OLED)"></a></td>
+    <td width="33%"><a href="docs/screenshots/home-dark-plain.jpg"><img src="docs/screenshots/home-dark-plain.jpg" alt="Экран каналов без программы, Тёмная"></a></td>
+    <td width="33%"><a href="docs/screenshots/home-light-plain.jpg"><img src="docs/screenshots/home-light-plain.jpg" alt="Экран каналов без программы, Светлая"></a></td>
+  </tr>
+</table>
+<p align="center"><sub>Сверху с телепрограммой посередине, снизу без неё. Снимки версии для Samsung и LG</sub></p>
+
+<table align="center">
   <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="Скачать APK для Android TV" src="docs/brand/telegram/button-android.svg" width="170"></a><br>

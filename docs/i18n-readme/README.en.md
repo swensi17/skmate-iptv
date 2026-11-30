@@ -19,6 +19,21 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remot
 
 <h3 align="center">Download</h3>
 <table align="center">
+  <tr><th>Black (OLED)</th><th>Dark</th><th>Light</th></tr>
+  <tr>
+    <td width="33%"><a href="../screenshots/home-oled-guide.jpg"><img src="../screenshots/home-oled-guide.jpg" alt="Channels with the programme, Black (OLED)"></a></td>
+    <td width="33%"><a href="../screenshots/home-dark-guide.jpg"><img src="../screenshots/home-dark-guide.jpg" alt="Channels with the programme, Dark"></a></td>
+    <td width="33%"><a href="../screenshots/home-light-guide.jpg"><img src="../screenshots/home-light-guide.jpg" alt="Channels with the programme, Light"></a></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="../screenshots/home-oled-plain.jpg"><img src="../screenshots/home-oled-plain.jpg" alt="Channels without the programme, Black (OLED)"></a></td>
+    <td width="33%"><a href="../screenshots/home-dark-plain.jpg"><img src="../screenshots/home-dark-plain.jpg" alt="Channels without the programme, Dark"></a></td>
+    <td width="33%"><a href="../screenshots/home-light-plain.jpg"><img src="../screenshots/home-light-plain.jpg" alt="Channels without the programme, Light"></a></td>
+  </tr>
+</table>
+<p align="center"><sub>Top row with the programme column, bottom row without it. Taken from the Samsung and LG version</sub></p>
+
+<table align="center">
   <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="Download the APK for Android TV" src="../brand/telegram/button-android.svg" width="170"></a><br>

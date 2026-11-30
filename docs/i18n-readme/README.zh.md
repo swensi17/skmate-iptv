@@ -19,6 +19,21 @@
 
 <h3 align="center">下载</h3>
 <table align="center">
+  <tr><th>纯黑 (OLED)</th><th>深色</th><th>浅色</th></tr>
+  <tr>
+    <td width="33%"><a href="../screenshots/home-oled-guide.jpg"><img src="../screenshots/home-oled-guide.jpg" alt="带节目单的频道界面, 纯黑 (OLED)"></a></td>
+    <td width="33%"><a href="../screenshots/home-dark-guide.jpg"><img src="../screenshots/home-dark-guide.jpg" alt="带节目单的频道界面, 深色"></a></td>
+    <td width="33%"><a href="../screenshots/home-light-guide.jpg"><img src="../screenshots/home-light-guide.jpg" alt="带节目单的频道界面, 浅色"></a></td>
+  </tr>
+  <tr>
+    <td width="33%"><a href="../screenshots/home-oled-plain.jpg"><img src="../screenshots/home-oled-plain.jpg" alt="不带节目单的频道界面, 纯黑 (OLED)"></a></td>
+    <td width="33%"><a href="../screenshots/home-dark-plain.jpg"><img src="../screenshots/home-dark-plain.jpg" alt="不带节目单的频道界面, 深色"></a></td>
+    <td width="33%"><a href="../screenshots/home-light-plain.jpg"><img src="../screenshots/home-light-plain.jpg" alt="不带节目单的频道界面, 浅色"></a></td>
+  </tr>
+</table>
+<p align="center"><sub>上排带节目单，下排不带。截图来自三星和 LG 版本</sub></p>
+
+<table align="center">
   <tr>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk"><img alt="下载 Android TV 版 APK" src="../brand/telegram/button-android.svg" width="170"></a><br>
