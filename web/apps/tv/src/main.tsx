@@ -13,6 +13,7 @@ import { installWebBack } from "./platform/webBack";
 import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
+import { finishClearing } from "./state/backup";
 import { load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
 
@@ -33,6 +34,8 @@ installVideoPlane();
 installDiag();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
 const start = () => render(<App />, document.getElementById("app") as HTMLElement);
-void loadLanguage(load().language).then(start, start);
+const language = () => loadLanguage(load().language);
+// A cleared cache is finished first: the guide database can only be deleted before anything opens it.
+void finishClearing().then(language, language).then(start, start);
 // The stream library while the list draws, not when OK is pressed on the first channel.
 if (!OLD_TV) setTimeout(preloadHls, 1500); // the old TVs play through their own decoder

@@ -48,3 +48,28 @@ export function clearCaches(store: Pick<Storage, "length" | "key" | "removeItem"
   doomed.forEach((k) => store.removeItem(k));
   return doomed.length;
 }
+
+const CLEAR_GUIDE = "skmate.clearGuide";
+
+/**
+ * Settings › clear cache: the downloaded playlists go now, the guide database at the next start (here it is open and
+ * cannot be deleted). The viewer's own choices, and playlists added from a file, stay. The caller reloads the app.
+ */
+export function clearDownloads(store: Pick<Storage, "length" | "key" | "removeItem" | "setItem"> = localStorage): void {
+  clearCaches(store);
+  try { store.setItem(CLEAR_GUIDE, "1"); } catch { /* storage full: the guide stays until it renews */ }
+}
+
+/** At start, before the app opens the guide database: deletes it when [clearDownloads] asked. Never waits over 3 s. */
+export function finishClearing(): Promise<void> {
+  try {
+    if (localStorage.getItem(CLEAR_GUIDE) !== "1" || typeof indexedDB === "undefined") return Promise.resolve();
+    localStorage.removeItem(CLEAR_GUIDE);
+    return new Promise<void>((done) => {
+      const timer = setTimeout(done, 3000);
+      const end = () => { clearTimeout(timer); done(); };
+      const req = indexedDB.deleteDatabase("skmate-guide");
+      req.onsuccess = end; req.onerror = end; req.onblocked = end;
+    });
+  } catch { return Promise.resolve(); }
+}
