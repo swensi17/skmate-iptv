@@ -1525,6 +1525,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ 選擇 · OK 拿起或放下 · 完成後儲存",
   moveTop: "移到最前",
   moveBottom: "移到最後",
+  moveTouch: "點按項目，再點按目標位置 · 完成後儲存",
   kp_avatar_picker_title: "選擇您的頭像",
   gsDays: "日期",
   gsToday: "今天",

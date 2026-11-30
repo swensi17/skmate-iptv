@@ -1525,6 +1525,7 @@ export const tr: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ seç · OK al veya bırak · Bitince Kaydet",
   moveTop: "Başa",
   moveBottom: "Sona",
+  moveTouch: "Satıra, sonra yerine dokunun · bitince Kaydet",
   kp_avatar_picker_title: "Avatarınızı seçin",
   gsDays: "Günler",
   gsToday: "Bugün",

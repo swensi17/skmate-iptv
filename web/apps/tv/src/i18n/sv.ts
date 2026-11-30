@@ -1525,6 +1525,7 @@ export const sv: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ för att välja · OK för att plocka upp eller släppa · Spara när du är klar",
   moveTop: "Överst",
   moveBottom: "Underst",
+  moveTouch: "Tryck på en rad och sedan på platsen · Spara sist",
   kp_avatar_picker_title: "Välj din avatar",
   gsDays: "Dagar",
   gsToday: "I dag",

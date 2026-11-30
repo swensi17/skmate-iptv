@@ -1525,6 +1525,7 @@ export const eu: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ aukeratzeko · OK hartzeko edo uzteko · Amaitzean Gorde",
   moveTop: "Hasierara",
   moveBottom: "Amaierara",
+  moveTouch: "Sakatu errenkada eta gero lekua · Gorde amaitzean",
   kp_avatar_picker_title: "Aukeratu zure avatarra",
   gsDays: "Egunak",
   gsToday: "Gaur",

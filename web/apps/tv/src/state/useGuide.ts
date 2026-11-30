@@ -231,6 +231,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       writer = new GuideWriter(kv, legacyKey(pid), at);
       writer.past = kv.persistent ? archiveDepthMs(channels) : STORED_PAST_MS;
       writer.chans = channelsPrint(channels);
+      const span = descSpan(at, settings.epgEvery);
+      writer.descFrom = span.from;
+      writer.descUntil = span.until;
       const result = await syncGuides({
         sources, channels, now: at, open: guideOpener(settings.proxy),
         aheadMs: days * DAY_MS, pastMs: writer.past, sink: writer,
@@ -295,7 +298,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       running.current = false;
       setStatus({ kind: "idle" });
     }
-  }, [active?.id, channels, sources, settings.proxy, settings.guideDays]);
+  }, [active?.id, channels, sources, settings.proxy, settings.guideDays, settings.epgEvery]);
 
   // Refresh once the stored guide is read and the channels are in, when it is missing, older than the interval, or
   // holds fewer days than are now asked for.
@@ -342,6 +345,15 @@ export function archiveDepthMs(channels: readonly { catchupDays?: number }[]): n
   let days = 0;
   for (const c of channels) if ((c.catchupDays ?? 0) > days) days = c.catchupDays as number;
   return days > 0 ? Math.min(7, days) * 86_400_000 + 3_600_000 : STORED_PAST_MS;
+}
+
+/**
+ * Whose descriptions are stored: from the start of yesterday to the end of tomorrow, further when the guide is set to
+ * renew more rarely than that would last ([everyHours], Settings › guide update).
+ */
+export function descSpan(now: number, everyHours: number): { from: number; until: number } {
+  const today = new Date(now).setHours(0, 0, 0, 0);
+  return { from: today - DAY_MS, until: Math.max(today + 2 * DAY_MS, everyHours > 0 ? now + everyHours * 3_600_000 + DAY_MS : 0) };
 }
 
 /** A short fingerprint of which channels a playlist has (their lasting ids), whatever their order. */

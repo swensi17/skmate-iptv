@@ -1525,6 +1525,7 @@ export const ar: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ للاختيار · OK للالتقاط أو الوضع · احفظ عند الانتهاء",
   moveTop: "إلى الأعلى",
   moveBottom: "إلى الأسفل",
+  moveTouch: "اضغط على العنصر ثم على مكانه · «حفظ» في النهاية",
   kp_avatar_picker_title: "اختر صورتك الرمزية",
   gsDays: "الأيام",
   gsToday: "اليوم",

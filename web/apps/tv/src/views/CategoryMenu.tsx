@@ -78,6 +78,18 @@ export function MoveOrder(p: { title: string; names: readonly string[]; labels?:
   };
   /** "Save" stands under the list, outside its box. */
   const toSave = () => focusFirst(root.current?.closest(".st-popup") ?? document, "mv-save");
+  // A finger has no Up and Down: a tap takes a row, the next tap says where it goes.
+  const touch = document.documentElement.getAttribute("data-input") === "touch";
+  const tap = (i: number) => {
+    at.current = i;
+    if (touch && picked !== null && picked !== i) {
+      const next = list.slice();
+      next.splice(i, 0, next.splice(picked, 1)[0] as string);
+      setList(next); setPicked(null);
+      return;
+    }
+    setPicked(picked === i ? null : i);
+  };
   // Among the buttons ◀ ▶ go to the next one and ▲ back to the row: the rows above are wider and would take the focus.
   const onButtonKey = (e: KeyboardEvent) => {
     const side = e.key === "ArrowLeft" || e.keyCode === 37 ? -1 : e.key === "ArrowRight" || e.keyCode === 39 ? 1 : 0;
@@ -104,14 +116,14 @@ export function MoveOrder(p: { title: string; names: readonly string[]; labels?:
     go((picked ?? here) + dir);
   };
   return (
-    <Popup title={p.title} body={t("kp_move_instructions")} width={980} onClose={p.onCancel} closing={p.closing} className="home-move"
+    <Popup title={p.title} body={t(touch ? "moveTouch" : "kp_move_instructions")} width={980} onClose={p.onCancel} closing={p.closing} className="home-move"
       buttons={<><PopupButton id="mv-top" onKeyDown={onButtonKey} primary={false} text={t("moveTop")} onClick={() => jump(0)} /><PopupButton id="mv-bottom" onKeyDown={onButtonKey} primary={false} text={t("moveBottom")} onClick={() => jump(list.length - 1)} /><PopupButton id="mv-cancel" onKeyDown={onButtonKey} primary={false} text={t("sa_common_cancel")} onClick={p.onCancel} /><PopupButton id="mv-save" onKeyDown={onButtonKey} text={t("sa_common_save")} onClick={() => p.onSave(list)} /></>}>
       <div class="home-move-list" ref={root} onKeyDown={onKeyDown as unknown as (e: Event) => void}>
         {rows.map((name, k) => {
           const i = from + k;
           return (
             <Option key={name} id={`mv-${i}`} title={p.labels?.get(name) ?? name} chosen={picked === i}
-              lead={<SIcon name="MOVE" size={24} />} onClick={() => { at.current = i; setPicked(picked === i ? null : i); }} />
+              lead={<SIcon name="MOVE" size={24} />} onClick={() => tap(i)} />
           );
         })}
       </div>

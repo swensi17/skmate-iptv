@@ -1525,6 +1525,7 @@ export const bn: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ বাছুন · OK তুলুন বা রাখুন · শেষে সংরক্ষণ করুন",
   moveTop: "একদম উপরে",
   moveBottom: "একদম নিচে",
+  moveTouch: "সারিটি চাপুন, তারপর তার জায়গা · শেষে সংরক্ষণ",
   kp_avatar_picker_title: "আপনার অবতার বেছে নিন",
   gsDays: "দিন",
   gsToday: "আজ",

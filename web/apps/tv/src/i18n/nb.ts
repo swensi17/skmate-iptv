@@ -1525,6 +1525,7 @@ export const nb: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ for å velge · OK for å plukke opp eller legge ned · Lagre til slutt",
   moveTop: "Til toppen",
   moveBottom: "Til bunnen",
+  moveTouch: "Trykk på en rad og så plassen · Lagre til slutt",
   kp_avatar_picker_title: "Velg avataren din",
   gsDays: "Dager",
   gsToday: "I dag",

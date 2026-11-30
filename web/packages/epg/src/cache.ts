@@ -124,6 +124,12 @@ export class GuideWriter implements GuideSink {
   past = STORED_PAST_MS;
   /** See [GuideMeta.chans]. */
   chans = "";
+  /**
+   * Descriptions are stored only for programmes touching this span: they are most of what a guide weighs on a TV's
+   * disk. Titles and times are stored for every day. All of them by default.
+   */
+  descFrom = -Infinity;
+  descUntil = Infinity;
 
   constructor(private readonly kv: GuideKv, private readonly pid: string, readonly gen: number = Date.now()) {}
 
@@ -133,7 +139,7 @@ export class GuideWriter implements GuideSink {
     if (!rows) this.blocks.set(block, (rows = new Map()));
     const flat = rows.get(id);
     if (flat) flat.push(p.start, p.stop, p.title); else rows.set(id, [p.start, p.stop, p.title]);
-    if (this.withDesc && p.desc) {
+    if (this.withDesc && p.desc && p.stop > this.descFrom && p.start < this.descUntil) {
       const key = `${slotOf(p.start)}|${groupOf(id)}`;
       let d = this.descs.get(key);
       if (!d) this.descs.set(key, (d = new Map()));

@@ -230,3 +230,21 @@ describe("a first guide kept while it downloads", () => {
     expect(await readGuideMeta(kv2, "p8")).toBeNull();
   });
 });
+
+describe("descriptions on disk", () => {
+  it("are stored only for the span asked, titles for every day", async () => {
+    const kv = new MemoryKv();
+    const writer = new GuideWriter(kv, "p1", 1000);
+    writer.descFrom = now - DAY_MS;
+    writer.descUntil = now + DAY_MS;
+    writer.add("g0", { start: now, stop: now + H, title: "сейчас", desc: "есть" });
+    writer.add("g0", { start: now + 4 * DAY_MS, stop: now + 4 * DAY_MS + H, title: "потом", desc: "нет" });
+    await writer.flush();
+    let titles = 0;
+    let descs = 0;
+    await kv.scan("b|", (_k, v) => { titles += (v as { rows: unknown[][] }).rows.reduce((a, r) => a + r.length / 3, 0); });
+    await kv.scan("x|", (_k, v) => { descs += (v as { rows: unknown[][] }).rows.reduce((a, r) => a + r.length / 2, 0); });
+    expect(titles).toBe(2);
+    expect(descs).toBe(1);
+  });
+});

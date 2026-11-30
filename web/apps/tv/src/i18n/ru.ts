@@ -1523,6 +1523,7 @@ export const ru = {
   kp_move_instructions: "▲/▼ выбор · OK взять или положить · ◀▶ к «Сохранить» · «Назад» тоже сохраняет",
   moveTop: "В начало",
   moveBottom: "В конец",
+  moveTouch: "Нажмите на строку, потом на новое место · в конце «Сохранить»",
   kp_avatar_picker_title: "Выберите аватар",
   gsDays: "Дни",
   gsToday: "Сегодня",

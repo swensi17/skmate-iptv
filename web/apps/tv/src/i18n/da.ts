@@ -1525,6 +1525,7 @@ export const da: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ for at vælge · OK for at samle op eller lægge · Gem til sidst",
   moveTop: "Til toppen",
   moveBottom: "Til bunden",
+  moveTouch: "Tryk på en række og så på pladsen · Gem til sidst",
   kp_avatar_picker_title: "Vælg din avatar",
   gsDays: "Dage",
   gsToday: "I dag",

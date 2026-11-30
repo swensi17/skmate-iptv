@@ -1525,6 +1525,7 @@ export const cs: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ vybrat · OK zvednout nebo položit · Na konci Uložit",
   moveTop: "Na začátek",
   moveBottom: "Na konec",
+  moveTouch: "Klepněte na položku a pak na místo · nakonec Uložit",
   kp_avatar_picker_title: "Vyberte si avatara",
   gsDays: "Dny",
   gsToday: "Dnes",

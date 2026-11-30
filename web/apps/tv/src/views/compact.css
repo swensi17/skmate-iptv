@@ -128,6 +128,27 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 @keyframes c-sheet-in { from { transform: translateY(100%); } to { transform: none; } }
 @keyframes c-sheet-out { from { transform: none; } to { transform: translateY(100%); } }
 
+/* The channel's menu and the windows (move, confirm, reminders) are sheets from the foot too on an upright phone.
+   A window with a field stays in the middle: the keyboard would cover it down there. */
+:root[data-layout="compact"]:has(.ch-menu:not(.out), .st-popup-layer:not(.closing):not(.top)) main.content { z-index: 30; transition: none; }
+:root[data-layout="compact"][data-orient="portrait"]:has(.ch-menu:not(.out), .st-popup-layer:not(.closing):not(.top)) nav.tb-rail { transform: translateY(100%); }
+:root[data-layout="compact"][data-orient="portrait"] .ch-menu,
+:root[data-layout="compact"][data-orient="portrait"] .st-popup-layer:not(.top) { position: fixed; padding: 0; align-items: flex-end; justify-content: center; }
+:root[data-layout="compact"][data-orient="portrait"] .st-popup-layer:not(.top):has(input, textarea) { padding: 16px; align-items: center; }
+:root[data-layout="compact"][data-orient="portrait"] .ch-menu .ch-menu-panel,
+:root[data-layout="compact"][data-orient="portrait"] .st-popup-layer:not(.top):not(:has(input, textarea)) .st-popup {
+  width: 100% !important; max-width: 560px; max-height: 88%; margin: 0; border-radius: 20px 20px 0 0;
+  padding-bottom: calc(var(--safe-bottom) + 12px); animation: c-sheet-in 260ms var(--st-ease) both;
+}
+:root[data-layout="compact"][data-orient="portrait"] .ch-menu.out .ch-menu-panel,
+:root[data-layout="compact"][data-orient="portrait"] .st-popup-layer.closing:not(.top):not(:has(input, textarea)) .st-popup { animation: c-sheet-out 200ms var(--st-ease) both; }
+:root[data-layout="compact"][data-orient="portrait"] .ch-menu-panel::before,
+:root[data-layout="compact"][data-orient="portrait"] .st-popup-layer:not(.top):not(:has(input, textarea)) .st-popup::before {
+  content: ""; flex: none; display: block; width: 40px; height: 4px; margin: -8px auto 12px; border-radius: 2px; background: rgba(var(--st-ink-rgb), 0.22);
+}
+:root[data-layout="compact"][data-orient="portrait"] .ch-menu-panel::before { margin: -6px auto 8px; }
+:root[data-layout="compact"][data-motion="off"] .ch-menu-panel, :root[data-layout="compact"][data-motion="off"] .st-popup { animation: none !important; }
+
 /* --- Settings on a phone: a back or close button by the title, rows as cards, every word shown whole --- */
 .set-nav { display: flex; align-items: center; justify-content: center; width: 40px; height: 40px; border: 0; border-radius: 20px; background: var(--st-control-solid); color: var(--st-text); cursor: pointer; }
 .set-nav.back > svg { transform: rotate(180deg); }

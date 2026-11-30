@@ -1525,6 +1525,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ 选择 · OK 拿起或放下 · 完成后保存",
   moveTop: "移到最前",
   moveBottom: "移到最后",
+  moveTouch: "点按项目，再点按目标位置 · 完成后保存",
   kp_avatar_picker_title: "选择您的头像",
   gsDays: "日期",
   gsToday: "今天",

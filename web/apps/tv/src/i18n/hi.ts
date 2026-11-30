@@ -1525,6 +1525,7 @@ export const hi: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ चुनें · OK उठाएँ या रखें · अंत में सहेजें",
   moveTop: "सबसे ऊपर",
   moveBottom: "सबसे नीचे",
+  moveTouch: "पंक्ति छुएँ, फिर उसकी जगह · अंत में सहेजें",
   kp_avatar_picker_title: "अपना अवतार चुनें",
   gsDays: "दिन",
   gsToday: "आज",

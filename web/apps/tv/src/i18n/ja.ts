@@ -1525,6 +1525,7 @@ export const ja: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ で選択 · OK で持ち上げ／置く · 終わったら保存",
   moveTop: "先頭へ",
   moveBottom: "末尾へ",
+  moveTouch: "項目をタップしてから移動先をタップ · 最後に保存",
   kp_avatar_picker_title: "アバターを選択",
   gsDays: "日付",
   gsToday: "今日",

@@ -1525,6 +1525,7 @@ export const ko: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ 선택 · OK 들기/놓기 · 끝나면 저장",
   moveTop: "맨 위로",
   moveBottom: "맨 아래로",
+  moveTouch: "항목을 누른 뒤 옮길 자리를 누르세요 · 끝나면 저장",
   kp_avatar_picker_title: "아바타 선택",
   gsDays: "날짜",
   gsToday: "오늘",

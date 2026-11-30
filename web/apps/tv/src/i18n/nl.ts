@@ -1525,6 +1525,7 @@ export const nl: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ om te kiezen · OK om op te pakken of neer te zetten · Opslaan als je klaar bent",
   moveTop: "Naar boven",
   moveBottom: "Naar onderen",
+  moveTouch: "Tik op een rij en dan op de plek · daarna Opslaan",
   kp_avatar_picker_title: "Kies je avatar",
   gsDays: "Dagen",
   gsToday: "Vandaag",

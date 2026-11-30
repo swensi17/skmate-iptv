@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { relinkLegacy } from "./useGuide";
+import { relinkLegacy, descSpan } from "./useGuide";
 
 describe("a guide linked by place in the list (before 2.7.0)", () => {
   const meta = { v: 3, gen: 1, at: 1, days: 7, links: [["0", "perviy"], ["1", "ntv"]], logos: [], ids: [], blocks: [], until: 0 } as never;
@@ -11,5 +11,20 @@ describe("a guide linked by place in the list (before 2.7.0)", () => {
     expect(relinkLegacy(meta, () => null)).toBe(meta);
     const fresh = { ...(meta as object), links: [["c1", "perviy"]] } as never;
     expect(relinkLegacy(fresh, () => [{ id: "x" }])).toBe(fresh);
+  });
+});
+
+describe("stored descriptions", () => {
+  const noon = new Date(2026, 10, 30, 12).getTime();
+  const day = 86_400_000;
+  const start = new Date(2026, 10, 30).getTime();
+
+  it("cover yesterday, today and tomorrow", () => {
+    expect(descSpan(noon, 12)).toEqual({ from: start - day, until: start + 2 * day });
+    expect(descSpan(noon, 0).until).toBe(start + 2 * day);
+  });
+
+  it("reach further for a guide renewed rarely", () => {
+    expect(descSpan(noon, 72).until).toBe(noon + 4 * day);
   });
 });

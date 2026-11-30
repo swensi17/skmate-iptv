@@ -1525,6 +1525,7 @@ export const ml: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ തിരഞ്ഞെടുക്കാൻ · OK എടുക്കാനോ വയ്ക്കാനോ · കഴിഞ്ഞാൽ സേവ് ചെയ്യുക",
   moveTop: "മുകളിലേക്ക്",
   moveBottom: "താഴേക്ക്",
+  moveTouch: "വരിയിൽ തൊടുക, പിന്നെ സ്ഥാനത്ത് · ഒടുവിൽ സേവ് ചെയ്യുക",
   kp_avatar_picker_title: "നിങ്ങളുടെ അവതാർ തിരഞ്ഞെടുക്കുക",
   gsDays: "ദിവസങ്ങൾ",
   gsToday: "ഇന്ന്",

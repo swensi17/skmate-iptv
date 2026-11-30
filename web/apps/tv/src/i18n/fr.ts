@@ -1525,6 +1525,7 @@ export const fr: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ pour choisir · OK pour prendre ou poser · Enregistrer à la fin",
   moveTop: "Au début",
   moveBottom: "À la fin",
+  moveTouch: "Touchez une ligne puis sa place · Enregistrer à la fin",
   kp_avatar_picker_title: "Choisissez votre avatar",
   gsDays: "Jours",
   gsToday: "Aujourd’hui",

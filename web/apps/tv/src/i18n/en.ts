@@ -1525,6 +1525,7 @@ export const en: Record<keyof typeof ru, string> = {
   kp_move_instructions: "▲/▼ to choose · OK to pick up or put down · Save when done",
   moveTop: "To the top",
   moveBottom: "To the bottom",
+  moveTouch: "Tap a row, then its place · Save when done",
   kp_avatar_picker_title: "Choose your avatar",
   gsDays: "Days",
   gsToday: "Today",

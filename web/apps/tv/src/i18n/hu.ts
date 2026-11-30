@@ -1525,6 +1525,7 @@ export const hu: Record<keyof typeof en, string> = {
   kp_move_instructions: "▲/▼ kiválasztás · OK felvétel vagy letétel · Végül Mentés",
   moveTop: "Az elejére",
   moveBottom: "A végére",
+  moveTouch: "Érintsen meg egy sort, majd a helyét · a végén Mentés",
   kp_avatar_picker_title: "Válaszd ki az avatárodat",
   gsDays: "Napok",
   gsToday: "Ma",
