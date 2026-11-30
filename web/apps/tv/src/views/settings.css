@@ -340,13 +340,9 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-choice:focus::before, .set-choice:focus + .set-choice::before { display: none; }
 .set-choice .set-rec { flex: none; margin-left: 14px; padding: 5px 12px; border-radius: var(--st-r-tag, 6px); font-size: 18px; font-weight: 800; letter-spacing: 0.04em; }
 
-/* Settings › colour icons: every topic mark gets a patch of the marks' colour under it (SIcon); pale where the mark
-   itself is dark (a light plate, the light theme), so the two do not run together. Off, the plain marks as before. */
-.si-patch { display: none; }
-:root[data-icons="color"] .si-patch { display: inline; fill: var(--st-blue); }
-:root[data-icons="color"]:not([data-plate="dark"]) [data-focus]:focus .si-patch { fill-opacity: 0.3; }
-:root[data-icons="color"][data-theme="light"] [data-focus]:not(:focus) .si-patch { fill-opacity: 0.3; }
-:root[data-icons="color"][data-input="touch"][data-theme="dark"] [data-focus]:focus:not(:active) .si-patch { fill-opacity: 1; }
+/* Settings › colour icons: inside the sections and the menus the mark itself takes the marks' colour (nothing drawn
+   behind it). Off, the plain marks in the text colour. */
+:root[data-icons="color"] .si-mark { fill: var(--st-blue); }
 
 /* The Settings list's two-tone marks (DuoMark): the patch takes the marks' colour; a little larger than a one-tone mark,
    in the same 32 px column so the names stay on their line. */

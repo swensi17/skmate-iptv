@@ -16,16 +16,13 @@ import { SET_ICONS } from "./settingsIcons";
 const cls = (...p: Array<string | false | null | undefined>) => p.filter(Boolean).join(" ");
 
 /** An `OwnTVIcon` as Android draws it: Unicons Line where it has the glyph, else Phosphor regular. */
-/** The patch under a coloured mark (the Solar set's own shape, 800 units), shown only with Settings › colour icons. */
-const PATCH = "M630.2 566.3l-397.5 62.6C123 646.1 19.9 571.7 2.5 462.6C-14.9 353.5 60.1 251 169.8 233.7l397.5-62.6c109.8-17.3 212.8 57.2 230.2 166.3C814.9 446.5 739.9 549 630.2 566.3z";
-/** Arrows, ticks and crosses are signs of the controls, not of a topic: no patch under them. */
+/** Arrows, ticks and crosses are signs of the controls, not of a topic: they keep the text colour. */
 const SIGNS = /^(CHEVRON|PAGE_TOWARD|CHECK|CLOSE|BACK|LIVE_DOT)/;
 
 export function SIcon({ name, size }: { name: string; size: number }) {
   const g = SET_ICONS[name] ?? SET_ICONS.INFO!;
   return (
-    <svg viewBox={`0 0 ${g[0]} ${g[0]}`} width={size} height={size} fill="currentColor" aria-hidden="true">
-      {size >= 22 && !SIGNS.test(name) ? <path class="si-patch" d={PATCH} fill="#0086fc" transform={`translate(0 ${g[0] * 0.24}) scale(${(g[0] / 800) * 0.74})`} /> : null}
+    <svg class={size >= 22 && !SIGNS.test(name) ? "si-mark" : undefined} viewBox={`0 0 ${g[0]} ${g[0]}`} width={size} height={size} fill="currentColor" aria-hidden="true">
       <path d={g[1]} />
     </svg>
   );
