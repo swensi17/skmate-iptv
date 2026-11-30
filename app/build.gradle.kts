@@ -393,6 +393,9 @@ dependencies {
     // Lifecycle / Navigation
     implementation(libs.androidx.lifecycle.runtime.compose)
     implementation(libs.androidx.lifecycle.viewmodel.compose)
+    // Not imported, but it holds androidx.navigationevent (what BackHandler runs on) and savedstate at the
+    // versions the app is tested with; without it both fell back to older releases.
+    implementation(libs.androidx.navigation.compose)
 
     // Preferences
     implementation(libs.androidx.datastore.preferences)
