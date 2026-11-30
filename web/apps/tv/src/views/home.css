@@ -616,3 +616,17 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .lrow-end { position: absolute; right: var(--hr); bottom: 6px; margin: 0; }
 :root[data-layout="compact"] .lrow-end svg { width: 18px; height: 18px; }
 :root[data-layout="compact"] .lrow:has(.lrow-end > *) .lrow-prog, :root[data-layout="compact"] .lrow:has(.lrow-end > *) .lrow-bar { margin-right: 28px; }
+
+/* The programme column on the light theme: its texts are written white for the dark one, which left them invisible on
+   the light page. Only the column beside the channels (.gs): the same classes in the player lie over the picture. */
+:root[data-theme="light"] .gs .gs-name { color: var(--st-text); }
+:root[data-theme="light"] .gs .gs-line:not(:focus) { color: var(--st-item); }
+:root[data-theme="light"] .gs .gs-line.gs-gone:not(:focus) { color: var(--st-dim); }
+:root[data-theme="light"] .gs .gs-depth, :root[data-theme="light"] .gs .gs-none { color: var(--st-muted); }
+:root[data-theme="light"] .gs .gs-day:not(:focus) { color: var(--st-muted); }
+:root[data-theme="light"] .gs .gs-day.today:not(:focus) { color: var(--st-blue); }
+:root[data-theme="light"] .gs .gs-day.on:not(:focus) { background: rgba(18, 18, 18, 0.08); color: var(--st-text); }
+:root[data-theme="light"] .gs .gs-days:focus-within .gs-day.on:not(:focus) { background: none; }
+:root[data-theme="light"] .gs .gs-day:focus { background: #16181d; color: #ffffff; }
+:root[data-theme="light"] .gs .gs-bar { background: rgba(18, 18, 18, 0.15); }
+:root[data-theme="light"][data-layout="compact"][data-input="touch"] .gs .gs-line:focus { color: var(--st-item); }
