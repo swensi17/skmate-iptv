@@ -83,3 +83,10 @@ describe("Media Station X: an update is announced, never installed by itself", (
     vi.unstubAllGlobals();
   });
 });
+
+describe("the oldest TVs", () => {
+  it("start with the guide's own sources off, everything else kept", async () => {
+    const { DEFAULTS, lightGuide } = await import("./settings");
+    expect(lightGuide(DEFAULTS)).toEqual({ ...DEFAULTS, epgAuto: false, epgShared: false });
+  });
+});

@@ -236,6 +236,15 @@ export const DEFAULTS: Settings = {
 };
 
 /**
+ * The oldest TVs (webOS 1-2, Tizen 2.4) cannot read a guide piece by piece: the whole XMLTV file is held in memory and
+ * unpacked there, hundreds of megabytes, and a webOS 2.2 TV restarted itself right after the setup. So the guide's own
+ * sources start off there, once; the viewer may turn them on in Settings › TV guide.
+ */
+export function lightGuide<T extends { epgAuto: boolean; epgShared: boolean }>(s: T): T {
+  return { ...s, epgAuto: false, epgShared: false };
+}
+
+/**
  * Interface size, 50–100 % in steps of 5. Android goes to 150 % because it lays the screens out anew; here the whole
  * 1728×972 stage is scaled and already fills the TV at 100 %: anything above cuts it off at every edge, and the remote
  * could no longer leave the size row (a report from a TV set to 120 %). A larger size saved before counts as 100 %.
@@ -313,7 +322,12 @@ export function load(): Settings {
       try { localStorage.setItem("skmate.oldMotion275", "1"); } catch { /* no storage */ }
       if (stored.motion === "off") { stored.motion = "auto"; save({ ...DEFAULTS, ...stored }); }
     }
-    const got: Settings = stored ? { ...base, ...stored } : base;
+    let got: Settings = stored ? { ...base, ...stored } : base;
+    if (OLD_TV && localStorage.getItem("skmate.oldGuide278") === null) {
+      try { localStorage.setItem("skmate.oldGuide278", "1"); } catch { /* no storage */ }
+      got = lightGuide(got);
+      save(got);
+    }
     // MSX: the preview that played by itself goes off once, also where it was saved on; the viewer may turn it on.
     let out = got;
     if (base !== DEFAULTS && localStorage.getItem("skmate.msx.preview") !== "1") {
