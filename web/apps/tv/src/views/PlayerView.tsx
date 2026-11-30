@@ -677,6 +677,10 @@ export function PlayerView(p: Props) {
       }
       if (!tvLive) { classicKey(e, k, back); return; }
 
+      // The green button: the whole programme of the channel being watched, its days with the archive (asked for on
+      // Samsung; the same screen as the "Programme archive" job of Remote buttons).
+      if (k === "green") { swallow(e); if (!e.repeat) { setPanelArchive(true); openPanel("channels"); } return; }
+
       // The info that came up by itself (2.6.0): OK opens the tiles, any arrow does what it does with nothing on screen.
       if (shown && step === "info" && hud.current.passive && k === "ok" && !liveKeyIsCustom(settings.liveKeys, "ok")) {
         swallow(e);
