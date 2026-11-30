@@ -249,12 +249,12 @@ fun MoreScreen(
                 MoreItem.SETTINGS -> SettingsPage(
                     entry = pageTarget, pinned = pinned.size,
                     extras = if (!sheetOnly) emptyList() else listOfNotNull(
-                        SettingsExtra(OwnTVIcon.DOWNLOADS, stringResource(R.string.settings_short_backup)) { choose(MoreItem.BACKUP) },
-                        SettingsExtra(OwnTVIcon.PHONE, stringResource(R.string.settings_short_sync)) { choose(MoreItem.LOCAL_SYNC) },
-                        SettingsExtra(OwnTVIcon.SEND, stringResource(R.string.settings_short_telegram)) { choose(MoreItem.TELEGRAM) },
+                        SettingsExtra(OwnTVIcon.DOWNLOADS, stringResource(R.string.settings_short_backup), "backup") { choose(MoreItem.BACKUP) },
+                        SettingsExtra(OwnTVIcon.PHONE, stringResource(R.string.settings_short_sync), "sync") { choose(MoreItem.LOCAL_SYNC) },
+                        SettingsExtra(OwnTVIcon.SEND, stringResource(R.string.settings_short_telegram), "telegram") { choose(MoreItem.TELEGRAM) },
                         // The guide first among these: it is what someone new is looking for.
-                        SettingsExtra(OwnTVIcon.HELP, stringResource(R.string.help_title)) { choose(MoreItem.HELP) },
-                        SettingsExtra(OwnTVIcon.CODE, stringResource(R.string.settings_short_about)) { choose(MoreItem.ABOUT) },
+                        SettingsExtra(OwnTVIcon.HELP, stringResource(R.string.help_title), "help") { choose(MoreItem.HELP) },
+                        SettingsExtra(OwnTVIcon.CODE, stringResource(R.string.settings_short_about), "about") { choose(MoreItem.ABOUT) },
                         SettingsExtra(OwnTVIcon.PERSON, stringResource(R.string.more_profile_switch), onClick = onSwitchProfile),
                     ),
                     onOpenGroup = { onOpenSettings(it, false) },

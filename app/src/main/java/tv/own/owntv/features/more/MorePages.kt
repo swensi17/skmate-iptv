@@ -228,6 +228,11 @@ private val SettingsCards = listOf(
     SettingsGroupCard(OwnTVIcon.GEAR, R.string.settings_group_app, R.string.settings_card_app, null, R.string.settings_short_app),
 )
 
+/** The marks of the groups, in the order of [SettingsCards]; sound has none of its own. */
+private val GroupMarks = listOf(
+    "quick", "profile", "sources", "guide", "appearance", "layout", "content", "player", "picture", null, "live", "watching", "app",
+)
+
 /** Where the group list was scrolled when a group opened over it. */
 private var groupListScroll: Int = 0
 
@@ -313,25 +318,26 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
                 // Every Sound & subtitles row belonged to the old engines; with none left the group is not listed.
                 if (card.nameRes == R.string.settings_group_sound_subtitles) return@forEachIndexed
                 // One word each, as Android TV names its own settings; the page itself carries the full name.
-                GroupLine(card.icon, stringResource(card.shortRes), Modifier.then(if (index == back || (back == null && lastOpenedExtra == null && index == 0)) Modifier.focusRequester(entry) else Modifier)) {
+                GroupLine(card.icon, stringResource(card.shortRes), Modifier.then(if (index == back || (back == null && lastOpenedExtra == null && index == 0)) Modifier.focusRequester(entry) else Modifier), mark = GroupMarks.getOrNull(index)) {
                     lastOpenedCard = index; lastOpenedExtra = null; onOpenGroup(index)
                 }
             }
             // What used to be More's own list: backup, sync, the error log, About, switching profile.
             extras.forEachIndexed { i, e ->
-                GroupLine(e.icon, e.title, Modifier.then(if (lastOpenedExtra == i) Modifier.focusRequester(entry) else Modifier), onClick = { lastOpenedCard = null; lastOpenedExtra = i; e.onClick() })
+                GroupLine(e.icon, e.title, Modifier.then(if (lastOpenedExtra == i) Modifier.focusRequester(entry) else Modifier), mark = e.mark, onClick = { lastOpenedCard = null; lastOpenedExtra = i; e.onClick() })
             }
         }
     }
 }
 
 @Composable
-internal fun GroupLine(icon: OwnTVIcon, title: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun GroupLine(icon: OwnTVIcon, title: String, modifier: Modifier = Modifier, mark: String? = null, onClick: () -> Unit) {
     // As Android TV's own settings list: a tall row, a large icon and one bold word.
     // The same hairline as between channels and programmes: the menu reads as a table.
     StageSurface(onClick = onClick, radius = 0.mpx, focusStyle = StageFocus.FX, modifier = modifier.fillMaxWidth().height(80.mpx).tableRule()) { focused ->
         Row(Modifier.padding(horizontal = 30.mpx), horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.CenterVertically) {
-            OwnTVIcon(icon, StageColors.Text.copy(alpha = if (focused) 1f else 0.85f), Modifier.size(32.mpx))
+            val ink = StageColors.Text.copy(alpha = if (focused) 1f else 0.85f)
+            tv.own.owntv.ui.components.SettingsGroupMark(mark, icon, ink, Modifier.size(32.mpx))
             Text(title, style = stageText(25, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -638,6 +644,8 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester) {
         line()
         // The disclaimer as one paragraph, no heading.
         Text(stringResource(R.string.about_disclaimer), style = stageText(17, 500), color = StageColors.Muted, modifier = Modifier.padding(start = AboutInset, end = AboutInset, top = 18.mpx))
+        // The licence of the marks asks for their author to be named.
+        Text(ICON_CREDIT, style = stageText(16, 500), color = StageColors.Dim, modifier = Modifier.padding(start = AboutInset, end = AboutInset, top = 12.mpx))
     }
     if (showUpdate) {
         UpdateDialog(onDismiss = { showUpdate = false }, checkOnOpen = true)
@@ -645,7 +653,9 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester) {
 }
 
 /** A line of the settings sheet that opens one of More's own pages. */
-internal class SettingsExtra(val icon: OwnTVIcon, val title: String, val onClick: () -> Unit)
+internal class SettingsExtra(val icon: OwnTVIcon, val title: String, val mark: String? = null, val onClick: () -> Unit)
+
+private const val ICON_CREDIT = "Icons: Solar by 480 Design, CC BY 4.0"
 
 /** The author's name on GitHub, Telegram and X. */
 private const val SOCIAL_HANDLE = "swensi17"
