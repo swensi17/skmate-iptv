@@ -1523,6 +1523,8 @@ export const tr: Record<keyof typeof en, string> = {
   kp_restore_order: "Özel sıralama temizlenir",
   kp_restore_hidden: "Gizli {n} öğe yeniden gösterilir",
   kp_move_instructions: "▲/▼ seç · OK al veya bırak · Bitince Kaydet",
+  moveTop: "Başa",
+  moveBottom: "Sona",
   kp_avatar_picker_title: "Avatarınızı seçin",
   gsDays: "Günler",
   gsToday: "Bugün",

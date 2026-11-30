@@ -1523,6 +1523,8 @@ export const ja: Record<keyof typeof en, string> = {
   kp_restore_order: "カスタム順序を解除します",
   kp_restore_hidden: "非表示の{n}件を再表示します",
   kp_move_instructions: "▲/▼ で選択 · OK で持ち上げ／置く · 終わったら保存",
+  moveTop: "先頭へ",
+  moveBottom: "末尾へ",
   kp_avatar_picker_title: "アバターを選択",
   gsDays: "日付",
   gsToday: "今日",

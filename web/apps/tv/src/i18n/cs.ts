@@ -1523,6 +1523,8 @@ export const cs: Record<keyof typeof en, string> = {
   kp_restore_order: "Vlastní pořadí se vymaže",
   kp_restore_hidden: "{n} skrytých položek se znovu zobrazí",
   kp_move_instructions: "▲/▼ vybrat · OK zvednout nebo položit · Na konci Uložit",
+  moveTop: "Na začátek",
+  moveBottom: "Na konec",
   kp_avatar_picker_title: "Vyberte si avatara",
   gsDays: "Dny",
   gsToday: "Dnes",

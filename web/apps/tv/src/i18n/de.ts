@@ -1523,6 +1523,8 @@ export const de: Record<keyof typeof en, string> = {
   kp_restore_order: "Eigene Reihenfolge wird gelöscht",
   kp_restore_hidden: "{n} ausgeblendete Elemente werden wieder eingeblendet",
   kp_move_instructions: "▲/▼ zum Auswählen · OK zum Aufnehmen oder Ablegen · Zum Schluss Speichern",
+  moveTop: "An den Anfang",
+  moveBottom: "Ans Ende",
   kp_avatar_picker_title: "Wähle deinen Avatar",
   gsDays: "Tage",
   gsToday: "Heute",

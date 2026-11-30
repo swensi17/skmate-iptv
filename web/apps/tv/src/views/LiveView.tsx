@@ -13,6 +13,8 @@ import type { Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, useLayout, VirtualList } from "@skmate/ui";
 import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, type CategoryState } from "../state/categories";
 import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
+import { editKey } from "../state/channelEdits";
+import { loadChannelOrder, mergeOrder, orderChannels, saveChannelOrder } from "../state/channelOrder";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { scoped } from "../state/scope";
@@ -233,7 +235,11 @@ export function LiveView(p: Props) {
   const chipsBox = useRef<HTMLDivElement>(null);
   const [rowsH, setRowsH] = useState(LIST_HEIGHT);
   const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
-  const favs = useMemo(() => p.channels.filter((c) => isFavorite(p.favorites, c)), [p.channels, p.favorites]);
+  // The viewer's own order inside a group or the favourites (channel menu › Move); each save draws the list anew.
+  const [order, setOrder] = useState(loadChannelOrder);
+  const [orderRev, setOrderRev] = useState(0);
+  const [moving, setMoving] = useState<Channel | null>(null);
+  const favs = useMemo(() => orderChannels(p.channels.filter((c) => isFavorite(p.favorites, c)), order[FAV]), [p.channels, p.favorites, order]);
   const numbers = useMemo(() => new Map(p.channels.map((c, i) => [c.id, i + 1])), [p.channels]);
   const [group, setGroupState] = useState<string>(memory.group);
   // The long-press menu of a provider category (Android CategoryContextMenu): hide, move, restore.
@@ -299,7 +305,26 @@ export function LiveView(p: Props) {
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
   const archive = useMemo(() => p.channels.filter((c) => (c.catchupDays ?? 0) > 0), [p.channels]);
-  const base = group === FAV ? favs : group === RECENT ? p.recents : group === ARCHIVE ? archive : group === ALL ? p.channels : groups.find((g) => g.name === group)?.channels ?? [];
+  const base = group === FAV ? favs : group === RECENT ? p.recents : group === ARCHIVE ? archive : group === ALL ? p.channels : orderChannels(groups.find((g) => g.name === group)?.channels ?? [], order[group]);
+  // A list with an order of its own: the favourites or a provider group, not a search's answer.
+  const movable = (group === FAV || group.charAt(0) !== "~") && settled.trim() === "";
+  const startMove = movable && base.length > 1 ? (c: Channel) => setMoving(c) : undefined;
+  const endMove = (keys?: string[]) => {
+    const c = moving;
+    setMoving(null);
+    if (!c) return;
+    memory.channel = c.id;
+    if (keys) {
+      const byId = new Map(base.map((x) => [x.id, x]));
+      const next = { ...order, [group]: mergeOrder(order[group], keys.map((id) => editKey(byId.get(id) as Channel))) };
+      saveChannelOrder(next);
+      setOrder(next);
+      setOrderRev((n) => n + 1);
+      // Another sort would hide the order just made (Android switches to the playlist's order the same way).
+      if (sort !== "provider" && sort !== "number") setSort("provider");
+    }
+    setTimeout(() => focusFirst(document, `ch-${c.id}`), 60);
+  };
   const guide = useContext(GuideContext);
   const index = useMemo(() => new ChannelSearch(base, guide.data, guide.now), [base, guide.data, Math.floor(guide.now / 60_000)]);
   // The search runs in short slices (the remote and the picture stay alive: one pass over thousands of names is seconds on a TV);
@@ -455,6 +480,8 @@ export function LiveView(p: Props) {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!isBack(e)) return;
+      // Back in the move window keeps the order, as it says there.
+      if (moving) { e.stopPropagation(); e.preventDefault(); document.querySelector<HTMLElement>('[data-focus="mv-save"]')?.click(); return; }
       if (catLayer) { e.stopPropagation(); e.preventDefault(); const save = catLayer.kind === "move" ? document.querySelector<HTMLElement>('[data-focus="mv-save"]') : null; if (save) save.click(); else if (catLayer.kind === "restore") setCatLayer({ kind: "menu", name: catLayer.name }); else closeCatLayer(); return; }
       if (document.querySelector(".st-popup-layer[data-modal]")) return; // the text entry's own Back
       if (menu !== null) { e.stopPropagation(); e.preventDefault(); closeMenu(); return; }
@@ -469,7 +496,7 @@ export function LiveView(p: Props) {
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, [catsOpen, catQuery, menu, shown, preview, catLayer, guideCh, compact, cols, guideActive]);
+  }, [catsOpen, catQuery, menu, shown, preview, catLayer, moving, guideCh, compact, cols, guideActive]);
 
   // The preview follows the cursor only after it has rested on a channel: listing fast must not open a stream per row.
   const onFocusChannel = (c: Channel) => {
@@ -693,7 +720,7 @@ export function LiveView(p: Props) {
                 renderRow={(row, r) => (
                   <div class="ltiles">
                     {row.map((c, k) => (
-                      <ChannelRow key={c.id} variant="tile" channel={c} index={r * TILES_PER_ROW + k} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                      <ChannelRow key={c.id} variant="tile" onMove={startMove} channel={c} index={r * TILES_PER_ROW + k} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                         previewing={playing === c.id} watched={watchedIds.has(c.id)}
                         onOpen={(ch) => okChannel(ch, false)} onFav={p.onFav} onFocus={onFocusChannel} />
                     ))}
@@ -701,12 +728,12 @@ export function LiveView(p: Props) {
                 )}
               />
             ) : (
-              <VirtualList key={compact ? rowsH : 0}
+              <VirtualList key={`${compact ? rowsH : 0}.${orderRev}`}
                 items={shown} rowHeight={compact ? ROW_C : ROW_PITCH} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} initialIndex={Math.max(0, back)}
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
-                  <ChannelRow variant="live" channel={c} index={i} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                  <ChannelRow variant="live" onMove={startMove} channel={c} index={i} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                     previewing={sidePane && playing === c.id} opened={shape && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
                     onOpen={(ch) => okChannel(ch, !cols)} onFav={p.onFav} onFocus={onFocusChannel}
                     onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />
@@ -807,6 +834,12 @@ export function LiveView(p: Props) {
               onCancel={() => closeCatLayer()} onSave={(order) => { setCats({ ...cats, order }); closeCatLayer(); }} />
           );
         }}
+      </Presence>
+      <Presence show={moving !== null}>
+        {(out) => (
+          <MoveOrder title={t("kp_move")} names={base.map((c) => c.id)} labels={new Map(base.map((c) => [c.id, c.name]))}
+            start={Math.max(0, base.findIndex((c) => c.id === moving?.id))} closing={out} onCancel={() => endMove()} onSave={(ids) => endMove(ids)} />
+        )}
       </Presence>
       <Presence show={menu === "sort"}>
         {(out) => (

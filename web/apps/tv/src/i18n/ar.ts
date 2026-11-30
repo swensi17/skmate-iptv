@@ -1523,6 +1523,8 @@ export const ar: Record<keyof typeof en, string> = {
   kp_restore_order: "مسح الترتيب المخصّص",
   kp_restore_hidden: "إعادة إظهار {n} عنصر مخفي",
   kp_move_instructions: "▲/▼ للاختيار · OK للالتقاط أو الوضع · احفظ عند الانتهاء",
+  moveTop: "إلى الأعلى",
+  moveBottom: "إلى الأسفل",
   kp_avatar_picker_title: "اختر صورتك الرمزية",
   gsDays: "الأيام",
   gsToday: "اليوم",

@@ -1523,6 +1523,8 @@ export const nb: Record<keyof typeof en, string> = {
   kp_restore_order: "fjerne egendefinert rekkefølge",
   kp_restore_hidden: "vise {n} skjulte elementer igjen",
   kp_move_instructions: "▲/▼ for å velge · OK for å plukke opp eller legge ned · Lagre til slutt",
+  moveTop: "Til toppen",
+  moveBottom: "Til bunnen",
   kp_avatar_picker_title: "Velg avataren din",
   gsDays: "Dager",
   gsToday: "I dag",

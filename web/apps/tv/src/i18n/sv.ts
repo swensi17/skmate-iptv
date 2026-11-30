@@ -1523,6 +1523,8 @@ export const sv: Record<keyof typeof en, string> = {
   kp_restore_order: "rensa din egen ordning",
   kp_restore_hidden: "visa {n} dolda objekt igen",
   kp_move_instructions: "▲/▼ för att välja · OK för att plocka upp eller släppa · Spara när du är klar",
+  moveTop: "Överst",
+  moveBottom: "Underst",
   kp_avatar_picker_title: "Välj din avatar",
   gsDays: "Dagar",
   gsToday: "I dag",

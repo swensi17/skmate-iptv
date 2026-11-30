@@ -17,6 +17,7 @@ import { GuideSide } from "./GuideSide";
 import { rememberLivePlace } from "./LiveView";
 import { createOkHold } from "../okHold";
 import { ChannelMenu } from "./ChannelMenu";
+import { FAV_ORDER, loadChannelOrder, orderChannels } from "../state/channelOrder";
 import { NoGuide } from "./PreviewPane";
 import { daysText } from "./Left";
 import { useFocusInside } from "./focusInside";
@@ -137,7 +138,8 @@ export function PlayerPanel(p: {
 
   // The categories (LiveCategories): Favourites, Recently watched, Catch-up, All channels, then the provider's groups.
   const cats = useMemo<CatItem[]>(() => {
-    const favs = p.catalog.filter((c) => isFavorite(p.favorites, c));
+    const order = loadChannelOrder();
+    const favs = orderChannels(p.catalog.filter((c) => isFavorite(p.favorites, c)), order[FAV_ORDER]);
     const archive = p.catalog.filter((c) => (c.catchupDays ?? 0) > 0);
     return [
       ...(favs.length > 0 ? [{ key: "~fav", label: t("favorites"), count: favs.length, channels: favs }] : []),
@@ -145,7 +147,7 @@ export function PlayerPanel(p: {
       ...(archive.length > 0 ? [{ key: "~archive", label: t("groupArchive"), count: archive.length, channels: archive }] : []),
       { key: "~all", label: t("allChannels"), count: p.catalog.length, channels: p.catalog },
       // The viewer's own order and hidden categories, as on the channels screen.
-      ...arrangeCategories(groupsOf(p.catalog), loadCategories()).map((g) => ({ key: g.name, label: capitalize(g.name) || "—", count: g.channels.length, channels: g.channels })),
+      ...arrangeCategories(groupsOf(p.catalog), loadCategories()).map((g) => ({ key: g.name, label: capitalize(g.name) || "—", count: g.channels.length, channels: orderChannels(g.channels, order[g.name]) })),
     ];
   }, [p.catalog, p.favorites, p.recents]);
   // The category the playing list is: the one picked here last, else the playing channel's own group, else all.

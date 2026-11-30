@@ -1523,6 +1523,8 @@ export const da: Record<keyof typeof en, string> = {
   kp_restore_order: "rydde din egen rækkefølge",
   kp_restore_hidden: "vise {n} skjulte elementer igen",
   kp_move_instructions: "▲/▼ for at vælge · OK for at samle op eller lægge · Gem til sidst",
+  moveTop: "Til toppen",
+  moveBottom: "Til bunden",
   kp_avatar_picker_title: "Vælg din avatar",
   gsDays: "Dage",
   gsToday: "I dag",

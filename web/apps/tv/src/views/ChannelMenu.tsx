@@ -74,6 +74,8 @@ const hoursLabel = (min: number) => `${min > 0 ? "+" : "−"}${Math.abs(min) / 6
 export function ChannelMenu(p: {
   channel: Channel; favorite: boolean; closing: boolean;
   onFav: () => void; onWatch: () => void; onSchedule: () => void; onClose: () => void;
+  /** "Move": only in a list with an order of its own (a provider group, the favourites). */
+  onMove?: () => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const { edits, edit, all } = useContext(EditsContext);
@@ -161,6 +163,7 @@ export function ChannelMenu(p: {
               <Icon name="epg" size={28} /><span class="st-menu-item-text">{t("navGuide")}</span>
             </button>
             <div class="st-menu-group">{t("gssGroupChannel")}</div>
+            {p.onMove ? item("cm-move", "MOVE", t("kp_move"), p.onMove) : null}
             {item("cm-rename", "PENCIL", t("cmRename"), () => setStep("rename"))}
             {item("cm-logo", "IMAGE", t("cmLogo"), () => setStep("logo"))}
             {item("cm-hide", "EYE_OFF", t("cmHide"), () => done({ hidden: true }))}

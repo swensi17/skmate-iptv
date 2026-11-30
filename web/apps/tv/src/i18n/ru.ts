@@ -1521,6 +1521,8 @@ export const ru = {
   kp_restore_order: "Ваш порядок будет сброшен",
   kp_restore_hidden: "Снова показаны {n} скрытых элементов",
   kp_move_instructions: "▲/▼ выбор · OK взять или положить · ◀▶ к «Сохранить» · «Назад» тоже сохраняет",
+  moveTop: "В начало",
+  moveBottom: "В конец",
   kp_avatar_picker_title: "Выберите аватар",
   gsDays: "Дни",
   gsToday: "Сегодня",

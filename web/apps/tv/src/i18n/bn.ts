@@ -1523,6 +1523,8 @@ export const bn: Record<keyof typeof en, string> = {
   kp_restore_order: "কাস্টম ক্রম মুছে ফেলা হবে",
   kp_restore_hidden: "লুকানো {n}টি আইটেম আবার দেখাবে",
   kp_move_instructions: "▲/▼ বাছুন · OK তুলুন বা রাখুন · শেষে সংরক্ষণ করুন",
+  moveTop: "একদম উপরে",
+  moveBottom: "একদম নিচে",
   kp_avatar_picker_title: "আপনার অবতার বেছে নিন",
   gsDays: "দিন",
   gsToday: "আজ",

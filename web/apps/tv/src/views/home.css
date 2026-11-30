@@ -535,7 +535,11 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .home-menu .st-menu-value { max-width: 45%; font-size: 14px; white-space: normal; text-align: right; }
 :root[data-layout="compact"] .home-menu .st-menu-note { font-size: var(--fs-body); }
 :root[data-layout="compact"] .home-menu .st-menu-bullet { font-size: 15px; }
-:root[data-layout="compact"] .home-move-list { max-height: 60%; }
+:root[data-layout="compact"] .home-move-list { max-height: 45vh; }
+/* Four buttons do not fit a phone's width: two in a row, always under the list. */
+:root[data-layout="compact"] .home-move .st-popup-buttons { flex-wrap: wrap; padding-top: 6px; }
+:root[data-layout="compact"] .home-move .st-popup-buttons > * { margin: 8px 0 0; width: 48%; }
+:root[data-layout="compact"] .home-move .st-popup-buttons { justify-content: space-between; }
 :root[data-layout="compact"] .hp-pane {
   left: var(--live-w); right: 0; top: var(--hd); bottom: 0; width: auto; padding: 0 var(--pad-r) 16px 4px;
   overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none;

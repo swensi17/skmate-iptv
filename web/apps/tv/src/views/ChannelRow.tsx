@@ -34,6 +34,8 @@ export function ChannelRow(props: {
   playing?: boolean;
   /** "Programme" in the menu: a list with a day column beside it shows it there; without this, a sheet opens. */
   onSchedule?: (c: Channel) => void;
+  /** "Move" in the menu, for a list the viewer may put in their own order. */
+  onMove?: (c: Channel) => void;
   /**
    * "live": Android's channel row of the channels screen (LiveStage.kt LiveStageRow, TV-box look): 92 high, the
    * number from the left, the logo plate, the name and "programme · time left", the progress bar on the focused row,
@@ -86,6 +88,7 @@ export function ChannelRow(props: {
           <ChannelMenu
             channel={channel} favorite={props.favorite} closing={out} onClose={() => close()}
             onFav={() => { props.onFav(channel); close(); }}
+            onMove={props.onMove ? () => { close(false); props.onMove?.(channel); } : undefined}
             onWatch={() => { close(false); props.onOpen(channel); }}
             onSchedule={() => {
               if (props.onSchedule) { close(false); props.onSchedule(channel); } else setLayer("schedule");

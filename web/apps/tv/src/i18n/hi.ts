@@ -1523,6 +1523,8 @@ export const hi: Record<keyof typeof en, string> = {
   kp_restore_order: "कस्टम क्रम हट जाएगा",
   kp_restore_hidden: "{n} छिपे हुए आइटम फिर दिखेंगे",
   kp_move_instructions: "▲/▼ चुनें · OK उठाएँ या रखें · अंत में सहेजें",
+  moveTop: "सबसे ऊपर",
+  moveBottom: "सबसे नीचे",
   kp_avatar_picker_title: "अपना अवतार चुनें",
   gsDays: "दिन",
   gsToday: "आज",

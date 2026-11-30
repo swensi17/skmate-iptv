@@ -1523,6 +1523,8 @@ export const eu: Record<keyof typeof en, string> = {
   kp_restore_order: "Ordena pertsonalizatua garbitzen da",
   kp_restore_hidden: "Ezkutuko {n} elementu berriro erakusten dira",
   kp_move_instructions: "▲/▼ aukeratzeko · OK hartzeko edo uzteko · Amaitzean Gorde",
+  moveTop: "Hasierara",
+  moveBottom: "Amaierara",
   kp_avatar_picker_title: "Aukeratu zure avatarra",
   gsDays: "Egunak",
   gsToday: "Gaur",

@@ -1523,6 +1523,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   kp_restore_order: "清除自定义排序",
   kp_restore_hidden: "重新显示{n}个已隐藏的项目",
   kp_move_instructions: "▲/▼ 选择 · OK 拿起或放下 · 完成后保存",
+  moveTop: "移到最前",
+  moveBottom: "移到最后",
   kp_avatar_picker_title: "选择您的头像",
   gsDays: "日期",
   gsToday: "今天",

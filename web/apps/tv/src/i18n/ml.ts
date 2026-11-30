@@ -1523,6 +1523,8 @@ export const ml: Record<keyof typeof en, string> = {
   kp_restore_order: "ഇഷ്ടാനുസൃത ക്രമം നീക്കം ചെയ്യും",
   kp_restore_hidden: "മറച്ച {n} ഇനങ്ങൾ വീണ്ടും കാണിക്കും",
   kp_move_instructions: "▲/▼ തിരഞ്ഞെടുക്കാൻ · OK എടുക്കാനോ വയ്ക്കാനോ · കഴിഞ്ഞാൽ സേവ് ചെയ്യുക",
+  moveTop: "മുകളിലേക്ക്",
+  moveBottom: "താഴേക്ക്",
   kp_avatar_picker_title: "നിങ്ങളുടെ അവതാർ തിരഞ്ഞെടുക്കുക",
   gsDays: "ദിവസങ്ങൾ",
   gsToday: "ഇന്ന്",

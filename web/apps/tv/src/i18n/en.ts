@@ -1523,6 +1523,8 @@ export const en: Record<keyof typeof ru, string> = {
   kp_restore_order: "Custom order cleared",
   kp_restore_hidden: "{n} hidden items show again",
   kp_move_instructions: "▲/▼ to choose · OK to pick up or put down · Save when done",
+  moveTop: "To the top",
+  moveBottom: "To the bottom",
   kp_avatar_picker_title: "Choose your avatar",
   gsDays: "Days",
   gsToday: "Today",

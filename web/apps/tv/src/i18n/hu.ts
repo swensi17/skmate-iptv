@@ -1523,6 +1523,8 @@ export const hu: Record<keyof typeof en, string> = {
   kp_restore_order: "Az egyéni sorrend törlődik",
   kp_restore_hidden: "{n} rejtett elem újra megjelenik",
   kp_move_instructions: "▲/▼ kiválasztás · OK felvétel vagy letétel · Végül Mentés",
+  moveTop: "Az elejére",
+  moveBottom: "A végére",
   kp_avatar_picker_title: "Válaszd ki az avatárodat",
   gsDays: "Napok",
   gsToday: "Ma",

@@ -1523,6 +1523,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   kp_restore_order: "清除自訂排序",
   kp_restore_hidden: "重新顯示{n}個已隱藏的項目",
   kp_move_instructions: "▲/▼ 選擇 · OK 拿起或放下 · 完成後儲存",
+  moveTop: "移到最前",
+  moveBottom: "移到最後",
   kp_avatar_picker_title: "選擇您的頭像",
   gsDays: "日期",
   gsToday: "今天",

@@ -1523,6 +1523,8 @@ export const nl: Record<keyof typeof en, string> = {
   kp_restore_order: "je eigen volgorde wordt gewist",
   kp_restore_hidden: "{n} verborgen items weer zichtbaar worden",
   kp_move_instructions: "▲/▼ om te kiezen · OK om op te pakken of neer te zetten · Opslaan als je klaar bent",
+  moveTop: "Naar boven",
+  moveBottom: "Naar onderen",
   kp_avatar_picker_title: "Kies je avatar",
   gsDays: "Dagen",
   gsToday: "Vandaag",

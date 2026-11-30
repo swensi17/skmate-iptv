@@ -1523,6 +1523,8 @@ export const fr: Record<keyof typeof en, string> = {
   kp_restore_order: "Votre ordre personnalisé sera effacé",
   kp_restore_hidden: "{n} éléments masqués seront de nouveau affichés",
   kp_move_instructions: "▲/▼ pour choisir · OK pour prendre ou poser · Enregistrer à la fin",
+  moveTop: "Au début",
+  moveBottom: "À la fin",
   kp_avatar_picker_title: "Choisissez votre avatar",
   gsDays: "Jours",
   gsToday: "Aujourd’hui",
