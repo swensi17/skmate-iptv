@@ -224,11 +224,11 @@ export function usePlaylists(every = -1) {
   }, [active?.id, active?.url]);
 
   /** Returns an error text when the link is not usable, null when the playlist was added. */
-  const add = useCallback((input: string): string | null => {
+  const add = useCallback((input: string, name?: string): string | null => {
     const url = isStalker(input) ? input : normalizeUrl(input);
     if (!url) return t("playlistBadUrl");
     setStore((s) => {
-      const list = addPlaylist(s.list, url);
+      const list = addPlaylist(s.list, url, name);
       const id = list.find((p) => p.url === url)?.id ?? null;
       return { list, activeId: id };
     });

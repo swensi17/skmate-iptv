@@ -1,7 +1,7 @@
 import { Fragment } from "preact";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, isCompact, Popup, Presence, Segmented, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, isBack, isCompact, Popup, Presence, useOwnBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { detectPlatform } from "../platform";
 import { desktop } from "../state/desktop";
@@ -10,9 +10,9 @@ import { SIcon, OverSheet } from "./SettingsKit";
 import { TextEntry } from "./TextEntry";
 
 /*
- * Add a source, as the Android app draws it (features/setup/AddSourceScreen.kt, adding, so the short form): a "Type"
- * row with the kinds as a segmented value (◀ ▶ change it), then only what the source cannot work without, one row per
- * value (the pencil, the name, the text or its dim example; OK opens the entry, ▶ jumps to the button), a wrong portal
+ * Add a source in two steps. First the kind, a menu of big rows (M3U playlist, Xtream, Stalker where it works). Then
+ * its form: the kind chosen (OK goes back to the menu, as Back does), a name of the viewer's own (may stay empty) and
+ * only what the source cannot work without, one row per value (the pencil, the name, the text or its dim example; OK opens the entry, ▶ jumps to the button), a wrong portal
  * address or MAC said right under its row, anything else under the rows, and the one button, "Start import", dim and
  * out of the focus path until the form can be sent. In Settings it is a window in the middle of the screen
  * (StageFormPage with LocalFormWindow), in the wizard a page.
@@ -21,7 +21,6 @@ import { TextEntry } from "./TextEntry";
 type Kind = "m3u" | "xtream" | "stalker";
 type FieldId = "url" | "server" | "user" | "pass" | "portal" | "mac";
 
-const LEFT = (e: KeyboardEvent) => e.key === "ArrowLeft" || e.keyCode === 37;
 const RIGHT = (e: KeyboardEvent) => e.key === "ArrowRight" || e.keyCode === 39;
 
 /** What each field asks for: its name, the example shown while it is empty, the text of its entry panel, whether it is a secret. */
@@ -35,6 +34,8 @@ const FIELDS: Record<FieldId, { title: Key; example: Key | null; secret?: boolea
 };
 const FIELDS_OF: Record<Kind, FieldId[]> = { m3u: ["url"], xtream: ["server", "user", "pass"], stalker: ["portal", "mac"] };
 const KIND_LABEL: Record<Kind, Key> = { m3u: "sa_setup_m3u", xtream: "sa_setup_xtream", stalker: "sa_setup_stalker_mac" };
+const KIND_HINT: Record<Kind, Key> = { m3u: "plKindHintM3u", xtream: "plKindHintXtream", stalker: "plKindHintStalker" };
+const KIND_ICON: Record<Kind, string> = { m3u: "PLAYLIST", xtream: "PERSON", stalker: "NETWORK" };
 
 /** A whole "M3U" link of an Xtream account (get.php?username=…&password=…) is the account itself: split it (XtreamM3uLink). */
 function splitXtream(typed: string): { server: string; user: string; pass: string } | null {
@@ -85,8 +86,8 @@ export function AddSourceForm(p: {
   idPrefix: string;
   /** A playlist is loading: adding another now would only restart it. */
   busy?: boolean;
-  /** Gets the link and says what was wrong, if anything. */
-  onSubmit: (link: string) => string | null;
+  /** Gets the link and the typed name ("" none), and says what was wrong, if anything. */
+  onSubmit: (link: string, name?: string) => string | null;
   /** A playlist from a file of this device (a browser has a file dialog; the TVs' own browsers have none). */
   onFile?: (name: string, text: string) => Promise<string | null>;
 }) {
@@ -96,12 +97,29 @@ export function AddSourceForm(p: {
   // A portal wants a MAG box's headers, which only the Windows app can send (desktop/stalker.cjs).
   const kinds: Kind[] = ["m3u", "xtream", ...(desktop() ? ["stalker" as const] : [])];
   const [kind, setKind] = useState<Kind>("m3u");
+  /** The first step: which kind of source. */
+  const [choosing, setChoosing] = useState(true);
+  const [name, setName] = useState("");
+  const [naming, setNaming] = useState(false);
   const [v, setV] = useState<Record<FieldId, string>>({ url: "", server: "", user: "", pass: "", portal: "", mac: "" });
   const [editing, setEditing] = useState<FieldId | null>(null);
   const [shown, setShown] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
 
-  useEffect(() => { const h = setTimeout(() => focusFirst(document, id("type")), 30); return () => clearTimeout(h); }, []);
+  useEffect(() => { const h = setTimeout(() => focusFirst(document, choosing ? id(`kind-${kind}`) : id(`f-${FIELDS_OF[kind][0]}`)), 30); return () => clearTimeout(h); }, [choosing]);
+
+  // Back on the form returns to the kinds (before the window's own Back, which would close it); an open entry keeps its own.
+  const inForm = !choosing && editing === null && !naming;
+  useEffect(() => {
+    if (!inForm) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (!isBack(e) || (document.activeElement instanceof HTMLInputElement && e.key === "Backspace")) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      setChoosing(true); setSent(null);
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
+  }, [inForm]);
 
   // What is wrong with what was typed; nothing for an empty field (AddSourceScreen.kt `errors`).
   const hasScheme = (s: string) => s.includes("://");
@@ -121,16 +139,10 @@ export function AddSourceForm(p: {
     if (!canStart) return;
     const link = kind === "m3u" ? normalizeUrl(v.url) : kind === "xtream" ? xtreamUrl(v.server, v.user, v.pass) : stalkerSource(v.portal, v.mac);
     if (!link) { setSent(t(kind === "m3u" ? "playlistBadUrl" : kind === "xtream" ? "xtBad" : "sa_setup_error_portal_address")); return; }
-    const err = p.onSubmit(link);
+    const err = p.onSubmit(link, name.trim() || undefined);
     setSent(err);
     if (!err) setV((x) => ({ ...x, url: "", pass: "" }));
   };
-
-  const step = (d: number) => {
-    const i = Math.max(0, Math.min(kinds.length - 1, kinds.indexOf(kind) + d));
-    if (kinds[i] !== kind) { setKind(kinds[i]!); setSent(null); }
-  };
-  const cycle = () => { setKind(kinds[(kinds.indexOf(kind) + 1) % kinds.length]!); setSent(null); };
 
   const typed = (field: FieldId, value: string) => {
     const split = field === "server" ? splitXtream(value) : null;
@@ -162,12 +174,22 @@ export function AddSourceForm(p: {
 
   const errorOf = (f: FieldId): string | null => (f === "portal" && portalBad ? t("sa_setup_error_portal_address") : f === "mac" && macBad ? t("sa_setup_mac_invalid") : null);
 
+  const chevron = <span class="sw-chevron"><Icon name="chevron" size={20} /></span>;
+  if (choosing) {
+    return (
+      <div class="src-form src-kinds">
+        {kinds.map((k) => (
+          <FormRow key={k} id={id(`kind-${k}`)} icon={KIND_ICON[k]} title={t(KIND_LABEL[k])} line={t(KIND_HINT[k])} end={chevron}
+            onClick={() => { setKind(k); setSent(null); setChoosing(false); }} />
+        ))}
+      </div>
+    );
+  }
   return (
     <div class="src-form">
-      <FormRow id={id("type")} icon="LIST" title={t("sa_settings_source_type")} line={t("sa_settings_line_source_type")}
-        end={<Segmented options={kinds.map((k) => t(KIND_LABEL[k]))} selected={kinds.indexOf(kind)} onPick={(i) => { setKind(kinds[i]!); setSent(null); }} />}
-        onClick={cycle}
-        onKey={(e) => { const d = LEFT(e) ? -1 : RIGHT(e) ? 1 : 0; if (d !== 0) { e.preventDefault(); e.stopPropagation(); step(d); } }} />
+      <FormRow id={id("type")} icon={KIND_ICON[kind]} title={t("sa_settings_source_type")} line={t(KIND_LABEL[kind])} end={chevron}
+        onClick={() => { setChoosing(true); setSent(null); }} />
+      <Field id={id("name")} label={t("playlistName")} value={name} example="" open={naming} shown onOpen={() => setNaming(true)} onKey={(e) => toGo(e)} />
       {FIELDS_OF[kind].map((f) => (
         <Fragment key={`${kind}-${f}`}>
           <Field id={id(`f-${f}`)} label={t(FIELDS[f].title)} value={v[f]} example={FIELDS[f].example ? t(FIELDS[f].example!) : ""} secret={FIELDS[f].secret}
@@ -190,6 +212,13 @@ export function AddSourceForm(p: {
           <span>{p.busy ? t("playlistLoading") : t("sa_setup_start_import")}</span>
         </button>
       </div>
+      <Presence show={naming}>
+        {(out) => (
+          <TextEntry title={t("playlistName")} hint="" label={t("playlistName")} value={name} closing={out}
+            onDone={(x) => { setName(x.slice(0, 60)); setNaming(false); setTimeout(() => focusFirst(document, id("name")), 0); }}
+            onCancel={() => { setNaming(false); setTimeout(() => focusFirst(document, id("name")), 0); }} />
+        )}
+      </Presence>
       <Presence show={editing !== null}>
         {(out) => editing ? (
           <TextEntry title={t(FIELDS[editing].title)} hint={isCompact() ? "" : t("sa_settings_form_field_help")} label={t(FIELDS[editing].title)} value={v[editing]} closing={out}

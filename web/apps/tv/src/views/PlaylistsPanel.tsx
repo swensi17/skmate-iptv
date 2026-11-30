@@ -17,7 +17,7 @@ interface Props {
   status: Status;
   /** How many channels the playlist in use has now (0 while it loads). */
   channelCount: number;
-  onAdd: (input: string) => string | null;
+  onAdd: (input: string, name?: string) => string | null;
   onAddFile: (name: string, text: string) => Promise<string | null>;
   onSelect: (id: string) => void;
   onEdit: (id: string, name: string, url: string) => string | null;
@@ -42,7 +42,7 @@ function sourceOf(url: string): string {
  */
 function AddSource(p: {
   closing: boolean; busy: boolean; chooser: boolean; onPhone: () => void; onChooser: () => void; onClose: () => void; onDone: () => void;
-  onAdd: (link: string) => string | null; onAddFile: (name: string, text: string) => Promise<string | null>;
+  onAdd: (link: string, name?: string) => string | null; onAddFile: (name: string, text: string) => Promise<string | null>;
 }) {
   return (
     <SourceWindow closing={p.closing} parents={p.chooser ? [t("sa_settings_playlists")] : [t("sa_setup_add_source")]} onClose={p.onClose}
@@ -51,7 +51,7 @@ function AddSource(p: {
         <ChooserRows onPhone={p.onPhone} onType={p.onChooser} />
       ) : (
         <AddSourceForm idPrefix="pl" busy={p.busy}
-          onSubmit={(link) => { const err = p.onAdd(link); if (!err) p.onDone(); return err; }}
+          onSubmit={(link, name) => { const err = p.onAdd(link, name); if (!err) p.onDone(); return err; }}
           onFile={async (name, text) => { const err = await p.onAddFile(name, text); if (!err) p.onDone(); return err; }} />
       )}
     </SourceWindow>

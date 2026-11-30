@@ -87,7 +87,7 @@ interface Props {
   onChange: (s: Settings) => void;
   store: PlaylistStore;
   status: Status;
-  onAddPlaylist: (input: string) => string | null;
+  onAddPlaylist: (input: string, name?: string) => string | null;
   onAddPlaylistFile: (name: string, text: string) => Promise<string | null>;
   onSelectPlaylist: (id: string) => void;
   onRefreshPlaylist: () => void;

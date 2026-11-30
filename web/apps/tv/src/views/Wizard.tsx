@@ -441,7 +441,7 @@ export function Wizard(p: Props) {
     go("importing");
   };
   const addLink = (link: string, origin: Page, nm: string | null = null): string | null => {
-    const err = pl.add(link);
+    const err = pl.add(link, nm ?? undefined);
     if (err) return err;
     startImport(link, nm, origin);
     return null;
@@ -651,7 +651,7 @@ export function Wizard(p: Props) {
               {compact ? <button class="sw-path-back" data-focus="sw-back" aria-label={t("wizBack")} onClick={() => go("playlist")}><Icon name="back" size={26} /></button> : null}
               <span class="sw-path-parent">{t("wizAddSource")}</span><span class="sw-path-sep">›</span><span>{t("wizTypeHere")}</span></div>
             <div class="sw-form-body">
-              <AddSourceForm idPrefix="sw" onSubmit={(link) => addLink(link, "type")} onFile={addFile} />
+              <AddSourceForm idPrefix="sw" onSubmit={(link, name) => addLink(link, "type", name ?? null)} onFile={addFile} />
             </div>
           </div>
         ) : (
