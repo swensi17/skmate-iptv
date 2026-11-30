@@ -216,3 +216,14 @@ html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background:
   --st-control-solid: #141517; --st-wash-rgb: 0, 0, 0; --st-still-back: #0a0b0c;
 }
 :root[data-black] .tp-cats, :root[data-black] .tp-rail, :root[data-black] .terms, :root[data-black] .terms-buttons { background-color: #000000; }
+
+/* Black (OLED): the places that name the dark grey themselves. The player's panel (its backdrop is one wide shadow
+   round the picture), the columns and fades over it, cards and empty plates. Highlights and focus stay as they are. */
+:root[data-black] .tp-hole { box-shadow: 0 0 0 3000px #000000; }
+html.old-tv[data-black] .tp-hole { box-shadow: 0 0 0 3000px #000000 !important; }
+:root[data-black] .tp-under-fade { background: linear-gradient(#000000, rgba(0, 0, 0, 0)); }
+:root[data-black] .tp-guide, :root[data-black] .tp-home .tp-guide { background: #000000; }
+:root[data-black] nav.rail, :root[data-black] .drawer.tm-drawer { background: #000000; }
+:root[data-black] .vod-next, :root[data-black] .pv-about-card { background: rgba(10, 11, 12, 0.96); }
+:root[data-black] .player-error, :root[data-black] .hp-card.empty, :root[data-black] .hp-skeleton { background: #0b0c0d; }
+:root[data-black] .tr-card { background: #151719; }
