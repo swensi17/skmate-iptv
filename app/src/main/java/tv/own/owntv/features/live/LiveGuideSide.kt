@@ -103,6 +103,8 @@ internal fun LiveGuideSide(
     stay: Boolean = false,
     /** The programme the remote rests on, for a card beside the guide; null when the remote leaves it. */
     onLine: (tv.own.owntv.core.parser.XtEpgEntry?) -> Unit = {},
+    /** Menu, or held OK on a programme with no poster: the channel's own menu. */
+    onMenu: (() -> Unit)? = null,
 ) {
     val formatTime = tv.own.owntv.ui.format.rememberSystemTimeFormatter()
     val formatDay = tv.own.owntv.ui.format.rememberBestDateFormatter("EEEEdMMMM")
@@ -198,7 +200,15 @@ internal fun LiveGuideSide(
             .padding(top = 36.mpx),
     ) {
         Row(
-            Modifier.padding(horizontal = SIDE_INSET.mpx).focusRequester(headFocus).focusable(),
+            Modifier.padding(horizontal = SIDE_INSET.mpx).focusRequester(headFocus)
+                // With no programme the remote rests here: Menu or held OK still open the channel's menu.
+                .onPreviewKeyEvent { e ->
+                    val held = e.key == Key.DirectionCenter && e.nativeKeyEvent.repeatCount == 1
+                    val asked = e.type == KeyEventType.KeyDown && (e.key == Key.Menu || held)
+                    if (asked) onMenu?.invoke()
+                    asked && onMenu != null
+                }
+                .focusable(),
             horizontalArrangement = Arrangement.spacedBy(16.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -245,6 +255,7 @@ internal fun LiveGuideSide(
                             poster = art?.takeIf { !stay && focusedLine == item.line && restingTitle == item.line.title },
                             expand = !stay,
                             onShowPoster = onShowPoster,
+                            onMenu = onMenu,
                             onFocused = { focusedLine = item.line; wantLine = i },
                             onRight = if (days.size > 1) {
                                 { wantDay = dayOf(item.line.startMs); focusDayAsk++; Unit }
@@ -345,6 +356,7 @@ internal fun LiveGuideSideHost(
     /** A column that stands beside the list: Back belongs to it only while it has the focus. */
     stay: Boolean = false,
     onLine: (tv.own.owntv.core.parser.XtEpgEntry?) -> Unit = {},
+    onMenu: ((ChannelEntity) -> Unit)? = null,
 ) {
     val slide = tv.own.owntv.ui.theme.MotionPrefs.slideMs(GUIDE_SLIDE_MS)
     val fade = tv.own.owntv.ui.theme.MotionPrefs.dur(GUIDE_SLIDE_MS)
@@ -377,6 +389,7 @@ internal fun LiveGuideSideHost(
             refocus = refocus,
             onShowPoster = onShowPoster,
             shown = channel != null,
+            onMenu = onMenu?.let { open -> { open(ch) } },
         )
     }
 }
@@ -463,6 +476,7 @@ private fun sideLine(
     modifier: Modifier,
     /** A card beside the guide shows the focused programme: the line itself stays one row. */
     expand: Boolean = true,
+    onMenu: (() -> Unit)? = null,
 ) {
     val c = tv.own.owntv.features.shell.components.tvBoxPanelColors()
     val interaction = remember { MutableInteractionSource() }
@@ -493,15 +507,18 @@ private fun sideLine(
                     // The guide's ends are walls: focus never leaves it upward or downward for the picture beside.
                     e.type == KeyEventType.KeyDown && e.key == Key.DirectionUp && firstLine -> true
                     e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown && lastLine -> true
-                    // Hold OK, or the remote's Menu key: the poster over the whole screen.
+                    // Hold OK, or the remote's Menu key: the poster over the whole screen, else the channel's menu.
                     e.type == KeyEventType.KeyDown && ok && e.nativeKeyEvent.repeatCount > 0 -> {
                         // A held OK never plays the line on release, poster or not.
                         heldOk = true
-                        if (e.nativeKeyEvent.repeatCount == 1 && poster != null) onShowPoster(poster)
+                        if (e.nativeKeyEvent.repeatCount == 1) {
+                            if (poster != null) onShowPoster(poster) else onMenu?.invoke()
+                        }
                         true
                     }
                     e.type == KeyEventType.KeyUp && ok && heldOk -> { heldOk = false; true }
                     e.type == KeyEventType.KeyDown && e.key == Key.Menu && poster != null -> { onShowPoster(poster); true }
+                    e.type == KeyEventType.KeyDown && e.key == Key.Menu && onMenu != null -> { onMenu(); true }
                     else -> false
                 }
             }

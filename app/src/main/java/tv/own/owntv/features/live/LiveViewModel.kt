@@ -903,6 +903,7 @@ class LiveViewModel(
     /** Hide the focused channel from all lists (undo via Settings → Customize → Hidden channels). */
     fun hideChannel(channel: ChannelEntity) {
         if (_previewChannel.value?.id == channel.id) stopPreview()
+        zapList.remove(channel.id)
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             customize.setItemHidden(pid, MediaType.LIVE, CustomizeKeys.channel(channel), channel.name, true)
@@ -2290,6 +2291,7 @@ class LiveViewModel(
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             if (favoriteIds.value.contains(channel.id)) {
+                if (zapList.key.value == LiveKey.Favorites) zapList.remove(channel.id)
                 userDataWriter.removeFavorite(pid, MediaType.LIVE, channel.id)
             } else {
                 favoriteDao.add(FavoriteEntity(profileId = pid, mediaType = MediaType.LIVE, itemId = channel.id))
@@ -2502,6 +2504,7 @@ class LiveViewModel(
     /** Take [channel] out of the custom category [key] only. If it had been moved out of its provider
      *  folder into here, it goes back there — the same as deleting the whole category does. */
     fun removeFromCustomCategory(channel: ChannelEntity, key: LiveKey.Custom) {
+        if (zapList.key.value == key) zapList.remove(channel.id)
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             userDataWriter.removeCustomCategoryMember(pid, MediaType.LIVE, key.id, channel.id)
@@ -2513,6 +2516,7 @@ class LiveViewModel(
     }
 
     fun removeFromHistory(channelId: Long) {
+        if (zapList.key.value == LiveKey.History) zapList.remove(channelId)
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             userDataWriter.removeHistory(pid, MediaType.LIVE, channelId)

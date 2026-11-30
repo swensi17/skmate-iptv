@@ -143,7 +143,13 @@ fun TvBoxChannelPanel(
     // Focus is kept by channel, not by row: previewing a channel can rebuild the list around it, and a
     // row number would then point at another channel.
     var focusedId by remember { mutableStateOf(currentId) }
-    val focusedIndex = remember(channels, focusedId) { channels.indexOfFirst { it.id == focusedId }.coerceAtLeast(0) }
+    // A channel hidden or taken out of the list: the remote stays where it was, on the neighbour that moved up.
+    var lastIndex by remember { mutableStateOf(0) }
+    val focusedIndex = remember(channels, focusedId) {
+        val found = channels.indexOfFirst { it.id == focusedId }
+        if (found >= 0) found else lastIndex.coerceIn(0, maxOf(channels.lastIndex, 0))
+    }
+    androidx.compose.runtime.SideEffect { lastIndex = focusedIndex }
     val listState = rememberLazyListState()
     val firstFocus = remember { FocusRequester() }
     // Back from the categories: the channel being watched again, not wherever the list was left.
@@ -502,6 +508,13 @@ fun TvBoxChannelPanel(
                 null
             },
             takeFocus = inSide || !threeColumns,
+            onMenu = onChannelMenu?.let { open ->
+                { ch ->
+                    inSide = false
+                    if (!threeColumns) sideFor = null
+                    open(ch)
+                }
+            },
             onFocusInside = { inside -> if (threeColumns) { if (inside) inSide = true else if (inSide) inSide = false } },
             // The column is narrow either way: what a programme is about goes to the card under the picture.
             stay = true,

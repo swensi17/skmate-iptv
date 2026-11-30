@@ -181,6 +181,7 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	tuneByNumber($number) failed
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	zap: tune wait ${delayMs}ms — ${zapWaitReason(lastZapPressMs, now, singleConnection)}
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	LiveZapList
+1	regex	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	TooManyFunctions
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt	direct tune: zap rebuild failed
 1	technical	app/src/main/java/tv/own/owntv/features/live/ScheduleRecordingDialog.kt	:
 1	technical	app/src/main/java/tv/own/owntv/features/live/ScheduleRecordingDialog.kt	EEEMMMd
@@ -793,6 +794,10 @@
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	m3u8
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	▶
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	◀ ▶
+1	regex	app/src/main/java/tv/own/owntv/features/setup/PhoneWelcomeScreen.kt	FunctionNaming
+1	regex	app/src/main/java/tv/own/owntv/features/setup/PhoneWelcomeScreen.kt	LongMethod
+1	regex	app/src/main/java/tv/own/owntv/features/setup/PhoneWelcomeScreen.kt	MagicNumber
+1	regex	app/src/main/java/tv/own/owntv/features/setup/PhoneWelcomeScreen.kt	MaxLineLength
 2	empty	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	FunctionNaming
 1	protocol	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	http://

@@ -554,12 +554,27 @@ fun LiveScreen(
     val hasLiveSources by vm.hasLiveSources.collectAsStateWithLifecycle()
     val sortToolFocus = remember { FocusRequester() }
     var sheetHadFocus by remember { mutableStateOf(false) }
-    // The current channel's row. After a long-press that row carries contextFocus instead of selFocus
-    // (gridFocusTarget prefers it), so both are tried before falling back to the first row.
-    fun focusCurrentRow(): Boolean =
-        runCatching { selFocus.requestFocus() }.getOrDefault(false) ||
-            runCatching { contextFocus.requestFocus() }.getOrDefault(false) ||
-            runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
+    // The row the remote was on, by its number: the shared requesters could answer yes and leave the remote in
+    // the programme column, with ◀ and Back doing nothing. A row off screen is brought into view first.
+    // Without it, the requesters: after a long-press that row carries contextFocus instead of selFocus.
+    fun focusCurrentRow(): Boolean {
+        val idx = channels.itemSnapshotList.indexOfFirst { it?.id == focusedRowId[0] }
+        if (idx < 0) {
+            return runCatching { selFocus.requestFocus() }.getOrDefault(false) ||
+                runCatching { contextFocus.requestFocus() }.getOrDefault(false) ||
+                runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
+        }
+        val landed = effectiveListState.layoutInfo.visibleItemsInfo.any { it.index == idx } &&
+            runCatching { rowFocus(idx).requestFocus() }.getOrDefault(false)
+        if (!landed) {
+            scope.launch {
+                revealRow(idx)
+                withFrameNanos { }
+                runCatching { rowFocus(idx).requestFocus() }
+            }
+        }
+        return true
+    }
     val categoriesVisible = lockedKey == null && (separate || categoriesOpen)
     val railCounts by (if (categoriesVisible) vm.railCounts else remember { kotlinx.coroutines.flow.MutableStateFlow(emptyMap<LiveKey, Int>()) })
         .collectAsStateWithLifecycle()
@@ -1147,8 +1162,21 @@ fun LiveScreen(
                 // The usual look: the programme stands in the list's place, so one ◀ puts the list back.
                 onLeft = { if (!threeColumns) guideChannel = null; inGuide = false; focusCurrentRow() },
                 takeFocus = inGuide,
+                // Over the list, as from a row: the programme steps back, so closing the menu lands on the channel.
+                onMenu = { target ->
+                    if (!threeColumns) guideChannel = null
+                    inGuide = false
+                    contextChannel = target
+                    contextChannelId = target.id
+                },
                 onLine = { if (it != null) guidePicked = it },
-                onRightEdge = { runCatching { stageInfoFocus.requestFocus() } },
+                // Only beside the list: in the list's place there is no card to step to, and the remote stayed on
+                // the hidden list under a programme that has nothing in it.
+                onRightEdge = if (threeColumns) {
+                    { runCatching { stageInfoFocus.requestFocus() }; Unit }
+                } else {
+                    null
+                },
                 onFocusInside = { inside -> if (inside) inGuide = true else if (inGuide) inGuide = false },
                 refocus = guideRefocus,
                 onShowPoster = { guidePoster = it },
@@ -1373,7 +1401,14 @@ fun LiveScreen(
             onToggleFavorite = { vm.toggleFavorite(ch); contextChannel = null },
             onRename = { renaming = ch; contextChannel = null },
             onChangeLogo = { changingLogo = ch; contextChannel = null },
-            onHide = { vm.hideChannel(ch); contextChannel = null },
+            onHide = {
+                // The neighbour takes the cursor, not the top of a list of thousands.
+                val rows = channels.itemSnapshotList.items
+                val at = rows.indexOfFirst { it.id == ch.id }
+                (rows.getOrNull(at + 1) ?: rows.getOrNull(at - 1))?.let { contextChannelId = it.id }
+                vm.hideChannel(ch)
+                contextChannel = null
+            },
             isAdult = vm.isAdultChannel(ch),
             onToggleAdult = { vm.setAdultChannel(ch, !vm.isAdultChannel(ch)); contextChannel = null },
             onMatchEpg = { matchingEpg = ch; contextChannel = null },

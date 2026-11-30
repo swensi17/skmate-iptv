@@ -26,6 +26,7 @@ import tv.own.owntv.core.live.LiveKey
  * tests: a background rebuild publishing over a list the user has since navigated away from, and
  * CH+/CH− going dead in the window after a numeric jump lands outside the current list.
  */
+@Suppress("TooManyFunctions")
 class LiveZapList(
     private val scope: CoroutineScope,
     /** The channel on screen — CH± steps from it, and a rebuild only publishes while it still plays. */
@@ -164,6 +165,11 @@ class LiveZapList(
     }
 
     fun contains(channelId: Long): Boolean = list.any { it.id == channelId }
+
+    /** A channel hidden or taken out of this list leaves the panel at once, not on its next opening. */
+    fun remove(channelId: Long) {
+        if (contains(channelId)) replace(list.filterNot { it.id == channelId })
+    }
 
     // ---- Stepping ----------------------------------------------------------------------------------
 

@@ -242,6 +242,33 @@ open class MainActivity : ComponentActivity() {
         inPip = isInPictureInPictureMode
     }
 
+    /**
+     * Some boxes put the screen to sleep without stopping the activity, and the channel went on playing
+     * (and downloading) in the dark: the same stop as on leaving the app. Waking brings it back.
+     */
+    private val sleepReceiver = object : android.content.BroadcastReceiver() {
+        private var slept = false
+
+        override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
+            val visible = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
+            when (intent.action) {
+                android.content.Intent.ACTION_SCREEN_OFF -> if (visible) {
+                    slept = true
+                    engines.onAppBackgrounded()
+                }
+                android.content.Intent.ACTION_SCREEN_ON -> if (slept) {
+                    slept = false
+                    if (visible) engines.onAppForegrounded()
+                }
+            }
+        }
+    }
+
+    override fun onDestroy() {
+        runCatching { unregisterReceiver(sleepReceiver) }
+        super.onDestroy()
+    }
+
     override fun onStop() {
         super.onStop()
         tv.own.owntv.ui.theme.MotionPrefs.stopMonitoring()
@@ -299,6 +326,14 @@ open class MainActivity : ComponentActivity() {
         tv.own.owntv.ui.theme.MotionPrefs.init(this)
         tv.own.owntv.ui.theme.UpdatePrefs.init(this)
         super.onCreate(savedInstanceState)
+        androidx.core.content.ContextCompat.registerReceiver(
+            this,
+            sleepReceiver,
+            android.content.IntentFilter(android.content.Intent.ACTION_SCREEN_OFF).apply {
+                addAction(android.content.Intent.ACTION_SCREEN_ON)
+            },
+            androidx.core.content.ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         val splashDeadline = SystemClock.uptimeMillis() + SPLASH_TIMEOUT_MS
         splash.setKeepOnScreenCondition { !contentReady && SystemClock.uptimeMillis() < splashDeadline }
         pendingDeepLink = LauncherDeepLink.parse(intent.data)
