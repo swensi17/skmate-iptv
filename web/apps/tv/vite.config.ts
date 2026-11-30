@@ -106,7 +106,7 @@ export default defineConfig(({ mode }) => {
   plugins: [devProxy(), versionFile(), preact(), old
     ? legacy({ targets: ["ie >= 11"], renderModernChunks: false })
     : legacy({ targets: ["chrome >= 53", "safari >= 10"] })],
-  css: { postcss: { plugins: old ? [legacyCssPlugin, inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] })] : [legacyCssPlugin] } },
+  css: { postcss: { plugins: old ? [legacyCssPlugin, inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] }), nodeRequire(here("./postcss/webkit-prefix.cjs"))()] : [legacyCssPlugin] } },
   // esbuild minifies the CSS for the oldest engine too: it must not fold the fallbacks back (top/right/bottom/left
   // into `inset`, for one).
   build: old
