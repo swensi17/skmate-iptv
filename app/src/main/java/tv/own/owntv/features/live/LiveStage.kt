@@ -374,6 +374,10 @@ internal fun LiveStagePane(
     onInfoLeft: () -> Unit = {},
     /** OK on the focused pane: the programme's poster over the whole screen. */
     onInfoOk: () -> Unit = {},
+    /** 0..1: the settings sheet is over the pane, the picture steps out to the left of it and keeps playing. */
+    aside: Float = 0f,
+    /** How small the picture is beside the sheet (two columns: smaller, as the three-column one). */
+    asideScale: Float = 1f,
 ) {
     val previewState by previewEngine.state.collectAsStateWithLifecycle()
     val streamChips by previewEngine.streamChips.collectAsStateWithLifecycle()
@@ -436,6 +440,17 @@ internal fun LiveStagePane(
                 .then(
                     if (tv.own.owntv.features.shell.TvBoxNav) {
                         Modifier.onGloballyPositioned { tv.own.owntv.features.shell.components.TvBoxPanels.previewRect = it.boundsInRoot() }
+                    } else Modifier,
+                )
+                .then(
+                    if (aside > 0f) {
+                        Modifier.graphicsLayer {
+                            translationX = -PANE_ASIDE_X.mpx.toPx() * aside
+                            val k = 1f - (1f - asideScale) * aside
+                            scaleX = k
+                            scaleY = k
+                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
+                        }
                     } else Modifier,
                 )
                 .drawBehind {
@@ -527,7 +542,8 @@ internal fun LiveStagePane(
         // Text skeleton while a new channel's programme is being looked up (a second at most).
         var textWait by remember { mutableStateOf(true) }
         LaunchedEffect(channel?.id) { textWait = true; kotlinx.coroutines.delay(1500); textWait = false }
-        Column(Modifier.fillMaxWidth().padding(start = 4.mpx, end = 4.mpx, top = 34.mpx)) {
+        // Beside the sheet only the picture is seen: the text under it would sit half under the sheet.
+        Column(Modifier.fillMaxWidth().padding(start = 4.mpx, end = 4.mpx, top = 34.mpx).graphicsLayer { alpha = 1f - aside }) {
             if (now == null && channel != null && tv.own.owntv.features.shell.TvBoxNav) {
                 if (textWait) TextSkeleton()
                 else NoGuideCard()
@@ -1199,3 +1215,6 @@ private fun rowName(text: String, size: Int, focused: Boolean) {
 
 /** The search field's side room on the TV-box strip, where the strip itself has none. */
 private const val EDGE_SEARCH_SIDE = 28
+
+/** How far the picture steps left while the settings sheet (the right 37 % of the screen) is over it. */
+private const val PANE_ASIDE_X = 648

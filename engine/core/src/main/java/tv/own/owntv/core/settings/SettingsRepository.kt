@@ -385,6 +385,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val LIVE_PREVIEW = booleanPreferencesKey("live_preview")
         val PROGRAMME_POSTERS = booleanPreferencesKey("programme_posters")
         val LIVE_PREVIEW_AUDIO = booleanPreferencesKey("live_preview_audio")
+        val LIVE_PREVIEW_AUDIO_SET = booleanPreferencesKey("live_preview_audio_set")
         // Whether the expanded Home hero plays its video. Unset means "device default" — see
         // heroPreviewEnabled.
         val HERO_PREVIEW = booleanPreferencesKey("hero_preview")
@@ -2547,9 +2548,11 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     /** False only while a saved, enabled Live layout has intentionally hidden its preview panel. */
     val livePreviewPanelActive: Flow<Boolean> = prefsFlow { !livePreviewPanelHidden(it) }
 
+    /** Turned on before the viewer has ever set the preview's sound, the preview comes with sound. */
     suspend fun setLivePreviewEnabled(enabled: Boolean) {
         context.dataStore.edit {
             if (!enabled || !livePreviewPanelHidden(it)) it[Keys.LIVE_PREVIEW] = enabled
+            if (enabled && it[Keys.LIVE_PREVIEW_AUDIO_SET] != true) it[Keys.LIVE_PREVIEW_AUDIO] = true
         }
     }
 
@@ -2574,8 +2577,12 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     /** Whether the Live preview plays audio (off by default so browsing stays quiet). */
     val livePreviewAudio: Flow<Boolean> = prefsFlow { it[Keys.LIVE_PREVIEW_AUDIO] ?: false }
 
+    /** The viewer's own choice: from now on turning the preview on keeps it. */
     suspend fun setLivePreviewAudio(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.LIVE_PREVIEW_AUDIO] = enabled }
+        context.dataStore.edit {
+            it[Keys.LIVE_PREVIEW_AUDIO] = enabled
+            it[Keys.LIVE_PREVIEW_AUDIO_SET] = true
+        }
     }
 
     /**
@@ -3404,7 +3411,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.INFO_HIDE_SECS)
         val bools = listOf(
             Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK,
-            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.PROGRAMME_POSTERS, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
+            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
             Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
             Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
             Keys.WEATHER_ENABLED, Keys.WEATHER_FAHRENHEIT, Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED,

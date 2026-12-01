@@ -573,6 +573,9 @@ private val TvBoxAlwaysShown = setOf(MainSection.MOVIES, MainSection.SERIES)
 object TvBoxPanels {
     var besideOpen by androidx.compose.runtime.mutableStateOf(false)
 
+    /** The settings sheet is over the screen: the channels screen's picture steps out to the left of it. */
+    var settingsOpen by androidx.compose.runtime.mutableStateOf(false)
+
     /** How far the open side menu pushes the screen right now; 0 while it is closed. */
     var menuWidth by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.Dp(0f))
 

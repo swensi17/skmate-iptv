@@ -239,11 +239,9 @@ fun EpgScreen(
     LaunchedEffect(liveMode, liveSelected) { if (liveMode) vm.setCategoryFilter(liveSelected) }
     LaunchedEffect(Unit) { vm.load() } // reload from DB each time the guide is opened
 
-    // The preview stays on its channel while the guide is browsed; OK on a row brings that row's channel
-    // into it, and OK again on the channel already there watches it full screen. Following the focus made
-    // every row passed on the way to another one play for a moment.
+    // The preview follows the row the cursor rests on ([PREVIEW_DWELL_MS]; listing fast opens no stream per row)
+    // and plays 700 ms later; OK on a row watches it full screen at once.
     val effectivePreview = previewEnabled && livePreviewSetting && guidePreview
-    val previewNeeds: (ChannelEntity) -> Boolean = { ch -> effectivePreview && (!previewArmed || previewChannel?.id != ch.id) }
     // Switching the Guide's own preview off stops what is already playing, not only the next channel.
     LaunchedEffect(guidePreview) { if (!guidePreview && previewEnabled) liveVm.stopPreview() }
     LaunchedEffect(previewChannel?.id, effectivePreview, previewArmed) {
@@ -612,6 +610,14 @@ fun EpgScreen(
                             modifier = Modifier.padding(start = fx(48) + 16.mpx).width(labelW - 24.mpx),
                         )
                     }
+                    // The preview on: the row the cursor rests on goes into it; a first one at once.
+                    LaunchedEffect(focusedRow, effectivePreview, gridHasFocus, state.channels) {
+                        if (!effectivePreview || overlay || !gridHasFocus) return@LaunchedEffect
+                        val ch = state.channels.getOrNull(focusedRow) ?: return@LaunchedEffect
+                        if (previewArmed && previewChannel?.id == ch.id) return@LaunchedEffect
+                        if (previewChannel != null) delay(PREVIEW_DWELL_MS)
+                        liveVm.onChannelFocused(ch)
+                    }
                     GuideRuler(
                         windowStart = state.windowStart, windowEnd = state.windowEnd, now = liveNow, scrollPx = readScrollPx,
                         modifier = Modifier.padding(start = gx).width(timelineW).height(40.mpx),
@@ -648,7 +654,6 @@ fun EpgScreen(
                                     onEnterCell = {
                                         cursorTime = System.currentTimeMillis()
                                         inCellMode = true
-                                        if (previewNeeds(channel)) liveVm.onChannelFocused(channel)
                                     },
                                     recordingStarts = recordingsByChannel[channel.id].orEmpty(),
                                     reminderStarts = remindersByChannel[channel.id].orEmpty(),
@@ -670,7 +675,7 @@ fun EpgScreen(
                                             else -> { stepTo(to); true }
                                         }
                                     },
-                                    onOk = { p -> if (previewNeeds(channel)) liveVm.onChannelFocused(channel) else onOk(channel, p) },
+                                    onOk = { p -> onOk(channel, p) },
                                     onMenu = { p -> returnTo = null; if (p != null) menuFor = channel to p else channelMenuFor = channel },
                                 )
                             }
@@ -1009,6 +1014,9 @@ private fun GuideKeyHints(cellMode: Boolean) {
     }
     tv.own.owntv.ui.stage.StageKeyHints(hints)
 }
+
+/** With the preview on, the picture follows the row the cursor rests on this long. */
+private const val PREVIEW_DWELL_MS = 600L
 
 /** How wide the soft edge at the channel column is. */
 private const val GUIDE_FADE_W = 36

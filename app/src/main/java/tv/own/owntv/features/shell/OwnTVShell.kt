@@ -1437,6 +1437,9 @@ fun OwnTVShell(
                     // back out the same way (a plain move when animations are off). It stays composed while it
                     // leaves, so there is something to slide, and cannot take focus meanwhile.
                     val sheetOn = selectedSection == MainSection.MORE || selectedSection == MainSection.SETTINGS
+                    androidx.compose.runtime.SideEffect {
+                        tv.own.owntv.features.shell.components.TvBoxPanels.settingsOpen = sheetOn
+                    }
                     var sheetSection by remember { mutableStateOf(MainSection.MORE) }
                     if (sheetOn) sheetSection = selectedSection
                     val sheetProgress by androidx.compose.animation.core.animateFloatAsState(
