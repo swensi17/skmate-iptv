@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
 import { GuideData, type Programme } from "@skmate/epg";
-import { cellsIn, cursorStep, followCursor, guideWindow, programmeAt, pxAt, stepScroll } from "./guideGrid";
+import { cellsIn, cursorStep, followCursor, guideWindow, programmeAt, pxAt, ROW_H, ROW_STEP, stepScroll } from "./guideGrid";
 import { applyBoard, countryOfName, sportOf, sportOnChannels } from "./guideSport";
 
 const M = 60_000;
@@ -52,8 +52,8 @@ describe("guide grid", () => {
 
   it("keeps one row of room above and below the focused row", () => {
     expect(stepScroll(0, 0, 490, 3000)).toBe(0);
-    expect(stepScroll(6, 0, 490, 3000)).toBe(6 * 62 + 56 + 62 - 490);
-    expect(stepScroll(3, 200, 490, 3000)).toBe(3 * 62 - 62);
+    expect(stepScroll(6, 0, 490, 3000)).toBe(6 * ROW_STEP + ROW_H + ROW_STEP - 490);
+    expect(stepScroll(3, 200, 490, 3000)).toBe(3 * ROW_STEP - ROW_STEP);
   });
 
   it("draws overlapping programmes from where the one before ends", () => {

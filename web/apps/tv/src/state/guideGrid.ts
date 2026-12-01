@@ -11,8 +11,8 @@ export const PX_PER_MIN = 7.2;
 /** `GuideGridDefaults.SlotMin`: ruler marks, and how close to an edge the cursor may come before the grid scrolls. */
 export const SLOT_MIN = 30;
 /** `.gcell` rows: 56 high, 6 apart. */
-export const ROW_H = 56;
-export const ROW_GAP = 6;
+export const ROW_H = 60;
+export const ROW_GAP = 8;
 export const ROW_STEP = ROW_H + ROW_GAP;
 /** Across a gap the cursor moves by half an hour, rather than leaping hours to the next programme. */
 export const GAP_STEP_MS = 30 * 60_000;

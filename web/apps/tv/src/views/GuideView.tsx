@@ -528,7 +528,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
         const past = !focused && p.stop <= now;
         const vx = x - scrollX;
         const tx = Math.max(vx, 0);
-        const textW = vx + w - tx - 28;
+        const textW = vx + w - tx - 40;
         const bell = p.start > now && reminded(channel, p);
         const arch = hasArchive(channel, p.start, p.stop, now);
         return (
@@ -537,12 +537,11 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
             style={{ left: `${x}px`, width: `${w}px` }} onClick={() => onCell(index, p, p.start)}
           >
             {textW > 44 ? (
-              <div class="gd-in" style={tx > vx ? { paddingLeft: `${14 + tx - vx}px` } : undefined}>
-                <div class="gd-t"><Title text={p.title} /></div>
-                <div class="gd-s">
-                  {bell ? <Icon name="bell" size={14} /> : null}
-                  {arch ? <Icon name="rewind" size={14} /> : null}
-                  <span>{t("gssTimeRange", { a: clock(p.start), b: clock(p.stop) })}</span>
+              <div class="gd-in" style={tx > vx ? { paddingLeft: `${16 + tx - vx}px` } : undefined}>
+                <div class="gd-t">
+                  {bell ? <Icon name="bell" size={18} /> : null}
+                  {arch ? <Icon name="rewind" size={18} /> : null}
+                  <span><Title text={p.title} /></span>
                 </div>
               </div>
             ) : w > 8 ? <i class="gd-dot" /> : null}

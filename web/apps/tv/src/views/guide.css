@@ -47,7 +47,7 @@
 
 .gd-labels { position: absolute; left: 43.2px; top: 482px; width: 266.4px; height: 490px; overflow: hidden; contain: strict; }
 .gd-plane { position: absolute; left: 0; top: 0; width: 0; height: 0; will-change: transform; }
-.gd-label { position: absolute; left: 0; width: 266.4px; height: 56px; display: flex; align-items: center; padding-left: 8px; cursor: pointer; }
+.gd-label { position: absolute; left: 0; width: 266.4px; height: 60px; display: flex; align-items: center; padding-left: 8px; cursor: pointer; }
 .gd-num { flex: none; margin-right: 10px; font-size: 18px; font-weight: 700; color: var(--st-dim); font-variant-numeric: tabular-nums;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-plate { flex: none; width: 58px; height: 40px; margin-right: 10px; border-radius: 10px; overflow: hidden; background: var(--st-control);
@@ -59,32 +59,30 @@
 
 /* The strips: 40 wider than the timeline, as Android clips them. The element itself holds the focus of the grid. */
 .gd-view { position: absolute; left: 309.6px; top: 482px; width: 1400.8px; height: 490px; overflow: hidden; outline: none; contain: strict; }
-.gd-row { position: absolute; left: 0; width: 0; height: 56px; }
-/* Separate rounded tiles with a 6 px gap (a clear 3 px border each side); only the programme under the cursor is lit. */
-.gd-cell { position: absolute; top: 0; height: 56px; box-sizing: border-box; border: 0 solid transparent; border-width: 0 3px;
-  background-clip: padding-box; border-radius: 12px; overflow: hidden; background-color: rgba(var(--st-ink-rgb), 0.08); cursor: pointer; }
-.gd-cell.now { background-color: rgba(var(--st-ink-rgb), 0.12); }
-.gd-cell.past { background-color: rgba(var(--st-ink-rgb), 0.045); }
-.gd-cell.empty { background-color: rgba(var(--st-ink-rgb), 0.05); }
-.gd-cell.cur { background-color: var(--st-focus-fill); }
-.gd-cell.cur .gd-t, .gd-cell.cur .gd-none { color: var(--st-focus-text); }
-.gd-cell.cur .gd-s { color: rgba(18, 18, 18, 0.62); }
-.gd-cell.cur .gd-dot { background: rgba(18, 18, 18, 0.62); }
+.gd-row { position: absolute; left: 0; width: 0; height: 60px; }
+/* Big separate tiles (an 8 px gap: a clear 4 px border each side), one bold line each; only the programme under the cursor is lit. */
+.gd-cell { position: absolute; top: 0; height: 60px; box-sizing: border-box; border: 0 solid transparent; border-width: 0 4px;
+  background-clip: padding-box; border-radius: 10px; overflow: hidden; background-color: rgba(var(--st-ink-rgb), 0.11); cursor: pointer; }
+.gd-cell.now { background-color: rgba(var(--st-ink-rgb), 0.15); }
+.gd-cell.past { background-color: rgba(var(--st-ink-rgb), 0.06); }
+.gd-cell.empty { background-color: rgba(var(--st-ink-rgb), 0.06); }
+.gd-cell.cur { background-color: #ffffff; }
+.gd-cell.cur .gd-t, .gd-cell.cur .gd-none { color: #121418; }
+.gd-cell.cur .gd-t > svg { color: #121418; }
+.gd-cell.cur .gd-dot { background: rgba(18, 20, 24, 0.62); }
 /* A light page: the lit tile is the dark one, so it stands out as the white one does on the dark page. */
 :root[data-theme="light"] .gd-cell.cur { background-color: #1d2026; }
-:root[data-theme="light"] .gd-cell.cur .gd-t, :root[data-theme="light"] .gd-cell.cur .gd-none { color: #ffffff; }
-:root[data-theme="light"] .gd-cell.cur .gd-s { color: rgba(255, 255, 255, 0.7); }
+:root[data-theme="light"] .gd-cell.cur .gd-t, :root[data-theme="light"] .gd-cell.cur .gd-none,
+:root[data-theme="light"] .gd-cell.cur .gd-t > svg { color: #ffffff; }
 :root[data-theme="light"] .gd-cell.cur .gd-dot { background: rgba(255, 255, 255, 0.7); }
-.gd-in { position: absolute; left: 0; top: 8px; right: 14px; padding-left: 14px; }
-.gd-t { font-size: 18px; font-weight: 700; line-height: 23px; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gd-s { display: flex; align-items: center; margin-top: 3px; height: 21px; font-size: 16px; line-height: 21px; color: var(--st-dim);
-  font-variant-numeric: tabular-nums; white-space: nowrap; }
-.gd-s > svg { flex: none; width: 14px; height: 14px; margin-right: 8px; color: var(--st-accent); }
-.gd-s > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gd-in { position: absolute; left: 0; top: 0; bottom: 0; right: 16px; padding-left: 16px; display: flex; align-items: center; }
+.gd-t { display: flex; align-items: center; min-width: 0; font-size: 22px; font-weight: 700; line-height: 28px; color: var(--st-text); white-space: nowrap; }
+.gd-t > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.gd-t > svg { flex: none; width: 18px; height: 18px; margin-right: 10px; color: var(--st-accent); }
 .gd-cell.past .gd-in { opacity: 0.5; }
 .gd-dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--st-dim); opacity: 0.7; }
 .gd-cell.past .gd-dot { opacity: 0.35; }
-.gd-none { position: absolute; left: 14px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 16px; color: var(--st-dim); white-space: nowrap; }
+.gd-none { position: absolute; left: 16px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 20px; font-weight: 600; color: var(--st-dim); white-space: nowrap; }
 
 /* ===== Loading and empty (in the grid's place, 80 above its centre) ===== */
 .gd-state { position: absolute; left: 0; right: 0; top: 434px; bottom: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
