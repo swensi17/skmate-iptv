@@ -30,6 +30,8 @@ function withTimeout<T>(work: Promise<T>, ms: number, engineId: string): Promise
  */
 export class PlayerLadder {
   private active: PlayerEngine | null = null;
+  /** The engine still opening a stream: a newer request stops it too, not only the one already playing. */
+  private starting: PlayerEngine | null = null;
   private run = 0;
 
   constructor(
@@ -49,12 +51,18 @@ export class PlayerLadder {
       if (run !== this.run) throw new PlayFailure(engine.id, "error", "replaced by a newer request");
       if (!engine.supports(source)) continue;
       this.events.onTry?.(engine.id);
+      this.starting = engine;
       try {
         await withTimeout(engine.start(video, source), timeout, engine.id);
-        if (run !== this.run) { engine.stop(); throw new PlayFailure(engine.id, "error", "replaced by a newer request"); }
+        // Replaced meanwhile: the newer request has already stopped this start and may be playing on this very engine
+        // and element (two quick presses, the same player): stopping it here left the newer channel black.
+        if (run !== this.run) throw new PlayFailure(engine.id, "error", "replaced by a newer request");
+        this.starting = null;
         this.active = engine;
         return engine;
       } catch (e) {
+        if (run !== this.run) throw e instanceof PlayFailure ? e : new PlayFailure(engine.id, "error", "replaced by a newer request");
+        this.starting = null;
         engine.stop();
         last = e instanceof PlayFailure ? e : new PlayFailure(engine.id, "error", String(e));
         this.events.onFail?.(last);
@@ -66,6 +74,8 @@ export class PlayerLadder {
   stop(): void {
     this.run++;
     this.active?.stop();
+    if (this.starting && this.starting !== this.active) this.starting.stop();
     this.active = null;
+    this.starting = null;
   }
 }

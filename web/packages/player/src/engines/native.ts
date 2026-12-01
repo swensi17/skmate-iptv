@@ -6,6 +6,8 @@ import { elementTracks, type TrackSource } from "../tracks";
 export class NativeEngine implements PlayerEngine {
   readonly id = "native";
   private video: HTMLVideoElement | null = null;
+  /** Takes the listeners of the start in progress off the element. */
+  private off: (() => void) | null = null;
 
   supports(source: Source): boolean {
     // Request headers cannot be set on <video src>; such a source needs an engine that can.
@@ -13,11 +15,15 @@ export class NativeEngine implements PlayerEngine {
   }
 
   start(video: HTMLVideoElement, source: Source): Promise<void> {
+    this.off?.();
     this.video = video;
     return new Promise<void>((resolve, reject) => {
-      const done = (fn: () => void) => { video.removeEventListener("playing", onPlaying); video.removeEventListener("error", onError); fn(); };
-      const onPlaying = () => done(resolve);
-      const onError = () => done(() => reject(new PlayFailure(this.id, "error", String(video.error?.code ?? ""))));
+      const off = () => { video.removeEventListener("playing", onPlaying); video.removeEventListener("error", onError); if (this.off === off) this.off = null; };
+      const onPlaying = () => { off(); resolve(); };
+      // An old TV engine reports the emptied element of the channel left a moment ago as an error after the new address
+      // is set; by then the element has no error of its own, and that one is not this stream's failure.
+      const onError = () => { if (!video.error) return; off(); reject(new PlayFailure(this.id, "error", String(video.error.code))); };
+      this.off = off;
       video.addEventListener("playing", onPlaying);
       video.addEventListener("error", onError);
       video.src = source.url;
@@ -31,6 +37,7 @@ export class NativeEngine implements PlayerEngine {
   }
 
   stop(): void {
+    this.off?.();
     const v = this.video;
     this.video = null;
     if (!v) return;

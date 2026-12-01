@@ -71,3 +71,25 @@ describe("PlayerLadder", () => {
     vi.useRealTimers();
   });
 });
+
+describe("two quick switches on one engine (webOS NATIVE, #1954)", () => {
+  it("the start that was replaced does not stop the newer channel playing on the same engine", async () => {
+    const pending: Array<() => void> = [];
+    const e = {
+      id: "native", stops: 0,
+      supports: () => true,
+      start: () => new Promise<void>((resolve) => { pending.push(resolve); }),
+      stop() { e.stops++; },
+    };
+    const ladder = new PlayerLadder([e], {}, { openTimeoutMs: 60_000 });
+    const first = ladder.play(video, src).catch((x: PlayFailure) => x);
+    const second = ladder.play(video, { url: "http://h/2.m3u8" });
+    expect(e.stops).toBe(1); // the first start was stopped by the newer request
+    // The newer stream plays: the element's "playing" reaches both starts.
+    pending.forEach((r) => r());
+    expect(await second).toBe(e);
+    expect(await first).toBeInstanceOf(PlayFailure);
+    expect(e.stops).toBe(1);
+    expect(ladder.current).toBe(e);
+  });
+});
