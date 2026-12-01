@@ -2,6 +2,9 @@
 
 package tv.own.owntv.features.movies
 
+import tv.own.owntv.features.shell.components.VOD_SEARCH_W
+import tv.own.owntv.features.shell.components.VOD_TOOL_H
+import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.CompositionLocalProvider
@@ -572,7 +575,10 @@ fun MoviesScreen(
                 VodCinematicBackdrop(titleInfo?.backdropUrl, series = false, Modifier.align(Alignment.TopEnd))
                 VodHeader(
                     section = stringResource(R.string.common_nav_movies), category = headerLabel, count = vodCount(false, count),
-                    showChevron = true, modifier = Modifier.padding(start = fx(84), top = 52.mpx).width(fx(900)),
+                    showChevron = true,
+                    // TV-box look: on one line with the weather and the clock, as the channels screen's title.
+                    modifier = Modifier.padding(start = fx(84), top = if (tv.own.owntv.features.shell.TvBoxNav) 28.mpx else 52.mpx)
+                        .width(fx(900)),
                 )
                 titleInfo?.let { VodHero(it, Modifier.padding(start = fx(84), top = 122.mpx).width(fx(1000)).height(heroH)) }
                 Column(Modifier.padding(top = toolTop).fillMaxSize().then(paneModifier)) {
@@ -587,13 +593,20 @@ fun MoviesScreen(
                         StageSearchField(
                             query = searchQuery, onQueryChange = vm::setSearchQuery,
                             placeholder = stringResource(R.string.content_search_in, headerLabel),
-                            modifier = Modifier.width(440.mpx).focusRequester(listSearchFocus).then(searchLeft),
+                            modifier = Modifier.width(VOD_SEARCH_W.mpx).focusRequester(listSearchFocus)
+                                .then(searchLeft),
                             onEditingChange = { searchEditing = it },
+                            height = VOD_TOOL_H.mpx,
+                            textSize = VOD_TOOL_TEXT,
                         )
-                        VodSortTool(sortMode, Modifier.focusRequester(sortFocus)) { sortOpen = true }
-                        StageTool(text = stringResource(R.string.content_category_browser_title), icon = OwnTVIcon.LIST, onClick = { categoriesOpen = true })
+                        VodSortTool(sortMode, Modifier.focusRequester(sortFocus), large = true) { sortOpen = true }
                         Spacer(Modifier.weight(1f))
-                        StageKeyHints(listOf(playHint, optionsHint, "◀" to stringResource(R.string.content_category_browser_title)))
+                        // The category in the corner: OK opens the provider's categories.
+                        StageTool(
+                            text = headerLabel, trailingIcon = OwnTVIcon.CHEVRON, onClick = { categoriesOpen = true },
+                            height = VOD_TOOL_H.mpx,
+                            textSize = VOD_TOOL_TEXT,
+                        )
                     }
                     if (movies.itemCount == 0) {
                         Column(Modifier.padding(start = fx(84), top = 60.mpx)) {

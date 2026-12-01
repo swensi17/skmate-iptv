@@ -472,7 +472,7 @@ internal fun vodSortLabel(mode: SortMode): String = stringResource(VodSorts.firs
 
 /** Cinematic's "Sort: **Date added** ▾" (the label from "Sort: %1$s", the order in full colour). */
 @Composable
-internal fun VodSortTool(mode: SortMode, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun VodSortTool(mode: SortMode, modifier: Modifier = Modifier, large: Boolean = false, onClick: () -> Unit) {
     val label = vodSortLabel(mode)
     val full = stringResource(R.string.content_epg_sort_button, label)
     // Bold only the order when the language puts it last ("Sort: A–Z"); otherwise the whole phrase.
@@ -480,6 +480,7 @@ internal fun VodSortTool(mode: SortMode, modifier: Modifier = Modifier, onClick:
     tv.own.owntv.ui.stage.StageTool(
         text = prefix, icon = OwnTVIcon.SORT, value = if (prefix != null) label else full,
         trailingIcon = OwnTVIcon.CHEVRON_DOWN, onClick = onClick, modifier = modifier,
+        height = if (large) VOD_TOOL_H.mpx else 48.mpx, textSize = if (large) VOD_TOOL_TEXT else 18,
     )
 }
 
@@ -634,3 +635,10 @@ internal class VodStepper(private val scope: CoroutineScope, private val state: 
         }
     }
 }
+
+/** The films' and series' header row: search, order and category, one height and one size. */
+internal const val VOD_TOOL_H = 56
+internal const val VOD_TOOL_TEXT = 20
+
+/** How wide the search in that row is. */
+internal const val VOD_SEARCH_W = 760

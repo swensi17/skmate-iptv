@@ -379,7 +379,9 @@ fun StageButton(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             if (icon != null) StageIcon(icon, color, textSize.mpx, iconFilled)
-            if (text != null) Text(text, style = stageText(textSize, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (text != null) {
+                Text(text, style = stageText(textSize, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            }
             if (trailing != null) {
                 // On a tinted button the trailing part is the label's accent at 70% ("· 12 min left").
                 val idle = if (tint) a.accent.copy(alpha = 0.7f) else StageColors.Muted
@@ -457,6 +459,9 @@ fun StageTool(
     valueAccent: Boolean = false,
     /** `.danger`: a destructive action in red ("Clear watch history"). */
     danger: Boolean = false,
+    /** The films' and series' header row is one height and one size throughout: 56 and 20. */
+    height: androidx.compose.ui.unit.Dp = 48.mpx,
+    textSize: Int = 18,
 ) {
     val a = stageAccent
     // TV-box look: the same softly rounded rectangle as the list rows and the categories.
@@ -467,7 +472,7 @@ fun StageTool(
         onClick = onClick,
         radius = r,
         pill = !tvBox,
-        modifier = modifier.height(48.mpx),
+        modifier = modifier.height(height),
         idle = if (boxed) Modifier.background(StageColors.ControlFill, if (tvBox) FocusBarShape else RoundedCornerShape(r)) else Modifier,
     ) { focused ->
         // TV-box look: a boxed tool already sits on grey, so focus adds a clear ring to tell it apart —
@@ -482,8 +487,8 @@ fun StageTool(
         ) {
             val color = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else if (danger) StageColors.Danger else StageColors.Muted
             if (icon != null) StageIcon(icon, color, 20.mpx)
-            if (text != null) Text(text, style = stageText(18, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (value != null) Text(value, style = stageText(18, 700), color = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else if (valueAccent) a.accent else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (text != null) Text(text, style = stageText(textSize, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (value != null) Text(value, style = stageText(textSize, 700), color = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else if (valueAccent) a.accent else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (trailingIcon != null) StageIcon(trailingIcon, color, 20.mpx)
         }
     }
