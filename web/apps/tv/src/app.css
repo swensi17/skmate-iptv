@@ -713,10 +713,8 @@ html.old-tv .tp-hole { box-shadow: 0 0 0 3000px rgba(35, 38, 41, .95) !important
 .code-hint { max-width: 560px; margin-top: 10px; font-size: 17px; line-height: 1.45; color: var(--st-muted); }
 .dialog.qr.link.code { width: 720px; }
 
-/* The code's life: a 4 px line under the digits that drains to nothing; then a new code comes by itself. */
-.code-life { width: 180px; height: 4px; margin-top: 12px; border-radius: 2px; background: rgba(var(--st-ink-rgb, 255, 255, 255), 0.12); overflow: hidden; }
-.code-life > i { display: block; height: 100%; border-radius: 2px; background: var(--st-blue); transform-origin: 0 50%; animation: code-life linear forwards; }
-@keyframes code-life { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+/* The code's life: m:ss under the digits, counted down once a second; then a new code comes by itself. */
+.code-life { margin-top: 8px; font-size: 22px; font-weight: 600; color: var(--st-muted); font-variant-numeric: tabular-nums; }
 .link-scrim .dialog.qr.link.code { padding: 40px 48px 36px; }
 .link-scrim .dialog.qr.link.code .drawer-head { justify-content: center; text-align: center; }
 
@@ -725,6 +723,6 @@ html.old-tv .tp-hole { box-shadow: 0 0 0 3000px rgba(35, 38, 41, .95) !important
 .code-card.with-qr { margin: 0; }
 .code-card.with-qr .code-qr { display: flex; flex-direction: column; align-items: center; padding: 22px 22px 20px; border-radius: 24px; line-height: normal; outline: none; }
 .code-card.with-qr .code-digits { margin-top: 10px; color: #0a5bd8; font-size: 54px; }
-.code-card.with-qr .code-life { margin-top: 10px; background: rgba(0, 0, 0, 0.1); }
+.code-card.with-qr .code-life { margin-top: 4px; color: #5f6670; }
 .code-card.with-qr .code-hint { margin-top: 22px; font-size: 22px; font-weight: 600; color: var(--st-text); }
 .link-scrim .dialog.qr.link.code.bare { width: auto; padding: 36px 44px 32px; }

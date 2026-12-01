@@ -1,16 +1,28 @@
+import { useEffect, useState } from "preact/hooks";
 import { Qr } from "@skmate/ui";
 import skMark from "../assets/skmate-sk.png";
 
+/** 9:41: what is left of a code's life, whole seconds. */
+export function lifeText(secondsLeft: number): string {
+  const s = Math.max(0, Math.floor(secondsLeft));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
+/** The time a code has left, counted down once a second (one short line of text: nothing for a TV to work at). */
+function Countdown({ until }: { until: number }) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(id); }, [until]);
+  return <div class="code-life" aria-hidden="true">{lifeText(until - now / 1000)}</div>;
+}
+
 /**
  * What another device needs to reach this one (LocalSyncScreen.kt HostingCard). With a QR: one white plate holding the
- * QR (the sk mark in its middle) and, under it on the same plate, the code in large digits and a thin line that drains
- * while the code lives; then one line on what to do, nothing else. Without a QR (the sync of two TVs): the code in
- * large accent digits, the line and the hint. The plate takes the focus, so the remote's Back reaches the window.
+ * QR (the sk mark in its middle) and, under it on the same plate, the code in large digits and the time it has left;
+ * then one line on what to do, nothing else. Without a QR (the sync of two TVs): the code in large accent digits, its
+ * time and the hint. The plate takes the focus, so the remote's Back reaches the window. A new code comes by itself.
  */
 export function CodeCard(p: { qr?: string; code: string; address?: string; hint?: string; until?: number; big?: boolean }) {
-  // How long the code still lives, as a thin line that drains (no words): a new code takes its place by itself.
-  const left = p.until ? Math.max(0, p.until - Date.now() / 1000) : 0;
-  const life = left > 0 ? <div class="code-life" aria-hidden="true"><i key={p.code} style={{ animationDuration: `${Math.round(left)}s` }} /></div> : null;
+  const life = p.until ? <Countdown key={p.code} until={p.until} /> : null;
   const digits = <div class="code-digits" aria-label={p.code.split("").join(" ")}>{p.code}</div>;
   return (
     <div class={`code-card${p.qr ? " with-qr" : ""}`}>

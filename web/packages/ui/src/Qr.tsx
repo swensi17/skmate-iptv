@@ -2,9 +2,9 @@ import qrcode from "qrcode-generator";
 
 /**
  * A QR code as one SVG: the address of a link, for a phone to open it (a TV has no browser). With [logo] the brand
- * mark sits in the middle on a dark rounded tile with a white edge: the code is then made at the highest correction
- * (H, a third of it may be lost) and the modules under the tile are left out whole, so the tile covers well under a
- * tenth of the code and every phone still reads it at once.
+ * mark sits alone in the middle, on the code's own white: the code is then made at the highest correction (H, a third
+ * of it may be lost) and the modules under the mark are left out whole, so the mark covers well under a tenth of the
+ * code and every phone still reads it at once.
  */
 export function Qr({ text, size = 360, logo }: { text: string; size?: number; logo?: string }) {
   const qr = qrcode(0, logo ? "H" : "M");
@@ -25,9 +25,8 @@ export function Qr({ text, size = 360, logo }: { text: string; size?: number; lo
       <path d={d} fill="#000" />
       {logo ? (
         <g shape-rendering="geometricPrecision">
-          <rect x={from + 0.5} y={from + 0.5} width={tile} height={tile} rx={tile * 0.24} fill="#16181D" />
           {/* xlink:href too: an old TV engine (Chromium 38, webOS 3) knows only that one. */}
-          <image href={logo} xlinkHref={logo} x={from + 0.5 + tile * 0.16} y={from + 0.5 + tile * 0.16} width={tile * 0.68} height={tile * 0.68} preserveAspectRatio="xMidYMid meet" />
+          <image href={logo} xlinkHref={logo} x={from + 0.5} y={from + 0.5} width={tile} height={tile} preserveAspectRatio="xMidYMid meet" />
         </g>
       ) : null}
     </svg>
