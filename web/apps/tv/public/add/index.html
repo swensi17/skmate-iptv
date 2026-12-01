@@ -8,9 +8,10 @@
 <meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
 <title>SkMate IPTV</title>
 <!--
-  The page a phone opens from the QR on an LG or Samsung TV (skmate.uz/add/?c=CODE). A plain form for a phone: fields with
-  their names inside (Google style), the send button fixed at the bottom and grey until everything is filled in. The
-  playlist goes to the TV through the SkMate service with the code; the TV asks before adding it.
+  The page a phone opens from the QR on an LG or Samsung TV (skmate.uz/add/?c=CODE). A plain form for a phone: the
+  official logo, the code, Xtream / Link on a sliding bubble, fields with their names inside (Google style), and the
+  send button right under them, grey until everything is filled in. The playlist goes to the TV through the SkMate
+  service with the code; the TV asks before adding it. The check mark is Solar (480 Design, CC BY 4.0).
 -->
 <style>
   :root { color-scheme: light dark; --bg: #ffffff; --text: #1b1c1f; --muted: #5f6670; --line: #8a9099; --accent: #0086fc; --soft: #f2f4f7; --bad: #d93025; --ok: #188038; }
@@ -19,14 +20,10 @@
   html, body { height: 100%; }
   body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
     font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
-  header { padding: calc(env(safe-area-inset-top) + 20px) 20px 4px; }
-  .brand { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: -.4px; }
-  h1 { margin: 16px 0 4px; font-size: 26px; line-height: 1.2; font-weight: 700; }
-  .lead { margin: 0; font-size: 15px; color: var(--muted); }
-  main { flex: 1; overflow-y: auto; padding: 20px 20px 16px; }
-  .tabs { display: flex; margin: 0 0 24px; border-bottom: 1px solid var(--line); }
-  .tab { flex: 1; padding: 12px 0; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: 600 16px inherit; font-family: inherit; }
-  .tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+  header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 18px) 20px 6px; }
+  .logo { display: block; height: 28px; width: auto; }
+  .tag { font-size: 14px; font-weight: 600; color: var(--muted); }
+  main { flex: 1; overflow-y: auto; padding: 22px 20px 0; }
   .f { position: relative; display: block; margin: 0 0 18px; }
   .f input { display: block; width: 100%; height: 56px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text); font: 16px inherit; font-family: inherit; }
   .f input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
@@ -34,14 +31,25 @@
   .f input:focus + span, .f input:not(:placeholder-shown) + span { transform: translateY(-25px) scale(.8); background: var(--bg); }
   .f input:focus + span { color: var(--accent); }
   .code input { font-size: 24px; font-weight: 700; letter-spacing: 8px; text-align: center; padding-left: 24px; }
-  footer { padding: 12px 20px calc(env(safe-area-inset-bottom) + 12px); background: var(--bg); border-top: 1px solid var(--soft); }
-  .st { min-height: 20px; margin: 0 0 8px; font-size: 14px; text-align: center; color: var(--bad); }
+  /* Xtream / Link: the bubble slides under the chosen one. */
+  .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 4px 0 22px; padding: 4px; border-radius: 14px; background: var(--soft); }
+  .bubble { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .22); transition: transform .28s cubic-bezier(.4, 0, .2, 1); }
+  .seg[data-k="m3u"] .bubble { transform: translateX(100%); }
+  .tab { position: relative; z-index: 1; height: 44px; border: 0; background: none; color: var(--muted); font: 600 16px inherit; font-family: inherit; transition: color .2s; }
+  .tab.on { color: var(--text); }
+  /* The button follows the fields without a gap, and stays in view (above the keyboard) when the form is longer than the screen. */
+  .bar { position: sticky; bottom: 0; padding: 4px 0 calc(env(safe-area-inset-bottom) + 14px); background: var(--bg); }
+  .st { margin: 0 0 10px; font-size: 14px; text-align: center; color: var(--bad); }
+  .st:empty { display: none; }
   .go { display: block; width: 100%; height: 54px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: 700 17px inherit; font-family: inherit; }
   .go:disabled { background: var(--soft); color: var(--muted); }
-  .done { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px; text-align: center; }
-  body.sent header, body.sent main, body.sent footer { display: none; }
+  .done { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px 40px; text-align: center; }
+  body.sent main { display: none; }
   body.sent .done { display: flex; }
-  .mark { width: 72px; height: 72px; margin-bottom: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--ok); }
+  .check { width: 96px; height: 96px; margin-bottom: 22px; color: var(--ok); }
+  .check circle, .check path { stroke-dasharray: 64; stroke-dashoffset: 64; animation: draw .5s ease-out .05s forwards; }
+  .check path { stroke-dasharray: 14; stroke-dashoffset: 14; animation: draw .35s ease-out .45s forwards; }
+  @keyframes draw { to { stroke-dashoffset: 0; } }
   .done h2 { margin: 0 0 8px; font-size: 24px; }
   .done p { margin: 0 0 28px; color: var(--muted); }
   .done .go { max-width: 320px; }
@@ -50,15 +58,15 @@
 </head>
 <body>
 <header>
-  <div class="brand">skmate</div>
-  <h1 data-t="title">Плейлист на телевизор</h1>
-  <p class="lead" data-t="lead">Он появится в SkMate IPTV, когда вы подтвердите на телевизоре.</p>
+  <img class="logo" src="logo.png" alt="skmate">
+  <span class="tag" data-t="tag">Плейлист на ТВ</span>
 </header>
 <main>
   <label class="f code"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder=" "><span data-t="code">Код с экрана телевизора</span></label>
-  <div class="tabs" role="tablist">
-    <button type="button" class="tab on" data-k="xtream">Xtream Codes</button>
-    <button type="button" class="tab" data-k="m3u" data-t="m3u">Ссылка M3U</button>
+  <div class="seg" id="seg" data-k="xtream" role="tablist">
+    <span class="bubble"></span>
+    <button type="button" class="tab on" data-k="xtream">Xtream</button>
+    <button type="button" class="tab" data-k="m3u" data-t="link">Ссылка</button>
   </div>
   <div id="xtream">
     <label class="f"><input id="server" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="server">Сервер</span></label>
@@ -69,13 +77,13 @@
     <label class="f"><input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="url">Адрес плейлиста</span></label>
   </div>
   <label class="f"><input id="name" maxlength="60" placeholder=" "><span data-t="name">Название (необязательно)</span></label>
+  <div class="bar">
+    <div class="st" id="st" role="status"></div>
+    <button class="go" id="go" type="button" disabled data-t="send">Отправить на телевизор</button>
+  </div>
 </main>
-<footer>
-  <div class="st" id="st" role="status"></div>
-  <button class="go" id="go" type="button" disabled data-t="send">Отправить на телевизор</button>
-</footer>
 <div class="done">
-  <div class="mark"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5l2 2l5-5"/></svg>
   <h2 data-t="sent">Отправлено</h2>
   <p data-t="confirm">Подтвердите на телевизоре, и плейлист появится в списке.</p>
   <button class="go" id="again" type="button" data-t="again">Отправить ещё один</button>
@@ -83,9 +91,8 @@
 <script>
 (function () {
   var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
-  var T = { title: "Playlist to your TV", lead: "It appears in SkMate IPTV once you confirm on the TV.", code: "Code on the TV screen", m3u: "M3U link",
-    server: "Server", user: "Login", pass: "Password", url: "Playlist address", name: "Name (optional)", send: "Send to the TV", sent: "Sent",
-    confirm: "Confirm on the TV and the playlist appears in the list.", again: "Send another",
+  var T = { tag: "Playlist to TV", code: "Code on the TV screen", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address",
+    name: "Name (optional)", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV and the playlist appears in the list.", again: "Send another",
     unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
     bad: "Check the address.", net: "No connection, try again.", sending: "Sending…" };
   var R = { unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
@@ -95,7 +102,7 @@
   var $ = function (id) { return document.getElementById(id); };
 
   var kind = "xtream", timer = 0;
-  var go = $("go"), st = $("st"), code = $("code");
+  var go = $("go"), st = $("st"), code = $("code"), seg = $("seg");
   var q = new URLSearchParams(location.search).get("c") || "";
   if (/^\d{6}$/.test(q)) code.value = q;
 
@@ -110,14 +117,13 @@
   code.addEventListener("input", function () { code.value = code.value.replace(/\D/g, "").slice(0, 6); });
   refresh();
 
-  document.querySelectorAll(".tab").forEach(function (t) {
-    t.onclick = function () {
-      kind = t.getAttribute("data-k");
-      document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x === t); });
-      $("xtream").hidden = kind !== "xtream"; $("m3u").hidden = kind !== "m3u";
-      refresh();
-    };
-  });
+  function pick(k) {
+    kind = k; seg.setAttribute("data-k", k);
+    document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x.getAttribute("data-k") === k); });
+    $("xtream").hidden = k !== "xtream"; $("m3u").hidden = k !== "m3u";
+    refresh();
+  }
+  document.querySelectorAll(".tab").forEach(function (t) { t.onclick = function () { pick(t.getAttribute("data-k")); }; });
 
   // A whole Xtream "M3U" link (…/get.php?username=…&password=…) is the account itself: split it into the three fields.
   function splitXtream(text) {
@@ -128,7 +134,7 @@
       return { server: u.protocol + "//" + u.host, user: user, pass: pass };
     } catch (e) { return null; }
   }
-  function fill(x) { $("server").value = x.server; $("user").value = x.user; $("pass").value = x.pass; if (kind !== "xtream") document.querySelector('.tab[data-k="xtream"]').onclick(); refresh(); }
+  function fill(x) { $("server").value = x.server; $("user").value = x.user; $("pass").value = x.pass; pick("xtream"); }
   $("server").addEventListener("input", function () { var x = splitXtream($("server").value); if (x) fill(x); });
   $("url").addEventListener("input", function () { var x = splitXtream($("url").value); if (x) { $("url").value = ""; fill(x); } });
 
