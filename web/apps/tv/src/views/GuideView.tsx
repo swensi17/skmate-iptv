@@ -384,12 +384,13 @@ function GuideGrid(p: Props) {
                     <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>
                     <span class="gd-plate"><Logo channel={c} data={data} size={34} /></span>
                     <Marquee class="gd-name" text={c.name} on={gridFocused && i === row} />
-                    {(c.catchupDays ?? 0) > 0 ? <Icon name="rewind" size={20} /> : null}
                   </div>
                 );
               })}
             </div>
           </div>
+          {/* A soft edge where the strips go under the channel column: one still gradient over them, never repainted with a scroll. */}
+          <div class="gd-fade" aria-hidden="true" />
           <div
             class="gd-view" ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
             onKeyDown={onKeyDown} onKeyUp={onKeyUp}
@@ -531,7 +532,6 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
         const tx = Math.max(vx, 0);
         const textW = vx + w - tx - 40;
         const bell = p.start > now && reminded(channel, p);
-        const arch = hasArchive(channel, p.start, p.stop, now);
         return (
           <div
             key={p.start} class={`gd-cell${focused ? " cur" : isNow ? " now" : ""}${past ? " past" : ""}`}
@@ -541,7 +541,6 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
               <div class="gd-in" style={tx > vx ? { paddingLeft: `${16 + tx - vx}px` } : undefined}>
                 <div class="gd-t">
                   {bell ? <Icon name="bell" size={18} /> : null}
-                  {arch ? <Icon name="rewind" size={18} /> : null}
                   <Marquee class="gd-tt" text={p.title} on={focused} />
                 </div>
               </div>

@@ -54,12 +54,16 @@
   display: flex; align-items: center; justify-content: center; color: var(--st-dim); }
 .gd-plate img { width: 100%; height: 100%; object-fit: contain; }
 .gd-name { flex: 1 1 0%; min-width: 0; font-size: 21px; font-weight: 700; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gd-label > svg { flex: none; width: 22px; height: 22px; margin: 0 0 0 12px; color: var(--st-dim); }
-.gd-label.sel .gd-num, .gd-label.sel .gd-name, .gd-label.sel > svg { color: var(--st-blue); }
+.gd-label.sel .gd-num, .gd-label.sel .gd-name { color: var(--st-blue); }
 
 /* The strips: 40 wider than the timeline, as Android clips them. The element itself holds the focus of the grid. */
 .gd-view { position: absolute; left: 421.2px; top: 482px; width: 1289.2px; height: 490px; overflow: hidden; outline: none; contain: strict; }
 .gd-row { position: absolute; left: 0; width: 0; height: 60px; }
+/* The strips' left edge fades into the page (a still layer; the page colour of each theme, no variables for the light build). */
+.gd-fade { position: absolute; left: 421.2px; top: 482px; width: 36px; height: 490px; z-index: 1; pointer-events: none;
+  background: linear-gradient(to right, #232629, rgba(35, 38, 41, 0)); }
+:root[data-theme="light"] .gd-fade { background: linear-gradient(to right, #fbfaf9, rgba(251, 250, 249, 0)); }
+:root[data-black] .gd-fade { background: linear-gradient(to right, #000000, rgba(0, 0, 0, 0)); }
 /* Big separate tiles (an 8 px gap: a clear 4 px border each side), one bold line each; only the programme under the cursor is lit. */
 .gd-cell { position: absolute; top: 0; height: 60px; box-sizing: border-box; border: 0 solid transparent; border-width: 0 4px;
   background-clip: padding-box; border-radius: 10px; overflow: hidden; background-color: rgba(var(--st-ink-rgb), 0.11); cursor: pointer; }
