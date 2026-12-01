@@ -984,6 +984,7 @@ export const ko: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "재생목록 {1}개",
   sa_more_playlist_count_other: "재생목록 {1}개",
   sa_more_profile_switch: "전환",
+  sa_common_exit: "종료",
   sa_more_restore_body: "이 TV의 파일에서, 또는 다른 기기에서 원격으로",
   sa_more_sync_description: "Wi-Fi로 다른 기기와 데이터를 공유합니다. 홈 네트워크 밖으로는 아무것도 나가지 않습니다.",
   sa_more_sync_mode_description: "다른 기기에서 이 기기를 찾을 수 있습니다. 이 페이지가 열려 있는 동안 켜져 있습니다.",

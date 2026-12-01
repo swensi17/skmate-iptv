@@ -984,6 +984,7 @@ export const ar: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} قائمة تشغيل",
   sa_more_playlist_count_other: "{1} قائمة تشغيل",
   sa_more_profile_switch: "تبديل",
+  sa_common_exit: "خروج",
   sa_more_restore_body: "من ملف على هذا التلفزيون، أو عن بُعد من جهاز آخر",
   sa_more_sync_description: "شارك بياناتك مع جهازك الآخر عبر Wi-Fi. لا يغادر أي شيء شبكتك المنزلية.",
   sa_more_sync_mode_description: "يسمح لأجهزتك الأخرى بالعثور على هذا الجهاز. يبقى مفعّلًا ما دامت هذه الصفحة مفتوحة.",

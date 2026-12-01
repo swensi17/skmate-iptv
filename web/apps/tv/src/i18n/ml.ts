@@ -984,6 +984,7 @@ export const ml: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} പ്ലേലിസ്റ്റുകൾ",
   sa_more_playlist_count_other: "{1} പ്ലേലിസ്റ്റുകൾ",
   sa_more_profile_switch: "മാറ്റുക",
+  sa_common_exit: "പുറത്തുകടക്കുക",
   sa_more_restore_body: "ഈ ടിവിയിലെ ഒരു ഫയലിൽ നിന്ന്, അല്ലെങ്കിൽ മറ്റൊരു ഉപകരണത്തിൽ നിന്ന് റിമോട്ടായി",
   sa_more_sync_description: "Wi-Fi വഴി നിങ്ങളുടെ മറ്റൊരു ഉപകരണവുമായി ഡാറ്റ പങ്കിടുക. ഒന്നും നിങ്ങളുടെ ഹോം നെറ്റ്‌വർക്കിന് പുറത്തുപോകില്ല.",
   sa_more_sync_mode_description: "നിങ്ങളുടെ മറ്റ് ഉപകരണങ്ങൾക്ക് ഇത് കണ്ടെത്താനാകും. ഈ പേജ് തുറന്നിരിക്കുമ്പോൾ ഓണായിരിക്കും.",

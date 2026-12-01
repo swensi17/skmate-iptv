@@ -984,6 +984,7 @@ export const eu: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} erreprodukzio-zerrenda",
   sa_more_playlist_count_other: "{1} erreprodukzio-zerrenda",
   sa_more_profile_switch: "Aldatu",
+  sa_common_exit: "Irten",
   sa_more_restore_body: "Telebista honetako fitxategi batetik, edo Urrutikoa bidez beste gailu batetik",
   sa_more_sync_description: "Partekatu zure datuak zure beste gailuarekin Wi-Fi bidez. Ez da ezer irteten zure etxeko saretik.",
   sa_more_sync_mode_description: "Zure beste gailuei hau aurkitzen uzten die. Aktibatuta geratzen da orri hau irekita dagoen bitartean.",

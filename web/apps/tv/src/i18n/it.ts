@@ -984,6 +984,7 @@ export const it: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} playlist",
   sa_more_playlist_count_other: "{1} playlist",
   sa_more_profile_switch: "Cambia",
+  sa_common_exit: "Esci",
   sa_more_restore_body: "Da un file su questa TV o da remoto da un altro dispositivo",
   sa_more_sync_description: "Condividi i tuoi dati con l’altro dispositivo via Wi-Fi. Nulla esce dalla tua rete di casa.",
   sa_more_sync_mode_description: "Consente agli altri dispositivi di trovare questo. Resta attivo finché questa pagina è aperta.",

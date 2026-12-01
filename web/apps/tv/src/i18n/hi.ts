@@ -984,6 +984,7 @@ export const hi: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} प्लेलिस्ट",
   sa_more_playlist_count_other: "{1} प्लेलिस्ट",
   sa_more_profile_switch: "बदलें",
+  sa_common_exit: "बाहर निकलें",
   sa_more_restore_body: "इस टीवी की फ़ाइल से, या किसी दूसरे डिवाइस से रिमोट से",
   sa_more_sync_description: "Wi-Fi से अपने दूसरे डिवाइस के साथ डेटा शेयर करें। कुछ भी आपके होम नेटवर्क से बाहर नहीं जाता।",
   sa_more_sync_mode_description: "आपके दूसरे डिवाइस इसे ढूँढ सकते हैं। यह पेज खुला रहने तक चालू रहता है।",

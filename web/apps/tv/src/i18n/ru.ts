@@ -982,6 +982,7 @@ export const ru = {
   sa_more_playlist_count_many: "{1} плейлистов",
   sa_more_playlist_count_other: "{1} плейлистов",
   sa_more_profile_switch: "Сменить профиль",
+  sa_common_exit: "Выйти",
   sa_more_restore_body: "Из файла на этом телевизоре или удалённо с другого устройства",
   sa_more_sync_description: "Обменивайтесь данными с другим устройством по Wi-Fi. Ничего не покидает вашу домашнюю сеть.",
   sa_more_sync_mode_description: "Позволяет другим вашим устройствам найти это. Работает, пока открыта эта страница.",

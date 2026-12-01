@@ -984,6 +984,7 @@ export const nl: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} playlists",
   sa_more_playlist_count_other: "{1} playlists",
   sa_more_profile_switch: "Wisselen",
+  sa_common_exit: "Afsluiten",
   sa_more_restore_body: "Uit een bestand op deze tv, of op afstand vanaf een ander apparaat",
   sa_more_sync_description: "Deel je gegevens via wifi met je andere apparaat. Niets verlaat je thuisnetwerk.",
   sa_more_sync_mode_description: "Laat je andere apparaten dit apparaat vinden. Blijft aan zolang deze pagina open is.",

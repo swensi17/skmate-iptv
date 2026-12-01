@@ -984,6 +984,7 @@ export const nb: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} spillelister",
   sa_more_playlist_count_other: "{1} spillelister",
   sa_more_profile_switch: "Bytt",
+  sa_common_exit: "Avslutt",
   sa_more_restore_body: "Fra en fil på denne TV-en, eller eksternt fra en annen enhet",
   sa_more_sync_description: "Del dataene dine med den andre enheten over Wi-Fi. Ingenting forlater hjemmenettverket.",
   sa_more_sync_mode_description: "Lar de andre enhetene dine finne denne. Forblir på mens denne siden er åpen.",

@@ -110,3 +110,8 @@ export function exitApp(platform: PlatformId = detectPlatform()): boolean {
   try { window.close(); } catch { /* nothing else to try */ }
   return platform !== "browser";
 }
+
+/** Whether the app can close itself here (a TV or the Android shell): only then Settings shows an Exit line. */
+export function canExit(platform: PlatformId = detectPlatform()): boolean {
+  return platform !== "browser" || !!capacitorApp();
+}

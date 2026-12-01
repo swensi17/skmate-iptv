@@ -984,6 +984,7 @@ export const cs: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} playlistů",
   sa_more_playlist_count_other: "{1} playlistů",
   sa_more_profile_switch: "Přepnout",
+  sa_common_exit: "Ukončit",
   sa_more_restore_body: "Ze souboru v této televizi, nebo na dálku z jiného zařízení",
   sa_more_sync_description: "Sdílejte data s dalším zařízením přes Wi-Fi. Nic neopustí vaši domácí síť.",
   sa_more_sync_mode_description: "Umožní ostatním zařízením toto najít. Zůstane zapnuto, dokud je tato stránka otevřená.",

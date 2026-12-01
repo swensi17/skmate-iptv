@@ -28,6 +28,7 @@ import { UpdatePopup } from "./UpdateDialog";
 import "./settings.css";
 import "./compact.css";
 import { DuoMark } from "./DuoMark";
+import { canExit, exitApp } from "../platform";
 
 /** The sheet's pages: the twelve groups, the lower block of the list, and "playlists" (opened straight from a screen). */
 export type Page =
@@ -339,6 +340,7 @@ export function SettingsSheet(p: Props) {
       {GROUPS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
       {EXTRAS.map((g) => <Line key={g.id} id={`sheet-${g.id}`} icon={g.icon} title={t(g.title)} onClick={() => p.onPage(g.id)} />)}
       <Line id="sheet-switch" icon="PERSON" mark="profile" title={t("sa_more_profile_switch")} onClick={() => setPicking(true)} />
+      {canExit() ? <Line id="sheet-exit" icon="EXIT" mark="exit" title={t("sa_common_exit")} onClick={() => exitApp()} /> : null}
     </>
   );
 

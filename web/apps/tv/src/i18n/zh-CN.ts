@@ -984,6 +984,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} 个播放列表",
   sa_more_playlist_count_other: "{1} 个播放列表",
   sa_more_profile_switch: "切换",
+  sa_common_exit: "退出",
   sa_more_restore_body: "从这台电视上的文件，或从另一台设备远程恢复",
   sa_more_sync_description: "通过 Wi-Fi 与你的另一台设备共享数据。任何内容都不会离开你的家庭网络。",
   sa_more_sync_mode_description: "让你的其他设备找到这台设备。此页面打开期间保持开启。",

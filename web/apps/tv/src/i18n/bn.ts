@@ -984,6 +984,7 @@ export const bn: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1}টি প্লেলিস্ট",
   sa_more_playlist_count_other: "{1}টি প্লেলিস্ট",
   sa_more_profile_switch: "পরিবর্তন",
+  sa_common_exit: "প্রস্থান করুন",
   sa_more_restore_body: "এই টিভির একটি ফাইল থেকে, অথবা অন্য ডিভাইস থেকে রিমোটে",
   sa_more_sync_description: "Wi-Fi-এর মাধ্যমে আপনার অন্য ডিভাইসের সাথে ডেটা শেয়ার করুন। কিছুই আপনার হোম নেটওয়ার্কের বাইরে যায় না।",
   sa_more_sync_mode_description: "আপনার অন্য ডিভাইসগুলোকে এটি খুঁজে পেতে দেয়। এই পেজ খোলা থাকা পর্যন্ত চালু থাকে।",

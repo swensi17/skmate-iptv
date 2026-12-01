@@ -984,6 +984,7 @@ export const sv: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} spellistor",
   sa_more_playlist_count_other: "{1} spellistor",
   sa_more_profile_switch: "Byt",
+  sa_common_exit: "Avsluta",
   sa_more_restore_body: "Från en fil på den här tv:n, eller på distans från en annan enhet",
   sa_more_sync_description: "Dela dina data med din andra enhet via wifi. Inget lämnar ditt hemnätverk.",
   sa_more_sync_mode_description: "Låter dina andra enheter hitta den här. Förblir på medan den här sidan är öppen.",

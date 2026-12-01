@@ -984,6 +984,7 @@ export const hu: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} lejátszási lista",
   sa_more_playlist_count_other: "{1} lejátszási lista",
   sa_more_profile_switch: "Váltás",
+  sa_common_exit: "Kilépés",
   sa_more_restore_body: "Fájlból ezen a tévén, vagy távolról egy másik eszközről",
   sa_more_sync_description: "Oszd meg az adataidat a másik eszközöddel Wi-Fi-n. Semmi sem hagyja el az otthoni hálózatot.",
   sa_more_sync_mode_description: "A többi eszközöd megtalálhatja ezt. Bekapcsolva marad, amíg ez az oldal nyitva van.",

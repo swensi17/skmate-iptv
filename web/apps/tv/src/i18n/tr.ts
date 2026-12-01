@@ -984,6 +984,7 @@ export const tr: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} oynatma listesi",
   sa_more_playlist_count_other: "{1} oynatma listesi",
   sa_more_profile_switch: "Değiştir",
+  sa_common_exit: "Çıkış",
   sa_more_restore_body: "Bu TV’deki bir dosyadan ya da başka bir cihazdan uzaktan",
   sa_more_sync_description: "Verilerinizi diğer cihazınızla Wi-Fi üzerinden paylaşın. Hiçbir şey ev ağınızın dışına çıkmaz.",
   sa_more_sync_mode_description: "Diğer cihazlarınızın bunu bulmasını sağlar. Bu sayfa açık kaldıkça açık kalır.",

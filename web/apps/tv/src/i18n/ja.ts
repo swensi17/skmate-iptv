@@ -984,6 +984,7 @@ export const ja: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} 件のプレイリスト",
   sa_more_playlist_count_other: "{1} 件のプレイリスト",
   sa_more_profile_switch: "切り替え",
+  sa_common_exit: "終了",
   sa_more_restore_body: "このテレビのファイルから、または別のデバイスからリモートで",
   sa_more_sync_description: "Wi-Fi でもう一方のデバイスとデータを共有します。ホームネットワークの外には何も出ません。",
   sa_more_sync_mode_description: "ほかのデバイスからこのデバイスを見つけられるようにします。このページを開いている間はオンのままです。",

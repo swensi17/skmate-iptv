@@ -984,6 +984,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   sa_more_playlist_count_many: "{1} 個播放清單",
   sa_more_playlist_count_other: "{1} 個播放清單",
   sa_more_profile_switch: "切換",
+  sa_common_exit: "離開",
   sa_more_restore_body: "從這台電視上的檔案，或從另一台裝置遠端還原",
   sa_more_sync_description: "透過 Wi-Fi 與你的另一台裝置分享資料。所有內容都不會離開你的家用網路。",
   sa_more_sync_mode_description: "讓你的其他裝置找到這台裝置。此頁面開啟期間保持開啟。",
