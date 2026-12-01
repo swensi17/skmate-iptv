@@ -1,5 +1,7 @@
 package tv.own.owntv.features.shell.components
 
+import androidx.compose.foundation.focusGroup
+import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.stage.StageTitleArt
 import tv.own.owntv.ui.stage.backdropLeftWash
@@ -506,6 +508,45 @@ internal fun VodSortMenu(series: Boolean, current: SortMode, x: Float, top: Dp, 
         }
     }
 }
+
+/**
+ * TV-box look: the provider's categories under the category button in the top-right corner, the one shown ticked,
+ * scrolling when there are many. OK on one shows it and closes the list.
+ */
+@Composable
+internal fun VodCategoryMenu(
+    title: String,
+    entries: List<tv.own.owntv.features.live.LiveCategoryEntry>,
+    selected: Int,
+    onPick: (Int) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val focus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    androidx.activity.compose.BackHandler { onDismiss() }
+    tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
+        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.TopEnd) {
+            tv.own.owntv.ui.stage.StageMenu(
+                Modifier.padding(top = CATEGORY_MENU_TOP.mpx, end = CATEGORY_MENU_END.mpx).width(CATEGORY_MENU_W.mpx)
+                    .trapAllFocusExit()
+                    .focusGroup(),
+            ) {
+                StageMenuHeader(title = title, subtitle = null)
+                entries.forEachIndexed { i, e ->
+                    StageMenuItem(
+                        text = e.label, value = e.count?.toString(), checked = i == selected,
+                        onClick = { onPick(i); onDismiss() },
+                        modifier = if (i == selected || (selected !in entries.indices && i == 0)) Modifier.focusRequester(focus) else Modifier,
+                    )
+                }
+            }
+        }
+    }
+}
+
+private const val CATEGORY_MENU_TOP = 110
+private const val CATEGORY_MENU_END = 64
+private const val CATEGORY_MENU_W = 520
 
 /** Group ids of a title's options menu, in order: WATCH, LIBRARY, ORGANISE, DETAILS. */
 internal const val VodGroupWatch = 0

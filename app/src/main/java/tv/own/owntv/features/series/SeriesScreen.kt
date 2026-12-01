@@ -913,7 +913,16 @@ private fun SeriesGrid(
             }
         }
 
-        if (categoriesOpen) {
+        if (categoriesOpen && cinematic && tv.own.owntv.features.shell.TvBoxNav) {
+            // TV-box look: the categories open under the category button, in the top-right corner.
+            tv.own.owntv.features.shell.components.VodCategoryMenu(
+                title = stringResource(R.string.content_category_browser_title),
+                entries = categoryEntries,
+                selected = selectedIndex,
+                onPick = onCategorySelect,
+                onDismiss = { categoriesOpen = false; focusTitles() },
+            )
+        } else if (categoriesOpen) {
             LiveCategories(
                 searchQuery = vm.categoryQuery.collectAsStateWithLifecycle().value,
                 onSearchQueryChange = vm::setCategoryQuery,

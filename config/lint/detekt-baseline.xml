@@ -822,6 +822,7 @@
     <ID>FunctionNaming:VideoPlayerSettingsScreen.kt$@Composable private fun SubStyleRow(title: String, line: String, value: SettingValue, choices: List&lt;String&gt;, onStep: ((Int) -&gt; Unit)? = null, onClick: () -&gt; Unit)</ID>
     <ID>FunctionNaming:VideoPlayerSettingsScreen.kt$@Composable private fun SubtitlePreview( enabled: Boolean, scale: Float, font: AppFontFamily? = null, color: String, position: SubtitleStyle.Position, bgOpacity: Int, height: androidx.compose.ui.unit.Dp = 120.dp, )</ID>
     <ID>FunctionNaming:VodStage.kt$@Composable internal fun VodCast(cast: List&lt;CastMember&gt;, count: Int, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:VodStage.kt$@Composable internal fun VodCategoryMenu( title: String, entries: List&lt;tv.own.owntv.features.live.LiveCategoryEntry&gt;, selected: Int, onPick: (Int) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:VodStage.kt$@Composable internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:VodStage.kt$@Composable internal fun VodDetailsCard(info: VodTitleInfo?, hints: List&lt;Pair&lt;String, String&gt;&gt;, series: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:VodStage.kt$@Composable internal fun VodHeader(section: String, category: String, count: String, showChevron: Boolean, modifier: Modifier = Modifier)</ID>
@@ -6015,6 +6016,7 @@
     <ID>MaxLineLength:VodStage.kt$member.name</ID>
     <ID>MaxLineLength:VodStage.kt$model = info.logoUrl</ID>
     <ID>MaxLineLength:VodStage.kt$modifier = Modifier.align(Alignment.BottomStart).padding(start = 18.mpx, bottom = 14.mpx, end = 18.mpx).height(96.mpx).fillMaxWidth()</ID>
+    <ID>MaxLineLength:VodStage.kt$modifier = if (i == selected || (selected !in entries.indices &amp;&amp; i == 0)) Modifier.focusRequester(focus) else Modifier</ID>
     <ID>MaxLineLength:VodStage.kt$parts = listOfNotNull(info.year?.toString(), info.genres.takeIf { it.isNotEmpty() }?.joinToString(", "), info.runtimeSecs?.let { vodRuntime(it) })</ID>
     <ID>MaxLineLength:VodStage.kt$pluralStringResource(if (series) R.plurals.content_vod_series_count else R.plurals.content_vod_title_count, count, count)</ID>
     <ID>MaxLineLength:VodStage.kt$rating?.takeIf { it &gt; 0 }?.let { r -&gt; parts += { withStyle(SpanStyle(color = StageColors.RatingStar)) { append("★") }; append(" " + vodRating(r)) } }</ID>
