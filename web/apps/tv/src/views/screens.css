@@ -61,8 +61,9 @@
 .ss-field:focus .ss-q, .ss-field.st-lit .ss-q { color: #121212; }
 
 /* ===== Films and series ===== */
-.screen.vod h2 { margin-bottom: 20px; }
-.screen.vod .vod-columns { height: 948px; }
+/* The title on the clock's line (its centre at 60, as on the channels screen), then one row of tools, then the columns. */
+.screen.vod h2 { margin-top: -24px; margin-bottom: 20px; }
+.screen.vod .vod-columns { height: 876px; }
 .screen.vod .vod-cats { scrollbar-width: none; padding-bottom: 24px; }
 .screen.vod .vod-cats::-webkit-scrollbar { display: none; }
 .screen.vod .vod-cat { flex: none; }
@@ -137,9 +138,6 @@
 /* In a header the box sits next to the title; whatever else the header holds stays on the right. */
 .live-top .search-entry, .screen-top .search-entry { margin-left: 48px; margin-right: auto; }
 .live-top .top-title { flex: none; }
-.screen.vod .vod-main .search-entry { margin-right: 12px; }
-.screen.vod .vod-main .search-box { height: 56px; width: 520px; }
-.screen.vod .vod-main .search-reset { height: 56px; }
 
 /* ===== Search (Android TV-box Search, features/search/SearchScreen.kt). Stage 1728×972: list x fx(64) = 57.6, list
    width fx(846) = 761.4, centred x 483.3, panel x fx(944) = 849.6, panel width fx(912) = 820.8; mpx = px. ===== */
@@ -321,11 +319,17 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 .ss-field .ss-input { font-weight: 500; }
 .search-entry .ss-field { flex: 1 1 0%; }
 .live-top .search-entry, .screen-top .search-entry { width: 440px; }
-.screen.vod .vod-main .search-entry { width: 560px; }
-.screen.vod .vod-main .search-entry .ss-field, .screen.vod .vod-main .search-reset { height: 56px; }
 .search-entry .search-reset { display: inline-flex; align-items: center; height: 56px; padding: 0 18px; }
 .search-entry .search-reset > svg { margin-right: 8px; }
 .home-tools { height: 52px; }
 .home-tools .ss-field, .home .search-entry .search-reset { height: 52px; }
 .home-cats-search .ss-field { height: 56px; }
 :root[data-layout="compact"] .ss-field { height: 48px; padding: 0 14px; }
+
+/* Films and series: the search first on the left and wide, the order beside it, the category rows under them; the
+   three are 56 high with 20 px text, so the top of the screen reads as one even line. */
+.screen.vod .vod-tools { display: flex; align-items: center; margin-bottom: 16px; }
+.screen.vod .vod-tools .search-entry { flex: none; width: 760px; margin-right: 12px; }
+.screen.vod .vod-tools .ss-field, .screen.vod .vod-tools .search-reset, .screen.vod .vod-tools .vod-sort { height: 56px; }
+.screen.vod .vod-tools .vod-sort { font-size: 20px; }
+.screen.vod .vod-cat { height: 56px; font-size: 20px; }

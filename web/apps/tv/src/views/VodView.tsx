@@ -91,6 +91,16 @@ export function VodView(p: {
   return (
     <div class="screen vod">
       <h2>{t(p.kind === "movie" ? "navMovies" : "navSeries")}</h2>
+      {/* The search first on the left, then the order: one row over the categories and the posters, all 56 high. */}
+      <div class="toolbar vod-tools">
+        <SearchEntry id="vod-search" value={query} entryTitle={`${t("filterSearch")}: ${t(p.kind === "movie" ? "navMovies" : "navSeries")}`}
+          entryHint={t("searchTitlesHint")} results=".screen.vod .vod-main .vlist"
+          onDone={(v) => { setQuery(v); setSettled(v); }} />
+        {/* One button that says the order in use; OK opens a small window with the four orders. */}
+        <button class="st-focusable vod-sort" data-focus="vod-sort" onClick={() => setSorting(true)}>
+          <Icon name="sort" size={22} /><span>{t(SORTS.find(([x]) => x === sort)?.[1] ?? "vodSortProvider")}</span>
+        </button>
+      </div>
       <div class="vod-columns">
         <div class="vod-cats" role="list">
           <button class="row vod-cat" data-focus="vod-cat-all" aria-pressed={cat === null} onClick={() => setCat(null)}>
@@ -101,15 +111,6 @@ export function VodView(p: {
           ))}
         </div>
         <div class="vod-main">
-          <div class="toolbar">
-            <SearchEntry id="vod-search" value={query} entryTitle={`${t("filterSearch")}: ${t(p.kind === "movie" ? "navMovies" : "navSeries")}`}
-              entryHint={t("searchTitlesHint")} results=".screen.vod .vod-main .vlist"
-              onDone={(v) => { setQuery(v); setSettled(v); }} />
-            {/* One button that says the order in use; OK opens a small window with the four orders. */}
-            <button class="st-focusable vod-sort" data-focus="vod-sort" onClick={() => setSorting(true)}>
-              <Icon name="sort" size={22} /><span>{t(SORTS.find(([x]) => x === sort)?.[1] ?? "vodSortProvider")}</span>
-            </button>
-          </div>
           {resume.length > 0 ? (
             <div class="vod-continue">
               <div class="setting-title">{t("vodContinue")}</div>
