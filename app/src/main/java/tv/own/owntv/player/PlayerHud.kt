@@ -707,8 +707,10 @@ fun PlayerHud(
                 // A job the viewer gave OK keeps it, here as everywhere.
                 if (ok && e.nativeKeyEvent.repeatCount == 0 && !liveKeys.isCustom(LiveKey.OK)) {
                     passiveInfo = false
-                    tvSeek = false
-                    tvActions = true
+                    // OK opens the timeline with the cursor on play/pause; the tiles are a ▼ under it.
+                    val timeline = onScrubLive != null && liveProgrammes.isNotEmpty()
+                    tvSeek = timeline
+                    tvActions = !timeline
                     wakeTick++
                     return@onPreviewKeyEvent true
                 }
@@ -793,8 +795,11 @@ fun PlayerHud(
                     (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) -> {
                     controlsVisible = true
                     passiveInfo = false
-                    tvSeek = false
-                    tvActions = true
+                    // The timeline with the cursor on play/pause first; the tiles are a ▼ under it. A channel with
+                    // nothing to rewind has no timeline: the tiles come straight away.
+                    val timeline = onScrubLive != null && liveProgrammes.isNotEmpty()
+                    tvSeek = timeline
+                    tvActions = !timeline
                     true
                 }
                 tvLive && error == null && controlsVisible && !tvActions && !tvSeek && onScrubLive != null && liveProgrammes.isNotEmpty() &&
