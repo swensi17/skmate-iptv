@@ -83,6 +83,8 @@ class M3uParser {
         var headerCorrectionMin = 0
         // `user-agent="…"` / `referer="…"` on the #EXTM3U line: defaults for every entry.
         var headerAttrHeaders: Map<String, String> = emptyMap()
+        // The archive written once on the #EXTM3U line (Televizo lists): every entry without its own.
+        var headerArchive: Map<String, String> = emptyMap()
         var pending: PendingExtInf? = null
         // Per-channel HTTP options arrive on their own lines BETWEEN the #EXTINF and the URL, so they
         // are collected separately and consumed by the URL line.
@@ -110,10 +112,17 @@ class M3uParser {
                     header = M3uHeader(urlTvg = attrs.attr("url-tvg") ?: attrs.attr("x-tvg-url"))
                     headerCorrectionMin = correctionMinutes(attrs.attr("catchup-correction")) ?: 0
                     headerAttrHeaders = attrHeaders(attrs)
+                    headerArchive = attrs.filterKeys { it in ARCHIVE_ATTRS }
                 }
 
                 line.startsWith("#EXTINF") -> {
-                    val attrs = parseAttrs(line)
+                    val own = parseAttrs(line)
+                    // An entry that says nothing of its archive takes the list's; one that says anything keeps its own.
+                    val attrs = if (headerArchive.isEmpty() || own.keys.any { it in ARCHIVE_ATTRS && own.attr(it) != null }) {
+                        own
+                    } else {
+                        headerArchive + own
+                    }
                     pendingHeaders = null // a new entry starts; drop anything the previous one left
                     pendingKodiProps = null
                     val catchup = attrs.attr("catchup") ?: attrs.attr("catchup-type")
@@ -317,6 +326,9 @@ class M3uParser {
     }
 
     private fun Map<String, String>.attr(key: String): String? = this[key]?.takeIf { it.isNotBlank() }
+
+    /** The attributes that describe an entry's archive, which the #EXTM3U line may give for all of them. */
+    private val ARCHIVE_ATTRS = setOf("catchup", "catchup-type", "catchup-days", "catchup-source", "tvg-rec", "timeshift")
 
     /**
      * The display name: everything after the first comma that sits outside a quoted attribute value.
