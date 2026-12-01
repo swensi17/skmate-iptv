@@ -82,9 +82,9 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   }, [round]);
   const root = useReturnFocus();
   useOwnBack(root, p.onClose);
-  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? "link-retry" : !desktop() && link ? "link-code" : "link-done"); }, [failed, link === null, incoming === null]);
+  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? "link-retry" : !desktop() && p.mode === "add" ? "link-code" : "link-done"); }, [failed, link === null, incoming === null]);
   const url = link?.urls[0];
-  const relay = !desktop() && !!url && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
+  const relay = !desktop() && p.mode === "add" && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
   // Over the whole window, not inside the settings sheet it was opened from (the sheet is a frame of its own). Only
   // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
   return createPortal(
@@ -99,6 +99,13 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
           </div>
         ) : failed ? (
           <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("sa_settings_tg_remote_failed")}</div>
+        ) : relay && !url ? (
+          <>
+            <CodeCard big loading code="" hint={t("phoneScanHint")} />
+            <button class="st-focusable code-new" data-focus="link-new" onClick={newCode}>
+              <Icon name="refresh" size={26} /><span>{t("sa_settings_tg_remote_new_code")}</span>
+            </button>
+          </>
         ) : url && !desktop() ? (
           <>
             <CodeCard big qr={url} code={link.pin} until={link.until} hint={t("phoneScanHint")} />

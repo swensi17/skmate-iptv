@@ -21,7 +21,22 @@ function Countdown({ until }: { until: number }) {
  * then one line on what to do, nothing else. Without a QR (the sync of two TVs): the code in large accent digits, its
  * time and the hint. The plate takes the focus, so the remote's Back reaches the window. A new code comes by itself.
  */
-export function CodeCard(p: { qr?: string; code: string; address?: string; hint?: string; until?: number; big?: boolean }) {
+export function CodeCard(p: { qr?: string; code: string; address?: string; hint?: string; until?: number; big?: boolean; loading?: boolean }) {
+  // A new code on its way: the same plate, the same size, the QR's place a quiet square and dashes for the digits,
+  // so nothing jumps when it comes.
+  if (p.loading) {
+    const px = p.big ? 340 : 220;
+    return (
+      <div class="code-card with-qr waiting">
+        <div class="code-qr" tabIndex={0} data-focus="link-code">
+          <div class="code-qr-wait" style={{ width: `${px}px`, height: `${px}px` }} />
+          <div class="code-digits">––––––</div>
+          <div class="code-life">&nbsp;</div>
+        </div>
+        {p.hint ? <div class="code-hint">{p.hint}</div> : null}
+      </div>
+    );
+  }
   const life = p.until ? <Countdown key={p.code} until={p.until} /> : null;
   const digits = <div class="code-digits" aria-label={p.code.split("").join(" ")}>{p.code}</div>;
   return (

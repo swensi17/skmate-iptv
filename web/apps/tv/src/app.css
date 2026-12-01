@@ -731,3 +731,6 @@ html.old-tv .tp-hole { box-shadow: 0 0 0 3000px rgba(35, 38, 41, .95) !important
   border: 0; border-radius: 14px; background: rgba(var(--st-ink-rgb, 255, 255, 255), 0.1); color: var(--st-text); font: 700 22px var(--st-font); cursor: pointer; }
 .code-new > svg { width: 26px; height: 26px; margin-right: 12px; }
 .code-new:focus { background: #e0e2e4; color: #121212; outline: none; transform: scale(1.04); }
+/* A new code on its way: the QR's place a quiet rounded square, the digits dashes; the plate keeps its size. */
+.code-qr-wait { border-radius: 16px; background: #eef0f3; }
+.code-card.waiting .code-digits { color: #c4c9d1; }
