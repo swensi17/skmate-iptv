@@ -60,6 +60,8 @@ export const eu: Record<keyof typeof en, string> = {
   pinIs: "PINa: {pin}",
   phoneCodeIs: "Kodea: {code}",
   phoneRelayHint: "Zuzendu telefonoaren kamera QR kodera edo ireki helbidea eta sartu kodea. Telefonoko edozein interneti balio du, ez da Wi-Fi bera behar.",
+  phoneConfirmTitle: "Zerrenda hau telefonotik gehitu?",
+  phoneConfirmAdd: "Gehitu",
   syncTitle: "Tokiko sinkronizazioa",
   syncHostHint: "Zure beste gailuan, aktibatu Sinkronizazio modua ere, gero sakatu Konektatu eta aukeratu hau.",
   syncConnect: "Konektatu",

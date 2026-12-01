@@ -292,12 +292,24 @@ img.logo { background: #fff; padding: 4px; }
 .qr-code svg { border-radius: var(--radius); }
 /* Another device on the Wi-Fi: the QR beside the address, the PIN and what to do (LinkDialog). */
 .dialog.qr.link { width: 1040px; }
-.link-body { display: flex; gap: 40px; align-items: center; min-height: 320px; margin-bottom: 16px; }
-.link-body .qr-code { margin: 0; flex: none; }
-.link-text { display: flex; flex-direction: column; gap: 14px; text-align: start; }
-.link-url { font-size: 30px; font-weight: 700; word-break: break-all; }
-.link-pin { font-size: 40px; font-weight: 800; letter-spacing: 2px; }
-.link-hint { font-size: 22px; color: var(--muted); line-height: 1.4; }
+/* The QR on the left, the address, the code and one line on the right; even gaps between the parts. */
+.link-body { display: flex; gap: 48px; align-items: center; min-height: 320px; margin: 28px 0 36px; }
+.link-body .qr-code { margin: 0; flex: none; padding: 12px; border-radius: 16px; background: #ffffff; }
+.link-text { display: flex; flex-direction: column; gap: 18px; min-width: 0; text-align: start; }
+.link-url { font-size: 26px; font-weight: 700; line-height: 1.3; overflow-wrap: anywhere; }
+.link-pin { font-size: 44px; font-weight: 800; line-height: 1.1; letter-spacing: 1px; font-variant-numeric: tabular-nums; }
+.link-hint { max-width: 560px; font-size: 21px; color: var(--muted); line-height: 1.45; }
+/* Its own card over the dimmed screen in every theme (the black theme's panel is the page's black). */
+.link-scrim .dialog.qr.link { padding: 44px 52px; border-radius: 28px; background: var(--st-card-fill, #1c1f24);
+  box-shadow: 0 0 0 1px rgba(var(--st-ink-rgb, 255, 255, 255), 0.1), 0 24px 60px rgba(0, 0, 0, 0.5); }
+.link-scrim .drawer-head { margin-bottom: 0; }
+.link-scrim .dialog-actions { justify-content: center; }
+.link-scrim .dialog-actions .btn { min-width: 220px; }
+/* A playlist from the phone, waiting for the viewer's yes. */
+.link-confirm { margin: 28px 0 36px; text-align: center; }
+.link-confirm-t { font-size: 32px; font-weight: 800; line-height: 1.25; }
+.link-confirm-url { margin-top: 18px; font-size: 24px; font-weight: 600; line-height: 1.35; color: var(--text); overflow-wrap: anywhere; }
+.link-confirm-name { margin-top: 10px; font-size: 22px; color: var(--muted); }
 .link-form { display: flex; flex-direction: column; gap: 14px; margin-bottom: 16px; }
 .link-form .row-actions { display: flex; gap: 16px; }
 .link-form .row-actions .btn { flex: 1; display: flex; flex-direction: column; align-items: flex-start; text-align: start; gap: 4px; height: auto; padding: 16px 20px; }

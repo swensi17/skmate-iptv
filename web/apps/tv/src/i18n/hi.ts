@@ -60,6 +60,8 @@ export const hi: Record<keyof typeof en, string> = {
   pinIs: "पिन: {pin}",
   phoneCodeIs: "कोड: {code}",
   phoneRelayHint: "फ़ोन का कैमरा QR पर रखें या पता खोलकर कोड डालें। फ़ोन पर कोई भी इंटरनेट चलेगा, एक ही Wi-Fi ज़रूरी नहीं।",
+  phoneConfirmTitle: "फ़ोन से यह प्लेलिस्ट जोड़ें?",
+  phoneConfirmAdd: "जोड़ें",
   syncTitle: "लोकल सिंक",
   syncHostHint: "अपने दूसरे डिवाइस पर भी सिंक मोड चालू करें, फिर कनेक्ट पर टैप करके इसे चुनें।",
   syncConnect: "कनेक्ट करें",

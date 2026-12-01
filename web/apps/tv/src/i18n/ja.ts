@@ -60,6 +60,8 @@ export const ja: Record<keyof typeof en, string> = {
   pinIs: "PIN: {pin}",
   phoneCodeIs: "コード: {code}",
   phoneRelayHint: "スマートフォンのカメラで QR を読み取るか、アドレスを開いてコードを入力してください。スマートフォンはどのインターネット接続でもよく、同じ Wi-Fi は不要です。",
+  phoneConfirmTitle: "スマートフォンからこのプレイリストを追加しますか？",
+  phoneConfirmAdd: "追加",
   syncTitle: "ローカル同期",
   syncHostHint: "もう一方の端末でも同期モードをオンにし、「接続」をタップしてこの端末を選んでください。",
   syncConnect: "接続",

@@ -60,6 +60,8 @@ export const cs: Record<keyof typeof en, string> = {
   pinIs: "PIN: {pin}",
   phoneCodeIs: "Kód: {code}",
   phoneRelayHint: "Namiřte fotoaparát telefonu na QR nebo otevřete adresu a zadejte kód. Stačí jakýkoli internet v telefonu, společná Wi-Fi není potřeba.",
+  phoneConfirmTitle: "Přidat tento playlist z telefonu?",
+  phoneConfirmAdd: "Přidat",
   syncTitle: "Místní synchronizace",
   syncHostHint: "Na druhém zařízení také zapněte Režim synchronizace, klepněte na Připojit a vyberte toto.",
   syncConnect: "Připojit",

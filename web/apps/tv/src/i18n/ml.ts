@@ -60,6 +60,8 @@ export const ml: Record<keyof typeof en, string> = {
   pinIs: "പിൻ: {pin}",
   phoneCodeIs: "കോഡ്: {code}",
   phoneRelayHint: "ഫോണിന്റെ ക്യാമറ QR-ലേക്ക് പിടിക്കുക അല്ലെങ്കിൽ വിലാസം തുറന്ന് കോഡ് നൽകുക. ഫോണിൽ ഏത് ഇന്റർനെറ്റും മതി, ഒരേ Wi-Fi വേണ്ട.",
+  phoneConfirmTitle: "ഫോണിൽ നിന്ന് ഈ പ്ലേലിസ്റ്റ് ചേർക്കണോ?",
+  phoneConfirmAdd: "ചേർക്കുക",
   syncTitle: "ലോക്കൽ സമന്വയം",
   syncHostHint: "നിങ്ങളുടെ മറ്റ് ഉപകരണത്തിലും സമന്വയ മോഡ് ഓണാക്കി, കണക്റ്റ് ചെയ്യുക അമർത്തി ഇത് തിരഞ്ഞെടുക്കുക.",
   syncConnect: "കണക്റ്റ് ചെയ്യുക",

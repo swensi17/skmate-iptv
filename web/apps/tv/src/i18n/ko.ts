@@ -60,6 +60,8 @@ export const ko: Record<keyof typeof en, string> = {
   pinIs: "PIN: {pin}",
   phoneCodeIs: "코드: {code}",
   phoneRelayHint: "휴대폰 카메라로 QR을 비추거나 주소를 열고 코드를 입력하세요. 휴대폰의 어떤 인터넷이든 되며 같은 Wi-Fi가 필요 없습니다.",
+  phoneConfirmTitle: "휴대폰에서 이 재생목록을 추가할까요?",
+  phoneConfirmAdd: "추가",
   syncTitle: "로컬 동기화",
   syncHostHint: "다른 기기에서도 동기화 모드를 켜고 연결을 누른 뒤 이 기기를 선택하세요.",
   syncConnect: "연결",

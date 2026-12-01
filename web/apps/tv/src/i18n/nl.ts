@@ -60,6 +60,8 @@ export const nl: Record<keyof typeof en, string> = {
   pinIs: "Pincode: {pin}",
   phoneCodeIs: "Code: {code}",
   phoneRelayHint: "Richt de camera van de telefoon op de QR of open het adres en voer de code in. Elk internet op de telefoon werkt, hetzelfde wifi is niet nodig.",
+  phoneConfirmTitle: "Deze afspeellijst van de telefoon toevoegen?",
+  phoneConfirmAdd: "Toevoegen",
   syncTitle: "Lokaal synchroniseren",
   syncHostHint: "Zet op je andere apparaat ook Synchronisatiemodus aan, tik op Verbinden en kies dit apparaat.",
   syncConnect: "Verbinden",

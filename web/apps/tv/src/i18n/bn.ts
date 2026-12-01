@@ -60,6 +60,8 @@ export const bn: Record<keyof typeof en, string> = {
   pinIs: "পিন: {pin}",
   phoneCodeIs: "কোড: {code}",
   phoneRelayHint: "ফোনের ক্যামেরা QR-এ ধরুন বা ঠিকানা খুলে কোড দিন। ফোনে যেকোনো ইন্টারনেট চলবে, একই Wi-Fi লাগবে না।",
+  phoneConfirmTitle: "ফোন থেকে এই প্লেলিস্ট যোগ করবেন?",
+  phoneConfirmAdd: "যোগ করুন",
   syncTitle: "লোকাল সিঙ্ক",
   syncHostHint: "আপনার অন্য ডিভাইসেও সিঙ্ক মোড চালু করুন, তারপর সংযোগ করুন-এ ট্যাপ করে এটি বেছে নিন।",
   syncConnect: "সংযোগ করুন",

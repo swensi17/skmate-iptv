@@ -60,6 +60,8 @@ export const tr: Record<keyof typeof en, string> = {
   pinIs: "PIN: {pin}",
   phoneCodeIs: "Kod: {code}",
   phoneRelayHint: "Telefonun kamerasını QR’a tutun ya da adresi açıp kodu girin. Telefonda herhangi bir internet yeterli, aynı Wi-Fi gerekmez.",
+  phoneConfirmTitle: "Bu liste telefondan eklensin mi?",
+  phoneConfirmAdd: "Ekle",
   syncTitle: "Yerel eşitleme",
   syncHostHint: "Diğer cihazınızda da Eşitleme modunu açın, Bağlan'a dokunun ve bu cihazı seçin.",
   syncConnect: "Bağlan",

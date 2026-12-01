@@ -60,6 +60,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   pinIs: "PIN 码：{pin}",
   phoneCodeIs: "代码：{code}",
   phoneRelayHint: "用手机摄像头扫描二维码，或打开地址并输入代码。手机任何网络都可以，无需同一 Wi-Fi。",
+  phoneConfirmTitle: "要添加手机发来的这个播放列表吗？",
+  phoneConfirmAdd: "添加",
   syncTitle: "本地同步",
   syncHostHint: "在另一台设备上同样开启同步模式，然后点按“连接”并选择本机。",
   syncConnect: "连接",

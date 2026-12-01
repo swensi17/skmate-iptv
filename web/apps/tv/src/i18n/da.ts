@@ -60,6 +60,8 @@ export const da: Record<keyof typeof en, string> = {
   pinIs: "PIN: {pin}",
   phoneCodeIs: "Kode: {code}",
   phoneRelayHint: "Peg telefonens kamera mod QR-koden, eller åbn adressen og indtast koden. Alt internet på telefonen virker, fælles Wi-Fi er ikke nødvendigt.",
+  phoneConfirmTitle: "Tilføj denne playliste fra telefonen?",
+  phoneConfirmAdd: "Tilføj",
   syncTitle: "Lokal synkronisering",
   syncHostHint: "Slå også Synkroniseringstilstand til på din anden enhed, tryk på Forbind, og vælg denne.",
   syncConnect: "Forbind",

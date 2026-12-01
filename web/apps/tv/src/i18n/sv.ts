@@ -60,6 +60,8 @@ export const sv: Record<keyof typeof en, string> = {
   pinIs: "PIN-kod: {pin}",
   phoneCodeIs: "Kod: {code}",
   phoneRelayHint: "Rikta telefonens kamera mot QR-koden eller öppna adressen och ange koden. Allt internet på telefonen fungerar, samma wifi behövs inte.",
+  phoneConfirmTitle: "Lägga till den här spellistan från telefonen?",
+  phoneConfirmAdd: "Lägg till",
   syncTitle: "Lokal synkronisering",
   syncHostHint: "Slå på Synkroniseringsläge även på din andra enhet, tryck på Anslut och välj den här.",
   syncConnect: "Anslut",

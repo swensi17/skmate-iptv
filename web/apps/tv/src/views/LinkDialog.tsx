@@ -2,7 +2,7 @@ import { createPortal } from "@skmate/ui";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
-import { desktop, type CompanionEvent } from "../state/desktop";
+import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
 import { PHONE_PAGE, relayCode, relayWait } from "../state/phoneRelay";
 import { SheetHead } from "./SheetHead";
 
@@ -28,6 +28,11 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   const [link, setLink] = useState<{ urls: string[]; pin: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState(0);
+  /**
+   * A playlist the service brought (a TV): shown and added only once the viewer accepts, since anyone who knew the
+   * code could send one; Cancel waits for another with a new code.
+   */
+  const [incoming, setIncoming] = useState<CompanionPayload | null>(null);
   const onEvent = useRef(p.onEvent);
   onEvent.current = p.onEvent;
   // A TV (no port of its own): the code and the wait go through the SkMate service, a new code each ten minutes.
@@ -46,7 +51,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             const got = await relayWait(c);
             if (!live) return;
             if (got === "gone") break;
-            if (got) onEvent.current({ kind: "payload", payload: got });
+            if (got) { setIncoming(got); return; } // the viewer decides; a new code is asked if they cancel
           }
         }
       } catch { if (live) setFailed(true); }
@@ -68,7 +73,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   }, [round]);
   const root = useReturnFocus();
   useOwnBack(root, p.onClose);
-  useEffect(() => { focusFirst(document, failed ? "link-retry" : "link-done"); }, [failed, link === null]);
+  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? "link-retry" : "link-done"); }, [failed, link === null, incoming === null]);
   const url = link?.urls[0];
   // Over the whole window, not inside the settings sheet it was opened from (the sheet is a frame of its own). Only
   // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
@@ -76,7 +81,13 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
     <div class="scrim link-scrim" data-modal ref={root} onClick={p.onClose}>
       <div class="dialog qr link" role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
         <SheetHead title={p.title} />
-        {failed ? (
+        {incoming ? (
+          <div class="link-confirm">
+            <div class="link-confirm-t">{t("phoneConfirmTitle")}</div>
+            <div class="link-confirm-url">{incoming.type === "xtream" ? `${incoming.server} · ${incoming.user}` : incoming.server}</div>
+            {incoming.name ? <div class="link-confirm-name">{incoming.name}</div> : null}
+          </div>
+        ) : failed ? (
           <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("sa_settings_tg_remote_failed")}</div>
         ) : url ? (
           <div class="link-body">
@@ -92,8 +103,17 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
         )}
         {p.children}
         <div class="dialog-actions" style={{ justifyContent: "center" }}>
-          {failed ? <button class="btn" data-focus="link-retry" onClick={() => setRound((n) => n + 1)}>{t("playerRetry")}</button> : null}
-          <button class="btn" data-focus="link-done" onClick={p.onClose}>{t("done")}</button>
+          {incoming ? (
+            <>
+              <button class="btn primary" data-focus="link-accept" onClick={() => { const x = incoming; setIncoming(null); onEvent.current({ kind: "payload", payload: x }); }}>{t("phoneConfirmAdd")}</button>
+              <button class="btn" data-focus="link-reject" onClick={() => { setIncoming(null); setRound((n) => n + 1); }}>{t("sa_common_cancel")}</button>
+            </>
+          ) : (
+            <>
+              {failed ? <button class="btn" data-focus="link-retry" onClick={() => setRound((n) => n + 1)}>{t("playerRetry")}</button> : null}
+              <button class="btn" data-focus="link-done" onClick={p.onClose}>{t("done")}</button>
+            </>
+          )}
         </div>
       </div>
     </div>,

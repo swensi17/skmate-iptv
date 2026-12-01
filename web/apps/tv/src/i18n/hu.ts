@@ -60,6 +60,8 @@ export const hu: Record<keyof typeof en, string> = {
   pinIs: "PIN: {pin}",
   phoneCodeIs: "Kód: {code}",
   phoneRelayHint: "Irányítsa a telefon kameráját a QR-kódra, vagy nyissa meg a címet és írja be a kódot. Bármilyen internet jó a telefonon, közös Wi-Fi nem kell.",
+  phoneConfirmTitle: "Hozzáadja ezt a listát a telefonról?",
+  phoneConfirmAdd: "Hozzáadás",
   syncTitle: "Helyi szinkronizálás",
   syncHostHint: "A másik eszközén is kapcsolja be a Szinkronizálási módot, koppintson a Csatlakozás gombra, és válassza ki ezt.",
   syncConnect: "Csatlakozás",

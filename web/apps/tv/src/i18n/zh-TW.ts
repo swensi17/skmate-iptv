@@ -60,6 +60,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   pinIs: "PIN 碼：{pin}",
   phoneCodeIs: "代碼：{code}",
   phoneRelayHint: "用手機相機掃描 QR 碼，或打開網址並輸入代碼。手機任何網路都可以，不需要同一個 Wi-Fi。",
+  phoneConfirmTitle: "要加入手機傳來的這個播放清單嗎？",
+  phoneConfirmAdd: "加入",
   syncTitle: "本機同步",
   syncHostHint: "在另一部裝置上同樣開啟同步模式，然後點選「連線」並選擇本機。",
   syncConnect: "連線",

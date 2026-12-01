@@ -60,6 +60,8 @@ export const fr: Record<keyof typeof en, string> = {
   pinIs: "Code PIN : {pin}",
   phoneCodeIs: "Code : {code}",
   phoneRelayHint: "Visez le QR avec l’appareil photo du téléphone ou ouvrez l’adresse et saisissez le code. N’importe quel internet sur le téléphone suffit, pas besoin du même Wi-Fi.",
+  phoneConfirmTitle: "Ajouter cette playlist depuis le téléphone ?",
+  phoneConfirmAdd: "Ajouter",
   syncTitle: "Synchronisation locale",
   syncHostHint: "Sur votre autre appareil, activez aussi le mode synchronisation, appuyez sur Se connecter et choisissez celui-ci.",
   syncConnect: "Se connecter",

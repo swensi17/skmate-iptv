@@ -60,6 +60,8 @@ export const ar: Record<keyof typeof en, string> = {
   pinIs: "رمز PIN: {pin}",
   phoneCodeIs: "الرمز: {code}",
   phoneRelayHint: "وجّه كاميرا الهاتف إلى رمز QR أو افتح العنوان وأدخل الرمز. يكفي أي اتصال إنترنت على الهاتف، ولا حاجة إلى شبكة Wi-Fi مشتركة.",
+  phoneConfirmTitle: "هل تريد إضافة قائمة التشغيل هذه من الهاتف؟",
+  phoneConfirmAdd: "إضافة",
   syncTitle: "المزامنة المحلية",
   syncHostHint: "على جهازك الآخر، فعّل وضع المزامنة أيضًا، ثم اضغط على اتصال واختر هذا الجهاز.",
   syncConnect: "اتصال",
