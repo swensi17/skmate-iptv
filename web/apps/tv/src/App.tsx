@@ -35,6 +35,7 @@ import { LiveView, primeLive, rememberLivePlace, type LiveEntry } from "./views/
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
 import { detectPlatform, exitApp } from "./platform";
+import { watchWake } from "./state/wake";
 import { PlayerView } from "./views/PlayerView";
 import { SearchView } from "./views/SearchView";
 import { SettingsSheet, type Page } from "./views/SettingsSheet";
@@ -63,6 +64,8 @@ const NAV: Array<[Section, StageIconName, Key]> = [
 ];
 /** A second Back on the channels screen within this leaves the app (OwnTVShell.kt ExitBackWindowMs). */
 const EXIT_BACK_MS = 2000;
+/** A sleep this long means the TV was switched off: on power-on the app starts over (see the wake effect). */
+const TV_OFF_MS = 10 * 60_000;
 
 // Leaving the app on the second Back is platform/index.ts exitApp: Tizen exits, webOS calls platformBack (a store rule).
 
@@ -481,6 +484,12 @@ export function App() {
       document.removeEventListener("visibilitychange", onVisible);
     };
   }, []);
+  // A TV switched off with the remote keeps the app frozen, and on power-on it ran on: the old moment of the channel,
+  // the old guide, and an update downloaded meanwhile never started, since the shell installs one only at a start.
+  // After a real sleep (the set was off) the app starts over as from cold: the shell runs the newest build, the
+  // startup channel plays live. Short sleeps only tune the live channel again (usePlayback). Only on a TV: a browser
+  // tab left in the background keeps its page.
+  useEffect(() => (detectPlatform() === "browser" ? undefined : watchWake(() => { try { window.location.reload(); } catch { /* stays */ } }, TV_OFF_MS)), []);
   // Reminders, as on Android: the guide's "Remind me" sets one; when its moment comes the app asks to switch,
   // switches, or only says so (Settings, Guide). Watch or Close both end it.
   const reminded = (c: Channel, p: Programme) => rem.has(channelKey(c), p.start);
