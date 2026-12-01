@@ -164,7 +164,7 @@ export const es: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "No se pudieron cargar los episodios del proveedor ({error}).",
   vodNoMovies: "No hay películas aquí.",
   vodNoSeries: "No hay series aquí.",
-  vodNoLibraryHint: "Las películas y series vienen de la lista: añade la cuenta Xtream de tu proveedor en Ajustes › Listas",
+  vodNoLibraryHint: "Las películas y series vienen de la lista: añade la cuenta Xtream de tu proveedor en {path}",
   vodNoMoviesFound: "No se han encontrado películas para “{q}”",
   vodNoSeriesFound: "No se han encontrado series para “{q}”",
   vodRating: "★ {r}",

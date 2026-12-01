@@ -164,7 +164,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "無法從供應商載入集數（{error}）。",
   vodNoMovies: "這裡沒有電影。",
   vodNoSeries: "這裡沒有影集。",
-  vodNoLibraryHint: "電影和影集來自播放清單：在 設定 › 播放清單 中加入服務商的 Xtream 帳號",
+  vodNoLibraryHint: "電影和影集來自播放清單：在 {path} 中加入服務商的 Xtream 帳號",
   vodNoMoviesFound: "找不到與「{q}」相關的電影",
   vodNoSeriesFound: "找不到與「{q}」相關的影集",
   vodRating: "★ {r}",

@@ -162,7 +162,7 @@ export const ru = {
   vodEpisodesFailed: "Не удалось загрузить серии от поставщика ({error}).",
   vodNoMovies: "Здесь нет фильмов.",
   vodNoSeries: "Здесь нет сериалов.",
-  vodNoLibraryHint: "Фильмы и сериалы приходят из плейлиста: подключите аккаунт провайдера Xtream в Настройки › Плейлисты",
+  vodNoLibraryHint: "Фильмы и сериалы приходят из плейлиста: подключите аккаунт провайдера Xtream в {path}",
   vodNoMoviesFound: "По запросу «{q}» фильмы не найдены",
   vodNoSeriesFound: "По запросу «{q}» сериалы не найдены",
   vodRating: "★ {r}",

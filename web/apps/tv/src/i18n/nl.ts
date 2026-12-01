@@ -164,7 +164,7 @@ export const nl: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "De afleveringen konden niet van de provider worden geladen ({error}).",
   vodNoMovies: "Hier zijn geen films.",
   vodNoSeries: "Hier zijn geen series.",
-  vodNoLibraryHint: "Films en series komen uit de afspeellijst: voeg het Xtream-account van je provider toe in Instellingen › Afspeellijsten",
+  vodNoLibraryHint: "Films en series komen uit de afspeellijst: voeg het Xtream-account van je provider toe in {path}",
   vodNoMoviesFound: "Geen films gevonden voor “{q}”",
   vodNoSeriesFound: "Geen series gevonden voor “{q}”",
   vodRating: "★ {r}",

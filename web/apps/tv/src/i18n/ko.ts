@@ -164,7 +164,7 @@ export const ko: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "공급자에서 에피소드를 불러오지 못했습니다({error}).",
   vodNoMovies: "여기에 영화가 없습니다.",
   vodNoSeries: "여기에 시리즈가 없습니다.",
-  vodNoLibraryHint: "영화와 시리즈는 재생목록에서 옵니다. 설정 › 재생목록에서 제공업체의 Xtream 계정을 추가하세요",
+  vodNoLibraryHint: "영화와 시리즈는 재생목록에서 옵니다. {path}에서 제공업체의 Xtream 계정을 추가하세요",
   vodNoMoviesFound: "“{q}”에 대한 영화를 찾지 못했습니다",
   vodNoSeriesFound: "“{q}”에 대한 시리즈를 찾지 못했습니다",
   vodRating: "★ {r}",

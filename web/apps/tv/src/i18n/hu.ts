@@ -164,7 +164,7 @@ export const hu: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "Nem sikerült betölteni az epizódokat a szolgáltatótól ({error}).",
   vodNoMovies: "Itt nincsenek filmek.",
   vodNoSeries: "Itt nincsenek sorozatok.",
-  vodNoLibraryHint: "A filmek és sorozatok a lejátszási listából jönnek: adja hozzá szolgáltatója Xtream-fiókját a Beállítások › Listák menüben",
+  vodNoLibraryHint: "A filmek és sorozatok a lejátszási listából jönnek: adja hozzá szolgáltatója Xtream-fiókját itt: {path}",
   vodNoMoviesFound: "Nincs találat erre: „{q}”",
   vodNoSeriesFound: "Nincs sorozat erre: „{q}”",
   vodRating: "★ {r}",

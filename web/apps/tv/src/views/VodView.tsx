@@ -129,7 +129,7 @@ export function VodView(p: {
           ) : rows.length === 0 ? (
             <div class="empty-idle state vod-state">
               <div class="empty-title">{error ? t("playlistErrNetwork") : empty}</div>
-              {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint")}</div> : null}
+              {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint", { path: `${t("sa_common_nav_settings")} › ${t("sa_settings_short_sources")}` })}</div> : null}
             </div>
           ) : (
             <VirtualList

@@ -164,7 +164,7 @@ export const eu: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "Ezin izan dira atalak hornitzailetik kargatu ({error}).",
   vodNoMovies: "Ez dago filmik hemen.",
   vodNoSeries: "Ez dago telesailik hemen.",
-  vodNoLibraryHint: "Filmak eta telesailak zerrendatik datoz: gehitu hornitzailearen Xtream kontua Ezarpenak › Zerrendak atalean",
+  vodNoLibraryHint: "Filmak eta telesailak zerrendatik datoz: gehitu hornitzailearen Xtream kontua {path} atalean",
   vodNoMoviesFound: "Ez da filmik aurkitu “{q}” bilaketarako",
   vodNoSeriesFound: "Ez da telesailik aurkitu “{q}” bilaketarako",
   vodRating: "★ {r}",
