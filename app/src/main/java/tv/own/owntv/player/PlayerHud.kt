@@ -762,6 +762,7 @@ fun PlayerHud(
                             put(LiveKeyAction.FORWARD) { scrub(-LIVE_SCRUB_STEP_SEC) }
                         }
                         put(LiveKeyAction.PLAY_PAUSE) { player.togglePlayPause() }
+                        put(LiveKeyAction.RESTART) { player.retry() }
                         put(LiveKeyAction.NOTHING) {}
                     }
                     val handled = !run || runLiveKey(liveKeys[liveKey], e.nativeKeyEvent.repeatCount == 0, jobs)

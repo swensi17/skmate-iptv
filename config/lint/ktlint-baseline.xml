@@ -751,11 +751,11 @@
         <error line="414" column="65" source="standard:wrapping" />
         <error line="416" column="6" source="standard:wrapping" />
         <error line="462" column="9" source="standard:keyword-spacing" />
-        <error line="1095" column="17" source="standard:wrapping" />
-        <error line="1101" column="17" source="standard:wrapping" />
+        <error line="1096" column="17" source="standard:wrapping" />
         <error line="1102" column="17" source="standard:wrapping" />
-        <error line="1108" column="17" source="standard:wrapping" />
-        <error line="1430" column="19" source="standard:property-naming" />
+        <error line="1103" column="17" source="standard:wrapping" />
+        <error line="1109" column="17" source="standard:wrapping" />
+        <error line="1431" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudChrome.kt">
         <error line="3" column="1" source="standard:import-ordering" />

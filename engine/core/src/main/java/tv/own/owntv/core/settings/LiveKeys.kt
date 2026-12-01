@@ -22,6 +22,9 @@ enum class LiveKeyAction {
 
     /** The programme on air, its whole description. */
     DESCRIPTION,
+
+    /** The channel's stream opened anew, without waiting for the player to notice it stalled. */
+    RESTART,
     NOTHING,
 }
 

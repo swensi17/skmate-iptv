@@ -51,6 +51,7 @@ internal fun liveKeyActionLabel(action: LiveKeyAction): String = stringResource(
         LiveKeyAction.FORWARD -> R.string.settings_live_key_action_forward
         LiveKeyAction.PLAY_PAUSE -> R.string.settings_live_key_action_pause
         LiveKeyAction.DESCRIPTION -> R.string.settings_live_key_action_description
+        LiveKeyAction.RESTART -> R.string.settings_live_key_action_restart
         LiveKeyAction.NOTHING -> R.string.settings_live_key_action_nothing
     },
 )
@@ -66,5 +67,6 @@ internal fun liveKeyActionIcon(action: LiveKeyAction): OwnTVIcon = when (action)
     LiveKeyAction.FORWARD -> OwnTVIcon.SEEK_FORWARD
     LiveKeyAction.PLAY_PAUSE -> OwnTVIcon.PAUSE
     LiveKeyAction.DESCRIPTION -> OwnTVIcon.INFO
+    LiveKeyAction.RESTART -> OwnTVIcon.REFRESH
     LiveKeyAction.NOTHING -> OwnTVIcon.CLOSE
 }
