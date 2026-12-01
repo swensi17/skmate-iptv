@@ -1,13 +1,14 @@
 import { Fragment } from "preact";
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, isBack, isCompact, Popup, Presence, useOwnBack, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, isBack, Popup, useOwnBack, type IconName, typingOwnsBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { detectPlatform } from "../platform";
 import { desktop } from "../state/desktop";
 import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import { SIcon, OverSheet } from "./SettingsKit";
-import { TextEntry } from "./TextEntry";
+import { InlineField } from "./InlineField";
+import { readCopiedLink } from "../platform/clipboard";
 
 /*
  * Add a source in two steps. First the kind, a menu of big rows (M3U playlist, Xtream, Stalker where it works). Then
@@ -67,18 +68,6 @@ export function FormRow(p: { id: string; icon: string; title: string; line?: str
   );
 }
 
-function Field(p: { id: string; label: string; value: string; example: string; secret?: boolean; open: boolean; shown: boolean; onOpen: () => void; onKey: (e: KeyboardEvent) => void }) {
-  const text = p.secret && !p.shown ? "•".repeat(Math.min(p.value.length, 24)) : p.value;
-  return (
-    <button class={`st-focusable sw-row sw-field src-row${p.open ? " st-lit" : ""}`} data-focus={p.id} onClick={p.onOpen} onKeyDown={p.onKey as never}>
-      <span class="sw-field-icon"><SIcon name="PENCIL" size={32} /></span>
-      <span class="sw-row-body">
-        <span class="sw-row-title">{p.label}</span>
-        <span class={p.value ? "sw-field-value" : "sw-field-ph"}>{p.value ? text : p.example}</span>
-      </span>
-    </button>
-  );
-}
 
 /** What is wrong with the row above, on its text's line: an alert mark and the reason (AddSourceScreen.kt fieldError). */
 function FieldError({ text }: { text: string }) {
@@ -106,20 +95,18 @@ export function AddSourceForm(p: {
   /** The first step: which kind of source. */
   const [choosing, setChoosing] = useState(true);
   const [name, setName] = useState("");
-  const [naming, setNaming] = useState(false);
   const [v, setV] = useState<Record<FieldId, string>>({ url: "", server: "", user: "", pass: "", portal: "", mac: "" });
-  const [editing, setEditing] = useState<FieldId | null>(null);
   const [shown, setShown] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
 
   useEffect(() => { const h = setTimeout(() => focusFirst(document, choosing ? id(`kind-${kind}`) : id(`f-${FIELDS_OF[kind][0]}`)), 30); return () => clearTimeout(h); }, [choosing]);
 
   // Back on the form returns to the kinds (before the window's own Back, which would close it); an open entry keeps its own.
-  const inForm = !choosing && editing === null && !naming;
+  const inForm = !choosing;
   useEffect(() => {
     if (!inForm) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!isBack(e) || (document.activeElement instanceof HTMLInputElement && e.key === "Backspace")) return;
+      if (!isBack(e) || ((document.activeElement instanceof HTMLInputElement && e.key === "Backspace") || typingOwnsBack())) return;
       e.preventDefault(); e.stopImmediatePropagation();
       setChoosing(true); setSent(null);
     };
@@ -154,14 +141,17 @@ export function AddSourceForm(p: {
     const split = field === "server" ? splitXtream(value) : null;
     setV((x) => (split ? { ...x, server: split.server, user: split.user, pass: split.pass } : { ...x, [field]: value }));
     setSent(null);
-    setEditing(null);
-    setTimeout(() => focusFirst(document, id(`f-${field}`)), 0);
   };
-  const cancel = () => {
-    const f = editing;
-    setEditing(null);
-    setTimeout(() => focusFirst(document, id(`f-${f}`)), 0);
-  };
+  // A link copied on the TV (or sent to it) goes into the address with one press: a remote has no Ctrl+V (Android 2.7.9).
+  const [copied, setCopied] = useState<string | null>(null);
+  const linkField: FieldId = kind === "m3u" ? "url" : kind === "xtream" ? "server" : "portal";
+  useEffect(() => {
+    if (choosing) return;
+    let live = true;
+    void readCopiedLink().then((x) => { if (live) setCopied(x); });
+    return () => { live = false; };
+  }, [choosing, kind]);
+  const pasteShown = copied !== null && copied !== v[linkField].trim();
   const toGo = (e: KeyboardEvent, secret?: boolean) => {
     if (!RIGHT(e)) return;
     if (secret) { e.preventDefault(); e.stopPropagation(); setShown((s) => !s); return; } // a secret's ▶ shows or hides it
@@ -195,12 +185,17 @@ export function AddSourceForm(p: {
     <div class="src-form">
       <FormRow id={id("type")} icon={KIND_ICON[kind]} title={t("sa_settings_source_type")} line={t(KIND_LABEL[kind])} end={chevron}
         onClick={() => { setChoosing(true); setSent(null); }} />
-      <Field id={id("name")} label={t("playlistName")} value={name} example="" open={naming} shown onOpen={() => setNaming(true)} onKey={(e) => toGo(e)} />
+      <InlineField id={id("name")} label={t("playlistName")} value={name} placeholder="" maxLength={60} onKey={(e) => toGo(e)}
+        onCommit={(x) => setName(x.slice(0, 60))} />
       {FIELDS_OF[kind].map((f) => (
         <Fragment key={`${kind}-${f}`}>
-          <Field id={id(`f-${f}`)} label={t(FIELDS[f].title)} value={v[f]} example={FIELDS[f].example ? t(FIELDS[f].example!) : ""} secret={FIELDS[f].secret}
-            open={editing === f} shown={shown} onOpen={() => setEditing(f)} onKey={(e) => toGo(e, FIELDS[f].secret)} />
+          <InlineField id={id(`f-${f}`)} label={t(FIELDS[f].title)} value={v[f]} placeholder={FIELDS[f].example ? t(FIELDS[f].example!) : ""} secret={FIELDS[f].secret}
+            shown={shown} inputMode={FIELDS[f].mode} onKey={(e) => toGo(e, FIELDS[f].secret)} onCommit={(x) => typed(f, x)} />
           {errorOf(f) ? <FieldError text={errorOf(f)!} /> : null}
+          {f === linkField && pasteShown ? (
+            <FormRow id={id("paste")} icon="DOWNLOADS" title={t("pasteLink")} line={copied!} onKey={(e) => toGo(e)}
+              onClick={() => { typed(f, copied!); setTimeout(() => focusFirst(document, id(`f-${f}`)), 0); }} />
+          ) : null}
         </Fragment>
       ))}
       {kind === "m3u" && canPickFile ? (
@@ -218,19 +213,6 @@ export function AddSourceForm(p: {
           <span>{p.busy ? t("playlistLoading") : t("sa_setup_start_import")}</span>
         </button>
       </div>
-      <Presence show={naming}>
-        {(out) => (
-          <TextEntry title={t("playlistName")} hint="" label={t("playlistName")} value={name} closing={out}
-            onDone={(x) => { setName(x.slice(0, 60)); setNaming(false); setTimeout(() => focusFirst(document, id("name")), 0); }}
-            onCancel={() => { setNaming(false); setTimeout(() => focusFirst(document, id("name")), 0); }} />
-        )}
-      </Presence>
-      <Presence show={editing !== null}>
-        {(out) => editing ? (
-          <TextEntry title={t(FIELDS[editing].title)} hint={isCompact() ? "" : t("sa_settings_form_field_help")} label={t(FIELDS[editing].title)} value={v[editing]} closing={out}
-            type={FIELDS[editing].secret ? "password" : "text"} inputMode={FIELDS[editing].mode} onDone={(x) => typed(editing, x)} onCancel={cancel} />
-        ) : null}
-      </Presence>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useLayoutEffect, useRef, useState } from "preact/hooks";
 import { hashPin } from "@skmate/core";
-import { Button, Drawer, focusFirst, Icon, isBack, Option, Popup, Presence, Segmented, Stepper, Toggle, isCompact, useLayout, type IconName } from "@skmate/ui";
+import { Button, Drawer, focusFirst, Icon, isBack, Option, Popup, Presence, Segmented, Stepper, Toggle, useLayout, type IconName, typingOwnsBack } from "@skmate/ui";
 import { applyLanguage, t, type Key } from "../i18n";
 import { LANGUAGES, resolveLanguage } from "../i18n/languages";
 import logo from "../assets/skmate-logo.png";
@@ -18,7 +18,7 @@ import { LinkDialog } from "./LinkDialog";
 import { AddSourceForm } from "./AddSource";
 import { Ticks } from "./Spinner";
 import { SyncDialog } from "./SyncDialog";
-import { TextEntry } from "./TextEntry";
+import { InlineField } from "./InlineField";
 import { WelcomeTv } from "./WelcomeTv";
 import "./wizard.css";
 import { AUTHOR_NAME, AUTHOR_URL } from "../state/authorPlaylist";
@@ -209,14 +209,11 @@ function Row(p: { id: string; icon: GlyphName; title: string; line?: string; end
 
 /**
  * A text field row (StageFieldRow, side = false): 90 high, the pencil, the label 21/700 and the value (or the dim
- * placeholder) 19 under it; "Edit" in blue while focused. OK opens the entry popup (the TV keyboard comes with it, at
- * the top of the screen); a secret row shows dots and ▶ shows or hides them.
+ * placeholder) 19 under it; "Edit" in blue while focused. OK types into the row itself (InlineField), the TV
+ * keyboard under it; a secret row shows dots and ▶ shows or hides them.
  */
 function Field(p: { id: string; label: string; value: string; placeholder: string; secret?: boolean; onDone: (v: string) => void }) {
-  const [open, setOpen] = useState(false);
   const [shown, setShown] = useState(false);
-  const back = () => setTimeout(() => focusFirst(document, p.id), 0);
-  const text = p.secret && !shown ? "•".repeat(p.value.length) : p.value;
   const onKeyDown = (e: KeyboardEvent) => {
     if (!p.secret || !RIGHT(e)) return;
     e.preventDefault();
@@ -224,23 +221,8 @@ function Field(p: { id: string; label: string; value: string; placeholder: strin
     setShown((s) => !s);
   };
   return (
-    <>
-      <button class={`st-focusable sw-row sw-field${open ? " st-lit" : ""}`} data-focus={p.id} onClick={() => setOpen(true)} onKeyDown={onKeyDown as never}>
-        <span class="sw-field-icon"><Icon name="edit" size={32} /></span>
-        <span class="sw-row-body">
-          <span class="sw-row-title">{p.label}</span>
-          <span class={p.value ? "sw-field-value" : "sw-field-ph"}>{p.value ? text : p.placeholder}</span>
-        </span>
-        <span class="sw-field-edit">{t("wizEdit")}</span>
-      </button>
-      <Presence show={open}>
-        {(out) => (
-          <TextEntry title={p.label} hint={isCompact() ? "" : t("wizFieldHelp")} /* the remote's hint is no use to a finger */ label={p.label} value={p.value} closing={out} type={p.secret ? "password" : "text"} inputMode={p.secret ? "numeric" : undefined}
-            onDone={(v) => { setOpen(false); back(); p.onDone(v); }}
-            onCancel={() => { setOpen(false); back(); }} />
-        )}
-      </Presence>
-    </>
+    <InlineField id={p.id} label={p.label} value={p.value} placeholder={p.placeholder} secret={p.secret} shown={shown} editTag
+      inputMode={p.secret ? "numeric" : undefined} onKey={onKeyDown} onCommit={(v) => p.onDone(v)} className="wz-field" />
   );
 }
 
@@ -406,7 +388,7 @@ export function Wizard(p: Props) {
       const top = modals[modals.length - 1];
       const box = root.current;
       if (!box || !top || !(top === box || box.contains(top))) return; // a popup over the wizard (typing) takes Back itself
-      if (document.activeElement instanceof HTMLInputElement && e.key === "Backspace") return;
+      if ((document.activeElement instanceof HTMLInputElement && e.key === "Backspace") || typingOwnsBack()) return;
       e.stopImmediatePropagation();
       e.preventDefault();
       if (top === box) backRef.current?.(); else overlayBack.current();

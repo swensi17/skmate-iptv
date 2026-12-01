@@ -25,14 +25,31 @@ export async function relayCode(): Promise<RelayCode> {
   return r.json;
 }
 
-/** What the phone sent, as the companion's payload; null when nothing came this time; "gone" when the code is over. */
-export async function relayWait(c: RelayCode): Promise<CompanionPayload | null | "gone"> {
+/** What came to the code as the service keeps it ({kind, ...}); null when nothing came this time; "gone" when the code is over. */
+export async function relayWaitRaw(c: RelayCode): Promise<Record<string, string> | null | "gone"> {
   const r = await post<{ payload?: Record<string, string> | null }>("wait", { code: c.code, secret: c.secret });
   if (r.status === 403) return "gone";
   if (r.status !== 200) throw new Error(`pair ${r.status}`);
   const p = r.json?.payload;
   if (!p) return Date.now() / 1000 > c.until ? "gone" : null;
-  return toPayload(p);
+  return p;
+}
+
+/** What the phone sent, as the companion's payload (a playlist; anything else is not for this screen and waits on). */
+export async function relayWait(c: RelayCode): Promise<CompanionPayload | null | "gone"> {
+  const p = await relayWaitRaw(c);
+  if (p === null || p === "gone") return p;
+  return p.kind === "m3u" || p.kind === "xtream" ? toPayload(p) : null;
+}
+
+/**
+ * Sends to another device's code (the sync of two TVs): "ok", "unknown" (no such code, or it was used), "busy" (too
+ * many wrong codes lately, try later) or "bad".
+ */
+export async function relaySend(code: string, payload: Record<string, string>): Promise<"ok" | "unknown" | "busy" | "bad"> {
+  const r = await post<{ ok?: boolean; error?: string }>("send", { code, payload });
+  if (r.status === 200 && r.json?.ok) return "ok";
+  return r.status === 404 ? "unknown" : r.status === 429 ? "busy" : "bad";
 }
 
 /** The service's payload as the companion's (the same handler adds it). */

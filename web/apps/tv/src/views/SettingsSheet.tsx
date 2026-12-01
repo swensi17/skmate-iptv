@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack } from "@skmate/ui";
+import { Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
 import type { Channel } from "@skmate/core";
 import { t, type Key } from "../i18n";
@@ -189,7 +189,7 @@ export function SettingsSheet(p: Props) {
       return last === layer || (!!rows && !!last && rows.contains(last));
     };
     const onKey = (e: KeyboardEvent) => {
-      if (!isBack(e) || (document.activeElement instanceof HTMLInputElement && e.key === "Backspace") || !mineOnTop()) return;
+      if (!isBack(e) || ((document.activeElement instanceof HTMLInputElement && e.key === "Backspace") || typingOwnsBack()) || !mineOnTop()) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       step.current();

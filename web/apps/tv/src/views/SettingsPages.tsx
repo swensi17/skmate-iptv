@@ -7,6 +7,7 @@ import type { Settings } from "../state/settings";
 import { FONTS, fontName } from "./SettingsRows";
 import { BigStepper, ChoiceList, InfoCard, SHeading, SIcon, SNote, SRow, tf, useSheet, useSheetBack, EditorLayer, type RowProps } from "./SettingsKit";
 import { TextEntry } from "./TextEntry";
+import { TvSyncRows } from "./TvSync";
 
 /*
  * The sub-pages a group's row opens in the same sheet (Back returns to the row): Стекло и фон, Шрифты, Дата/время/погода,
@@ -339,15 +340,14 @@ export function DnsPage({ s, set }: P) {
  * find another TV by itself, so both cards say so instead of pretending; the Windows app keeps its own sync window.
  */
 export function SyncPage({ onDesktop }: { onDesktop: (() => void) | null }) {
-  const [note, setNote] = useState(false);
-  const open = () => (onDesktop ? onDesktop() : setNote(true));
+  // A TV: the two TVs meet through the SkMate service with a code (TvSync). The Windows app syncs over the Wi-Fi.
+  if (!onDesktop) return <TvSyncRows />;
   // Rows like every other page (no cards in the sheet): the name, its whole description under it, the state on the right.
   return (
     <>
       <SRow id="sync-mode" icon="PHONE" title={t("sa_local_sync_mode")} line={t("sa_more_sync_mode_description")}
-        end={<span class="set-err-end">{t("sa_common_off")}</span>} onOk={open} />
-      <SRow id="sync-connect" icon="SEARCH" title={t("sa_local_sync_connect")} line={t("sa_local_sync_connect_description")} onOk={open} />
-      {note ? <div class="set-status">{t("sa_web_sync_tv")}</div> : null}
+        end={<span class="set-err-end">{t("sa_common_off")}</span>} onOk={onDesktop} />
+      <SRow id="sync-connect" icon="SEARCH" title={t("sa_local_sync_connect")} line={t("sa_local_sync_connect_description")} onOk={onDesktop} />
     </>
   );
 }

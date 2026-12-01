@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MutableRef } from "preact/hooks";
-import { isBack } from "./dpad";
+import { isBack, typingOwnsBack } from "./dpad";
 
 /**
  * Back (and a right click) close this dialog only, one step: a dialog opened from inside a sheet must not let the
@@ -19,7 +19,7 @@ export function useOwnBack(root: MutableRef<HTMLElement | null>, onBack: () => v
     };
     const onKey = (e: KeyboardEvent) => {
       if (!isBack(e) || !top()) return;
-      if (document.activeElement instanceof HTMLInputElement && e.key === "Backspace") return;
+      if ((document.activeElement instanceof HTMLInputElement && e.key === "Backspace") || typingOwnsBack()) return;
       e.preventDefault();
       e.stopImmediatePropagation();
       handler.current();

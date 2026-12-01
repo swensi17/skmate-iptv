@@ -6,6 +6,7 @@ import { desktop } from "../state/desktop";
 import { Confirm } from "./Confirm";
 import { LinkDialog } from "./LinkDialog";
 import { keepVisible } from "./keepVisible";
+import { TvSyncConnect } from "./TvSync";
 
 const ERRORS = { unreachable: "syncUnreachable", unauthorized: "syncUnauthorized", bad: "syncBad" } as const;
 
@@ -15,6 +16,9 @@ const ERRORS = { unreachable: "syncUnreachable", unauthorized: "syncUnauthorized
  * applied only after "Apply", and then the app starts again with it, as a restored backup does.
  */
 export function SyncDialog({ onClose }: { onClose: () => void }) {
+  // A TV has no port of its own: it connects to the other TV's code through the SkMate service (the same in every run,
+  // so the hooks below keep their order).
+  if (!desktop()) return <TvSyncConnect onClose={onClose} />;
   const [address, setAddress] = useState("");
   const [pin, setPin] = useState("");
   const [note, setNote] = useState<{ text: string; error: boolean } | null>(null);

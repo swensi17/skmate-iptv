@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { createContext } from "preact";
-import { createPortal } from "@skmate/ui";
+import { createPortal, typingOwnsBack } from "@skmate/ui";
 import { useContext, useEffect, useRef } from "preact/hooks";
 import { focusFirst, isBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
@@ -333,7 +333,7 @@ export function useBackKey(active: boolean, onBack: () => void): void {
   useEffect(() => {
     if (!active) return;
     const onKey = (e: KeyboardEvent) => {
-      if (!isBack(e) || (document.activeElement instanceof HTMLInputElement && e.key === "Backspace")) return;
+      if (!isBack(e) || ((document.activeElement instanceof HTMLInputElement && e.key === "Backspace") || typingOwnsBack())) return;
       e.preventDefault(); e.stopImmediatePropagation(); fn.current();
     };
     document.addEventListener("keydown", onKey, true);

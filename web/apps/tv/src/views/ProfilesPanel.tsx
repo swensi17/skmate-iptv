@@ -80,7 +80,7 @@ export function ProfilesPanel(p: Props) {
       ) : null}
       <Presence show={adding}>
         {(out) => (
-          <TextEntry title={t("sa_profiles_new")} hint="" label={t("sa_profiles_name")} value="" closing={out}
+          <TextEntry icon="person" title={t("sa_profiles_new")} hint="" label={t("sa_profiles_name")} value="" closing={out}
             onCancel={() => { setAdding(false); setTimeout(() => sheet.focus("pf-add"), 0); }}
             onDone={(name) => { setAdding(false); if (name.trim()) p.onAdd(name.trim()); else setTimeout(() => sheet.focus("pf-add"), 0); }} />
         )}
@@ -135,7 +135,7 @@ function ProfileEditor(p: { book: ProfileBook; onRename: (n: string) => void; on
         </Popup>
         <Presence show={typing}>
           {(out) => (
-            <TextEntry title={t("sa_profiles_name")} hint="" value={name} closing={out}
+            <TextEntry icon="person" title={t("sa_profiles_name")} hint="" value={name} closing={out}
               onCancel={() => { setTyping(false); setTimeout(() => focusFirst(document, "pe-name"), 0); }}
               onDone={(v) => { setName(v); setTyping(false); setTimeout(() => focusFirst(document, "pe-name"), 0); }} />
           )}

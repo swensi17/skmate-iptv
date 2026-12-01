@@ -20,3 +20,10 @@
 :root[data-layout="compact"][data-input="touch"] .st-button.entry-cancel:focus { transform: none; box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55); }
 :root[data-layout="compact"][data-input="touch"][data-theme="light"] .st-button.entry-done:focus { background: #121212; color: #ffffff; box-shadow: none; transform: none; }
 :root[data-layout="compact"][data-input="touch"][data-theme="light"] .st-button.entry-cancel:focus { background: transparent; color: #121212; box-shadow: inset 0 0 0 2px #121212; transform: none; }
+
+/* The typing page on a TV (TextEntry as SourceWindow): the field and the buttons sit in the upper part of the right
+   side, so the TV keyboard rising from the bottom never covers them. */
+.st-popup.src-window.entry-page .src-main { justify-content: flex-start; padding-top: 200px; }
+.entry-page .entry-box { width: 100%; }
+.entry-page-actions { display: flex; justify-content: flex-end; margin-top: 28px; }
+.entry-page-actions > * + * { margin-left: 14px; }

@@ -702,3 +702,13 @@ html.old-tv.video-on::before { display: none; }
 /* The player panel's backdrop is one wide solid shadow round the picture's hole (player.css .tp-hole): no blur, cheap,
    and without it the panel would stand on the black video plane. */
 html.old-tv .tp-hole { box-shadow: 0 0 0 3000px rgba(35, 38, 41, .95) !important; }
+
+/* CodeCard (Android HostingCard): the QR on a white plate rounded 18 with 14 of padding, the code 48/700 in the accent
+   with wide spacing right under it, the address and one quiet line; all centred. */
+.code-card { display: flex; flex-direction: column; align-items: center; text-align: center; margin: 8px 0 28px; }
+.code-qr { flex: none; padding: 14px; border-radius: 18px; background: #ffffff; line-height: 0; }
+.code-digits { margin-top: 18px; padding-left: 10px; font-size: 52px; font-weight: 700; line-height: 1.1; letter-spacing: 10px;
+  color: var(--st-blue); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.code-addr { margin-top: 10px; font-size: 20px; font-weight: 600; color: var(--st-text); }
+.code-hint { max-width: 560px; margin-top: 10px; font-size: 17px; line-height: 1.45; color: var(--st-muted); }
+.dialog.qr.link.code { width: 720px; }

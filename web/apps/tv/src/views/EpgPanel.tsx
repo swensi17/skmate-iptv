@@ -170,7 +170,7 @@ export function EpgPanel(p: Props) {
       ) : null}
       <Presence show={typing !== null}>
         {(out) => (
-          <TextEntry title={t("sa_content_epg_add")} hint={t("epgLinkHint")} value={typing?.url ?? ""} closing={out}
+          <TextEntry icon="epg" title={t("sa_content_epg_add")} hint={t("epgLinkHint")} value={typing?.url ?? ""} closing={out}
             onCancel={() => { const back = typing?.id ? `epg-${typing.id}` : "epg-add"; setTyping(null); setTimeout(() => sheet.focus(back), 0); }}
             onDone={(v) => { const id = typing?.id ?? null; setTyping(null); if (v.trim()) save(id, v); else setTimeout(() => sheet.focus("epg-add"), 0); }} />
         )}

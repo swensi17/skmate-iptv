@@ -30,6 +30,8 @@ export function SearchField(p: {
   /** Under the field while typing ("Найдено: 12"): no longer drawn, the results themselves show it. */
   note?: (value: string) => string;
   onKeyDown?: (e: KeyboardEvent) => void;
+  /** Where the results are: after OK on a text that found something, the cursor goes to the first of them. */
+  results?: string;
   className?: string;
   style?: Record<string, string>;
 }) {
@@ -56,7 +58,11 @@ export function SearchField(p: {
     p.onDone?.(v);
     setEditing(false);
     if (how === "away") return; // the focus went elsewhere by itself (a pointer): it stays there
-    setTimeout(() => (how === "ok" ? focusFirst(document, p.id) : moveFrom(p.id, how)), 0);
+    setTimeout(() => {
+      if (how !== "ok") { moveFrom(p.id, how); return; }
+      const first = v.trim() !== "" && p.results ? document.querySelector<HTMLElement>(`${p.results} [data-focus]`) : null;
+      if (first) first.focus(); else focusFirst(document, p.id);
+    }, 0);
   };
   const cls = `st-focusable st-search ss-field${editing ? " st-lit" : ""}${p.className ? ` ${p.className}` : ""}`;
   if (editing) {
@@ -65,7 +71,7 @@ export function SearchField(p: {
         <Icon name="search" size={20} />
         <input
           ref={input} class="st-search-input ss-input" type="text" inputMode="search" enterKeyHint="search" autoComplete="off" autoCorrect="off"
-          spellcheck={false} data-focus={p.id} aria-label={p.placeholder} placeholder={p.placeholder} value={draft}
+          spellcheck={false} data-focus={p.id} data-own-back aria-label={p.placeholder} placeholder={p.placeholder} value={draft}
           onInput={(e) => { const v = (e.target as HTMLInputElement).value; setDraft(v); send(v, TYPE_PAUSE_MS); }}
           onBlur={() => finish("away")}
           onKeyDown={(e) => {

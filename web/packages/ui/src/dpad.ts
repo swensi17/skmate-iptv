@@ -36,6 +36,15 @@ export function makeRepeatGate(frame: (cb: () => void) => void): (e: { repeat: b
   };
 }
 
+/**
+ * A field typed in place has the focus and takes Back itself (it ends the typing, keeping the text): the windows and
+ * screens around it leave that key alone. Such a field says so with `data-own-back`.
+ */
+export function typingOwnsBack(): boolean {
+  const a = typeof document !== "undefined" ? document.activeElement : null;
+  return !!a && a.tagName === "INPUT" && a.hasAttribute("data-own-back");
+}
+
 export function isBack(e: KeyboardEvent): boolean {
   return e.keyCode === KEY.BACK_WEBOS || e.keyCode === KEY.BACK_TIZEN || e.key === "Escape" || e.key === "BrowserBack";
 }

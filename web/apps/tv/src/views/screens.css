@@ -311,3 +311,21 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 :root[data-layout="compact"] .sr-none-t { font-size: var(--fs-title); line-height: 24px; max-height: none; }
 :root[data-layout="compact"] .sr-loading .empty-title { max-width: none; font-size: var(--fs-title); line-height: 24px; }
 :root[data-layout="compact"] .sr-none-b { font-size: var(--fs-body); line-height: 22px; }
+
+/* One search field everywhere (SearchField / SearchEntry: channels, categories, films, series, sport, Search): the
+   same slab, 56 high, a 22 magnifier and 20 px text; OK types into it in place. Lit (focused or typing) = the light
+   plate with dark text. Only the width and, in a crowded toolbar, the height change by place. */
+.ss-field { height: 56px; padding: 0 20px; }
+.ss-field > svg { width: 22px; height: 22px; margin-right: 14px; }
+.ss-field > span, .ss-field .ss-input { font-size: 20px; }
+.ss-field .ss-input { font-weight: 500; }
+.search-entry .ss-field { flex: 1 1 0%; }
+.live-top .search-entry, .screen-top .search-entry { width: 440px; }
+.screen.vod .vod-main .search-entry { width: 560px; }
+.screen.vod .vod-main .search-entry .ss-field, .screen.vod .vod-main .search-reset { height: 56px; }
+.search-entry .search-reset { display: inline-flex; align-items: center; height: 56px; padding: 0 18px; }
+.search-entry .search-reset > svg { margin-right: 8px; }
+.home-tools { height: 52px; }
+.home-tools .ss-field, .home .search-entry .search-reset { height: 52px; }
+.home-cats-search .ss-field { height: 56px; }
+:root[data-layout="compact"] .ss-field { height: 48px; padding: 0 14px; }

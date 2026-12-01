@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
 import { PHONE_PAGE, relayCode, relayWait } from "../state/phoneRelay";
 import { SheetHead } from "./SheetHead";
+import { CodeCard } from "./CodeCard";
 
 /** The page a phone opens, in the app's language (desktop/companion.cjs fills it with these). */
 function pageStrings(): Record<string, string> {
@@ -79,7 +80,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
   return createPortal(
     <div class="scrim link-scrim" data-modal ref={root} onClick={p.onClose}>
-      <div class="dialog qr link" role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
+      <div class={`dialog qr link${desktop() ? "" : " code"}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
         <SheetHead title={p.title} />
         {incoming ? (
           <div class="link-confirm">
@@ -89,6 +90,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
           </div>
         ) : failed ? (
           <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("sa_settings_tg_remote_failed")}</div>
+        ) : url && !desktop() ? (
+          <CodeCard qr={url} code={link.pin} address={PHONE_PAGE.replace(/^https?:\/\//, "").replace(/\/$/, "")} hint={t("phoneRelayHint")} />
         ) : url ? (
           <div class="link-body">
             <div class="qr-code"><Qr text={url} size={300} /></div>

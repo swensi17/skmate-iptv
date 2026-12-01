@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import "./pin.css";
-import { Button, Icon, isBack, Popup } from "@skmate/ui";
+import { Button, Icon, isBack, isCompact, Popup, type IconName } from "@skmate/ui";
 import { OverSheet } from "./SettingsKit";
 import { keepVisible } from "./keepVisible";
 import { t } from "../i18n";
@@ -37,6 +37,8 @@ export function TextEntry(p: {
   /** Every change while typing (a search counts what it would find); [note] is shown under the field. */
   onInput?: (value: string) => void;
   note?: string;
+  /** The page's large mark (a TV); the pencil when not given. */
+  icon?: IconName;
 }) {
   const [value, setValue] = useState(p.value);
   const [typing, setTyping] = useState(true);
@@ -78,35 +80,62 @@ export function TextEntry(p: {
 
   // A search box leaves at once when it is done (no fade): what is searched shows its own spinner behind it.
   if (p.plain && p.closing) return null;
+  const field = (
+    /* Android TV style: a rounded field of its own, outlined in blue while it is being typed into (no white plate). */
+    <label class={`st-field entry-row entry-box${typing ? " on" : ""}`}>
+      <span class="st-setting-icon"><Icon name="edit" size={32} /></span>
+      <span class="st-setting-body">
+        {p.label ? <span class="st-setting-title">{p.label}</span> : null}
+        <input
+          ref={input} class={`st-field-input${p.label ? "" : " solo"}`} data-focus="entry-field" value={value} placeholder={t("entTypeHere")}
+          type={p.type ?? "text"} inputMode={p.inputMode} enterKeyHint="done" autocomplete={p.type === "password" ? "new-password" : "off"} autocorrect="off" spellcheck={false} autocapitalize="off"
+          onFocus={(e) => { setTyping(true); keepVisible(e); }} onBlur={() => setTyping(false)}
+          onInput={(e) => { const v = (e.currentTarget as HTMLInputElement).value; setValue(v); p.onInput?.(v); }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); done(); return; }
+            if (p.leave && (e.key === "ArrowUp" || e.keyCode === 38 || e.key === "ArrowDown" || e.keyCode === 40)) {
+              e.preventDefault(); e.stopPropagation();
+              done(e.key === "ArrowUp" || e.keyCode === 38 ? "up" : "down");
+            }
+          }}
+        />
+      </span>
+    </label>
+  );
+  const buttons = (
+    <>
+      <Button small className="entry-cancel" id="entry-cancel" text={t("confirmCancel")} onClick={p.onCancel} />
+      <Button small className="entry-done" id="entry-done" text={t("done")} onClick={done} />
+    </>
+  );
+  // On a TV a page of its own, as the playlist form (SourceWindow): the large mark, the title and what to type on the
+  // left; the field and Cancel / Done on the right, high enough that the TV keyboard under it never covers them. On a
+  // phone, and for a search box, the window it was.
+  if (!p.plain && !isCompact()) {
+    return (
+      <OverSheet app>
+        <Popup className="src-window entry-page" label={p.title} onClose={p.onCancel} closing={p.closing}>
+          <div class="src-side">
+            <Icon name={p.icon ?? "edit"} size={120} />
+            <div class="src-side-title first">{p.title}</div>
+            {p.hint ? <div class="src-side-text">{p.hint}</div> : null}
+          </div>
+          <div class="src-main">
+            <div class="src-body">
+              {field}
+              {p.note !== undefined ? <div class="entry-note" role="status">{p.note}</div> : null}
+              <div class="entry-page-actions">{buttons}</div>
+            </div>
+          </div>
+        </Popup>
+      </OverSheet>
+    );
+  }
   return (
     <OverSheet app>
       <Popup top={keyboard || !!p.plain} width={820} title={p.title} body={p.hint || undefined} onClose={p.onCancel} closing={p.closing}
-        buttons={p.plain ? undefined : (
-          <>
-            <Button small className="entry-cancel" id="entry-cancel" text={t("confirmCancel")} onClick={p.onCancel} />
-            <Button small className="entry-done" id="entry-done" text={t("done")} onClick={done} />
-          </>
-        )}>
-        {/* Android TV style: a rounded field of its own, outlined in blue while it is being typed into (no white plate). */}
-        <label class={`st-field entry-row entry-box${typing ? " on" : ""}`}>
-          <span class="st-setting-icon"><Icon name="edit" size={32} /></span>
-          <span class="st-setting-body">
-            {p.label ? <span class="st-setting-title">{p.label}</span> : null}
-            <input
-              ref={input} class={`st-field-input${p.label ? "" : " solo"}`} data-focus="entry-field" value={value} placeholder={t("entTypeHere")}
-              type={p.type ?? "text"} inputMode={p.inputMode} enterKeyHint="done" autocomplete={p.type === "password" ? "new-password" : "off"} autocorrect="off" spellcheck={false} autocapitalize="off"
-              onFocus={(e) => { setTyping(true); keepVisible(e); }} onBlur={() => setTyping(false)}
-              onInput={(e) => { const v = (e.currentTarget as HTMLInputElement).value; setValue(v); p.onInput?.(v); }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.keyCode === 13) { e.preventDefault(); done(); return; }
-                if (p.leave && (e.key === "ArrowUp" || e.keyCode === 38 || e.key === "ArrowDown" || e.keyCode === 40)) {
-                  e.preventDefault(); e.stopPropagation();
-                  done(e.key === "ArrowUp" || e.keyCode === 38 ? "up" : "down");
-                }
-              }}
-            />
-          </span>
-        </label>
+        buttons={p.plain ? undefined : buttons}>
+        {field}
         {p.note !== undefined ? <div class="entry-note" role="status">{p.note}</div> : null}
       </Popup>
     </OverSheet>
