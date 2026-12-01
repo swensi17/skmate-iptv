@@ -1,4 +1,4 @@
-import { Title } from "./ChannelRow";
+import { Marquee, Title } from "./ChannelRow";
 import { hasArchive } from "@skmate/core";
 import { LoadingState } from "./Spinner";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -17,7 +17,7 @@ import type { Settings } from "../state/settings";
 import { capitalize } from "../text";
 import { clock } from "../time";
 import { GroupIcon } from "./GroupIcon";
-import { leftLabel } from "./Left";
+import { daysText, leftLabel } from "./Left";
 import { categoryList } from "./LiveView";
 import { PreviewVideo } from "./PreviewPane";
 import { SearchField } from "./SearchField";
@@ -399,7 +399,7 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
             >
               {shownEntries.map((e, i) => (
                 <ResultRow key={e.key} entry={e} first={i === 0} now={now} data={data} numberOf={numberOf}
-                  onOpen={openerOf(e)} onAll={onAll} />
+                  on={listFocused && focusedKey === e.key} onOpen={openerOf(e)} onAll={onAll} />
               ))}
             </div>
           )}
@@ -447,7 +447,7 @@ function Plate({ src, icon }: { src?: string | undefined; icon: "live_tv" | "mov
 /** No results yet: one object, so the lists below keep their identity between draws. */
 const NONE = { live: [] as Channel[], tv: [] as ProgrammeHit[], movies: [] as Movie[], series: [] as Show[] };
 
-const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideData; numberOf: Map<string, number>; onOpen: () => void; onAll: () => void }) {
+const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideData; numberOf: Map<string, number>; on: boolean; onOpen: () => void; onAll: () => void }) {
   const e = p.entry;
   if (e.k === "head") return <div class={`sr-group${p.first ? " first" : ""}`}>{e.text}</div>;
   if (e.k === "all") {
@@ -460,8 +460,11 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
   let title = "";
   let line = "";
   let lead = null;
+  /** The blue archive tag in the row's top right corner, as on the channels screen: a channel's depth ("7 дней"), or "Архив" on a recorded programme that is over. */
+  let archive = "";
   if (e.k === "ch") {
     const c = e.channel;
+    if ((c.catchupDays ?? 0) > 0) archive = daysText(c.catchupDays as number);
     const nowOn = programmeAt(p.data.of(c.id), p.now);
     title = c.name;
     line = [c.group ? capitalize(c.group) : null, String(p.numberOf.get(c.id) ?? ""), nowOn && p.now < nowOn.stop ? nowOn.title : null].filter((x) => !!x).join(" · ");
@@ -470,6 +473,7 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
     const { channel: c, programme: pr } = e.hit;
     title = pr.title;
     line = `${c.name} · ${t("gssTimeRange", { a: clock(pr.start), b: clock(pr.stop) })}`;
+    if (pr.stop <= p.now && hasArchive(c, pr.start, pr.stop, p.now)) archive = t("homeArchive");
     lead = <span class="sr-plate"><Plate src={c.logo ?? p.data.logoOf(c.id)} icon="live_tv" /></span>;
   } else {
     const item = e.k === "mv" ? e.movie : e.show;
@@ -480,7 +484,9 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
   return (
     <button class="st-focusable sr-row" data-focus={`sr-${e.key}`} onClick={p.onOpen}>
       {lead}
-      <span class="sr-row-b"><span class="sr-row-t">{title}</span><span class="sr-row-l">{line}</span></span>
+      {/* The focused row's lines run to their end when they do not fit (the channel list's marquee). */}
+      <span class="sr-row-b"><Marquee class="sr-row-t" text={title} on={p.on} /><Marquee class="sr-row-l" text={line} on={p.on} /></span>
+      {archive ? <span class="st-archive corner">{archive}</span> : null}
     </button>
   );
 });
