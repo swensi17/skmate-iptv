@@ -4,141 +4,120 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#0E1013">
+<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
 <title>SkMate IPTV</title>
 <!--
-  The page a phone opens from the QR on an LG or Samsung TV (skmate.uz/add/?c=CODE), in the look of the Android app's
-  own phone page (CompanionHtml.kt): the brand, the six code cells, Xtream / M3U tabs on a sliding plate, fields with
-  their names above, one blue button. The playlist goes to the TV through the SkMate service with the code; the TV asks
-  before adding it. After a send the form clears itself (the code is used once): a new playlist needs the TV's new code.
+  The page a phone opens from the QR on an LG or Samsung TV (skmate.uz/add/?c=CODE). A plain form for a phone: fields with
+  their names inside (Google style), the send button fixed at the bottom and grey until everything is filled in. The
+  playlist goes to the TV through the SkMate service with the code; the TV asks before adding it.
 -->
 <style>
-  :root { color-scheme: light dark; --bg: #FFFFFF; --card-2: #F2F4F7; --line: #E3E6EA; --text: #16181D; --muted: #5F6670;
-    --accent: #0086FC; --ink: #FFFFFF; --danger: #D93025; --ok: #188038; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0E1013; --card-2: #1A1D21; --line: #2A2E33; --text: #F2F4F7; --muted: #A3AAB3; --danger: #FF6B5E; --ok: #4CC38A; } }
+  :root { color-scheme: light dark; --bg: #ffffff; --text: #1b1c1f; --muted: #5f6670; --line: #8a9099; --accent: #0086fc; --soft: #f2f4f7; --bad: #d93025; --ok: #188038; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e1013; --text: #f2f4f7; --muted: #a3aab3; --line: #6b727b; --soft: #1a1d21; --bad: #ff6b5e; --ok: #4cc38a; } }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-  main { max-width: 520px; margin: 0 auto; padding: 36px 20px 48px; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
-  .brand { text-align: center; font-size: 28px; font-weight: 800; color: var(--accent); letter-spacing: -.5px; margin-bottom: 26px; }
-  .card { margin: auto 0; width: 100%; animation: rise .35s ease both; }
-  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
-  h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -.2px; text-align: center; }
-  .lead { margin: 0 0 22px; font-size: 15px; line-height: 1.5; color: var(--muted); text-align: center; }
-  .cap { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 600; text-align: center; }
-  .pinbox { position: relative; display: flex; justify-content: center; gap: 8px; margin: 0 0 22px; }
-  .pinin { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; border: 0; padding: 0; caret-color: transparent; }
-  .cell { width: 46px; height: 56px; border-radius: 12px; background: var(--card-2); border: 1.5px solid var(--line);
-    display: grid; place-items: center; font-size: 26px; font-weight: 700; transition: border-color .15s ease, transform .15s ease; }
-  .cell.full { transform: scale(1.04); }
-  .cell.on { border-color: var(--accent); }
-  .tabs { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px;
-    background: var(--card-2); padding: 4px; border-radius: 12px; }
-  .pill { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 9px; background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
-    transition: transform .3s cubic-bezier(.4, 0, .2, 1), width .3s cubic-bezier(.4, 0, .2, 1); }
-  .tab { position: relative; z-index: 1; border: 0; border-radius: 9px; padding: 10px 8px; background: transparent; color: var(--muted);
-    font: 600 15px inherit; font-family: inherit; cursor: pointer; transition: color .2s ease; }
-  .tab.active { color: var(--text); }
-  form { display: grid; gap: 14px; }
-  .panel { display: none; }
-  .panel.active { display: grid; gap: 14px; animation: rise .3s ease both; }
-  label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
-  input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; background: var(--card-2); color: var(--text);
-    font: 16px inherit; font-family: inherit; }
-  input:focus { outline: none; border-color: var(--accent); }
-  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-  button.go { border: 0; border-radius: 12px; padding: 15px 16px; margin-top: 4px; background: var(--accent); color: var(--ink);
-    font: 700 16px inherit; font-family: inherit; cursor: pointer; }
-  button.go:disabled { opacity: .55; }
-  .st { min-height: 20px; font-size: 14px; text-align: center; color: var(--danger); }
-  .done { text-align: center; }
-  .mark { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: var(--card-2); color: var(--ok); }
-  .bar { width: 160px; height: 4px; margin: 18px auto 0; border-radius: 2px; background: var(--card-2); overflow: hidden; }
-  .bar > i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; animation: drain 6s linear forwards; }
-  @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
+  html, body { height: 100%; }
+  body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
+    font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  header { padding: calc(env(safe-area-inset-top) + 20px) 20px 4px; }
+  .brand { font-size: 22px; font-weight: 800; color: var(--accent); letter-spacing: -.4px; }
+  h1 { margin: 16px 0 4px; font-size: 26px; line-height: 1.2; font-weight: 700; }
+  .lead { margin: 0; font-size: 15px; color: var(--muted); }
+  main { flex: 1; overflow-y: auto; padding: 20px 20px 16px; }
+  .tabs { display: flex; margin: 0 0 24px; border-bottom: 1px solid var(--line); }
+  .tab { flex: 1; padding: 12px 0; border: 0; border-bottom: 3px solid transparent; margin-bottom: -1px; background: none; color: var(--muted); font: 600 16px inherit; font-family: inherit; }
+  .tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+  .f { position: relative; display: block; margin: 0 0 18px; }
+  .f input { display: block; width: 100%; height: 56px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text); font: 16px inherit; font-family: inherit; }
+  .f input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .f span { position: absolute; left: 12px; top: 15px; padding: 0 4px; color: var(--muted); pointer-events: none; transform-origin: left top; transition: transform .12s; }
+  .f input:focus + span, .f input:not(:placeholder-shown) + span { transform: translateY(-25px) scale(.8); background: var(--bg); }
+  .f input:focus + span { color: var(--accent); }
+  .code input { font-size: 24px; font-weight: 700; letter-spacing: 8px; text-align: center; padding-left: 24px; }
+  footer { padding: 12px 20px calc(env(safe-area-inset-bottom) + 12px); background: var(--bg); border-top: 1px solid var(--soft); }
+  .st { min-height: 20px; margin: 0 0 8px; font-size: 14px; text-align: center; color: var(--bad); }
+  .go { display: block; width: 100%; height: 54px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: 700 17px inherit; font-family: inherit; }
+  .go:disabled { background: var(--soft); color: var(--muted); }
+  .done { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px; text-align: center; }
+  body.sent header, body.sent main, body.sent footer { display: none; }
+  body.sent .done { display: flex; }
+  .mark { width: 72px; height: 72px; margin-bottom: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--ok); }
+  .done h2 { margin: 0 0 8px; font-size: 24px; }
+  .done p { margin: 0 0 28px; color: var(--muted); }
+  .done .go { max-width: 320px; }
   [hidden] { display: none !important; }
-  @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } .cell { width: 40px; height: 50px; font-size: 22px; } }
 </style>
 </head>
 <body>
-<main>
+<header>
   <div class="brand">skmate</div>
-  <div class="card" id="form-card">
-    <h1 data-t="title">Плейлист на телевизор</h1>
-    <p class="lead" data-t="lead">Он появится в SkMate IPTV, когда вы подтвердите на телевизоре.</p>
-    <span class="cap" data-t="code">Код с экрана телевизора</span>
-    <div class="pinbox" id="pinbox">
-      <input class="pinin" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-label="code">
-      <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
-    </div>
-    <div class="tabs" role="tablist"><span class="pill" id="pill"></span>
-      <button type="button" class="tab active" data-k="xtream">Xtream Codes</button>
-      <button type="button" class="tab" data-k="m3u" data-t="m3u">Ссылка M3U</button>
-    </div>
-    <form id="f" autocomplete="off" novalidate>
-      <div class="panel active" data-k="xtream">
-        <label><span data-t="server">Сервер</span><input id="server" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server.com:8080"></label>
-        <div class="grid">
-          <label><span data-t="user">Логин</span><input id="user" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
-          <label><span data-t="pass">Пароль</span><input id="pass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
-        </div>
-      </div>
-      <div class="panel" data-k="m3u">
-        <label><span data-t="url">Адрес плейлиста</span><input id="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://…/playlist.m3u"></label>
-      </div>
-      <label><span data-t="name">Название (необязательно)</span><input id="name" maxlength="60"></label>
-      <button class="go" id="go" type="submit" data-t="send">Отправить на телевизор</button>
-      <div class="st" id="st" role="status"></div>
-    </form>
+  <h1 data-t="title">Плейлист на телевизор</h1>
+  <p class="lead" data-t="lead">Он появится в SkMate IPTV, когда вы подтвердите на телевизоре.</p>
+</header>
+<main>
+  <label class="f code"><input id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder=" "><span data-t="code">Код с экрана телевизора</span></label>
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab on" data-k="xtream">Xtream Codes</button>
+    <button type="button" class="tab" data-k="m3u" data-t="m3u">Ссылка M3U</button>
   </div>
-  <div class="card done" id="done-card" hidden>
-    <div class="mark"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-    <h1 data-t="sent">Отправлено</h1>
-    <p class="lead" data-t="confirm">Подтвердите на телевизоре, и плейлист появится в списке.</p>
-    <button class="go" id="again" type="button" data-t="again">Отправить ещё один</button>
-    <div class="bar"><i></i></div>
+  <div id="xtream">
+    <label class="f"><input id="server" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="server">Сервер</span></label>
+    <label class="f"><input id="user" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="user">Логин</span></label>
+    <label class="f"><input id="pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="pass">Пароль</span></label>
   </div>
+  <div id="m3u" hidden>
+    <label class="f"><input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="url">Адрес плейлиста</span></label>
+  </div>
+  <label class="f"><input id="name" maxlength="60" placeholder=" "><span data-t="name">Название (необязательно)</span></label>
 </main>
+<footer>
+  <div class="st" id="st" role="status"></div>
+  <button class="go" id="go" type="button" disabled data-t="send">Отправить на телевизор</button>
+</footer>
+<div class="done">
+  <div class="mark"><svg viewBox="0 0 24 24" width="38" height="38" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <h2 data-t="sent">Отправлено</h2>
+  <p data-t="confirm">Подтвердите на телевизоре, и плейлист появится в списке.</p>
+  <button class="go" id="again" type="button" data-t="again">Отправить ещё один</button>
+</div>
 <script>
 (function () {
   var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
   var T = { title: "Playlist to your TV", lead: "It appears in SkMate IPTV once you confirm on the TV.", code: "Code on the TV screen", m3u: "M3U link",
-    server: "Server", user: "Login", pass: "Password",
-    url: "Playlist address", name: "Name (optional)", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV and the playlist appears in the list.",
-    again: "Send another", unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
-    bad: "Check the address: it starts with http:// or https://.", net: "No connection, try again.", need: "Enter the six-digit code from the TV.",
-    fill: "Fill in the server, login and password.", sending: "Sending…" };
+    server: "Server", user: "Login", pass: "Password", url: "Playlist address", name: "Name (optional)", send: "Send to the TV", sent: "Sent",
+    confirm: "Confirm on the TV and the playlist appears in the list.", again: "Send another",
+    unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
+    bad: "Check the address.", net: "No connection, try again.", sending: "Sending…" };
   var R = { unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
-    bad: "Проверьте адрес: он начинается с http:// или https://.", net: "Нет связи, попробуйте ещё раз.", need: "Введите шестизначный код с телевизора.",
-    fill: "Заполните сервер, логин и пароль.", sending: "Отправляем…" };
+    bad: "Проверьте адрес.", net: "Нет связи, попробуйте ещё раз.", sending: "Отправляем…", send: "Отправить на телевизор" };
   if (en) { document.documentElement.lang = "en"; document.querySelectorAll("[data-t]").forEach(function (el) { var k = el.getAttribute("data-t"); if (T[k]) el.textContent = T[k]; }); }
   var say = function (k) { return en ? T[k] : R[k]; };
   var $ = function (id) { return document.getElementById(id); };
 
-  // The six cells mirror one hidden field, so the phone's own keyboard and its one-time-code suggestion both work.
-  var code = $("code"), cells = document.querySelectorAll(".cell");
-  function drawCode() {
-    var v = code.value.replace(/\D/g, "").slice(0, 6);
-    if (v !== code.value) code.value = v;
-    var focused = document.activeElement === code;
-    cells.forEach(function (c, i) { c.textContent = v[i] || ""; c.classList.toggle("full", !!v[i]); c.classList.toggle("on", focused && i === Math.min(v.length, 5)); });
-  }
-  code.addEventListener("input", drawCode); code.addEventListener("focus", drawCode); code.addEventListener("blur", drawCode);
-  var c = new URLSearchParams(location.search).get("c") || "";
-  if (/^\d{6}$/.test(c)) code.value = c;
-  drawCode();
+  var kind = "xtream", timer = 0;
+  var go = $("go"), st = $("st"), code = $("code");
+  var q = new URLSearchParams(location.search).get("c") || "";
+  if (/^\d{6}$/.test(q)) code.value = q;
 
-  // Xtream / M3U on a plate that slides under the chosen tab.
-  var kind = "xtream", tabs = document.querySelectorAll(".tab"), panels = document.querySelectorAll(".panel"), pill = $("pill");
-  function movePill(t) { pill.style.width = t.offsetWidth + "px"; pill.style.transform = "translateX(" + t.offsetLeft + "px)"; }
-  movePill(tabs[0]);
-  window.addEventListener("resize", function () { movePill(document.querySelector(".tab.active")); });
-  tabs.forEach(function (t) { t.addEventListener("click", function () {
-    kind = t.getAttribute("data-k"); movePill(t);
-    tabs.forEach(function (x) { x.classList.toggle("active", x === t); });
-    panels.forEach(function (p) { p.classList.toggle("active", p.getAttribute("data-k") === kind); });
-    $("st").textContent = "";
-  }); });
+  // The button is live only when the code and what the chosen tab needs are filled in.
+  function ready() {
+    var c = code.value.replace(/\D/g, "").length === 6;
+    var f = kind === "xtream" ? $("server").value.trim() && $("user").value.trim() && $("pass").value : $("url").value.trim();
+    return c && !!f;
+  }
+  function refresh() { go.disabled = !ready(); st.textContent = ""; }
+  ["code", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).addEventListener("input", refresh); });
+  code.addEventListener("input", function () { code.value = code.value.replace(/\D/g, "").slice(0, 6); });
+  refresh();
+
+  document.querySelectorAll(".tab").forEach(function (t) {
+    t.onclick = function () {
+      kind = t.getAttribute("data-k");
+      document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("on", x === t); });
+      $("xtream").hidden = kind !== "xtream"; $("m3u").hidden = kind !== "m3u";
+      refresh();
+    };
+  });
 
   // A whole Xtream "M3U" link (…/get.php?username=…&password=…) is the account itself: split it into the three fields.
   function splitXtream(text) {
@@ -149,57 +128,32 @@
       return { server: u.protocol + "//" + u.host, user: user, pass: pass };
     } catch (e) { return null; }
   }
-  $("server").addEventListener("input", function () {
-    var x = splitXtream($("server").value);
-    if (x) { $("server").value = x.server; $("user").value = x.user; $("pass").value = x.pass; }
-  });
-  // The same link put in the M3U field goes to the Xtream tab, where the TV keeps it as an account.
-  $("url").addEventListener("input", function () {
-    var x = splitXtream($("url").value);
-    if (x) { $("url").value = ""; $("server").value = x.server; $("user").value = x.user; $("pass").value = x.pass; tabs[0].click(); }
-  });
+  function fill(x) { $("server").value = x.server; $("user").value = x.user; $("pass").value = x.pass; if (kind !== "xtream") document.querySelector('.tab[data-k="xtream"]').onclick(); refresh(); }
+  $("server").addEventListener("input", function () { var x = splitXtream($("server").value); if (x) fill(x); });
+  $("url").addEventListener("input", function () { var x = splitXtream($("url").value); if (x) { $("url").value = ""; fill(x); } });
 
-  var timer = 0;
   function reset() {
     clearTimeout(timer);
-    ["server", "user", "pass", "url", "name"].forEach(function (id) { $(id).value = ""; });
-    code.value = ""; drawCode();
-    $("st").textContent = ""; $("go").disabled = false;
-    $("done-card").hidden = true; $("form-card").hidden = false;
-    movePill(document.querySelector(".tab.active"));
+    ["code", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).value = ""; });
+    document.body.classList.remove("sent");
+    go.textContent = say("send"); refresh();
   }
   $("again").onclick = reset;
 
-  $("f").onsubmit = function (e) {
-    e.preventDefault();
-    var st = $("st"); st.textContent = "";
-    var cd = code.value.replace(/\D/g, "");
-    if (cd.length !== 6) { st.textContent = say("need"); code.focus(); return; }
-    var payload;
-    if (kind === "m3u") {
-      var url = $("url").value.trim();
-      if (!/^https?:\/\//i.test(url)) { st.textContent = say("bad"); return; }
-      payload = { kind: "m3u", url: url, name: $("name").value.trim() };
-    } else {
-      var server = $("server").value.trim(), user = $("user").value.trim(), pass = $("pass").value;
-      if (!server || !user || !pass) { st.textContent = say("fill"); return; }
-      if (!/^https?:\/\//i.test(server)) server = "http://" + server;
-      payload = { kind: "xtream", server: server, user: user, password: pass, name: $("name").value.trim() };
-    }
-    $("go").disabled = true; $("go").textContent = say("sending");
-    var restore = function () { $("go").disabled = false; $("go").textContent = en ? T.send : "Отправить на телевизор"; };
-    fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: cd, payload: payload }) })
+  go.onclick = function () {
+    if (!ready()) return;
+    var scheme = function (s) { s = s.trim(); return /^https?:\/\//i.test(s) ? s : "http://" + s; };
+    var payload = kind === "m3u"
+      ? { kind: "m3u", url: scheme($("url").value), name: $("name").value.trim() }
+      : { kind: "xtream", server: scheme($("server").value), user: $("user").value.trim(), password: $("pass").value, name: $("name").value.trim() };
+    go.disabled = true; go.textContent = say("sending");
+    fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: code.value, payload: payload }) })
       .then(function (r) {
-        restore();
-        if (r.status === 200) {
-          // Sent: the code is used up. The form clears itself after a few seconds, ready for the TV's next code.
-          $("form-card").hidden = true; $("done-card").hidden = false;
-          timer = setTimeout(reset, 6000);
-          return;
-        }
+        go.textContent = say("send"); go.disabled = !ready();
+        if (r.status === 200) { document.body.classList.add("sent"); timer = setTimeout(reset, 6000); return; }
         st.textContent = say(r.status === 404 ? "unknown" : r.status === 429 ? "busy" : "bad");
       })
-      .catch(function () { restore(); st.textContent = say("net"); });
+      .catch(function () { go.textContent = say("send"); go.disabled = !ready(); st.textContent = say("net"); });
   };
 })();
 </script>
