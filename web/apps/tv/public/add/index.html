@@ -69,7 +69,7 @@
   <span class="tag" data-t="tag">Плейлист на ТВ</span>
 </header>
 <main>
-  <input class="digits" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="Код с экрана телевизора">
+  <input class="digits" id="code" hidden inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="Код с экрана телевизора">
   <div class="seg" id="seg" data-k="xtream" role="tablist">
     <span class="bubble"></span>
     <button type="button" class="tab on" data-k="xtream">Xtream</button>
@@ -123,8 +123,10 @@
 
   var kind = "xtream", timer = 0;
   var go = $("go"), st = $("st"), code = $("code"), seg = $("seg");
+  // Scanned from the TV: the code is in the link, goes with the playlist, and is not shown. The field appears only
+  // when the page was opened without a code, or the service says this one no longer works.
   var q = new URLSearchParams(location.search).get("c") || "";
-  if (/^\d{6}$/.test(q)) code.value = q;
+  if (/^\d{6}$/.test(q)) code.value = q; else code.hidden = false;
 
   // What is let through: only what a playlist can really be. Loose on purpose, so a real address (a port, a login in the
   // address, a local server, a "|header" tail) is never turned away; nothing else gets to the TV.
@@ -190,6 +192,7 @@
   function reset() {
     clearTimeout(timer);
     ["code", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).value = ""; });
+    code.hidden = false;    // the code was used: a next playlist needs the TV's new one, so the field is there for it
     document.body.classList.remove("sent");
     ["e-server", "e-url"].forEach(function (e) { $(e).hidden = true; });
     document.querySelectorAll(".f.bad").forEach(function (f) { f.classList.remove("bad"); });
@@ -209,6 +212,7 @@
         go.textContent = say("send"); go.disabled = !ready();
         if (r.status === 200) { haptic("ok"); document.body.classList.add("sent"); timer = setTimeout(reset, 6000); return; }
         haptic("err"); st.textContent = say(r.status === 404 ? "unknown" : r.status === 429 ? "busy" : "bad");
+        if (r.status === 404) { code.hidden = false; code.value = ""; code.focus(); refresh(); st.textContent = say("unknown"); }
       })
       .catch(function () { go.textContent = say("send"); go.disabled = !ready(); haptic("err"); st.textContent = say("net"); });
   };
