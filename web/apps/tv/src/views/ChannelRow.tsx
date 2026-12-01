@@ -158,13 +158,12 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
             {on ? <Marquee class="lrow-prog" text={on.title} tail={left ? ` · ${left}` : ""} on={lit} /> : null}
             {on ? <span class="lrow-bar">{lit || compact ? <i style={{ width: `${(progress * 100).toFixed(1)}%` }} /> : null}</span> : null}
           </span>
-          {props.previewing || props.favorite || props.watched ? (
-            <span class="lrow-end">
-              {props.watched && !props.previewing ? <span class="lrow-seen"><StageIcon name="history" size={20} /></span> : null}
-              {props.previewing ? <span class="lrow-playing"><StageIcon name="pause_fill" size={30} /></span> : null}
-              {props.favorite && !props.previewing ? <span class="lrow-fav"><StageIcon name="favorite_fill" size={22} /></span> : null}
-            </span>
-          ) : null}
+          {/* Always there and never squeezed: every row's text and bar end at the same place, with a mark or without. */}
+          <span class="lrow-end">
+            {props.watched && !props.previewing ? <span class="lrow-seen"><StageIcon name="history" size={20} /></span> : null}
+            {props.previewing ? <span class="lrow-playing"><StageIcon name="pause_fill" size={30} /></span> : null}
+            {props.favorite && !props.previewing ? <span class="lrow-fav"><StageIcon name="favorite_fill" size={22} /></span> : null}
+          </span>
           {channel.catchupDays ? <span class="st-archive corner">{daysText(channel.catchupDays)}</span> : null}
           <span class="mini-num">{props.number ?? props.index + 1}</span>
           {on ? <span class="mini-bar"><i style={{ width: `${(progress * 100).toFixed(1)}%` }} /></span> : null}

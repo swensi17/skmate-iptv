@@ -140,7 +140,9 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow-bar { display: block; height: 4px; margin-top: 8px; border-radius: 2px; overflow: hidden; }
 .lrow:focus .lrow-bar { background: rgba(var(--st-ink-rgb), 0.16); }
 .lrow-bar > i { display: block; height: 100%; border-radius: 2px; background: rgb(var(--st-ink-rgb)); }
-.lrow-end { display: flex; align-items: center; margin-left: 18px; }
+.lrow-end { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: 36px; margin-left: 18px; }
+.lrow-end > *, .lrow-end svg { flex: none; }
+.st-archive.corner { white-space: nowrap; flex: none; }
 .lrow-end > * + * { margin-left: 8px; }
 .lrow-playing { display: flex; padding-left: 6px; color: var(--st-blue); }
 .lrow-fav { display: flex; color: var(--st-accent); }
