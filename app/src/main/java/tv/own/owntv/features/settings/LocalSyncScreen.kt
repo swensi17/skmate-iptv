@@ -649,6 +649,13 @@ private fun ConfirmBlock(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step.C
             Spacer(Modifier.height(14.mpx))
             Change(R.string.local_sync_change_profiles, preview.newProfiles)
             Change(R.string.local_sync_change_sources, preview.newSources)
+            // Which playlists, by name: a list with its logins is the one thing worth reading before it lands.
+            preview.newSourceNames.forEach { name ->
+                Text(
+                    "· $name", style = stageText(18, 500), color = StageColors.Muted, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 16.mpx),
+                )
+            }
             Change(R.string.local_sync_change_favorites, preview.newFavorites)
             Change(R.string.local_sync_change_history, preview.newHistory)
             Change(R.string.local_sync_change_resume, preview.newResume)

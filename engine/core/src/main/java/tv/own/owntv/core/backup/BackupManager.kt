@@ -647,6 +647,8 @@ class BackupManager(
     data class Preview(
         val newProfiles: Int = 0,
         val newSources: Int = 0,
+        /** The names of the playlists that would arrive, so the viewer sees what comes before applying it. */
+        val newSourceNames: List<String> = emptyList(),
         val newFavorites: Int = 0,
         val newHistory: Int = 0,
         val newResume: Int = 0,
@@ -687,6 +689,7 @@ class BackupManager(
             }
 
             var newSources = 0
+            val newSourceNames = ArrayList<String>()
             val sourceIdByFileId = HashMap<Long, Long>()
             if (Section.SOURCES in sections) {
                 val candidates = sourceDao.getAllOnce().toMutableList()
@@ -696,6 +699,7 @@ class BackupManager(
                     val existing = matchSourceForRestore(candidates, incoming)
                     if (existing == null) {
                         newSources++
+                        newSourceNames += incoming.name
                     } else {
                         candidates.remove(existing)
                         sourceIdByFileId[incoming.id] = existing.id
@@ -754,6 +758,7 @@ class BackupManager(
             Preview(
                 newProfiles = newProfiles,
                 newSources = newSources,
+                newSourceNames = newSourceNames,
                 newFavorites = counts["fav"] ?: 0,
                 newHistory = counts["his"] ?: 0,
                 newResume = counts["prog"] ?: 0,
