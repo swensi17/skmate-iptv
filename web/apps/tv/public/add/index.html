@@ -51,12 +51,12 @@
   .done { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px 40px; text-align: center; }
   body.sent main, body.sent .bar { display: none; }
   body.sent .done { display: flex; }
-  .check { width: 96px; height: 96px; margin-bottom: 22px; color: var(--ok); }
+  .check { width: 148px; height: 148px; margin-bottom: 26px; color: var(--ok); }
   .check circle, .check path { stroke-dasharray: 64; stroke-dashoffset: 64; animation: draw .5s ease-out .05s forwards; }
   .check path { stroke-dasharray: 14; stroke-dashoffset: 14; animation: draw .35s ease-out .45s forwards; }
   @keyframes draw { to { stroke-dashoffset: 0; } }
   .done h2 { margin: 0 0 8px; font-size: 24px; }
-  .done p { margin: 0 0 28px; color: var(--muted); }
+  .done p { margin: 0 0 30px; font-size: 17px; color: var(--muted); }
   .done .go { max-width: 320px; }
   .hx { position: fixed; left: -99px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   [hidden] { display: none !important; }
@@ -92,14 +92,14 @@
 <div class="done">
   <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5l2 2l5-5"/></svg>
   <h2 data-t="sent">Отправлено</h2>
-  <p data-t="confirm">Подтвердите на телевизоре, и плейлист появится в списке.</p>
+  <p data-t="confirm">Подтвердите на телевизоре</p>
   <button class="go" id="again" type="button" data-t="again">Отправить ещё один</button>
 </div>
 <script>
 (function () {
   var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
   var T = { tag: "Playlist to TV", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address",
-    name: "Name (optional)", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV and the playlist appears in the list.", again: "Send another",
+    name: "Name (optional)", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV", again: "Send another",
     unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
     bad: "Check the address.", net: "No connection, try again.", sending: "Sending…" };
   var R = { unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
