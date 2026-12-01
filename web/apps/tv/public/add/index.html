@@ -14,8 +14,8 @@
   service with the code; the TV asks before adding it. The check mark is Solar (480 Design, CC BY 4.0).
 -->
 <style>
-  :root { color-scheme: light dark; --bg: #ffffff; --text: #1b1c1f; --muted: #5f6670; --line: #8a9099; --accent: #0086fc; --soft: #f2f4f7; --bad: #d93025; --ok: #188038; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0e1013; --text: #f2f4f7; --muted: #a3aab3; --line: #6b727b; --soft: #1a1d21; --bad: #ff6b5e; --ok: #4cc38a; } }
+  :root { color-scheme: light dark; --bg: #ffffff; --text: #1b1c1f; --muted: #5f6670; --line: #8a9099; --brand: #57c6f3; --brand-text: #0a86bd; --on-brand: #062433; --soft: #f2f4f7; --bad: #d93025; --ok: #188038; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0e1013; --text: #f2f4f7; --muted: #a3aab3; --line: #6b727b; --brand-text: #57c6f3; --soft: #1a1d21; --bad: #ff6b5e; --ok: #4cc38a; } }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
@@ -23,28 +23,29 @@
   header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 18px) 20px 6px; }
   .logo { display: block; height: 28px; width: auto; }
   .tag { font-size: 14px; font-weight: 600; color: var(--muted); }
-  main { flex: 1; overflow-y: auto; padding: 22px 20px 0; }
+  main { flex: 1; overflow-y: auto; padding: 22px 20px 16px; }
   .f { position: relative; display: block; margin: 0 0 18px; }
   .f input { display: block; width: 100%; height: 56px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text); font: 16px inherit; font-family: inherit; }
-  .f input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+  .f input:focus { outline: none; border-color: var(--brand-text); box-shadow: 0 0 0 1px var(--brand-text); }
   .f span { position: absolute; left: 12px; top: 15px; padding: 0 4px; color: var(--muted); pointer-events: none; transform-origin: left top; transition: transform .12s; }
   .f input:focus + span, .f input:not(:placeholder-shown) + span { transform: translateY(-25px) scale(.8); background: var(--bg); }
-  .f input:focus + span { color: var(--accent); }
+  .f input:focus + span { color: var(--brand-text); }
   .code input { font-size: 24px; font-weight: 700; letter-spacing: 8px; text-align: center; padding-left: 24px; }
   /* Xtream / Link: the bubble slides under the chosen one. */
   .seg { position: relative; display: grid; grid-template-columns: 1fr 1fr; margin: 4px 0 22px; padding: 4px; border-radius: 14px; background: var(--soft); }
-  .bubble { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .22); transition: transform .28s cubic-bezier(.4, 0, .2, 1); }
+  .bubble { position: absolute; top: 4px; bottom: 4px; left: 4px; width: calc(50% - 4px); border-radius: 10px; background: var(--brand); transition: transform .28s cubic-bezier(.4, 0, .2, 1); }
   .seg[data-k="m3u"] .bubble { transform: translateX(100%); }
   .tab { position: relative; z-index: 1; height: 44px; border: 0; background: none; color: var(--muted); font: 600 16px inherit; font-family: inherit; transition: color .2s; }
-  .tab.on { color: var(--text); }
-  /* The button follows the fields without a gap, and stays in view (above the keyboard) when the form is longer than the screen. */
-  .bar { position: sticky; bottom: 0; padding: 4px 0 calc(env(safe-area-inset-bottom) + 14px); background: var(--bg); }
+  .tab.on { color: var(--on-brand); }
+  /* The button is always at the bottom of the screen, with nothing but the safe edge under it. */
+  .bar { padding: 8px 20px calc(env(safe-area-inset-bottom) + 14px); background: var(--bg); }
   .st { margin: 0 0 10px; font-size: 14px; text-align: center; color: var(--bad); }
   .st:empty { display: none; }
-  .go { display: block; width: 100%; height: 54px; border: 0; border-radius: 14px; background: var(--accent); color: #fff; font: 700 17px inherit; font-family: inherit; }
+  .go { display: block; width: 100%; height: 54px; border: 0; border-radius: 14px; background: var(--brand); color: var(--on-brand); font: 700 17px inherit; font-family: inherit; }
+  .go:active:not(:disabled) { filter: brightness(.94); }
   .go:disabled { background: var(--soft); color: var(--muted); }
   .done { flex: 1; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 0 28px 40px; text-align: center; }
-  body.sent main { display: none; }
+  body.sent main, body.sent .bar { display: none; }
   body.sent .done { display: flex; }
   .check { width: 96px; height: 96px; margin-bottom: 22px; color: var(--ok); }
   .check circle, .check path { stroke-dasharray: 64; stroke-dashoffset: 64; animation: draw .5s ease-out .05s forwards; }
@@ -53,6 +54,7 @@
   .done h2 { margin: 0 0 8px; font-size: 24px; }
   .done p { margin: 0 0 28px; color: var(--muted); }
   .done .go { max-width: 320px; }
+  .hx { position: fixed; left: -99px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   [hidden] { display: none !important; }
 </style>
 </head>
@@ -77,11 +79,12 @@
     <label class="f"><input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="url">Адрес плейлиста</span></label>
   </div>
   <label class="f"><input id="name" maxlength="60" placeholder=" "><span data-t="name">Название (необязательно)</span></label>
-  <div class="bar">
-    <div class="st" id="st" role="status"></div>
-    <button class="go" id="go" type="button" disabled data-t="send">Отправить на телевизор</button>
-  </div>
 </main>
+<footer class="bar">
+  <div class="st" id="st" role="status"></div>
+  <button class="go" id="go" type="button" disabled data-t="send">Отправить на телевизор</button>
+</footer>
+<label class="hx" aria-hidden="true"><input id="hxi" type="checkbox" switch tabindex="-1"></label>
 <div class="done">
   <svg class="check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m8.5 12.5l2 2l5-5"/></svg>
   <h2 data-t="sent">Отправлено</h2>
@@ -101,6 +104,16 @@
   var say = function (k) { return en ? T[k] : R[k]; };
   var $ = function (id) { return document.getElementById(id); };
 
+  // A light tap on the phone, careful and everywhere it exists: vibrate() on Android and most browsers; on an iPhone
+  // (Safari 17.4+, no vibrate) a tap on a hidden iOS switch gives its tick, only inside a touch. Never with "reduce motion".
+  var calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+  var PAT = { tick: 8, ok: [10, 70, 18], err: [26, 50, 26] };
+  function haptic(k) {
+    if (calm) return;
+    try { if (navigator.vibrate && navigator.vibrate(PAT[k])) return; } catch (e) { /* none */ }
+    try { var h = $("hxi"); h.click(); if (k !== "tick") setTimeout(function () { try { h.click(); } catch (e) { /* none */ } }, 90); } catch (e) { /* none */ }
+  }
+
   var kind = "xtream", timer = 0;
   var go = $("go"), st = $("st"), code = $("code"), seg = $("seg");
   var q = new URLSearchParams(location.search).get("c") || "";
@@ -114,7 +127,7 @@
   }
   function refresh() { go.disabled = !ready(); st.textContent = ""; }
   ["code", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).addEventListener("input", refresh); });
-  code.addEventListener("input", function () { code.value = code.value.replace(/\D/g, "").slice(0, 6); });
+  code.addEventListener("input", function () { var was = code.value; code.value = was.replace(/\D/g, "").slice(0, 6); if (code.value.length === 6 && was.length <= 6) haptic("tick"); });
   refresh();
 
   function pick(k) {
@@ -123,7 +136,7 @@
     $("xtream").hidden = k !== "xtream"; $("m3u").hidden = k !== "m3u";
     refresh();
   }
-  document.querySelectorAll(".tab").forEach(function (t) { t.onclick = function () { pick(t.getAttribute("data-k")); }; });
+  document.querySelectorAll(".tab").forEach(function (t) { t.onclick = function () { if (t.getAttribute("data-k") !== kind) haptic("tick"); pick(t.getAttribute("data-k")); }; });
 
   // A whole Xtream "M3U" link (…/get.php?username=…&password=…) is the account itself: split it into the three fields.
   function splitXtream(text) {
@@ -148,6 +161,7 @@
 
   go.onclick = function () {
     if (!ready()) return;
+    haptic("tick");
     var scheme = function (s) { s = s.trim(); return /^https?:\/\//i.test(s) ? s : "http://" + s; };
     var payload = kind === "m3u"
       ? { kind: "m3u", url: scheme($("url").value), name: $("name").value.trim() }
@@ -156,10 +170,10 @@
     fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: code.value, payload: payload }) })
       .then(function (r) {
         go.textContent = say("send"); go.disabled = !ready();
-        if (r.status === 200) { document.body.classList.add("sent"); timer = setTimeout(reset, 6000); return; }
-        st.textContent = say(r.status === 404 ? "unknown" : r.status === 429 ? "busy" : "bad");
+        if (r.status === 200) { haptic("ok"); document.body.classList.add("sent"); timer = setTimeout(reset, 6000); return; }
+        haptic("err"); st.textContent = say(r.status === 404 ? "unknown" : r.status === 429 ? "busy" : "bad");
       })
-      .catch(function () { go.textContent = say("send"); go.disabled = !ready(); st.textContent = say("net"); });
+      .catch(function () { go.textContent = say("send"); go.disabled = !ready(); haptic("err"); st.textContent = say("net"); });
   };
 })();
 </script>
