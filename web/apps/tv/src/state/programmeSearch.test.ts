@@ -35,6 +35,14 @@ describe("ProgrammeSearch", () => {
   it("reports a shared guide channel once, under the first channel", () => {
     expect(s.search("новости", now)[0]?.channel.id).toBe("1");
   });
+  it("gives the same answer in slices, and nothing once cancelled", async () => {
+    const pause = () => Promise.resolve();
+    const fresh = new ProgrammeSearch(data, channels); // its index is made in slices too
+    for (const q of ["новости", "yjdjcnb", "футбоол"]) {
+      expect(await fresh.searchSliced(q, now, pause, () => false)).toEqual(s.search(q, now));
+    }
+    expect(await new ProgrammeSearch(data, channels).searchSliced("новости", now, pause, () => true)).toBeNull();
+  });
   it("marks what is on now and orders the soonest first", () => {
     const hits = s.search("футбол", now);
     expect(hits[0]?.live).toBe(false);

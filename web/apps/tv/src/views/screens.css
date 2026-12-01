@@ -148,7 +148,9 @@
 .sr-field { position: absolute; left: 57.6px; top: 118px; width: 761.4px; transform: translate3d(425.7px, 286px, 0);
   transition: transform 360ms var(--st-ease); }
 .screen.sr.results .sr-field { transform: none; }
-.sr-field .ss-field { width: 100%; }
+.sr-field .ss-field { width: 100%; height: 60px; padding: 0 22px; }
+.sr-field .ss-field > svg { width: 24px; height: 24px; margin-right: 14px; }
+.sr-field .ss-field > span { font-size: 21px; }
 .sr-head { position: absolute; left: 75.6px; top: 52px; width: 743.4px; display: flex; align-items: flex-end; font-size: 46px; font-weight: 800;
   letter-spacing: -1px; line-height: 58px; white-space: nowrap; overflow: hidden; }
 .sr-count { margin-left: 20px; color: var(--st-accent); font-variant-numeric: tabular-nums; }
@@ -163,11 +165,15 @@
 .sr-rq-t { min-width: 0; font-size: 19px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-clear { margin-top: 4px; }
 /* Searching: the kind buttons (each as wide as its words), the grouped list, the panel on the right. */
-.sr-kinds { position: absolute; left: 57.6px; top: 192px; width: 761.4px; display: flex; }
+.sr-kinds { position: absolute; left: 57.6px; top: 196px; width: 761.4px; display: flex; }
+/* The kinds read as plainly as the rows: the words in the text colour, not dimmed. */
+.sr-kinds .sp-tab { padding: 13px 14px; }
+.sr-kinds .sp-tab-l { font-size: 21px; color: var(--st-text); }
+.sr-kinds .sp-tab-n { font-size: 21px; color: var(--st-accent); opacity: 1; }
 .sr-kinds > * + * { margin-left: 8px; }
-.sr-list { position: absolute; left: 57.6px; top: 252px; width: 761.4px; height: 640px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
+.sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .sr-list::-webkit-scrollbar { display: none; }
-.sr-list .sr-group { padding: 18px 0 8px 20px; }
+.sr-list .sr-group { padding: 18px 0 8px 20px; font-size: 15px; color: var(--st-muted); }
 .sr-list .sr-group.first { padding-top: 0; }
 .sr-row { display: flex; align-items: center; width: 100%; height: 84px; margin-bottom: 8px; padding: 0 18px; background: none; color: var(--st-text); }
 .sr-plate { flex: none; width: 76px; height: 54px; margin-right: 18px; border-radius: 12px; overflow: hidden; background: var(--st-control);
@@ -181,7 +187,7 @@
 .sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 23px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-all { margin: 2px 0 8px; }
 /* Nothing found and the spinner stand in the middle of the space the results would fill (under the kinds, above the bottom). */
-.sr-none { position: absolute; left: 57.6px; top: 252px; width: 761.4px; height: 640px; box-sizing: border-box; padding: 0 40px 60px;
+.sr-none { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding: 0 40px 60px;
   display: flex; flex-direction: column; justify-content: center; text-align: center; }
 .sr-none-t { font-size: 30px; font-weight: 800; line-height: 38px; max-height: 76px; overflow: hidden; overflow-wrap: break-word; }
 .sr-none-b { margin-top: 10px; font-size: 19px; line-height: 29.45px; color: var(--st-muted); }
@@ -231,7 +237,7 @@
 .sr-sched::-webkit-scrollbar { display: none; }
 
 /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
-.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 252px; width: 761.4px; height: 640px; box-sizing: border-box; padding-bottom: 60px; }
+.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding-bottom: 60px; }
 .sr-loading .empty-title { max-width: 560px; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--st-muted); }
 .sr-loading .state-spin { transform: scale(0.8); }
 
@@ -245,7 +251,7 @@
   font-size: var(--fs-head); letter-spacing: -0.02em; line-height: 1; }
 :root[data-layout="compact"] .sr-count { margin-left: 10px; }
 :root[data-layout="compact"] .sr-field { flex: none; padding: 0 var(--pad-r) 10px var(--pad-x); }
-:root[data-layout="compact"] .sr-field .ss-field { height: 48px; }
+:root[data-layout="compact"] .sr-field .ss-field { height: 52px; }
 .sr-idle { flex: 1 1 0%; min-height: 0; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y;
   padding: 0 var(--pad-r) 16px var(--pad-x); scrollbar-width: none; }
 .sr-idle::-webkit-scrollbar { display: none; }

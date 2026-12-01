@@ -17,18 +17,41 @@ export class SearchIndex<T> {
   private readonly names: string[];
   private readonly parts: string[][];
 
-  constructor(private readonly items: readonly T[], nameOf: (item: T) => string) {
-    // A name met again (a programme title repeats all week) is normalised once, and shares its words.
-    const known = new Map<string, { name: string; parts: string[] }>();
+  constructor(private readonly items: readonly T[], nameOf: (item: T) => string, ready?: { names: string[]; parts: string[][] }) {
+    if (ready) { this.names = ready.names; this.parts = ready.parts; return; }
     this.names = new Array<string>(items.length);
     this.parts = new Array<string[]>(items.length);
-    items.forEach((item, i) => {
-      const raw = nameOf(item);
-      let k = known.get(raw);
-      if (!k) { const name = normalize(raw); k = { name, parts: words(name) }; known.set(raw, k); }
-      this.names[i] = k.name;
-      this.parts[i] = k.parts;
-    });
+    const known = new Map<string, { name: string; parts: string[] }>();
+    for (let i = 0; i < items.length; i++) SearchIndex.prepare(items[i] as T, i, nameOf, known, this.names, this.parts);
+  }
+
+  /** A name met again (a programme title repeats all week) is normalised once, and shares its words. */
+  private static prepare<T>(item: T, i: number, nameOf: (item: T) => string, known: Map<string, { name: string; parts: string[] }>, names: string[], parts: string[][]): void {
+    const raw = nameOf(item);
+    let k = known.get(raw);
+    if (!k) { const name = normalize(raw); k = { name, parts: words(name) }; known.set(raw, k); }
+    names[i] = k.name;
+    parts[i] = k.parts;
+  }
+
+  /**
+   * The same index made in short slices, [pause] awaited after each [sliceMs] of work: a week of programmes is
+   * hundreds of thousands of titles, and normalising them in one go froze an old TV for seconds. Null when [cancelled].
+   */
+  static async build<T>(items: readonly T[], nameOf: (item: T) => string, pause: () => Promise<void>, opts: { sliceMs?: number; cancelled?: () => boolean } = {}): Promise<SearchIndex<T> | null> {
+    const names = new Array<string>(items.length);
+    const parts = new Array<string[]>(items.length);
+    const known = new Map<string, { name: string; parts: string[] }>();
+    const clock = (): number => (typeof performance !== "undefined" ? performance.now() : Date.now());
+    const budget = opts.sliceMs ?? 8;
+    let i = 0;
+    while (i < items.length) {
+      if (opts.cancelled?.()) return null;
+      const t0 = clock();
+      do { SearchIndex.prepare(items[i] as T, i, nameOf, known, names, parts); i++; } while (i < items.length && clock() - t0 < budget);
+      if (i < items.length) await pause();
+    }
+    return new SearchIndex(items, nameOf, { names, parts });
   }
 
   /**

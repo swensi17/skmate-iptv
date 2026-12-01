@@ -166,8 +166,8 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
       if (!movies) return;
       const series = showIndex ? await showIndex.searchSliced(q, pause, { cancelled: stop, limit: 200 }) : [];
       if (!series) return;
-      await pause();
-      const near = programmes.search(q, now);
+      const near = await programmes.searchSliced(q, now, pause, stop);
+      if (!near) return;
       const seen = new Set(near.map((h) => `${h.channel.id}|${h.programme.start}`));
       const tv = near.concat(stored.q === q ? stored.hits.filter((h) => !seen.has(`${h.channel.id}|${h.programme.start}`)) : []);
       if (live) setAnswer({ q, res: { live: live_.map((r) => r.item), tv, movies: movies.map((r) => r.item), series: series.map((r) => r.item) } });
