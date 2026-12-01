@@ -1,4 +1,4 @@
-import { useRef, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { buildBackup, parseBackup, restoreBackup } from "../state/backup";
 import { desktop } from "../state/desktop";
@@ -15,6 +15,13 @@ import { SyncDialog } from "./SyncDialog";
 export function BackupPanel({ playlists }: { playlists: number }) {
   const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<{ text: string; error?: boolean; ok?: boolean } | null>(null);
+  // The line goes under the last row, below the fold of a TV: the page scrolls to show it whole (it was cut, webOS #1869).
+  const statusBox = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = statusBox.current;
+    if (!el) return;
+    try { el.scrollIntoView({ block: "nearest" }); } catch { el.scrollIntoView(false); }
+  }, [status?.text]);
   const [sync, setSync] = useState(false);
   const favs = loadFavorites().size;
   const history = loadHistory().length;
@@ -59,7 +66,7 @@ export function BackupPanel({ playlists }: { playlists: number }) {
       <SRow id="bk-send" icon="NETWORK" title={t("sa_more_backup_send_other")} line={t("sa_more_backup_now")} onOk={other} />
       <SRow id="bk-load" icon="REFRESH" title={t("sa_more_backup_restore_here")} line={t("sa_more_restore_body")} onOk={() => input.current?.click()} />
       <SRow id="bk-recv" icon="NETWORK" title={t("sa_more_backup_restore_other")} line={t("sa_settings_backup_restore_action")} onOk={other} />
-      {status ? <div class={`set-status${status.error ? " error" : status.ok ? " ok" : ""}`} role="status">{status.text}</div> : null}
+      {status ? <div ref={statusBox} class={`set-status${status.error ? " error" : status.ok ? " ok" : ""}`} role="status">{status.text}</div> : null}
       <input ref={input} type="file" accept="application/json,.json" style={{ display: "none" }} onChange={(e) => void load((e.currentTarget as HTMLInputElement).files?.[0])} />
       {sync ? <SyncDialog onClose={() => setSync(false)} /> : null}
     </>

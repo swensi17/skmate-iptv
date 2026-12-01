@@ -17,8 +17,10 @@ export function revealTop(top: number, index: number, rowHeight: number, viewpor
   const rowTop = index * rowHeight - ahead;
   const rowBottom = (index + 1) * rowHeight + ahead;
   let next = top;
-  if (rowTop < top) next = rowTop;
-  else if (rowBottom > top + viewport) next = rowBottom - viewport;
+  // A move lands on whole rows: no sliver of the row above at the top edge (webOS #1869); the focused row and its
+  // room stay in view, the cut row (if any) is the one past the far edge.
+  if (rowTop < top) next = Math.floor(rowTop / rowHeight) * rowHeight;
+  else if (rowBottom > top + viewport) next = Math.ceil((rowBottom - viewport) / rowHeight) * rowHeight;
   return Math.max(0, Math.min(next, Math.max(0, count * rowHeight - viewport)));
 }
 

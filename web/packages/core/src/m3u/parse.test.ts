@@ -69,6 +69,18 @@ describe("catch-up days", () => {
   });
 });
 
+describe("archive on the #EXTM3U line (Televizo-style playlists)", () => {
+  it("is every entry's archive unless the entry says its own", () => {
+    const ch = parseM3U([
+      '#EXTM3U catchup="shift" catchup-days="5"',
+      "#EXTINF:-1,A", "http://a",
+      '#EXTINF:-1 catchup="flussonic" catchup-days="2",B', "http://b",
+      "#EXTINF:-1,C", "http://c",
+    ].join("\n"));
+    expect(ch.map((c) => [c.catchupType, c.catchupDays])).toEqual([["shift", 5], ["flussonic", 2], ["shift", 5]]);
+  });
+});
+
 describe("channel ids (2.6.9)", () => {
   const line = (name: string, tvg = "") => `#EXTINF:-1${tvg ? ` tvg-id="${tvg}"` : ""},${name}\nhttp://h/${encodeURIComponent(name)}`;
   it("stay the same when a channel is added before them, and copies are told apart", () => {

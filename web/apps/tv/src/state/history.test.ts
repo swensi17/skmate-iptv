@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
-import { MAX_RECENT, pushRecent, recentChannels } from "./history";
+import { historyResolver, MAX_RECENT, pushRecent, recentChannels } from "./history";
+import { channelKey } from "./favorites";
 
 const ch = (id: string, name: string): Channel => ({ id, name, url: `u${id}`, group: "" });
 
@@ -18,5 +19,23 @@ describe("history", () => {
   it("skips channels that left the playlist", () => {
     const all = [ch("1", "A"), ch("2", "B")];
     expect(recentChannels(all, ["B|u2", "gone", "A|u1"]).map((c) => c.id)).toEqual(["2", "1"]);
+  });
+});
+
+describe("the history after the provider changed its tokens", () => {
+  it("finds the last channel by its name at the same provider, not the oldest one with a lasting key", () => {
+    const old = { id: "a", name: "Первый", url: "http://prov.tv/live/1.m3u8?token=OLD", group: "" };
+    const now = [
+      { id: "l", name: "Луганск 24", url: "http://prov.tv/live/24.m3u8?token=NEW", group: "", tvgId: "lug24" },
+      { id: "a", name: "Первый", url: "http://prov.tv/live/1.m3u8?token=NEW", group: "" },
+    ];
+    const keys = [channelKey(old), "lug24"];
+    expect(historyResolver(now)(keys[0] as string)?.name).toBe("Первый");
+    expect(recentChannels(now, keys).map((c) => c.name)).toEqual(["Первый", "Луганск 24"]);
+  });
+  it("never sends a key to one of several channels of that name, or to another provider", () => {
+    const key = "Первый|http://prov.tv/x?token=OLD";
+    expect(historyResolver([{ id: "1", name: "Первый", url: "http://other.tv/x", group: "" }])(key)).toBeUndefined();
+    expect(historyResolver([{ id: "1", name: "Первый", url: "http://prov.tv/a", group: "" }, { id: "2", name: "Первый", url: "http://prov.tv/b", group: "" }])(key)).toBeUndefined();
   });
 });

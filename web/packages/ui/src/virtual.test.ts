@@ -24,7 +24,7 @@ describe("revealTop", () => {
     expect(revealTop(840, 5, 84, 840, 100)).toBe(420);
   });
   it("keeps a row of room ahead when asked (Android's edge scroll)", () => {
-    expect(revealTop(0, 9, 100, 786, 1370, 1)).toBe(314); // row 9 ends at 1000, one row of room: 1100 minus the view
+    expect(revealTop(0, 9, 100, 786, 1370, 1)).toBe(400); // row 9 ends at 1000, one row of room: 1100 minus the view, on a whole row
     expect(revealTop(500, 5, 100, 786, 1370, 1)).toBe(400); // row 5 starts at 500, one row of room above it
     expect(revealTop(0, 3, 100, 786, 1370, 1)).toBe(0); // already in view with room
   });

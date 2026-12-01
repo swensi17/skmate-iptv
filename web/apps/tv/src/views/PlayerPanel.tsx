@@ -469,7 +469,7 @@ export function PlayerPanel(p: {
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
-                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : ROW} height={phone() ? phoneListH() : LIST_H} paging={false} autofocus={listActive}
+                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : ROW} height={phone() ? phoneListH() : LIST_H} paging={false} room={1} autofocus={listActive}
                   initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                   idOf={(c) => `pc-${c.id}`}
                   renderRow={(c, i) => {

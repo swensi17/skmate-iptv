@@ -115,20 +115,31 @@ export interface M3UState {
   infoAttrs: Record<string, string>;
   headers: Record<string, string>;
   headerCorrection: number | undefined;
+  /**
+   * The archive the `#EXTM3U` line gives every entry (`catchup`, `catchup-days`, `catchup-source`, `tvg-rec`,
+   * `timeshift`): Televizo-style playlists say it once there, and the archive was then missing on every channel.
+   */
+  headerCatchup: Record<string, string>;
   /** Ids handed out so far, for telling copies of the same channel apart (stableId). */
   seen: Map<string, number>;
 }
 
+/** The attributes that describe a channel's archive. */
+const CATCHUP_KEYS = ["catchup", "catchup-type", "catchup-days", "catchup-source", "tvg-rec", "timeshift"] as const;
+
 export function m3uStart(text: string): M3UState {
   const t = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
-  return { text: t, pos: 0, channels: [], info: null, group: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, seen: new Map() };
+  return { text: t, pos: 0, channels: [], info: null, group: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, headerCatchup: {}, seen: new Map() };
 }
 
 function m3uLine(st: M3UState, raw: string): void {
   const line = raw.trim();
   if (line === "") return;
   if (line.startsWith("#EXTM3U")) {
-    st.headerCorrection = correctionMinutes(attrs(line)["catchup-correction"]);
+    const h = attrs(line);
+    st.headerCorrection = correctionMinutes(h["catchup-correction"]);
+    st.headerCatchup = {};
+    for (const k of CATCHUP_KEYS) if (h[k] !== undefined) st.headerCatchup[k] = h[k] as string;
   } else if (line.startsWith("#EXTINF:")) {
     st.info = line.slice(8);
     st.infoAttrs = attrs(st.info);
@@ -143,7 +154,10 @@ function m3uLine(st: M3UState, raw: string): void {
   } else if (line.startsWith("#")) {
     return;
   } else if (st.info !== null) {
-    const a = st.infoAttrs;
+    // An entry's own archive attributes win; the ones it lacks come from the #EXTM3U line (all or nothing, so an
+    // entry with its own type does not take the header's days of another type).
+    const own = CATCHUP_KEYS.some((k) => st.infoAttrs[k] !== undefined);
+    const a = own ? st.infoAttrs : { ...st.headerCatchup, ...st.infoAttrs };
     const name = titleOf(st.info) || a["tvg-name"] || line;
     const channel: Channel = { id: stableId(a["tvg-id"] ?? "", name, st.seen), name, url: line, group: st.group };
     if (a["tvg-logo"]) channel.logo = a["tvg-logo"];

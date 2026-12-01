@@ -11,7 +11,7 @@ import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "
 import { GuideContext } from "./state/GuideContext";
 import { EditsContext, type EditsApi } from "./state/EditsContext";
 import { applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits, type ChannelEdits } from "./state/channelEdits";
-import { loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
+import { historyResolver, loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
 import { useUpdates } from "./state/useUpdates";
@@ -467,7 +467,7 @@ export function App() {
     }
     // "Last": the one watched last by its own key. While the playlist is still being read it may not be there yet:
     // wait for it rather than open an older one of the recents.
-    const lastOne = mode === "last" && history[0] ? channels.find((x) => channelKey(x) === history[0]) : undefined;
+    const lastOne = mode === "last" && history[0] ? historyResolver(channels)(history[0]) : undefined;
     if (mode === "last" && history[0] && !lastOne && pl.status.kind === "loading") return;
     startupDone.current = true;
     if (playing || vodPlay || multiview) return;
