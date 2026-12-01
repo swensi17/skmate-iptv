@@ -74,14 +74,15 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   }, [round]);
   const root = useReturnFocus();
   useOwnBack(root, p.onClose);
-  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? "link-retry" : "link-done"); }, [failed, link === null, incoming === null]);
+  useEffect(() => { focusFirst(document, incoming ? "link-accept" : failed ? "link-retry" : !desktop() && link ? "link-code" : "link-done"); }, [failed, link === null, incoming === null]);
   const url = link?.urls[0];
+  const relay = !desktop() && !!url && !incoming && !failed; // a TV showing its code: the QR, the digits and one line
   // Over the whole window, not inside the settings sheet it was opened from (the sheet is a frame of its own). Only
   // the Windows app shows this, and there the page is sized by Electron's zoom, not by scaling #app.
   return createPortal(
     <div class="scrim link-scrim" data-modal ref={root} onClick={p.onClose}>
-      <div class={`dialog qr link${desktop() ? "" : " code"}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
-        <SheetHead title={desktop() || p.mode !== "add" ? p.title : t("phoneSendTitle")} />
+      <div class={`dialog qr link${desktop() ? "" : " code"}${relay ? " bare" : ""}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
+        {relay ? null : <SheetHead title={desktop() || p.mode !== "add" ? p.title : t("phoneSendTitle")} />}
         {incoming ? (
           <div class="link-confirm">
             <div class="link-confirm-t">{t("phoneConfirmTitle")}</div>
@@ -91,7 +92,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
         ) : failed ? (
           <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("sa_settings_tg_remote_failed")}</div>
         ) : url && !desktop() ? (
-          <CodeCard qr={url} code={link.pin} until={link.until} address={PHONE_PAGE.replace(/^https?:\/\//, "").replace(/\/$/, "")} hint={t("phoneScanHint")} />
+          <CodeCard big qr={url} code={link.pin} until={link.until} hint={t("phoneScanHint")} />
         ) : url ? (
           <div class="link-body">
             <div class="qr-code"><Qr text={url} size={300} /></div>
@@ -105,7 +106,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
           <div class="link-body" />
         )}
         {p.children}
-        <div class="dialog-actions" style={{ justifyContent: "center" }}>
+        {/* A TV showing its code has no buttons: Back closes it. */}
+        {relay ? null : <div class="dialog-actions" style={{ justifyContent: "center" }}>
           {incoming ? (
             <>
               <button class="btn primary" data-focus="link-accept" onClick={() => { const x = incoming; setIncoming(null); onEvent.current({ kind: "payload", payload: x }); }}>{t("phoneConfirmAdd")}</button>
@@ -117,7 +119,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
               <button class="btn" data-focus="link-done" onClick={p.onClose}>{t("done")}</button>
             </>
           )}
-        </div>
+        </div>}
       </div>
     </div>,
     // A TV draws its whole interface in the scaled stage (#app): the dialog goes there to be sized with it.
