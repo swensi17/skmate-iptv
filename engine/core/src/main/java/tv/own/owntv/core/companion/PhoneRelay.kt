@@ -54,8 +54,16 @@ object PhoneRelay {
         return when {
             status == HttpURLConnection.HTTP_FORBIDDEN -> Wait.Gone
             status != HttpURLConnection.HTTP_OK -> error("pair $status")
-            else -> json?.optJSONObject("payload")?.let { p -> toPayload(p)?.let { Wait.Got(it) } }
-                ?: if (System.currentTimeMillis() > c.untilMs) Wait.Gone else Wait.Nothing
+            else -> {
+                val sent = json?.optJSONObject("payload")
+                when {
+                    // Something came that is not a playlist this TV takes: the service would hand it out again at
+                    // once, so the code is done with and a new one is taken, rather than asking again in a loop.
+                    sent != null -> toPayload(sent)?.let { Wait.Got(it) } ?: Wait.Gone
+                    System.currentTimeMillis() > c.untilMs -> Wait.Gone
+                    else -> Wait.Nothing
+                }
+            }
         }
     }
 
