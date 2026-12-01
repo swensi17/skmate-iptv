@@ -48,13 +48,37 @@ function allWordsPrefix(nameWords: string[], v: string): boolean {
   return qs.length > 1 && qs.every((q) => nameWords.some((w) => w.startsWith(q)));
 }
 
+/**
+ * Word endings dropped before a query word is compared (longest first): Russian, Ukrainian and Belarusian case and
+ * number endings, and the plural and gender endings of the Latin-script languages, so "футбола", "новостей",
+ * "movies" and "noticias" find "Футбол", "Новости", "Movie" and "Noticia". Only from a word of five letters, and the
+ * stem left is at least four, so short words are compared whole.
+ */
+const ENDINGS = [
+  "иями", "ями", "ами", "ого", "его", "ому", "ему", "ыми", "ими", "ией", "иях",
+  "ов", "ев", "ей", "ой", "ий", "ый", "ая", "яя", "ое", "ее", "ые", "ие", "ам", "ям", "ах", "ях", "ом", "ем", "ую", "юю", "ію", "ів", "ям",
+  "а", "я", "ы", "и", "у", "ю", "е", "о", "і", "ї", "ь",
+  "ies", "es", "s", "en", "er", "e", "a", "o",
+];
+
+/** [w] without its ending, or [w] itself when nothing is to be dropped. */
+export function stem(w: string): string {
+  if (w.length < 5) return w;
+  for (const e of ENDINGS) {
+    if (w.length - e.length >= 4 && w.endsWith(e)) return w.slice(0, -e.length);
+  }
+  return w;
+}
+
 function allWordsFuzzy(nameWords: string[], v: string): boolean {
   const qs = words(v);
   if (qs.length === 0) return false;
   return qs.every((q) => {
     const max = allowedEdits(q.length);
+    const base = stem(q);
     return nameWords.some(
-      (w) => w.startsWith(q) || (max > 0 && (damerauLevenshtein(q, w, max) <= max || prefixDistance(q, w, max) <= max)),
+      (w) => w.startsWith(q) || (base !== q && w.startsWith(base))
+        || (max > 0 && (damerauLevenshtein(q, w, max) <= max || prefixDistance(q, w, max) <= max)),
     );
   });
 }

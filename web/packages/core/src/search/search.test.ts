@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  QueryVariants, MAX_VARIANTS, Rank, SearchIndex, damerauLevenshtein, hasCyrillic, normalize, score, searchBy, swapped, toCyrillic, toLatin,
+  QueryVariants, MAX_VARIANTS, Rank, SearchIndex, damerauLevenshtein, hasCyrillic, normalize, score, searchBy, stem, swapped, toCyrillic, toLatin,
 } from "./index";
 
 // The cases mirror SmartSearchTest.kt of the Android app: both must agree.
@@ -120,5 +120,37 @@ describe("SearchIndex.searchSliced", () => {
     let stop = false;
     const got = await idx.searchSliced("бокс", async () => { stop = true; }, { sliceMs: 0, cancelled: () => stop });
     expect(got).toBeNull();
+  });
+});
+
+describe("every alphabet, endings and digits", () => {
+  const names = ["الجزيرة الإخبارية", "स्टार प्लस", "স্টার জলসা", "ഏഷ്യാനെറ്റ് ന്യൂസ്", "CCTV-4 中文国际", "NHK総合", "KBS 한국방송", "כאן 11", "Матч! Футбол 1", "Новости 24", "Movie Box", "Noticias Telemundo"];
+  const find = (q: string) => searchBy(names, q, (x) => x).map((r) => r.item);
+  it("keeps the letters of scripts without upper and lower case", () => {
+    expect(normalize("中央电视台 新闻")).toBe("中央电视台 新闻");
+    expect(normalize("स्टार प्लस")).toBe("स्टार प्लस");
+    expect(normalize("NHK総合!")).toBe("nhk総合");
+  });
+  it("finds names in Arabic, Hindi, Bengali, Malayalam, Chinese, Japanese, Korean and Hebrew", () => {
+    expect(find("الجزيرة")).toEqual(["الجزيرة الإخبارية"]);
+    expect(find("اخبارية")).toEqual(["الجزيرة الإخبارية"]); // without the hamza, as typed
+    expect(find("स्टार")).toEqual(["स्टार प्लस"]);
+    expect(find("জলসা")).toEqual(["স্টার জলসা"]);
+    expect(find("ന്യൂസ്")).toEqual(["ഏഷ്യാനെറ്റ് ന്യൂസ്"]);
+    expect(find("中文")).toEqual(["CCTV-4 中文国际"]);
+    expect(find("総合")).toEqual(["NHK総合"]);
+    expect(find("한국")).toEqual(["KBS 한국방송"]);
+    expect(find("כאן")).toEqual(["כאן 11"]);
+  });
+  it("reads other scripts' digits and full-width letters as plain ones", () => {
+    expect(normalize("قناة ٢٤")).toBe("قناه 24");
+    expect(normalize("ＮＨＫ")).toBe("nhk");
+  });
+  it("finds a word typed with another ending", () => {
+    expect(find("футбола")).toEqual(["Матч! Футбол 1"]);
+    expect(find("новостей")).toEqual(["Новости 24"]);
+    expect(find("movies")).toEqual(["Movie Box"]);
+    expect(find("noticia")).toEqual(["Noticias Telemundo"]);
+    expect(stem("кот")).toBe("кот"); // a short word is compared whole
   });
 });

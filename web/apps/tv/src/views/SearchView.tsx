@@ -105,7 +105,7 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
   useEffect(() => { saved = { ...saved, query: settled, kinds: [...kinds] }; }, [settled, kinds]);
 
   const q = settled.trim();
-  const searching = q.length >= MIN_CHARS;
+  const searching = q.length >= MIN_CHARS || /^\d$/.test(q); // one digit is already a channel number
 
   // Films and series are fetched once, the first time something is searched.
   useEffect(() => {
@@ -170,10 +170,14 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
       if (!near) return;
       const seen = new Set(near.map((h) => `${h.channel.id}|${h.programme.start}`));
       const tv = near.concat(stored.q === q ? stored.hits.filter((h) => !seen.has(`${h.channel.id}|${h.programme.start}`)) : []);
-      if (live) setAnswer({ q, res: { live: live_.map((r) => r.item), tv, movies: movies.map((r) => r.item), series: series.map((r) => r.item) } });
+      // A number is also a channel's place in the list ("949"): that channel comes first, then the names holding it.
+      let liveList = live_.map((r) => r.item);
+      const byNumber = /^\d{1,5}$/.test(q) ? channels[Number(q) - 1] : undefined;
+      if (byNumber) liveList = [byNumber, ...liveList.filter((c) => c !== byNumber)];
+      if (live) setAnswer({ q, res: { live: liveList, tv, movies: movies.map((r) => r.item), series: series.map((r) => r.item) } });
     })();
     return () => { live = false; };
-  }, [q, searching, channelIndex, programmes, movieIndex, showIndex, stored]);
+  }, [q, searching, channels, channelIndex, programmes, movieIndex, showIndex, stored]);
   const busy = searching && (answer === null || answer.q !== q);
   const results = answer && answer.q === q ? answer.res : answer ? answer.res : NONE;
   const on = (k: Kind) => kinds.size === 0 || kinds.has(k);

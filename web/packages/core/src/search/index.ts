@@ -5,7 +5,7 @@ import { score } from "./rank";
 export { normalize, words } from "./text";
 export * from "./layouts";
 export { QueryVariants, MAX_VARIANTS } from "./variants";
-export { Rank, score, allowedEdits, damerauLevenshtein, FUZZY_MIN_WORD } from "./rank";
+export { Rank, score, allowedEdits, damerauLevenshtein, FUZZY_MIN_WORD, stem } from "./rank";
 
 export interface Ranked<T> { item: T; rank: number }
 
