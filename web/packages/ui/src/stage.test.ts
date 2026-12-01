@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitScale, stageOffset } from "./stage";
+import { fitScale, stageOffset, viewSize } from "./stage";
 
 // The design box is 1728×972 (Android mpx at its default 100% UI zoom), so a 1920×1080 TV draws it ×1.111.
 describe("fitScale", () => {
@@ -26,5 +26,17 @@ describe("stageOffset", () => {
     expect(stageOffset(1728, 972)).toEqual({ left: 0, top: 0 });
     expect(stageOffset(1920, 1080)).toEqual({ left: 96, top: 54 });
     expect(stageOffset(864, 486)).toEqual({ left: -432, top: -243 });
+  });
+});
+
+describe("viewSize", () => {
+  const webos = "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/38.0.2125.122 Safari/537.36 WebAppManager";
+  it("takes the screen on a webOS set that reports the old 1280×720 window", () => {
+    expect(viewSize({ innerWidth: 1280, innerHeight: 720, screen: { width: 1920, height: 1080 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
+  });
+  it("never goes beyond 1920×1080, and keeps the window elsewhere", () => {
+    expect(viewSize({ innerWidth: 1920, innerHeight: 1080, screen: { width: 3840, height: 2160 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
+    expect(viewSize({ innerWidth: 1280, innerHeight: 720, screen: { width: 1920, height: 1080 }, navigator: { userAgent: "Mozilla/5.0 (X11; Linux) Chrome/120" } })).toEqual({ w: 1280, h: 720 });
+    expect(viewSize({ innerWidth: 1280, innerHeight: 1000, screen: { width: 1920, height: 1080 }, navigator: { userAgent: webos } })).toEqual({ w: 1280, h: 1000 });
   });
 });

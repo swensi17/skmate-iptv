@@ -18,6 +18,21 @@ export function stageOffset(width: number, height: number): { left: number; top:
   return { left: Math.round((width - STAGE_W) / 2), top: Math.round((height - STAGE_H) / 2) };
 }
 
+/**
+ * The size the stage is fitted to. An LG app is always full screen, yet some webOS 3 sets report the old 1280×720
+ * window (innerWidth) while the picture is 1920×1080: the stage then filled two thirds of the screen. There the
+ * screen's size is taken when it is larger, never beyond 1920×1080 (the app's resolution in appinfo.json).
+ */
+export function viewSize(win: Pick<Window, "innerWidth" | "innerHeight"> & { screen?: { width?: number; height?: number }; navigator?: { userAgent?: string } }): { w: number; h: number } {
+  const w = win.innerWidth;
+  const h = win.innerHeight;
+  const ua = (win.navigator && win.navigator.userAgent) || "";
+  const sw = Math.min((win.screen && win.screen.width) || 0, 1920);
+  const sh = Math.min((win.screen && win.screen.height) || 0, 1080);
+  if (/web0s|webos/i.test(ua) && sw > w && sh > h && Math.abs(sw / sh - w / h) < 0.05) return { w: sw, h: sh };
+  return { w, h };
+}
+
 /** Keeps `--stage-scale` and the box position on the root in step with the window; returns the function that stops it. */
 export function fitStage(root: HTMLElement = document.documentElement, win: Window = window): () => void {
   let lastW = -1;
@@ -36,8 +51,7 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
       root.style.removeProperty("--stage-top");
       return;
     }
-    const w = win.innerWidth;
-    const h = win.innerHeight;
+    const { w, h } = viewSize(win);
     // A TV's on-screen keyboard makes the window shorter while a field is being typed in. Refitting then would shrink
     // the whole interface away from the viewer; the keyboard only covers the bottom, so the stage stays as it was
     // (the entry panel keeps its field near the top for this reason) and is fitted again once the keyboard is gone.
@@ -55,11 +69,14 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
     }
   };
   apply();
+  // An old TV may settle its window only after the page has started, without a resize event: fitted again a few times.
+  const settle = [500, 1500, 4000].map((ms) => setTimeout(apply, ms));
   // Leaving a field may come with the keyboard closing and no resize at all: fit again then.
   const onBlur = () => setTimeout(apply, 0);
   win.addEventListener("resize", apply);
   win.document.addEventListener("focusout", onBlur);
   return () => {
+    settle.forEach(clearTimeout);
     win.removeEventListener("resize", apply);
     win.document.removeEventListener("focusout", onBlur);
   };
