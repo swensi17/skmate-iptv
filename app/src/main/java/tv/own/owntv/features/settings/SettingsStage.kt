@@ -1317,6 +1317,8 @@ fun StageFormPage(
     /** One or two lines under the title: what this step is for. */
     description: String? = null,
     footer: @Composable () -> Unit = {},
+    /** The rows at the top of their side, not in its middle: a one-field page the TV's keyboard would cover. */
+    rowsAtTop: Boolean = false,
     rows: @Composable ColumnScope.() -> Unit,
 ) {
     androidx.activity.compose.BackHandler { onBack() }
@@ -1360,7 +1362,7 @@ fun StageFormPage(
             Column(
                 Modifier.weight(1f - FORM_SIDE_SHARE).fillMaxHeight().padding(horizontal = 72.mpx, vertical = 60.mpx),
                 // A short form sits in the middle of its side; a long one fills it and scrolls.
-                verticalArrangement = Arrangement.Center,
+                verticalArrangement = if (rowsAtTop) Arrangement.Top else Arrangement.Center,
             ) {
                 Column(
                     Modifier
