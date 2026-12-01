@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV } from "../platform/oldTv";
+import { watchWake } from "./wake";
 import type { Channel } from "@skmate/core";
 import {
   audioToSelect, classifyFailure, defaultEngines, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
@@ -41,7 +42,16 @@ export interface PlaybackOptions {
    * engines did not say. Only the screens that show a reason ask (the player, a film); a preview or a tile does not.
    */
   explain?: boolean;
+  /**
+   * A live channel: after the TV wakes from a sleep (switched off with the remote, the app kept frozen) it is tuned
+   * again at the broadcast's edge instead of running on from what was buffered at switch-off. Absent for a recording
+   * or a film, which go on from where they stood.
+   */
+  live?: boolean;
 }
+
+/** A sleep shorter than this (a look at the TV's own menu) leaves the picture as it is. */
+const WAKE_SLEEP_MS = 30_000;
 
 export interface Tracks { audio: TrackOption[]; subs: TrackOption[] }
 const NO_TRACKS: Tracks = { audio: [], subs: [] };
@@ -239,6 +249,7 @@ export function usePlayback(
   useEffect(() => { restarts.current = 0; setHop(0); }, [channel.url]);
 
   const retry = useCallback(() => { restarts.current = 0; tune.current = null; setHop(0); setAttempt((n) => n + 1); }, []);
+  useEffect(() => (o.live ? watchWake(retry, WAKE_SLEEP_MS) : undefined), [o.live, retry]);
   const togglePause = useCallback(() => {
     const el = video.current;
     if (!el) return;

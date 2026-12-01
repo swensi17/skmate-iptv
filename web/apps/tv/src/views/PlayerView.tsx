@@ -198,6 +198,7 @@ export function PlayerView(p: Props) {
     log: settings.playbackLog,
     trackKey: itemKey,
     explain: true,
+    live: !archive,
   }, mirrors);
   // A stream hls.js could not open behind its edge plays live again rather than end on an error screen.
   useEffect(() => { if (state === "failed" && liveBehind > 0) setLiveBehind(0); }, [state, liveBehind]);
