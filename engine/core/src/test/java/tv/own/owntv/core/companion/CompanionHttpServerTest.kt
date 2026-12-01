@@ -68,7 +68,7 @@ class CompanionHttpServerTest {
     fun `legacy boolean sync fields map to Now or Off`() {
         val off = protocol.parsePayload(
             form,
-            "type=xtream&server=h&user=u&pass=p&syncLive=false&syncMovies=false&syncSeries=false&isDefault=false",
+            "type=xtream&server=h.tv&user=u&pass=p&syncLive=false&syncMovies=false&syncSeries=false&isDefault=false",
             SourceType.XTREAM,
         )!!
         assertEquals(SyncScopeChoice.Off, off.syncLive)
@@ -78,7 +78,7 @@ class CompanionHttpServerTest {
 
         val on = protocol.parsePayload(
             form,
-            "type=xtream&server=h&user=u&pass=p&syncLive=true&syncMovies=on&syncSeries=1",
+            "type=xtream&server=h.tv&user=u&pass=p&syncLive=true&syncMovies=on&syncSeries=1",
             SourceType.XTREAM,
         )!!
         assertEquals(SyncScopeChoice.Now, on.syncLive)
@@ -166,7 +166,7 @@ class CompanionHttpServerTest {
 
     @Test
     fun `blank type falls back to the endpoint's type`() {
-        val p = protocol.parsePayload(form, "server=h&user=u&pass=p", SourceType.XTREAM)!!
+        val p = protocol.parsePayload(form, "server=h.tv&user=u&pass=p", SourceType.XTREAM)!!
         assertEquals(SourceType.XTREAM, p.type)
     }
 

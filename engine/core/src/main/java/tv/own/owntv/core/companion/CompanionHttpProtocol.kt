@@ -108,16 +108,17 @@ internal object CompanionHttpProtocol {
         val mac = pick(fields, "mac", "macAddress", "mac_address").trim()
 
         when (type) {
-            SourceType.STALKER -> if (portalUrl.isBlank() || mac.isBlank()) return null
-            // One of the two is required, not both: a URL to fetch, or a file to save.
-            SourceType.M3U -> if (server.isBlank() && playlistContent.isBlank()) return null
-            SourceType.XTREAM, SourceType.LOCAL_BACKUP -> if (server.isBlank() || user.isBlank() || pass.isBlank()) return null
+            SourceType.STALKER -> if (PlaylistInput.url(portalUrl) == null || mac.isBlank()) return null
+            // One of the two is required, not both: a URL to fetch, or a file to save; an address that is given must be one.
+            SourceType.M3U -> if ((server.isBlank() && playlistContent.isBlank()) || (server.isNotBlank() && PlaylistInput.url(server) == null)) return null
+            SourceType.XTREAM, SourceType.LOCAL_BACKUP ->
+                if (PlaylistInput.url(server) == null || PlaylistInput.login(user) == null || PlaylistInput.login(pass) == null) return null
         }
 
         return CompanionPayload(
             type = type,
-            name = pick(fields, "name").trim(),
-            server = server,
+            name = PlaylistInput.name(pick(fields, "name")),
+            server = PlaylistInput.url(server) ?: server,
             playlistFileName = playlistFileName,
             playlistContent = playlistContent,
             user = user,

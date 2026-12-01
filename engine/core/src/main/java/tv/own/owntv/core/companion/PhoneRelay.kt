@@ -76,9 +76,17 @@ object PhoneRelay {
 
     /** The service's `{kind: m3u, url, name}` or `{kind: xtream, server, user, password, name}`; anything else is not a playlist. */
     internal fun toPayload(p: JSONObject): CompanionPayload? = when (p.optString("kind")) {
-        "m3u" -> p.optString("url").takeIf { it.isNotBlank() }?.let { CompanionPayload(type = SourceType.M3U, name = p.optString("name"), server = it) }
-        "xtream" -> p.optString("server").takeIf { it.isNotBlank() }?.let {
-            CompanionPayload(type = SourceType.XTREAM, name = p.optString("name"), server = it, user = p.optString("user"), pass = p.optString("password"))
+        // Rubbish (not an address, an empty login) never reaches the form: it reads as nothing sent.
+        "m3u" -> PlaylistInput.url(p.optString("url"))?.let { CompanionPayload(type = SourceType.M3U, name = PlaylistInput.name(p.optString("name")), server = it) }
+        "xtream" -> {
+            val server = PlaylistInput.url(p.optString("server"))
+            val user = PlaylistInput.login(p.optString("user"))
+            val pass = PlaylistInput.login(p.optString("password"))
+            if (server == null || user == null || pass == null) {
+                null
+            } else {
+                CompanionPayload(type = SourceType.XTREAM, name = PlaylistInput.name(p.optString("name")), server = server, user = user, pass = pass)
+            }
         }
         else -> null
     }
