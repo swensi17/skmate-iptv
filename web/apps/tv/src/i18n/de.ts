@@ -66,6 +66,8 @@ export const de: Record<keyof typeof en, string> = {
   phoneScanHint: "Richte die Handykamera auf den QR-Code",
   pasteLink: "Kopierten Link einfügen",
   pasteNone: "In der Zwischenablage ist kein Link",
+  pasteFrom: "Aus der Zwischenablage",
+  pasteFromLine: "Ein auf diesem Fernseher kopierter Link oder eine Playlist",
   syHostTitle: "Code dieses Fernsehers",
   syHostHint: "Öffne auf dem anderen Fernseher die Synchronisierung, wähle Verbinden und gib diesen Code ein. Der Code gilt 10 Minuten.",
   syCodeLabel: "Code des anderen Fernsehers",

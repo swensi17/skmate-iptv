@@ -66,6 +66,8 @@ export const eu: Record<keyof typeof en, string> = {
   phoneScanHint: "Zuzendu telefonoaren kamera QR kodera",
   pasteLink: "Itsatsi kopiatutako esteka",
   pasteNone: "Arbelean ez dago estekarik",
+  pasteFrom: "Arbeletik",
+  pasteFromLine: "Telebista honetan kopiatutako esteka edo zerrenda",
   syHostTitle: "Telebista honen kodea",
   syHostHint: "Beste telebistan ireki sinkronizazioa, aukeratu Konektatu eta idatzi kode hau. Kodeak 10 minutu balio du.",
   syCodeLabel: "Beste telebistaren kodea",

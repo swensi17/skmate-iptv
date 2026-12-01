@@ -66,6 +66,8 @@ export const pt: Record<keyof typeof en, string> = {
   phoneScanHint: "Aponte a câmera do celular para o código QR",
   pasteLink: "Colar o link copiado",
   pasteNone: "Não há link na área de transferência",
+  pasteFrom: "Da área de transferência",
+  pasteFromLine: "Um link ou lista copiado nesta TV",
   syHostTitle: "Código desta TV",
   syHostHint: "Na outra TV abra a sincronização, escolha Conectar e digite este código. O código vale 10 minutos.",
   syCodeLabel: "Código da outra TV",

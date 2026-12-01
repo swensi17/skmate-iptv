@@ -66,6 +66,8 @@ export const hu: Record<keyof typeof en, string> = {
   phoneScanHint: "Irányítsa a telefon kameráját a QR-kódra",
   pasteLink: "Másolt link beillesztése",
   pasteNone: "A vágólapon nincs link",
+  pasteFrom: "A vágólapról",
+  pasteFromLine: "Ezen a tévén másolt link vagy lejátszási lista",
   syHostTitle: "Ennek a tévének a kódja",
   syHostHint: "A másik tévén nyissa meg a szinkronizálást, válassza a Csatlakozás lehetőséget, és írja be ezt a kódot. A kód 10 percig érvényes.",
   syCodeLabel: "A másik tévé kódja",

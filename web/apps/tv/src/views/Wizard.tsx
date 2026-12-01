@@ -19,6 +19,7 @@ import { AddSourceForm } from "./AddSource";
 import { Ticks } from "./Spinner";
 import { SyncDialog } from "./SyncDialog";
 import { InlineField } from "./InlineField";
+import { readCopiedPlaylist } from "../platform/clipboard";
 import { WelcomeTv } from "./WelcomeTv";
 import "./wizard.css";
 import { AUTHOR_NAME, AUTHOR_URL } from "../state/authorPlaylist";
@@ -485,6 +486,14 @@ export function Wizard(p: Props) {
     startImport(null, null, "type");
     return null;
   };
+  const [pasteErr, setPasteErr] = useState<string | null>(null);
+  const pasteCopied = async () => {
+    const got = await readCopiedPlaylist();
+    if (!got) { setPasteErr(t("pasteNone")); return; }
+    setPasteErr(null);
+    const err = got.kind === "link" ? addLink(got.link, "playlist") : await addFile("playlist.m3u", got.text);
+    if (err) setPasteErr(err);
+  };
   // Restore a backup (a browser or the Windows app): what the file holds replaces this TV's, then a clean start.
   const pickBackup = async (input: HTMLInputElement) => {
     const file = input.files?.[0];
@@ -561,6 +570,8 @@ export function Wizard(p: Props) {
         { id: "sw-card-author", icon: "playlist", title: t("wizAuthor"), line: t("wizAuthorLine"), onClick: addAuthor },
         // A phone fills the form: on the Windows app over the Wi-Fi, on a TV through the SkMate service (phoneRelay).
         { id: "sw-card-remote", icon: "phone" as const, title: t("wizRemote"), line: t("wizRemoteLine"), onClick: () => { setRemoteError(null); go("remote"); } },
+        // What was copied on this TV goes in at once: a link as a playlist address, an M3U text as a playlist file.
+        { id: "sw-card-paste", icon: "downloads" as const, title: t("pasteFrom"), line: pasteErr ?? t("pasteFromLine"), onClick: () => void pasteCopied() },
         { id: "sw-card-type", icon: "edit", title: t("wizTypeHere"), line: t("wizTypeHereLine"), onClick: () => go("type") },
         ...(canPickFile ? [{ id: "sw-card-import", icon: "downloads" as const, title: t("wizImport"), line: t("wizImportLine"), onClick: () => fileInput.current?.click() }] : []),
       ]} />

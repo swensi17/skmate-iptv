@@ -66,6 +66,8 @@ export const sv: Record<keyof typeof en, string> = {
   phoneScanHint: "Rikta telefonens kamera mot QR-koden",
   pasteLink: "Klistra in den kopierade länken",
   pasteNone: "Det finns ingen länk i urklipp",
+  pasteFrom: "Från urklipp",
+  pasteFromLine: "En länk eller spellista kopierad på den här tv:n",
   syHostTitle: "Den här tv:ns kod",
   syHostHint: "Öppna synkronisering på den andra tv:n, välj Anslut och ange den här koden. Koden gäller i 10 minuter.",
   syCodeLabel: "Den andra tv:ns kod",

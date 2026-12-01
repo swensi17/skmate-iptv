@@ -66,6 +66,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   phoneScanHint: "用手机摄像头对准二维码",
   pasteLink: "粘贴复制的链接",
   pasteNone: "剪贴板中没有链接",
+  pasteFrom: "从剪贴板",
+  pasteFromLine: "在这台电视上复制的链接或播放列表",
   syHostTitle: "这台电视的代码",
   syHostHint: "在另一台电视上打开同步，选择“连接”并输入此代码。代码 10 分钟内有效。",
   syCodeLabel: "另一台电视的代码",

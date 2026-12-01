@@ -9,6 +9,7 @@ import { stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists
 import type { Status } from "../state/usePlaylists";
 import { EditPlaylist } from "./EditPlaylist";
 import { LinkDialog } from "./LinkDialog";
+import { readCopiedPlaylist } from "../platform/clipboard";
 import { ChoiceList, EditorLayer, SIcon, SNote, SRow, useSheet, useSheetBack, OverSheet } from "./SettingsKit";
 import { AddSourceForm, FormRow, KIND_MARK, SourceWindow, type Kind } from "./AddSource";
 
@@ -50,7 +51,14 @@ function AddSource(p: {
       title={p.chooser ? t("sa_setup_add_source") : t("sa_settings_add_type_here")}
       icon={p.chooser ? "playlist" : KIND_MARK[kind]} description={t("sa_setup_byo_source_description")}>
       {p.chooser ? (
-        <ChooserRows onPhone={p.onPhone} onType={p.onChooser} />
+        <ChooserRows onPhone={p.onPhone} onType={p.onChooser} onPaste={async () => {
+          // What was copied on this TV goes in at once: a link as a playlist address, an M3U text as a playlist file.
+          const got = await readCopiedPlaylist();
+          if (!got) return t("pasteNone");
+          const err = got.kind === "link" ? p.onAdd(got.link) : await p.onAddFile("playlist.m3u", got.text);
+          if (!err) p.onDone();
+          return err;
+        }} />
       ) : (
         <AddSourceForm idPrefix="pl" busy={p.busy} onKind={setKind}
           onSubmit={(link, name) => { const err = p.onAdd(link, name); if (!err) p.onDone(); return err; }}
@@ -60,13 +68,18 @@ function AddSource(p: {
   );
 }
 
-/** "From your phone" and "Type it here", each with its short line (AddSourceChooserScreen.kt). */
-function ChooserRows(p: { onPhone: () => void; onType: () => void }) {
+/** "From your phone", "From the clipboard" and "Type it here", each with its short line (AddSourceChooserScreen.kt). */
+function ChooserRows(p: { onPhone: () => void; onType: () => void; onPaste: () => Promise<string | null> }) {
   useEffect(() => { const h = setTimeout(() => focusFirst(document, "pl-ch-phone"), 30); return () => clearTimeout(h); }, []);
+  const [pasteErr, setPasteErr] = useState<string | null>(null);
+  const [pasting, setPasting] = useState(false);
   const end = <span class="sw-chevron"><Icon name="chevron" size={20} /></span>;
   return (
     <div class="src-form">
       <FormRow id="pl-ch-phone" icon="PHONE" title={t("sa_setup_from_phone")} line={t("sa_settings_line_add_from_phone")} end={end} onClick={p.onPhone} />
+      <FormRow id="pl-ch-paste" icon="DOWNLOADS" title={t("pasteFrom")} line={pasting ? t("playlistLoading") : t("pasteFromLine")}
+        onClick={() => { if (pasting) return; setPasting(true); setPasteErr(null); void p.onPaste().then((e) => { setPasting(false); setPasteErr(e); }); }} />
+      {pasteErr ? <div class="src-field-error"><span>{pasteErr}</span></div> : null}
       <FormRow id="pl-ch-type" icon="PENCIL" title={t("sa_settings_add_type_here")} line={t("sa_settings_line_add_type_here")} end={end} onClick={p.onType} />
     </div>
   );

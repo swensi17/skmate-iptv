@@ -66,6 +66,8 @@ export const cs: Record<keyof typeof en, string> = {
   phoneScanHint: "Namiřte fotoaparát telefonu na QR kód",
   pasteLink: "Vložit zkopírovaný odkaz",
   pasteNone: "Ve schránce není žádný odkaz",
+  pasteFrom: "Ze schránky",
+  pasteFromLine: "Odkaz nebo playlist zkopírovaný v této televizi",
   syHostTitle: "Kód této televize",
   syHostHint: "Na druhé televizi otevřete synchronizaci, zvolte Připojit a zadejte tento kód. Kód platí 10 minut.",
   syCodeLabel: "Kód druhé televize",

@@ -66,6 +66,8 @@ export const ja: Record<keyof typeof en, string> = {
   phoneScanHint: "スマホのカメラをQRコードに向けてください",
   pasteLink: "コピーしたリンクを貼り付け",
   pasteNone: "クリップボードにリンクがありません",
+  pasteFrom: "クリップボードから",
+  pasteFromLine: "このテレビでコピーしたリンクやプレイリスト",
   syHostTitle: "このテレビのコード",
   syHostHint: "もう一方のテレビで同期を開き、「接続」を選んでこのコードを入力してください。コードは10分間有効です。",
   syCodeLabel: "もう一方のテレビのコード",
