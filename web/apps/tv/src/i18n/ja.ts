@@ -1063,6 +1063,8 @@ export const ja: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "プレイリストごとのキャッチアップのタイムゾーン",
   sa_settings_ch_paging: "リモコンショートカット",
   sa_settings_channel_numbers: "チャンネル番号",
+  sa_settings_number_on_logo: "ロゴに番号",
+  sa_settings_line_number_on_logo: "ロゴの角に表示。オフ：以前のように左側",
   sa_settings_check_now: "今すぐ確認",
   sa_settings_check_updates: "更新を確認",
   sa_settings_choose_font: "フォントを選択",

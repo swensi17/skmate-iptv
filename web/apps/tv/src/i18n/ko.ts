@@ -1063,6 +1063,8 @@ export const ko: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "재생 목록별 다시보기 시간대",
   sa_settings_ch_paging: "리모컨 바로가기",
   sa_settings_channel_numbers: "채널 번호",
+  sa_settings_number_on_logo: "로고에 번호",
+  sa_settings_line_number_on_logo: "로고 모서리에 표시, 끄면 이전처럼 왼쪽",
   sa_settings_check_now: "지금 확인",
   sa_settings_check_updates: "업데이트 확인",
   sa_settings_choose_font: "글꼴 선택",

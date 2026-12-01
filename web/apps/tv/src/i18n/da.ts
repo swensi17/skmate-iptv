@@ -1063,6 +1063,8 @@ export const da: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Catch-up-tidszone pr. playliste",
   sa_settings_ch_paging: "Fjernbetjeningsgenveje",
   sa_settings_channel_numbers: "Kanalnumre",
+  sa_settings_number_on_logo: "Nummer på logoet",
+  sa_settings_line_number_on_logo: "I logoets hjørne; fra: til venstre for det som før",
   sa_settings_check_now: "Tjek nu",
   sa_settings_check_updates: "Søg efter opdateringer",
   sa_settings_choose_font: "Vælg skrifttype",

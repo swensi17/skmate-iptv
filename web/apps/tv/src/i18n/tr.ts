@@ -1063,6 +1063,8 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Oynatma listesine göre catch-up saat dilimi",
   sa_settings_ch_paging: "Kumanda kısayolları",
   sa_settings_channel_numbers: "Kanal numaraları",
+  sa_settings_number_on_logo: "Logoda numara",
+  sa_settings_line_number_on_logo: "Logonun köşesinde; kapalı: eskisi gibi solunda",
   sa_settings_check_now: "Şimdi denetle",
   sa_settings_check_updates: "Güncellemeleri denetle",
   sa_settings_choose_font: "Yazı tipi seçin",

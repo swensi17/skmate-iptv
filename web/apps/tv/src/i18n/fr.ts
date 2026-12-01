@@ -1063,6 +1063,8 @@ export const fr: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Fuseau horaire du replay par liste",
   sa_settings_ch_paging: "Raccourcis de la télécommande",
   sa_settings_channel_numbers: "Numéros des chaînes",
+  sa_settings_number_on_logo: "Numéro sur le logo",
+  sa_settings_line_number_on_logo: "Dans le coin du logo ; désactivé : à sa gauche, comme avant",
   sa_settings_check_now: "Vérifier",
   sa_settings_check_updates: "Rechercher des mises à jour",
   sa_settings_choose_font: "Choisir une police",

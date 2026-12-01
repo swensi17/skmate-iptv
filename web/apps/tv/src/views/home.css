@@ -119,6 +119,10 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
   border-radius: 15px; background: rgba(14, 16, 20, 0.92); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 19px;
   font-weight: 800; line-height: 30px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .lrow:focus .lrow-num { background: var(--st-blue); box-shadow: none; }
+/* The number as before, in its own column left of the logo (Settings › channel number on the logo, off). */
+.lrow > .lrow-num.left { position: static; width: 58px; height: auto; min-width: 0; margin-right: 14px; padding: 0; border-radius: 0; background: none; box-shadow: none;
+  color: var(--st-muted); font-size: 24px; font-weight: 700; line-height: normal; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+.lrow:focus > .lrow-num.left { color: var(--st-fx-line); background: none; }
 .lrow-text { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; }
 .lrow-name, .lrow-prog { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lrow-name { font-size: 23px; font-weight: 700; color: var(--st-text); }
@@ -619,6 +623,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 /* Phone: channel numbers up to four digits are shown whole; the archive tag takes only its own width from the name
    (not the TV's 70 px), the programme line runs to the row's end. */
 :root[data-layout="compact"] .lrow-num { top: -6px; right: -8px; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 11px; font-size: 13px; line-height: 22px; }
+:root[data-layout="compact"] .lrow > .lrow-num.left { width: auto; min-width: 30px; max-width: 48px; margin-right: 8px; font-size: 15px; text-align: right; }
 :root[data-layout="compact"] .lrow.has-days .lrow-name { padding-right: 54px; }
 :root[data-layout="compact"] .lrow > .st-archive.corner { top: 6px; right: var(--hr); }
 /* Phone: the row's marks (watched, favourite, playing) always in its bottom-right corner, under the archive days,

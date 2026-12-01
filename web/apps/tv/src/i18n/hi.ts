@@ -1063,6 +1063,8 @@ export const hi: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "प्लेलिस्ट के अनुसार कैच-अप समय क्षेत्र",
   sa_settings_ch_paging: "रिमोट शॉर्टकट",
   sa_settings_channel_numbers: "चैनल नंबर",
+  sa_settings_number_on_logo: "लोगो पर नंबर",
+  sa_settings_line_number_on_logo: "लोगो के कोने में; बंद होने पर: पहले की तरह बाईं ओर",
   sa_settings_check_now: "अभी जाँचें",
   sa_settings_check_updates: "अपडेट जाँचें",
   sa_settings_choose_font: "फ़ॉन्ट चुनें",

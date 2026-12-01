@@ -1063,6 +1063,8 @@ export const de: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Catch-up-Zeitzone pro Playlist",
   sa_settings_ch_paging: "Fernbedienungs-Kurzbefehle",
   sa_settings_channel_numbers: "Sendernummern",
+  sa_settings_number_on_logo: "Nummer auf dem Logo",
+  sa_settings_line_number_on_logo: "In der Ecke des Logos; aus: links daneben wie bisher",
   sa_settings_check_now: "Jetzt prüfen",
   sa_settings_check_updates: "Auf Updates prüfen",
   sa_settings_choose_font: "Schrift auswählen",

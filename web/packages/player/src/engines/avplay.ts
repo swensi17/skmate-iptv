@@ -71,6 +71,8 @@ export class AvPlayEngine implements PlayerEngine {
   private object: HTMLElement | null = null;
   private timer: ReturnType<typeof setInterval> | undefined;
   private rect = "";
+  /** The display method set last: stretched into the box (a "fill" zoom) or letterboxed. */
+  private filled = false;
   private listeners: Array<() => void> = [];
   private chosen: number | null = null;
 
@@ -125,7 +127,15 @@ export class AvPlayEngine implements PlayerEngine {
     const av = avplay();
     const obj = this.object;
     if (!av || !obj) return;
-    const r = obj.getBoundingClientRect();
+    // The picture goes where the (hidden) video element is: its box carries the viewer's zoom (2.39:1, 4:3 …) and a
+    // transform, and "fill" there stretches the picture into that box rather than letterboxing it (#1670).
+    const v = this.video;
+    const r = (v ?? obj).getBoundingClientRect();
+    const fill = v ? getComputedStyle(v).objectFit === "fill" : false;
+    if (fill !== this.filled) {
+      this.filled = fill;
+      try { av.setDisplayMethod?.(fill ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : "PLAYER_DISPLAY_MODE_LETTER_BOX"); } catch { /* older models */ }
+    }
     const k = 1920 / Math.max(1, window.innerWidth || 1920);
     const box = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * k));
     const key = box.join(",");
@@ -167,6 +177,7 @@ export class AvPlayEngine implements PlayerEngine {
     clearInterval(this.timer);
     this.timer = undefined;
     this.rect = "";
+    this.filled = false;
     this.chosen = null;
     this.listeners = [];
     const av = avplay();

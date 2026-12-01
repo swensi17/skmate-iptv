@@ -1063,6 +1063,8 @@ export const bn: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "প্লেলিস্ট অনুযায়ী ক্যাচ-আপ সময় অঞ্চল",
   sa_settings_ch_paging: "রিমোট শর্টকাট",
   sa_settings_channel_numbers: "চ্যানেল নম্বর",
+  sa_settings_number_on_logo: "লোগোর উপর নম্বর",
+  sa_settings_line_number_on_logo: "লোগোর কোণে; বন্ধ থাকলে: আগের মতো বাঁ দিকে",
   sa_settings_check_now: "এখনই দেখুন",
   sa_settings_check_updates: "আপডেট পরীক্ষা করুন",
   sa_settings_choose_font: "ফন্ট বেছে নিন",

@@ -147,10 +147,11 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
           onKeyUp={onKeyUp as unknown as (e: Event) => void}
           onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setLayer("menu"); }}
         >
-          {/* The number on the logo's top right corner, a plate of its own (one look with the player's channel panel). */}
+          {/* The number on the logo's top right corner (a plate of its own), or in a column left of it: Settings › channel number on the logo. */}
+          {ui.numbers && ui.onLogo === false ? <span class="lrow-num left">{props.number ?? props.index + 1}</span> : null}
           <span class="lrow-logo">
             <ChannelLogo channel={channel} tile />
-            {ui.numbers ? <span class="lrow-num">{props.number ?? props.index + 1}</span> : null}
+            {ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{props.number ?? props.index + 1}</span> : null}
           </span>
           <span class="lrow-text">
             <Marquee class="lrow-name" text={channel.name} on={lit} />

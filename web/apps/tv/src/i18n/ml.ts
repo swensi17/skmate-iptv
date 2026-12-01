@@ -1063,6 +1063,8 @@ export const ml: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "പ്ലേലിസ്റ്റ് തോറും ക്യാച്ച്-അപ്പ് സമയമേഖല",
   sa_settings_ch_paging: "റിമോട്ട് കുറുക്കുവഴികൾ",
   sa_settings_channel_numbers: "ചാനൽ നമ്പറുകൾ",
+  sa_settings_number_on_logo: "ലോഗോയിൽ നമ്പർ",
+  sa_settings_line_number_on_logo: "ലോഗോയുടെ മൂലയിൽ; ഓഫ്: മുമ്പത്തെപ്പോലെ ഇടതുവശത്ത്",
   sa_settings_check_now: "ഇപ്പോൾ പരിശോധിക്കുക",
   sa_settings_check_updates: "അപ്‌ഡേറ്റുകൾക്കായി പരിശോധിക്കുക",
   sa_settings_choose_font: "ഫോണ്ട് തിരഞ്ഞെടുക്കുക",

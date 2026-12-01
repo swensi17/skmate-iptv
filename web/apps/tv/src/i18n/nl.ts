@@ -1063,6 +1063,8 @@ export const nl: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Catch-up-tijdzone per playlist",
   sa_settings_ch_paging: "Afstandsbedieningssnelkoppelingen",
   sa_settings_channel_numbers: "Zendernummers",
+  sa_settings_number_on_logo: "Nummer op het logo",
+  sa_settings_line_number_on_logo: "In de hoek van het logo; uit: links ervan, zoals vroeger",
   sa_settings_check_now: "Nu controleren",
   sa_settings_check_updates: "Controleren op updates",
   sa_settings_choose_font: "Lettertype kiezen",

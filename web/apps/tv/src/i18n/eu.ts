@@ -1063,6 +1063,8 @@ export const eu: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Berrikusteko ordu-zona erreprodukzio-zerrendaka",
   sa_settings_ch_paging: "Urrutiko aginteko lasterbideak",
   sa_settings_channel_numbers: "Kanal-zenbakiak",
+  sa_settings_number_on_logo: "Zenbakia logoan",
+  sa_settings_line_number_on_logo: "Logoaren izkinan; itzalita: ezkerrean, lehen bezala",
   sa_settings_check_now: "Egiaztatu orain",
   sa_settings_check_updates: "Bilatu eguneraketak",
   sa_settings_choose_font: "Aukeratu letra-tipoa",

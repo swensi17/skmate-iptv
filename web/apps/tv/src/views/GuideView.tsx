@@ -1,5 +1,6 @@
 import { Marquee } from "./ChannelRow";
 import { isFavorite } from "../state/favorites";
+import { UiContext } from "../state/UiContext";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { hasArchive, type Channel } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
@@ -86,6 +87,8 @@ export function GuideView(p: Props) {
 function GuideGrid(p: Props) {
   const { settings, channels, favorites, status } = p;
   const { data, now } = useContext(GuideContext);
+  const ui = useContext(UiContext);
+  const onLogo = ui.numbers && ui.onLogo !== false;
   const syncing = status.kind === "syncing";
   const firstGuide = status.kind === "syncing" && status.first === true;
   // A channel is a row when the guide has it at all, also when the hours in memory hold none of its programmes:
@@ -381,8 +384,12 @@ function GuideGrid(p: Props) {
                 const c = rows[i] as Channel;
                 return (
                   <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px` }} onClick={() => watch(c)}>
-                    <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>
-                    <span class="gd-plate"><Logo channel={c} data={data} size={34} /></span>
+                    {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
+                    {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
+                    <span class="gd-logo">
+                      <span class="gd-plate"><Logo channel={c} data={data} size={34} /></span>
+                      {onLogo ? <span class="lrow-num">{numberOf.get(c.id) ?? ""}</span> : null}
+                    </span>
                     <Marquee class="gd-name" text={c.name} on={gridFocused && i === row} />
                   </div>
                 );

@@ -371,7 +371,13 @@ export function AspectDialog(p: { value: Aspect; onPick: (a: Aspect) => void; on
  * The <video> style of a zoom mode: `object-fit` and, for Fill/Crop, 1:1 and the forced shapes, one static scale.
  * Measured only when the mode, the picture's size or the window changes (never per frame, no layout of its own).
  */
-export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: ZoomMode): { objectFit: "contain" | "fill"; transform?: string } {
+/**
+ * The video's look for [mode]. A look that only makes the picture smaller (16:9, 4:3, 2.39:1 on a wider or taller
+ * stream) is the element's own box, centred, not a CSS transform: a TV draws a 4K or native picture on a hardware plane
+ * placed by the element's box, which ignores transforms, so 2.39:1 changed nothing there (Tizen 10, #1670). Growing
+ * looks (crop, original) stay a transform.
+ */
+export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: ZoomMode): { objectFit: "contain" | "fill"; transform?: string; left?: string; top?: string; width?: string; height?: string } {
   const [size, setSize] = useState<{ w: number; h: number } | null>(null);
   const [win, setWin] = useState(0);
   useEffect(() => {
@@ -397,7 +403,13 @@ export function useZoomStyle(video: { current: HTMLVideoElement | null }, mode: 
     const devicePerCss = box.w > 0 ? (host.getBoundingClientRect().width / box.w) * (window.devicePixelRatio || 1) : 1;
     const look = zoomLook(mode, size, box, devicePerCss);
     const transform = zoomTransform(look);
-    return transform === "none" ? { objectFit: look.objectFit } : { objectFit: look.objectFit, transform };
+    if (transform === "none") return { objectFit: look.objectFit };
+    if (look.scaleX <= 1 && look.scaleY <= 1) {
+      const w = box.w * look.scaleX, h = box.h * look.scaleY;
+      const px = (n: number) => `${Math.round(n * 100) / 100}px`;
+      return { objectFit: look.objectFit, left: px((box.w - w) / 2), top: px((box.h - h) / 2), width: px(w), height: px(h) };
+    }
+    return { objectFit: look.objectFit, transform };
   }, [mode, size?.w, size?.h, win]);
 }
 

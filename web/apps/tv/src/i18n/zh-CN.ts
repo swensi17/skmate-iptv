@@ -1063,6 +1063,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "按播放列表设置回看时区",
   sa_settings_ch_paging: "遥控器快捷键",
   sa_settings_channel_numbers: "频道编号",
+  sa_settings_number_on_logo: "台标上显示编号",
+  sa_settings_line_number_on_logo: "显示在台标角上；关闭：像以前一样在左侧",
   sa_settings_check_now: "立即检查",
   sa_settings_check_updates: "检查更新",
   sa_settings_choose_font: "选择字体",

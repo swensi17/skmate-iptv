@@ -45,6 +45,8 @@ export interface Settings {
   uiScale: number;
   showLogos: boolean;
   showNumbers: boolean;
+  /** The channel number on the logo's top right corner (true) or in a column left of the logo, as before (false). */
+  numberOnLogo: boolean;
   showProgram: boolean;
   /** Categories the viewer likes (from the first-run questions): they go to the top of the list. */
   interests: string[];
@@ -214,7 +216,7 @@ export const DEFAULTS: Settings = {
   theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
   openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false,
   epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], proxy: "",
-  rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, showProgram: true, interests: [], autoUpdate: false,
+  rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, numberOnLogo: true, showProgram: true, interests: [], autoUpdate: false,
   reminderMode: "ask", reminderLead: 5, externalPlayer: "off", multiview: false, multiviewTiles: 2, multiviewWarned: false,
   quickPinned: ["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "quick_hdr", "quick_autoplay", "quick_check_update"],
   previewAudio: false, directTune: true, preferSdr: false, autoPlayNext: true, updateOnStart: true, updateEvery: "6h", updateWindow: "any",

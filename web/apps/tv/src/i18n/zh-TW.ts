@@ -1063,6 +1063,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "依播放清單設定回看時區",
   sa_settings_ch_paging: "遙控器捷徑",
   sa_settings_channel_numbers: "頻道號碼",
+  sa_settings_number_on_logo: "台標上顯示編號",
+  sa_settings_line_number_on_logo: "顯示在台標角落；關閉：像以前一樣在左側",
   sa_settings_check_now: "立即檢查",
   sa_settings_check_updates: "檢查更新",
   sa_settings_choose_font: "選擇字型",

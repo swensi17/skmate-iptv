@@ -515,8 +515,8 @@ export function App() {
   }, [watching?.id]);
   // [lang] changes with the language (and once its table is in): rows that draw again only when their data changes
   // (memoRow) read this context, so they are drawn in the new language at once.
-  const ui = useMemo(() => ({ rowH: settings.rowSize, logos: settings.showLogos, numbers: settings.showNumbers, program: settings.showProgram, lang: `${settings.language}.${langReady}` }),
-    [settings.rowSize, settings.showLogos, settings.showNumbers, settings.showProgram, settings.language, langReady]);
+  const ui = useMemo(() => ({ rowH: settings.rowSize, logos: settings.showLogos, numbers: settings.showNumbers, onLogo: settings.numberOnLogo, program: settings.showProgram, lang: `${settings.language}.${langReady}` }),
+    [settings.rowSize, settings.showLogos, settings.showNumbers, settings.numberOnLogo, settings.showProgram, settings.language, langReady]);
   const finishWizard = (r: WizardResult) => {
     setSettings((cur) => ({ ...cur, ...r.settings }));
     if (!book) {
