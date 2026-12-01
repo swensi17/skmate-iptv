@@ -1,5 +1,7 @@
 package tv.own.owntv.features.setup
 
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.focusable
 import android.graphics.Bitmap
@@ -87,7 +89,8 @@ fun RemoteSetupScreen(
     // service cannot be reached the TV's own server is shown instead. A code that runs out is replaced by itself.
     // What the service brings goes the page's own way (the form is filled from it).
     val companion: tv.own.owntv.core.companion.CompanionController = org.koin.compose.koinInject()
-    val relay = rememberPhoneRelay(companion::deliver)
+    var relayRound by remember { mutableIntStateOf(0) }
+    val relay = rememberPhoneRelay(relayRound, companion::deliver)
     DisposableEffect(Unit) { onDispose { onStopListener() } }
 
     // The heading is drawn above the QR by [RemotePanel], so the help itself carries none.
@@ -98,7 +101,7 @@ fun RemoteSetupScreen(
     )
     val panel: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { RemotePanel(state) }
     if (windowed) {
-        RemoteWindow(state, relay, onBack, modifier)
+        RemoteWindow(state, relay, onBack, onNewCode = { relayRound++ }, modifier)
         return
     }
     StageFullPage(
@@ -170,7 +173,13 @@ private fun RemotePanel(state: CompanionServerState) {
 /** One white card: the QR, the six digits and how long they still live; under it one line. Back closes it. */
 @Suppress("FunctionNaming")
 @Composable
-private fun RemoteWindow(state: CompanionServerState, relay: RelayShown?, onBack: () -> Unit, modifier: Modifier) {
+private fun RemoteWindow(
+    state: CompanionServerState,
+    relay: RelayShown?,
+    onBack: () -> Unit,
+    onNewCode: () -> Unit,
+    modifier: Modifier,
+) {
     val cardFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { delay(FOCUS_WAIT_MS); runCatching { cardFocus.requestFocus() } }
     androidx.activity.compose.BackHandler { onBack() }
@@ -181,8 +190,8 @@ private fun RemoteWindow(state: CompanionServerState, relay: RelayShown?, onBack
         verticalArrangement = Arrangement.Center,
     ) {
         PhoneCodeCard(
-            qr = relay?.qr ?: listening?.qr,
-            digits = relay?.code?.code ?: listening?.pin.orEmpty(),
+            qr = if (relay != null) relay.qr else listening?.qr,
+            digits = if (relay != null) relay.code?.code.orEmpty() else listening?.pin.orEmpty(),
             untilMs = relay?.code?.untilMs,
             modifier = Modifier.focusRequester(cardFocus).focusable(),
         )
@@ -201,22 +210,43 @@ private fun RemoteWindow(state: CompanionServerState, relay: RelayShown?, onBack
                 overflow = Ellipsis, modifier = Modifier.padding(top = 10.mpx),
             )
         }
+        // ▼ from the card: a fresh code when the one on screen was seen by someone it should not have been.
+        if (relay != null) {
+            tv.own.owntv.ui.stage.StageButton(
+                stringResource(R.string.remote_new_code), onClick = onNewCode, icon = OwnTVIcon.REFRESH,
+                height = NEW_CODE_H.mpx, textSize = LINE_TEXT,
+                modifier = Modifier.padding(top = 22.mpx).widthIn(min = NEW_CODE_W.mpx),
+            )
+        }
     }
 }
 
-/** The code the SkMate service gave, its QR (with the sk mark) and when it runs out. */
-private class RelayShown(val code: PhoneRelay.Code, val qr: Bitmap?)
+/**
+ * The code the SkMate service gave, its QR and when it runs out; [code] null while one is on its way (the card
+ * keeps its shape, a grey square and dashes in place of the QR and the digits).
+ */
+private class RelayShown(val code: PhoneRelay.Code?, val qr: Bitmap?)
 
 /**
  * Takes a code from the SkMate service and waits on it for the phone; a code over (ten minutes, or used) is
  * replaced by a new one. Null while the service cannot be reached: the screen shows the TV's own server then.
  */
 @Composable
-private fun rememberPhoneRelay(onPayload: (CompanionPayload) -> Unit): RelayShown? {
-    var shown by remember { mutableStateOf<RelayShown?>(null) }
-    LaunchedEffect(Unit) {
+private fun rememberPhoneRelay(round: Int, onPayload: (CompanionPayload) -> Unit): RelayShown? {
+    var shown by remember { mutableStateOf<RelayShown?>(RelayShown(null, null)) }
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val prefs = remember { context.getSharedPreferences(RELAY_PREFS, android.content.Context.MODE_PRIVATE) }
+    var asked by remember { mutableIntStateOf(0) }
+    LaunchedEffect(round) {
+        // The code on screen stays while it lives (a reopened window shows the same QR); the button asks for a new one.
+        if (round != asked) {
+            asked = round
+            PhoneRelay.save(prefs, null)
+            shown = RelayShown(null, null)
+        }
         while (true) {
-            val code = PhoneRelay.newCode()
+            val code = PhoneRelay.restore(prefs, RELAY_MIN_LEFT_MS)
+                ?: PhoneRelay.newCode()?.also { PhoneRelay.save(prefs, it) }
             if (code == null) {
                 shown = null
                 delay(RELAY_RETRY_MS)
@@ -231,10 +261,11 @@ private fun rememberPhoneRelay(onPayload: (CompanionPayload) -> Unit): RelayShow
                         PhoneRelay.Wait.Nothing
                     }
                 if (got is PhoneRelay.Wait.Got) {
+                    PhoneRelay.save(prefs, null) // used: the next opening takes a new code
                     onPayload(got.payload)
                     return@LaunchedEffect
                 }
-                if (got == PhoneRelay.Wait.Gone) break
+                if (got == PhoneRelay.Wait.Gone) { PhoneRelay.save(prefs, null); break }
             }
         }
     }
@@ -258,7 +289,8 @@ private fun PhoneCodeCard(qr: Bitmap?, digits: String, untilMs: Long?, modifier:
         modifier.clip(RoundedCornerShape(24.mpx)).background(Color.White).padding(22.mpx),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.size(REMOTE_QR.mpx)) {
+        val placeholder = if (qr == null) Modifier.background(LoadingGrey, RoundedCornerShape(16.mpx)) else Modifier
+        Box(Modifier.size(REMOTE_QR.mpx).then(placeholder)) {
             qr?.let {
                 Image(
                     bitmap = it.asImageBitmap(),
@@ -269,7 +301,8 @@ private fun PhoneCodeCard(qr: Bitmap?, digits: String, untilMs: Long?, modifier:
             }
         }
         Text(
-            digits, style = stageText(REMOTE_PIN_TEXT, 700, 0.3.em), color = CodeBlue,
+            digits.ifEmpty { LOADING_DIGITS }, style = stageText(REMOTE_PIN_TEXT, 700, 0.3.em),
+            color = if (digits.isEmpty()) LoadingDash else CodeBlue,
             maxLines = 1, overflow = Ellipsis, modifier = Modifier.padding(top = 10.mpx),
         )
         if (untilMs != null) {
@@ -285,8 +318,15 @@ private fun PhoneCodeCard(qr: Bitmap?, digits: String, untilMs: Long?, modifier:
 private const val CODE_BLUE = 0xFF0A5BD8
 private const val TIMER_GREY = 0xFF5F6670
 private val CodeBlue = Color(CODE_BLUE)
+private val LoadingGrey = Color(0xFFEEF0F3)
+private val LoadingDash = Color(0xFFC4C9D1)
+private const val LOADING_DIGITS = "––––––"
 private val TimerGrey = Color(TIMER_GREY)
 private const val REMOTE_SCRIM = 0.72f
+private const val RELAY_PREFS = "phone_relay"
+private const val RELAY_MIN_LEFT_MS = 45_000L
+private const val NEW_CODE_H = 60
+private const val NEW_CODE_W = 260
 private const val FOCUS_WAIT_MS = 120L
 private const val LINE_TEXT = 22
 private const val LINE_WEIGHT = 600

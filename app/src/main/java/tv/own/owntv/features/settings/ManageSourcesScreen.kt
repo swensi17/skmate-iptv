@@ -1,5 +1,7 @@
 package tv.own.owntv.features.settings
 
+import tv.own.owntv.core.companion.CompanionController
+import tv.own.owntv.core.companion.ClipboardPlaylist
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.ui.stage.solidCard
@@ -85,6 +87,7 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var showAdd by remember { mutableStateOf(false) }
     // Within "Add source": null = the Remote|Manual chooser, else the chosen path.
     var addMode by remember { mutableStateOf<AddMode?>(null) }
+    val companion: CompanionController = org.koin.compose.koinInject()
     var editingSource by remember { mutableStateOf<SourceEntity?>(null) }
     var confirmDelete by remember { mutableStateOf<SourceEntity?>(null) }
     var resyncChoice by remember { mutableStateOf<SourceEntity?>(null) }
@@ -191,6 +194,13 @@ fun ManageSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             when (val s = importState) {
                 SettingsViewModel.ImportState.Idle -> when (addMode) {
                     null -> AddSourceChooserScreen(
+                        onClipboard = { found ->
+                            when (found) {
+                                is ClipboardPlaylist.Link -> vm.addM3u(defaultPlaylistName, found.url)
+                                is ClipboardPlaylist.Text ->
+                                    companion.savePlaylistText(found.content)?.let { vm.addM3u(defaultPlaylistName, it) }
+                            }
+                        },
                         onRemote = { addMode = AddMode.REMOTE },
                         onManual = { addMode = AddMode.MANUAL },
                         onBack = { showAdd = false },

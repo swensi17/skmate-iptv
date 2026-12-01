@@ -1,5 +1,7 @@
 package tv.own.owntv.features.setup
 
+import tv.own.owntv.core.companion.CompanionController
+import tv.own.owntv.core.companion.ClipboardPlaylist
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -90,6 +92,7 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
     var existing by remember { mutableStateOf<List<SourceEntity>>(emptyList()) }
     // Where "Try Again" returns to when an import fails (new source vs. linking existing).
     var importOrigin by remember { mutableStateOf(Step.ADD_SOURCE) }
+    val companion: CompanionController = org.koin.compose.koinInject()
     val wizardContext = androidx.compose.ui.platform.LocalContext.current
     val authorUrl = remember { tv.own.owntv.core.setup.AuthorPlaylist.url(wizardContext) }
     // The playlist being imported, for "Importing <name>"; null when linking existing playlists.
@@ -204,6 +207,20 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                     onExisting = { step = Step.EXISTING },
                     onImport = { backupOrigin = Step.ADD_CONTENT; step = Step.IMPORT_BACKUP_CHOOSER },
                     onSkip = { vm.finish(onDone) },
+                    onClipboard = { clip ->
+                        val url = when (val found = ClipboardPlaylist.read(clip)) {
+                            is ClipboardPlaylist.Link -> found.url
+                            is ClipboardPlaylist.Text -> companion.savePlaylistText(found.content)
+                            null -> null
+                        }
+                        if (url != null) {
+                            importName = defaultPlaylistName
+                            vm.startM3u(defaultPlaylistName, url)
+                            importOrigin = Step.ADD_CONTENT
+                            step = Step.IMPORTING
+                        }
+                        url != null
+                    },
                     onAuthor = authorUrl?.let { url ->
                         {
                             importName = tv.own.owntv.core.setup.AuthorPlaylist.NAME
@@ -613,6 +630,8 @@ private class AddContentActions(
     val onImport: () -> Unit,
     val onSkip: () -> Unit,
     val onAuthor: (() -> Unit)? = null,
+    /** A playlist copied on this TV, read when the card is pressed; false when there is none. */
+    val onClipboard: (String?) -> Boolean = { false },
 )
 
 /** Add a playlist: From your phone, Type it here, Import (and Existing when another profile has some). */
@@ -625,6 +644,8 @@ private fun AddContentStep(hasExisting: Boolean, actions: AddContentActions) {
     val onImport = actions.onImport
     val onSkip = actions.onSkip
     val onAuthor = actions.onAuthor
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var noLink by remember { mutableStateOf(false) }
     val first = rememberFirstFocus()
     WizardFrame(
         step = WizardStep.PLAYLIST,
@@ -648,6 +669,11 @@ private fun AddContentStep(hasExisting: Boolean, actions: AddContentActions) {
                     )
                 },
                 WizardCard(OwnTVIcon.PHONE, stringResource(R.string.setup_from_phone), stringResource(R.string.setup_phone_card_line), onPhone),
+                WizardCard(
+                    OwnTVIcon.LIST, stringResource(R.string.setup_from_clipboard),
+                    stringResource(if (noLink) R.string.setup_clipboard_no_link else R.string.setup_from_clipboard_line),
+                    { noLink = !actions.onClipboard(clipboard.getText()?.text) },
+                ),
                 WizardCard(OwnTVIcon.PENCIL, stringResource(R.string.settings_add_type_here), stringResource(R.string.settings_line_add_type_here), onType),
                 if (hasExisting) WizardCard(OwnTVIcon.PLAYLIST, stringResource(R.string.setup_existing), stringResource(R.string.setup_use_other_profile_playlists), onExisting) else null,
                 WizardCard(OwnTVIcon.DOWNLOADS, stringResource(R.string.setup_import), stringResource(R.string.setup_restore_backup_file), onImport),

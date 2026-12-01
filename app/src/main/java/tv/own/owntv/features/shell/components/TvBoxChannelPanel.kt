@@ -1052,7 +1052,10 @@ private fun ChannelLine(
                     .then(if (mark) Modifier.border(2.mpx, tv.own.owntv.ui.theme.liveAccent, androidx.compose.foundation.shape.RoundedCornerShape(10.mpx)) else Modifier),
                 contentAlignment = Alignment.Center,
             ) {
-                LogoCell(channel.number, now?.let { ((nowMs - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f) }) { Logo(channel, 96.mpx, 46.mpx) }
+                val progress = now?.let { ((nowMs - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f) }
+                LogoCell(channel.number, progress) {
+                    Logo(channel, tv.own.owntv.features.live.LOGO_ONLY_W.mpx, tv.own.owntv.features.live.LOGO_ONLY_H.mpx)
+                }
             }
             return@Row
         }

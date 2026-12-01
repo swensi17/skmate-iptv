@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
@@ -227,7 +228,11 @@ internal fun LiveStageRow(
             }
             if (logosOnly) Unit
             else if (trailing != null) trailing()
-            else Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
+            // The same room at every row's end, empty or not: the names and the progress bars all stop on one line.
+            else Row(
+                Modifier.widthIn(min = if (tvBox) ROW_END_MIN.mpx else 0.mpx),
+                horizontalArrangement = Arrangement.spacedBy(8.mpx, Alignment.End), verticalAlignment = Alignment.CenterVertically,
+            ) {
                 if (playing && tvBox) tv.own.owntv.ui.components.PlayingMark(Modifier.padding(start = 6.mpx))
                 name.tags.forEach { StageTag(it) }
                 // TV-box look: the archive is the blue corner tag, and no coloured playlist marks.
@@ -239,7 +244,7 @@ internal fun LiveStageRow(
                 if (!tvBox) mark?.let { StagePlaylistMark(it) }
             }
         }
-        archiveTag?.let { ArchiveCornerTag(it, Modifier.align(Alignment.TopEnd)) }
+        archiveTag?.let { ArchiveCornerTag(it, Modifier.align(Alignment.TopEnd), small = logosOnly) }
         if (watched && tvBox && trailing == null && !logosOnly) {
             OwnTVIcon(
                 OwnTVIcon.HISTORY, StageColors.Dim,
@@ -256,18 +261,19 @@ internal fun LiveStageRow(
  */
 @Suppress("FunctionNaming")
 @Composable
-internal fun ArchiveCornerTag(text: String, modifier: Modifier = Modifier) {
+internal fun ArchiveCornerTag(text: String, modifier: Modifier = Modifier, small: Boolean = false) {
     Box(
         modifier
             .background(
                 tv.own.owntv.ui.theme.liveAccent,
                 RoundedCornerShape(topEnd = ARCHIVE_TAG_EDGE_RADIUS.mpx, bottomStart = ARCHIVE_TAG_RADIUS.mpx),
             )
-            .padding(horizontal = 12.mpx, vertical = 4.mpx),
+            // Beside the programme, where the logos are the row, the tag is a small note on the corner.
+            .padding(horizontal = (if (small) 7 else 12).mpx, vertical = (if (small) 1 else 4).mpx),
     ) {
         Text(
             text,
-            style = stageText(ARCHIVE_TAG_TEXT_SIZE, 600),
+            style = stageText(if (small) ARCHIVE_TAG_SMALL_TEXT else ARCHIVE_TAG_TEXT_SIZE, 600),
             color = Color.White,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
@@ -276,14 +282,17 @@ internal fun ArchiveCornerTag(text: String, modifier: Modifier = Modifier) {
 }
 
 private const val WATCHED_MARK = 20
+private const val ROW_END_MIN = 36
 private const val STAGE_POSTER = 130
 private const val ARCHIVE_TAG_ROOM = 70
-private const val LOGO_ONLY_W = 96
-private const val LOGO_ONLY_H = 46
+internal const val LOGO_ONLY_W = 112
+internal const val LOGO_ONLY_H = 52
+private const val LOGO_ONLY_NUMBER = 21
 private const val WATCHED_MARK_INSET = 12
 private const val ARCHIVE_TAG_RADIUS = 10
 private const val ARCHIVE_TAG_EDGE_RADIUS = 4
 private const val ARCHIVE_TAG_TEXT_SIZE = 14
+private const val ARCHIVE_TAG_SMALL_TEXT = 12
 
 /**
  * `.plate`: the logo, radius 12 (the guide's 10). Transparent logos keep their transparency; only one
@@ -1192,13 +1201,14 @@ private const val ROW_PROGRESS_HEIGHT = 4
 /** The squeezed list's cell: the number on its own line, the logo, and the programme's progress the full width under it. */
 @Composable
 internal fun LogoCell(number: Int?, progress: Float?, logo: @Composable () -> Unit) {
-    Column(Modifier.fillMaxSize().padding(horizontal = 12.mpx, vertical = 6.mpx)) {
+    // Every number from one edge, 6 in, in figures of one width: 1, 2, 3 read down the column.
+    Column(Modifier.fillMaxSize().padding(start = 6.mpx, end = 6.mpx, top = 4.mpx, bottom = 4.mpx)) {
         Text(
-            number?.toString().orEmpty(), style = stageText(13, 700).copy(fontFeatureSettings = Tabular), color = StageColors.Dim,
+            number?.toString().orEmpty(), style = stageText(LOGO_ONLY_NUMBER, 800).copy(fontFeatureSettings = Tabular), color = StageColors.Dim,
             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
         )
         Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) { logo() }
-        if (progress != null) StageProgress(progress, Modifier.fillMaxWidth(), flat = true)
+        if (progress != null) StageProgress(progress, Modifier.padding(top = 4.mpx).fillMaxWidth(), flat = true)
         else Spacer(Modifier.height(ROW_PROGRESS_HEIGHT.mpx))
     }
 }

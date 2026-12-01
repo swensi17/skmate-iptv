@@ -2,7 +2,10 @@ package tv.own.owntv.features.setup
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.res.stringResource
@@ -23,6 +26,8 @@ fun AddSourceChooserScreen(
     onManual: () -> Unit,
     onBack: () -> Unit,
     modifier: Modifier = Modifier,
+    /** A playlist copied on this TV: added at once, without the form. */
+    onClipboard: (tv.own.owntv.core.companion.ClipboardPlaylist) -> Unit = {},
 ) {
     val rowsFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { rowsFocus.requestFocus() } }
@@ -48,6 +53,22 @@ fun AddSourceChooserScreen(
             value = SettingValue.Opens(null),
             onClick = onRemote,
             help = SettingHelp(phone, stringResource(R.string.settings_help_add_from_phone), hints = hints),
+        )
+        val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+        var noLink by remember { mutableStateOf(false) }
+        val fromClip = stringResource(R.string.setup_from_clipboard)
+        StageSettingRow(
+            icon = OwnTVIcon.LIST,
+            title = fromClip,
+            // Read when OK is pressed, not before: what is copied may change while the page is open.
+            desc = stringResource(if (noLink) R.string.setup_clipboard_no_link else R.string.setup_from_clipboard_line),
+            value = null,
+            onClick = {
+                val found = tv.own.owntv.core.companion.ClipboardPlaylist.read(clipboard.getText()?.text)
+                noLink = found == null
+                found?.let(onClipboard)
+            },
+            help = SettingHelp(fromClip, stringResource(R.string.setup_from_clipboard_line), hints = hints),
         )
         val here = stringResource(R.string.settings_add_type_here)
         StageSettingRow(

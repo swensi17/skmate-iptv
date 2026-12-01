@@ -259,6 +259,10 @@ class CompanionController(context: Context, localeStore: LocaleStore) {
         _state.value = CompanionServerState.Idle
     }
 
+    /** A playlist's text copied on the TV, kept as the phone page's uploads are; the file's path, or null. */
+    fun savePlaylistText(content: String): String? =
+        savePlaylistUpload(CompanionPayload(type = tv.own.owntv.core.model.SourceType.M3U, playlistContent = content)).server.ifBlank { null }
+
     /** A playlist that came another way (the SkMate service, [PhoneRelay]): handed on exactly as the page's own. */
     fun deliver(payload: CompanionPayload) {
         _lastPayload.value = payload

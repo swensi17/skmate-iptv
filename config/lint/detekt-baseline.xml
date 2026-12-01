@@ -231,7 +231,7 @@
     <ID>FunctionNaming:AccentPopup.kt$@Composable private fun ColorField(hue: Float, sat: Float, value: Float, onHue: (Float) -&gt; Unit, onSat: (Float) -&gt; Unit, onValue: (Float) -&gt; Unit)</ID>
     <ID>FunctionNaming:AccentPopup.kt$@Composable private fun EditBox( radius: androidx.compose.ui.unit.Dp, onX: (Int) -&gt; Unit, modifier: Modifier = Modifier, onY: ((Int) -&gt; Unit)? = null, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:AccentPopup.kt$@Composable private fun Swatch(color: Color, label: String, chosen: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:AddSourceChooserScreen.kt$@Composable fun AddSourceChooserScreen( onRemote: () -&gt; Unit, onManual: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:AddSourceChooserScreen.kt$@Composable fun AddSourceChooserScreen( onRemote: () -&gt; Unit, onManual: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, /** A playlist copied on this TV: added at once, without the form. */ onClipboard: (tv.own.owntv.core.companion.ClipboardPlaylist) -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:AddSourceScreen.kt$@Composable fun AddSourceScreen( onStartXtream: ( name: String, server: String, user: String, pass: String, userAgent: String, referer: String, epgUrl: String, autoRefresh: PlaylistRefresh, live: SyncScopeChoice, movies: SyncScopeChoice, series: SyncScopeChoice, isDefault: Boolean, preferHls: Boolean, ) -&gt; Unit, onStartM3u: (name: String, url: String, userAgent: String, referer: String, epgUrl: String, autoRefresh: PlaylistRefresh, isDefault: Boolean) -&gt; Unit, // The last submission from the Remote companion screen, retained as a StateFlow so it survives the // Remote → Manual hand-off (this screen mounts after the remote browser posted). When present, the matching // type is selected and the fields pre-filled; the user then presses Start Import. Consumed once via // [onRemotePayloadConsumed] so it can't re-fill a later, unrelated Manual add. remotePayload: kotlinx.coroutines.flow.StateFlow&lt;CompanionPayload?&gt;? = null, onRemotePayloadConsumed: () -&gt; Unit = {}, onBack: () -&gt; Unit, modifier: Modifier = Modifier, initial: SourceEntity? = null, initialAutoRefresh: PlaylistRefresh = PlaylistRefresh.OFF, initialIsDefault: Boolean = false, showDefaultToggle: Boolean = true, // Stalker portal. Null = the Stalker option is hidden (e.g. the setup wizard). onStartStalker: (( name: String, portalUrl: String, mac: String, serialNumber: String, deviceId: String, deviceId2: String, signature: String, login: String, password: String, userAgent: String, referer: String, autoRefresh: PlaylistRefresh, isDefault: Boolean, live: SyncScopeChoice, movies: SyncScopeChoice, series: SyncScopeChoice, ) -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:AddSourceScreen.kt$@Composable private fun ManualDaysDialog(initialDays: Int, onConfirm: (Int) -&gt; Unit, onDismiss: () -&gt; Unit)</ID>
     <ID>FunctionNaming:AddSourceScreen.kt$@Composable private fun SyncScopeStageRow( icon: OwnTVIcon, label: String, desc: String, value: SyncScopeChoice, editing: Boolean, help: tv.own.owntv.features.settings.SettingHelp, modifier: Modifier, onChange: (SyncScopeChoice) -&gt; Unit, )</ID>
@@ -924,7 +924,6 @@
     <ID>LongMethod:ProfileSettingsRows.kt$@Composable internal fun ProfileSettingsRows()</ID>
     <ID>LongMethod:RecordingSettingsScreen.kt$@Composable internal fun RecordingSettingsRows( scrollState: androidx.compose.foundation.ScrollState, vm: SettingsViewModel = koinViewModel(), recordingsVm: RecordingsViewModel = koinViewModel(), )</ID>
     <ID>LongMethod:RemoteCommands.kt$RemoteCommands$private suspend fun executeOnMain(type: String, a: JSONObject): JSONObject?</ID>
-    <ID>LongMethod:RemoteSetupScreen.kt$@Composable fun RemoteSetupScreen( state: CompanionServerState, payloads: Flow&lt;CompanionPayload&gt;, onStartListener: (port: Int) -&gt; Unit, onStopListener: () -&gt; Unit, onPayloadReceived: (CompanionPayload) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, /** A window in the middle of the screen instead of the side sheet. */ windowed: Boolean = false, )</ID>
     <ID>LongMethod:SearchScreen.kt$@Composable fun SearchScreen( /** OK on a result goes to it: the channel in Live TV, the movie in Movies, the series on its page. */ onGoToChannel: (ChannelEntity) -&gt; Unit, onGoToMovie: (MovieEntity) -&gt; Unit, onOpenSeries: (SeriesEntity) -&gt; Unit, onChildFocused: () -&gt; Unit, /** The channel panel is Live TV's own: its preview engine, guide data and Preview setting. */ liveVm: LiveViewModel, /** False while the fullscreen or mini player owns the picture. */ previewEnabled: Boolean, vm: SearchViewModel = koinViewModel(), returnToHomeOnBack: Boolean = false, onReturnToHome: () -&gt; Unit = {}, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:SearchScreen.kt$@Composable private fun PosterPanel(info: VodTitleInfo, series: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>LongMethod:SeriesScreen.kt$@Composable private fun EpisodeView( series: SeriesEntity, vm: SeriesViewModel, onFullscreen: () -&gt; Unit, onChildFocused: () -&gt; Unit, restoreFocus: Boolean, onRestored: () -&gt; Unit, modifier: Modifier, )</ID>
@@ -966,6 +965,7 @@
     <ID>LongMethod:TrailerPlayerScreen.kt$@Composable private fun TrailerPlayerContent(videoKey: String, title: String?, onExit: () -&gt; Unit)</ID>
     <ID>LongMethod:TvBoxChannelPanel.kt$@Composable fun TvBoxChannelPanel( channels: List&lt;ChannelEntity&gt;, currentId: Long?, title: String, nowProgrammes: Map&lt;Long, XtEpgEntry&gt;, scheduleFor: suspend (ChannelEntity) -&gt; EpgNowNext?, playingGuide: EpgNowNext?, onSelect: (ChannelEntity) -&gt; Unit, onDismiss: () -&gt; Unit, modifier: Modifier = Modifier, watchedAt: Map&lt;Long, Long&gt;? = null, onOpenCategories: (() -&gt; Unit)? = null, /** Focus resting on a channel: show it in the picture above the guide (the channel list, not history). */ onPreview: ((ChannelEntity) -&gt; Unit)? = null, /** Room on the left for the categories column; the panel moves right by it. */ inset: Dp = 0.mpx, /** Held OK on a channel: its menu, as on the channels screen. */ onChannelMenu: ((ChannelEntity) -&gt; Unit)? = null, /** The side menu's push: the panel is moved by it from outside; the picture's window narrows by it to stay * on screen, as the picture does. */ menuShift: Dp = 0.mpx, /** False while the categories beside it have focus: the panel shows, but takes no keys or focus. */ active: Boolean = true, /** The picture is opening a channel: a spinner in the middle of the picture's window. */ loading: Boolean = false, /** How far the picture has moved into its corner (0 = full screen, 1 = docked): the window follows it. */ dockProgress: () -&gt; Float = { 1f }, /** A channel's aired programmes still in its archive, newest first; null where the panel offers none. */ archiveFor: (suspend (ChannelEntity) -&gt; List&lt;tv.own.owntv.core.database.entity.EpgProgrammeEntity&gt;)? = null, /** OK on an aired programme under the picture: play it from the archive. */ onPlayArchive: ((ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:TvBoxChannelPanel.kt$@Composable internal fun aroundPoster( posterW: Int, title: String?, fullAbout: String, ink: Color, soft: Color, modifier: Modifier = Modifier, poster: @Composable () -&gt; Unit, )</ID>
+    <ID>LongMethod:TvBoxChannelPanel.kt$@Composable private fun ChannelLine( channel: ChannelEntity, now: XtEpgEntry?, playing: Boolean, trailing: String?, nowMs: Long, countdown: Int, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, modifier: Modifier = Modifier, onLongClick: (() -&gt; Unit)? = null, logosOnly: Boolean = false, lit: Boolean = false, )</ID>
     <ID>LongMethod:TvBoxChannelPanel.kt$@Composable private fun scheduleLine( line: ScheduleLine, now: Long, formatTime: (Long) -&gt; String, onPick: (ScheduleLine) -&gt; Unit, toList: () -&gt; Unit, /** ▲ on the top line while earlier programmes wait in the archive: show the one before. */ onUpAtTop: (() -&gt; Unit)?, onFocused: () -&gt; Unit, modifier: Modifier, )</ID>
     <ID>LongMethod:TvBoxLiveHud.kt$@Composable internal fun TvBoxRecentRow( recents: List&lt;TvBoxRecent&gt;, firstFocus: FocusRequester, /** Cards before the channels (the guide, the history), drawn the same way with their mark and name. */ lead: List&lt;TvBoxAction&gt; = emptyList(), onFocusIn: (Boolean) -&gt; Unit, onPick: (TvBoxRecent) -&gt; Unit, )</ID>
     <ID>LongMethod:TvBoxPlayerInfo.kt$@Composable fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: Int?, now: Long)</ID>
@@ -1139,6 +1139,7 @@
     <ID>LongParameterList:SetupViewModel.kt$SetupViewModel$(name: String, url: String, userAgent: String = "", epgUrl: String = "", autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF, httpReferer: String = "")</ID>
     <ID>LongParameterList:SetupWizard.kt$( state: SourceImporter.ImportState, progress: tv.own.owntv.core.sync.ImportStage?, name: String?, onContinue: () -&gt; Unit, onAddGuide: () -&gt; Unit, onRetry: () -&gt; Unit, onCancel: () -&gt; Unit, onBackground: () -&gt; Unit, )</ID>
     <ID>LongParameterList:SetupWizard.kt$( state: SourceImporter.ImportState, wizardStep: WizardStep, onPick: (java.io.File) -&gt; Unit, /** A file is picked: the browser closes, so it is not left behind the restore dialog. */ fileChosen: Boolean, onPassword: (java.io.File, String?) -&gt; Unit, onBack: () -&gt; Unit, )</ID>
+    <ID>LongParameterList:SetupWizard.kt$AddContentActions$( val onPhone: () -&gt; Unit, val onType: () -&gt; Unit, val onExisting: () -&gt; Unit, val onImport: () -&gt; Unit, val onSkip: () -&gt; Unit, val onAuthor: (() -&gt; Unit)? = null, /** A playlist copied on this TV, read when the card is pressed; false when there is none. */ val onClipboard: (String?) -&gt; Boolean = { false }, )</ID>
     <ID>LongParameterList:ShellViewModel.kt$ShellViewModel$( private val settings: SettingsRepository, private val sourceRepository: SourceRepository, private val profileDao: tv.own.owntv.core.database.dao.ProfileDao, connectivity: ConnectivityObserver, private val launcherIntegrationRepository: LauncherIntegrationRepository, private val epgMigration: tv.own.owntv.core.epg.EpgMigration, private val autoRefresh: tv.own.owntv.core.sync.AutoRefresh, private val weatherRepository: WeatherRepository, private val navVisibility: NavVisibility, private val profiles: tv.own.owntv.core.profile.ProfileManager, private val catalogSyncScheduler: tv.own.owntv.core.sync.work.CatalogSyncScheduler, private val importFinalizer: tv.own.owntv.core.sync.ImportFinalizer, )</ID>
     <ID>LongParameterList:SportsBoard.kt$( items: List&lt;GuideSportItem&gt;, loading: Boolean, now: Long, searchFocus: FocusRequester, /** False while a stream plays over the board; coming back, focus returns to the card that was opened. */ active: Boolean, onPlay: (GuideSportItem) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:SportsHubScreen.kt$( m: Match, featured: Boolean, config: SportsConfig, now: Long, reminded: Boolean, onClick: () -&gt; Unit, onPlay: () -&gt; Unit, onHold: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -1826,7 +1827,6 @@
     <ID>MagicNumber:LiveStage.kt$0xFFE6F2EE</ID>
     <ID>MagicNumber:LiveStage.kt$0xFFEDEEF0</ID>
     <ID>MagicNumber:LiveStage.kt$12.5f</ID>
-    <ID>MagicNumber:LiveStage.kt$13</ID>
     <ID>MagicNumber:LiveStage.kt$1300</ID>
     <ID>MagicNumber:LiveStage.kt$14</ID>
     <ID>MagicNumber:LiveStage.kt$15</ID>
@@ -2249,9 +2249,9 @@
     <ID>MagicNumber:RemoteBackupRestoreScreen.kt$18</ID>
     <ID>MagicNumber:RemoteBackupRestoreScreen.kt$500</ID>
     <ID>MagicNumber:RemoteCommands.kt$RemoteCommands$40</ID>
-    <ID>MagicNumber:RemoteSetupScreen.kt$0.02f</ID>
+    <ID>MagicNumber:RemoteSetupScreen.kt$0xFFC4C9D1</ID>
     <ID>MagicNumber:RemoteSetupScreen.kt$0xFFD3DCD8</ID>
-    <ID>MagicNumber:RemoteSetupScreen.kt$120</ID>
+    <ID>MagicNumber:RemoteSetupScreen.kt$0xFFEEF0F3</ID>
     <ID>MagicNumber:RemoteSetupScreen.kt$17</ID>
     <ID>MagicNumber:RemoteSetupScreen.kt$18</ID>
     <ID>MagicNumber:RemoteSetupScreen.kt$21</ID>
@@ -3884,6 +3884,7 @@
     <ID>MaxLineLength:LiveStage.kt$entry.name.tags.forEach { StageTag(it, onAccent = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else null) }</ID>
     <ID>MaxLineLength:LiveStage.kt$fact.uppercase()</ID>
     <ID>MaxLineLength:LiveStage.kt$groupsHeading</ID>
+    <ID>MaxLineLength:LiveStage.kt$horizontalArrangement = Arrangement.spacedBy(8.mpx, Alignment.End)</ID>
     <ID>MaxLineLength:LiveStage.kt$icon = entry.icon ?: if (tv.own.owntv.features.shell.TvBoxNav) tv.own.owntv.ui.components.OwnTVIcon.LIVE_TV else null</ID>
     <ID>MaxLineLength:LiveStage.kt$if</ID>
     <ID>MaxLineLength:LiveStage.kt$if (!logosOnly) LivePlate(channel.displayLogoUrl, tv.own.owntv.features.shell.components.ROW_LOGO_W.mpx * tv.own.owntv.features.shell.components.TvBoxPanels.logoScale, tv.own.owntv.features.shell.components.ROW_LOGO_H.mpx * tv.own.owntv.features.shell.components.TvBoxPanels.logoScale)</ID>
@@ -4003,6 +4004,7 @@
     <ID>MaxLineLength:ManageSourcesScreen.kt$Text(stringResource(R.string.settings_sources_probe_running, state.progress.stream, state.progress.maxStreams), style = line, color = tv.own.owntv.ui.theme.StageColors.Muted)</ID>
     <ID>MaxLineLength:ManageSourcesScreen.kt$Text(stringResource(R.string.setup_testing), style = line, color = tv.own.owntv.ui.theme.StageColors.Muted)</ID>
     <ID>MaxLineLength:ManageSourcesScreen.kt$color = if (result is SourceTestResult.Ok) tv.own.owntv.ui.theme.StageColors.Ok else tv.own.owntv.ui.theme.StageColors.Danger</ID>
+    <ID>MaxLineLength:ManageSourcesScreen.kt$companion.savePlaylistText(found.content)?.let { vm.addM3u(defaultPlaylistName, it) }</ID>
     <ID>MaxLineLength:ManageSourcesScreen.kt$deviceId2</ID>
     <ID>MaxLineLength:ManageSourcesScreen.kt$if (autoRefresh.mode != PlaylistAutoRefresh.OFF) add(stringResource(R.string.settings_sources_auto_refresh, playlistAutoRefreshLabel(autoRefresh)))</ID>
     <ID>MaxLineLength:ManageSourcesScreen.kt$nameCleanup?.let { src -&gt; ChannelNameCleanupHost(src, onNeedsResync = { vm.resync(it) }, onDismiss = { nameCleanup = null }) }</ID>
@@ -5272,6 +5274,7 @@
     <ID>MaxLineLength:SetupWizard.kt$onStartStalker</ID>
     <ID>MaxLineLength:SetupWizard.kt$placeholder = stringResource(R.string.profiles_pin_digits)</ID>
     <ID>MaxLineLength:SetupWizard.kt$state.skippedSources.takeIf { it &gt; 0 }?.let { pluralStringResource(R.plurals.setup_skipped_sources, it, it) }</ID>
+    <ID>MaxLineLength:SetupWizard.kt$stringResource(if (noLink) R.string.setup_clipboard_no_link else R.string.setup_from_clipboard_line)</ID>
     <ID>MaxLineLength:SetupWizard.kt$style = stageText(24, 700)</ID>
     <ID>MaxLineLength:SetupWizard.kt$title = name?.let { stringResource(R.string.setup_importing_title, it) } ?: stringResource(R.string.setup_importing_catalog)</ID>
     <ID>MaxLineLength:SetupWizard.kt$title = stringResource(if (state.retry) R.string.setup_wrong_backup_password else R.string.setup_enter_backup_password)</ID>
@@ -5761,7 +5764,7 @@
     <ID>MaxLineLength:TvBoxChannelPanel.kt$.</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$Column</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$LocalCardFocus provides CardFocus(cardFocus, onPoster = { cardArt?.let { bigPoster = it } }, onBack = { sideRefocus++ })</ID>
-    <ID>MaxLineLength:TvBoxChannelPanel.kt$LogoCell(channel.number, now?.let { ((nowMs - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f) }) { Logo(channel, 96.mpx, 46.mpx) }</ID>
+    <ID>MaxLineLength:TvBoxChannelPanel.kt$Logo(channel, tv.own.owntv.features.live.LOGO_ONLY_W.mpx, tv.own.owntv.features.live.LOGO_ONLY_H.mpx)</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$Row</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$Text(durationLeft(onAir.stopMs - now), style = stageText(LEFT_TEXT, SEMI), color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$Text(durationLeft(p.stopMs - now), style = stageText(LEFT_TEXT, SEMI), color = c.soft, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
@@ -5791,6 +5794,7 @@
     <ID>MaxLineLength:TvBoxChannelPanel.kt$tv.own.owntv.ui.stage.StageProgress(((nowMs - now.startMs).toFloat() / (now.stopMs - now.startMs).coerceAtLeast(1)).coerceIn(0f, 1f), Modifier.fillMaxWidth(), flat = true)</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$val about = listOfNotNull(art.year?.toString(), art.overview).joinToString(stringResource(R.string.content_epg_bits_separator))</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$val done = ((now - onAir.startMs).toFloat() / (onAir.stopMs - onAir.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)</ID>
+    <ID>MaxLineLength:TvBoxChannelPanel.kt$val progress = now?.let { ((nowMs - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f) }</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$val story = text.substring(0, hits.first().range.first).trim().trimEnd('.', ',', ';').let { if (it.isNotEmpty()) "$it." else it }</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$val titleH = title?.let { measurer.measure(it, titleStyle, maxLines = 2, constraints = wide).size.height + gap } ?: 0</ID>
     <ID>MaxLineLength:TvBoxLiveHud.kt$)</ID>

@@ -1831,6 +1831,10 @@
     <string name="more_backup_restore_other">Başka bir cihazdan geri yükle</string>
     <string name="remote_setup_hint">Telefon kameranızı koda tutun veya adresi bir tarayıcıda açın. Telefon ve TV aynı Wi-Fi ağında olmalı.</string>
     <string name="remote_setup_point_camera">Telefonunuzun kamerasını QR koda tutun</string>
+    <string name="remote_new_code">Yeni kod</string>
+    <string name="setup_from_clipboard">Panodan</string>
+    <string name="setup_from_clipboard_line">Bu TV\'de kopyalanan bağlantı veya liste</string>
+    <string name="setup_clipboard_no_link">Panoda bağlantı yok</string>
     <string name="settings_sources_disable">Silmeden kapat</string>
     <string name="settings_sources_enable">Aç</string>
     <string name="settings_sources_disabled">Kapalı</string>

@@ -56,8 +56,9 @@ object CompanionLink {
 
     /**
      * Render [url] as a square QR [Bitmap]; null if encoding fails (the screen then shows the address only).
-     * With [mark]: error correction H (up to 30 % of the code can be rebuilt), and over the middle of the code a white
-     * circle of radius 0.14 of its side with the mark in it. No module is cut out; a phone reads it even when small.
+     * With [mark]: error correction H (up to 30 % of the code can be rebuilt); the modules whose centre falls in a
+     * rounded square of about a quarter of the side in the middle are left out whole, nothing is drawn over the code,
+     * and the mark sits in that space. A phone reads it even when small.
      */
     fun renderQr(url: String, sizePx: Int = 512, mark: Bitmap? = this.mark): Bitmap? = runCatching {
         val level = if (mark != null) ErrorCorrectionLevel.H else ErrorCorrectionLevel.M
@@ -70,17 +71,20 @@ object CompanionLink {
         val canvas = android.graphics.Canvas(bmp)
         canvas.drawColor(Color.WHITE)
         val ink = android.graphics.Paint().apply { color = Color.BLACK }
+        // The space for the mark, in modules: as many as n is odd or even, so it sits on the very middle.
+        val hole = if (mark == null) 0 else Math.round(n * MARK_SHARE).let { if ((it - n) % 2 == 0) it else it + 1 }
+        val half = hole / 2f
+        val corner = half * MARK_CORNER
         for (y in 0 until n) for (x in 0 until n) {
             if (m.get(x, y).toInt() != 1) continue
+            if (hole > 0 && inRoundedSquare(x + 0.5f - n / 2f, y + 0.5f - n / 2f, half, corner)) continue
             val l = ((x + QR_MARGIN) * cell).toFloat()
             val t = ((y + QR_MARGIN) * cell).toFloat()
             canvas.drawRect(l, t, l + cell, t + cell, ink)
         }
         if (mark != null) {
             val c = side / 2f
-            val r = n * cell * MARK_RADIUS
-            canvas.drawCircle(c, c, r, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = Color.WHITE })
-            val w = r * MARK_IN_CIRCLE
+            val w = hole * cell * MARK_IN_SPACE
             val h = w * mark.height / mark.width
             val dst = android.graphics.RectF(c - w / 2f, c - h / 2f, c + w / 2f, c + h / 2f)
             canvas.drawBitmap(mark, null, dst, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
@@ -88,9 +92,20 @@ object CompanionLink {
         bmp
     }.getOrNull()
 
+    /** Whether (dx, dy) from the centre lies in a square of half-side [half] with corners rounded by [r]. */
+    private fun inRoundedSquare(dx: Float, dy: Float, half: Float, r: Float): Boolean {
+        val ax = kotlin.math.abs(dx)
+        val ay = kotlin.math.abs(dy)
+        if (ax > half || ay > half) return false
+        val cx = ax - (half - r)
+        val cy = ay - (half - r)
+        return cx <= 0f || cy <= 0f || cx * cx + cy * cy <= r * r
+    }
+
     private const val QR_MARGIN = 1
-    private const val MARK_RADIUS = 0.14f
-    private const val MARK_IN_CIRCLE = 1.56f
+    private const val MARK_SHARE = 0.26f
+    private const val MARK_CORNER = 0.66f
+    private const val MARK_IN_SPACE = 0.78f
 
     /** RFC1918 private IPv4 ranges (10/8, 192.168/16, 172.16–31/12). Public for testing. */
     fun isPrivateLan(host: String): Boolean =

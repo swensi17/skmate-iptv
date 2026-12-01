@@ -1,5 +1,7 @@
 package tv.own.owntv.core.companion
 
+import okhttp3.MediaType.Companion.toMediaType
+import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -42,15 +44,34 @@ object PhoneRelay {
         }.getOrNull()
     }
 
-    /** One held wait for what the phone sends to [c]. Throws when the service cannot be reached. */
-    suspend fun wait(c: Code): Wait = withContext(Dispatchers.IO) {
-        val (status, json) = post("wait", JSONObject().put("code", c.code).put("secret", c.secret))
-        when {
+    /**
+     * One held wait for what the phone sends to [c]. Throws when the service cannot be reached. Cancelled (the window
+     * closed), the request is dropped at once: a playlist the phone sends later then waits for the next one, instead of
+     * going to a request nobody reads.
+     */
+    suspend fun wait(c: Code): Wait {
+        val (status, json) = postCancellable("wait", JSONObject().put("code", c.code).put("secret", c.secret))
+        return when {
             status == HttpURLConnection.HTTP_FORBIDDEN -> Wait.Gone
             status != HttpURLConnection.HTTP_OK -> error("pair $status")
             else -> json?.optJSONObject("payload")?.let { p -> toPayload(p)?.let { Wait.Got(it) } }
                 ?: if (System.currentTimeMillis() > c.untilMs) Wait.Gone else Wait.Nothing
         }
+    }
+
+    /** A code kept between openings of the window (and app starts): the same QR while it still lives. */
+    fun save(prefs: android.content.SharedPreferences, c: Code?) {
+        prefs.edit().apply {
+            if (c == null) clear() else putString(KEY_CODE, c.code).putString(KEY_SECRET, c.secret).putLong(KEY_UNTIL, c.untilMs)
+        }.apply()
+    }
+
+    /** The kept code, when it has at least [minLeftMs] to live. */
+    fun restore(prefs: android.content.SharedPreferences, minLeftMs: Long): Code? {
+        val code = prefs.getString(KEY_CODE, null) ?: return null
+        val secret = prefs.getString(KEY_SECRET, null) ?: return null
+        val until = prefs.getLong(KEY_UNTIL, 0L)
+        return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until)
     }
 
     /** The service's `{kind: m3u, url, name}` or `{kind: xtream, server, user, password, name}`; anything else is not a playlist. */
@@ -60,6 +81,33 @@ object PhoneRelay {
             CompanionPayload(type = SourceType.XTREAM, name = p.optString("name"), server = it, user = p.optString("user"), pass = p.optString("password"))
         }
         else -> null
+    }
+
+    /** [post] that a cancelled caller stops at once: the call is cancelled, its socket closed under the held read. */
+    private suspend fun postCancellable(path: String, body: JSONObject): Pair<Int, JSONObject?> =
+        kotlinx.coroutines.suspendCancellableCoroutine { cont ->
+            val call = waitClient.newCall(
+                okhttp3.Request.Builder().url("$BASE/$path")
+                    .post(body.toString().toRequestBody("application/json".toMediaType())).build(),
+            )
+            cont.invokeOnCancellation { call.cancel() }
+            call.enqueue(object : okhttp3.Callback {
+                override fun onFailure(call: okhttp3.Call, e: java.io.IOException) {
+                    cont.resumeWith(Result.failure(e))
+                }
+
+                override fun onResponse(call: okhttp3.Call, response: okhttp3.Response) {
+                    val text = response.use { runCatching { it.body?.string() }.getOrNull() }
+                    cont.resumeWith(Result.success(response.code to text?.let { runCatching { JSONObject(it) }.getOrNull() }))
+                }
+            })
+        }
+
+    private val waitClient by lazy {
+        okhttp3.OkHttpClient.Builder()
+            .connectTimeout(CONNECT_TIMEOUT_MS.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
+            .readTimeout(READ_TIMEOUT_MS.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
+            .build()
     }
 
     private fun post(path: String, body: JSONObject): Pair<Int, JSONObject?> {
@@ -80,6 +128,9 @@ object PhoneRelay {
     }
 
     private const val MS_PER_SEC = 1000L
+    private const val KEY_CODE = "code"
+    private const val KEY_SECRET = "secret"
+    private const val KEY_UNTIL = "until"
     private const val CONNECT_TIMEOUT_MS = 10_000
 
     /** Longer than the service holds a wait. */
