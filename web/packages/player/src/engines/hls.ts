@@ -118,6 +118,9 @@ export class HlsJsEngine implements PlayerEngine {
         maxBufferSize: 30 * 1000 * 1000,
         enableWorker: true,
         lowLatencyMode: false,
+        // Live: the media's duration is left infinite rather than set from the playlist. Setting it stalled live
+        // channels on the 2018-2019 Samsung and LG engines (Chromium 53-63; hls.js discussion #5300).
+        ...(this.options.liveBehindSeconds ? {} : { liveDurationInfinity: true }),
         // A fragment is parsed as it downloads, not after: on a slow provider with 10 s fragments the picture comes
         // after a part of the first one, not the whole (measured: 2-10 s became 1.3-3.2 s to the first frame).
         progressive: true,

@@ -28,6 +28,11 @@ export class MpegTsEngine implements PlayerEngine {
         { type: "mpegts", isLive: true, url: source.url, ...(source.headers ? { headers: source.headers } : {}) },
         {
           enableWorker: true, liveBufferLatencyChasing: true, lazyLoad: false,
+          // Chasing the live edge with mpegts.js' defaults (1.5 s behind, 0.5 s kept) made a TV's picture jump and
+          // stall; a little more room keeps it smooth, still close to live.
+          liveBufferLatencyMaxLatency: 3.0, liveBufferLatencyMinRemain: 1.0,
+          // A provider that redirects to its stream server: the next reads go there straight.
+          reuseRedirectedURL: true,
           // Live: no stash before the first frame (it only holds the picture back), and played picture is let go.
           enableStashBuffer: false, autoCleanupSourceBuffer: true,
         },

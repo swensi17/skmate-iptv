@@ -4,7 +4,7 @@ import { watchWake } from "./wake";
 import { repaintVideo } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
 import {
-  audioToSelect, classifyFailure, defaultEngines, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
+  audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
 } from "@skmate/player";
 
@@ -111,8 +111,11 @@ export function usePlayback(
     if (!el) return;
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
+    const engines = defaultEngines({ preference: o.engine, hlsFirst: hlsFirstHere(), avplayLast: OLD_TV, bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) });
+    // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
+    const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const ladder = new PlayerLadder(
-      defaultEngines({ preference: o.engine, hlsFirst: hlsFirstHere(), avplayLast: OLD_TV, bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) }),
+      auto ? engineMemory.order(engines, source0.url) : engines,
       { onFail: (f) => { if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => log(`'${source0.name}' trying ${id}`) },
       { openTimeoutMs: o.openTimeoutMs },
     );
@@ -223,6 +226,7 @@ export function usePlayback(
         (e) => {
           if (!alive) return;
           log(`'${source0.name}' opened on ${e.id}`);
+          if (auto) engineMemory.remember(source.url, e.id);
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
           playingEngine.current = e;
           const src = e.tracks?.() ?? null;

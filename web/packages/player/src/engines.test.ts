@@ -8,12 +8,12 @@ describe("defaultEngines", () => {
   });
   it("puts hls.js first in a desktop browser, so a failed native try does not eat the first segment", () => {
     expect(defaultEngines({ hlsFirst: true }).map((e) => e.id)).toEqual(["hlsjs", "native", "mpegts"]);
-    expect(defaultEngines({ hlsFirst: true, preference: "native" }).map((e) => e.id)).toEqual(["native"]);
+    expect(defaultEngines({ hlsFirst: true, preference: "native" }).map((e) => e.id)).toEqual(["native", "hlsjs", "mpegts"]);
   });
-  it("honours a chosen engine", () => {
-    expect(defaultEngines({ preference: "native" }).map((e) => e.id)).toEqual(["native"]);
-    expect(defaultEngines({ preference: "hls" }).map((e) => e.id)).toEqual(["hlsjs"]);
-    expect(defaultEngines({ preference: "mpegts" }).map((e) => e.id)).toEqual(["mpegts"]);
+  it("tries a chosen engine first, then the others (each opens only its own kind of address)", () => {
+    expect(defaultEngines({ preference: "native" }).map((e) => e.id)).toEqual(["native", "hlsjs", "mpegts"]);
+    expect(defaultEngines({ preference: "hls" }).map((e) => e.id)).toEqual(["hlsjs", "native", "mpegts"]);
+    expect(defaultEngines({ preference: "mpegts" }).map((e) => e.id)).toEqual(["mpegts", "native", "hlsjs"]);
   });
   it("timeshifts on hls.js alone: the only engine that can open a live stream behind its edge", () => {
     expect(defaultEngines({ liveBehindSeconds: 40 }).map((e) => e.id)).toEqual(["hlsjs"]);
@@ -43,6 +43,6 @@ describe("capLevelFor", () => {
   });
   it("puts hls.js first when a height is capped", () => {
     expect(defaultEngines({ maxHeight: 720 }).map((e) => e.id)).toEqual(["hlsjs", "native", "mpegts"]);
-    expect(defaultEngines({ maxHeight: 720, preference: "native" }).map((e) => e.id)).toEqual(["native"]);
+    expect(defaultEngines({ maxHeight: 720, preference: "native" }).map((e) => e.id)).toEqual(["native", "hlsjs", "mpegts"]);
   });
 });

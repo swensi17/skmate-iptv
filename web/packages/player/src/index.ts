@@ -5,6 +5,7 @@ export * from "./zoom";
 export * from "./memory";
 export * from "./facts";
 export * from "./diagnose";
+export * from "./engineMemory";
 export { NativeEngine } from "./engines/native";
 export { HlsJsEngine, preloadHls, type HlsOptions } from "./engines/hls";
 export { MpegTsEngine } from "./engines/mpegts";
@@ -45,15 +46,17 @@ export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
   // A capped picture is only possible on hls.js: it goes first, the TV's own decoder takes what hls.js cannot open.
   if (options.maxHeight && (options.preference ?? "auto") === "auto") return [hls, native, new MpegTsEngine()];
   const mpegts = new MpegTsEngine();
+  const auto = options.hlsFirst ? [hls, native, mpegts] : [native, hls, mpegts];
+  // A chosen player goes first and the others follow: each takes only its own kind of address (MPEG-TS a raw `.ts`
+  // stream, hls.js an `.m3u8`), so a choice of one alone left most channels black ("MPEG-TS does not work at all",
+  // webOS 25 #1452). The engine that plays is named on screen, so the choice stays visible.
+  const first = (e: PlayerEngine) => [e, ...auto.filter((x) => x !== e)];
   switch (options.preference ?? "auto") {
-    case "native": return [native];
-    case "hls": return [hls];
-    case "mpegts": return [mpegts];
+    case "native": return first(native);
+    case "hls": return first(hls);
+    case "mpegts": return first(mpegts);
     // Samsung's player, asked for to choose the sound of a raw stream; the TV's decoder if it cannot open it.
     case "avplay": return [new AvPlayEngine(), native];
-    default: {
-      const list = options.hlsFirst ? [hls, native, mpegts] : [native, hls, mpegts];
-      return options.avplayLast ? [...list, new AvPlayEngine()] : list;
-    }
+    default: return options.avplayLast ? [...auto, new AvPlayEngine()] : auto;
   }
 }
