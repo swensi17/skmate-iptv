@@ -311,6 +311,7 @@ export const de: Record<keyof typeof en, string> = {
   favoritesEmpty: "Noch keine Favoriten",
   groupRecent: "Zuletzt gesehen",
   groupArchive: "Catch-up",
+  gsNoArchive: "Dieser Sender hat kein Archiv",
   archiveHint: "Sender, deren Anbieter Catch-up speichert. Catch-up ansehen ist noch nicht verfügbar.",
   archiveDays: "Catch-up {n} T.",
   setRowSize: "Zeilenhöhe",

@@ -63,7 +63,7 @@
 .gd-view { position: absolute; left: 421.2px; top: 482px; width: 1289.2px; height: 490px; overflow: hidden; outline: none; contain: strict; }
 .gd-row { position: absolute; left: 0; width: 0; height: 60px; }
 /* The strips' left edge fades into the page (a still layer; the page colour of each theme, no variables for the light build). */
-.gd-fade { position: absolute; left: 421.2px; top: 482px; width: 36px; height: 490px; z-index: 1; pointer-events: none;
+.gd-fade { position: absolute; left: 421.2px; top: 482px; width: 18px; height: 490px; z-index: 1; pointer-events: none;
   background: linear-gradient(to right, #232629, rgba(35, 38, 41, 0)); }
 :root[data-theme="light"] .gd-fade { background: linear-gradient(to right, #fbfaf9, rgba(251, 250, 249, 0)); }
 :root[data-black] .gd-fade { background: linear-gradient(to right, #000000, rgba(0, 0, 0, 0)); }

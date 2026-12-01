@@ -311,6 +311,7 @@ export const ja: Record<keyof typeof en, string> = {
   favoritesEmpty: "お気に入りはまだありません",
   groupRecent: "最近視聴",
   groupArchive: "見逃し配信",
+  gsNoArchive: "このチャンネルにはアーカイブがありません",
   archiveHint: "プロバイダーが見逃し配信を提供しているチャンネル。見逃し視聴はまだ未対応です。",
   archiveDays: "見逃し {n} 日",
   setRowSize: "行のサイズ",

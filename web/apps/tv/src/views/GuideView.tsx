@@ -35,11 +35,32 @@ import "./guide.css";
 /** The stage is 1728 mpx wide; `fx(n)` = n of 1920 of its width, as Android's `fx`. */
 const W = 1728;
 const fx = (n: number) => (W * n) / 1920;
-/** The channel column: number, logo and the name at a readable length (420 of 1920; was 296, about six letters). */
-const LABEL_W = (W * 420) / 1920;
+/**
+ * The channel column: number, logo and name. As wide as the longest name needs (no empty band before the programmes
+ * when the names are short), between 260 and 420 of 1920 (296 was about six letters); the longest tenth may be cut.
+ */
+const LABEL_MIN = (W * 260) / 1920;
+const LABEL_MAX = (W * 420) / 1920;
+
+/** The column's width for these names: the widest of them (measured once per list) with the number and the logo. */
+function labelWidth(names: readonly string[], numLeft: number): number {
+  // Nine names in ten fit whole: a few very long ones would widen the column for all; they run as a marquee when chosen.
+  let widest = 0;
+  try {
+    const ctx = document.createElement("canvas").getContext("2d");
+    if (ctx) {
+      // The names' own font (the app's), so the measure is the drawn width.
+      ctx.font = `700 21px ${getComputedStyle(document.body).fontFamily || "sans-serif"}`;
+      const widths: number[] = [];
+      for (let i = 0; i < names.length && i < 3000; i++) widths.push(ctx.measureText(names[i] as string).width);
+      widths.sort((a, b) => a - b);
+      widest = widths.length > 0 ? (widths[Math.floor((widths.length - 1) * 0.9)] as number) : 0;
+    }
+  } catch { widest = LABEL_MAX; }
+  // padding 8, the number column, the logo 64 + 14, the name, a little air before the programmes
+  return Math.round(Math.max(LABEL_MIN, Math.min(LABEL_MAX, 8 + numLeft + 78 + widest + 14)));
+}
 const LEFT = fx(48);
-const GX = LEFT + LABEL_W;
-const TIMELINE_W = W - fx(48) - LABEL_W - fx(64);
 const GRID_TOP = 44 + 360 + 30;
 const ROWS_TOP = GRID_TOP + 48;
 const VIEW_H = 972 - ROWS_TOP;
@@ -103,6 +124,9 @@ function GuideGrid(p: Props) {
   }, [channels, data, firstGuide]);
   const numberOf = useMemo(() => { const m = new Map<string, number>(); channels.forEach((c, i) => m.set(c.id, i + 1)); return m; }, [channels]);
   const numW = Math.max(38, String(channels.length).length * 11);
+  const labelW = useMemo(() => labelWidth(rows.map((c) => c.name), onLogo ? 0 : numW + 12), [rows, onLogo, numW]);
+  const GX = LEFT + labelW;
+  const TIMELINE_W = W - fx(48) - labelW - fx(64);
   const halfHour = Math.floor(now / (30 * MINUTE));
   const win = useMemo(() => {
     let last = 0;
@@ -375,15 +399,15 @@ function GuideGrid(p: Props) {
         </div>
       ) : (
         <>
-          <div class="gd-day">{dayLabel(dayAt)}</div>
+          <div class="gd-day" style={{ width: `${labelW - 24}px` }}>{dayLabel(dayAt)}</div>
           {syncing ? <div class="gd-sync" role="status"><span class="gd-sync-spin"><Ticks /></span>{status.text}</div> : null}
-          <Ruler start={win.start} end={win.end} now={now} scrollX={scrollX} />
-          <div class="gd-labels">
+          <Ruler start={win.start} end={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W} />
+          <div class="gd-labels" style={{ width: `${labelW}px` }}>
             <div class="gd-plane" style={{ transform: `translate3d(0,${-scrollY}px,0)` }}>
               {shownRows.map((i) => {
                 const c = rows[i] as Channel;
                 return (
-                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px` }} onClick={() => watch(c)}>
+                  <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px`, width: `${labelW}px` }} onClick={() => watch(c)}>
                     {/* The number on the logo's corner, as in the channel list (Settings › channel number on the logo), or before it. */}
                     {onLogo ? null : <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>}
                     <span class="gd-logo">
@@ -397,9 +421,9 @@ function GuideGrid(p: Props) {
             </div>
           </div>
           {/* A soft edge where the strips go under the channel column: one still gradient over them, never repainted with a scroll. */}
-          <div class="gd-fade" aria-hidden="true" />
+          <div class="gd-fade" aria-hidden="true" style={{ left: `${GX}px` }} />
           <div
-            class="gd-view" ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
+            class="gd-view" style={{ left: `${GX}px`, width: `${TIMELINE_W + CLIP_EXTRA}px` }} ref={view} tabIndex={-1} data-focus="guide-grid" aria-label={t("navGuide")}
             onKeyDown={onKeyDown} onKeyUp={onKeyUp}
             onFocus={() => {
               setGridFocused(true);
@@ -413,7 +437,7 @@ function GuideGrid(p: Props) {
                 const sel = i === row;
                 return (
                   <Strip
-                    key={c.id} index={i} channel={c} list={data.of(c.id)} ws={win.start} we={win.end} now={now} scrollX={scrollX}
+                    key={c.id} index={i} channel={c} list={data.of(c.id)} ws={win.start} we={win.end} now={now} scrollX={scrollX} tw={TIMELINE_W}
                     reading={!data.stored(c.id)}
                     lit={sel && lit} cursor={sel && gridFocused ? (cellMode || cursor > 0 ? cursor : now) : -1} tick={tick}
                     reminded={stable.reminded} onCell={stable.onCell}
@@ -472,7 +496,7 @@ function Logo({ channel, data, size }: { channel: Channel; data: GuideData; size
 }
 
 /** The ruler: a time every half hour (none within 12 minutes of now) and the blue chip on the now-line. */
-function Ruler({ start, end, now, scrollX }: { start: number; end: number; now: number; scrollX: number }) {
+function Ruler({ start, end, now, scrollX, tw: TIMELINE_W }: { start: number; end: number; now: number; scrollX: number; tw: number }) {
   const slot = SLOT_MIN * MINUTE;
   const from = timeAt(scrollX - 80, start);
   const to = timeAt(scrollX + TIMELINE_W, start);
@@ -480,7 +504,7 @@ function Ruler({ start, end, now, scrollX }: { start: number; end: number; now: 
   for (let m = Math.ceil(Math.max(start, from) / slot) * slot; m < end && m <= to; m += slot) if (Math.abs(m - now) > 12 * MINUTE) marks.push(m);
   const chipX = pxAt(now, start) - scrollX - 34;
   return (
-    <div class="gd-ruler">
+    <div class="gd-ruler" style={{ left: `${W - fx(64) - TIMELINE_W}px`, width: `${TIMELINE_W}px` }}>
       {marks.map((m) => <span class="gd-mark" key={m} style={{ transform: `translate3d(${pxAt(m, start) - scrollX}px,0,0)` }}>{clock(m)}</span>)}
       {now >= start && now <= end && chipX > -80 && chipX < TIMELINE_W ? <span class="gd-chip" style={{ transform: `translate3d(${chipX}px,0,0)` }}>{clock(now)}</span> : null}
     </div>
@@ -489,6 +513,8 @@ function Ruler({ start, end, now, scrollX }: { start: number; end: number; now: 
 
 interface StripProps {
   index: number; channel: Channel; list: readonly Programme[]; ws: number; we: number; now: number; scrollX: number;
+  /** The timeline's width (the screen less the channel column). */
+  tw: number;
   /** The row's programmes are still being read (a first guide arriving): a quiet bar where they go. */
   reading?: boolean;
   /** Row stage on this row (the programme at the cursor, else on now, is the lit tile; the row has no bar of its own). */
@@ -501,7 +527,7 @@ interface StripProps {
 }
 
 /** One channel's programmes as TV-box cells (`ProgrammeStripCanvas`, TvBoxNav branch). */
-const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, lit, cursor, reminded, onCell, reading }: StripProps) {
+const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, tw: TIMELINE_W, lit, cursor, reminded, onCell, reading }: StripProps) {
   const cells = cellsIn(list, ws, we, scrollX - OVERSCAN_X, scrollX + TIMELINE_W + OVERSCAN_X);
   const top = index * ROW_STEP;
   const focusOn = cursor >= 0 ? programmeAt(list, cursor) : null;

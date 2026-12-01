@@ -311,6 +311,7 @@ export const nl: Record<keyof typeof en, string> = {
   favoritesEmpty: "Nog geen favorieten",
   groupRecent: "Onlangs bekeken",
   groupArchive: "Terugkijken",
+  gsNoArchive: "Deze zender heeft geen archief",
   archiveHint: "Zenders waarvan de provider een archief bewaart. Terugkijken is nog niet gekoppeld.",
   archiveDays: "archief {n} d",
   setRowSize: "Rijgrootte",

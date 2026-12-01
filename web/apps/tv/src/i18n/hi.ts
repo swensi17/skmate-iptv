@@ -311,6 +311,7 @@ export const hi: Record<keyof typeof en, string> = {
   favoritesEmpty: "अभी कोई पसंदीदा नहीं",
   groupRecent: "हाल ही में देखे गए",
   groupArchive: "कैच-अप",
+  gsNoArchive: "इस चैनल का कोई आर्काइव नहीं है",
   archiveHint: "वे चैनल जिनका प्रोवाइडर कैच-अप देता है। कैच-अप देखना अभी जुड़ा नहीं है।",
   archiveDays: "कैच-अप {n} दिन",
   setRowSize: "पंक्ति का आकार",

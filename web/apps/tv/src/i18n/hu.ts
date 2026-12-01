@@ -311,6 +311,7 @@ export const hu: Record<keyof typeof en, string> = {
   favoritesEmpty: "Még nincsenek kedvencek",
   groupRecent: "Nemrég nézett",
   groupArchive: "Archívum",
+  gsNoArchive: "Ennek a csatornának nincs archívuma",
   archiveHint: "Csatornák, amelyeknél a szolgáltató archívumot tart. Az archívum nézése még nincs bekötve.",
   archiveDays: "archívum {n} nap",
   setRowSize: "Sormagasság",

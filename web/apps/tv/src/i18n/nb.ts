@@ -311,6 +311,7 @@ export const nb: Record<keyof typeof en, string> = {
   favoritesEmpty: "Ingen favoritter ennå",
   groupRecent: "Nylig sett",
   groupArchive: "Arkiv",
+  gsNoArchive: "Denne kanalen har ikke arkiv",
   archiveHint: "Kanaler der leverandøren lagrer et arkiv. Avspilling fra arkivet er ikke koblet til ennå.",
   archiveDays: "arkiv {n} d",
   setRowSize: "Radstørrelse",

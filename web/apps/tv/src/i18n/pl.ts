@@ -311,6 +311,7 @@ export const pl: Record<keyof typeof en, string> = {
   favoritesEmpty: "Brak ulubionych",
   groupRecent: "Ostatnio oglądane",
   groupArchive: "Oglądanie wstecz",
+  gsNoArchive: "Ten kanał nie ma archiwum",
   archiveHint: "Kanały, których dostawca przechowuje archiwum. Oglądanie archiwum nie jest jeszcze podłączone.",
   archiveDays: "archiwum {n} dni",
   setRowSize: "Rozmiar wiersza",

@@ -309,6 +309,7 @@ export const ru = {
   favoritesEmpty: "В избранном пока пусто",
   groupRecent: "Недавно просмотренные",
   groupArchive: "Архив",
+  gsNoArchive: "У этого канала нет архива",
   archiveHint: "Каналы, у которых провайдер хранит архив. Просмотр архива пока не подключён.",
   archiveDays: "архив {n} дн.",
   setRowSize: "Размер строк",

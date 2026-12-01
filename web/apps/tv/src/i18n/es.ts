@@ -311,6 +311,7 @@ export const es: Record<keyof typeof en, string> = {
   favoritesEmpty: "Aún no hay favoritos",
   groupRecent: "Vistos recientemente",
   groupArchive: "Diferido",
+  gsNoArchive: "Este canal no tiene archivo",
   archiveHint: "Canales cuyo proveedor guarda el diferido. Ver el diferido aún no está disponible.",
   archiveDays: "diferido {n} d",
   setRowSize: "Tamaño de fila",

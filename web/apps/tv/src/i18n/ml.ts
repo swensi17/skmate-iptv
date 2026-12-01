@@ -311,6 +311,7 @@ export const ml: Record<keyof typeof en, string> = {
   favoritesEmpty: "ഇതുവരെ പ്രിയപ്പെട്ടവയില്ല",
   groupRecent: "അടുത്തിടെ കണ്ടത്",
   groupArchive: "ക്യാച്ച്-അപ്പ്",
+  gsNoArchive: "ഈ ചാനലിന് ആർക്കൈവ് ഇല്ല",
   archiveHint: "പ്രൊവൈഡർ ക്യാച്ച്-അപ്പ് നൽകുന്ന ചാനലുകൾ. ക്യാച്ച്-അപ്പ് കാണൽ ഇതുവരെ ബന്ധിപ്പിച്ചിട്ടില്ല.",
   archiveDays: "ക്യാച്ച്-അപ്പ് {n} ദി",
   setRowSize: "വരിയുടെ വലുപ്പം",

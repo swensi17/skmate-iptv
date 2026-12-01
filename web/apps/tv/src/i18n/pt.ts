@@ -311,6 +311,7 @@ export const pt: Record<keyof typeof en, string> = {
   favoritesEmpty: "Ainda sem favoritos",
   groupRecent: "Assistidos recentemente",
   groupArchive: "Retroativo",
+  gsNoArchive: "Este canal não tem arquivo",
   archiveHint: "Canais cujo provedor guarda o retroativo. Assistir ao retroativo ainda não está disponível.",
   archiveDays: "retroativo {n} d",
   setRowSize: "Tamanho da linha",

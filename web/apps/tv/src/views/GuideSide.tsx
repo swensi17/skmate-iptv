@@ -134,11 +134,15 @@ export function GuideSide(p: {
   const held = useRef(false);
   const holdTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(holdTimer.current), []);
+  /** A short line at the column's foot: why OK did nothing (a programme that is over on a channel without an archive). */
+  const [note, setNote] = useState<string | null>(null);
+  useEffect(() => { if (note === null) return; const id = setTimeout(() => setNote(null), 3000); return () => clearTimeout(id); }, [note]);
   const play = (l: Line) => {
     const n = Date.now();
     if (l.archive) p.onArchive(ch, l.p);
     else if (l.p.start <= n && n < l.p.stop) p.onWatch(ch);
     else if (l.p.start > n) p.onUpcoming?.(ch, l.p);
+    else setNote(t("gsNoArchive")); // over, and no recording: said, not silently ignored (#1685)
   };
   const days = useMemo(() => { const out: number[] = []; for (let d = firstDay; d <= lastDay; d += DAY) out.push(dayOf(d + 3_600_000)); return out; }, [firstDay, lastDay]);
   const go = (d: number) => setDay((x) => Math.max(firstDay, Math.min(lastDay, x + d * DAY)));
@@ -240,6 +244,7 @@ export function GuideSide(p: {
       </div>}
       </div>
       {big ? <PosterViewer art={big} /> : null}
+      {note ? <div class="gs-note" role="status">{note}</div> : null}
     </div>
   );
 }

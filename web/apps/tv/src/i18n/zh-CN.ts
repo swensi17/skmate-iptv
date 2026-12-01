@@ -311,6 +311,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   favoritesEmpty: "还没有收藏",
   groupRecent: "最近观看",
   groupArchive: "回看",
+  gsNoArchive: "此频道没有回看",
   archiveHint: "服务商提供回看的频道。回看播放暂未接入。",
   archiveDays: "回看 {n} 天",
   setRowSize: "行高",

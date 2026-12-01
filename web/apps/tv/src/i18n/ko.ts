@@ -311,6 +311,7 @@ export const ko: Record<keyof typeof en, string> = {
   favoritesEmpty: "아직 즐겨찾기가 없습니다",
   groupRecent: "최근 시청",
   groupArchive: "다시보기",
+  gsNoArchive: "이 채널에는 아카이브가 없습니다",
   archiveHint: "제공업체가 다시보기를 제공하는 채널입니다. 다시보기 시청은 아직 연결되지 않았습니다.",
   archiveDays: "다시보기 {n}일",
   setRowSize: "행 크기",

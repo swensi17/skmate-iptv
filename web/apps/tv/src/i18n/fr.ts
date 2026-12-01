@@ -311,6 +311,7 @@ export const fr: Record<keyof typeof en, string> = {
   favoritesEmpty: "Aucun favori",
   groupRecent: "Regardées récemment",
   groupArchive: "Replay",
+  gsNoArchive: "Cette chaîne n’a pas d’archive",
   archiveHint: "Chaînes dont le fournisseur garde un replay. La lecture du replay n'est pas encore disponible.",
   archiveDays: "replay {n} j",
   setRowSize: "Taille des lignes",

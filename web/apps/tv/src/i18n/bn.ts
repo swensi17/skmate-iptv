@@ -311,6 +311,7 @@ export const bn: Record<keyof typeof en, string> = {
   favoritesEmpty: "এখনও পছন্দের কিছু নেই",
   groupRecent: "সম্প্রতি দেখা",
   groupArchive: "ক্যাচ-আপ",
+  gsNoArchive: "এই চ্যানেলের কোনো আর্কাইভ নেই",
   archiveHint: "যেসব চ্যানেলের প্রোভাইডার ক্যাচ-আপ দেয়। ক্যাচ-আপ দেখা এখনও যুক্ত হয়নি।",
   archiveDays: "ক্যাচ-আপ {n} দিন",
   setRowSize: "সারির আকার",

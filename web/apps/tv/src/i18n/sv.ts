@@ -311,6 +311,7 @@ export const sv: Record<keyof typeof en, string> = {
   favoritesEmpty: "Inga favoriter än",
   groupRecent: "Nyligen sedda",
   groupArchive: "Tv-arkiv",
+  gsNoArchive: "Den här kanalen har inget arkiv",
   archiveHint: "Kanaler vars leverantör sparar ett arkiv. Uppspelning från arkivet är inte ansluten än.",
   archiveDays: "arkiv {n} d",
   setRowSize: "Radstorlek",

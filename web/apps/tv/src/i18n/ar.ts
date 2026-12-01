@@ -311,6 +311,7 @@ export const ar: Record<keyof typeof en, string> = {
   favoritesEmpty: "لا توجد مفضّلة بعد",
   groupRecent: "شوهدت مؤخرًا",
   groupArchive: "الأرشيف",
+  gsNoArchive: "لا يوجد أرشيف لهذه القناة",
   archiveHint: "قنوات يحتفظ مزوّدها بأرشيف. مشاهدة الأرشيف غير متاحة بعد.",
   archiveDays: "أرشيف {n} يوم",
   setRowSize: "حجم الصف",

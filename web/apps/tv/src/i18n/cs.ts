@@ -311,6 +311,7 @@ export const cs: Record<keyof typeof en, string> = {
   favoritesEmpty: "Zatím žádné oblíbené",
   groupRecent: "Nedávno sledované",
   groupArchive: "TV archiv",
+  gsNoArchive: "Tento kanál nemá archiv",
   archiveHint: "Kanály, u kterých poskytovatel uchovává archiv. Sledování archivu zatím není zapojeno.",
   archiveDays: "archiv {n} d",
   setRowSize: "Velikost řádku",

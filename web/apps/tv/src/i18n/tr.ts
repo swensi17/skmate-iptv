@@ -311,6 +311,7 @@ export const tr: Record<keyof typeof en, string> = {
   favoritesEmpty: "Henüz favori yok",
   groupRecent: "Son izlenenler",
   groupArchive: "Arşiv",
+  gsNoArchive: "Bu kanalın arşivi yok",
   archiveHint: "Sağlayıcısı arşiv tutan kanallar. Arşivden izleme henüz bağlanmadı.",
   archiveDays: "arşiv {n} gün",
   setRowSize: "Satır boyutu",
