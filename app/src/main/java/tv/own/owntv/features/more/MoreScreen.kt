@@ -59,6 +59,7 @@ import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.shell.components.RailAvatar
 import tv.own.owntv.player.PlaybackErrorLog
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.findActivity
 import tv.own.owntv.ui.stage.StageGroupItem
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageSurface
@@ -103,6 +104,8 @@ fun MoreScreen(
     settingsVm: SettingsViewModel = koinViewModel(),
 ) {
     var selected by rememberSaveable { mutableStateOf(MoreItem.SETTINGS) }
+    // The last line of Settings: the same exit question as Back from the main menu.
+    var askExit by remember { mutableStateOf(false) }
     // Back out of Settings: the sheet slides away to the right first, and only then does More leave.
     var leaving by remember { mutableStateOf(false) }
     val leaveProgress by androidx.compose.animation.core.animateFloatAsState(
@@ -256,6 +259,7 @@ fun MoreScreen(
                         SettingsExtra(OwnTVIcon.HELP, stringResource(R.string.help_title), "help") { choose(MoreItem.HELP) },
                         SettingsExtra(OwnTVIcon.CODE, stringResource(R.string.settings_short_about), "about") { choose(MoreItem.ABOUT) },
                         SettingsExtra(OwnTVIcon.PERSON, stringResource(R.string.more_profile_switch), onClick = onSwitchProfile),
+                        SettingsExtra(OwnTVIcon.POWER, stringResource(R.string.common_exit), "exit") { askExit = true },
                     ),
                     onOpenGroup = { onOpenSettings(it, false) },
                     onSearch = { onOpenSettings(null, true) },
@@ -296,6 +300,12 @@ fun MoreScreen(
                 MoreItem.DEVELOPER -> Box(Modifier.focusRequester(pageTarget).focusGroup()) { DeveloperScreen(onBack = backToSheet) }
             }
         }
+    }
+    if (askExit) {
+        tv.own.owntv.features.shell.components.ExitDialog(
+            onConfirm = { context.findActivity()?.finish() },
+            onDismiss = { askExit = false },
+        )
     }
 }
 

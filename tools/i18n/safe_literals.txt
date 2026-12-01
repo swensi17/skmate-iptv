@@ -233,6 +233,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	Developer
 1	regex	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	about
 1	regex	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	backup
+1	technical	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	exit
 1	regex	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	help
 1	technical	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	moreSheetAway
 1	technical	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	settingsLeave

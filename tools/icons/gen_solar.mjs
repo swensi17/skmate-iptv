@@ -24,7 +24,7 @@ const shape = (s) => {
   return `SolarShape("${s.d ?? circle(s)}"${extra.map((e) => ", " + e).join("")})`;
 };
 const entries = names.map((n) => `    OwnTVIcon.${n} -> listOf(\n${icons[n].map((s) => "        " + shape(s) + ",\n").join("")}    )`);
-const order = ["quick", "profile", "sources", "guide", "appearance", "layout", "content", "player", "picture", "live", "watching", "app", "backup", "sync", "telegram", "help", "about"];
+const order = ["quick", "profile", "sources", "guide", "appearance", "layout", "content", "player", "picture", "live", "watching", "app", "backup", "sync", "telegram", "help", "about", "exit"];
 const marks = order.map((k) => {
   if (!groups[k]) throw new Error("no group mark " + k);
   const parts = groups[k].paths.map(([d, evenOdd, transform]) => {
