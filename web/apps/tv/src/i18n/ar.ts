@@ -164,6 +164,7 @@ export const ar: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "تعذّر تحميل الحلقات من المزوّد ({error}).",
   vodNoMovies: "لا توجد أفلام هنا.",
   vodNoSeries: "لا توجد مسلسلات هنا.",
+  vodNoLibraryHint: "تأتي الأفلام والمسلسلات من قائمة التشغيل: أضف حساب Xtream الخاص بمزودك في الإعدادات › قوائم التشغيل",
   vodNoMoviesFound: "لم يتم العثور على أفلام لـ «{q}»",
   vodNoSeriesFound: "لم يتم العثور على مسلسلات لـ «{q}»",
   vodRating: "★ {r}",

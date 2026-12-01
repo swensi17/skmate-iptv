@@ -164,6 +164,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "无法从提供商加载剧集（{error}）。",
   vodNoMovies: "这里没有电影。",
   vodNoSeries: "这里没有剧集。",
+  vodNoLibraryHint: "电影和剧集来自播放列表：在 设置 › 播放列表 中添加服务商的 Xtream 账户",
   vodNoMoviesFound: "未找到与“{q}”相关的电影",
   vodNoSeriesFound: "未找到与“{q}”相关的剧集",
   vodRating: "★ {r}",

@@ -164,6 +164,7 @@ export const sv: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "Det gick inte att hämta avsnitten från leverantören ({error}).",
   vodNoMovies: "Inga filmer här.",
   vodNoSeries: "Inga serier här.",
+  vodNoLibraryHint: "Filmer och serier kommer från spellistan: lägg till leverantörens Xtream-konto i Inställningar › Spellistor",
   vodNoMoviesFound: "Inga filmer hittades för ”{q}”",
   vodNoSeriesFound: "Inga serier hittades för ”{q}”",
   vodRating: "★ {r}",

@@ -46,7 +46,7 @@ import { maxConnections } from "./state/connections";
 import { VodDetails, episodeLabel } from "./views/VodDetails";
 import { VodPlayer } from "./views/VodPlayer";
 import { VodView } from "./views/VodView";
-import { vodKindsOf, vodSourceOf } from "./state/library";
+import { vodSourceOf } from "./state/library";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
@@ -64,8 +64,8 @@ const NAV: Array<[Section, StageIconName, Key]> = [
   ["search", "search", "homeNavSearch"],
 ];
 /**
- * Films and series in the menu, after Sport, when the playlist has them (an Xtream account): the TV-box menu hid them
- * and a synced library could be reached only through Search (#1729, #1623).
+ * Films and series in the menu, after Sport: the TV-box menu hid them and a synced library could be reached only
+ * through Search (#1729, #1623).
  */
 const VOD_NAV: Array<[Section, StageIconName, Key]> = [
   ["movies", "movies", "sa_common_nav_movies"],
@@ -602,8 +602,9 @@ export function App() {
     setSection(view === "guide" ? "guide" : "live");
   };
   /** The menu's item of the place open now (or the gear while Settings is up): where focus lands on entering the menu. */
-  const vodKinds = useMemo(() => (pl.active ? vodKindsOf(pl.active.url, pl.channels) : { movies: false, series: false }), [pl.active?.url, pl.channels]);
-  const nav = navWith(vodKinds);
+  // Films and series are always in the menu (the viewer looks for them there); with none in the playlist the screen
+  // itself says so and how to add some.
+  const nav = navWith({ movies: true, series: true });
   const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${nav.some(([id]) => id === railSection) ? railSection : "live"}`);
   const focusRail = () => { document.querySelector<HTMLElement>(`.tb-rail [data-focus="${railTarget()}"]`)?.focus(); };
   /** Closes the menu: focus back into the screen (the channels: the open categories, else the current row). */

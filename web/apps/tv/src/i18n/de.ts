@@ -164,6 +164,7 @@ export const de: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "Die Folgen konnten nicht vom Anbieter geladen werden ({error}).",
   vodNoMovies: "Hier sind keine Filme.",
   vodNoSeries: "Hier sind keine Serien.",
+  vodNoLibraryHint: "Filme und Serien kommen aus der Playlist: Fügen Sie das Xtream-Konto Ihres Anbieters unter Einstellungen › Playlists hinzu",
   vodNoMoviesFound: "Keine Filme für „{q}“ gefunden",
   vodNoSeriesFound: "Keine Serien für „{q}“ gefunden",
   vodRating: "★ {r}",

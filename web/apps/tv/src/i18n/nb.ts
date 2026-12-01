@@ -164,6 +164,7 @@ export const nb: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "Kunne ikke hente episodene fra leverandøren ({error}).",
   vodNoMovies: "Ingen filmer her.",
   vodNoSeries: "Ingen serier her.",
+  vodNoLibraryHint: "Filmer og serier kommer fra spillelisten: legg til leverandørens Xtream-konto i Innstillinger › Spillelister",
   vodNoMoviesFound: "Fant ingen filmer for «{q}»",
   vodNoSeriesFound: "Fant ingen serier for «{q}»",
   vodRating: "★ {r}",

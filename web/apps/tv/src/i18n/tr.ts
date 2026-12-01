@@ -164,6 +164,7 @@ export const tr: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "Bölümler sağlayıcıdan yüklenemedi ({error}).",
   vodNoMovies: "Burada film yok.",
   vodNoSeries: "Burada dizi yok.",
+  vodNoLibraryHint: "Filmler ve diziler çalma listesinden gelir: sağlayıcınızın Xtream hesabını Ayarlar › Listeler bölümünde ekleyin",
   vodNoMoviesFound: "“{q}” için film bulunamadı",
   vodNoSeriesFound: "“{q}” için dizi bulunamadı",
   vodRating: "★ {r}",

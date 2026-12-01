@@ -164,6 +164,7 @@ export const hi: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "प्रदाता से एपिसोड लोड नहीं हो सके ({error})।",
   vodNoMovies: "यहाँ कोई फ़िल्म नहीं है।",
   vodNoSeries: "यहाँ कोई सीरीज़ नहीं है।",
+  vodNoLibraryHint: "फ़िल्में और सीरीज़ प्लेलिस्ट से आती हैं: सेटिंग्स › प्लेलिस्ट में अपने प्रदाता का Xtream खाता जोड़ें",
   vodNoMoviesFound: "“{q}” के लिए फ़िल्में नहीं मिलीं",
   vodNoSeriesFound: "“{q}” के लिए कोई सीरीज़ नहीं मिली",
   vodRating: "★ {r}",

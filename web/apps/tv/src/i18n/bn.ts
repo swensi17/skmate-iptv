@@ -164,6 +164,7 @@ export const bn: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "সরবরাহকারীর কাছ থেকে পর্বগুলো লোড করা যায়নি ({error})।",
   vodNoMovies: "এখানে কোনো সিনেমা নেই।",
   vodNoSeries: "এখানে কোনো সিরিজ নেই।",
+  vodNoLibraryHint: "ফিল্ম ও সিরিজ প্লেলিস্ট থেকে আসে: সেটিংস › প্লেলিস্টে আপনার প্রদানকারীর Xtream অ্যাকাউন্ট যোগ করুন",
   vodNoMoviesFound: "“{q}”-এর জন্য কোনো সিনেমা পাওয়া যায়নি",
   vodNoSeriesFound: "“{q}”-এর জন্য কোনো সিরিজ পাওয়া যায়নি",
   vodRating: "★ {r}",

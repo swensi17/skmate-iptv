@@ -164,6 +164,7 @@ export const cs: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "Epizody se od poskytovatele nepodařilo načíst ({error}).",
   vodNoMovies: "Nejsou zde žádné filmy.",
   vodNoSeries: "Nejsou zde žádné seriály.",
+  vodNoLibraryHint: "Filmy a seriály přicházejí z playlistu: přidejte účet Xtream svého poskytovatele v Nastavení › Playlisty",
   vodNoMoviesFound: "Pro „{q}“ nebyly nalezeny žádné filmy",
   vodNoSeriesFound: "Pro „{q}“ nebyly nalezeny žádné seriály",
   vodRating: "★ {r}",

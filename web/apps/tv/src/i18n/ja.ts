@@ -164,6 +164,7 @@ export const ja: Record<keyof typeof en, string> = {
   vodEpisodesFailed: "プロバイダーからエピソードを読み込めませんでした（{error}）。",
   vodNoMovies: "ここに映画はありません。",
   vodNoSeries: "ここにシリーズはありません。",
+  vodNoLibraryHint: "映画とシリーズはプレイリストから届きます。設定 › プレイリスト でプロバイダーの Xtream アカウントを追加してください",
   vodNoMoviesFound: "「{q}」に一致する映画は見つかりませんでした",
   vodNoSeriesFound: "「{q}」に一致するシリーズは見つかりませんでした",
   vodRating: "★ {r}",
