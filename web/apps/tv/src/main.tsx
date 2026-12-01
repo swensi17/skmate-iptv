@@ -22,6 +22,8 @@ import { preloadHls } from "@skmate/player";
 installIntlStub();
 // The oldest Samsung TVs (Tizen 2.4): no fetch, no CSS variables; the heavy effects off (app.css html.old-tv).
 if (OLD_TV) { installFetch(); installTextDecoder(); document.documentElement.classList.add("old-tv"); }
+// The TV it runs on, for the few looks a set draws differently (a Samsung's video plane: views/home.css).
+document.documentElement.setAttribute("data-platform", detectPlatform());
 // First: old TV engines (Chromium 53-63) get `html.no-flex-gap` and a few polyfills before anything is drawn.
 installLegacySupport();
 registerRemoteKeys(detectPlatform());

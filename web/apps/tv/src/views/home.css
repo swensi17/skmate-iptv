@@ -182,6 +182,9 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .hp-logo > .logo-tile.none > svg { width: 84px; height: 84px; }
 .hp-card video.hp-video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 260ms var(--st-ease); }
 .hp-card video.hp-video.on { opacity: 1; }
+/* Samsung draws video on a plane under the page and may not redraw it after a fade: the picture shows at once there
+   (the preview had only its sound, Tizen #1694). */
+:root[data-platform="tizen"] .hp-card video.hp-video { transition: none; }
 .hp-skeleton { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #1a1c1f; transition: opacity 260ms var(--st-ease); }
 .hp-skeleton.gone { opacity: 0; }
 .hp-card .spinner.hp-spin { width: 65px; height: 65px; margin: -32.5px 0 0 -32.5px; opacity: 0.85; }
