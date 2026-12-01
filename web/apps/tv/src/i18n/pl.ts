@@ -1179,6 +1179,7 @@ export const pl: Record<keyof typeof en, string> = {
   sa_settings_live_key_action_describe: "Opis programu",
   sa_settings_live_key_action_archive: "Programme archive",
   sa_settings_live_key_action_nothing: "Nothing",
+  sa_settings_live_key_action_restart: "Uruchom kanał ponownie",
   sa_settings_live_key_action_pause: "Pause",
   sa_settings_live_key_action_previous: "Previous channel",
   sa_settings_live_key_action_rewind: "Rewind",

@@ -612,6 +612,7 @@ export function PlayerView(p: Props) {
       case "pause": playPause(); show("info"); return;
       case "describe": setDialog("about"); return;
       case "archive": setPanelArchive(true); openPanel("channels"); return; // the channel's programme with its archive (#951)
+      case "restart": retry(); return; // the stream opened again now, not after the player notices it froze (#1665)
       default: return; // nothing
     }
   };
@@ -632,6 +633,8 @@ export function PlayerView(p: Props) {
       pause: () => { playPause(); wake(); },
       // 2.7.2 "Description": the programme on air, its whole text.
       describe: () => setDialog("about"),
+      // Opens the stream again at once, for a picture stuck before the player gives up on it by itself.
+      restart: () => retry(),
       nothing: () => undefined,
       ...(canScrub ? { rewind: () => scrub(true, rep, LIVE_SCRUB_STEP_SEC), forward: () => scrub(false, rep, LIVE_SCRUB_STEP_SEC) } : {}),
     };

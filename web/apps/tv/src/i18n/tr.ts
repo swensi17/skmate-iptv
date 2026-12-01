@@ -1179,6 +1179,7 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_live_key_action_describe: "Program açıklaması",
   sa_settings_live_key_action_archive: "Programme archive",
   sa_settings_live_key_action_nothing: "Hiçbiri",
+  sa_settings_live_key_action_restart: "Kanalı yeniden başlat",
   sa_settings_live_key_action_pause: "Duraklat",
   sa_settings_live_key_action_previous: "Önceki kanal",
   sa_settings_live_key_action_rewind: "Geri sar",
