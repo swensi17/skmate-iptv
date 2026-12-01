@@ -31,6 +31,9 @@
   .f input:focus + span, .f input:not(:placeholder-shown) + span { transform: translateY(-25px) scale(.8); background: var(--bg); }
   .f input:focus + span { color: var(--brand-text); }
   /* The code: large plain digits, no frame and no caption. A real field, so a long press gives the system Copy / Paste. */
+  .err { margin: -10px 4px 16px; font-size: 13px; line-height: 1.35; color: var(--bad); }
+  .f.bad input { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad); }
+  .f.bad input + span { color: var(--bad); }
   .digits { display: block; width: 100%; height: 76px; margin: 0 0 14px; padding: 0 0 0 14px; border: 0; border-radius: 12px; background: transparent; color: var(--text);
     font-weight: 800; font-size: 46px; font-family: inherit; letter-spacing: 14px; text-align: center; caret-color: var(--brand-text); -webkit-user-select: text; user-select: text; }
   .digits:focus { outline: none; }
@@ -76,11 +79,13 @@
   </div>
   <div id="xtream">
     <label class="f"><input id="server" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="server">Сервер</span></label>
+    <div class="err" id="e-server" hidden data-t="badAddr">Проверьте адрес, например http://server.com:8080</div>
     <label class="f"><input id="user" autocomplete="username" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="user">Логин</span></label>
     <label class="f"><input id="pass" type="password" autocomplete="current-password" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="pass">Пароль</span></label>
   </div>
   <div id="m3u" hidden>
     <label class="f"><input id="url" type="url" inputmode="url" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder=" "><span data-t="url">Адрес плейлиста</span></label>
+    <div class="err" id="e-url" hidden data-t="badLink">Проверьте ссылку: это должен быть веб-адрес</div>
   </div>
   <label class="f"><input id="name" maxlength="60" placeholder=" "><span data-t="name">Название (необязательно)</span></label>
 </main>
@@ -99,7 +104,7 @@
 (function () {
   var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
   var T = { tag: "Playlist to TV", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address",
-    name: "Name (optional)", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV", again: "Send another",
+    name: "Name (optional)", badAddr: "Check the address, e.g. http://server.com:8080", badLink: "Check the link: it must be a web address", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV", again: "Send another",
     unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
     bad: "Check the address.", net: "No connection, try again.", sending: "Sending…" };
   var R = { unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
@@ -123,13 +128,42 @@
   var q = new URLSearchParams(location.search).get("c") || "";
   if (/^\d{6}$/.test(q)) code.value = q;
 
-  // The button is live only when the code and what the chosen tab needs are filled in.
+  // What is let through: only what a playlist can really be. Loose on purpose, so a real address (a port, a login in the
+  // address, a local server, a "|header" tail) is never turned away; nothing else gets to the TV.
+  var CTRL = /[\u0000-\u001f\u007f]/;
+  function validUrl(v) {
+    v = (v || "").trim();
+    if (!v || v.length > 2048 || /[\u0000-\u001f\u007f\s<>"\\]/.test(v)) return null;
+    var typed = /^[a-z][a-z0-9+.-]*:\/\//i.test(v);
+    if (typed && !/^https?:\/\//i.test(v)) return null;                       // ftp://, file://, javascript://
+    if (!typed && /^[a-z][a-z0-9+.-]*:/i.test(v) && !/^[^\/]*:\d+(\/|$)/.test(v)) return null; // javascript:, data:, mailto: (host:port stays)
+    var t = typed ? v : "http://" + v;
+    try {
+      var h = new URL(t).hostname;
+      if (!h) return null;
+      if (!typed && !(h.indexOf(".") > 0 || h === "localhost" || h.charAt(0) === "[")) return null; // a bare word is not an address
+      return t;
+    } catch (e) { return null; }
+  }
+  var okText = function (v, max) { return v.length > 0 && v.length <= max && !CTRL.test(v); };
+  var cleanName = function (v) { return v.replace(/[\u0000-\u001f\u007f]/g, "").trim().slice(0, 60); };
+
+  // The button is live only when the code and what the chosen tab needs are filled in properly.
   function ready() {
     var c = code.value.replace(/\D/g, "").length === 6;
-    var f = kind === "xtream" ? $("server").value.trim() && $("user").value.trim() && $("pass").value : $("url").value.trim();
+    var f = kind === "xtream" ? validUrl($("server").value) && okText($("user").value.trim(), 128) && okText($("pass").value, 128) : validUrl($("url").value);
     return c && !!f;
   }
   function refresh() { go.disabled = !ready(); st.textContent = ""; }
+  // A wrong address is said under its field when the field is left (not while it is still being typed), and unsaid at once when fixed.
+  function judge(id, e) {
+    var f = $(id), bad = f.value.trim() !== "" && !validUrl(f.value);
+    $(e).hidden = !bad; f.parentNode.classList.toggle("bad", bad);
+  }
+  [["server", "e-server"], ["url", "e-url"]].forEach(function (a) {
+    $(a[0]).addEventListener("blur", function () { judge(a[0], a[1]); });
+    $(a[0]).addEventListener("input", function () { if (!$(a[1]).hidden) judge(a[0], a[1]); });
+  });
   ["code", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).addEventListener("input", refresh); });
   code.addEventListener("input", function () { var was = code.value; code.value = was.replace(/\D/g, "").slice(0, 6); if (code.value.length === 6 && was.length <= 6) haptic("tick"); });
   refresh();
@@ -159,6 +193,8 @@
     clearTimeout(timer);
     ["code", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).value = ""; });
     document.body.classList.remove("sent");
+    ["e-server", "e-url"].forEach(function (e) { $(e).hidden = true; });
+    document.querySelectorAll(".f.bad").forEach(function (f) { f.classList.remove("bad"); });
     go.textContent = say("send"); refresh();
   }
   $("again").onclick = reset;
@@ -166,10 +202,9 @@
   go.onclick = function () {
     if (!ready()) return;
     haptic("tick");
-    var scheme = function (s) { s = s.trim(); return /^https?:\/\//i.test(s) ? s : "http://" + s; };
     var payload = kind === "m3u"
-      ? { kind: "m3u", url: scheme($("url").value), name: $("name").value.trim() }
-      : { kind: "xtream", server: scheme($("server").value), user: $("user").value.trim(), password: $("pass").value, name: $("name").value.trim() };
+      ? { kind: "m3u", url: validUrl($("url").value), name: cleanName($("name").value) }
+      : { kind: "xtream", server: validUrl($("server").value).replace(/\/+$/, ""), user: $("user").value.trim(), password: $("pass").value, name: cleanName($("name").value) };
     go.disabled = true; go.textContent = say("sending");
     fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: code.value, payload: payload }) })
       .then(function (r) {

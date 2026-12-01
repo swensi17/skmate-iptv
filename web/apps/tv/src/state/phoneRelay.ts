@@ -67,11 +67,35 @@ export async function relayWaitRaw(c: RelayCode, signal?: AbortSignal): Promise<
   return p;
 }
 
+const CTRL = /[\u0000-\u001f\u007f]/;
+const BAD_URL = /[\u0000-\u001f\u007f\s<>"\\]/;
+const MAX_URL = 2048;
+const MAX_LOGIN = 128;
+
+/** A web address a playlist can really be: http(s), a host, no spaces, control characters, brackets or quotes. Loose on purpose. */
+export function saneUrl(v: unknown): boolean {
+  if (typeof v !== "string" || v === "" || v.length > MAX_URL || BAD_URL.test(v) || !/^https?:\/\//i.test(v)) return false;
+  try { return new URL(v).hostname !== ""; } catch { return false; }
+}
+
+/**
+ * What the TV lets in even though the service has checked it too (this app is the last door): a playlist is a web address,
+ * or a server with a login and a password of a sane length, and nothing else is put on the screen or in the list.
+ */
+export function sanePayload(p: Record<string, string>): boolean {
+  if (p.kind === "m3u") return saneUrl(p.url);
+  if (p.kind !== "xtream") return false;
+  const user = p.user ?? "", pass = p.password ?? "";
+  return saneUrl(p.server) && user !== "" && pass !== "" && user.length <= MAX_LOGIN && pass.length <= MAX_LOGIN && !CTRL.test(user) && !CTRL.test(pass);
+}
+
 /** What the phone sent, as the companion's payload (a playlist; anything else is not for this screen and waits on). */
 export async function relayWait(c: RelayCode, signal?: AbortSignal): Promise<CompanionPayload | null | "gone"> {
   const p = await relayWaitRaw(c, signal);
   if (p === null || p === "gone") return p;
-  return p.kind === "m3u" || p.kind === "xtream" ? toPayload(p) : null;
+  if (p.kind !== "m3u" && p.kind !== "xtream") return null;
+  // Not a playlist after all: the code is over (the service gives a sent payload again, so waiting on would hear it again).
+  return sanePayload(p) ? toPayload(p) : "gone";
 }
 
 /**
