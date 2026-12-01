@@ -1246,9 +1246,35 @@ fun OwnTVShell(
     }
       // Browse UI — hidden while the player is fullscreen (stays visible behind the docked mini-player), and
       // kept while the picture grows over it or shrinks back into it, so nothing vanishes under the motion.
-      if (playerMode != PlayerMode.FULLSCREEN || growingFull || collapsingFull) {
+      // TV-box channels stay composed under full screen too, unseen and out of the remote's reach: Back then
+      // shows the screen that is already there instead of building the whole list again, a second's freeze
+      // on a weak box.
+      val browseUnder = playerMode == PlayerMode.FULLSCREEN && !growingFull && !collapsingFull
+      val keepBrowse = TvBoxNav && selectedSection == MainSection.LIVE_TV && multiview == null
+      if (!browseUnder || keepBrowse) {
+        // Out of sight it gives up Back as well: a side panel or the categories left open must not take the
+        // press meant for the player.
+        val realBack = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current
+        val browseLifecycle = androidx.lifecycle.compose.LocalLifecycleOwner.current
+        val mutedBack = remember(browseLifecycle) {
+            object : androidx.activity.OnBackPressedDispatcherOwner {
+                override val lifecycle get() = browseLifecycle.lifecycle
+                override val onBackPressedDispatcher = androidx.activity.OnBackPressedDispatcher()
+            }
+        }
+        androidx.compose.runtime.CompositionLocalProvider(
+            androidx.activity.compose.LocalOnBackPressedDispatcherOwner provides
+                (if (browseUnder || realBack == null) mutedBack else realBack),
+        ) {
         Column(
             modifier = Modifier.fillMaxSize()
+                .then(
+                    if (browseUnder) {
+                        Modifier
+                            .graphicsLayer { alpha = 0f }
+                            .focusProperties { canFocus = false; onEnter = { cancelFocusChange() } }
+                    } else Modifier,
+                )
                 // One group with a restorer: leaving for the mini player and coming back lands on the
                 // exact control that was focused, without every screen having to remember its own.
                 .focusRequester(shellContentFocus)
@@ -1735,10 +1761,11 @@ fun OwnTVShell(
             )
           }
         }
+        }
         // The solid-mode wizard aura is deliberately drawn after the opaque browse surfaces so it
         // remains visible, exactly like the approved concept. It never intercepts input; fullscreen
         // video and glass mode skip it entirely. Global Animations Off also freezes the slow pulse.
-        SolidAmbientBackdrop(
+        if (!browseUnder) SolidAmbientBackdrop(
             glowEnabled = ambientGlowEnabled,
             pulseEnabled = ambientGlowPulse && shellAnimationLevel != tv.own.owntv.core.theme.AnimationLevel.OFF,
             modifier = Modifier.fillMaxSize(),

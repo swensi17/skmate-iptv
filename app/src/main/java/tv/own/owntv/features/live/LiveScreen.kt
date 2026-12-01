@@ -487,6 +487,9 @@ fun LiveScreen(
     LaunchedEffect(restoreFocus, channels.itemCount) {
         if (!restoreFocus || channels.itemCount == 0) return@LaunchedEffect
         val ch = previewChannel
+        // The screen stays composed under full screen, so the row it remembers is the one the player was opened
+        // from: the channel zapped to since is the one to land on.
+        if (ch != null) perCategoryChannelIds[selectedKey] = ch.id
         val idx = if (ch != null) channels.itemSnapshotList.items.indexOfFirst { it.id == ch.id } else -1
         if (idx >= 0) {
             revealRow(idx)
