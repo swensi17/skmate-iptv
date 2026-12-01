@@ -4,7 +4,7 @@ import type { CompanionPayload } from "./desktop";
  * A playlist from a phone on a TV (LG, Samsung). The Windows and Android apps open a port of their own for the phone;
  * a TV's page cannot, so the playlist goes through the SkMate service: the TV takes a six-digit code and shows a QR to
  * the phone page with it, the phone sends the playlist with the code, and the TV, waiting on a held request, takes it.
- * A code lives ten minutes and is used once; the service keeps nothing of it on disk (skmate_pair.py on nutrok).
+ * A code lives ten minutes and takes one playlist; a handed-over playlist stays two minutes for the next wait (a wait whose TV had gone must not swallow it); the service keeps nothing on disk (skmate_pair.py on nutrok).
  */
 const BASE = "https://nutrokstore.xyz/skmate/tv/pair";
 /** The page the phone opens (web/apps/tv/public/add, served with the site). */
