@@ -9,7 +9,8 @@ import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import "./screens.css";
 
-const PER_ROW = 5;
+/** The posters take the whole width (the category is a button at the right of the tools): six to a row. */
+const PER_ROW = 6;
 /** One row of posters (the card's size is in screens.css): two whole rows fit under the toolbar, one under "Continue watching". */
 const ROW_H = 428;
 const TYPING_PAUSE_MS = 180;
@@ -53,6 +54,7 @@ export function VodView(p: {
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>("provider");
   const [sorting, setSorting] = useState(false);
+  const [picking, setPicking] = useState(false);
   const [query, setQuery] = useState("");
   const [settled, setSettled] = useState("");
   useEffect(() => { const id = setTimeout(() => setSettled(query), TYPING_PAUSE_MS); return () => clearTimeout(id); }, [query]);
@@ -71,7 +73,9 @@ export function VodView(p: {
     );
     return () => { live = false; };
   }, [p.source, p.kind, cat]);
-  useEffect(() => { focusFirst(document, "vod-cat-all"); }, [p.kind]);
+  useEffect(() => { focusFirst(document, "vod-search"); }, [p.kind]);
+  const allLabel = t(p.kind === "movie" ? "vodAllMovies" : "vodAllSeries");
+  const catName = cat === null ? allLabel : cats.find((c) => c.id === cat)?.name ?? allLabel;
 
   const shown = useMemo(() => {
     const q = settled.trim().toLowerCase();
@@ -100,16 +104,12 @@ export function VodView(p: {
         <button class="st-focusable vod-sort" data-focus="vod-sort" onClick={() => setSorting(true)}>
           <Icon name="sort" size={22} /><span>{t(SORTS.find(([x]) => x === sort)?.[1] ?? "vodSortProvider")}</span>
         </button>
+        {/* The category in the right corner: OK opens the list of the provider's categories. */}
+        <button class="st-focusable vod-sort vod-cat-pick" data-focus="vod-cat-pick" onClick={() => setPicking(true)}>
+          <Icon name="list" size={22} /><span>{catName}</span><Icon name="chevron" size={20} />
+        </button>
       </div>
       <div class="vod-columns">
-        <div class="vod-cats" role="list">
-          <button class="row vod-cat" data-focus="vod-cat-all" aria-pressed={cat === null} onClick={() => setCat(null)}>
-            <span class="grow">{t(p.kind === "movie" ? "vodAllMovies" : "vodAllSeries")}</span>
-          </button>
-          {cats.map((c) => (
-            <button class="row vod-cat" key={c.id} data-focus={`vod-cat-${c.id}`} aria-pressed={cat === c.id} onClick={() => setCat(c.id)}><span class="grow">{c.name}</span></button>
-          ))}
-        </div>
         <div class="vod-main">
           {resume.length > 0 ? (
             <div class="vod-continue">
@@ -128,7 +128,7 @@ export function VodView(p: {
           {items === null ? (
             <LoadingState class="vod-state" title={t("playlistLoading")} />
           ) : rows.length === 0 ? (
-            <div class={`empty-idle state vod-state${cats.length === 0 ? " whole" : ""}`}>
+            <div class="empty-idle state vod-state">
               <div class="empty-title">{error ? t("playlistErrNetwork") : empty}</div>
               {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint", { path: `${t("sa_common_nav_settings")} › ${t("sa_settings_short_sources")}` })}</div> : null}
             </div>
@@ -151,8 +151,28 @@ export function VodView(p: {
           )}
         </div>
       </div>
+      {picking ? (
+        <CatMenu all={allLabel} cats={cats} cat={cat}
+          onPick={(id) => { setCat(id); setPicking(false); setTimeout(() => focusFirst(document, "vod-cat-pick"), 0); }}
+          onClose={() => { setPicking(false); setTimeout(() => focusFirst(document, "vod-cat-pick"), 0); }} />
+      ) : null}
       {sorting ? <SortMenu sort={sort} onPick={(x) => { setSort(x); setSorting(false); setTimeout(() => focusFirst(document, "vod-sort"), 0); }}
         onClose={() => { setSorting(false); setTimeout(() => focusFirst(document, "vod-sort"), 0); }} /> : null}
+    </div>
+  );
+}
+
+/** The provider's categories, from the right corner (Back closes it); the chosen one is ticked. */
+function CatMenu(p: { all: string; cats: VodCategory[]; cat: string | null; onPick: (id: string | null) => void; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useOwnBack(box, p.onClose);
+  useEffect(() => { setTimeout(() => focusFirst(document, p.cat === null ? "vod-pick-all" : `vod-pick-${p.cat}`), 0); }, []);
+  return (
+    <div ref={box}>
+      <Menu title={t("homeCategories")} width={520} place="top-end" onClose={p.onClose}>
+        <MenuItem id="vod-pick-all" text={p.all} checked={p.cat === null} onClick={() => p.onPick(null)} />
+        {p.cats.map((c) => <MenuItem key={c.id} id={`vod-pick-${c.id}`} text={c.name} checked={p.cat === c.id} onClick={() => p.onPick(c.id)} />)}
+      </Menu>
     </div>
   );
 }

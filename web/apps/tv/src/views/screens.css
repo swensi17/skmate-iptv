@@ -332,7 +332,7 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 .screen.vod .vod-tools .search-entry { flex: none; width: 760px; margin-right: 12px; }
 .screen.vod .vod-tools .ss-field, .screen.vod .vod-tools .search-reset, .screen.vod .vod-tools .vod-sort { height: 56px; }
 .screen.vod .vod-tools .vod-sort { font-size: 20px; }
-.screen.vod .vod-cat { height: 56px; font-size: 20px; }
-/* An empty library (no categories beside it): the message in the middle of the whole screen, not of the posters'
-   column, which sits right of the category list. */
-.screen.vod .vod-state.whole { margin-left: -392px; }
+/* The category, in the right corner of the same row: its name and a chevron, as wide as the name needs. */
+.screen.vod .vod-tools .vod-cat-pick { margin-left: auto; max-width: 420px; }
+.vod-cat-pick > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.vod-cat-pick > svg:last-child { margin: 0 0 0 10px; }
