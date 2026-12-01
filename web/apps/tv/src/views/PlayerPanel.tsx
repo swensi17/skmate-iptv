@@ -575,11 +575,11 @@ const PanelRow = memoRow(function PanelRow(p: {
   const c = p.channel, i = p.index;
   const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, progress: 0 };
   return (
-    <button class={`st-row tp-row${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
+    <button class={`st-row tp-row${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
       {ui.logos ? <span class="tp-row-logo"><ChannelLogo channel={c} />{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{i + 1}</span> : null}</span> : null}
       <span class="tp-row-text">
-        <span class="tp-row-name">{ui.numbers && (!ui.logos || ui.onLogo === false) ? <span class="n">{i + 1}</span> : null}<Marquee class="t" text={c.name} on={p.lit} />{(c.catchupDays ?? 0) > 0 ? <span class="tp-row-arch"><Icon name="rewind" size={18} /></span> : null}</span>
+        <span class="tp-row-name">{ui.numbers && (!ui.logos || ui.onLogo === false) ? <span class="n">{i + 1}</span> : null}<Marquee class="t" text={c.name} on={p.lit} /></span>
         {on.now ? (
           <>
             <Marquee class="tp-row-prog" text={on.now.title} on={p.lit} />

@@ -470,8 +470,10 @@
 .tp-guide-on .tp-title { visibility: hidden; }
 .tp-guide-on .tp-row-text, .tp-guide-on .tp-row-end { display: none; }
 :root[data-motion="off"] .tp-cols .tp-list, :root[data-motion="off"] .tp-cols .tp-mid { transition: none; }
-.tp-row-days { display: none; }
-.tp-guide-on .tp-row-days { display: block; }
+/* The archive as on the channels list: the blue tag in the row's top-right corner, the name stopping short of it. */
+.tp-row-days { display: block; }
+.tp-row.has-days .tp-row-name { padding-right: 70px; box-sizing: border-box; }
+.tp-guide-on .tp-row.has-days .tp-row-name { padding-right: 0; }
 .tp-guide-on .tp-row.opened { background: rgba(255, 255, 255, .10); box-shadow: inset 0 0 0 2px var(--st-blue); border-radius: 10px; }
 .tp-card-around { margin-top: 12px; }
 /* One layout with the channels screen (three columns off, 2.7.2): the list as wide as the screen's, the picture
