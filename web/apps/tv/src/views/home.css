@@ -112,10 +112,13 @@ button.home-tool:focus .st-tool-value { color: #121212; }
 button.lrow { position: relative; display: flex; align-items: center; width: 100%; height: 92px; padding: 0 20px; border: 0;
   background: none; color: var(--st-text); font-family: var(--st-font); text-align: left; cursor: pointer; }
 .lrow > * { flex: none; }
-.lrow-num { width: 66px; margin-right: 14px; font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; color: var(--st-muted);
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lrow:focus .lrow-num { color: var(--st-fx-line); }
-.lrow > .logo-tile { width: var(--st-row-logo-w, 100px); height: var(--st-row-logo-h, 66px); margin-right: 18px; }
+/* The logo with the channel's number on its top right corner: a dark plate, large white figures. */
+.lrow > .lrow-logo { position: relative; margin-right: 18px; }
+.lrow-logo > .logo-tile { width: var(--st-row-logo-w, 100px); height: var(--st-row-logo-h, 66px); }
+.lrow-num { position: absolute; top: -9px; right: -12px; z-index: 1; min-width: 36px; height: 30px; box-sizing: border-box; padding: 0 9px;
+  border-radius: 15px; background: rgba(14, 16, 20, 0.92); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 19px;
+  font-weight: 800; line-height: 30px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
+.lrow:focus .lrow-num { background: var(--st-blue); box-shadow: none; }
 .lrow-text { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; }
 .lrow-name, .lrow-prog { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lrow-name { font-size: 23px; font-weight: 700; color: var(--st-text); }
@@ -483,16 +486,16 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .home-rows { position: relative; flex: 1 1 0%; min-height: 0; left: auto; right: auto; top: auto; bottom: auto; }
 :root[data-layout="compact"] .home-rows .vrow::after { display: block; left: var(--hx); right: var(--hr); background: rgba(var(--st-ink-rgb), 0.08); }
 :root[data-layout="compact"] button.lrow { height: 100%; padding: 0 var(--hr) 0 var(--hx); }
-:root[data-layout="compact"] .lrow-num { width: 30px; margin-right: 8px; font-size: 14px; text-align: right; }
-:root[data-layout="compact"] .lrow > .logo-tile { width: 64px; height: 44px; margin-right: 12px; }
+:root[data-layout="compact"] .lrow > .lrow-logo { margin-right: 12px; }
+:root[data-layout="compact"] .lrow-logo > .logo-tile { width: 64px; height: 44px; }
 :root[data-layout="compact"] .lrow-name { font-size: var(--fs-body); line-height: 20px; }
 :root[data-layout="compact"] .lrow-prog { margin-top: 1px; font-size: 14px; line-height: 18px; }
 :root[data-layout="compact"] .lrow-bar { height: 3px; margin-top: 5px; border-radius: 2px; background: rgba(var(--st-ink-rgb), 0.14); }
 :root[data-layout="compact"] .lrow-bar > i { border-radius: 2px; }
 :root[data-layout="compact"] .lrow-end { margin-left: 10px; }
 :root[data-layout="compact"] .st-archive.corner { padding: 2px 8px; font-size: 12px; }
-:root[data-layout="compact"][data-input="touch"] .lrow:focus .lrow-num, :root[data-layout="compact"][data-input="touch"] .lrow:focus .lrow-prog { color: var(--st-muted); }
-:root[data-layout="compact"][data-input="touch"] .lrow:focus .lrow-num { color: var(--st-muted); }
+:root[data-layout="compact"][data-input="touch"] .lrow:focus .lrow-prog { color: var(--st-muted); }
+:root[data-layout="compact"][data-input="touch"] .lrow:focus .lrow-num { background: rgba(14, 16, 20, 0.92); }
 :root[data-layout="compact"] .home-empty-text { padding: 0 var(--pad-x); font-size: var(--fs-body); }
 :root[data-layout="compact"] .home-skel-row { height: 64px; padding: 0 var(--hr) 0 var(--hx); }
 :root[data-layout="compact"] .home-skel-row > * + * { margin-left: 12px; }
@@ -615,7 +618,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] button.tb-rail-item::before { display: none; }
 /* Phone: channel numbers up to four digits are shown whole; the archive tag takes only its own width from the name
    (not the TV's 70 px), the programme line runs to the row's end. */
-:root[data-layout="compact"] .lrow-num { width: auto; min-width: 32px; max-width: 52px; overflow: visible; text-overflow: clip; white-space: nowrap; font-size: 16px; font-weight: 700; margin-right: 8px; }
+:root[data-layout="compact"] .lrow-num { top: -6px; right: -8px; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 11px; font-size: 13px; line-height: 22px; }
 :root[data-layout="compact"] .lrow.has-days .lrow-name { padding-right: 54px; }
 :root[data-layout="compact"] .lrow > .st-archive.corner { top: 6px; right: var(--hr); }
 /* Phone: the row's marks (watched, favourite, playing) always in its bottom-right corner, under the archive days,
