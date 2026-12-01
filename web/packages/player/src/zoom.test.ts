@@ -36,8 +36,8 @@ describe("zoomLook (VideoZoom.kt)", () => {
     expect(tall.scaleX).toBe(1);
     expect(tall.scaleY).toBeCloseTo(562.5 / 1000, 5);
   });
-  it("before the first frame every mode but stretch fits", () => {
-    for (const m of ["crop", "original", "16_9", "4_3"] as const) expect(zoomLook(m, null, STAGE)).toEqual({ objectFit: "contain", scaleX: 1, scaleY: 1 });
+  it("before the first frame the growing modes fit (the forced shapes need no size, see below)", () => {
+    for (const m of ["crop", "original"] as const) expect(zoomLook(m, null, STAGE)).toEqual({ objectFit: "contain", scaleX: 1, scaleY: 1 });
   });
   it("writes no transform for a scale of 1", () => {
     expect(zoomTransform({ objectFit: "contain", scaleX: 1, scaleY: 1 })).toBe("none");
@@ -103,5 +103,13 @@ describe("ItemPrefsStore (PlaybackPrefsStore)", () => {
     expect(l.objectFit).toBe("fill");
     expect(l.scaleX).toBe(1);
     expect(l.scaleY).toBeCloseTo((1920 / 2.39) / 1080, 4);
+  });
+  it("forces 16:9, 4:3 and 2.39:1 without the picture's size (a TV's hardware player may not tell it)", () => {
+    const l = zoomLook("2_39", null, STAGE);
+    expect(l.objectFit).toBe("fill");
+    expect(l.scaleX).toBe(1);
+    expect(l.scaleY).toBeCloseTo((STAGE.w / 2.39) / STAGE.h, 4);
+    expect(zoomLook("4_3", null, STAGE).scaleX).toBeCloseTo((STAGE.h * 4 / 3) / STAGE.w, 4);
+    expect(zoomLook("crop", null, STAGE)).toEqual({ objectFit: "contain", scaleX: 1, scaleY: 1 }); // a growing look still waits for the size
   });
 });

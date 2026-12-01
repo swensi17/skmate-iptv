@@ -1,5 +1,8 @@
 import { looksEdem, looksFlussonic } from "../catchup";
 
+/** Days of archive assumed when a playlist names the catchup type and not its depth (Android LiveEpgReader). */
+export const DEFAULT_CATCHUP_DAYS = 7;
+
 export interface Channel {
   /** Stable within one playlist: the position of the entry, so reloads keep favourites in place. */
   id: string;
@@ -151,6 +154,9 @@ function m3uLine(st: M3UState, raw: string): void {
     const shiftDays = type === undefined ? Number(a["timeshift"] ?? 0) : 0;
     const days = Number(a["catchup-days"] ?? (shiftDays > 0 ? shiftDays : a["tvg-rec"] ?? 0));
     if (Number.isFinite(days) && days > 0) channel.catchupDays = days;
+    // A catchup type without its days is an archive of the usual week (Android DEFAULT_CATCHUP_DAYS): Flussonic and
+    // shift panels often say only the type, and the archive was then thought missing (#1751).
+    else if (type !== undefined && !/^(|0|none|false|no)$/i.test(type.trim())) channel.catchupDays = DEFAULT_CATCHUP_DAYS;
     // Only the days: an edem / ilook panel address takes ?utc=&lutc= (looksEdem), a Flussonic one is found by the address alone.
     const kind = type ?? (shiftDays > 0 ? "shift" : channel.catchupDays && looksEdem(line) ? "shift" : channel.catchupDays && looksFlussonic(line) ? "days" : undefined);
     if (kind) channel.catchupType = kind;

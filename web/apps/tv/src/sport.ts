@@ -21,9 +21,13 @@ export const SPORT_LABEL: Record<SportKind, Key> = {
 const SPORT_GROUP = /спорт|sport/i;
 const GENERIC_SPORT = ["sport", "спорт", "матч", "eurosport", "setanta", "viasat sport", "match"];
 
-/** True for a channel that is about sport: its group says so, or its name does. */
+/** Film and pay-per-view channels a provider files under Sport (Sky Primafila in Italian lists, #1783). */
+const NOT_SPORT = ["primafila", "prima fila", "cinema", "кино", "movie", "film"];
+
+/** True for a channel that is about sport: its group says so, or its name does; never a film channel. */
 export function isSport(c: Channel): boolean {
   const name = c.name.toLowerCase();
+  if (NOT_SPORT.some((w) => name.includes(w))) return false;
   return SPORT_GROUP.test(c.group) || KINDS.some(([, words]) => words.some((w) => name.includes(w))) || GENERIC_SPORT.some((w) => name.includes(w));
 }
 

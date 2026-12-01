@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { arrangeCategories, hideCategory, moveItem, restorePlan } from "./categories";
 
 const g = (...n: string[]) => n.map((name) => ({ name }));
@@ -15,5 +15,20 @@ describe("home categories (hide / move / restore)", () => {
   it("restore plan counts what comes back", () => {
     expect(restorePlan({ hidden: ["a", "b"], order: [] })).toEqual({ hidden: 2, order: false });
     expect(restorePlan({ hidden: [], order: ["a"] })).toEqual({ hidden: 0, order: true });
+  });
+});
+
+describe("each playlist keeps its own groups", () => {
+  it("arranging one playlist leaves the other's order alone, and a new one starts from the old shared state", async () => {
+    const { loadCategories, saveCategories } = await import("./categories");
+    const store = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); } });
+    saveCategories({ hidden: [], order: ["Кино", "Спорт"] }, null); // the state kept before, one for all
+    saveCategories({ hidden: [], order: ["Новости", "Детские"] }, "a");
+    saveCategories({ hidden: ["Взрослые"], order: ["Музыка"] }, "b");
+    expect(loadCategories("a").order).toEqual(["Новости", "Детские"]);
+    expect(loadCategories("b")).toEqual({ hidden: ["Взрослые"], order: ["Музыка"] });
+    expect(loadCategories("c").order).toEqual(["Кино", "Спорт"]);
+    vi.unstubAllGlobals();
   });
 });

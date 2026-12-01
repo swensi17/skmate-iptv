@@ -11,16 +11,29 @@ export interface CategoryState { hidden: string[]; order: string[] }
 
 export const EMPTY: CategoryState = { hidden: [], order: [] };
 
-export function loadCategories(): CategoryState {
-  try {
-    const raw = JSON.parse(localStorage.getItem(scoped(KEY)) ?? "null") as Partial<CategoryState> | null;
-    const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
-    return { hidden: list(raw?.hidden), order: list(raw?.order) };
-  } catch { return EMPTY; }
+/**
+ * The playlist the categories belong to: each keeps its own hidden groups and order (Tizen #1731: arranging one
+ * playlist's groups wrote over the other's order, which went back to A–Z). Set by the app for the playlist shown.
+ */
+let current: string | null = null;
+export function setCategoriesPlaylist(id: string | null): void { current = id; }
+
+const keyOf = (playlist: string | null) => scoped(playlist ? `${KEY}.${playlist}` : KEY);
+
+function read(key: string): CategoryState | null {
+  const raw = JSON.parse(localStorage.getItem(key) ?? "null") as Partial<CategoryState> | null;
+  if (!raw) return null;
+  const list = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
+  return { hidden: list(raw.hidden), order: list(raw.order) };
 }
 
-export function saveCategories(s: CategoryState): void {
-  try { localStorage.setItem(scoped(KEY), JSON.stringify(s)); } catch { /* kept for this session only */ }
+/** This playlist's own state; one never arranged yet starts from the state kept before 2.7.9 (one for all playlists). */
+export function loadCategories(playlist: string | null = current): CategoryState {
+  try { return (playlist ? read(keyOf(playlist)) : null) ?? read(keyOf(null)) ?? EMPTY; } catch { return EMPTY; }
+}
+
+export function saveCategories(s: CategoryState, playlist: string | null = current): void {
+  try { localStorage.setItem(keyOf(playlist), JSON.stringify(s)); } catch { /* kept for this session only */ }
 }
 
 export function hideCategory(s: CategoryState, name: string): CategoryState {

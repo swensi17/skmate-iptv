@@ -245,9 +245,11 @@ export function LiveView(p: Props) {
   const numbers = useMemo(() => new Map(p.channels.map((c, i) => [c.id, i + 1])), [p.channels]);
   const [group, setGroupState] = useState<string>(memory.group);
   // The long-press menu of a provider category (Android CategoryContextMenu): hide, move, restore.
-  const [cats, setCatsState] = useState<CategoryState>(loadCategories);
+  const [cats, setCatsState] = useState<CategoryState>(() => loadCategories(p.playlistId ?? null));
+  // Another playlist shown: its own hidden groups and order.
+  useEffect(() => { setCatsState(loadCategories(p.playlistId ?? null)); }, [p.playlistId]);
   const [catLayer, setCatLayer] = useState<null | { kind: "menu" | "restore" | "move"; name: string }>(null);
-  const setCats = (c: CategoryState) => { saveCategories(c); setCatsState(c); };
+  const setCats = (c: CategoryState) => { saveCategories(c, p.playlistId ?? null); setCatsState(c); };
   const closeCatLayer = (refocus = true) => { const n = catLayer?.name; setCatLayer(null); if (refocus && n) setTimeout(() => focusFirst(document, `g:${n}`), 0); };
   const [sort, setSortState] = useState<Sort>(loadSort);
   const [query, setQueryState] = useState(memory.query);

@@ -36,6 +36,7 @@ import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
 import { detectPlatform, exitApp } from "./platform";
 import { watchWake } from "./state/wake";
+import { setCategoriesPlaylist } from "./state/categories";
 import { PlayerView } from "./views/PlayerView";
 import { SearchView } from "./views/SearchView";
 import { SettingsSheet, type Page } from "./views/SettingsSheet";
@@ -515,6 +516,8 @@ export function App() {
   }, [watching?.id]);
   // [lang] changes with the language (and once its table is in): rows that draw again only when their data changes
   // (memoRow) read this context, so they are drawn in the new language at once.
+  // The groups' order and hidden ones are kept per playlist; the player's panel and Search read the one shown.
+  setCategoriesPlaylist(pl.active?.id ?? null);
   const ui = useMemo(() => ({ rowH: settings.rowSize, logos: settings.showLogos, numbers: settings.showNumbers, onLogo: settings.numberOnLogo, program: settings.showProgram, lang: `${settings.language}.${langReady}` }),
     [settings.rowSize, settings.showLogos, settings.showNumbers, settings.numberOnLogo, settings.showProgram, settings.language, langReady]);
   const finishWizard = (r: WizardResult) => {

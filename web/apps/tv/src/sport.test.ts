@@ -8,6 +8,9 @@ describe("sport channels", () => {
   it("recognises a channel by its group or its name", () => {
     expect(isSport(ch("Первый канал", "спорт"))).toBe(true);
     expect(isSport(ch("Eurosport 1 HD"))).toBe(true);
+    // A film channel a provider filed under Sport stays out (#1783), even in a sport group.
+    expect(isSport(ch("Sky Primafila 3", "Sport"))).toBe(false);
+    expect(isSport(ch("Sky Sport Football", "Sport"))).toBe(true);
     expect(isSport(ch("Матч! Футбол 1"))).toBe(true);
     expect(isSport(ch("Кино ТВ", "кино"))).toBe(false);
   });

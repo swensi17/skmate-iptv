@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV } from "../platform/oldTv";
 import { watchWake } from "./wake";
+import { repaintVideo } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
 import {
   audioToSelect, classifyFailure, defaultEngines, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
@@ -175,7 +176,15 @@ export function usePlayback(
       }, STALL_RESTART_MS);
     };
     const onWaiting = () => { if (alive) { setState("loading"); armStall(); } };
-    const onPlaying = () => { clearTimeout(stall); if (alive) { standDown(); setState("playing"); } };
+    const onPlaying = () => {
+      clearTimeout(stall);
+      if (!alive) return;
+      standDown();
+      setState("playing");
+      // Samsung: the picture's plane is drawn again once it plays, now and a moment later (sound with no picture, #1730).
+      repaintVideo(el);
+      setTimeout(() => { if (alive) repaintVideo(el); }, 400);
+    };
     el.addEventListener("waiting", onWaiting);
     el.addEventListener("playing", onPlaying);
 

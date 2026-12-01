@@ -341,6 +341,9 @@ export function archiveUrl(channel: ArchiveChannel, startMs: number, stopMs: num
     if (x !== null) return x;
     if (looksEdem(channel.url)) return joinQuery(channel.url, fromTemplate(SHIFT_TEMPLATE, startMs + correction * 60_000, stopMs + correction * 60_000, nowMs));
     if (looksFlussonic(channel.url)) return flussonic(channel.url, startMs + correction * 60_000, stopMs + correction * 60_000);
+    // Anything else that keeps days (tvg-rec alone): ?utc=&lutc= on the live address, as Android's M3uParser reads it.
+    // It used to give no address, and the live stream played instead of the programme asked for.
+    return joinQuery(channel.url, fromTemplate(SHIFT_TEMPLATE, startMs + correction * 60_000, stopMs + correction * 60_000, nowMs));
   }
   return null;
 }

@@ -63,7 +63,7 @@ describe("catch-up days", () => {
     expect(ch.map((c) => [c.catchupType, c.catchupSource, c.catchupDays, c.catchupCorrectionMin])).toEqual([
       ["append", "?utc={utc}", 5, -60],
       ["shift", undefined, 2, -60],
-      ["flussonic", undefined, undefined, 90],
+      ["flussonic", undefined, 7, 90], // a type without its days: the usual week, as Android's player reads it
       [undefined, undefined, undefined, -60],
     ]);
   });

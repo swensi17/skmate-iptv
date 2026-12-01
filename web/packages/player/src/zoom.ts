@@ -34,23 +34,24 @@ const FIT: ZoomLook = { objectFit: "contain", scaleX: 1, scaleY: 1 };
  */
 export function zoomLook(mode: ZoomMode, video: Size | null, box: Size, devicePerCss = 1): ZoomLook {
   if (mode === "stretch") return { objectFit: "fill", scaleX: 1, scaleY: 1 };
-  if (!video || !(video.w > 0) || !(video.h > 0) || !(box.w > 0) || !(box.h > 0)) return FIT;
-  const aspect = video.w / video.h;
+  if (!(box.w > 0) || !(box.h > 0)) return FIT;
   const boxAspect = box.w / box.h;
+  // A forced shape needs only the box: a TV's hardware player (4K on Samsung) may never tell the picture's size,
+  // and waiting for it left 16:9, 4:3 and 2.39:1 doing nothing there (#1751).
+  if (mode === "16_9" || mode === "4_3" || mode === "2_39") {
+    const target = mode === "16_9" ? 16 / 9 : mode === "4_3" ? 4 / 3 : 2.39;
+    const w = target >= boxAspect ? box.w : box.h * target;
+    const h = target >= boxAspect ? box.w / target : box.h;
+    return { objectFit: "fill", scaleX: w / box.w, scaleY: h / box.h };
+  }
+  if (!video || !(video.w > 0) || !(video.h > 0)) return FIT;
+  const aspect = video.w / video.h;
   const fitW = aspect >= boxAspect ? box.w : box.h * aspect;
   switch (mode) {
     case "crop": return { objectFit: "contain", scaleX: ZOOM_CROP_FACTOR, scaleY: ZOOM_CROP_FACTOR };
     case "original": {
       const k = video.w / Math.max(0.01, devicePerCss) / fitW;
       return { objectFit: "contain", scaleX: k, scaleY: k };
-    }
-    case "16_9":
-    case "4_3":
-    case "2_39": {
-      const target = mode === "16_9" ? 16 / 9 : mode === "4_3" ? 4 / 3 : 2.39;
-      const w = target >= boxAspect ? box.w : box.h * target;
-      const h = target >= boxAspect ? box.w / target : box.h;
-      return { objectFit: "fill", scaleX: w / box.w, scaleY: h / box.h };
     }
     default: return FIT;
   }
