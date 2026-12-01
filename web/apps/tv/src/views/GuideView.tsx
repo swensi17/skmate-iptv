@@ -406,7 +406,7 @@ function GuideGrid(p: Props) {
                   <Strip
                     key={c.id} index={i} channel={c} list={data.of(c.id)} ws={win.start} we={win.end} now={now} scrollX={scrollX}
                     reading={!data.stored(c.id)}
-                    lit={sel && lit} cursor={sel && cellMode ? cursor : -1} tick={tick}
+                    lit={sel && lit} cursor={sel && gridFocused ? (cellMode || cursor > 0 ? cursor : now) : -1} tick={tick}
                     reminded={stable.reminded} onCell={stable.onCell}
                   />
                 );
@@ -482,9 +482,9 @@ interface StripProps {
   index: number; channel: Channel; list: readonly Programme[]; ws: number; we: number; now: number; scrollX: number;
   /** The row's programmes are still being read (a first guide arriving): a quiet bar where they go. */
   reading?: boolean;
-  /** Row stage on this row: the light bar, dark text. */
+  /** Row stage on this row (the programme at the cursor, else on now, is the lit tile; the row has no bar of its own). */
   lit: boolean;
-  /** The cursor, only on the focused row in cell stage (−1 elsewhere, so a cursor move repaints one row). */
+  /** The lit time on the focused row: the cursor, or now in row stage (−1 elsewhere, so a cursor move repaints one row). */
   cursor: number;
   tick: number;
   reminded: (c: Channel, p: Programme) => boolean;
@@ -508,14 +508,12 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
   if (reading && list.length === 0) {
     return (
       <div class={`gd-row${lit ? " lit" : ""}`} style={{ top: `${top}px` }}>
-        {lit ? <div class="gd-bar" style={{ left: `${scrollX}px`, width: `${TIMELINE_W}px` }} /> : null}
         <div class="gd-skel" style={{ left: `${scrollX}px`, width: `${TIMELINE_W}px` }} />
       </div>
     );
   }
   return (
     <div class={`gd-row${lit ? " lit" : ""}`} style={{ top: `${top}px` }}>
-      {lit ? <div class="gd-bar" style={{ left: `${scrollX}px`, width: `${TIMELINE_W}px` }} /> : null}
       {gap ? (
         <div class="gd-cell cur gap" style={{ left: `${gap[0]}px`, width: `${gap[1] - gap[0]}px` }}><span class="gd-none">{t("gssNoProgramme")}</span></div>
       ) : null}

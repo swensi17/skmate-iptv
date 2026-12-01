@@ -60,13 +60,21 @@
 /* The strips: 40 wider than the timeline, as Android clips them. The element itself holds the focus of the grid. */
 .gd-view { position: absolute; left: 309.6px; top: 482px; width: 1400.8px; height: 490px; overflow: hidden; outline: none; contain: strict; }
 .gd-row { position: absolute; left: 0; width: 0; height: 56px; }
-/* Row stage: the light bar on the whole programme area (stageFocusLook FX), cells redrawn dark on it. */
-.gd-bar { position: absolute; top: 0; height: 56px; border-radius: 4px; background: var(--st-focus-fill); }
-.gd-cell { position: absolute; top: 0; height: 56px; border-radius: 4px; overflow: hidden; background: rgba(var(--st-ink-rgb), 0.035); cursor: pointer; }
-.gd-cell.now { background: rgba(var(--st-ink-rgb), 0.06); }
-.gd-cell.past { background: rgba(var(--st-ink-rgb), 0.0175); }
-.gd-cell.cur { background: rgba(var(--st-blue-rgb), 0.16); }
-.gd-cell.empty { background: rgba(var(--st-ink-rgb), 0.03); }
+/* Separate rounded tiles with a 6 px gap (a clear 3 px border each side); only the programme under the cursor is lit. */
+.gd-cell { position: absolute; top: 0; height: 56px; box-sizing: border-box; border: 0 solid transparent; border-width: 0 3px;
+  background-clip: padding-box; border-radius: 12px; overflow: hidden; background-color: rgba(var(--st-ink-rgb), 0.08); cursor: pointer; }
+.gd-cell.now { background-color: rgba(var(--st-ink-rgb), 0.12); }
+.gd-cell.past { background-color: rgba(var(--st-ink-rgb), 0.045); }
+.gd-cell.empty { background-color: rgba(var(--st-ink-rgb), 0.05); }
+.gd-cell.cur { background-color: var(--st-focus-fill); }
+.gd-cell.cur .gd-t, .gd-cell.cur .gd-none { color: var(--st-focus-text); }
+.gd-cell.cur .gd-s { color: rgba(18, 18, 18, 0.62); }
+.gd-cell.cur .gd-dot { background: rgba(18, 18, 18, 0.62); }
+/* A light page: the lit tile is the dark one, so it stands out as the white one does on the dark page. */
+:root[data-theme="light"] .gd-cell.cur { background-color: #1d2026; }
+:root[data-theme="light"] .gd-cell.cur .gd-t, :root[data-theme="light"] .gd-cell.cur .gd-none { color: #ffffff; }
+:root[data-theme="light"] .gd-cell.cur .gd-s { color: rgba(255, 255, 255, 0.7); }
+:root[data-theme="light"] .gd-cell.cur .gd-dot { background: rgba(255, 255, 255, 0.7); }
 .gd-in { position: absolute; left: 0; top: 8px; right: 14px; padding-left: 14px; }
 .gd-t { font-size: 18px; font-weight: 700; line-height: 23px; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-s { display: flex; align-items: center; margin-top: 3px; height: 21px; font-size: 16px; line-height: 21px; color: var(--st-dim);
@@ -77,14 +85,6 @@
 .gd-dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--st-dim); opacity: 0.7; }
 .gd-cell.past .gd-dot { opacity: 0.35; }
 .gd-none { position: absolute; left: 14px; top: 0; bottom: 0; display: flex; align-items: center; font-size: 16px; color: var(--st-dim); white-space: nowrap; }
-.gd-cell.gap .gd-none { color: var(--st-text); }
-.gd-row.lit .gd-cell { background: rgba(0, 0, 0, 0.035); }
-.gd-row.lit .gd-cell.now { background: rgba(0, 0, 0, 0.06); }
-.gd-row.lit .gd-cell.past { background: rgba(0, 0, 0, 0.0175); }
-.gd-row.lit .gd-cell.empty { background: rgba(0, 0, 0, 0.03); }
-.gd-row.lit .gd-t { color: #16181d; }
-.gd-row.lit .gd-s, .gd-row.lit .gd-none { color: rgba(22, 24, 29, 0.62); }
-.gd-row.lit .gd-dot { background: rgba(22, 24, 29, 0.62); }
 
 /* ===== Loading and empty (in the grid's place, 80 above its centre) ===== */
 .gd-state { position: absolute; left: 0; right: 0; top: 434px; bottom: 80px; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
