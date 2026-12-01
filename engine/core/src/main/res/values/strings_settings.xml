@@ -3312,7 +3312,7 @@
     <string name="more_backup_restore_here">Restore from a file on this TV</string>
     <string name="more_backup_restore_other">Restore from another device</string>
     <string name="remote_setup_hint">Point your phone camera at the code or open the address in a browser. The phone and TV must be on the same Wi-Fi.</string>
-    <string name="remote_setup_hint_relay">Point your phone camera at the code, or open skmate.uz/add and type the digits. Any internet will do.</string>
+    <string name="remote_setup_point_camera">Point your phone camera at the QR code</string>
     <string name="help_title">How to use</string>
     <string name="help_q1">How do I add a playlist?</string>
     <string name="help_a1">Settings › Playlists and EPG › Playlists › “Add Source”.\n\n1. Pick the type: an M3U link, Xtream Codes (server, username, password) or a Stalker portal (address and MAC).\n2. Type it with the remote or choose “Remote”: a QR code appears; open it on your phone and fill the form there.\n3. Save: channels, groups and the guide load by themselves, usually within a minute.\n\nGood to know:\n• A get.php link from the provider can go whole into the Xtream server field: it splits into server, username and password by itself.\n• You can have several playlists; switch between them with “Provider” above the channel list.\n\n✓ Once loaded, the channels are on the home screen straight away.</string>

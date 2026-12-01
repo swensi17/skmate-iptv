@@ -1,11 +1,12 @@
 package tv.own.owntv.features.setup
 
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.focusable
 import android.graphics.Bitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.companion.PhoneRelay
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
@@ -83,11 +84,10 @@ fun RemoteSetupScreen(
     // A remote submission hands off to the Type it here form; the host navigates away (which stops the server).
     LaunchedEffect(payloads) { payloads.collect(onPayloadReceived) }
     // The QR leads to skmate.uz through the SkMate service, so the phone needs no Wi-Fi of the TV's; while the
-    // service cannot be reached the TV's own server is shown instead. New PIN takes a fresh code too.
-    var relayRound by remember { mutableIntStateOf(0) }
+    // service cannot be reached the TV's own server is shown instead. A code that runs out is replaced by itself.
     // What the service brings goes the page's own way (the form is filled from it).
     val companion: tv.own.owntv.core.companion.CompanionController = org.koin.compose.koinInject()
-    val relay = rememberPhoneRelay(relayRound, companion::deliver)
+    val relay = rememberPhoneRelay(companion::deliver)
     DisposableEffect(Unit) { onDispose { onStopListener() } }
 
     // The heading is drawn above the QR by [RemotePanel], so the help itself carries none.
@@ -98,42 +98,7 @@ fun RemoteSetupScreen(
     )
     val panel: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { RemotePanel(state) }
     if (windowed) {
-        val newPin = remember { FocusRequester() }
-        androidx.compose.runtime.LaunchedEffect(Unit) { delay(120); runCatching { newPin.requestFocus() } }
-        CenterWindow(onDismiss = onBack, modifier = modifier, width = REMOTE_WINDOW_W.mpx) {
-            Text(
-                stringResource(R.string.setup_from_phone),
-                style = stageText(30, 800, (-0.02f).em),
-                color = StageColors.Text,
-                maxLines = 1,
-                overflow = Ellipsis,
-            )
-            // What to do with the code, in one line: without it the QR and the six digits meant nothing to a newcomer.
-            Text(
-                stringResource(if (relay != null) R.string.remote_setup_hint_relay else R.string.remote_setup_hint),
-                style = stageText(18, 500), color = StageColors.Muted,
-                maxLines = 3, overflow = Ellipsis, modifier = Modifier.padding(top = 10.mpx),
-            )
-            RemoteCode(relay, state, Modifier.padding(top = 20.mpx).align(Alignment.CenterHorizontally))
-            val problem = when (state) {
-                is CompanionServerState.Failed -> state.failure.displayText()
-                CompanionServerState.Locked -> companionLockedText()
-                else -> null
-            }
-            if (problem != null && relay == null) {
-                Text(
-                    problem, style = stageText(18, 500), color = StageColors.Muted, maxLines = 2,
-                    overflow = Ellipsis, modifier = Modifier.padding(top = 16.mpx),
-                )
-            }
-            Row(Modifier.padding(top = 20.mpx).align(Alignment.CenterHorizontally), horizontalArrangement = Arrangement.spacedBy(14.mpx)) {
-                tv.own.owntv.ui.stage.StageButton(
-                    stringResource(R.string.settings_remote_new_pin),
-                    onClick = { relayRound++; onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) },
-                    modifier = Modifier.focusRequester(newPin),
-                )
-            }
-        }
+        RemoteWindow(state, relay, onBack, modifier)
         return
     }
     StageFullPage(
@@ -202,40 +167,40 @@ private fun RemotePanel(state: CompanionServerState) {
     }
 }
 
-/**
- * As the TV sync's code card: the QR on its white plate, the PIN under it in large accent digits, the address
- * under that, all centred. The plate is the code's quiet margin, so a camera still reads it.
- */
+/** One white card: the QR, the six digits and how long they still live; under it one line. Back closes it. */
 @Suppress("FunctionNaming")
 @Composable
-private fun RemoteCompact(state: CompanionServerState, modifier: Modifier = Modifier) {
+private fun RemoteWindow(state: CompanionServerState, relay: RelayShown?, onBack: () -> Unit, modifier: Modifier) {
+    val cardFocus = remember { FocusRequester() }
+    LaunchedEffect(Unit) { delay(FOCUS_WAIT_MS); runCatching { cardFocus.requestFocus() } }
+    androidx.activity.compose.BackHandler { onBack() }
     val listening = state as? CompanionServerState.Listening
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(REMOTE_QR.mpx).clip(RoundedCornerShape(18.mpx)).background(Color.White).padding(14.mpx)) {
-            listening?.qr?.let { qr ->
-                Image(
-                    bitmap = qr.asImageBitmap(),
-                    contentDescription = stringResource(R.string.common_qr_code_companion_url),
-                    contentScale = ContentScale.Fit,
-                )
-            }
+    Column(
+        modifier.fillMaxSize().background(Color.Black.copy(alpha = REMOTE_SCRIM)),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
+    ) {
+        PhoneCodeCard(
+            qr = relay?.qr ?: listening?.qr,
+            digits = relay?.code?.code ?: listening?.pin.orEmpty(),
+            untilMs = relay?.code?.untilMs,
+            modifier = Modifier.focusRequester(cardFocus).focusable(),
+        )
+        Text(
+            stringResource(R.string.remote_setup_point_camera), style = stageText(LINE_TEXT, LINE_WEIGHT),
+            color = StageColors.Text, maxLines = 2, overflow = Ellipsis, modifier = Modifier.padding(top = 24.mpx),
+        )
+        val problem = when (state) {
+            is CompanionServerState.Failed -> state.failure.displayText()
+            CompanionServerState.Locked -> companionLockedText()
+            else -> null
         }
-        Text(
-            listening?.pin.orEmpty(),
-            style = stageText(REMOTE_PIN_TEXT, 700, 0.3.em),
-            color = stageAccent.accent,
-            maxLines = 1,
-            overflow = Ellipsis,
-            modifier = Modifier.padding(top = 18.mpx),
-        )
-        Text(
-            listening?.urls?.firstOrNull()?.removePrefix("http://")?.trimEnd('/').orEmpty(),
-            style = stageText(REMOTE_URL_TEXT, REMOTE_URL_WEIGHT),
-            color = StageColors.Muted,
-            maxLines = 1,
-            overflow = Ellipsis,
-            modifier = Modifier.padding(top = 6.mpx),
-        )
+        if (problem != null && relay == null) {
+            Text(
+                problem, style = stageText(PROBLEM_TEXT, PROBLEM_WEIGHT), color = StageColors.Muted, maxLines = 2,
+                overflow = Ellipsis, modifier = Modifier.padding(top = 10.mpx),
+            )
+        }
     }
 }
 
@@ -247,9 +212,9 @@ private class RelayShown(val code: PhoneRelay.Code, val qr: Bitmap?)
  * replaced by a new one. Null while the service cannot be reached: the screen shows the TV's own server then.
  */
 @Composable
-private fun rememberPhoneRelay(round: Int, onPayload: (CompanionPayload) -> Unit): RelayShown? {
+private fun rememberPhoneRelay(onPayload: (CompanionPayload) -> Unit): RelayShown? {
     var shown by remember { mutableStateOf<RelayShown?>(null) }
-    LaunchedEffect(round) {
+    LaunchedEffect(Unit) {
         while (true) {
             val code = PhoneRelay.newCode()
             if (code == null) {
@@ -276,64 +241,64 @@ private fun rememberPhoneRelay(round: Int, onPayload: (CompanionPayload) -> Unit
     return shown
 }
 
-/** The service's code while it can be reached, else the TV's own server's. */
+/**
+ * The card on the TV: the QR on white, under it on the same white the six digits and, for a code of the
+ * SkMate service, the minutes and seconds it still lives, running down each second.
+ */
 @Suppress("FunctionNaming")
 @Composable
-private fun RemoteCode(relay: RelayShown?, state: CompanionServerState, modifier: Modifier) {
-    if (relay != null) RelayCard(relay, modifier) else RemoteCompact(state, modifier)
-}
-
-/** As the TV sync's code card: the QR, the six digits under it, a thin bar of the time left, the address. */
-@Suppress("FunctionNaming")
-@Composable
-private fun RelayCard(relay: RelayShown, modifier: Modifier = Modifier) {
-    val left by androidx.compose.runtime.produceState(1f, relay.code) {
-        val total = (relay.code.untilMs - System.currentTimeMillis()).coerceAtLeast(1L).toFloat()
-        while (true) {
-            value = ((relay.code.untilMs - System.currentTimeMillis()) / total).coerceIn(0f, 1f)
-            delay(RELAY_TICK_MS)
+private fun PhoneCodeCard(qr: Bitmap?, digits: String, untilMs: Long?, modifier: Modifier = Modifier) {
+    val left by androidx.compose.runtime.produceState(0L, untilMs) {
+        while (untilMs != null) {
+            value = ((untilMs - System.currentTimeMillis()) / MS_PER_SEC).coerceAtLeast(0L)
+            delay(MS_PER_SEC)
         }
     }
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(Modifier.size(REMOTE_QR.mpx).clip(RoundedCornerShape(18.mpx)).background(Color.White).padding(14.mpx)) {
-            relay.qr?.let { qr ->
+    Column(
+        modifier.clip(RoundedCornerShape(24.mpx)).background(Color.White).padding(22.mpx),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(REMOTE_QR.mpx)) {
+            qr?.let {
                 Image(
-                    bitmap = qr.asImageBitmap(),
+                    bitmap = it.asImageBitmap(),
                     contentDescription = stringResource(R.string.common_qr_code_companion_url),
                     contentScale = ContentScale.Fit,
+                    modifier = Modifier.fillMaxSize(),
                 )
             }
         }
         Text(
-            relay.code.code, style = stageText(REMOTE_PIN_TEXT, 700, 0.3.em), color = stageAccent.accent,
-            maxLines = 1, overflow = Ellipsis, modifier = Modifier.padding(top = 18.mpx),
-        )
-        // How long the code still lives, without words: a thin bar that runs down.
-        Box(
-            Modifier.padding(top = 8.mpx).width(RELAY_BAR_W.mpx).height(4.mpx).clip(RoundedCornerShape(2.mpx))
-                .background(StageColors.Dim.copy(alpha = RELAY_TRACK_ALPHA)),
-        ) {
-            Box(Modifier.fillMaxHeight().fillMaxWidth(left).background(stageAccent.accent))
-        }
-        Text(
-            PhoneRelay.PAGE.removePrefix("https://").trimEnd('/'),
-            style = stageText(REMOTE_URL_TEXT, REMOTE_URL_WEIGHT), color = StageColors.Muted,
+            digits, style = stageText(REMOTE_PIN_TEXT, 700, 0.3.em), color = CodeBlue,
             maxLines = 1, overflow = Ellipsis, modifier = Modifier.padding(top = 10.mpx),
         )
+        if (untilMs != null) {
+            Text(
+                String.format(java.util.Locale.ROOT, "%d:%02d", left / SEC_PER_MIN, left % SEC_PER_MIN),
+                style = stageText(LINE_TEXT, LINE_WEIGHT).copy(fontFeatureSettings = "tnum"), color = TimerGrey,
+                modifier = Modifier.padding(top = 2.mpx),
+            )
+        }
     }
 }
 
+private const val CODE_BLUE = 0xFF0A5BD8
+private const val TIMER_GREY = 0xFF5F6670
+private val CodeBlue = Color(CODE_BLUE)
+private val TimerGrey = Color(TIMER_GREY)
+private const val REMOTE_SCRIM = 0.72f
+private const val FOCUS_WAIT_MS = 120L
+private const val LINE_TEXT = 22
+private const val LINE_WEIGHT = 600
+private const val PROBLEM_TEXT = 18
+private const val PROBLEM_WEIGHT = 500
 private const val RELAY_RETRY_MS = 30_000L
 private const val RELAY_RETRY_SHORT_MS = 5_000L
-private const val RELAY_TICK_MS = 1_000L
-private const val RELAY_BAR_W = 240
-private const val RELAY_TRACK_ALPHA = 0.3f
+private const val MS_PER_SEC = 1000L
+private const val SEC_PER_MIN = 60L
 
-private const val REMOTE_WINDOW_W = 620
-private const val REMOTE_QR = 280
-private const val REMOTE_URL_TEXT = 20
-private const val REMOTE_URL_WEIGHT = 600
-private const val REMOTE_PIN_TEXT = 52
+private const val REMOTE_QR = 340
+private const val REMOTE_PIN_TEXT = 54
 private val Ellipsis = androidx.compose.ui.text.style.TextOverflow.Ellipsis
 
 private val PanelText: Color @Composable get() = stageTone(Color(0xFFD3DCD8), StageColors.Body)
