@@ -69,6 +69,8 @@ const CLIP_EXTRA = 40;
 /** Cells are kept this far beyond the view, so a step of the cursor rarely has to build new ones. */
 const OVERSCAN_X = 220;
 const PREVIEW_DELAY_MS = 700;
+/** With the preview on, the picture follows the row the cursor rests on this long (the channels screen's dwell). */
+const PREVIEW_DWELL_MS = 600;
 const HOLD_MS = 500;
 const MENU_RETURN_MS = 60;
 const MINUTE = 60_000;
@@ -192,8 +194,8 @@ function GuideGrid(p: Props) {
     else if (!loading) focusFirst(document, "guide-empty-refresh");
   }, [grid, loading]);
 
-  // --- The preview: it stays on its channel while the guide is browsed; OK brings a row's channel into it, and it
-  // plays 700 ms later. One decoder on a TV: this is the only <video> of the screen, released when it goes. ---
+  // --- The preview: it follows the row the cursor rests on, and plays 700 ms later; OK opens the row full screen.
+  // One decoder on a TV: this is the only <video> of the screen, released when it goes. ---
   const effPreview = settings.preview;
   const [preview, setPreview] = useState<Channel | null>(null);
   const [playing, setPlaying] = useState<Channel | null>(null);
@@ -204,6 +206,14 @@ function GuideGrid(p: Props) {
     return () => clearTimeout(id);
   }, [preview?.id, effPreview]);
   const previewNeeds = (c: Channel) => effPreview && preview?.id !== c.id;
+  // The preview on: the picture follows the row the cursor rests on (listing fast opens no stream per row).
+  useEffect(() => {
+    if (!effPreview) return;
+    const c = rows[Math.min(row, rows.length - 1)];
+    if (!c || preview?.id === c.id) return;
+    const id = setTimeout(() => setPreview(c), preview ? PREVIEW_DWELL_MS : 0);
+    return () => clearTimeout(id);
+  }, [row, rows, effPreview]);
 
   const listOf = (i: number): readonly Programme[] => { const c = rows[i]; return c ? data.of(c.id) : []; };
   const cursorOr = (c: number) => (c >= win.start && c < win.end ? c : Date.now());
@@ -230,7 +240,6 @@ function GuideGrid(p: Props) {
   const ok = (i: number) => {
     const c = rows[i];
     if (!c) return;
-    if (previewNeeds(c)) { setPreview(c); return; }
     const prog = programmeAt(listOf(i), st.current.cursor);
     const at = Date.now();
     if (prog && prog.stop <= at && hasArchive(c, prog.start, prog.stop, at)) { lastTuned = c.id; p.onArchive(c, prog, rows); }

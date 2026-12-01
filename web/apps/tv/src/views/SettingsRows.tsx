@@ -150,9 +150,11 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   );
 
   // ---- Быстрые настройки (the six rows that are only in Quick; any other row can be pinned there too)
-  const preview = (on: boolean) => set({ preview: on });
+  // The first time the preview is turned on it comes with sound; once the viewer has set the sound, their choice holds.
+  const preview = (on: boolean) => set(on && !s.previewAudioSet ? { preview: on, previewAudio: true } : { preview: on });
+  const previewSound = () => set({ previewAudio: !s.previewAudio, previewAudioSet: true });
   add({ key: "quick_live_preview", icon: "LIVE_TV", title: t("sa_settings_quick_live_preview"), line: t("sa_settings_line_quick_live_preview"), end: sw(s.preview), ok: () => preview(!s.preview) });
-  add({ key: "quick_preview_sound", icon: "AUDIO", title: t("sa_settings_quick_preview_sound"), line: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: () => set({ previewAudio: !s.previewAudio }) });
+  add({ key: "quick_preview_sound", icon: "AUDIO", title: t("sa_settings_quick_preview_sound"), line: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: previewSound });
   add({ key: "quick_channel_numbers", icon: "LIVE_TV", title: t("sa_settings_quick_channel_numbers"), line: t("sa_settings_line_quick_channel_numbers"), end: sw(s.directTune), ok: () => set({ directTune: !s.directTune }) });
   add({ key: "quick_hdr", icon: "VIDEO", title: t("sa_settings_quick_prefer_sdr"), line: t("sa_settings_line_prefer_sdr"), end: sw(s.preferSdr), ok: () => set({ preferSdr: !s.preferSdr }) });
   add({ key: "quick_autoplay", icon: "AUTOPLAY_NEXT", title: t("sa_settings_quick_autoplay"), line: t("sa_settings_line_quick_autoplay"), end: sw(s.autoPlayNext), ok: () => set({ autoPlayNext: !s.autoPlayNext }) });
@@ -413,7 +415,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_number_on_logo", icon: "LIVE_TV", title: t("sa_settings_number_on_logo"), line: t("sa_settings_line_number_on_logo"), end: sw(s.numberOnLogo), ok: () => set({ numberOnLogo: !s.numberOnLogo }), hidden: !s.showNumbers });
   add({ key: "vp_live_preview", icon: "LIVE_TV", title: t("sa_settings_quick_live_preview"), line: t("sa_settings_line_live_preview"), end: sw(s.preview), ok: () => preview(!s.preview) });
   add({ key: "vp_panel_dwell", icon: "LIVE_TV", title: t("sa_settings_panel_dwell"), line: t("sa_settings_panel_dwell_desc"), end: sw(s.panelDwell === true), ok: () => set({ panelDwell: s.panelDwell !== true }), hidden: !s.preview });
-  add({ key: "vp_preview_audio", icon: "AUDIO", title: t("sa_settings_preview_audio"), line: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: () => set({ previewAudio: !s.previewAudio }), hidden: !s.preview });
+  add({ key: "vp_preview_audio", icon: "AUDIO", title: t("sa_settings_preview_audio"), line: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: previewSound, hidden: !s.preview });
   // screens 2.5.4 (Android VideoPlayerSettingsScreen vp_programme_posters): a film's poster from TMDB in the logo's place.
   add({ key: "vp_programme_posters", icon: "IMAGE", title: t("sa_settings_programme_posters"), line: t("sa_settings_programme_posters_description"),
     end: sw(s.programmePosters), ok: () => set({ programmePosters: !s.programmePosters }) });

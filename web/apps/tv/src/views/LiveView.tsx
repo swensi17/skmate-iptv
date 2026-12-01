@@ -395,6 +395,13 @@ export function LiveView(p: Props) {
   const [preview, setPreview] = useState<Channel | null>(() => (manual ? shown.find((c) => c.id === pinnedId) ?? null : back >= 0 ? shown[back] : shown[0]) ?? null);
   useEffect(() => { if (dwelled && !manual) setPreview(dwelled); }, [dwelled]);
   useEffect(() => { setAway(!manual && !!preview && !!focusedRef.current && focusedRef.current.id !== preview.id); }, [preview?.id]);
+  // The preview turned on in the settings (the sheet over this screen): it starts at once on the channel the cursor was
+  // on (else the remembered or the first one), not only after the cursor moves again.
+  useEffect(() => {
+    if (manual || shown.length === 0) return;
+    const on = focusedRef.current ?? (back >= 0 ? shown[back] : shown[0]) ?? null;
+    if (on && preview?.id !== on.id) { setPreview(on); setAway(false); }
+  }, [manual]);
   // A playlist that arrives after the screen opened: the preview starts on the remembered (or the first) channel.
   useEffect(() => { if (!preview && shown.length > 0) setPreview((manual ? shown.find((c) => c.id === pinnedId) ?? null : back >= 0 ? shown[back] : shown[0]) ?? null); }, [shown.length > 0]);
   /** OK on a channel row. */

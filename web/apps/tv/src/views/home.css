@@ -652,3 +652,11 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-theme="light"] .gs .gs-day:focus { background: #16181d; color: #ffffff; }
 :root[data-theme="light"] .gs .gs-bar { background: rgba(18, 18, 18, 0.15); }
 :root[data-theme="light"][data-layout="compact"][data-input="touch"] .gs .gs-line:focus { color: var(--st-item); }
+
+/* The settings sheet covers the right 37 % of the stage, where the preview is: while it is open the picture steps out
+   to the left of it and keeps playing (the same element, the stream is not restarted), as small as the three-column one. */
+.hp-card { transition: transform 300ms var(--st-ease); transform-origin: 100% 0; }
+:root:not([data-layout="compact"]) main.content.sheet-open .home-side .hp-pane { overflow: visible; z-index: 4; }
+:root:not([data-layout="compact"]) main.content.sheet-open .home-side .hp-card:not(.empty) { transform: translateX(-648px) scale(0.66); box-shadow: 0 18px 48px rgba(0, 0, 0, 0.55); }
+:root:not([data-layout="compact"]) main.content.sheet-open .home-side.home-3col .hp-card:not(.empty) { transform: translateX(-648px); }
+:root:not([data-layout="compact"]) main.content.sheet-open .home-side .hp-pane > :not(.hp-card) { visibility: hidden; }

@@ -70,6 +70,8 @@ export interface Settings {
   quickPinned: string[];
   /** Sound in the live preview (stored). */
   previewAudio: boolean;
+  /** The viewer has set the preview's sound themselves: turning the preview on no longer turns the sound on. */
+  previewAudioSet: boolean;
   /** Type a channel number on the remote to switch (stored). */
   directTune: boolean;
   /** Prefer SDR when a stream has both (stored: no web API). */
@@ -219,7 +221,7 @@ export const DEFAULTS: Settings = {
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, numberOnLogo: true, showProgram: true, interests: [], autoUpdate: false,
   reminderMode: "ask", reminderLead: 5, externalPlayer: "off", multiview: false, multiviewTiles: 2, multiviewWarned: false,
   quickPinned: ["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "quick_hdr", "quick_autoplay", "quick_check_update"],
-  previewAudio: false, directTune: true, preferSdr: false, autoPlayNext: true, updateOnStart: true, updateEvery: "6h", updateWindow: "any",
+  previewAudio: false, previewAudioSet: false, directTune: true, preferSdr: false, autoPlayNext: true, updateOnStart: true, updateEvery: "6h", updateWindow: "any",
   epgOffsetMin: 0, guideDays: 7, catchupTz: "auto", catchupOffsetMin: 0, catchupPerPlaylist: {},
   accent: "ink", accentHex: "", focusColor: "", focusWidth: 1,
   bgMode: 0, bgLook: 0, bgDim: 40, bgBlur: 40, bgGlow: true, glassOn: true, glassOpacity: 50,
