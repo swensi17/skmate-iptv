@@ -178,9 +178,16 @@ fun StageRail(
         selected == MainSection.SEARCH || selected in visibleSections -> selected
         else -> StageRailOrder.firstOrNull { it in visibleSections } ?: MainSection.MORE
     }
-    // TV-box style: no Movies, Series or Downloads, and the channels are Home (the Live TV screen).
-    val items = (StageRailOrder.filter { it == MainSection.SEARCH || it in visibleSections } + MainSection.MORE)
-        .filter { !tvBox || it !in TvBoxHiddenSections }
+    // TV-box style: no Downloads, and the channels are Home (the Live TV screen). Films and series are always
+    // there, right after Sport: with no library in the playlist their screen says where one comes from.
+    val items = if (tvBox) {
+        val shown = TvBoxRailOrder.filter {
+            it == MainSection.SEARCH || it in TvBoxAlwaysShown || it in visibleSections
+        }
+        (shown + MainSection.MORE).filter { it !in TvBoxHiddenSections }
+    } else {
+        StageRailOrder.filter { it == MainSection.SEARCH || it in visibleSections } + MainSection.MORE
+    }
 
     // Slide in from the edge (320 ms, or a snap with animations off): the capsule when it leaves
     // HIDDEN, the open rail each time it opens.
@@ -548,7 +555,16 @@ internal fun RailAvatar(initial: String, size: Int = 46, textSize: Int = 20, ava
 internal val TvBoxMenuFill get() = tv.own.owntv.ui.theme.OledTheme.fill(androidx.compose.ui.graphics.Color(0xFF232629))
 
 /** Sections the TV-box menu leaves out: Home is the channels themselves. */
-internal val TvBoxHiddenSections = setOf(MainSection.HOME, MainSection.MOVIES, MainSection.SERIES, MainSection.DOWNLOADS)
+internal val TvBoxHiddenSections = setOf(MainSection.HOME, MainSection.DOWNLOADS)
+
+/** The TV-box menu's order: the channels, Sport, films and series, the guide, Search. */
+private val TvBoxRailOrder = listOf(
+    MainSection.LIVE_TV, MainSection.SPORTS, MainSection.MOVIES, MainSection.SERIES,
+    MainSection.EPG, MainSection.SEARCH,
+)
+
+/** Shown in the TV-box menu whatever the playlist holds (an empty one says how to get a library). */
+private val TvBoxAlwaysShown = setOf(MainSection.MOVIES, MainSection.SERIES)
 
 /**
  * Whether a screen's own panel (Live TV's categories) is open beside the menu: then the menu is a plain

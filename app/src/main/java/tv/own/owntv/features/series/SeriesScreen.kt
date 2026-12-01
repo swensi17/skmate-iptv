@@ -614,6 +614,8 @@ private fun SeriesGrid(
         } else false
     }
     val emptyText = if (searchQuery.isNotBlank()) stringResource(R.string.content_no_series_found, searchQuery.trim()) else stringResource(R.string.content_no_series_here)
+    // Nothing at all to list: where films and series come from, said once under the empty line.
+    val libraryHint = if (searchQuery.isBlank()) stringResource(R.string.content_vod_no_library_hint) else null
 
     BoxWithConstraints(
         modifier = modifier
@@ -654,7 +656,17 @@ private fun SeriesGrid(
                         StageKeyHints(listOf(playHint, optionsHint, "◀" to stringResource(R.string.content_category_browser_title)))
                     }
                     if (series.itemCount == 0) {
-                        Text(emptyText, style = stageText(20, 500), color = StageColors.Muted, modifier = Modifier.padding(start = fx(84), top = 60.mpx))
+                        Column(Modifier.padding(start = fx(84), top = 60.mpx)) {
+                            Text(emptyText, style = stageText(20, 500), color = StageColors.Muted)
+                            libraryHint?.let {
+                                Text(
+                                    it,
+                                    style = stageText(LIBRARY_HINT_TEXT, LIBRARY_HINT_WEIGHT),
+                                    color = StageColors.Dim,
+                                    modifier = Modifier.padding(top = 8.mpx),
+                                )
+                            }
+                        }
                     } else {
                         // The 196 × 294 posters, 26 apart, as many across as fit; the grid grows downwards
                         // (a grid, not a single row). Glow room on every side.
@@ -776,7 +788,18 @@ private fun SeriesGrid(
                 }
                 if (series.itemCount == 0) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Text(emptyText, style = stageText(20, 500), color = StageColors.Muted)
+                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                            Text(emptyText, style = stageText(20, 500), color = StageColors.Muted)
+                            libraryHint?.let {
+                                Text(
+                                    it,
+                                    style = stageText(LIBRARY_HINT_TEXT, LIBRARY_HINT_WEIGHT),
+                                    color = StageColors.Dim,
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                    modifier = Modifier.padding(top = 8.mpx).widthIn(max = LIBRARY_HINT_W.mpx),
+                                )
+                            }
+                        }
                     }
                 } else if (viewMode == SettingsRepository.VodViewMode.LIST) {
                     Spacer(Modifier.height(20.mpx))
@@ -1966,3 +1989,8 @@ private fun episodeLine(aired: String?, durationSecs: Int?, secondsLeft: Int?, w
     secondsLeft?.let { stringResource(R.string.home_time_left, vodRuntime(it)) },
     if (watched) stringResource(R.string.content_episode_watched) else null,
 ).joinToString(" · ")
+
+/** The line under an empty library saying where films and series come from: its size and widest line. */
+private const val LIBRARY_HINT_TEXT = 18
+private const val LIBRARY_HINT_W = 760
+private const val LIBRARY_HINT_WEIGHT = 400

@@ -158,6 +158,7 @@
     <string name="content_no_movies_here">No movies here.</string>
     <!-- Translators: Empty-state message on the Series screen when the category has no series. -->
     <string name="content_no_series_here">No series here.</string>
+    <string name="content_vod_no_library_hint">Films and series come from the playlist: add your provider’s Xtream account in Settings › Playlists and EPG</string>
     <!-- Translators: Empty-state message when a season has no episodes. -->
     <string name="content_no_episodes">No episodes available.</string>
     <!-- Translators: Shown instead of "No episodes available." when the provider refused or failed the request for a show's episode list. "reason" is technical and untranslated, e.g. HTTP 407 or SocketTimeoutException. -->

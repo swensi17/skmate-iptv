@@ -86,6 +86,7 @@
     <string name="content_rename_hint">Yalnızca bu profil için geçerlidir. Özgün adı geri yüklemek için boş bırakın.</string>
     <string name="content_no_movies_here">Burada film yok.</string>
     <string name="content_no_series_here">Burada dizi yok.</string>
+    <string name="content_vod_no_library_hint">Filmler ve diziler çalma listesinden gelir: sağlayıcınızın Xtream hesabını Ayarlar › Kanal kaynakları bölümünde ekleyin</string>
     <string name="content_no_episodes">Kullanılabilir bölüm yok.</string>
     <string name="content_episodes_load_failed">Bölümler sağlayıcıdan yüklenemedi (<xliff:g id="reason">%1$s</xliff:g>).</string>
     <string name="content_no_movies_found">“<xliff:g id="query">%1$s</xliff:g>” için film bulunamadı</string>

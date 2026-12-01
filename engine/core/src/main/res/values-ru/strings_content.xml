@@ -96,6 +96,7 @@
     <string name="content_rename_hint">Только для этого профиля. Оставьте поле пустым, чтобы восстановить исходное название.</string>
     <string name="content_no_movies_here">Здесь нет фильмов.</string>
     <string name="content_no_series_here">Здесь нет сериалов.</string>
+    <string name="content_vod_no_library_hint">Фильмы и сериалы приходят из плейлиста: подключите аккаунт провайдера Xtream в Настройки › Плейлисты и EPG</string>
     <string name="content_no_episodes">Нет доступных серий.</string>
     <string name="content_episodes_load_failed">Серии не загрузились (<xliff:g id="reason">%1$s</xliff:g>)</string>
     <string name="content_no_movies_found">По запросу «<xliff:g id="query">%1$s</xliff:g>» фильмы не найдены</string>
