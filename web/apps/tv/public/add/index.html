@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#0e1013" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#f3faff" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0b1a2b" media="(prefers-color-scheme: dark)">
 <title>SkMate IPTV</title>
 <!--
   The page a phone opens from the QR on an LG or Samsung TV (skmate.uz/add/?c=CODE). A plain form for a phone: the
@@ -14,12 +14,15 @@
   service with the code; the TV asks before adding it. The check mark is Solar (480 Design, CC BY 4.0).
 -->
 <style>
-  :root { color-scheme: light dark; --bg: #ffffff; --text: #1b1c1f; --muted: #5f6670; --line: #8a9099; --brand: #57c6f3; --brand-text: #0a86bd; --on-brand: #062433; --soft: #f2f4f7; --bad: #d93025; --ok: #188038; }
-  @media (prefers-color-scheme: dark) { :root { --bg: #0e1013; --text: #f2f4f7; --muted: #a3aab3; --line: #6b727b; --brand-text: #57c6f3; --soft: #1a1d21; --bad: #ff6b5e; --ok: #4cc38a; } }
+  :root { color-scheme: light dark; --bg: #f3faff; --glow: rgba(87, 198, 243, .38); --text: #12263a; --muted: #52687c; --line: #7e96ab; --brand: #57c6f3; --brand-text: #0a86bd; --on-brand: #062433; --soft: #e1f0fa; --bad: #d93025; --ok: #188038; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0b1a2b; --glow: rgba(87, 198, 243, .24); --text: #eef6fc; --muted: #9db4c8; --line: #4f6c88; --brand-text: #57c6f3; --soft: #14293f; --bad: #ff6b5e; --ok: #4cc38a; } }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { height: 100%; }
   body { margin: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--text);
     font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
+  /* A soft glow of the logo's blue at the very top, like a TV screen coming on; below it the page is one flat colour. */
+  body::before { content: ""; position: fixed; left: 0; right: 0; top: 0; height: 240px; background: radial-gradient(ellipse 85% 100% at 50% -12%, var(--glow), transparent 72%); pointer-events: none; z-index: 0; }
+  header, main, .bar, .done { position: relative; z-index: 1; }
   header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 18px) 20px 6px; }
   .logo { display: block; height: 28px; width: auto; }
   .tag { font-size: 14px; font-weight: 600; color: var(--muted); }
