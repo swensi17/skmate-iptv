@@ -34,7 +34,8 @@ import "./guide.css";
 /** The stage is 1728 mpx wide; `fx(n)` = n of 1920 of its width, as Android's `fx`. */
 const W = 1728;
 const fx = (n: number) => (W * n) / 1920;
-const LABEL_W = (W * 296) / 1920;
+/** The channel column: number, logo and the name at a readable length (420 of 1920; was 296, about six letters). */
+const LABEL_W = (W * 420) / 1920;
 const LEFT = fx(48);
 const GX = LEFT + LABEL_W;
 const TIMELINE_W = W - fx(48) - LABEL_W - fx(64);
@@ -381,7 +382,7 @@ function GuideGrid(p: Props) {
                 return (
                   <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px` }} onClick={() => watch(c)}>
                     <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>
-                    <span class="gd-plate"><Logo channel={c} data={data} size={31} /></span>
+                    <span class="gd-plate"><Logo channel={c} data={data} size={34} /></span>
                     <span class="gd-name">{c.name}</span>
                     {(c.catchupDays ?? 0) > 0 ? <Icon name="rewind" size={20} /> : null}
                   </div>
