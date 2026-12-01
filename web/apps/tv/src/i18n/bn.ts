@@ -65,6 +65,7 @@ export const bn: Record<keyof typeof en, string> = {
   phoneSendTitle: "ফোন থেকে পাঠান",
   phoneScanHint: "ফোনের ক্যামেরা QR কোডের দিকে ধরুন",
   pasteLink: "কপি করা লিঙ্ক বসান",
+  pasteNone: "ক্লিপবোর্ডে কোনো লিঙ্ক নেই",
   syHostTitle: "এই টিভির কোড",
   syHostHint: "অন্য টিভিতে সিঙ্ক খুলুন, «সংযোগ» বেছে এই কোড দিন। কোড ১০ মিনিট কাজ করে।",
   syCodeLabel: "অন্য টিভির কোড",

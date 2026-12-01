@@ -65,6 +65,7 @@ export const tr: Record<keyof typeof en, string> = {
   phoneSendTitle: "Telefondan gönder",
   phoneScanHint: "Telefonun kamerasını QR koda tutun",
   pasteLink: "Kopyalanan bağlantıyı yapıştır",
+  pasteNone: "Panoda bağlantı yok",
   syHostTitle: "Bu televizyonun kodu",
   syHostHint: "Diğer televizyonda eşitlemeyi açın, Bağlan'ı seçin ve bu kodu girin. Kod 10 dakika geçerlidir.",
   syCodeLabel: "Diğer televizyonun kodu",

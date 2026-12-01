@@ -65,6 +65,7 @@ export const ml: Record<keyof typeof en, string> = {
   phoneSendTitle: "ഫോണിൽ നിന്ന് അയയ്ക്കുക",
   phoneScanHint: "ഫോണിന്റെ ക്യാമറ QR കോഡിലേക്ക് പിടിക്കുക",
   pasteLink: "പകർത്തിയ ലിങ്ക് ഒട്ടിക്കുക",
+  pasteNone: "ക്ലിപ്പ്ബോർഡിൽ ലിങ്ക് ഇല്ല",
   syHostTitle: "ഈ ടിവിയുടെ കോഡ്",
   syHostHint: "മറ്റേ ടിവിയിൽ സിങ്ക് തുറന്ന് «കണക്റ്റ്» തിരഞ്ഞെടുത്ത് ഈ കോഡ് നൽകുക. കോഡ് 10 മിനിറ്റ് പ്രവർത്തിക്കും.",
   syCodeLabel: "മറ്റേ ടിവിയുടെ കോഡ്",

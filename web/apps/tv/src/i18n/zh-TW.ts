@@ -65,6 +65,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   phoneSendTitle: "從手機傳送",
   phoneScanHint: "用手機相機對準 QR 碼",
   pasteLink: "貼上複製的連結",
+  pasteNone: "剪貼簿中沒有連結",
   syHostTitle: "這台電視的代碼",
   syHostHint: "在另一台電視上開啟同步，選擇「連線」並輸入此代碼。代碼 10 分鐘內有效。",
   syCodeLabel: "另一台電視的代碼",

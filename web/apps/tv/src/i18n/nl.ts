@@ -65,6 +65,7 @@ export const nl: Record<keyof typeof en, string> = {
   phoneSendTitle: "Versturen vanaf een telefoon",
   phoneScanHint: "Richt de camera van je telefoon op de QR-code",
   pasteLink: "Gekopieerde link plakken",
+  pasteNone: "Er staat geen link op het klembord",
   syHostTitle: "Code van deze tv",
   syHostHint: "Open op de andere tv de synchronisatie, kies Verbinden en voer deze code in. De code is 10 minuten geldig.",
   syCodeLabel: "Code van de andere tv",

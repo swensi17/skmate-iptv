@@ -65,6 +65,7 @@ export const nb: Record<keyof typeof en, string> = {
   phoneSendTitle: "Send fra telefonen",
   phoneScanHint: "Rett telefonens kamera mot QR-koden",
   pasteLink: "Lim inn den kopierte lenken",
+  pasteNone: "Det er ingen lenke på utklippstavlen",
   syHostTitle: "Koden til denne TV-en",
   syHostHint: "Åpne synkronisering på den andre TV-en, velg Koble til og skriv inn denne koden. Koden gjelder i 10 minutter.",
   syCodeLabel: "Koden til den andre TV-en",

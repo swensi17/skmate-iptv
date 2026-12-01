@@ -151,7 +151,16 @@ export function AddSourceForm(p: {
     void readCopiedLink().then((x) => { if (live) setCopied(x); });
     return () => { live = false; };
   }, [choosing, kind]);
-  const pasteShown = copied !== null && copied !== v[linkField].trim();
+  // The row is always there; OK reads the clipboard at that moment (a TV may let the page read it only on a press).
+  const [pasteNote, setPasteNote] = useState(false);
+  const paste = async (f: FieldId) => {
+    const link = (await readCopiedLink()) ?? copied;
+    if (!link) { setPasteNote(true); return; }
+    setPasteNote(false);
+    setCopied(link);
+    typed(f, link);
+    setTimeout(() => focusFirst(document, id(`f-${f}`)), 0);
+  };
   const toGo = (e: KeyboardEvent, secret?: boolean) => {
     if (!RIGHT(e)) return;
     if (secret) { e.preventDefault(); e.stopPropagation(); setShown((s) => !s); return; } // a secret's ▶ shows or hides it
@@ -192,9 +201,12 @@ export function AddSourceForm(p: {
           <InlineField id={id(`f-${f}`)} label={t(FIELDS[f].title)} value={v[f]} placeholder={FIELDS[f].example ? t(FIELDS[f].example!) : ""} secret={FIELDS[f].secret}
             shown={shown} inputMode={FIELDS[f].mode} onKey={(e) => toGo(e, FIELDS[f].secret)} onCommit={(x) => typed(f, x)} />
           {errorOf(f) ? <FieldError text={errorOf(f)!} /> : null}
-          {f === linkField && pasteShown ? (
-            <FormRow id={id("paste")} icon="DOWNLOADS" title={t("pasteLink")} line={copied!} onKey={(e) => toGo(e)}
-              onClick={() => { typed(f, copied!); setTimeout(() => focusFirst(document, id(`f-${f}`)), 0); }} />
+          {f === linkField ? (
+            <>
+              <FormRow id={id("paste")} icon="DOWNLOADS" title={t("pasteLink")} line={copied && copied !== v[f].trim() ? copied : undefined}
+                onKey={(e) => toGo(e)} onClick={() => void paste(f)} />
+              {pasteNote ? <FieldError text={t("pasteNone")} /> : null}
+            </>
           ) : null}
         </Fragment>
       ))}

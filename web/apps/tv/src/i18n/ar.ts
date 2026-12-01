@@ -65,6 +65,7 @@ export const ar: Record<keyof typeof en, string> = {
   phoneSendTitle: "الإرسال من الهاتف",
   phoneScanHint: "وجّه كاميرا الهاتف إلى رمز QR",
   pasteLink: "لصق الرابط المنسوخ",
+  pasteNone: "لا يوجد رابط في الحافظة",
   syHostTitle: "رمز هذا التلفاز",
   syHostHint: "على التلفاز الآخر افتح المزامنة واختر «اتصال» وأدخل هذا الرمز. يعمل الرمز 10 دقائق.",
   syCodeLabel: "رمز التلفاز الآخر",

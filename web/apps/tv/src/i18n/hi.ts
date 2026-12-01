@@ -65,6 +65,7 @@ export const hi: Record<keyof typeof en, string> = {
   phoneSendTitle: "फ़ोन से भेजें",
   phoneScanHint: "फ़ोन का कैमरा QR कोड की ओर करें",
   pasteLink: "कॉपी किया लिंक चिपकाएँ",
+  pasteNone: "क्लिपबोर्ड में कोई लिंक नहीं है",
   syHostTitle: "इस टीवी का कोड",
   syHostHint: "दूसरे टीवी पर सिंक खोलें, «कनेक्ट» चुनें और यह कोड डालें। कोड 10 मिनट चलता है।",
   syCodeLabel: "दूसरे टीवी का कोड",

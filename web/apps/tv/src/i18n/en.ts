@@ -65,6 +65,7 @@ export const en: Record<keyof typeof ru, string> = {
   phoneSendTitle: "Send from a phone",
   phoneScanHint: "Point your phone's camera at the QR code",
   pasteLink: "Paste the copied link",
+  pasteNone: "There is no link on the clipboard",
   syHostTitle: "This TV's code",
   syHostHint: "On the other TV open sync, choose Connect and enter this code. The code works for 10 minutes.",
   syCodeLabel: "The other TV's code",

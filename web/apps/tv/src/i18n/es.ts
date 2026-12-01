@@ -65,6 +65,7 @@ export const es: Record<keyof typeof en, string> = {
   phoneSendTitle: "Enviar desde el móvil",
   phoneScanHint: "Apunta la cámara del móvil al código QR",
   pasteLink: "Pegar el enlace copiado",
+  pasteNone: "No hay ningún enlace en el portapapeles",
   syHostTitle: "Código de este televisor",
   syHostHint: "En el otro televisor abre la sincronización, elige Conectar e introduce este código. El código vale 10 minutos.",
   syCodeLabel: "Código del otro televisor",

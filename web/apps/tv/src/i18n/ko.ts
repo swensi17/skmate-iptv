@@ -65,6 +65,7 @@ export const ko: Record<keyof typeof en, string> = {
   phoneSendTitle: "휴대폰에서 보내기",
   phoneScanHint: "휴대폰 카메라를 QR 코드에 대세요",
   pasteLink: "복사한 링크 붙여넣기",
+  pasteNone: "클립보드에 링크가 없습니다",
   syHostTitle: "이 TV의 코드",
   syHostHint: "다른 TV에서 동기화를 열고 「연결」을 선택한 뒤 이 코드를 입력하세요. 코드는 10분 동안 유효합니다.",
   syCodeLabel: "다른 TV의 코드",
