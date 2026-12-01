@@ -374,7 +374,8 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
               );
             })}
           </div>
-          {busy || (total === 0 && vodBusy) ? (
+          {/* While the next answer is worked out the last one stays (no spinner flashing in place of the list at each letter). */}
+          {(busy && (answer === null || total === 0)) || (total === 0 && vodBusy) ? (
             <LoadingState title={t("gssSearching")} class="sr-loading" />
           ) : total === 0 ? (
             vodBusy ? (

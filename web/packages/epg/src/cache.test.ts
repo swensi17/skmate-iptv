@@ -188,6 +188,21 @@ describe("the guide kept in storage", () => {
   });
 });
 
+describe("searching the stored guide by title", () => {
+  it("finds a title typed in the other keyboard layout, as the channel search does", async () => {
+    const kv = new MemoryKv();
+    const meta = await stored(kv, 4, 2);
+    const cache = new GuideCache(kv, "p1", meta, 0, 2);
+    const typed = await cache.findTitles("п 3 10", 50);
+    expect(typed.length).toBeGreaterThan(0);
+    expect(typed.every((f) => f.programme.title === "П 3 10")).toBe(true);
+    // "g 3 10": the same keys with the English layout on.
+    const swapped = await cache.findTitles("g 3 10", 50);
+    expect(swapped.map((f) => f.programme.start)).toEqual(typed.map((f) => f.programme.start));
+    expect(await cache.findTitles("ж", 50)).toEqual([]); // one letter is not searched
+  });
+});
+
 describe("the in-memory guide (no IndexedDB)", () => {
   it("moves by the time shift and back", () => {
     const d = new GuideData(new Map([["1", "a"]]), new Map([["a", [{ start: now, stop: now + H, title: "X" }]]]), now);

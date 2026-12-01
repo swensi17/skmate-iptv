@@ -180,7 +180,9 @@
 .sr-row-t { display: block; font-size: 21px; font-weight: 700; line-height: 26px; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 23px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-all { margin: 2px 0 8px; }
-.sr-none { position: absolute; left: 57.6px; top: 300px; width: 761.4px; }
+/* Nothing found and the spinner stand in the middle of the space the results would fill (under the kinds, above the bottom). */
+.sr-none { position: absolute; left: 57.6px; top: 252px; width: 761.4px; height: 640px; box-sizing: border-box; padding: 0 40px 60px;
+  display: flex; flex-direction: column; justify-content: center; text-align: center; }
 .sr-none-t { font-size: 30px; font-weight: 800; line-height: 38px; max-height: 76px; overflow: hidden; overflow-wrap: break-word; }
 .sr-none-b { margin-top: 10px; font-size: 19px; line-height: 29.45px; color: var(--st-muted); }
 .sr-busy { position: absolute; left: 57.6px; top: 270px; width: 761.4px; text-align: center; font-size: 22px; font-weight: 600; color: var(--st-muted); }
@@ -229,7 +231,9 @@
 .sr-sched::-webkit-scrollbar { display: none; }
 
 /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
-.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 250px; width: 761.4px; height: auto; }
+.sr-loading.empty-idle { position: absolute; left: 57.6px; top: 252px; width: 761.4px; height: 640px; box-sizing: border-box; padding-bottom: 60px; }
+.sr-loading .empty-title { max-width: 560px; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--st-muted); }
+.sr-loading .state-spin { transform: scale(0.8); }
 
 /* The phone and the tablet: Search is a column — the heading, the field, the tags under it, "Recently watched" as a
    small card; the results fill the rest. No stage coordinates, no preview beside. */
@@ -277,12 +281,18 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 :root[data-layout="compact"] .sr-row-l { margin-top: 2px; font-size: 13px; line-height: 17px; }
 :root[data-layout="compact"] .sr-kinds { flex: none; display: flex; padding: 0 var(--pad-r) 8px var(--pad-x); overflow-x: auto; scrollbar-width: none; }
 :root[data-layout="compact"] .sr-kinds::-webkit-scrollbar { display: none; }
-:root[data-layout="compact"] .sr-kinds > .sp-tab { flex: 1 0 auto; height: 40px; padding: 0 12px; font-size: var(--fs-body); }
-:root[data-layout="compact"] .sr-kinds .sp-tab-l, :root[data-layout="compact"] .sr-kinds .sp-tab-n { font-size: var(--fs-body); }
+:root[data-layout="compact"] .sr-kinds > .sp-tab { flex: 1 0 auto; height: 38px; padding: 0 14px; align-items: center; border: 0; border-radius: 19px;
+  box-shadow: none; background: var(--st-control-solid); font-size: var(--fs-body); }
+:root[data-layout="compact"] .sr-kinds > .sp-tab.on { background: var(--st-focus-fill); }
+:root[data-layout="compact"] .sr-kinds > .sp-tab.on .sp-tab-l, :root[data-layout="compact"] .sr-kinds > .sp-tab.on .sp-tab-n { color: #121212; }
+:root[data-layout="compact"][data-input="touch"] .sr-kinds > .sp-tab:focus:not(.on) .sp-tab-l, :root[data-layout="compact"][data-input="touch"] .sr-kinds > .sp-tab:focus:not(.on) .sp-tab-n { color: var(--st-text); }
+:root[data-layout="compact"] .sr-kinds .sp-tab-l, :root[data-layout="compact"] .sr-kinds .sp-tab-n { font-size: var(--fs-body); line-height: 20px; }
 :root[data-layout="compact"] .sr-list { flex: 1 1 0%; min-height: 0; padding: 0 0 12px; overscroll-behavior: contain; touch-action: pan-y; }
 :root[data-layout="compact"] .sr-list .sr-group { padding-left: var(--pad-x); }
 :root[data-layout="compact"] .sr-list .sr-row { padding: 0 var(--pad-r) 0 var(--pad-x); }
-:root[data-layout="compact"] .sr-all { margin-left: var(--pad-x); }
-:root[data-layout="compact"] .sr-none, :root[data-layout="compact"] .screen.sr .sr-loading { padding: 32px var(--pad-r) 0 var(--pad-x); }
+:root[data-layout="compact"] .sr-all { margin-left: var(--pad-x); height: 40px; padding: 0 12px; font-size: var(--fs-body); }
+:root[data-layout="compact"] .sr-none, :root[data-layout="compact"] .screen.sr .sr-loading { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column;
+  justify-content: center; align-items: center; text-align: center; padding: 0 var(--pad-r) 48px var(--pad-x); }
 :root[data-layout="compact"] .sr-none-t { font-size: var(--fs-title); line-height: 24px; max-height: none; }
+:root[data-layout="compact"] .sr-loading .empty-title { max-width: none; font-size: var(--fs-title); line-height: 24px; }
 :root[data-layout="compact"] .sr-none-b { font-size: var(--fs-body); line-height: 22px; }

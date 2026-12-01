@@ -1,3 +1,4 @@
+import { normalize, QueryVariants } from "@skmate/core";
 import { isQuotaError, prefixRange, type GuideKv, type KeyRange } from "./kv";
 import { GuideData, type GuideBacking } from "./store";
 import type { GuideSink } from "./sync";
@@ -335,13 +336,21 @@ export class GuideCache {
   }
 
   /**
-   * Programmes of the whole stored guide whose title holds [query] (lower case, ё as е), read straight from storage
-   * and never kept: a search finds a series later in the week or in the archive without a week in memory (#752).
+   * Programmes of the whole stored guide whose title holds [query] in any of its spellings (the typed one, the other
+   * keyboard layout, transliterated: `QueryVariants`, as the channel search), read straight from storage and never
+   * kept: a search finds a series later in the week or in the archive without a week in memory (#752). A title met
+   * again (a series repeats all week) is normalised once.
    */
   async findTitles(query: string, limit = 300): Promise<Array<{ epg: string; programme: Programme }>> {
-    const q = query.toLowerCase().replace(/ё/g, "е").trim();
+    const variants = QueryVariants.of(query).all.filter((v) => v.length >= 2);
     const out: Array<{ epg: string; programme: Programme }> = [];
-    if (q.length < 2) return out;
+    if (variants.length === 0) return out;
+    const seen = new Map<string, boolean>();
+    const holds = (title: string): boolean => {
+      let hit = seen.get(title);
+      if (hit === undefined) { const n = normalize(title); hit = variants.some((v) => n.indexOf(v) >= 0); seen.set(title, hit); }
+      return hit;
+    };
     const shift = this.shiftMin * 60_000;
     await this.kv.scan(`b|${safe(this.pid)}|${this.meta.gen}|`, (_k, v) => {
       if (!isRec(v) || out.length >= limit) return;
@@ -349,7 +358,7 @@ export class GuideCache {
         const flat = v.rows[i] ?? [];
         for (let j = 0; j + 2 < flat.length; j += 3) {
           const title = String(flat[j + 2]);
-          if (title.toLowerCase().replace(/ё/g, "е").indexOf(q) < 0) continue;
+          if (!holds(title)) continue;
           out.push({ epg: v.ids[i] as string, programme: { start: (flat[j] as number) + shift, stop: (flat[j + 1] as number) + shift, title } });
           if (out.length >= limit) break;
         }
