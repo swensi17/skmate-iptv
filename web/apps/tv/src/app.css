@@ -726,8 +726,8 @@ html.old-tv .tp-hole { box-shadow: 0 0 0 3000px rgba(35, 38, 41, .95) !important
 .code-card.with-qr .code-life { margin-top: 4px; color: #5f6670; }
 .code-card.with-qr .code-hint { margin-top: 22px; font-size: 22px; font-weight: 600; color: var(--st-text); }
 .link-scrim .dialog.qr.link.code.bare { width: auto; padding: 36px 44px 32px; }
-/* "New code" under the line: a quiet pill, the light plate when focused. */
-.code-new { display: flex; align-items: center; margin: 18px auto 0; height: 48px; padding: 0 20px; border: 0; border-radius: 24px;
-  background: rgba(var(--st-ink-rgb, 255, 255, 255), 0.08); color: var(--st-muted); font: 600 19px var(--st-font); cursor: pointer; }
-.code-new > svg { margin-right: 10px; }
-.code-new:focus { background: #e0e2e4; color: #121212; outline: none; }
+/* "New code" under the line: a large button with softly rounded corners, the light plate when focused. */
+.code-new { display: flex; align-items: center; justify-content: center; min-width: 260px; margin: 22px auto 0; height: 60px; padding: 0 28px;
+  border: 0; border-radius: 14px; background: rgba(var(--st-ink-rgb, 255, 255, 255), 0.1); color: var(--st-text); font: 700 22px var(--st-font); cursor: pointer; }
+.code-new > svg { width: 26px; height: 26px; margin-right: 12px; }
+.code-new:focus { background: #e0e2e4; color: #121212; outline: none; transform: scale(1.04); }

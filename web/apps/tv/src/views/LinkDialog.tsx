@@ -103,7 +103,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
           <>
             <CodeCard big qr={url} code={link.pin} until={link.until} hint={t("phoneScanHint")} />
             <button class="st-focusable code-new" data-focus="link-new" onClick={newCode}>
-              <Icon name="refresh" size={22} /><span>{t("sa_settings_tg_remote_new_code")}</span>
+              <Icon name="refresh" size={26} /><span>{t("sa_settings_tg_remote_new_code")}</span>
             </button>
           </>
         ) : url ? (
