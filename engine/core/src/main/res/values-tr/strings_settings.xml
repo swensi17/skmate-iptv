@@ -1830,6 +1830,7 @@
     <string name="more_backup_restore_here">Bu TV\'deki bir dosyadan geri yükle</string>
     <string name="more_backup_restore_other">Başka bir cihazdan geri yükle</string>
     <string name="remote_setup_hint">Telefon kameranızı koda tutun veya adresi bir tarayıcıda açın. Telefon ve TV aynı Wi-Fi ağında olmalı.</string>
+    <string name="remote_setup_hint_relay">Telefon kameranızı koda tutun veya skmate.uz/add adresini açıp rakamları girin. Herhangi bir internet yeterli.</string>
     <string name="settings_sources_disable">Silmeden kapat</string>
     <string name="settings_sources_enable">Aç</string>
     <string name="settings_sources_disabled">Kapalı</string>

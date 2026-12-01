@@ -104,6 +104,10 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // default that happens to be right for one app is a trap for every other one.
         tv.own.owntv.core.CoreBuildInfo.releaseRepo = "swensi17/skmate-iptv"
         tv.own.owntv.core.CoreBuildInfo.authorPlaylistUrl = "https://nutrokstore.xyz/skmate/playlist.m3u8"
+        // The sk mark in the middle of every QR the app shows (the code is drawn with H correction for it).
+        tv.own.owntv.core.companion.CompanionLink.mark = runCatching {
+            android.graphics.BitmapFactory.decodeResource(resources, tv.own.owntv.R.drawable.skmate_sk_mark)
+        }.getOrNull()
         // Fixed for this process before any player exists: the setting applies only after a restart.
         tv.own.owntv.core.player.FfmpegAudioSetting.load(this)
         // The live player's engine loads in the background now, so the first channel opens on a ready one.

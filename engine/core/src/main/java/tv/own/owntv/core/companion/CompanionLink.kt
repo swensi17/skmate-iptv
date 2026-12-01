@@ -2,9 +2,7 @@ package tv.own.owntv.core.companion
 
 import android.graphics.Bitmap
 import android.graphics.Color
-import com.google.zxing.BarcodeFormat
 import com.google.zxing.EncodeHintType
-import com.google.zxing.qrcode.QRCodeWriter
 import com.google.zxing.qrcode.decoder.ErrorCorrectionLevel
 import java.net.Inet4Address
 import java.net.NetworkInterface
@@ -53,27 +51,58 @@ object CompanionLink {
         return out.distinct()
     }
 
+    /** The sk mark drawn in the middle of every QR the app shows; set once at start (it lives in the app's resources). */
+    @Volatile var mark: Bitmap? = null
+
     /**
-     * Render [url] as a square QR [Bitmap]. Returns null if encoding fails
-     * (the Remote screen then falls back to showing the URL text only).
+     * Render [url] as a square QR [Bitmap]; null if encoding fails (the screen then shows the address only).
+     * With [mark]: error correction H (up to 30 % of the code can be rebuilt), a clear square of an odd number of
+     * modules, about a quarter of the side, in the very middle, and in it the mark on a dark rounded plate with half a
+     * module of white around it. A phone reads it even when the code is small.
      */
-    fun renderQr(url: String, sizePx: Int = 512): Bitmap? = runCatching {
-        val hints = mapOf(
-            EncodeHintType.ERROR_CORRECTION to ErrorCorrectionLevel.M,
-            EncodeHintType.MARGIN to 1,
-        )
-        val matrix = QRCodeWriter().encode(url, BarcodeFormat.QR_CODE, sizePx, sizePx, hints)
-        val w = matrix.width
-        val h = matrix.height
-        val pixels = IntArray(w * h)
-        for (y in 0 until h) {
-            val row = y * w
-            for (x in 0 until w) {
-                pixels[row + x] = if (matrix[x, y]) Color.BLACK else Color.WHITE
-            }
+    fun renderQr(url: String, sizePx: Int = 512, mark: Bitmap? = this.mark): Bitmap? = runCatching {
+        val level = if (mark != null) ErrorCorrectionLevel.H else ErrorCorrectionLevel.M
+        val code = com.google.zxing.qrcode.encoder.Encoder.encode(url, level, mapOf(EncodeHintType.CHARACTER_SET to "UTF-8"))
+        val m = code.matrix
+        val n = m.width
+        val total = n + 2 * QR_MARGIN
+        val cell = (sizePx / total).coerceAtLeast(1)
+        val side = cell * total
+        val bmp = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+        val canvas = android.graphics.Canvas(bmp)
+        canvas.drawColor(Color.WHITE)
+        val ink = android.graphics.Paint().apply { color = Color.BLACK }
+        // The cleared square: odd, so it sits exactly on the middle module.
+        val hole = if (mark == null) 0 else ((n * MARK_SHARE).toInt() or 1)
+        val from = (n - hole) / 2
+        val to = from + hole
+        for (y in 0 until n) for (x in 0 until n) {
+            if (m.get(x, y).toInt() != 1) continue
+            if (x in from until to && y in from until to) continue
+            val l = ((x + QR_MARGIN) * cell).toFloat()
+            val t = ((y + QR_MARGIN) * cell).toFloat()
+            canvas.drawRect(l, t, l + cell, t + cell, ink)
         }
-        Bitmap.createBitmap(pixels, w, h, Bitmap.Config.ARGB_8888)
+        if (mark != null) {
+            val pad = cell / 2f
+            val l = (from + QR_MARGIN) * cell + pad
+            val t = l
+            val plate = hole * cell - 2 * pad
+            val r = plate * PLATE_RADIUS
+            canvas.drawRoundRect(l, t, l + plate, t + plate, r, r, android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply { color = PLATE })
+            val w = plate * MARK_IN_PLATE
+            val h = w * mark.height / mark.width
+            val dst = android.graphics.RectF(l + (plate - w) / 2f, t + (plate - h) / 2f, l + (plate + w) / 2f, t + (plate + h) / 2f)
+            canvas.drawBitmap(mark, null, dst, android.graphics.Paint(android.graphics.Paint.FILTER_BITMAP_FLAG))
+        }
+        bmp
     }.getOrNull()
+
+    private const val QR_MARGIN = 1
+    private const val MARK_SHARE = 0.26f
+    private const val PLATE_RADIUS = 0.24f
+    private const val MARK_IN_PLATE = 0.68f
+    private const val PLATE = 0xFF16181D.toInt()
 
     /** RFC1918 private IPv4 ranges (10/8, 192.168/16, 172.16–31/12). Public for testing. */
     fun isPrivateLan(host: String): Boolean =

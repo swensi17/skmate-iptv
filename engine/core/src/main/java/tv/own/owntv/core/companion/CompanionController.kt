@@ -259,6 +259,12 @@ class CompanionController(context: Context, localeStore: LocaleStore) {
         _state.value = CompanionServerState.Idle
     }
 
+    /** A playlist that came another way (the SkMate service, [PhoneRelay]): handed on exactly as the page's own. */
+    fun deliver(payload: CompanionPayload) {
+        _lastPayload.value = payload
+        _payloads.tryEmit(payload)
+    }
+
     /** Clears [lastPayload] after the Manual Add Source form consumed it for pre-fill. */
     fun consumePayload() {
         _lastPayload.value = null
