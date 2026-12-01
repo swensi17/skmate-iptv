@@ -58,6 +58,8 @@ export const nl: Record<keyof typeof en, string> = {
   fromPhoneHint: "Open het adres of scan de code in een browser op een apparaat op hetzelfde wifi-netwerk, telefoon, computer of een andere tv, vul daar je playlist in en stuur hem hierheen. Veel sneller dan een URL typen met de afstandsbediening.",
   fromPhoneWifi: "Verbind met je wifi: de telefoon moet op hetzelfde netwerk zitten als de tv",
   pinIs: "Pincode: {pin}",
+  phoneCodeIs: "Code: {code}",
+  phoneRelayHint: "Richt de camera van de telefoon op de QR of open het adres en voer de code in. Elk internet op de telefoon werkt, hetzelfde wifi is niet nodig.",
   syncTitle: "Lokaal synchroniseren",
   syncHostHint: "Zet op je andere apparaat ook Synchronisatiemodus aan, tik op Verbinden en kies dit apparaat.",
   syncConnect: "Verbinden",

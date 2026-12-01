@@ -58,6 +58,8 @@ export const hu: Record<keyof typeof en, string> = {
   fromPhoneHint: "Nyisd meg a címet vagy olvasd be a kódot bármelyik eszköz böngészőjében ugyanazon a Wi-Fin – telefonon, számítógépen vagy egy másik tévén –, töltsd ki ott a lejátszási listát, és küldd ide. Sokkal gyorsabb, mint a távirányítóval URL-t gépelni.",
   fromPhoneWifi: "Csatlakozzon a Wi-Fi-hez: a telefonnak ugyanazon a hálózaton kell lennie, mint a tévének",
   pinIs: "PIN: {pin}",
+  phoneCodeIs: "Kód: {code}",
+  phoneRelayHint: "Irányítsa a telefon kameráját a QR-kódra, vagy nyissa meg a címet és írja be a kódot. Bármilyen internet jó a telefonon, közös Wi-Fi nem kell.",
   syncTitle: "Helyi szinkronizálás",
   syncHostHint: "A másik eszközén is kapcsolja be a Szinkronizálási módot, koppintson a Csatlakozás gombra, és válassza ki ezt.",
   syncConnect: "Csatlakozás",

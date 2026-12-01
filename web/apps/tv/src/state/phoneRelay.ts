@@ -1,0 +1,44 @@
+import type { CompanionPayload } from "./desktop";
+
+/*
+ * A playlist from a phone on a TV (LG, Samsung). The Windows and Android apps open a port of their own for the phone;
+ * a TV's page cannot, so the playlist goes through the SkMate service: the TV takes a six-digit code and shows a QR to
+ * the phone page with it, the phone sends the playlist with the code, and the TV, waiting on a held request, takes it.
+ * A code lives ten minutes and is used once; the service keeps nothing of it on disk (skmate_pair.py on nutrok).
+ */
+const BASE = "https://nutrokstore.xyz/skmate/tv/pair";
+/** The page the phone opens (web/apps/tv/public/add, served with the site). */
+export const PHONE_PAGE = "https://skmate.uz/add/";
+
+export interface RelayCode { code: string; secret: string; until: number }
+
+async function post<T>(path: string, body: unknown): Promise<{ status: number; json: T | null }> {
+  const r = await fetch(`${BASE}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  let json: T | null = null;
+  try { json = (await r.json()) as T; } catch { /* not JSON */ }
+  return { status: r.status, json };
+}
+
+export async function relayCode(): Promise<RelayCode> {
+  const r = await post<RelayCode>("new", {});
+  if (r.status !== 200 || !r.json?.code || !r.json.secret) throw new Error(`pair ${r.status}`);
+  return r.json;
+}
+
+/** What the phone sent, as the companion's payload; null when nothing came this time; "gone" when the code is over. */
+export async function relayWait(c: RelayCode): Promise<CompanionPayload | null | "gone"> {
+  const r = await post<{ payload?: Record<string, string> | null }>("wait", { code: c.code, secret: c.secret });
+  if (r.status === 403) return "gone";
+  if (r.status !== 200) throw new Error(`pair ${r.status}`);
+  const p = r.json?.payload;
+  if (!p) return Date.now() / 1000 > c.until ? "gone" : null;
+  return toPayload(p);
+}
+
+/** The service's payload as the companion's (the same handler adds it). */
+export function toPayload(p: Record<string, string>): CompanionPayload {
+  const base: CompanionPayload = { type: "m3u", name: p.name ?? "", server: "", playlistContent: "", playlistFileName: "", user: "", pass: "", portalUrl: "", mac: "" };
+  return p.kind === "xtream"
+    ? { ...base, type: "xtream", server: p.server ?? "", user: p.user ?? "", pass: p.password ?? "" }
+    : { ...base, type: "m3u", server: p.url ?? "" };
+}

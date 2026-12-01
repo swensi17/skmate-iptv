@@ -58,6 +58,8 @@ export const cs: Record<keyof typeof en, string> = {
   fromPhoneHint: "Otevřete adresu nebo naskenujte kód v prohlížeči libovolného zařízení ve stejné Wi-Fi, telefonu, počítače nebo jiné televize, vyplňte tam svůj playlist a odešlete ho sem. Mnohem rychlejší než psát adresu ovladačem.",
   fromPhoneWifi: "Připojte se ke své Wi-Fi: telefon musí být ve stejné síti jako televizor",
   pinIs: "PIN: {pin}",
+  phoneCodeIs: "Kód: {code}",
+  phoneRelayHint: "Namiřte fotoaparát telefonu na QR nebo otevřete adresu a zadejte kód. Stačí jakýkoli internet v telefonu, společná Wi-Fi není potřeba.",
   syncTitle: "Místní synchronizace",
   syncHostHint: "Na druhém zařízení také zapněte Režim synchronizace, klepněte na Připojit a vyberte toto.",
   syncConnect: "Připojit",

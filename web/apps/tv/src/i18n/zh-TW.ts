@@ -58,6 +58,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   fromPhoneHint: "在同一 Wi-Fi 下任何裝置（手機、電腦或另一台電視）的瀏覽器中開啟位址或掃描代碼，在那裡填寫播放清單並傳送到這裡。比用遙控器輸入網址快得多。",
   fromPhoneWifi: "連線到你的 Wi-Fi：手機必須與電視在同一個網路中",
   pinIs: "PIN 碼：{pin}",
+  phoneCodeIs: "代碼：{code}",
+  phoneRelayHint: "用手機相機掃描 QR 碼，或打開網址並輸入代碼。手機任何網路都可以，不需要同一個 Wi-Fi。",
   syncTitle: "本機同步",
   syncHostHint: "在另一部裝置上同樣開啟同步模式，然後點選「連線」並選擇本機。",
   syncConnect: "連線",

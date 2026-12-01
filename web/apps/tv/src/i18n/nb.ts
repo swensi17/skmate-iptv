@@ -58,6 +58,8 @@ export const nb: Record<keyof typeof en, string> = {
   fromPhoneHint: "Åpne adressen eller skann koden i en nettleser på en hvilken som helst enhet på samme Wi-Fi – telefon, datamaskin eller en annen TV – fyll ut spillelisten der og send den hit. Mye raskere enn å skrive en URL med fjernkontrollen.",
   fromPhoneWifi: "Koble til wifi-en din: telefonen må være på samme nett som TV-en",
   pinIs: "PIN: {pin}",
+  phoneCodeIs: "Kode: {code}",
+  phoneRelayHint: "Rett telefonens kamera mot QR-koden, eller åpne adressen og skriv inn koden. Alt internett på telefonen fungerer, felles Wi-Fi trengs ikke.",
   syncTitle: "Lokal synkronisering",
   syncHostHint: "Slå også på Synkroniseringsmodus på den andre enheten, trykk Koble til og velg denne.",
   syncConnect: "Koble til",

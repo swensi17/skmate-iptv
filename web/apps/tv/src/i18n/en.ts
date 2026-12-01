@@ -58,6 +58,8 @@ export const en: Record<keyof typeof ru, string> = {
   fromPhoneHint: "Open the address or scan the code on a phone or computer on the same Wi-Fi. Add your playlist there and send it here.",
   fromPhoneWifi: "Connect to your own Wi-Fi: the phone must be on the same network as the TV",
   pinIs: "PIN: {pin}",
+  phoneCodeIs: "Code: {code}",
+  phoneRelayHint: "Point the phone’s camera at the QR or open the address and enter the code. Any internet on the phone will do, no shared Wi-Fi needed.",
   syncTitle: "Local sync",
   syncHostHint: "On your other device, turn Sync mode on too, then tap Connect and pick this one.",
   syncConnect: "Connect",

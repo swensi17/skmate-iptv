@@ -58,6 +58,8 @@ export const tr: Record<keyof typeof en, string> = {
   fromPhoneHint: "Aynı Wi-Fi’daki herhangi bir cihazın tarayıcısında, telefon, bilgisayar veya başka bir TV, adresi açın ya da kodu tarayın, listenizi orada doldurup buraya gönderin. Kumandayla URL yazmaktan çok daha hızlı.",
   fromPhoneWifi: "Wi-Fi ağınıza bağlanın: telefon, TV ile aynı ağda olmalı",
   pinIs: "PIN: {pin}",
+  phoneCodeIs: "Kod: {code}",
+  phoneRelayHint: "Telefonun kamerasını QR’a tutun ya da adresi açıp kodu girin. Telefonda herhangi bir internet yeterli, aynı Wi-Fi gerekmez.",
   syncTitle: "Yerel eşitleme",
   syncHostHint: "Diğer cihazınızda da Eşitleme modunu açın, Bağlan'a dokunun ve bu cihazı seçin.",
   syncConnect: "Bağlan",

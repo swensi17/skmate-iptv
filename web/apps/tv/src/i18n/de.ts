@@ -58,6 +58,8 @@ export const de: Record<keyof typeof en, string> = {
   fromPhoneHint: "Öffnen Sie die Adresse oder scannen Sie den Code im Browser eines beliebigen Geräts im selben WLAN – Smartphone, Computer oder ein anderer Fernseher –, füllen Sie dort Ihre Playlist aus und senden Sie sie hierher. Viel schneller als eine URL mit der Fernbedienung zu tippen.",
   fromPhoneWifi: "Mit deinem WLAN verbinden: Das Smartphone muss im selben Netz sein wie der Fernseher",
   pinIs: "PIN: {pin}",
+  phoneCodeIs: "Code: {code}",
+  phoneRelayHint: "Richten Sie die Kamera des Telefons auf den QR-Code oder öffnen Sie die Adresse und geben Sie den Code ein. Jedes Internet am Telefon genügt, kein gemeinsames WLAN nötig.",
   syncTitle: "Lokale Synchronisierung",
   syncHostHint: "Schalte auf deinem anderen Gerät ebenfalls den Synchronisierungsmodus ein, tippe auf Verbinden und wähle dieses Gerät.",
   syncConnect: "Verbinden",

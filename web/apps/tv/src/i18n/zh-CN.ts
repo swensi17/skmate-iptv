@@ -58,6 +58,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   fromPhoneHint: "在同一 Wi-Fi 下任意设备（手机、电脑或另一台电视）的浏览器中打开地址或扫码，在那里填写播放列表并发送到这里。比用遥控器输入网址快得多。",
   fromPhoneWifi: "连接到你的 Wi-Fi：手机必须与电视在同一网络中",
   pinIs: "PIN 码：{pin}",
+  phoneCodeIs: "代码：{code}",
+  phoneRelayHint: "用手机摄像头扫描二维码，或打开地址并输入代码。手机任何网络都可以，无需同一 Wi-Fi。",
   syncTitle: "本地同步",
   syncHostHint: "在另一台设备上同样开启同步模式，然后点按“连接”并选择本机。",
   syncConnect: "连接",

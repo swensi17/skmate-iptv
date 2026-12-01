@@ -577,7 +577,8 @@ export function Wizard(p: Props) {
     body = (
       <Cards cards={[
         { id: "sw-card-author", icon: "playlist", title: t("wizAuthor"), line: t("wizAuthorLine"), onClick: addAuthor },
-        ...(app ? [{ id: "sw-card-remote", icon: "phone" as const, title: t("wizRemote"), line: t("wizRemoteLine"), onClick: () => { setRemoteError(null); go("remote"); } }] : []),
+        // A phone fills the form: on the Windows app over the Wi-Fi, on a TV through the SkMate service (phoneRelay).
+        { id: "sw-card-remote", icon: "phone" as const, title: t("wizRemote"), line: t("wizRemoteLine"), onClick: () => { setRemoteError(null); go("remote"); } },
         { id: "sw-card-type", icon: "edit", title: t("wizTypeHere"), line: t("wizTypeHereLine"), onClick: () => go("type") },
         ...(canPickFile ? [{ id: "sw-card-import", icon: "downloads" as const, title: t("wizImport"), line: t("wizImportLine"), onClick: () => fileInput.current?.click() }] : []),
       ]} />
@@ -635,7 +636,7 @@ export function Wizard(p: Props) {
       <img class="sw-logo" src={logo} alt="skmate" />
       <StepNumbers current={STEP_OF[page]} />
 
-      {page === "remote" && app ? (
+      {page === "remote" ? (
         <LinkDialog mode="add" title={t("wizRemote")} hints={[t("wizRemoteHint")]} onClose={() => go("playlist")}
           onEvent={(e) => { if (e.kind === "payload") void takeRemote(e.payload); }}>
           {remoteError ? <div class="status error" style={{ textAlign: "center" }}>{remoteError}</div> : null}

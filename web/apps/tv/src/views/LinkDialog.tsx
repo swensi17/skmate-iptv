@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionEvent } from "../state/desktop";
+import { PHONE_PAGE, relayCode, relayWait } from "../state/phoneRelay";
 import { SheetHead } from "./SheetHead";
 
 /** The page a phone opens, in the app's language (desktop/companion.cjs fills it with these). */
@@ -29,6 +30,29 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   const [round, setRound] = useState(0);
   const onEvent = useRef(p.onEvent);
   onEvent.current = p.onEvent;
+  // A TV (no port of its own): the code and the wait go through the SkMate service, a new code each ten minutes.
+  useEffect(() => {
+    if (desktop() || p.mode !== "add") return;
+    let live = true;
+    setLink(null);
+    setFailed(false);
+    void (async () => {
+      try {
+        for (;;) {
+          const c = await relayCode();
+          if (!live) return;
+          setLink({ urls: [`${PHONE_PAGE}?c=${c.code}`], pin: c.code });
+          for (;;) {
+            const got = await relayWait(c);
+            if (!live) return;
+            if (got === "gone") break;
+            if (got) onEvent.current({ kind: "payload", payload: got });
+          }
+        }
+      } catch { if (live) setFailed(true); }
+    })();
+    return () => { live = false; };
+  }, [round]);
   useEffect(() => {
     const app = desktop();
     if (!app) return;
@@ -53,14 +77,14 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
       <div class="dialog qr link" role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
         <SheetHead title={p.title} />
         {failed ? (
-          <div class="dialog-body" style={{ textAlign: "center" }}>{t("cpUnauthorized")}</div>
+          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("sa_settings_tg_remote_failed")}</div>
         ) : url ? (
           <div class="link-body">
             <div class="qr-code"><Qr text={url} size={300} /></div>
             <div class="link-text">
               <div class="link-url">{link.urls.map((u) => <div key={u}>{u.replace(/\/$/, "")}</div>)}</div>
-              <div class="link-pin">{t("pinIs", { pin: link.pin })}</div>
-              {p.hints.map((h) => <div class="link-hint" key={h}>{h}</div>)}
+              <div class="link-pin">{desktop() ? t("pinIs", { pin: link.pin }) : t("phoneCodeIs", { code: link.pin })}</div>
+              {(desktop() ? p.hints : [t("phoneRelayHint")]).map((h) => <div class="link-hint" key={h}>{h}</div>)}
             </div>
           </div>
         ) : (
@@ -73,6 +97,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
         </div>
       </div>
     </div>,
-    document.body,
+    // A TV draws its whole interface in the scaled stage (#app): the dialog goes there to be sized with it.
+    (desktop() ? document.body : document.getElementById("app") ?? document.body),
   );
 }

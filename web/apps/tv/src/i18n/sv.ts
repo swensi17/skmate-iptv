@@ -58,6 +58,8 @@ export const sv: Record<keyof typeof en, string> = {
   fromPhoneHint: "Öppna adressen eller skanna koden i en webbläsare på valfri enhet i samma wifi – telefon, dator eller en annan tv – fyll i din spellista där och skicka den hit. Mycket snabbare än att skriva en URL med fjärrkontrollen.",
   fromPhoneWifi: "Anslut till ditt wifi: telefonen måste vara i samma nätverk som tv:n",
   pinIs: "PIN-kod: {pin}",
+  phoneCodeIs: "Kod: {code}",
+  phoneRelayHint: "Rikta telefonens kamera mot QR-koden eller öppna adressen och ange koden. Allt internet på telefonen fungerar, samma wifi behövs inte.",
   syncTitle: "Lokal synkronisering",
   syncHostHint: "Slå på Synkroniseringsläge även på din andra enhet, tryck på Anslut och välj den här.",
   syncConnect: "Anslut",

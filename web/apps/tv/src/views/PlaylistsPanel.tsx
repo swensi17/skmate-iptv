@@ -113,10 +113,10 @@ export function PlaylistsPanel(p: Props) {
   const take = async (x: CompanionPayload) => {
     let err: string | null;
     if (x.type === "m3u" && x.playlistContent.trim()) err = await p.onAddFile(x.playlistFileName || x.name || "playlist.m3u", x.playlistContent);
-    else if (x.type === "m3u") err = p.onAdd(x.server);
+    else if (x.type === "m3u") err = p.onAdd(x.server, x.name.trim() || undefined);
     else {
       const link = x.type === "xtream" ? xtreamUrl(x.server, x.user, x.pass) : stalkerSource(x.portalUrl, x.mac);
-      err = link ? p.onAdd(link) : t(x.type === "xtream" ? "xtBad" : "stkMacBad");
+      err = link ? p.onAdd(link, x.name.trim() || undefined) : t(x.type === "xtream" ? "xtBad" : "stkMacBad");
     }
     setRemoteError(err);
     if (!err) setRemote(false);
@@ -173,7 +173,7 @@ export function PlaylistsPanel(p: Props) {
       {p.store.list.length > 0 ? (
         <RefreshRows id="pl-refresh" value={p.every} choices={PL_EVERY} busy={p.status.kind === "loading"} onPick={p.onEvery} onNow={p.onRefresh} />
       ) : null}
-      <SRow id="pl-add-open" icon="ADD" title={t("sa_settings_sources_add")} onOk={() => setAdding(desktop() ? "choose" : "type")} />
+      <SRow id="pl-add-open" icon="ADD" title={t("sa_settings_sources_add")} onOk={() => setAdding("choose")} />
       {choosing ? (
         <EditorLayer title={t("sa_settings_show_playlist")}>
           <ChoiceList value={p.store.activeId} options={p.store.list.map((x) => ({ value: x.id as string | null, label: x.name }))}
@@ -195,7 +195,7 @@ export function PlaylistsPanel(p: Props) {
         {(out) => (
           <AddSource closing={out} busy={p.status.kind === "loading"} chooser={adding === "choose"}
             onPhone={() => { setAdding(null); setRemoteError(null); setRemote(true); }} onChooser={() => setAdding("type")}
-            onClose={() => { if (adding === "type" && desktop()) { setAdding("choose"); return; } setAdding(null); setTimeout(() => back("pl-add-open"), 0); }}
+            onClose={() => { if (adding === "type") { setAdding("choose"); return; } setAdding(null); setTimeout(() => back("pl-add-open"), 0); }}
             onDone={() => setAdding(null)}
             onAdd={p.onAdd} onAddFile={p.onAddFile} />
         )}

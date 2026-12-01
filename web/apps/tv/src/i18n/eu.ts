@@ -58,6 +58,8 @@ export const eu: Record<keyof typeof en, string> = {
   fromPhoneHint: "Ireki helbidea edo eskaneatu kodea Wi-Fi sare berean dagoen edozein gailutako nabigatzailean, telefono bat, ordenagailu bat edo beste telebista bat, bete zure erreprodukzio-zerrenda han eta bidali hona. Askoz azkarragoa da URL bat urrutiko agintearekin idaztea baino.",
   fromPhoneWifi: "Konektatu zure Wi-Fira: telefonoak telebistaren sare berean egon behar du",
   pinIs: "PINa: {pin}",
+  phoneCodeIs: "Kodea: {code}",
+  phoneRelayHint: "Zuzendu telefonoaren kamera QR kodera edo ireki helbidea eta sartu kodea. Telefonoko edozein interneti balio du, ez da Wi-Fi bera behar.",
   syncTitle: "Tokiko sinkronizazioa",
   syncHostHint: "Zure beste gailuan, aktibatu Sinkronizazio modua ere, gero sakatu Konektatu eta aukeratu hau.",
   syncConnect: "Konektatu",

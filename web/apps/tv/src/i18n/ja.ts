@@ -58,6 +58,8 @@ export const ja: Record<keyof typeof en, string> = {
   fromPhoneHint: "同じ Wi-Fi の任意の機器（スマホ、パソコン、別のテレビ）のブラウザーでアドレスを開くかコードを読み取り、プレイリストを入力してここに送信します。リモコンで URL を入力するよりずっと速いです。",
   fromPhoneWifi: "Wi-Fi に接続してください：スマートフォンはテレビと同じネットワークにある必要があります",
   pinIs: "PIN: {pin}",
+  phoneCodeIs: "コード: {code}",
+  phoneRelayHint: "スマートフォンのカメラで QR を読み取るか、アドレスを開いてコードを入力してください。スマートフォンはどのインターネット接続でもよく、同じ Wi-Fi は不要です。",
   syncTitle: "ローカル同期",
   syncHostHint: "もう一方の端末でも同期モードをオンにし、「接続」をタップしてこの端末を選んでください。",
   syncConnect: "接続",

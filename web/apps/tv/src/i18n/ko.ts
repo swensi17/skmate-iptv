@@ -58,6 +58,8 @@ export const ko: Record<keyof typeof en, string> = {
   fromPhoneHint: "같은 Wi-Fi에 있는 아무 기기(휴대폰, 컴퓨터 또는 다른 TV)의 브라우저에서 주소를 열거나 코드를 스캔하고, 재생목록을 작성해 이곳으로 보내세요. 리모컨으로 URL을 입력하는 것보다 훨씬 빠릅니다.",
   fromPhoneWifi: "Wi-Fi에 연결하세요: 휴대전화가 TV와 같은 네트워크에 있어야 합니다",
   pinIs: "PIN: {pin}",
+  phoneCodeIs: "코드: {code}",
+  phoneRelayHint: "휴대폰 카메라로 QR을 비추거나 주소를 열고 코드를 입력하세요. 휴대폰의 어떤 인터넷이든 되며 같은 Wi-Fi가 필요 없습니다.",
   syncTitle: "로컬 동기화",
   syncHostHint: "다른 기기에서도 동기화 모드를 켜고 연결을 누른 뒤 이 기기를 선택하세요.",
   syncConnect: "연결",
