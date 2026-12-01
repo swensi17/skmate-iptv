@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.background
+import androidx.compose.runtime.withFrameMillis
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -675,6 +676,17 @@ fun EpgScreen(
                             }
                         }
                     }
+                    // TV-box look: a soft edge where the tiles go under the channel column, one still gradient over them.
+                    if (tv.own.owntv.features.shell.TvBoxNav) {
+                        val page = tv.own.owntv.ui.theme.LocalStagePalette.current.page
+                        Box(
+                            Modifier
+                                .padding(start = gx, top = 48.mpx)
+                                .width(GUIDE_FADE_W.mpx)
+                                .fillMaxHeight()
+                                .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(page, page.copy(alpha = 0f)))),
+                        )
+                    }
                     // The now-line, 3 px with its glow, over every row.
                     if (liveNow in state.windowStart..state.windowEnd) {
                         val timelinePxWidth = with(density) { timelineW.toPx() }
@@ -879,6 +891,15 @@ private fun GuideRow(
     var okDown by remember { mutableStateOf(false) }
     LaunchedEffect(focused, cursorTime, programmes) { if (focused) onShow(programmeAt(programmes, cursorTime)) }
     val rowSelected = focused && !cellMode
+    val tvBox = tv.own.owntv.features.shell.TvBoxNav
+    // The lit tile's running title: a clock that ticks only while this row has the cursor.
+    val marqueeClock = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
+    LaunchedEffect(focused, tvBox) {
+        marqueeClock.longValue = 0L
+        if (!focused || !tvBox) return@LaunchedEffect
+        val start = withFrameMillis { it }
+        while (true) withFrameMillis { marqueeClock.longValue = it - start }
+    }
     Row(Modifier.fillMaxWidth().height(GuideGridDefaults.RowHeight), verticalAlignment = Alignment.CenterVertically) {
         GuideChannelLabel(channel, name, dot, selected = selectedRow, numberWidth = numberWidth, modifier = Modifier.width(labelWidth))
         Box(
@@ -916,7 +937,8 @@ private fun GuideRow(
                     }
                 }
                 .focusable()
-                .then(if (rowSelected) Modifier.stageFocusLook(tv.own.owntv.ui.stage.StageFocus.FX, 14.mpx) else Modifier),
+                // TV-box look: no bar over the row, the lit programme tile says where the cursor is.
+                .then(if (rowSelected && !tvBox) Modifier.stageFocusLook(tv.own.owntv.ui.stage.StageFocus.FX, 14.mpx) else Modifier),
         ) {
             // While the row is read, a quiet bar where its programmes go, so the grid never opens on empty rows.
             if (programmes == null) {
@@ -932,12 +954,14 @@ private fun GuideRow(
                     windowStart = windowStart,
                     windowEnd = windowEnd,
                     now = now,
-                    focusTime = if (focused && cellMode) cursorTime else null,
+                    // TV-box look: in row stage the programme at the cursor (on now when the row is entered) is lit too.
+                    focusTime = if (focused && (cellMode || tvBox)) cursorTime else null,
                     catchupIds = catchupIds,
                     recordingStarts = recordingStarts,
                     reminderStarts = reminderStarts,
                     scrollPx = scrollPx,
                     onLightBar = rowSelected,
+                    marqueeMs = { marqueeClock.longValue },
                 )
             }
         }
@@ -985,6 +1009,9 @@ private fun GuideKeyHints(cellMode: Boolean) {
     }
     tv.own.owntv.ui.stage.StageKeyHints(hints)
 }
+
+/** How wide the soft edge at the channel column is. */
+private const val GUIDE_FADE_W = 36
 
 /** The bar a guide row shows while its programmes are read. */
 private const val GUIDE_SKELETON_PAD = 6

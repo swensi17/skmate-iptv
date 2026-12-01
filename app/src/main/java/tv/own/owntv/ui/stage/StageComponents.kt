@@ -494,7 +494,16 @@ fun StageTool(
  * with a 4 px accent underline glowing at 70%. Focused = FILLED.
  */
 @Composable
-fun StageTab(label: String, count: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier, centered: Boolean = false) {
+fun StageTab(
+    label: String,
+    count: String,
+    selected: Boolean,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    centered: Boolean = false,
+    // Search's kinds: 21 px words in the text colour and the count in the accent, as plainly as the rows.
+    large: Boolean = false,
+) {
     val a = stageAccent
     StageSurface(onClick = onClick, radius = 12.mpx, modifier = modifier) { focused ->
         Row(
@@ -515,7 +524,7 @@ fun StageTab(label: String, count: String, selected: Boolean, onClick: () -> Uni
                     } else Modifier,
                 )
                 .padding(horizontal = if (centered) 14.mpx else 12.mpx)
-                .padding(top = if (centered) 12.mpx else 6.mpx)
+                .padding(top = if (large) 13.mpx else if (centered) 12.mpx else 6.mpx)
                 .then(
                     if (selected && !centered) {
                         Modifier.drawBehind {
@@ -530,13 +539,15 @@ fun StageTab(label: String, count: String, selected: Boolean, onClick: () -> Uni
                         }
                     } else Modifier,
                 )
-                .padding(bottom = 12.mpx),
+                .padding(bottom = if (large) 13.mpx else 12.mpx),
             horizontalArrangement = if (centered) Arrangement.spacedBy(8.mpx, Alignment.CenterHorizontally) else Arrangement.spacedBy(10.mpx),
             verticalAlignment = Alignment.Bottom,
         ) {
             val on = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else null
-            Text(label, style = stageText(if (centered) 20 else 22, 700), color = on ?: if (selected) StageColors.Text else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
-            Text(count, style = stageText(if (centered) 19 else 16, 700), color = on ?: if (centered) StageColors.Text.copy(alpha = 0.9f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
+            val labelColor = on ?: if (selected || large) StageColors.Text else StageColors.Muted
+            val countColor = on ?: if (large) a.accent else if (centered) StageColors.Text.copy(alpha = 0.9f) else StageColors.Dim
+            Text(label, style = stageText(if (large) 21 else if (centered) 20 else 22, 700), color = labelColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
+            Text(count, style = stageText(if (large) 21 else if (centered) 19 else 16, 700), color = countColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())
         }
     }
 }

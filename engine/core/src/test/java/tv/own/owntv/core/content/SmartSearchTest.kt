@@ -111,4 +111,55 @@ class SmartSearchTest {
         assertEquals(2, SearchRank.damerauLevenshtein("kitten", "sittin"))
         assertEquals(2, SearchRank.damerauLevenshtein("abcdef", "xbcdyf", 1))
     }
+
+    private val alphabets = listOf(
+        "الجزيرة الإخبارية", "स्टार प्लस", "স্টার জলসা", "ഏഷ്യാനെറ്റ് ന്യൂസ്", "CCTV-4 中文国际", "NHK総合", "KBS 한국방송", "כאן 11",
+        "Матч! Футбол 1", "Новости 24", "Movie Box", "Noticias Telemundo",
+    )
+
+    private fun find(q: String): List<String> {
+        val v = QueryVariants.of(q)
+        return alphabets.filter { SearchRank.score(it, v) != null }
+    }
+
+    @Test
+    fun keepsLettersOfScriptsWithoutCase() {
+        assertEquals("中央电视台 新闻", SearchText.normalize("中央电视台 新闻"))
+        assertEquals("स्टार प्लस", SearchText.normalize("स्टार प्लस"))
+        assertEquals("nhk総合", SearchText.normalize("NHK総合!"))
+        assertEquals("kbs 한국방송", SearchText.normalize("KBS 한국방송"))
+    }
+
+    @Test
+    fun findsNamesInEveryAlphabet() {
+        assertEquals(listOf("الجزيرة الإخبارية"), find("الجزيرة"))
+        assertEquals(listOf("الجزيرة الإخبارية"), find("اخبارية"))
+        assertEquals(listOf("स्टार प्लस"), find("स्टार"))
+        assertEquals(listOf("স্টার জলসা"), find("জলসা"))
+        assertEquals(listOf("ഏഷ്യാനെറ്റ് ന്യൂസ്"), find("ന്യൂസ്"))
+        assertEquals(listOf("CCTV-4 中文国际"), find("中文"))
+        assertEquals(listOf("NHK総合"), find("総合"))
+        assertEquals(listOf("KBS 한국방송"), find("한국"))
+        assertEquals(listOf("כאן 11"), find("כאן"))
+    }
+
+    @Test
+    fun readsOtherDigitsAndFullWidthLetters() {
+        assertEquals("قناه 24", SearchText.normalize("قناة ٢٤"))
+        assertEquals("nhk", SearchText.normalize("ＮＨＫ"))
+    }
+
+    @Test
+    fun findsWordTypedWithAnotherEnding() {
+        assertEquals(listOf("Матч! Футбол 1"), find("футбола"))
+        assertEquals(listOf("Новости 24"), find("новостей"))
+        assertEquals(listOf("Movie Box"), find("movies"))
+        assertEquals(listOf("Noticias Telemundo"), find("noticia"))
+        assertEquals("кот", SearchRank.stem("кот"))
+    }
+
+    @Test
+    fun ftsQueryKeepsIndicVowelSigns() {
+        assertEquals("स्टार*", SearchReader.ftsQuery("स्टार"))
+    }
 }

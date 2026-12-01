@@ -49,11 +49,11 @@ import tv.own.owntv.ui.stage.drawBoxShadow
 import tv.own.owntv.ui.components.drawStageGlyph
 
 internal object GuideGridDefaults {
-    /** The channel column when the guide widths are not customised (48 → 344 of 1920). */
-    const val ChannelColShare = 296f / 1920f
-    /** `.gcell` rows: 56 high, 62 apart. */
-    val RowHeight = 56.mpx
-    val RowGap = 6.mpx
+    /** The channel column when the guide widths are not customised: number, logo and a readable name (420 of 1920). */
+    const val ChannelColShare = 420f / 1920f
+    /** `.gcell` rows: 60 high, 68 apart. */
+    val RowHeight = 60.mpx
+    val RowGap = 8.mpx
     /** 3.5 hours across the 1512 px timeline. */
     val PxPerMin = 7.2.mpx
     const val SlotMin = 30
@@ -79,6 +79,8 @@ internal fun ProgrammeStripCanvas(
     scrollPx: () -> Int,
     /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */
     onLightBar: Boolean = false,
+    /** Time for the lit tile's running title (TV-box look), read only while drawing; 0 = still. */
+    marqueeMs: () -> Long = { 0L },
 ) {
     val density = androidx.compose.ui.platform.LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 64)
@@ -103,6 +105,10 @@ internal fun ProgrammeStripCanvas(
     val emptyText = stringResource(R.string.content_epg_no_programme)
     // Clipped at the timeline's left edge only, so a focused cell's glow still spills up and down.
     val liveC = tv.own.owntv.ui.theme.liveAccent
+    if (tvBox) {
+        TileStripCanvas(programmes, windowStart, windowEnd, now, focusTime, recordingStarts, reminderStarts, scrollPx, marqueeMs, emptyText)
+        return
+    }
     Canvas(Modifier.fillMaxSize()) {
         val scrollPx = scrollPx()
         clipRect(left = 0f, top = -size.height, right = size.width + 40 * px, bottom = size.height * 2) {
@@ -402,6 +408,145 @@ internal fun CatchupPlayerChooser(
         )
     }
 }
+
+/**
+ * The TV-box guide row: each programme a separate rounded tile (radius 10, 8 apart), one bold 22 px title with no
+ * time (the ruler says it). Tiles are ink 11%, the one on now 15%, past ones 6% with their text at half; only the
+ * programme at [focusTime] is lit, white with dark text (dark with white text on a light page), and its title runs
+ * to its end when it does not fit.
+ */
+@Composable
+private fun TileStripCanvas(
+    programmes: List<EpgProgrammeEntity>,
+    windowStart: Long,
+    windowEnd: Long,
+    now: Long,
+    focusTime: Long?,
+    recordingStarts: Set<Long>,
+    reminderStarts: Set<Long>,
+    scrollPx: () -> Int,
+    marqueeMs: () -> Long,
+    emptyText: String,
+) {
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    val measurer = rememberTextMeasurer(cacheSize = 64)
+    val px = with(density) { 1.mpx.toPx() }
+    val pxPerMin = with(density) { GuideGridDefaults.PxPerMin.toPx() }
+    val titleStyle = stageText(TILE_TITLE, 700).copy(textDirection = TextDirection.Content)
+    val noneStyle = stageText(TILE_NONE, 600)
+    val palette = LocalStagePalette.current
+    val ink = StageColors.Ink
+    val text = StageColors.Text
+    val dim = StageColors.Dim
+    val accent = tv.own.owntv.ui.theme.stageAccent.accent
+    val litFill = if (palette.isLight) LitDark else Color.White
+    val litText = if (palette.isLight) Color.White else LitInk
+    val recRed = Color(0xFFFF5B5B)
+    Canvas(Modifier.fillMaxSize()) {
+        val scroll = scrollPx()
+        clipRect(left = 0f, top = 0f, right = size.width + 40 * px, bottom = size.height) {
+            val viewW = size.width
+            val h = size.height
+            val r = CornerRadius(TILE_RADIUS * px)
+            val half = TILE_GAP / 2f * px
+            fun xOf(t: Long) = ((t - windowStart) / 60_000f) * pxPerMin - scroll
+            var shownUntil = windowStart
+            var drawnAny = false
+            // The cursor on a stretch with nothing on (a feed that stops): that gap is the lit tile.
+            if (focusTime != null && programmes.none { focusTime in it.startMs until it.stopMs }) {
+                val gapStart = (programmes.lastOrNull { it.stopMs <= focusTime }?.stopMs ?: windowStart).coerceAtLeast(windowStart)
+                val gapEnd = (programmes.firstOrNull { it.startMs > focusTime }?.startMs ?: windowEnd).coerceAtMost(windowEnd)
+                val gx0 = (xOf(gapStart) + half).coerceAtLeast(0f)
+                val gx1 = (xOf(gapEnd) - half).coerceAtMost(viewW)
+                if (gx1 > gx0) {
+                    drawRoundRect(litFill, Offset(gx0, 0f), Size(gx1 - gx0, h), r)
+                    val label = measurer.measure(emptyText, noneStyle.copy(color = litText), maxLines = 1, softWrap = false)
+                    drawText(label, topLeft = Offset(gx0 + 16 * px, (h - label.size.height) / 2f))
+                    drawnAny = true
+                }
+            }
+            programmes.forEach { p ->
+                val s0 = p.startMs.coerceIn(windowStart, windowEnd).coerceAtLeast(shownUntil)
+                val e0 = p.stopMs.coerceIn(windowStart, windowEnd)
+                if (e0 <= s0) return@forEach
+                shownUntil = e0
+                val x = xOf(s0) + half
+                val w = xOf(e0) - xOf(s0) - 2 * half
+                if (w <= 0f || x + w <= 0f || x >= viewW) return@forEach
+                drawnAny = true
+                val lit = focusTime != null && focusTime in p.startMs until p.stopMs
+                val isNow = now in p.startMs until p.stopMs
+                val past = !lit && p.stopMs <= now
+                val fill = when {
+                    lit -> litFill
+                    isNow -> ink.copy(alpha = 0.15f)
+                    past -> ink.copy(alpha = 0.06f)
+                    else -> ink.copy(alpha = 0.11f)
+                }
+                drawRoundRect(fill, Offset(x, 0f), Size(w, h), r)
+                // Text starts at the visible part of a tile that began before the timeline's left edge.
+                val tx = maxOf(x, 0f)
+                val textW = x + w - tx - 40 * px
+                if (textW <= 44 * px) {
+                    if (w > 8 * px) {
+                        val dot = if (lit) litText.copy(alpha = 0.62f) else dim.copy(alpha = if (past) 0.35f else SHORT_DOT_ALPHA)
+                        drawCircle(dot, SHORT_DOT_RADIUS * px, Offset(x + w / 2f, h / 2f))
+                    }
+                    return@forEach
+                }
+                val fade = if (past) 0.5f else 1f
+                val titleColor = if (lit) litText else text.copy(alpha = fade)
+                var cx = tx + 16 * px
+                val right = x + w - 16 * px
+                val icon = TILE_ICON * px
+                fun glyph(g: OwnTVIcon, c: Color, filled: Boolean = false) {
+                    if (cx + icon > right) return
+                    drawStageGlyph(g, c, Offset(cx, (h - icon) / 2f), icon, filled)
+                    cx += icon + 10 * px
+                }
+                if (p.startMs in recordingStarts) glyph(OwnTVIcon.REC, if (lit) litText else recRed.copy(alpha = fade), filled = true)
+                if (p.startMs > now && p.startMs in reminderStarts) glyph(OwnTVIcon.BELL, if (lit) litText else accent.copy(alpha = fade))
+                val room = (right - cx).toInt()
+                if (room <= 4) return@forEach
+                val whole = measurer.measure(p.title, titleStyle.copy(color = titleColor), maxLines = 1, softWrap = false)
+                val ty = (h - whole.size.height) / 2f
+                if (lit && whole.size.width > room) {
+                    // The lit title runs to its end and comes round again, with a pause at the start.
+                    val travel = whole.size.width + MARQUEE_GAP * px
+                    val t = (marqueeMs() - MARQUEE_DELAY_MS).coerceAtLeast(0L)
+                    val shift = ((t * MARQUEE_SPEED * px / 1000f) % (travel + MARQUEE_PAUSE * px)).coerceAtMost(travel)
+                    clipRect(left = cx, top = 0f, right = right, bottom = h) {
+                        drawText(whole, topLeft = Offset(cx - shift, ty))
+                        drawText(whole, topLeft = Offset(cx - shift + travel, ty))
+                    }
+                } else {
+                    val title = measurer.measure(
+                        p.title, titleStyle.copy(color = titleColor), overflow = TextOverflow.Ellipsis, maxLines = 1, softWrap = false,
+                        constraints = Constraints(maxWidth = room),
+                    )
+                    drawText(title, topLeft = Offset(cx, ty))
+                }
+            }
+            if (!drawnAny) {
+                drawRoundRect(ink.copy(alpha = 0.06f), Offset(half, 0f), Size(viewW - 2 * half, h), r)
+                val label = measurer.measure(emptyText, noneStyle.copy(color = dim), maxLines = 1, softWrap = false)
+                drawText(label, topLeft = Offset(16 * px + half, (h - label.size.height) / 2f))
+            }
+        }
+    }
+}
+
+private val LitDark = Color(0xFF1D2026)
+private val LitInk = Color(0xFF121418)
+private const val TILE_TITLE = 22
+private const val TILE_NONE = 20
+private const val TILE_ICON = 18
+private const val TILE_RADIUS = 10
+private const val TILE_GAP = 8
+private const val MARQUEE_GAP = 60
+private const val MARQUEE_PAUSE = 0
+private const val MARQUEE_SPEED = 60f
+private const val MARQUEE_DELAY_MS = 900L
 
 /** The dark text the light focus bar carries, as everywhere else on the TV. */
 private val BarInk = Color(0xFF16181D)

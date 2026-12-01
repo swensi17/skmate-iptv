@@ -13,15 +13,19 @@ import java.text.Normalizer
  */
 object SearchText {
 
-    /** Lower case, ё as е, no accents, no apostrophes, one space between words. */
+    /**
+     * Lower case, ё as е, no accents or vowel points, no apostrophes, digits of every script as 0-9, one space
+     * between words; letters of every alphabet are kept (Arabic, Hindi, Chinese, Korean…). NFKD first, so full-width
+     * letters and digits read as plain ones, and NFC at the end, so a Korean syllable stays the one the guide and
+     * the index hold.
+     */
     fun normalize(s: String): String {
         val lower = s.lowercase().replace('ё', 'е').replace('Ё', 'е')
-        val decomposed = Normalizer.normalize(lower, Normalizer.Form.NFD)
+        val decomposed = Normalizer.normalize(lower, Normalizer.Form.NFKD)
         val sb = StringBuilder(decomposed.length)
         var pendingSpace = false
         for (ch in decomposed) {
-            val type = Character.getType(ch)
-            if (type == Character.NON_SPACING_MARK.toInt() || type == Character.COMBINING_SPACING_MARK.toInt()) {
+            if (isMark(ch)) {
                 // NFD splits й into и + breve and ў into у + breve; those are letters of their own, not accents.
                 if (ch == BREVE && sb.isNotEmpty()) {
                     when (sb.last()) {
@@ -32,16 +36,36 @@ object SearchText {
                 continue
             }
             if (ch in APOSTROPHES) continue
-            if (ch.isLetterOrDigit()) {
+            val type = Character.getType(ch)
+            // The vowel signs of Indic scripts are marks too, but part of the word: "स्टार" without them is not a word.
+            val partOfWord = ch.isLetterOrDigit() ||
+                ((type == Character.NON_SPACING_MARK.toInt() || type == Character.COMBINING_SPACING_MARK.toInt()) && sb.isNotEmpty() && !pendingSpace)
+            if (partOfWord) {
                 if (pendingSpace && sb.isNotEmpty()) sb.append(' ')
                 pendingSpace = false
-                sb.append(ch)
+                sb.append(ARABIC[ch] ?: asciiDigit(ch))
             } else {
                 pendingSpace = true
             }
         }
-        return sb.toString()
+        return Normalizer.normalize(sb, Normalizer.Form.NFC)
     }
+
+    /** Accents and vowel points a viewer does not type: Latin and Cyrillic accents, Arabic and Hebrew points, Japanese voicing. */
+    private fun isMark(ch: Char): Boolean {
+        val c = ch.code
+        return c in 0x0300..0x036f || c in 0x1ab0..0x1aff || c in 0x20d0..0x20ff ||
+            c in 0x064b..0x065f || c == 0x0670 || c == 0x0640 ||
+            c in 0x0591..0x05bd || c == 0x05bf || c == 0x05c1 || c == 0x05c2 || c == 0x05c4 || c == 0x05c5 || c == 0x05c7 ||
+            c == 0x3099 || c == 0x309a
+    }
+
+    /** Digits of other scripts (Arabic-Indic, Persian, Devanagari, Bengali, Malayalam, full width) as 0-9. */
+    private fun asciiDigit(ch: Char): Char =
+        if (ch !in '0'..'9' && Character.isDigit(ch)) ('0' + Character.digit(ch, 10)) else ch
+
+    /** Arabic letter forms a viewer types without telling apart: hamza-carrying alefs as alef, taa marbuta as haa, alef maqsura as yaa. */
+    private val ARABIC = mapOf('أ' to 'ا', 'إ' to 'ا', 'آ' to 'ا', 'ٱ' to 'ا', 'ة' to 'ه', 'ى' to 'ي', 'ؤ' to 'و', 'ئ' to 'ي')
 
     /** The words of a normalized string. */
     fun words(normalized: String): List<String> = if (normalized.isEmpty()) emptyList() else normalized.split(' ')
@@ -236,11 +260,36 @@ object SearchRank {
         if (qs.isEmpty()) return false
         return qs.all { q ->
             val max = allowedEdits(q.length)
+            val base = stem(q)
             nameWords.any { w ->
-                w.startsWith(q) || (max > 0 && (damerauLevenshtein(q, w, max) <= max || prefixDistance(q, w, max) <= max))
+                w.startsWith(q) || (base != q && w.startsWith(base)) ||
+                    (max > 0 && (damerauLevenshtein(q, w, max) <= max || prefixDistance(q, w, max) <= max))
             }
         }
     }
+
+    /**
+     * Word endings dropped before a query word is compared (longest first): Russian, Ukrainian and Belarusian case
+     * and number endings, and the plural and gender endings of the Latin-script languages, so "футбола", "новостей",
+     * "movies" and "noticias" find "Футбол", "Новости", "Movie" and "Noticia". Only from a word of five letters, and
+     * the stem left is at least four, so short words are compared whole.
+     */
+    private val ENDINGS = listOf(
+        "иями", "ями", "ами", "ого", "его", "ому", "ему", "ыми", "ими", "ией", "иях",
+        "ов", "ев", "ей", "ой", "ий", "ый", "ая", "яя", "ое", "ее", "ые", "ие", "ам", "ям", "ах", "ях", "ом", "ем", "ую", "юю", "ію", "ів",
+        "а", "я", "ы", "и", "у", "ю", "е", "о", "і", "ї", "ь",
+        "ies", "es", "s", "en", "er", "e", "a", "o",
+    )
+
+    /** [w] without its ending, or [w] itself when nothing is to be dropped. */
+    fun stem(w: String): String {
+        if (w.length < STEM_MIN_WORD) return w
+        for (e in ENDINGS) if (w.length - e.length >= STEM_MIN_BASE && w.endsWith(e)) return w.dropLast(e.length)
+        return w
+    }
+
+    private const val STEM_MIN_WORD = 5
+    private const val STEM_MIN_BASE = 4
 
     /** Edits between [q] and the first `q.length` letters of [w]: "discovry" against "discovery channel". */
     private fun prefixDistance(q: String, w: String, max: Int): Int {

@@ -77,7 +77,11 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.metadata.HeadlineTitle
+import tv.own.owntv.features.live.ArchiveCornerTag
 import tv.own.owntv.features.live.LivePlate
+import tv.own.owntv.features.live.archiveTagText
+import tv.own.owntv.ui.components.focusMarquee
+import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.features.live.LiveStagePane
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.core.live.ProviderTags
@@ -193,7 +197,7 @@ fun SearchScreen(
     val rowFocus = remember { HashMap<String, FocusRequester>() }
     fun requesterFor(key: String) = rowFocus.getOrPut(key) { FocusRequester() }
 
-    val searching = query.trim().length >= 2
+    val searching = SearchViewModel.isSearchable(query)
     val showingResults = searching || intent != null
     val shown = if (searching) results.only(kinds) else curated
     // One filter button on lists that kind alone, uncapped; otherwise the kinds are grouped under headings.
@@ -336,6 +340,10 @@ fun SearchScreen(
             query = query,
             onQueryChange = vm::setQuery,
             placeholder = stringResource(R.string.search_field_hint),
+            height = 60.mpx,
+            horizontalPadding = 22.mpx,
+            iconSize = 24.mpx,
+            textSize = 21,
             modifier = Modifier
                 .padding(start = fieldX, top = fieldTop)
                 .width(listW)
@@ -354,18 +362,18 @@ fun SearchScreen(
                 modifier = Modifier.padding(start = fieldX, top = LauncherFieldTop + 72.mpx).width(listW),
             )
         } else if (shown.isEmpty && busy) {
-            SearchingNote(Modifier.padding(start = fieldX, top = 270.mpx).width(listW))
+            SearchingNote(Modifier.padding(start = fieldX, top = ResultsTop).width(listW).height(ResultsHeight))
         } else if (shown.isEmpty) {
             NothingFound(
                 title = if (searching) stringResource(R.string.search_nothing_found, query.trim())
                 else stringResource(R.string.search_nothing_in_list, intent?.displayLabel().orEmpty()),
-                modifier = Modifier.padding(start = fieldX, top = if (searching) 300.mpx else 230.mpx).width(listW),
+                modifier = Modifier.padding(start = fieldX, top = if (searching) ResultsTop else 192.mpx).width(listW).height(ResultsHeight),
             )
         }
 
         if (searching) {
             // Filter buttons: OK switches one on or off, several can be on, none on shows everything.
-            Row(Modifier.padding(start = fieldX, top = 192.mpx).width(listW), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
+            Row(Modifier.padding(start = fieldX, top = 196.mpx).width(listW), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
                 // Each button as wide as its words: equal quarters cut "Прямой эфир 10" to "Прямой эфир …".
                 val tabs = SearchKind.entries.map { k -> Triple(k, k.label(), localizedInteger(results.count(k))) }
                 tabs.forEach { (k, label, count) ->
@@ -375,6 +383,7 @@ fun SearchScreen(
                         selected = k in kinds,
                         onClick = { vm.toggleKind(k) },
                         centered = true,
+                        large = true,
                         modifier = Modifier
                             .weight((label.length + count.length + TAB_PADDING_CHARS).toFloat())
                             .focusRequester(filterFocus.getValue(k))
@@ -389,7 +398,7 @@ fun SearchScreen(
             LazyColumn(
                 state = listState,
                 modifier = Modifier
-                    .padding(start = listX, top = if (searching) 252.mpx else 192.mpx, bottom = 80.mpx)
+                    .padding(start = listX, top = if (searching) ResultsTop else 192.mpx, bottom = 80.mpx)
                     .width(listW)
                     .fillMaxHeight()
                     .onFocusChanged { listHasFocus = it.hasFocus }
@@ -439,6 +448,7 @@ fun SearchScreen(
                             ).joinToString(sep)
                             SearchRow(
                                 title = name.name, line = AnnotatedString(line), tags = name.tags, mark = marks[ch.sourceId],
+                                archive = if (ch.catchup) archiveTagText(ch.catchupDays) else null,
                                 onClick = { goTo(e) },
                                 leading = { LivePlate(ch.displayLogoUrl, 76.mpx, 54.mpx) },
                                 modifier = rowModifier.onPreviewKeyEvent { k ->
@@ -612,11 +622,11 @@ private fun vodRowLine(year: Int?, rating: Double?, category: String?): Annotate
     }
 }
 
-/** `.sgh`: "LIVE TV · 9", 12.5/800 with wide tracking, dim, 20 in from the rows. */
+/** `.sgh`: "LIVE TV · 9", 15/800 with wide tracking, in the text colour, 20 in from the rows. */
 @Composable
 private fun GroupHeading(text: String, modifier: Modifier = Modifier) {
     Text(
-        text, style = stageText(12.5f, 800, 0.13.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        text, style = stageText(15, 800, 0.13.em), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = modifier.padding(start = 20.mpx),
     )
 }
@@ -631,19 +641,31 @@ private fun SearchRow(
     onClick: () -> Unit,
     leading: @Composable () -> Unit,
     modifier: Modifier = Modifier,
+    /** The blue archive tag in the row's top right corner, as on the channels screen ("7 дней"). */
+    archive: String? = null,
 ) {
-    // Hold OK does nothing here: the item's options live where OK takes you.
-    StageRow(onClick = onClick, onLongClick = {}, height = 84.mpx, horizontalPadding = 18.mpx, gap = 18.mpx, modifier = modifier.fillMaxWidth()) { focused ->
-        leading()
-        Column(Modifier.weight(1f)) {
-            Text(title, style = stageText(21, 700), color = if (focused) StageColors.FxText else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Spacer(Modifier.height(4.mpx))
-            Text(line, style = stageText(16, 400), color = if (focused) StageColors.FxLine else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    Box(modifier.fillMaxWidth()) {
+        // Hold OK does nothing here: the item's options live where OK takes you.
+        StageRow(onClick = onClick, onLongClick = {}, height = 84.mpx, horizontalPadding = 18.mpx, gap = 18.mpx, modifier = Modifier.fillMaxWidth()) { focused ->
+            leading()
+            Column(Modifier.weight(1f)) {
+                // The focused row's lines run to their end when they do not fit.
+                Text(
+                    title, style = stageText(21, 700), color = if (focused) StageColors.FxText else StageColors.Text, maxLines = 1,
+                    overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
+                )
+                Spacer(Modifier.height(4.mpx))
+                Text(
+                    line, style = stageText(16, 400), color = if (focused) StageColors.FxLine else StageColors.Muted, maxLines = 1,
+                    overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
+                )
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
+                tags.forEach { StageTag(it) }
+                mark?.let { StagePlaylistMark(it) }
+            }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-            tags.forEach { StageTag(it) }
-            mark?.let { StagePlaylistMark(it) }
-        }
+        archive?.let { ArchiveCornerTag(it, Modifier.align(Alignment.TopEnd)) }
     }
 }
 
@@ -856,8 +878,9 @@ private const val BACK_REARM_MS = 700L
 /** The lookup is running: a line that says so and a thin bar sweeping under it. */
 @Composable
 private fun SearchingNote(modifier: Modifier = Modifier) {
-    Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(R.string.search_in_progress), style = stageText(22, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    // In the middle of the space the results would fill, under the kinds and above the bottom.
+    Column(modifier.padding(bottom = 60.mpx), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center) {
+        Text(stringResource(R.string.search_in_progress), style = stageText(24, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val smooth = tv.own.owntv.ui.theme.MotionPrefs.smooth
         val sweep = if (smooth) {
             val transition = androidx.compose.animation.core.rememberInfiniteTransition(label = "searching")
@@ -890,14 +913,26 @@ private fun SearchingNote(modifier: Modifier = Modifier) {
 /** No results: "Nothing found for “qwzx”" and what search looks in. */
 @Composable
 private fun NothingFound(title: String, modifier: Modifier = Modifier) {
-    Column(modifier) {
-        Text(title, style = stageText(30, 800), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+    // In the middle of the space the results would fill, under the kinds and above the bottom.
+    Column(
+        modifier.padding(start = 40.mpx, end = 40.mpx, bottom = 60.mpx),
+        horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
+    ) {
+        Text(
+            title, style = stageText(30, 800), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        )
         Text(
             stringResource(R.string.search_nothing_found_body), style = stageText(19, 400).copy(lineHeight = (19 * 1.55f).mpxSp),
             color = StageColors.Muted, modifier = Modifier.padding(top = 10.mpx),
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
     }
 }
+
+/** Where the results (and the notes standing in for them) begin under the kinds, and how tall they are. */
+private val ResultsTop = 268.mpx
+private val ResultsHeight = 624.mpx
 
 /** Room a search filter button needs beyond its words, in characters, for its padding and gap. */
 private const val TAB_PADDING_CHARS = 4

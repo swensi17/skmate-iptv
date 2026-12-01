@@ -85,7 +85,8 @@
     <ID>CyclomaticComplexMethod:FrameRateController.kt$FrameRateController$internal fun chooseMode( modes: List&lt;ModeSpec&gt;, current: ModeSpec, baseWidth: Int, baseHeight: Int, seamlessRates: List&lt;Float&gt;, seamlessOnly: Boolean, fps: Float, video: Pair&lt;Int, Int&gt;?, ): Chosen?</ID>
     <ID>CyclomaticComplexMethod:GenreColor.kt$ChannelGenre.Companion$private fun keywords(g: ChannelGenre): List&lt;String&gt;</ID>
     <ID>CyclomaticComplexMethod:GuideCore.kt$@Composable @OptIn(ExperimentalLayoutApi::class) internal fun ProgrammeDetailDialog( channelName: String, programme: EpgProgrammeEntity, loadDescription: suspend (Long) -&gt; String?, canCatchup: Boolean, isFavorite: Boolean, onToggleFavorite: () -&gt; Unit, onWatch: () -&gt; Unit, onPlayCatchup: () -&gt; Unit, onDismiss: () -&gt; Unit, // Where "Watch from start" sends the archive. ASK shows a chooser popup on top of this dialog; // INTERNAL/EXTERNAL go straight there. Defaulted so non-catch-up callers can ignore it. catchupPlayer: SettingsRepository.CatchupPlayer = SettingsRepository.CatchupPlayer.INTERNAL, onPlayCatchupExternal: () -&gt; Unit = {}, // Denser variant for the Live TV catch-up picker, which opens this on top of an already-small // popup chain — full-size chrome dwarfed the picker it came from. Guide keeps the roomy layout. compact: Boolean = false, // --- Recording. All defaulted, so the Live TV catch-up picker — which opens // this dialog on top of the player and has no business scheduling anything — is unchanged. /** Whether Record can be offered at all: still to come, or on a catch-up channel and already aired. */ canRecord: Boolean = false, /** The recording already covering this programme, which decides what the button says. */ recording: RecordingEntity? = null, /** The title of a recording this one would contend with, shown as a warning before committing. */ clashWith: String? = null, onRecord: () -&gt; Unit = {}, onStopRecording: () -&gt; Unit = {}, onCancelRecording: () -&gt; Unit = {}, /** Non-null when a standing "record every showing" rule already covers this title. */ seriesRuleActive: Boolean = false, onRecordSeries: () -&gt; Unit = {}, onStopSeries: () -&gt; Unit = {}, )</ID>
-    <ID>CyclomaticComplexMethod:GuideCore.kt$@Composable internal fun ProgrammeStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, catchupIds: Set&lt;Long&gt;, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, /** How far the timeline is scrolled, shared by every row and the ruler. Read only while drawing. */ scrollPx: () -&gt; Int, /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */ onLightBar: Boolean = false, )</ID>
+    <ID>CyclomaticComplexMethod:GuideCore.kt$@Composable internal fun ProgrammeStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, catchupIds: Set&lt;Long&gt;, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, /** How far the timeline is scrolled, shared by every row and the ruler. Read only while drawing. */ scrollPx: () -&gt; Int, /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */ onLightBar: Boolean = false, /** Time for the lit tile's running title (TV-box look), read only while drawing; 0 = still. */ marqueeMs: () -&gt; Long = { 0L }, )</ID>
+    <ID>CyclomaticComplexMethod:GuideCore.kt$@Composable private fun TileStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, scrollPx: () -&gt; Int, marqueeMs: () -&gt; Long, emptyText: String, )</ID>
     <ID>CyclomaticComplexMethod:GuideStage.kt$@Composable internal fun GuideProgrammeMenu(title: String, subtitle: String, actions: GuideProgrammeActions, leadMinutes: Int, onDismiss: () -&gt; Unit)</ID>
     <ID>CyclomaticComplexMethod:GuideStage.kt$@Composable internal fun guideProgrammeActions( vm: EpgViewModel, ch: ChannelEntity, p: EpgProgrammeEntity, now: Long, onWatch: () -&gt; Unit, onPlayFromStart: () -&gt; Unit, onPickEpg: () -&gt; Unit, onEpgOffset: () -&gt; Unit, /** Only where the review popup is on screen to show the result (the guide, not Live TV's list). */ autoMatch: Boolean = true, ): GuideProgrammeActions</ID>
     <ID>CyclomaticComplexMethod:HomeScreen.kt$@Composable private fun KeepWatchingRow( title: String, items: List&lt;HeroItem&gt;, big: Boolean, start: Dp, metadata: Map&lt;String, HomeHeroMetadata&gt;, previewIndex: Int, engine: HeroPreviewEngine, engineState: HeroPreviewEngine.State, firstFocusRequester: FocusRequester, onCardFocusChanged: (index: Int, hasFocus: Boolean) -&gt; Unit, onPlay: (HeroItem) -&gt; Unit, track: (FocusRequester) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -170,10 +171,10 @@
     <ID>CyclomaticComplexMethod:StageComponents.kt$@Composable fun StageButton( text: String?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: OwnTVIcon? = null, iconFilled: Boolean = false, trailing: String? = null, round: Boolean = false, height: Dp = 64.mpx, textSize: Int = 22, tinted: Boolean = false, /** A glyph after the label: the ▾ of "● Record ▾". */ trailingIcon: OwnTVIcon? = null, )</ID>
     <ID>CyclomaticComplexMethod:StageComponents.kt$@Composable fun StageSheetItem( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: OwnTVIcon? = null, count: String? = null, selected: Boolean = false, onLongClick: (() -&gt; Unit)? = null, /** 2 lets a long name wrap instead of being cut; the row then grows past 56. */ maxLines: Int = 1, tags: (@Composable RowScope.(focused: Boolean) -&gt; Unit)? = null, trailing: (@Composable RowScope.(focused: Boolean) -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:StageComponents.kt$@Composable fun StageSurface( onClick: () -&gt; Unit, radius: Dp, modifier: Modifier = Modifier, focusStyle: StageFocus = StageFocus.FILLED, idle: Modifier = Modifier, enabled: Boolean = true, onLongClick: (() -&gt; Unit)? = null, contentAlignment: Alignment = Alignment.CenterStart, /** Drawn as focused without holding focus: a pill whose menu is open over it. */ highlighted: Boolean = false, /** The focus colours; the player's chrome passes its on-video accent. */ accent: StageAccent = stageAccent, /** TV-box focus as a pill (round ends); off for list rows that keep softly rounded corners. */ pill: Boolean = true, content: @Composable BoxScope.(focused: Boolean) -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:StageComponents.kt$@Composable fun StageTab(label: String, count: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, centered: Boolean = false)</ID>
+    <ID>CyclomaticComplexMethod:StageComponents.kt$@Composable fun StageTab( label: String, count: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, centered: Boolean = false, // Search's kinds: 21 px words in the text colour and the count in the accent, as plainly as the rows. large: Boolean = false, )</ID>
     <ID>CyclomaticComplexMethod:StageComponents.kt$@Composable fun StageTool( text: String?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: OwnTVIcon? = null, value: String? = null, trailingIcon: OwnTVIcon? = null, boxed: Boolean = false, /** The value in accent (the guide's category, "**Sky Cinema** ▾"). */ valueAccent: Boolean = false, /** `.danger`: a destructive action in red ("Clear watch history"). */ danger: Boolean = false, )</ID>
     <ID>CyclomaticComplexMethod:StageComponents.kt$private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette)</ID>
-    <ID>CyclomaticComplexMethod:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>CyclomaticComplexMethod:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
     <ID>CyclomaticComplexMethod:StageDraw.kt$@Composable fun Modifier.stageGlass(radius: Dp, overContent: Boolean = false): Modifier</ID>
     <ID>CyclomaticComplexMethod:StageRail.kt$@Composable fun StageRail( state: RailState, size: NavSize, length: NavLength, selected: MainSection, visibleSections: Set&lt;MainSection&gt;, onSelect: (MainSection) -&gt; Unit, count: (MainSection) -&gt; Int?, detail: @Composable (MainSection) -&gt; String?, profileName: String, profileLine: String, onSwitchProfile: () -&gt; Unit, onPickAvatar: () -&gt; Unit, /** The profile's drawn avatar (-1 = none) and its own picture (blank = none). */ avatarId: Int = -1, avatarPath: String = "", selectedItemFocusRequester: FocusRequester, contentFocusRequester: FocusRequester, /** A screen's own way in, when it has one (Home returns to the exact control left from). */ enterContent: (() -&gt; Boolean)? = null, onFocused: () -&gt; Unit, nowPlaying: NowPlayingRail?, onNowPlaying: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>CyclomaticComplexMethod:StageRail.kt$@Composable private fun RailItem( icon: OwnTVIcon, label: String, trailing: String?, detail: String?, open: Boolean, active: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, accentIcon: Boolean = false, )</ID>
@@ -332,7 +333,8 @@
     <ID>FunctionNaming:GlassEffectPage.kt$@Composable private fun PercentRow( icon: OwnTVIcon, titleRes: Int, lineRes: Int, value: Int, max: Int, step: Int, enabled: Boolean, onSet: (Int) -&gt; Unit, hints: List&lt;Pair&lt;String, String&gt;&gt;, preview: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:GuideCore.kt$@Composable @OptIn(ExperimentalLayoutApi::class) internal fun ProgrammeDetailDialog( channelName: String, programme: EpgProgrammeEntity, loadDescription: suspend (Long) -&gt; String?, canCatchup: Boolean, isFavorite: Boolean, onToggleFavorite: () -&gt; Unit, onWatch: () -&gt; Unit, onPlayCatchup: () -&gt; Unit, onDismiss: () -&gt; Unit, // Where "Watch from start" sends the archive. ASK shows a chooser popup on top of this dialog; // INTERNAL/EXTERNAL go straight there. Defaulted so non-catch-up callers can ignore it. catchupPlayer: SettingsRepository.CatchupPlayer = SettingsRepository.CatchupPlayer.INTERNAL, onPlayCatchupExternal: () -&gt; Unit = {}, // Denser variant for the Live TV catch-up picker, which opens this on top of an already-small // popup chain — full-size chrome dwarfed the picker it came from. Guide keeps the roomy layout. compact: Boolean = false, // --- Recording. All defaulted, so the Live TV catch-up picker — which opens // this dialog on top of the player and has no business scheduling anything — is unchanged. /** Whether Record can be offered at all: still to come, or on a catch-up channel and already aired. */ canRecord: Boolean = false, /** The recording already covering this programme, which decides what the button says. */ recording: RecordingEntity? = null, /** The title of a recording this one would contend with, shown as a warning before committing. */ clashWith: String? = null, onRecord: () -&gt; Unit = {}, onStopRecording: () -&gt; Unit = {}, onCancelRecording: () -&gt; Unit = {}, /** Non-null when a standing "record every showing" rule already covers this title. */ seriesRuleActive: Boolean = false, onRecordSeries: () -&gt; Unit = {}, onStopSeries: () -&gt; Unit = {}, )</ID>
     <ID>FunctionNaming:GuideCore.kt$@Composable internal fun CatchupPlayerChooser( onInternal: () -&gt; Unit, onExternal: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:GuideCore.kt$@Composable internal fun ProgrammeStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, catchupIds: Set&lt;Long&gt;, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, /** How far the timeline is scrolled, shared by every row and the ruler. Read only while drawing. */ scrollPx: () -&gt; Int, /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */ onLightBar: Boolean = false, )</ID>
+    <ID>FunctionNaming:GuideCore.kt$@Composable internal fun ProgrammeStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, catchupIds: Set&lt;Long&gt;, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, /** How far the timeline is scrolled, shared by every row and the ruler. Read only while drawing. */ scrollPx: () -&gt; Int, /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */ onLightBar: Boolean = false, /** Time for the lit tile's running title (TV-box look), read only while drawing; 0 = still. */ marqueeMs: () -&gt; Long = { 0L }, )</ID>
+    <ID>FunctionNaming:GuideCore.kt$@Composable private fun TileStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, scrollPx: () -&gt; Int, marqueeMs: () -&gt; Long, emptyText: String, )</ID>
     <ID>FunctionNaming:GuideLoading.kt$@Composable fun GuideStatusText( noGuide: String, style: TextStyle, color: Color, modifier: Modifier = Modifier, loading: Boolean = rememberGuideLoading(), )</ID>
     <ID>FunctionNaming:GuideStage.kt$@Composable internal fun GuideCatchupChooser(onInternal: () -&gt; Unit, onExternal: () -&gt; Unit, onDismiss: () -&gt; Unit)</ID>
     <ID>FunctionNaming:GuideStage.kt$@Composable internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?, selected: Boolean, numberWidth: Dp, modifier: Modifier = Modifier)</ID>
@@ -565,7 +567,7 @@
     <ID>FunctionNaming:SearchScreen.kt$@Composable private fun RecentSearches( firstFocus: FocusRequester, recent: List&lt;String&gt;, logos: Map&lt;String, String?&gt;, onRecent: (String) -&gt; Unit, onClearRecent: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SearchScreen.kt$@Composable private fun SearchCaption(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SearchScreen.kt$@Composable private fun SearchHeader(count: Int, label: String?, modifier: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:SearchScreen.kt$@Composable private fun SearchRow( title: String, line: AnnotatedString, tags: List&lt;String&gt;, mark: PlaylistMark?, onClick: () -&gt; Unit, leading: @Composable () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SearchScreen.kt$@Composable private fun SearchRow( title: String, line: AnnotatedString, tags: List&lt;String&gt;, mark: PlaylistMark?, onClick: () -&gt; Unit, leading: @Composable () -&gt; Unit, modifier: Modifier = Modifier, /** The blue archive tag in the row's top right corner, as on the channels screen ("7 дней"). */ archive: String? = null, )</ID>
     <ID>FunctionNaming:SearchScreen.kt$@Composable private fun SearchingNote(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SearchScreen.kt$@Composable private fun SmallPoster(url: String?, placeholder: OwnTVIcon)</ID>
     <ID>FunctionNaming:SeriesScreen.kt$@Composable fun SeriesScreen( onFullscreen: () -&gt; Unit, onChildFocused: () -&gt; Unit, restoreFocus: Boolean = false, onRestored: () -&gt; Unit = {}, modifier: Modifier = Modifier, /** * Pins the grid to one folder and takes the category rail away — how More → Favourites and * More → History show shows without a second copy of this grid existing. */ lockedKey: LiveKey? = null, /** Hands the shell this screen's way in from the rail (Separate: the open category; Cinematic: the title). */ onEntryHook: (((() -&gt; Boolean)?) -&gt; Unit)? = null, )</ID>
@@ -725,7 +727,7 @@
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageStill( title: String, line: String?, onClick: () -&gt; Unit, width: Dp, height: Dp, titleSize: Int, lineSize: Int, modifier: Modifier = Modifier, progress: Float? = null, artwork: @Composable BoxScope.() -&gt; Unit, )</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageSurface( onClick: () -&gt; Unit, radius: Dp, modifier: Modifier = Modifier, focusStyle: StageFocus = StageFocus.FILLED, idle: Modifier = Modifier, enabled: Boolean = true, onLongClick: (() -&gt; Unit)? = null, contentAlignment: Alignment = Alignment.CenterStart, /** Drawn as focused without holding focus: a pill whose menu is open over it. */ highlighted: Boolean = false, /** The focus colours; the player's chrome passes its on-video accent. */ accent: StageAccent = stageAccent, /** TV-box focus as a pill (round ends); off for list rows that keep softly rounded corners. */ pill: Boolean = true, content: @Composable BoxScope.(focused: Boolean) -&gt; Unit, )</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageSwitch(on: Boolean)</ID>
-    <ID>FunctionNaming:StageComponents.kt$@Composable fun StageTab(label: String, count: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, centered: Boolean = false)</ID>
+    <ID>FunctionNaming:StageComponents.kt$@Composable fun StageTab( label: String, count: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, centered: Boolean = false, // Search's kinds: 21 px words in the text colour and the count in the accent, as plainly as the rows. large: Boolean = false, )</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageTag(text: String, onAccent: Color? = null, tint: Color? = null)</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageTile( modifier: Modifier = Modifier, onClick: (() -&gt; Unit)? = null, focusedLook: Boolean = false, padding: Dp = 24.mpx, content: @Composable ColumnScope.(focused: Boolean) -&gt; Unit, )</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageTool( text: String?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: OwnTVIcon? = null, value: String? = null, trailingIcon: OwnTVIcon? = null, boxed: Boolean = false, /** The value in accent (the guide's category, "**Sky Cinema** ▾"). */ valueAccent: Boolean = false, /** `.danger`: a destructive action in red ("Clear watch history"). */ danger: Boolean = false, )</ID>
@@ -733,7 +735,7 @@
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageLiveBadge(text: String)</ID>
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageLiveTag(text: String, size: Int = 15)</ID>
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageProgress(fraction: Float, modifier: Modifier = Modifier, flat: Boolean = false)</ID>
-    <ID>FunctionNaming:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>FunctionNaming:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageSpecChip(text: String)</ID>
     <ID>FunctionNaming:StageControls.kt$@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class) @Composable fun StageKeyHints(hints: List&lt;Pair&lt;String, String&gt;&gt;, modifier: Modifier = Modifier, textSize: Int = 17)</ID>
     <ID>FunctionNaming:StagePopup.kt$@Composable fun StageConfirm( title: String, body: String?, confirm: String, onConfirm: () -&gt; Unit, onCancel: () -&gt; Unit, cancel: String = androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.common_cancel), focusCancel: Boolean = false, eyebrow: String? = LocalPopupEyebrow.current, width: Dp = 760.mpx, /** What Back does, when it is not the same as [cancel] (the resume prompt: Back closes, Start over restarts). */ onBack: () -&gt; Unit = onCancel, )</ID>
@@ -870,7 +872,8 @@
     <ID>LongMethod:GlassEffectPage.kt$@Composable internal fun GlassBackgroundPage( background: BackgroundConfig, glassOn: Boolean, alphaPercent: Int, onSetStyle: (BackgroundStyle) -&gt; Unit, onOpenPicture: () -&gt; Unit, onSetLook: (PictureLook) -&gt; Unit, onSetDim: (Int) -&gt; Unit, onSetBlur: (Int) -&gt; Unit, onSetAccentLight: (Boolean) -&gt; Unit, onToggleGlass: () -&gt; Unit, onSetAlpha: (Int) -&gt; Unit, onReset: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:GlassEffectPage.kt$@Composable private fun GlassBackgroundPreview()</ID>
     <ID>LongMethod:GuideCore.kt$@Composable @OptIn(ExperimentalLayoutApi::class) internal fun ProgrammeDetailDialog( channelName: String, programme: EpgProgrammeEntity, loadDescription: suspend (Long) -&gt; String?, canCatchup: Boolean, isFavorite: Boolean, onToggleFavorite: () -&gt; Unit, onWatch: () -&gt; Unit, onPlayCatchup: () -&gt; Unit, onDismiss: () -&gt; Unit, // Where "Watch from start" sends the archive. ASK shows a chooser popup on top of this dialog; // INTERNAL/EXTERNAL go straight there. Defaulted so non-catch-up callers can ignore it. catchupPlayer: SettingsRepository.CatchupPlayer = SettingsRepository.CatchupPlayer.INTERNAL, onPlayCatchupExternal: () -&gt; Unit = {}, // Denser variant for the Live TV catch-up picker, which opens this on top of an already-small // popup chain — full-size chrome dwarfed the picker it came from. Guide keeps the roomy layout. compact: Boolean = false, // --- Recording. All defaulted, so the Live TV catch-up picker — which opens // this dialog on top of the player and has no business scheduling anything — is unchanged. /** Whether Record can be offered at all: still to come, or on a catch-up channel and already aired. */ canRecord: Boolean = false, /** The recording already covering this programme, which decides what the button says. */ recording: RecordingEntity? = null, /** The title of a recording this one would contend with, shown as a warning before committing. */ clashWith: String? = null, onRecord: () -&gt; Unit = {}, onStopRecording: () -&gt; Unit = {}, onCancelRecording: () -&gt; Unit = {}, /** Non-null when a standing "record every showing" rule already covers this title. */ seriesRuleActive: Boolean = false, onRecordSeries: () -&gt; Unit = {}, onStopSeries: () -&gt; Unit = {}, )</ID>
-    <ID>LongMethod:GuideCore.kt$@Composable internal fun ProgrammeStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, catchupIds: Set&lt;Long&gt;, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, /** How far the timeline is scrolled, shared by every row and the ruler. Read only while drawing. */ scrollPx: () -&gt; Int, /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */ onLightBar: Boolean = false, )</ID>
+    <ID>LongMethod:GuideCore.kt$@Composable internal fun ProgrammeStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, catchupIds: Set&lt;Long&gt;, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, /** How far the timeline is scrolled, shared by every row and the ruler. Read only while drawing. */ scrollPx: () -&gt; Int, /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */ onLightBar: Boolean = false, /** Time for the lit tile's running title (TV-box look), read only while drawing; 0 = still. */ marqueeMs: () -&gt; Long = { 0L }, )</ID>
+    <ID>LongMethod:GuideCore.kt$@Composable private fun TileStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, scrollPx: () -&gt; Int, marqueeMs: () -&gt; Long, emptyText: String, )</ID>
     <ID>LongMethod:GuideStage.kt$@Composable internal fun GuideProgrammeMenu(title: String, subtitle: String, actions: GuideProgrammeActions, leadMinutes: Int, onDismiss: () -&gt; Unit)</ID>
     <ID>LongMethod:GuideStage.kt$@Composable internal fun GuideReviewPopup( suggestions: List&lt;EpgViewModel.EpgMatchSuggestion&gt;, matchedCount: Int?, includeLogos: Boolean, onIncludeLogos: (Boolean) -&gt; Unit, onAccept: (EpgViewModel.EpgMatchSuggestion) -&gt; Unit, onSkip: (EpgViewModel.EpgMatchSuggestion) -&gt; Unit, onAcceptAll: () -&gt; Unit, onSkipAll: () -&gt; Unit, onDone: () -&gt; Unit, /** CH+/− paging, as every long list in the app: skip by the user's counts, long press to the ends. */ chNavEnabled: Boolean, chNavUpSkip: Int, chNavDownSkip: Int, )</ID>
     <ID>LongMethod:HomeScreen.kt$@Composable private fun TrendingHero( item: TrendingHomeItem, items: List&lt;TrendingHomeItem&gt;, activeIndex: Int, extras: TrendingExtras, seasonCount: Int?, favourite: Boolean, folded: Boolean, start: Dp, primaryFocusRequester: FocusRequester, trailerFocusRequester: FocusRequester, detailsFocusRequester: FocusRequester, versionsFocusRequester: FocusRequester, onNavigate: (Int) -&gt; Unit, onActivate: (TrendingHomeItem) -&gt; Unit, onTrailer: (TrendingHomeItem) -&gt; Unit, onDetails: (TrendingHomeItem) -&gt; Unit, onAllVersions: (TrendingHomeItem) -&gt; Unit, onToggleFavourite: (TrendingHomeItem) -&gt; Unit, onFocusChanged: (Boolean) -&gt; Unit, track: (FocusRequester) -&gt; Unit, )</ID>
@@ -953,7 +956,7 @@
     <ID>LongMethod:StackBlur.kt$fun stackBlur(bitmap: Bitmap, radius: Int = 18): Bitmap</ID>
     <ID>LongMethod:StageComponents.kt$@Composable fun StageEpisode( title: String, line: String?, number: String, watched: Boolean, progress: Float?, onClick: () -&gt; Unit, width: Dp, height: Dp, modifier: Modifier = Modifier, onLongClick: (() -&gt; Unit)? = null, artwork: @Composable BoxScope.(ColorFilter?) -&gt; Unit, )</ID>
     <ID>LongMethod:StageComponents.kt$private fun Modifier.stageFocusDecor(style: StageFocus, radius: Dp, a: StageAccent, palette: StagePalette)</ID>
-    <ID>LongMethod:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>LongMethod:StageControls.kt$@Composable fun StageSearchField( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
     <ID>LongMethod:StageRail.kt$@Composable fun StageRail( state: RailState, size: NavSize, length: NavLength, selected: MainSection, visibleSections: Set&lt;MainSection&gt;, onSelect: (MainSection) -&gt; Unit, count: (MainSection) -&gt; Int?, detail: @Composable (MainSection) -&gt; String?, profileName: String, profileLine: String, onSwitchProfile: () -&gt; Unit, onPickAvatar: () -&gt; Unit, /** The profile's drawn avatar (-1 = none) and its own picture (blank = none). */ avatarId: Int = -1, avatarPath: String = "", selectedItemFocusRequester: FocusRequester, contentFocusRequester: FocusRequester, /** A screen's own way in, when it has one (Home returns to the exact control left from). */ enterContent: (() -&gt; Boolean)? = null, onFocused: () -&gt; Unit, nowPlaying: NowPlayingRail?, onNowPlaying: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:StageStatus.kt$@Composable fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColors)</ID>
     <ID>LongMethod:StorageBrowser.kt$@Composable private fun StorageBrowserContent( title: String, mode: BrowseMode, onPick: (File) -&gt; Unit, onDismiss: () -&gt; Unit, fileExtensions: Set&lt;String&gt;?, /** Ask for a folder name; the lambda creates it in the folder shown now. */ onNewFolder: (onCreate: (String) -&gt; Unit) -&gt; Unit, )</ID>
@@ -1020,7 +1023,8 @@
     <ID>LongParameterList:GlassEffectPage.kt$( icon: OwnTVIcon, titleRes: Int, lineRes: Int, value: Int, max: Int, step: Int, enabled: Boolean, onSet: (Int) -&gt; Unit, hints: List&lt;Pair&lt;String, String&gt;&gt;, preview: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:GridFocus.kt$( itemId: Long, index: Int, contextId: Long?, contextFocus: FocusRequester, selectedId: Long?, selectedFocus: FocusRequester, firstItemFocus: FocusRequester, )</ID>
     <ID>LongParameterList:GuideCore.kt$( channelName: String, programme: EpgProgrammeEntity, loadDescription: suspend (Long) -&gt; String?, canCatchup: Boolean, isFavorite: Boolean, onToggleFavorite: () -&gt; Unit, onWatch: () -&gt; Unit, onPlayCatchup: () -&gt; Unit, onDismiss: () -&gt; Unit, // Where "Watch from start" sends the archive. ASK shows a chooser popup on top of this dialog; // INTERNAL/EXTERNAL go straight there. Defaulted so non-catch-up callers can ignore it. catchupPlayer: SettingsRepository.CatchupPlayer = SettingsRepository.CatchupPlayer.INTERNAL, onPlayCatchupExternal: () -&gt; Unit = {}, // Denser variant for the Live TV catch-up picker, which opens this on top of an already-small // popup chain — full-size chrome dwarfed the picker it came from. Guide keeps the roomy layout. compact: Boolean = false, // --- Recording. All defaulted, so the Live TV catch-up picker — which opens // this dialog on top of the player and has no business scheduling anything — is unchanged. /** Whether Record can be offered at all: still to come, or on a catch-up channel and already aired. */ canRecord: Boolean = false, /** The recording already covering this programme, which decides what the button says. */ recording: RecordingEntity? = null, /** The title of a recording this one would contend with, shown as a warning before committing. */ clashWith: String? = null, onRecord: () -&gt; Unit = {}, onStopRecording: () -&gt; Unit = {}, onCancelRecording: () -&gt; Unit = {}, /** Non-null when a standing "record every showing" rule already covers this title. */ seriesRuleActive: Boolean = false, onRecordSeries: () -&gt; Unit = {}, onStopSeries: () -&gt; Unit = {}, )</ID>
-    <ID>LongParameterList:GuideCore.kt$( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, catchupIds: Set&lt;Long&gt;, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, /** How far the timeline is scrolled, shared by every row and the ruler. Read only while drawing. */ scrollPx: () -&gt; Int, /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */ onLightBar: Boolean = false, )</ID>
+    <ID>LongParameterList:GuideCore.kt$( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, catchupIds: Set&lt;Long&gt;, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, /** How far the timeline is scrolled, shared by every row and the ruler. Read only while drawing. */ scrollPx: () -&gt; Int, /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */ onLightBar: Boolean = false, /** Time for the lit tile's running title (TV-box look), read only while drawing; 0 = still. */ marqueeMs: () -&gt; Long = { 0L }, )</ID>
+    <ID>LongParameterList:GuideCore.kt$( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, scrollPx: () -&gt; Int, marqueeMs: () -&gt; Long, emptyText: String, )</ID>
     <ID>LongParameterList:GuideStage.kt$( channel: ChannelEntity, isFavorite: Boolean, epgOffsetValue: String, onWatch: () -&gt; Unit, onFavorite: () -&gt; Unit, onAutoMatch: () -&gt; Unit, onPickEpg: () -&gt; Unit, onEpgOffset: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongParameterList:GuideStage.kt$( channel: ChannelEntity?, channelLine: String?, nowTitle: String?, previewEngine: tv.own.owntv.player.LivePreviewEngine, showVideo: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:GuideStage.kt$( current: SettingsRepository.GuideSort, onPick: (SettingsRepository.GuideSort) -&gt; Unit, showEmpty: Boolean, onShowEmpty: (Boolean) -&gt; Unit, showPreview: Boolean, onShowPreview: (Boolean) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
@@ -1098,7 +1102,7 @@
     <ID>LongParameterList:RemoteSetupScreen.kt$( state: CompanionServerState, payloads: Flow&lt;CompanionPayload&gt;, onStartListener: (port: Int) -&gt; Unit, onStopListener: () -&gt; Unit, onPayloadReceived: (CompanionPayload) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, /** A window in the middle of the screen instead of the side sheet. */ windowed: Boolean = false, )</ID>
     <ID>LongParameterList:SearchScreen.kt$( /** OK on a result goes to it: the channel in Live TV, the movie in Movies, the series on its page. */ onGoToChannel: (ChannelEntity) -&gt; Unit, onGoToMovie: (MovieEntity) -&gt; Unit, onOpenSeries: (SeriesEntity) -&gt; Unit, onChildFocused: () -&gt; Unit, /** The channel panel is Live TV's own: its preview engine, guide data and Preview setting. */ liveVm: LiveViewModel, /** False while the fullscreen or mini player owns the picture. */ previewEnabled: Boolean, vm: SearchViewModel = koinViewModel(), returnToHomeOnBack: Boolean = false, onReturnToHome: () -&gt; Unit = {}, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:SearchScreen.kt$( firstFocus: FocusRequester, recent: List&lt;String&gt;, logos: Map&lt;String, String?&gt;, onRecent: (String) -&gt; Unit, onClearRecent: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongParameterList:SearchScreen.kt$( title: String, line: AnnotatedString, tags: List&lt;String&gt;, mark: PlaylistMark?, onClick: () -&gt; Unit, leading: @Composable () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:SearchScreen.kt$( title: String, line: AnnotatedString, tags: List&lt;String&gt;, mark: PlaylistMark?, onClick: () -&gt; Unit, leading: @Composable () -&gt; Unit, modifier: Modifier = Modifier, /** The blue archive tag in the row's top right corner, as on the channels screen ("7 дней"). */ archive: String? = null, )</ID>
     <ID>LongParameterList:SeriesScreen.kt$( onFullscreen: () -&gt; Unit, onChildFocused: () -&gt; Unit, restoreFocus: Boolean = false, onRestored: () -&gt; Unit = {}, modifier: Modifier = Modifier, /** * Pins the grid to one folder and takes the category rail away — how More → Favourites and * More → History show shows without a second copy of this grid existing. */ lockedKey: LiveKey? = null, /** Hands the shell this screen's way in from the rail (Separate: the open category; Cinematic: the title). */ onEntryHook: (((() -&gt; Boolean)?) -&gt; Unit)? = null, )</ID>
     <ID>LongParameterList:SeriesScreen.kt$( series: SeriesEntity, vm: SeriesViewModel, onFullscreen: () -&gt; Unit, onChildFocused: () -&gt; Unit, restoreFocus: Boolean, onRestored: () -&gt; Unit, modifier: Modifier, )</ID>
     <ID>LongParameterList:SeriesScreen.kt$( vm: SeriesViewModel, onChildFocused: () -&gt; Unit, restoreShowId: Long? = null, restoreShowIndex: Int = -1, onOpenAt: (Int) -&gt; Unit = {}, onRestoredSelected: () -&gt; Unit = {}, /** Non-null while this grid is a More screen's stage — see [SeriesScreen]. */ lockedKey: LiveKey? = null, onEntryHook: (((() -&gt; Boolean)?) -&gt; Unit)? = null, modifier: Modifier, )</ID>
@@ -1147,6 +1151,7 @@
     <ID>LongParameterList:SportsScreen.kt$( onPlayChannel: (ChannelEntity, List&lt;ChannelEntity&gt;) -&gt; Unit, onAddPlaylist: () -&gt; Unit, onChildFocused: () -&gt; Unit, onEntryHook: (((() -&gt; Boolean)?) -&gt; Unit)?, contentStart: Dp, modifier: Modifier = Modifier, /** False while the player is full screen over the section: its Back is the player's. */ active: Boolean = true, vm: SportsViewModel = koinViewModel(), liveVm: LiveViewModel = koinViewModel(), )</ID>
     <ID>LongParameterList:SportsSettingsScreen.kt$(icon: OwnTVIcon, title: String, desc: String?, value: SettingValue?, onStep: ((Int) -&gt; Unit)? = null, onClick: () -&gt; Unit)</ID>
     <ID>LongParameterList:SportsViewModel.kt$SportsViewModel$( private val settings: SettingsRepository, private val repository: SportsRepository, private val watchReader: WatchReader, private val onChannels: SportOnChannels, private val alerts: SportsAlertsSetup, private val reminders: ReminderManager, private val playback: SportsPlayback, sourceDao: SourceDao, )</ID>
+    <ID>LongParameterList:StageComponents.kt$( label: String, count: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, centered: Boolean = false, // Search's kinds: 21 px words in the text colour and the count in the accent, as plainly as the rows. large: Boolean = false, )</ID>
     <ID>LongParameterList:StageComponents.kt$( onClick: () -&gt; Unit, height: Dp, modifier: Modifier = Modifier, horizontalPadding: Dp = 20.mpx, gap: Dp = 18.mpx, onLongClick: (() -&gt; Unit)? = null, /** The episode list's `.dl` rows are 24. */ radius: Dp = StageRadii.Row, content: @Composable RowScope.(focused: Boolean) -&gt; Unit, )</ID>
     <ID>LongParameterList:StageComponents.kt$( onClick: () -&gt; Unit, radius: Dp, modifier: Modifier = Modifier, focusStyle: StageFocus = StageFocus.FILLED, idle: Modifier = Modifier, enabled: Boolean = true, onLongClick: (() -&gt; Unit)? = null, contentAlignment: Alignment = Alignment.CenterStart, /** Drawn as focused without holding focus: a pill whose menu is open over it. */ highlighted: Boolean = false, /** The focus colours; the player's chrome passes its on-video accent. */ accent: StageAccent = stageAccent, /** TV-box focus as a pill (round ends); off for list rows that keep softly rounded corners. */ pill: Boolean = true, content: @Composable BoxScope.(focused: Boolean) -&gt; Unit, )</ID>
     <ID>LongParameterList:StageComponents.kt$( text: String, icon: OwnTVIcon, onClick: () -&gt; Unit, modifier: Modifier = Modifier, value: String? = null, selected: Boolean = false, warn: Boolean = false, )</ID>
@@ -1158,8 +1163,7 @@
     <ID>LongParameterList:StageComponents.kt$( title: String, line: String?, number: String, watched: Boolean, progress: Float?, onClick: () -&gt; Unit, width: Dp, height: Dp, modifier: Modifier = Modifier, onLongClick: (() -&gt; Unit)? = null, artwork: @Composable BoxScope.(ColorFilter?) -&gt; Unit, )</ID>
     <ID>LongParameterList:StageComponents.kt$( title: String, line: String?, onClick: () -&gt; Unit, width: Dp, height: Dp, titleSize: Int, lineSize: Int, modifier: Modifier = Modifier, progress: Float? = null, artwork: @Composable BoxScope.() -&gt; Unit, )</ID>
     <ID>LongParameterList:StageComponents.kt$( title: String, onClick: () -&gt; Unit, width: Dp, height: Dp, modifier: Modifier = Modifier, rating: String? = null, onLongClick: (() -&gt; Unit)? = null, /** The Separate grid's smaller posters: 15.5 px title, the 66×28 chip. */ compact: Boolean = false, /** More › Favourites: a muted line under the title ("Movie"); the title is then 18/700 white. */ line: String? = null, /** How far the title has been watched: the 6 px accent bar along the artwork's bottom, as on `.ep`. */ progress: Float? = null, /** A finished title: the `.ep` ✓ badge in the top corner instead of a bar. */ watched: Boolean = false, artwork: @Composable BoxScope.() -&gt; Unit, )</ID>
-    <ID>LongParameterList:StageComponents.kt$(label: String, count: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, centered: Boolean = false)</ID>
-    <ID>LongParameterList:StageControls.kt$( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, )</ID>
+    <ID>LongParameterList:StageControls.kt$( query: String, onQueryChange: (String) -&gt; Unit, placeholder: String, modifier: Modifier = Modifier, height: Dp = 48.mpx, radius: Dp = 15.mpx, horizontalPadding: Dp = 18.mpx, /** Open the keyboard as soon as the field appears (Settings search reached from a full page). */ autoEdit: Boolean = false, /** Set = OK calls this instead of editing here (a full page's search hands over to Settings search). */ onActivate: (() -&gt; Unit)? = null, /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */ onEditingChange: (Boolean) -&gt; Unit = {}, /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */ iconSize: Dp = 20.mpx, textSize: Int = 18, )</ID>
     <ID>LongParameterList:StageDraw.kt$( color: Color, blur: Float, radius: Float, dy: Float = 0f, spread: Float = 0f, bounds: Rect = size.toRect(), )</ID>
     <ID>LongParameterList:StageDraw.kt$(color: Color, alpha: Float, center: Offset, rx: Float, ry: Float, end: Float)</ID>
     <ID>LongParameterList:StagePopup.kt$( label: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, primary: Boolean = true, icon: OwnTVIcon? = null, enabled: Boolean = true, onLongClick: (() -&gt; Unit)? = null, // Denser (tighter padding + smaller icon) for space-constrained popups like the storage picker. compact: Boolean = false, )</ID>
@@ -1611,11 +1615,16 @@
     <ID>MagicNumber:GlassEffectPage.kt$9</ID>
     <ID>MagicNumber:GlassEffectPage.kt$9f</ID>
     <ID>MagicNumber:GuideCore.kt$0.5f</ID>
+    <ID>MagicNumber:GuideCore.kt$0xFF121418</ID>
     <ID>MagicNumber:GuideCore.kt$0xFF16181D</ID>
+    <ID>MagicNumber:GuideCore.kt$0xFF1D2026</ID>
     <ID>MagicNumber:GuideCore.kt$0xFFFF5B5B</ID>
     <ID>MagicNumber:GuideCore.kt$1.25f</ID>
+    <ID>MagicNumber:GuideCore.kt$10</ID>
+    <ID>MagicNumber:GuideCore.kt$1000f</ID>
     <ID>MagicNumber:GuideCore.kt$14</ID>
     <ID>MagicNumber:GuideCore.kt$15</ID>
+    <ID>MagicNumber:GuideCore.kt$16</ID>
     <ID>MagicNumber:GuideCore.kt$17</ID>
     <ID>MagicNumber:GuideCore.kt$18</ID>
     <ID>MagicNumber:GuideCore.kt$2.5f</ID>
@@ -1624,11 +1633,13 @@
     <ID>MagicNumber:GuideCore.kt$3.75f</ID>
     <ID>MagicNumber:GuideCore.kt$34</ID>
     <ID>MagicNumber:GuideCore.kt$4</ID>
+    <ID>MagicNumber:GuideCore.kt$40</ID>
     <ID>MagicNumber:GuideCore.kt$400</ID>
     <ID>MagicNumber:GuideCore.kt$44</ID>
     <ID>MagicNumber:GuideCore.kt$4f</ID>
     <ID>MagicNumber:GuideCore.kt$500</ID>
     <ID>MagicNumber:GuideCore.kt$6</ID>
+    <ID>MagicNumber:GuideCore.kt$600</ID>
     <ID>MagicNumber:GuideCore.kt$60_000f</ID>
     <ID>MagicNumber:GuideCore.kt$700</ID>
     <ID>MagicNumber:GuideCore.kt$8</ID>
@@ -1645,6 +1656,7 @@
     <ID>MagicNumber:GuideStage.kt$18</ID>
     <ID>MagicNumber:GuideStage.kt$19</ID>
     <ID>MagicNumber:GuideStage.kt$20</ID>
+    <ID>MagicNumber:GuideStage.kt$21</ID>
     <ID>MagicNumber:GuideStage.kt$22</ID>
     <ID>MagicNumber:GuideStage.kt$38</ID>
     <ID>MagicNumber:GuideStage.kt$400</ID>
@@ -2270,7 +2282,6 @@
     <ID>MagicNumber:SearchScreen.kt$0xFFCDD7D3</ID>
     <ID>MagicNumber:SearchScreen.kt$100</ID>
     <ID>MagicNumber:SearchScreen.kt$1100</ID>
-    <ID>MagicNumber:SearchScreen.kt$12.5f</ID>
     <ID>MagicNumber:SearchScreen.kt$13</ID>
     <ID>MagicNumber:SearchScreen.kt$15</ID>
     <ID>MagicNumber:SearchScreen.kt$16</ID>
@@ -2278,7 +2289,7 @@
     <ID>MagicNumber:SearchScreen.kt$19</ID>
     <ID>MagicNumber:SearchScreen.kt$1920f</ID>
     <ID>MagicNumber:SearchScreen.kt$21</ID>
-    <ID>MagicNumber:SearchScreen.kt$22</ID>
+    <ID>MagicNumber:SearchScreen.kt$24</ID>
     <ID>MagicNumber:SearchScreen.kt$3</ID>
     <ID>MagicNumber:SearchScreen.kt$30</ID>
     <ID>MagicNumber:SearchScreen.kt$40</ID>
@@ -2647,6 +2658,7 @@
     <ID>MagicNumber:StageComponents.kt$2.5f</ID>
     <ID>MagicNumber:StageComponents.kt$20</ID>
     <ID>MagicNumber:StageComponents.kt$200</ID>
+    <ID>MagicNumber:StageComponents.kt$21</ID>
     <ID>MagicNumber:StageComponents.kt$22</ID>
     <ID>MagicNumber:StageComponents.kt$23</ID>
     <ID>MagicNumber:StageComponents.kt$3</ID>
@@ -2670,7 +2682,6 @@
     <ID>MagicNumber:StageControls.kt$13</ID>
     <ID>MagicNumber:StageControls.kt$14</ID>
     <ID>MagicNumber:StageControls.kt$15</ID>
-    <ID>MagicNumber:StageControls.kt$18</ID>
     <ID>MagicNumber:StageControls.kt$250</ID>
     <ID>MagicNumber:StageControls.kt$32</ID>
     <ID>MagicNumber:StageControls.kt$400</ID>
@@ -3443,6 +3454,8 @@
     <ID>MaxLineLength:DownloadsViewModel.kt$private</ID>
     <ID>MaxLineLength:DwellCountdown.kt$if (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) onHeld(e.type == KeyEventType.KeyDown)</ID>
     <ID>MaxLineLength:EpgScreen.kt$.</ID>
+    <ID>MaxLineLength:EpgScreen.kt$// TV-box look: a soft edge where the tiles go under the channel column, one still gradient over them.</ID>
+    <ID>MaxLineLength:EpgScreen.kt$// TV-box look: in row stage the programme at the cursor (on now when the row is entered) is lit too.</ID>
     <ID>MaxLineLength:EpgScreen.kt$CompositionLocalProvider</ID>
     <ID>MaxLineLength:EpgScreen.kt$GuideChannelLabel(channel, name, dot, selected = selectedRow, numberWidth = numberWidth, modifier = Modifier.width(labelWidth))</ID>
     <ID>MaxLineLength:EpgScreen.kt$Row</ID>
@@ -3572,11 +3585,15 @@
     <ID>MaxLineLength:GradientTextures.kt$GradientTextures.get(GradientTextures.Kind.HORIZONTAL, listOf(Color.Transparent, Color.Black), listOf(0f, start))</ID>
     <ID>MaxLineLength:GradientTextures.kt$val down = GradientTextures.get(GradientTextures.Kind.VERTICAL, listOf(Color.Black, Color.Transparent), listOf(1f - bottom, 1f))</ID>
     <ID>MaxLineLength:GuideCore.kt$/** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */</ID>
+    <ID>MaxLineLength:GuideCore.kt$TileStripCanvas(programmes, windowStart, windowEnd, now, focusTime, recordingStarts, reminderStarts, scrollPx, marqueeMs, emptyText)</ID>
     <ID>MaxLineLength:GuideCore.kt$body = stringResource(R.string.content_epg_time_range, formatTime(programme.startMs), formatTime(programme.stopMs))</ID>
     <ID>MaxLineLength:GuideCore.kt$buttons = { tv.own.owntv.ui.stage.StagePopupButton(stringResource(R.string.common_cancel), onClick = onDismiss, primary = false) }</ID>
     <ID>MaxLineLength:GuideCore.kt$drawRoundRect(a.focus, Offset(x0 - px, -px), Size(w + 2 * px, h + 2 * px), CornerRadius(r.x + px), style = Stroke(2 * px))</ID>
     <ID>MaxLineLength:GuideCore.kt$drawRoundRect(colour, Offset(x0 - out, -out), Size(w + 2 * out, h + 2 * out), CornerRadius(r.x + out), style = Stroke(2.5f * px))</ID>
+    <ID>MaxLineLength:GuideCore.kt$if (p.startMs &gt; now &amp;&amp; p.startMs in reminderStarts) glyph(OwnTVIcon.BELL, if (lit) litText else accent.copy(alpha = fade))</ID>
     <ID>MaxLineLength:GuideCore.kt$if (p.startMs in recordingStarts) glyph(OwnTVIcon.REC, if (focused) a.onAccent else recRed.copy(alpha = fade), filled = true)</ID>
+    <ID>MaxLineLength:GuideCore.kt$if (p.startMs in recordingStarts) glyph(OwnTVIcon.REC, if (lit) litText else recRed.copy(alpha = fade), filled = true)</ID>
+    <ID>MaxLineLength:GuideCore.kt$p.title</ID>
     <ID>MaxLineLength:GuideCore.kt$programmes.map { String.format(java.util.Locale.ROOT, rangeTemplate, formatTime(it.startMs), formatTime(it.stopMs)) }</ID>
     <ID>MaxLineLength:GuideCore.kt$stringResource(if (isFavorite) R.string.content_epg_unfavourite else R.string.content_epg_favourite)</ID>
     <ID>MaxLineLength:GuideCore.kt$style = if (compact) tv.own.owntv.ui.theme.stageText(15, 500) else tv.own.owntv.ui.theme.stageText(18, 400)</ID>
@@ -3584,13 +3601,16 @@
     <ID>MaxLineLength:GuideCore.kt$tv.own.owntv.ui.stage.StagePopupButton(stringResource(R.string.content_epg_watch_channel), onClick = onWatch, primary = false, compact = compact)</ID>
     <ID>MaxLineLength:GuideCore.kt$tv.own.owntv.ui.stage.StagePopupButton(stringResource(R.string.content_epg_watch_start), onClick = startCatchup, modifier = Modifier.focusRequester(fr), icon = OwnTVIcon.PLAY, compact = compact)</ID>
     <ID>MaxLineLength:GuideCore.kt$tv.own.owntv.ui.stage.StagePopupButton(stringResource(R.string.settings_close), onClick = onDismiss, primary = false, compact = compact)</ID>
+    <ID>MaxLineLength:GuideCore.kt$val dot = if (lit) litText.copy(alpha = 0.62f) else dim.copy(alpha = if (past) 0.35f else SHORT_DOT_ALPHA)</ID>
     <ID>MaxLineLength:GuideCore.kt$val gapEnd = (programmes.firstOrNull { it.startMs &gt; focusTime }?.startMs ?: windowEnd).coerceAtMost(windowEnd)</ID>
     <ID>MaxLineLength:GuideCore.kt$val gapStart = (programmes.lastOrNull { it.stopMs &lt;= focusTime }?.stopMs ?: windowStart).coerceAtLeast(windowStart)</ID>
+    <ID>MaxLineLength:GuideCore.kt$val label = measurer.measure(emptyText, noneStyle.copy(color = litText), maxLines = 1, softWrap = false)</ID>
     <ID>MaxLineLength:GuideCore.kt$val label = measurer.measure(emptyText, timeStyle.copy(color = if (tvBox) textColor else a.onAccent), maxLines = 1, softWrap = false)</ID>
     <ID>MaxLineLength:GuideCore.kt$val smallColor = if (focused) (if (tvBox) dimColor else Color.Black.copy(alpha = 0.6f)) else dimColor.copy(alpha = fade)</ID>
     <ID>MaxLineLength:GuideCore.kt$val time = measurer.measure(labels[i], timeStyle.copy(color = smallColor), overflow = TextOverflow.Ellipsis, maxLines = 1, softWrap = false, constraints = Constraints(maxWidth = timeW))</ID>
     <ID>MaxLineLength:GuideCore.kt$val timeStyle = tv.own.owntv.ui.theme.stageText(14, 400).copy(fontFeatureSettings = "tnum", textDirection = TextDirection.Content)</ID>
     <ID>MaxLineLength:GuideCore.kt$val title = measurer.measure(p.title, titleStyle.copy(color = titleColor), overflow = TextOverflow.Ellipsis, maxLines = 1, softWrap = false, constraints = Constraints(maxWidth = textW))</ID>
+    <ID>MaxLineLength:GuideCore.kt$val whole = measurer.measure(p.title, titleStyle.copy(color = titleColor), maxLines = 1, softWrap = false)</ID>
     <ID>MaxLineLength:GuideStage.kt$/** "Starts in 58 min · 20:05 – 21:40 · 95 min · Sky Cinema Family" — or "Live now · …", or just the times once it has been on. */</ID>
     <ID>MaxLineLength:GuideStage.kt$// Bulk actions only make sense for a multi-channel run; a single auto-match shows just accept / skip.</ID>
     <ID>MaxLineLength:GuideStage.kt$Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))</ID>
@@ -3637,10 +3657,10 @@
     <ID>MaxLineLength:GuideStage.kt$reminder.title</ID>
     <ID>MaxLineLength:GuideStage.kt$stringResource(R.string.common_done)</ID>
     <ID>MaxLineLength:GuideStage.kt$style = stageText(15, 800)</ID>
-    <ID>MaxLineLength:GuideStage.kt$style = stageText(17, 700).copy(fontFeatureSettings = Tabular)</ID>
     <ID>MaxLineLength:GuideStage.kt$style = stageText(18, 700, 0.02.em)</ID>
     <ID>MaxLineLength:GuideStage.kt$style = stageText(19, 400).copy(lineHeight = (19 * 1.5f).mpxSp)</ID>
     <ID>MaxLineLength:GuideStage.kt$style = stageText(38, 800)</ID>
+    <ID>MaxLineLength:GuideStage.kt$style = stageText(if (tvBox) 20 else 17, 700).copy(fontFeatureSettings = Tabular)</ID>
     <ID>MaxLineLength:GuideStage.kt$text = guideSortLabel(sort)</ID>
     <ID>MaxLineLength:GuideStage.kt$text = stringResource(R.string.content_epg_time_offset)</ID>
     <ID>MaxLineLength:GuideStage.kt$text = stringResource(if (actions.isFavorite) R.string.content_epg_remove_favourite else R.string.content_epg_add_favourite)</ID>
@@ -3650,7 +3670,6 @@
     <ID>MaxLineLength:GuideStage.kt$title</ID>
     <ID>MaxLineLength:GuideStage.kt$title = listOfNotNull(channel.number?.toString(), tv.own.owntv.core.live.ProviderTags.parse(channel.name).name).joinToString(" · ")</ID>
     <ID>MaxLineLength:GuideStage.kt$val</ID>
-    <ID>MaxLineLength:GuideStage.kt$val a = if (tv.own.owntv.features.shell.TvBoxNav) stageAccent.copy(accent = tv.own.owntv.ui.theme.liveAccent) else stageAccent</ID>
     <ID>MaxLineLength:GuideStage.kt$val length = ((p.stopMs - p.startMs) / 60_000L).toInt().takeIf { it &gt; 0 }?.let { stringResource(R.string.player_duration_minutes, it) }</ID>
     <ID>MaxLineLength:GuideWidthSettingsScreen.kt$Box</ID>
     <ID>MaxLineLength:GuideWidthSettingsScreen.kt$GuideWidthDialog(savedEnabled = enabled, savedShares = current, onSave = vm::setGuideWidths, onDismiss = { showDialog = false })</ID>
@@ -4631,6 +4650,7 @@
     <ID>MaxLineLength:SearchScreen.kt$Box</ID>
     <ID>MaxLineLength:SearchScreen.kt$Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.mpx.toPx(), videoR.toPx()) })</ID>
     <ID>MaxLineLength:SearchScreen.kt$Box(Modifier.fillMaxSize().gradientWash(true, 0f to Color.Transparent, 0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f)))</ID>
+    <ID>MaxLineLength:SearchScreen.kt$Column</ID>
     <ID>MaxLineLength:SearchScreen.kt$GroupHeading(stringResource(R.string.search_recent).uppercase(locale), Modifier.padding(top = 8.mpx, bottom = 6.mpx))</ID>
     <ID>MaxLineLength:SearchScreen.kt$HeadlineTitle.of(info.title)</ID>
     <ID>MaxLineLength:SearchScreen.kt$OwnTVIcon(OwnTVIcon.HISTORY, if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else StageColors.Muted, Modifier.size(20.mpx))</ID>
@@ -4638,18 +4658,16 @@
     <ID>MaxLineLength:SearchScreen.kt$Row</ID>
     <ID>MaxLineLength:SearchScreen.kt$StageRow</ID>
     <ID>MaxLineLength:SearchScreen.kt$StageSurface</ID>
-    <ID>MaxLineLength:SearchScreen.kt$Text(line, style = stageText(16, 400), color = if (focused) StageColors.FxLine else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:SearchScreen.kt$Text(stringResource(R.string.search_in_progress), style = stageText(22, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:SearchScreen.kt$Text(stringResource(R.string.search_in_progress), style = stageText(24, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SearchScreen.kt$Text(stringResource(R.string.search_title), style = stageText(46, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SearchScreen.kt$Text(term, style = stageText(19, 600), color = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else stageTone(Color(0xFFCDD7D3), StageColors.ItemText), maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:SearchScreen.kt$Text(title, style = stageText(21, 700), color = if (focused) StageColors.FxText else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:SearchScreen.kt$Text(title, style = stageText(30, 800), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:SearchScreen.kt$add(stringResource(R.string.common_ok) to stringResource(if (onFilter in kinds) R.string.content_key_unselect else R.string.content_key_select))</ID>
     <ID>MaxLineLength:SearchScreen.kt$animationSpec = androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(COUNT_UP_MS), easing = androidx.compose.animation.core.FastOutSlowInEasing)</ID>
     <ID>MaxLineLength:SearchScreen.kt$animationSpec = androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(FIELD_RISE_MS), easing = androidx.compose.animation.core.FastOutSlowInEasing)</ID>
     <ID>MaxLineLength:SearchScreen.kt$fun heading(label: String, n: Int, key: String)</ID>
     <ID>MaxLineLength:SearchScreen.kt$if</ID>
     <ID>MaxLineLength:SearchScreen.kt$it</ID>
+    <ID>MaxLineLength:SearchScreen.kt$line</ID>
     <ID>MaxLineLength:SearchScreen.kt$line = vodRowLine(e.movie.year, e.movie.rating, e.movie.categoryId?.let { categoryNames[it] })</ID>
     <ID>MaxLineLength:SearchScreen.kt$line = vodRowLine(e.series.year, e.series.rating, e.series.categoryId?.let { categoryNames[it] })</ID>
     <ID>MaxLineLength:SearchScreen.kt$listOfNotNull(info.year?.toString(), info.genres.takeIf { it.isNotEmpty() }?.joinToString(", "), info.runtimeSecs?.let { vodRuntime(it) })</ID>
@@ -4658,6 +4676,7 @@
     <ID>MaxLineLength:SearchScreen.kt$modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.mpx, bottom = 20.mpx, end = 26.mpx)</ID>
     <ID>MaxLineLength:SearchScreen.kt$modifier = Modifier.align(Alignment.BottomStart).padding(start = 26.mpx, bottom = 22.mpx, end = 26.mpx).height(110.mpx).fillMaxWidth(0.6f)</ID>
     <ID>MaxLineLength:SearchScreen.kt$modifier = Modifier.align(Alignment.TopEnd).padding(end = 40.mpx, top = 36.mpx).height(frameH - 72.mpx).clip(RoundedCornerShape(14.mpx))</ID>
+    <ID>MaxLineLength:SearchScreen.kt$modifier = Modifier.padding(start = fieldX, top = if (searching) ResultsTop else 192.mpx).width(listW).height(ResultsHeight)</ID>
     <ID>MaxLineLength:SearchScreen.kt$movieTitleInfo(active.movie, focusedMeta?.takeIf { it.first == active.key }?.second, metadataMode.tmdbWins)</ID>
     <ID>MaxLineLength:SearchScreen.kt$private fun Entry.isResult()</ID>
     <ID>MaxLineLength:SearchScreen.kt$runCatching { listState.scrollToItem(entries.indexOfFirst { it.key == key }.coerceAtLeast(0)) }</ID>
@@ -4669,6 +4688,7 @@
     <ID>MaxLineLength:SearchScreen.kt$style = stageText(13, 800, 0.05.em)</ID>
     <ID>MaxLineLength:SearchScreen.kt$text</ID>
     <ID>MaxLineLength:SearchScreen.kt$textAlign = TextAlign.Center</ID>
+    <ID>MaxLineLength:SearchScreen.kt$title</ID>
     <ID>MaxLineLength:SearchScreen.kt$title = name.name</ID>
     <ID>MaxLineLength:SearchScreen.kt$val</ID>
     <ID>MaxLineLength:SearchScreen.kt$vm.focusVod(if (!showingResults) null else when (active) { is Entry.Movie -&gt; active.movie; is Entry.Series -&gt; active.series; else -&gt; null })</ID>
@@ -5537,9 +5557,9 @@
     <ID>MaxLineLength:StageComponents.kt$Modifier.align(Alignment.TopEnd).padding(10.mpx).size(30.mpx).background(badge.copy(alpha = 0.9f), RoundedCornerShape(8.mpx))</ID>
     <ID>MaxLineLength:StageComponents.kt$Row</ID>
     <ID>MaxLineLength:StageComponents.kt$StageSurface</ID>
-    <ID>MaxLineLength:StageComponents.kt$Text(count, style = stageText(if (centered) 19 else 16, 700), color = on ?: if (centered) StageColors.Text.copy(alpha = 0.9f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())</ID>
+    <ID>MaxLineLength:StageComponents.kt$Text(count, style = stageText(if (large) 21 else if (centered) 19 else 16, 700), color = countColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())</ID>
     <ID>MaxLineLength:StageComponents.kt$Text(label, style = stageText(17, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:StageComponents.kt$Text(label, style = stageText(if (centered) 20 else 22, 700), color = on ?: if (selected) StageColors.Text else StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())</ID>
+    <ID>MaxLineLength:StageComponents.kt$Text(label, style = stageText(if (large) 21 else if (centered) 20 else 22, 700), color = labelColor, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.alignByBaseline())</ID>
     <ID>MaxLineLength:StageComponents.kt$Text(line, style = stageText(15.5f, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageComponents.kt$Text(line, style = stageText(lineSize, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageComponents.kt$Text(mark.text, style = stageText(12, 800, 0.04.em), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
@@ -5551,7 +5571,6 @@
     <ID>MaxLineLength:StageComponents.kt$Text(trailing, style = stageText(textSize, 600), color = if (tvBox) StageColors.Muted else if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else idle, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageComponents.kt$color = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else if (on) a.accent else StageColors.Muted</ID>
     <ID>MaxLineLength:StageComponents.kt$drawRect(Color(0x12000000), topLeft = androidx.compose.ui.geometry.Offset(16.mpx.toPx(), drawContext.size.height - h), size = androidx.compose.ui.geometry.Size(drawContext.size.width - 32.mpx.toPx(), h))</ID>
-    <ID>MaxLineLength:StageComponents.kt$fun</ID>
     <ID>MaxLineLength:StageComponents.kt$get</ID>
     <ID>MaxLineLength:StageComponents.kt$horizontalArrangement = if (centered) Arrangement.spacedBy(8.mpx, Alignment.CenterHorizontally) else Arrangement.spacedBy(10.mpx)</ID>
     <ID>MaxLineLength:StageComponents.kt$idle = if (boxed) Modifier.background(StageColors.ControlFill, if (tvBox) FocusBarShape else RoundedCornerShape(r)) else Modifier</ID>
@@ -5569,6 +5588,7 @@
     <ID>MaxLineLength:StageComponents.kt$style = if (line != null) stageText(18, 700) else stageText(if (compact) 15.5f else 17f, if (focused) 700 else 600)</ID>
     <ID>MaxLineLength:StageComponents.kt$val color = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else if (danger) StageColors.Danger else StageColors.Muted</ID>
     <ID>MaxLineLength:StageComponents.kt$val color = if (tvBox) StageColors.Text else if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else if (tint) a.accent else StageColors.Text</ID>
+    <ID>MaxLineLength:StageComponents.kt$val countColor = on ?: if (large) a.accent else if (centered) StageColors.Text.copy(alpha = 0.9f) else StageColors.Dim</ID>
     <ID>MaxLineLength:StageComponents.kt$val fill = if (a.focus != a.accent &amp;&amp; !a.focus.isGrey()) androidx.compose.ui.graphics.lerp(plain, a.focus, FOCUS_TINT) else plain</ID>
     <ID>MaxLineLength:StageComponents.kt$val shape = if (tv.own.owntv.features.shell.TvBoxNav) focusCornerPx(size.height, r, PillMaxHeight.toPx()) else r</ID>
     <ID>MaxLineLength:StageComponents.kt$val spec = androidx.compose.animation.core.tween&lt;Float&gt;(SwitchMs, easing = androidx.compose.animation.core.FastOutSlowInEasing)</ID>
@@ -5578,13 +5598,13 @@
     <ID>MaxLineLength:StageControls.kt$// The caret follows the text: dark on the light fill the field takes while it is chosen, the accent otherwise.</ID>
     <ID>MaxLineLength:StageControls.kt$Box(Modifier.size(9.mpx).drawBehind { drawBoxShadow(red, 10.mpx.toPx(), size.minDimension / 2f); drawCircle(red) })</ID>
     <ID>MaxLineLength:StageControls.kt$Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(10.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx)</ID>
-    <ID>MaxLineLength:StageControls.kt$OwnTVIcon(OwnTVIcon.SEARCH, if (tvBox &amp;&amp; lit) SearchLitText else if (lit) StageColors.Text else StageColors.Dim, Modifier.size(20.mpx))</ID>
+    <ID>MaxLineLength:StageControls.kt$OwnTVIcon(OwnTVIcon.SEARCH, if (tvBox &amp;&amp; lit) SearchLitText else if (lit) StageColors.Text else StageColors.Dim, Modifier.size(iconSize))</ID>
     <ID>MaxLineLength:StageControls.kt$Text(label, style = stageText(textSize, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:StageControls.kt$Text(placeholder, style = stageText(18, 400), color = if (tvBox &amp;&amp; lit) SearchLitText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:StageControls.kt$Text(placeholder, style = stageText(textSize, 400), color = if (tvBox &amp;&amp; lit) SearchLitText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageControls.kt$Text(text, style = stageText(15, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageControls.kt$Text(text, style = stageText(size, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:StageControls.kt$modifier = Modifier.background(Color.Black.copy(alpha = 0.5f), RoundedCornerShape(8.mpx)).padding(horizontal = 9.mpx, vertical = 5.mpx)</ID>
-    <ID>MaxLineLength:StageControls.kt$textStyle = stageText(18, 500).copy(color = if (lit &amp;&amp; (white || tvBox)) SearchLitText else StageColors.Text)</ID>
+    <ID>MaxLineLength:StageControls.kt$textStyle = stageText(textSize, 500).copy(color = if (lit &amp;&amp; (white || tvBox)) SearchLitText else StageColors.Text)</ID>
     <ID>MaxLineLength:StageDraw.kt$// `.mine.light .glass`: highlight white 90%, rim ink 7% (8% glass off), shadow rgb(20,40,32) 16% (14% off, 0 20 50).</ID>
     <ID>MaxLineLength:StageDraw.kt$if (bg.accentLight) light(accent, 0.15f, Offset(w * 0.08f, h * 0.04f), 900.mpx.toPx(), 620.mpx.toPx(), 0.62f)</ID>
     <ID>MaxLineLength:StageDraw.kt$if (bg.accentLight) light(accent, 0.20f, Offset(w * 0.08f, h * 0.04f), 900.mpx.toPx(), 620.mpx.toPx(), 0.62f)</ID>
@@ -6214,7 +6234,6 @@
     <ID>UnusedPrivateProperty:EpgViewModel.kt$EpgViewModel$private val connectivity: ConnectivityObserver</ID>
     <ID>UnusedPrivateProperty:HelpPage.kt$private const val SEMI = 600</ID>
     <ID>UnusedPrivateProperty:MorePages.kt$val updateState by manager.state.collectAsStateWithLifecycle()</ID>
-    <ID>UnusedPrivateProperty:MoreScreen.kt$val context = LocalContext.current</ID>
     <ID>UnusedPrivateProperty:MoviesScreen.kt$val context = androidx.compose.ui.platform.LocalContext.current</ID>
     <ID>UnusedPrivateProperty:OwnTVShell.kt$/** The picture moves into the corner beside the channel panel, and back, at once: a sliding picture showed its old frame. */ private val DockMs: Int get() = 0</ID>
     <ID>UnusedPrivateProperty:SeriesScreen.kt$val context = androidx.compose.ui.platform.LocalContext.current</ID>

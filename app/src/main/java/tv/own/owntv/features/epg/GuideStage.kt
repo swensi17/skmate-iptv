@@ -5,6 +5,7 @@ import tv.own.owntv.ui.theme.stageShadow
 import tv.own.owntv.ui.theme.LocalStagePalette
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
+import tv.own.owntv.ui.components.focusMarquee
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -272,25 +273,37 @@ internal fun GuideRuler(
  */
 @Composable
 internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?, selected: Boolean, numberWidth: Dp, modifier: Modifier = Modifier) {
-    val a = if (tv.own.owntv.features.shell.TvBoxNav) stageAccent.copy(accent = tv.own.owntv.ui.theme.liveAccent) else stageAccent
+    val tvBox = tv.own.owntv.features.shell.TvBoxNav
+    val a = if (tvBox) stageAccent.copy(accent = tv.own.owntv.ui.theme.liveAccent) else stageAccent
+    // TV-box look: a wider column, number 20, logo 64×44, the name 21 and running to its end on the chosen row.
     Row(
-        modifier.padding(start = 8.mpx),
-        horizontalArrangement = Arrangement.spacedBy(10.mpx),
+        modifier.padding(start = 8.mpx, end = if (tvBox) 12.mpx else 0.mpx),
+        horizontalArrangement = Arrangement.spacedBy(if (tvBox) 12.mpx else 10.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // TV-box look: no coloured playlist dots before the numbers.
-        if (!tv.own.owntv.features.shell.TvBoxNav) {
+        if (!tvBox) {
             Box(Modifier.size(7.mpx).background(dot ?: Color.Transparent, RoundedCornerShape(50)))
         }
         Text(
             channel.number?.toString().orEmpty(),
-            style = stageText(17, 700).copy(fontFeatureSettings = Tabular), color = if (selected) a.accent else StageColors.Dim,
+            style = stageText(if (tvBox) 20 else 17, 700).copy(fontFeatureSettings = Tabular), color = if (selected) a.accent else StageColors.Dim,
             // Always whole: the column fits the longest number in the list; only the name is cut.
             maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(numberWidth),
         )
-        LivePlate(channel.displayLogoUrl, 58.mpx, 40.mpx, radius = 10.mpx)
-        Text(name, style = stageText(17, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-        if (channel.catchup) OwnTVIcon(OwnTVIcon.REWIND, if (selected) a.accent else StageColors.Dim, Modifier.padding(end = 8.mpx).size(20.mpx))
+        if (tvBox) {
+            LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = 10.mpx)
+            Spacer(Modifier.width(2.mpx))
+            Text(
+                name, style = stageText(21, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1,
+                overflow = tv.own.owntv.ui.components.marqueeOverflow(selected),
+                modifier = Modifier.weight(1f).focusMarquee(selected),
+            )
+        } else {
+            LivePlate(channel.displayLogoUrl, 58.mpx, 40.mpx, radius = 10.mpx)
+            Text(name, style = stageText(17, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            if (channel.catchup) OwnTVIcon(OwnTVIcon.REWIND, if (selected) a.accent else StageColors.Dim, Modifier.padding(end = 8.mpx).size(20.mpx))
+        }
     }
 }
 

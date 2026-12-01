@@ -256,7 +256,7 @@ internal fun LiveStageRow(
  */
 @Suppress("FunctionNaming")
 @Composable
-private fun ArchiveCornerTag(text: String, modifier: Modifier = Modifier) {
+internal fun ArchiveCornerTag(text: String, modifier: Modifier = Modifier) {
     Box(
         modifier
             .background(

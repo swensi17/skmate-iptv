@@ -109,13 +109,20 @@ class SearchReader(
         val hiddenLiveCats = hiddenCategoryIds(sources.liveSourceIds, MediaType.LIVE, custLive, isKids)
         val hiddenMovieCats = hiddenCategoryIds(sources.movieSourceIds, MediaType.MOVIE, custMovie, isKids)
         val hiddenSeriesCats = hiddenCategoryIds(sources.seriesSourceIds, MediaType.SERIES, custSeries, isKids)
+        // A number is also a channel's place on the remote ("949"): that channel answers it first.
+        val byNumber = query.trim().takeIf { it.length in 1..MAX_NUMBER_DIGITS && it.all(Char::isDigit) }?.toIntOrNull()
+            ?.takeIf { sources.liveSourceIds.isNotEmpty() }
+            ?.let { channelDao.findByNumber(sources.liveSourceIds, it) }.orEmpty()
         return SearchResults(
             channels = if (sources.liveSourceIds.isEmpty()) emptyList() else
-                gather(
-                    variants, limit, id = { it.channel.id },
-                    fts = { f, n -> channelDao.searchListDetailedFts(f, sources.liveSourceIds, n) },
-                    like = { q, n -> channelDao.searchListDetailed(q, sources.liveSourceIds, n) },
-                )
+                (
+                    byNumber.map { Found(ChannelSearchResult(it, null), true) } +
+                        gather(
+                            variants, limit, id = { it.channel.id },
+                            fts = { f, n -> channelDao.searchListDetailedFts(f, sources.liveSourceIds, n) },
+                            like = { q, n -> channelDao.searchListDetailed(q, sources.liveSourceIds, n) },
+                        )
+                    ).distinctBy { it.row.channel.id }
                     .filter {
                         !custLive.hidesChannel(it.row.channel) &&
                             (it.row.channel.categoryId == null || it.row.channel.categoryId !in hiddenLiveCats)
@@ -124,7 +131,9 @@ class SearchReader(
                         custLive.itemNames[CustomizeKeys.channel(f.row.channel)]
                             ?.let { f.copy(row = f.row.copy(channel = f.row.channel.copy(name = it))) } ?: f
                     }
-                    .ranked(variants, limit) { it.channel.name },
+                    .ranked(variants, limit) { it.channel.name }
+                    // The channel under the typed number comes first, then the names that hold the digits.
+                    .sortedBy { r -> if (byNumber.any { it.id == r.channel.id }) 0 else 1 },
             movies = if (sources.movieSourceIds.isEmpty()) emptyList() else
                 gather(
                     variants, limit, id = { it.id },
@@ -320,6 +329,9 @@ class SearchReader(
          */
         const val MATCH_LIMIT = 500
 
+        /** The longest typed number still read as a channel's number. */
+        private const val MAX_NUMBER_DIGITS = 5
+
         /** Below this many index hits the substring scans run too; below [FUZZY_BELOW], the fuzzy pass. */
         private const val WIDEN_BELOW = 30
         private const val FUZZY_BELOW = 8
@@ -350,7 +362,7 @@ class SearchReader(
          * which is the accepted trade-off for an index-served search over ~220k rows per keystroke.
          */
         fun ftsQuery(query: String): String? {
-            val tokens = query.split(Regex("[^\\p{L}\\p{Nd}]+")).filter { it.isNotEmpty() }
+            val tokens = query.split(Regex("[^\\p{L}\\p{M}\\p{Nd}]+")).filter { it.isNotEmpty() }
             if (tokens.isEmpty()) return null
             return tokens.joinToString(" ") { "$it*" }
         }

@@ -73,7 +73,7 @@ class SearchViewModel(
         .debounce(250)
         .distinctUntilChanged()
         .transformLatest { q ->
-            if (q.length < 2) {
+            if (!SearchViewModel.isSearchable(q)) {
                 _busy.value = false
                 emit(SearchResults())
             } else {
@@ -197,6 +197,9 @@ class SearchViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     companion object {
+        /** Two letters start a search; one digit already does, as a channel number. */
+        fun isSearchable(q: String): Boolean = q.trim().let { it.length >= 2 || (it.length == 1 && it[0].isDigit()) }
+
         /** Recent terms the empty page lists. */
         const val RECENT_SHOWN = 8
     }

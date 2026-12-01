@@ -80,6 +80,9 @@ fun StageSearchField(
     onActivate: (() -> Unit)? = null,
     /** Typing started (true) or ended (false) — so a host can leave ◀/▶ to the text cursor meanwhile. */
     onEditingChange: (Boolean) -> Unit = {},
+    /** The magnifier's and the text's size (Search's own field is larger: 24 and 21). */
+    iconSize: Dp = 20.mpx,
+    textSize: Int = 18,
 ) {
     val interaction = remember { MutableInteractionSource() }
     val pillFocused by interaction.collectIsFocusedAsState()
@@ -135,10 +138,10 @@ fun StageSearchField(
             horizontalArrangement = Arrangement.spacedBy(12.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OwnTVIcon(OwnTVIcon.SEARCH, if (tvBox && lit) SearchLitText else if (lit) StageColors.Text else StageColors.Dim, Modifier.size(20.mpx))
+            OwnTVIcon(OwnTVIcon.SEARCH, if (tvBox && lit) SearchLitText else if (lit) StageColors.Text else StageColors.Dim, Modifier.size(iconSize))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
-                    Text(placeholder, style = stageText(18, 400), color = if (tvBox && lit) SearchLitText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(placeholder, style = stageText(textSize, 400), color = if (tvBox && lit) SearchLitText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
                 BasicTextField(
                     value = query,
@@ -176,7 +179,7 @@ fun StageSearchField(
                                 else -> false
                             }
                         },
-                    textStyle = stageText(18, 500).copy(color = if (lit && (white || tvBox)) SearchLitText else StageColors.Text),
+                    textStyle = stageText(textSize, 500).copy(color = if (lit && (white || tvBox)) SearchLitText else StageColors.Text),
                     singleLine = true,
                     // The caret follows the text: dark on the light fill the field takes while it is chosen, the accent otherwise.
                     cursorBrush = SolidColor(if (lit && (white || tvBox)) SearchLitText else stageAccent.accent),
