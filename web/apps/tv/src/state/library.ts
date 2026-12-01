@@ -98,6 +98,18 @@ function stalkerSource(stored: string): VodSource {
 }
 
 /** The source for the playlist at [url] with its parsed [entries]; Stalker only in the Windows app. */
+/**
+ * Which libraries the playlist has, for the menu: an Xtream account (or a portal on a computer) has both; a plain M3U
+ * only what its entries hold, so a list of channels shows no empty Films or Series.
+ */
+export function vodKindsOf(url: string, entries: readonly Channel[]): { movies: boolean; series: boolean } {
+  if (isStalker(url)) return desktop() ? { movies: true, series: true } : { movies: false, series: false };
+  if (xtreamAccount(url)) return { movies: true, series: true };
+  let movies = false, series = false;
+  for (const c of entries) { if (c.media === "movie") movies = true; else if (c.media === "series") series = true; if (movies && series) break; }
+  return { movies, series };
+}
+
 export function vodSourceOf(url: string, entries: readonly Channel[], kids: boolean): VodSource | null {
   if (isStalker(url)) return desktop() ? kidsSafe(stalkerSource(url), kids) : null;
   const xt = xtreamAccount(url);

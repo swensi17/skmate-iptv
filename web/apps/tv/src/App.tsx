@@ -46,7 +46,7 @@ import { maxConnections } from "./state/connections";
 import { VodDetails, episodeLabel } from "./views/VodDetails";
 import { VodPlayer } from "./views/VodPlayer";
 import { VodView } from "./views/VodView";
-import { vodSourceOf } from "./state/library";
+import { vodKindsOf, vodSourceOf } from "./state/library";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
@@ -63,6 +63,18 @@ const NAV: Array<[Section, StageIconName, Key]> = [
   ["guide", "epg", "homeNavGuide"],
   ["search", "search", "homeNavSearch"],
 ];
+/**
+ * Films and series in the menu, after Sport, when the playlist has them (an Xtream account): the TV-box menu hid them
+ * and a synced library could be reached only through Search (#1729, #1623).
+ */
+const VOD_NAV: Array<[Section, StageIconName, Key]> = [
+  ["movies", "movies", "sa_common_nav_movies"],
+  ["series", "series", "sa_common_nav_series"],
+];
+const navWith = (has: { movies: boolean; series: boolean }): Array<[Section, StageIconName, Key]> => {
+  const vod = VOD_NAV.filter(([id]) => (id === "movies" ? has.movies : has.series));
+  return vod.length > 0 ? [NAV[0]!, NAV[1]!, ...vod, ...NAV.slice(2)] : NAV;
+};
 /** A second Back on the channels screen within this leaves the app (OwnTVShell.kt ExitBackWindowMs). */
 const EXIT_BACK_MS = 2000;
 /** A sleep this long means the TV was switched off: on power-on the app starts over (see the wake effect). */
@@ -590,7 +602,9 @@ export function App() {
     setSection(view === "guide" ? "guide" : "live");
   };
   /** The menu's item of the place open now (or the gear while Settings is up): where focus lands on entering the menu. */
-  const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${NAV.some(([id]) => id === railSection) ? railSection : "live"}`);
+  const vodKinds = useMemo(() => (pl.active ? vodKindsOf(pl.active.url, pl.channels) : { movies: false, series: false }), [pl.active?.url, pl.channels]);
+  const nav = navWith(vodKinds);
+  const railTarget = () => (sheetRef.current ? "nav-settings" : `nav-${nav.some(([id]) => id === railSection) ? railSection : "live"}`);
   const focusRail = () => { document.querySelector<HTMLElement>(`.tb-rail [data-focus="${railTarget()}"]`)?.focus(); };
   /** Closes the menu: focus back into the screen (the channels: the open categories, else the current row). */
   const closeMenuToContent = () => { backToContent(); setRailOpen(false); };
@@ -804,7 +818,7 @@ export function App() {
       >
         {compact ? null : <img class="tb-rail-logo" src={skLogo} alt="" onClick={() => goTo("live")} />}
         <div class="tb-rail-mid">
-          {NAV.map(([id, icon, label]) => (
+          {nav.map(([id, icon, label]) => (
             <button class={`st-focusable tb-rail-item${railSection === id && !sheet ? " active" : ""}`} key={id} data-focus={`nav-${id}`} aria-label={t(label)} aria-current={railSection === id && !sheet} onClick={() => goTo(id)}>
               <StageIcon name={icon} size={32} />
               {compact ? <span class="tb-rail-label">{t(id === "guide" ? "navGuide" : label)}</span> : null}
