@@ -1,4 +1,4 @@
-import { Title } from "./ChannelRow";
+import { Marquee } from "./ChannelRow";
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { hasArchive, type Channel } from "@skmate/core";
@@ -383,7 +383,7 @@ function GuideGrid(p: Props) {
                   <div class={`gd-label${gridFocused && i === row ? " sel" : ""}`} key={c.id} style={{ top: `${i * ROW_STEP}px` }} onClick={() => watch(c)}>
                     <span class="gd-num" style={{ width: `${numW}px` }}>{numberOf.get(c.id) ?? ""}</span>
                     <span class="gd-plate"><Logo channel={c} data={data} size={34} /></span>
-                    <span class="gd-name">{c.name}</span>
+                    <Marquee class="gd-name" text={c.name} on={gridFocused && i === row} />
                     {(c.catchupDays ?? 0) > 0 ? <Icon name="rewind" size={20} /> : null}
                   </div>
                 );
@@ -542,7 +542,7 @@ const Strip = memo(function Strip({ index, channel, list, ws, we, now, scrollX, 
                 <div class="gd-t">
                   {bell ? <Icon name="bell" size={18} /> : null}
                   {arch ? <Icon name="rewind" size={18} /> : null}
-                  <span><Title text={p.title} /></span>
+                  <Marquee class="gd-tt" text={p.title} on={focused} />
                 </div>
               </div>
             ) : w > 8 ? <i class="gd-dot" /> : null}
