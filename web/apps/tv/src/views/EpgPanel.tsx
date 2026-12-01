@@ -20,6 +20,8 @@ interface Props {
   status: GuideStatus;
   outcomes: SourceOutcome[];
   channelCount: number;
+  /** This playlist's channels the guide is linked to (useGuide linkedHere). */
+  linked?: number;
   active: PlaylistEntry | null;
   headerGuides: string[];
   onRefresh: () => void;
@@ -41,8 +43,9 @@ export function when(ms: number, now = Date.now()): string {
 }
 
 /** The guide in one line: when it was updated and how many channels of the playlist have a programme. */
-export function guideLine(data: GuideData, channelCount: number): string {
-  return data.updatedAt === 0 ? t("epgNever") : t("epgUpdated", { when: when(data.updatedAt), linked: data.linked, total: channelCount });
+/** [linked]: this playlist's channels with a guide (never more than [channelCount]; the guide may hold others'). */
+export function guideLine(data: GuideData, channelCount: number, linked: number = Math.min(data.linked, channelCount)): string {
+  return data.updatedAt === 0 ? t("epgNever") : t("epgUpdated", { when: when(data.updatedAt), linked, total: channelCount });
 }
 
 /** The public guides Android offers as one switch each (EpgCatalog.kt). */
@@ -101,7 +104,7 @@ export function EpgPanel(p: Props) {
   const lineOf = (url: string): { text: string; error?: boolean } => {
     if (syncing) return { text: t("sa_settings_epg_sources_syncing_label") };
     const o = p.outcomes.find((x) => x.source.url === url);
-    if (!o) return { text: p.data.updatedAt > 0 ? guideLine(p.data, p.channelCount) : t("sa_settings_epg_sources_not_synced") };
+    if (!o) return { text: p.data.updatedAt > 0 ? guideLine(p.data, p.channelCount, p.linked) : t("sa_settings_epg_sources_not_synced") };
     if (!o.ok) return { text: bare(url), error: true };
     return { text: o.linked > 0 ? t("epgSrcOk", { linked: o.linked }) : t("epgSrcNone") };
   };

@@ -307,13 +307,20 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     }
   }, [active?.id, channels, sources, settings.proxy, settings.guideDays, settings.epgEvery]);
 
+  /**
+   * How many of this playlist's channels the guide is linked to: a guide linked for another list (another playlist's
+   * channels, or this one's before its ids changed) can hold thousands of links and none of these, which showed
+   * "no guide" on every channel and never downloaded again (Tizen 4, #1614).
+   */
+  const linkedHere = useMemo(() => { let n = 0; for (const c of channels) if (data.links.has(c.id)) n++; return n; }, [channels, data.links]);
+
   // Refresh once the stored guide is read and the channels are in, when it is missing, older than the interval, or
   // holds fewer days than are now asked for.
   useEffect(() => {
     if (!restored || !active || channels.length === 0 || sources.length === 0) return;
     const m = meta.current;
     const persistent = kvRef.current?.persistent ?? false;
-    const stale = data.linked === 0 || (persistent && m === null) || (m !== null && m.partial === true)
+    const stale = data.linked === 0 || linkedHere === 0 || (persistent && m === null) || (m !== null && m.partial === true)
       // Settings › guide update (2.6.9): never by itself (0), once at each start (-1), or every N hours.
       || (settings.epgEvery > 0 && Date.now() - data.updatedAt > settings.epgEvery * 3_600_000)
       || (settings.epgEvery === -1 && !syncedThisRun)
@@ -326,7 +333,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       // little at every start) and never for a guide that did not keep which channels it was linked for.
       || (m !== null && persistent && m.chans !== undefined && m.chans !== channelsPrint(channels) && Date.now() - data.updatedAt > RELINK_GAP);
     if (stale) void sync();
-  }, [restored, active?.id, channels, sources.length, settings.guideDays, settings.epgEvery, hourTick, freed]);
+  }, [restored, active?.id, channels, sources.length, settings.guideDays, settings.epgEvery, hourTick, freed, linkedHere === 0]);
 
   const clear = useCallback(() => {
     if (active) {
@@ -341,7 +348,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     setOutcomes([]);
   }, [active?.id]);
 
-  return { data, status, outcomes, now, sync, clear };
+  return { data, status, outcomes, now, sync, clear, linkedHere };
 }
 
 /**

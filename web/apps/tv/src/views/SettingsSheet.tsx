@@ -96,7 +96,7 @@ interface Props {
   onEditPlaylist: (id: string, name: string, url: string) => string | null;
   onAskDeletePlaylist: (id: string) => void;
   onAskReset: () => void;
-  guide: { data: GuideData; status: GuideStatus; outcomes: SourceOutcome[]; onRefresh: () => void; onClear: () => void };
+  guide: { data: GuideData; status: GuideStatus; outcomes: SourceOutcome[]; linked: number; onRefresh: () => void; onClear: () => void };
   channelCount: number;
   active: PlaylistEntry | null;
   headerGuides: string[];
@@ -277,7 +277,7 @@ export function SettingsSheet(p: Props) {
       case "tab_SOURCES": return playlists();
       case "tab_EPG": return (
         <EpgPanel settings={s} onChange={p.onChange} data={p.guide.data} status={p.guide.status} outcomes={p.guide.outcomes}
-          channelCount={p.channelCount} active={p.active} headerGuides={p.headerGuides} onRefresh={p.guide.onRefresh} onClear={p.guide.onClear} />
+          channelCount={p.channelCount} linked={p.guide.linked} active={p.active} headerGuides={p.headerGuides} onRefresh={p.guide.onRefresh} onClear={p.guide.onClear} />
       );
       case "tab_GLASS_EFFECT": return <GlassPage {...P} />;
       case "fonts": return <FontsPage {...P} />;
