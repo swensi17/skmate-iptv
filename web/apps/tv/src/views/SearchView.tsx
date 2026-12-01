@@ -290,10 +290,12 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
 
   return (
     <div class={`screen sr${searching ? " results" : ""}`}>
+      {/* Keys: the heading takes the caption's place when the results come, and without them Preact paired the new
+          heading with the old field and made the field anew, which ended the typing in it. */}
       {searching || compact ? (
-        <div class="sr-head"><span>{t("gssSearchTitle")}</span>{searching ? <span class="sr-count">{total}</span> : null}</div>
-      ) : <Caption />}
-      <div class="sr-field">
+        <div key="head" class="sr-head"><span>{t("gssSearchTitle")}</span>{searching ? <span class="sr-count">{total}</span> : null}</div>
+      ) : <Caption key="caption" />}
+      <div key="field" class="sr-field">
         <SearchField id="sr-field" value={query} placeholder={t("gssFieldHint")} title={t("gssSearchTitle")} hint={t("gssFieldHint")}
           onChange={setQuery} onDone={(v) => { setSettled(v); }} onKeyDown={onFieldKey} />
       </div>

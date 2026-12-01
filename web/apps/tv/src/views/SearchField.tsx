@@ -1,70 +1,92 @@
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Icon, Presence, useLayout } from "@skmate/ui";
+import { focusFirst, Icon, isBack, useLayout } from "@skmate/ui";
 import { InlineSearch } from "./InlineSearch";
-import { moveFrom, TextEntry } from "./TextEntry";
+import { moveFrom } from "./TextEntry";
 
 /**
- * `StageSearchField` in the TV-box look (ui/stage/StageControls.kt): a 48-high slab, radius 4, the magnifier and the
- * placeholder or what is typed; focused (or typing) = the light plate with dark text. OK opens the Android-style entry
- * popup (TextEntry) instead of a bare field, so the TV keyboard never pops up because the cursor passed by. What is
- * typed reaches [onChange] only when Done is pressed or the typing stops for [IDLE_MS]: on a TV a search over thousands of names takes
- * seconds, so searching on every pause froze the screen while the word was still being typed. Back in the popup keeps the text (Cancel puts the old one back).
+ * `StageSearchField` in the TV-box look (ui/stage/StageControls.kt): a slab with the magnifier and the placeholder or
+ * what is typed; focused (or typing) = the light plate with dark text. OK turns the slab itself into the text box, in
+ * place (no entry window over the screen), and the TV's keyboard comes up; passing by with the cursor never raises it.
+ * What is typed reaches [onChange] after a pause in the typing ([TYPE_PAUSE_MS]; the search runs in slices and a newer
+ * text cancels it, so the screen never freezes); the keyboard's Done, OK or Back ends the typing and keeps the text,
+ * ▲ / ▼ end it and move on as from the slab.
  */
-/** Without a key this long the typed text is searched by itself. */
-export const IDLE_MS = 10_000;
+/** A pause this long in the typing hands the text on. */
+export const TYPE_PAUSE_MS = 600;
+/** The TV keyboard's own Done / Cancel keys (Tizen). */
+const IME_DONE = 65376;
+const IME_CANCEL = 65385;
 
 export function SearchField(p: {
   id: string;
   value: string;
   placeholder: string;
-  /** The entry popup's title and the line under it. */
+  /** The window's title and line under it (kept for callers; the typing is in place now). */
   title: string;
   hint: string;
   onChange: (value: string) => void;
   /** Typing ended with Done (a search can remember the query). */
   onDone?: (value: string) => void;
-  /** Under the field while typing ("Найдено: 12"). */
+  /** Under the field while typing ("Найдено: 12"): no longer drawn, the results themselves show it. */
   note?: (value: string) => string;
   onKeyDown?: (e: KeyboardEvent) => void;
   className?: string;
   style?: Record<string, string>;
 }) {
-  const [open, setOpen] = useState(false);
   const { compact } = useLayout();
-  const [draft, setDraft] = useState("");
-  /** What the note under the field counts: the text as it stood when the typing paused. */
-  const [settled, setSettled] = useState("");
-  const before = useRef("");
-  const typed = useRef("");
-  useEffect(() => {
-    if (!open) return;
-    const id = setTimeout(() => { setSettled(draft); p.onChange(draft); }, IDLE_MS);
-    return () => clearTimeout(id);
-  }, [open, draft]);
-  const back = () => setTimeout(() => focusFirst(document, p.id), 0);
-  const leave = (how: string) => { if (how === "up" || how === "down") moveFrom(p.id, how); };
+  const [editing, setEditing] = useState(false);
+  const [draft, setDraft] = useState(p.value);
+  const input = useRef<HTMLInputElement>(null);
+  const timer = useRef(0);
+  useEffect(() => { if (!editing) setDraft(p.value); }, [p.value, editing]);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => { if (editing) input.current?.focus(); }, [editing]);
   if (compact) return <InlineSearch id={p.id} value={p.value} placeholder={p.placeholder} onChange={(v) => { p.onChange(v); p.onDone?.(v); }} />;
-  return (
-    <>
-      <button
-        class={`st-focusable st-search ss-field${open ? " st-lit" : ""}${p.className ? ` ${p.className}` : ""}`} style={p.style}
-        data-focus={p.id} aria-label={p.placeholder} onKeyDown={p.onKeyDown as never}
-        onClick={() => { before.current = p.value; typed.current = p.value; setDraft(p.value); setSettled(p.value); setOpen(true); }}
-      >
+
+  const send = (v: string, wait: number) => {
+    clearTimeout(timer.current);
+    if (wait === 0) p.onChange(v);
+    else timer.current = window.setTimeout(() => p.onChange(v), wait);
+  };
+  /** The typing ends: the text is handed on at once, the slab takes the focus back ([how] = where the cursor goes on). */
+  const finish = (how: "ok" | "up" | "down" | "away") => {
+    if (!input.current) return;
+    const v = input.current.value;
+    send(v, 0);
+    p.onDone?.(v);
+    setEditing(false);
+    if (how === "away") return; // the focus went elsewhere by itself (a pointer): it stays there
+    setTimeout(() => (how === "ok" ? focusFirst(document, p.id) : moveFrom(p.id, how)), 0);
+  };
+  const cls = `st-focusable st-search ss-field${editing ? " st-lit" : ""}${p.className ? ` ${p.className}` : ""}`;
+  if (editing) {
+    return (
+      <div class={cls} style={p.style}>
         <Icon name="search" size={20} />
-        <span class={p.value ? "ss-q" : "ss-ph"}>{p.value || p.placeholder}</span>
-      </button>
-      <Presence show={open}>
-        {(out) => (
-          <TextEntry plain
-            title={p.title} hint={p.hint} value={before.current} closing={out}
-            onInput={(v) => { typed.current = v; setDraft(v); }}
-            note={p.note ? p.note(settled) : undefined}
-            leave onDone={(v, how = "ok") => { setOpen(false); p.onChange(v); p.onDone?.(v); back(); leave(how); }}
-            onCancel={() => { setOpen(false); p.onChange(before.current); back(); }}
-          />
-        )}
-      </Presence>
-    </>
+        <input
+          ref={input} class="st-search-input ss-input" type="text" inputMode="search" enterKeyHint="search" autoComplete="off" autoCorrect="off"
+          spellcheck={false} data-focus={p.id} aria-label={p.placeholder} placeholder={p.placeholder} value={draft}
+          onInput={(e) => { const v = (e.target as HTMLInputElement).value; setDraft(v); send(v, TYPE_PAUSE_MS); }}
+          onBlur={() => finish("away")}
+          onKeyDown={(e) => {
+            e.stopPropagation(); // the screen's own keys (digits, Back, arrows) leave the typing alone
+            const k = e.keyCode;
+            if (e.key === "Enter" || k === 13 || k === IME_DONE || k === IME_CANCEL || isBack(e)) { e.preventDefault(); finish("ok"); return; }
+            if (e.key === "ArrowUp" || k === 38) { e.preventDefault(); finish("up"); return; }
+            if (e.key === "ArrowDown" || k === 40) { e.preventDefault(); finish("down"); }
+          }}
+          onKeyUp={(e) => e.stopPropagation()}
+        />
+      </div>
+    );
+  }
+  return (
+    <button
+      class={cls} style={p.style} data-focus={p.id} aria-label={p.placeholder} onKeyDown={p.onKeyDown as never}
+      onClick={() => { setDraft(p.value); setEditing(true); }}
+    >
+      <Icon name="search" size={20} />
+      <span class={p.value ? "ss-q" : "ss-ph"}>{p.value || p.placeholder}</span>
+    </button>
   );
 }
