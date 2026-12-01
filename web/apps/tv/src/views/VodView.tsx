@@ -128,7 +128,7 @@ export function VodView(p: {
           {items === null ? (
             <LoadingState class="vod-state" title={t("playlistLoading")} />
           ) : rows.length === 0 ? (
-            <div class="empty-idle state vod-state">
+            <div class={`empty-idle state vod-state${cats.length === 0 ? " whole" : ""}`}>
               <div class="empty-title">{error ? t("playlistErrNetwork") : empty}</div>
               {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint", { path: `${t("sa_common_nav_settings")} › ${t("sa_settings_short_sources")}` })}</div> : null}
             </div>

@@ -333,3 +333,6 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 .screen.vod .vod-tools .ss-field, .screen.vod .vod-tools .search-reset, .screen.vod .vod-tools .vod-sort { height: 56px; }
 .screen.vod .vod-tools .vod-sort { font-size: 20px; }
 .screen.vod .vod-cat { height: 56px; font-size: 20px; }
+/* An empty library (no categories beside it): the message in the middle of the whole screen, not of the posters'
+   column, which sits right of the category list. */
+.screen.vod .vod-state.whole { margin-left: -392px; }
