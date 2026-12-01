@@ -1,9 +1,9 @@
 import { createPortal } from "@skmate/ui";
 import { useEffect, useRef, useState } from "preact/hooks";
-import { focusFirst, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
+import { focusFirst, Icon, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
-import { PHONE_PAGE, relayCode, relayWait } from "../state/phoneRelay";
+import { dropPhoneCode, PHONE_PAGE, phoneCode, relayWait } from "../state/phoneRelay";
 import { SheetHead } from "./SheetHead";
 import { CodeCard } from "./CodeCard";
 
@@ -34,30 +34,38 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
    * code could send one; Cancel waits for another with a new code.
    */
   const [incoming, setIncoming] = useState<CompanionPayload | null>(null);
+  /** The next round takes a new code, not the kept one ("New code"). */
+  const freshCode = useRef(false);
+  const newCode = () => { dropPhoneCode(); freshCode.current = true; setRound((n) => n + 1); };
   const onEvent = useRef(p.onEvent);
   onEvent.current = p.onEvent;
   // A TV (no port of its own): the code and the wait go through the SkMate service, a new code each ten minutes.
   useEffect(() => {
     if (desktop() || p.mode !== "add") return;
     let live = true;
+    // The held wait is cut when the window closes: a playlist sent later must reach the next wait, not a dead one.
+    const stop = typeof AbortController === "function" ? new AbortController() : null;
+    let fresh = freshCode.current;
+    freshCode.current = false;
     setLink(null);
     setFailed(false);
     void (async () => {
       try {
         for (;;) {
-          const c = await relayCode();
+          const c = await phoneCode(fresh);
+          fresh = false;
           if (!live) return;
           setLink({ urls: [`${PHONE_PAGE}?c=${c.code}`], pin: c.code, until: c.until });
           for (;;) {
-            const got = await relayWait(c);
+            const got = await relayWait(c, stop?.signal);
             if (!live) return;
-            if (got === "gone") break;
-            if (got) { setIncoming(got); return; } // the viewer decides; a new code is asked if they cancel
+            if (got === "gone") { dropPhoneCode(); fresh = true; break; }
+            if (got) { dropPhoneCode(); setIncoming(got); return; } // used: the viewer decides; a new code if they cancel
           }
         }
       } catch { if (live) setFailed(true); }
     })();
-    return () => { live = false; };
+    return () => { live = false; stop?.abort(); };
   }, [round]);
   useEffect(() => {
     const app = desktop();
@@ -92,7 +100,12 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
         ) : failed ? (
           <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("sa_settings_tg_remote_failed")}</div>
         ) : url && !desktop() ? (
-          <CodeCard big qr={url} code={link.pin} until={link.until} hint={t("phoneScanHint")} />
+          <>
+            <CodeCard big qr={url} code={link.pin} until={link.until} hint={t("phoneScanHint")} />
+            <button class="st-focusable code-new" data-focus="link-new" onClick={newCode}>
+              <Icon name="refresh" size={22} /><span>{t("sa_settings_tg_remote_new_code")}</span>
+            </button>
+          </>
         ) : url ? (
           <div class="link-body">
             <div class="qr-code"><Qr text={url} size={300} /></div>

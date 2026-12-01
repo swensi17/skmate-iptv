@@ -12,8 +12,8 @@ export const PHONE_PAGE = "https://skmate.uz/add/";
 
 export interface RelayCode { code: string; secret: string; until: number }
 
-async function post<T>(path: string, body: unknown): Promise<{ status: number; json: T | null }> {
-  const r = await fetch(`${BASE}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<{ status: number; json: T | null }> {
+  const r = await fetch(`${BASE}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
   let json: T | null = null;
   try { json = (await r.json()) as T; } catch { /* not JSON */ }
   return { status: r.status, json };
@@ -25,9 +25,41 @@ export async function relayCode(): Promise<RelayCode> {
   return r.json;
 }
 
+/*
+ * The phone code is kept while it lives: the window opened again (or after the app restarts) shows the same code and
+ * QR, so a phone already on the page still reaches this TV. A code with less than LIVE_MIN_S left, a used one and
+ * "New code" take a fresh one.
+ */
+const CACHE_KEY = "skmate.pair.phone";
+const LIVE_MIN_S = 45;
+
+/** The phone code still alive enough to show, if any. */
+export function cachedCode(now = Date.now()): RelayCode | null {
+  try {
+    const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null") as RelayCode | null;
+    return c && /^\d{6}$/.test(c.code) && typeof c.secret === "string" && c.until - now / 1000 > LIVE_MIN_S ? c : null;
+  } catch {
+    return null;
+  }
+}
+
+/** The code to show: the kept one while it lives, else a new one (kept in its turn). */
+export async function phoneCode(fresh = false): Promise<RelayCode> {
+  const kept = fresh ? null : cachedCode();
+  if (kept) return kept;
+  const c = await relayCode();
+  try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* this session only */ }
+  return c;
+}
+
+/** Forgets the kept code (it was used, it ran out, or the viewer asked for a new one). */
+export function dropPhoneCode(): void {
+  try { localStorage.removeItem(CACHE_KEY); } catch { /* nothing kept */ }
+}
+
 /** What came to the code as the service keeps it ({kind, ...}); null when nothing came this time; "gone" when the code is over. */
-export async function relayWaitRaw(c: RelayCode): Promise<Record<string, string> | null | "gone"> {
-  const r = await post<{ payload?: Record<string, string> | null }>("wait", { code: c.code, secret: c.secret });
+export async function relayWaitRaw(c: RelayCode, signal?: AbortSignal): Promise<Record<string, string> | null | "gone"> {
+  const r = await post<{ payload?: Record<string, string> | null }>("wait", { code: c.code, secret: c.secret }, signal);
   if (r.status === 403) return "gone";
   if (r.status !== 200) throw new Error(`pair ${r.status}`);
   const p = r.json?.payload;
@@ -36,8 +68,8 @@ export async function relayWaitRaw(c: RelayCode): Promise<Record<string, string>
 }
 
 /** What the phone sent, as the companion's payload (a playlist; anything else is not for this screen and waits on). */
-export async function relayWait(c: RelayCode): Promise<CompanionPayload | null | "gone"> {
-  const p = await relayWaitRaw(c);
+export async function relayWait(c: RelayCode, signal?: AbortSignal): Promise<CompanionPayload | null | "gone"> {
+  const p = await relayWaitRaw(c, signal);
   if (p === null || p === "gone") return p;
   return p.kind === "m3u" || p.kind === "xtream" ? toPayload(p) : null;
 }
