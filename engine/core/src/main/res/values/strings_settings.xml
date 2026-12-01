@@ -3239,6 +3239,14 @@
     <string name="settings_live_key_action_description">Programme description</string>
     <string name="settings_live_key_action_nothing">Nothing</string>
     <string name="settings_live_key_action_restart">Restart channel</string>
+    <string name="setup_paste_link">Paste the copied link</string>
+    <string name="settings_player_tiles">Player tiles</string>
+    <string name="settings_player_tiles_description">The tiles under a channel playing full screen. OK shows or hides a tile, ◀ ▶ move it along the row.</string>
+    <string name="settings_player_tiles_key_show">Show or hide</string>
+    <string name="settings_player_tiles_key_move">Move</string>
+    <string name="settings_player_tiles_shown">Shown</string>
+    <string name="settings_player_tiles_hidden">Hidden</string>
+    <string name="settings_player_tiles_reset">Usual tiles</string>
     <string name="settings_live_key_default"><xliff:g id="action">%1$s</xliff:g> · usual</string>
     <string name="settings_search_keywords_live_keys">remote buttons ok arrows channel list open list on ok up down left right zap rewind</string>
     <string name="settings_short_telegram">Telegram remote</string>

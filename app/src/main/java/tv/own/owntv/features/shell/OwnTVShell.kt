@@ -354,6 +354,7 @@ fun OwnTVShell(
     val recordWatchingEnabled by settingsRepo.recordWhatImWatching.collectAsStateWithLifecycle(false)
     val liveLeftRightRewinds by settingsRepo.liveLeftRightRewinds.collectAsStateWithLifecycle(false)
     val liveKeys by settingsRepo.liveKeys.collectAsStateWithLifecycle(tv.own.owntv.core.settings.LiveKeyMap.DEFAULT)
+    val playerTiles by settingsRepo.playerTiles.collectAsStateWithLifecycle(tv.own.owntv.core.settings.PlayerTileLayout.DEFAULT)
     val multiviewTileCount by settingsRepo.multiviewTiles.collectAsStateWithLifecycle(
         tv.own.owntv.core.live.DEFAULT_MULTIVIEW_TILES,
     )
@@ -2151,6 +2152,7 @@ fun OwnTVShell(
                         sleepProgrammeEndMs = if (isTunedLive && !timeshifted) { { liveVm.nowNext.value?.now?.stopMs } } else null,
                         liveLeftRightRewinds = liveLeftRightRewinds,
                         liveKeys = liveKeys,
+                        playerTiles = playerTiles,
                         timeshiftOffsetSec = if (isTunedLive) { { timeshiftOffsetState.value } } else null,
                         onTuneToNumber = if (directTuneEnabled && isTunedLive && isLiveStream && !timeshifted && previewChannel != null) liveVm::tuneByNumber else null,
                         directTuneContextKey = previewChannel?.id ?: 0L,

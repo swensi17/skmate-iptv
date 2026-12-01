@@ -230,6 +230,8 @@ fun PlayerHud(
     liveLeftRightRewinds: Boolean = false,
     // Remote buttons settings: what OK and the arrows do on a channel with the controls hidden.
     liveKeys: tv.own.owntv.core.settings.LiveKeyMap = tv.own.owntv.core.settings.LiveKeyMap.DEFAULT,
+    /** TV-box look: the order of the tiles under the channel and the ones the viewer took away. */
+    playerTiles: tv.own.owntv.core.settings.PlayerTileLayout = tv.own.owntv.core.settings.PlayerTileLayout.DEFAULT,
     // Sports Hub — only for a channel started from a match; all null means the plain Live player.
     // The match's score line under the channel name, drawn only while the controls are up.
     matchLine: (@Composable () -> Unit)? = null,
@@ -1047,19 +1049,18 @@ fun PlayerHud(
                     }
                     val qualityCount = player.videoQualities.collectAsState().value.size
                     if (toolsOpen || recentsNow.isEmpty()) {
-                    TvBoxActionRow(
-                        listOfNotNull(
-                            onOpenGuide?.let { TvBoxAction(stringResource(R.string.settings_seg_guide), OwnTVIcon.EPG, { controlsVisible = false; it() }) },
-                            onOpenChannelList?.let { TvBoxAction(stringResource(R.string.content_channel_overlay_title), OwnTVIcon.LIST, { controlsVisible = false; it() }) },
-                            onOpenHistoryList?.let { TvBoxAction(stringResource(R.string.content_category_history), OwnTVIcon.HISTORY, { controlsVisible = false; it() }) },
-                            onPreviousChannel?.let { TvBoxAction(stringResource(R.string.player_previous_channel), OwnTVIcon.SKIP_PREVIOUS, { controlsVisible = false; it() }) },
-                            onToggleFavorite?.let {
+                    val tiles: Map<tv.own.owntv.core.settings.PlayerTile, TvBoxAction?> = mapOf(
+                            tv.own.owntv.core.settings.PlayerTile.GUIDE to onOpenGuide?.let { TvBoxAction(stringResource(R.string.settings_seg_guide), OwnTVIcon.EPG, { controlsVisible = false; it() }) },
+                            tv.own.owntv.core.settings.PlayerTile.CHANNEL_LIST to onOpenChannelList?.let { TvBoxAction(stringResource(R.string.content_channel_overlay_title), OwnTVIcon.LIST, { controlsVisible = false; it() }) },
+                            tv.own.owntv.core.settings.PlayerTile.HISTORY to onOpenHistoryList?.let { TvBoxAction(stringResource(R.string.content_category_history), OwnTVIcon.HISTORY, { controlsVisible = false; it() }) },
+                            tv.own.owntv.core.settings.PlayerTile.PREVIOUS_CHANNEL to onPreviousChannel?.let { TvBoxAction(stringResource(R.string.player_previous_channel), OwnTVIcon.SKIP_PREVIOUS, { controlsVisible = false; it() }) },
+                            tv.own.owntv.core.settings.PlayerTile.FAVORITE to onToggleFavorite?.let {
                                 TvBoxAction(
                                     stringResource(if (favorite) R.string.content_favorited else R.string.player_tool_favorite),
                                     if (favorite) OwnTVIcon.FAVORITE else OwnTVIcon.STAR, it, active = favorite,
                                 )
                             },
-                            onRecordThis?.let {
+                            tv.own.owntv.core.settings.PlayerTile.RECORD to onRecordThis?.let {
                                 TvBoxAction(
                                     stringResource(
                                         if (recordingThis) R.string.recording_stop else R.string.recording_record,
@@ -1068,17 +1069,20 @@ fun PlayerHud(
                                 )
                             },
                             // The sound's track and its delay live in one sheet: shown whenever either can be changed.
-                            TvBoxAction(stringResource(R.string.player_tool_audio), OwnTVIcon.AUDIO, { dialog = HudDialog.AUDIO })
+                            tv.own.owntv.core.settings.PlayerTile.AUDIO to TvBoxAction(stringResource(R.string.player_tool_audio), OwnTVIcon.AUDIO, { dialog = HudDialog.AUDIO })
                                 .takeIf { audioCount > 1 || player.audioDelayAvailable() },
-                            TvBoxAction(stringResource(R.string.player_tool_quality), OwnTVIcon.VIDEO, { dialog = HudDialog.QUALITY })
+                            tv.own.owntv.core.settings.PlayerTile.QUALITY to TvBoxAction(stringResource(R.string.player_tool_quality), OwnTVIcon.VIDEO, { dialog = HudDialog.QUALITY })
                                 .takeIf { qualityCount > 1 },
-                            TvBoxAction(stringResource(R.string.player_tool_subtitles), OwnTVIcon.SUBTITLE, { dialog = HudDialog.SUBS }).takeIf { subCount > 0 },
-                            TvBoxAction(stringResource(R.string.player_tool_aspect), OwnTVIcon.ASPECT, { dialog = HudDialog.ZOOM }),
-                            onPip?.let { TvBoxAction(stringResource(R.string.player_tool_mini), OwnTVIcon.PIP, { controlsVisible = false; it() }) },
-                            onMultiview?.let { TvBoxAction(stringResource(R.string.multiview_button), OwnTVIcon.LIST_GRID, { controlsVisible = false; it() }) },
-                            onAudioMode?.let { TvBoxAction(stringResource(R.string.player_tool_audio_only), OwnTVIcon.HEADPHONES, { controlsVisible = false; it() }) },
-                            TvBoxAction(stringResource(R.string.player_sleep_timer), OwnTVIcon.BEDTIME, { dialog = HudDialog.SLEEP_TIMER }),
-                        ),
+                            tv.own.owntv.core.settings.PlayerTile.SUBTITLES to TvBoxAction(stringResource(R.string.player_tool_subtitles), OwnTVIcon.SUBTITLE, { dialog = HudDialog.SUBS }).takeIf { subCount > 0 },
+                            tv.own.owntv.core.settings.PlayerTile.ASPECT to TvBoxAction(stringResource(R.string.player_tool_aspect), OwnTVIcon.ASPECT, { dialog = HudDialog.ZOOM }),
+                            tv.own.owntv.core.settings.PlayerTile.MINI_PLAYER to onPip?.let { TvBoxAction(stringResource(R.string.player_tool_mini), OwnTVIcon.PIP, { controlsVisible = false; it() }) },
+                            tv.own.owntv.core.settings.PlayerTile.MULTIVIEW to onMultiview?.let { TvBoxAction(stringResource(R.string.multiview_button), OwnTVIcon.LIST_GRID, { controlsVisible = false; it() }) },
+                            tv.own.owntv.core.settings.PlayerTile.AUDIO_ONLY to onAudioMode?.let { TvBoxAction(stringResource(R.string.player_tool_audio_only), OwnTVIcon.HEADPHONES, { controlsVisible = false; it() }) },
+                            tv.own.owntv.core.settings.PlayerTile.SLEEP_TIMER to TvBoxAction(stringResource(R.string.player_sleep_timer), OwnTVIcon.BEDTIME, { dialog = HudDialog.SLEEP_TIMER }),
+                    )
+                    TvBoxActionRow(
+                        // In the viewer's order, without the ones they took away (Settings › Remote buttons).
+                        playerTiles.shown.mapNotNull { tiles[it] },
                         firstFocus = tvActionFocus,
                     )
                     }

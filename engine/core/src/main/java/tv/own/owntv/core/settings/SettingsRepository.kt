@@ -464,6 +464,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val DIRECT_TUNE = booleanPreferencesKey("direct_tune")
         val LIVE_LEFT_RIGHT_REWINDS = booleanPreferencesKey("live_left_right_rewinds")
         val LIVE_KEYS = stringPreferencesKey("live_keys")
+        val PLAYER_TILES = stringPreferencesKey("player_tiles")
         val TIMESHIFT_ENABLED = booleanPreferencesKey("timeshift_enabled")
         val TIMESHIFT_WINDOW_MINUTES = intPreferencesKey("timeshift_window_minutes")
         val TIMESHIFT_RESUME_MODE = stringPreferencesKey("timeshift_resume_mode")
@@ -1725,6 +1726,16 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun resetLiveKeys() {
         context.dataStore.edit { it.remove(Keys.LIVE_KEYS) }
+    }
+
+    /** The order of the tiles under a channel playing full screen, and the ones taken away. */
+    val playerTiles: Flow<PlayerTileLayout> = prefsFlow { PlayerTileLayout.decode(it[Keys.PLAYER_TILES]) }
+
+    suspend fun setPlayerTiles(layout: PlayerTileLayout) {
+        context.dataStore.edit { prefs ->
+            val raw = layout.encode()
+            if (raw.isEmpty()) prefs.remove(Keys.PLAYER_TILES) else prefs[Keys.PLAYER_TILES] = raw
+        }
     }
 
     /** Pause and rewind live channels that have no catch-up, from a copy saved while watching
@@ -3311,6 +3322,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.LIVE_ENGINE, Keys.VOD_ENGINE,
             // OK and the arrows in the full-screen channel player; the reader drops what it does not know.
             Keys.LIVE_KEYS,
+            // The player's tiles: their order and the ones taken away.
+            Keys.PLAYER_TILES,
             Keys.MAIN_FONT_FAMILY, Keys.POPUP_FONT_FAMILY,
             Keys.PREF_AUDIO_LANG, Keys.PREF_SUB_LANG, Keys.SUB_SEARCH_LANGS, Keys.SORT_LIVE, Keys.SORT_GUIDE, Keys.SORT_MOVIES,
             Keys.SORT_SERIES, Keys.RESUME_MODE, Keys.TIMESHIFT_RESUME_MODE, Keys.DOWNLOAD_WATCH_CHOICE, Keys.CATCHUP_TZ, Keys.CATCHUP_PLAYER, Keys.ANIMATION_LEVEL, Keys.VOD_VIEW_MODE, Keys.GUIDE_VIEW,

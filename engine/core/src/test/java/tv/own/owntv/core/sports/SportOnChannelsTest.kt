@@ -116,4 +116,11 @@ class SportOnChannelsTest {
         assertNull(SportOnChannels.sportOf("Grand Designs", null))
         assertNull(SportOnChannels.sportOf("Super Size Me", "Documentary"))
     }
+
+    @Test
+    fun filmChannelsAreNeverSportsChannels() {
+        org.junit.Assert.assertFalse(SportOnChannels.isSportsChannel("Sky Primafila 3"))
+        org.junit.Assert.assertFalse(SportOnChannels.isSportsChannel("Sky Cinema Sport Movies"))
+        org.junit.Assert.assertTrue(SportOnChannels.isSportsChannel("Sky Sport F1"))
+    }
 }

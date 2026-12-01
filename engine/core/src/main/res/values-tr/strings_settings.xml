@@ -1757,6 +1757,14 @@
     <string name="settings_live_key_action_description">Program açıklaması</string>
     <string name="settings_live_key_action_nothing">Hiçbiri</string>
     <string name="settings_live_key_action_restart">Kanalı yeniden başlat</string>
+    <string name="setup_paste_link">Kopyalanan bağlantıyı yapıştır</string>
+    <string name="settings_player_tiles">Oynatıcı kutucukları</string>
+    <string name="settings_player_tiles_description">Tam ekran kanalın altındaki kutucuklar. OK bir kutucuğu gösterir veya gizler, ◀ ▶ sırasını değiştirir.</string>
+    <string name="settings_player_tiles_key_show">Göster veya gizle</string>
+    <string name="settings_player_tiles_key_move">Taşı</string>
+    <string name="settings_player_tiles_shown">Gösteriliyor</string>
+    <string name="settings_player_tiles_hidden">Gizli</string>
+    <string name="settings_player_tiles_reset">Varsayılan kutucuklar</string>
     <string name="settings_live_key_default"><xliff:g id="action">%1$s</xliff:g> · varsayılan</string>
     <string name="settings_search_keywords_live_keys">kumanda tuşlar ok oklar kanal listesi liste aç ok ile yukarı aşağı sol sağ zap geri sar</string>
     <string name="settings_short_telegram">Telegram kumandası</string>

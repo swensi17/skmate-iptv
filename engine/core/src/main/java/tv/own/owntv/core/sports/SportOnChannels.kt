@@ -67,6 +67,8 @@ class SportOnChannels(private val data: WatchData, private val now: () -> Long =
             .mapNotNull { (p, sport, needsSportsChannel) ->
                 // A bare fixture counts only on a sports channel: "Liebe – Lügen" on a drama channel is not sport.
                 val on = channels[p.epgChannelId].orEmpty()
+                    // A film channel is never a sports one, even when its provider files it under Sport (Sky Primafila).
+                    .filter { !isFilmChannel(it.name) }
                     .filter { !needsSportsChannel || isSportsChannel(it.name) || isSportsChannel(p.epgChannelId) }
                 if (on.isEmpty()) null else Triple(p, sport, on)
             }
@@ -202,6 +204,11 @@ class SportOnChannels(private val data: WatchData, private val now: () -> Long =
         fun isFixture(title: String): Boolean = FIXTURE.containsMatchIn(title)
 
         /** A channel (by name or guide id) that carries sport. */
-        fun isSportsChannel(nameOrId: String): Boolean = SPORTS_CHANNEL.containsMatchIn(nameOrId)
+        fun isSportsChannel(nameOrId: String): Boolean = !isFilmChannel(nameOrId) && SPORTS_CHANNEL.containsMatchIn(nameOrId)
+
+        /** Film and pay-per-view channels a provider files under Sport (Sky Primafila in Italian lists). */
+        private val FILM_CHANNEL = Regex("prima ?fila|cinema|кино|movie|film", RegexOption.IGNORE_CASE)
+
+        fun isFilmChannel(name: String): Boolean = FILM_CHANNEL.containsMatchIn(name)
     }
 }

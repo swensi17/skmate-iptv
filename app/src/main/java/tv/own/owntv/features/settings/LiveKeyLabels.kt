@@ -70,3 +70,28 @@ internal fun liveKeyActionIcon(action: LiveKeyAction): OwnTVIcon = when (action)
     LiveKeyAction.RESTART -> OwnTVIcon.REFRESH
     LiveKeyAction.NOTHING -> OwnTVIcon.CLOSE
 }
+
+private typealias Tile = tv.own.owntv.core.settings.PlayerTile
+
+/** Each tile's name and mark, the ones the player itself draws it with. */
+private val TILE_LOOK: Map<Tile, Pair<Int, OwnTVIcon>> = mapOf(
+    Tile.GUIDE to (R.string.settings_seg_guide to OwnTVIcon.EPG),
+    Tile.CHANNEL_LIST to (R.string.content_channel_overlay_title to OwnTVIcon.LIST),
+    Tile.HISTORY to (R.string.content_category_history to OwnTVIcon.HISTORY),
+    Tile.PREVIOUS_CHANNEL to (R.string.player_previous_channel to OwnTVIcon.SKIP_PREVIOUS),
+    Tile.FAVORITE to (R.string.player_tool_favorite to OwnTVIcon.STAR),
+    Tile.RECORD to (R.string.recording_record to OwnTVIcon.REC),
+    Tile.AUDIO to (R.string.player_tool_audio to OwnTVIcon.AUDIO),
+    Tile.QUALITY to (R.string.player_tool_quality to OwnTVIcon.VIDEO),
+    Tile.SUBTITLES to (R.string.player_tool_subtitles to OwnTVIcon.SUBTITLE),
+    Tile.ASPECT to (R.string.player_tool_aspect to OwnTVIcon.ASPECT),
+    Tile.MINI_PLAYER to (R.string.player_tool_mini to OwnTVIcon.PIP),
+    Tile.MULTIVIEW to (R.string.multiview_button to OwnTVIcon.LIST_GRID),
+    Tile.AUDIO_ONLY to (R.string.player_tool_audio_only to OwnTVIcon.HEADPHONES),
+    Tile.SLEEP_TIMER to (R.string.player_sleep_timer to OwnTVIcon.BEDTIME),
+)
+
+@Composable
+internal fun playerTileLabel(tile: Tile): String = stringResource(TILE_LOOK.getValue(tile).first)
+
+internal fun playerTileIcon(tile: Tile): OwnTVIcon = TILE_LOOK.getValue(tile).second

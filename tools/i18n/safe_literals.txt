@@ -444,8 +444,10 @@
 3	empty	app/src/main/java/tv/own/owntv/features/settings/BackupScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/BackupScreen.kt	dMMMyyyy
 1	empty	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	\0
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	${i + 1} · ${if (on) shownText else hiddenText}
 5	technical	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	false
 3	technical	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	true
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ChNavSettingsScreen.kt	◀ ▶
 1	protocol	app/src/main/java/tv/own/owntv/features/settings/ContentMenuSettingsScreen.kt	add_to_multiview
 1	protocol	app/src/main/java/tv/own/owntv/features/settings/ContentMenuSettingsScreen.kt	catchup
 1	protocol	app/src/main/java/tv/own/owntv/features/settings/ContentMenuSettingsScreen.kt	epg_offset
@@ -806,7 +808,7 @@
 16	empty	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	.
 3	file-path	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	/
-1	protocol	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	://
+2	regex	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	://
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	Android
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	m3u

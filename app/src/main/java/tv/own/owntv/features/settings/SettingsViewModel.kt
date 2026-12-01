@@ -587,6 +587,10 @@ class SettingsViewModel(
     }
     fun resetLiveKeys() { viewModelScope.launch { settings.resetLiveKeys() } }
 
+    val playerTiles: StateFlow<tv.own.owntv.core.settings.PlayerTileLayout> =
+        settings.playerTiles.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.PlayerTileLayout.DEFAULT)
+    fun setPlayerTiles(layout: tv.own.owntv.core.settings.PlayerTileLayout) { viewModelScope.launch { settings.setPlayerTiles(layout) } }
+
     // Pause and rewind channels without catch-up, from a copy saved while watching.
     val timeshiftEnabled: StateFlow<Boolean> = settings.timeshiftEnabled.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     fun setTimeshiftEnabled(enabled: Boolean) { viewModelScope.launch { settings.setTimeshiftEnabled(enabled) } }

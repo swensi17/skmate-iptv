@@ -553,6 +553,24 @@ fun AddSourceScreen(
         trailing = trailing,
     )
 
+    // A link copied on the TV (or sent to it) goes into the field with one press: a remote has no Ctrl+V.
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+
+    @Composable
+    fun pasteRow(current: String, onPaste: (String) -> Unit) {
+        val copied = remember(current) { clipboard.getText()?.text?.trim()?.takeIf { it.contains("://") && it != current.trim() } }
+        if (copied != null) {
+            StageSettingRow(
+                icon = OwnTVIcon.DOWNLOADS,
+                title = stringResource(R.string.setup_paste_link),
+                desc = copied,
+                value = null,
+                onClick = { onPaste(copied) },
+                modifier = toSubmit,
+            )
+        }
+    }
+
     Box(modifier.fillMaxSize()) {
     StageFormPage(
         parents = listOf(parent),
@@ -648,6 +666,16 @@ fun AddSourceScreen(
                 }, placeholder = stringResource(R.string.setup_server_example), keyboardType = KeyboardType.Uri,
                     trailing = checkMark,
                 )
+                pasteRow(server) { pasted ->
+                    val link = tv.own.owntv.core.parser.XtreamM3uLink.parse(pasted)
+                    if (link == null) {
+                        server = pasted
+                    } else {
+                        server = link.server
+                        username = link.username
+                        password = link.password
+                    }
+                }
                 field(stringResource(R.string.setup_username), username, { username = it })
                 field(stringResource(if (editing) R.string.setup_password_keep else R.string.setup_password), password, { password = it }, password = true)
             }
@@ -657,6 +685,7 @@ fun AddSourceScreen(
                     placeholder = stringResource(R.string.setup_playlist_example), keyboardType = KeyboardType.Uri,
                     about = stringResource(R.string.settings_help_playlist_url), trailing = checkMark,
                 )
+                pasteRow(m3uUrl) { m3uUrl = it }
                 // Playlist files on the TV are listed right here, like any other choice in the form: Android TV
                 // has no system file picker, and a separate file browser window was one step too many.
                 LocalPlaylistRows(
@@ -670,6 +699,7 @@ fun AddSourceScreen(
             }
             SourceKind.STALKER -> {
                 field(stringResource(R.string.setup_portal_url), portalUrl, { portalUrl = it }, placeholder = stringResource(R.string.setup_portal_example), keyboardType = KeyboardType.Uri, trailing = checkMark)
+                pasteRow(portalUrl) { portalUrl = it }
                 fieldError(errorPortal.takeIf { it in errors })
                 field(
                     stringResource(R.string.setup_mac_address), mac, { mac = it },
