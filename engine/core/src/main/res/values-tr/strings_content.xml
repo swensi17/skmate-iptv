@@ -335,6 +335,7 @@
     <string name="content_sort_series_title">Dizileri sırala</string>
     <string name="content_sort_applies_hint">Bu bölümdeki tüm kategorilere uygulanır</string>
     <string name="content_sort_provider_order">Sağlayıcı sırası</string>
+    <string name="content_sort_year">Önce yeniler (yıla göre)</string>
     <string name="content_sort_provider_order_hint">Oynatma listenizin sırası</string>
     <string name="content_sort_rating_hint">En yüksek önce</string>
     <string name="content_sort_date_added_hint">En yeni önce</string>

@@ -148,6 +148,13 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE categoryId = :categoryId ORDER BY rating DESC, name ASC")
     fun pagingByCategoryRating(categoryId: Long): PagingSource<Int, SeriesEntity>
 
+    // Newest first by the year the provider gives; titles without one come last.
+    @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) ORDER BY year IS NULL, year DESC, name ASC")
+    fun pagingAllYear(sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
+
+    @Query("SELECT * FROM series WHERE categoryId = :categoryId ORDER BY year IS NULL, year DESC, name ASC")
+    fun pagingByCategoryYear(categoryId: Long): PagingSource<Int, SeriesEntity>
+
     // Date added / last modification (newest first). NULLs sort lowest in SQLite, so unknown
     // dates land last and fall through to sortOrder DESC (reverse playlist order).
     @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) ORDER BY addedAt DESC, sortOrder DESC, id DESC")

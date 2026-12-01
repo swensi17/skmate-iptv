@@ -2679,6 +2679,9 @@ private fun ClockStyleRows(vm: SettingsViewModel) {
     fun row(title: Int, options: List<Int>, current: Int, icon: OwnTVIcon, set: (Int) -> Unit) {
         rowOf(title, options.map { stringResource(it) }, current, icon, set)
     }
+    row(R.string.settings_clock_position, CLOCK_POSITIONS, style.position, OwnTVIcon.ASPECT) {
+        vm.setPlayerClockStyle(style.copy(position = it))
+    }
     row(R.string.settings_clock_size, CLOCK_SIZES, style.size, OwnTVIcon.ZOOM) {
         vm.setPlayerClockStyle(style.copy(size = it))
     }
@@ -2706,6 +2709,8 @@ private val CLOCK_SIZES = listOf(
     R.string.settings_clock_size_l,
 )
 private val CLOCK_WEIGHTS = listOf(R.string.settings_clock_weight_regular, R.string.settings_clock_weight_bold)
+private val CLOCK_POSITIONS = listOf(R.string.settings_clock_top_right, R.string.settings_clock_top_left)
+
 private val CLOCK_BGS = listOf(
     R.string.settings_clock_bg_none,
     R.string.settings_clock_bg_dark,

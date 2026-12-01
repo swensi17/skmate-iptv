@@ -59,13 +59,17 @@ fun PlayerCornerClock(
     } else {
         null
     }
-    Box(modifier, contentAlignment = Alignment.TopEnd) {
+    Box(modifier, contentAlignment = if (style.position == 1) Alignment.TopStart else Alignment.TopEnd) {
         Text(
             text,
             style = stageText(size, weight).copy(shadow = shadow),
             color = ink,
             modifier = Modifier
-                .padding(top = if (plate) 0.mpx else CORNER_CLOCK_TOP.mpx, end = CORNER_CLOCK_END.mpx)
+                .padding(
+                    top = if (plate) 0.mpx else CORNER_CLOCK_TOP.mpx,
+                    start = if (style.position == 1) CORNER_CLOCK_END.mpx else 0.mpx,
+                    end = if (style.position == 1) 0.mpx else CORNER_CLOCK_END.mpx,
+                )
                 .background(
                     fill,
                     RoundedCornerShape(bottomStart = CORNER_CLOCK_RADIUS.mpx, bottomEnd = CORNER_CLOCK_RADIUS.mpx),

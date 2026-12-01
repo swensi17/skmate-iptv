@@ -359,6 +359,7 @@
     <string name="content_sort_series_title">Сортировка сериалов</string>
     <string name="content_sort_applies_hint">Применяется ко всем категориям раздела</string>
     <string name="content_sort_provider_order">Порядок провайдера</string>
+    <string name="content_sort_year">Сначала новые (по году)</string>
     <string name="content_sort_provider_order_hint">Порядок вашего плейлиста</string>
     <string name="content_sort_rating_hint">Сначала высокий</string>
     <string name="content_sort_date_added_hint">Сначала новые</string>

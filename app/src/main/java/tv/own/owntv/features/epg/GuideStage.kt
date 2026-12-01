@@ -275,9 +275,11 @@ internal fun GuideRuler(
 internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?, selected: Boolean, numberWidth: Dp, modifier: Modifier = Modifier) {
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     val a = if (tvBox) stageAccent.copy(accent = tv.own.owntv.ui.theme.liveAccent) else stageAccent
-    // TV-box look: a wider column, number 20, logo 64×44, the name 21 and running to its end on the chosen row.
+    // TV-box look: a wider column, number 20, logo 64×44, the name 21 and running to its end on the chosen row; the
+    // archive is the same blue corner tag as in the channel lists.
+    Box(modifier) {
     Row(
-        modifier.padding(start = 8.mpx, end = if (tvBox) 12.mpx else 0.mpx),
+        Modifier.padding(start = 8.mpx, end = if (tvBox) 12.mpx else 0.mpx),
         horizontalArrangement = Arrangement.spacedBy(if (tvBox) 12.mpx else 10.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -297,7 +299,7 @@ internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?
             Text(
                 name, style = stageText(21, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1,
                 overflow = tv.own.owntv.ui.components.marqueeOverflow(selected),
-                modifier = Modifier.weight(1f).focusMarquee(selected),
+                modifier = Modifier.weight(1f).padding(end = if (channel.catchup) GUIDE_TAG_ROOM.mpx else 0.mpx).focusMarquee(selected),
             )
         } else {
             LivePlate(channel.displayLogoUrl, 58.mpx, 40.mpx, radius = 10.mpx)
@@ -305,7 +307,16 @@ internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?
             if (channel.catchup) OwnTVIcon(OwnTVIcon.REWIND, if (selected) a.accent else StageColors.Dim, Modifier.padding(end = 8.mpx).size(20.mpx))
         }
     }
+    if (tvBox && channel.catchup) {
+        tv.own.owntv.features.live.ArchiveCornerTag(
+            tv.own.owntv.features.live.archiveTagText(channel.catchupDays), Modifier.align(Alignment.TopEnd), small = true,
+        )
+    }
+    }
 }
+
+/** The name stops this far from the column's end, where the archive tag sits. */
+private const val GUIDE_TAG_ROOM = 52
 
 /** The 3 px accent now-line with its glow, over the rows. */
 internal fun Modifier.guideNowLine(accent: Color): Modifier = drawBehind {

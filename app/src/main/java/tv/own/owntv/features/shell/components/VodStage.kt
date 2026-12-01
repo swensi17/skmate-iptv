@@ -463,6 +463,7 @@ private val VodSorts = listOf(
     Triple(SortMode.PLAYLIST, R.string.content_sort_provider_order, R.string.content_sort_provider_order_hint),
     Triple(SortMode.ALPHA, R.string.settings_sort_alpha, null),
     Triple(SortMode.RATING, R.string.settings_sort_rating, R.string.content_sort_rating_hint),
+    Triple(SortMode.YEAR, R.string.content_sort_year, null),
     Triple(SortMode.DATE_ADDED, R.string.settings_sort_date_added, R.string.content_sort_date_added_hint),
 )
 

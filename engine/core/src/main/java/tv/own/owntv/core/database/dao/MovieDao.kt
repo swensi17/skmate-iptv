@@ -139,6 +139,13 @@ interface MovieDao {
     @Query("SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY rating DESC, name ASC")
     fun pagingByCategoryRating(categoryId: Long): PagingSource<Int, MovieEntity>
 
+    // Newest first by the year the provider gives; titles without one come last.
+    @Query("SELECT * FROM movies WHERE sourceId IN (:sourceIds) ORDER BY year IS NULL, year DESC, name ASC")
+    fun pagingAllYear(sourceIds: List<Long>): PagingSource<Int, MovieEntity>
+
+    @Query("SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY year IS NULL, year DESC, name ASC")
+    fun pagingByCategoryYear(categoryId: Long): PagingSource<Int, MovieEntity>
+
     // Date added / last modification (newest first). NULLs sort lowest in SQLite, so unknown
     // dates land last and fall through to sortOrder DESC (reverse playlist order).
     @Query("SELECT * FROM movies WHERE sourceId IN (:sourceIds) ORDER BY addedAt DESC, sortOrder DESC, id DESC")

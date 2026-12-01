@@ -36,12 +36,14 @@ fun moviePagingSource(
 ): PagingSource<Int, MovieEntity> {
     val ids = sourceIds.ifEmpty { listOf(-1L) }
     val rating = sort == SettingsRepository.SortMode.RATING
+    val byYear = sort == SettingsRepository.SortMode.YEAR
     val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
     val playlist = sort == SettingsRepository.SortMode.PLAYLIST
     return if (query.isBlank()) {
         when (key) {
             LiveKey.All, LiveKey.Catchup -> when {
                 rating -> movieDao.pagingAllRating(ids)
+                byYear -> movieDao.pagingAllYear(ids)
                 dateAdded -> movieDao.pagingAllDateAdded(ids)
                 playlist -> movieDao.pagingAllOriginal(ids)
                 else -> movieDao.pagingAll(ids)
@@ -55,6 +57,7 @@ fun moviePagingSource(
                 val ctxKey = contextKey(key.id).orEmpty()
                 when {
                     rating -> movieDao.pagingByCategoryRating(key.id)
+                    byYear -> movieDao.pagingByCategoryYear(key.id)
                     dateAdded -> movieDao.pagingByCategoryDateAdded(key.id)
                     !hasManualOrder(ctxKey) -> if (playlist) movieDao.pagingByCategory(key.id) else movieDao.pagingByCategoryAlpha(key.id)
                     playlist -> movieDao.pagingByCategoryManual(key.id, profileId, ctxKey)

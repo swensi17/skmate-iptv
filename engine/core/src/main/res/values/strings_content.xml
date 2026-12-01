@@ -629,6 +629,7 @@
     <string name="content_sort_applies_hint">Applies to every category in this section</string>
     <!-- Translators: Sort choice: keep the order the playlist provider uses. -->
     <string name="content_sort_provider_order">Provider order</string>
+    <string name="content_sort_year">Newest first (by year)</string>
     <!-- Translators: Explanation beside the Provider order sort choice. -->
     <string name="content_sort_provider_order_hint">The order your playlist uses</string>
     <!-- Translators: Explanation beside the Rating sort choice. -->

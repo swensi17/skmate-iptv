@@ -3198,6 +3198,9 @@
     <string name="settings_vp_cat_resume">Resume watching</string>
     <string name="settings_sources_refresh_daily">Every day</string>
     <!-- Translators: Player clock look settings. Short labels. -->
+    <string name="settings_clock_position">Clock position</string>
+    <string name="settings_clock_top_right">Top right</string>
+    <string name="settings_clock_top_left">Top left</string>
     <string name="settings_clock_size">Clock size</string>
     <string name="settings_clock_weight">Clock font</string>
     <string name="settings_clock_bg">Clock background</string>

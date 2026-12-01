@@ -12,6 +12,8 @@ data class ClockStyle(
     val color: Int,
     /** How see-through the background is: an index into [TRANSPARENCY_PCT]. */
     val transparency: Int = DEFAULT_TRANSPARENCY,
+    /** Where it stands: 0 top right, 1 top left. */
+    val position: Int = 0,
 ) {
     companion object {
         val DEFAULT = ClockStyle(size = 1, weight = 1, background = 1, color = 0)

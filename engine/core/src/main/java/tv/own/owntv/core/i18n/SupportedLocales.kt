@@ -88,7 +88,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
         SupportedLocale(
             id = "pt-BR",
@@ -172,7 +172,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
         SupportedLocale(
             id = "nl",
@@ -200,7 +200,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
         SupportedLocale(
             id = "de",
@@ -214,7 +214,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
         SupportedLocale(
             id = "it",
@@ -228,7 +228,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
         SupportedLocale(
             id = "ja",
@@ -270,7 +270,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
         SupportedLocale(
             id = "pl",
@@ -326,7 +326,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
         SupportedLocale(
             id = "sv",
@@ -340,7 +340,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
         SupportedLocale(
             id = "tr",
@@ -508,7 +508,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
         SupportedLocale(
             id = "id",
@@ -676,7 +676,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 91,
+            coverage = 90,
         ),
     )
 

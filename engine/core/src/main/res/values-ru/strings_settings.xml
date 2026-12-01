@@ -1799,6 +1799,9 @@
     <string name="settings_vp_cat_controls">Управление</string>
     <string name="settings_vp_cat_resume">Продолжение просмотра</string>
     <string name="settings_sources_refresh_daily">Каждый день</string>
+    <string name="settings_clock_position">Положение часов</string>
+    <string name="settings_clock_top_right">Справа сверху</string>
+    <string name="settings_clock_top_left">Слева сверху</string>
     <string name="settings_clock_size">Размер часов</string>
     <string name="settings_clock_weight">Шрифт часов</string>
     <string name="settings_clock_bg">Фон часов</string>

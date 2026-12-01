@@ -1324,12 +1324,14 @@ class SeriesViewModel(
         val ids = c.sourceIds.ifEmpty { listOf(-1L) }
         val playlist = sort == SettingsRepository.SortMode.PLAYLIST
         val rating = sort == SettingsRepository.SortMode.RATING
+        val byYear = sort == SettingsRepository.SortMode.YEAR
         val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
         return if (query.isBlank()) when (key) {
             // Catch-up is a Live TV-only rail (channels have archives, series don't), but the rail model
             // is shared across all three sections — so it degrades to All here rather than existing.
             LiveKey.All, LiveKey.Catchup -> when {
                 rating -> seriesDao.pagingAllRating(ids)
+                byYear -> seriesDao.pagingAllYear(ids)
                 playlist -> seriesDao.pagingAllOriginal(ids)
                 dateAdded -> seriesDao.pagingAllDateAdded(ids)
                 else -> seriesDao.pagingAll(ids)
@@ -1341,6 +1343,7 @@ class SeriesViewModel(
                 val ctxKey = folderContextKeys.value[key.id] ?: ""
                 when {
                     rating -> seriesDao.pagingByCategoryRating(key.id)
+                    byYear -> seriesDao.pagingByCategoryYear(key.id)
                     dateAdded -> seriesDao.pagingByCategoryDateAdded(key.id)
                     // Fast path: no manual order in this folder → the plain indexed query has
                     // the identical (sortOrder, name) order without the join-sort.

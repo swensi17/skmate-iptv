@@ -1033,8 +1033,10 @@ private fun ChannelLine(
     val c = tvBoxPanelColors()
     val ink = if (focused) c.focusInk else c.text
     val soft = if (focused) c.focusInk.copy(alpha = 0.62f) else c.faint
+    // The archive as on the channels screen: the blue tag in the row's top-right corner, the name stopping short of it.
+    androidx.compose.foundation.layout.Box(modifier.fillMaxWidth()) {
     Row(
-        modifier
+        Modifier
             .fillMaxWidth()
             .height(92.mpx)
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
@@ -1062,7 +1064,7 @@ private fun ChannelLine(
         // Larger logos, the same on the channels screen: the row has the room (#976).
         Logo(channel, ROW_LOGO_W.mpx * TvBoxPanels.logoScale, ROW_LOGO_H.mpx * TvBoxPanels.logoScale)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
+            Row(Modifier.padding(end = if (channel.catchup) ARCHIVE_TAG_ROOM.mpx else 0.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
                 channel.number?.let { Text(it.toString(), style = stageText(20, 700), color = soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
                 // The channel being watched: its name in brand blue, nothing else.
                 Text(
@@ -1070,10 +1072,6 @@ private fun ChannelLine(
                     maxLines = 1, overflow = marqueeOverflow(focused),
                     modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
                 )
-                // A channel with an archive says so beside its name.
-                if (channel.catchup) {
-                    OwnTVIcon(OwnTVIcon.REWIND, soft, Modifier.size(ARCHIVE_MARK.mpx).align(Alignment.CenterVertically))
-                }
             }
             if (now != null) {
                 Text(
@@ -1089,6 +1087,12 @@ private fun ChannelLine(
         if (countdown > 0) tv.own.owntv.ui.components.CountdownRing(countdown, tv.own.owntv.ui.components.DwellTiming.CategoryTotalMs, diameter = 32.mpx)
         else if (playing) tv.own.owntv.ui.components.PlayingMark()
         else if (trailing != null) Text(trailing, style = stageText(15, 500), color = soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+    }
+    if (channel.catchup) {
+        tv.own.owntv.features.live.ArchiveCornerTag(
+            tv.own.owntv.features.live.archiveTagText(channel.catchupDays), Modifier.align(Alignment.TopEnd), small = logosOnly,
+        )
+    }
     }
 }
 
@@ -1147,3 +1151,5 @@ private const val NOW_TICK_MS = 30_000L
 private const val PANEL_LOGOS = 170
 private const val CHANNEL_LINE_INSET = 28
 
+/** The name stops this far from the row's end, where the archive tag sits. */
+private const val ARCHIVE_TAG_ROOM = 70

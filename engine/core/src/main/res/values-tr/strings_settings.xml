@@ -1717,6 +1717,9 @@
     <string name="settings_vp_cat_controls">Kontroller</string>
     <string name="settings_vp_cat_resume">İzlemeye devam et</string>
     <string name="settings_sources_refresh_daily">Her gün</string>
+    <string name="settings_clock_position">Saat konumu</string>
+    <string name="settings_clock_top_right">Sağ üst</string>
+    <string name="settings_clock_top_left">Sol üst</string>
     <string name="settings_clock_size">Saat boyutu</string>
     <string name="settings_clock_weight">Saat yazı tipi</string>
     <string name="settings_clock_bg">Saat arka planı</string>
