@@ -77,6 +77,8 @@ export const tr: Record<keyof typeof en, string> = {
   syApplyBody: "Diğer televizyonun listeleri, favorileri ve ayarları buradakilerin yerine geçer, uygulama yeniden başlar.",
   syBadCode: "Böyle bir kod yok. Rakamları kontrol edin: kod 10 dakika geçerlidir",
   syBusy: "Çok fazla yanlış kod. Birkaç dakika sonra tekrar deneyin",
+  syComing: "Gelecek listeler: {names}",
+  syMatch: "İstek kodu iki televizyonda da aynı olmalı",
   syncTitle: "Yerel eşitleme",
   syncHostHint: "Diğer cihazınızda da Eşitleme modunu açın, Bağlan'a dokunun ve bu cihazı seçin.",
   syncConnect: "Bağlan",

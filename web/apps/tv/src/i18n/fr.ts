@@ -77,6 +77,8 @@ export const fr: Record<keyof typeof en, string> = {
   syApplyBody: "Les listes, favoris et réglages de l'autre téléviseur remplacent ceux d'ici, et l'appli redémarre.",
   syBadCode: "Ce code n'existe pas. Vérifiez les chiffres : un code est valable 10 minutes",
   syBusy: "Trop de codes erronés. Réessayez dans quelques minutes",
+  syComing: "Listes à venir : {names}",
+  syMatch: "Le code de la demande doit être le même sur les deux téléviseurs",
   syncTitle: "Synchronisation locale",
   syncHostHint: "Sur votre autre appareil, activez aussi le mode synchronisation, appuyez sur Se connecter et choisissez celui-ci.",
   syncConnect: "Se connecter",

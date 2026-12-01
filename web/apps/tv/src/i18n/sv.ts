@@ -77,6 +77,8 @@ export const sv: Record<keyof typeof en, string> = {
   syApplyBody: "Spellistor, favoriter och inställningar från den andra tv:n ersätter de här, och appen startar om.",
   syBadCode: "Den koden finns inte. Kontrollera siffrorna: en kod gäller i 10 minuter",
   syBusy: "För många felaktiga koder. Försök igen om några minuter",
+  syComing: "Spellistor som kommer: {names}",
+  syMatch: "Begärans kod måste vara samma på båda tv-apparaterna",
   syncTitle: "Lokal synkronisering",
   syncHostHint: "Slå på Synkroniseringsläge även på din andra enhet, tryck på Anslut och välj den här.",
   syncConnect: "Anslut",

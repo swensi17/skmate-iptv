@@ -77,6 +77,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   syApplyBody: "另一台电视的播放列表、收藏和设置将替换这里的，应用会重新启动。",
   syBadCode: "没有这个代码。请检查数字：代码 10 分钟内有效",
   syBusy: "错误代码太多。请几分钟后再试",
+  syComing: "将收到的播放列表：{names}",
+  syMatch: "两台电视上的请求代码必须一致",
   syncTitle: "本地同步",
   syncHostHint: "在另一台设备上同样开启同步模式，然后点按“连接”并选择本机。",
   syncConnect: "连接",

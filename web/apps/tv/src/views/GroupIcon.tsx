@@ -1,3 +1,5 @@
+import { Mark } from "@skmate/ui";
+import { solarMark } from "./iconMarks";
 /*
  * The glyphs of the channels screen and the side menu that the shared set (packages/ui icons.ts, Phosphor) draws
  * differently on Android. Android's OwnTVIcon draws the Unicons Line glyph first when it has one (24-unit grid), then
@@ -29,8 +31,13 @@ const PHOSPHOR = {
 
 export type StageIconName = keyof typeof UNICONS | keyof typeof PHOSPHOR;
 
-/** An Android glyph, [size] design px square, in the current text colour. */
+/**
+ * An Android glyph, [size] design px square, in the current text colour: the Solar mark Android draws now (2.7.8,
+ * OwnTVIcon), filled for the "_fill" names; the older glyph only where Solar has none.
+ */
 export function StageIcon({ name, size = 28 }: { name: StageIconName; size?: number }) {
+  const solar = solarMark(name);
+  if (solar) return <Mark shapes={solar} size={size} solid={name.endsWith("_fill")} />;
   const unicon = (UNICONS as Record<string, string>)[name];
   return (
     <svg class="st-icon" viewBox={unicon ? "0 0 24 24" : "0 0 256 256"} width={size} height={size} fill="currentColor" aria-hidden="true">

@@ -77,6 +77,8 @@ export const en: Record<keyof typeof ru, string> = {
   syApplyBody: "Playlists, favourites and settings from the other TV replace the ones here, and the app restarts.",
   syBadCode: "No such code. Check the digits: a code works for 10 minutes",
   syBusy: "Too many wrong codes. Try again in a few minutes",
+  syComing: "Playlists coming: {names}",
+  syMatch: "The request code must match on both TVs",
   syncTitle: "Local sync",
   syncHostHint: "On your other device, turn Sync mode on too, then tap Connect and pick this one.",
   syncConnect: "Connect",

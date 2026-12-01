@@ -77,6 +77,8 @@ export const da: Record<keyof typeof en, string> = {
   syApplyBody: "Playlister, favoritter og indstillinger fra det andet tv erstatter dem her, og appen genstarter.",
   syBadCode: "Den kode findes ikke. Tjek cifrene: en kode virker i 10 minutter",
   syBusy: "For mange forkerte koder. Prøv igen om et par minutter",
+  syComing: "Playlister på vej: {names}",
+  syMatch: "Anmodningskoden skal være ens på begge tv",
   syncTitle: "Lokal synkronisering",
   syncHostHint: "Slå også Synkroniseringstilstand til på din anden enhed, tryk på Forbind, og vælg denne.",
   syncConnect: "Forbind",

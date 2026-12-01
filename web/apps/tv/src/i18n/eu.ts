@@ -77,6 +77,8 @@ export const eu: Record<keyof typeof en, string> = {
   syApplyBody: "Beste telebistako zerrendek, gogokoek eta ezarpenek hemengoak ordeztuko dituzte, eta aplikazioa berrabiaraziko da.",
   syBadCode: "Ez dago halako koderik. Begiratu digituak: kodeak 10 minutu balio du",
   syBusy: "Kode oker gehiegi. Saiatu berriro minutu batzuk barru",
+  syComing: "Datozen zerrendak: {names}",
+  syMatch: "Eskaeraren kodeak berdina izan behar du bi telebistetan",
   syncTitle: "Tokiko sinkronizazioa",
   syncHostHint: "Zure beste gailuan, aktibatu Sinkronizazio modua ere, gero sakatu Konektatu eta aukeratu hau.",
   syncConnect: "Konektatu",

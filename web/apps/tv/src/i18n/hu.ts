@@ -77,6 +77,8 @@ export const hu: Record<keyof typeof en, string> = {
   syApplyBody: "A másik tévé lejátszási listái, kedvencei és beállításai lecserélik az itteni adatokat, és az alkalmazás újraindul.",
   syBadCode: "Nincs ilyen kód. Ellenőrizze a számjegyeket: a kód 10 percig érvényes",
   syBusy: "Túl sok hibás kód. Próbálja újra néhány perc múlva",
+  syComing: "Érkező lejátszási listák: {names}",
+  syMatch: "A kérés kódjának mindkét tévén egyeznie kell",
   syncTitle: "Helyi szinkronizálás",
   syncHostHint: "A másik eszközén is kapcsolja be a Szinkronizálási módot, koppintson a Csatlakozás gombra, és válassza ki ezt.",
   syncConnect: "Csatlakozás",

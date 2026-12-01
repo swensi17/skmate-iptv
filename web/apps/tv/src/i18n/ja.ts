@@ -77,6 +77,8 @@ export const ja: Record<keyof typeof en, string> = {
   syApplyBody: "もう一方のテレビのプレイリスト、お気に入り、設定でこちらが置き換わり、アプリが再起動します。",
   syBadCode: "そのコードはありません。数字を確認してください。コードは10分間有効です",
   syBusy: "間違ったコードが多すぎます。数分後にもう一度お試しください",
+  syComing: "届くプレイリスト：{names}",
+  syMatch: "リクエストコードが両方のテレビで一致している必要があります",
   syncTitle: "ローカル同期",
   syncHostHint: "もう一方の端末でも同期モードをオンにし、「接続」をタップしてこの端末を選んでください。",
   syncConnect: "接続",

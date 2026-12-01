@@ -7,6 +7,7 @@ import "@skmate/ui/src/tokens.css";
 import "@skmate/ui/src/ui.css";
 import "./app.css";
 import { App } from "./App";
+import { installIconMarks } from "./views/iconMarks";
 import { fitStage, installHaptics, installLayout, installLegacySupport, installPointer, setHaptics } from "@skmate/ui";
 import { detectPlatform, registerRemoteKeys } from "./platform";
 import { installAndroidBack } from "./platform/android";
@@ -27,6 +28,7 @@ document.documentElement.setAttribute("data-platform", detectPlatform());
 // First: old TV engines (Chromium 53-63) get `html.no-flex-gap` and a few polyfills before anything is drawn.
 installLegacySupport();
 registerRemoteKeys(detectPlatform());
+installIconMarks(); // every icon in the Solar set, as on Android
 installLayout(); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
 fitStage();
 installAndroidBack();

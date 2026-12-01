@@ -77,6 +77,8 @@ export const nl: Record<keyof typeof en, string> = {
   syApplyBody: "Afspeellijsten, favorieten en instellingen van de andere tv vervangen die van hier en de app start opnieuw.",
   syBadCode: "Die code bestaat niet. Controleer de cijfers: een code is 10 minuten geldig",
   syBusy: "Te veel verkeerde codes. Probeer het over een paar minuten opnieuw",
+  syComing: "Afspeellijsten die komen: {names}",
+  syMatch: "De aanvraagcode moet op beide tv's gelijk zijn",
   syncTitle: "Lokaal synchroniseren",
   syncHostHint: "Zet op je andere apparaat ook Synchronisatiemodus aan, tik op Verbinden en kies dit apparaat.",
   syncConnect: "Verbinden",

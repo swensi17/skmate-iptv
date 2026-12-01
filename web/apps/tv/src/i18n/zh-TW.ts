@@ -77,6 +77,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   syApplyBody: "另一台電視的播放清單、收藏和設定將取代這裡的，應用程式會重新啟動。",
   syBadCode: "沒有這個代碼。請檢查數字：代碼 10 分鐘內有效",
   syBusy: "錯誤代碼太多。請幾分鐘後再試",
+  syComing: "將收到的播放清單：{names}",
+  syMatch: "兩台電視上的請求代碼必須一致",
   syncTitle: "本機同步",
   syncHostHint: "在另一部裝置上同樣開啟同步模式，然後點選「連線」並選擇本機。",
   syncConnect: "連線",

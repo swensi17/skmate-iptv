@@ -77,6 +77,8 @@ export const nb: Record<keyof typeof en, string> = {
   syApplyBody: "Spillelister, favoritter og innstillinger fra den andre TV-en erstatter dem her, og appen starter på nytt.",
   syBadCode: "Den koden finnes ikke. Sjekk sifrene: en kode gjelder i 10 minutter",
   syBusy: "For mange feil koder. Prøv igjen om noen minutter",
+  syComing: "Spillelister som kommer: {names}",
+  syMatch: "Forespørselskoden må være lik på begge TV-ene",
   syncTitle: "Lokal synkronisering",
   syncHostHint: "Slå også på Synkroniseringsmodus på den andre enheten, trykk Koble til og velg denne.",
   syncConnect: "Koble til",

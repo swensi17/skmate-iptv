@@ -77,6 +77,8 @@ export const cs: Record<keyof typeof en, string> = {
   syApplyBody: "Playlisty, oblíbené a nastavení z druhé televize nahradí zdejší a aplikace se restartuje.",
   syBadCode: "Takový kód neexistuje. Zkontrolujte číslice: kód platí 10 minut",
   syBusy: "Příliš mnoho chybných kódů. Zkuste to za několik minut",
+  syComing: "Přijdou playlisty: {names}",
+  syMatch: "Kód žádosti musí být na obou televizích stejný",
   syncTitle: "Místní synchronizace",
   syncHostHint: "Na druhém zařízení také zapněte Režim synchronizace, klepněte na Připojit a vyberte toto.",
   syncConnect: "Připojit",

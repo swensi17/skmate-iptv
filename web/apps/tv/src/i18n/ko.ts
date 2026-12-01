@@ -77,6 +77,8 @@ export const ko: Record<keyof typeof en, string> = {
   syApplyBody: "다른 TV의 재생목록, 즐겨찾기, 설정이 여기 것을 대신하고 앱이 다시 시작됩니다.",
   syBadCode: "그런 코드가 없습니다. 숫자를 확인하세요. 코드는 10분 동안 유효합니다",
   syBusy: "잘못된 코드가 너무 많습니다. 몇 분 뒤에 다시 시도하세요",
+  syComing: "받을 재생목록: {names}",
+  syMatch: "요청 코드가 두 TV에서 같아야 합니다",
   syncTitle: "로컬 동기화",
   syncHostHint: "다른 기기에서도 동기화 모드를 켜고 연결을 누른 뒤 이 기기를 선택하세요.",
   syncConnect: "연결",

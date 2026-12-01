@@ -20,6 +20,22 @@ import "./wizard.css";
 
 const mine = () => JSON.stringify(buildBackup(localStorage));
 
+/** The names of the playlists a backup brings, for the question before it replaces this TV's. */
+export function playlistNames(b: Backup): string[] {
+  try {
+    const o = JSON.parse(b.items["skmate.playlists.v1"] ?? "{}") as { list?: Array<{ name?: unknown }> };
+    return (o.list ?? []).map((x) => (typeof x.name === "string" ? x.name.trim() : "")).filter((x) => x !== "");
+  } catch {
+    return [];
+  }
+}
+
+/** What comes, said before OK: the playlists by name (the rest is favourites and settings, said in the line above). */
+function Coming({ backup }: { backup: Backup }) {
+  const names = playlistNames(backup);
+  return names.length > 0 ? <div class="ts-coming">{t("syComing", { names: names.slice(0, 6).join(", ") + (names.length > 6 ? "…" : "") })}</div> : null;
+}
+
 function apply(b: Backup): void {
   restoreBackup(b, localStorage);
   setTimeout(() => location.reload(), 900); // the profile, playlists and settings that came take effect from a clean start
@@ -86,6 +102,7 @@ function Host({ onClose }: { onClose: () => void }) {
     return (
       <StepWindow title={t("syncConfirmTitle")} body={t("syApplyBody")} onClose={again}
         buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={again} /><Button small id="ts-yes" text={t("syncApply")} onClick={() => { setNote({ text: t("syncDone") }); apply(asked.backup); }} /></>}>
+        <Coming backup={asked.backup} />
         {note ? <Note {...note} /> : null}
       </StepWindow>
     );
@@ -98,7 +115,10 @@ function Host({ onClose }: { onClose: () => void }) {
     };
     return (
       <StepWindow title={t("syPullTitle")} body={t("syPullBody")} onClose={again}
-        buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={again} /><Button small id="ts-yes" text={t("syGive")} onClick={() => void give()} /></>} />
+        buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={again} /><Button small id="ts-yes" text={t("syGive")} onClick={() => void give()} /></>}>
+        {/* The asker shows the same code: only a match is the viewer's own TV, not a stranger who guessed this one. */}
+        <CodeCard code={asked.to} hint={t("syMatch")} />
+      </StepWindow>
     );
   }
   return (
@@ -118,6 +138,7 @@ export function TvSyncConnect({ onClose }: { onClose: () => void }) {
   const [step, setStep] = useState<"code" | "busy" | "sent" | "waiting">("code");
   const [note, setNote] = useState<{ text: string; error?: boolean } | null>(null);
   const [came, setCame] = useState<Backup | null>(null);
+  const [own, setOwn] = useState<string | null>(null);
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
   const ready = /^\d{6}$/.test(code);
@@ -135,6 +156,7 @@ export function TvSyncConnect({ onClose }: { onClose: () => void }) {
     setStep("busy"); setNote(null);
     try {
       const own = await relayCode();
+      setOwn(own.code);
       const r = await relaySend(code, { kind: "pull", code: own.code });
       if (!live.current) return;
       if (r !== "ok") { setStep("code"); setNote(failOf(r)); return; }
@@ -160,6 +182,7 @@ export function TvSyncConnect({ onClose }: { onClose: () => void }) {
     return (
       <StepWindow title={t("syncConfirmTitle")} body={t("syApplyBody")} onClose={onClose}
         buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={onClose} /><Button small id="ts-yes" text={t("syncApply")} onClick={() => { setNote({ text: t("syncDone") }); apply(came); }} /></>}>
+        <Coming backup={came} />
         {note ? <Note {...note} /> : null}
       </StepWindow>
     );
@@ -176,7 +199,7 @@ export function TvSyncConnect({ onClose }: { onClose: () => void }) {
           <FormRow id="ts-take" icon="DOWNLOADS" title={t("syTake")} line={t("syncReceiveHint")} onClick={() => void take()} />
         </div>
       ) : (
-        <div class="ts-wait">{step === "waiting" ? t("syWaiting") : null}</div>
+        step === "waiting" && own ? <CodeCard code={own} hint={`${t("syWaiting")}. ${t("syMatch")}`} /> : <div class="ts-wait" />
       )}
       {step === "busy" ? <Note text={t("playlistLoading")} /> : null}
       {note ? <Note {...note} /> : null}

@@ -77,6 +77,8 @@ export const pl: Record<keyof typeof en, string> = {
   syApplyBody: "Playlisty, ulubione i ustawienia z drugiego telewizora zastąpią tutejsze, a aplikacja uruchomi się ponownie.",
   syBadCode: "Nie ma takiego kodu. Sprawdź cyfry: kod działa 10 minut",
   syBusy: "Za dużo błędnych kodów. Spróbuj za kilka minut",
+  syComing: "Nadejdą playlisty: {names}",
+  syMatch: "Kod żądania musi być taki sam na obu telewizorach",
   syncTitle: "Synchronizacja lokalna",
   syncHostHint: "Na drugim urządzeniu też włącz Tryb synchronizacji, dotknij Połącz i wybierz to urządzenie.",
   syncConnect: "Połącz",
