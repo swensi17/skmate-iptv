@@ -331,12 +331,13 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), line: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
   add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), line: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   add({ key: "vp_clock", icon: "CLOCK", title: t("sa_settings_player_clock"), line: t("sa_settings_player_clock_description"), end: sw(s.playerClock), ok: () => set({ playerClock: !s.playerClock }) });
-  const look = (key: string, icon: string, title: Key, opts: Key[] | string[], field: "clockSize" | "clockWeight" | "clockBg" | "clockColor" | "clockAlpha", hidden = false) => {
+  const look = (key: string, icon: string, title: Key, opts: Key[] | string[], field: "clockSize" | "clockWeight" | "clockBg" | "clockColor" | "clockAlpha" | "clockCorner", hidden = false) => {
     const labels = (opts as string[]).map((o) => (o.startsWith("sa_") ? t(o as Key) : o));
     const at = (d: number) => set({ [field]: (s[field] + d + labels.length) % labels.length } as Partial<Settings>);
     add({ key, icon, title: t(title), line: labels[s[field]] ?? labels[0], ok: () => at(1), step: at, hidden: !s.playerClock || hidden, pin: false });
   };
   add({ key: "vp_recents", icon: "HISTORY", title: t("setPlayerRecents"), line: t("setPlayerRecentsDesc"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
+  look("clock_corner", "MOVE", "setClockCorner", ["setClockCornerRight", "setClockCornerLeft"].map((k) => t(k as Key)), "clockCorner");
   look("clock_size", "ZOOM", "sa_settings_clock_size", ["sa_settings_clock_size_s", "sa_settings_clock_size_m", "sa_settings_clock_size_l"], "clockSize");
   look("clock_weight", "THEME", "sa_settings_clock_weight", ["sa_settings_clock_weight_regular", "sa_settings_clock_weight_bold"], "clockWeight");
   look("clock_bg", "PALETTE", "sa_settings_clock_bg", ["sa_settings_clock_bg_none", "sa_settings_clock_bg_dark", "sa_settings_clock_bg_light", "sa_settings_clock_bg_blue"], "clockBg");
@@ -624,7 +625,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_live_preview", "vp_panel_dwell", "vp_preview_audio", "vp_columns", "vp_recents", "vp_tiles"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
-    { h: "sa_settings_vp_cat_controls" }, "vp_clock", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_hide"],
+    { h: "sa_settings_vp_cat_controls" }, "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_live_left_right"],
   watching: [{ h: "sa_settings_vp_cat_multiview", first: true }, "vp_multiview", "vp_multiview_tiles",

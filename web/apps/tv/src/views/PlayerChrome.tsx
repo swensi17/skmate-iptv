@@ -225,7 +225,7 @@ export function TrackGlyph(p: { kind: "audio" | "subtitle"; size: number }) {
  * the minute. Sizes 20/26/36, weight 500/700, background none (a soft shadow) / black / white (dark digits) / SkMate
  * blue at 0/25/50/75 % transparency, hanging from the top edge; digits white / #FFD54F / #8CC8FF.
  */
-export function CornerClock(p: { size: number; weight: number; bg: number; color: number; alpha: number }) {
+export function CornerClock(p: { size: number; weight: number; bg: number; color: number; alpha: number; corner?: number }) {
   const [now, setNow] = useState(Date.now());
   useEffect(() => {
     let id: ReturnType<typeof setTimeout>;
@@ -241,7 +241,7 @@ export function CornerClock(p: { size: number; weight: number; bg: number; color
     fontSize: `${[20, 26, 36][p.size] ?? 26}px`, fontWeight: p.weight === 0 ? 500 : 700, color: ink,
     ...(fill ? { background: fill } : { textShadow: "0 0 8px rgba(0, 0, 0, .45)" }),
   };
-  return <div class={`pv-clock${fill ? " plate" : ""}`} style={style} aria-hidden="true">{clock(now)}</div>;
+  return <div class={`pv-clock${fill ? " plate" : ""}${p.corner === 1 ? " left" : ""}`} style={style} aria-hidden="true">{clock(now)}</div>;
 }
 
 /** PlayerClock.kt: the real time, and while a recording plays the moment being watched first, in the accent. */

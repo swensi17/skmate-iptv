@@ -329,6 +329,7 @@
 /* PlayerCornerClock.kt: end 40, top 28 (0 with a plate, which hangs from the top edge, bottom corners 8), padding 16 × 6. */
 .pv-clock { position: absolute; top: 28px; right: 40px; z-index: 5; padding: 6px 16px; line-height: 1.3; white-space: nowrap; pointer-events: none; font-feature-settings: "tnum"; }
 .pv-clock.plate { top: 0; border-radius: 0 0 8px 8px; }
+.pv-clock.left { right: auto; left: 40px; }
 /* A zoom other than Fit is one static scale about the centre (set inline, never animated). */
 .pv-video { transform-origin: 50% 50%; }
 

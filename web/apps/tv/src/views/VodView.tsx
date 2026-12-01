@@ -15,9 +15,9 @@ const PER_ROW = 6;
 const ROW_H = 428;
 const TYPING_PAUSE_MS = 180;
 
-type Sort = "provider" | "az" | "added" | "rating";
-const SORTS: Array<[Sort, "vodSortProvider" | "vodSortAz" | "vodSortAdded" | "vodSortRating"]> = [
-  ["provider", "vodSortProvider"], ["az", "vodSortAz"], ["added", "vodSortAdded"], ["rating", "vodSortRating"],
+export type Sort = "provider" | "az" | "added" | "rating" | "year";
+const SORTS: Array<[Sort, "vodSortProvider" | "vodSortAz" | "vodSortAdded" | "vodSortRating" | "vodSortYear"]> = [
+  ["provider", "vodSortProvider"], ["year", "vodSortYear"], ["added", "vodSortAdded"], ["rating", "vodSortRating"], ["az", "vodSortAz"],
 ];
 type Item = Movie | Show;
 
@@ -28,12 +28,14 @@ export function Poster({ src, name }: { src?: string; name: string }) {
   return <span class="poster-img badge" style={{ "--h": String(hueOf(name)) }} aria-hidden="true">{monogram(name)}</span>;
 }
 
-function sorted(items: Item[], sort: Sort): Item[] {
+export function sorted(items: Item[], sort: Sort): Item[] {
   if (sort === "provider") return items;
   const list = [...items];
   if (sort === "az") list.sort((a, b) => a.name.localeCompare(b.name));
   if (sort === "added") list.sort((a, b) => (b.addedAt ?? 0) - (a.addedAt ?? 0));
   if (sort === "rating") list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
+  // The newest first (2026 on top); the ones with no year last, each year keeping the provider's order.
+  if (sort === "year") list.sort((a, b) => (b.year ?? 0) - (a.year ?? 0));
   return list;
 }
 

@@ -1002,7 +1002,7 @@ export function PlayerView(p: Props) {
       <Loading on={state === "loading" && panel === null} classic={!tvLive} stalled={stalled} />
       {/* Settings › player clock: over the whole picture only, never beside the panel (OwnTVShell.kt:1950-1954). */}
       {settings.playerClock && !dock && panel === null ? (
-        <CornerClock size={settings.clockSize} weight={settings.clockWeight} bg={settings.clockBg} color={settings.clockColor} alpha={settings.clockAlpha} />
+        <CornerClock size={settings.clockSize} weight={settings.clockWeight} bg={settings.clockBg} color={settings.clockColor} alpha={settings.clockAlpha} corner={settings.clockCorner} />
       ) : null}
       {recording ? <RecBadge /> : null}
       {paused && tvLive && !failed && !inert ? <PauseMark /> : null}
