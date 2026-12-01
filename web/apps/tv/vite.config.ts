@@ -19,12 +19,20 @@ function devProxy(): Plugin {
     apply: "serve",
     configureServer(server) {
       server.middlewares.use("/__proxy", async (req, res) => {
+        // Only for the page this server itself serves: another site's page in the browser, or a name that is not this
+        // machine's (DNS rebinding), must not use it to fetch things from inside the network.
+        const host = req.headers.host ?? "";
+        const site = req.headers["sec-fetch-site"];
+        const origin = req.headers.origin;
+        const ownHost = /^(localhost|127\.0\.0\.1|\[::1\]|\d{1,3}(\.\d{1,3}){3})(:\d+)?$/i.test(host);
+        const sameOrigin = (() => { try { return typeof origin !== "string" || new URL(origin).host === host; } catch { return false; } })();
+        const crossSite = typeof site === "string" && site !== "same-origin" && site !== "none";
+        if ((req.method !== "GET" && req.method !== "HEAD") || !ownHost || !sameOrigin || crossSite) { res.statusCode = 403; res.end("forbidden"); return; }
         const target = new URL(req.url ?? "", "http://x").searchParams.get("url");
         if (!target || !/^https?:\/\//i.test(target)) { res.statusCode = 400; res.end("bad url"); return; }
         try {
           const up = await fetch(target, { redirect: "follow" });
           res.statusCode = up.status;
-          res.setHeader("Access-Control-Allow-Origin", "*");
           const type = up.headers.get("content-type");
           if (type) res.setHeader("Content-Type", type);
           if (up.body) {

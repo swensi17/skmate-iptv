@@ -66,7 +66,7 @@
 <body>
 <header>
   <img class="logo" src="logo.png" alt="skmate" width="92" height="20">
-  <span class="tag" data-t="tag">Плейлист на ТВ</span>
+  <span class="tag" id="tag" data-t="tag">Плейлист на ТВ</span>
 </header>
 <main>
   <input class="digits" id="code" hidden inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="Код с экрана телевизора">
@@ -102,11 +102,11 @@
 (function () {
   var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
   var T = { tag: "Playlist to TV", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address",
-    name: "Name (optional)", badAddr: "Check the address, e.g. http://server.com:8080", badLink: "Check the link: it must be a web address", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV", again: "Send another",
+    name: "Name (optional)", tagDefault: "Playlist to TV", badAddr: "Check the address, e.g. http://server.com:8080", badLink: "Check the link: it must be a web address", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV", again: "Send another",
     unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
     bad: "Check the address.", net: "No connection, try again.", sending: "Sending…" };
   var R = { unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
-    bad: "Проверьте адрес.", net: "Нет связи, попробуйте ещё раз.", sending: "Отправляем…", send: "Отправить на телевизор" };
+    bad: "Проверьте адрес.", net: "Нет связи, попробуйте ещё раз.", sending: "Отправляем…", send: "Отправить на телевизор", tagDefault: "Плейлист на ТВ" };
   if (en) { document.documentElement.lang = "en"; document.getElementById("code").setAttribute("aria-label", "Code on the TV screen"); document.querySelectorAll("[data-t]").forEach(function (el) { var k = el.getAttribute("data-t"); if (T[k]) el.textContent = T[k]; }); }
   var say = function (k) { return en ? T[k] : R[k]; };
   var $ = function (id) { return document.getElementById(id); };
@@ -127,6 +127,14 @@
   // when the page was opened without a code, or the service says this one no longer works.
   var q = new URLSearchParams(location.search).get("c") || "";
   if (/^\d{6}$/.test(q)) code.value = q; else code.hidden = false;
+  // Hidden, but never secret: the TV's code stays in the corner, small, so anyone who got this link from someone else
+  // can see which TV the playlist is going to and compare it with the code on their own screen.
+  code.addEventListener("input", function () { setTag(); });
+  function setTag() {
+    var c = code.value.replace(/\D/g, "");
+    $("tag").textContent = c.length === 6 ? (en ? "TV · " : "ТВ · ") + c.slice(0, 3) + " " + c.slice(3) : say("tagDefault");
+  }
+  setTag();
 
   // What is let through: only what a playlist can really be. Loose on purpose, so a real address (a port, a login in the
   // address, a local server, a "|header" tail) is never turned away; nothing else gets to the TV.
@@ -192,7 +200,7 @@
   function reset() {
     clearTimeout(timer);
     ["code", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).value = ""; });
-    code.hidden = false;    // the code was used: a next playlist needs the TV's new one, so the field is there for it
+    code.hidden = false; setTag();    // the code was used: a next playlist needs the TV's new one, so the field is there for it
     document.body.classList.remove("sent");
     ["e-server", "e-url"].forEach(function (e) { $(e).hidden = true; });
     document.querySelectorAll(".f.bad").forEach(function (f) { f.classList.remove("bad"); });
@@ -212,7 +220,7 @@
         go.textContent = say("send"); go.disabled = !ready();
         if (r.status === 200) { haptic("ok"); document.body.classList.add("sent"); timer = setTimeout(reset, 6000); return; }
         haptic("err"); st.textContent = say(r.status === 404 ? "unknown" : r.status === 429 ? "busy" : "bad");
-        if (r.status === 404) { code.hidden = false; code.value = ""; code.focus(); refresh(); st.textContent = say("unknown"); }
+        if (r.status === 404) { code.hidden = false; code.value = ""; setTag(); code.focus(); refresh(); st.textContent = say("unknown"); }
       })
       .catch(function () { go.textContent = say("send"); go.disabled = !ready(); haptic("err"); st.textContent = say("net"); });
   };
