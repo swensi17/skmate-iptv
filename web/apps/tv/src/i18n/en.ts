@@ -62,6 +62,8 @@ export const en: Record<keyof typeof ru, string> = {
   phoneRelayHint: "Point the phone’s camera at the QR or open the address and enter the code. Any internet on the phone will do, no shared Wi-Fi needed.",
   phoneConfirmTitle: "Add this playlist from the phone?",
   phoneConfirmAdd: "Add",
+  phoneSendTitle: "Send from a phone",
+  phoneScanHint: "Point your phone's camera at the QR code",
   pasteLink: "Paste the copied link",
   syHostTitle: "This TV's code",
   syHostHint: "On the other TV open sync, choose Connect and enter this code. The code works for 10 minutes.",

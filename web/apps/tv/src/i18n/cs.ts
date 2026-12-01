@@ -62,6 +62,8 @@ export const cs: Record<keyof typeof en, string> = {
   phoneRelayHint: "Namiřte fotoaparát telefonu na QR nebo otevřete adresu a zadejte kód. Stačí jakýkoli internet v telefonu, společná Wi-Fi není potřeba.",
   phoneConfirmTitle: "Přidat tento playlist z telefonu?",
   phoneConfirmAdd: "Přidat",
+  phoneSendTitle: "Odeslat z telefonu",
+  phoneScanHint: "Namiřte fotoaparát telefonu na QR kód",
   pasteLink: "Vložit zkopírovaný odkaz",
   syHostTitle: "Kód této televize",
   syHostHint: "Na druhé televizi otevřete synchronizaci, zvolte Připojit a zadejte tento kód. Kód platí 10 minut.",

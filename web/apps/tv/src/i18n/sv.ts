@@ -62,6 +62,8 @@ export const sv: Record<keyof typeof en, string> = {
   phoneRelayHint: "Rikta telefonens kamera mot QR-koden eller öppna adressen och ange koden. Allt internet på telefonen fungerar, samma wifi behövs inte.",
   phoneConfirmTitle: "Lägga till den här spellistan från telefonen?",
   phoneConfirmAdd: "Lägg till",
+  phoneSendTitle: "Skicka från telefonen",
+  phoneScanHint: "Rikta telefonens kamera mot QR-koden",
   pasteLink: "Klistra in den kopierade länken",
   syHostTitle: "Den här tv:ns kod",
   syHostHint: "Öppna synkronisering på den andra tv:n, välj Anslut och ange den här koden. Koden gäller i 10 minuter.",

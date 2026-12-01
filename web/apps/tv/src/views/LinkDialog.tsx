@@ -26,7 +26,7 @@ function pageStrings(): Record<string, string> {
  * The server runs while the dialog is open; ten wrong PINs close it, and Retry opens it again with a new PIN.
  */
 export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: string[]; backup?: string; onEvent: (e: CompanionEvent) => void; onClose: () => void; children?: preact.ComponentChildren }) {
-  const [link, setLink] = useState<{ urls: string[]; pin: string } | null>(null);
+  const [link, setLink] = useState<{ urls: string[]; pin: string; until?: number } | null>(null);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState(0);
   /**
@@ -47,7 +47,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
         for (;;) {
           const c = await relayCode();
           if (!live) return;
-          setLink({ urls: [`${PHONE_PAGE}?c=${c.code}`], pin: c.code });
+          setLink({ urls: [`${PHONE_PAGE}?c=${c.code}`], pin: c.code, until: c.until });
           for (;;) {
             const got = await relayWait(c);
             if (!live) return;
@@ -81,7 +81,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
   return createPortal(
     <div class="scrim link-scrim" data-modal ref={root} onClick={p.onClose}>
       <div class={`dialog qr link${desktop() ? "" : " code"}`} role="dialog" aria-label={p.title} onClick={(e) => e.stopPropagation()}>
-        <SheetHead title={p.title} />
+        <SheetHead title={desktop() || p.mode !== "add" ? p.title : t("phoneSendTitle")} />
         {incoming ? (
           <div class="link-confirm">
             <div class="link-confirm-t">{t("phoneConfirmTitle")}</div>
@@ -91,7 +91,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
         ) : failed ? (
           <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("sa_settings_tg_remote_failed")}</div>
         ) : url && !desktop() ? (
-          <CodeCard qr={url} code={link.pin} address={PHONE_PAGE.replace(/^https?:\/\//, "").replace(/\/$/, "")} hint={t("phoneRelayHint")} />
+          <CodeCard qr={url} code={link.pin} until={link.until} address={PHONE_PAGE.replace(/^https?:\/\//, "").replace(/\/$/, "")} hint={t("phoneScanHint")} />
         ) : url ? (
           <div class="link-body">
             <div class="qr-code"><Qr text={url} size={300} /></div>

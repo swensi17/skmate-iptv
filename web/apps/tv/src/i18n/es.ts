@@ -62,6 +62,8 @@ export const es: Record<keyof typeof en, string> = {
   phoneRelayHint: "Apunta la cámara del teléfono al QR o abre la dirección e introduce el código. Sirve cualquier internet en el teléfono, no hace falta la misma Wi-Fi.",
   phoneConfirmTitle: "¿Añadir esta lista desde el teléfono?",
   phoneConfirmAdd: "Añadir",
+  phoneSendTitle: "Enviar desde el móvil",
+  phoneScanHint: "Apunta la cámara del móvil al código QR",
   pasteLink: "Pegar el enlace copiado",
   syHostTitle: "Código de este televisor",
   syHostHint: "En el otro televisor abre la sincronización, elige Conectar e introduce este código. El código vale 10 minutos.",

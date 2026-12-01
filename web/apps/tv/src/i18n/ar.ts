@@ -62,6 +62,8 @@ export const ar: Record<keyof typeof en, string> = {
   phoneRelayHint: "وجّه كاميرا الهاتف إلى رمز QR أو افتح العنوان وأدخل الرمز. يكفي أي اتصال إنترنت على الهاتف، ولا حاجة إلى شبكة Wi-Fi مشتركة.",
   phoneConfirmTitle: "هل تريد إضافة قائمة التشغيل هذه من الهاتف؟",
   phoneConfirmAdd: "إضافة",
+  phoneSendTitle: "الإرسال من الهاتف",
+  phoneScanHint: "وجّه كاميرا الهاتف إلى رمز QR",
   pasteLink: "لصق الرابط المنسوخ",
   syHostTitle: "رمز هذا التلفاز",
   syHostHint: "على التلفاز الآخر افتح المزامنة واختر «اتصال» وأدخل هذا الرمز. يعمل الرمز 10 دقائق.",

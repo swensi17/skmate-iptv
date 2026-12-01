@@ -62,6 +62,8 @@ export const hi: Record<keyof typeof en, string> = {
   phoneRelayHint: "फ़ोन का कैमरा QR पर रखें या पता खोलकर कोड डालें। फ़ोन पर कोई भी इंटरनेट चलेगा, एक ही Wi-Fi ज़रूरी नहीं।",
   phoneConfirmTitle: "फ़ोन से यह प्लेलिस्ट जोड़ें?",
   phoneConfirmAdd: "जोड़ें",
+  phoneSendTitle: "फ़ोन से भेजें",
+  phoneScanHint: "फ़ोन का कैमरा QR कोड की ओर करें",
   pasteLink: "कॉपी किया लिंक चिपकाएँ",
   syHostTitle: "इस टीवी का कोड",
   syHostHint: "दूसरे टीवी पर सिंक खोलें, «कनेक्ट» चुनें और यह कोड डालें। कोड 10 मिनट चलता है।",

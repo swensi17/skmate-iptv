@@ -62,6 +62,8 @@ export const da: Record<keyof typeof en, string> = {
   phoneRelayHint: "Peg telefonens kamera mod QR-koden, eller åbn adressen og indtast koden. Alt internet på telefonen virker, fælles Wi-Fi er ikke nødvendigt.",
   phoneConfirmTitle: "Tilføj denne playliste fra telefonen?",
   phoneConfirmAdd: "Tilføj",
+  phoneSendTitle: "Send fra en telefon",
+  phoneScanHint: "Ret telefonens kamera mod QR-koden",
   pasteLink: "Indsæt det kopierede link",
   syHostTitle: "Dette tv's kode",
   syHostHint: "Åbn synkronisering på det andet tv, vælg Forbind og indtast denne kode. Koden virker i 10 minutter.",

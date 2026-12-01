@@ -62,6 +62,8 @@ export const bn: Record<keyof typeof en, string> = {
   phoneRelayHint: "ফোনের ক্যামেরা QR-এ ধরুন বা ঠিকানা খুলে কোড দিন। ফোনে যেকোনো ইন্টারনেট চলবে, একই Wi-Fi লাগবে না।",
   phoneConfirmTitle: "ফোন থেকে এই প্লেলিস্ট যোগ করবেন?",
   phoneConfirmAdd: "যোগ করুন",
+  phoneSendTitle: "ফোন থেকে পাঠান",
+  phoneScanHint: "ফোনের ক্যামেরা QR কোডের দিকে ধরুন",
   pasteLink: "কপি করা লিঙ্ক বসান",
   syHostTitle: "এই টিভির কোড",
   syHostHint: "অন্য টিভিতে সিঙ্ক খুলুন, «সংযোগ» বেছে এই কোড দিন। কোড ১০ মিনিট কাজ করে।",

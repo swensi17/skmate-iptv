@@ -62,6 +62,8 @@ export const nl: Record<keyof typeof en, string> = {
   phoneRelayHint: "Richt de camera van de telefoon op de QR of open het adres en voer de code in. Elk internet op de telefoon werkt, hetzelfde wifi is niet nodig.",
   phoneConfirmTitle: "Deze afspeellijst van de telefoon toevoegen?",
   phoneConfirmAdd: "Toevoegen",
+  phoneSendTitle: "Versturen vanaf een telefoon",
+  phoneScanHint: "Richt de camera van je telefoon op de QR-code",
   pasteLink: "Gekopieerde link plakken",
   syHostTitle: "Code van deze tv",
   syHostHint: "Open op de andere tv de synchronisatie, kies Verbinden en voer deze code in. De code is 10 minuten geldig.",

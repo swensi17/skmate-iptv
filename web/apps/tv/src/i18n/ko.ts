@@ -62,6 +62,8 @@ export const ko: Record<keyof typeof en, string> = {
   phoneRelayHint: "휴대폰 카메라로 QR을 비추거나 주소를 열고 코드를 입력하세요. 휴대폰의 어떤 인터넷이든 되며 같은 Wi-Fi가 필요 없습니다.",
   phoneConfirmTitle: "휴대폰에서 이 재생목록을 추가할까요?",
   phoneConfirmAdd: "추가",
+  phoneSendTitle: "휴대폰에서 보내기",
+  phoneScanHint: "휴대폰 카메라를 QR 코드에 대세요",
   pasteLink: "복사한 링크 붙여넣기",
   syHostTitle: "이 TV의 코드",
   syHostHint: "다른 TV에서 동기화를 열고 「연결」을 선택한 뒤 이 코드를 입력하세요. 코드는 10분 동안 유효합니다.",

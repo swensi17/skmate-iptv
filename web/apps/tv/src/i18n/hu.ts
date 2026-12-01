@@ -62,6 +62,8 @@ export const hu: Record<keyof typeof en, string> = {
   phoneRelayHint: "Irányítsa a telefon kameráját a QR-kódra, vagy nyissa meg a címet és írja be a kódot. Bármilyen internet jó a telefonon, közös Wi-Fi nem kell.",
   phoneConfirmTitle: "Hozzáadja ezt a listát a telefonról?",
   phoneConfirmAdd: "Hozzáadás",
+  phoneSendTitle: "Küldés telefonról",
+  phoneScanHint: "Irányítsa a telefon kameráját a QR-kódra",
   pasteLink: "Másolt link beillesztése",
   syHostTitle: "Ennek a tévének a kódja",
   syHostHint: "A másik tévén nyissa meg a szinkronizálást, válassza a Csatlakozás lehetőséget, és írja be ezt a kódot. A kód 10 percig érvényes.",

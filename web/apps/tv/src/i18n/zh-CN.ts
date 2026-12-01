@@ -62,6 +62,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   phoneRelayHint: "用手机摄像头扫描二维码，或打开地址并输入代码。手机任何网络都可以，无需同一 Wi-Fi。",
   phoneConfirmTitle: "要添加手机发来的这个播放列表吗？",
   phoneConfirmAdd: "添加",
+  phoneSendTitle: "从手机发送",
+  phoneScanHint: "用手机摄像头对准二维码",
   pasteLink: "粘贴复制的链接",
   syHostTitle: "这台电视的代码",
   syHostHint: "在另一台电视上打开同步，选择“连接”并输入此代码。代码 10 分钟内有效。",

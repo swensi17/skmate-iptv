@@ -62,6 +62,8 @@ export const nb: Record<keyof typeof en, string> = {
   phoneRelayHint: "Rett telefonens kamera mot QR-koden, eller åpne adressen og skriv inn koden. Alt internett på telefonen fungerer, felles Wi-Fi trengs ikke.",
   phoneConfirmTitle: "Legge til denne spillelisten fra telefonen?",
   phoneConfirmAdd: "Legg til",
+  phoneSendTitle: "Send fra telefonen",
+  phoneScanHint: "Rett telefonens kamera mot QR-koden",
   pasteLink: "Lim inn den kopierte lenken",
   syHostTitle: "Koden til denne TV-en",
   syHostHint: "Åpne synkronisering på den andre TV-en, velg Koble til og skriv inn denne koden. Koden gjelder i 10 minutter.",

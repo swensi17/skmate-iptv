@@ -125,7 +125,7 @@ function Host({ onClose }: { onClose: () => void }) {
     <StepWindow title={t("syHostTitle")} onClose={onClose}
       buttons={<>{failed ? <Button small id="ts-retry" text={t("playerRetry")} onClick={() => setRound((n) => n + 1)} /> : null}<Button small id="ts-done" text={t("done")} onClick={onClose} /></>}>
       {failed ? <Note text={t("sa_settings_tg_remote_failed")} error />
-        : code ? <CodeCard code={code.code} hint={t("syHostHint")} />
+        : code ? <CodeCard code={code.code} until={code.until} hint={t("syHostHint")} />
           : <div class="ts-wait" />}
       {note ? <Note {...note} /> : null}
     </StepWindow>

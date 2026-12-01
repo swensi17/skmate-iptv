@@ -62,6 +62,8 @@ export const eu: Record<keyof typeof en, string> = {
   phoneRelayHint: "Zuzendu telefonoaren kamera QR kodera edo ireki helbidea eta sartu kodea. Telefonoko edozein interneti balio du, ez da Wi-Fi bera behar.",
   phoneConfirmTitle: "Zerrenda hau telefonotik gehitu?",
   phoneConfirmAdd: "Gehitu",
+  phoneSendTitle: "Bidali telefonotik",
+  phoneScanHint: "Zuzendu telefonoaren kamera QR kodera",
   pasteLink: "Itsatsi kopiatutako esteka",
   syHostTitle: "Telebista honen kodea",
   syHostHint: "Beste telebistan ireki sinkronizazioa, aukeratu Konektatu eta idatzi kode hau. Kodeak 10 minutu balio du.",

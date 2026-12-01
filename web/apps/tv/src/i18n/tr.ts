@@ -62,6 +62,8 @@ export const tr: Record<keyof typeof en, string> = {
   phoneRelayHint: "Telefonun kamerasını QR’a tutun ya da adresi açıp kodu girin. Telefonda herhangi bir internet yeterli, aynı Wi-Fi gerekmez.",
   phoneConfirmTitle: "Bu liste telefondan eklensin mi?",
   phoneConfirmAdd: "Ekle",
+  phoneSendTitle: "Telefondan gönder",
+  phoneScanHint: "Telefonun kamerasını QR koda tutun",
   pasteLink: "Kopyalanan bağlantıyı yapıştır",
   syHostTitle: "Bu televizyonun kodu",
   syHostHint: "Diğer televizyonda eşitlemeyi açın, Bağlan'ı seçin ve bu kodu girin. Kod 10 dakika geçerlidir.",

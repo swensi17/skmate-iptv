@@ -62,6 +62,8 @@ export const ja: Record<keyof typeof en, string> = {
   phoneRelayHint: "スマートフォンのカメラで QR を読み取るか、アドレスを開いてコードを入力してください。スマートフォンはどのインターネット接続でもよく、同じ Wi-Fi は不要です。",
   phoneConfirmTitle: "スマートフォンからこのプレイリストを追加しますか？",
   phoneConfirmAdd: "追加",
+  phoneSendTitle: "スマホから送る",
+  phoneScanHint: "スマホのカメラをQRコードに向けてください",
   pasteLink: "コピーしたリンクを貼り付け",
   syHostTitle: "このテレビのコード",
   syHostHint: "もう一方のテレビで同期を開き、「接続」を選んでこのコードを入力してください。コードは10分間有効です。",

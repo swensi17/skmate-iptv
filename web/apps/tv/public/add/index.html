@@ -4,81 +4,202 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#0E1013">
 <title>SkMate IPTV</title>
+<!--
+  The page a phone opens from the QR on an LG or Samsung TV (skmate.uz/add/?c=CODE), in the look of the Android app's
+  own phone page (CompanionHtml.kt): the brand, the six code cells, Xtream / M3U tabs on a sliding plate, fields with
+  their names above, one blue button. The playlist goes to the TV through the SkMate service with the code; the TV asks
+  before adding it. After a send the form clears itself (the code is used once): a new playlist needs the TV's new code.
+-->
 <style>
-  :root { color-scheme: dark; --bg: #111316; --card: #1c1f24; --line: #2c3036; --text: #f2f3f5; --muted: #9aa1a9; --blue: #3d8bff; --bad: #ff6b6b; --ok: #3ccf7a; }
-  * { box-sizing: border-box; }
-  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text); font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; display: flex; justify-content: center; }
-  main { width: 100%; max-width: 460px; padding: 28px 18px 40px; }
-  h1 { margin: 0 0 6px; font-size: 26px; }
-  p.lead { margin: 0 0 22px; color: var(--muted); }
-  .tabs { display: flex; gap: 8px; margin-bottom: 16px; }
-  .tabs button { flex: 1; height: 44px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; font-weight: 600; }
-  .tabs button.on { background: var(--blue); border-color: var(--blue); }
-  label { display: block; margin: 14px 0 6px; font-size: 14px; color: var(--muted); }
-  input { width: 100%; height: 50px; padding: 0 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--text); font: inherit; }
-  input:focus { outline: none; border-color: var(--blue); }
-  .code input { letter-spacing: 6px; font-size: 22px; font-weight: 700; text-align: center; }
-  .send { width: 100%; height: 52px; margin-top: 24px; border: 0; border-radius: 14px; background: var(--blue); color: #fff; font: inherit; font-size: 17px; font-weight: 700; }
-  .send:disabled { opacity: .5; }
-  .status { min-height: 24px; margin-top: 16px; text-align: center; font-weight: 600; }
-  .status.bad { color: var(--bad); } .status.ok { color: var(--ok); }
+  :root { color-scheme: light dark; --bg: #FFFFFF; --card-2: #F2F4F7; --line: #E3E6EA; --text: #16181D; --muted: #5F6670;
+    --accent: #0086FC; --ink: #FFFFFF; --danger: #D93025; --ok: #188038; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #0E1013; --card-2: #1A1D21; --line: #2A2E33; --text: #F2F4F7; --muted: #A3AAB3; --danger: #FF6B5E; --ok: #4CC38A; } }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100vh; background: var(--bg); color: var(--text);
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+  main { max-width: 520px; margin: 0 auto; padding: 36px 20px 48px; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+  .brand { text-align: center; font-size: 28px; font-weight: 800; color: var(--accent); letter-spacing: -.5px; margin-bottom: 26px; }
+  .card { margin: auto 0; width: 100%; animation: rise .35s ease both; }
+  @keyframes rise { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+  h1 { margin: 0 0 6px; font-size: 24px; font-weight: 700; letter-spacing: -.2px; text-align: center; }
+  .lead { margin: 0 0 22px; font-size: 15px; line-height: 1.5; color: var(--muted); text-align: center; }
+  .cap { display: block; margin: 0 0 8px; font-size: 14px; font-weight: 600; text-align: center; }
+  .pinbox { position: relative; display: flex; justify-content: center; gap: 8px; margin: 0 0 22px; }
+  .pinin { position: absolute; inset: 0; width: 100%; opacity: 0; font-size: 16px; border: 0; padding: 0; caret-color: transparent; }
+  .cell { width: 46px; height: 56px; border-radius: 12px; background: var(--card-2); border: 1.5px solid var(--line);
+    display: grid; place-items: center; font-size: 26px; font-weight: 700; transition: border-color .15s ease, transform .15s ease; }
+  .cell.full { transform: scale(1.04); }
+  .cell.on { border-color: var(--accent); }
+  .tabs { position: relative; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-bottom: 18px;
+    background: var(--card-2); padding: 4px; border-radius: 12px; }
+  .pill { position: absolute; top: 4px; bottom: 4px; left: 0; border-radius: 9px; background: var(--bg); box-shadow: 0 1px 3px rgba(0, 0, 0, .12);
+    transition: transform .3s cubic-bezier(.4, 0, .2, 1), width .3s cubic-bezier(.4, 0, .2, 1); }
+  .tab { position: relative; z-index: 1; border: 0; border-radius: 9px; padding: 10px 8px; background: transparent; color: var(--muted);
+    font: 600 15px inherit; font-family: inherit; cursor: pointer; transition: color .2s ease; }
+  .tab.active { color: var(--text); }
+  form { display: grid; gap: 14px; }
+  .panel { display: none; }
+  .panel.active { display: grid; gap: 14px; animation: rise .3s ease both; }
+  label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+  input { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 13px 14px; background: var(--card-2); color: var(--text);
+    font: 16px inherit; font-family: inherit; }
+  input:focus { outline: none; border-color: var(--accent); }
+  .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+  button.go { border: 0; border-radius: 12px; padding: 15px 16px; margin-top: 4px; background: var(--accent); color: var(--ink);
+    font: 700 16px inherit; font-family: inherit; cursor: pointer; }
+  button.go:disabled { opacity: .55; }
+  .st { min-height: 20px; font-size: 14px; text-align: center; color: var(--danger); }
+  .done { text-align: center; }
+  .mark { width: 64px; height: 64px; margin: 0 auto 16px; border-radius: 50%; display: grid; place-items: center; background: var(--card-2); color: var(--ok); }
+  .bar { width: 160px; height: 4px; margin: 18px auto 0; border-radius: 2px; background: var(--card-2); overflow: hidden; }
+  .bar > i { display: block; height: 100%; background: var(--accent); transform-origin: 0 50%; animation: drain 6s linear forwards; }
+  @keyframes drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
   [hidden] { display: none !important; }
+  @media (max-width: 380px) { .grid { grid-template-columns: 1fr; } .cell { width: 40px; height: 50px; font-size: 22px; } }
 </style>
 </head>
 <body>
 <main>
-  <h1 data-t="title">Плейлист на телевизор</h1>
-  <p class="lead" data-t="lead">Введите плейлист здесь, он появится в SkMate IPTV на телевизоре.</p>
-  <div class="code"><label data-t="code" for="code">Код с экрана телевизора</label><input id="code" inputmode="numeric" maxlength="6" autocomplete="off"></div>
-  <div class="tabs" role="tablist">
-    <button type="button" id="t-m3u" class="on" data-t="m3u">Ссылка M3U</button>
-    <button type="button" id="t-xt" data-t="xtream">Xtream Codes</button>
+  <div class="brand">skmate</div>
+  <div class="card" id="form-card">
+    <h1 data-t="title">Плейлист на телевизор</h1>
+    <p class="lead" data-t="lead">Он появится в SkMate IPTV, когда вы подтвердите на телевизоре.</p>
+    <span class="cap" data-t="code">Код с экрана телевизора</span>
+    <div class="pinbox" id="pinbox">
+      <input class="pinin" id="code" inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" aria-label="code">
+      <span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span><span class="cell"></span>
+    </div>
+    <div class="tabs" role="tablist"><span class="pill" id="pill"></span>
+      <button type="button" class="tab active" data-k="xtream">Xtream Codes</button>
+      <button type="button" class="tab" data-k="m3u" data-t="m3u">Ссылка M3U</button>
+    </div>
+    <form id="f" autocomplete="off" novalidate>
+      <div class="panel active" data-k="xtream">
+        <label><span data-t="server">Сервер</span><input id="server" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://server.com:8080"></label>
+        <div class="grid">
+          <label><span data-t="user">Логин</span><input id="user" autocomplete="username" autocapitalize="off" spellcheck="false"></label>
+          <label><span data-t="pass">Пароль</span><input id="pass" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false"></label>
+        </div>
+      </div>
+      <div class="panel" data-k="m3u">
+        <label><span data-t="url">Адрес плейлиста</span><input id="url" type="url" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="http://…/playlist.m3u"></label>
+      </div>
+      <label><span data-t="name">Название (необязательно)</span><input id="name" maxlength="60"></label>
+      <button class="go" id="go" type="submit" data-t="send">Отправить на телевизор</button>
+      <div class="st" id="st" role="status"></div>
+    </form>
   </div>
-  <form id="f" autocomplete="off">
-    <div id="m3u">
-      <label data-t="url" for="url">Адрес плейлиста</label><input id="url" type="url" inputmode="url" placeholder="http://…/playlist.m3u">
-    </div>
-    <div id="xt" hidden>
-      <label data-t="server" for="server">Сервер</label><input id="server" type="url" inputmode="url" placeholder="http://server:8080">
-      <label data-t="user" for="user">Логин</label><input id="user" autocapitalize="off" spellcheck="false">
-      <label data-t="pass" for="pass">Пароль</label><input id="pass" autocapitalize="off" spellcheck="false">
-    </div>
-    <label data-t="name" for="name">Название (необязательно)</label><input id="name">
-    <button class="send" id="go" type="submit" data-t="send">Отправить на телевизор</button>
-    <div class="status" id="st" role="status"></div>
-  </form>
+  <div class="card done" id="done-card" hidden>
+    <div class="mark"><svg viewBox="0 0 24 24" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+    <h1 data-t="sent">Отправлено</h1>
+    <p class="lead" data-t="confirm">Подтвердите на телевизоре, и плейлист появится в списке.</p>
+    <button class="go" id="again" type="button" data-t="again">Отправить ещё один</button>
+    <div class="bar"><i></i></div>
+  </div>
 </main>
 <script>
 (function () {
-  var en = !/^ru|^uk|^be|^kk/i.test(navigator.language || "");
-  var T = { title: "Playlist to your TV", lead: "Enter the playlist here and it appears in SkMate IPTV on your TV.", code: "Code on the TV screen", m3u: "M3U link", xtream: "Xtream Codes",
-    url: "Playlist address", server: "Server", user: "Login", pass: "Password", name: "Name (optional)", send: "Send to the TV",
-    ok: "Sent. The playlist is being added on the TV.", unknown: "This code is not valid any more: open the window on the TV again.", busy: "Too many tries, wait a few minutes.",
-    bad: "Check the address: it starts with http:// or https://.", net: "No connection, try again.", need: "Enter the six-digit code from the TV." };
+  var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
+  var T = { title: "Playlist to your TV", lead: "It appears in SkMate IPTV once you confirm on the TV.", code: "Code on the TV screen", m3u: "M3U link",
+    server: "Server", user: "Login", pass: "Password",
+    url: "Playlist address", name: "Name (optional)", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV and the playlist appears in the list.",
+    again: "Send another", unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
+    bad: "Check the address: it starts with http:// or https://.", net: "No connection, try again.", need: "Enter the six-digit code from the TV.",
+    fill: "Fill in the server, login and password.", sending: "Sending…" };
+  var R = { unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
+    bad: "Проверьте адрес: он начинается с http:// или https://.", net: "Нет связи, попробуйте ещё раз.", need: "Введите шестизначный код с телевизора.",
+    fill: "Заполните сервер, логин и пароль.", sending: "Отправляем…" };
   if (en) { document.documentElement.lang = "en"; document.querySelectorAll("[data-t]").forEach(function (el) { var k = el.getAttribute("data-t"); if (T[k]) el.textContent = T[k]; }); }
-  var R = { ok: "Отправлено. Плейлист добавляется на телевизоре.", unknown: "Этот код уже не действует: откройте окно на телевизоре заново.", busy: "Слишком много попыток, подождите несколько минут.",
-    bad: "Проверьте адрес: он начинается с http:// или https://.", net: "Нет связи, попробуйте ещё раз.", need: "Введите шестизначный код с телевизора." };
   var say = function (k) { return en ? T[k] : R[k]; };
   var $ = function (id) { return document.getElementById(id); };
-  var kind = "m3u";
+
+  // The six cells mirror one hidden field, so the phone's own keyboard and its one-time-code suggestion both work.
+  var code = $("code"), cells = document.querySelectorAll(".cell");
+  function drawCode() {
+    var v = code.value.replace(/\D/g, "").slice(0, 6);
+    if (v !== code.value) code.value = v;
+    var focused = document.activeElement === code;
+    cells.forEach(function (c, i) { c.textContent = v[i] || ""; c.classList.toggle("full", !!v[i]); c.classList.toggle("on", focused && i === Math.min(v.length, 5)); });
+  }
+  code.addEventListener("input", drawCode); code.addEventListener("focus", drawCode); code.addEventListener("blur", drawCode);
   var c = new URLSearchParams(location.search).get("c") || "";
-  if (/^\d{6}$/.test(c)) $("code").value = c;
-  function pick(k) { kind = k; $("t-m3u").className = k === "m3u" ? "on" : ""; $("t-xt").className = k === "xtream" ? "on" : ""; $("m3u").hidden = k !== "m3u"; $("xt").hidden = k !== "xtream"; }
-  $("t-m3u").onclick = function () { pick("m3u"); };
-  $("t-xt").onclick = function () { pick("xtream"); };
+  if (/^\d{6}$/.test(c)) code.value = c;
+  drawCode();
+
+  // Xtream / M3U on a plate that slides under the chosen tab.
+  var kind = "xtream", tabs = document.querySelectorAll(".tab"), panels = document.querySelectorAll(".panel"), pill = $("pill");
+  function movePill(t) { pill.style.width = t.offsetWidth + "px"; pill.style.transform = "translateX(" + t.offsetLeft + "px)"; }
+  movePill(tabs[0]);
+  window.addEventListener("resize", function () { movePill(document.querySelector(".tab.active")); });
+  tabs.forEach(function (t) { t.addEventListener("click", function () {
+    kind = t.getAttribute("data-k"); movePill(t);
+    tabs.forEach(function (x) { x.classList.toggle("active", x === t); });
+    panels.forEach(function (p) { p.classList.toggle("active", p.getAttribute("data-k") === kind); });
+    $("st").textContent = "";
+  }); });
+
+  // A whole Xtream "M3U" link (…/get.php?username=…&password=…) is the account itself: split it into the three fields.
+  function splitXtream(text) {
+    try {
+      var u = new URL(text.trim());
+      var user = u.searchParams.get("username"), pass = u.searchParams.get("password");
+      if (!/\/get\.php$/i.test(u.pathname) || !user || !pass) return null;
+      return { server: u.protocol + "//" + u.host, user: user, pass: pass };
+    } catch (e) { return null; }
+  }
+  $("server").addEventListener("input", function () {
+    var x = splitXtream($("server").value);
+    if (x) { $("server").value = x.server; $("user").value = x.user; $("pass").value = x.pass; }
+  });
+  // The same link put in the M3U field goes to the Xtream tab, where the TV keeps it as an account.
+  $("url").addEventListener("input", function () {
+    var x = splitXtream($("url").value);
+    if (x) { $("url").value = ""; $("server").value = x.server; $("user").value = x.user; $("pass").value = x.pass; tabs[0].click(); }
+  });
+
+  var timer = 0;
+  function reset() {
+    clearTimeout(timer);
+    ["server", "user", "pass", "url", "name"].forEach(function (id) { $(id).value = ""; });
+    code.value = ""; drawCode();
+    $("st").textContent = ""; $("go").disabled = false;
+    $("done-card").hidden = true; $("form-card").hidden = false;
+    movePill(document.querySelector(".tab.active"));
+  }
+  $("again").onclick = reset;
+
   $("f").onsubmit = function (e) {
     e.preventDefault();
-    var st = $("st"); st.className = "status"; st.textContent = "";
-    var code = $("code").value.replace(/\D/g, "");
-    if (code.length !== 6) { st.className = "status bad"; st.textContent = say("need"); return; }
-    var payload = kind === "m3u" ? { kind: "m3u", url: $("url").value.trim(), name: $("name").value.trim() }
-      : { kind: "xtream", server: $("server").value.trim(), user: $("user").value.trim(), password: $("pass").value, name: $("name").value.trim() };
-    $("go").disabled = true;
-    fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: code, payload: payload }) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { return { s: r.status, j: j }; }); })
-      .then(function (r) { var k = r.s === 200 ? "ok" : r.s === 404 ? "unknown" : r.s === 429 ? "busy" : "bad"; st.className = "status " + (k === "ok" ? "ok" : "bad"); st.textContent = say(k); $("go").disabled = k === "ok"; })
-      .catch(function () { st.className = "status bad"; st.textContent = say("net"); $("go").disabled = false; });
+    var st = $("st"); st.textContent = "";
+    var cd = code.value.replace(/\D/g, "");
+    if (cd.length !== 6) { st.textContent = say("need"); code.focus(); return; }
+    var payload;
+    if (kind === "m3u") {
+      var url = $("url").value.trim();
+      if (!/^https?:\/\//i.test(url)) { st.textContent = say("bad"); return; }
+      payload = { kind: "m3u", url: url, name: $("name").value.trim() };
+    } else {
+      var server = $("server").value.trim(), user = $("user").value.trim(), pass = $("pass").value;
+      if (!server || !user || !pass) { st.textContent = say("fill"); return; }
+      if (!/^https?:\/\//i.test(server)) server = "http://" + server;
+      payload = { kind: "xtream", server: server, user: user, password: pass, name: $("name").value.trim() };
+    }
+    $("go").disabled = true; $("go").textContent = say("sending");
+    var restore = function () { $("go").disabled = false; $("go").textContent = en ? T.send : "Отправить на телевизор"; };
+    fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: cd, payload: payload }) })
+      .then(function (r) {
+        restore();
+        if (r.status === 200) {
+          // Sent: the code is used up. The form clears itself after a few seconds, ready for the TV's next code.
+          $("form-card").hidden = true; $("done-card").hidden = false;
+          timer = setTimeout(reset, 6000);
+          return;
+        }
+        st.textContent = say(r.status === 404 ? "unknown" : r.status === 429 ? "busy" : "bad");
+      })
+      .catch(function () { restore(); st.textContent = say("net"); });
   };
 })();
 </script>
