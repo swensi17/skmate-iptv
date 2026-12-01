@@ -77,8 +77,16 @@
 .screen.vod .vod-continue { flex: none; }
 .screen.vod .vod-strip .poster { flex: none; }
 .screen.vod .vod-strip .poster-name { -webkit-line-clamp: 1; }
-.vod-state.empty-idle { height: auto; flex: 1; min-height: 0; padding-bottom: 80px; }
-.vod-state .empty-title { font-size: 34px; }
+/* Nothing to show, or an error: one block in the middle of the posters' space, the title and a short line under it. */
+.vod-state.empty-idle { height: auto; flex: 1; min-height: 0; padding: 0 60px 120px; box-sizing: border-box; }
+.vod-state .empty-title { font-size: 34px; font-weight: 800; line-height: 42px; }
+.vod-state .empty-hint { max-width: 720px; margin-top: 12px; font-size: 21px; line-height: 30px; color: var(--st-muted); }
+/* The order in use, as one button beside the search (OK opens the choice in a small window). */
+.screen.vod .vod-main .toolbar { display: flex; align-items: center; }
+.vod-sort { display: flex; align-items: center; height: 56px; padding: 0 20px; border: 0; border-radius: var(--st-r-focus, 10px);
+  background: var(--st-control-solid); color: var(--st-text); font: 700 19px var(--st-font); white-space: nowrap; cursor: pointer; }
+.vod-sort > svg { flex: none; margin-right: 10px; }
+.vod-sort:focus { background: #e0e2e4; color: #121212; }
 /* Progress on a poster and on an episode: the text colour, not blue; dark on the focused (white) card. */
 .poster-bar span, .vd-ep-bar span { background: var(--text); opacity: .8; }
 .poster:focus .poster-bar span, .row:focus .vd-ep-bar span { background: var(--focus-text); opacity: 1; }
@@ -130,7 +138,7 @@
 .live-top .search-entry, .screen-top .search-entry { margin-left: 48px; margin-right: auto; }
 .live-top .top-title { flex: none; }
 .screen.vod .vod-main .search-entry { margin-right: 12px; }
-.screen.vod .vod-main .search-box { height: 56px; width: 340px; }
+.screen.vod .vod-main .search-box { height: 56px; width: 520px; }
 .screen.vod .vod-main .search-reset { height: 56px; }
 
 /* ===== Search (Android TV-box Search, features/search/SearchScreen.kt). Stage 1728×972: list x fx(64) = 57.6, list

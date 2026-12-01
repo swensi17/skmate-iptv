@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Movie, Show, VodCategory } from "@skmate/core";
-import { focusFirst, VirtualList } from "@skmate/ui";
+import { focusFirst, Icon, Menu, MenuItem, useOwnBack, VirtualList } from "@skmate/ui";
 import { t } from "../i18n";
 import type { VodKind, VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
@@ -52,6 +52,7 @@ export function VodView(p: {
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>("provider");
+  const [sorting, setSorting] = useState(false);
   const [query, setQuery] = useState("");
   const [settled, setSettled] = useState("");
   useEffect(() => { const id = setTimeout(() => setSettled(query), TYPING_PAUSE_MS); return () => clearTimeout(id); }, [query]);
@@ -104,9 +105,10 @@ export function VodView(p: {
             <SearchEntry id="vod-search" value={query} entryTitle={`${t("filterSearch")}: ${t(p.kind === "movie" ? "navMovies" : "navSeries")}`}
               entryHint={t("searchTitlesHint")} results=".screen.vod .vod-main .vlist"
               onDone={(v) => { setQuery(v); setSettled(v); }} />
-            {SORTS.map(([s, label]) => (
-              <button class="filter" key={s} data-focus={`vod-sort-${s}`} aria-pressed={sort === s} onClick={() => setSort(s)}>{t(label)}</button>
-            ))}
+            {/* One button that says the order in use; OK opens a small window with the four orders. */}
+            <button class="st-focusable vod-sort" data-focus="vod-sort" onClick={() => setSorting(true)}>
+              <Icon name="sort" size={22} /><span>{t(SORTS.find(([x]) => x === sort)?.[1] ?? "vodSortProvider")}</span>
+            </button>
           </div>
           {resume.length > 0 ? (
             <div class="vod-continue">
@@ -148,6 +150,22 @@ export function VodView(p: {
           )}
         </div>
       </div>
+      {sorting ? <SortMenu sort={sort} onPick={(x) => { setSort(x); setSorting(false); setTimeout(() => focusFirst(document, "vod-sort"), 0); }}
+        onClose={() => { setSorting(false); setTimeout(() => focusFirst(document, "vod-sort"), 0); }} /> : null}
+    </div>
+  );
+}
+
+/** The order of the posters, in a small window (Back closes it). */
+function SortMenu(p: { sort: Sort; onPick: (s: Sort) => void; onClose: () => void }) {
+  const box = useRef<HTMLDivElement>(null);
+  useOwnBack(box, p.onClose);
+  useEffect(() => { setTimeout(() => focusFirst(document, `vod-sort-${p.sort}`), 0); }, []);
+  return (
+    <div ref={box}>
+      <Menu title={t("gssSortMenuTitle")} width={460} onClose={p.onClose}>
+        {SORTS.map(([s, label]) => <MenuItem key={s} id={`vod-sort-${s}`} text={t(label)} checked={p.sort === s} onClick={() => p.onPick(s)} />)}
+      </Menu>
     </div>
   );
 }
