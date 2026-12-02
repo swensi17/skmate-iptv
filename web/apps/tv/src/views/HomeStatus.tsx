@@ -86,7 +86,9 @@ async function locate(place: string): Promise<{ lat: number; lon: number; city: 
       }
     }
   }
-  const found = await Promise.all(IP_LOCATORS.map(async ([url, latKey, lonKey]): Promise<Found | null> => {
+  // A page served over https cannot ask a plain http address (the browser blocks it): not asked at all.
+  const secure = typeof location !== "undefined" && location.protocol === "https:";
+  const found = await Promise.all(IP_LOCATORS.filter(([url]) => !(secure && url.startsWith("http:"))).map(async ([url, latKey, lonKey]): Promise<Found | null> => {
     try {
       const loc = await getJson(url);
       const lat = Number(loc[latKey]), lon = Number(loc[lonKey]);
@@ -132,9 +134,10 @@ export function useWeather(on = true, place = ""): Weather | null {
         try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), w: fresh, place: place.trim() })); } catch { /* kept in memory only */ }
       }, () => { /* offline, refused or no such place: the clock stays without weather (or with the last one) */ });
     };
-    run();
+    // Without a kept answer the lookup waits a few seconds: the playlist and the guide come first on a slow TV.
+    const first = setTimeout(run, readCache(place) ? 0 : 5000);
     const id = setInterval(run, CACHE_MS);
-    return () => { alive = false; clearInterval(id); };
+    return () => { alive = false; clearTimeout(first); clearInterval(id); };
   }, [on, place]);
   return w;
 }
