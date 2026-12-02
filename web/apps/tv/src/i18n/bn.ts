@@ -821,6 +821,7 @@ export const bn: Record<keyof typeof en, string> = {
   ptTitle: "প্লেয়ারের বোতাম",
   ptDesc: "ছবির নিচে কোন বোতাম কোন ক্রমে দেখাবে",
   ptShow: "দেখান",
+  ptReset: "ডিফল্টে ফেরান",
   jrTitle: "লগ ও রিপোর্ট",
   jrDesc: "সাম্প্রতিক ত্রুটি, ডেভেলপারকে পাঠান",
   jrSend: "রিপোর্ট পাঠান",

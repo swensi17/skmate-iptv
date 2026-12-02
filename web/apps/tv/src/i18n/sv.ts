@@ -821,6 +821,7 @@ export const sv: Record<keyof typeof en, string> = {
   ptTitle: "Spelarknappar",
   ptDesc: "Vilka knappar som visas under bilden och i vilken ordning",
   ptShow: "Visa",
+  ptReset: "Återställ till standard",
   jrTitle: "Logg och rapport",
   jrDesc: "Senaste fel, skicka till utvecklaren",
   jrSend: "Skicka rapport",

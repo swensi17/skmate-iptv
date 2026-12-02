@@ -821,6 +821,7 @@ export const en: Record<keyof typeof ru, string> = {
   ptTitle: "Player buttons",
   ptDesc: "Which buttons show under the picture, and in what order",
   ptShow: "Show",
+  ptReset: "Reset to default",
   jrTitle: "Journal and report",
   jrDesc: "Latest errors, send to the developer",
   jrSend: "Send report",

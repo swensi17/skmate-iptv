@@ -821,6 +821,7 @@ export const nl: Record<keyof typeof en, string> = {
   ptTitle: "Spelerknoppen",
   ptDesc: "Welke knoppen onder het beeld staan en in welke volgorde",
   ptShow: "Tonen",
+  ptReset: "Standaard herstellen",
   jrTitle: "Logboek en rapport",
   jrDesc: "Laatste fouten, naar de ontwikkelaar sturen",
   jrSend: "Rapport sturen",

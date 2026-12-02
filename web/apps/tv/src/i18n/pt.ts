@@ -821,6 +821,7 @@ export const pt: Record<keyof typeof en, string> = {
   ptTitle: "Botões do reprodutor",
   ptDesc: "Que botões aparecem sob a imagem e em que ordem",
   ptShow: "Mostrar",
+  ptReset: "Repor predefinição",
   jrTitle: "Registo e relatório",
   jrDesc: "Últimos erros, enviar ao programador",
   jrSend: "Enviar relatório",

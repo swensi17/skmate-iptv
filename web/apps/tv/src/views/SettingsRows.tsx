@@ -594,13 +594,14 @@ function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void })
               <span class="set-ticon"><Icon name={def.icon} size={34} /></span>
               <span class="set-choice-body"><span class="set-choice-label">{t(def.label)}</span></span>
             </button>
-            {i > 0 ? <button class="st-focusable set-tarrow" data-arrow={id} data-focus={`pt-${id}-u`} aria-label={t("sa_settings_row_menu_move_up")} onClick={() => move(id, -1)}><SIcon name="CHEVRON_UP" size={22} /></button> : <span class="set-tarrow gap" />}
-            {i < order.length - 1 ? <button class="st-focusable set-tarrow" data-arrow={id} data-focus={`pt-${id}-d`} aria-label={t("sa_settings_row_menu_move_down")} onClick={() => move(id, 1)}><SIcon name="CHEVRON_DOWN" size={22} /></button> : <span class="set-tarrow gap" />}
+            {i > 0 ? <button class="st-focusable set-tarrow u" data-arrow={id} data-focus={`pt-${id}-u`} aria-label={t("sa_settings_row_menu_move_up")} onClick={() => move(id, -1)}><SIcon name="CHEVRON_UP" size={22} /></button>  : null}
+            {i < order.length - 1 ? <button class="st-focusable set-tarrow d" data-arrow={id} data-focus={`pt-${id}-d`} aria-label={t("sa_settings_row_menu_move_down")} onClick={() => move(id, 1)}><SIcon name="CHEVRON_DOWN" size={22} /></button>  : null}
           </div>
         );
       })}
-      <button class="st-focusable set-choice" data-focus="pt-reset" onClick={() => p.set({ playerTiles: [], playerTilesOff: [] })}>
-        <span class="set-choice-body"><span class="set-choice-label">{t("sa_common_reset")}</span></span>
+      <button class="st-focusable set-choice set-reset" data-focus="pt-reset" onClick={() => p.set({ playerTiles: [], playerTilesOff: [] })}>
+        <span class="set-ticon"><SIcon name="REFRESH" size={34} /></span>
+        <span class="set-choice-body"><span class="set-choice-label">{t("ptReset")}</span></span>
       </button>
     </div>
   );

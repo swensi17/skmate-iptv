@@ -821,6 +821,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   ptTitle: "播放器按钮",
   ptDesc: "画面下方显示哪些按钮以及顺序",
   ptShow: "显示",
+  ptReset: "恢复默认",
   jrTitle: "日志与报告",
   jrDesc: "最近的错误，发送给开发者",
   jrSend: "发送报告",

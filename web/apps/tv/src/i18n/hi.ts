@@ -821,6 +821,7 @@ export const hi: Record<keyof typeof en, string> = {
   ptTitle: "प्लेयर के बटन",
   ptDesc: "तस्वीर के नीचे कौन से बटन किस क्रम में दिखें",
   ptShow: "दिखाएँ",
+  ptReset: "डिफ़ॉल्ट पर लौटाएँ",
   jrTitle: "लॉग और रिपोर्ट",
   jrDesc: "हाल की त्रुटियाँ, डेवलपर को भेजें",
   jrSend: "रिपोर्ट भेजें",

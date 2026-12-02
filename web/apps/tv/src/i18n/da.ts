@@ -821,6 +821,7 @@ export const da: Record<keyof typeof en, string> = {
   ptTitle: "Afspillerknapper",
   ptDesc: "Hvilke knapper der vises under billedet, og i hvilken rækkefølge",
   ptShow: "Vis",
+  ptReset: "Nulstil til standard",
   jrTitle: "Log og rapport",
   jrDesc: "Seneste fejl, send til udvikleren",
   jrSend: "Send rapport",

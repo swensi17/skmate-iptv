@@ -821,6 +821,7 @@ export const es: Record<keyof typeof en, string> = {
   ptTitle: "Botones del reproductor",
   ptDesc: "Qué botones se muestran bajo la imagen y en qué orden",
   ptShow: "Mostrar",
+  ptReset: "Restablecer",
   jrTitle: "Registro e informe",
   jrDesc: "Últimos errores, enviar al desarrollador",
   jrSend: "Enviar informe",

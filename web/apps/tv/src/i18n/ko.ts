@@ -821,6 +821,7 @@ export const ko: Record<keyof typeof en, string> = {
   ptTitle: "플레이어 버튼",
   ptDesc: "화면 아래에 표시할 버튼과 순서",
   ptShow: "표시",
+  ptReset: "기본값으로 재설정",
   jrTitle: "로그 및 보고서",
   jrDesc: "최근 오류, 개발자에게 보내기",
   jrSend: "보고서 보내기",

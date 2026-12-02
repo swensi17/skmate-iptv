@@ -821,6 +821,7 @@ export const nb: Record<keyof typeof en, string> = {
   ptTitle: "Spillerknapper",
   ptDesc: "Hvilke knapper som vises under bildet, og i hvilken rekkefølge",
   ptShow: "Vis",
+  ptReset: "Tilbakestill til standard",
   jrTitle: "Logg og rapport",
   jrDesc: "Siste feil, send til utvikleren",
   jrSend: "Send rapport",

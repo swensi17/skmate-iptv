@@ -821,6 +821,7 @@ export const pl: Record<keyof typeof en, string> = {
   ptTitle: "Przyciski odtwarzacza",
   ptDesc: "Które przyciski pokazać pod obrazem i w jakiej kolejności",
   ptShow: "Pokaż",
+  ptReset: "Przywróć domyślne",
   jrTitle: "Dziennik i raport",
   jrDesc: "Ostatnie błędy, wyślij deweloperowi",
   jrSend: "Wyślij raport",

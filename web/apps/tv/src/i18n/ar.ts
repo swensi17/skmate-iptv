@@ -821,6 +821,7 @@ export const ar: Record<keyof typeof en, string> = {
   ptTitle: "أزرار المشغّل",
   ptDesc: "أي الأزرار تظهر تحت الصورة وبأي ترتيب",
   ptShow: "إظهار",
+  ptReset: "إعادة الضبط الافتراضي",
   jrTitle: "السجل والتقرير",
   jrDesc: "آخر الأخطاء، إرسال للمطوّر",
   jrSend: "إرسال التقرير",

@@ -821,6 +821,7 @@ export const it: Record<keyof typeof en, string> = {
   ptTitle: "Pulsanti del lettore",
   ptDesc: "Quali pulsanti mostrare sotto l'immagine e in che ordine",
   ptShow: "Mostra",
+  ptReset: "Ripristina predefiniti",
   jrTitle: "Registro e rapporto",
   jrDesc: "Ultimi errori, invia allo sviluppatore",
   jrSend: "Invia rapporto",

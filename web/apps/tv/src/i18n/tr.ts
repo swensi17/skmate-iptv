@@ -821,6 +821,7 @@ export const tr: Record<keyof typeof en, string> = {
   ptTitle: "Oynatıcı düğmeleri",
   ptDesc: "Görüntünün altında hangi düğmelerin hangi sırayla görüneceği",
   ptShow: "Göster",
+  ptReset: "Varsayılana döndür",
   jrTitle: "Günlük ve rapor",
   jrDesc: "Son hatalar, geliştiriciye gönder",
   jrSend: "Raporu gönder",

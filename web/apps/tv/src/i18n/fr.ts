@@ -821,6 +821,7 @@ export const fr: Record<keyof typeof en, string> = {
   ptTitle: "Boutons du lecteur",
   ptDesc: "Quels boutons s'affichent sous l'image, et dans quel ordre",
   ptShow: "Afficher",
+  ptReset: "Rétablir par défaut",
   jrTitle: "Journal et rapport",
   jrDesc: "Dernières erreurs, envoi au développeur",
   jrSend: "Envoyer le rapport",

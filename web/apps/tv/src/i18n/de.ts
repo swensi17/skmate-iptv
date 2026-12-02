@@ -821,6 +821,7 @@ export const de: Record<keyof typeof en, string> = {
   ptTitle: "Player-Tasten",
   ptDesc: "Welche Tasten unter dem Bild erscheinen und in welcher Reihenfolge",
   ptShow: "Anzeigen",
+  ptReset: "Auf Standard zurücksetzen",
   jrTitle: "Protokoll und Bericht",
   jrDesc: "Letzte Fehler, an den Entwickler senden",
   jrSend: "Bericht senden",
