@@ -3,11 +3,11 @@ import { defaultEngines } from "./index";
 import { capLevelFor, looksLikeHls } from "./engines/hls";
 
 describe("defaultEngines", () => {
-  it("tries the TV's own decoder first, then hls.js", () => {
-    expect(defaultEngines().map((e) => e.id)).toEqual(["native", "hlsjs", "mpegts"]);
+  it("tries the TV's own decoder first, then hls.js, Samsung's player last (it takes nothing off Tizen)", () => {
+    expect(defaultEngines().map((e) => e.id)).toEqual(["native", "hlsjs", "mpegts", "avplay"]);
   });
   it("puts hls.js first in a desktop browser, so a failed native try does not eat the first segment", () => {
-    expect(defaultEngines({ hlsFirst: true }).map((e) => e.id)).toEqual(["hlsjs", "native", "mpegts"]);
+    expect(defaultEngines({ hlsFirst: true }).map((e) => e.id)).toEqual(["hlsjs", "native", "mpegts", "avplay"]);
     expect(defaultEngines({ hlsFirst: true, preference: "native" }).map((e) => e.id)).toEqual(["native", "hlsjs", "mpegts"]);
   });
   it("tries a chosen engine first, then the others (each opens only its own kind of address)", () => {

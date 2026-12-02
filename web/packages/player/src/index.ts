@@ -35,8 +35,6 @@ export interface EngineOptions {
    * A TV's own decoder is the lightest and knows its codecs, so there native stays first.
    */
   hlsFirst?: boolean;
-  /** Samsung's own player after the others (the oldest Tizen TVs, where the page's decoder may not take a stream). */
-  avplayLast?: boolean;
 }
 
 /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
@@ -58,6 +56,9 @@ export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
     case "mpegts": return first(mpegts);
     // Samsung's player, asked for to choose the sound of a raw stream; the TV's decoder if it cannot open it.
     case "avplay": return [new AvPlayEngine(), native];
-    default: return options.avplayLast ? [...auto, new AvPlayEngine()] : auto;
+    // Samsung's own player is the last resort on every Tizen, not only the oldest: a stream the page's decoders refuse
+    // often still plays in the TV's own pipeline (it takes HLS and raw TS with no work in the page). Elsewhere it
+    // takes nothing (supports() is false off Tizen), so it costs nothing there.
+    default: return [...auto, new AvPlayEngine()];
   }
 }

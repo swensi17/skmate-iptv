@@ -116,7 +116,7 @@ export function usePlayback(
     if (!el) return;
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
-    const engines = defaultEngines({ preference: o.engine, hlsFirst: hlsFirstHere(), avplayLast: OLD_TV, bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) });
+    const engines = defaultEngines({ preference: o.engine, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) });
     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const ladder = new PlayerLadder(

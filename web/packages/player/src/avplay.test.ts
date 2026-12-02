@@ -7,8 +7,8 @@ describe("AVPlay tracks (#822)", () => {
     expect(avTrackOption({ index: 4, type: "AUDIO", extra_info: "{language: eng, bit_rate: 1}" }, 1, false).lang).toBe("eng");
     expect(avTrackOption({ index: 5, type: "AUDIO", extra_info: "" }, 2, false).label).toBe("3");
   });
-  it("is asked for only, with the TV's decoder behind it", () => {
+  it("goes first when asked for, with the TV's decoder behind it; on Auto it is the last resort", () => {
     expect(defaultEngines({ preference: "avplay" }).map((e) => e.id)).toEqual(["avplay", "native"]);
-    expect(defaultEngines().map((e) => e.id)).not.toContain("avplay");
+    expect(defaultEngines().map((e) => e.id).pop()).toBe("avplay");
   });
 });

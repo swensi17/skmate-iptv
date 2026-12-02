@@ -417,11 +417,34 @@ export function PlayerView(p: Props) {
   };
   /** Settings > seek step (PlayerHud: player.seekStepMs); a film winds by it on the arrows and on the media keys. */
   const seekStepS = Math.max(1, settings.seekStep || 10);
+  /** Where a run of seeks in an archive is going (seconds into the piece playing), while the presses still come. */
+  const seekGoal = useRef<number | null>(null);
+  const seekTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(seekTimer.current), []);
+  useEffect(() => { seekGoal.current = null; clearTimeout(seekTimer.current); }, [archive?.url]);
+  /** True when [t] seconds is in what the element can seek to now (a VOD-like HLS archive: all of it; raw TS: what came). */
+  const seekable = (el: HTMLVideoElement, t: number) => {
+    for (let i = 0; i < el.seekable.length; i++) if (t >= el.seekable.start(i) && t <= el.seekable.end(i)) return true;
+    return false;
+  };
   const seekBy = (s: number) => {
     const el = video.current;
     if (!el) return;
     const end = Number.isFinite(el.duration) ? el.duration : duration / 1000;
-    el.currentTime = Math.max(0, Math.min(el.currentTime + s, Math.max(0, end - 1)));
+    const from = seekGoal.current ?? el.currentTime;
+    const goal = Math.max(0, from + s);
+    // An archive played as one raw stream (KHL, `?utc=` addresses) can only seek inside what has come: a jump past it
+    // stalled until a pause. There, as on Android, the archive is opened again from the moment asked for, once the
+    // presses stop; an HLS archive that knows its whole length still seeks in place.
+    if (archive && scrubFrom !== undefined && canArchive && !seekable(el, goal)) {
+      seekGoal.current = goal;
+      setPosition(goal * 1000);
+      clearTimeout(seekTimer.current);
+      seekTimer.current = setTimeout(() => { seekGoal.current = null; applyScrub(scrubFrom + goal * 1000); }, SCRUB_APPLY_MS);
+      return;
+    }
+    seekGoal.current = null;
+    el.currentTime = Math.max(0, Math.min(goal, Math.max(0, end - 1)));
     setPosition(el.currentTime * 1000);
   };
 
