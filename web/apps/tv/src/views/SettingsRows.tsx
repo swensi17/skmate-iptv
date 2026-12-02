@@ -16,7 +16,7 @@ import { channelKey } from "../state/favorites";
 import { FOCUS_PRESETS } from "../state/look";
 import type { PlaylistEntry } from "../state/playlists";
 import { ACCENTS, accentColor, bufferFor, clampZoom, type Settings } from "../state/settings";
-import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, type Choice } from "./SettingsKit";
+import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
 
@@ -727,6 +727,8 @@ function JournalEditor(p: { ask: RowsCtx["ask"]; close: () => void; language: st
   const [view, setView] = useState(false);
   const [state, setState] = useState<"idle" | "sending">("idle");
   const list = entriesNow();
+  // Back in the journal's lines goes to the journal's menu, not out of it.
+  useSheetBack(view, () => setView(false));
   if (view) {
     const lines = list.slice().reverse().slice(0, 40).map((e) => ({ value: "line", label: lineOf(e) }));
     return <ChoiceList key="lines" idPrefix="jrv" value="none" onClose={() => setView(false)} onPick={() => undefined}
@@ -756,6 +758,8 @@ function JournalEditor(p: { ask: RowsCtx["ask"]; close: () => void; language: st
 
 function StartupEditor(p: { s: Settings; set: (x: Partial<Settings>) => void; channels: readonly Channel[]; close: () => void }) {
   const [picking, setPicking] = useState(false);
+  // Back in the channel list goes to the start-screen choice, not out of it.
+  useSheetBack(picking, () => setPicking(false));
   if (picking) return <StartupChannels {...p} back={() => setPicking(false)} />;
   return (
     <ChoiceList key="mode" idPrefix="su" value={p.s.startup} options={STARTUPS.map((x) => ({ value: x.v, label: t(x.k) }))} onClose={p.close}
