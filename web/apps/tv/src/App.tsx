@@ -796,7 +796,7 @@ export function App() {
       </main>
       {/* In season: snowflakes over the whole channels screen, the side menu and the categories too (Settings › Внешний
           вид), under the sheets and popups; the oldest TVs and "animations off" show none. */}
-      {section === "live" && settings.festive !== false && festiveSeason() && !OLD_TV && settings.motion !== "off" ? <Festive snow /> : null}
+      {section === "live" && settings.festive && festiveSeason() && !OLD_TV && settings.motion !== "off" ? <Festive snow /> : null}
       {/* After the page in the document, so a plain "first control" is never in the menu. The side menu (StageRail.kt, TV-box): out of sight until ◀ brings the focus to it; then an 84-wide strip at the
           left edge, the screen pushed right by its width. "sk" on top, the places in the middle, the profile at the bottom. */}
       <nav

@@ -239,7 +239,7 @@ export const DEFAULTS: Settings = {
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
   chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, panelDwell: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
-  playerRecents: true, threeColumns: false, channelTiles: false, playerTiles: [], playerTilesOff: [], haptics: true, festive: true, playerClock: false, clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
+  playerRecents: true, threeColumns: false, channelTiles: false, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
   liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0,
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
@@ -334,6 +334,12 @@ export function load(): Settings {
     if (OLD_TV && stored && localStorage.getItem("skmate.oldMotion275") === null) {
       try { localStorage.setItem("skmate.oldMotion275", "1"); } catch { /* no storage */ }
       if (stored.motion === "off") { stored.motion = "auto"; save({ ...DEFAULTS, ...stored }); }
+    }
+    // 2.8.1: the snow is off by default (it tired the eyes); a saved "on" cannot be told from the old default, so once it
+    // goes off; whoever wants it turns it on in Appearance.
+    if (stored && localStorage.getItem("skmate.snow281") === null) {
+      try { localStorage.setItem("skmate.snow281", "1"); } catch { /* no storage */ }
+      if (stored.festive !== false) { stored.festive = false; save({ ...DEFAULTS, ...stored }); }
     }
     // 2.8.0: the screen format (fill, crop, stretch) is one of the quick settings, where the viewer looks first; once, for those who have the
     // list as it was given, it is added after the channel numbers. A list the viewer changed is left alone.
