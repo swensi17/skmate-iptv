@@ -6,10 +6,13 @@ describe("fileShape", () => {
     const s = fileShape("list.m3u8", "#EXTM3U\n#EXTINF:-1,A\nhttp://x.example/1\nhttp://x.example/2\n");
     expect(s).toContain("1 entries");
     expect(s).toContain("2 addresses");
-    expect(s).toContain("starts \"#EXTM3U");
+    expect(s).toContain("starts extm3u");
     expect(s).toContain(".m3u8");
   });
-  it("shows binary starts as question marks", () => {
-    expect(fileShape("a.m3u", "\u0000\u0001abc")).toContain("starts \"??abc\"");
+  it("never copies the text of the file", () => {
+    const s = fileShape("a.m3u", "http://bob:secret@host.example/live/x\n");
+    expect(s).toContain("starts address");
+    expect(s).not.toMatch(/bob|secret|host\.example/);
+    expect(fileShape("a.m3u", "\u0000\u0001abc")).toContain("starts nul-bytes");
   });
 });

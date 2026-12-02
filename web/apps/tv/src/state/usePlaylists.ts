@@ -294,11 +294,27 @@ export function usePlaylists(every = -1) {
   return { store, active, channels, loaded, status, headerGuides, add, addFile, select, update, remove, refresh, renewed };
 }
 
-/** What a file that gave no channels looked like, for the journal: its size, how many entries and addresses it has, how it starts. */
+/** How a file starts, as a word: never its own text (a first line can hold a login or a key). */
+function startKind(text: string): string {
+  if (text === "") return "empty";
+  const c0 = text.charCodeAt(0);
+  const c1 = text.charCodeAt(1);
+  if (c0 === 0xfeff) return "bom";
+  if (c0 === 0xfffd && c1 === 0xfffd) return "utf16-mark";
+  if (c0 === 0 || c1 === 0) return "nul-bytes";
+  if (text.startsWith("#EXTM3U")) return "extm3u";
+  if (text.startsWith("#EXTINF")) return "extinf";
+  if (/^\s*(?:https?|rtmp|rtsp|udp|rtp|mms):\/\//i.test(text)) return "address";
+  if (text.startsWith("{") || text.startsWith("[")) return "json";
+  if (text.startsWith("<")) return "markup";
+  return "other";
+}
+
+/** What a file that gave no channels looked like, for the journal: its size, counts and how it starts, never its text. */
 export function fileShape(fileName: string, text: string): string {
   let extinf = 0;
   for (let i = text.indexOf("#EXTINF"); i >= 0 && extinf < 1_000_000; i = text.indexOf("#EXTINF", i + 7)) extinf++;
   const urls = (text.match(/^\s*(?:https?|rtmp|rtsp|udp|rtp|mms):\/\//gim) ?? []).length;
-  const head = text.slice(0, 60).replace(/[^\x20-\x7e]/g, "?");
-  return `file "${fileName.replace(/^.*\./, ".")}" gave no channels: ${text.length} chars, ${extinf} entries, ${urls} addresses, starts "${head}"`;
+  const lines = text.indexOf("\n") >= 0 ? "lf" : text.indexOf("\r") >= 0 ? "cr" : "none";
+  return `file ${fileName.replace(/^.*\./, ".").slice(0, 8)} gave no channels: ${text.length} chars, ${extinf} entries, ${urls} addresses, starts ${startKind(text)}, line ends ${lines}`;
 }
