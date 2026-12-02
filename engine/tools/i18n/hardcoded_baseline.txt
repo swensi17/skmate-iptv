@@ -315,6 +315,7 @@
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoWatchdog.kt	'$channelName' not open after ${openBudgetMs / 1000}s, the engine is still trying (software decoder or reconnect)
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.first}x${it.second}
 2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.1f
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:avcodec-skiploopfilter=${if (weakCpu) SKIP_LOOP_FILTER_NON_KEY else SKIP_LOOP_FILTER_NON_REF}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=bob
 2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	?
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s

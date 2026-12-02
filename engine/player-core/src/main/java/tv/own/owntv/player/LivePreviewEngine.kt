@@ -347,16 +347,12 @@ class LivePreviewEngine(
                 if (lowSpec) {
                     addOption(":adaptive-maxbuffer=$LOW_SPEC_HLS_BUFFER_MS")
                 }
-                // Software decoding on a box that asked for it, or has little to give: the in-loop deblocking
-                // skipped, which is most of its cost on a TV chip and barely shows on a TV picture.
-                if (software && (weakCpu || hardwareOff)) {
-                    addOption(":avcodec-skiploopfilter=$SKIP_LOOP_FILTER_NON_KEY")
-                    // FFmpeg's fast shortcuts, late frames dropped rather than shown late, and every core put to work.
-                    addOption(":avcodec-fast")
-                    addOption(":avcodec-hurry-up")
-                    addOption(":avcodec-threads=0")
-                    addOption(":drop-late-frames")
-                    addOption(":skip-frames")
+                // Software decoding as VLC for Android sets it up (VLCOptions.getLibOptions): the in-loop deblocking
+                // skipped on non-key pictures on a weak chip and on non-reference ones otherwise, and the rest left at
+                // libVLC's defaults. FFmpeg's "fast" shortcuts are not standard decoding and VLC never turns them on;
+                // the same channels play smoothly in VLC for Android on boxes (Tanix W2) where ours stuttered.
+                if (software) {
+                    addOption(":avcodec-skiploopfilter=${if (weakCpu) SKIP_LOOP_FILTER_NON_KEY else SKIP_LOOP_FILTER_NON_REF}")
                 }
             }
             try {
@@ -940,6 +936,7 @@ class LivePreviewEngine(
         private const val LOW_SPEC_CACHE_MS = 3_000
         private const val LOW_SPEC_HLS_BUFFER_MS = 10_000
         private const val SKIP_LOOP_FILTER_NON_KEY = 3
+        private const val SKIP_LOOP_FILTER_NON_REF = 1
         private const val MS_PER_SEC = 1_000
         private const val MIN_CACHE_MS = 500
         private const val MAX_CACHE_MS = 30_000
