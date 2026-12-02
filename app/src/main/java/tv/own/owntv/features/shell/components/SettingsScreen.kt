@@ -228,7 +228,7 @@ fun SettingsScreen(
     val themeRowFocus = remember { FocusRequester() }
     val festiveRowFocus = remember { FocusRequester() }
     val festiveSettings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
-    val festiveOn by festiveSettings.festiveDecor.collectAsStateWithLifecycle(true)
+    val festiveOn by festiveSettings.festiveDecor.collectAsStateWithLifecycle(false)
     val festiveScope = androidx.compose.runtime.rememberCoroutineScope()
     val accentRowFocus = remember { FocusRequester() }
     val focusHighlightRowFocus = remember { FocusRequester() }

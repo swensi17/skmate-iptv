@@ -433,7 +433,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PLAYER_RECENTS = booleanPreferencesKey("player_recents")
         val PLAYER_PANEL_COLUMNS = booleanPreferencesKey("player_panel_columns")
         val PLAYER_PANEL_DWELL = booleanPreferencesKey("player_panel_dwell")
-        val FESTIVE = booleanPreferencesKey("festive_decor")
+        val FESTIVE = booleanPreferencesKey("festive_decor_281")
         val LIST_LOGO_SCALE = intPreferencesKey("list_logo_scale")
         val GUIDE_AUTOLINK_KEY = stringPreferencesKey("guide_autolink_key")
         val PLAYER_CLOCK_SIZE = intPreferencesKey("player_clock_size")
@@ -2761,8 +2761,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     /** The channel list over the player switches the picture to the row the cursor rests on (3-2-1); off, only OK does. */
     val playerPanelDwell: Flow<Boolean> = prefsFlow { it[Keys.PLAYER_PANEL_DWELL] ?: false }
 
-    /** New Year snow on the channels screen, in its season (on unless switched off). */
-    val festiveDecor: Flow<Boolean> = prefsFlow { it[Keys.FESTIVE] ?: true }
+    /** New Year snow on the channels screen, in its season: off unless switched on. A new key, so an old "on" is dropped once. */
+    val festiveDecor: Flow<Boolean> = prefsFlow { it[Keys.FESTIVE] ?: false }
 
     suspend fun setFestiveDecor(on: Boolean) {
         context.dataStore.edit { it[Keys.FESTIVE] = on }
