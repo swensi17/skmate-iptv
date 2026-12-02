@@ -152,6 +152,14 @@ fun TvBoxChannelPanel(
     androidx.compose.runtime.SideEffect { lastIndex = focusedIndex }
     val listState = rememberLazyListState()
     val firstFocus = remember { FocusRequester() }
+    val cyclic by remember { tv.own.owntv.features.settings.cyclicScrollFlow() }.collectAsStateWithLifecycle(false)
+    var wrapTick by remember { mutableStateOf(0) }
+    LaunchedEffect(wrapTick) {
+        if (wrapTick == 0) return@LaunchedEffect
+        runCatching { listState.scrollToItem((focusedIndex - WRAP_ROWS_ABOVE).coerceAtLeast(0)) }
+        delay(WRAP_SETTLE_MS)
+        runCatching { firstFocus.requestFocus() }
+    }
     // Back from the categories: the channel being watched again, not wherever the list was left.
     LaunchedEffect(active) { if (active && currentId != null) focusedId = currentId }
     LaunchedEffect(channels, active) {
@@ -317,6 +325,11 @@ fun TvBoxChannelPanel(
                                 )
                         ) {
                             // The list's ends are walls: never out of it into the programme or the picture.
+                            // Looping lists: one press goes to the far end, a held key stops here.
+                            if (cyclic && channels.size > 1 && e.nativeKeyEvent.repeatCount == 0) {
+                                focusedId = channels[if (e.key == Key.DirectionDown) 0 else channels.lastIndex].id
+                                wrapTick++
+                            }
                             true
                         } else if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) {
                             // A list still loading has no channel to show the guide of: the key waits.
@@ -1156,3 +1169,6 @@ private const val ARCHIVE_TAG_ROOM = 70
 
 private const val CHANNEL_ROW_H = 92
 private const val CHANNEL_ROW_GAP = 4
+
+private const val WRAP_ROWS_ABOVE = 3
+private const val WRAP_SETTLE_MS = 32L

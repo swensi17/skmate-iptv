@@ -464,6 +464,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val MEASURED_STREAM_STATS = booleanPreferencesKey("measured_stream_stats")
         val DETAILED_DIAGNOSTICS = booleanPreferencesKey("detailed_diagnostics")
         val DIRECT_TUNE = booleanPreferencesKey("direct_tune")
+        val CYCLIC_SCROLL = booleanPreferencesKey("cyclic_scroll")
         val LIVE_LEFT_RIGHT_REWINDS = booleanPreferencesKey("live_left_right_rewinds")
         val LIVE_KEYS = stringPreferencesKey("live_keys")
         val PLAYER_TILES = stringPreferencesKey("player_tiles")
@@ -1702,6 +1703,14 @@ class SettingsRepository(private val context: Context, private val localeStore: 
      *  to that channel. On (default). Off = number keys are ignored during playback, for anyone whose
      *  remote sends digits accidentally or who doesn't want the keys captured. */
     val directTune: Flow<Boolean> = prefsFlow { it[Keys.DIRECT_TUNE] ?: true }
+
+    /** Channel lists: ▼ on the last channel goes to the first, ▲ on the first to the last. Off by default;
+     *  a held key stops at the edge either way. */
+    val cyclicScroll: Flow<Boolean> = prefsFlow { it[Keys.CYCLIC_SCROLL] ?: false }
+
+    suspend fun setCyclicScroll(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.CYCLIC_SCROLL] = enabled }
+    }
 
     suspend fun setDirectTune(enabled: Boolean) {
         context.dataStore.edit { it[Keys.DIRECT_TUNE] = enabled }
@@ -3415,7 +3424,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val bools = listOf(
             Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK,
             Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
-            Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
+            Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.CYCLIC_SCROLL, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
             Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
             Keys.WEATHER_ENABLED, Keys.WEATHER_FAHRENHEIT, Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED,
             Keys.DNS_ENABLED,

@@ -576,6 +576,9 @@ class SettingsViewModel(
     val directTune: StateFlow<Boolean> = settings.directTune.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     fun setDirectTune(enabled: Boolean) { viewModelScope.launch { settings.setDirectTune(enabled) } }
 
+    val cyclicScroll: StateFlow<Boolean> = settings.cyclicScroll.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    fun setCyclicScroll(enabled: Boolean) { viewModelScope.launch { settings.setCyclicScroll(enabled) } }
+
     val liveLeftRightRewinds: StateFlow<Boolean> = settings.liveLeftRightRewinds.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
     fun setLiveLeftRightRewinds(enabled: Boolean) { viewModelScope.launch { settings.setLiveLeftRightRewinds(enabled) } }
 

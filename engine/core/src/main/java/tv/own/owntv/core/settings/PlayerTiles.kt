@@ -11,11 +11,12 @@ enum class PlayerTile {
     AUDIO,
     QUALITY,
     SUBTITLES,
-    ASPECT,
+    SETTINGS,
     MINI_PLAYER,
     MULTIVIEW,
     AUDIO_ONLY,
     SLEEP_TIMER,
+    ASPECT,
 }
 
 /**

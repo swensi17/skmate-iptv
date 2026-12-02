@@ -145,6 +145,8 @@ fun PlayerHud(
     player: PlaybackEngine,
     onBack: () -> Unit,
     onPip: (() -> Unit)? = null,
+    /** The settings tile: the picture goes to its corner and the settings open beside it. */
+    onOpenSettings: (() -> Unit)? = null,
     // Switch to audio-only mode (stops video decode, surfaces the top-bar now-playing bar). Null hides it.
     onAudioMode: (() -> Unit)? = null,
     // Live only, and only when Multiview is switched on in Settings: turn this channel into tile 1 of
@@ -1080,6 +1082,7 @@ fun PlayerHud(
                                 .takeIf { qualityCount > 1 },
                             tv.own.owntv.core.settings.PlayerTile.SUBTITLES to TvBoxAction(stringResource(R.string.player_tool_subtitles), OwnTVIcon.SUBTITLE, { dialog = HudDialog.SUBS }).takeIf { subCount > 0 },
                             tv.own.owntv.core.settings.PlayerTile.ASPECT to TvBoxAction(stringResource(R.string.player_tool_aspect), OwnTVIcon.ASPECT, { dialog = HudDialog.ZOOM }),
+                            tv.own.owntv.core.settings.PlayerTile.SETTINGS to onOpenSettings?.let { TvBoxAction(stringResource(R.string.settings_title), OwnTVIcon.GEAR, { controlsVisible = false; it() }) },
                             tv.own.owntv.core.settings.PlayerTile.MINI_PLAYER to onPip?.let { TvBoxAction(stringResource(R.string.player_tool_mini), OwnTVIcon.PIP, { controlsVisible = false; it() }) },
                             tv.own.owntv.core.settings.PlayerTile.MULTIVIEW to onMultiview?.let { TvBoxAction(stringResource(R.string.multiview_button), OwnTVIcon.LIST_GRID, { controlsVisible = false; it() }) },
                             tv.own.owntv.core.settings.PlayerTile.AUDIO_ONLY to onAudioMode?.let { TvBoxAction(stringResource(R.string.player_tool_audio_only), OwnTVIcon.HEADPHONES, { controlsVisible = false; it() }) },

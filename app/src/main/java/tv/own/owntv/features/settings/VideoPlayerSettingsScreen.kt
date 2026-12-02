@@ -215,6 +215,7 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_vod_timeout", SECTION_STREAMING, OwnTVIcon.NETWORK, R.string.settings_vod_network_timeout, R.string.settings_vod_network_timeout_description),
     VideoQuickRef("vp_vod_reconnects", SECTION_STREAMING, OwnTVIcon.REFRESH, R.string.settings_vod_reconnects, R.string.settings_vod_reconnects_description),
     VideoQuickRef("vp_channel_numbers", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_channel_numbers, R.string.settings_channel_numbers_description),
+    VideoQuickRef("vp_cyclic_scroll", SECTION_LISTS, OwnTVIcon.LIST, R.string.settings_cyclic_scroll, R.string.settings_cyclic_scroll_desc),
     VideoQuickRef("vp_live_preview", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_quick_live_preview, R.string.settings_live_preview_description),
     VideoQuickRef("vp_preview_audio", SECTION_LISTS, OwnTVIcon.AUDIO, R.string.settings_preview_audio, R.string.settings_preview_audio_description),
     VideoQuickRef("vp_panel_dwell", SECTION_LISTS, OwnTVIcon.LIVE_TV,
@@ -463,6 +464,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             val on by vm.directTune.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setDirectTune(!on) }
         }
+        "vp_cyclic_scroll" -> {
+            val on by vm.cyclicScroll.collectAsStateWithLifecycle()
+            toggle(onOff(on), on) { vm.setCyclicScroll(!on) }
+        }
         "vp_live_left_right" -> {
             val on by vm.liveLeftRightRewinds.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setLiveLeftRightRewinds(!on) }
@@ -644,6 +649,7 @@ internal fun VideoPlayerGroupRows(
     val measuredStats by vm.measuredStreamStats.collectAsStateWithLifecycle()
     val detailedDiagnostics by vm.detailedDiagnostics.collectAsStateWithLifecycle()
     val directTune by vm.directTune.collectAsStateWithLifecycle()
+    val cyclicScroll by vm.cyclicScroll.collectAsStateWithLifecycle()
     val liveLeftRightRewinds by vm.liveLeftRightRewinds.collectAsStateWithLifecycle()
     val timeshiftEnabled by vm.timeshiftEnabled.collectAsStateWithLifecycle()
     val timeshiftWindowMinutes by vm.timeshiftWindowMinutes.collectAsStateWithLifecycle()
@@ -1432,6 +1438,14 @@ internal fun VideoPlayerGroupRows(
             desc = stringResource(R.string.settings_channel_numbers_description),
             value = SettingValue.Switch(directTune),
             onClick = { vm.setDirectTune(!directTune) },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_cyclic_scroll",
+            icon = OwnTVIcon.LIST,
+            title = stringResource(R.string.settings_cyclic_scroll),
+            desc = stringResource(R.string.settings_cyclic_scroll_desc),
+            value = SettingValue.Switch(cyclicScroll),
+            onClick = { vm.setCyclicScroll(!cyclicScroll) },
         )
         KeyedSettingRow(
             quickKey = "vp_live_preview",

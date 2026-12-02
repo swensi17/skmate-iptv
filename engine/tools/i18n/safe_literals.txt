@@ -3365,6 +3365,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	customize_pin_
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	customize_pin_$pid
 2	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	customize_pin_$profileId
+1	regex	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cyclic_scroll
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	data_saver
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	default_source_id
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	default_volume

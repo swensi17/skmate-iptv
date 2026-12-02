@@ -1995,4 +1995,6 @@
     <string name="report_saved">Kaydedildi: <xliff:g id="path">%1$s</xliff:g></string>
     <string name="report_save_failed">Kaydedilemedi</string>
     <string name="report_what_short">Bağlantı, parola ve ad yok</string>
+    <string name="settings_cyclic_scroll">Döngüsel kaydırma</string>
+    <string name="settings_cyclic_scroll_desc">Son kanalda ▼ ilkine, ilkinde ▲ sonuncuya geçer</string>
 </resources>

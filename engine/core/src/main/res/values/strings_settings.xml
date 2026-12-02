@@ -3536,4 +3536,6 @@
     <string name="report_saved">Saved: <xliff:g id="path">%1$s</xliff:g></string>
     <string name="report_save_failed">Could not save</string>
     <string name="report_what_short">No links, passwords or names</string>
+    <string name="settings_cyclic_scroll">Looping lists</string>
+    <string name="settings_cyclic_scroll_desc">▼ on the last channel goes to the first, ▲ on the first to the last</string>
 </resources>

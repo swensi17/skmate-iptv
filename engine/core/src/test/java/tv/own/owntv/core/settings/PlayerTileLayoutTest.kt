@@ -15,7 +15,7 @@ class PlayerTileLayoutTest {
 
     @Test
     fun hiddenAndMovedTilesSurviveARoundTrip() {
-        val layout = PlayerTileLayout.DEFAULT.toggled(PlayerTile.HISTORY).moved(PlayerTile.ASPECT, -1)
+        val layout = PlayerTileLayout.DEFAULT.toggled(PlayerTile.HISTORY).moved(PlayerTile.ASPECT, -20)
         val back = PlayerTileLayout.decode(layout.encode())
         assertFalse(PlayerTile.HISTORY in back.shown)
         assertTrue(back.all.indexOf(PlayerTile.ASPECT) < back.all.indexOf(PlayerTile.SUBTITLES))

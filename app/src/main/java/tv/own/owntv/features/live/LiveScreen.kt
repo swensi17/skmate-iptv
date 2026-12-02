@@ -354,6 +354,12 @@ fun LiveScreen(
             stepTarget = null
         }
     }
+    val cyclic by remember {
+        tv.own.owntv.features.settings.cyclicScrollFlow()
+    }.collectAsStateWithLifecycle(false)
+    /** The edge of a looping list: one press goes to the far end, a held key stops where it is. */
+    fun wrapAround(e: androidx.compose.ui.input.key.KeyEvent, target: Int, count: Int): Boolean =
+        cyclic && count > 1 && e.nativeKeyEvent.repeatCount == 0 && run { stepTo(target); true }
     // Land focus back on the long-pressed channel's row (or a sensible fallback if it's gone).
     suspend fun restoreToContextRow() {
         val targetId = contextChannelId
@@ -1098,8 +1104,8 @@ fun LiveScreen(
                                             }
                                             // ▲/▼ step by row number, not by focus search: a held key outran the
                                             // lazy list at the edge or a page boundary and stopped.
-                                            androidx.compose.ui.input.key.Key.DirectionDown -> (stepTarget ?: index).let { from -> from + 1 < channels.itemCount && run { stepTo(from + 1); true } }
-                                            androidx.compose.ui.input.key.Key.DirectionUp -> (stepTarget ?: index).let { from -> from > 0 && run { stepTo(from - 1); true } }
+                                            androidx.compose.ui.input.key.Key.DirectionDown -> (stepTarget ?: index).let { from -> from + 1 < channels.itemCount && run { stepTo(from + 1); true } } || wrapAround(e, 0, channels.itemCount)
+                                            androidx.compose.ui.input.key.Key.DirectionUp -> (stepTarget ?: index).let { from -> from > 0 && run { stepTo(from - 1); true } } || wrapAround(e, channels.itemCount - 1, channels.itemCount)
                                             else -> false
                                         }
                                     },

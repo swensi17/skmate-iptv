@@ -2134,4 +2134,6 @@
     <string name="report_saved">Сохранено: <xliff:g id="path">%1$s</xliff:g></string>
     <string name="report_save_failed">Не удалось сохранить</string>
     <string name="report_what_short">Без ссылок, паролей и названий</string>
+    <string name="settings_cyclic_scroll">Круговая прокрутка</string>
+    <string name="settings_cyclic_scroll_desc">▼ на последнем канале переходит на первый, ▲ на первом на последний</string>
 </resources>
