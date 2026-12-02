@@ -817,6 +817,19 @@ class LivePreviewEngine(
 
     val contentBroken: Boolean get() = false
     val stillReconnecting: Boolean get() = !gaveUp && reconnects > 0
+
+    /**
+     * A channel that has not opened yet and that this engine is still working on: a reconnect is under way, or data
+     * arrives without a picture and the software decoder has not had its chance yet ([SOFTWARE_GRACE_MS] after its
+     * open). The tune's watchdog waits for this instead of giving the channel up.
+     */
+    val stillOpening: Boolean
+        get() = when {
+            gaveUp || hasPlayed -> false
+            reconnects > 0 -> true
+            !sawLife -> false
+            else -> !softwareTried || SystemClock.elapsedRealtime() - openedAt < SOFTWARE_GRACE_MS
+        }
     val receivingData: Boolean get() = receivingNow
     val isHlsStream: Boolean get() = currentUrl?.contains(".m3u8", ignoreCase = true) == true
     val providerBackOffsSpent: Int get() = 0
@@ -961,6 +974,7 @@ class LivePreviewEngine(
         private const val OPEN_TIMEOUT_MS = 10_000L
         private const val OPEN_TIMEOUT_WHY = "open timeout"
         private const val STUCK_CHECKS = 2
+        private const val SOFTWARE_GRACE_MS = 12_000L
         private const val FIRST_PICTURE_MS = 6_000L
         private const val AUDIO_ONLY_AFTER_MS = 5_000L
         private const val MAX_RECONNECTS = 6

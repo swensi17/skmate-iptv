@@ -90,6 +90,13 @@ class LiveExoWatchdog(
             }
             if (terminal != null) break
             if (!stillOurs()) return@coroutineScope
+            // The engine is still working on it: data arrives and it is reopening on the software decoder, or it
+            // is reconnecting. Cutting it off here gave up on channels ("Первый HD") the next open would have played.
+            // The whole-tune alarm still bounds the wait.
+            if (engine.stillOpening) {
+                log("'$channelName' not open after ${openBudgetMs / 1000}s, the engine is still trying (software decoder or reconnect)")
+                continue
+            }
             val waits = engine.providerBackOffsSpent
             // Nothing pending and no new wait since the last deadline → this really is a stuck open.
             if (engine.providerBackOff.value == null && waits == waitsSeen) break

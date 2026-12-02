@@ -312,6 +312,7 @@
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	${tv.own.owntv.core.brand.BrandName.NAME} ${CoreBuildInfo.versionName} (${CoreBuildInfo.versionCode})
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	--- live diagnostics leading up to the crash ---
+1	player-core/src/main/java/tv/own/owntv/player/LiveExoWatchdog.kt	'$channelName' not open after ${openBudgetMs / 1000}s, the engine is still trying (software decoder or reconnect)
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.first}x${it.second}
 2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.1f
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=bob
