@@ -6,7 +6,7 @@ import { fullOrder, moveTile, PLAYER_TILES } from "../state/playerTiles";
 import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
-import { useEffect, useMemo, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { focusFirst, haptic, Icon, setHaptics, Stepper, Toggle } from "@skmate/ui";
 import { festiveSeason } from "./Festive";
 import { t, type Key } from "../i18n";
@@ -564,38 +564,124 @@ function SwitchListish(p: { items: Array<{ label: string; on?: boolean; value?: 
 /** Android caps the startup channel picker at 300 rows (SettingsViewModel.kt startupChannelResults). */
 const PICK_MAX = 300;
 
-/** «Кнопки плеера»: each button of the player's bar with its own icon. OK shows or hides it (a hidden one is dimmed), the small arrows beside it move it; the list stays open. */
+/**
+ * «Кнопки плеера»: each button of the player's bar with its own icon.
+ * OK shows or hides it (a hidden one is dimmed). The small arrows move it, and held they keep moving it. OK held on a
+ * row picks it up: ▲ ▼ (held too) carry it, OK puts it down. A mouse drags a row up or down. The list stays open.
+ */
 function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void }) {
   const order = fullOrder(p.s.playerTiles ?? []);
   const off = p.s.playerTilesOff ?? [];
+  const [grab, setGrab] = useState<string | null>(null);
+  // The order as it is this very moment: a held key comes faster than the list is drawn again.
+  const live = useRef(order);
+  live.current = order;
+  const grabRef = useRef<string | null>(null);
+  grabRef.current = grab;
+  const press = useRef<{ id: string; picked: boolean } | null>(null);
+  const skipUp = useRef(false);
+  const arrowHeld = useRef<{ id: string; d: -1 | 1 } | null>(null);
+  const drag = useRef<{ id: string; y: number; h: number; done: number; moved: boolean } | null>(null);
+  const dragged = useRef(false);
   useEffect(() => { setTimeout(() => focusFirst(document, `pt-${order[0]}`), 0); }, []);
-  const move = (id: string, d: -1 | 1) => {
-    p.set({ playerTiles: moveTile(order, id, d) });
-    const to = order.indexOf(id) + d;
-    // The focus stays on the arrow just pressed, at the button's new place (at an end only the other arrow is left).
-    const key = d < 0 ? (to > 0 ? "u" : "d") : (to < order.length - 1 ? "d" : "u");
-    setTimeout(() => focusFirst(document, `pt-${id}-${key}`), 0);
+
+  const toggle = (id: string) => p.set({ playerTilesOff: off.includes(id) ? off.filter((x) => x !== id) : [...off, id] });
+  /** One place up or down; false at an end. */
+  const move = (id: string, d: -1 | 1): boolean => {
+    const next = moveTile(live.current, id, d);
+    if (next.join() === live.current.join()) return false;
+    live.current = next;
+    p.set({ playerTiles: next });
+    return true;
   };
+  const refocus = (key: string) => setTimeout(() => focusFirst(document, key), 40);
+  const arrowKey = (id: string, d: -1 | 1) => {
+    const at = live.current.indexOf(id);
+    return `pt-${id}-${d < 0 ? (at > 0 ? "u" : "d") : (at < live.current.length - 1 ? "d" : "u")}`;
+  };
+
+  // Held keys and the mouse drag, wherever the focus is while the list is being redrawn.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const up = e.key === "ArrowUp" || e.keyCode === 38, down = e.key === "ArrowDown" || e.keyCode === 40;
+      const g = grabRef.current;
+      if (g && (up || down)) {
+        e.preventDefault(); e.stopPropagation();
+        move(g, up ? -1 : 1);
+        refocus(`pt-${g}`);
+        return;
+      }
+      const a = arrowHeld.current;
+      if (a && e.repeat && (e.key === "Enter" || e.keyCode === 13)) {
+        e.preventDefault(); e.stopPropagation();
+        if (move(a.id, a.d)) refocus(arrowKey(a.id, a.d)); else arrowHeld.current = null;
+      }
+    };
+    const onMove = (e: MouseEvent) => {
+      const d = drag.current;
+      if (!d) return;
+      const steps = Math.trunc((e.clientY - d.y) / d.h);
+      if (steps === d.done) return;
+      for (let n = d.done; n !== steps; n += steps > n ? 1 : -1) move(d.id, steps > n ? 1 : -1);
+      d.done = steps; d.moved = true; dragged.current = true;
+    };
+    const onUp = () => { const d = drag.current; drag.current = null; if (d?.moved) { refocus(`pt-${d.id}`); setTimeout(() => { dragged.current = false; }, 0); } };
+    document.addEventListener("keydown", onKey, true);
+    document.addEventListener("mousemove", onMove);
+    document.addEventListener("mouseup", onUp);
+    return () => { document.removeEventListener("keydown", onKey, true); document.removeEventListener("mousemove", onMove); document.removeEventListener("mouseup", onUp); };
+  }, []);
+
   return (
     <div class="set-choices" onKeyDown={(e) => {
       if (e.key !== "ArrowLeft" && e.keyCode !== 37) return;
       e.preventDefault(); e.stopPropagation();
       const arrow = (e.target as HTMLElement).closest<HTMLElement>("[data-arrow]");
-      if (arrow) focusFirst(document, `pt-${arrow.dataset.arrow}`); else p.close();
+      if (grab) setGrab(null);
+      else if (arrow) focusFirst(document, `pt-${arrow.dataset.arrow}`); else p.close();
     }}>
       {order.map((id, i) => {
         const def = PLAYER_TILES.find((x) => x.id === id);
         if (!def) return null;
         const hidden = off.includes(id);
+        const arrowProps = (d: -1 | 1) => ({
+          onKeyDown: (e: KeyboardEvent) => {
+            if (e.key !== "Enter" && e.keyCode !== 13) return;
+            e.preventDefault(); // no click: the key moves it, and held, keeps moving it
+            if (e.repeat) return; // the held ones come through the list's own handler
+            arrowHeld.current = { id, d };
+            if (move(id, d)) refocus(arrowKey(id, d));
+          },
+          onKeyUp: () => { arrowHeld.current = null; },
+          onClick: () => { if (move(id, d)) refocus(arrowKey(id, d)); },
+        });
         return (
-          <div key={id} class="set-trow">
+          <div key={id} class={`set-trow${grab === id ? " grab" : ""}`}>
             <button class={`st-focusable set-choice${hidden ? " off" : ""}`} data-focus={`pt-${id}`}
-              onClick={() => p.set({ playerTilesOff: hidden ? off.filter((x) => x !== id) : [...off, id] })}>
+              onKeyDown={(e) => {
+                if (e.key !== "Enter" && e.keyCode !== 13) return;
+                e.preventDefault(); // the release decides: a short press shows or hides, a held one picks the row up
+                if (!e.repeat) {
+                  if (grab === id) { setGrab(null); skipUp.current = true; return; }
+                  press.current = { id, picked: false };
+                } else if (press.current?.id === id && !press.current.picked && !grab) {
+                  press.current.picked = true; setGrab(id);
+                }
+              }}
+              onKeyUp={(e) => {
+                if (e.key !== "Enter" && e.keyCode !== 13) return;
+                const pr = press.current; press.current = null;
+                if (skipUp.current) { skipUp.current = false; return; }
+                if (pr && pr.id === id && !pr.picked) toggle(id);
+              }}
+              onBlur={() => { if (grabRef.current === id && !document.hasFocus()) setGrab(null); }}
+              onMouseDown={(e) => { drag.current = { id, y: e.clientY, h: (e.currentTarget as HTMLElement).offsetHeight || 84, done: 0, moved: false }; }}
+              onClick={() => { if (!dragged.current) toggle(id); }}>
               <span class="set-ticon"><Icon name={def.icon} size={34} /></span>
               <span class="set-choice-body"><span class="set-choice-label">{t(def.label)}</span></span>
             </button>
-            {i > 0 ? <button class="st-focusable set-tarrow u" data-arrow={id} data-focus={`pt-${id}-u`} aria-label={t("sa_settings_row_menu_move_up")} onClick={() => move(id, -1)}><SIcon name="CHEVRON_UP" size={22} /></button>  : null}
-            {i < order.length - 1 ? <button class="st-focusable set-tarrow d" data-arrow={id} data-focus={`pt-${id}-d`} aria-label={t("sa_settings_row_menu_move_down")} onClick={() => move(id, 1)}><SIcon name="CHEVRON_DOWN" size={22} /></button>  : null}
+            {i > 0 ? <button class="st-focusable set-tarrow u" data-arrow={id} data-focus={`pt-${id}-u`} aria-label={t("sa_settings_row_menu_move_up")} {...arrowProps(-1)}><SIcon name="CHEVRON_UP" size={22} /></button> : null}
+            {i < order.length - 1 ? <button class="st-focusable set-tarrow d" data-arrow={id} data-focus={`pt-${id}-d`} aria-label={t("sa_settings_row_menu_move_down")} {...arrowProps(1)}><SIcon name="CHEVRON_DOWN" size={22} /></button> : null}
           </div>
         );
       })}

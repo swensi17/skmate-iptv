@@ -396,3 +396,9 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-trow::before { display: none; }
 /* «Сбросить по умолчанию»: the plate like the others, the icon and the words in the danger colour. */
 .set-reset .set-choice-label, .set-reset .set-ticon, .set-reset:focus .set-choice-label, .set-reset:focus .set-ticon { color: var(--st-danger, #e5484d); }
+/* A row picked up with OK held: lifted, with a rim, until OK puts it down. */
+.set-trow.grab > .set-choice { background: var(--st-focus-plate, #fff); color: #121212; box-shadow: inset 0 0 0 3px var(--st-accent); }
+.set-trow.grab .set-choice-label, .set-trow.grab .set-ticon, .set-trow.grab ~ .set-tarrow { color: #121212; }
+.set-trow.grab > .set-tarrow { color: #121212; }
+.set-trow > .set-choice { cursor: grab; }
+.set-trow { -webkit-user-select: none; user-select: none; }
