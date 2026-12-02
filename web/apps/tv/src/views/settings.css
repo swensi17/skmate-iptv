@@ -381,3 +381,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 /* «Кнопки плеера»: the button's own icon before its name. */
 .set-ticon { flex: none; display: flex; width: 34px; height: 34px; margin-right: 18px; color: var(--st-muted); }
 .set-choice:focus .set-ticon { color: var(--st-text); }
+
+/* One heading size: an editor's title is the page title's size. */
+.set-editor-title { font-size: 32px; font-weight: 800; line-height: 1.3; color: var(--st-text); }
+:root[data-layout="compact"] .set-editor-title { font-size: 20px; }

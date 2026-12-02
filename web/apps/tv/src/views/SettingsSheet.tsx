@@ -328,7 +328,8 @@ export function SettingsSheet(p: Props) {
   const editorRow = editor ? rows[editor] : undefined;
   // A phone has no Back key of its own on the screen: the head carries it (a close cross on the first page).
   const { compact } = useLayout();
-  const navButton = compact ? (
+  // The first page keeps its close cross; the pages inside have no arrow beside the title (Back does the work).
+  const navButton = compact && !page ? (
     <button class={`set-nav${page ? " back" : ""}`} data-focus="set-nav" aria-label={page ? t("wizBack") : t("sa_settings_close")}
       onClick={() => (page ? p.onBack() : p.onClose())}>
       <Icon name={page ? "chevron" : "close"} size={22} />
@@ -352,7 +353,7 @@ export function SettingsSheet(p: Props) {
           // 2.5.8: How to use has no title of its own: the questions start at once.
           title={page === "help" && !sub && !compact ? undefined : title}
           className={page && !sub ? `set-page-${page}` : undefined}
-          tools={compact ? navButton : page === "about" && !sub ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
+          tools={compact && !page ? navButton : page === "about" && !sub ? <span class="set-version">{__APP_VERSION__.split("-")[0]}</span> : undefined}
         >
           <div class="set-body-wrap">
             <div class={`st-sheet-body${page === "about" ? " flush" : ""}`} ref={body} onFocusIn={onFocusIn as never}>
