@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
 <meta name="theme-color" content="#ffffff">
 <title>SkMate IPTV</title>
 <!--
@@ -20,7 +21,8 @@
     font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-font-smoothing: antialiased; }
   header { display: flex; align-items: center; justify-content: space-between; padding: calc(env(safe-area-inset-top) + 18px) 20px 6px; }
   .logo { display: block; width: clamp(72px, 21vw, 92px); height: auto; aspect-ratio: 468 / 104; }   /* smaller, and it follows the screen's width */
-  .tag { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .tag { display: inline-flex; align-items: center; font-size: 14px; font-weight: 600; color: var(--muted); }
+  .lock { width: 15px; height: 15px; margin-right: 6px; color: var(--ok); }
   main { flex: 1; overflow-y: auto; padding: 22px 20px 16px; }
   .f { position: relative; display: block; margin: 0 0 18px; }
   .f input { display: block; width: 100%; height: 56px; padding: 0 16px; border: 1px solid var(--line); border-radius: 12px; background: transparent; color: var(--text); font-size: 16px; font-family: inherit; }
@@ -66,7 +68,7 @@
 <body>
 <header>
   <img class="logo" src="logo.png" alt="skmate" width="92" height="20">
-  <span class="tag" id="tag" data-t="tag">Плейлист на ТВ</span>
+  <span class="tag"><svg class="lock" id="lock" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="end-to-end"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 0 1 7 0V11"/></svg><span id="tag" data-t="tag">Плейлист на ТВ</span></span>
 </header>
 <main>
   <input class="digits" id="code" hidden inputmode="numeric" pattern="[0-9]*" maxlength="6" autocomplete="one-time-code" placeholder="000000" aria-label="Код с экрана телевизора">
@@ -102,11 +104,11 @@
 (function () {
   var en = !/^(ru|uk|be|kk|uz|ky|tg)/i.test(navigator.language || "");
   var T = { tag: "Playlist to TV", link: "Link", server: "Server", user: "Login", pass: "Password", url: "Playlist address",
-    name: "Name (optional)", tagDefault: "Playlist to TV", badAddr: "Check the address, e.g. http://server.com:8080", badLink: "Check the link: it must be a web address", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV", again: "Send another",
+    name: "Name (optional)", oldBrowser: "Update your browser to send securely.", tagDefault: "Playlist to TV", badAddr: "Check the address, e.g. http://server.com:8080", badLink: "Check the link: it must be a web address", send: "Send to the TV", sent: "Sent", confirm: "Confirm on the TV", again: "Send another",
     unknown: "This code no longer works. Open the window on the TV again and scan the new QR.", busy: "Too many tries, wait a few minutes.",
     bad: "Check the address.", net: "No connection, try again.", sending: "Sending…" };
   var R = { unknown: "Этот код больше не действует. Откройте окно на телевизоре заново и отсканируйте новый QR.", busy: "Слишком много попыток, подождите несколько минут.",
-    bad: "Проверьте адрес.", net: "Нет связи, попробуйте ещё раз.", sending: "Отправляем…", send: "Отправить на телевизор", tagDefault: "Плейлист на ТВ" };
+    bad: "Проверьте адрес.", net: "Нет связи, попробуйте ещё раз.", sending: "Отправляем…", send: "Отправить на телевизор", oldBrowser: "Обновите браузер: без него нельзя отправить безопасно.", tagDefault: "Плейлист на ТВ" };
   if (en) { document.documentElement.lang = "en"; document.getElementById("code").setAttribute("aria-label", "Code on the TV screen"); document.querySelectorAll("[data-t]").forEach(function (el) { var k = el.getAttribute("data-t"); if (T[k]) el.textContent = T[k]; }); }
   var say = function (k) { return en ? T[k] : R[k]; };
   var $ = function (id) { return document.getElementById(id); };
@@ -127,6 +129,22 @@
   // when the page was opened without a code, or the service says this one no longer works.
   var q = new URLSearchParams(location.search).get("c") || "";
   if (/^\d{6}$/.test(q)) code.value = q; else code.hidden = false;
+  // The TV's own key for this code comes after the "#" of the scanned link: a browser never sends that part to any
+  // server. With it everything typed here is sealed (AES-256-GCM) before it leaves this phone: the service sees only
+  // bytes, and a guessed code opens nothing. Without a key (a TV that cannot seal) the old plain way is used.
+  var km = /(?:^|[#&])k=([A-Za-z0-9_-]{43})(?:&|$)/.exec(location.hash);
+  var key = km ? km[1] : "";
+  var canSeal = !!(window.crypto && crypto.subtle && crypto.getRandomValues && window.TextEncoder);
+  if (key && canSeal) $("lock").hidden = false;
+  function b64u(bytes) { var s = ""; for (var i = 0; i < bytes.length; i++) s += String.fromCharCode(bytes[i]); return btoa(s).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+  function unb64u(t) { var b = atob(t.replace(/-/g, "+").replace(/_/g, "/") + "===".slice((t.length + 3) % 4)); var o = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o; }
+  function seal(payload, c) {
+    var enc = new TextEncoder(), iv = crypto.getRandomValues(new Uint8Array(12));
+    return crypto.subtle.importKey("raw", unb64u(key), "AES-GCM", false, ["encrypt"]).then(function (k) {
+      return crypto.subtle.encrypt({ name: "AES-GCM", iv: iv, additionalData: enc.encode("skmate-pair-v1:" + c), tagLength: 128 }, k, enc.encode(JSON.stringify(payload)));
+    }).then(function (box) { return { kind: "enc", n: b64u(iv), b: b64u(new Uint8Array(box)) }; });
+  }
+
   // Hidden, but never secret: the TV's code stays in the corner, small, so anyone who got this link from someone else
   // can see which TV the playlist is going to and compare it with the code on their own screen.
   code.addEventListener("input", function () { setTag(); });
@@ -200,7 +218,7 @@
   function reset() {
     clearTimeout(timer);
     ["code", "server", "user", "pass", "url", "name"].forEach(function (id) { $(id).value = ""; });
-    code.hidden = false; setTag();    // the code was used: a next playlist needs the TV's new one, so the field is there for it
+    code.hidden = !!key && code.hidden; setTag();    // the code was used: a next playlist needs the TV's new one, so the field is there for it
     document.body.classList.remove("sent");
     ["e-server", "e-url"].forEach(function (e) { $(e).hidden = true; });
     document.querySelectorAll(".f.bad").forEach(function (f) { f.classList.remove("bad"); });
@@ -215,12 +233,18 @@
       ? { kind: "m3u", url: validUrl($("url").value), name: cleanName($("name").value) }
       : { kind: "xtream", server: validUrl($("server").value).replace(/\/+$/, ""), user: $("user").value.trim(), password: $("pass").value, name: cleanName($("name").value) };
     go.disabled = true; go.textContent = say("sending");
-    fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: code.value, payload: payload }) })
+    var sendCode = code.value;
+    if (key && !canSeal) { go.textContent = say("send"); go.disabled = !ready(); haptic("err"); st.textContent = say("oldBrowser"); return; }
+    (key ? seal(payload, sendCode) : Promise.resolve(payload))
+      .then(function (body) {
+        return fetch("https://nutrokstore.xyz/skmate/tv/pair/send", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ code: sendCode, payload: body }) });
+      })
       .then(function (r) {
         go.textContent = say("send"); go.disabled = !ready();
-        if (r.status === 200) { haptic("ok"); document.body.classList.add("sent"); timer = setTimeout(reset, 6000); return; }
+        if (r.status === 200) { haptic("ok"); document.body.classList.add("sent"); if (key) $("again").hidden = true; else timer = setTimeout(reset, 6000); return; }   // a sealed link is for one playlist: the next one needs the TV's new QR
         haptic("err"); st.textContent = say(r.status === 404 ? "unknown" : r.status === 429 ? "busy" : "bad");
-        if (r.status === 404) { code.hidden = false; code.value = ""; setTag(); code.focus(); refresh(); st.textContent = say("unknown"); }
+        // A sealed link is for its own code only: after a stale one the TV's new QR is needed, a typed number would not open.
+        if (r.status === 404 && !key) { code.hidden = false; code.value = ""; setTag(); code.focus(); refresh(); st.textContent = say("unknown"); }
       })
       .catch(function () { go.textContent = say("send"); go.disabled = !ready(); haptic("err"); st.textContent = say("net"); });
   };

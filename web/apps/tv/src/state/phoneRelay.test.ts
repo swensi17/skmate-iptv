@@ -1,5 +1,6 @@
-import { afterEach, describe, expect, it } from "vitest";
-import { cachedCode, dropPhoneCode, sanePayload } from "./phoneRelay";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cachedCode, dropPhoneCode, relayWait, sanePayload } from "./phoneRelay";
+import { newKey, seal } from "./pairCrypto";
 
 const store = new Map<string, string>();
 (globalThis as unknown as { localStorage: Pick<Storage, "getItem" | "setItem" | "removeItem"> }).localStorage = {
@@ -8,13 +9,17 @@ const store = new Map<string, string>();
 
 describe("the kept phone code", () => {
   afterEach(() => store.clear());
-  const keep = (until: number) => store.set("skmate.pair.phone", JSON.stringify({ code: "123456", secret: "s", until }));
+  const keep = (until: number, key: string | null = "k") => store.set("skmate.pair.phone", JSON.stringify({ code: "123456", secret: "s", until, key: key ?? undefined }));
   it("is shown again while it lives, not in its last moments", () => {
     const now = 1_000_000_000;
     keep(now / 1000 + 300);
     expect(cachedCode(now)?.code).toBe("123456");
     keep(now / 1000 + 20);
     expect(cachedCode(now)).toBeNull();
+  });
+  it("is not shown without its key when this engine can seal (it would go in the clear)", () => {
+    keep(Date.now() / 1000 + 300, null);
+    expect(cachedCode()).toBeNull();
   });
   it("is forgotten when used or replaced, and a broken one reads as none", () => {
     keep(Date.now() / 1000 + 300);
@@ -38,5 +43,35 @@ describe("what the TV lets in from a phone", () => {
     expect(sanePayload({ kind: "xtream", server: "http://h.com", user: "u", password: "p".repeat(200) })).toBe(false);
     expect(sanePayload({ kind: "xtream", server: "abc", user: "u", password: "p" })).toBe(false);
     expect(sanePayload({ kind: "backup" })).toBe(false);
+  });
+});
+
+describe("a code with a key takes only what is sealed with it", () => {
+  const code = { code: "123456", secret: "s", until: Date.now() / 1000 + 600 };
+  const answer = (payload: Record<string, string>) => vi.stubGlobal("fetch", vi.fn(async () => ({ status: 200, json: async () => ({ payload }) })));
+  afterEach(() => vi.unstubAllGlobals());
+  const plain = { kind: "m3u", url: "http://h.com/a.m3u", name: "Дом" };
+
+  it("opens a box made with its key and gives the playlist", async () => {
+    const key = newKey();
+    answer({ kind: "enc", ...(await seal(key, "123456", plain)) });
+    expect(await relayWait({ ...code, key })).toMatchObject({ type: "m3u", server: "http://h.com/a.m3u", name: "Дом" });
+  });
+  it("ends the code for a plain payload, a box of another key or code, and a sealed payload that is not a playlist", async () => {
+    const key = newKey();
+    answer(plain);
+    expect(await relayWait({ ...code, key })).toBe("gone");
+    answer({ kind: "enc", ...(await seal(newKey(), "123456", plain)) });
+    expect(await relayWait({ ...code, key })).toBe("gone");
+    answer({ kind: "enc", ...(await seal(key, "999999", plain)) });
+    expect(await relayWait({ ...code, key })).toBe("gone");
+    answer({ kind: "enc", ...(await seal(key, "123456", { kind: "m3u", url: "javascript:alert(1)", name: "" })) });
+    expect(await relayWait({ ...code, key })).toBe("gone");
+  });
+  it("a code without a key (an engine that cannot seal) takes the plain way, and no box", async () => {
+    answer(plain);
+    expect(await relayWait(code)).toMatchObject({ type: "m3u" });
+    answer({ kind: "enc", n: "AAAAAAAAAAAAAAAA", b: "A".repeat(40) });
+    expect(await relayWait(code)).toBe("gone");
   });
 });

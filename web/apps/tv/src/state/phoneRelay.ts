@@ -1,16 +1,19 @@
 import type { CompanionPayload } from "./desktop";
+import { canSeal, newKey, openSealed } from "./pairCrypto";
 
 /*
  * A playlist from a phone on a TV (LG, Samsung). The Windows and Android apps open a port of their own for the phone;
  * a TV's page cannot, so the playlist goes through the SkMate service: the TV takes a six-digit code and shows a QR to
  * the phone page with it, the phone sends the playlist with the code, and the TV, waiting on a held request, takes it.
- * A code lives ten minutes and takes one playlist; a handed-over playlist stays two minutes for the next wait (a wait whose TV had gone must not swallow it); the service keeps nothing on disk (skmate_pair.py on nutrok).
+ * The playlist is sealed end to end with a key that only this TV and the scanning phone know (pairCrypto.ts): the service
+ * relays bytes it cannot read. A code lives ten minutes and takes one playlist; a handed-over playlist stays two minutes for the next wait (a wait whose TV had gone must not swallow it); the service keeps nothing on disk (skmate_pair.py on nutrok).
  */
 const BASE = "https://nutrokstore.xyz/skmate/tv/pair";
 /** The page the phone opens (web/apps/tv/public/add, served with the site). */
 export const PHONE_PAGE = "https://skmate.uz/add/";
 
-export interface RelayCode { code: string; secret: string; until: number }
+/** [key]: the code's own key for sealing the playlist end to end (pairCrypto.ts); only a TV that can seal has one. */
+export interface RelayCode { code: string; secret: string; until: number; key?: string }
 
 async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<{ status: number; json: T | null }> {
   const r = await fetch(`${BASE}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
@@ -37,7 +40,8 @@ const LIVE_MIN_S = 45;
 export function cachedCode(now = Date.now()): RelayCode | null {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null") as RelayCode | null;
-    return c && /^\d{6}$/.test(c.code) && typeof c.secret === "string" && c.until - now / 1000 > LIVE_MIN_S ? c : null;
+    // A TV that can seal takes no kept code without a key (one from an older build): it would be sent in the clear.
+    return c && /^\d{6}$/.test(c.code) && typeof c.secret === "string" && c.until - now / 1000 > LIVE_MIN_S && (!canSeal() || typeof c.key === "string") ? c : null;
   } catch {
     return null;
   }
@@ -48,6 +52,7 @@ export async function phoneCode(fresh = false): Promise<RelayCode> {
   const kept = fresh ? null : cachedCode();
   if (kept) return kept;
   const c = await relayCode();
+  if (canSeal()) c.key = newKey();
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* this session only */ }
   return c;
 }
@@ -91,8 +96,18 @@ export function sanePayload(p: Record<string, string>): boolean {
 
 /** What the phone sent, as the companion's payload (a playlist; anything else is not for this screen and waits on). */
 export async function relayWait(c: RelayCode, signal?: AbortSignal): Promise<CompanionPayload | null | "gone"> {
-  const p = await relayWaitRaw(c, signal);
+  let p = await relayWaitRaw(c, signal);
   if (p === null || p === "gone") return p;
+  if (c.key) {
+    // A code with a key takes only what was sealed with it: a plain payload (from someone who guessed the number) or a
+    // box that does not open is not a playlist of this TV's owner; the code is over, and a new one is made.
+    if (p.kind !== "enc") return "gone";
+    const opened = await openSealed(c.key, c.code, p.n ?? "", p.b ?? "");
+    if (!opened || (opened.kind !== "m3u" && opened.kind !== "xtream")) return "gone";
+    p = opened;
+  } else if (p.kind === "enc") {
+    return "gone";   // sealed, but this code has no key to open it
+  }
   if (p.kind !== "m3u" && p.kind !== "xtream") return null;
   // Not a playlist after all: the code is over (the service gives a sent payload again, so waiting on would hear it again).
   return sanePayload(p) ? toPayload(p) : "gone";

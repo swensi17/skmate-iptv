@@ -55,7 +55,8 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
           const c = await phoneCode(fresh);
           fresh = false;
           if (!live) return;
-          setLink({ urls: [`${PHONE_PAGE}?c=${c.code}`], pin: c.code, until: c.until });
+          // The key goes after the "#": a browser never sends that part to a server, so only the phone that scans this gets it.
+          setLink({ urls: [`${PHONE_PAGE}?c=${c.code}${c.key ? `#k=${c.key}` : ""}`], pin: c.code, until: c.until });
           for (;;) {
             const got = await relayWait(c, stop?.signal);
             if (!live) return;
