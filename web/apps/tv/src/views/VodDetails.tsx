@@ -7,9 +7,9 @@ import type { Progress } from "../state/progress";
 import { clockOf } from "./VodPlayer";
 import { Poster } from "./VodView";
 import { Ticks } from "./Spinner";
+import { episodeLabel } from "./episodeLabel";
 import "./screens.css";
 
-export const episodeLabel = (e: Episode): string => t("vodSE", { s: e.season, e: e.episode });
 const seasonName = (s: number): string => (s === 0 ? t("vodSpecials") : t("vodSeason", { n: s }));
 
 /**

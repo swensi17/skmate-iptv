@@ -1,5 +1,6 @@
 import { ALL_PLAYLISTS } from "./state/playlists";
 import { Ticks } from "./views/Spinner";
+import { lazyView, preloadViews } from "./views/lazyView";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -38,14 +39,16 @@ import { detectPlatform, exitApp } from "./platform";
 import { watchWake } from "./state/wake";
 import { setCategoriesPlaylist } from "./state/categories";
 import { PlayerView } from "./views/PlayerView";
-import { SearchView } from "./views/SearchView";
-import { SettingsSheet, type Page } from "./views/SettingsSheet";
-import { SportView } from "./views/SportView";
-import { MultiviewScreen } from "./views/MultiviewScreen";
+const SearchView = lazyView(() => import("./views/SearchView").then((m) => m.SearchView));
+import type { Page } from "./views/SettingsSheet";
+const SettingsSheet = lazyView(() => import("./views/SettingsSheet").then((m) => m.SettingsSheet));
+const SportView = lazyView(() => import("./views/SportView").then((m) => m.SportView));
+const MultiviewScreen = lazyView(() => import("./views/MultiviewScreen").then((m) => m.MultiviewScreen));
 import { maxConnections } from "./state/connections";
-import { VodDetails, episodeLabel } from "./views/VodDetails";
-import { VodPlayer } from "./views/VodPlayer";
-import { VodView } from "./views/VodView";
+import { episodeLabel } from "./views/episodeLabel";
+const VodDetails = lazyView(() => import("./views/VodDetails").then((m) => m.VodDetails));
+const VodPlayer = lazyView(() => import("./views/VodPlayer").then((m) => m.VodPlayer));
+const VodView = lazyView(() => import("./views/VodView").then((m) => m.VodView));
 import { vodSourceOf } from "./state/library";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
@@ -206,6 +209,8 @@ export function App() {
   const [langReady, setLangReady] = useState(0);
   // Settings › vibration (and a profile or a reset that changes it) reaches the phone's buzz at once.
   useEffect(() => { setHaptics(settings.haptics !== false); }, [settings.haptics]);
+  // The rarely opened screens are separate chunks; fetch them quietly once the start has settled.
+  useEffect(() => { preloadViews([SettingsSheet, SearchView, VodView, VodDetails, VodPlayer, SportView, MultiviewScreen]); }, []);
   useEffect(() => { void loadLanguage(settings.language).then(() => setLangReady((n) => n + 1)); }, [settings.language]);
 
   useEffect(() => { applyAll(settings, throttled); save(settings); }, [settings, throttled]);
