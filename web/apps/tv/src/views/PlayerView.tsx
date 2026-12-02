@@ -31,6 +31,7 @@ import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPane
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
+import { arrangeTiles } from "../state/playerTiles";
 import "./player.css";
 
 export type { Go, PanelTab };
@@ -536,7 +537,7 @@ export function PlayerView(p: Props) {
   }, [avAsk, engine, state, tracks.audio.length]);
 
   // The tiles (PlayerHud.kt:883-912), each only where it can work here.
-  const tiles: TileDef[] = [
+  const allTiles: TileDef[] = [
     { id: "tb-guide", icon: "epg", label: t("tbGuide"), run: () => { hide(); p.onGo("guide"); } },
     { id: "tb-list", icon: "list", label: t("tbChannels"), run: () => openPanel("channels") },
     ...(p.recents.length > 0 ? [{ id: "tb-history", icon: "history" as IconName, label: t("tbHistory"), run: () => openPanel("history") }] : []),
@@ -555,6 +556,8 @@ export function PlayerView(p: Props) {
     ...(full ? [{ id: "tb-full", icon: (full.on ? "fullscreen_exit" : "fullscreen") as IconName, label: t(full.on ? "fullScreenExit" : "fullScreen"), run: full.toggle }] : []),
     { id: "tb-aspect", icon: "aspect", label: t("tbAspect"), run: () => setDialog("aspect") },
   ];
+  const arranged = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
+  const tiles = arranged.length > 0 ? arranged : allTiles;
   // 2.6.0 TvBoxRecentRow: the guide, the history, then up to 10 channels watched before this one.
   const recentRow = p.recents.filter((c) => c.id !== channel.id).slice(0, RECENT_MAX);
   const rowCards: RowCard[] = recentRow.length === 0 || !settings.playerRecents ? [] : [

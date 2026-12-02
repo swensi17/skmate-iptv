@@ -2,6 +2,7 @@ import { clearDownloads } from "../state/backup";
 import { guideKv } from "../state/useGuide";
 import { clearJournal, entriesNow, lineOf } from "../state/journal";
 import { currentReport, sendReport } from "../state/report";
+import { fullOrder, moveTile, PLAYER_TILES } from "../state/playerTiles";
 import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
@@ -460,6 +461,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     editor: () => <StartupEditor s={s} set={set} channels={c.channels} close={close} /> });
   // A phone only (a TV, a remote and a mouse never vibrate): the light buzz under the finger (packages/ui haptics).
   const touchHere = typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
+  add({ key: "vp_tiles_edit", icon: "GRID", title: t("ptTitle"), line: t("ptDesc"), editor: () => <TilesEditor s={s} set={set} close={close} /> });
   add({ key: "app_memory", icon: "TRASH", title: t("memTitle"), line: t("memDesc"), editor: () => <MemoryEditor ask={c.ask} close={close} /> });
   add({ key: "app_journal", icon: "CODE", title: t("jrTitle"), line: t("jrDesc"), editor: () => <JournalEditor ask={c.ask} close={close} language={s.language} /> });
   add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), line: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
@@ -560,6 +562,34 @@ function SwitchListish(p: { items: Array<{ label: string; on?: boolean; value?: 
 
 /** Android caps the startup channel picker at 300 rows (SettingsViewModel.kt startupChannelResults). */
 const PICK_MAX = 300;
+
+/** «Кнопки плеера»: each button of the player's bar can be hidden and moved; OK on one opens what can be done with it. */
+function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void }) {
+  const [at, setAt] = useState<string | null>(null);
+  const order = fullOrder(p.s.playerTiles ?? []);
+  const off = p.s.playerTilesOff ?? [];
+  const name = (id: string) => t(PLAYER_TILES.find((x) => x.id === id)?.label ?? "tbAspect");
+  if (at === null) {
+    const options = [
+      ...order.map((id) => ({ value: id, label: `${off.includes(id) ? "○" : "●"}  ${name(id)}` })),
+      { value: "reset", label: t("sa_common_reset") },
+    ];
+    return <ChoiceList key="list" idPrefix="pt" value="none" options={options} onClose={p.close}
+      onPick={(v) => { if (v === "reset") p.set({ playerTiles: [], playerTilesOff: [] }); else setAt(v); }} />;
+  }
+  const hidden = off.includes(at);
+  const i = order.indexOf(at);
+  const options = [
+    { value: "toggle", label: hidden ? t("ptShow") : t("kp_hide") },
+    ...(i > 0 ? [{ value: "up", label: t("sa_settings_row_menu_move_up") }] : []),
+    ...(i < order.length - 1 ? [{ value: "down", label: t("sa_settings_row_menu_move_down") }] : []),
+  ];
+  return <ChoiceList key={`one-${at}-${order.join()}-${hidden}`} idPrefix="pto" value="none" options={options} onClose={() => setAt(null)}
+    onPick={(v) => {
+      if (v === "toggle") p.set({ playerTilesOff: hidden ? off.filter((x) => x !== at) : [...off, at] });
+      else p.set({ playerTiles: moveTile(order, at, v === "up" ? -1 : 1) });
+    }} />;
+}
 
 /**
  * Запуск приложения (StartupDialogHost + StartupChannelPickerDialog): the four choices; «Выбранный канал» then lists
@@ -686,7 +716,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_columns", "vp_recents", "vp_tiles"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
-    { h: "sa_settings_vp_cat_controls" }, "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_hide"],
+    { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_live_left_right"],
   watching: [{ h: "sa_settings_vp_cat_multiview", first: true }, "vp_multiview", "vp_multiview_tiles",
