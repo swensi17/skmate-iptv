@@ -2103,4 +2103,19 @@
     <string name="content_adult_mark">Канал для взрослых (18+)</string>
     <string name="content_adult_unmark">Не канал для взрослых</string>
     <string name="settings_theme_oled">Чёрная (OLED)</string>
+    <string name="storage_title">Память приложения</string>
+    <string name="storage_desc">Сколько места занимает SkMate, очистка кэша</string>
+    <string name="storage_counting">считается…</string>
+    <string name="storage_total">Всего занято</string>
+    <string name="storage_total_desc">Плейлисты, телегид, настройки и кэш</string>
+    <string name="storage_guide">Телегид и каналы</string>
+    <string name="storage_guide_desc">База приложения, сжимается сама после обновления телегида</string>
+    <string name="storage_images">Картинки и логотипы</string>
+    <string name="storage_images_desc">Кэш, не больше <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="storage_temp">Временные файлы</string>
+    <string name="storage_temp_desc">Скачанный телегид, субтитры и другое</string>
+    <string name="storage_free">Свободно на приставке</string>
+    <string name="storage_clear">Очистить кэш</string>
+    <string name="storage_clear_desc">Плейлисты, избранное и настройки останутся</string>
+    <string name="storage_cleared">Освобождено <xliff:g id="size">%1$s</xliff:g></string>
 </resources>

@@ -154,6 +154,9 @@
 1	app/src/main/java/tv/own/owntv/features/remote/TelegramRemote.kt	type
 1	app/src/main/java/tv/own/owntv/features/remote/TelegramRemote.kt	unlink
 1	app/src/main/java/tv/own/owntv/features/remote/TelegramRemote.kt	until
+1	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	image_cache
+1	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	probe
+1	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	tv-live-logo-art
 8	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	\0
 1	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	${cfg.host}$p
 1	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	:${cfg.port}

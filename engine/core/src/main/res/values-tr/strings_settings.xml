@@ -1964,4 +1964,19 @@
     <string name="help_d37">Eşitleme, aynı Wi-Fi ağındaki iki TV arasında veriyi dosya ya da USB bellek olmadan taşır.</string>
     <string name="settings_info_hide">Bilgi gösterim süresi</string>
     <string name="settings_info_hide_description">Kanal bilgisinin OK veya kanal değişiminden sonra ekranda kaç saniye kalacağı</string>
+    <string name="storage_title">Uygulama depolaması</string>
+    <string name="storage_desc">SkMate ne kadar yer kaplıyor, önbelleği temizle</string>
+    <string name="storage_counting">hesaplanıyor…</string>
+    <string name="storage_total">Toplam kullanılan</string>
+    <string name="storage_total_desc">Listeler, TV rehberi, ayarlar ve önbellek</string>
+    <string name="storage_guide">TV rehberi ve kanallar</string>
+    <string name="storage_guide_desc">Uygulama veritabanı, rehber güncellemesinden sonra kendini sıkıştırır</string>
+    <string name="storage_images">Resimler ve logolar</string>
+    <string name="storage_images_desc">Önbellek, en fazla <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="storage_temp">Geçici dosyalar</string>
+    <string name="storage_temp_desc">İndirilen rehber, altyazılar ve benzeri</string>
+    <string name="storage_free">Cihazda boş</string>
+    <string name="storage_clear">Önbelleği temizle</string>
+    <string name="storage_clear_desc">Listeler, favoriler ve ayarlar kalır</string>
+    <string name="storage_cleared"><xliff:g id="size">%1$s</xliff:g> boşaltıldı</string>
 </resources>

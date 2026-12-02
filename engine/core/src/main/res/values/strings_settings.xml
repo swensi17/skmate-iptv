@@ -3505,4 +3505,19 @@
     <string name="content_adult_mark">Adult channel (18+)</string>
     <string name="content_adult_unmark">Not an adult channel</string>
     <string name="settings_theme_oled">Black (OLED)</string>
+    <string name="storage_title">App storage</string>
+    <string name="storage_desc">How much space SkMate takes, clear the cache</string>
+    <string name="storage_counting">counting…</string>
+    <string name="storage_total">Total used</string>
+    <string name="storage_total_desc">Playlists, TV guide, settings and cache</string>
+    <string name="storage_guide">TV guide and channels</string>
+    <string name="storage_guide_desc">The app database, compacted by itself after a guide update</string>
+    <string name="storage_images">Pictures and logos</string>
+    <string name="storage_images_desc">Cache, no more than <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="storage_temp">Temporary files</string>
+    <string name="storage_temp_desc">Downloaded guide, subtitles and the like</string>
+    <string name="storage_free">Free on this device</string>
+    <string name="storage_clear">Clear cache</string>
+    <string name="storage_clear_desc">Playlists, favourites and settings stay</string>
+    <string name="storage_cleared">Freed <xliff:g id="size">%1$s</xliff:g></string>
 </resources>
