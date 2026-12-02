@@ -1,4 +1,6 @@
 import { clearDownloads } from "../state/backup";
+import { guideKv } from "../state/useGuide";
+import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
@@ -455,8 +457,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     editor: () => <StartupEditor s={s} set={set} channels={c.channels} close={close} /> });
   // A phone only (a TV, a remote and a mouse never vibrate): the light buzz under the finger (packages/ui haptics).
   const touchHere = typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
-  add({ key: "app_clear", icon: "TRASH", title: t("sysClear"), line: t("sysClearHint"),
-    ok: () => c.ask({ title: t("sysClear"), body: t("sysClearHint"), confirm: t("sysClear"), onConfirm: () => { clearDownloads(); location.reload(); } }) });
+  add({ key: "app_memory", icon: "TRASH", title: t("memTitle"), line: t("memDesc"), editor: () => <MemoryEditor ask={c.ask} close={close} /> });
   add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), line: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
     ok: () => { setHaptics(!s.haptics); if (!s.haptics) haptic("select"); set({ haptics: !s.haptics }); } });
   add({ key: "check_updates", icon: "REFRESH", title: t("sa_settings_check_updates"), line: t("sa_settings_check_now"), ok: c.openUpdate });
@@ -560,6 +561,30 @@ const PICK_MAX = 300;
  * Запуск приложения (StartupDialogHost + StartupChannelPickerDialog): the four choices; «Выбранный канал» then lists
  * the playlist's channels (number and name, searchable, at most 300), the chosen one ticked.
  */
+/** «Память приложения» (Android AppStorage): what the app keeps, what is free, and the button that clears the cache. */
+function MemoryEditor(p: { ask: RowsCtx["ask"]; close: () => void }) {
+  const [use, setUse] = useState<MemoryUse | null>(null);
+  useEffect(() => { void guideKv().then(measureMemory).then(setUse, () => undefined); }, []);
+  const size = (n: number) => sizeLabel(n, [t("memB"), t("memKB"), t("memMB")]);
+  const row = (label: string, desc: string, n: number | null | undefined) => ({ value: "info", label: `${label}: ${n === undefined || n === null ? t("memCounting") : size(n)}`, desc });
+  const cache = use ? use.guide + use.playlists : 0;
+  const options = [
+    row(t("memTotal"), t("memTotalDesc"), use ? use.guide + use.playlists + use.settings : undefined),
+    row(t("memGuide"), t("memGuideDesc"), use?.guide),
+    row(t("memPlaylists"), t("memPlaylistsDesc"), use?.playlists),
+    row(t("memSettings"), t("memSettingsDesc"), use?.settings),
+    ...(use && use.free !== null ? [row(t("memFree"), "", use.free)] : []),
+    { value: "clear", label: t("memClear"), desc: t("memClearDesc") },
+  ];
+  return (
+    <ChoiceList key={use ? "ready" : "wait"} idPrefix="mem" value="none" options={options} onClose={p.close}
+      onPick={(v) => {
+        if (v !== "clear") return;
+        p.ask({ title: t("memClear"), body: t("memClearAsk", { size: size(cache) }), confirm: t("memClear"), onConfirm: () => { clearDownloads(); location.reload(); } });
+      }} />
+  );
+}
+
 function StartupEditor(p: { s: Settings; set: (x: Partial<Settings>) => void; channels: readonly Channel[]; close: () => void }) {
   const [picking, setPicking] = useState(false);
   if (picking) return <StartupChannels {...p} back={() => setPicking(false)} />;
@@ -632,7 +657,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     // screens 2.5.4 (Android a8ce6c4 RecordingSettingsRows): a TV browser cannot record a stream, so each opens the page
     // that says it is only in the Android TV app.
     { h: "sa_recording_settings_group" }, "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll"],
-  app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics", "app_clear",
+  app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics", "app_memory",
     { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window",
     { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS", "tab_TG_REMOTE",
     { h: "sa_settings_part_diagnostics" }, "vp_logging"],

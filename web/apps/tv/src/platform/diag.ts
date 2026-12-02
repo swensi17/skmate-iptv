@@ -6,7 +6,7 @@
  */
 const KEY = "skmate.diag";
 const PREV = "skmate.diag.prev";
-const EVERY_MS = 3000;
+const EVERY_MS = 10_000;
 
 interface Record_ { at: number; up: number; heapMB: number | null; nodes: number; videos: number; hash: string; errors: string[] }
 

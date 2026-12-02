@@ -1,3 +1,4 @@
+import { pruneStaleGuides } from "./memory";
 import { cacheGet } from "./fetchPlaylist";
 import { OLD_TV } from "../platform/oldTv";
 import { distinctGuides, parseM3UChunked } from "@skmate/core";
@@ -33,7 +34,7 @@ const GUIDE_PROGRESS_MS = 8_000;
 
 /** IndexedDB, opened once for the app; the in-memory stand-in where there is none. */
 let kvOnce: Promise<GuideKv> | null = null;
-function guideKv(): Promise<GuideKv> {
+export function guideKv(): Promise<GuideKv> {
   if (!kvOnce) kvOnce = openGuideKv().then((kv) => kv ?? new MemoryKv(), () => new MemoryKv());
   return kvOnce;
 }
@@ -157,6 +158,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         const kv = await guideKv();
         kvRef.current = kv;
         if (gone) return;
+        // Guides nobody renewed for weeks (a removed playlist, an unused profile) leave the disk, once the screens are up.
+        setTimeout(() => { void pruneStaleGuides(kv, legacyKey(pid)).catch(() => undefined); }, 30_000);
         const read = kv.persistent ? await readGuideMeta(kv, legacyKey(pid)) : null;
         if (gone) return;
         // A guide linked before 2.7.0 keeps its channels by their place in the list ("0", "1", …): turned into the
