@@ -885,7 +885,7 @@
     <!-- Translators: Toggle label for hardware video decoding. -->
     <string name="settings_hardware_decoding">Hardware decoding</string>
     <!-- Translators: Description of the hardware decoding setting. -->
-    <string name="settings_hardware_decoding_description">Use the TV’s hardware decoder. Turn it off only if the picture is distorted: on most boxes video stutters without it.</string>
+    <string name="settings_hardware_decoding_description">Use the TV\'s hardware decoder. Keep it on for HD and Full HD: a weak box cannot decode them in software and the picture stutters. A stream the decoder cannot start is switched to software on its own.</string>
     <!-- Translators: Settings › Picture switch, under Hardware decoding: let software decoding play video above 1080p (4K). -->
     <string name="settings_software_decode_above_1080p">Software decoding above 1080p</string>
     <!-- Translators: Description of settings_software_decode_above_1080p on the TV. Off by default, because most TV processors cannot decode 4K in software. -->

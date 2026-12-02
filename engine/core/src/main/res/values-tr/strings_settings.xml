@@ -408,7 +408,7 @@
     <string name="settings_language_ukrainian">Ukraynaca</string>
     <string name="settings_language_vietnamese">Vietnamca</string>
     <string name="settings_hardware_decoding">Donanımla kod çözme</string>
-    <string name="settings_hardware_decoding_description">TV\'nin donanım kod çözücüsünü kullanın. Bazı akışlar takılıyor veya görüntü bozuklukları gösteriyorsa kapatın.</string>
+    <string name="settings_hardware_decoding_description">TV\'nin donanım çözücüsünü kullan. HD ve Full HD için açık bırakın: zayıf bir kutu bunları yazılımla çözemez, görüntü takılır. Çözücünün başlatamadığı yayın kendiliğinden yazılım moduna geçer.</string>
     <string name="settings_software_decode_above_1080p">1080p üzeri yazılımla kod çözme</string>
     <string name="settings_software_decode_above_1080p_description">TV\'nin donanım kod çözücüsü kapalıyken veya başarısız olduğunda 4K ve 1080p üzerindeki diğer videoları yazılımla oynatır. Hızlı bir işlemci gerekir: çoğu TV\'de takılır.</string>
     <string name="settings_movies_series_player">Film ve Dizi oynatıcısı</string>
