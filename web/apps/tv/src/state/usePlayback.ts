@@ -1,3 +1,4 @@
+import { note } from "./journal";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV } from "../platform/oldTv";
 import { watchWake } from "./wake";
@@ -152,6 +153,7 @@ export function usePlayback(
     const giveUp = (why: string) => {
       if (!alive) return;
       log(`'${channel.name}' — giving up: ${why}`);
+      note("player", `${source0.url} giving up: ${why}`);
       alive = false; // nothing of this run may report any more
       clearTimeout(stall);
       clearTimeout(start);
@@ -237,7 +239,7 @@ export function usePlayback(
           clearTimeout(stall);
           if (outOfTime()) { giveUp(`no picture within ${Math.round((o.tuneBudgetMs ?? 0) / 1000)}s of tuning`); return; }
           if (hop < mirrors.length) { log(`'${channel.name}' trying copy ${hop + 1} of ${mirrors.length}`); setHop(hop + 1); } // the next copy, not an error screen yet
-          else { log(`'${channel.name}' — no engine left`); alive = false; gaveUpOn = source0.url; setState("failed"); explain(); }
+          else { log(`'${channel.name}' — no engine left`); note("player", `${source0.url} no engine left (${said.slice(-2).join(" | ")})`); alive = false; gaveUpOn = source0.url; setState("failed"); explain(); }
         },
       );
     }, ZAP_SETTLE_MS);

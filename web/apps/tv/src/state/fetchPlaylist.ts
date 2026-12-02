@@ -36,7 +36,7 @@ function onWebPage(): boolean {
   return typeof location !== "undefined" && /^https?:$/.test(location.protocol);
 }
 
-export async function fetchPlaylist(url: string, fetchFn: typeof fetch = fetch, timeoutMs = FETCH_TIMEOUT_MS, proxy: string = PLAYLIST_PROXY): Promise<string> {
+async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, timeoutMs = FETCH_TIMEOUT_MS, proxy: string = PLAYLIST_PROXY): Promise<string> {
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
   const timer = setTimeout(() => ctl?.abort(), timeoutMs);
   try {
@@ -79,6 +79,7 @@ async function viaProxy(url: string, proxy: string, fetchFn: typeof fetch, timeo
   }
 }
 
+import { note } from "./journal";
 import { scoped } from "./scope";
 
 const CACHE = "skmate.cache.";
@@ -104,4 +105,15 @@ export function cachePut(id: string, text: string, unchanged = false): void {
 
 export function cacheDrop(id: string): void {
   try { localStorage.removeItem(scoped(CACHE + id)); } catch { /* nothing to drop */ }
+}
+
+/** The playlist from its address; a failure is noted in the journal (the address cut to its host) and thrown on. */
+export async function fetchPlaylist(url: string, fetchFn: typeof fetch = fetch, timeoutMs = FETCH_TIMEOUT_MS, proxy: string = PLAYLIST_PROXY): Promise<string> {
+  try {
+    return await fetchPlaylistInner(url, fetchFn, timeoutMs, proxy);
+  } catch (e) {
+    const err = e as { kind?: string; message?: string };
+    note("playlist", `${url} ${err.kind ?? "error"} ${err.message ?? ""}`);
+    throw e;
+  }
 }

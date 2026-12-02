@@ -1,5 +1,7 @@
 import { clearDownloads } from "../state/backup";
 import { guideKv } from "../state/useGuide";
+import { clearJournal, entriesNow, lineOf } from "../state/journal";
+import { currentReport, sendReport } from "../state/report";
 import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
@@ -459,6 +461,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // A phone only (a TV, a remote and a mouse never vibrate): the light buzz under the finger (packages/ui haptics).
   const touchHere = typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
   add({ key: "app_memory", icon: "TRASH", title: t("memTitle"), line: t("memDesc"), editor: () => <MemoryEditor ask={c.ask} close={close} /> });
+  add({ key: "app_journal", icon: "CODE", title: t("jrTitle"), line: t("jrDesc"), editor: () => <JournalEditor ask={c.ask} close={close} language={s.language} /> });
   add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), line: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
     ok: () => { setHaptics(!s.haptics); if (!s.haptics) haptic("select"); set({ haptics: !s.haptics }); } });
   add({ key: "check_updates", icon: "REFRESH", title: t("sa_settings_check_updates"), line: t("sa_settings_check_now"), ok: c.openUpdate });
@@ -586,6 +589,38 @@ function MemoryEditor(p: { ask: RowsCtx["ask"]; close: () => void }) {
   );
 }
 
+/** «Журнал и отчёт»: the last errors on this TV; the report goes only when the person presses Send, and shows what goes first. */
+function JournalEditor(p: { ask: RowsCtx["ask"]; close: () => void; language: string }) {
+  const [view, setView] = useState(false);
+  const [state, setState] = useState<"idle" | "sending">("idle");
+  const list = entriesNow();
+  if (view) {
+    const lines = list.slice().reverse().slice(0, 40).map((e) => ({ value: "line", label: lineOf(e) }));
+    return <ChoiceList key="lines" idPrefix="jrv" value="none" onClose={() => setView(false)} onPick={() => undefined}
+      options={lines.length > 0 ? lines : [{ value: "line", label: t("jrEmpty") }]} />;
+  }
+  const send = () => {
+    p.ask({ title: t("jrSend"), body: t("jrAsk", { n: list.length }), confirm: t("jrSend"), onConfirm: () => {
+      setState("sending");
+      void sendReport(currentReport(p.language)).then((r) => {
+        setState("idle");
+        p.ask("code" in r
+          ? { title: t("jrSend"), body: t("jrDone", { code: r.code }), confirm: "OK", onConfirm: () => undefined }
+          : { title: t("jrSend"), body: t("jrFail", { why: r.error }), confirm: "OK", onConfirm: () => undefined });
+      });
+    } });
+  };
+  return (
+    <ChoiceList key="menu" idPrefix="jr" value="none" onClose={p.close}
+      options={[
+        { value: "send", label: state === "sending" ? t("jrSending") : t("jrSend"), desc: t("jrSendDesc") },
+        { value: "view", label: t("jrView"), desc: t("jrViewDesc", { n: list.length }) },
+        { value: "clear", label: t("jrClear"), desc: "" },
+      ]}
+      onPick={(v) => { if (v === "send" && state === "idle") send(); else if (v === "view") setView(true); else if (v === "clear") { clearJournal(); p.close(); } }} />
+  );
+}
+
 function StartupEditor(p: { s: Settings; set: (x: Partial<Settings>) => void; channels: readonly Channel[]; close: () => void }) {
   const [picking, setPicking] = useState(false);
   if (picking) return <StartupChannels {...p} back={() => setPicking(false)} />;
@@ -658,7 +693,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     // screens 2.5.4 (Android a8ce6c4 RecordingSettingsRows): a TV browser cannot record a stream, so each opens the page
     // that says it is only in the Android TV app.
     { h: "sa_recording_settings_group" }, "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll"],
-  app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics", "app_memory",
+  app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics", "app_memory", "app_journal",
     { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window",
     { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS", "tab_TG_REMOTE",
     { h: "sa_settings_part_diagnostics" }, "vp_logging"],

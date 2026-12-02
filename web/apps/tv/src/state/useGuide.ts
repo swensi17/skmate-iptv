@@ -1,4 +1,5 @@
 import { pruneStaleGuides } from "./memory";
+import { note } from "./journal";
 import { cacheGet } from "./fetchPlaylist";
 import { OLD_TV } from "../platform/oldTv";
 import { distinctGuides, parseM3UChunked } from "@skmate/core";
@@ -283,6 +284,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       // Another playlist was chosen meanwhile: what was read of this guide is half of it, never stored as the whole.
       if (activeId.current !== pid) { await writer.abort(); writer = null; return; }
       setOutcomes(result.outcomes);
+      for (const o of result.outcomes) if (!o.ok) note("guide", `${o.source.url} ${o.error ?? "failed"}`);
+      if (result.data.linked === 0) note("guide", `nothing linked from ${result.outcomes.length} source(s), ${channels.length} channels`);
       // A refresh that found nothing must not wipe a guide that worked: the old one stays then.
       if (result.data.linked === 0) { await writer.abort(); return; }
       const m = await writer.commit(result.data.links, result.data.logos, at, days);
@@ -303,6 +306,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       if (writer) await writer.abort().catch(() => undefined);
       // The reason is shown under the source (Settings › Playlists and EPG), not swallowed: a TV that never got a guide said nothing.
       const why = String((e as { message?: string } | null)?.message ?? e).slice(0, 160);
+      note("guide", `sync failed: ${why} (store ${kvRef.current?.persistent ? "disk" : "memory"})`);
       const first = sources[0];
       if (first) setOutcomes([{ source: first, ok: false, error: why, guideChannels: 0, linked: 0, programmes: 0 }]);
       // The disk store refused (an engine that opens IndexedDB but cannot write it): the guide is kept in memory for this run, tried at once.

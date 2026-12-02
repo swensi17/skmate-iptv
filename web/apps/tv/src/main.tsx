@@ -16,6 +16,7 @@ import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
 import { finishClearing } from "./state/backup";
+import { installJournal } from "./state/journal";
 import { load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
 
@@ -39,6 +40,7 @@ setHaptics(load().haptics !== false);
 installHaptics();
 installVideoPlane();
 installDiag();
+installJournal();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
 const start = () => render(<App />, document.getElementById("app") as HTMLElement);
 const language = () => loadLanguage(load().language);
