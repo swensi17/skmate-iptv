@@ -146,7 +146,14 @@ export function App() {
   const [qr, setQr] = useState<{ name: string; address: string } | null>(null);
   const [history, setHistory] = useState<string[]>(loadHistory);
   const [leaving, setLeaving] = useState(false);
-  const [railOpen, setRailOpen] = useState(false);
+  const [railOpen, setRail] = useState(false);
+  // Left and Right in quick turns must not make the menu and the screen beside it sway: the menu opens at once and
+  // closes only when nothing has asked for it for a moment, so a run of presses moves the screen once, not every time.
+  const railTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const setRailOpen = (open: boolean) => {
+    clearTimeout(railTimer.current);
+    if (open) setRail(true); else railTimer.current = setTimeout(() => setRail(false), 260);
+  };
   // The channels screen's way in from the side menu (its open categories, else the channel row): see LiveView.
   const liveEntry = useRef<LiveEntry | null>(null);
   // "Press Back again to exit" (OwnTVShell.kt): when the first Back on the channels screen was pressed.
