@@ -563,36 +563,39 @@ function SwitchListish(p: { items: Array<{ label: string; on?: boolean; value?: 
 /** Android caps the startup channel picker at 300 rows (SettingsViewModel.kt startupChannelResults). */
 const PICK_MAX = 300;
 
-/** «Кнопки плеера»: each button of the player's bar with its own icon; a hidden one is dimmed. OK opens: show or hide, move up, move down. */
+/** «Кнопки плеера»: each button of the player's bar with its own icon. OK shows or hides it (a hidden one is dimmed), the small arrows beside it move it; the list stays open. */
 function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void }) {
-  const [at, setAt] = useState<string | null>(null);
   const order = fullOrder(p.s.playerTiles ?? []);
   const off = p.s.playerTilesOff ?? [];
-  const [back, setBack] = useState<string | null>(null);
-  useEffect(() => { if (at === null) setTimeout(() => focusFirst(document, `pt-${back ?? order[0]}`), 0); }, [at]);
-  if (at !== null) {
-    const hidden = off.includes(at), i = order.indexOf(at);
-    const options = [
-      { value: "toggle", label: hidden ? t("ptShow") : t("kp_hide") },
-      ...(i > 0 ? [{ value: "up", label: t("sa_settings_row_menu_move_up") }] : []),
-      ...(i < order.length - 1 ? [{ value: "down", label: t("sa_settings_row_menu_move_down") }] : []),
-    ];
-    return <ChoiceList key={`one-${at}-${order.join()}-${hidden}`} idPrefix="pto" value="none" options={options} onClose={() => { setBack(at); setAt(null); }}
-      onPick={(v) => {
-        if (v === "toggle") p.set({ playerTilesOff: hidden ? off.filter((x) => x !== at) : [...off, at] });
-        else p.set({ playerTiles: moveTile(order, at, v === "up" ? -1 : 1) });
-      }} />;
-  }
+  useEffect(() => { setTimeout(() => focusFirst(document, `pt-${order[0]}`), 0); }, []);
+  const move = (id: string, d: -1 | 1) => {
+    p.set({ playerTiles: moveTile(order, id, d) });
+    const to = order.indexOf(id) + d;
+    // The focus stays on the arrow just pressed, at the button's new place (at an end only the other arrow is left).
+    const key = d < 0 ? (to > 0 ? "u" : "d") : (to < order.length - 1 ? "d" : "u");
+    setTimeout(() => focusFirst(document, `pt-${id}-${key}`), 0);
+  };
   return (
-    <div class="set-choices" onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.keyCode === 37) { e.preventDefault(); e.stopPropagation(); p.close(); } }}>
-      {order.map((id) => {
+    <div class="set-choices" onKeyDown={(e) => {
+      if (e.key !== "ArrowLeft" && e.keyCode !== 37) return;
+      e.preventDefault(); e.stopPropagation();
+      const arrow = (e.target as HTMLElement).closest<HTMLElement>("[data-arrow]");
+      if (arrow) focusFirst(document, `pt-${arrow.dataset.arrow}`); else p.close();
+    }}>
+      {order.map((id, i) => {
         const def = PLAYER_TILES.find((x) => x.id === id);
         if (!def) return null;
+        const hidden = off.includes(id);
         return (
-          <button key={id} class={`st-focusable set-choice${off.includes(id) ? " off" : ""}`} data-focus={`pt-${id}`} onClick={() => setAt(id)}>
-            <span class="set-ticon"><Icon name={def.icon} size={34} /></span>
-            <span class="set-choice-body"><span class="set-choice-label">{t(def.label)}</span></span>
-          </button>
+          <div key={id} class="set-trow">
+            <button class={`st-focusable set-choice${hidden ? " off" : ""}`} data-focus={`pt-${id}`}
+              onClick={() => p.set({ playerTilesOff: hidden ? off.filter((x) => x !== id) : [...off, id] })}>
+              <span class="set-ticon"><Icon name={def.icon} size={34} /></span>
+              <span class="set-choice-body"><span class="set-choice-label">{t(def.label)}</span></span>
+            </button>
+            {i > 0 ? <button class="st-focusable set-tarrow" data-arrow={id} data-focus={`pt-${id}-u`} aria-label={t("sa_settings_row_menu_move_up")} onClick={() => move(id, -1)}><SIcon name="CHEVRON_UP" size={22} /></button> : <span class="set-tarrow gap" />}
+            {i < order.length - 1 ? <button class="st-focusable set-tarrow" data-arrow={id} data-focus={`pt-${id}-d`} aria-label={t("sa_settings_row_menu_move_down")} onClick={() => move(id, 1)}><SIcon name="CHEVRON_DOWN" size={22} /></button> : <span class="set-tarrow gap" />}
+          </div>
         );
       })}
       <button class="st-focusable set-choice" data-focus="pt-reset" onClick={() => p.set({ playerTiles: [], playerTilesOff: [] })}>
