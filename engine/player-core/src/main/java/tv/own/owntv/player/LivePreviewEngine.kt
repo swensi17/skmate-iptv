@@ -384,6 +384,7 @@ class LivePreviewEngine(
         _videoSize.value = null // nor its picture's size: this channel's is read afresh
         _pictureReady.value = false
         openedAt = SystemClock.elapsedRealtime()
+        decoderNoteAt = openedAt + DECODER_FIRST_NOTE_MS; decoderBase = null
         main.removeCallbacks(watchdog)
         main.postDelayed(watchdog, watchMs)
     }
@@ -500,7 +501,10 @@ class LivePreviewEngine(
     }
 
     /** What libVLC reports about the stream, read off the main thread (see [watchdog]). */
-    private class Snapshot(val shown: Int, val read: Long, val videoTracks: Int, val audioTracks: Int)
+    private class Snapshot(
+        val shown: Int, val read: Long, val videoTracks: Int, val audioTracks: Int,
+        val decoded: Int = 0, val lost: Int = 0,
+    )
 
     @Volatile private var snapshotBusy = false
 
@@ -549,6 +553,7 @@ class LivePreviewEngine(
                         if (stats == null) null else Snapshot(
                             maxOf(stats.decodedVideo, stats.displayedPictures),
                             stats.demuxReadBytes.toLong(), p.videoTracksCount, p.audioTracksCount,
+                            stats.decodedVideo, stats.lostPictures,
                         )
                     }.getOrNull()
                     // A resolution change mid-stream raises no track event: the size is compared here as well.
@@ -577,6 +582,7 @@ class LivePreviewEngine(
         if (!noVideo && dataFlows && shown == lastShown && !_buffering.value) stuckChecks++ else if (shown != lastShown) stuckChecks = 0
         if (!noVideo && dataFlows && shown == lastShown && SystemClock.elapsedRealtime() - openedAt > FIRST_PICTURE_MS && !hasPlayed) stuckChecks++
         noteRates(read, shown)
+        noteDecoder(snap)
         lastShown = shown; lastRead = read
         if (stuckChecks >= STUCK_CHECKS) {
             stuckChecks = 0
@@ -651,6 +657,34 @@ class LivePreviewEngine(
             factsShownAt = at
             _streamFacts.value = facts.copy(kbps = smooth, fps = fps ?: facts.fps)
         }
+    }
+
+    /** When the next decoder line goes to the diagnostics log, and the counters it is measured from. */
+    private var decoderNoteAt = 0L
+    private var decoderBase: Snapshot? = null
+    private var decoderBaseAt = 0L
+
+    /**
+     * A line for the problem report about how the channel decodes: hardware or software, size, frame rate,
+     * and pictures decoded and lost since the last line. Stutter shows there as lost pictures or a low rate.
+     */
+    private fun noteDecoder(snap: Snapshot) {
+        val at = SystemClock.elapsedRealtime()
+        val base = decoderBase
+        if (base == null) { decoderBase = snap; decoderBaseAt = at; return }
+        if (!hasPlayed || at < decoderNoteAt) return
+        val seconds = (at - decoderBaseAt) / MS_PER_SECOND.toDouble()
+        if (seconds <= 0) return
+        val facts = _streamFacts.value
+        val size = _videoSize.value?.let { "${it.first}x${it.second}" } ?: "size unknown"
+        val rate = (snap.decoded - base.decoded) / seconds
+        LiveDiagnosticsLog.event(
+            "decoder: ${if (_softwareDecoding.value) "software" else "hardware"} ${facts?.codec ?: "?"} $size, " +
+                "stream ${facts?.fps?.let { "%.1f".format(java.util.Locale.ROOT, it) } ?: "?"} fps, " +
+                "decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s",
+        )
+        decoderBase = snap; decoderBaseAt = at
+        decoderNoteAt = at + DECODER_NOTE_MS
     }
 
     /** When the stream facts last changed on screen. */
@@ -897,6 +931,8 @@ class LivePreviewEngine(
         private const val MIN_CACHE_MS = 500
         private const val MAX_CACHE_MS = 30_000
         private const val WATCH_MS = 1_000L
+        private const val DECODER_FIRST_NOTE_MS = 15_000L
+        private const val DECODER_NOTE_MS = 60_000L
         private const val BITS_PER_BYTE = 8
         private const val BITRATE_WEIGHT = 0.3
         private const val MS_PER_SECOND = 1000.0

@@ -312,8 +312,17 @@
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	${tv.own.owntv.core.brand.BrandName.NAME} ${CoreBuildInfo.versionName} (${CoreBuildInfo.versionCode})
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	--- live diagnostics leading up to the crash ---
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.first}x${it.second}
+2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.1f
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=bob
+2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	?
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoder: ${if (_softwareDecoding.value) "software" else "hardware"} ${facts?.codec ?: "?"} $size,
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hardware
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	reconnect $reconnects, ${(now - droppedAt) / MS_PER_SEC}s after the drop: $why
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	size unknown
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	software
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream ${facts?.fps?.let { "%.1f".format(java.util.Locale.ROOT, it) } ?: "?"} fps,
 1	player-core/src/main/java/tv/own/owntv/player/LiveRouting.kt	vlc
 4	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	.m3u8
 3	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	.ts
