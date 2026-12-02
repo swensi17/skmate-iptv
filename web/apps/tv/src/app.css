@@ -302,6 +302,8 @@ img.logo { background: #fff; padding: 4px; }
 /* Its own card over the dimmed screen in every theme (the black theme's panel is the page's black). */
 .link-scrim .dialog.qr.link { padding: 44px 52px; border-radius: 28px; background: var(--st-card-fill, #1c1f24);
   box-shadow: 0 0 0 1px rgba(var(--st-ink-rgb, 255, 255, 255), 0.1), 0 24px 60px rgba(0, 0, 0, 0.5); }
+/* Over the setup wizard (z 30): its "Remotely" page opens this window, which at the .scrim's 10 stayed under the wizard, a bare dark page (2.8.0). Popups (60) stay above it. */
+.link-scrim { z-index: 50; }
 .link-scrim .drawer-head { margin-bottom: 0; }
 .link-scrim .dialog-actions { justify-content: center; }
 .link-scrim .dialog-actions .btn { min-width: 220px; }
