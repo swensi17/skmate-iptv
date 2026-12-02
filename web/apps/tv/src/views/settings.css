@@ -377,3 +377,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 :root[data-layout="compact"] .cw-code { width: 100%; height: 52px; margin-bottom: 10px; }
 :root[data-layout="compact"] .cw-btn { flex: 1 1 0%; height: 48px; margin: 0; padding: 0 10px; font-size: 14px; }
 :root[data-layout="compact"] .cw-btn + .cw-btn { margin-left: 8px; }
+
+/* «Кнопки плеера»: the button's own icon before its name. */
+.set-ticon { flex: none; display: flex; width: 34px; height: 34px; margin-right: 18px; color: var(--st-muted); }
+.set-choice:focus .set-ticon { color: var(--st-text); }

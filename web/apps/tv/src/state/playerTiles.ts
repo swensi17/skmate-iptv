@@ -1,22 +1,23 @@
+import type { IconName } from "@skmate/ui";
 import type { Key } from "../i18n";
 
 /** The buttons under the picture in the player, in their default order. The person may hide them and move them (Settings › Player). */
-export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key }> = [
-  { id: "tb-guide", label: "tbGuide" },
-  { id: "tb-list", label: "tbChannels" },
-  { id: "tb-history", label: "tbHistory" },
-  { id: "tb-prev", label: "tbPrevChannel" },
-  { id: "tb-fav", label: "tbFavorite" },
-  { id: "tb-rec", label: "tbRecord" },
-  { id: "tb-audio", label: "pfAudio" },
-  { id: "tb-subs", label: "pfSubtitles" },
-  { id: "tb-about", label: "sa_settings_live_key_action_describe" },
-  { id: "tb-settings", label: "navSettings" },
-  { id: "tb-mini", label: "tbMini" },
-  { id: "tb-mv", label: "tbMultiview" },
-  { id: "tb-sleep", label: "tbSleep" },
-  { id: "tb-full", label: "fullScreen" },
-  { id: "tb-aspect", label: "tbAspect" },
+export const PLAYER_TILES: ReadonlyArray<{ id: string; label: Key; icon: IconName }> = [
+  { id: "tb-guide", label: "tbGuide", icon: "epg" },
+  { id: "tb-list", label: "tbChannels", icon: "list" },
+  { id: "tb-history", label: "tbHistory", icon: "history" },
+  { id: "tb-prev", label: "tbPrevChannel", icon: "skip_previous" },
+  { id: "tb-fav", label: "tbFavorite", icon: "star" },
+  { id: "tb-rec", label: "tbRecord", icon: "record" },
+  { id: "tb-audio", label: "pfAudio", icon: "volume_high" },
+  { id: "tb-subs", label: "pfSubtitles", icon: "info" },
+  { id: "tb-about", label: "sa_settings_live_key_action_describe", icon: "info" },
+  { id: "tb-settings", label: "navSettings", icon: "settings" },
+  { id: "tb-mini", label: "tbMini", icon: "pip" },
+  { id: "tb-mv", label: "tbMultiview", icon: "grid" },
+  { id: "tb-sleep", label: "tbSleep", icon: "clock" },
+  { id: "tb-full", label: "fullScreen", icon: "fullscreen" },
+  { id: "tb-aspect", label: "tbAspect", icon: "aspect" },
 ];
 
 const KNOWN = PLAYER_TILES.map((x) => x.id);

@@ -7,7 +7,7 @@ import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
 import { useEffect, useMemo, useState } from "preact/hooks";
-import { focusFirst, haptic, setHaptics, Stepper, Toggle } from "@skmate/ui";
+import { focusFirst, haptic, Icon, setHaptics, Stepper, Toggle } from "@skmate/ui";
 import { festiveSeason } from "./Festive";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
@@ -16,7 +16,7 @@ import { channelKey } from "../state/favorites";
 import { FOCUS_PRESETS } from "../state/look";
 import type { PlaylistEntry } from "../state/playlists";
 import { ACCENTS, accentColor, bufferFor, clampZoom, type Settings } from "../state/settings";
-import { BigStepper, ChoiceList, onOffText, pl, SwitchList, tf, useSheet, type Choice } from "./SettingsKit";
+import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
 
@@ -563,32 +563,43 @@ function SwitchListish(p: { items: Array<{ label: string; on?: boolean; value?: 
 /** Android caps the startup channel picker at 300 rows (SettingsViewModel.kt startupChannelResults). */
 const PICK_MAX = 300;
 
-/** «Кнопки плеера»: each button of the player's bar can be hidden and moved; OK on one opens what can be done with it. */
+/** «Кнопки плеера»: each button of the player's bar with its own icon; a hidden one is dimmed. OK opens: show or hide, move up, move down. */
 function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void }) {
   const [at, setAt] = useState<string | null>(null);
   const order = fullOrder(p.s.playerTiles ?? []);
   const off = p.s.playerTilesOff ?? [];
-  const name = (id: string) => t(PLAYER_TILES.find((x) => x.id === id)?.label ?? "tbAspect");
-  if (at === null) {
+  const [back, setBack] = useState<string | null>(null);
+  useEffect(() => { if (at === null) setTimeout(() => focusFirst(document, `pt-${back ?? order[0]}`), 0); }, [at]);
+  if (at !== null) {
+    const hidden = off.includes(at), i = order.indexOf(at);
     const options = [
-      ...order.map((id) => ({ value: id, label: `${off.includes(id) ? "○" : "●"}  ${name(id)}` })),
-      { value: "reset", label: t("sa_common_reset") },
+      { value: "toggle", label: hidden ? t("ptShow") : t("kp_hide") },
+      ...(i > 0 ? [{ value: "up", label: t("sa_settings_row_menu_move_up") }] : []),
+      ...(i < order.length - 1 ? [{ value: "down", label: t("sa_settings_row_menu_move_down") }] : []),
     ];
-    return <ChoiceList key="list" idPrefix="pt" value="none" options={options} onClose={p.close}
-      onPick={(v) => { if (v === "reset") p.set({ playerTiles: [], playerTilesOff: [] }); else setAt(v); }} />;
+    return <ChoiceList key={`one-${at}-${order.join()}-${hidden}`} idPrefix="pto" value="none" options={options} onClose={() => { setBack(at); setAt(null); }}
+      onPick={(v) => {
+        if (v === "toggle") p.set({ playerTilesOff: hidden ? off.filter((x) => x !== at) : [...off, at] });
+        else p.set({ playerTiles: moveTile(order, at, v === "up" ? -1 : 1) });
+      }} />;
   }
-  const hidden = off.includes(at);
-  const i = order.indexOf(at);
-  const options = [
-    { value: "toggle", label: hidden ? t("ptShow") : t("kp_hide") },
-    ...(i > 0 ? [{ value: "up", label: t("sa_settings_row_menu_move_up") }] : []),
-    ...(i < order.length - 1 ? [{ value: "down", label: t("sa_settings_row_menu_move_down") }] : []),
-  ];
-  return <ChoiceList key={`one-${at}-${order.join()}-${hidden}`} idPrefix="pto" value="none" options={options} onClose={() => setAt(null)}
-    onPick={(v) => {
-      if (v === "toggle") p.set({ playerTilesOff: hidden ? off.filter((x) => x !== at) : [...off, at] });
-      else p.set({ playerTiles: moveTile(order, at, v === "up" ? -1 : 1) });
-    }} />;
+  return (
+    <div class="set-choices" onKeyDown={(e) => { if (e.key === "ArrowLeft" || e.keyCode === 37) { e.preventDefault(); e.stopPropagation(); p.close(); } }}>
+      {order.map((id) => {
+        const def = PLAYER_TILES.find((x) => x.id === id);
+        if (!def) return null;
+        return (
+          <button key={id} class={`st-focusable set-choice${off.includes(id) ? " off" : ""}`} data-focus={`pt-${id}`} onClick={() => setAt(id)}>
+            <span class="set-ticon"><Icon name={def.icon} size={34} /></span>
+            <span class="set-choice-body"><span class="set-choice-label">{t(def.label)}</span></span>
+          </button>
+        );
+      })}
+      <button class="st-focusable set-choice" data-focus="pt-reset" onClick={() => p.set({ playerTiles: [], playerTilesOff: [] })}>
+        <span class="set-choice-body"><span class="set-choice-label">{t("sa_common_reset")}</span></span>
+      </button>
+    </div>
+  );
 }
 
 /**
