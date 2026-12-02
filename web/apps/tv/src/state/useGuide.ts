@@ -305,7 +305,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     } catch (e) {
       if (writer) await writer.abort().catch(() => undefined);
       // The reason is shown under the source (Settings › Playlists and EPG), not swallowed: a TV that never got a guide said nothing.
-      const why = String((e as { message?: string } | null)?.message ?? e).slice(0, 160);
+      // An IndexedDB fault often comes with an empty message: its name (QuotaExceededError, AbortError, ...) says what it was.
+      const err = e as { message?: string; name?: string } | null;
+      const why = (err?.message || err?.name || String(e) || "unknown").slice(0, 160);
       note("guide", `sync failed: ${why} (store ${kvRef.current?.persistent ? "disk" : "memory"})`);
       const first = sources[0];
       if (first) setOutcomes([{ source: first, ok: false, error: why, guideChannels: 0, linked: 0, programmes: 0 }]);
