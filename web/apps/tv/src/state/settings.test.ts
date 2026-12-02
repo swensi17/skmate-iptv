@@ -37,7 +37,7 @@ describe("settings (Android)", async () => {
     expect(DEFAULTS.threeColumns).toBe(false);
   });
   it("Quick starts with Android's six rows", () => {
-    expect(DEFAULTS.quickPinned).toEqual(["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "quick_hdr", "quick_autoplay", "quick_check_update"]);
+    expect(DEFAULTS.quickPinned).toEqual(["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "vp_zoom", "quick_hdr", "quick_autoplay", "quick_check_update"]);
   });
 });
 

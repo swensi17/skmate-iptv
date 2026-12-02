@@ -224,7 +224,7 @@ export const DEFAULTS: Settings = {
   epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], proxy: "",
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, numberOnLogo: true, showProgram: true, interests: [], autoUpdate: false,
   reminderMode: "ask", reminderLead: 5, externalPlayer: "off", multiview: false, multiviewTiles: 2, multiviewWarned: false,
-  quickPinned: ["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "quick_hdr", "quick_autoplay", "quick_check_update"],
+  quickPinned: ["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "vp_zoom", "quick_hdr", "quick_autoplay", "quick_check_update"],
   previewAudio: false, previewAudioSet: false, directTune: true, preferSdr: false, autoPlayNext: true, updateOnStart: true, updateEvery: "6h", updateWindow: "any",
   epgOffsetMin: 0, guideDays: 7, catchupTz: "auto", catchupOffsetMin: 0, catchupPerPlaylist: {},
   accent: "ink", accentHex: "", focusColor: "", focusWidth: 1,
@@ -329,6 +329,14 @@ export function load(): Settings {
     if (OLD_TV && stored && localStorage.getItem("skmate.oldMotion275") === null) {
       try { localStorage.setItem("skmate.oldMotion275", "1"); } catch { /* no storage */ }
       if (stored.motion === "off") { stored.motion = "auto"; save({ ...DEFAULTS, ...stored }); }
+    }
+    // 2.8.0: the screen format (fill, crop, stretch) is one of the quick settings, where the viewer looks first; once, for those who have the
+    // list as it was given, it is added after the channel numbers. A list the viewer changed is left alone.
+    if (stored && localStorage.getItem("skmate.quickZoom280") === null) {
+      try { localStorage.setItem("skmate.quickZoom280", "1"); } catch { /* no storage */ }
+      const old = ["quick_live_preview", "quick_preview_sound", "quick_channel_numbers", "quick_hdr", "quick_autoplay", "quick_check_update"];
+      const have = stored.quickPinned;
+      if (Array.isArray(have) && have.length === old.length && old.every((k, i) => have[i] === k)) { stored.quickPinned = DEFAULTS.quickPinned; save({ ...DEFAULTS, ...stored }); }
     }
     let got: Settings = stored ? { ...base, ...stored } : base;
     if (OLD_TV && localStorage.getItem("skmate.oldGuide278") === null) {
