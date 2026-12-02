@@ -194,6 +194,12 @@ fun SettingsScreen(
     val stageSettings = remember { StageSettingsState() }
     var showStartup by remember { mutableStateOf(false) }
     var showStartupChannelPicker by remember { mutableStateOf(false) }
+    // Back in the channel list goes one step up, to the startup choice. It opens after the list's own
+    // focus return to its row has run, so the choice keeps its heading and the cursor.
+    var reopenStartup by remember { mutableStateOf(0) }
+    LaunchedEffect(reopenStartup) {
+        if (reopenStartup > 0) { kotlinx.coroutines.delay(STARTUP_REOPEN_MS); showStartup = true }
+    }
     var showAfrWarning by remember { mutableStateOf(false) }
     var showLivePreviewPanelWarning by remember { mutableStateOf(false) }
     var showBgImageChooser by remember { mutableStateOf(false) }
@@ -1551,7 +1557,13 @@ fun SettingsScreen(
     if (showGuideDays) GuideDaysDialog(settingsVm, guideDays, onClose = { showGuideDays = false })
     if (showTheme) ThemeDialogHost(settingsVm, themeMode, onClose = { showTheme = false })
     if (showStartup) StartupDialogHost(settingsVm, startupMode, onClose = { showStartup = false }, onPickChannel = { showStartupChannelPicker = true })
-    if (showStartupChannelPicker) StartupChannelPickerHost(settingsVm, startupChannel, onClose = { showStartupChannelPicker = false })
+    if (showStartupChannelPicker) {
+        StartupChannelPickerHost(
+            settingsVm, startupChannel,
+            onClose = { showStartupChannelPicker = false },
+            onBack = { showStartupChannelPicker = false; reopenStartup++ },
+        )
+    }
     if (showAnimations) AnimationsDialogHost(settingsVm, animationLevel, onClose = { showAnimations = false })
     if (showNavigation) {
         NavigationPopupHost(settingsVm, onDismiss = { showNavigation = false })
@@ -1933,8 +1945,10 @@ private fun StartupDialogHost(settingsVm: SettingsViewModel, startupMode: tv.own
     )
 }
 
+private const val STARTUP_REOPEN_MS = 120L
+
 @Composable
-private fun StartupChannelPickerHost(settingsVm: SettingsViewModel, startupChannel: tv.own.owntv.core.settings.StartupChannelRef?, onClose: () -> Unit) {
+private fun StartupChannelPickerHost(settingsVm: SettingsViewModel, startupChannel: tv.own.owntv.core.settings.StartupChannelRef?, onClose: () -> Unit, onBack: () -> Unit) {
     val startupChannelQuery by settingsVm.startupChannelQuery.collectAsStateWithLifecycle()
     val startupChannelResults by settingsVm.startupChannelResults.collectAsStateWithLifecycle()
     StartupChannelPickerDialog(
@@ -1946,7 +1960,7 @@ private fun StartupChannelPickerHost(settingsVm: SettingsViewModel, startupChann
             settingsVm.setStartupChannel(it)
             onClose()
         },
-        onDismiss = { onClose() },
+        onDismiss = onBack,
     )
 }
 

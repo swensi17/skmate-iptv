@@ -614,7 +614,7 @@
     <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun SettingsPartBody( part: SettingsPart, scroll: androidx.compose.foundation.ScrollState, openMiniPlayer: Boolean, focusRowKey: String?, quickPinned: List&lt;String&gt;, extras: Map&lt;String, RowExtra&gt;, onLongClick: (RootRow) -&gt; Unit, menuReturnKey: String?, menuReturnFocus: FocusRequester, )</ID>
     <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun StageSettingsDialogHost(settingsVm: SettingsViewModel, state: StageSettingsState)</ID>
     <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun StartupChannelPickerDialog( query: String, channels: List&lt;tv.own.owntv.core.database.entity.ChannelEntity&gt;, selected: tv.own.owntv.core.settings.StartupChannelRef?, onQueryChange: (String) -&gt; Unit, onSelect: (tv.own.owntv.core.database.entity.ChannelEntity) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
-    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun StartupChannelPickerHost(settingsVm: SettingsViewModel, startupChannel: tv.own.owntv.core.settings.StartupChannelRef?, onClose: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun StartupChannelPickerHost(settingsVm: SettingsViewModel, startupChannel: tv.own.owntv.core.settings.StartupChannelRef?, onClose: () -&gt; Unit, onBack: () -&gt; Unit)</ID>
     <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun StartupDialogHost(settingsVm: SettingsViewModel, startupMode: tv.own.owntv.core.settings.StartupMode, onClose: () -&gt; Unit, onPickChannel: () -&gt; Unit)</ID>
     <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun ThemeDialogHost(settingsVm: SettingsViewModel, themeMode: ThemeMode, onClose: () -&gt; Unit)</ID>
     <ID>FunctionNaming:SettingsScreen.kt$@Composable private fun VodLayoutDialog( settingsVm: SettingsViewModel, vodLayout: tv.own.owntv.core.settings.SettingsRepository.VodLayout, onClose: () -&gt; Unit, )</ID>
@@ -4997,7 +4997,6 @@
     <ID>MaxLineLength:SettingsScreen.kt$if (showAmbientGlow) AmbientGlowHost(settingsVm, ambientGlowEnabled, ambientGlowPulse, onClose = { showAmbientGlow = false })</ID>
     <ID>MaxLineLength:SettingsScreen.kt$if (showCatchupTime) CatchupTimeHost(settingsVm, catchupTz, catchupOffset, catchupPlayer) { showCatchupTime = false }</ID>
     <ID>MaxLineLength:SettingsScreen.kt$if (showStartup) StartupDialogHost(settingsVm, startupMode, onClose = { showStartup = false }, onPickChannel = { showStartupChannelPicker = true })</ID>
-    <ID>MaxLineLength:SettingsScreen.kt$if (showStartupChannelPicker) StartupChannelPickerHost(settingsVm, startupChannel, onClose = { showStartupChannelPicker = false })</ID>
     <ID>MaxLineLength:SettingsScreen.kt$if (style == tv.own.owntv.core.theme.BackgroundStyle.PICTURE &amp;&amp; bgImagePath.isBlank()) showBackgroundChooser = true</ID>
     <ID>MaxLineLength:SettingsScreen.kt$if (videoRowKey == null) for (attempt in 0 until 10) { withFrameNanos { }; if (runCatching { rowsFocus.requestFocus() }.getOrDefault(false)) break }</ID>
     <ID>MaxLineLength:SettingsScreen.kt$if (view == tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) R.string.content_live_guide_view else R.string.content_live_list_view</ID>
