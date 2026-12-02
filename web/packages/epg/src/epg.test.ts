@@ -324,3 +324,32 @@ describe("guide spellings", () => {
     expect(g[0]?.url).toBe("http://own/g.xml");
   });
 });
+
+describe("syncGuides: a short guide above a longer one (days asked for)", () => {
+  const now = Date.UTC(2026, 11, 2, 12, 0);
+  const at = (ms: number) => `${new Date(ms).toISOString().replace(/[-:T]|\..*/g, "")} +0000`;
+  const prog = (id: string, a: number, b: number, t: string) => `<programme start="${at(a)}" stop="${at(b)}" channel="${id}"><title>${t}</title></programme>`;
+  const guide = (id: string, rows: string) => `<tv><channel id="${id}"><display-name>Канал</display-name></channel><channel id="${id}2"><display-name>Канал 2</display-name></channel><channel id="${id}3"><display-name>Канал 3</display-name></channel>${rows}</tv>`;
+  const day = 86_400_000;
+  const each = (f: (id: string, n: string) => string) => (id: string) => ["", "2", "3"].map((n) => f(`${id}${n}`, n)).join("");
+  const run = (bodies: string[], aheadMs: number) => syncGuides({
+    sources: bodies.map((_, i) => ({ id: String(i), name: `g${i}`, url: `http://g/${i}` })), channels: [ch("1", "Канал"), ch("2", "Канал 2"), ch("3", "Канал 3")], now, aheadMs,
+    open: async (url) => new Response(bodies[Number(url.slice(-1))] as string),
+  });
+  const short = guide("a", each((id) => prog(id, now - 600_000, now + 6 * 3_600_000, "Коротко"))("a"));
+  const long = guide("b", each((id) => prog(id, now - 600_000, now + 3_600_000, "Сейчас") + prog(id, now + 5 * day, now + 5 * day + 3_600_000, "Через пять дней"))("b"));
+
+  it("moves the channel to the later guide that reaches further", async () => {
+    const { data } = await run([short, long], 7 * day);
+    expect(data.links.get("1")).toBe("b");
+    expect(data.of("1").map((p) => p.title)).toContain("Через пять дней");
+  });
+  it("keeps the short guide when the later one is no longer", async () => {
+    const { data } = await run([short, guide("b", each((id) => prog(id, now - 600_000, now + 8 * 3_600_000, "Тоже коротко"))("b"))], 7 * day);
+    expect(data.links.get("1")).toBe("a");
+  });
+  it("does nothing when only a day was asked for", async () => {
+    const { data } = await run([short, long], day);
+    expect(data.links.get("1")).toBe("a");
+  });
+});

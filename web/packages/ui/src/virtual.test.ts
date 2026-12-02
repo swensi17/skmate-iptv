@@ -43,8 +43,10 @@ describe("clampIndex", () => {
 });
 
 describe("centerTop", () => {
-  it("puts the row in the middle", () => {
-    expect(centerTop(50, 84, 840, 100)).toBe(50 * 84 - (840 - 84) / 2);
+  it("puts the row in the middle, on a whole row", () => {
+    const top = centerTop(50, 84, 840, 100);
+    expect(top % 84).toBe(0);
+    expect(Math.abs(top - (50 * 84 - (840 - 84) / 2))).toBeLessThanOrEqual(42);
   });
   it("stays inside the list at both ends", () => {
     expect(centerTop(0, 84, 840, 100)).toBe(0);

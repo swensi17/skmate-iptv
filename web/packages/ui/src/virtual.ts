@@ -26,7 +26,9 @@ export function revealTop(top: number, index: number, rowHeight: number, viewpor
 
 /** The scroll position that puts row [index] in the middle of the viewport (as near as the ends of the list allow). */
 export function centerTop(index: number, rowHeight: number, viewport: number, count: number): number {
-  return Math.max(0, Math.min(index * rowHeight - (viewport - rowHeight) / 2, Math.max(0, count * rowHeight - viewport)));
+  const mid = index * rowHeight - (viewport - rowHeight) / 2;
+  // On a whole row: the list never starts with a sliver of the row above.
+  return Math.max(0, Math.min(Math.round(mid / rowHeight) * rowHeight, Math.max(0, count * rowHeight - viewport)));
 }
 
 /** A row [delta] steps away, kept inside the list. */

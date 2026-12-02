@@ -38,7 +38,9 @@ export interface VirtualListProps<T> {
  * D-pad handler; this component scrolls to keep the focused row in view and pages by [pageSize].
  */
 export function VirtualList<T>(p: VirtualListProps<T>) {
-  const [top, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, p.height, p.items.length));
+  // Whole rows only: a row cut by the bottom edge (or a sliver of one at the top) never shows, whatever room the screen gives.
+  const viewH = Math.max(p.rowHeight, Math.floor(p.height / p.rowHeight + 1e-6) * p.rowHeight);
+  const [top, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
   const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
   const box = useRef<HTMLDivElement>(null);
   /** The row a page jump is heading to: a second press before the first lands continues from there. */
@@ -51,7 +53,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   const lastStep = useRef(0);
   const snap = useRef(false);
   const stepped = () => { const t = Date.now(); snap.current = t - lastStep.current < SNAP_MS; lastStep.current = t; };
-  const win = visibleWindow(top, p.height, p.rowHeight, p.items.length);
+  const win = visibleWindow(top, viewH, p.rowHeight, p.items.length);
   const pager = useRef(createPager());
 
   /** Focuses row [index] if it is drawn; false when it is not (yet). */
@@ -75,7 +77,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
       focusRow(wanted);
       setWanted(null); if (heading.current === wanted) heading.current = null;
     }
-    else setTop((t) => revealTop(t, wanted, p.rowHeight, p.height, p.items.length, p.room));
+    else setTop((t) => revealTop(t, wanted, p.rowHeight, viewH, p.items.length, p.room));
   }, [wanted, win.first, win.last, p.items]);
 
   const onFocusIn = (e: FocusEvent) => {
@@ -84,7 +86,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     logoGate.busy();
     if (heading.current === null) stepped(); // a focus the keys caused was counted with the key
     const index = Number(row.dataset.index);
-    setTop((t) => revealTop(t, index, p.rowHeight, p.height, p.items.length, p.room));
+    setTop((t) => revealTop(t, index, p.rowHeight, viewH, p.items.length, p.room));
   };
 
   const onKeyDown = (e: KeyboardEvent) => {
@@ -132,14 +134,14 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     logoGate.busy();
-    setTop((t) => Math.max(0, Math.min(t + e.deltaY, Math.max(0, p.items.length * p.rowHeight - p.height))));
+    setTop((t) => Math.max(0, Math.min(t + e.deltaY, Math.max(0, p.items.length * p.rowHeight - viewH))));
   };
 
 
   // A finger drags the list and lets it glide on (touch-action: pan-x in ui.css leaves vertical moves to us). Only `top`
   // changes, so the rows just slide; the click that ends a drag is swallowed so a scroll does not open a channel.
   const drag = useRef({ on: false, moved: false, y: 0, startY: 0, t: 0, v: 0, frame: 0, quiet: 0 });
-  const maxTop = () => Math.max(0, p.items.length * p.rowHeight - p.height);
+  const maxTop = () => Math.max(0, p.items.length * p.rowHeight - viewH);
   const stopFling = () => { if (drag.current.frame) { cancelAnimationFrame(drag.current.frame); drag.current.frame = 0; box.current?.classList.remove("drag"); } };
   const onTouchStart = (e: TouchEvent) => {
     stopFling();
@@ -192,7 +194,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     stopFling();
     upRef.current = { last: 0, up: 0, gliding: true };
     setShowTop(false);
-    const from = Math.min(topRef.current, Math.round(p.height * 1.5)), start = Date.now(), ms = 260;
+    const from = Math.min(topRef.current, Math.round(viewH * 1.5)), start = Date.now(), ms = 260;
     const step = () => {
       const k = Math.min(1, (Date.now() - start) / ms), ease = 1 - Math.pow(1 - k, 3);
       const next = Math.round(from * (1 - ease));
@@ -215,7 +217,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     const u = upRef.current, dy = top - u.last;
     u.last = top;
     if (u.gliding) return;
-    if (top < p.height) { u.up = 0; setShowTop(false); return; }
+    if (top < viewH) { u.up = 0; setShowTop(false); return; }
     if (dy > 0) { u.up = 0; setShowTop(false); }
     else if (dy < 0) { u.up -= dy; if (u.up >= 40) setShowTop(true); }
   }, [top]);
@@ -231,7 +233,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   }
 
   return (
-    <div class="vlist" ref={box} style={{ height: `${p.height}px` }} onFocusIn={onFocusIn} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
+    <div class="vlist" ref={box} style={{ height: `${viewH}px` }} onFocusIn={onFocusIn} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
       onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} onClickCapture={onClickCapture}>
       <div class="vinner" style={{ transform: `translateY(${-top}px)`, ...(snap.current ? { transition: "none" } : {}) }}>{rows}</div>
       {p.toTop ? (

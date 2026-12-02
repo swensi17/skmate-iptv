@@ -58,6 +58,10 @@ export interface GuideSink {
 }
 
 const MATCH_CHUNK = 120;
+/** A guide that ends before this many hours ahead is short when days were asked for. */
+const SHORT_AHEAD_MS = 30 * 3_600_000;
+/** A later guide takes a short one's channel only when it reaches this much further. */
+const SHORT_BEYOND_MS = 6 * 3_600_000;
 
 /** A name as it is, only case, spaces and ё set aside: "ТНТ4 HD" stays apart from "ТНТ4" (2.6.4). */
 export const exactName = (s: string): string => s.toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
@@ -103,13 +107,30 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
   };
 
   /**
+   * Asked for several days, a guide that reaches little more than a day ahead leaves the rest of the week empty. A channel
+   * linked to such a guide may be moved to a later source, but only if that source really reaches further (decided once it
+   * is read, [SHORT_BEYOND_MS] further), so a short guide is never swapped for another short one.
+   */
+  const wantsDays = (o.aheadMs ?? KEEP_AHEAD_MS) >= 3 * 86_400_000;
+  const short = (): Channel[] => {
+    const out: Channel[] = [];
+    if (!wantsDays) return out;
+    data.links.forEach((epg, chId) => {
+      const end = covered.get(epg)?.[1];
+      if (end !== undefined && live.has(epg) && end < o.now + SHORT_AHEAD_MS) { const c = byId.get(chId); if (c) out.push(c); }
+    });
+    // A few odd channels are not worth another download of a big guide: a tenth of the linked ones, at least three.
+    return out.length >= Math.max(3, Math.floor(data.links.size / 10)) ? out : [];
+  };
+
+  /**
    * The hours each guide channel got from the guides read before: one programme from several guides (the same channel
    * id and start, guides share ids) is kept once, from the first; a later guide only adds what lies outside them.
    * Two numbers a channel, not a list of every programme.
    */
   const covered = new Map<string, [number, number]>();
   for (const source of o.sources) {
-    if ((unlinked.size === 0 && loose.size === 0 && dry().length === 0) || o.isCancelled?.()) break;
+    if ((unlinked.size === 0 && loose.size === 0 && dry().length === 0 && short().length === 0) || o.isCancelled?.()) break;
     const outcome: SourceOutcome = { source, ok: false, guideChannels: 0, linked: 0, programmes: 0 };
     outcomes.push(outcome);
     try {
@@ -123,6 +144,8 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
       let wanted: Set<string> | null = null;
 
       const spans = new Map<string, [number, number]>();
+      /** Channel -> [the guide it has now, the guide of this source that may take it]: decided when this source is read. */
+      const tentative = new Map<string, [string, string]>();
       const accept = (id: string, p: Programme) => {
         if (!wanted?.has(id) || p.stop <= from || p.start >= until) return;
         const before = covered.get(id);
@@ -191,6 +214,18 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
           loose.delete(ch.id);
           if (!sure) loose.set(ch.id, ch);
         }
+        for (const ch of short()) {
+          await breathe();
+          const sure = ((ch.tvgId && ids.get(ch.tvgId.toLowerCase())) || null) ?? exactOf(ch.name) ?? exactOf(ch.tvgName);
+          const id = sure ?? index.best(ch.name, AUTO_THRESHOLD)?.id ?? null;
+          const now_ = data.links.get(ch.id);
+          if (!id || !now_ || id === now_ || tentative.has(ch.id)) continue;
+          tentative.set(ch.id, [now_, id]);
+          found.add(id);
+          // Its aired days are kept for the new guide as they would be for the old one.
+          const keep = o.pastFor?.(ch) ?? 0;
+          if (keep > (pastOf.get(id) ?? 0)) pastOf.set(id, keep);
+        }
         const todo = Array.from(unlinked.values());
         for (let i = 0; i < todo.length; i += MATCH_CHUNK) {
           for (const ch of todo.slice(i, i + MATCH_CHUNK)) {
@@ -238,6 +273,11 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
         }
       });
       outcome.guideChannels = guideChannels.length;
+      tentative.forEach(([old, next], chId) => {
+        const oldEnd = covered.get(old)?.[1] ?? 0;
+        const nextEnd = spans.get(next)?.[1] ?? 0;
+        if (nextEnd > oldEnd + SHORT_BEYOND_MS) { data.links.set(chId, next); outcome.linked++; }
+      });
 
       let done = 0;
       for (const [id, list] of Array.from(taken.entries())) {

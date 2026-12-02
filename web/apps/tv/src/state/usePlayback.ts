@@ -13,6 +13,9 @@ export type PlayState = "loading" | "playing" | "failed";
 
 /** A quick Up/Down zapping must not open a stream per key press: only the channel the finger stops on is opened. */
 export const ZAP_SETTLE_MS = 250;
+/** A channel opened after a rest this long (not in the middle of a zapping run) starts at once, without waiting for the settle time. */
+export const ZAP_RUN_MS = 700;
+let lastTuneAt = 0;
 /** Picture frozen for this long: the stream is opened again from the first engine. */
 export const STALL_RESTART_MS = 15_000;
 
@@ -221,6 +224,9 @@ export function usePlayback(
     };
 
     const source = source0.headers ? { url: source0.url, headers: source0.headers } : { url: source0.url };
+    const sinceLast = Date.now() - lastTuneAt;
+    lastTuneAt = Date.now();
+    const settle = sinceLast > ZAP_RUN_MS ? 0 : ZAP_SETTLE_MS;
     const start = setTimeout(() => {
       armStall();
       armAlarm();
@@ -242,7 +248,7 @@ export function usePlayback(
           else { log(`'${channel.name}' — no engine left`); note("player", `${source0.url} no engine left (${said.slice(-2).join(" | ")})`); alive = false; gaveUpOn = source0.url; setState("failed"); explain(); }
         },
       );
-    }, ZAP_SETTLE_MS);
+    }, settle);
 
     return () => {
       alive = false;
