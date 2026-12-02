@@ -313,10 +313,11 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "tab_PANEL_WIDTH", icon: "PANEL_WIDTH", title: t("sa_settings_panel_width"), line: t("sa_settings_subtitle_default") });
   add({ key: "tab_GUIDE_WIDTH", icon: "EPG", title: t("sa_settings_guide_width"), line: t("sa_settings_subtitle_default") });
   add({ key: "browsing_lists", icon: "LIST_GRID", title: t("sa_settings_browsing_lists"), line: t("sa_settings_line_browsing") });
-  add({ key: "tab_CONTENT_MENUS", icon: "MENU", title: t("sa_settings_content_menus_title"), line: t("sa_settings_line_content_menus") });
+  // Not built in the web app (Android only): hidden, so no row leads to an empty page.
+  add({ key: "tab_CONTENT_MENUS", icon: "MENU", title: t("sa_settings_content_menus_title"), line: t("sa_settings_line_content_menus"), hidden: true });
 
   // ---- Категории
-  add({ key: "tab_CUSTOMIZE", icon: "SORT", title: t("sa_settings_customize"), line: t("sa_settings_line_customize") });
+  add({ key: "tab_CUSTOMIZE", icon: "SORT", title: t("sa_settings_customize"), line: t("sa_settings_line_customize"), hidden: true });
   // 2.5.4: «Метаданные (TMDB)» sits after the categories row (SettingsScreen.kt tab_METADATA).
   add({ key: "tab_METADATA", icon: "IMAGE", title: t("sa_settings_metadata"), line: t("sa_settings_line_metadata") });
 
@@ -453,7 +454,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "rec_post_roll", icon: "HISTORY", title: t("sa_settings_recording_post_roll"), line: t("sa_settings_recording_post_roll_description"), pin: false });
 
   // ---- Общие настройки
-  add({ key: "tab_SPORTS", icon: "SPORTS", title: t("sa_sports_title"), line: t("sa_sports_leagues") });
+  add({ key: "tab_SPORTS", icon: "SPORTS", title: t("sa_sports_title"), line: t("sa_sports_leagues"), hidden: true });
   const lang = s.language === "auto" ? t("sa_settings_language_system_default") : LANGUAGES.find((l) => l.code === s.language)?.name ?? s.language;
   add({ key: "tab_LANGUAGE", icon: "LANGUAGE", title: t("sa_settings_language"), line: lang });
   add({ key: "app_startup", icon: "POWER", title: t("sa_settings_app_startup"),
