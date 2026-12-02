@@ -6,6 +6,7 @@ import { loadFavorites } from "../state/favorites";
 import { loadHistory } from "../state/history";
 import { pl, SRow, tf } from "./SettingsKit";
 import { SyncDialog } from "./SyncDialog";
+import { useFilePicker } from "./useFilePicker";
 
 /**
  * Резервная копия и восстановление (BackupScreen.kt): the status card (not focusable), then four cards. Saving
@@ -13,7 +14,6 @@ import { SyncDialog } from "./SyncDialog";
  * to and restoring from another device need a server on this device: the Windows app has one (its sync window).
  */
 export function BackupPanel({ playlists }: { playlists: number }) {
-  const input = useRef<HTMLInputElement>(null);
   const [status, setStatus] = useState<{ text: string; error?: boolean; ok?: boolean } | null>(null);
   // The line goes under the last row, below the fold of a TV: the page scrolls to show it whole (it was cut, webOS #1869).
   const statusBox = useRef<HTMLDivElement>(null);
@@ -41,15 +41,16 @@ export function BackupPanel({ playlists }: { playlists: number }) {
     }
   };
 
-  const load = async (file: File | undefined) => {
-    if (!file) return;
+  const load = async (_name: string, text: string): Promise<string | null> => {
     setStatus({ text: t("sa_settings_backup_working") });
-    const backup = parseBackup(await file.text());
-    if (!backup) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return; }
+    const backup = parseBackup(text);
+    if (!backup) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return t("sa_settings_backup_read_error"); }
     const n = restoreBackup(backup, localStorage);
     setStatus({ text: pl("sa_settings_backup_restored", n), ok: true });
     setTimeout(() => location.reload(), 900); // the restored profile, playlists and settings take effect from a clean start
+    return null;
   };
+  const picker = useFilePicker("backup", load, (m) => { if (m) setStatus({ text: m, error: true }); });
   const other = () => (desktop() ? setSync(true) : setStatus({ text: t("sa_web_backup_other"), error: true }));
 
   return (
@@ -64,10 +65,10 @@ export function BackupPanel({ playlists }: { playlists: number }) {
       {/* Rows like every other page, no cards. */}
       <SRow id="bk-save" icon="FOLDER" title={t("sa_more_backup_save_here")} line={t("sa_more_backup_now_body")} onOk={save} />
       <SRow id="bk-send" icon="NETWORK" title={t("sa_more_backup_send_other")} line={t("sa_more_backup_now")} onOk={other} />
-      <SRow id="bk-load" icon="REFRESH" title={t("sa_more_backup_restore_here")} line={t("sa_more_restore_body")} onOk={() => input.current?.click()} />
+      <SRow id="bk-load" icon="REFRESH" title={t("sa_more_backup_restore_here")} line={t("sa_more_restore_body")} onOk={picker.open} />
       <SRow id="bk-recv" icon="NETWORK" title={t("sa_more_backup_restore_other")} line={t("sa_settings_backup_restore_action")} onOk={other} />
       {status ? <div ref={statusBox} class={`set-status${status.error ? " error" : status.ok ? " ok" : ""}`} role="status">{status.text}</div> : null}
-      <input ref={input} type="file" accept="application/json,.json" style={{ display: "none" }} onChange={(e) => void load((e.currentTarget as HTMLInputElement).files?.[0])} />
+      {picker.node}
       {sync ? <SyncDialog onClose={() => setSync(false)} /> : null}
     </>
   );

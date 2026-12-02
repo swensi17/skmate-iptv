@@ -1,0 +1,158 @@
+import { detectPlatform } from "./index";
+
+/*
+ * Files of this device, for the in-app explorer. A browser and the TVs without a file API use the system's own file
+ * dialog (an <input type=file>); a Samsung (Tizen) has tizen.filesystem, so the app lists folders itself: Downloads,
+ * Documents and every USB drive. webOS gives a web app no file API at all, there the system dialog is the only way.
+ */
+
+export interface FsEntry {
+  name: string;
+  /** What `list` and `read` take back: a virtual path ("downloads/a.m3u") or a storage path ("removable_sda1/a.m3u"). */
+  path: string;
+  dir: boolean;
+  /** Bytes; unknown for a folder. */
+  size?: number;
+  /** A root (Downloads, a USB drive) carries its kind so the explorer can name it. */
+  root?: "downloads" | "documents" | "usb";
+}
+
+export interface FsProvider {
+  roots(): Promise<FsEntry[]>;
+  list(path: string): Promise<FsEntry[]>;
+  read(path: string): Promise<string>;
+}
+
+/** A playlist or a backup is text; a file bigger than this is not one, and a TV would choke on reading it. */
+export const MAX_FILE_BYTES = 40 * 1024 * 1024;
+
+export type FileKind = "playlist" | "backup";
+
+/** What each kind of file may be called (lower case, with the dot). */
+export const EXTENSIONS: Record<FileKind, readonly string[]> = {
+  playlist: [".m3u", ".m3u8", ".txt"],
+  backup: [".json"],
+};
+
+/** The `accept` of the system's file dialog for a kind. */
+export const ACCEPT: Record<FileKind, string> = {
+  playlist: ".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl",
+  backup: "application/json,.json",
+};
+
+export function wanted(name: string, exts: readonly string[]): boolean {
+  const n = name.toLowerCase();
+  return exts.some((e) => n.endsWith(e));
+}
+
+/** Folders first, then files, each by name as a person reads it (numbers in order); dot-files and unwanted files left out. */
+export function arrange(entries: readonly FsEntry[], exts: readonly string[]): FsEntry[] {
+  const by = (a: FsEntry, b: FsEntry) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" });
+  const visible = entries.filter((e) => !e.name.startsWith(".") && (e.dir || wanted(e.name, exts)));
+  return [...visible.filter((e) => e.dir).sort(by), ...visible.filter((e) => !e.dir).sort(by)];
+}
+
+/** "812 B", "14 KB", "2.4 MB". */
+export function sizeText(bytes: number | undefined): string {
+  if (bytes === undefined || !isFinite(bytes) || bytes < 0) return "";
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${Math.round(bytes / 1024)} KB`;
+  return `${(bytes / 1024 / 1024).toFixed(bytes < 10 * 1024 * 1024 ? 1 : 0)} MB`;
+}
+
+// ----- Tizen (tizen.filesystem) -----
+
+interface TFile {
+  name: string; fullPath: string; isDirectory: boolean; fileSize?: number;
+  listFiles(ok: (files: TFile[]) => void, fail: (e: unknown) => void): void;
+  readAsText(ok: (text: string) => void, fail: (e: unknown) => void, encoding?: string): void;
+  close?(): void;
+}
+interface TStorage { label: string; type: string; state: string }
+interface TFs {
+  listStorages(ok: (s: TStorage[]) => void, fail: (e: unknown) => void): void;
+  resolve(location: string, ok: (f: TFile) => void, fail: (e: unknown) => void, mode?: string): void;
+}
+
+function tizenFs(): TFs | null {
+  const fs = (window as unknown as { tizen?: { filesystem?: TFs } }).tizen?.filesystem;
+  return fs && typeof fs.resolve === "function" ? fs : null;
+}
+
+function open(fs: TFs, path: string): Promise<TFile> {
+  return new Promise((ok, fail) => { try { fs.resolve(path, ok, fail, "r"); } catch (e) { fail(e); } });
+}
+
+function tizenProvider(fs: TFs): FsProvider {
+  const entry = (f: TFile, dir: string): FsEntry => ({
+    name: f.name, path: f.fullPath || `${dir}/${f.name}`, dir: f.isDirectory, size: f.isDirectory ? undefined : f.fileSize,
+  });
+  return {
+    async roots() {
+      const out: FsEntry[] = [];
+      for (const [name, root] of [["downloads", "downloads"], ["documents", "documents"]] as const) {
+        try { await open(fs, name); out.push({ name, path: name, dir: true, root }); } catch { /* this TV has no such folder */ }
+      }
+      const storages = await new Promise<TStorage[]>((ok) => { try { fs.listStorages(ok, () => ok([])); } catch { ok([]); } });
+      for (const s of storages) {
+        if (s.type !== "EXTERNAL" || (s.state && s.state !== "MOUNTED")) continue;
+        out.push({ name: s.label, path: s.label, dir: true, root: "usb" });
+      }
+      return out;
+    },
+    async list(path) {
+      const dir = await open(fs, path);
+      const files = await new Promise<TFile[]>((ok, fail) => { try { dir.listFiles(ok, fail); } catch (e) { fail(e); } });
+      return files.map((f) => entry(f, path));
+    },
+    async read(path) {
+      const file = await open(fs, path);
+      if ((file.fileSize ?? 0) > MAX_FILE_BYTES) throw new Error("big");
+      return new Promise<string>((ok, fail) => { try { file.readAsText(ok, fail, "UTF-8"); } catch (e) { fail(e); } });
+    },
+  };
+}
+
+// ----- A made-up disk to try the explorer in a browser (dev builds, `?fsdemo`) -----
+
+function demoProvider(): FsProvider {
+  const m3u = "#EXTM3U\n#EXTINF:-1 group-title=\"Demo\",Demo One\nhttp://example.com/1.m3u8\n#EXTINF:-1 group-title=\"Demo\",Demo Two\nhttp://example.com/2.m3u8\n";
+  const tree: Record<string, FsEntry[]> = {
+    "": [
+      { name: "downloads", path: "downloads", dir: true, root: "downloads" },
+      { name: "documents", path: "documents", dir: true, root: "documents" },
+      { name: "SANDISK", path: "usb1", dir: true, root: "usb" },
+    ],
+    downloads: [
+      { name: "channels.m3u", path: "downloads/channels.m3u", dir: false, size: 1_450_000 },
+      { name: "sport.m3u8", path: "downloads/sport.m3u8", dir: false, size: 38_000 },
+      { name: "skmate-backup-2026-12-01.json", path: "downloads/b.json", dir: false, size: 9_200 },
+      { name: "photo.jpg", path: "downloads/photo.jpg", dir: false, size: 3_000_000 },
+      { name: "Playlists", path: "downloads/Playlists", dir: true },
+      { name: ".hidden.m3u", path: "downloads/.hidden.m3u", dir: false, size: 10 },
+    ],
+    "downloads/Playlists": [{ name: "kids.m3u", path: "downloads/Playlists/kids.m3u", dir: false, size: 12_300 }],
+    documents: [],
+    usb1: [{ name: "iptv.m3u", path: "usb1/iptv.m3u", dir: false, size: 640_000 }],
+  };
+  const wait = <T,>(v: T) => new Promise<T>((ok) => setTimeout(() => ok(v), 120));
+  return {
+    roots: () => wait(tree[""]!),
+    list: (path) => (path in tree ? wait(tree[path]!) : Promise.reject(new Error("no folder"))),
+    read: (path) => (path.endsWith(".json") ? wait('{"skmate":"demo"}') : path.endsWith("kids.m3u") ? wait("not a playlist") : wait(m3u)),
+  };
+}
+
+/** The app's own explorer, where the device lets it list folders; null where only the system dialog can pick a file. */
+export function fsProvider(): FsProvider | null {
+  if (import.meta.env.DEV && /[?&]fsdemo\b/.test(location.search)) return demoProvider();
+  if (detectPlatform() !== "tizen") return null;
+  const fs = tizenFs();
+  return fs ? tizenProvider(fs) : null;
+}
+
+/** Whether a "choose a file" row makes sense here: a browser, a webOS TV (system dialog) or a Tizen with file access. */
+export function canPickFiles(): boolean {
+  const p = detectPlatform();
+  return p !== "tizen" || fsProvider() !== null;
+}

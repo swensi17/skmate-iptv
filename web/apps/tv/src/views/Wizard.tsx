@@ -5,7 +5,8 @@ import { Button, Drawer, focusFirst, Icon, isBack, Option, Popup, Presence, Segm
 import { applyLanguage, t, type Key } from "../i18n";
 import { LANGUAGES, resolveLanguage } from "../i18n/languages";
 import logo from "../assets/skmate-logo.png";
-import { detectPlatform } from "../platform";
+import { canPickFiles } from "../platform/files";
+import { useFilePicker } from "./useFilePicker";
 import { parseBackup, restoreBackup } from "../state/backup";
 import { desktop, type CompanionPayload } from "../state/desktop";
 import { setAvatar, setKids, setPinHash, type ProfileBook } from "../state/scope";
@@ -268,7 +269,7 @@ export function Wizard(p: Props) {
   const { compact } = useLayout();
   // Restoring a backup reads a file (a browser, the Windows app); a sync talks to another SkMate (the Windows app). A
   // TV's own browser can do neither, so there the setup choice would offer one card only and is left out.
-  const canPickFile = detectPlatform() === "browser";
+  const canPickFile = canPickFiles();
   const app = desktop();
   const hasChoice = !p.hasProfile && (canPickFile || !!app);
   const [page, setPage] = useState<Page>("welcome");
@@ -292,7 +293,6 @@ export function Wizard(p: Props) {
   const [failure, setFailure] = useState("");
   const [remoteError, setRemoteError] = useState<string | null>(null);
   const [syncOpen, setSyncOpen] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
   const root = useRef<HTMLDivElement>(null);
   const lastFocus = useRef<HTMLElement | null>(null);
 
@@ -495,15 +495,14 @@ export function Wizard(p: Props) {
     if (err) setPasteErr(err);
   };
   // Restore a backup (a browser or the Windows app): what the file holds replaces this TV's, then a clean start.
-  const pickBackup = async (input: HTMLInputElement) => {
-    const file = input.files?.[0];
-    input.value = "";
-    if (!file) return;
-    const backup = parseBackup(await file.text());
-    if (!backup) { setFailure(t("bkBad")); go("restoreFailed"); return; }
+  const pickBackup = async (_name: string, text: string): Promise<string | null> => {
+    const backup = parseBackup(text);
+    if (!backup) { setFailure(t("bkBad")); go("restoreFailed"); return null; }
     restoreBackup(backup, localStorage);
     location.reload();
+    return null;
   };
+  const backupPick = useFilePicker("backup", pickBackup);
 
   // ----- The steps -----
   let title = "";
@@ -540,7 +539,7 @@ export function Wizard(p: Props) {
     body = (
       <Cards cards={[
         { id: "sw-card-profile", icon: "person", title: t("wizNewProfile"), line: t("wizNewProfileLine"), onClick: () => go("profile") },
-        ...(canPickFile ? [{ id: "sw-card-restore", icon: "downloads" as const, title: t("wizRestore"), line: t("wizRestoreLine"), onClick: () => fileInput.current?.click() }] : []),
+        ...(canPickFile ? [{ id: "sw-card-restore", icon: "downloads" as const, title: t("wizRestore"), line: t("wizRestoreLine"), onClick: () => backupPick.open() }] : []),
         ...(app ? [{ id: "sw-card-sync", icon: "phone" as const, title: t("wizSyncDevice"), line: t("wizSyncDeviceLine"), onClick: () => setSyncOpen(true) }] : []),
       ]} />
     );
@@ -573,7 +572,7 @@ export function Wizard(p: Props) {
         // What was copied on this TV goes in at once: a link as a playlist address, an M3U text as a playlist file.
         { id: "sw-card-paste", icon: "downloads" as const, title: t("pasteFrom"), line: pasteErr ?? t("pasteFromLine"), onClick: () => void pasteCopied() },
         { id: "sw-card-type", icon: "edit", title: t("wizTypeHere"), line: t("wizTypeHereLine"), onClick: () => go("type") },
-        ...(canPickFile ? [{ id: "sw-card-import", icon: "downloads" as const, title: t("wizImport"), line: t("wizImportLine"), onClick: () => fileInput.current?.click() }] : []),
+        ...(canPickFile ? [{ id: "sw-card-import", icon: "downloads" as const, title: t("wizImport"), line: t("wizImportLine"), onClick: () => backupPick.open() }] : []),
       ]} />
     );
     actions = [{ id: "sw-skip", label: t("wizSkip"), onClick: finish, kind: "back" }];
@@ -665,8 +664,7 @@ export function Wizard(p: Props) {
         )}
       </div>
 
-      <input ref={fileInput} type="file" accept="application/json,.json" style={{ display: "none" }}
-        onChange={(e) => void pickBackup(e.currentTarget as HTMLInputElement)} />
+      {backupPick.node}
       {syncOpen ? <SyncDialog onClose={() => setSyncOpen(false)} /> : null}
 
       {/* The language list (Android FirstRunLanguagePopup, a StageSidePanel): OK picks and closes. */}

@@ -11,6 +11,8 @@ import { EditPlaylist } from "./EditPlaylist";
 import { LinkDialog } from "./LinkDialog";
 import { readCopiedPlaylist } from "../platform/clipboard";
 import { ChoiceList, EditorLayer, SIcon, SNote, SRow, useSheet, useSheetBack, OverSheet } from "./SettingsKit";
+import { useFilePicker } from "./useFilePicker";
+import { canPickFiles } from "../platform/files";
 import { AddSourceForm, FormRow, KIND_MARK, SourceWindow, type Kind } from "./AddSource";
 
 interface Props {
@@ -51,7 +53,8 @@ function AddSource(p: {
       title={p.chooser ? t("sa_setup_add_source") : t("sa_settings_add_type_here")}
       icon={p.chooser ? "playlist" : KIND_MARK[kind]} description={t("sa_setup_byo_source_description")}>
       {p.chooser ? (
-        <ChooserRows onPhone={p.onPhone} onType={p.onChooser} onPaste={async () => {
+        <ChooserRows onPhone={p.onPhone} onType={p.onChooser}
+        onFile={async (name, text) => { const err = await p.onAddFile(name, text); if (!err) p.onDone(); return err; }} onPaste={async () => {
           // What was copied on this TV goes in at once: a link as a playlist address, an M3U text as a playlist file.
           const got = await readCopiedPlaylist();
           if (!got) return t("pasteNone");
@@ -68,17 +71,20 @@ function AddSource(p: {
   );
 }
 
-/** "From your phone", "From the clipboard" and "Type it here", each with its short line (AddSourceChooserScreen.kt). */
-function ChooserRows(p: { onPhone: () => void; onType: () => void; onPaste: () => Promise<string | null> }) {
+/** "From your phone", "From the clipboard", "From a file" and "Type it here", each with its short line (AddSourceChooserScreen.kt). */
+function ChooserRows(p: { onPhone: () => void; onType: () => void; onFile: (name: string, text: string) => Promise<string | null>; onPaste: () => Promise<string | null> }) {
   useEffect(() => { const h = setTimeout(() => focusFirst(document, "pl-ch-phone"), 30); return () => clearTimeout(h); }, []);
   const [pasteErr, setPasteErr] = useState<string | null>(null);
   const [pasting, setPasting] = useState(false);
+  const file = useFilePicker("playlist", p.onFile, setPasteErr);
   const end = <span class="sw-chevron"><Icon name="chevron" size={20} /></span>;
   return (
     <div class="src-form">
       <FormRow id="pl-ch-phone" icon="PHONE" title={t("sa_setup_from_phone")} line={t("sa_settings_line_add_from_phone")} end={end} onClick={p.onPhone} />
       <FormRow id="pl-ch-paste" icon="DOWNLOADS" title={t("pasteFrom")} line={pasting ? t("playlistLoading") : t("pasteFromLine")}
         onClick={() => { if (pasting) return; setPasting(true); setPasteErr(null); void p.onPaste().then((e) => { setPasting(false); setPasteErr(e); }); }} />
+      {canPickFiles() ? <FormRow id="pl-ch-file" icon="FOLDER" title={t("plFilePick")} line={t("plKindHintFile")} onClick={file.open} /> : null}
+      {file.node}
       {pasteErr ? <div class="src-field-error"><span>{pasteErr}</span></div> : null}
       <FormRow id="pl-ch-type" icon="PENCIL" title={t("sa_settings_add_type_here")} line={t("sa_settings_line_add_type_here")} end={end} onClick={p.onType} />
     </div>

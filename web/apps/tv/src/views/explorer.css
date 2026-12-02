@@ -1,0 +1,7 @@
+/* The file explorer (FileExplorer.tsx): the list in the popup's width, the empty and busy states in its middle. */
+.fx .fx-body { display: flex; flex-direction: column; min-height: 480px; }
+.fx .fx-state { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 480px; padding: 0 40px; text-align: center; font-size: 24px; font-weight: 600; color: var(--st-muted); }
+.fx .fx-error { display: flex; align-items: center; margin-top: 14px; padding: 0 4px; color: var(--st-danger, var(--danger)); font-size: 20px; font-weight: 600; line-height: 1.35; }
+.fx .fx-error > svg { flex: none; margin-right: 10px; }
+.fx .st-option-lead { color: var(--st-muted); }
+.fx .st-focusable:focus .st-option-lead { color: inherit; }

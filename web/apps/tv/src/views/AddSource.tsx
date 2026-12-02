@@ -3,7 +3,8 @@ import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, isBack, Popup, useOwnBack, type IconName, typingOwnsBack } from "@skmate/ui";
 import { t, type Key } from "../i18n";
-import { detectPlatform } from "../platform";
+import { canPickFiles } from "../platform/files";
+import { useFilePicker } from "./useFilePicker";
 import { desktop } from "../state/desktop";
 import { canonicalMac, normalizeUrl, stalkerSource, xtreamUrl } from "../state/playlists";
 import { SIcon, OverSheet } from "./SettingsKit";
@@ -86,8 +87,7 @@ export function AddSourceForm(p: {
   onKind?: (kind: Kind) => void;
 }) {
   const id = (s: string) => `${p.idPrefix}-${s}`;
-  const canPickFile = !!p.onFile && detectPlatform() === "browser";
-  const picker = useRef<HTMLInputElement>(null);
+  const canPickFile = !!p.onFile && canPickFiles();
   // A portal wants a MAG box's headers, which only the Windows app can send (desktop/stalker.cjs).
   const kinds: Kind[] = ["m3u", "xtream", ...(desktop() ? ["stalker" as const] : [])];
   const [kind, setKind] = useState<Kind>("m3u");
@@ -98,6 +98,7 @@ export function AddSourceForm(p: {
   const [v, setV] = useState<Record<FieldId, string>>({ url: "", server: "", user: "", pass: "", portal: "", mac: "" });
   const [shown, setShown] = useState(false);
   const [sent, setSent] = useState<string | null>(null);
+  const filePick = useFilePicker("playlist", async (n, x) => (p.onFile ? p.onFile(n, x) : null), setSent);
 
   useEffect(() => { const h = setTimeout(() => focusFirst(document, choosing ? id(`kind-${kind}`) : id(`f-${FIELDS_OF[kind][0]}`)), 30); return () => clearTimeout(h); }, [choosing]);
 
@@ -167,16 +168,6 @@ export function AddSourceForm(p: {
     if (canStart) { e.preventDefault(); e.stopPropagation(); focusFirst(document, id("go")); }
   };
 
-  const pickFile = (input: HTMLInputElement) => {
-    const file = input.files?.[0];
-    input.value = ""; // the same file chosen again is read again
-    if (!file || !p.onFile) return;
-    const reader = new FileReader();
-    reader.onload = () => { void p.onFile?.(file.name, String(reader.result ?? "")).then(setSent); };
-    reader.onerror = () => setSent(t("srcFileBad"));
-    reader.readAsText(file);
-  };
-
   const errorOf = (f: FieldId): string | null => (f === "portal" && portalBad ? t("sa_setup_error_portal_address") : f === "mac" && macBad ? t("sa_setup_mac_invalid") : null);
 
   const chevron = <span class="sw-chevron"><Icon name="chevron" size={20} /></span>;
@@ -212,9 +203,8 @@ export function AddSourceForm(p: {
       ))}
       {kind === "m3u" && canPickFile ? (
         <>
-          <FormRow id={id("file")} icon="DOWNLOADS" title={t("plFilePick")} line={t("plKindHintFile")} onClick={() => picker.current?.click()} onKey={(e) => toGo(e)} />
-          <input ref={picker} type="file" accept=".m3u,.m3u8,.txt,audio/x-mpegurl,application/vnd.apple.mpegurl" style={{ display: "none" }}
-            onChange={(e) => pickFile(e.currentTarget as HTMLInputElement)} />
+          <FormRow id={id("file")} icon="FOLDER" title={t("plFilePick")} line={t("plKindHintFile")} onClick={filePick.open} onKey={(e) => toGo(e)} />
+          {filePick.node}
         </>
       ) : null}
       <div class="src-foot">
