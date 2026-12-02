@@ -566,13 +566,13 @@ export function Wizard(p: Props) {
     sub = t("wizPlaylistSub");
     body = (
       <Cards cards={[
-        { id: "sw-card-author", icon: "playlist", title: t("wizAuthor"), line: t("wizAuthorLine"), onClick: addAuthor },
+        { id: "sw-card-author", icon: "playlist", title: t("cardAuthor"), line: t("cardAuthorLine"), onClick: addAuthor },
         // A phone fills the form: on the Windows app over the Wi-Fi, on a TV through the SkMate service (phoneRelay).
-        { id: "sw-card-remote", icon: "phone" as const, title: t("wizRemote"), line: t("wizRemoteLine"), onClick: () => { setRemoteError(null); go("remote"); } },
+        { id: "sw-card-remote", icon: "phone" as const, title: t("cardRemote"), line: t("cardRemoteLine"), onClick: () => { setRemoteError(null); go("remote"); } },
         // What was copied on this TV goes in at once: a link as a playlist address, an M3U text as a playlist file.
-        { id: "sw-card-paste", icon: "downloads" as const, title: t("pasteFrom"), line: pasteErr ?? t("pasteFromLine"), onClick: () => void pasteCopied() },
-        { id: "sw-card-type", icon: "edit", title: t("wizTypeHere"), line: t("wizTypeHereLine"), onClick: () => go("type") },
-        ...(canPickFile ? [{ id: "sw-card-import", icon: "downloads" as const, title: t("wizImport"), line: t("wizImportLine"), onClick: () => backupPick.open() }] : []),
+        { id: "sw-card-paste", icon: "downloads" as const, title: t("cardPaste"), line: pasteErr ?? t("cardPasteLine"), onClick: () => void pasteCopied() },
+        { id: "sw-card-type", icon: "edit", title: t("cardType"), line: t("cardTypeLine"), onClick: () => go("type") },
+        ...(canPickFile ? [{ id: "sw-card-import", icon: "downloads" as const, title: t("cardImport"), line: t("cardImportLine"), onClick: () => backupPick.open() }] : []),
       ]} />
     );
     actions = [{ id: "sw-skip", label: t("wizSkip"), onClick: finish, kind: "back" }];
