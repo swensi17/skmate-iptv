@@ -343,7 +343,7 @@ fun PlayerHud(
             seekRunMoved = null
         }
     }
-    // One step back (or toward live) in the archive: 10 s a press, growing while the key is held.
+    // One step back (or toward live) in the archive: a minute a press, growing while the key is held.
     val scrubArchive: (Boolean, Int) -> Unit = { back, repeat ->
         val at = android.os.SystemClock.uptimeMillis()
         val moved = seekRunMoved?.takeIf { at - seekRunAt <= SEEK_RUN_SHOW_MS } ?: 0
@@ -1520,8 +1520,8 @@ object TvBoxAbout {
 val LocalTvBoxSeekRun = androidx.compose.runtime.compositionLocalOf<Int?> { null }
 
 /**
- * One ◀ ▶ step in the archive: 10 s a press, so a scene can be found to the second; held, the steps grow
- * (30 s, a minute, five) so an hour is still a few seconds away. [repeat] is the key's auto-repeat count.
+ * One ◀ ▶ step in the archive and in a live stream's buffer: a minute a press; held, the steps grow
+ * (2, 5, 10 minutes) so an hour is still a few seconds away. [repeat] is the key's auto-repeat count.
  */
 internal fun archiveSeekStepSec(repeat: Int): Int = when {
     repeat < SEEK_HOLD_30S -> SEEK_STEP_TAP
@@ -1530,10 +1530,10 @@ internal fun archiveSeekStepSec(repeat: Int): Int = when {
     else -> SEEK_STEP_5M
 }
 
-private const val SEEK_STEP_TAP = 10
-private const val SEEK_STEP_30S = 30
-private const val SEEK_STEP_1M = 60
-private const val SEEK_STEP_5M = 300
+private const val SEEK_STEP_TAP = 60
+private const val SEEK_STEP_30S = 120
+private const val SEEK_STEP_1M = 300
+private const val SEEK_STEP_5M = 600
 
 /** The share of the screen's width at each side where a pointer click opens the channel lists. */
 private const val POINTER_EDGE = 0.22f

@@ -107,7 +107,7 @@ import tv.own.owntv.ui.theme.primary
 
 internal enum class TileTone { PRIMARY, SECONDARY, TERTIARY }
 
-private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, TG_REMOTE, METADATA, OPEN_SUBTITLES, WEATHER, CH_NAV, PANEL_WIDTH, GUIDE_WIDTH, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, SPORTS, STORAGE }
+private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, TG_REMOTE, METADATA, OPEN_SUBTITLES, WEATHER, CH_NAV, PANEL_WIDTH, GUIDE_WIDTH, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, SPORTS, STORAGE, REPORT }
 
 @Composable
 internal fun surroundModeLabel(mode: SurroundMode): String = stringResource(
@@ -427,6 +427,9 @@ fun SettingsScreen(
         SettingsTab.BACKUP -> { BackupScreen(onBack = { tab = SettingsTab.ROOT }, modifier = sub) }
         SettingsTab.STORAGE -> {
             tv.own.owntv.features.settings.AppStorageScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier)
+        }
+        SettingsTab.REPORT -> {
+            tv.own.owntv.features.settings.ProblemReportScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier)
         }
         SettingsTab.LOCAL_SYNC -> { LocalSyncScreen(onBack = { tab = SettingsTab.ROOT }, modifier = sub) }
         SettingsTab.CUSTOMIZE -> { CustomizeScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
@@ -839,6 +842,12 @@ fun SettingsScreen(
             onClick = { open(SettingsTab.STORAGE) },
         ),
         RootRow(
+            tabRowKey(SettingsTab.REPORT), TileTone.SECONDARY, OwnTVIcon.SEND,
+            title = stringResource(R.string.report_title), desc = stringResource(R.string.report_desc),
+            focus = rowFocus.getValue(SettingsTab.REPORT),
+            onClick = { open(SettingsTab.REPORT) },
+        ),
+        RootRow(
             "check_updates", TileTone.PRIMARY, OwnTVIcon.REFRESH,
             title = stringResource(R.string.settings_check_updates), desc = stringResource(R.string.settings_check_updates_description),
             chip = "v${tv.own.owntv.BuildConfig.VERSION_NAME}",
@@ -1229,6 +1238,11 @@ fun SettingsScreen(
                 stringResource(R.string.storage_title), stringResource(R.string.storage_keywords),
                 OwnTVIcon.FOLDER, TileTone.SECONDARY,
             ) { open(SettingsTab.STORAGE) },
+            SettingsSearchEntry(
+                stringResource(R.string.settings_group_app),
+                stringResource(R.string.report_title), stringResource(R.string.report_keywords),
+                OwnTVIcon.SEND, TileTone.SECONDARY,
+            ) { open(SettingsTab.REPORT) },
             SettingsSearchEntry(
                 stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)),
                 stringResource(R.string.settings_tg_remote), stringResource(R.string.settings_search_keywords_tg_remote), OwnTVIcon.SEND, TileTone.SECONDARY,

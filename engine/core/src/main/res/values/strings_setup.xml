@@ -90,7 +90,7 @@
     <!-- Translators: ChoiceCard title for importing from a backup file. -->
     <string name="setup_import">Import</string>
     <!-- Translators: Description beneath the "Import" choice card on the add-playlist step. -->
-    <string name="setup_restore_backup_file">Restore from a backup file</string>
+    <string name="setup_restore_backup_file">From a copy</string>
     <!-- Translators: Button to skip adding a source and finish setup without any playlists. -->
     <string name="setup_skip_for_now">Skip for now</string>
     <!-- Translators: Heading on the existing-sources screen where the user picks playlists from other profiles. -->
@@ -538,7 +538,7 @@
     <!-- Translators: Button that creates the profile and continues setup. -->
     <string name="setup_create_profile">Create profile</string>
     <!-- Translators: Line on the From your phone card in setup. -->
-    <string name="setup_phone_card_line">Fill the form in a browser on another device — fastest</string>
+    <string name="setup_phone_card_line">Via phone</string>
     <!-- Translators: Title while a playlist imports. %1$s is the playlist's name. -->
     <string name="setup_importing_title">Importing <xliff:g id="name">%1$s</xliff:g></string>
     <!-- Translators: Row on the last setup step: add a TV guide (EPG) source. -->
@@ -550,7 +550,7 @@
     <string name="setup_remote_wifi_range">Connect to your own Wi-Fi: the phone must be on the <xliff:g id="range">%1$s</xliff:g> network, like the TV</string>
     <string name="setup_files_hidden_grant_access">Open a file on this TV</string>
     <!-- Translators: First-run card for the author's playlist. -->
-    <string name="setup_author_playlist_line">Channels from the author, updated by themselves</string>
+    <string name="setup_author_playlist_line">Author channels</string>
     <string name="setup_guide_attached">A TV guide is connected. You can add another one</string>
     <string name="terms_title">Terms of use</string>
     <string name="terms_intro">These terms are an agreement between you and the developer of SkMate IPTV. By using the app you accept them. If you do not agree, do not use the app.</string>
@@ -589,4 +589,9 @@
     <string name="files_no_access_line">Allow access to files and they will show up here</string>
     <string name="files_grant">Grant access</string>
     <string name="files_types">Files: <xliff:g id="types">%1$s</xliff:g></string>
+    <string name="setup_card_author">Playlist</string>
+    <string name="setup_card_clipboard">Clipboard</string>
+    <string name="setup_card_clipboard_line">Link, text</string>
+    <string name="setup_card_type">Manual</string>
+    <string name="setup_card_type_line">Xtream, M3U</string>
 </resources>

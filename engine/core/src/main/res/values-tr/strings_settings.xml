@@ -1980,4 +1980,19 @@
     <string name="storage_clear_desc">Listeler, favoriler ve ayarlar kalır</string>
     <string name="storage_cleared"><xliff:g id="size">%1$s</xliff:g> boşaltıldı</string>
     <string name="storage_keywords">depolama, önbellek, alan, bellek, temizle, boşalt</string>
+    <string name="report_title">Sorun raporu</string>
+    <string name="report_desc">Hata kaydını yazara elle gönder</string>
+    <string name="report_keywords">rapor, hata, kayıt, sorun, gönder, kod, destek</string>
+    <string name="report_what">Rapora ne girer</string>
+    <string name="report_what_desc">Hatalar ve oynatıcı olayları. Bağlantılar adrese kısaltılır, kullanıcı adı, parola ve anahtarlar silinir, kanal adları yazılmaz</string>
+    <string name="report_send">Raporu gönder</string>
+    <string name="report_send_desc">Kendiliğinden hiçbir şey gitmez. Kodu sohbette yazara söyleyin</string>
+    <string name="report_sending">Gönderiliyor…</string>
+    <string name="report_code">Kod: <xliff:g id="code">%1$s</xliff:g></string>
+    <string name="report_failed">Gönderilemedi, ağı kontrol edin</string>
+    <string name="report_save">Dosyaya kaydet</string>
+    <string name="report_save_desc">Aynı rapor İndirilenler klasöründe</string>
+    <string name="report_saved">Kaydedildi: <xliff:g id="path">%1$s</xliff:g></string>
+    <string name="report_save_failed">Kaydedilemedi</string>
+    <string name="report_what_short">Bağlantı, parola ve ad yok</string>
 </resources>

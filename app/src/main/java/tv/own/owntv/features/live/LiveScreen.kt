@@ -1013,7 +1013,7 @@ fun LiveScreen(
                     LazyColumn(
                         state = effectiveListState,
                         verticalArrangement = Arrangement.spacedBy(8.mpx),
-                        modifier = Modifier.fillMaxWidth().weight(1f)
+                        modifier = Modifier.fillMaxWidth().weight(1f).let { tv.own.owntv.ui.stage.wholeRows(it, if (tv.own.owntv.features.shell.TvBoxNav) 92.mpx else 84.mpx, 8.mpx) }
                             .graphicsLayer { alpha = listFade.value; translationY = (1f - listFade.value) * ListRisePx * density }
                             .layout { measurable, constraints ->
                             val extra = glowRoom.roundToPx()
@@ -1024,7 +1024,7 @@ fun LiveScreen(
                             )
                             layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-extra, 0) }
                         },
-                        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = glowRoom, end = glowRoom, bottom = 16.mpx),
+                        contentPadding = androidx.compose.foundation.layout.PaddingValues(start = glowRoom, end = glowRoom, bottom = 0.mpx),
                     ) {
                         items(
                             count = channels.itemCount,

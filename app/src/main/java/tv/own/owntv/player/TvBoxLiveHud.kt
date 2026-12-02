@@ -88,7 +88,7 @@ internal fun TvBoxActionRow(actions: List<TvBoxAction>, firstFocus: FocusRequest
                     }
                     .focusable(interactionSource = interaction),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(10.mpx),
+                verticalArrangement = Arrangement.spacedBy(18.mpx),
             ) {
                 Box(
                     Modifier.size(64.mpx).background(if (focused) Color.White else Color.Transparent, androidx.compose.foundation.shape.CircleShape),

@@ -960,7 +960,13 @@ class EpgRepository(
     }
 
     /** At app start: a downloaded guide is let go an hour after its sync, not a day later at the next one. */
-    suspend fun sweepCaches() = withContext(Dispatchers.IO) { sweepOrphanedTempCaches(System.currentTimeMillis()) }
+    suspend fun sweepCaches() = withContext(Dispatchers.IO) {
+        val now = System.currentTimeMillis()
+        sweepOrphanedTempCaches(now)
+        // A guide that has not been refreshed for weeks (a deleted playlist, a profile nobody opens) is only
+        // ever pruned by its own sync, which never comes: whatever ended three weeks ago goes from the disk.
+        runCatching { epgDao.prune(now - STALE_GUIDE_MS) }
+    }
 
     /** The log a sync wrote through, given back once it is done: it held tens of megabytes between syncs. */
     private suspend fun trimLog() = withContext(Dispatchers.IO) {
@@ -1005,6 +1011,7 @@ class EpgRepository(
         // (still bounded, and ultimately limited by how much past data the EPG feed actually provides —
         // many xmltv.php feeds only return 1–2 days of past programmes, so storage rarely reaches 7 days).
         private const val WINDOW_BACK_MS = 7L * 24 * 60 * 60 * 1000
+        private const val STALE_GUIDE_MS = 21L * 24 * 60 * 60 * 1000
         private const val DAY_MS = 24L * 60 * 60 * 1000
 
         /** On top of a channel's archive days: its oldest programme often started the evening before. */

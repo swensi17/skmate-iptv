@@ -43,7 +43,7 @@
     <string name="setup_existing">Mevcut</string>
     <string name="setup_use_other_profile_playlists">Başka bir profilin oynatma listelerini kullanın</string>
     <string name="setup_import">İçe aktar</string>
-    <string name="setup_restore_backup_file">Bir yedekleme dosyasından geri yükleyin</string>
+    <string name="setup_restore_backup_file">Yedekten</string>
     <string name="setup_skip_for_now">Şimdilik atla</string>
     <string name="setup_use_existing_playlists">Mevcut oynatma listelerini kullan</string>
     <string name="setup_pick_playlists">Bu profil için eklenecek oynatma listelerini seçin.</string>
@@ -267,7 +267,7 @@
     <string name="setup_profile_sub">Her profilin kendi favorileri, geçmişi ve Ana sayfası vardır. Daha fazlasını sonra Ayarlar › Profil’den ekleyin.</string>
     <string name="setup_avatar">Avatar</string>
     <string name="setup_create_profile">Profil oluştur</string>
-    <string name="setup_phone_card_line">Formu başka bir cihazın tarayıcısında doldurun — en hızlısı</string>
+    <string name="setup_phone_card_line">Telefonla</string>
     <string name="setup_importing_title"><xliff:g id="name">%1$s</xliff:g> içe aktarılıyor</string>
     <string name="setup_add_guide">TV rehberi ekle</string>
     <string name="setup_add_guide_line">Yeni kurulumda henüz rehber yok</string>
@@ -290,7 +290,7 @@
     <string name="setup_remote_wifi_named">Kendi Wi-Fi ağınıza bağlanın: <xliff:g id="ssid">%1$s</xliff:g>. Telefon TV ile aynı ağda olmalı</string>
     <string name="setup_remote_wifi_range">Kendi Wi-Fi ağınıza bağlanın: telefon da TV gibi <xliff:g id="range">%1$s</xliff:g> ağında olmalı</string>
     <string name="setup_files_hidden_grant_access">Bu TV\'de bir dosya açın</string>
-    <string name="setup_author_playlist_line">Yazarın kanalları, kendiliğinden güncellenir</string>
+    <string name="setup_author_playlist_line">Yazarın kanalları</string>
     <string name="setup_guide_attached">Bir TV rehberi bağlı. Başka bir tane ekleyebilirsiniz</string>
     <string name="storage_allow_files">Dosyalara erişime izin ver</string>
     <string name="files_places">Depolama</string>
@@ -306,4 +306,9 @@
     <string name="files_no_access_line">Dosyalara erişime izin verin, burada görünecekler</string>
     <string name="files_grant">Erişim ver</string>
     <string name="files_types">Dosyalar: <xliff:g id="types">%1$s</xliff:g></string>
+    <string name="setup_card_author">Liste</string>
+    <string name="setup_card_clipboard">Pano</string>
+    <string name="setup_card_clipboard_line">Bağlantı, metin</string>
+    <string name="setup_card_type">Elle</string>
+    <string name="setup_card_type_line">Xtream, M3U</string>
 </resources>

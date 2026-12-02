@@ -2119,4 +2119,19 @@
     <string name="storage_clear_desc">Плейлисты, избранное и настройки останутся</string>
     <string name="storage_cleared">Освобождено <xliff:g id="size">%1$s</xliff:g></string>
     <string name="storage_keywords">память, кэш, место, хранилище, очистить, освободить</string>
+    <string name="report_title">Отчёт о проблеме</string>
+    <string name="report_desc">Отправить журнал ошибок автору вручную</string>
+    <string name="report_keywords">отчёт, ошибка, журнал, проблема, баг, отправить, код, поддержка</string>
+    <string name="report_what">Что попадёт в отчёт</string>
+    <string name="report_what_desc">Ошибки и события плеера. Ссылки обрезаны до адреса, логины, пароли и ключи стёрты, названия каналов не записываются</string>
+    <string name="report_send">Отправить отчёт</string>
+    <string name="report_send_desc">Само ничего не уходит. Назовите автору код в чате</string>
+    <string name="report_sending">Отправляем…</string>
+    <string name="report_code">Код: <xliff:g id="code">%1$s</xliff:g></string>
+    <string name="report_failed">Не отправилось, проверьте сеть</string>
+    <string name="report_save">Сохранить в файл</string>
+    <string name="report_save_desc">Тот же отчёт в папке Загрузки</string>
+    <string name="report_saved">Сохранено: <xliff:g id="path">%1$s</xliff:g></string>
+    <string name="report_save_failed">Не удалось сохранить</string>
+    <string name="report_what_short">Без ссылок, паролей и названий</string>
 </resources>

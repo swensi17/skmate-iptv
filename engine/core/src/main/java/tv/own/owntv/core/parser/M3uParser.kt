@@ -97,12 +97,13 @@ class M3uParser {
         var firstLine = true
         if (debug) Log.d(TAG, "parse start")
 
-        input.bufferedReader().forEachLineSafe { read ->
+        decodedReader(input).forEachLineSafe { read ->
             // A UTF-8 byte-order mark decodes to U+FEFF at the start of the first line. trim() keeps it
             // (it is not whitespace), so the #EXTM3U header, and with it url-tvg, was not recognised.
             val raw = if (firstLine) { firstLine = false; if (read.startsWith('\uFEFF')) read.substring(1) else read } else read
             val parseStart = if (debug) SystemClock.elapsedRealtime() else 0L
-            val line = raw.trim()
+            // A stray NUL (a list saved with a wider encoding, or cut in the middle) is not text.
+            val line = raw.replace("\u0000", "").trim()
             var callbackHandled = false
             when {
                 line.isEmpty() -> Unit
@@ -485,6 +486,35 @@ class M3uParser {
         private const val KODIPROP = "#KODIPROP:"
     }
 }
+
+/**
+ * The list as text, whatever it was saved as: UTF-16 with a byte-order mark (what Windows Notepad writes),
+ * UTF-16 without one (told by the zero byte beside every Latin letter), or UTF-8 with or without a mark.
+ * Read as UTF-8 a UTF-16 list is a string of letters with holes in it, and not one channel came out.
+ */
+internal fun decodedReader(input: InputStream): BufferedReader {
+    val stream = java.io.PushbackInputStream(input, SNIFF_BYTES)
+    val head = ByteArray(SNIFF_BYTES)
+    var n = 0
+    while (n < SNIFF_BYTES) {
+        val r = stream.read(head, n, SNIFF_BYTES - n)
+        if (r <= 0) break
+        n += r
+    }
+    if (n > 0) stream.unread(head, 0, n)
+    val charset = when {
+        n >= 2 && head[0] == 0xFF.toByte() && head[1] == 0xFE.toByte() -> Charsets.UTF_16LE
+        n >= 2 && head[0] == 0xFE.toByte() && head[1] == 0xFF.toByte() -> Charsets.UTF_16BE
+        n >= 2 && head[0] != 0.toByte() && head[1] == 0.toByte() && head.getOrElse(3) { 0 } == 0.toByte() -> Charsets.UTF_16LE
+        n >= 2 && head[0] == 0.toByte() && head[1] != 0.toByte() && head.getOrElse(2) { 0 } == 0.toByte() -> Charsets.UTF_16BE
+        else -> Charsets.UTF_8
+    }
+    val reader = stream.bufferedReader(charset)
+    // The mark itself decodes to U+FEFF in both widths; the caller drops it from the first line.
+    return reader
+}
+
+private const val SNIFF_BYTES = 4
 
 private suspend inline fun BufferedReader.forEachLineSafe(action: suspend (String) -> Unit) {
     val ctx = currentCoroutineContext()

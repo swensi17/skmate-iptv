@@ -291,9 +291,14 @@ object PlaybackErrorLog {
      * the directory directly. Runs synchronously on the caller's IO dispatcher; the file is a few kB.
      */
     fun export(context: Context): String? = runCatching {
+        writeToDownloads(context.applicationContext, reportText(context))
+    }.getOrNull()
+
+    /** The report as text. [withTitles] false leaves channel names out (the one a person sends on). */
+    fun reportText(context: Context, withTitles: Boolean = true): String {
         val appContext = context.applicationContext
         val stamp = java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.US)
-        val text = buildString {
+        return buildString {
             appendLine("OwnTV playback report")
             appendLine("${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})")
             appendLine("Exported ${stamp.format(java.util.Date())}")
@@ -308,7 +313,7 @@ object PlaybackErrorLog {
             read(appContext).forEach { e ->
                 appendLine("[${stamp.format(java.util.Date(e.atMs))}] ${e.kind} · ${e.engine} · ${if (e.live) "live" else "vod"}")
                 e.reason?.let { appendLine("  reason: $it") }
-                e.spec?.let { appendLine("  spec  : $it") }
+                if (withTitles) e.spec?.let { appendLine("  spec  : $it") }
                 e.raw?.let { appendLine("  raw   : $it") }
                 appendLine()
             }
@@ -318,8 +323,7 @@ object PlaybackErrorLog {
                 appendLine(live)
             }
         }
-        writeToDownloads(appContext, text)
-    }.getOrNull()
+    }
 
     private fun writeToDownloads(context: Context, text: String): String {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {

@@ -593,6 +593,16 @@
 1	locale	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesAccountScreen.kt	zh-tw
 2	log	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesViewModel.kt	OpenSubtitles
 1	log	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesViewModel.kt	user-info refresh failed: ${it.message}
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	$scheme://$host
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	${it.groupValues[1]}${it.groupValues[2]}***
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	(?i)\\b(username|password|passwd|user|pass|token|api[_-]?key|key|secret|mac|auth|authorization|signature)
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	://
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	application/json
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	code
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	https://nutrokstore.xyz/skmate/tv/report/new
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	text
+2	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReportScreen.kt	%s
+1	regex	app/src/main/java/tv/own/owntv/features/settings/ProblemReportScreen.kt	FunctionNaming
 1	regex	app/src/main/java/tv/own/owntv/features/settings/ProfileSettingsRows.kt	\0
 1	regex	app/src/main/java/tv/own/owntv/features/settings/ProfileSettingsRows.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/settings/RecordingSettingsScreen.kt	rec_post_roll

@@ -331,10 +331,10 @@ fun TvBoxChannelPanel(
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides tv.own.owntv.features.live.edgeScrollSpec) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx),
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx).let { tv.own.owntv.ui.stage.wholeRows(it, CHANNEL_ROW_H.mpx, CHANNEL_ROW_GAP.mpx) },
                     // The rows span the column from edge to edge, as every list does; their content keeps its place.
-                    contentPadding = PaddingValues(bottom = 24.mpx),
-                    verticalArrangement = Arrangement.spacedBy(4.mpx),
+                    contentPadding = PaddingValues(bottom = 0.mpx),
+                    verticalArrangement = Arrangement.spacedBy(CHANNEL_ROW_GAP.mpx),
                 ) {
                     itemsIndexed(channels, key = { _, ch -> ch.id }, contentType = { _, _ -> "channel" }) { index, ch ->
                         // Each row reads only whether it is the focused or lit one: a step down the list redraws
@@ -769,7 +769,6 @@ private fun splitRoles(text: String): Pair<String, List<Pair<String, String>>> {
     return story to credits
 }
 
-
 private const val ART_POSTER_WIDTH = 96
 private const val ART_POSTER_RATIO = 1.5f
 private const val ART_RING = 3
@@ -1038,7 +1037,7 @@ private fun ChannelLine(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(92.mpx)
+            .height(CHANNEL_ROW_H.mpx)
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
@@ -1130,6 +1129,7 @@ private val ListWidth: Dp get() = if (TvBoxPanels.threeColumns) 500.mpx else SCR
 private const val SCREEN_LIST_WIDTH = 918
 private const val SCREEN_PREVIEW_LEFT = 980
 private const val LIST_TO_PICTURE = SCREEN_PREVIEW_LEFT - SCREEN_LIST_WIDTH
+
 /** The player panels' colours: dark glass in the dark theme, light glass in the light one. */
 internal data class TvBoxPanelColors(val fill: Color, val text: Color, val soft: Color, val faint: Color, val focus: Color, val focusInk: Color, val line: Color)
 
@@ -1153,3 +1153,6 @@ private const val CHANNEL_LINE_INSET = 28
 
 /** The name stops this far from the row's end, where the archive tag sits. */
 private const val ARCHIVE_TAG_ROOM = 70
+
+private const val CHANNEL_ROW_H = 92
+private const val CHANNEL_ROW_GAP = 4

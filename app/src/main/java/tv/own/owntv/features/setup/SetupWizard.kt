@@ -663,18 +663,18 @@ private fun AddContentStep(hasExisting: Boolean, actions: AddContentActions) {
                 onAuthor?.let {
                     WizardCard(
                         OwnTVIcon.PLAYLIST,
-                        stringResource(R.string.settings_author_playlist),
+                        stringResource(R.string.setup_card_author),
                         stringResource(R.string.setup_author_playlist_line),
                         it,
                     )
                 },
                 WizardCard(OwnTVIcon.PHONE, stringResource(R.string.setup_from_phone), stringResource(R.string.setup_phone_card_line), onPhone),
                 WizardCard(
-                    OwnTVIcon.LIST, stringResource(R.string.setup_from_clipboard),
-                    stringResource(if (noLink) R.string.setup_clipboard_no_link else R.string.setup_from_clipboard_line),
+                    OwnTVIcon.LIST, stringResource(R.string.setup_card_clipboard),
+                    stringResource(if (noLink) R.string.setup_clipboard_no_link else R.string.setup_card_clipboard_line),
                     { noLink = !actions.onClipboard(clipboard.getText()?.text) },
                 ),
-                WizardCard(OwnTVIcon.PENCIL, stringResource(R.string.settings_add_type_here), stringResource(R.string.settings_line_add_type_here), onType),
+                WizardCard(OwnTVIcon.PENCIL, stringResource(R.string.setup_card_type), stringResource(R.string.setup_card_type_line), onType),
                 if (hasExisting) WizardCard(OwnTVIcon.PLAYLIST, stringResource(R.string.setup_existing), stringResource(R.string.setup_use_other_profile_playlists), onExisting) else null,
                 WizardCard(OwnTVIcon.DOWNLOADS, stringResource(R.string.setup_import), stringResource(R.string.setup_restore_backup_file), onImport),
             ),

@@ -43,7 +43,7 @@
     <string name="setup_existing">Существующие</string>
     <string name="setup_use_other_profile_playlists">Использовать плейлисты другого профиля</string>
     <string name="setup_import">Импорт</string>
-    <string name="setup_restore_backup_file">Восстановить из файла резервной копии</string>
+    <string name="setup_restore_backup_file">Из копии</string>
     <string name="setup_skip_for_now">Пока пропустить</string>
     <string name="setup_use_existing_playlists">Использовать существующие плейлисты</string>
     <string name="setup_pick_playlists">Выберите плейлисты, которые нужно добавить в этот профиль.</string>
@@ -290,7 +290,7 @@
     <string name="setup_avatar">Аватар</string>
     <string name="setup_avatar_line">Выберите, кто вам ближе</string>
     <string name="setup_create_profile">Создать профиль</string>
-    <string name="setup_phone_card_line">Заполните форму в браузере на другом устройстве — быстрее всего</string>
+    <string name="setup_phone_card_line">Через телефон</string>
     <string name="setup_importing_title">Импорт: <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_add_guide">Добавить телегид</string>
     <string name="setup_add_guide_line">У новой установки ещё нет телегида</string>
@@ -298,7 +298,7 @@
     <string name="setup_remote_wifi_named">Подключайтесь к своему Wi-Fi: <xliff:g id="ssid">%1$s</xliff:g>. Телефон должен быть в той же сети, что и телевизор</string>
     <string name="setup_remote_wifi_range">Подключайтесь к своему Wi-Fi: телефон должен быть в сети <xliff:g id="range">%1$s</xliff:g>, как и телевизор</string>
     <string name="setup_files_hidden_grant_access">Открыть файл на телевизоре</string>
-    <string name="setup_author_playlist_line">Каналы от автора, обновляются сами</string>
+    <string name="setup_author_playlist_line">Каналы автора</string>
     <string name="setup_guide_attached">Телегид подключён. Можно добавить ещё один</string>
     <string name="terms_title">Условия использования</string>
     <string name="terms_intro">Эти условия — соглашение между вами и разработчиком SkMate IPTV. Пользуясь приложением, вы принимаете их. Если вы не согласны, не пользуйтесь приложением.</string>
@@ -337,4 +337,9 @@
     <string name="files_no_access_line">Разрешите доступ к файлам, и они появятся здесь</string>
     <string name="files_grant">Выдать доступ</string>
     <string name="files_types">Файлы: <xliff:g id="types">%1$s</xliff:g></string>
+    <string name="setup_card_author">Плейлист</string>
+    <string name="setup_card_clipboard">Буфер</string>
+    <string name="setup_card_clipboard_line">Ссылка, текст</string>
+    <string name="setup_card_type">Вручную</string>
+    <string name="setup_card_type_line">Xtream, M3U</string>
 </resources>

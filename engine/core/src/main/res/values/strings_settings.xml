@@ -3521,4 +3521,19 @@
     <string name="storage_clear_desc">Playlists, favourites and settings stay</string>
     <string name="storage_cleared">Freed <xliff:g id="size">%1$s</xliff:g></string>
     <string name="storage_keywords">storage, cache, space, memory, clear, free up</string>
+    <string name="report_title">Problem report</string>
+    <string name="report_desc">Send the error log to the author by hand</string>
+    <string name="report_keywords">report, error, log, problem, bug, send, code, support</string>
+    <string name="report_what">What goes in</string>
+    <string name="report_what_desc">Errors and playback events. Links are cut to the host, logins, passwords and keys are erased, channel names are not written</string>
+    <string name="report_send">Send report</string>
+    <string name="report_send_desc">Nothing leaves on its own. Tell the author the code in chat</string>
+    <string name="report_sending">Sending…</string>
+    <string name="report_code">Code: <xliff:g id="code">%1$s</xliff:g></string>
+    <string name="report_failed">Could not send, check the network</string>
+    <string name="report_save">Save to a file</string>
+    <string name="report_save_desc">The same report in the Downloads folder</string>
+    <string name="report_saved">Saved: <xliff:g id="path">%1$s</xliff:g></string>
+    <string name="report_save_failed">Could not save</string>
+    <string name="report_what_short">No links, passwords or names</string>
 </resources>

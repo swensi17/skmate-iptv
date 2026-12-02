@@ -2653,7 +2653,7 @@
 1	regex	core/src/main/java/tv/own/owntv/core/parser/EpgText.kt	[ \\t]{2,}
 1	regex	core/src/main/java/tv/own/owntv/core/parser/EpgText.kt	[\\x{2190}-\\x{21FF}\\x{2300}-\\x{23FF}\\x{25A0}-\\x{27BF}\\x{2B00}-\\x{2BFF}\\x{1F000}-\\x{1FAFF}\\x{FE0F}\\x{200D}]
 1	technical	core/src/main/java/tv/own/owntv/core/parser/EpgText.kt	\\t
-1	empty	core/src/main/java/tv/own/owntv/core/parser/M3uParser.kt	\0
+2	regex	core/src/main/java/tv/own/owntv/core/parser/M3uParser.kt	\0
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/M3uParser.kt	#
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/M3uParser.kt	#EXTGRP:
 1	technical	core/src/main/java/tv/own/owntv/core/parser/M3uParser.kt	#EXTHTTP:
