@@ -816,6 +816,8 @@ export const sv: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "Öppna kanalen direkt",
+  openNowDesc: "Vid första OK, utan litet fönster",
   wizImporting: "Importerar {name}",
   wizImportingCatalog: "Importerar katalog…",
   wizImportingSub: "Du kan börja titta medan resten av katalogen läses in.",

@@ -407,7 +407,7 @@ export function LiveView(p: Props) {
   /** OK on a channel row. */
   const okChannel = (ch: Channel, leaveGuide: boolean) => {
     clearTimeout(timer.current);
-    if (manual && preview?.id !== ch.id) { pinnedId = ch.id; setPreview(ch); setAway(false); return; }
+    if (manual && !p.settings.openAtOnce && preview?.id !== ch.id) { pinnedId = ch.id; setPreview(ch); setAway(false); return; }
     if (manual) pinnedId = ch.id;
     if (leaveGuide) setGuideCh(null);
     p.onOpen(ch, shown);

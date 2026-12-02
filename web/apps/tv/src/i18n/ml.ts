@@ -816,6 +816,8 @@ export const ml: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "ചാനൽ ഉടൻ തുറക്കുക",
+  openNowDesc: "ആദ്യ OK-യിൽ തന്നെ, ചെറിയ വിൻഡോ ഇല്ലാതെ",
   wizImporting: "{name} ഇംപോർട്ട് ചെയ്യുന്നു",
   wizImportingCatalog: "കാറ്റലോഗ് ഇമ്പോർട്ട് ചെയ്യുന്നു…",
   wizImportingSub: "കാറ്റലോഗിന്റെ ശേഷിക്കുന്ന ഭാഗം ലോഡ് ചെയ്യുമ്പോൾ തന്നെ നിങ്ങൾക്ക് കാണാൻ ആരംഭിക്കാം.",

@@ -816,6 +816,8 @@ export const cs: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "Otevřít kanál hned",
+  openNowDesc: "Prvním stiskem OK, bez malého okna",
   wizImporting: "Importuje se {name}",
   wizImportingCatalog: "Importování katalogu…",
   wizImportingSub: "Můžete začít sledovat, zatímco se načítá zbytek katalogu.",

@@ -816,6 +816,8 @@ export const ar: Record<keyof typeof en, string> = {
   memKB: "ك.ب",
   memMB: "م.ب",
   memB: "ب",
+  openNowTitle: "فتح القناة فورًا",
+  openNowDesc: "من أول ضغطة على OK دون نافذة صغيرة",
   wizImporting: "جارٍ استيراد {name}",
   wizImportingCatalog: "جارٍ استيراد الكتالوج…",
   wizImportingSub: "يمكنك بدء المشاهدة أثناء تحميل بقية الكتالوج.",

@@ -816,6 +816,8 @@ export const ko: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "채널 바로 열기",
+  openNowDesc: "작은 창 없이 첫 번째 OK에서 바로 엽니다",
   wizImporting: "{name} 가져오는 중",
   wizImportingCatalog: "카탈로그 가져오는 중…",
   wizImportingSub: "나머지 카탈로그가 로드되는 동안 바로 시청을 시작할 수 있습니다.",

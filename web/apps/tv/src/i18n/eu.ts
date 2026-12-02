@@ -816,6 +816,8 @@ export const eu: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "Ireki kanala berehala",
+  openNowDesc: "Lehen OK sakatzean, leiho txikirik gabe",
   wizImporting: "{name} inportatzen",
   wizImportingCatalog: "Katalogoa inportatzen…",
   wizImportingSub: "Ikusten hasi zaitezke gainerako katalogoa kargatzen den bitartean.",

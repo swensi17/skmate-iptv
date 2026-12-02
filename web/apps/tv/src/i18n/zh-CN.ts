@@ -816,6 +816,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "立即打开频道",
+  openNowDesc: "第一次按 OK 就打开，不经过小窗口",
   wizImporting: "正在导入 {name}",
   wizImportingCatalog: "正在导入目录…",
   wizImportingSub: "加载目录其余内容时，你可以立即开始观看。",

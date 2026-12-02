@@ -816,6 +816,8 @@ export const pl: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "Otwieraj kanał od razu",
+  openNowDesc: "Przy pierwszym OK, bez małego okna",
   wizImporting: "Importowanie: {name}",
   wizImportingCatalog: "Importowanie katalogu…",
   wizImportingSub: "Możesz rozpocząć oglądanie, gdy pozostała część katalogu jest wczytywana.",

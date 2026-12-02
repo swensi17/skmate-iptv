@@ -816,6 +816,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "立即開啟頻道",
+  openNowDesc: "第一次按 OK 就開啟，不經過小視窗",
   wizImporting: "正在匯入 {name}",
   wizImportingCatalog: "正在匯入目錄…",
   wizImportingSub: "您可以在目錄其餘內容載入時立即開始觀看。",

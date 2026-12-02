@@ -816,6 +816,8 @@ export const tr: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "Kanalı hemen aç",
+  openNowDesc: "İlk OK basışında, küçük pencere olmadan",
   wizImporting: "{name} içe aktarılıyor",
   wizImportingCatalog: "Katalog içe aktarılıyor…",
   wizImportingSub: "Kataloğun geri kalanı yüklenirken izlemeye başlayabilirsiniz.",

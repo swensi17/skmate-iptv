@@ -816,6 +816,8 @@ export const nl: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "Zender direct openen",
+  openNowDesc: "Bij de eerste OK, zonder klein venster",
   wizImporting: "{name} importeren",
   wizImportingCatalog: "Catalogus importeren…",
   wizImportingSub: "Je kunt meteen beginnen met kijken terwijl de rest van de catalogus wordt geladen.",

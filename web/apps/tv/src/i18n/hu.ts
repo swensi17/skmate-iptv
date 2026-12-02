@@ -816,6 +816,8 @@ export const hu: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "Csatorna azonnali megnyitása",
+  openNowDesc: "Az első OK-ra, kis ablak nélkül",
   wizImporting: "{name} importálása",
   wizImportingCatalog: "Katalógus importálása…",
   wizImportingSub: "Már nézhetsz valamit, amíg a katalógus többi része betöltődik.",

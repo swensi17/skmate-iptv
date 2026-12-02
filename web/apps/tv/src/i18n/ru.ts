@@ -814,6 +814,8 @@ export const ru = {
   memKB: "КБ",
   memMB: "МБ",
   memB: "Б",
+  openNowTitle: "Открывать канал сразу",
+  openNowDesc: "С первого нажатия OK, без маленького окна",
   wizImporting: "Импорт: {name}",
   wizImportingCatalog: "Импорт каталога…",
   wizImportingSub: "Можно начать просмотр, пока загружается остальная часть каталога.",

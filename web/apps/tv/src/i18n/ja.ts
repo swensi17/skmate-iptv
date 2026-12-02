@@ -816,6 +816,8 @@ export const ja: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "チャンネルをすぐ開く",
+  openNowDesc: "小さな画面なしで、最初のOKで開きます",
   wizImporting: "{name} をインポート中",
   wizImportingCatalog: "カタログをインポート中…",
   wizImportingSub: "残りのカタログを読み込んでいる間も、すぐに視聴を開始できます。",

@@ -816,6 +816,8 @@ export const hi: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "चैनल तुरंत खोलें",
+  openNowDesc: "पहले OK पर ही, छोटी विंडो के बिना",
   wizImporting: "{name} इम्पोर्ट हो रही है",
   wizImportingCatalog: "कैटलॉग इंपोर्ट किया जा रहा है…",
   wizImportingSub: "बाकी कैटलॉग लोड होने के दौरान आप देखना शुरू कर सकते हैं।",

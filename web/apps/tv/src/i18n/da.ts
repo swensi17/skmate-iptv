@@ -816,6 +816,8 @@ export const da: Record<keyof typeof en, string> = {
   memKB: "KB",
   memMB: "MB",
   memB: "B",
+  openNowTitle: "Åbn kanalen med det samme",
+  openNowDesc: "Ved første OK, uden lille vindue",
   wizImporting: "Importerer {name}",
   wizImportingCatalog: "Importerer katalog…",
   wizImportingSub: "Du kan begynde at se med det samme, mens resten af kataloget indlæses.",

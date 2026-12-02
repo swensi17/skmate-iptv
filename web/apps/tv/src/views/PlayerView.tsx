@@ -112,9 +112,9 @@ const compactLayout = (): boolean => typeof document !== "undefined" && document
 /** A stall longer than this gets the "reconnecting" line under the spinner. */
 const RECONNECT_NOTICE_MS = 10_000;
 
-/** One ◀ ▶ step: 10 s a press; held, 30 s, a minute, five (archiveSeekStepSec, by the key's repeat count). */
+/** One ◀ ▶ step through the archive: a minute a press (a minute of the programme a press); held, two, five, ten. */
 function archiveStepSec(repeat: number): number {
-  return repeat < 8 ? 10 : repeat < 20 ? 30 : repeat < 40 ? 60 : 300;
+  return repeat < 8 ? 60 : repeat < 20 ? 120 : repeat < 40 ? 300 : 600;
 }
 
 /** LIVE_SCRUB_STEP_SEC: a step of the Rewind / Fast forward jobs given to a remote key (the arrows use archiveStepSec). */
