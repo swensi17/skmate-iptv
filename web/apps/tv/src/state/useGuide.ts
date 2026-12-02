@@ -299,8 +299,19 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
           try { localStorage.setItem(legacyKey(pid), c.snapshot(Date.now()).serialize(Date.now())); } catch { /* storage full */ }
         }, 1500);
       }
-    } catch {
+    } catch (e) {
       if (writer) await writer.abort().catch(() => undefined);
+      // The reason is shown under the source (Settings › Playlists and EPG), not swallowed: a TV that never got a guide said nothing.
+      const why = String((e as { message?: string } | null)?.message ?? e).slice(0, 160);
+      const first = sources[0];
+      if (first) setOutcomes([{ source: first, ok: false, error: why, guideChannels: 0, linked: 0, programmes: 0 }]);
+      // The disk store refused (an engine that opens IndexedDB but cannot write it): the guide is kept in memory for this run, tried at once.
+      if (kvRef.current?.persistent) {
+        const memory = new MemoryKv();
+        kvOnce = Promise.resolve(memory);
+        kvRef.current = memory;
+        setFreed((n) => n + 1);
+      }
     } finally {
       clearInterval(progress);
       running.current = false;
