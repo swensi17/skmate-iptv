@@ -1979,4 +1979,5 @@
     <string name="storage_clear">Önbelleği temizle</string>
     <string name="storage_clear_desc">Listeler, favoriler ve ayarlar kalır</string>
     <string name="storage_cleared"><xliff:g id="size">%1$s</xliff:g> boşaltıldı</string>
+    <string name="storage_keywords">depolama, önbellek, alan, bellek, temizle, boşalt</string>
 </resources>

@@ -1225,6 +1225,11 @@ fun SettingsScreen(
             SettingsSearchEntry(stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)), stringResource(R.string.common_proxy), stringResource(R.string.settings_search_keywords_proxy), OwnTVIcon.NETWORK, TileTone.SECONDARY) { open(SettingsTab.NETWORK) },
             SettingsSearchEntry(stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)), stringResource(R.string.settings_dns), stringResource(R.string.settings_search_keywords_dns), OwnTVIcon.DNS, TileTone.SECONDARY) { open(SettingsTab.DNS) },
             SettingsSearchEntry(
+                stringResource(R.string.settings_group_app),
+                stringResource(R.string.storage_title), stringResource(R.string.storage_keywords),
+                OwnTVIcon.FOLDER, TileTone.SECONDARY,
+            ) { open(SettingsTab.STORAGE) },
+            SettingsSearchEntry(
                 stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)),
                 stringResource(R.string.settings_tg_remote), stringResource(R.string.settings_search_keywords_tg_remote), OwnTVIcon.SEND, TileTone.SECONDARY,
             ) { open(SettingsTab.TG_REMOTE) },

@@ -2118,4 +2118,5 @@
     <string name="storage_clear">Очистить кэш</string>
     <string name="storage_clear_desc">Плейлисты, избранное и настройки останутся</string>
     <string name="storage_cleared">Освобождено <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="storage_keywords">память, кэш, место, хранилище, очистить, освободить</string>
 </resources>
