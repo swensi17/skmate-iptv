@@ -34,6 +34,10 @@ describe("viewSize", () => {
   it("takes the screen on a webOS set that reports the old 1280×720 window", () => {
     expect(viewSize({ innerWidth: 1280, innerHeight: 720, screen: { width: 1920, height: 1080 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
   });
+  it("takes the full picture on an HD Ready webOS set whose screen reports 1280×720 too", () => {
+    expect(viewSize({ innerWidth: 1280, innerHeight: 720, screen: { width: 1280, height: 720 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
+    expect(viewSize({ innerWidth: 1366, innerHeight: 768, screen: { width: 1366, height: 768 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
+  });
   it("never goes beyond 1920×1080, and keeps the window elsewhere", () => {
     expect(viewSize({ innerWidth: 1920, innerHeight: 1080, screen: { width: 3840, height: 2160 }, navigator: { userAgent: webos } })).toEqual({ w: 1920, h: 1080 });
     expect(viewSize({ innerWidth: 1280, innerHeight: 720, screen: { width: 1920, height: 1080 }, navigator: { userAgent: "Mozilla/5.0 (X11; Linux) Chrome/120" } })).toEqual({ w: 1280, h: 720 });

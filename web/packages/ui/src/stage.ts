@@ -19,17 +19,16 @@ export function stageOffset(width: number, height: number): { left: number; top:
 }
 
 /**
- * The size the stage is fitted to. An LG app is always full screen, yet some webOS 3 sets report the old 1280×720
- * window (innerWidth) while the picture is 1920×1080: the stage then filled two thirds of the screen. There the
- * screen's size is taken when it is larger, never beyond 1920×1080 (the app's resolution in appinfo.json).
+ * The size the stage is fitted to. An LG app is always full screen and appinfo.json asks for a 1920×1080 picture, yet
+ * some webOS 3 sets (HD Ready ones, LJ480U) report the old 1280×720 window, and a screen of the same size, while the
+ * picture is 1920×1080: the stage then filled two thirds of the screen. A 16:9 window smaller than that, on webOS, is
+ * the full picture: 1920×1080.
  */
 export function viewSize(win: Pick<Window, "innerWidth" | "innerHeight"> & { screen?: { width?: number; height?: number }; navigator?: { userAgent?: string } }): { w: number; h: number } {
   const w = win.innerWidth;
   const h = win.innerHeight;
   const ua = (win.navigator && win.navigator.userAgent) || "";
-  const sw = Math.min((win.screen && win.screen.width) || 0, 1920);
-  const sh = Math.min((win.screen && win.screen.height) || 0, 1080);
-  if (/web0s|webos/i.test(ua) && sw > w && sh > h && Math.abs(sw / sh - w / h) < 0.05) return { w: sw, h: sh };
+  if (/web0s|webos/i.test(ua) && w > 0 && h > 0 && w < 1920 && h < 1080 && Math.abs(w / h - 16 / 9) < 0.05) return { w: 1920, h: 1080 };
   return { w, h };
 }
 
