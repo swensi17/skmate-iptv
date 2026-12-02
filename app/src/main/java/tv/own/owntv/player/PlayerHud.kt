@@ -546,7 +546,7 @@ fun PlayerHud(
     val hudSettings: tv.own.owntv.core.settings.SettingsRepository = org.koin.compose.koinInject()
     val infoHideSecs by remember(hudSettings) { hudSettings.infoHideSecs }
         .collectAsState(tv.own.owntv.core.settings.InfoHide.DEFAULT_SECS)
-    LaunchedEffect(controlsVisible, wakeTick, forceShow, inert, tvSeek, tvActions, infoHideSecs) {
+    LaunchedEffect(controlsVisible, wakeTick, forceShow, inert, tvSeek, tvActions, infoHideSecs, player) {
         // Don't auto-hide under an overlay — hiding is what triggers the catch-all focus grab below.
         if (controlsVisible && !forceShow && !inert) {
             // On the timeline or the tiles the viewer is in the middle of something: more time to look.
