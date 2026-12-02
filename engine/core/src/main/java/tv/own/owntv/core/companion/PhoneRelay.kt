@@ -14,14 +14,19 @@ import java.net.URL
  * six-digit code and shows a QR to [PAGE] with it, the phone sends the playlist with the code, and the TV, waiting
  * on a held request, takes it. A code lives ten minutes and is used once (skmate_pair.py on nutrok, as on LG and
  * Samsung). The TV's own Wi-Fi server stays as the way when the service cannot be reached.
+ *
+ * End to end: each code has its own 32-byte key, given to the phone after the `#` of the QR's address (no browser
+ * sends that part to a server). The phone seals the playlist with it (AES-256-GCM, the code as associated data), so
+ * the service carries only a sealed box it cannot open, and guessing six digits gives nothing.
  */
 object PhoneRelay {
     /** The page the phone opens. */
     const val PAGE = "https://skmate.uz/add/"
     private const val BASE = "https://nutrokstore.xyz/skmate/tv/pair"
 
-    class Code(val code: String, val secret: String, val untilMs: Long) {
-        val pageUrl: String get() = "$PAGE?c=$code"
+    /** [key] null: a code of an older engine, which takes the open way; with a key only a sealed playlist is taken. */
+    class Code(val code: String, val secret: String, val untilMs: Long, val key: ByteArray? = null) {
+        val pageUrl: String get() = "$PAGE?c=$code" + (key?.let { "#k=${b64(it)}" } ?: "")
     }
 
     sealed interface Wait {
@@ -40,7 +45,11 @@ object PhoneRelay {
             if (status != HttpURLConnection.HTTP_OK || json == null) return@runCatching null
             val code = json.optString("code")
             val secret = json.optString("secret")
-            if (code.isEmpty() || secret.isEmpty()) null else Code(code, secret, json.optLong("until") * MS_PER_SEC)
+            if (code.isEmpty() || secret.isEmpty()) {
+                null
+            } else {
+                Code(code, secret, json.optLong("until") * MS_PER_SEC, ByteArray(KEY_BYTES).also { java.security.SecureRandom().nextBytes(it) })
+            }
         }.getOrNull()
     }
 
@@ -59,7 +68,7 @@ object PhoneRelay {
                 when {
                     // Something came that is not a playlist this TV takes: the service would hand it out again at
                     // once, so the code is done with and a new one is taken, rather than asking again in a loop.
-                    sent != null -> toPayload(sent)?.let { Wait.Got(it) } ?: Wait.Gone
+                    sent != null -> received(c, sent)?.let { Wait.Got(it) } ?: Wait.Gone
                     System.currentTimeMillis() > c.untilMs -> Wait.Gone
                     else -> Wait.Nothing
                 }
@@ -67,10 +76,42 @@ object PhoneRelay {
         }
     }
 
+    /**
+     * What came to [c] as a playlist, or null. A code with a key takes only a box sealed with that key for that code: an
+     * open playlist, another key, another code, a changed byte or anything but a playlist inside is refused. A code
+     * without a key takes the open way only.
+     */
+    internal fun received(c: Code, sent: JSONObject): CompanionPayload? {
+        val key = c.key ?: return if (sent.optString("kind") == "enc") null else toPayload(sent)
+        if (sent.optString("kind") != "enc") return null
+        val open = runCatching { open(key, c.code, sent.optString("n"), sent.optString("b")) }.getOrNull() ?: return null
+        return runCatching { toPayload(JSONObject(open)) }.getOrNull()
+    }
+
+    /** The sealed box's JSON text: AES-256-GCM, 12-byte nonce, the 128-bit tag at the end, "skmate-pair-v1:" + code as AAD. */
+    internal fun open(key: ByteArray, code: String, nonce: String, box: String): String {
+        val cipher = javax.crypto.Cipher.getInstance("AES/GCM/NoPadding")
+        cipher.init(
+            javax.crypto.Cipher.DECRYPT_MODE, javax.crypto.spec.SecretKeySpec(key, "AES"),
+            javax.crypto.spec.GCMParameterSpec(GCM_TAG_BITS, unb64(nonce)),
+        )
+        cipher.updateAAD("$AAD_PREFIX$code".toByteArray(Charsets.UTF_8))
+        return String(cipher.doFinal(unb64(box)), Charsets.UTF_8)
+    }
+
+    internal fun b64(bytes: ByteArray): String = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
+
+    private fun unb64(text: String): ByteArray = java.util.Base64.getUrlDecoder().decode(text)
+
     /** A code kept between openings of the window (and app starts): the same QR while it still lives. */
     fun save(prefs: android.content.SharedPreferences, c: Code?) {
         prefs.edit().apply {
-            if (c == null) clear() else putString(KEY_CODE, c.code).putString(KEY_SECRET, c.secret).putLong(KEY_UNTIL, c.untilMs)
+            if (c == null) {
+                clear()
+            } else {
+                putString(KEY_CODE, c.code).putString(KEY_SECRET, c.secret).putLong(KEY_UNTIL, c.untilMs)
+                c.key?.let { putString(KEY_KEY, b64(it)) }
+            }
         }.apply()
     }
 
@@ -79,7 +120,9 @@ object PhoneRelay {
         val code = prefs.getString(KEY_CODE, null) ?: return null
         val secret = prefs.getString(KEY_SECRET, null) ?: return null
         val until = prefs.getLong(KEY_UNTIL, 0L)
-        return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until)
+        // A kept code without its key is not shown: its QR could not seal anything.
+        val key = prefs.getString(KEY_KEY, null)?.let { runCatching { unb64(it) }.getOrNull() } ?: return null
+        return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until, key)
     }
 
     /** The service's `{kind: m3u, url, name}` or `{kind: xtream, server, user, password, name}`; anything else is not a playlist. */
@@ -147,6 +190,10 @@ object PhoneRelay {
     private const val KEY_CODE = "code"
     private const val KEY_SECRET = "secret"
     private const val KEY_UNTIL = "until"
+    private const val KEY_KEY = "key"
+    private const val KEY_BYTES = 32
+    private const val GCM_TAG_BITS = 128
+    private const val AAD_PREFIX = "skmate-pair-v1:"
     private const val CONNECT_TIMEOUT_MS = 10_000
 
     /** Longer than the service holds a wait. */
