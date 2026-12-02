@@ -32,6 +32,7 @@ import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
 import { arrangeTiles } from "../state/playerTiles";
+import { isVolumeKey } from "../platform/volumeKeys";
 import "./player.css";
 
 export type { Go, PanelTab };
@@ -651,6 +652,8 @@ export function PlayerView(p: Props) {
     const swallow = (e: KeyboardEvent) => { e.stopPropagation(); e.preventDefault(); };
     const onKey = (e: KeyboardEvent) => {
       if (suspended || panel !== null || hud.current.panel !== null) return; // the panel's own handler runs after this one
+      // The volume and the mute keys are the TV's own: the first press changes the sound, the player shows nothing and takes nothing.
+      if (isVolumeKey(e)) return;
       const shown = hud.current.shown;
       const step = hud.current.step;
       const back = isBack(e);
