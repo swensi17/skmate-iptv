@@ -7,9 +7,14 @@ import qrcode from "qrcode-generator";
  * cut module shows at its edge); the space is well under a tenth of the code and every phone still reads it at once.
  */
 export function Qr({ text, size = 360, logo }: { text: string; size?: number; logo?: string }) {
-  const qr = qrcode(0, logo ? "H" : "M");
-  qr.addData(text);
-  qr.make();
+  let qr: ReturnType<typeof qrcode>;
+  try {
+    qr = qrcode(0, logo ? "H" : "M");
+    qr.addData(text);
+    qr.make();
+  } catch {
+    return null; // a code that cannot be drawn leaves its place empty; the window around it (and the digits) must still show
+  }
   const n = qr.getModuleCount();
   // The cleared middle: odd in modules so it is centred on one, its corners rounded by a third of its half.
   let side = logo ? Math.round(n * 0.26) : 0;

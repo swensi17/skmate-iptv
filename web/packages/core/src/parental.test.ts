@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, hashPin, isAdultCategory, isAdultChannel, sha256Hex, validPin, verifyPin, visibleTo } from "./parental";
+import { utf8, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, hashPin, isAdultCategory, isAdultChannel, sha256Hex, validPin, verifyPin, visibleTo } from "./parental";
 
 // The cases of the Android app's AdultCategoryClassifierTest, so both apps hide the same categories.
 describe("isAdultCategory", () => {
@@ -99,5 +99,20 @@ describe("18+ PIN reset", () => {
     let left = ADULT_RESET_MS, steps = 0;
     while (left > 0) { left = adultResetLeftAfter(left, ADULT_RESET_TICK_MS); steps++; }
     expect(steps).toBe(ADULT_RESET_MS / ADULT_RESET_TICK_MS);
+  });
+});
+
+describe("a TV without TextEncoder (Tizen 2.4)", () => {
+  it("writes UTF-8 as TextEncoder does", () => {
+    for (const x of ["1234", "", "é€", "я😀z"]) expect(Array.from(utf8(x))).toEqual(Array.from(new TextEncoder().encode(x)));
+  });
+  it("still hashes and checks a PIN", () => {
+    const saved = (globalThis as { TextEncoder?: unknown }).TextEncoder;
+    (globalThis as { TextEncoder?: unknown }).TextEncoder = undefined;
+    try {
+      const stored = hashPin("2468");
+      expect(verifyPin("2468", stored)).toBe(true);
+      expect(verifyPin("1111", stored)).toBe(false);
+    } finally { (globalThis as { TextEncoder?: unknown }).TextEncoder = saved; }
   });
 });

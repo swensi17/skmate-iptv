@@ -114,3 +114,18 @@ describe("edem / ilook playlists", () => {
     expect(ch.catchupType).toBe("shift");
   });
 });
+
+describe("playlists a file can hold in another shape", () => {
+  const body = '#EXTM3U\n#EXTINF:-1 group-title="A",One\nhttp://e.com/1.m3u8\n#EXTINF:-1,Two\nhttp://e.com/2.m3u8\n';
+  it("reads CR-only line ends (an old Mac file)", () => {
+    expect(parseM3U(body.replace(/\n/g, "\r")).length).toBe(2);
+  });
+  it("reads UTF-16 read as UTF-8 (Notepad's Unicode), with and without the mark", () => {
+    const le = (s: string) => Array.from(s).map((c) => c + "\u0000").join("");
+    expect(parseM3U("��" + le(body)).length).toBe(2);
+    expect(parseM3U(le(body)).length).toBe(2);
+  });
+  it("leaves a normal playlist alone", () => {
+    expect(parseM3U("﻿" + body.replace(/\n/g, "\r\n")).length).toBe(2);
+  });
+});

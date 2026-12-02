@@ -127,8 +127,22 @@ export interface M3UState {
 /** The attributes that describe a channel's archive. */
 const CATCHUP_KEYS = ["catchup", "catchup-type", "catchup-days", "catchup-source", "tvg-rec", "timeshift"] as const;
 
+/**
+ * What a file read as UTF-8 can still be: a playlist saved as "Unicode" by Windows Notepad is UTF-16 (every other byte a
+ * NUL, a mark of two replacement characters in front), and one from an old Mac ends its lines with CR alone. Both read as
+ * one unreadable line, so they are put right here.
+ */
+export function plainPlaylist(text: string): string {
+  let t = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  if (t.charCodeAt(0) === 0xfffd && t.charCodeAt(1) === 0xfffd) t = t.slice(2);
+  if (t.length > 2 && t.charCodeAt(1) === 0 && t.charCodeAt(0) !== 0) t = t.replace(/\u0000/g, "");
+  else if (t.length > 2 && t.charCodeAt(0) === 0 && t.charCodeAt(1) !== 0) t = t.replace(/\u0000/g, "");
+  if (t.indexOf("\n") < 0 && t.indexOf("\r") >= 0) t = t.replace(/\r/g, "\n");
+  return t;
+}
+
 export function m3uStart(text: string): M3UState {
-  const t = text.charCodeAt(0) === 0xfeff ? text.slice(1) : text;
+  const t = plainPlaylist(text);
   return { text: t, pos: 0, channels: [], info: null, group: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, headerCatchup: {}, seen: new Map() };
 }
 
@@ -227,7 +241,7 @@ export function groupsOf(channels: readonly Channel[]): Array<{ name: string; ch
 
 /** Guide addresses named in the playlist's first line: `#EXTM3U url-tvg="a,b" x-tvg-url="c"`. */
 export function guidesInHeader(text: string): string[] {
-  const first = text.replace(/^\uFEFF/, "").split(/\r?\n/, 1)[0] ?? "";
+  const first = plainPlaylist(text.slice(0, 4000)).split(/\r?\n/, 1)[0] ?? "";
   if (!first.startsWith("#EXTM3U")) return [];
   const a = attrs(first);
   return [a["url-tvg"], a["x-tvg-url"], a["tvg-url"]]
