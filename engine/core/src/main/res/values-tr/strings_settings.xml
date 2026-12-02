@@ -1558,7 +1558,7 @@
     <string name="settings_source_type">Tür</string>
     <string name="settings_line_source_type">Xtream, M3U veya Stalker portalı</string>
     <string name="settings_choose_local_file">Yerel dosya seç…</string>
-    <string name="settings_line_local_file">Bu TV’deki .m3u veya .m3u8</string>
+    <string name="settings_line_local_file">Bu TV’deki .m3u, .m3u8 veya .txt</string>
     <string name="settings_form_optional">İsteğe bağlı</string>
     <string name="settings_form_field_help">OK klavyeyi açar; ▼ sonraki alana geçer.</string>
     <string name="settings_help_playlist_url">.m3u veya .m3u8 listenizin adresi.</string>

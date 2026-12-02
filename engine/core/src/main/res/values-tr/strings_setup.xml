@@ -290,9 +290,20 @@
     <string name="setup_remote_wifi_named">Kendi Wi-Fi ağınıza bağlanın: <xliff:g id="ssid">%1$s</xliff:g>. Telefon TV ile aynı ağda olmalı</string>
     <string name="setup_remote_wifi_range">Kendi Wi-Fi ağınıza bağlanın: telefon da TV gibi <xliff:g id="range">%1$s</xliff:g> ağında olmalı</string>
     <string name="setup_files_hidden_grant_access">Bu TV\'de bir dosya açın</string>
-    <string name="setup_local_files_none">Bu TV\'de oynatma listesi dosyası yok</string>
-    <string name="setup_local_files_none_hint">İndirilenler klasörüne veya bir USB belleğe .m3u dosyası koyun</string>
     <string name="setup_author_playlist_line">Yazarın kanalları, kendiliğinden güncellenir</string>
     <string name="setup_guide_attached">Bir TV rehberi bağlı. Başka bir tane ekleyebilirsiniz</string>
     <string name="storage_allow_files">Dosyalara erişime izin ver</string>
+    <string name="files_places">Depolama</string>
+    <string name="files_memory">Dahili bellek</string>
+    <string name="files_downloads">İndirilenler</string>
+    <string name="files_documents">Belgeler</string>
+    <string name="files_usb">USB bellek</string>
+    <string name="files_folder">klasör</string>
+    <string name="files_free"><xliff:g id="size">%1$s</xliff:g> boş</string>
+    <string name="files_empty_playlists">Burada oynatma listesi yok</string>
+    <string name="files_empty">Burada uygun dosya yok</string>
+    <string name="files_no_access">Dosyalara erişim yok</string>
+    <string name="files_no_access_line">Dosyalara erişime izin verin, burada görünecekler</string>
+    <string name="files_grant">Erişim ver</string>
+    <string name="files_types">Dosyalar: <xliff:g id="types">%1$s</xliff:g></string>
 </resources>

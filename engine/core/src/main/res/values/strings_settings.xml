@@ -2941,7 +2941,7 @@
     <!-- Translators: Row on the M3U form: pick a playlist file stored on the TV. -->
     <string name="settings_choose_local_file">Choose a local file…</string>
     <!-- Translators: Line under Choose a local file. -->
-    <string name="settings_line_local_file">.m3u or .m3u8 on this TV</string>
+    <string name="settings_line_local_file">.m3u, .m3u8 or .txt on this TV</string>
     <!-- Translators: Heading above the optional fields of a form. -->
     <string name="settings_form_optional">Optional</string>
     <!-- Translators: Panel text for a text field. ▼ is the remote's down key. -->

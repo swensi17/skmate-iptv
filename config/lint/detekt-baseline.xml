@@ -81,6 +81,7 @@
     <ID>CyclomaticComplexMethod:EpgSyncPrompt.kt$@Composable fun EpgSyncDialog( state: EpgSyncUi, onSync: () -&gt; Unit, onDismiss: () -&gt; Unit, // When non-null, the "Syncing" step offers "Run in background": enter the app now while the guide // keeps downloading (the sync runs in the activity-scoped ViewModel, so it survives). Null hides it. onBackground: (() -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:EpgViewModel.kt$EpgViewModel$private suspend fun applyEpgMatches( auto: List&lt;ChannelEntity&gt;, cust: tv.own.owntv.core.customize.SectionCustomizations, playlistIds: List&lt;Long&gt;, query: String, ): List&lt;ChannelEntity&gt;</ID>
     <ID>CyclomaticComplexMethod:EpgViewModel.kt$EpgViewModel$private suspend fun runLoad()</ID>
+    <ID>CyclomaticComplexMethod:FileExplorer.kt$@Composable private fun FileExplorerPage( title: String, fileExtensions: Set&lt;String&gt;?, onPick: (File) -&gt; Unit, onDismiss: () -&gt; Unit, emptyText: String, )</ID>
     <ID>CyclomaticComplexMethod:FrameRateController.kt$@Composable fun AutoFrameRateEffect( fps: Float?, enabled: Boolean, film: PlaybackEngine? = null, videoSize: Pair&lt;Int, Int&gt;? = null, matchResolution: Boolean = false, holdSecs: Int = 0, )</ID>
     <ID>CyclomaticComplexMethod:FrameRateController.kt$FrameRateController$internal fun chooseMode( modes: List&lt;ModeSpec&gt;, current: ModeSpec, baseWidth: Int, baseHeight: Int, seamlessRates: List&lt;Float&gt;, seamlessOnly: Boolean, fps: Float, video: Pair&lt;Int, Int&gt;?, ): Chosen?</ID>
     <ID>CyclomaticComplexMethod:GenreColor.kt$ChannelGenre.Companion$private fun keywords(g: ChannelGenre): List&lt;String&gt;</ID>
@@ -328,6 +329,14 @@
     <ID>FunctionNaming:ErrorIllustration.kt$@Composable fun ErrorButton(text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:ErrorIllustration.kt$@Composable fun ErrorIllustration(kind: ErrorArt, modifier: Modifier = Modifier, size: Dp = 200.dp)</ID>
     <ID>FunctionNaming:ExitDialog.kt$@Composable fun ExitDialog( onConfirm: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
+    <ID>FunctionNaming:FileExplorer.kt$@Composable fun FileExplorer( title: String, fileExtensions: Set&lt;String&gt;?, onPick: (File) -&gt; Unit, onDismiss: () -&gt; Unit, emptyText: String = stringResource(R.string.files_empty), )</ID>
+    <ID>FunctionNaming:FileExplorer.kt$@Composable private fun Crumbs(crumbs: List&lt;Pair&lt;String, File?&gt;&gt;, onOpen: (File?) -&gt; Unit)</ID>
+    <ID>FunctionNaming:FileExplorer.kt$@Composable private fun Empty(text: String)</ID>
+    <ID>FunctionNaming:FileExplorer.kt$@Composable private fun ExplorerRow(icon: OwnTVIcon, name: String, trailing: String?, modifier: Modifier = Modifier, onClick: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:FileExplorer.kt$@Composable private fun FileExplorerPage( title: String, fileExtensions: Set&lt;String&gt;?, onPick: (File) -&gt; Unit, onDismiss: () -&gt; Unit, emptyText: String, )</ID>
+    <ID>FunctionNaming:FileExplorer.kt$@Composable private fun FolderList(folder: Folder, focusFirst: Boolean, cameFrom: File?, onOpen: (File?) -&gt; Unit, onPick: (File) -&gt; Unit)</ID>
+    <ID>FunctionNaming:FileExplorer.kt$@Composable private fun NoAccess(focusFirst: Boolean)</ID>
+    <ID>FunctionNaming:FileExplorer.kt$@Composable private fun PlaceList(places: List&lt;Place&gt;, focusFirst: Boolean, cameFrom: File?, onOpen: (File?) -&gt; Unit)</ID>
     <ID>FunctionNaming:FontSettingsScreen.kt$@Composable fun FontSettingsScreen( current: FontCustomization, onSet: (FontCustomization) -&gt; Unit, familyLabel: @Composable (AppFontFamily) -&gt; String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:FrameRateController.kt$@Composable fun AutoFrameRateEffect( fps: Float?, enabled: Boolean, film: PlaybackEngine? = null, videoSize: Pair&lt;Int, Int&gt;? = null, matchResolution: Boolean = false, holdSecs: Int = 0, )</ID>
     <ID>FunctionNaming:GlassEffectPage.kt$@Composable internal fun GlassBackgroundPage( background: BackgroundConfig, glassOn: Boolean, alphaPercent: Int, onSetStyle: (BackgroundStyle) -&gt; Unit, onOpenPicture: () -&gt; Unit, onSetLook: (PictureLook) -&gt; Unit, onSetDim: (Int) -&gt; Unit, onSetBlur: (Int) -&gt; Unit, onSetAccentLight: (Boolean) -&gt; Unit, onToggleGlass: () -&gt; Unit, onSetAlpha: (Int) -&gt; Unit, onReset: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -633,6 +642,7 @@
     <ID>FunctionNaming:SettingsStage.kt$@Composable fun StageSettingRow( icon: OwnTVIcon, title: String, desc: String?, value: SettingValue?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, help: SettingHelp? = null, onLongClick: (() -&gt; Unit)? = null, onStep: ((Int) -&gt; Unit)? = null, /** The small accent dot after the title: this row is also pinned to Quick. */ pinned: Boolean = false, enabled: Boolean = true, /** Part of a span being picked: a faint accent wash. */ marked: Boolean = false, /** Keep the panel on this row while focus is in its actions (list pages). */ keepPanel: Boolean = false, )</ID>
     <ID>FunctionNaming:SettingsStage.kt$@Composable fun StageSettingsNote(title: String, body: String?)</ID>
     <ID>FunctionNaming:SettingsStage.kt$@Composable fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPicker, help: SettingHelp?, onDismiss: () -&gt; Unit)</ID>
+    <ID>FunctionNaming:SettingsStage.kt$@Composable internal fun StageFormSide( icon: OwnTVIcon, parents: List&lt;String&gt;, title: String, description: String?, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SettingsStage.kt$@Composable private fun SegmentedDisplay(options: List&lt;String&gt;, selected: Int, onPick: ((Int) -&gt; Unit)? = null)</ID>
     <ID>FunctionNaming:SettingsStage.kt$@Composable private fun SettingPanelBody(help: SettingHelp)</ID>
     <ID>FunctionNaming:SettingsStage.kt$@Composable private fun SettingValueView(value: SettingValue, onStep: ((Int) -&gt; Unit)? = null)</ID>
@@ -870,6 +880,7 @@
     <ID>LongMethod:EpgSourceRow.kt$@Composable internal fun EpgRow( source: EpgSource, autoRefresh: EpgRefresh, counts: suspend () -&gt; Triple&lt;Int, Int, Int&gt;, syncState: EpgSyncState, deleting: Boolean, rowFocus: FocusRequester?, actionsFocus: FocusRequester, keepPanel: Boolean, priority: String?, orderActions: List&lt;StageAction&gt;, onFocused: () -&gt; Unit, onResync: () -&gt; Unit, onCancelSync: () -&gt; Unit, onEdit: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
     <ID>LongMethod:EpgSourcesScreen.kt$@Composable fun EpgSourcesScreen(onBack: () -&gt; Unit, modifier: Modifier = Modifier, startOnAdd: Boolean = false)</ID>
     <ID>LongMethod:EpgViewModel.kt$EpgViewModel$private suspend fun runLoad()</ID>
+    <ID>LongMethod:FileExplorer.kt$@Composable private fun FileExplorerPage( title: String, fileExtensions: Set&lt;String&gt;?, onPick: (File) -&gt; Unit, onDismiss: () -&gt; Unit, emptyText: String, )</ID>
     <ID>LongMethod:FontSettingsScreen.kt$@Composable fun FontSettingsScreen( current: FontCustomization, onSet: (FontCustomization) -&gt; Unit, familyLabel: @Composable (AppFontFamily) -&gt; String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:GenreColor.kt$ChannelGenre.Companion$private fun keywords(g: ChannelGenre): List&lt;String&gt;</ID>
     <ID>LongMethod:GlassEffectPage.kt$@Composable internal fun GlassBackgroundPage( background: BackgroundConfig, glassOn: Boolean, alphaPercent: Int, onSetStyle: (BackgroundStyle) -&gt; Unit, onOpenPicture: () -&gt; Unit, onSetLook: (PictureLook) -&gt; Unit, onSetDim: (Int) -&gt; Unit, onSetBlur: (Int) -&gt; Unit, onSetAccentLight: (Boolean) -&gt; Unit, onToggleGlass: () -&gt; Unit, onSetAlpha: (Int) -&gt; Unit, onReset: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -1565,6 +1576,14 @@
     <ID>MagicNumber:ErrorIllustration.kt$86</ID>
     <ID>MagicNumber:ErrorIllustration.kt$88</ID>
     <ID>MagicNumber:ErrorIllustration.kt$92</ID>
+    <ID>MagicNumber:FileExplorer.kt$16</ID>
+    <ID>MagicNumber:FileExplorer.kt$17</ID>
+    <ID>MagicNumber:FileExplorer.kt$21</ID>
+    <ID>MagicNumber:FileExplorer.kt$22</ID>
+    <ID>MagicNumber:FileExplorer.kt$24</ID>
+    <ID>MagicNumber:FileExplorer.kt$500</ID>
+    <ID>MagicNumber:FileExplorer.kt$600</ID>
+    <ID>MagicNumber:FileExplorer.kt$700</ID>
     <ID>MagicNumber:FontSettingsScreen.kt$4</ID>
     <ID>MagicNumber:FrameRateController.kt$1_000L</ID>
     <ID>MagicNumber:FrameRateController.kt$FrameRateController$1000f</ID>
@@ -3545,6 +3564,23 @@
     <ID>MaxLineLength:EpgViewModel.kt$EpgViewModel$val playlistIds = if (pid &lt; 0) emptyList() else activeSourceIds(settings, sourceDao, pid, MediaType.LIVE)</ID>
     <ID>MaxLineLength:EpgViewModel.kt$EpgViewModel$val remoteIds = missingKeys.mapNotNull { CustomizeKeys.tailOf(it).takeIf { r -&gt; r.isNotEmpty() } }.distinct()</ID>
     <ID>MaxLineLength:EpgViewModel.kt$EpgViewModel$val upcoming = runCatching { epgDao.countUpcomingForChannel(ids.first(), System.currentTimeMillis()) }.getOrDefault(1)</ID>
+    <ID>MaxLineLength:FileExplorer.kt$.</ID>
+    <ID>MaxLineLength:FileExplorer.kt$ExplorerRow(OwnTVIcon.FOLDER, f.name, folderWord, if (i == target) Modifier.focusRequester(focus) else Modifier) { onOpen(f) }</ID>
+    <ID>MaxLineLength:FileExplorer.kt$ExplorerRow(OwnTVIcon.PLAYLIST, f.name, size, if (first) Modifier.focusRequester(focus) else Modifier) { onPick(f) }</ID>
+    <ID>MaxLineLength:FileExplorer.kt$ExplorerRow(place.icon, place.label, free, if (i == target) Modifier.focusRequester(focus) else Modifier) { onOpen(place.dir) }</ID>
+    <ID>MaxLineLength:FileExplorer.kt$LaunchedEffect(places, focusFirst) { if (focusFirst) { delay(FOCUS_DELAY_MS); runCatching { focus.requestFocus() } } }</ID>
+    <ID>MaxLineLength:FileExplorer.kt$StageSurface</ID>
+    <ID>MaxLineLength:FileExplorer.kt$Text(stringResource(R.string.files_no_access), style = stageText(21, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:FileExplorer.kt$Text(stringResource(R.string.files_no_access_line), style = stageText(16, 500), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:FileExplorer.kt$dir.absolutePath.removePrefix(volume.dir.absolutePath).split('/').filter { it.isNotEmpty() }</ID>
+    <ID>MaxLineLength:FileExplorer.kt$else -&gt; FolderList(folder, focusFirst = true, cameFrom = cameFrom, onOpen = open, onPick = onPick)</ID>
+    <ID>MaxLineLength:FileExplorer.kt$if (!last) Text("›", style = stageText(22, 500), color = StageColors.Dim, modifier = Modifier.padding(horizontal = 4.mpx))</ID>
+    <ID>MaxLineLength:FileExplorer.kt$if (trailing != null) Text(trailing, style = stageText(17, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
+    <ID>MaxLineLength:FileExplorer.kt$private</ID>
+    <ID>MaxLineLength:FileExplorer.kt$runCatching { android.text.format.Formatter.formatShortFileSize(context, place.dir.usableSpace) }.getOrNull()</ID>
+    <ID>MaxLineLength:FileExplorer.kt$tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, androidx.compose.ui.graphics.Color.White, androidx.compose.ui.graphics.Color.White)</ID>
+    <ID>MaxLineLength:FileExplorer.kt$val</ID>
+    <ID>MaxLineLength:FileExplorer.kt$val children = runCatching { dir.listFiles() }.getOrNull() ?: return Folder(emptyList(), emptyList(), readable = false)</ID>
     <ID>MaxLineLength:FontSettingsScreen.kt$PanelStepper(percent(current.sizePercent), onStep = stepSize, onReset = { onSet(current.copy(sizePercent = UiFontScale.DEFAULT)) }, onDone = { editing = null })</ID>
     <ID>MaxLineLength:FontSettingsScreen.kt$help = SettingHelp(reset, stringResource(R.string.settings_font_customization_description), hints = settingHints(null, pinnable = false))</ID>
     <ID>MaxLineLength:FontSettingsScreen.kt$help = settingHelp(null, fontTitle, stringResource(R.string.settings_choose_font), fontValue, families.map { it.second }, pinnable = false)</ID>
@@ -6079,6 +6115,7 @@
     <ID>ReturnCount:DirectTune.kt$internal fun wrappedZapIndex(currentIndex: Int, delta: Int, listSize: Int): Int?</ID>
     <ID>ReturnCount:DnsSettingsScreen.kt$fun dnsToServerText(cfg: tv.own.owntv.core.network.DnsConfig): String</ID>
     <ID>ReturnCount:EpgViewModel.kt$EpgViewModel$private suspend fun catchupUrlFor(channel: ChannelEntity, programme: EpgProgrammeEntity): String?</ID>
+    <ID>ReturnCount:FileExplorer.kt$@Composable private fun crumbsOf(dir: File?, volumes: List&lt;Place&gt;): List&lt;Pair&lt;String, File?&gt;&gt;</ID>
     <ID>ReturnCount:FrameRateController.kt$FrameRateController$fun apply(activity: Activity, fps: Float, videoSize: Pair&lt;Int, Int&gt;? = null, matchResolution: Boolean = false)</ID>
     <ID>ReturnCount:FrameRateController.kt$FrameRateController$fun betterRefreshRateFor(activity: Activity, fps: Float): Float?</ID>
     <ID>ReturnCount:FrameRateController.kt$FrameRateController$private fun pickMode(activity: Activity, fps: Float, videoSize: Pair&lt;Int, Int&gt;? = null): Choice?</ID>
@@ -6145,6 +6182,7 @@
     <ID>TooManyFunctions:DownloadsViewModel.kt$DownloadsViewModel : ViewModel</ID>
     <ID>TooManyFunctions:EpgSourcesViewModel.kt$EpgSourcesViewModel : ViewModel</ID>
     <ID>TooManyFunctions:EpgViewModel.kt$EpgViewModel : ViewModel</ID>
+    <ID>TooManyFunctions:FileExplorer.kt$tv.own.owntv.ui.components.FileExplorer.kt</ID>
     <ID>TooManyFunctions:FrameRateController.kt$FrameRateController</ID>
     <ID>TooManyFunctions:GuideStage.kt$tv.own.owntv.features.epg.GuideStage.kt</ID>
     <ID>TooManyFunctions:HomeScreen.kt$tv.own.owntv.features.home.HomeScreen.kt</ID>

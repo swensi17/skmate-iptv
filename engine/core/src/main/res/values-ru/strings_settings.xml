@@ -1628,7 +1628,7 @@
     <string name="settings_source_type">Тип</string>
     <string name="settings_line_source_type">Xtream, M3U или портал Stalker</string>
     <string name="settings_choose_local_file">Выбрать локальный файл…</string>
-    <string name="settings_line_local_file">.m3u или .m3u8 на этом телевизоре</string>
+    <string name="settings_line_local_file">.m3u, .m3u8 или .txt на этом телевизоре</string>
     <string name="settings_form_optional">Необязательно</string>
     <string name="settings_form_field_help">OK открывает клавиатуру; ▼ переходит к следующему полю.</string>
     <string name="settings_help_playlist_url">Адрес вашего списка .m3u или .m3u8.</string>

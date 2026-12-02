@@ -811,8 +811,9 @@
 2	regex	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	://
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	Android
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	FunctionNaming
-1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	m3u
-1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	m3u8
+2	regex	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	m3u
+2	regex	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	m3u8
+1	regex	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	txt
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	▶
 1	technical	app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt	◀ ▶
 1	regex	app/src/main/java/tv/own/owntv/features/setup/PhoneWelcomeScreen.kt	FunctionNaming
@@ -1221,6 +1222,13 @@
 1	log	app/src/main/java/tv/own/owntv/ui/components/BackgroundPicture.kt	BgImage
 1	log	app/src/main/java/tv/own/owntv/ui/components/BackgroundPicture.kt	background image load failed: ${it.result.throwable.message}
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FestiveSnow.kt	FunctionNaming
+1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	,
+1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	.
+1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	.$it
+1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	/
+1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	m3u
+1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	·
+1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	›
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/GenreColor.kt	+18
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/GenreColor.kt	18+
 1	protocol	app/src/main/java/tv/own/owntv/ui/components/GenreColor.kt	Action

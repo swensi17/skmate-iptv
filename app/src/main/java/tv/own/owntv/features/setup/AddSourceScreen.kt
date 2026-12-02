@@ -1007,34 +1007,34 @@ private fun LocalPlaylistRows(selected: String, onPick: (java.io.File) -> Unit, 
         }
     }
     val found = files
-    when {
-        !hasAccess -> StageSettingRow(
-            icon = OwnTVIcon.FOLDER,
+    // The explorer page, not the system settings: the files are browsed here, and access is asked for there.
+    var exploring by remember { mutableStateOf(false) }
+    StageSettingRow(
+        icon = OwnTVIcon.FOLDER,
+        title = stringResource(R.string.setup_files_hidden_grant_access),
+        desc = stringResource(R.string.settings_line_local_file),
+        value = SettingValue.Opens(null),
+        onClick = { exploring = true },
+        modifier = modifier,
+    )
+    if (exploring) {
+        tv.own.owntv.ui.components.FileExplorer(
             title = stringResource(R.string.setup_files_hidden_grant_access),
-            desc = stringResource(R.string.settings_line_local_file),
-            value = SettingValue.Opens(null),
-            onClick = { access.openStoragePermissionSettings(context) },
+            fileExtensions = EXPLORER_EXTENSIONS,
+            onPick = { file -> exploring = false; onPick(file) },
+            onDismiss = { exploring = false },
+            emptyText = stringResource(R.string.files_empty_playlists),
+        )
+    }
+    found?.forEach { file ->
+        StageSettingRow(
+            icon = OwnTVIcon.PLAYLIST,
+            title = file.name,
+            desc = file.parentFile?.name.orEmpty(),
+            value = SettingValue.Switch(file.absolutePath == selected),
+            onClick = { onPick(file) },
             modifier = modifier,
         )
-        found == null -> Unit
-        found.isEmpty() -> StageSettingRow(
-            icon = OwnTVIcon.FOLDER,
-            title = stringResource(R.string.setup_local_files_none),
-            desc = stringResource(R.string.setup_local_files_none_hint),
-            value = SettingValue.Opens(null),
-            onClick = {},
-            modifier = modifier,
-        )
-        else -> found.forEach { file ->
-            StageSettingRow(
-                icon = OwnTVIcon.PLAYLIST,
-                title = file.name,
-                desc = file.parentFile?.name.orEmpty(),
-                value = SettingValue.Switch(file.absolutePath == selected),
-                onClick = { onPick(file) },
-                modifier = modifier,
-            )
-        }
     }
 }
 
@@ -1064,6 +1064,9 @@ private fun findPlaylistFiles(context: android.content.Context): List<java.io.Fi
 private const val MAX_LOCAL_PLAYLISTS = 8
 private const val LOCAL_SCAN_DEPTH = 3
 private val PLAYLIST_EXTENSIONS = setOf("m3u", "m3u8")
+
+/** What the explorer offers: a playlist saved as text counts too. */
+private val EXPLORER_EXTENSIONS = setOf("m3u", "m3u8", "txt")
 
 /**
  * What was typed into the add-a-source form last, kept for this run of the app until an import succeeds

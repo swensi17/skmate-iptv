@@ -620,7 +620,7 @@ private var lastSheetGoneAt = 0L
 val LocalSettingsSide = androidx.compose.runtime.staticCompositionLocalOf { false }
 
 @Composable
-private fun sheetFill(): Color = if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) Color.White else SideFill
+internal fun sheetFill(): Color = if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) Color.White else SideFill
 
 @Composable
 private fun sheetHeaderFill(): Color = if (tv.own.owntv.ui.theme.LocalStagePalette.current.isLight) Color(0xFFF2F3F5) else SideHeaderFill
@@ -1333,32 +1333,7 @@ fun StageFormPage(
                 // Taps on the page never reach the screen behind it.
                 .pointerInput(Unit) { detectTapGestures { } },
         ) {
-            Column(
-                Modifier.weight(FORM_SIDE_SHARE).fillMaxHeight().background(sheetFill())
-                    .padding(start = 96.mpx, end = 56.mpx),
-                verticalArrangement = Arrangement.Center,
-            ) {
-                OwnTVIcon(icon, StageColors.Text, Modifier.size(FORM_MARK.mpx))
-                if (parents.isNotEmpty()) {
-                    Text(
-                        parents.joinToString(" › "), style = stageText(20, 600), color = StageColors.Dim,
-                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 36.mpx),
-                    )
-                }
-                Text(
-                    title, style = stageText(44, 700, (-0.02f).em), color = StageColors.Text,
-                    maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(top = if (parents.isEmpty()) 36.mpx else 6.mpx),
-                )
-                description?.let {
-                    Text(
-                        it, style = stageText(20, 500), color = StageColors.Muted,
-                        maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 14.mpx),
-                    )
-                }
-            }
+            StageFormSide(icon, parents, title, description, Modifier.weight(FORM_SIDE_SHARE))
             Column(
                 Modifier.weight(1f - FORM_SIDE_SHARE).fillMaxHeight().padding(horizontal = 72.mpx, vertical = 60.mpx),
                 // A short form sits in the middle of its side; a long one fills it and scrolls.
@@ -1383,8 +1358,48 @@ fun StageFormPage(
 }
 
 /** The left side's share of a [StageFormPage], and the size of its mark. */
-private const val FORM_SIDE_SHARE = 0.4f
+internal const val FORM_SIDE_SHARE = 0.4f
 private const val FORM_MARK = 120
+
+/**
+ * The left side of a page laid out as a setup step ([StageFormPage], the file explorer): a large mark, the
+ * path to it, the step's title and a line saying what it is for.
+ */
+@Composable
+internal fun StageFormSide(
+    icon: OwnTVIcon,
+    parents: List<String>,
+    title: String,
+    description: String?,
+    modifier: Modifier = Modifier,
+) {
+    Column(
+        modifier.fillMaxHeight().background(sheetFill())
+            .padding(start = 96.mpx, end = 56.mpx),
+        verticalArrangement = Arrangement.Center,
+    ) {
+        OwnTVIcon(icon, StageColors.Text, Modifier.size(FORM_MARK.mpx))
+        if (parents.isNotEmpty()) {
+            Text(
+                parents.joinToString(" › "), style = stageText(20, 600), color = StageColors.Dim,
+                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 36.mpx),
+            )
+        }
+        Text(
+            title, style = stageText(44, 700, (-0.02f).em), color = StageColors.Text,
+            maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = if (parents.isEmpty()) 36.mpx else 6.mpx),
+        )
+        description?.let {
+            Text(
+                it, style = stageText(20, 500), color = StageColors.Muted,
+                maxLines = 4, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 14.mpx),
+            )
+        }
+    }
+}
 
 /** On while a form is drawn as a centred window with a scrim (the playlists and guides add / edit forms). */
 val LocalFormWindow = androidx.compose.runtime.staticCompositionLocalOf { false }

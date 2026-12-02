@@ -58,6 +58,11 @@ fun StorageBrowser(
     onDismiss: () -> Unit,
     fileExtensions: Set<String>? = null,
 ) {
+    // Picking a file is the explorer page, the same everywhere a file is chosen; this window is for folders.
+    if (mode == BrowseMode.FILE) {
+        FileExplorer(title = title, fileExtensions = fileExtensions, onPick = onPick, onDismiss = onDismiss)
+        return
+    }
     // Hosted in a real window: D-pad focus physically cannot escape to the screen behind. An
     // inline overlay loses focus containment when rows are added/removed (the grant-access row
     // after returning from system settings) and Compose reassigns focus outside the trap.
@@ -124,7 +129,6 @@ private fun StorageBrowserContent(
         kotlinx.coroutines.delay(120)
         runCatching { firstFocus.requestFocus() }
     }
-
 
         // scroll = false: the listing below is a height-capped LazyColumn, which cannot nest inside
         // the popup's own vertical scroll.

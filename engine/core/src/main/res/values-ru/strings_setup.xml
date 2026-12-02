@@ -298,8 +298,6 @@
     <string name="setup_remote_wifi_named">Подключайтесь к своему Wi-Fi: <xliff:g id="ssid">%1$s</xliff:g>. Телефон должен быть в той же сети, что и телевизор</string>
     <string name="setup_remote_wifi_range">Подключайтесь к своему Wi-Fi: телефон должен быть в сети <xliff:g id="range">%1$s</xliff:g>, как и телевизор</string>
     <string name="setup_files_hidden_grant_access">Открыть файл на телевизоре</string>
-    <string name="setup_local_files_none">На телевизоре нет файлов плейлистов</string>
-    <string name="setup_local_files_none_hint">Положите файл .m3u в Загрузки или на флешку</string>
     <string name="setup_author_playlist_line">Каналы от автора, обновляются сами</string>
     <string name="setup_guide_attached">Телегид подключён. Можно добавить ещё один</string>
     <string name="terms_title">Условия использования</string>
@@ -326,4 +324,17 @@
     <string name="storage_allow_files">Разрешить доступ к файлам</string>
     <string name="storage_allow_files_line">Без него Android прячет файлы, сохранённые до очистки данных или переустановки, и резервную копию тоже</string>
     <string name="setup_phone_intro">SkMate IPTV — только видеоплеер. Он не предоставляет контент: чтобы смотреть, добавьте свой плейлист.</string>
+    <string name="files_places">Хранилище</string>
+    <string name="files_memory">Память</string>
+    <string name="files_downloads">Загрузки</string>
+    <string name="files_documents">Документы</string>
+    <string name="files_usb">Флешка</string>
+    <string name="files_folder">папка</string>
+    <string name="files_free">свободно <xliff:g id="size">%1$s</xliff:g></string>
+    <string name="files_empty_playlists">Здесь нет плейлистов</string>
+    <string name="files_empty">Здесь нет подходящих файлов</string>
+    <string name="files_no_access">Нет доступа к файлам</string>
+    <string name="files_no_access_line">Разрешите доступ к файлам, и они появятся здесь</string>
+    <string name="files_grant">Выдать доступ</string>
+    <string name="files_types">Файлы: <xliff:g id="types">%1$s</xliff:g></string>
 </resources>

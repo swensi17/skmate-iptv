@@ -549,10 +549,6 @@
     <string name="setup_remote_wifi_named">Connect to your own Wi-Fi: <xliff:g id="ssid">%1$s</xliff:g>. The phone must be on the same network as the TV</string>
     <string name="setup_remote_wifi_range">Connect to your own Wi-Fi: the phone must be on the <xliff:g id="range">%1$s</xliff:g> network, like the TV</string>
     <string name="setup_files_hidden_grant_access">Open a file on this TV</string>
-    <!-- Translators: A row in the add-playlist form when no playlist files were found on the device. -->
-    <string name="setup_local_files_none">No playlist files on this TV</string>
-    <!-- Translators: Hint under the row above. -->
-    <string name="setup_local_files_none_hint">Put an .m3u file in Downloads or on a USB drive</string>
     <!-- Translators: First-run card for the author's playlist. -->
     <string name="setup_author_playlist_line">Channels from the author, updated by themselves</string>
     <string name="setup_guide_attached">A TV guide is connected. You can add another one</string>
@@ -580,4 +576,17 @@
     <string name="storage_allow_files">Allow access to files</string>
     <string name="storage_allow_files_line">Without it Android hides files saved before clearing data or reinstalling, a backup too</string>
     <string name="setup_phone_intro">SkMate IPTV is a video player only. It provides no content: add your own playlist to watch.</string>
+    <string name="files_places">Storage</string>
+    <string name="files_memory">Internal memory</string>
+    <string name="files_downloads">Downloads</string>
+    <string name="files_documents">Documents</string>
+    <string name="files_usb">USB drive</string>
+    <string name="files_folder">folder</string>
+    <string name="files_free"><xliff:g id="size">%1$s</xliff:g> free</string>
+    <string name="files_empty_playlists">No playlists here</string>
+    <string name="files_empty">No matching files here</string>
+    <string name="files_no_access">No access to files</string>
+    <string name="files_no_access_line">Allow access to files and they will show up here</string>
+    <string name="files_grant">Grant access</string>
+    <string name="files_types">Files: <xliff:g id="types">%1$s</xliff:g></string>
 </resources>
