@@ -912,7 +912,7 @@ fun PlayerHud(
         if (!controlsVisible && !showNextCard) {
             Box(
                 Modifier.fillMaxSize().focusRequester(catchFocus).focusable()
-                    .onKeyEvent { e -> if (e.type == KeyEventType.KeyDown && e.key != Key.Back && !inert) { controlsVisible = true; true } else false },
+                    .onKeyEvent { e -> if (e.type == KeyEventType.KeyDown && !inert && wakesPanel(e.key)) { controlsVisible = true; true } else false },
             )
         }
 
@@ -1557,3 +1557,6 @@ private val LIVE_KEY_REPEATS = setOf(
     LiveKeyAction.REWIND,
     LiveKeyAction.FORWARD,
 )
+
+/** Any key but Back wakes the panel; volume and mute belong to the system and are left alone. */
+private fun wakesPanel(key: Key) = key !in setOf(Key.Back, Key.VolumeUp, Key.VolumeDown, Key.VolumeMute)
