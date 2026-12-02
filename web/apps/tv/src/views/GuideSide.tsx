@@ -86,7 +86,8 @@ export function GuideSide(p: {
   const today = dayOf(now);
   const items = data.of(ch.id);
   // The days: back as far as the archive reaches, on to the last day the guide has.
-  const lastDay = Math.max(today, items.length > 0 ? dayOf((items[items.length - 1] as Programme).start) : today);
+  // Not only what is in memory (a day or so round the one shown): the whole stored guide, up to the days kept (Settings).
+  const lastDay = Math.max(today, items.length > 0 ? dayOf((items[items.length - 1] as Programme).start) : today, data.horizon > 0 ? dayOf(data.horizon - 1) : today);
   const firstDay = today - depth * DAY;
   const [day, setDay] = useState(today);
   const lines = useMemo<Line[]>(() => items
