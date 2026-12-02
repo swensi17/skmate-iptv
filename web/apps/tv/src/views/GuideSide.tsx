@@ -90,12 +90,16 @@ export function GuideSide(p: {
   const lastDay = Math.max(today, items.length > 0 ? dayOf((items[items.length - 1] as Programme).start) : today, data.horizon > 0 ? dayOf(data.horizon - 1) : today);
   const firstDay = today - depth * DAY;
   const [day, setDay] = useState(today);
+  // One list across the days: the day before, the day and the one after. Scrolling over a day's edge moves `day` on
+  // (the date column follows) and the window with it, so the list never ends at midnight.
+  const winFrom = Math.max(firstDay, day - DAY);
+  const winTo = Math.min(lastDay + DAY, day + 2 * DAY);
   const lines = useMemo<Line[]>(() => items
-    .filter((x) => x.stop > day && x.start < day + DAY)
+    .filter((x) => x.stop > winFrom && x.start < winTo)
     .map((x) => ({ p: x, archive: x.stop <= Date.now() && archiveUrl(ch, x.start, x.stop) !== null })),
-  [ch.id, items, day, Math.floor(now / 60_000)]);
-  // A day not in memory yet is read in from the stored guide.
-  useEffect(() => { data.need(day - 3_600_000, day + DAY + 3_600_000); }, [day, ch.id]);
+  [ch.id, items, winFrom, winTo, Math.floor(now / 60_000)]);
+  // Days not in memory yet are read in from the stored guide.
+  useEffect(() => { data.need(winFrom - 3_600_000, winTo + 3_600_000); }, [winFrom, winTo, ch.id]);
 
   // Where focus starts: what is on today; a channel with only its archive, the last aired programme (2.6.1).
   const startAt = (ls: Line[]) => {
@@ -112,11 +116,31 @@ export function GuideSide(p: {
   // Until the viewer moves, the focus keeps to what is on today (or a day's start), also while the day's programmes
   // are still being read in from the stored guide.
   const moved = useRef(false);
-  useEffect(() => { moved.current = false; }, [ch.id, day]);
+  /** The programme (its start) the focus keeps to while the window moves to the next day under it. */
+  const keep = useRef<number | null>(null);
+  useEffect(() => { keep.current = null; }, [ch.id]);
+  useEffect(() => { if (keep.current === null) moved.current = false; }, [ch.id, day]);
   useEffect(() => {
+    if (keep.current !== null) {
+      const i = lines.findIndex((l) => l.p.start === keep.current);
+      if (i >= 0) { keep.current = null; setAt(i); }
+      return;
+    }
     if (moved.current) return;
-    setAt(day === today ? startAt(lines) : 0);
+    if (day === today) { setAt(startAt(lines)); return; }
+    const first = lines.findIndex((l) => l.p.start >= day);
+    setAt(first >= 0 ? first : 0);
   }, [ch.id, day, lines]);
+  /** Focus to line [i]; over a day's edge the date column goes with it. */
+  const moveTo = (i: number) => {
+    moved.current = true;
+    const l = lines[i];
+    if (l) {
+      const d = Math.max(firstDay, Math.min(lastDay, dayOf(l.p.start)));
+      if (d !== day) { keep.current = l.p.start; setDay(d); }
+    }
+    setAt(i);
+  };
   const line = lines[Math.min(at, Math.max(0, lines.length - 1))];
   const art = useProgrammeArt(line?.p.title ?? null, p.art);
   const box = useRef<HTMLDivElement>(null);
@@ -163,8 +187,8 @@ export function GuideSide(p: {
       if (k === "ArrowRight") { stop(); p.onRight?.(); }
       return;
     }
-    if (k === "ArrowUp") { stop(); moved.current = true; if (at > 0) setAt(at - 1); return; } // the ends are walls
-    if (k === "ArrowDown") { stop(); moved.current = true; if (at < lines.length - 1) setAt(at + 1); return; }
+    if (k === "ArrowUp") { stop(); if (at > 0) moveTo(at - 1); return; } // the ends are walls
+    if (k === "ArrowDown") { stop(); if (at < lines.length - 1) moveTo(at + 1); return; }
     if (k === "ArrowLeft") { stop(); p.onLeave(); return; }
     if (k === "ArrowRight") { stop(); setOnHead(true); return; } // ▶ the days beside
     if (k === "PageUp" || k === "PageDown") { stop(); go(k === "PageUp" ? -1 : 1); return; }
@@ -213,8 +237,8 @@ export function GuideSide(p: {
             return (
               <>
                 <button key={l.p.start} tabIndex={-1} data-focus={`gs-${i}`}
-                  class={`st-row gs-line${live ? " gs-onair" : ""}${gone ? " gs-gone" : ""}${i === 0 ? " st-row-first" : ""}`}
-                  onFocus={() => { if (at !== i) { setAt(i); setOnHead(false); } }} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) play(l); }}>
+                  class={`st-row gs-line${i > 0 && dayOf(l.p.start) !== dayOf((lines[i - 1] as Line).p.start) ? " gs-newday" : ""}${live ? " gs-onair" : ""}${gone ? " gs-gone" : ""}${i === 0 ? " st-row-first" : ""}`}
+                  onFocus={() => { if (at !== i) { moveTo(i); setOnHead(false); } }} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) play(l); }}>
                   <span class="gs-at">{clock(l.p.start)}</span>
                   <span class="gs-main">
                     <Marquee class="gs-t" text={l.p.title} on={p.active && !onHead && i === at} />
