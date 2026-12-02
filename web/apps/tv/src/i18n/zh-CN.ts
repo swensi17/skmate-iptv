@@ -1372,6 +1372,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   colorHint: "Press OK on the colour field or the hue bar and change the colour with the arrows. To finish, press OK or Back again.",
   setChannelTiles: "Channels as tiles",
   setChannelTilesHint: "Channels screen: channel tiles, four in a row, instead of the list",
+  listWrapTitle: "Looping channel list",
+  listWrapDesc: "Past the last channel on to the first, and back",
   sa_settings_player_panel_columns: "在频道列表旁显示节目单",
   sa_settings_player_panel_columns_description: "播放器中以三列显示频道、所选频道的节目单和画面",
   sa_settings_player_recents: "播放器中的最近观看",

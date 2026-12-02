@@ -1104,7 +1104,7 @@ export function PlayerView(p: Props) {
       <Presence show={panel !== null}>
         {(out) => (
           <PlayerPanel
-            kind={panel ?? "channels"} archive={panelArchive} closing={out} columns={settings.threeColumns}
+            kind={panel ?? "channels"} archive={panelArchive} closing={out} columns={settings.threeColumns} wrap={settings.listWrap}
             channels={channels} catalog={catalog} playing={channel} recents={p.recents} favorites={p.favorites} onFav={p.onFav}
             preview={settings.preview} dwell={settings.panelDwell} loading={state === "loading"}
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}

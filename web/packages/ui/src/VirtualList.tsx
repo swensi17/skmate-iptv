@@ -25,6 +25,8 @@ export interface VirtualListProps<T> {
   paging?: boolean;
   /** false: a held paging key pages like a short press instead of jumping to the first / last row (the "All" list). */
   endJump?: boolean;
+  /** ▼ on the last row lands on the first, ▲ on the first on the last (a single press; a held key stops at the end). */
+  wrap?: boolean;
   /** Rows of room kept ahead of the focused row while scrolling (Android's edgeScrollSpec keeps 1). Default 0. */
   room?: number;
   /** Rows of several items (a grid): ▲ ▼ land on the same column of the next row, the nearest when it is shorter. */
@@ -106,10 +108,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     }
     // Up and Down walk this list row by row, however fast they come: the row to land on may not be drawn yet, and the
     // geometry of the screen would then pick something beside the list. Only past the first or last row do they leave it.
-    if (from + step < 0 || from + step > p.items.length - 1) return;
+    const past = from + step < 0 || from + step > p.items.length - 1;
+    if (past && !(p.wrap && !e.repeat && p.items.length > 1)) return;
     e.preventDefault();
     e.stopPropagation();
-    const to = clampIndex(from, step, p.items.length);
+    const to = past ? (step > 0 ? 0 : p.items.length - 1) : clampIndex(from, step, p.items.length);
     heading.current = to;
     logoGate.busy();
     stepped();

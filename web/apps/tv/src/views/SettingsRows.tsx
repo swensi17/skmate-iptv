@@ -333,6 +333,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
       { label: t("sa_common_nav_series"), on: s.extSeries, toggle: () => set({ extSeries: !s.extSeries }) },
     ]} />,
   });
+  add({ key: "vp_list_wrap", icon: "LIST_GRID", title: t("listWrapTitle"), line: t("listWrapDesc"), end: sw(s.listWrap), ok: () => set({ listWrap: !s.listWrap }) });
   add({ key: "vp_tiles", icon: "GRID", title: t("setChannelTiles"), line: t("setChannelTilesHint"), end: sw(s.channelTiles), ok: () => set({ channelTiles: !s.channelTiles }) });
   add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), line: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
   add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), line: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
@@ -815,7 +816,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
-    { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_columns", "vp_recents", "vp_tiles"],
+    { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_columns", "vp_recents", "vp_tiles", "vp_list_wrap"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_hide"],

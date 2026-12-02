@@ -1372,6 +1372,8 @@ export const es: Record<keyof typeof en, string> = {
   colorHint: "Press OK on the colour field or the hue bar and change the colour with the arrows. To finish, press OK or Back again.",
   setChannelTiles: "Channels as tiles",
   setChannelTilesHint: "Channels screen: channel tiles, four in a row, instead of the list",
+  listWrapTitle: "Looping channel list",
+  listWrapDesc: "Past the last channel on to the first, and back",
   sa_settings_player_panel_columns: "Programación junto a la lista de canales",
   sa_settings_player_panel_columns_description: "En el reproductor: canales, programación del canal elegido e imagen en tres columnas",
   sa_settings_player_recents: "Vistos recientemente en el reproductor",

@@ -1372,6 +1372,8 @@ export const ko: Record<keyof typeof en, string> = {
   colorHint: "Press OK on the colour field or the hue bar and change the colour with the arrows. To finish, press OK or Back again.",
   setChannelTiles: "Channels as tiles",
   setChannelTilesHint: "Channels screen: channel tiles, four in a row, instead of the list",
+  listWrapTitle: "Looping channel list",
+  listWrapDesc: "Past the last channel on to the first, and back",
   sa_settings_player_panel_columns: "채널 목록 옆에 편성표",
   sa_settings_player_panel_columns_description: "플레이어에서 채널, 선택한 채널의 편성표, 화면을 세 열로 표시",
   sa_settings_player_recents: "플레이어의 최근 시청",

@@ -124,6 +124,8 @@ export function PlayerPanel(p: {
   onDismiss: () => void;
   onGo: (to: Go) => void;
   onSettings: () => void;
+  /** Settings › channel list loops: ▼ on the last channel goes to the first. */
+  wrap?: boolean;
   onDock: (rect: DockRect | null) => void;
   /** TMDB and the posters switch: the poster and story of a film or series on air under the picture (2.5.3). */
   art: ArtSettings;
@@ -469,7 +471,7 @@ export function PlayerPanel(p: {
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
-                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : ROW} height={phone() ? phoneListH() : LIST_H} paging={false} room={1} autofocus={listActive}
+                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : ROW} height={phone() ? phoneListH() : LIST_H} paging={false} wrap={p.wrap} room={1} autofocus={listActive}
                   initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                   idOf={(c) => `pc-${c.id}`}
                   renderRow={(c, i) => {
