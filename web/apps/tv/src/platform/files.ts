@@ -66,8 +66,10 @@ interface TFile {
   name: string; fullPath: string; isDirectory: boolean; fileSize?: number;
   listFiles(ok: (files: TFile[]) => void, fail: (e: unknown) => void): void;
   readAsText(ok: (text: string) => void, fail: (e: unknown) => void, encoding?: string): void;
+  openStream?(mode: string, ok: (s: TStream) => void, fail: (e: unknown) => void, encoding?: string): void;
   close?(): void;
 }
+interface TStream { eof: boolean; read(chars: number): string; close(): void }
 interface TStorage { label: string; type: string; state: string }
 interface TFs {
   listStorages(ok: (s: TStorage[]) => void, fail: (e: unknown) => void): void;
@@ -81,6 +83,23 @@ function tizenFs(): TFs | null {
 
 function open(fs: TFs, path: string): Promise<TFile> {
   return new Promise((ok, fail) => { try { fs.resolve(path, ok, fail, "r"); } catch (e) { fail(e); } });
+}
+
+const STREAM_CHARS = 1_000_000;
+
+/** A file read through its stream, a million characters at a time. */
+function readStream(file: TFile): Promise<string> {
+  return new Promise<string>((done, fail) => {
+    if (!file.openStream) { fail(new Error("no stream")); return; }
+    file.openStream("r", (stream) => {
+      try {
+        const parts: string[] = [];
+        while (!stream.eof) parts.push(stream.read(STREAM_CHARS));
+        stream.close();
+        done(parts.join(""));
+      } catch (e) { try { stream.close(); } catch { /* already closed */ } fail(e); }
+    }, fail, "UTF-8");
+  });
 }
 
 function tizenProvider(fs: TFs): FsProvider {
@@ -108,7 +127,10 @@ function tizenProvider(fs: TFs): FsProvider {
     async read(path) {
       const file = await open(fs, path);
       if ((file.fileSize ?? 0) > MAX_FILE_BYTES) throw new Error("big");
-      return new Promise<string>((ok, fail) => { try { file.readAsText(ok, fail, "UTF-8"); } catch (e) { fail(e); } });
+      const text = await new Promise<string>((ok, fail) => { try { file.readAsText(ok, fail, "UTF-8"); } catch (e) { fail(e); } }).catch(() => "");
+      if (text.trim() !== "") return text;
+      // readAsText gave nothing (a big file on some TVs): the same file read through a stream, a piece at a time.
+      return readStream(file);
     },
   };
 }

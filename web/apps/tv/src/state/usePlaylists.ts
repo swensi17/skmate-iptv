@@ -6,6 +6,7 @@ import { playlistOpener } from "./guideTransport";
 import { fileDrop, fileGet, filePut, isLocal, localUrl, readPlaylistFile } from "./localFiles";
 import { AUTHOR_CHECK_MS, AUTHOR_URL, AUTHOR_VERSION_URL, needsReload, versionOf, type AuthorVersion } from "./authorPlaylist";
 import { desktop } from "./desktop";
+import { note } from "./journal";
 import { addPlaylist, updatePlaylist, isStalker, xtreamGuide, loadStore, nextActive, normalizeUrl, playlistFromSearch, removePlaylist, saveStore, ALL_PLAYLISTS, joinPlaylists, type PlaylistEntry, type PlaylistStore } from "./playlists";
 
 export type Status = { kind: "idle" } | { kind: "loading" } | { kind: "error"; message: string };
@@ -255,9 +256,9 @@ export function usePlaylists(every = -1) {
   /** A playlist from a file of this device (Windows, a browser): an error text, or null when it was added. */
   const addFile = useCallback(async (fileName: string, text: string): Promise<string | null> => {
     const { name, ok } = readPlaylistFile(fileName, text);
-    if (!ok) return t("srcFileBad");
+    if (!ok) { note("file", fileShape(fileName, text)); return t("srcFileBad"); }
     const url = localUrl();
-    try { await filePut(url, text); } catch { return t("srcFileBad"); }
+    try { await filePut(url, text); } catch (e) { note("file", `could not keep ${text.length} chars: ${String((e as { message?: string } | null)?.message ?? e)}`); return t("srcFileBad"); }
     setStore((s) => {
       const list = addPlaylist(s.list, url, name);
       return { list, activeId: list.find((p) => p.url === url)?.id ?? s.activeId };
@@ -291,4 +292,13 @@ export function usePlaylists(every = -1) {
   }, []);
 
   return { store, active, channels, loaded, status, headerGuides, add, addFile, select, update, remove, refresh, renewed };
+}
+
+/** What a file that gave no channels looked like, for the journal: its size, how many entries and addresses it has, how it starts. */
+export function fileShape(fileName: string, text: string): string {
+  let extinf = 0;
+  for (let i = text.indexOf("#EXTINF"); i >= 0 && extinf < 1_000_000; i = text.indexOf("#EXTINF", i + 7)) extinf++;
+  const urls = (text.match(/^\s*(?:https?|rtmp|rtsp|udp|rtp|mms):\/\//gim) ?? []).length;
+  const head = text.slice(0, 60).replace(/[^\x20-\x7e]/g, "?");
+  return `file "${fileName.replace(/^.*\./, ".")}" gave no channels: ${text.length} chars, ${extinf} entries, ${urls} addresses, starts "${head}"`;
 }

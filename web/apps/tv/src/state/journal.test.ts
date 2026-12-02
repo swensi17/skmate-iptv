@@ -9,6 +9,11 @@ describe("journal", () => {
     expect(clean("id 0123456789abcdef0123456789abcdef0123 ok")).toBe("id … ok");
     expect(clean("mac aa:bb:cc:dd:ee:ff")).toBe("mac xx:xx:xx:xx:xx:xx");
   });
+  it("does not leak a login whose password holds a slash, an escaped address or a bare Xtream path", () => {
+    expect(clean("failed http://bob:p/ss@iptv.example.com:80/live/x")).toBe("failed http://iptv.example.com/…");
+    expect(clean('{"url":"http:\\/\\/iptv.example.com\\/get.php?username=a&password=b"}')).toBe('{"url":"http://iptv.example.com/…');
+    expect(clean("iptv.example.com:8080/live/bob/secret12/55.ts")).not.toMatch(/bob|secret12/);
+  });
   it("counts a line that repeats and keeps the order", () => {
     note("guide", "HTTP 404", 1000);
     note("guide", "HTTP 404", 2000);

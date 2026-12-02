@@ -13,7 +13,14 @@ export interface Entry { at: number; area: string; text: string; n: number }
 /** Addresses cut to their host, secrets and long tokens removed: safe to read out and to send. */
 export function clean(text: string): string {
   return String(text)
-    .replace(/\b([a-z][a-z0-9+.-]*):\/\/(?:[^\s/@]*@)?([^\s/?#:]+)(?::\d+)?[^\s]*/gi, (_m, scheme: string, host: string) => `${scheme}://${host}/…`)
+    .replace(/\\\//g, "/") // an address escaped as JSON writes it (http:\/\/host\/path)
+    .replace(/\b([a-z][a-z0-9+.-]*):\/\/([^\s]*)/gi, (_m, scheme: string, rest: string) => {
+      // Everything of an address but its host goes, also a password that holds a "/" (text up to the last "@" is the login).
+      const at = rest.lastIndexOf("@");
+      const host = (at >= 0 ? rest.slice(at + 1) : rest).split(/[/?#:]/, 1)[0] ?? "";
+      return `${scheme}://${host}/…`;
+    })
+    .replace(/\/(live|movie|movies|series|timeshift|streaming|play|get)\/[^\s/]+\/[^\s/]+/gi, "/$1/…") // an Xtream path without its scheme: /live/login/password/…
     .replace(/\b(username|user|login|password|pass|pwd|token|key|secret|auth)\s*[=:]\s*[^\s&,;]+/gi, "$1=…")
     .replace(/\b[0-9a-f]{2}(?::[0-9a-f]{2}){5}\b/gi, "xx:xx:xx:xx:xx:xx")
     .replace(/[A-Za-z0-9_-]{28,}/g, "…")
