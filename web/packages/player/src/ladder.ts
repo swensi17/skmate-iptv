@@ -1,4 +1,5 @@
 import { PlayFailure, type PlayerEngine, type Source } from "./engine";
+import { needsProbe, type StreamKind } from "./probe";
 
 export interface LadderEvents {
   /** An engine is about to be tried. */
@@ -10,6 +11,8 @@ export interface LadderEvents {
 export interface LadderOptions {
   /** How long one engine may take to show the first frame. */
   openTimeoutMs?: number;
+  /** Looks at an address that does not name its type, so an engine for the other kind is not tried for its whole timeout. */
+  probe?: (source: Source) => Promise<StreamKind>;
 }
 
 export const DEFAULT_OPEN_TIMEOUT_MS = 12_000;
@@ -47,9 +50,12 @@ export class PlayerLadder {
     const run = ++this.run;
     const timeout = this.options.openTimeoutMs ?? DEFAULT_OPEN_TIMEOUT_MS;
     let last: PlayFailure | null = null;
+    // `/play/123` may be a playlist or a raw stream: a short look first, and the engine for the other kind is passed by.
+    const kind = this.options.probe && needsProbe(source.url) ? await this.options.probe(source).catch(() => null) : null;
     for (const engine of this.engines) {
       if (run !== this.run) throw new PlayFailure(engine.id, "error", "replaced by a newer request");
       if (!engine.supports(source)) continue;
+      if (kind && engine.plays && engine.plays !== kind) continue;
       this.events.onTry?.(engine.id);
       this.starting = engine;
       try {

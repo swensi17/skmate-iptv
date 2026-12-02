@@ -11,6 +11,8 @@ export type FailReason = "error" | "timeout" | "unsupported";
 
 export interface PlayerEngine {
   readonly id: string;
+  /** The only kind of stream it plays (hls.js an HLS playlist, mpegts.js raw MPEG-TS); absent: whatever the device takes. */
+  readonly plays?: "hls" | "ts";
   /** Cheap check, no network: can this engine even try this source on this device? */
   supports(source: Source): boolean;
   /** Resolves when the first frame is playing, rejects with a [PlayFailure] otherwise. */

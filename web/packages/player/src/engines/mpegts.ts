@@ -10,6 +10,7 @@ import { elementTracks, type TrackSource } from "../tracks";
  */
 export class MpegTsEngine implements PlayerEngine {
   readonly id = "mpegts";
+  readonly plays = "ts" as const;
   private player: Mpegts.Player | null = null;
   private video: HTMLVideoElement | null = null;
   private stopped = false;
@@ -33,8 +34,10 @@ export class MpegTsEngine implements PlayerEngine {
           liveBufferLatencyMaxLatency: 3.0, liveBufferLatencyMinRemain: 1.0,
           // A provider that redirects to its stream server: the next reads go there straight.
           reuseRedirectedURL: true,
-          // Live: no stash before the first frame (it only holds the picture back), and played picture is let go.
-          enableStashBuffer: false, autoCleanupSourceBuffer: true,
+          // A small stash smooths a provider's uneven delivery (mpegts.js documents stalls on network jitter without it);
+          // 128 KB is a fraction of a second of picture, so the first frame is not held back. Played picture is let go.
+          enableStashBuffer: true, stashInitialSize: 128 * 1024, autoCleanupSourceBuffer: true,
+          autoCleanupMaxBackwardDuration: 60, autoCleanupMinBackwardDuration: 30,
         },
       );
       this.player = player;

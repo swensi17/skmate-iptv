@@ -75,6 +75,7 @@ export function looksLikeHls(url: string): boolean {
 
 export class HlsJsEngine implements PlayerEngine {
   readonly id = "hlsjs";
+  readonly plays = "hls" as const;
 
   constructor(private readonly options: HlsOptions = {}) {}
   private hls: Hls | null = null;
@@ -126,6 +127,12 @@ export class HlsJsEngine implements PlayerEngine {
         progressive: true,
         xhrSetup: (xhr) => {
           for (const [k, v] of Object.entries(source.headers ?? {})) xhr.setRequestHeader(k, v);
+        },
+        // With `progressive` hls.js loads through fetch where the TV has it, and that loader never calls xhrSetup: the
+        // playlist's headers (User-Agent, Referer) were lost on every newer TV. They go on the fetch request too.
+        fetchSetup: (context, init: RequestInit & { headers: Headers }) => {
+          for (const [k, v] of Object.entries(source.headers ?? {})) init.headers.set(k, v);
+          return new Request(context.url, init);
         },
       });
       this.hls = hls;

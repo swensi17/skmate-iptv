@@ -7,6 +7,7 @@ import type { Channel } from "@skmate/core";
 import {
   audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
+  probeStream,
 } from "@skmate/player";
 
 export type PlayState = "loading" | "playing" | "failed";
@@ -121,7 +122,7 @@ export function usePlayback(
     const ladder = new PlayerLadder(
       auto ? engineMemory.order(engines, source0.url) : engines,
       { onFail: (f) => { if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => log(`'${source0.name}' trying ${id}`) },
-      { openTimeoutMs: o.openTimeoutMs },
+      { openTimeoutMs: o.openTimeoutMs, probe: probeStream },
     );
     let alive = true;
     setState("loading");
