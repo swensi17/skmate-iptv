@@ -1605,7 +1605,8 @@ private const val SEEK_TAP_GAP_MS = 450L
 /** The share of the screen's width at each side where a pointer click opens the channel lists. */
 private const val POINTER_EDGE = 0.22f
 
-/** How long the run's counter stays after the last press; a press later than that starts a new run. */
+/** How long the run's counter stays after the last press; a press later than that starts a new run. As long
+ *  as the archive waits before opening (ARCHIVE_SEEK_SETTLE_MS), so the counter goes with the reload. */
 private const val SEEK_RUN_SHOW_MS = 1_500L
 
 /** TV-box live: how long the timeline or the tiles stay up after the last key. */

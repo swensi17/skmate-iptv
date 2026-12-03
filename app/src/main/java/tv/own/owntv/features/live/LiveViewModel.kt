@@ -2584,5 +2584,6 @@ class LiveViewModel(
 
 private const val MS_PER_SECOND = 1_000L
 
-/** How long ◀ ▶ in the archive rest before the archive opens at where they stopped. */
-private const val ARCHIVE_SEEK_SETTLE_MS = 800L
+/** How long ◀ ▶ in the archive rest before the archive opens at where they stopped: time enough to press
+ *  again (0.8 s was too short to keep a run going); the HUD's run counter (SEEK_RUN_SHOW_MS) lasts as long. */
+private const val ARCHIVE_SEEK_SETTLE_MS = 1_500L
