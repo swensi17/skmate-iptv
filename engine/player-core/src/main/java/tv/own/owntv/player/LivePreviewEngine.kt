@@ -95,6 +95,17 @@ class LivePreviewEngine(
 
     /** The new channel's buffer is full and its picture really moves: the moment to uncover it. */
     val pictureReady: StateFlow<Boolean> = _pictureReady.asStateFlow()
+
+    private val _pictureShown = MutableStateFlow(false)
+
+    /**
+     * This channel's first picture is on the surface. On the direct output the decoder's first frame follows its video
+     * output opening within a frame or two, so it is set a moment after that: until then the surface still holds the
+     * last channel's final frame. libVLC's own count of displayed pictures comes up to a second late, and the
+     * picture waited behind black while the sound already played.
+     */
+    val pictureShown: StateFlow<Boolean> = _pictureShown.asStateFlow()
+    private val markShown = Runnable { _pictureShown.value = true }
     private val _error = MutableStateFlow<PlaybackFailure?>(null)
     override val error: StateFlow<PlaybackFailure?> = _error.asStateFlow()
     private val _errorInfo = MutableStateFlow<ErrorInfo?>(null)
@@ -259,12 +270,32 @@ class LivePreviewEngine(
             attachPending = false
             if (vout.areViewsAttached()) vout.detachViews()
             vout.setVideoSurface(s, null)
-            vout.attachViews()
+            // With a layout listener libVLC can draw on the surface directly (its android_display output, as VLC for
+            // Android does): the decoder's own frames go to the screen and the box's video hardware converts their
+            // colours. Without one it falls back to its OpenGL output, where each GPU driver picks the colour range
+            // and matrix itself: green pictures on some Amlogic boxes, different colours from box to box.
+            vout.attachViews(VideoLayoutListener)
             if (surfaceW > 0 && surfaceH > 0) applyWindowNow(p, surfaceW, surfaceH)
         }
     }
 
     fun setAutoFrameRateEnabled(@Suppress("UNUSED_PARAMETER") enabled: Boolean) {}
+
+    /**
+     * The picture's size and aspect are already laid out by the composable from the track: the listener is there so
+     * libVLC takes the direct output, and has nothing left to do.
+     */
+    private object VideoLayoutListener : org.videolan.libvlc.interfaces.IVLCVout.OnNewVideoLayoutListener {
+        override fun onNewVideoLayout(
+            vlcVout: org.videolan.libvlc.interfaces.IVLCVout?,
+            width: Int,
+            height: Int,
+            visibleWidth: Int,
+            visibleHeight: Int,
+            sarNum: Int,
+            sarDen: Int,
+        ) = Unit
+    }
 
     // ---- tuning -------------------------------------------------------------------------------------------
 
@@ -379,6 +410,7 @@ class LivePreviewEngine(
         _streamFacts.value = null // the last channel's facts are not this one's
         _videoSize.value = null // nor its picture's size: this channel's is read afresh
         _pictureReady.value = false
+        _pictureShown.value = false; main.removeCallbacks(markShown)
         openedAt = SystemClock.elapsedRealtime()
         decoderNoteAt = openedAt + DECODER_FIRST_NOTE_MS; decoderBase = null
         main.removeCallbacks(watchdog)
@@ -450,6 +482,7 @@ class LivePreviewEngine(
         _state.value = State.PLAYING; _buffering.value = false; _stalledSinceMs.value = null
         _audioOnlyMedia.value = false
         readTracks()
+        if (!_pictureShown.value) { main.removeCallbacks(markShown); main.postDelayed(markShown, FIRST_FRAME_DRAW_MS) }
     }
 
     /** Reads the tracks on the control thread: libVLC's calls can wait on a lock a stuck stream holds. */
@@ -782,7 +815,7 @@ class LivePreviewEngine(
 
     fun stop() {
         LiveDiagnosticsLog.event("stop() — intentional")
-        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun)
+        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(markShown)
         currentUrl = null
         player?.let { p -> ctl.removeCallbacksAndMessages(null); snapshotBusy = false; ctlPost { p.stop() } }
         _state.value = State.IDLE; _isPlaying.value = false; _buffering.value = false
@@ -930,6 +963,8 @@ class LivePreviewEngine(
         private const val DEFAULT_UA = "VLC/3.0.20 LibVLC/3.0.20"
         /** The give-up probe's connect and read limits, and where a status starts meaning "the server failed". */
         private const val PROBE_TIMEOUT_MS = 4_000
+        /** From the video output opening to the decoder's first frame drawn on the direct output. */
+        private const val FIRST_FRAME_DRAW_MS = 150L
         private const val HTTP_SERVER_ERROR = 500
         /** The cache behind the picture when the latency setting says nothing: enough for a slow segment. */
         private const val DEFAULT_CACHE_MS = 1_000

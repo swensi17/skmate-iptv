@@ -31,6 +31,8 @@ object SharedLibVlc {
         "--deinterlace-mode=yadif",
         "--audio-time-stretch",
         "--stats",
+        // The direct output, never the OpenGL one: see LivePreviewEngine.attach.
+        "--vout=android_display",
     )
 
     private const val THREAD_NAME = "vlc-warmup"

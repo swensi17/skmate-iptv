@@ -1213,12 +1213,6 @@ fun LiveScreen(
                 stay = true,
             )
 
-            // The settings sheet over this screen: the picture steps out to its left and keeps playing.
-            val paneAside by androidx.compose.animation.core.animateFloatAsState(
-                if (tvBox && tv.own.owntv.features.shell.components.TvBoxPanels.settingsOpen) 1f else 0f,
-                androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(PANE_ASIDE_MS)),
-                label = "paneAside",
-            )
             if (previewShown) {
                 // The programme on the pane, its poster ready for OK.
                 val stageArt = tv.own.owntv.ui.components.rememberProgrammeArt((guidePicked ?: nowNext?.now)?.title)
@@ -1238,8 +1232,6 @@ fun LiveScreen(
                     onOpenProgramme = { p -> previewChannel?.let { openProgramme = it to p } },
                     onBackToList = { focusCurrentRow() },
                     besideGuide = threeColumns,
-                    aside = paneAside,
-                    asideScale = if (threeColumns) 1f else PANE_ASIDE_SCALE,
                     modifier = Modifier
                         // Never below zero: laid out at no width for a frame (a panel opening over it), it threw.
                         .padding(start = (screenW - margin - stageW - (if (tvBox) listPush else 0.dp)).coerceAtLeast(0.mpx), top = 120.mpx)
@@ -2215,7 +2207,3 @@ internal fun PlayerChannelMenu(
 
 /** What [PlayerChannelMenu] shows: the menu itself, or the dialog one of its items opened. */
 private enum class PlayerMenuStep { MENU, RENAME, LOGO, MATCH, OFFSET, CATCHUP, SCHEDULE, MOVE }
-
-/** The picture beside the settings sheet: how small (two columns) and how fast it gets there. */
-private const val PANE_ASIDE_SCALE = 0.66f
-private const val PANE_ASIDE_MS = 300

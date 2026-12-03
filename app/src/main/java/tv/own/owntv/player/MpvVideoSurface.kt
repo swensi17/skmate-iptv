@@ -288,17 +288,17 @@ fun ExoPreviewSurface(
         // Between channels the screen is plain black: the old picture, or a new one not yet sized to the window,
         // never shows. The picture comes in a beat after the new channel's first frame, already in place.
         val state by engine.state.collectAsStateWithLifecycle()
-        val ready by engine.pictureReady.collectAsStateWithLifecycle()
+        val shown by engine.pictureShown.collectAsStateWithLifecycle()
         // Keyed on the box's size too: when the picture moves (the channel panel docking it, or letting it go) the
         // frame already on screen is drawn at the old size for a moment, so it is covered until redrawn.
-        val revealed by androidx.compose.runtime.produceState(false, state, ready, if (coverOnResize) maxWidth else null, if (coverOnResize) maxHeight else null, revealKey) {
+        val revealed by androidx.compose.runtime.produceState(false, state, shown, if (coverOnResize) maxWidth else null, if (coverOnResize) maxHeight else null, revealKey) {
             // Covered again at once on every change (produceState keeps its last value across keys otherwise).
             value = false
-            // Shown once the new channel's picture really moves (a beat to be drawn at the window's size). The video
-            // output opening is not enough: until its first frame the surface still holds the last channel's, drawn
-            // into the new output's geometry as a small square in a corner over black. A stream that never reports
-            // a full buffer is shown after a longer wait.
-            val wait = if (ready) REVEAL_READY_MS else REVEAL_UNREADY_MS
+            // Shown once libVLC has displayed the new channel's first picture (a beat to be drawn at the window's
+            // size). The video output opening and the buffer filling both come earlier: until that first picture the
+            // surface still holds the last channel's final frame, which then flashed on the new channel. A stream
+            // whose count never arrives is shown after a longer wait.
+            val wait = if (shown) REVEAL_READY_MS else REVEAL_UNREADY_MS
             if (state == LivePreviewEngine.State.PLAYING) { kotlinx.coroutines.delay(wait); value = true }
         }
         if (!revealed) androidx.compose.foundation.layout.Box(Modifier.matchParentSize().background(Color.Black))
@@ -308,8 +308,8 @@ fun ExoPreviewSurface(
 /** A channel whose buffer never reports full: its picture is shown this long after its video output opens. */
 private const val REVEAL_UNREADY_MS = 2_500L
 
-/** After the buffer is full: only long enough for the first frame to be drawn at the window's size. */
-private const val REVEAL_READY_MS = 60L
+/** After the first picture is displayed: only long enough for it to be drawn at the window's size. */
+private const val REVEAL_READY_MS = 80L
 
 /**
  * Media3's [androidx.media3.ui.SubtitleView] with the user's subtitle appearance applied —
@@ -409,35 +409,24 @@ private fun anchor(cue: androidx.media3.common.text.Cue, position: SubtitleStyle
 }
 
 /**
- * The full-screen live picture: a SurfaceView in a [DecoderPaddingFrame]. The hardware decoder's padding
- * rows (1080 → 1088) are pushed below the frame's edge and clipped; the engine is still told the visible size.
+ * The full-screen live picture: a plain SurfaceView. libVLC draws on it directly, and the decoder's crop (1088 coded
+ * lines shown as 1080) is applied by the display, so nothing has to be hidden here.
  */
 @Suppress("FunctionNaming")
 @Composable
 private fun PaddedSurfaceView(engine: LivePreviewEngine, modifier: Modifier, keepAwake: Boolean) {
-    val software by engine.softwareDecoding.collectAsStateWithLifecycle()
-    val videoSize by engine.videoSize.collectAsStateWithLifecycle()
-    val extra = if (software) 1f else DecoderPaddingFrame.paddingRatio(videoSize?.second ?: 0)
     AndroidView(
         modifier = modifier,
         factory = { ctx ->
-            DecoderPaddingFrame(ctx).apply {
-                val frame = this
-                addView(
-                    SurfaceView(ctx).apply {
-                        holder.addCallback(object : SurfaceHolder.Callback {
-                            override fun surfaceCreated(holder: SurfaceHolder) = engine.setSurface(holder.surface)
-                            override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) =
-                                engine.setSurfaceSize(width, (height / frame.extra).toInt())
-                            override fun surfaceDestroyed(holder: SurfaceHolder) = engine.detachSurface(holder.surface)
-                        })
-                    },
-                )
+            SurfaceView(ctx).apply {
+                holder.addCallback(object : SurfaceHolder.Callback {
+                    override fun surfaceCreated(holder: SurfaceHolder) = engine.setSurface(holder.surface)
+                    override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) =
+                        engine.setSurfaceSize(width, height)
+                    override fun surfaceDestroyed(holder: SurfaceHolder) = engine.detachSurface(holder.surface)
+                })
             }
         },
-        update = {
-            it.keepScreenOn = keepAwake
-            it.extra = extra
-        },
+        update = { it.keepScreenOn = keepAwake },
     )
 }

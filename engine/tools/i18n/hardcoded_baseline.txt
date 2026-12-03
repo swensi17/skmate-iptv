@@ -348,4 +348,5 @@
 1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--deinterlace=-1
 1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--http-reconnect
 1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--stats
+1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--vout=android_display
 2	player-core/src/main/java/tv/own/owntv/player/SoftwareDecodeMemory.kt	\0
