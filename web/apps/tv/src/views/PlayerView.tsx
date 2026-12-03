@@ -104,7 +104,7 @@ const BUSY_HIDE_MS = 8_000;
 /** The seek counter stays 1.5 s after the last press; a press later starts a new run. */
 const SEEK_RUN_SHOW_MS = 1_500;
 /** A new archive address is opened once the run of presses rests (a TV re-opens a stream per address). */
-const SCRUB_APPLY_MS = 900;
+const SCRUB_APPLY_MS = 1_500;
 const DIRECT_TUNE_TIMEOUT_MS = 2_000;
 const DIRECT_TUNE_FEEDBACK_MS = 1_500;
 const MAX_DIRECT_TUNE_DIGITS = 5;
