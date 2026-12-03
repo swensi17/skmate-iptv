@@ -98,7 +98,9 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                     }
                     if (channel != null) {
                         // Larger than the times beside it: which channel this is reads first.
+                        // Only the room left: a long name ends in "…" before the stream's tags, never under them.
                         Row(
+                            Modifier.weight(1f),
                             horizontalArrangement = Arrangement.spacedBy(8.mpx),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -114,7 +116,7 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                     val factsShown = tv.own.owntv.player.LocalTvBoxStreamFacts.current != null
                     // With nothing to follow there is no next line: the stream's tags sit level with the channel.
                     if (next == null && factsShown) {
-                        androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
+                        if (channel == null) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                         tv.own.owntv.player.LocalTvBoxStreamFacts.current?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
                     }
                 }
