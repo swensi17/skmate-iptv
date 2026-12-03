@@ -97,9 +97,10 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                         Text(stringResource(R.string.player_duration_minutes, left), style = stageText(20, 500), color = Soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                     }
                     if (channel != null) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
-                            channel.number?.let { Text(it.toString(), style = stageText(20, 700), color = Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-                            Text(channel.name, style = stageText(20, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        // Larger than the times beside it: which channel this is reads first.
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
+                            channel.number?.let { Text(it.toString(), style = stageText(CHANNEL_NAME, 700), color = Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                            Text(channel.name, style = stageText(CHANNEL_NAME, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     // What the stream is shows once, in the tags at the bottom right: no chips beside the channel.
@@ -481,3 +482,5 @@ private const val SEC_PER_HOUR = 3600
 
 private val Soft = Color.White.copy(alpha = 0.8f)
 private val Faint = Color.White.copy(alpha = 0.62f)
+
+private const val CHANNEL_NAME = 26
