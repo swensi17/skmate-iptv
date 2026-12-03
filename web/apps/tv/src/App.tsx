@@ -482,13 +482,15 @@ export function App() {
     // "Last": the one watched last by its own key. While the playlist is still being read it may not be there yet:
     // wait for it rather than open an older one of the recents.
     const lastOne = mode === "last" && history[0] ? historyResolver(channels)(history[0]) : undefined;
-    if (mode === "last" && history[0] && !lastOne && pl.status.kind === "loading") return;
+    // A kept copy comes onto the screen part by part with the status already idle: a channel far down the list (a later
+    // category) is not there yet in the first parts, and the start took another one. It waits for the whole list.
+    if (!lastOne && (pl.status.kind === "loading" || !pl.loaded) && (mode === "last" ? !!history[0] : true)) return;
     startupDone.current = true;
     if (playing || vodPlay || multiview) return;
     const c = mode === "last" ? lastOne ?? recents[0] : historyResolver(channels)(settings.startupChannel);
     if (c) { setPlaying({ list: channels, index: channels.indexOf(c) }); return; }
     if (mode === "channel") setFlash({ icon: "warning", text: t("sa_settings_startup_channel_unavailable") });
-  }, [unlocked, book, redo, channels, pl.status.kind]);
+  }, [unlocked, book, redo, channels, pl.status.kind, pl.loaded]);
   // The TV's own autostart: webOS often keeps the app alive behind the screen and only brings it back on power-on
   // (webOSRelaunch, then visible again), so the start above never runs a second time. Coming back with nothing playing,
   // the startup channel plays again, as on a cold start.
