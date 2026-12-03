@@ -1,3 +1,4 @@
+import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { Marquee, Title } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
@@ -277,6 +278,7 @@ export function PlayerView(p: Props) {
 
   // What can be rewound: a channel with an archive, or an hls.js live stream (its window, or reopened behind).
   const canArchive = (channel.catchupDays ?? 0) > 0;
+  useEffect(() => { if (canArchive && !archive) void measureLiveLag(channel.url); }, [channel.url, canArchive, archive?.url]);
   const canShift = typeof MediaSource !== "undefined" && /\.m3u8(\?|$)/i.test(channel.url);
   const nowAtOpen = guide.data.nowNext(channel.id, Date.now()).now;
   /** Android: the timeline steps exist only with something to rewind and a guide to draw them on. */
@@ -400,7 +402,8 @@ export function PlayerView(p: Props) {
     const stepS = fixedStep ?? archiveStepSec(rep);
     const fromLive = back && offsetSec <= 1 && fresh;
     const applied = fromLive ? Math.max(stepS, MIN_OFFSET_SEC) : stepS;
-    const base = fresh ? tick - offsetSec * 1000 : (run as { base: number }).base;
+    // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
+    const base = fresh ? tick - offsetSec * 1000 - (offsetSec <= 1 && !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
     let moved = (fresh ? 0 : (run as { moved: number }).moved) + (back ? -applied : applied);
     moved = Math.min(moved, Math.max(0, (now - base) / 1000)); // never past the live edge
     runAt.current = now;
