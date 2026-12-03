@@ -3538,4 +3538,9 @@
     <string name="report_what_short">No links, passwords or names</string>
     <string name="settings_cyclic_scroll">Looping lists</string>
     <string name="settings_cyclic_scroll_desc">▼ on the last channel goes to the first, ▲ on the first to the last</string>
+    <string name="settings_video_output">Video through OpenGL</string>
+    <string name="settings_video_output_description">Off: the picture goes to the screen directly, as in VLC for Android. Turn it on if live channels stutter on this box like a slideshow; if the picture turns green, turn it off again.</string>
+    <string name="settings_video_output_restart_message">The video output changes after SkMate IPTV restarts.</string>
+    <string name="settings_line_video_output">If channels play like a slideshow</string>
+    <string name="settings_help_video_output">Paints live video through OpenGL instead of handing it to the screen directly. Some boxes drop most frames on the direct path; on others OpenGL shows a green picture. Try the other one if either happens.</string>
 </resources>

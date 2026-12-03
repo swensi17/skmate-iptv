@@ -710,7 +710,8 @@ class LivePreviewEngine(
         LiveDiagnosticsLog.event(
             "decoder: ${if (_softwareDecoding.value) "software" else "hardware"} ${facts?.codec ?: "?"} $size, " +
                 "stream ${facts?.fps?.let { "%.1f".format(java.util.Locale.ROOT, it) } ?: "?"} fps, " +
-                "decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s",
+                "decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s, " +
+                "output ${VlcVideoOutput.module(context)}",
         )
         decoderBase = snap; decoderBaseAt = at
         decoderNoteAt = at + DECODER_NOTE_MS

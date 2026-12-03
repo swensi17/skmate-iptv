@@ -12,7 +12,7 @@ object SharedLibVlc {
     @Volatile private var instance: LibVLC? = null
 
     fun get(context: Context): LibVLC = instance ?: synchronized(this) {
-        instance ?: LibVLC(context.applicationContext, options()).also { instance = it }
+        instance ?: LibVLC(context.applicationContext, options(context)).also { instance = it }
     }
 
     /** Builds the instance on a background thread; a failure is left for the first real use to report. */
@@ -24,15 +24,15 @@ object SharedLibVlc {
         Thread({ runCatching { get(app) } }, THREAD_NAME).apply { priority = Thread.MIN_PRIORITY }.start()
     }
 
-    private fun options() = arrayListOf(
+    private fun options(context: Context) = arrayListOf(
         "--http-reconnect",
         // Interlaced channels (576i) come out of the decoder as fields; let libVLC pick a deinterlacer.
         "--deinterlace=-1",
         "--deinterlace-mode=yadif",
         "--audio-time-stretch",
         "--stats",
-        // The direct output, never the OpenGL one: see LivePreviewEngine.attach.
-        "--vout=android_display",
+        // The direct output unless this box was switched to OpenGL: see VlcVideoOutput, LivePreviewEngine.attach.
+        "--vout=${VlcVideoOutput.module(context)}",
     )
 
     private const val THREAD_NAME = "vlc-warmup"

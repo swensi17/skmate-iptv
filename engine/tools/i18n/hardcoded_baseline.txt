@@ -318,9 +318,10 @@
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:avcodec-skiploopfilter=${if (weakCpu) SKIP_LOOP_FILTER_NON_KEY else SKIP_LOOP_FILTER_NON_REF}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=bob
 2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	?
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s,
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoder: ${if (_softwareDecoding.value) "software" else "hardware"} ${facts?.codec ?: "?"} $size,
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hardware
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	output ${VlcVideoOutput.module(context)}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	reconnect $reconnects, ${(now - droppedAt) / MS_PER_SEC}s after the drop: $why
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	size unknown
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	software
@@ -348,5 +349,9 @@
 1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--deinterlace=-1
 1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--http-reconnect
 1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--stats
-1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--vout=android_display
+1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--vout=${VlcVideoOutput.module(context)}
 2	player-core/src/main/java/tv/own/owntv/player/SoftwareDecodeMemory.kt	\0
+1	player-core/src/main/java/tv/own/owntv/player/VlcVideoOutput.kt	android_display
+1	player-core/src/main/java/tv/own/owntv/player/VlcVideoOutput.kt	gles2
+1	player-core/src/main/java/tv/own/owntv/player/VlcVideoOutput.kt	opengl
+1	player-core/src/main/java/tv/own/owntv/player/VlcVideoOutput.kt	vlc_output

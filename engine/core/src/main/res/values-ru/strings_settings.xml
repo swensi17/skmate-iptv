@@ -2136,4 +2136,9 @@
     <string name="report_what_short">Без ссылок, паролей и названий</string>
     <string name="settings_cyclic_scroll">Круговая прокрутка</string>
     <string name="settings_cyclic_scroll_desc">▼ на последнем канале переходит на первый, ▲ на первом на последний</string>
+    <string name="settings_video_output">Вывод видео через OpenGL</string>
+    <string name="settings_video_output_description">Выключено: картинка идёт на экран напрямую, как в VLC for Android. Включите, если каналы на этой приставке идут рывками, как слайд-шоу; если картинка станет зелёной, выключите обратно.</string>
+    <string name="settings_video_output_restart_message">Вывод видео сменится после перезапуска SkMate IPTV.</string>
+    <string name="settings_line_video_output">Если каналы идут слайд-шоу</string>
+    <string name="settings_help_video_output">Рисует эфир через OpenGL, а не отдаёт картинку экрану напрямую. На одних приставках прямой вывод теряет кадры, на других OpenGL даёт зелёную картинку. Если случилось одно, попробуйте другое.</string>
 </resources>

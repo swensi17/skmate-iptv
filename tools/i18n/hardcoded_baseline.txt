@@ -168,6 +168,7 @@
 1	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesViewModel.kt	sign-in failed: ${e.javaClass.simpleName}: ${e.message}
 1	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	(?i)\\b([a-z][a-z0-9+.-]*)://[^\\s"'<>)\\]]+
 1	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	(\\s*[=:]\\s*)("[^"]*"|'[^']*'|[^\\s&,;]+)
+3	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_vout
 1	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	UnusedParameter
 1	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	UnknownHostException
 1	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	dns.google
@@ -179,6 +180,7 @@
 1	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	#FFEB3B
 2	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	#FFFFFF
 1	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	FunctionNaming
+4	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_vout
 2	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	ktlint:standard:property-naming
 1	app/src/main/java/tv/own/owntv/features/shell/components/MediaDetailsScreen.kt	\0
 1	app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt	tnum

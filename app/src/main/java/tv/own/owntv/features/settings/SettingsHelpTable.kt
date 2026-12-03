@@ -57,6 +57,7 @@ internal val SETTING_LINE: Map<String, Int> = mapOf(
     "vp_vod_timeout" to R.string.settings_line_vod_timeout,
     "vp_vod_reconnects" to R.string.settings_line_vod_reconnects,
     "vp_hw" to R.string.settings_line_hw,
+    "vp_vout" to R.string.settings_line_video_output,
     "vp_hdr" to R.string.settings_line_prefer_sdr,
     "vp_max_quality" to R.string.settings_line_max_quality,
     "vp_tunneled" to R.string.settings_line_tunneled,
@@ -166,6 +167,7 @@ internal val SETTING_HELP: Map<String, Int> = mapOf(
     "tab_DNS" to R.string.settings_help_dns,
     "vp_live_engine" to R.string.settings_help_live_engine,
     "vp_hw" to R.string.settings_help_hw,
+    "vp_vout" to R.string.settings_help_video_output,
     "vp_zoom" to R.string.settings_help_zoom_mode,
     "vp_volume" to R.string.settings_help_volume,
     "vp_sub_lang" to R.string.settings_help_sub_lang,
@@ -185,6 +187,7 @@ internal val SETTING_HELP: Map<String, Int> = mapOf(
 /** For a switch row, whether On is the recommended value (the panel tags it). Absent = no tag. */
 internal val SWITCH_RECOMMENDED: Map<String, Boolean> = mapOf(
     "vp_hw" to true,
+    "vp_vout" to false,
     "vp_sw_above_1080p" to false,
     "vp_measured_stats" to false,
     "vp_logging" to false,

@@ -199,6 +199,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_reset_pins", SECTION_PLAYER, OwnTVIcon.PLAY, R.string.settings_reset_player_choices, R.string.settings_reset_player_choices_description),
     VideoQuickRef("vp_external", SECTION_PLAYER, OwnTVIcon.PLAY, R.string.settings_external_player, R.string.settings_external_player_row_description),
     VideoQuickRef("vp_hw", SECTION_PLAYER, OwnTVIcon.VIDEO, R.string.settings_hardware_decoding, R.string.settings_hardware_decoding_description),
+    VideoQuickRef(
+        "vp_vout", SECTION_PLAYER, OwnTVIcon.VIDEO,
+        R.string.settings_video_output, R.string.settings_video_output_description,
+    ),
     VideoQuickRef("vp_sw_above_1080p", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_software_decode_above_1080p, R.string.settings_software_decode_above_1080p_description),
     VideoQuickRef("vp_hdr", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_quick_prefer_sdr, R.string.settings_prefer_sdr_description),
     VideoQuickRef("vp_max_quality", SECTION_PICTURE, OwnTVIcon.VIDEO, R.string.settings_max_video_quality, R.string.settings_max_video_quality_description),
@@ -296,6 +300,7 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             val on by vm.hwDecoding.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setHwDecoding(!on) }
         }
+        "vp_vout" -> link(onOff(tv.own.owntv.player.VlcVideoOutput.openGl(LocalContext.current)))
         "vp_sw_above_1080p" -> {
             val on by vm.softwareDecodeAbove1080p.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setSoftwareDecodeAbove1080p(!on) }
@@ -929,6 +934,16 @@ internal fun VideoPlayerGroupRows(
             desc = stringResource(R.string.settings_hardware_decoding_description),
             value = SettingValue.Switch(hw),
             onClick = { vm.setHwDecoding(!hw) },
+        )
+        // Shows what this process paints with; a change is saved only together with the restart it needs.
+        KeyedSettingRow(
+            quickKey = "vp_vout",
+            icon = OwnTVIcon.VIDEO,
+            title = stringResource(R.string.settings_video_output),
+            desc = stringResource(R.string.settings_video_output_description),
+            value = SettingValue.Switch(tv.own.owntv.player.VlcVideoOutput.openGl(LocalContext.current)),
+            onClick = { savedScroll = scrollState.value; dialog = Dialog.VIDEO_OUTPUT },
+            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.VIDEO_OUTPUT)),
         )
         KeyedSettingRow(
             quickKey = "vp_mini",
@@ -1601,6 +1616,25 @@ internal fun VideoPlayerGroupRows(
                 focusCancel = true,
             )
         }
+        Dialog.VIDEO_OUTPUT -> {
+            val activity = LocalContext.current.findActivity()
+            tv.own.owntv.ui.stage.StageConfirm(
+                title = stringResource(R.string.app_icon_restart_title),
+                body = stringResource(R.string.settings_video_output_restart_message),
+                confirm = stringResource(R.string.app_icon_restart_now),
+                onConfirm = {
+                    val output = tv.own.owntv.player.VlcVideoOutput
+                    if (activity != null) {
+                        output.setOpenGl(activity, !output.openGl(activity))
+                        tv.own.owntv.core.brand.AppIconSwitcher.restart(activity)
+                    } else {
+                        dialog = Dialog.NONE
+                    }
+                },
+                onCancel = { dialog = Dialog.NONE },
+                focusCancel = true,
+            )
+        }
         Dialog.SURROUND -> PickerDialog(
             title = stringResource(R.string.settings_surround_sound),
             options = SurroundMode.entries.map { it.name to surroundModeLabel(it) },
@@ -2107,6 +2141,7 @@ private fun dialogForQuickKey(key: String): Dialog? = when (key) {
     "vp_vod_engine_sources" -> Dialog.VOD_ENGINE_SOURCES
     "vp_reset_pins" -> Dialog.RESET_PINS
     "vp_ffmpeg_audio" -> Dialog.FFMPEG_AUDIO
+    "vp_vout" -> Dialog.VIDEO_OUTPUT
     "vp_reset_live_pins" -> Dialog.RESET_LIVE_PINS
     "vp_external" -> Dialog.EXTERNAL_PLAYER
     "vp_zoom" -> Dialog.ZOOM
@@ -2139,7 +2174,7 @@ private fun dialogForQuickKey(key: String): Dialog? = when (key) {
     else -> null
 }
 
-private enum class Dialog { NONE, LIVE_ENGINE, LIVE_ENGINE_SOURCES, LIVE_ENGINE_SOURCE, LIVE_LATENCY_SOURCES, LIVE_LATENCY_SOURCE, LIVE_LATENCY_CUSTOM_SOURCE, VOD_ENGINE, VOD_ENGINE_SOURCES, VOD_ENGINE_SOURCE, ZOOM, VOLUME, RESET_SAVED_ZOOM, RESET_SAVED_VOLUME, RESET_SAVED_AUDIO_DELAY, SEEK_STEP, INFO_HIDE, LIVE_REWIND_STEP, SUB_STYLE, SUB_LANG, AUDIO_LANG, SURROUND, FFMPEG_AUDIO, AUDIO_SYNC, OUTPUT_AUDIO_DELAY, RESUME, LIVE_LATENCY, LIVE_CUSTOM, LIVE_PREROLL, LIVE_TUNE_TIMEOUT, LIVE_TUNE_TIMEOUT_SOURCES, LIVE_TUNE_TIMEOUT_SOURCE, LIVE_PREROLL_SOURCES, LIVE_PREROLL_SOURCE, EXTERNAL_PLAYER, RESET_PINS, RESET_LIVE_PINS, AFR_WARNING, AFR_PAUSE, VOD_BUFFER, VOD_TIMEOUT, VOD_RECONNECTS, TIMESHIFT_WINDOW, TIMESHIFT_RESUME, MAX_QUALITY, LIVE_PREVIEW_PANEL, MINI_PLAYER, MULTIVIEW_TILES, MULTIVIEW_WARNING }
+private enum class Dialog { NONE, LIVE_ENGINE, LIVE_ENGINE_SOURCES, LIVE_ENGINE_SOURCE, LIVE_LATENCY_SOURCES, LIVE_LATENCY_SOURCE, LIVE_LATENCY_CUSTOM_SOURCE, VOD_ENGINE, VOD_ENGINE_SOURCES, VOD_ENGINE_SOURCE, ZOOM, VOLUME, RESET_SAVED_ZOOM, RESET_SAVED_VOLUME, RESET_SAVED_AUDIO_DELAY, SEEK_STEP, INFO_HIDE, LIVE_REWIND_STEP, SUB_STYLE, SUB_LANG, AUDIO_LANG, SURROUND, FFMPEG_AUDIO, VIDEO_OUTPUT, AUDIO_SYNC, OUTPUT_AUDIO_DELAY, RESUME, LIVE_LATENCY, LIVE_CUSTOM, LIVE_PREROLL, LIVE_TUNE_TIMEOUT, LIVE_TUNE_TIMEOUT_SOURCES, LIVE_TUNE_TIMEOUT_SOURCE, LIVE_PREROLL_SOURCES, LIVE_PREROLL_SOURCE, EXTERNAL_PLAYER, RESET_PINS, RESET_LIVE_PINS, AFR_WARNING, AFR_PAUSE, VOD_BUFFER, VOD_TIMEOUT, VOD_RECONNECTS, TIMESHIFT_WINDOW, TIMESHIFT_RESUME, MAX_QUALITY, LIVE_PREVIEW_PANEL, MINI_PLAYER, MULTIVIEW_TILES, MULTIVIEW_WARNING }
 
 /** "Auto" for 0, else seconds ("60s") — the film buffer and network timeout choices. */
 @Composable
