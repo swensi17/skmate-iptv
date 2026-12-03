@@ -12,7 +12,7 @@ import { festiveSeason } from "./Festive";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
 import { SearchIndex, type Channel } from "@skmate/core";
-import { channelKey } from "../state/favorites";
+import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import type { PlaylistEntry } from "../state/playlists";
 import { ACCENTS, accentColor, bufferFor, clampZoom, type Settings } from "../state/settings";
@@ -788,9 +788,9 @@ function StartupChannels(p: { s: Settings; set: (x: Partial<Settings>) => void; 
       </div>
       {found.length === 0 ? <div class="set-editor-note">{q ? tf("sa_content_no_channels_found", query.trim()) : t("sa_content_no_channels_here")}</div> : (
         <ChoiceList key={`pick-${q}`} idPrefix="suc" value={chosen} onClose={p.back}
-          options={found.map((x) => ({ value: channelKey(x.c), label: `${x.n}  ${x.c.name}` }))}
+          options={found.map((x) => ({ value: historyKey(x.c), label: `${x.n}  ${x.c.name}` }))}
           onPick={(key) => {
-            const c = p.channels.find((x) => channelKey(x) === key);
+            const c = p.channels.find((x) => historyKey(x) === key);
             p.set({ startup: "channel", startupChannel: key, startupChannelName: c?.name ?? "" });
             p.close();
           }} />

@@ -11,6 +11,14 @@ export function pushRecent(list: readonly string[], key: string, max = MAX_RECEN
 }
 
 const hostOf = (url: string): string => { try { return new URL(url).host; } catch { return ""; } };
+const pathOf = (url: string): string => { try { const u = new URL(url); return u.host + u.pathname; } catch { return url; } };
+
+/**
+ * The key a watched channel is remembered by: its name with its stream address, this channel and no other. The
+ * channel key (a tvg-id when there is one) is shared by the HD, SD and +2 copies and, at some providers, by whole
+ * groups: "Last channel" then started the first channel of that tvg-id, another one than was watched (webOS 6.6).
+ */
+export const historyKey = (c: Channel): string => `${c.name}|${c.url}`;
 
 /**
  * Finds the channels the history's keys stand for in this playlist. A key without a tvg-id holds the stream address,
@@ -21,16 +29,22 @@ const hostOf = (url: string): string => { try { return new URL(url).host; } catc
 export function historyResolver(channels: readonly Channel[]): (key: string) => Channel | undefined {
   const byKey = new Map<string, Channel>();
   let byName: Map<string, Channel[]> | null = null;
-  for (const c of channels) if (!byKey.has(channelKey(c))) byKey.set(channelKey(c), c);
+  for (const c of channels) if (!byKey.has(historyKey(c))) byKey.set(historyKey(c), c);
+  for (const c of channels) if (!byKey.has(channelKey(c))) byKey.set(channelKey(c), c); // entries kept before 2.8.2
   return (key) => {
     const exact = byKey.get(key);
     if (exact) return exact;
     const cut = key.lastIndexOf("|http");
     if (cut <= 0) return undefined; // a tvg-id key: only as it is
     if (!byName) { byName = new Map(); for (const c of channels) { const l = byName.get(c.name); if (l) l.push(c); else byName.set(c.name, [c]); } }
-    const host = hostOf(key.slice(cut + 1));
-    const same = byName.get(key.slice(0, cut))?.filter((c) => hostOf(c.url) === host);
-    return same && same.length === 1 ? same[0] : undefined;
+    const url = key.slice(cut + 1);
+    const host = hostOf(url);
+    const same = byName.get(key.slice(0, cut))?.filter((c) => hostOf(c.url) === host) ?? [];
+    if (same.length === 1) return same[0];
+    // Several of that name there: the one at the same address, only its token changed.
+    const path = pathOf(url);
+    const at = same.filter((c) => pathOf(c.url) === path);
+    return at.length === 1 ? at[0] : undefined;
   };
 }
 

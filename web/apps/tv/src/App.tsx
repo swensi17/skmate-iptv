@@ -12,7 +12,7 @@ import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "
 import { GuideContext } from "./state/GuideContext";
 import { EditsContext, type EditsApi } from "./state/EditsContext";
 import { applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits, type ChannelEdits } from "./state/channelEdits";
-import { historyResolver, loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
+import { historyKey, historyResolver, loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
 import { useUpdates } from "./state/useUpdates";
@@ -351,7 +351,7 @@ export function App() {
     if (!app || settings.externalPlayer === "off") { openHere(c, list); return; }
     const player = settings.externalPlayer;
     app.openInPlayer(player, c.url, c.name, c.headers ?? {}).then((ok) => {
-      if (ok) setHistory((h) => { const next = pushRecent(h, channelKey(c)); saveHistory(next); return next; });
+      if (ok) setHistory((h) => { const next = pushRecent(h, historyKey(c)); saveHistory(next); return next; });
       else { setFlash({ icon: "warning", text: t("externalFailed", { player: player === "vlc" ? "VLC" : "mpv" }) }); openHere(c, list); }
     }, () => openHere(c, list));
   };
@@ -483,7 +483,7 @@ export function App() {
     if (mode === "last" && history[0] && !lastOne && pl.status.kind === "loading") return;
     startupDone.current = true;
     if (playing || vodPlay || multiview) return;
-    const c = mode === "last" ? lastOne ?? recents[0] : channels.find((x) => channelKey(x) === settings.startupChannel);
+    const c = mode === "last" ? lastOne ?? recents[0] : historyResolver(channels)(settings.startupChannel);
     if (c) { setPlaying({ list: channels, index: channels.indexOf(c) }); return; }
     if (mode === "channel") setFlash({ icon: "warning", text: t("sa_settings_startup_channel_unavailable") });
   }, [unlocked, book, redo, channels, pl.status.kind]);
@@ -498,7 +498,7 @@ export function App() {
       if (document.hidden || !s.unlocked || s.book === null || s.redo) return;
       if (s.playing || s.vodPlay || s.multiview || s.channels.length === 0) return;
       const mode = s.settings.startup;
-      const c = mode === "last" ? s.recents[0] : mode === "channel" ? s.channels.find((x) => channelKey(x) === s.settings.startupChannel) : undefined;
+      const c = mode === "last" ? s.recents[0] : mode === "channel" ? historyResolver(s.channels)(s.settings.startupChannel) : undefined;
       if (c) setPlaying({ list: s.channels, index: s.channels.indexOf(c) });
     };
     const onVisible = () => { if (!document.hidden) resume(); };
@@ -535,7 +535,7 @@ export function App() {
   // A channel counts as watched once it has been on for a moment: zapping past it does not fill the history.
   useEffect(() => {
     if (!watching) return;
-    const id = setTimeout(() => setHistory((h) => { const next = pushRecent(h, channelKey(watching)); saveHistory(next); return next; }), 2500);
+    const id = setTimeout(() => setHistory((h) => { const next = pushRecent(h, historyKey(watching)); saveHistory(next); return next; }), 2500);
     return () => clearTimeout(id);
   }, [watching?.id]);
   // [lang] changes with the language (and once its table is in): rows that draw again only when their data changes

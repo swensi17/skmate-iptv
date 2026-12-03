@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
-import { historyResolver, MAX_RECENT, pushRecent, recentChannels } from "./history";
+import { historyKey, historyResolver, MAX_RECENT, pushRecent, recentChannels } from "./history";
 import { channelKey } from "./favorites";
 
 const ch = (id: string, name: string): Channel => ({ id, name, url: `u${id}`, group: "" });
@@ -37,5 +37,22 @@ describe("the history after the provider changed its tokens", () => {
     const key = "Первый|http://prov.tv/x?token=OLD";
     expect(historyResolver([{ id: "1", name: "Первый", url: "http://other.tv/x", group: "" }])(key)).toBeUndefined();
     expect(historyResolver([{ id: "1", name: "Первый", url: "http://prov.tv/a", group: "" }, { id: "2", name: "Первый", url: "http://prov.tv/b", group: "" }])(key)).toBeUndefined();
+  });
+});
+
+describe("the last channel among copies that share a tvg-id", () => {
+  const copies: Channel[] = [
+    { id: "1", name: "Матч ТВ", url: "http://p.tv/live/1.m3u8?t=A", group: "Спорт", tvgId: "match" },
+    { id: "2", name: "Матч ТВ HD", url: "http://p.tv/live/2.m3u8?t=A", group: "Спорт", tvgId: "match" },
+    { id: "3", name: "Матч ТВ HD", url: "http://p.tv/live/3.m3u8?t=A", group: "HD", tvgId: "match" },
+  ];
+  it("starts the very copy that was watched, not the first of that tvg-id", () => {
+    expect(historyResolver(copies)(historyKey(copies[2] as Channel))?.id).toBe("3");
+  });
+  it("finds it after a new token, by its address among copies of one name", () => {
+    expect(historyResolver(copies)("Матч ТВ HD|http://p.tv/live/3.m3u8?t=OLD")?.id).toBe("3");
+  });
+  it("still reads keys kept before", () => {
+    expect(historyResolver(copies)("match")?.id).toBe("1");
   });
 });
