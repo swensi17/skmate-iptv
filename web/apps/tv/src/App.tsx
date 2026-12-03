@@ -13,7 +13,7 @@ import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, tog
 import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "./state/settings";
 import { GuideContext } from "./state/GuideContext";
 import { EditsContext, type EditsApi } from "./state/EditsContext";
-import { applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits, type ChannelEdits } from "./state/channelEdits";
+import { applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, followEdits, saveEdits, type ChannelEdits } from "./state/channelEdits";
 import { historyKey, historyResolver, loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
@@ -432,9 +432,16 @@ export function App() {
   const allChannels = useMemo(() => pl.channels.filter((c) => !c.media && !(hideAdult && isAdultFor(c, edits))), [pl.channels, hideAdult, edits]);
   const edited = useMemo(() => applyEdits(allChannels, edits), [allChannels, edits]);
   const channels = edited.shown;
+  // Edits follow a channel whose address changed (a new token), by its name (followEdits).
+  // Only on the whole list: in a part still coming in, a channel further down would look gone.
+  useEffect(() => { if (!pl.loaded) return; setEdits((cur) => { const next = followEdits(cur, pl.channels); if (next !== cur) saveEdits(next); return next; }); }, [pl.channels, pl.loaded]);
   const editsApi = useMemo<EditsApi>(() => ({
     edits, hidden: edited.hidden, all: allChannels,
-    edit: (c, patch) => setEdits((cur) => { const next = patchEdit(cur, editKey(c), patch); saveEdits(next); return next; }),
+    edit: (c, patch) => setEdits((cur) => {
+      const own = allChannels.find((x) => editKey(x) === editKey(c))?.name ?? c.name;
+      const next = patchEdit(cur, editKey(c), { ...patch, was: own });
+      saveEdits(next); return next;
+    }),
   }), [edits, edited.hidden, allChannels]);
   // The edited guide is made when the guide or the channels change, not with the minute: each minute only the time moves.
   const editedGuide = useMemo(() => editGuide(guide.data, allChannels, edits), [guide.data, allChannels, edits]);

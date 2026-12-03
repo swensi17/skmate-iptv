@@ -19,6 +19,8 @@ export interface ChannelEdit {
   shiftMin?: number;
   /** 18+ set by hand from the channel menu: "yes" always adult, "no" never (a name the words took wrongly). */
   adult?: "yes" | "no";
+  /** The channel's own name in the playlist when the edit was made: the edit finds it again when its address changes. */
+  was?: string;
 }
 export type ChannelEdits = Record<string, ChannelEdit>;
 
@@ -36,6 +38,7 @@ export function loadEdits(store: Pick<Storage, "getItem"> = localStorage): Chann
       if (typeof e.name === "string" && e.name.trim()) clean.name = e.name.trim().slice(0, 120);
       if (typeof e.logo === "string" && /^https?:\/\//i.test(e.logo)) clean.logo = e.logo;
       if (e.hidden === true) clean.hidden = true;
+      if (typeof e.was === "string" && e.was) clean.was = e.was.slice(0, 200);
       if (typeof e.epgFrom === "string" && e.epgFrom) clean.epgFrom = e.epgFrom;
       if (e.adult === "yes" || e.adult === "no") clean.adult = e.adult;
       if (typeof e.shiftMin === "number" && Number.isFinite(e.shiftMin) && e.shiftMin !== 0) clean.shiftMin = Math.max(-1440, Math.min(1440, Math.round(e.shiftMin)));
@@ -56,8 +59,37 @@ export function patchEdit(edits: ChannelEdits, key: string, patch: ChannelEdit):
     if (v === undefined || v === "" || v === false || v === 0) delete next[f]; else (next as Record<string, unknown>)[f] = v;
   }
   const out = { ...edits };
-  if (Object.keys(next).length === 0) delete out[key]; else out[key] = next;
+  const kept = Object.keys(next).filter((f) => f !== "was");
+  if (kept.length === 0) delete out[key]; else out[key] = next;
   return out;
+}
+
+/**
+ * [edits] with every entry whose address is gone from the playlist moved to the channel of the same name, when there
+ * is exactly one such channel and it has no edit of its own: a provider that changes a token in its addresses no longer
+ * brings hidden channels back or renamed ones to their old names. The same object when nothing moved.
+ */
+export function followEdits(edits: ChannelEdits, channels: readonly Pick<Channel, "url" | "id" | "name">[]): ChannelEdits {
+  if (channels.length === 0) return edits;
+  const keys = new Set<string>();
+  const byName = new Map<string, string[]>();
+  for (const c of channels) {
+    const k = editKey(c);
+    keys.add(k);
+    const l = byName.get(c.name); if (l) l.push(k); else byName.set(c.name, [k]);
+  }
+  let out: ChannelEdits | null = null;
+  for (const [k, e] of Object.entries(edits)) {
+    if (keys.has(k) || !e.was) continue;
+    const same = byName.get(e.was);
+    if (!same || same.length !== 1) continue;
+    const to = same[0] as string;
+    if ((out ?? edits)[to]) continue;
+    if (!out) out = { ...edits };
+    out[to] = e;
+    delete out[k];
+  }
+  return out ?? edits;
 }
 
 /** The channels as the viewer set them: renamed, with their own logo; the hidden ones left out (and returned apart). */

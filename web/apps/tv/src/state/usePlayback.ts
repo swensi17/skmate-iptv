@@ -243,7 +243,8 @@ export function usePlayback(
           // Opened but left standing (a Tizen archive of the programme on air, #2283): nobody paused it, so it plays.
           // What the element was doing goes in the journal, so a report shows it.
           setTimeout(() => {
-            if (!alive || !el.paused || el.ended) return;
+            // Samsung's own player draws on its own plane: the page's element stays empty and "paused" by design.
+            if (!alive || e.id === "avplay" || !el.paused || el.ended) return;
             note("player", `${source0.url} opened on ${e.id} but stood paused (ready ${el.readyState}, at ${Math.round(el.currentTime)}s): playing it`);
             void el.play()?.catch?.(() => undefined);
           }, OPENED_PAUSED_MS);

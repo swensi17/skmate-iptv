@@ -64,3 +64,15 @@ describe("18+ set by hand from the channel menu", () => {
     expect(isAdultFor(film, patchEdit(back, editKey(film), { adult: undefined }))).toBe(false);
   });
 });
+
+describe("edits follow a new address", () => {
+  it("moves an edit whose address is gone to the one channel of its name", async () => {
+    const { followEdits, patchEdit } = await import("./channelEdits");
+    const edits = patchEdit({}, "http://a.tv/1?t=old", { hidden: true, was: "Первый" });
+    const moved = followEdits(edits, [{ id: "1", name: "Первый", url: "http://a.tv/1?t=new" }, { id: "2", name: "Второй", url: "http://a.tv/2" }]);
+    expect(moved).toEqual({ "http://a.tv/1?t=new": { hidden: true, was: "Первый" } });
+    const two = [{ id: "1", name: "Первый", url: "http://a.tv/1?t=new" }, { id: "3", name: "Первый", url: "http://b.tv/1" }];
+    expect(followEdits(edits, two)).toBe(edits);
+    expect(patchEdit(edits, "http://a.tv/1?t=old", { hidden: false })).toEqual({});
+  });
+});
