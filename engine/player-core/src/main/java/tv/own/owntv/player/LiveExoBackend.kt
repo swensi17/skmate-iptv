@@ -1,0 +1,321 @@
+package tv.own.owntv.player
+
+import android.content.Context
+import android.net.Uri
+import android.view.Surface
+import androidx.annotation.OptIn
+import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.PlaybackException
+import androidx.media3.common.Player
+import androidx.media3.common.TrackSelectionOverride
+import androidx.media3.common.Tracks
+import androidx.media3.common.VideoSize
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.common.util.Util
+import androidx.media3.datasource.DataSource
+import androidx.media3.datasource.DataSpec
+import androidx.media3.datasource.TransferListener
+import androidx.media3.datasource.okhttp.OkHttpDataSource
+import androidx.media3.exoplayer.DefaultLoadControl
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
+import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
+import androidx.media3.exoplayer.hls.HlsMediaSource
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.exoplayer.source.MediaSource
+import androidx.media3.exoplayer.source.ProgressiveMediaSource
+import androidx.media3.exoplayer.source.UnrecognizedInputFormatException
+import androidx.media3.extractor.DefaultExtractorsFactory
+import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
+import java.util.concurrent.atomic.AtomicLong
+
+/**
+ * The system player for live channels: ExoPlayer on the box's own MediaCodec decoders, the path most Android TV
+ * players take. [LivePreviewEngine] plays live on libVLC and hands a channel to this one only where libVLC drops
+ * frames on the box's decoder (a slideshow on some Amlogic boxes, Tanix W2, while the same stream is smooth
+ * elsewhere), or where the viewer chose the system player. Everything here runs on the main thread, as ExoPlayer
+ * expects; nothing in it blocks on the network.
+ *
+ * The engine keeps its own rules (reconnects, the watchdog, the stream facts): this class only plays a URL and says
+ * what happened through [Listener].
+ */
+@OptIn(UnstableApi::class)
+internal class LiveExoBackend(
+    private val context: Context,
+    private val streamingHttp: tv.own.owntv.core.network.StreamingHttpClient,
+    private val listener: Listener,
+) {
+    interface Listener {
+        fun onExoBuffering(buffering: Boolean)
+        fun onExoPlaying(playing: Boolean)
+        fun onExoFirstFrame()
+        fun onExoTracks()
+
+        /** [network]: the server or the connection failed, which libVLC would meet as well; otherwise the stream or the decoder. */
+        fun onExoError(why: String, network: Boolean)
+        fun onExoEnded()
+    }
+
+    /** What the watchdog reads each second, as libVLC's counters are read on the other path. */
+    class Counters(val rendered: Int, val dropped: Int, val bytes: Long, val videoTracks: Int, val audioTracks: Int)
+
+    private var player: ExoPlayer? = null
+    private var builtFor: Triple<String, Map<String, String>, Boolean>? = null
+    private var surface: Surface? = null
+    private var url: String? = null
+    private var userAgent: String = ""
+    private var headers: Map<String, String> = emptyMap()
+    private var mime: String? = null
+    private var bufferMs = DEFAULT_BUFFER_MS
+    private var lowSpec = false
+
+    /** The stream was opened as HLS after the progressive readers did not recognise it. */
+    private var triedHls = false
+    private val bytes = AtomicLong(0L)
+
+    /** The video decoder ExoPlayer picked, for the problem report ("c2.amlogic.avc.decoder"). */
+    var decoderName: String? = null
+        private set
+
+    val active: Boolean get() = player != null && url != null
+
+    private val transfer = object : TransferListener {
+        override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+        override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+        override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
+        override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
+            bytes.addAndGet(bytesTransferred.toLong())
+        }
+    }
+
+    private val events = object : Player.Listener {
+        override fun onPlaybackStateChanged(state: Int) {
+            when (state) {
+                Player.STATE_BUFFERING -> listener.onExoBuffering(true)
+                Player.STATE_READY -> listener.onExoBuffering(false)
+                Player.STATE_ENDED -> listener.onExoEnded()
+                else -> Unit
+            }
+        }
+
+        override fun onIsPlayingChanged(isPlaying: Boolean) = listener.onExoPlaying(isPlaying)
+        override fun onRenderedFirstFrame() = listener.onExoFirstFrame()
+        override fun onTracksChanged(tracks: Tracks) = listener.onExoTracks()
+        override fun onVideoSizeChanged(videoSize: VideoSize) = listener.onExoTracks()
+
+        override fun onPlayerError(error: PlaybackException) {
+            val p = player ?: return
+            when {
+                // A live window that moved on while the box caught up: back to the live edge, not an error.
+                error.errorCode == PlaybackException.ERROR_CODE_BEHIND_LIVE_WINDOW -> {
+                    LiveDiagnosticsLog.event("system player: behind the live window, back to the edge")
+                    p.seekToDefaultPosition(); p.prepare()
+                }
+                // An address without ".m3u8" that turns out to be a playlist: libVLC reads its content, ExoPlayer
+                // goes by the address and tried the plain stream readers first. Once more as HLS.
+                !triedHls && hasCause<UnrecognizedInputFormatException>(error) -> {
+                    triedHls = true
+                    LiveDiagnosticsLog.event("system player: not a plain stream, opening as HLS")
+                    prepare(p, MimeTypes.APPLICATION_M3U8)
+                }
+                else -> listener.onExoError(
+                    "${error.errorCodeName}${error.cause?.let { " (${it.javaClass.simpleName})" }.orEmpty()}",
+                    network = error.errorCode in IO_ERRORS,
+                )
+            }
+        }
+    }
+
+    private val analytics = object : AnalyticsListener {
+        override fun onVideoDecoderInitialized(
+            eventTime: AnalyticsListener.EventTime,
+            decoderName: String,
+            initializedTimestampMs: Long,
+            initializationDurationMs: Long,
+        ) {
+            this@LiveExoBackend.decoderName = decoderName
+        }
+    }
+
+    /**
+     * Plays [url] on [surface]. The player is kept across channels and rebuilt only when what it was built with
+     * changes: the request's agent and headers, and the decoder order.
+     */
+    fun open(
+        url: String,
+        userAgent: String,
+        headers: Map<String, String>,
+        mimeHint: String?,
+        surface: Surface?,
+        volume: Float,
+        bufferMs: Int,
+        softwareFirst: Boolean,
+        lowSpec: Boolean,
+    ) {
+        this.url = url
+        this.userAgent = userAgent
+        this.headers = headers
+        this.mime = mimeHint
+        this.bufferMs = bufferMs
+        this.lowSpec = lowSpec
+        triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
+        decoderName = null
+        bytes.set(0L)
+        val identity = Triple(userAgent, headers, softwareFirst)
+        if (builtFor != identity) { player?.release(); player = null }
+        val p = player ?: build(softwareFirst).also { player = it; builtFor = identity }
+        this.surface = surface
+        if (surface != null) p.setVideoSurface(surface) else p.clearVideoSurface()
+        p.volume = volume
+        prepare(p, mimeHint)
+    }
+
+    private fun prepare(p: ExoPlayer, mimeHint: String?) {
+        val u = url ?: return
+        p.setMediaSource(mediaSource(u, mimeHint))
+        p.prepare()
+        p.playWhenReady = true
+    }
+
+    private fun mediaSource(url: String, mimeHint: String?): MediaSource {
+        val item = MediaItem.Builder().setUri(url).apply { mimeHint?.let { setMimeType(it) } }.build()
+        val data = OkHttpDataSource.Factory(streamingHttp.client)
+            .setUserAgent(userAgent)
+            .setDefaultRequestProperties(headers)
+            .setTransferListener(transfer)
+        return when (Util.inferContentTypeForUriAndMimeType(Uri.parse(url), mimeHint)) {
+            C.CONTENT_TYPE_HLS -> HlsMediaSource.Factory(data)
+                .setExtractorFactory(DefaultHlsExtractorFactory(TS_FLAGS, true))
+                .setAllowChunklessPreparation(true)
+                .createMediaSource(item)
+            C.CONTENT_TYPE_DASH -> DefaultMediaSourceFactory(data).createMediaSource(item)
+            else -> ProgressiveMediaSource.Factory(data, DefaultExtractorsFactory().setTsExtractorFlags(TS_FLAGS))
+                .createMediaSource(item)
+        }
+    }
+
+    private fun build(softwareFirst: Boolean): ExoPlayer {
+        // A live buffer like libVLC's network cache: playback starts once [bufferMs] is in, as the other path does,
+        // and the read-ahead stays short, so a zap never waits behind a long buffer and memory stays small.
+        val start = bufferMs.coerceIn(MIN_START_MS, MAX_START_MS)
+        val min = maxOf(start * 2, MIN_BUFFER_MS)
+        val max = maxOf(min, if (lowSpec) LOW_SPEC_MAX_BUFFER_MS else MAX_BUFFER_MS)
+        val load = DefaultLoadControl.Builder()
+            .setBufferDurationsMs(min, max, start, minOf(start * 2, min))
+            .setTargetBufferBytes(if (lowSpec) LOW_SPEC_TARGET_BYTES else TARGET_BYTES)
+            .setPrioritizeTimeOverSizeThresholds(true)
+            .build()
+        return ExoPlayer.Builder(context)
+            // The renderers every player here shares (the decode-path workarounds live there). Stereo PCM and no
+            // passthrough, as libVLC plays live: a soundbar that takes Dolby on one channel and not the next would
+            // otherwise fall silent on a zap.
+            .setRenderersFactory(ownTVRenderers(context, forceStereo = true, softwareFirst = softwareFirst, passthrough = false))
+            .setLoadControl(load)
+            .setAudioAttributes(OWNTV_MEDIA_AUDIO, false)
+            .build()
+            .apply {
+                // Live subtitles stay with libVLC; here no text decoder is started for a track nobody sees.
+                trackSelectionParameters = trackSelectionParameters.buildUpon()
+                    .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
+                    .build()
+                setVideoChangeFrameRateStrategy(C.VIDEO_CHANGE_FRAME_RATE_STRATEGY_OFF)
+                addListener(events)
+                addAnalyticsListener(analytics)
+            }
+    }
+
+    fun setSurface(s: Surface?) {
+        surface = s
+        val p = player ?: return
+        // ExoPlayer waits here until the decoder has let go of the old surface: after it returns the surface is free.
+        if (s != null) p.setVideoSurface(s) else p.clearVideoSurface()
+    }
+
+    /** Lets go of [s] if it is the one being drawn on; ExoPlayer has released it when this returns. */
+    fun clearSurface(s: Surface) {
+        if (surface !== s) return
+        surface = null
+        player?.clearVideoSurface(s)
+    }
+
+    fun setVolume(v: Float) { player?.volume = v }
+    fun pause() { player?.playWhenReady = false }
+    fun resume() { if (url != null) player?.playWhenReady = true }
+    fun togglePause() { player?.let { it.playWhenReady = !it.playWhenReady } }
+    val positionMs: Long get() = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+
+    fun stop() {
+        url = null
+        player?.run { stop(); clearMediaItems() }
+    }
+
+    /** Gives up the player and its decoders; the surface is free when this returns. */
+    fun release() {
+        url = null
+        player?.run { removeListener(events); removeAnalyticsListener(analytics); release() }
+        player = null
+        builtFor = null
+        surface = null
+    }
+
+    fun counters(): Counters? {
+        val p = player ?: return null
+        val c = p.videoDecoderCounters?.also { it.ensureUpdated() }
+        val groups = p.currentTracks.groups
+        return Counters(
+            rendered = c?.renderedOutputBufferCount ?: 0,
+            dropped = c?.droppedBufferCount ?: 0,
+            bytes = bytes.get(),
+            videoTracks = groups.count { it.type == C.TRACK_TYPE_VIDEO },
+            audioTracks = groups.count { it.type == C.TRACK_TYPE_AUDIO },
+        )
+    }
+
+    val videoFormat: Format? get() = player?.videoFormat
+    val audioFormat: Format? get() = player?.audioFormat
+
+    /** The sound tracks as the player panel lists them; the id is the track's place in this list. */
+    fun audioTracks(): List<TrackOption> = audioRefs().mapIndexed { i, (group, track) ->
+        val f = group.getTrackFormat(track)
+        val label = f.label ?: f.language?.let { java.util.Locale.forLanguageTag(it).displayLanguage.ifEmpty { it } }
+        TrackOption(label ?: "${i + 1}", i, group.isTrackSelected(track), lang = f.language)
+    }
+
+    fun selectAudio(id: Int) {
+        val p = player ?: return
+        val (group, track) = audioRefs().getOrNull(id) ?: return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon()
+            .setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, track))
+            .build()
+    }
+
+    private fun audioRefs(): List<Pair<Tracks.Group, Int>> =
+        player?.currentTracks?.groups.orEmpty()
+            .filter { it.type == C.TRACK_TYPE_AUDIO }
+            .flatMap { g -> (0 until g.length).filter { g.isTrackSupported(it) }.map { g to it } }
+
+    private inline fun <reified T : Throwable> hasCause(error: Throwable): Boolean =
+        generateSequence(error as Throwable?) { it.cause }.take(MAX_CAUSES).any { it is T }
+
+    private companion object {
+        /**
+         * Live TS as libVLC takes it: a stream may start on a key picture that is not an IDR, as many broadcast
+         * encoders send them. Not FLAG_DETECT_ACCESS_UNITS: on HLS channels it froze the picture after a few frames
+         * while the sound played on (measured on megogo channels; without it the same channels played smoothly).
+         */
+        const val TS_FLAGS = DefaultTsPayloadReaderFactory.FLAG_ALLOW_NON_IDR_KEYFRAMES
+        val IO_ERRORS = 2000..2999
+        const val DEFAULT_BUFFER_MS = 1_000
+        const val MIN_START_MS = 500
+        const val MAX_START_MS = 10_000
+        const val MIN_BUFFER_MS = 4_000
+        const val MAX_BUFFER_MS = 15_000
+        const val LOW_SPEC_MAX_BUFFER_MS = 8_000
+        const val TARGET_BYTES = 24 * 1024 * 1024
+        const val LOW_SPEC_TARGET_BYTES = 12 * 1024 * 1024
+        const val MAX_CAUSES = 8
+    }
+}

@@ -3541,6 +3541,12 @@
     <string name="settings_video_output">Video through OpenGL</string>
     <string name="settings_video_output_description">Off: the picture goes to the screen directly, as in VLC for Android. Turn it on if live channels stutter on this box like a slideshow; if the picture turns green, turn it off again.</string>
     <string name="settings_video_output_restart_message">The video output changes after SkMate IPTV restarts.</string>
-    <string name="settings_line_video_output">If channels play like a slideshow</string>
+    <string name="settings_line_video_output">Another way to draw the picture</string>
     <string name="settings_help_video_output">Paints live video through OpenGL instead of handing it to the screen directly. Some boxes drop most frames on the direct path; on others OpenGL shows a green picture. Try the other one if either happens.</string>
+    <string name="settings_live_player_choice">Live TV player</string>
+    <string name="settings_live_player_choice_description">Auto: VLC, and the box\'s system player for a channel VLC plays like a slideshow here. The choice takes effect on the next channel.</string>
+    <string name="settings_live_player_vlc">VLC</string>
+    <string name="settings_live_player_system">System</string>
+    <string name="settings_line_live_player">If channels play like a slideshow</string>
+    <string name="settings_help_live_player">Live channels play on VLC. On some boxes VLC loses frames on certain channels; on Auto such a channel moves by itself to the system player, which decodes on the box\'s own chip, and stays there. System plays every channel on it, VLC never uses it. A channel the system player cannot show always goes back to VLC.</string>
 </resources>

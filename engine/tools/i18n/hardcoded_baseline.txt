@@ -312,20 +312,66 @@
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	${Build.MANUFACTURER} ${Build.MODEL} · Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT})
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	${tv.own.owntv.core.brand.BrandName.NAME} ${CoreBuildInfo.versionName} (${CoreBuildInfo.versionCode})
 1	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	--- live diagnostics leading up to the crash ---
+2	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	\0
+1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	%02x
+1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	,
+1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	SHA-256
+1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	hashes
+1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_software_decode
+1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_system_player
+1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	\0
+1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	${error.errorCodeName}${error.cause?.let { " (${it.javaClass.simpleName})" }.orEmpty()}
+1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	${i + 1}
+1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	(${it.javaClass.simpleName})
+1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	system player: behind the live window, back to the edge
+1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	system player: not a plain stream, opening as HLS
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoWatchdog.kt	'$channelName' not open after ${openBudgetMs / 1000}s, the engine is still trying (software decoder or reconnect)
+1	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	choice
+1	player-core/src/main/java/tv/own/owntv/player/LivePlayerChoice.kt	live_player
+2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${h}p
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.first}x${it.second}
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.toInt()} FPS
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it}.0
 2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.1f
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:avcodec-skiploopfilter=${if (weakCpu) SKIP_LOOP_FILTER_NON_KEY else SKIP_LOOP_FILTER_NON_REF}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=bob
-2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	?
+3	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	?
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	AV1
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	H.264
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	H.265
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	MPEG-2
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	MPEG-4
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	STEREO
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	User-Agent
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VP8
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VP9
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoded ${"%.1f".format(java.util.Locale.ROOT, rate)}/s, lost ${snap.lost - base.lost} in ${seconds.toInt()}s,
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoder: ${if (_softwareDecoding.value) "software" else "hardware"} ${facts?.codec ?: "?"} $size,
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	decoder: $how ${facts?.codec ?: "?"} $size,
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	end of stream
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	exoplayer
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hardware
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	output ${VlcVideoOutput.module(context)}
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hls
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	libVLC keeps losing pictures on this box — the channel moves to the system player
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	libVLC lost $lost of $decoded pictures in ${secs}s
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpd
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	output ${if (onExo) "exoplayer" else VlcVideoOutput.module(context)}
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture ready after ${SystemClock.elapsedRealtime() - openedAt}ms
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture stuck while data arrives
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	reconnect $reconnects, ${(now - droppedAt) / MS_PER_SEC}s after the drop: $why
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	size unknown
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	software
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream ${facts?.fps?.let { "%.1f".format(java.util.Locale.ROOT, it) } ?: "?"} fps,
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	system player ${exoBackend?.decoderName ?: "?"}
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	system player cannot show this channel ($why) — back to libVLC
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	system player error: $why
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	system player: opening
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	video/av01
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	video/avc
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	video/hevc
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	video/mp4v-es
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	video/mpeg2
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	video/x-vnd.on2.vp8
+1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	video/x-vnd.on2.vp9
 1	player-core/src/main/java/tv/own/owntv/player/LiveRouting.kt	vlc
 4	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	.m3u8
 3	player-core/src/main/java/tv/own/owntv/player/LiveStreamQuirks.kt	.ts
@@ -350,7 +396,6 @@
 1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--http-reconnect
 1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--stats
 1	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	--vout=${VlcVideoOutput.module(context)}
-2	player-core/src/main/java/tv/own/owntv/player/SoftwareDecodeMemory.kt	\0
 1	player-core/src/main/java/tv/own/owntv/player/VlcVideoOutput.kt	android_display
 1	player-core/src/main/java/tv/own/owntv/player/VlcVideoOutput.kt	gles2
 1	player-core/src/main/java/tv/own/owntv/player/VlcVideoOutput.kt	opengl

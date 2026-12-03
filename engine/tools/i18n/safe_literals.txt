@@ -6162,7 +6162,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	preview: control step failed (${t.javaClass.simpleName}: ${t.message})
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	probe after give-up: $raw
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
-3	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	unused
+2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	unused
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	vlc-control
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	vlc-probe
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	vlc-reap
@@ -6837,11 +6837,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	gib
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	kib
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	mib
-1	technical	player-core/src/main/java/tv/own/owntv/player/SoftwareDecodeMemory.kt	%02x
-1	technical	player-core/src/main/java/tv/own/owntv/player/SoftwareDecodeMemory.kt	,
-1	technical	player-core/src/main/java/tv/own/owntv/player/SoftwareDecodeMemory.kt	SHA-256
-1	technical	player-core/src/main/java/tv/own/owntv/player/SoftwareDecodeMemory.kt	hashes
-1	technical	player-core/src/main/java/tv/own/owntv/player/SoftwareDecodeMemory.kt	live_software_decode
 1	empty	player-core/src/main/java/tv/own/owntv/player/StreamFormatLabels.kt	\0
 1	protocol	player-core/src/main/java/tv/own/owntv/player/StreamFormatLabels.kt	DASH
 1	protocol	player-core/src/main/java/tv/own/owntv/player/StreamFormatLabels.kt	HLS

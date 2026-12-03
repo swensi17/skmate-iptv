@@ -198,6 +198,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_vod_engine_sources", SECTION_PLAYER, OwnTVIcon.PLAY, R.string.settings_vod_engine_per_playlist, R.string.settings_vod_engine_per_playlist_description),
     VideoQuickRef("vp_reset_pins", SECTION_PLAYER, OwnTVIcon.PLAY, R.string.settings_reset_player_choices, R.string.settings_reset_player_choices_description),
     VideoQuickRef("vp_external", SECTION_PLAYER, OwnTVIcon.PLAY, R.string.settings_external_player, R.string.settings_external_player_row_description),
+    VideoQuickRef(
+        "vp_live_player", SECTION_PLAYER, OwnTVIcon.PLAY,
+        R.string.settings_live_player_choice, R.string.settings_live_player_choice_description,
+    ),
     VideoQuickRef("vp_hw", SECTION_PLAYER, OwnTVIcon.VIDEO, R.string.settings_hardware_decoding, R.string.settings_hardware_decoding_description),
     VideoQuickRef(
         "vp_vout", SECTION_PLAYER, OwnTVIcon.VIDEO,
@@ -301,6 +305,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             toggle(onOff(on), on) { vm.setHwDecoding(!on) }
         }
         "vp_vout" -> link(onOff(tv.own.owntv.player.VlcVideoOutput.openGl(LocalContext.current)))
+        "vp_live_player" -> {
+            val choice = tv.own.owntv.player.LivePlayerChoice.of(LocalContext.current)
+            link(stringResource(livePlayerLabel(choice)))
+        }
         "vp_sw_above_1080p" -> {
             val on by vm.softwareDecodeAbove1080p.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setSoftwareDecodeAbove1080p(!on) }
@@ -720,6 +728,8 @@ internal fun VideoPlayerGroupRows(
     // are declared before the early return so they survive while the sub-screen is shown — that's
     // what lets Back land focus on the row that opened it instead of the top of the list.
     var dialog by remember { mutableStateOf(Dialog.NONE) }
+    val screenContext = LocalContext.current
+    var livePlayer by remember { mutableStateOf(tv.own.owntv.player.LivePlayerChoice.of(screenContext)) }
 
     /** Whether the Custom-latency stepper actually set a value this time round — the mode switch to
      *  Custom, and the low-latency acknowledgement, both hang off that rather than off merely opening it. */
@@ -926,6 +936,18 @@ internal fun VideoPlayerGroupRows(
             value = SettingValue.Opens(externalPlayerChip(externalLive, externalMovies, externalSeries)),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.EXTERNAL_PLAYER)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.EXTERNAL_PLAYER },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_live_player",
+            choices = tv.own.owntv.player.LivePlayerChoice.entries.map { stringResource(livePlayerLabel(it)) },
+            chosen = livePlayer.ordinal,
+            recommended = tv.own.owntv.player.LivePlayerChoice.AUTO.ordinal,
+            icon = OwnTVIcon.PLAY,
+            title = stringResource(R.string.settings_live_player_choice),
+            desc = stringResource(R.string.settings_live_player_choice_description),
+            value = SettingValue.Choice(stringResource(livePlayerLabel(livePlayer))),
+            modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_PLAYER)),
+            onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_PLAYER },
         )
         KeyedSettingRow(
             quickKey = "vp_hw",
@@ -1575,6 +1597,23 @@ internal fun VideoPlayerGroupRows(
             onSelect = { vm.setVodEnginePreference(EnginePreference.valueOf(it)); dialog = Dialog.NONE },
             onDismiss = { dialog = Dialog.NONE },
         )
+        Dialog.LIVE_PLAYER -> {
+            val context = LocalContext.current
+            PickerDialog(
+                title = stringResource(R.string.settings_live_player_choice),
+                options = tv.own.owntv.player.LivePlayerChoice.entries.map {
+                    it.name to stringResource(livePlayerLabel(it))
+                },
+                selected = livePlayer.name,
+                onSelect = {
+                    val choice = tv.own.owntv.player.LivePlayerChoice.valueOf(it)
+                    tv.own.owntv.player.LivePlayerChoice.set(context, choice)
+                    livePlayer = choice
+                    dialog = Dialog.NONE
+                },
+                onDismiss = { dialog = Dialog.NONE },
+            )
+        }
         Dialog.ZOOM -> PickerDialog(
             title = stringResource(R.string.settings_default_zoom),
             options = ZoomMode.entries.map { it.name to stringResource(it.labelRes) },
@@ -2142,6 +2181,7 @@ private fun dialogForQuickKey(key: String): Dialog? = when (key) {
     "vp_reset_pins" -> Dialog.RESET_PINS
     "vp_ffmpeg_audio" -> Dialog.FFMPEG_AUDIO
     "vp_vout" -> Dialog.VIDEO_OUTPUT
+    "vp_live_player" -> Dialog.LIVE_PLAYER
     "vp_reset_live_pins" -> Dialog.RESET_LIVE_PINS
     "vp_external" -> Dialog.EXTERNAL_PLAYER
     "vp_zoom" -> Dialog.ZOOM
@@ -2174,7 +2214,7 @@ private fun dialogForQuickKey(key: String): Dialog? = when (key) {
     else -> null
 }
 
-private enum class Dialog { NONE, LIVE_ENGINE, LIVE_ENGINE_SOURCES, LIVE_ENGINE_SOURCE, LIVE_LATENCY_SOURCES, LIVE_LATENCY_SOURCE, LIVE_LATENCY_CUSTOM_SOURCE, VOD_ENGINE, VOD_ENGINE_SOURCES, VOD_ENGINE_SOURCE, ZOOM, VOLUME, RESET_SAVED_ZOOM, RESET_SAVED_VOLUME, RESET_SAVED_AUDIO_DELAY, SEEK_STEP, INFO_HIDE, LIVE_REWIND_STEP, SUB_STYLE, SUB_LANG, AUDIO_LANG, SURROUND, FFMPEG_AUDIO, VIDEO_OUTPUT, AUDIO_SYNC, OUTPUT_AUDIO_DELAY, RESUME, LIVE_LATENCY, LIVE_CUSTOM, LIVE_PREROLL, LIVE_TUNE_TIMEOUT, LIVE_TUNE_TIMEOUT_SOURCES, LIVE_TUNE_TIMEOUT_SOURCE, LIVE_PREROLL_SOURCES, LIVE_PREROLL_SOURCE, EXTERNAL_PLAYER, RESET_PINS, RESET_LIVE_PINS, AFR_WARNING, AFR_PAUSE, VOD_BUFFER, VOD_TIMEOUT, VOD_RECONNECTS, TIMESHIFT_WINDOW, TIMESHIFT_RESUME, MAX_QUALITY, LIVE_PREVIEW_PANEL, MINI_PLAYER, MULTIVIEW_TILES, MULTIVIEW_WARNING }
+private enum class Dialog { NONE, LIVE_ENGINE, LIVE_ENGINE_SOURCES, LIVE_ENGINE_SOURCE, LIVE_LATENCY_SOURCES, LIVE_LATENCY_SOURCE, LIVE_LATENCY_CUSTOM_SOURCE, VOD_ENGINE, VOD_ENGINE_SOURCES, VOD_ENGINE_SOURCE, ZOOM, VOLUME, RESET_SAVED_ZOOM, RESET_SAVED_VOLUME, RESET_SAVED_AUDIO_DELAY, SEEK_STEP, INFO_HIDE, LIVE_REWIND_STEP, SUB_STYLE, SUB_LANG, AUDIO_LANG, SURROUND, FFMPEG_AUDIO, VIDEO_OUTPUT, LIVE_PLAYER, AUDIO_SYNC, OUTPUT_AUDIO_DELAY, RESUME, LIVE_LATENCY, LIVE_CUSTOM, LIVE_PREROLL, LIVE_TUNE_TIMEOUT, LIVE_TUNE_TIMEOUT_SOURCES, LIVE_TUNE_TIMEOUT_SOURCE, LIVE_PREROLL_SOURCES, LIVE_PREROLL_SOURCE, EXTERNAL_PLAYER, RESET_PINS, RESET_LIVE_PINS, AFR_WARNING, AFR_PAUSE, VOD_BUFFER, VOD_TIMEOUT, VOD_RECONNECTS, TIMESHIFT_WINDOW, TIMESHIFT_RESUME, MAX_QUALITY, LIVE_PREVIEW_PANEL, MINI_PLAYER, MULTIVIEW_TILES, MULTIVIEW_WARNING }
 
 /** "Auto" for 0, else seconds ("60s") — the film buffer and network timeout choices. */
 @Composable
@@ -2771,3 +2811,10 @@ private val CLOCK_COLORS = listOf(
     R.string.settings_clock_color_yellow,
     R.string.settings_clock_color_blue,
 )
+
+/** How the live player choice reads in its row and its picker. */
+private fun livePlayerLabel(choice: tv.own.owntv.player.LivePlayerChoice): Int = when (choice) {
+    tv.own.owntv.player.LivePlayerChoice.AUTO -> R.string.settings_auto
+    tv.own.owntv.player.LivePlayerChoice.VLC -> R.string.settings_live_player_vlc
+    tv.own.owntv.player.LivePlayerChoice.SYSTEM -> R.string.settings_live_player_system
+}

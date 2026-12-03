@@ -2139,6 +2139,12 @@
     <string name="settings_video_output">Вывод видео через OpenGL</string>
     <string name="settings_video_output_description">Выключено: картинка идёт на экран напрямую, как в VLC for Android. Включите, если каналы на этой приставке идут рывками, как слайд-шоу; если картинка станет зелёной, выключите обратно.</string>
     <string name="settings_video_output_restart_message">Вывод видео сменится после перезапуска SkMate IPTV.</string>
-    <string name="settings_line_video_output">Если каналы идут слайд-шоу</string>
+    <string name="settings_line_video_output">Другой способ вывода картинки</string>
     <string name="settings_help_video_output">Рисует эфир через OpenGL, а не отдаёт картинку экрану напрямую. На одних приставках прямой вывод теряет кадры, на других OpenGL даёт зелёную картинку. Если случилось одно, попробуйте другое.</string>
+    <string name="settings_live_player_choice">Плеер эфира</string>
+    <string name="settings_live_player_choice_description">Авто: VLC, а канал, который идёт на этой приставке слайд-шоу, переходит на системный плеер приставки. Выбор действует со следующего канала.</string>
+    <string name="settings_live_player_vlc">VLC</string>
+    <string name="settings_live_player_system">Системный</string>
+    <string name="settings_line_live_player">Если каналы идут слайд-шоу</string>
+    <string name="settings_help_live_player">Эфир играет через VLC. На некоторых приставках VLC теряет кадры на отдельных каналах; в режиме Авто такой канал сам переходит на системный плеер, который декодирует на чипе приставки, и остаётся на нём. Системный включает его для всех каналов, VLC не включает никогда. Канал, который системный плеер не показывает, всегда возвращается на VLC.</string>
 </resources>
