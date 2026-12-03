@@ -215,8 +215,10 @@ export function PlayerPanel(p: {
   guideOpen.current = guideCh !== null || colActive;
   // As on the channels screen: the list shrinks to its logos only while the focus is in the programme (with its days).
   useFocusInside(colActive, ".tp-mid, .tp-under", () => setColActive(false));
-  const leaveCol = () => { setColActive(false); setTimeout(() => focusFirst(document, `pc-${focused?.id}`), 0); };
-  const closeGuide = () => { const c = guideCh; setGuideCh(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
+  // The line the remote was on in the programme stands in the card only while the programme is open: left with ◀, the
+  // card follows the list again (it stayed on the last line, #2223).
+  const leaveCol = () => { setColActive(false); setCardProg(null); setTimeout(() => focusFirst(document, `pc-${focused?.id}`), 0); };
+  const closeGuide = () => { const c = guideCh; setGuideCh(null); setCardProg(null); setTimeout(() => focusFirst(document, `pc-${(c ?? focused)?.id}`), 0); };
   // Each channel's place, once per list: looked up on every step, a walk through thousands of channels was not.
   const places = useMemo(() => { const m = new Map<string, number>(); list.forEach((c, i) => m.set(c.id, i)); return m; }, [list]);
   const start = places.get(p.playing.id) ?? 0;
@@ -495,7 +497,7 @@ export function PlayerPanel(p: {
             </div>
           ) : null}
           <div class="tp-under" style={underBox}>
-            {head ? <ProgCard channel={guideCh ?? head} prog={cardProg} now={now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : head ? (
+            {head ? <ProgCard channel={guideCh ?? head} prog={guideCh || colActive ? cardProg : null} now={now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : head ? (
               <PanelGuide
                 channel={head} number={ui.numbers && listIndex(head) >= 0 ? listIndex(head) + 1 : null} now={now}
                 lines={lines} first={first} art={art} at={uAt} view={view} viewH={Math.max(UNDER_HEAD, 972 - underTop)}
