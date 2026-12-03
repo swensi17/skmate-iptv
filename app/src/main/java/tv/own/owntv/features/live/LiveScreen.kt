@@ -1111,8 +1111,10 @@ fun LiveScreen(
                                     },
                                     onFocus = {
                                         focusedRowId[0] = channel.id
-                                        // The column follows the list while the list has the remote.
+                                        // The column follows the list while the list has the remote, and the card
+                                        // tells about the channel again, not the programme picked in the column.
                                         inGuide = false
+                                        guidePicked = null
                                         if (guideChannel != null || threeColumnsNow) guideChannel = channel
                                         if (tv.own.owntv.features.shell.TvBoxNav) {
                                             pendingPreview.value = channel
