@@ -36,7 +36,8 @@
 .tb-line { display: flex; align-items: center; margin-top: 8px; font-size: 20px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .8); white-space: nowrap; min-width: 0; }
 .tb-line > * { flex: none; }
 .tb-line > * + * { margin-left: 16px; }
-.tb-line .tb-ch { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-weight: 700; color: #fff; }
+/* The channel stands out from the times beside it: larger than the guide's line (#2258), level with it. */
+.tb-line .tb-ch { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 26px; font-weight: 800; line-height: 1.2; color: #fff; }
 .tb-line .tb-num { margin-right: 8px; }
 .tb-next { color: rgba(255, 255, 255, .62); }
 .tb-next .tb-next-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
@@ -635,6 +636,6 @@
 :root[data-layout="compact"] .player:has(.tb-play) .pv-paused { display: none; }
 /* Phone: the info's lines as marquees (ChannelRow Marquee): block boxes so a line cut with "…" can run sideways. */
 :root[data-layout="compact"] span.tb-title { display: block; }
-:root[data-layout="compact"] .tb-line .tb-ch { display: flex; align-items: center; }
+:root[data-layout="compact"] .tb-line .tb-ch { display: flex; align-items: center; font-size: 15px; }
 :root[data-layout="compact"] .tb-ch-name, :root[data-layout="compact"] span.tb-next-title { display: block; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 :root[data-layout="compact"] .tb-ch-name.mq-run, :root[data-layout="compact"] span.tb-title.mq-run, :root[data-layout="compact"] span.tb-next-title.mq-run { text-overflow: clip; }
