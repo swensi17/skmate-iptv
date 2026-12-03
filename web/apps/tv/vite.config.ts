@@ -109,7 +109,7 @@ export default defineConfig(({ mode }) => {
   base: "./",
   // One Preact for the whole bundle. The workspaces hold different copies (10.x beside the app, another one at the
   // root); two copies in one bundle break hooks ("Cannot read properties of undefined (reading '__H')").
-  resolve: { dedupe: ["preact"] },
+  resolve: { dedupe: ["preact"], alias: old ? [{ find: /^\.\/views\/screens$/, replacement: here("./src/views/screens.old.ts") }] : [] },
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old) },
   plugins: [devProxy(), versionFile(), preact(), old
     ? legacy({ targets: ["ie >= 11"], renderModernChunks: false })

@@ -1,6 +1,8 @@
 import { ALL_PLAYLISTS } from "./state/playlists";
 import { Ticks } from "./views/Spinner";
 import { lazyView, preloadViews } from "./views/lazyView";
+import { Guard } from "./views/Guard";
+import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, loadVodDetails, loadVodPlayer, loadVodView } from "./views/screens";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -39,16 +41,16 @@ import { detectPlatform, exitApp } from "./platform";
 import { watchWake } from "./state/wake";
 import { setCategoriesPlaylist } from "./state/categories";
 import { PlayerView } from "./views/PlayerView";
-const SearchView = lazyView(() => import("./views/SearchView").then((m) => m.SearchView));
+const SearchView = lazyView(loadSearchView);
 import type { Page } from "./views/SettingsSheet";
-const SettingsSheet = lazyView(() => import("./views/SettingsSheet").then((m) => m.SettingsSheet));
-const SportView = lazyView(() => import("./views/SportView").then((m) => m.SportView));
-const MultiviewScreen = lazyView(() => import("./views/MultiviewScreen").then((m) => m.MultiviewScreen));
+const SettingsSheet = lazyView(loadSettingsSheet);
+const SportView = lazyView(loadSportView);
+const MultiviewScreen = lazyView(loadMultiviewScreen);
 import { maxConnections } from "./state/connections";
 import { episodeLabel } from "./views/episodeLabel";
-const VodDetails = lazyView(() => import("./views/VodDetails").then((m) => m.VodDetails));
-const VodPlayer = lazyView(() => import("./views/VodPlayer").then((m) => m.VodPlayer));
-const VodView = lazyView(() => import("./views/VodView").then((m) => m.VodView));
+const VodDetails = lazyView(loadVodDetails);
+const VodPlayer = lazyView(loadVodPlayer);
+const VodView = lazyView(loadVodView);
 import { vodSourceOf } from "./state/library";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
@@ -682,6 +684,7 @@ export function App() {
   const settingsLayer = (
     <Presence show={sheet} ms={300}>
       {(out) => (
+        <Guard area="settings" onFail={(m) => { setSheet(false); setFlash({ icon: "warning", text: m }); }}>
         <SettingsSheet
           show={!out} page={sheetPage} onPage={(pg) => { setSheetFrom("menu"); setSheetPage(pg); }} onClose={() => setSheet(false)} onBack={sheetBack}
           settings={settings} onChange={setSettings} store={pl.store} status={pl.status}
@@ -695,6 +698,7 @@ export function App() {
           onQr={(name, address) => setQr({ name, address })}
           update={update} onRedoWizard={() => { setSheet(false); setRedo(true); }} channels={channels}
         />
+        </Guard>
       )}
     </Presence>
   );
@@ -732,6 +736,7 @@ export function App() {
     return (
       <UiContext.Provider value={ui}>
       <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}>
+      <Guard area="player" onFail={(m) => { setPlaying(null); setFlash({ icon: "warning", text: m }); }}>
       <PlayerView
         channels={playing.list} catalog={channels} index={playing.index} favorites={favorites} recents={recents} closing={leaving}
         onPick={(c, list) => setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) })}
@@ -748,6 +753,7 @@ export function App() {
         playlistId={playlistId}
         playlistName={pl.store.list.length > 1 ? pl.active?.name : undefined}
       />
+      </Guard>
       {settingsLayer}
       {programmeDialog}
       {prompt ? <ReminderPrompt reminder={prompt} now={Date.now()} onWatch={() => watchReminder(prompt)} onClose={() => rem.remove(prompt)} /> : null}

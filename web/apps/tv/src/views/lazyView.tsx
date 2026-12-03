@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import type { ComponentType, FunctionComponent } from "preact";
+import { note } from "../state/journal";
 
 /**
  * A screen loaded as its own chunk. The first start parses far less code on slow TVs; the chunk is fetched in the
@@ -11,11 +12,18 @@ export type LazyView<P> = FunctionComponent<P> & { preload: () => void };
 export function lazyView<P>(load: () => Promise<ComponentType<P>>): LazyView<P> {
   let loaded: ComponentType<P> | null = null;
   let pending: Promise<void> | null = null;
+  let tries = 0;
   const start = (): Promise<void> => {
     if (!pending) {
       pending = load().then(
         (c) => { loaded = c; },
-        () => { pending = null; },
+        (e: unknown) => {
+          // Into the journal, so a screen that never opens on some TV says why; the next attempt fetches it anew.
+          note("view", `screen not loaded: ${e instanceof Error ? e.message : String(e)}`);
+          pending = null;
+          if (++tries >= 3) { tries = 0; return undefined; }
+          return new Promise<void>((r) => setTimeout(r, 2000)).then(start);
+        },
       );
     }
     return pending;
