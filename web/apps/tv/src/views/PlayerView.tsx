@@ -1,5 +1,6 @@
 import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
+import { archiveSeekTarget, archiveStepSec, QUICK_PRESS_MS } from "./archiveSeek";
 import { Marquee, Title } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
@@ -104,8 +105,6 @@ const BUSY_HIDE_MS = 8_000;
 const SEEK_RUN_SHOW_MS = 1_500;
 /** A new archive address is opened once the run of presses rests (a TV re-opens a stream per address). */
 const SCRUB_APPLY_MS = 900;
-/** CatchupJumps.MIN_OFFSET_SEC: the first step back from the live edge is at least a minute. */
-const MIN_OFFSET_SEC = 60;
 const DIRECT_TUNE_TIMEOUT_MS = 2_000;
 const DIRECT_TUNE_FEEDBACK_MS = 1_500;
 const MAX_DIRECT_TUNE_DIGITS = 5;
@@ -116,10 +115,6 @@ const compactLayout = (): boolean => typeof document !== "undefined" && document
 /** A stall longer than this gets the "reconnecting" line under the spinner. */
 const RECONNECT_NOTICE_MS = 10_000;
 
-/** One ◀ ▶ step through the archive: a minute a press (a minute of the programme a press); held, two, five, ten. */
-function archiveStepSec(repeat: number): number {
-  return repeat < 8 ? 60 : repeat < 20 ? 120 : repeat < 40 ? 300 : 600;
-}
 
 /** LIVE_SCRUB_STEP_SEC: a step of the Rewind / Fast forward jobs given to a remote key (the arrows use archiveStepSec). */
 const LIVE_SCRUB_STEP_SEC = 60;
@@ -316,7 +311,7 @@ export function PlayerView(p: Props) {
   const offsetSec = scrubFrom !== undefined ? Math.max(0, (tick - (scrubFrom + position)) / 1000) : archive ? 0 : behind;
 
   // A run of ◀ ▶ presses: the seconds moved (+ toward live) from where it began; the counter shows it.
-  const [run, setRun] = useState<{ moved: number; base: number } | null>(null);
+  const [run, setRun] = useState<{ moved: number; base: number; from: number } | null>(null);
   const runAt = useRef(0);
   const repeat = useRef(0);
   const applyTimer = useRef<ReturnType<typeof setTimeout>>();
@@ -396,20 +391,29 @@ export function PlayerView(p: Props) {
     if (w) { el.currentTime = Math.max(w.start, w.end - (edge.current ?? 0) - desired); setBehind(measure(el)); }
     else if (canShift) setLiveBehind(Math.round(desired));
   };
+  /** How fast the presses come: held (the key's repeats) or quick presses raise the step (archiveSeek.ts). */
+  const seekLevel = useRef({ at: 0, level: 0 });
   const scrub = (back: boolean, rep: number, fixedStep?: number) => {
     const now = Date.now();
     const fresh = !run || now - runAt.current > SEEK_RUN_SHOW_MS;
-    const stepS = fixedStep ?? archiveStepSec(rep);
-    const fromLive = back && offsetSec <= 1 && fresh;
-    const applied = fromLive ? Math.max(stepS, MIN_OFFSET_SEC) : stepS;
+    // On live, forward has nowhere to go: nothing is opened again.
+    if (!back && fresh && offsetSec <= 1 && !archive) { wake(true); return; }
+    const lv = seekLevel.current;
+    lv.level = rep > 0 ? Math.max(rep, lv.level + 1) : now - lv.at <= QUICK_PRESS_MS ? lv.level + 1 : 0;
+    lv.at = now;
+    const stepS = fixedStep ?? archiveStepSec(lv.level);
+    const reach = Math.max(0, (channel.catchupDays ?? 0) * 86_400);
     // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
     const base = fresh ? tick - offsetSec * 1000 - (offsetSec <= 1 && !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
-    let moved = (fresh ? 0 : (run as { moved: number }).moved) + (back ? -applied : applied);
-    moved = Math.min(moved, Math.max(0, (now - base) / 1000)); // never past the live edge
+    const startOff = fresh ? offsetSec : (run as { from: number }).from;
+    // The target counts from where the run is already heading, so quick presses are not lost.
+    const fromOff = fresh ? offsetSec : startOff - (run as { moved: number }).moved;
+    const toOff = archiveSeekTarget(fromOff, stepS, back, reach);
+    const moved = startOff - toOff;
     runAt.current = now;
-    setRun({ moved, base });
+    setRun({ moved, base, from: startOff });
     clearTimeout(applyTimer.current);
-    applyTimer.current = setTimeout(() => applyScrub(base + moved * 1000), SCRUB_APPLY_MS);
+    applyTimer.current = setTimeout(() => (toOff === 0 ? toLive() : applyScrub(base + moved * 1000)), SCRUB_APPLY_MS);
     show("seek");
   };
   useEffect(() => () => clearTimeout(applyTimer.current), []);
@@ -772,14 +776,15 @@ export function PlayerView(p: Props) {
         if (k === "up") { zap(1); return; }
         if (k === "down") { zap(-1); return; }
         if (k === "left" || k === "right") {
-          if (canScrub && offsetSec > 1) scrub(k === "left", rep); // in the archive ◀ ▶ always move through it
-          // Settings > "Left and right rewind live TV": ◀ ▶ scrub a channel that has an archive and a guide.
-          else if (settings.liveLeftRightRewinds && canScrub && programmes.length > 0) scrub(k === "left", rep);
+          // Outside the timeline ◀ ▶ open the lists, behind live too (Android 7eef6e97); only the setting
+          // "Left and right rewind live TV" makes them scrub a channel that has an archive and a guide.
+          if (settings.liveLeftRightRewinds && canScrub && programmes.length > 0) scrub(k === "left", rep);
           else openPanel(k === "left" ? "channels" : "history");
           return;
         }
         if (k === "channelList") { openPanel("channels"); return; }
-        if (k === "ok") { if (!e.repeat) show("tiles"); return; } // OK opens the controls (2.6.0)
+        // OK: a channel with an archive shows the info (▼ the timeline), one without it the controls at once.
+        if (k === "ok") { if (!e.repeat) show(canScrub ? "info" : "tiles"); return; }
         if (!e.repeat) show("info"); // any other key shows the info
         return;
       }
@@ -792,7 +797,7 @@ export function PlayerView(p: Props) {
         const ids = (onRow ? rowCards : tiles).map((x) => x.id);
         const at = ids.indexOf(focused);
         if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, tiles[0]?.id), 16); wake(true); return; }
-        if (onRow && k === "up") { swallow(e); if (canScrub) show("seek"); else wake(true); return; }
+        if (onRow && k === "up") { swallow(e); if (canScrub) { keptKey = { id: "tp-pause", at: Date.now() }; show("seek"); } else wake(true); return; }
         if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
         if (k === "left" || k === "right") {
           swallow(e);
@@ -801,7 +806,7 @@ export function PlayerView(p: Props) {
           wake(true);
           return;
         }
-        if (k === "up") { swallow(e); show(canScrub ? "seek" : "info"); return; }
+        if (k === "up") { swallow(e); if (canScrub) { keptKey = { id: "tp-pause", at: Date.now() }; show("seek"); } else show("info"); return; }
         if (k === "ok") { swallow(e); if (!e.repeat) okDownOn.current = at >= 0 ? (ids[at] as string) : null; wake(true); return; }
         swallow(e);
         wake(true);
@@ -845,11 +850,7 @@ export function PlayerView(p: Props) {
       // The info step.
       if (k === "down") { show(canScrub ? "seek" : "tiles"); return; }
       if (k === "up") { hide(); return; }
-      if (k === "left" || k === "right") {
-        if (canScrub && offsetSec > 1) scrub(k === "left", rep);
-        else openPanel(k === "left" ? "channels" : "history");
-        return;
-      }
+      if (k === "left" || k === "right") { openPanel(k === "left" ? "channels" : "history"); return; }
       wake();
     };
     // The classic HUD over a recording from the guide: the arrows walk its buttons, ◀ ▶ on the bar wind it.
