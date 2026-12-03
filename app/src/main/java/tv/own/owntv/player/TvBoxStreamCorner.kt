@@ -31,6 +31,9 @@ import tv.own.owntv.ui.theme.stageText
 /** What the stream is, for the TV-box info's line of what follows: set by the player around the info. */
 val LocalTvBoxStreamFacts = androidx.compose.runtime.compositionLocalOf<StreamFacts?> { null }
 
+/** Whether the TV-box info shows its clock and date: off in Settings › Player when they cover the channel's logo. */
+val LocalTvBoxCornerClock = androidx.compose.runtime.compositionLocalOf { true }
+
 /** The top right of the TV-box info: the clock and the date. */
 @Composable
 internal fun tvBoxStreamCorner(modifier: Modifier = Modifier) {

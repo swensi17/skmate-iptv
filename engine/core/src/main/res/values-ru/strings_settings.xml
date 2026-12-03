@@ -1792,6 +1792,8 @@
     <string name="settings_motion_auto_off_now">Слабое устройство, анимации выключены</string>
     <string name="settings_player_clock">Часы поверх видео</string>
     <string name="settings_player_clock_description">Время в углу экрана</string>
+    <string name="settings_player_corner_clock">Часы и дата при переключении</string>
+    <string name="settings_player_corner_clock_description">Время и дата в правом верхнем углу информации о канале в плеере. Выключите, если закрывают логотип канала</string>
     <string name="settings_player_recents">Недавно просмотренные в плеере</string>
     <string name="settings_player_recents_description">Ряд последних каналов с телегидом и историей под эфиром</string>
     <string name="settings_player_panel_columns">Программа посередине, три колонки</string>

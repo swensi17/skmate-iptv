@@ -214,6 +214,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_zoom", SECTION_PICTURE, OwnTVIcon.ASPECT, R.string.settings_default_zoom, R.string.settings_default_zoom_description),
     VideoQuickRef("vp_reset_zoom", SECTION_PICTURE, OwnTVIcon.ASPECT, R.string.settings_reset_saved_zoom, R.string.settings_reset_saved_zoom_description),
     VideoQuickRef("vp_clock", SECTION_CONTROLS, OwnTVIcon.CLOCK, PLAYER_CLOCK_TITLE, PLAYER_CLOCK_DESC),
+    VideoQuickRef(
+        "vp_corner_clock", SECTION_CONTROLS, OwnTVIcon.CLOCK,
+        R.string.settings_player_corner_clock, R.string.settings_player_corner_clock_description,
+    ),
     VideoQuickRef("vp_recents", SECTION_LISTS, OwnTVIcon.HISTORY, RECENTS_TITLE, RECENTS_DESC),
     VideoQuickRef("vp_panel_columns", SECTION_LISTS, OwnTVIcon.LIST, COLUMNS_TITLE, COLUMNS_DESC),
     VideoQuickRef("vp_afr", SECTION_FRAME_RATE, OwnTVIcon.VIDEO, R.string.settings_auto_frame_rate, R.string.settings_auto_frame_rate_description),
@@ -341,6 +345,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_clock" -> {
             val on by vm.playerClock.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setPlayerClock(!on) }
+        }
+        "vp_corner_clock" -> {
+            val on by vm.playerCornerClock.collectAsStateWithLifecycle()
+            toggle(onOff(on), on) { vm.setPlayerCornerClock(!on) }
         }
         "vp_panel_dwell" -> {
             val on by vm.playerPanelDwell.collectAsStateWithLifecycle()
@@ -695,6 +703,7 @@ internal fun VideoPlayerGroupRows(
     val autoFrameRate by vm.autoFrameRate.collectAsStateWithLifecycle()
     val playerClock by vm.playerClock.collectAsStateWithLifecycle()
     val playerRecents by vm.playerRecents.collectAsStateWithLifecycle()
+    val playerCornerClock by vm.playerCornerClock.collectAsStateWithLifecycle()
     val playerPanelColumns by vm.playerPanelColumns.collectAsStateWithLifecycle()
     val playerPanelDwell by vm.playerPanelDwell.collectAsStateWithLifecycle()
     val multiviewEnabled by vm.multiviewEnabled.collectAsStateWithLifecycle()
@@ -1254,6 +1263,14 @@ internal fun VideoPlayerGroupRows(
             onClick = { vm.setPlayerClock(!playerClock) },
         )
         if (playerClock) ClockStyleRows(vm)
+        KeyedSettingRow(
+            quickKey = "vp_corner_clock",
+            icon = OwnTVIcon.CLOCK,
+            title = stringResource(R.string.settings_player_corner_clock),
+            desc = stringResource(R.string.settings_player_corner_clock_description),
+            value = SettingValue.Switch(playerCornerClock),
+            onClick = { vm.setPlayerCornerClock(!playerCornerClock) },
+        )
         KeyedSettingRow(
             quickKey = "vp_seek_step",
             choices = tv.own.owntv.core.settings.SeekSteps.SEEK_CHOICES.map { stringResource(R.string.settings_live_buffer_seconds, it) },

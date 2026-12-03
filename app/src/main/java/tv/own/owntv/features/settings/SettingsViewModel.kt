@@ -343,6 +343,11 @@ class SettingsViewModel(
 
     fun setPlayerRecents(enabled: Boolean) { viewModelScope.launch { settings.setPlayerRecents(enabled) } }
 
+    val playerCornerClock: StateFlow<Boolean> = settings.playerCornerClock
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setPlayerCornerClock(enabled: Boolean) { viewModelScope.launch { settings.setPlayerCornerClock(enabled) } }
+
     val playerClock: StateFlow<Boolean> = settings.playerClock
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
