@@ -370,13 +370,10 @@ class CustomizeViewModel(
         viewModelScope.launch {
             val profile = ctx.value.profileId
             val section = _section.value
-            val hidden = customize.observe(profile, section).first().hiddenItems
-            // A channel hidden in every group at once comes back in every group at once.
-            val label = hidden[key].orEmpty()
-            val together = hidden.filter { (k, name) ->
-                val sameSource = k.substringBefore(':') == key.substringBefore(':')
-                section == MediaType.LIVE && label.isNotEmpty() && name == label && sameSource
-            }
+            val all = customize.observe(profile, section).first()
+            // A channel hidden in every group at once (or kept hidden by its name) comes back everywhere at once.
+            val label = all.hiddenItems[key].orEmpty()
+            val together = if (section == MediaType.LIVE) all.hiddenEntriesOf(key, label) else emptyMap()
             customize.setItemsHidden(profile, section, together + (key to label), false)
         }
     }

@@ -189,7 +189,12 @@ class CustomizeItemsViewModel(
         val ci = _catInfo.value ?: return
         viewModelScope.launch {
             val labels = loadedRows.value.filter { it.key in keys }.associate { it.key to it.originalName }
-            customize.setItemsHidden(ctx.value.profileId, ci.mediaType, labels, hidden)
+            val all = if (!hidden && ci.mediaType == MediaType.LIVE) {
+                val cust = customize.observe(ctx.value.profileId, MediaType.LIVE).first()
+                val byName = labels.flatMap { (k, n) -> cust.hiddenEntriesOf(k, n).entries }
+                labels + byName.associate { it.key to it.value }
+            } else labels
+            customize.setItemsHidden(ctx.value.profileId, ci.mediaType, all, hidden)
         }
         span.cancel()
     }
@@ -362,7 +367,8 @@ class CustomizeItemsViewModel(
             itemId = itemId,
             originalName = name,
             displayName = cust.itemNames[key] ?: name,
-            hidden = key in cust.hiddenItems,
+            hidden = key in cust.hiddenItems ||
+                (entity is tv.own.owntv.core.database.entity.ChannelEntity && cust.hiddenByUser(entity)),
             renamed = key in cust.itemNames,
         )
     }
@@ -372,7 +378,14 @@ class CustomizeItemsViewModel(
     fun setItemHidden(row: CustomizeItemRow, hidden: Boolean) {
         val ci = _catInfo.value ?: return
         viewModelScope.launch {
-            customize.setItemHidden(ctx.value.profileId, ci.mediaType, row.key, row.originalName, hidden)
+            if (!hidden && ci.mediaType == MediaType.LIVE) {
+                // A channel hidden by name (another copy, or before the playlist moved it) shows again whole.
+                val cust = customize.observe(ctx.value.profileId, MediaType.LIVE).first()
+                val entries = cust.hiddenEntriesOf(row.key, row.originalName) + (row.key to row.originalName)
+                customize.setItemsHidden(ctx.value.profileId, MediaType.LIVE, entries, false)
+            } else {
+                customize.setItemHidden(ctx.value.profileId, ci.mediaType, row.key, row.originalName, hidden)
+            }
         }
     }
 

@@ -42,6 +42,26 @@ object CustomizeKeys {
 
     /** The part of an item key after the source id: the provider's own id, or the name as a fallback. */
     fun tailOf(key: String): String = key.substringAfter(':', "")
+
+    /** The source id an item key starts with, or null for a key without one. */
+    fun sourceOf(key: String): String? = key.indexOf(':').takeIf { it > 0 }?.let { key.substring(0, it) }
+
+    /** Between the name and the group in the key an M3U import makes up for a channel ("name\u0001group"). */
+    private val M3U_KEY_SEPARATOR = Char(1)
+
+    /**
+     * The channel's name as its key carries it: before the group in an M3U key, else null. Names a hidden
+     * channel by after the playlist moved it to another group, where the key itself no longer matches.
+     */
+    fun m3uNameOf(key: String): String? =
+        tailOf(key).takeIf { M3U_KEY_SEPARATOR in it }?.substringBefore(M3U_KEY_SEPARATOR)
+
+    /** One playlist's channel by name: what a hidden channel is still known by when its key changes. */
+    fun channelByName(sourceId: String, name: String): String = buildString {
+        append(sourceId)
+        append(Char(0))
+        append(name)
+    }
 }
 
 /**
@@ -153,7 +173,50 @@ data class SectionCustomizations(
     /** Whether this channel stays out of every list: hidden by the viewer, or adult while adults are hidden. */
     fun hidesChannel(channel: ChannelEntity): Boolean {
         val key = CustomizeKeys.channel(channel)
-        return key in hiddenItems || (hideAdult && isAdultItem(key, channel.name))
+        return hiddenByUser(channel) || (hideAdult && isAdultItem(key, channel.name))
+    }
+
+    /** Hidden by the viewer: by its key, or by its name in the same playlist (see [hiddenNames]). */
+    fun hiddenByUser(channel: ChannelEntity): Boolean {
+        val key = CustomizeKeys.channel(channel)
+        return key in hiddenItems || hiddenByName(channel, key)
+    }
+
+    /**
+     * Every hidden entry that keeps this channel out by key or by name: what showing it again has to take off,
+     * or one leftover copy would keep it hidden.
+     */
+    fun hiddenEntriesOf(key: String, name: String): Map<String, String> {
+        val source = CustomizeKeys.sourceOf(key) ?: return emptyMap()
+        val names = setOfNotNull(name.takeIf { it.isNotEmpty() }, CustomizeKeys.m3uNameOf(key))
+        return hiddenItems.filter { (k, label) ->
+            k == key || (CustomizeKeys.sourceOf(k) == source &&
+                (label in names || CustomizeKeys.m3uNameOf(k)?.let { it in names } == true))
+        }
+    }
+
+    /**
+     * Hidden channels by playlist and name. An M3U channel's key is made of its name and group, so a playlist
+     * update that moves it to another group, or lists it once more, gives it a new key: hiding holds by the
+     * name too, the way hiding and unhiding already take every copy of a name at once.
+     */
+    private val hiddenNames: Set<String> by lazy {
+        if (hiddenItems.isEmpty()) return@lazy emptySet()
+        buildSet {
+            for ((key, label) in hiddenItems) {
+                if (CustomizeKeys.isCustom(key)) continue
+                val source = CustomizeKeys.sourceOf(key) ?: continue
+                if (label.isNotEmpty()) add(CustomizeKeys.channelByName(source, label))
+                CustomizeKeys.m3uNameOf(key)?.takeIf { it.isNotEmpty() }?.let { add(CustomizeKeys.channelByName(source, it)) }
+            }
+        }
+    }
+
+    private fun hiddenByName(channel: ChannelEntity, key: String): Boolean {
+        if (hiddenNames.isEmpty()) return false
+        val source = channel.sourceId.toString()
+        return CustomizeKeys.channelByName(source, channel.name) in hiddenNames ||
+            CustomizeKeys.m3uNameOf(key)?.let { CustomizeKeys.channelByName(source, it) in hiddenNames } == true
     }
 
     /**
