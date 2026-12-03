@@ -127,11 +127,17 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
         val progress = current?.let {
             ((watching - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
         } ?: 1f
-        Box(Modifier.fillMaxWidth()) {
+        // With the transport up the slider is a focus stop of its own, above the keys: ◀ ▶ there move the archive.
+        val transport = tv.own.owntv.player.LocalTvBoxTransport.current
+        Box(
+            Modifier.fillMaxWidth().then(
+                if (transport != null) Modifier.focusRequester(transport.barFocus).focusable() else Modifier,
+            ),
+        ) {
             Timeline(
                 progress = progress,
                 behind = (offsetSec ?: 0) > 0,
-                seeking = tv.own.owntv.player.LocalTvBoxSeeking.current,
+                seeking = tv.own.owntv.player.LocalTvBoxSeeking.current && transport?.onBar != false,
             )
             tv.own.owntv.player.LocalTvBoxSeekRun.current?.let { moved -> seekCounter(progress, moved, watching) }
         }

@@ -2140,6 +2140,7 @@ fun OwnTVShell(
                         onForwardLive = if (isTunedLive) liveVm::forwardLive else null,
                         onGoToLive = if (isTunedLive) liveVm::goToLive else null,
                         onScrubLive = if (isTunedLive && canRewindLive) liveVm::scrubLive else null,
+                        rewindReachSec = if (isTunedLive && canRewindLive) liveVm::currentRewindReachSec else null,
                         // Only collected where there is a timeline to draw them on.
                         liveProgrammes = if (isTunedLive && canRewindLive) timelineProgrammes else emptyList(),
                         liveGaps = liveVm::timeshiftGaps,

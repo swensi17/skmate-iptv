@@ -325,9 +325,11 @@ class LivePreviewEngine(
         drmConfig: String? = null,
         manifestType: String? = null,
         directSource: String? = null,
+        fromStart: Boolean = false,
     ) {
         LiveDiagnosticsLog.event("play() engine=$engineId url=${HttpClient.redactUrl(url)} muted=$muted")
         currentUrl = url
+        this.fromStart = fromStart
         this.muted = muted
         this.userAgent = userAgent
         this.headers = httpHeaders
@@ -391,6 +393,10 @@ class LivePreviewEngine(
                 addOption(":http-user-agent=$agent")
                 referer?.let { addOption(":http-referrer=$it") }
                 maxHeight?.let { addOption(":adaptive-maxheight=$it") }
+                // An archive of a programme still on air: a growing playlist with no end mark, which libVLC takes
+                // for live and joins 15 s from its end, most of a minute after the moment asked for. A delay longer
+                // than the playlist joins it at its start (libVLC still steps two segments in, a few seconds).
+                if (fromStart) addOption(":adaptive-livedelay=$ARCHIVE_LIVE_DELAY_MS")
                 // A weak box: a shorter HLS read-ahead (30 s by default) and, on the software decoder, the
                 // in-loop deblocking skipped, which is most of its cost on a 2-core chip.
                 if (lowSpec) {
@@ -444,6 +450,8 @@ class LivePreviewEngine(
     // ---- the system player --------------------------------------------------------------------------------
 
     private var manifestType: String? = null
+    /** This stream is an archive: it plays from its first second, not from a live edge. */
+    private var fromStart = false
 
     private fun wantsSystemPlayer(url: String): Boolean = url !in SYSTEM_REFUSED && when (LivePlayerChoice.of(context)) {
         LivePlayerChoice.VLC -> false
@@ -489,7 +497,7 @@ class LivePreviewEngine(
         exo().open(
             url, agent, parsed.filterKeys { !it.equals("User-Agent", ignoreCase = true) }, mime, surface,
             volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs(),
-            softwareFirst = hardwareOff, lowSpec = lowSpec,
+            softwareFirst = hardwareOff, lowSpec = lowSpec, fromStart = fromStart,
         )
     }
 
@@ -1233,6 +1241,8 @@ class LivePreviewEngine(
         private const val AUDIO_ONLY_AFTER_MS = 5_000L
         private const val MAX_RECONNECTS = 6
         private const val PERCENT = 100f
+        /** Longer than any programme on air runs: libVLC's live join then lands on the playlist's first segment. */
+        private const val ARCHIVE_LIVE_DELAY_MS = 24 * 3600 * 1000
 
         /** The first seconds of a channel, when libVLC drops late pictures by design, are not counted as loss. */
         private const val LOSS_SETTLE_MS = 4_000L

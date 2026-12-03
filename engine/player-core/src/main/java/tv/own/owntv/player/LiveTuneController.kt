@@ -608,7 +608,7 @@ class LiveTuneController(
         _previewOnMpv.value = null
         engines.mpvStop() // mpv lets go of the connection and the decoder first
         _liveOnExo.value = true
-        engines.exoPlay(url, muted = false, request(channel, source))
+        engines.exoPlay(url, muted = false, request(channel, source).copy(fromStart = true))
     }
 
     /** Where the archive on the live engine is, from its start: what the rewind counters add to the start time. */

@@ -176,6 +176,8 @@ fun PlayerHud(
     onForwardLive: (() -> Unit)? = null,
     onGoToLive: (() -> Unit)? = null,
     onScrubLive: ((Int) -> Unit)? = null, // timeline scrub: +sec = back, −sec = toward live
+    // How far back the channel can go now (the archive's depth): the slider and the keys stop there.
+    rewindReachSec: (() -> Int)? = null,
     // The playing channel's guide, for the timeline's programme ticks and the scrub bubble's name.
     liveProgrammes: List<LiveProgramme> = emptyList(),
     /** The saved copy's holes, for the rewind bar. */
@@ -333,29 +335,46 @@ fun PlayerHud(
     // Between the info and the tiles: the timeline itself, where ◀ ▶ rewind. Only ▼ goes there, so ◀ ▶ on
     // a channel just opened never move the picture back by surprise.
     var tvSeek by remember { mutableStateOf(false) }
+    // On the timeline step: the slider itself (◀ ▶ move through the archive) or the keys under it (◀ ▶ walk them).
+    var seekOnBar by remember { mutableStateOf(true) }
+    val seekBarFocus = remember { FocusRequester() }
+    // Only a channel with an archive has the slider; a channel without one goes straight to the tiles.
+    val hasArchive = onScrubLive != null
     // A run of ◀ ▶ presses in the archive: the seconds its presses moved (+ toward live), and when the last one
     // came. The timeline shows that total over the dot ("−1:20 · 13:42:10") until the run has rested a moment.
     // Counted from the presses, not from the offset: the archive opening mid-run corrects the offset by the
     // seconds it really starts at, and that showed as presses never made.
     var seekRunMoved by remember { mutableStateOf<Int?>(null) }
     var seekRunAt by remember { mutableLongStateOf(0L) }
+    // The slider's own presses in a row: quick taps count up like a held key, so the steps grow either way.
+    var seekRunTaps by remember { mutableIntStateOf(0) }
+    // Where the run is aiming, behind live: read from the offset only at its first press, since the offset
+    // itself catches up a frame later and a fast run read it stale.
+    var seekRunAim by remember { mutableStateOf<Int?>(null) }
     LaunchedEffect(seekRunAt) {
         if (seekRunMoved != null) {
             kotlinx.coroutines.delay(SEEK_RUN_SHOW_MS)
             seekRunMoved = null
+            seekRunAim = null
+            seekRunTaps = 0
         }
     }
-    // One step back (or toward live) in the archive: a minute a press, growing while the key is held.
+    // One step back (or toward live) in the archive. Never past the archive's oldest moment, never past live:
+    // at either end a press only shows the counter where it already is.
     val scrubArchive: (Boolean, Int) -> Unit = { back, repeat ->
         val at = android.os.SystemClock.uptimeMillis()
-        val moved = seekRunMoved?.takeIf { at - seekRunAt <= SEEK_RUN_SHOW_MS } ?: 0
+        val inRun = seekRunMoved != null && at - seekRunAt <= SEEK_RUN_SHOW_MS
+        val quick = inRun && at - seekRunAt <= SEEK_TAP_GAP_MS
+        seekRunTaps = if (quick || repeat > 0) seekRunTaps + 1 else 0
+        val moved = if (inRun) seekRunMoved ?: 0 else 0
+        val from = (if (inRun) seekRunAim else null) ?: timeshiftOffset() ?: 0
         seekRunAt = at
-        val step = archiveSeekStepSec(repeat)
-        // From the live edge the archive is never asked for less than its minimum (see LiveTimeshift.archiveFloor).
-        val fromLive = back && timeshiftOffset() == null
-        val applied = if (fromLive) maxOf(step, tv.own.owntv.core.live.CatchupJumps.MIN_OFFSET_SEC) else step
-        seekRunMoved = moved + if (back) -applied else applied
-        onScrubLive?.invoke(if (back) step else -step)
+        val step = archiveSeekStepSec(maxOf(repeat, seekRunTaps))
+        val reach = rewindReachSec?.invoke() ?: Int.MAX_VALUE
+        val to = archiveSeekTarget(from, step, back, reach)
+        seekRunAim = to
+        seekRunMoved = moved + (from - to)
+        if (to != from) onScrubLive?.invoke(to - from)
     }
     val tvActionFocus = remember { FocusRequester() }
     LaunchedEffect(controlsVisible) { if (!controlsVisible) { tvActions = false; tvSeek = false } }
@@ -376,12 +395,13 @@ fun PlayerHud(
     LaunchedEffect(tvActions) { if (!tvActions) toolsOpen = false }
     val transportPause = remember { FocusRequester() }
     // A panel or the menu over the picture owns focus: the player asks for none while it is there, even mid-step.
-    LaunchedEffect(tvActions, controlsVisible, toolsOpen, tvSeek, inert, recentsNow.isEmpty()) {
+    LaunchedEffect(tvActions, controlsVisible, toolsOpen, tvSeek, seekOnBar, inert, recentsNow.isEmpty()) {
         if (!tvLive || !controlsVisible || dialog != HudDialog.NONE || inert) return@LaunchedEffect
         delay(16)
         if (inert || !controlsVisible) return@LaunchedEffect
         runCatching {
             when {
+                !tvActions && tvSeek && seekOnBar -> seekBarFocus.requestFocus()
                 !tvActions && tvSeek -> transportPause.requestFocus()
                 !tvActions -> playFocus.requestFocus()
                 toolsOpen || recentsNow.isEmpty() -> tvActionFocus.requestFocus()
@@ -709,10 +729,9 @@ fun PlayerHud(
                 // A job the viewer gave OK keeps it, here as everywhere.
                 if (ok && e.nativeKeyEvent.repeatCount == 0 && !liveKeys.isCustom(LiveKey.OK)) {
                     passiveInfo = false
-                    // OK opens the timeline with the cursor on play/pause; the tiles are a ▼ under it.
-                    val timeline = onScrubLive != null && liveProgrammes.isNotEmpty()
-                    tvSeek = timeline
-                    tvActions = !timeline
+                    // OK opens the info; with an archive the slider is a ▼ under it, without one the tiles come.
+                    tvSeek = false
+                    tvActions = !hasArchive
                     wakeTick++
                     return@onPreviewKeyEvent true
                 }
@@ -762,7 +781,7 @@ fun PlayerHud(
                                 scrubBy(sec)
                                 focusSeekOnShow = true
                                 controlsVisible = true
-                                if (tvLive) { tvActions = false; tvSeek = true }
+                                if (tvLive) { tvActions = false; tvSeek = true; seekOnBar = true }
                             }
                             put(LiveKeyAction.REWIND) { scrub(LIVE_SCRUB_STEP_SEC) }
                             put(LiveKeyAction.FORWARD) { scrub(-LIVE_SCRUB_STEP_SEC) }
@@ -797,15 +816,33 @@ fun PlayerHud(
                     (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) -> {
                     controlsVisible = true
                     passiveInfo = false
-                    // The timeline with the cursor on play/pause first; the tiles are a ▼ under it. A channel with
-                    // nothing to rewind has no timeline: the tiles come straight away.
-                    val timeline = onScrubLive != null && liveProgrammes.isNotEmpty()
-                    tvSeek = timeline
-                    tvActions = !timeline
+                    // The info first, ▼ puts the cursor on the slider. A channel with nothing to rewind has no
+                    // slider: the tiles come straight away.
+                    tvSeek = false
+                    tvActions = !hasArchive
                     true
                 }
-                tvLive && error == null && controlsVisible && !tvActions && !tvSeek && onScrubLive != null && liveProgrammes.isNotEmpty() &&
-                    e.key == Key.DirectionDown -> { tvSeek = true; wakeTick++; true }
+                tvLive && error == null && controlsVisible && !tvActions && !tvSeek && hasArchive &&
+                    e.key == Key.DirectionDown -> { tvSeek = true; seekOnBar = true; wakeTick++; true }
+                // ▼ on the slider goes to the keys under it, ▲ on the keys back to the slider.
+                tvLive && error == null && controlsVisible && !tvActions && tvSeek && seekOnBar &&
+                    e.key == Key.DirectionDown -> { seekOnBar = false; wakeTick++; true }
+                tvLive && error == null && controlsVisible && !tvActions && tvSeek && !seekOnBar &&
+                    e.key == Key.DirectionUp -> { seekOnBar = true; wakeTick++; true }
+                // On the slider ◀ ▶ move through the archive, a little a tap and faster the quicker or longer
+                // they are pressed; OK pauses and carries on.
+                tvLive && error == null && controlsVisible && !tvActions && tvSeek && seekOnBar &&
+                    (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) -> {
+                    scrubArchive(e.key == Key.DirectionLeft, e.nativeKeyEvent.repeatCount)
+                    wakeTick++
+                    true
+                }
+                tvLive && error == null && controlsVisible && !tvActions && tvSeek && seekOnBar &&
+                    (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) -> {
+                    if (e.nativeKeyEvent.repeatCount == 0) player.togglePlayPause()
+                    wakeTick++
+                    true
+                }
                 tvLive && error == null && controlsVisible && !tvActions && e.key == Key.DirectionDown -> {
                     tvSeek = false
                     tvActions = true
@@ -832,7 +869,8 @@ fun PlayerHud(
                 }
                 tvLive && error == null && controlsVisible && tvActions && e.key == Key.DirectionUp -> {
                     tvActions = false
-                    tvSeek = onScrubLive != null && liveProgrammes.isNotEmpty()
+                    tvSeek = hasArchive
+                    seekOnBar = false
                     wakeTick++
                     true
                 }
@@ -852,16 +890,7 @@ fun PlayerHud(
                     }
                     true
                 }
-                // In the archive ◀ ▶ always move through it, shown or hidden: they opened the channel lists there, and
-                // "seeking does not work in the archive" was the complaint.
-                tvLive && error == null && !tvActions && !tvSeek && onScrubLive != null && timeshiftOffset() != null &&
-                    (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) -> {
-                    scrubArchive(e.key == Key.DirectionLeft, e.nativeKeyEvent.repeatCount)
-                    controlsVisible = true
-                    tvSeek = true
-                    wakeTick++
-                    true
-                }
+                // Off the slider ◀ ▶ never move the picture: after Back they open the lists, as the viewer meant.
                 // A channel with no programme data has nothing to scrub: ◀ ▶ then fall through to the lists below,
                 // instead of rewinding into nothing and looking dead.
                 // On the timeline ◀ ▶ walk the transport's keys (they take focus there); OK presses the one in focus.
@@ -886,9 +915,9 @@ fun PlayerHud(
                 // Without programme data there is no timeline to rewind on: ◀ ▶ then open the lists, so the key
                 // never looks dead on a channel that has no guide.
                 !controlsVisible && error == null && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) &&
-                    (if (onScrubLive != null && liveProgrammes.isNotEmpty()) liveLeftRightRewinds else !isLive && duration > 0L) -> {
+                    (if (hasArchive) liveLeftRightRewinds else !isLive && duration > 0L) -> {
                     val back = e.key == Key.DirectionLeft
-                    if (onScrubLive != null && liveProgrammes.isNotEmpty()) {
+                    if (hasArchive) {
                         scrubArchive(back, e.nativeKeyEvent.repeatCount)
                     } else {
                         val step = player.seekStepMs.value
@@ -896,7 +925,7 @@ fun PlayerHud(
                     }
                     focusSeekOnShow = true
                     controlsVisible = true
-                    if (tvLive && onScrubLive != null) tvSeek = true
+                    if (tvLive && hasArchive) { tvSeek = true; seekOnBar = true }
                     true
                 }
                 // The category list lives at logical Start; history lives at logical End.
@@ -999,6 +1028,8 @@ fun PlayerHud(
                         val on = liveProgrammes.firstOrNull { watching in it.startMs until it.stopMs }
                         TvBoxTransport(
                             pauseFocus = transportPause,
+                            barFocus = seekBarFocus,
+                            onBar = seekOnBar,
                             onPrevious = {
                                 // A few seconds in: back to this programme's start; at its start, the one before.
                                 val into = on?.let { ((watching - it.startMs) / MS_PER_SECOND).toInt() }
@@ -1008,7 +1039,9 @@ fun PlayerHud(
                                     before != null -> ((watching - before.startMs) / MS_PER_SECOND).toInt()
                                     else -> null
                                 }
-                                back?.let { onScrubLive(it) }
+                                // Not past the archive's oldest moment.
+                                val room = (rewindReachSec?.invoke() ?: Int.MAX_VALUE) - (timeshiftOffset() ?: 0)
+                                back?.coerceAtMost(room)?.takeIf { it > 0 }?.let { onScrubLive(it) }
                                 wakeTick++
                             },
                             onBack = { r -> scrubArchive(true, r); wakeTick++ },
@@ -1497,6 +1530,10 @@ val LocalTvBoxSeeking = androidx.compose.runtime.compositionLocalOf { false }
  */
 class TvBoxTransport(
     val pauseFocus: FocusRequester,
+    /** The slider above the keys: focus sits there first, where ◀ ▶ move through the archive. */
+    val barFocus: FocusRequester,
+    /** Whether the cursor is on the slider rather than on the keys. */
+    val onBar: Boolean,
     val onPrevious: () -> Unit,
     val onBack: (repeat: Int) -> Unit,
     val onPause: () -> Unit,
@@ -1523,29 +1560,53 @@ object TvBoxAbout {
 val LocalTvBoxSeekRun = androidx.compose.runtime.compositionLocalOf<Int?> { null }
 
 /**
- * One ◀ ▶ step in the archive and in a live stream's buffer: a minute a press; held, the steps grow
- * (2, 5, 10 minutes) so an hour is still a few seconds away. [repeat] is the key's auto-repeat count.
+ * One ◀ ▶ step in the archive: ten seconds a tap; taps in quick succession or a held key grow the steps
+ * (30 s, a minute, 2, 5, 10 minutes) so an hour back is still only a moment's hold. [repeat] counts the key's
+ * auto-repeats or the run's quick taps.
  */
 internal fun archiveSeekStepSec(repeat: Int): Int = when {
-    repeat < SEEK_HOLD_30S -> SEEK_STEP_TAP
-    repeat < SEEK_HOLD_1M -> SEEK_STEP_30S
-    repeat < SEEK_HOLD_5M -> SEEK_STEP_1M
-    else -> SEEK_STEP_5M
+    repeat < SEEK_LEVEL_30S -> SEEK_STEP_TAP
+    repeat < SEEK_LEVEL_1M -> SEEK_STEP_30S
+    repeat < SEEK_LEVEL_2M -> SEEK_STEP_1M
+    repeat < SEEK_LEVEL_5M -> SEEK_STEP_2M
+    repeat < SEEK_LEVEL_10M -> SEEK_STEP_5M
+    else -> SEEK_STEP_10M
 }
 
-private const val SEEK_STEP_TAP = 60
-private const val SEEK_STEP_30S = 120
-private const val SEEK_STEP_1M = 300
-private const val SEEK_STEP_5M = 600
+private const val SEEK_STEP_TAP = 10
+private const val SEEK_STEP_30S = 30
+private const val SEEK_STEP_1M = 60
+private const val SEEK_STEP_2M = 120
+private const val SEEK_STEP_5M = 300
+private const val SEEK_STEP_10M = 600
+private const val SEEK_LEVEL_30S = 2
+private const val SEEK_LEVEL_1M = 5
+private const val SEEK_LEVEL_2M = 10
+private const val SEEK_LEVEL_5M = 20
+private const val SEEK_LEVEL_10M = 35
+
+/**
+ * Where one step lands, in seconds behind live: back never past [reachSec] (the archive's oldest moment), forward
+ * never past live (0). From live the archive is never asked for less than its minimum, and inside that minute a step
+ * forward goes live. An offset that grew past the archive while paused only comes forward.
+ */
+internal fun archiveSeekTarget(fromSec: Int, stepSec: Int, back: Boolean, reachSec: Int): Int {
+    val min = tv.own.owntv.core.live.CatchupJumps.MIN_OFFSET_SEC
+    return if (back) {
+        if (fromSec >= reachSec) fromSec else (fromSec + stepSec).coerceAtLeast(min).coerceAtMost(reachSec)
+    } else {
+        (fromSec - stepSec).let { if (it < min) 0 else it }
+    }
+}
+
+/** Taps closer together than this count as one quick run, so the steps grow as with a held key. */
+private const val SEEK_TAP_GAP_MS = 450L
 
 /** The share of the screen's width at each side where a pointer click opens the channel lists. */
 private const val POINTER_EDGE = 0.22f
 
 /** How long the run's counter stays after the last press; a press later than that starts a new run. */
 private const val SEEK_RUN_SHOW_MS = 1_500L
-private const val SEEK_HOLD_30S = 8
-private const val SEEK_HOLD_1M = 20
-private const val SEEK_HOLD_5M = 40
 
 /** TV-box live: how long the timeline or the tiles stay up after the last key. */
 private const val TV_BOX_BUSY_HIDE_MS = 8_000L

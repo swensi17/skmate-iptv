@@ -6112,6 +6112,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	.m3u8
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	16:9
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	4:3
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-livedelay=$ARCHIVE_LIVE_DELAY_MS
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-maxbuffer=$LOW_SPEC_HLS_BUFFER_MS
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-maxheight=$it
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=yadif2x

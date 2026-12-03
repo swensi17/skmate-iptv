@@ -144,6 +144,9 @@ internal class LiveExoBackend(
      * Plays [url] on [surface]. The player is kept across channels and rebuilt only when what it was built with
      * changes: the request's agent and headers, and the decoder order.
      */
+    /** The next prepare starts at the stream's first second rather than its live edge (an archive). */
+    private var startAtZero = false
+
     fun open(
         url: String,
         userAgent: String,
@@ -154,8 +157,10 @@ internal class LiveExoBackend(
         bufferMs: Int,
         softwareFirst: Boolean,
         lowSpec: Boolean,
+        fromStart: Boolean = false,
     ) {
         this.url = url
+        startAtZero = fromStart
         this.userAgent = userAgent
         this.headers = headers
         this.mime = mimeHint
@@ -175,7 +180,10 @@ internal class LiveExoBackend(
 
     private fun prepare(p: ExoPlayer, mimeHint: String?) {
         val u = url ?: return
-        p.setMediaSource(mediaSource(u, mimeHint))
+        // An archive of a programme still on air is a playlist that keeps growing, with no end mark: taken for
+        // live it started at its end, minutes after the moment asked for. It starts at its first second, once.
+        if (startAtZero) p.setMediaSource(mediaSource(u, mimeHint), 0L) else p.setMediaSource(mediaSource(u, mimeHint))
+        startAtZero = false
         p.prepare()
         p.playWhenReady = true
     }

@@ -169,7 +169,7 @@ class LiveTimeshift(
     }
 
     /** How far back a jump or scrub may go: the archive's depth, or what the saved copy holds now. */
-    private fun reachSec(ch: ChannelEntity): Int =
+    fun reachSec(ch: ChannelEntity): Int =
         if (ch.catchup) windowSec(ch) else local?.takeIf { it.windowSec(ch) != null }?.depthSec() ?: 0
 
     private fun scheduleLoad(ch: ChannelEntity, offsetSec: Int) {

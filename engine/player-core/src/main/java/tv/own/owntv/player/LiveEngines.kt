@@ -16,6 +16,8 @@ data class LiveRequest(
     val drmConfig: String?,
     val manifestType: String?,
     val directSource: String?,
+    /** An archive: played from its first second, not joined at a live edge. */
+    val fromStart: Boolean = false,
 )
 
 /** What mpv did with a channel it was just given: playback started, or an error. */
@@ -102,6 +104,7 @@ internal fun LivePreviewEngine.play(url: String, muted: Boolean, request: LiveRe
     drmConfig = request.drmConfig,
     manifestType = request.manifestType,
     directSource = request.directSource,
+    fromStart = request.fromStart,
 )
 
 /** The real engines: the live ExoPlayer engine and the process-wide mpv player. */

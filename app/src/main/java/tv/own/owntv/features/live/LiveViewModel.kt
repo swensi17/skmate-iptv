@@ -2183,6 +2183,10 @@ class LiveViewModel(
     fun catchupWindowOf(ch: ChannelEntity): Int = if (!timeshift.canRewind(ch)) 0 else timeshift.windowSec(ch)
     fun currentCatchupWindowSec(): Int = _previewChannel.value?.let { catchupWindowOf(it) } ?: 0
 
+    /** How far back the channel on screen can be rewound now: the archive's depth, or what the saved copy holds. */
+    fun currentRewindReachSec(): Int =
+        _previewChannel.value?.takeIf { timeshift.canRewind(it) }?.let { timeshift.reachSec(it) } ?: 0
+
     /** Jump the channel already on screen to [offsetSec] behind live. */
     fun jumpBackTo(offsetSec: Int) {
         val ch = _previewChannel.value ?: return
