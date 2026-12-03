@@ -31,7 +31,8 @@ class VideoQuickRowCatalogueTest {
 
     /** Every key listed in `VIDEO_QUICK_ROWS`. */
     private val catalogueKeys: List<String> by lazy {
-        Regex("""VideoQuickRef\("([^"]+)"""").findAll(source).map { it.groupValues[1] }.toList()
+        // A long entry wraps after the parenthesis to stay inside the line limit.
+        Regex("""VideoQuickRef\(\s*"([^"]+)"""").findAll(source).map { it.groupValues[1] }.toList()
     }
 
     @Test
