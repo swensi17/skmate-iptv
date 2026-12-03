@@ -90,6 +90,9 @@ interface LiveEngines {
 
     /** How far into its current stream the live engine on screen is — for a saved copy's clock. */
     fun positionMs(onExo: Boolean): Long = 0L
+
+    /** How far the live picture on screen trails the present, in ms; null when the engine cannot say. */
+    fun liveLagMs(onExo: Boolean): Long? = null
 }
 
 /** Start [url] on a live ExoPlayer engine with everything [request] carries — a tune, or a Multiview tile. */
@@ -169,4 +172,12 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
     }
 
     override fun positionMs(onExo: Boolean): Long = if (onExo) exo.livePositionMs() else mpv.position.value
+
+    override fun liveLagMs(onExo: Boolean): Long? =
+        if (onExo) exo.liveLagMs() else mpv.streamUrl?.let { if (LiveStreamQuirks.isHlsUrl(it)) MPV_HLS_LIVE_DELAY_MS else null }
+
+    private companion object {
+        /** FFmpeg's HLS reader starts three segments before a live playlist's end: about this much on usual 6 s segments. */
+        const val MPV_HLS_LIVE_DELAY_MS = 18_000L
+    }
 }

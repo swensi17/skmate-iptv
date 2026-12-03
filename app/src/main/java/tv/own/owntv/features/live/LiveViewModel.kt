@@ -578,6 +578,7 @@ class LiveViewModel(
             override fun liveEdgeWallMs(): Long? = live.localRewind.liveEdgeWallMs()
             override fun seek(wallMs: Long?) = live.localRewind.seek(wallMs)
         },
+        liveLagMs = { live.liveLagMs() },
     )
 
     /** "Watching" clock: the wall-clock instant actually on screen. During archive playback the HUD

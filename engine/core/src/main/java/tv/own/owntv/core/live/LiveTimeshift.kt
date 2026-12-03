@@ -39,6 +39,10 @@ class LiveTimeshift(
     private val tickMs: Long = 1_000,
     /** The channel's own saved copy, for a channel with no provider archive; null where there is none. */
     private val local: Local? = null,
+    /** How far the live picture on screen trails the present, in ms (null: the engine cannot say). A rewind
+     *  from live counts back from the frame the viewer saw: a live HLS picture is a few segments behind the
+     *  clock, and counted from the clock "a minute back" showed only half a minute earlier. */
+    private val liveLagMs: () -> Long? = { null },
 ) {
 
     /**
@@ -108,6 +112,7 @@ class LiveTimeshift(
      */
     fun beginAt(ch: ChannelEntity, offsetSec: Int) {
         if (!canRewind(ch)) return
+        noteLiveLag(ch)
         val off = archiveFloor(ch, offsetSec.coerceIn(1, reachSec(ch).coerceAtLeast(1)), towardLive = false)
         _offsetSec.value = off
         scheduleLoad(ch, off)
@@ -120,6 +125,7 @@ class LiveTimeshift(
      */
     fun scrub(ch: ChannelEntity, deltaSec: Int) {
         if (!canRewind(ch)) return
+        noteLiveLag(ch)
         val next = archiveFloor(ch, ((_offsetSec.value ?: 0) + deltaSec).coerceIn(0, reachSec(ch)), towardLive = deltaSec < 0)
         if (next == 0) { onLiveEdge(); return }
         _offsetSec.value = next
@@ -154,6 +160,16 @@ class LiveTimeshift(
         _offsetSec.value = null
         archiveBaseWall = null
         _watchingWallMs.value = null
+        lagMs = 0L
+    }
+
+    /** "Live" for a provider archive: the instant the live picture showed when the rewind began. */
+    private var lagMs = 0L
+
+    /** Leaving live: remember how far the picture trailed the clock, kept for the whole rewind. */
+    private fun noteLiveLag(ch: ChannelEntity) {
+        if (_offsetSec.value != null) return
+        lagMs = if (ch.catchup) (liveLagMs() ?: 0L).coerceIn(0L, MAX_LIVE_LAG_MS) else 0L
     }
 
     /**
@@ -187,7 +203,7 @@ class LiveTimeshift(
         }
         loadJob = scope.launch {
             delay(coalesceMs) // coalesce rapid rewind/forward presses into one archive load
-            val startMs = loadArchive(ch, nowMs() - offsetSec * 1000L, offsetSec)
+            val startMs = loadArchive(ch, nowMs() - lagMs - offsetSec * 1000L, offsetSec)
             if (startMs == null) {
                 // No archive opened — the provider has no recording, or the URL could not be built.
                 // The offset used to survive that, so the HUD went on claiming the viewer was ten
@@ -244,10 +260,10 @@ class LiveTimeshift(
                     break
                 }
                 if (rewinding) {
-                    // offset = realNow − watched time = realNow − (archive start + playback position).
+                    // offset = live picture − watched time = (realNow − lag) − (archive start + playback position).
                     // Pausing makes it grow: you fall further behind.
                     val base = archiveBaseWall ?: break
-                    val behindSec = (nowMs() - (base + playback.positionMs)) / 1000
+                    val behindSec = (nowMs() - lagMs - (base + playback.positionMs)) / 1000
                     _offsetSec.value = behindSec.toInt().coerceAtLeast(0)
                 }
                 emitWatching()
@@ -308,5 +324,7 @@ class LiveTimeshift(
         /** Behind the copy's edge by no more than this is "live" (a player keeps a few seconds buffered). */
         const val LOCAL_LIVE_SLACK_SEC = 8
         const val LOCAL_SETTLE_MS = 3_000L
+        /** A live picture further behind than this is a stalled stream, not a delay worth counting from. */
+        const val MAX_LIVE_LAG_MS = 60_000L
     }
 }

@@ -614,6 +614,9 @@ class LiveTuneController(
     /** Where the archive on the live engine is, from its start: what the rewind counters add to the start time. */
     fun archivePositionMs(): Long = engines.positionMs(onExo = true)
 
+    /** How far the live picture on screen trails the present, in ms: where a rewind from live counts from. */
+    fun liveLagMs(): Long? = engines.liveLagMs(_liveOnExo.value)
+
     private suspend fun startOnExo(channel: ChannelEntity, source: SourceEntity?, resolved: String? = null) {
         mpvOutcomeJob?.cancel() // ExoPlayer owns the channel now
         _liveOnExo.value = true

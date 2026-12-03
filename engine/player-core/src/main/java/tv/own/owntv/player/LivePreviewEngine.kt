@@ -1077,6 +1077,17 @@ class LivePreviewEngine(
     val isHlsStream: Boolean get() = currentUrl?.contains(".m3u8", ignoreCase = true) == true
     val providerBackOffsSpent: Int get() = 0
     val activePrerollSecs: Int get() = 0
+    /**
+     * How far the live picture on screen trails the present, in ms: a rewind from live counts back from the frame
+     * the viewer saw, not from the clock. ExoPlayer measures it; libVLC joins HLS [VLC_HLS_LIVE_DELAY_MS] before the
+     * playlist's end and holds its cache behind that. Null when nothing is playing.
+     */
+    fun liveLagMs(): Long? {
+        if (currentUrl == null) return null
+        if (onExo) return exoBackend?.liveOffsetMs()
+        val caching = cachingMs().toLong()
+        return if (isHlsStream) VLC_HLS_LIVE_DELAY_MS + caching else caching
+    }
     fun livePositionMs(): Long = if (onExo) exoBackend?.positionMs ?: 0L else player?.time?.coerceAtLeast(0L) ?: 0L
     fun releaseDecoderForUhd() {}
     /** Critical memory: the preview is the first thing a box short of memory can do without. */
@@ -1195,6 +1206,8 @@ class LivePreviewEngine(
         private const val HTTP_SERVER_ERROR = 500
         /** The cache behind the picture when the latency setting says nothing: enough for a slow segment. */
         private const val DEFAULT_CACHE_MS = 1_000
+        /** libVLC's own `adaptive-livedelay`: how far before a live playlist's end it starts. */
+        private const val VLC_HLS_LIVE_DELAY_MS = 15_000L
         private const val LOW_SPEC_CACHE_MS = 3_000
         private const val LOW_SPEC_HLS_BUFFER_MS = 10_000
         private const val SKIP_LOOP_FILTER_NON_KEY = 3

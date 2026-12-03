@@ -611,6 +611,8 @@ class OwnTVPlayer(
      */
     private var oneTimeInitDone = false
     private var currentUrlField: String? = null
+    /** The stream mpv holds now, or null. */
+    val streamUrl: String? get() = currentUrl
     /** Every assignment also refreshes [active] — see [hasActiveStream], whose value this mirrors. */
     private var currentUrl: String?
         get() = currentUrlField

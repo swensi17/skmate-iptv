@@ -43,6 +43,8 @@ class LiveTimeshiftTest {
         val loadSucceeds: Boolean = true,
         /** The instant the opened archive really starts at, given the one asked for. */
         val effectiveStart: (Long) -> Long = { it },
+        /** How far the live picture trails the clock. */
+        var liveLagMs: Long? = null,
     ) {
         val scope = CoroutineScope(Dispatchers.Default)
         var now = 1_000_000_000L
@@ -60,6 +62,7 @@ class LiveTimeshiftTest {
             nowMs = { now },
             coalesceMs = 20,
             tickMs = 10,
+            liveLagMs = { liveLagMs },
         )
 
         /** Wait until [condition] holds, or fail the test. Real time, but only milliseconds of it. */
@@ -96,6 +99,23 @@ class LiveTimeshiftTest {
         assertEquals(1, h.loads.size)
         assertEquals(180, h.loads.single().second)
         assertEquals(h.now - 180_000L, h.loads.single().first)
+        h.stop()
+    }
+
+    @Test
+    fun `a rewind from live counts back from the frame on screen, not the clock`() {
+        val h = Harness(liveLagMs = 18_000L)
+        h.timeshift.beginAt(channel, 60)
+        h.await("the load") { h.loads.isNotEmpty() }
+        // A minute before the picture the viewer saw, which itself trailed the clock by 18 s.
+        assertEquals(h.now - 78_000L, h.loads.single().first)
+        // The lag is kept for the whole rewind: a later lag reading does not move it.
+        h.liveLagMs = 40_000L
+        h.timeshift.scrub(channel, 60)
+        h.await("the second load") { h.loads.size == 2 }
+        assertEquals(h.now - 138_000L, h.loads.last().first)
+        // And "behind live" is measured against that picture: the archive at its start is 2 min behind it.
+        h.await("the counter") { h.timeshift.offsetSec.value == 120 }
         h.stop()
     }
 
