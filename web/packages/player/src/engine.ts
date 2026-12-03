@@ -5,6 +5,11 @@ import type { TrackSource } from "./tracks";
 export interface Source {
   url: string;
   headers?: Record<string, string>;
+  /**
+   * A recording: played from its first second. The archive of a programme still on air is a growing playlist, and a
+   * player takes such a playlist for live and starts near its end: "1 min back" played 30-40 s back (Tizen 10).
+   */
+  fromStart?: boolean;
 }
 
 export type FailReason = "error" | "timeout" | "unsupported";

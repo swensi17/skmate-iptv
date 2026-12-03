@@ -113,6 +113,7 @@ export class HlsJsEngine implements PlayerEngine {
         ...(lastBandwidth > 0 ? { abrEwmaDefaultEstimate: lastBandwidth } : {}),
         // The first fragment is asked for while the playlist is still being read, not after.
         startFragPrefetch: true,
+        ...(source.fromStart ? { startPosition: 0 } : {}),
         // A small picture (the preview, a multiview tile) takes the level that fits it; full screen lifts the cap.
         capLevelToPlayerSize: true,
         // Bytes of picture kept ahead: hls.js' 60 MB is more than a TV's browser comfortably holds.

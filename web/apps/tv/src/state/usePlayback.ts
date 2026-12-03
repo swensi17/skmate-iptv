@@ -226,7 +226,7 @@ export function usePlayback(
       read();
     };
 
-    const source = source0.headers ? { url: source0.url, headers: source0.headers } : { url: source0.url };
+    const source = { url: source0.url, ...(source0.headers ? { headers: source0.headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
     const sinceLast = Date.now() - lastTuneAt;
     lastTuneAt = Date.now();
     const settle = sinceLast > ZAP_RUN_MS ? 0 : ZAP_SETTLE_MS;

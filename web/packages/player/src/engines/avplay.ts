@@ -15,6 +15,7 @@ interface AvPlay {
   stop(): void;
   play(): void;
   prepareAsync(ok: () => void, fail: (e: unknown) => void): void;
+  seekTo?(ms: number, ok?: () => void, fail?: (e: unknown) => void): void;
   setListener(l: Record<string, (...a: unknown[]) => void>): void;
   setDisplayRect(x: number, y: number, w: number, h: number): void;
   setDisplayMethod?(m: string): void;
@@ -105,6 +106,8 @@ export class AvPlayEngine implements PlayerEngine {
         try { av.setDisplayMethod?.("PLAYER_DISPLAY_MODE_LETTER_BOX"); } catch { /* older models */ }
         av.prepareAsync(() => {
           try {
+            // A recording from its first second (see Source.fromStart); a TV that refuses plays where it opened.
+            if (source.fromStart) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
             av.play();
             this.timer = setInterval(() => this.place(), 400); // the box moves (the panel's corner, full screen)
             resolve();

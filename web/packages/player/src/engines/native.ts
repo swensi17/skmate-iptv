@@ -26,6 +26,14 @@ export class NativeEngine implements PlayerEngine {
       this.off = off;
       video.addEventListener("playing", onPlaying);
       video.addEventListener("error", onError);
+      if (source.fromStart) {
+        // A recording from its first second (Source.fromStart): a growing playlist opens near its end otherwise.
+        const toStart = () => {
+          video.removeEventListener("loadedmetadata", toStart);
+          try { const r = video.seekable; if (r.length > 0 && video.currentTime - r.start(0) > 5) video.currentTime = r.start(0); } catch { /* stays */ }
+        };
+        video.addEventListener("loadedmetadata", toStart);
+      }
       video.src = source.url;
       playWithSound(video); // refused for want of a gesture: muted until the next key (autoplay.ts)
     });
