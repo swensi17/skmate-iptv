@@ -52,6 +52,13 @@ describe("start over", () => {
       .toBe("http://x:8080/streaming/timeshift.php?username=u&password=p&stream=1234&start=2021-01-01:00-00&duration=60");
   });
 
+  it("rewinds the programme on air of any channel that only gives its days, as its past ones", () => {
+    expect(startOverUrl({ url: "http://s02.tv/ch/12/video.m3u8?token=a", catchupDays: 3 }, start, stop, now))
+      .toBe("http://s02.tv/ch/12/timeshift_abs-1609459200.m3u8?token=a");
+    expect(startOverUrl({ url: "http://s02.tv/play/12", catchupDays: 3 }, start, stop, now))
+      .toBe("http://s02.tv/play/12?utc=1609459200&lutc=1609460400");
+  });
+
   it("gives nothing when the channel keeps no archive", () => {
     expect(startOverUrl({ url: "http://x/live.ts" }, start, stop, now)).toBeNull();
   });

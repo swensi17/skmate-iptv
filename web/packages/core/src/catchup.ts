@@ -335,15 +335,20 @@ export function archiveUrl(channel: ArchiveChannel, startMs: number, stopMs: num
   const correction = channel.catchupCorrectionMin ?? 0;
   const built = forM3u(channel.url, channel.catchupType, channel.catchupSource, startMs, stopMs, tz, correction, nowMs);
   if (built !== null) return built;
-  if (channel.catchupType === undefined && channel.catchupSource === undefined) {
-    // Only the days are given: an Xtream panel's address, else a Flussonic one (its archive is in the path).
-    const x = xtreamStyle(channel.url, startMs + correction * 60_000, stopMs + correction * 60_000, tz);
-    if (x !== null) return x;
-    if (looksEdem(channel.url)) return joinQuery(channel.url, fromTemplate(SHIFT_TEMPLATE, startMs + correction * 60_000, stopMs + correction * 60_000, nowMs));
-    if (looksFlussonic(channel.url)) return flussonic(channel.url, startMs + correction * 60_000, stopMs + correction * 60_000);
-    // Anything else that keeps days (tvg-rec alone): ?utc=&lutc= on the live address, as Android's M3uParser reads it.
-    // It used to give no address, and the live stream played instead of the programme asked for.
-    return joinQuery(channel.url, fromTemplate(SHIFT_TEMPLATE, startMs + correction * 60_000, stopMs + correction * 60_000, nowMs));
-  }
+  if (channel.catchupType === undefined && channel.catchupSource === undefined) return guessedArchive(channel.url, startMs, stopMs, tz, correction, nowMs);
   return null;
+}
+
+/**
+ * The archive address of a channel that gives only its days (tvg-rec, catchup-days, no type nor source): an Xtream
+ * panel's address, an Edem one, a Flussonic one (its archive is in the path), else ?utc=&lutc= on the live address, as
+ * Android's M3uParser reads it. Shared by a past programme and the one on air (rewinding it).
+ */
+export function guessedArchive(url: string, startMs: number, stopMs: number, tz: ArchiveZone | undefined, correctionMin: number, nowMs: number): string | null {
+  const from = startMs + correctionMin * 60_000;
+  const to = stopMs + correctionMin * 60_000;
+  const x = xtreamStyle(url, from, to, tz ?? defaultZone);
+  if (x !== null) return x;
+  if (looksFlussonic(url) && !looksEdem(url)) return flussonic(url, from, to);
+  return joinQuery(url, fromTemplate(SHIFT_TEMPLATE, from, to, nowMs));
 }

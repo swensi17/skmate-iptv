@@ -3,7 +3,7 @@
 // window plus what was downloaded), so the same keys work within that, and a channel with an archive can
 // also start the programme on air from its beginning. Pure arithmetic, in seconds of the media timeline.
 
-import { forM3u, type ArchiveChannel } from "./catchup";
+import { forM3u, guessedArchive, type ArchiveChannel } from "./catchup";
 
 /** Closer to the live edge than this counts as live: a live player always runs a few seconds behind. */
 export const LIVE_EDGE_S = 12;
@@ -61,7 +61,10 @@ export function startOverUrl(channel: ArchiveChannel, startMs: number, stopMs: n
   const built = forM3u(channel.url, channel.catchupType, channel.catchupSource, startMs, stopMs, tz, channel.catchupCorrectionMin ?? 0, nowMs);
   if (built !== null) return built;
   if (channel.catchupType === undefined && channel.catchupSource === undefined) {
-    return forM3u(channel.url, "xc", undefined, startMs, stopMs, tz, channel.catchupCorrectionMin ?? 0, nowMs);
+    // Only the days: the same guess as for a past programme (it gave no address for anything but an Xtream panel,
+    // and rewinding the programme on air did nothing on such a channel).
+    return forM3u(channel.url, "xc", undefined, startMs, stopMs, tz, channel.catchupCorrectionMin ?? 0, nowMs)
+      ?? guessedArchive(channel.url, startMs, stopMs, tz, channel.catchupCorrectionMin ?? 0, nowMs);
   }
   return null;
 }
