@@ -25,6 +25,8 @@
   var DB = "skmate-ota";
   var HOLD_MS = 20000;
   var CHECK_AFTER_MS = 8000;
+  /** How long the kept build may take to be read back before the package's own build starts instead. */
+  var KEPT_MS = 8000;
   var SOURCES = ["https://skmate.uz/update.json", "https://swensi17.github.io/skmate-tv/update.json"];
   /** An engine too old for the full build (no CSS variables), or forced so for a test. */
   function oldEngine(r) {
@@ -303,6 +305,16 @@
   }
 
   // ---------- boot ----------
+  /**
+   * [p], or a failure after [ms]. A kept build that does not answer (IndexedDB on a TV whose storage is full: no
+   * success, no error, nothing) must not hold the start for ever: it counts as failed and the package's own build runs.
+   */
+  function inTime(p, ms) {
+    return new Promise(function (ok, no) {
+      var t = setTimeout(function () { no(new Error("kept build did not answer")); }, ms);
+      p.then(function (v) { clearTimeout(t); ok(v); }, function (e) { clearTimeout(t); no(e); });
+    });
+  }
   function boot() {
     var store = root.localStorage;
     var s = readState(store);
@@ -316,7 +328,7 @@
       return start(embedded, function (n) { return embedded.files[n] ? absUrl(embedded.path + n, root.location.href) : null; });
     }
     var started = chosen && chosen.build.build > embedded.build
-      ? dbp.then(function (d) {
+      ? inTime(dbp.then(function (d) {
         return getFile(d, chosen.build.build + "/@manifest").then(function (mb) {
           if (!mb) throw new Error("no manifest");
           return blobText(mb).then(function (t) {
@@ -327,12 +339,12 @@
               // Told once by the app on this start: "Updated to X.Y.Z".
               if (s.tries === 1) { try { store.setItem("skmate.ota.updated", chosen.build.version); } catch (e) { /* full */ } }
             }
-            return blobsOf(d, m).then(function (urls) {
-              running = m.build;
-              return start(m, function (n) { return urls[n] || null; });
-            });
+            return blobsOf(d, m).then(function (urls) { return { m: m, urls: urls }; });
           });
         });
+      }), KEPT_MS).then(function (k) {
+        running = k.m.build;
+        return start(k.m, function (n) { return k.urls[n] || null; });
       }).catch(function (e) {
         // The kept build would not start: it is dropped, and the package's own build runs now.
         s = fail(s, chosen.build.build); writeState(store, s);
@@ -380,7 +392,7 @@
     }
   }
 
-  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, wanted: wanted, sha256: sha256, rewrite: rewrite };
+  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, wanted: wanted, inTime: inTime, sha256: sha256, rewrite: rewrite };
   // On the light line Promise may be missing until its polyfills (core-js) are in: they are loaded first.
   /**
    * A TV where nothing gets drawn tells nothing about why (LG webOS 2.2: "a dark screen and that is all"). After

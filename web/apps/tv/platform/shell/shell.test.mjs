@@ -36,6 +36,10 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
     expect(sh.wanted({ ...m, entry: undefined }, blank, 4)).toBe(false);
     expect(sh.wanted({ ...m, line: "old" }, blank, 4)).toBe(false); // the light line's build, on the full line
   });
+  it("gives up on a kept build that never answers, so the package's own build starts", async () => {
+    await expect(sh.inTime(new Promise(() => undefined), 20)).rejects.toThrow("did not answer");
+    await expect(sh.inTime(Promise.resolve(7), 20)).resolves.toBe(7);
+  });
   it("checks files with SHA-256 like any other tool", () => {
     const b = Buffer.from("SkMate".repeat(5000));
     expect(sh.sha256(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))).toBe(createHash("sha256").update(b).digest("hex"));
