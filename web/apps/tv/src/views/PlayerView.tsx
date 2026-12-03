@@ -1,3 +1,4 @@
+import { note } from "../state/journal";
 import { Marquee, Title } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
@@ -124,6 +125,17 @@ const LIVE_SCRUB_STEP_SEC = 60;
 
 /** The wall-clock moment each archive address opened by the timeline starts at (the address itself does not say). */
 const SCRUB_FROM = new Map<string, number>();
+
+/** An address's form without anything of it that is the viewer's: the file's kind and the names of its parameters. */
+function addressForm(url: string): string {
+  try {
+    const u = new URL(url);
+    const file = u.pathname.split("/").pop() ?? "";
+    const kind = /\.m3u8?$/i.test(file) ? "m3u8" : /\.ts$/i.test(file) ? "ts" : /(^|[-_])(timeshift|archive)/i.test(u.pathname) ? "archive path" : "no extension";
+    const names = Array.from(new Set(Array.from(u.searchParams.keys()))).slice(0, 6).join(",");
+    return `${kind}${names ? ` ?${names}` : ""}`;
+  } catch { return "not an address"; }
+}
 
 /** The programme on [list] at [at], and the one after it. */
 function programmeAt(list: readonly Programme[], at: number): { now: Programme | null; next: Programme | null } {
@@ -366,8 +378,11 @@ export function PlayerView(p: Props) {
   const applyScrub = (target: number) => {
     const now = Date.now();
     if (target >= now - LIVE_EDGE_S * 1000) { toLive(); return; }
+    const back = `${Math.round((now - target) / 60_000)} min back`;
     if (canArchive) {
       const found = scrubUrl(channel, programmes, target, now);
+      // How the moment was opened, for a report: the programme on air from its start, or a past one; the address's form only.
+      note("seek", `${back}: ${found ? (found.programme.stop > now ? "programme on air" : "archive") : "no archive address"}, catchup ${channel.catchupType ?? "auto"}${found ? `, ${addressForm(found.url)}` : ""}`);
       if (found) { SCRUB_FROM.set(found.url, target); p.onArchive(found.programme, found.url); }
       return;
     }
@@ -375,6 +390,7 @@ export function PlayerView(p: Props) {
     if (!el) return;
     const desired = (now - target) / 1000;
     const w = liveWindow(el);
+    note("seek", `${back}: ${w ? "live window" : canShift ? "timeshift" : "nothing to rewind"}`);
     if (w) { el.currentTime = Math.max(w.start, w.end - (edge.current ?? 0) - desired); setBehind(measure(el)); }
     else if (canShift) setLiveBehind(Math.round(desired));
   };

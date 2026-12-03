@@ -17,6 +17,8 @@ export const ZAP_SETTLE_MS = 250;
 /** A channel opened after a rest this long (not in the middle of a zapping run) starts at once, without waiting for the settle time. */
 export const ZAP_RUN_MS = 700;
 let lastTuneAt = 0;
+/** An engine said it plays, the element still stands paused this long after: it is told to play. */
+const OPENED_PAUSED_MS = 1500;
 /** Picture frozen for this long: the stream is opened again from the first engine. */
 export const STALL_RESTART_MS = 15_000;
 
@@ -238,6 +240,13 @@ export function usePlayback(
           if (auto) engineMemory.remember(source.url, e.id);
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
           playingEngine.current = e;
+          // Opened but left standing (a Tizen archive of the programme on air, #2283): nobody paused it, so it plays.
+          // What the element was doing goes in the journal, so a report shows it.
+          setTimeout(() => {
+            if (!alive || !el.paused || el.ended) return;
+            note("player", `${source0.url} opened on ${e.id} but stood paused (ready ${el.readyState}, at ${Math.round(el.currentTime)}s): playing it`);
+            void el.play()?.catch?.(() => undefined);
+          }, OPENED_PAUSED_MS);
           const src = e.tracks?.() ?? null;
           if (src) attach(src);
         },
