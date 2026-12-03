@@ -308,7 +308,8 @@ export function PlayerView(p: Props) {
   // and a tick each second redrew the whole player with the list over it. Back on screen, it reads the time at once.
   const tick = useTick(1000, shown && !inert);
   // Seconds behind live and the moment on screen: the clock less that.
-  const offsetSec = scrubFrom !== undefined ? Math.max(0, (tick - (scrubFrom + position)) / 1000) : archive ? 0 : behind;
+  // Behind the live picture, which is itself a few segments behind the clock (state/liveLag.ts).
+  const offsetSec = scrubFrom !== undefined ? Math.max(0, (tick - liveLagKnown(channel.url) - (scrubFrom + position)) / 1000) : archive ? 0 : behind;
 
   // A run of ◀ ▶ presses: the seconds moved (+ toward live) from where it began; the counter shows it.
   const [run, setRun] = useState<{ moved: number; base: number; from: number } | null>(null);
@@ -404,7 +405,7 @@ export function PlayerView(p: Props) {
     const stepS = fixedStep ?? archiveStepSec(lv.level);
     const reach = Math.max(0, (channel.catchupDays ?? 0) * 86_400);
     // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
-    const base = fresh ? tick - offsetSec * 1000 - (offsetSec <= 1 && !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
+    const base = fresh ? tick - offsetSec * 1000 - (scrubFrom !== undefined || !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
     const startOff = fresh ? offsetSec : (run as { from: number }).from;
     // The target counts from where the run is already heading, so quick presses are not lost.
     const fromOff = fresh ? offsetSec : startOff - (run as { moved: number }).moved;

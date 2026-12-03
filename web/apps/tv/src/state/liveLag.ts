@@ -37,7 +37,9 @@ export async function measureLiveLag(url: string): Promise<number> {
   let body = await text(url);
   let td = body ? targetDuration(body) : null;
   if (body && td === null) { const v = firstVariant(body, url); body = v ? await text(v) : null; td = body ? targetDuration(body) : null; }
-  const lag = td && td > 0 && td <= 30 ? Math.round(td * SEGMENTS_BEHIND * 1000) : 0;
+  // More than a minute behind is a stuck stream, not a delay (as Android's LiveTimeshift).
+  const ms = td && td > 0 ? Math.round(td * SEGMENTS_BEHIND * 1000) : 0;
+  const lag = ms <= 60_000 ? ms : 0;
   known.set(url, lag);
   return lag;
 }
