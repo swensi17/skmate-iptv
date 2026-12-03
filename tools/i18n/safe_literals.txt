@@ -1040,6 +1040,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	4K
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	720p
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	8K
+1	compiler	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	SD
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	favourite
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt	vodBackdrop

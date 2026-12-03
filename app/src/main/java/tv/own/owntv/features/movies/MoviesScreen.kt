@@ -25,6 +25,7 @@ import tv.own.owntv.features.shell.components.VodGroupLibrary
 import tv.own.owntv.features.shell.components.VodGroupOrganise
 import tv.own.owntv.features.shell.components.VodGroupWatch
 import tv.own.owntv.features.shell.components.VodHeader
+import tv.own.owntv.features.shell.components.VodEmptyState
 import tv.own.owntv.features.shell.components.VodHero
 import tv.own.owntv.features.shell.components.VodListRow
 import tv.own.owntv.features.shell.components.VodOptionsMenu
@@ -570,7 +571,10 @@ fun MoviesScreen(
         fun fx(px: Int) = screenW * (px / 1920f)
         if (cinematic) {
             val heroH = if (panelShares != null) maxHeight * (cinematicDetailsPct / 100f) else 464.mpx
-            val toolTop = 122.mpx + heroH
+            // An empty library has no hero: the toolbar sits under the header and the empty block takes the
+            // middle of the screen, not a strip under a blank backdrop.
+            val empty = movies.itemCount == 0 && movies.loadState.refresh !is androidx.paging.LoadState.Loading
+            val toolTop = if (empty) 122.mpx else 122.mpx + heroH
             Box(Modifier.fillMaxSize().then(if (categoriesOpen) Modifier.graphicsLayer { alpha = 0.36f } else Modifier)) {
                 VodCinematicBackdrop(titleInfo?.backdropUrl, series = false, Modifier.align(Alignment.TopEnd))
                 VodHeader(
@@ -609,16 +613,9 @@ fun MoviesScreen(
                         )
                     }
                     if (movies.itemCount == 0) {
-                        Column(Modifier.padding(start = fx(84), top = 60.mpx)) {
-                            Text(emptyText, style = stageText(20, 500), color = StageColors.Muted)
-                            libraryHint?.let {
-                                Text(
-                                    it,
-                                    style = stageText(LIBRARY_HINT_TEXT, LIBRARY_HINT_WEIGHT),
-                                    color = StageColors.Dim,
-                                    modifier = Modifier.padding(top = 8.mpx),
-                                )
-                            }
+                        // Bottom padding equal to the space above makes the box's centre the screen's centre.
+                        Box(Modifier.fillMaxSize().padding(bottom = toolTop + VOD_TOOL_H.mpx), contentAlignment = Alignment.Center) {
+                            if (empty) VodEmptyState(OwnTVIcon.MOVIES, emptyText, libraryHint)
                         }
                     } else {
                         // The 196 × 294 posters, 26 apart, as many across as fit; the grid grows downwards
@@ -744,18 +741,7 @@ fun MoviesScreen(
                 }
                 if (movies.itemCount == 0) {
                     Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                            Text(emptyText, style = stageText(20, 500), color = StageColors.Muted)
-                            libraryHint?.let {
-                                Text(
-                                    it,
-                                    style = stageText(LIBRARY_HINT_TEXT, LIBRARY_HINT_WEIGHT),
-                                    color = StageColors.Dim,
-                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-                                    modifier = Modifier.padding(top = 8.mpx).widthIn(max = LIBRARY_HINT_W.mpx),
-                                )
-                            }
-                        }
+                        VodEmptyState(OwnTVIcon.MOVIES, emptyText, libraryHint)
                     }
                 } else if (viewMode == SettingsRepository.VodViewMode.LIST) {
                     Spacer(Modifier.height(20.mpx))
@@ -1271,8 +1257,3 @@ internal fun movieTitleInfo(
         cast = tv.own.owntv.core.metadata.MetadataCast.parse(meta?.castJson),
     )
 }
-
-/** The line under an empty library saying where films and series come from: its size and widest line. */
-private const val LIBRARY_HINT_TEXT = 18
-private const val LIBRARY_HINT_W = 760
-private const val LIBRARY_HINT_WEIGHT = 400
