@@ -98,9 +98,16 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                     }
                     if (channel != null) {
                         // Larger than the times beside it: which channel this is reads first.
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
-                            channel.number?.let { Text(it.toString(), style = stageText(CHANNEL_NAME, 700), color = Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
-                            Text(channel.name, style = stageText(CHANNEL_NAME, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Row(
+                            horizontalArrangement = Arrangement.spacedBy(8.mpx),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            val name = stageText(CHANNEL_NAME, 700)
+                            val cut = TextOverflow.Ellipsis
+                            channel.number?.let {
+                                Text(it.toString(), style = name, color = Color.White, maxLines = 1, overflow = cut)
+                            }
+                            Text(channel.name, style = name, color = Color.White, maxLines = 1, overflow = cut)
                         }
                     }
                     // What the stream is shows once, in the tags at the bottom right: no chips beside the channel.
