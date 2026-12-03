@@ -1379,6 +1379,8 @@ export const fr: Record<keyof typeof en, string> = {
   sa_settings_player_recents: "Vus récemment dans le lecteur",
   sa_settings_player_recents_description: "Rangée des dernières chaînes avec guide et historique sous le direct",
   sa_settings_player_clock: "Clock over the video",
+  sa_settings_info_clock: "Clock and date on channel change",
+  sa_settings_info_clock_description: "In the player's corner, with the channel info",
   sa_settings_player_clock_description: "Time in the corner of the screen",
   sa_settings_playlists: "Listes de lecture",
   sa_settings_popup_font_size: "Taille de police des fenêtres contextuelles",

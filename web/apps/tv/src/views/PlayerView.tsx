@@ -1093,7 +1093,7 @@ export function PlayerView(p: Props) {
               </button>}
               <div class="tb-top">
                 <button class="tb-back" aria-label={t("wzBack")} onClick={(ev) => { ev.stopPropagation(); hide(); p.onExit(); }}><Icon name="back" size={24} /></button>
-                <StreamCorner />
+                {settings.infoClock ? <StreamCorner /> : null}
               </div>
               <div class="tb-col">
                 {info}

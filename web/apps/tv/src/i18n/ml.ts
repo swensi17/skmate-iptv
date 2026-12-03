@@ -1379,6 +1379,8 @@ export const ml: Record<keyof typeof en, string> = {
   sa_settings_player_recents: "പ്ലെയറിൽ അടുത്തിടെ കണ്ടവ",
   sa_settings_player_recents_description: "തത്സമയ ടിവിക്ക് താഴെ ഗൈഡും ചരിത്രവും സഹിതം സമീപകാല ചാനലുകൾ",
   sa_settings_player_clock: "Clock over the video",
+  sa_settings_info_clock: "Clock and date on channel change",
+  sa_settings_info_clock_description: "In the player's corner, with the channel info",
   sa_settings_player_clock_description: "Time in the corner of the screen",
   sa_settings_playlists: "പ്ലേലിസ്റ്റുകൾ",
   sa_settings_popup_font_size: "പോപ്പപ്പ് ഫോണ്ട് വലുപ്പം",

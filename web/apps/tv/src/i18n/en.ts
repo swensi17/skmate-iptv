@@ -1379,6 +1379,8 @@ export const en: Record<keyof typeof ru, string> = {
   sa_settings_player_recents: "Recently watched in the player",
   sa_settings_player_recents_description: "The row of recent channels with TV guide and history under live TV",
   sa_settings_player_clock: "Clock over the video",
+  sa_settings_info_clock: "Clock and date on channel change",
+  sa_settings_info_clock_description: "In the player's corner, with the channel info",
   sa_settings_player_clock_description: "Time in the corner of the screen",
   sa_settings_playlists: "Playlists",
   sa_settings_popup_font_size: "Popup font size",

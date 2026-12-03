@@ -337,6 +337,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_tiles", icon: "GRID", title: t("setChannelTiles"), line: t("setChannelTilesHint"), end: sw(s.channelTiles), ok: () => set({ channelTiles: !s.channelTiles }) });
   add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), line: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
   add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), line: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
+  add({ key: "vp_info_clock", icon: "CLOCK", title: t("sa_settings_info_clock"), line: t("sa_settings_info_clock_description"), end: sw(s.infoClock), ok: () => set({ infoClock: !s.infoClock }) });
   add({ key: "vp_clock", icon: "CLOCK", title: t("sa_settings_player_clock"), line: t("sa_settings_player_clock_description"), end: sw(s.playerClock), ok: () => set({ playerClock: !s.playerClock }) });
   const look = (key: string, icon: string, title: Key, opts: Key[] | string[], field: "clockSize" | "clockWeight" | "clockBg" | "clockColor" | "clockAlpha" | "clockCorner", hidden = false) => {
     const labels = (opts as string[]).map((o) => (o.startsWith("sa_") ? t(o as Key) : o));

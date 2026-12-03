@@ -1379,6 +1379,8 @@ export const bn: Record<keyof typeof en, string> = {
   sa_settings_player_recents: "প্লেয়ারে সম্প্রতি দেখা",
   sa_settings_player_recents_description: "লাইভ টিভির নিচে গাইড ও ইতিহাসসহ সাম্প্রতিক চ্যানেলের সারি",
   sa_settings_player_clock: "Clock over the video",
+  sa_settings_info_clock: "Clock and date on channel change",
+  sa_settings_info_clock_description: "In the player's corner, with the channel info",
   sa_settings_player_clock_description: "Time in the corner of the screen",
   sa_settings_playlists: "প্লেলিস্টগুলো",
   sa_settings_popup_font_size: "পপ-আপ ফন্টের আকার",

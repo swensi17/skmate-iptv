@@ -1379,6 +1379,8 @@ export const ko: Record<keyof typeof en, string> = {
   sa_settings_player_recents: "플레이어의 최근 시청",
   sa_settings_player_recents_description: "라이브 화면 아래에 편성표, 기록, 최근 채널 표시",
   sa_settings_player_clock: "Clock over the video",
+  sa_settings_info_clock: "Clock and date on channel change",
+  sa_settings_info_clock_description: "In the player's corner, with the channel info",
   sa_settings_player_clock_description: "Time in the corner of the screen",
   sa_settings_playlists: "플레이리스트",
   sa_settings_popup_font_size: "팝업 글꼴 크기",

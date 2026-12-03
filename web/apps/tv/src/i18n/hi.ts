@@ -1379,6 +1379,8 @@ export const hi: Record<keyof typeof en, string> = {
   sa_settings_player_recents: "प्लेयर में हाल में देखे गए",
   sa_settings_player_recents_description: "लाइव टीवी के नीचे गाइड और इतिहास के साथ हाल के चैनलों की पंक्ति",
   sa_settings_player_clock: "Clock over the video",
+  sa_settings_info_clock: "Clock and date on channel change",
+  sa_settings_info_clock_description: "In the player's corner, with the channel info",
   sa_settings_player_clock_description: "Time in the corner of the screen",
   sa_settings_playlists: "प्लेलिस्ट",
   sa_settings_popup_font_size: "पॉप-अप फ़ॉन्ट आकार",

@@ -1379,6 +1379,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_settings_player_recents: "播放器中的最近观看",
   sa_settings_player_recents_description: "直播画面下方显示节目单、历史和最近频道",
   sa_settings_player_clock: "Clock over the video",
+  sa_settings_info_clock: "Clock and date on channel change",
+  sa_settings_info_clock_description: "In the player's corner, with the channel info",
   sa_settings_player_clock_description: "Time in the corner of the screen",
   sa_settings_playlists: "播放列表",
   sa_settings_popup_font_size: "弹出窗口字体大小",

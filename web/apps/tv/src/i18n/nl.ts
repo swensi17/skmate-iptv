@@ -1379,6 +1379,8 @@ export const nl: Record<keyof typeof en, string> = {
   sa_settings_player_recents: "Onlangs bekeken in de speler",
   sa_settings_player_recents_description: "Rij recente zenders met gids en geschiedenis onder live tv",
   sa_settings_player_clock: "Clock over the video",
+  sa_settings_info_clock: "Clock and date on channel change",
+  sa_settings_info_clock_description: "In the player's corner, with the channel info",
   sa_settings_player_clock_description: "Time in the corner of the screen",
   sa_settings_playlists: "Afspeellijsten",
   sa_settings_popup_font_size: "Lettergrootte van pop-ups",
