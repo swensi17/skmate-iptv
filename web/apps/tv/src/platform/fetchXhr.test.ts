@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { installFetch, installPlainFallback, setOnPlainHttp } from "./fetchXhr";
+import { installFetch, installPlainFallback, mayLackLetsEncrypt, setOnPlainHttp } from "./fetchXhr";
 
 /** An XHR whose HTTPS never connects (a 2016 TV without Let's Encrypt's roots) and whose HTTP answers. */
 class FakeXhr {
@@ -48,5 +48,13 @@ describe("fetch on an old TV", () => {
     expect((await w.fetch!("https://skmate.uz/update.json")).url).toBe("http://skmate.uz/update.json");
     await expect(w.fetch!("https://cdn.example/a.m3u8")).rejects.toThrow("Failed to fetch");
     expect(asked).toEqual(["https://skmate.uz/update.json", "http://skmate.uz/update.json", "https://cdn.example/a.m3u8"]);
+  });
+
+  it("is meant only for engines that may not know Let's Encrypt", () => {
+    // LG webOS 4.3 (Chromium 53), Tizen 2.4 (no Chrome in it): yes; webOS 6 (Chromium 79): yes; webOS 22 (Chromium 87): no.
+    expect(mayLackLetsEncrypt("Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/53.0.2785.34 Safari/537.36 WebAppManager")).toBe(true);
+    expect(mayLackLetsEncrypt("Mozilla/5.0 (SMART-TV; Linux; Tizen 2.4.0) AppleWebkit/538.1 (KHTML, like Gecko) SamsungBrowser/1.1 TV Safari/538.1")).toBe(true);
+    expect(mayLackLetsEncrypt("Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/79.0.3945.79 Safari/537.36")).toBe(true);
+    expect(mayLackLetsEncrypt("Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 Chrome/87.0.4280.88 Safari/537.36")).toBe(false);
   });
 });

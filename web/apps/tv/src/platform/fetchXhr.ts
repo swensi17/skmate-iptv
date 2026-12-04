@@ -44,6 +44,12 @@ export function installFetch(w: Window & { fetch?: unknown } = window): void {
   (w as unknown as { fetch: unknown }).fetch = xhrFetch;
 }
 
+/** An engine that may not know Let's Encrypt's roots: Chromium below 80 (TVs of 2020 and before), or no Chromium at all. */
+export function mayLackLetsEncrypt(ua: string): boolean {
+  const m = /Chrome\/(\d+)/.exec(ua);
+  return !m || Number(m[1]) < 80;
+}
+
 type AnyFetch = (input: string | { url: string }, init?: Init) => Promise<unknown>;
 
 /**
