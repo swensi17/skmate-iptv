@@ -337,6 +337,8 @@ fun SettingsScreen(
     }
     val weatherEnabled by settingsVm.weatherEnabled.collectAsStateWithLifecycle()
     val startupMode by settingsVm.startupMode.collectAsStateWithLifecycle()
+    val appContext = androidx.compose.ui.platform.LocalContext.current
+    val autoStart = tv.own.owntv.autostart.AutoStart.enabled
     val startupChannel by settingsVm.startupChannel.collectAsStateWithLifecycle()
     val chNavEnabled by settingsVm.chNavEnabled.collectAsStateWithLifecycle()
     val rememberLastLive by settingsVm.rememberLastLive.collectAsStateWithLifecycle()
@@ -840,6 +842,14 @@ fun SettingsScreen(
             chipTone = TileTone.PRIMARY,
             focus = startupRowFocus,
             onClick = { saveScroll(); dialogReturn = startupRowFocus; showStartup = true },
+        ),
+        RootRow(
+            "app_autostart", TileTone.SECONDARY, OwnTVIcon.POWER,
+            title = stringResource(R.string.settings_app_autostart),
+            desc = stringResource(R.string.settings_app_autostart_description),
+            chip = stringResource(if (autoStart) R.string.common_on else R.string.common_off),
+            chipTone = if (autoStart) TileTone.PRIMARY else TileTone.SECONDARY,
+            onClick = { tv.own.owntv.autostart.AutoStart.toggle(appContext) },
         ),
         RootRow(
             tabRowKey(SettingsTab.STORAGE), TileTone.SECONDARY, OwnTVIcon.FOLDER,

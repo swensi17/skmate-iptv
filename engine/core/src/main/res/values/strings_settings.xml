@@ -3551,4 +3551,6 @@
     <string name="settings_live_player_system">System</string>
     <string name="settings_line_live_player">If channels play like a slideshow</string>
     <string name="settings_help_live_player">Live channels play on VLC. On some boxes VLC loses frames on certain channels; on Auto such a channel moves by itself to the system player, which decodes on the box\'s own chip, and stays there. System plays every channel on it, VLC never uses it. A channel the system player cannot show always goes back to VLC.</string>
+    <string name="settings_app_autostart">Start after sleep</string>
+    <string name="settings_app_autostart_description">SkMate opens by itself when the box wakes or is switched on</string>
 </resources>

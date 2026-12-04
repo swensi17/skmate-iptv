@@ -2149,4 +2149,6 @@
     <string name="settings_live_player_system">Системный</string>
     <string name="settings_line_live_player">Если каналы идут слайд-шоу</string>
     <string name="settings_help_live_player">Эфир играет через VLC. На некоторых приставках VLC теряет кадры на отдельных каналах; в режиме Авто такой канал сам переходит на системный плеер, который декодирует на чипе приставки, и остаётся на нём. Системный включает его для всех каналов, VLC не включает никогда. Канал, который системный плеер не показывает, всегда возвращается на VLC.</string>
+    <string name="settings_app_autostart">Запуск после сна приставки</string>
+    <string name="settings_app_autostart_description">SkMate открывается сам после сна и включения приставки</string>
 </resources>

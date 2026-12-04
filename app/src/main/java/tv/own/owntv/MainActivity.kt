@@ -271,6 +271,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        tv.own.owntv.autostart.AutoStart.visible = false
         tv.own.owntv.ui.theme.MotionPrefs.stopMonitoring()
         // Backgrounded (Home / another app), exited, or logged out: stop playback and free the demuxer
         // cache + decoder buffers — holding them while invisible got the process LMK-killed on real TVs.
@@ -281,6 +282,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onStart() {
         super.onStart()
+        tv.own.owntv.autostart.AutoStart.visible = true
         tv.own.owntv.ui.theme.MotionPrefs.startMonitoring()
         // Paired with onStop: bring back what was freed while backgrounded (notably the TV screensaver, which
         // kicks in during a long pause) — a VOD restored paused at its position, and a live channel re-tuned

@@ -43,6 +43,10 @@
         </intent>
     </queries>
 
+    <!-- Opening SkMate after the box wakes or starts (Settings → Start after sleep), Android 10+. -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+
     <application
         android:name=".OwnTVApp"
         android:allowBackup="false"
@@ -57,6 +61,18 @@
         android:theme="@style/Theme.OwnTV"
         android:usesCleartextTraffic="true"
         tools:targetApi="26">
+
+        <!-- Opens SkMate when the box is switched on, if the viewer turned that on. Exported because these
+             are system broadcasts. -->
+        <receiver
+            android:name=".autostart.AutoStartBootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+                <action android:name="com.htc.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
 
         <!-- Exposes the downloaded update APK to the system installer. -->
         <provider
