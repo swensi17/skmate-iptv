@@ -1,6 +1,7 @@
 import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
-import { archiveSeekTarget, archiveStepSec, QUICK_PRESS_MS } from "./archiveSeek";
+import { archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { SeekTimeline } from "./SeekTimeline";
 import { Marquee, Title } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
@@ -105,6 +106,8 @@ const BUSY_HIDE_MS = 8_000;
 const SEEK_RUN_SHOW_MS = 1_500;
 /** A new archive address is opened once the run of presses rests (a TV re-opens a stream per address). */
 const SCRUB_APPLY_MS = 1_500;
+/** A held key repeats every 30-100 ms: the player is drawn again at most this often meanwhile, so a slow TV keeps up. */
+const RUN_PAINT_MS = 70;
 const DIRECT_TUNE_TIMEOUT_MS = 2_000;
 const DIRECT_TUNE_FEEDBACK_MS = 1_500;
 const MAX_DIRECT_TUNE_DIGITS = 5;
@@ -313,12 +316,24 @@ export function PlayerView(p: Props) {
 
   // A run of ◀ ▶ presses: the seconds moved (+ toward live) from where it began; the counter shows it.
   const [run, setRun] = useState<{ moved: number; base: number; from: number } | null>(null);
+  // The run as it stands (the presses read it at once); what is drawn follows it at most every RUN_PAINT_MS.
+  const runRef = useRef<{ moved: number; base: number; from: number } | null>(null);
+  const runPaint = useRef<{ at: number; timer?: ReturnType<typeof setTimeout> }>({ at: 0 });
+  const putRun = (r: { moved: number; base: number; from: number } | null) => {
+    runRef.current = r;
+    const pp = runPaint.current;
+    clearTimeout(pp.timer);
+    const paint = () => { pp.at = Date.now(); setRun(runRef.current); };
+    const wait = r ? RUN_PAINT_MS - (Date.now() - pp.at) : 0;
+    if (wait <= 0) paint(); else pp.timer = setTimeout(paint, wait);
+  };
+  useEffect(() => () => clearTimeout(runPaint.current.timer), []);
   const runAt = useRef(0);
   const repeat = useRef(0);
   const applyTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => {
     if (!run) return;
-    const id = setTimeout(() => setRun(null), SEEK_RUN_SHOW_MS + SCRUB_APPLY_MS);
+    const id = setTimeout(() => putRun(null), SEEK_RUN_SHOW_MS + SCRUB_APPLY_MS);
     return () => clearTimeout(id);
   }, [run]);
   const watching = run ? Math.min(Date.now(), run.base + run.moved * 1000) : tick - offsetSec * 1000;
@@ -341,7 +356,7 @@ export function PlayerView(p: Props) {
   useEffect(() => { if (inert) clearTimeout(hideTimer.current); else if (shown) wake(); }, [inert]);
 
   const toLive = () => {
-    setRun(null);
+    putRun(null);
     if (archive) { p.onLive(); return; }
     setBehind(0);
     if (liveBehind > 0) setLiveBehind(0);
@@ -350,6 +365,8 @@ export function PlayerView(p: Props) {
   /** Opens the moment [target] (wall clock): live at the edge, else the archive, else the live window behind. */
   // A finger or a mouse on the timeline (archive channels): the dot follows it, letting go plays from there, never
   // past now. The bar's own share of the programme is the place: [cur.start, cur.stop].
+  /** The span the bar shows while seeking (set where the bar is drawn), for a finger let go on it. */
+  const spanRef = useRef<{ from: number; to: number } | null>(null);
   const [drag, setDragState] = useState<number | null>(null);
   const dragRef = useRef<number | null>(null);
   const setDrag = (v: number | null) => { dragRef.current = v; setDragState(v); };
@@ -369,7 +386,8 @@ export function PlayerView(p: Props) {
     e.stopPropagation();
     const f = fracOf(e);
     setDrag(null);
-    applyScrub(Math.min(Date.now(), cur.start + f * (cur.stop - cur.start)));
+    const sp = spanRef.current;
+    applyScrub(Math.min(Date.now(), sp ? sp.from + f * (sp.to - sp.from) : cur.start + f * (cur.stop - cur.start)));
     haptic("select");
     wake(true);
   };
@@ -393,16 +411,21 @@ export function PlayerView(p: Props) {
     else if (canShift) setLiveBehind(Math.round(desired));
   };
   /** How fast the presses come: held (the key's repeats) or quick presses raise the step (archiveSeek.ts). */
-  const seekLevel = useRef({ at: 0, level: 0 });
+  const seekLevel = useRef({ at: 0, level: 0, since: 0 });
   const scrub = (back: boolean, rep: number, fixedStep?: number) => {
     const now = Date.now();
+    const run = runRef.current;
     const fresh = !run || now - runAt.current > SEEK_RUN_SHOW_MS;
     // On live, forward has nowhere to go: nothing is opened again.
     if (!back && fresh && offsetSec <= 1 && !archive) { wake(true); return; }
     const lv = seekLevel.current;
-    lv.level = rep > 0 ? Math.max(rep, lv.level + 1) : now - lv.at <= QUICK_PRESS_MS ? lv.level + 1 : 0;
+    // Held: the pace grows with the time the key is down (holdSpeed); pressed again and again: a step per press, larger
+    // when the presses come quickly (archiveStepSec).
+    const gap = now - lv.at;
+    const held = rep > 0 && gap < HOLD_GAP_MS;
+    if (!held) { lv.since = now; lv.level = gap <= QUICK_PRESS_MS ? lv.level + 1 : 0; }
     lv.at = now;
-    const stepS = fixedStep ?? archiveStepSec(lv.level);
+    const stepS = fixedStep ?? (held ? holdStepSec(now - lv.since, gap) : archiveStepSec(lv.level));
     const reach = Math.max(0, (channel.catchupDays ?? 0) * 86_400);
     // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
     const base = fresh ? tick - offsetSec * 1000 - (scrubFrom !== undefined || !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
@@ -412,7 +435,7 @@ export function PlayerView(p: Props) {
     const toOff = archiveSeekTarget(fromOff, stepS, back, reach);
     const moved = startOff - toOff;
     runAt.current = now;
-    setRun({ moved, base, from: startOff });
+    putRun({ moved, base, from: startOff });
     clearTimeout(applyTimer.current);
     applyTimer.current = setTimeout(() => (toOff === 0 ? toLive() : applyScrub(base + moved * 1000)), SCRUB_APPLY_MS);
     show("seek");
@@ -506,7 +529,7 @@ export function PlayerView(p: Props) {
   const zap = (d: number) => {
     clearTimeout(tuneTimer.current);
     setDigits("");
-    setRun(null);
+    putRun(null);
     p.onStep(d);
     show("info");
   };
@@ -785,7 +808,7 @@ export function PlayerView(p: Props) {
         }
         if (k === "channelList") { openPanel("channels"); return; }
         // OK: a channel with an archive shows the info (▼ the timeline), one without it the controls at once.
-        if (k === "ok") { if (!e.repeat) show(canScrub ? "info" : "tiles"); return; }
+        if (k === "ok") { if (!e.repeat) show(canScrub ? "info" : "tiles", false); return; } // asked for: ▼ goes to the timeline
         if (!e.repeat) show("info"); // any other key shows the info
         return;
       }
@@ -954,6 +977,20 @@ export function PlayerView(p: Props) {
   // What the stream is (2.5.3/2.5.4): on the right of the line of what follows, refreshed every two seconds while shown.
   const streamFacts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
   const progress = cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
+  // Seeking through an archive the bar spans a few hours, not one programme: a mark where each programme starts, and
+  // over the dot, while it moves, the programme it is on with its poster (the one already looked up for the info).
+  const reachMs = Math.max(0, (channel.catchupDays ?? 0) * 86_400_000);
+  const windowed = step === "seek" && canScrub && tvLive && programmes.length > 0;
+  const span = windowed ? seekSpan(watching, tick, reachMs) : null;
+  const spanKey = span ? Math.round(span.from / 30_000) : 0;
+  const marks = useMemo(() => (span ? programmeMarks(programmes, span.from, span.to) : []), [programmes, spanKey, !!span]);
+  spanRef.current = span;
+  const bar = { dot: span ? fracIn(watching, span.from, span.to) : progress, marks };
+  const moving = !!run && Date.now() - runAt.current <= SEEK_RUN_SHOW_MS + 100;
+  const counter = moving && run ? t("tbSeekCounter", { d: signed(Math.round(run.moved)), t: clockSec(watching) }) : null;
+  const peek = moving && counter && span && cur
+    ? { title: cur.title, range: t("tbRange", { a: clock(cur.start), b: clock(cur.stop) }), counter, posterUrl: art?.posterUrl ?? null }
+    : null;
   const transportKey = (x: (typeof transport)[number]) => (
     <button key={x.id} class={`tp-key${x.active ? " active" : ""}${x.id === "tp-live" ? " live" : ""}${x.id === "tp-start" ? " named" : ""}`} data-focus={x.id} aria-label={x.label}
       onClick={(ev) => { if ((ev as MouseEvent).detail > 0) { keptKey = { id: x.id, at: Date.now() }; x.run(0); } }}>
@@ -994,16 +1031,10 @@ export function PlayerView(p: Props) {
         {/* What the stream is, on the right, in the middle of the block (Android). */}
         {streamFacts ? <div class="tb-side"><StreamFactsLine facts={streamFacts} /></div> : null}
       </div>
-      <div class={`tb-time${step === "seek" ? " seeking" : ""}${canScrub && cur ? " touchable" : ""}${drag !== null ? " dragging" : ""}`} data-focus={step === "seek" ? "tp-bar" : undefined} tabIndex={step === "seek" ? -1 : undefined}
-        onPointerDown={(e) => barDown(e, cur)} onPointerMove={(e) => barMove(e)} onPointerUp={(e) => barUp(e, cur)} onPointerCancel={() => setDrag(null)}>
-        <div class="tb-track"><i style={{ width: `${((drag ?? progress) * 100).toFixed(2)}%` }} /></div>
-        <div class={`tb-dot${offsetSec > 1 || (run && run.moved < 0) ? " behind" : ""}`} style={{ left: `${((drag ?? progress) * 100).toFixed(2)}%` }} />
-        {run && Date.now() - runAt.current <= SEEK_RUN_SHOW_MS + 100 ? (
-          <div class="tb-counter" style={{ left: `${(progress * 100).toFixed(2)}%`, transform: `translateX(-${(progress * 100).toFixed(2)}%)` }}>
-            {t("tbSeekCounter", { d: signed(Math.round(run.moved)), t: clockSec(watching) })}
-          </div>
-        ) : null}
-      </div>
+      <SeekTimeline
+        dot={drag ?? bar.dot} marks={bar.marks} seeking={step === "seek"} behind={offsetSec > 1 || (!!run && run.moved < 0)}
+        touchable={canScrub && !!cur} dragging={drag !== null} peek={peek} counter={peek ? null : counter}
+        onPointerDown={(e) => barDown(e, cur)} onPointerMove={(e) => barMove(e)} onPointerUp={(e) => barUp(e, cur)} onPointerCancel={() => setDrag(null)} />
       {step === "seek" ? (
         // The programme's time on the left, the transport in the middle, "С начала" and ЭФИР on the right (Android).
         <div class="tp-row tp-row3" role="toolbar">
