@@ -2,20 +2,20 @@ import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
-import { arrangeCategories, loadCategories } from "../state/categories";
+import { loadCategories } from "../state/categories";
 import type { Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, memoRow, VirtualList, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
 import { UiContext } from "../state/UiContext";
-import { capitalize } from "../text";
 import { ChannelLogo } from "./ChannelLogo";
 import { CountdownRing, useDwell, useTick } from "./PlayerChrome";
 import { useProgrammeArt, type ArtSettings, type ProgrammeArt } from "../state/tmdb";
 import { PosterViewer, ProgDetails } from "./ProgrammeArt";
 import { GuideSide } from "./GuideSide";
-import { rememberLivePlace } from "./LiveView";
+import { categoryList, rememberLivePlace } from "./LiveView";
+import { GroupIcon } from "./GroupIcon";
 import { createOkHold } from "../okHold";
 import { ChannelMenu } from "./ChannelMenu";
 import { FAV_ORDER, loadChannelOrder, mergeOrder, orderChannels, saveChannelOrder } from "../state/channelOrder";
@@ -133,6 +133,8 @@ export function PlayerPanel(p: {
   onArchive: (c: Channel, p: Programme, list: readonly Channel[]) => void;
   /** Favourite on or off from the channel's menu (long OK). */
   onFav: (c: Channel) => void;
+  /** Settings › interests: the groups the viewer likes first, as on the channels screen. */
+  interests?: string[];
   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
   columns?: boolean;
 }) {
@@ -143,20 +145,20 @@ export function PlayerPanel(p: {
 
   // Counts the orders saved here, so the categories and the list are built anew (channel menu › Move).
   const [orderRev, setOrderRev] = useState(0);
-  // The categories (LiveCategories): Favourites, Recently watched, Catch-up, All channels, then the provider's groups.
+  // The categories: the very list of the channels screen (LiveView categoryList), the same items in the same order and
+  // with the same marks: Favourites and Recently watched always (empty too), Catch-up, All channels, the groups.
   const cats = useMemo<CatItem[]>(() => {
     const order = loadChannelOrder();
     const favs = orderChannels(p.catalog.filter((c) => isFavorite(p.favorites, c)), order[FAV_ORDER]);
     const archive = p.catalog.filter((c) => (c.catchupDays ?? 0) > 0);
-    return [
-      ...(favs.length > 0 ? [{ key: "~fav", label: t("favorites"), count: favs.length, channels: favs }] : []),
-      ...(p.recents.length > 0 ? [{ key: "~recent", label: t("groupRecent"), count: p.recents.length, channels: p.recents }] : []),
-      ...(archive.length > 0 ? [{ key: "~archive", label: t("groupArchive"), count: archive.length, channels: archive }] : []),
-      { key: "~all", label: t("allChannels"), count: p.catalog.length, channels: p.catalog },
-      // The viewer's own order and hidden categories, as on the channels screen.
-      ...arrangeCategories(groupsOf(p.catalog), loadCategories()).map((g) => ({ key: g.name, label: capitalize(g.name) || "—", count: g.channels.length, channels: orderChannels(g.channels, order[g.name]) })),
-    ];
-  }, [p.catalog, p.favorites, p.recents, orderRev]);
+    const groups = groupsOf(p.catalog);
+    const byName = new Map(groups.map((g) => [g.name, g.channels] as const));
+    return categoryList(p.catalog, favs.length, p.recents.length, p.interests ?? [], loadCategories(), { groups, archived: archive.length }).map((g) => ({
+      key: g.key, label: g.label || "—", count: g.count,
+      channels: g.key === "~fav" ? favs : g.key === "~recent" ? p.recents : g.key === "~archive" ? archive : g.key === "~all" ? p.catalog
+        : orderChannels(byName.get(g.key) ?? [], order[g.key]),
+    }));
+  }, [p.catalog, p.favorites, p.recents, p.interests, orderRev]);
   // The category the playing list is: the one picked here last, else the playing channel's own group, else all.
   const initialKey = useMemo(() => {
     const has = (key: string | null) => key !== null && cats.some((c) => c.key === key && c.channels.some((x) => x.id === p.playing.id));
@@ -516,7 +518,7 @@ export function PlayerPanel(p: {
               renderRow={(c) => (
                 <button class={`st-focusable st-sheet-item${c.key === catKey ? " sel" : ""}`} data-focus={`pg:${c.key}`}
                   onFocus={() => setCatFocus(c.key)} onClick={() => pickCat(c.key)}>
-                  <Icon name="live_tv" size={28} />
+                  <GroupIcon id={c.key} size={28} />
                   <span class="st-sheet-item-text">{c.label}</span>
                   <span class="st-count">{c.count}</span>
                 </button>
