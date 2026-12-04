@@ -391,8 +391,9 @@
 /* TvBoxPlayerInfo 2.5.3: a poster (120 wide) in the logo's place, level with the title; the story under the times. */
 .tb-row.art { align-items: flex-start; }
 .tb-art { flex: none; }
-.tb-about { max-width: 1300px; margin-top: 8px; font-size: 19px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .8);
-  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.tb-about { display: block; max-width: 1300px; margin-top: 8px; font-size: 19px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .8);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb-about.mq-run { text-overflow: clip; }
 /* 2.5.4 nextLine: what follows on the left, the stream facts on its right, level with it. */
 .tb-next .tb-next-title { flex: 1 1 0%; }
 .tb-side { flex: none; align-self: center; margin-left: 24px; }

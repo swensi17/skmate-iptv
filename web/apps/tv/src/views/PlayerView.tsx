@@ -944,6 +944,13 @@ export function PlayerView(p: Props) {
   }), [settings.metadataOn, settings.tmdbKey, settings.tmdbLanguage, settings.programmePosters]);
   const art = useProgrammeArt(tvLive && cur && watching < cur.stop ? cur.title : null, artSettings);
   const about = art ? aboutText(art) : "";
+  // The poster stands from the title to the last line, whatever the text size: its width follows the text's height (2:3).
+  const textBox = useRef<HTMLDivElement>(null);
+  const [artW, setArtW] = useState(120);
+  useEffect(() => {
+    const h = textBox.current?.offsetHeight ?? 0;
+    if (h > 0) setArtW((w) => { const next = Math.round(h / 1.5); return Math.abs(next - w) > 1 ? next : w; });
+  });
   // What the stream is (2.5.3/2.5.4): on the right of the line of what follows, refreshed every two seconds while shown.
   const streamFacts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
   const progress = cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
@@ -959,9 +966,9 @@ export function PlayerView(p: Props) {
       <div class={`tb-row${art ? " art" : ""}`}>
         {/* The logo gives way to the poster in a short fade (2.5.4); the poster's own picture fades in as it loads. */}
         {art
-          ? <div class="tb-art" key={art.posterUrl}><ProgrammePoster url={art.posterUrl} width={120} /></div>
+          ? <div class="tb-art" key={art.posterUrl}><ProgrammePoster url={art.posterUrl} width={artW} /></div>
           : <div class="tb-logo" key="logo"><ChannelLogo channel={channel} /></div>}
-        <div class="tb-text">
+        <div class="tb-text" ref={textBox}>
           {/* A line too long for the screen runs sideways while the info is up (the channel list's marquee), on a phone. */}
           <Marquee class="tb-title" text={cur ? cur.title : t("tbNoGuide")} on={shown && compactLayout()} />
           <div class="tb-line">
@@ -974,7 +981,8 @@ export function PlayerView(p: Props) {
             {chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>)}
             {/* With nothing to follow there is no next line: the tags sit level with the channel (2.5.9). */}
           </div>
-          {about ? <div class="tb-about">{about}</div> : null}
+          {/* The story in one line that runs sideways, again and again, while the info is up (the channel list's marquee). */}
+          {about ? <Marquee class="tb-about" text={about} on={shown} /> : null}
           {/* What follows on the left; on its right, level with it, what the stream is (2.5.4 nextLine). */}
           {at.next ? (
             <div class="tb-line tb-next">
