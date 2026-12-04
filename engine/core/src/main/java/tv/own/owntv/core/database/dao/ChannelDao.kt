@@ -381,6 +381,10 @@ interface ChannelDao {
     )
     suspend fun snapshotFavoritesManual(profileId: Long, contextKey: String, sourceIds: List<Long>, limit: Int): List<ChannelEntity>
 
+    /** The rows a set of hidden channels can stand for, by name or by provider id: the counts take them off. */
+    @Query("SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND (name IN (:names) OR remoteId IN (:remoteIds))")
+    fun observeByNamesOrRemoteIds(sourceIds: List<Long>, names: List<String>, remoteIds: List<String>): Flow<List<ChannelEntity>>
+
     // --- Counts ---
     @Query("SELECT COUNT(*) FROM channels WHERE categoryId = :categoryId")
     fun countByCategory(categoryId: Long): Flow<Int>

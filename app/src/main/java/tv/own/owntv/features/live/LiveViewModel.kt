@@ -809,6 +809,37 @@ class LiveViewModel(
     private val custResolved: StateFlow<CustState> = combine(custom, hiddenCategoryIds) { c, h -> CustState(c, h) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CustState(SectionCustomizations(), emptySet()))
 
+    /**
+     * The channels of the active playlists the viewer hid by hand. The counts beside the groups come from
+     * SQL, which knows nothing of them, so a group of seven with one hidden said 7 over six rows.
+     */
+    private val userHiddenChannels: StateFlow<List<ChannelEntity>> = combine(ctx, custom) { c, cust -> c to cust }
+        .flatMapLatest { (c, cust) ->
+            val keys = cust.hiddenItems.filterKeys { !CustomizeKeys.isCustom(it) }
+            if (c.profileId < 0 || keys.isEmpty()) {
+                flowOf(emptyList())
+            } else {
+                val names = (keys.values.filter { it.isNotEmpty() } + keys.keys.mapNotNull { CustomizeKeys.m3uNameOf(it) })
+                    .distinct().take(HIDDEN_LOOKUP_MAX)
+                val remoteIds = keys.keys.map { it.substringAfter(':') }.distinct().take(HIDDEN_LOOKUP_MAX)
+                channelDao.observeByNamesOrRemoteIds(c.sourceIds.ifEmpty { listOf(-1L) }, names, remoteIds)
+                    .map { rows -> rows.filter { cust.hiddenByUser(it) }.distinctBy { it.id } }
+            }
+        }
+        .flowOn(kotlinx.coroutines.Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** How many of [hidden] the SQL count for [key] still includes. */
+    private fun hiddenInCount(key: LiveKey, hidden: List<ChannelEntity>, hiddenCats: Set<Long>): Int = when {
+        hidden.isEmpty() -> 0
+        key == LiveKey.All -> hidden.count { it.categoryId == null || it.categoryId !in hiddenCats }
+        key == LiveKey.Catchup -> hidden.count { it.catchup }
+        // Read at the time of counting: the favourites are declared further down this class.
+        key == LiveKey.Favorites -> favoriteIds.value.let { fav -> hidden.count { it.id in fav } }
+        key is LiveKey.Folder -> folderIds(key.id).toSet().let { ids -> hidden.count { it.categoryId in ids } }
+        else -> 0
+    }
+
     /** Folder id → every same-named category of the active playlists it stands for (only groups of 2+). */
     private val mergedFolders = MutableStateFlow<Map<Long, List<Long>>>(emptyMap())
 
@@ -1096,12 +1127,20 @@ class LiveViewModel(
                     rows.groupBy { primaryOf[it.categoryId] ?: it.categoryId }
                         .entries.associate { (id, part) -> LiveKey.Folder(id) as LiveKey to part.sumOf { it.itemCount } }
                 }
-            combine(single + folders) { parts -> parts.fold(emptyMap<LiveKey, Int>()) { acc, m -> acc + m } }.throttleLatest()
+            combine(single + folders) { parts -> parts.fold(emptyMap<LiveKey, Int>()) { acc, m -> acc + m } }
+                .combine(userHiddenChannels) { counts, h ->
+                    counts.mapValues { (k, n) -> (n - hiddenInCount(k, h, hidden)).coerceAtLeast(0) }
+                }
+                .throttleLatest()
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
     val count: StateFlow<Int> = combine(_selected, ctx, hiddenCategoryIds) { key, c, hidden -> Triple(key, c, hidden) }
-        .flatMapLatest { (key, c, hidden) -> countFlow(key, c, hidden).throttleLatest() } // Cap live COUNT re-runs during bulk sync
+        .flatMapLatest { (key, c, hidden) ->
+            countFlow(key, c, hidden)
+                .combine(userHiddenChannels) { n, h -> (n - hiddenInCount(key, h, hidden)).coerceAtLeast(0) }
+                .throttleLatest() // Cap live COUNT re-runs during bulk sync
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
     val favoriteIds: StateFlow<Set<Long>> = ctx
@@ -2547,6 +2586,9 @@ class LiveViewModel(
         // In-player channel lists: one category is normally far smaller, but cap the uncategorized
         // → All Channels fallback so a huge playlist can't be pulled into memory on every tune.
         const val ZAP_LIST_LIMIT = 2_000
+
+        /** Names and ids asked for at most in the hidden-channel lookup (SQLite takes 999 arguments). */
+        const val HIDDEN_LOOKUP_MAX = 400
 
         // The CH+/- timing constants (ZAP_TUNE_DELAY_MS, ZAP_ISOLATED_PRESS_MS) live in ZapTuneDelay.kt.
         const val HISTORY_LIST_LIMIT = 30
