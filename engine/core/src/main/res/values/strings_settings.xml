@@ -3170,6 +3170,8 @@
     <string name="settings_part_extras">Extras</string>
     <string name="settings_part_navigation">Navigation</string>
     <string name="settings_part_lists">Lists</string>
+    <string name="settings_part_categories">Categories</string>
+    <string name="settings_cat_show_description">Show this category in the channel list, off: it is hidden</string>
     <string name="settings_part_home">Home screen</string>
     <string name="settings_short_backup">Backups</string>
     <string name="settings_short_sync">TV sync</string>

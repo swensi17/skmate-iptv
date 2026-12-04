@@ -311,6 +311,7 @@ fun SettingsScreen(
     val surroundMode by settingsVm.surroundMode.collectAsStateWithLifecycle()
     val autoPlayNext by settingsVm.autoPlayNext.collectAsStateWithLifecycle()
     val updateCheckOnStart by settingsVm.updateCheckOnStart.collectAsStateWithLifecycle()
+    val hiddenLiveKeys by settingsVm.hiddenLiveKeys.collectAsStateWithLifecycle()
     val channelNumbers by settingsVm.directTune.collectAsStateWithLifecycle()
     val quickPinned by settingsVm.quickPinnedKeys.collectAsStateWithLifecycle()
     val catchupTz by settingsVm.catchupTimezone.collectAsStateWithLifecycle()
@@ -473,6 +474,9 @@ fun SettingsScreen(
     // The root rows, as data (see [RootItem]). Building 40 small objects is a fraction of the cost of
     // composing 40 rows, and it is what lets the list below stay lazy while both focus restores can
     // still find a row that is scrolled out of view.
+    // The channel list's fixed categories, each can be hidden: on the channels screen and in the player panel.
+    // They close Screen layout, so they go in just before the next group.
+    val fixedCategoryItems = fixedCategoryRows(hiddenLiveKeys, settingsVm::setLiveKeyShown)
     val rootItems: List<RootItem> = listOfNotNull(
         // The most-used toggles, pinned above the nine real groups and separated from them by a
         // hairline. They are ordinary rows that flip in place — the header strip they replace could
@@ -928,7 +932,10 @@ fun SettingsScreen(
         ),
         // About and the error log live in More. A page of facts and a log are
         // not preferences; both are More rows now, opening the very same dialogs.
-    ).filterNot { it.key in RemovedRootKeys }
+    ).filterNot { it.key in RemovedRootKeys }.let { items ->
+        val at = items.indexOfFirst { it.key == "group_content_metadata" }.takeIf { it >= 0 } ?: items.size
+        items.take(at) + fixedCategoryItems + items.drop(at)
+    }
 
     // --- Two-pane root: the flat list above is still the single source of truth for order, tone,
     // icon, chip and click of every row. Here it is only *sliced* into (heading, its rows) so the
@@ -3264,6 +3271,41 @@ private val RemovedRootKeys = setOf(
     "vod_layout", "tab_OPEN_SUBTITLES", "tab_HOME", "app_icon", "brand_accent",
 )
 
+/** The fixed categories of the channel list and their settings rows. */
+private val FixedCategoryRowKeys = linkedMapOf(
+    tv.own.owntv.core.live.LiveKey.All to "cat_all",
+    tv.own.owntv.core.live.LiveKey.History to "cat_recent",
+    tv.own.owntv.core.live.LiveKey.Catchup to "cat_archive",
+)
+
+/** One switch per fixed category: All channels, Recently watched, Catch-up. On by default. */
+@Composable
+private fun fixedCategoryRows(hidden: Set<tv.own.owntv.core.live.LiveKey>, setShown: (tv.own.owntv.core.live.LiveKey, Boolean) -> Unit): List<RootRow> {
+    val desc = stringResource(R.string.settings_cat_show_description)
+    return FixedCategoryRowKeys.map { (key, rowKey) ->
+        val shown = key !in hidden
+        RootRow(
+            rowKey, TileTone.SECONDARY,
+            when (key) {
+                tv.own.owntv.core.live.LiveKey.History -> OwnTVIcon.HISTORY
+                tv.own.owntv.core.live.LiveKey.Catchup -> OwnTVIcon.CATCHUP
+                else -> OwnTVIcon.LIST
+            },
+            title = stringResource(
+                when (key) {
+                    tv.own.owntv.core.live.LiveKey.History -> R.string.content_category_recently_watched
+                    tv.own.owntv.core.live.LiveKey.Catchup -> R.string.content_catchup
+                    else -> R.string.content_category_all_channels
+                },
+            ),
+            desc = desc,
+            chip = stringResource(if (shown) R.string.common_on else R.string.common_off),
+            chipTone = if (shown) TileTone.PRIMARY else TileTone.SECONDARY,
+            onClick = { setShown(key, !shown) },
+        )
+    }
+}
+
 /** Where App's diagnostics part sits among its parts. */
 private const val APP_DIAGNOSTICS_PART = 3
 
@@ -3282,6 +3324,7 @@ private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
     SettingsGroup.LAYOUT -> listOf(
         PartDef(R.string.settings_part_navigation, OwnTVIcon.MENU, setOf("navigation", "live_layout", "live_opens_in", "tab_CH_NAV")),
         PartDef(R.string.settings_part_lists, OwnTVIcon.LIST_GRID, emptySet()),
+        PartDef(R.string.settings_part_categories, OwnTVIcon.LIST, FixedCategoryRowKeys.values.toSet()),
     )
     SettingsGroup.APP -> listOf(
         PartDef(R.string.settings_app_group, OwnTVIcon.GEAR, emptySet()),

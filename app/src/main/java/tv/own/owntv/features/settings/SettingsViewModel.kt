@@ -287,6 +287,14 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setSeekPoster(enabled) }
     }
 
+    /** The channel list's fixed categories the viewer hid (Screen layout › Categories). */
+    val hiddenLiveKeys: StateFlow<Set<tv.own.owntv.core.live.LiveKey>> = settings.hiddenLiveKeys
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    fun setLiveKeyShown(key: tv.own.owntv.core.live.LiveKey, shown: Boolean) {
+        viewModelScope.launch { settings.setLiveKeyShown(key, shown) }
+    }
+
     val livePreviewAudio: StateFlow<Boolean> = settings.livePreviewAudio
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 

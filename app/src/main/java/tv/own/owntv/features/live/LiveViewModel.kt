@@ -910,6 +910,11 @@ class LiveViewModel(
                 }
             }
         }
+        // The fixed categories the viewer hid (Screen layout › Categories) leave the list, here and in the
+        // player panel.
+        .combine(settings.hiddenLiveKeys) { items, hidden ->
+            if (hidden.isEmpty()) items else items.filter { it.key !in hidden }
+        }
         // Sorting and merging the folders off the main thread: a playlist sync re-emits categories often.
         .flowOn(kotlinx.coroutines.Dispatchers.Default)
         .distinctUntilChanged()
@@ -1248,6 +1253,25 @@ class LiveViewModel(
                 if (ok && _selected.value == LiveKey.All) _selected.value = saved
             } else if (_selected.value == LiveKey.All) {
                 _selected.value = saved
+            }
+        }
+        // Standing on a fixed category the viewer hid (All channels, where the screen starts, included): Favourites
+        // when it has channels, else the first group, so the list never shows one that is not there. After the
+        // restore above, so a remembered category that is still listed is kept.
+        viewModelScope.launch {
+            categoryRestore.join()
+            val selectedAndHidden = combine(_selected, settings.hiddenLiveKeys) { key, hidden -> key to hidden }
+            selectedAndHidden.collectLatest { (key, hidden) ->
+                if (key !in hidden) return@collectLatest
+                val isGroup = { item: LiveRailItem -> item.key is LiveKey.Folder || item.key is LiveKey.Custom }
+                val items = kotlinx.coroutines.withTimeoutOrNull(HIDDEN_FALLBACK_WAIT_MS) {
+                    railItems.first { list -> list.any(isGroup) }
+                } ?: railItems.value
+                val favorites = kotlinx.coroutines.withTimeoutOrNull(HIDDEN_FALLBACK_WAIT_MS) {
+                    railCounts.first { LiveKey.Favorites in it }
+                }?.get(LiveKey.Favorites) ?: 0
+                val group = items.firstOrNull(isGroup)?.key
+                select(if (favorites > 0 || group == null) LiveKey.Favorites else group)
             }
         }
         // Persist the last focused/interacted channel (debounced), and restore it once at startup so opening
@@ -2629,6 +2653,9 @@ class LiveViewModel(
             // route, and a calendar next to Favorites/History would read as "schedule" — the one thing
             // it deliberately is not.
             else defaultRail.dropLast(1) + LiveRailItem(LiveKey.Catchup, icon = OwnTVIcon.CATCHUP) + defaultRail.last()
+
+        /** How long a hidden category's fallback waits for the groups and the favourites count to load. */
+        private const val HIDDEN_FALLBACK_WAIT_MS = 5_000L
         const val ZAP_WINDOW_HALF = 50 // channels loaded on each side of the tuned channel for CH+/-
         /**
          * How long a channel that HAS played may stay stalled before it goes to mpv — see

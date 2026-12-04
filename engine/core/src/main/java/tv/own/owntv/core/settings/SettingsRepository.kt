@@ -385,6 +385,10 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val LIVE_PREVIEW = booleanPreferencesKey("live_preview")
         val PROGRAMME_POSTERS = booleanPreferencesKey("programme_posters")
         val SEEK_POSTER = booleanPreferencesKey("seek_poster")
+        // The channel list's fixed categories, each can be hidden (Screen layout › Categories).
+        val CAT_ALL = booleanPreferencesKey("cat_all")
+        val CAT_RECENT = booleanPreferencesKey("cat_recent")
+        val CAT_ARCHIVE = booleanPreferencesKey("cat_archive")
         val LIVE_PREVIEW_AUDIO = booleanPreferencesKey("live_preview_audio")
         val LIVE_PREVIEW_AUDIO_SET = booleanPreferencesKey("live_preview_audio_set")
         // Whether the expanded Home hero plays its video. Unset means "device default" — see
@@ -2559,6 +2563,23 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.SEEK_POSTER] = enabled }
     }
 
+    private val fixedCategoryKeys = listOf(
+        tv.own.owntv.core.live.LiveKey.All to Keys.CAT_ALL,
+        tv.own.owntv.core.live.LiveKey.History to Keys.CAT_RECENT,
+        tv.own.owntv.core.live.LiveKey.Catchup to Keys.CAT_ARCHIVE,
+    )
+
+    /** The fixed categories the viewer hid from the channel list: All channels, Recently watched, Catch-up. */
+    val hiddenLiveKeys: Flow<Set<tv.own.owntv.core.live.LiveKey>> = prefsFlow { p ->
+        fixedCategoryKeys.filter { (_, key) -> p[key] == false }.map { it.first }.toSet()
+    }
+
+    /** Shows or hides one fixed category of the channel list; any other key is ignored. */
+    suspend fun setLiveKeyShown(liveKey: tv.own.owntv.core.live.LiveKey, shown: Boolean) {
+        val key = fixedCategoryKeys.firstOrNull { it.first == liveKey }?.second ?: return
+        context.dataStore.edit { it[key] = shown }
+    }
+
     val livePreviewEnabled: Flow<Boolean> = prefsFlow { it[Keys.LIVE_PREVIEW] ?: livePreviewDefault }
 
     /** The value [livePreviewEnabled] reports until the user picks one; also the initial value of the
@@ -3447,7 +3468,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.INFO_HIDE_SECS)
         val bools = listOf(
             Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK,
-            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.SEEK_POSTER, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
+            Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.SEEK_POSTER, Keys.CAT_ALL, Keys.CAT_RECENT, Keys.CAT_ARCHIVE, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
             Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.CYCLIC_SCROLL, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
             Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
             Keys.WEATHER_ENABLED, Keys.WEATHER_FAHRENHEIT, Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED,

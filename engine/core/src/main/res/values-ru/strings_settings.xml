@@ -1772,6 +1772,8 @@
     <string name="settings_part_extras">Дополнительно</string>
     <string name="settings_part_navigation">Навигация</string>
     <string name="settings_part_lists">Списки</string>
+    <string name="settings_part_categories">Категории</string>
+    <string name="settings_cat_show_description">Показывать эту категорию в списке каналов, выключите, и она пропадёт</string>
     <string name="settings_part_home">Главный экран</string>
     <string name="settings_short_backup">Резервные копии</string>
     <string name="settings_short_sync">Синхронизация ТВ</string>
