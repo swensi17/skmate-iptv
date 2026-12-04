@@ -80,11 +80,8 @@
 .screen.vod .vod-strip .poster-name { -webkit-line-clamp: 1; }
 /* Nothing to show, or an error: one block in the middle of the posters' space, the title and a short line under it. */
 .vod-state.empty-idle { height: auto; flex: 1; min-height: 0; padding: 0 60px 120px; box-sizing: border-box; }
-/* Android VodEmptyState: 132 px circle, 56 px mark, 30/600 title 28 px under it, 20/400 hint 12 px under that. */
-.vod-empty-mark { position: relative; display: flex; align-items: center; justify-content: center; width: 132px; height: 132px; margin-bottom: 14px; color: var(--st-muted); }
-/* The text colour itself, faded to the edge: right in the light theme too (about 10 % in the middle, 3 % at the rim). */
-.vod-empty-mark::before { content: ""; position: absolute; inset: 0; border-radius: 50%; background: radial-gradient(circle closest-side, var(--st-text), transparent 140%); opacity: 0.1; }
-.vod-empty-mark > * { position: relative; }
+/* The empty films and series: a large mark on its own, no circle behind it, the title and the hint under it. */
+.vod-empty-mark { display: flex; align-items: center; justify-content: center; margin-bottom: 18px; color: var(--st-muted); opacity: 0.85; }
 .vod-state .empty-title { font-size: 30px; font-weight: 600; line-height: 38px; }
 .vod-state .empty-hint { max-width: 900px; margin-top: -2px; font-size: 20px; font-weight: 400; line-height: 28px; color: var(--st-muted); }
 /* The order in use, as one button beside the search (OK opens the choice in a small window). */

@@ -131,9 +131,9 @@ export function VodView(p: {
           {items === null ? (
             <LoadingState class="vod-state" title={t("playlistLoading")} />
           ) : rows.length === 0 ? (
-            // Android a3d4cabf VodEmptyState: a mark in a soft circle, a short line, the hint, in the middle of the screen.
+            // Android a3d4cabf VodEmptyState, larger and without the circle: the mark, a short line, the hint, in the middle.
             <div class="empty-idle state vod-state">
-              <div class="vod-empty-mark"><StageIcon name={p.kind === "movie" ? "movies" : "series"} size={56} /></div>
+              <div class="vod-empty-mark"><StageIcon name={p.kind === "movie" ? "movies" : "series"} size={128} /></div>
               <div class="empty-title">{(error ? t("playlistErrNetwork") : empty).replace(/[.。।]$/, "")}</div>
               {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint", { path: `${t("sa_common_nav_settings")} › ${t("sa_settings_short_sources")}` })}</div> : null}
             </div>
