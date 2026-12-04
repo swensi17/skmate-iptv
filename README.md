@@ -320,7 +320,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 
 | Устройство | Система | Файл |
 |---|---|---|
-| Телевизоры и приставки Android TV, Google TV | Android 8.0 и новее | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
+| Телевизоры и приставки Android TV, Google TV | Android 7.0 и новее | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Amazon Fire TV | Fire OS 6 и новее | [тот же APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 4.0 и новее | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG Smart TV | webOS 4.0 и новее | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
@@ -336,7 +336,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 3. Разрешите установку из этого источника и установите APK.
 4. Добавьте плейлист: в приложении или с телефона по QR-коду.
 
-Поддерживаются Android TV / Google TV 8.0+, Fire TV, ТВ-приставки на Android (arm64-v8a, armeabi-v7a).
+Поддерживаются Android TV / Google TV 7.0+, Fire TV, ТВ-приставки на Android (arm64-v8a, armeabi-v7a).
 Эта ссылка ставится на любую arm-приставку. Для 64-битной системы в релизе есть отдельный файл `-arm64.apk`, приложение само обновляется на свою сборку.
 
 ## Безопасность

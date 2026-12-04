@@ -564,10 +564,10 @@
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="2145" column="35" source="standard:wrapping" />
-        <error line="2718" column="19" source="standard:property-naming" />
-        <error line="2730" column="1" source="standard:kdoc" />
-        <error line="2736" column="19" source="standard:property-naming" />
-        <error line="2737" column="19" source="standard:property-naming" />
+        <error line="2724" column="19" source="standard:property-naming" />
+        <error line="2736" column="1" source="standard:kdoc" />
+        <error line="2742" column="19" source="standard:property-naming" />
+        <error line="2743" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -627,7 +627,7 @@
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/SyncStatusPill.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="86" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="407" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="409" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
         <error line="5" column="1" source="standard:import-ordering" />

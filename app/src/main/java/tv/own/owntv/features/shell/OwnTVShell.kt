@@ -2187,7 +2187,13 @@ fun OwnTVShell(
                         // VOD engine toggle (movies/series only — live and catch-up channels keep their own
                         // engine handling above): flip the current item between mpv and ExoPlayer.
                         vodOnExo = if (!isLiveStream && !isTunedLive) vodExoActive else null,
-                        onToggleVodEngine = if (!isLiveStream && !isTunedLive) player::toggleVodEngine else null,
+                        onToggleVodEngine = if (
+                            !isLiveStream && !isTunedLive && tv.own.owntv.player.MpvSupport.available
+                        ) {
+                            player::toggleVodEngine
+                        } else {
+                            null
+                        },
                         // ADD SUBTITLES entry: movies/episodes only, and only when the play path set an
                         // item context. Opens the OpenSubtitles search overlay below.
                         onSearchSubtitles = if (!isLiveStream && !isLiveChannel && subtitleContext != null) {

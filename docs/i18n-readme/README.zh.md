@@ -171,7 +171,7 @@
 
 | 设备 | 系统 | 文件 |
 |---|---|---|
-| Android TV、Google TV 电视和盒子 | Android 8.0 及以上 | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
+| Android TV、Google TV 电视和盒子 | Android 7.0 及以上 | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Amazon Fire TV | Fire OS 6 及以上 | [同一 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | 三星智能电视 | Tizen 4.0 及以上 | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG 智能电视 | webOS 4.0 及以上 | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
@@ -187,7 +187,7 @@
 3. 允许从该来源安装并安装 APK。
 4. 在应用内或用手机扫码添加播放列表。
 
-支持 Android TV / Google TV 8.0+、Fire TV 以及 Android 机顶盒（arm64-v8a、armeabi-v7a）。
+支持 Android TV / Google TV 7.0+、Fire TV 以及 Android 机顶盒（arm64-v8a、armeabi-v7a）。
 
 ## 安全
 

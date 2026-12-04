@@ -23,7 +23,7 @@ android {
     }
 
     defaultConfig {
-        minSdk = 26
+        minSdk = 24
         consumerProguardFiles("consumer-rules.pro")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -45,6 +45,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // java.time on Android 7: the platform has it only from Android 8.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     // Only the release variant is published. Sources travel with it: an app developer stepping into
@@ -205,6 +207,7 @@ val verifyI18nLiterals = tasks.register<VerifyI18nLiterals>("verifyI18nLiterals"
 tasks.named("preBuild") { dependsOn(verifyI18nLiterals) }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.androidx.core.ktx)
     implementation(libs.kotlinx.coroutines.android)
 
@@ -214,7 +217,7 @@ dependencies {
     // surface, so a consumer compiling against the published AAR needs them on its compile path.
     api(libs.androidx.sqlite)
     // SQLite 3.x shipped inside the APK instead of whatever the TV happens to run.
-    // minSdk 26 otherwise means an Android 8 box is stuck on SQLite 3.18 — no UPSERT, no window
+    // The platform engine otherwise means an Android 7 box is stuck on SQLite 3.9 — no UPSERT, no window
     // functions, no UPDATE…FROM.
     implementation(libs.androidx.sqlite.bundled)
     // Kept: AndroidSQLiteDriver is the platform-engine driver, and the fallback if 3.x ever

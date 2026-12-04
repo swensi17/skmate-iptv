@@ -154,6 +154,8 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
 
     // The Stage glass card (as the top-right pills): fully round for one line, a rounded card for a stack.
     val radius = if (lineCount > 1) 22.mpx else 30.mpx
+    // The grey plate is dark in both themes, so its text is light in both; the glass follows the theme.
+    val textColor = if (tv.own.owntv.features.shell.TvBoxNav) PillText else StageColors.ItemText
     Column(
         modifier = modifier
             .padding(bottom = 28.mpx)
@@ -178,7 +180,7 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
                 Text(
                     line.text(),
                     style = stageText(16, 600),
-                    color = StageColors.ItemText,
+                    color = textColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
@@ -188,7 +190,7 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
             Text(
                 pluralStringResource(R.plurals.sync_status_more, hidden, hidden),
                 style = stageText(16, 600),
-                color = StageColors.ItemText,
+                color = textColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -197,7 +199,7 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
             Text(
                 completedLine(completed, online = connectivity.isOnlineNow()),
                 style = stageText(16, 600),
-                color = StageColors.ItemText,
+                color = textColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -206,7 +208,7 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
             Text(
                 stringResource(R.string.sports_rebuild_failed),
                 style = stageText(16, 600),
-                color = StageColors.ItemText,
+                color = textColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -215,14 +217,14 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
             Text(
                 trendingCompletedLine(completed),
                 style = stageText(16, 600),
-                color = StageColors.ItemText,
+                color = textColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
             Text(
                 trendingCompletedDetailLine(completed),
                 style = stageText(16, 600),
-                color = StageColors.ItemText,
+                color = textColor,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
             )
@@ -418,3 +420,4 @@ private fun recordingSizeMb(bytes: Long): String =
 /** The same grey as the notices that drop in from the top: it stands out from the dark screen behind. */
 private const val PILL_FILL_ARGB = 0xFF3A3E44
 private val PillFill = androidx.compose.ui.graphics.Color(PILL_FILL_ARGB)
+private val PillText = androidx.compose.ui.graphics.Color.White

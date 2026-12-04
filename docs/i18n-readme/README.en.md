@@ -220,7 +220,7 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 
 | Device | System | File |
 |---|---|---|
-| Android TV and Google TV sets and boxes | Android 8.0+ | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
+| Android TV and Google TV sets and boxes | Android 7.0+ | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Amazon Fire TV | Fire OS 6+ | [the same APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Samsung Smart TV | Tizen 4.0+ | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG Smart TV | webOS 4.0+ | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
@@ -237,7 +237,7 @@ Samsung and LG builds: [swensi17/skmate-tv](https://github.com/swensi17/skmate-t
 3. Allow installs from that source and install the APK.
 4. Add a playlist in the app or from your phone via QR code.
 
-Runs on Android TV / Google TV 8.0+, Fire TV and Android set-top boxes (arm64-v8a, armeabi-v7a).
+Runs on Android TV / Google TV 7.0+, Fire TV and Android set-top boxes (arm64-v8a, armeabi-v7a).
 
 ## Security
 

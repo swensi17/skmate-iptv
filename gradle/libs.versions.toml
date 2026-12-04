@@ -1,4 +1,6 @@
 [versions]
+# java.time and friends on Android 7 (the app's floor is API 24).
+desugarJdkLibs = "2.1.5"
 # --- Build toolchain ---
 # AGP brings its own Kotlin, but the Compose compiler plugin below pulls the Kotlin Gradle plugin up
 # to the version pinned here — so `kotlin` is what actually compiles the app. Keep the Compose
@@ -79,6 +81,7 @@ espressoCore = "3.7.0"
 owntvCore = "1.3.0"
 
 [libraries]
+desugar-jdk-libs = { group = "com.android.tools", name = "desugar_jdk_libs", version.ref = "desugarJdkLibs" }
 # Lottie (Apache-2.0): the welcome screen's animated hand.
 lottie-compose = { group = "com.airbnb.android", name = "lottie-compose", version = "6.7.1" }
 # The shared engine, from its own repository

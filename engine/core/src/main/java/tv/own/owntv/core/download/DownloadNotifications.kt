@@ -51,6 +51,8 @@ internal object DownloadNotifications {
         val effectiveLocale = localized.resources.configuration.locales[0]?.toLanguageTag().orEmpty()
         val key = "$effectiveLocale:${localized.getString(R.string.common_nav_downloads)}"
         if (key == lastChannelLocaleKey) return
+        // Channels exist from Android 8; below that a notification needs none.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         synchronized(channelLock) {
             if (key == lastChannelLocaleKey) return
             manager.createNotificationChannel(

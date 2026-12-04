@@ -3555,7 +3555,7 @@
     <string name="settings_line_video_output">Another way to draw the picture</string>
     <string name="settings_help_video_output">Paints live video through OpenGL instead of handing it to the screen directly. Some boxes drop most frames on the direct path; on others OpenGL shows a green picture. Try the other one if either happens.</string>
     <string name="settings_live_player_choice">Live TV player</string>
-    <string name="settings_live_player_choice_description">Auto: VLC, and the box\'s system player for interlaced 1080i channels and for a channel VLC plays like a slideshow here. A channel\'s own player is in its menu. The choice takes effect on the next channel.</string>
+    <string name="settings_live_player_choice_description">Auto: VLC, and the box\'s system player for a channel VLC plays like a slideshow here. A channel\'s own player is in its menu. The choice takes effect on the next channel.</string>
     <string name="settings_live_player_vlc">VLC</string>
     <string name="settings_live_player_system">System</string>
     <string name="settings_line_live_player">If channels play like a slideshow</string>

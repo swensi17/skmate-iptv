@@ -242,6 +242,7 @@ class LiveTuneController(
      */
     fun toggleEngine() {
         val channel = current ?: return
+        if (!MpvSupport.available) return
         // A protected channel has only one engine that can obtain its key.
         if (channel.drmConfig != null) return
         val goToMpv = _liveOnExo.value
@@ -276,6 +277,7 @@ class LiveTuneController(
      * channel still being previewed.
      */
     fun previewFallback(channel: ChannelEntity, muted: Boolean) {
+        if (!MpvSupport.available) return
         if (_liveOnExo.value || current != null) return
         if (previewedChannelId != channel.id || !engines.exoFailed || _previewOnMpv.value == channel.id) return
         previewJob?.cancel()

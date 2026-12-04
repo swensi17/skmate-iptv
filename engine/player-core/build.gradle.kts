@@ -21,7 +21,7 @@ android {
     }
 
     defaultConfig {
-        minSdk = 26
+        minSdk = 24
         consumerProguardFiles("consumer-rules.pro")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
@@ -41,6 +41,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // java.time on Android 7: the platform has it only from Android 8.
+        isCoreLibraryDesugaringEnabled = true
     }
 
     // Same as :core — release only, sources included.
@@ -96,6 +98,7 @@ publishing {
 }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     // The engine reads settings, playback preferences and DB entities, and reports into core's
     // hooks. The arrow points this way only: :core never sees :player-core.
     implementation(project(":core"))

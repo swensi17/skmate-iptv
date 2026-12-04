@@ -44,6 +44,8 @@ class MatchNotifications(private val context: Context, private val localeStore: 
 
     /** (Re)creates the channels in the app's language; Android keeps the user's per-channel choices. */
     fun ensureChannels(l: Context = localized()) {
+        // Channels exist from Android 8; below that a notification needs none.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(NotificationManager::class.java) ?: return
         manager.createNotificationChannels(
             listOf(

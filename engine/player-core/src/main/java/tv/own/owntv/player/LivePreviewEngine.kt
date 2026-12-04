@@ -75,10 +75,9 @@ class LivePreviewEngine(
     private val watchMs: Long get() = if (lowSpec) LOW_SPEC_WATCH_MS else WATCH_MS
 
     private val softwareMemory by lazy { ChannelMemory.software(context) }
-    private val systemMemory by lazy { ChannelMemory.systemPlayer(context) }
-    private val fieldsChecked by lazy { ChannelMemory.fieldsChecked(context) }
-    private val fieldProbe by lazy { FieldProbe(streamingHttp.client) }
-    private val probing = java.util.Collections.synchronizedSet(HashSet<String>())
+    private val systemMemory by lazy {
+        ChannelMemory.systemPlayer(context).also { ChannelMemory.dropFieldChecks(context, it) }
+    }
 
     /** The system player, built the first time a channel needs it. */
     private var exoBackend: LiveExoBackend? = null
@@ -432,37 +431,7 @@ class LivePreviewEngine(
             )
         }
         freshOpen()
-        checkFields(url)
     }
-
-    /**
-     * On Auto, an HLS channel not read before is read once in the background: coded as fields, it moves to the system
-     * player now and opens there from then on ([FieldCoding]). An archive is left alone: its address changes.
-     */
-    private fun checkFields(url: String) {
-        if (fromStart || LivePlayerChoice.effective(context, url) != LivePlayerChoice.AUTO) return
-        if (url in fieldsChecked || !looksHls(url) || !probing.add(url)) return
-        val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
-        val agent = tv.own.owntv.core.network.StreamHeaders.userAgentOf(parsed) ?: userAgent ?: DEFAULT_UA
-        Thread({
-            val scan = fieldProbe.probe(url, agent, parsed)
-            probing.remove(url)
-            if (scan == FieldCoding.Scan.UNKNOWN) return@Thread
-            fieldsChecked.remember(url)
-            LiveDiagnosticsLog.event("stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}")
-            if (scan != FieldCoding.Scan.FIELDS) return@Thread
-            systemMemory.remember(url)
-            main.post {
-                if (currentUrl == url && !onExo && url !in SYSTEM_REFUSED) {
-                    LiveDiagnosticsLog.event("coded as fields — the channel moves to the system player")
-                    open(url)
-                }
-            }
-        }, "live-fields").apply { isDaemon = true }.start()
-    }
-
-    private fun looksHls(url: String): Boolean =
-        manifestType.equals("hls", ignoreCase = true) || url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
     /** What every open starts from, on either player: nothing known yet about the new channel, the watchdog armed. */
     private fun freshOpen() {

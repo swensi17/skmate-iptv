@@ -6110,15 +6110,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoSubtitleEngine.kt	vtt
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoSubtitleEngine.kt	webvtt
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoSubtitleEngine.kt	x-vnd.on2.vp9
-1	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	\0
-2	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	#
-1	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	#EXT-X-KEY
-1	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	#EXT-X-MAP
-1	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	#EXT-X-STREAM-INF
-1	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	#EXTM3U
-1	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	%20
-1	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	METHOD=NONE
-2	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	User-Agent
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview error: ${error.errorCodeName}
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview play failed for ${HttpClient.redactUrl(url)}
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview produced no frame in ${NO_FRAME_TIMEOUT_MS}ms — falling back to the poster
@@ -6186,7 +6177,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it}.0
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.2f:1
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	-
-2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	.m3u8
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	.m3u8
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	16:9
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	4:3
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-livedelay=$ARCHIVE_LIVE_DELAY_MS
@@ -6213,22 +6204,18 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	abandon: $reason
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	av01
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	avc1
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	coded as fields — the channel moves to the system player
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	end of stream
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	error
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	fields (1080i)
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	first frame after ${SystemClock.elapsedRealtime() - openedAt}ms
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	frames
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	gave up after $reconnects reconnects ($why)
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	h264
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	h265
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hev1
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hevc
-2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hls
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hls
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	http error
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	http error ${c.responseCode}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hvc1
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	live-fields
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mNativeTracks
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	memory pressure: the preview lets go
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mp2v
@@ -6245,7 +6232,6 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	preview: control step failed (${t.javaClass.simpleName}: ${t.message})
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	probe after give-up: $raw
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}
 2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	unused
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	vlc-control
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	vlc-probe
@@ -6822,7 +6808,7 @@
 1	protocol	player-core/src/main/java/tv/own/owntv/player/PlaybackErrorLog.kt	wt
 1	file-path	player-core/src/main/java/tv/own/owntv/player/PlaybackErrorLog.kt	yyyy-MM-dd HH:mm:ss
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlaybackErrorLog.kt	•
-1	technical	player-core/src/main/java/tv/own/owntv/player/PlaybackSession.kt	DEPRECATION
+3	technical	player-core/src/main/java/tv/own/owntv/player/PlaybackSession.kt	DEPRECATION
 1	technical	player-core/src/main/java/tv/own/owntv/player/PlaybackSession.kt	OwnTV
 1	compiler	player-core/src/main/java/tv/own/owntv/player/PlaybackSettings.kt	UNCHECKED_CAST
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	${e.tag}: ${e.text}

@@ -2241,7 +2241,7 @@ class OwnTVPlayer(
      *  engine exposes the tracks/behavior they need (e.g. mpv-only subtitle or audio tracks after an
      *  ExoPlayer start, or the reverse). Not persisted — the next item follows the setting again. */
     fun toggleVodEngine() {
-        if (isLiveContent) return
+        if (isLiveContent || !MpvSupport.available) return
         val url = currentUrl ?: return
         // Both directions swap one MediaCodec session for another on TV-class silicon: the outgoing
         // decoder takes a moment to release, and the surface it rendered to stays dirty (Realtek
@@ -2546,7 +2546,7 @@ class OwnTVPlayer(
         playerBudget = budget
         android.util.Log.i(TAG, "PlayerBudget: $budget")
         val subtitleFontsDir = prepareSubtitleFontsDir()
-        mpv = MPVLib.create(context)?.apply {
+        mpv = if (!MpvSupport.available) null else MPVLib.create(context)?.apply {
             subtitleFontsDir?.let { setOptionString("sub-fonts-dir", it.absolutePath) }
             setOptionString("vo", if (useDirect()) "mediacodec_embed" else "gpu")
             setOptionString("gpu-context", "android")
@@ -3068,8 +3068,10 @@ class OwnTVPlayer(
         // but no route at all.
         val drmProtected = currentDrm != null
         // v44 — the playlist's own Movies & Series engine wins over the global one.
-        val vodEngine = vodEngineOverride ?: vodEngine
-        val startOnExo = if (drmProtected) true else pinnedToExo ?: !vodEngine.startsOnMpv
+        // Without mpv (Android 7) ExoPlayer is the only engine, for catch-up too.
+        val vodEngine = if (!MpvSupport.available) tv.own.owntv.core.player.EnginePreference.EXO_ONLY
+            else vodEngineOverride ?: vodEngine
+        val startOnExo = if (drmProtected || !MpvSupport.available) true else pinnedToExo ?: !vodEngine.startsOnMpv
         // A pin that contradicts an "only" setting re-opens the handover for this one item: the user
         // named an engine for it *against* the global rule, so locking that item to the engine they
         // overrode would leave it with no way to reach the one that plays it. Everything else keeps the
@@ -3080,7 +3082,7 @@ class OwnTVPlayer(
                 tv.own.owntv.core.player.EnginePreference.firstOn(onMpv = !startOnExo)
             else -> vodEngine
         }
-        if (!isLive && startOnExo && resetRetries && !isArchive) {
+        if (!isLive && startOnExo && resetRetries && (!isArchive || !MpvSupport.available)) {
             item.exoPrimaryThisItem = true
             item.exoVodFallback = true // Exo owns VOD playback as an ENGINE — same HUD interception as fallback
             android.util.Log.i(TAG, "VOD starting on ExoPlayer (preferred engine setting)")

@@ -2153,7 +2153,7 @@
     <string name="settings_line_video_output">Другой способ вывода картинки</string>
     <string name="settings_help_video_output">Рисует эфир через OpenGL, а не отдаёт картинку экрану напрямую. На одних приставках прямой вывод теряет кадры, на других OpenGL даёт зелёную картинку. Если случилось одно, попробуйте другое.</string>
     <string name="settings_live_player_choice">Плеер эфира</string>
-    <string name="settings_live_player_choice_description">Авто: VLC, а черезстрочные каналы 1080i и канал, который идёт на этой приставке слайд-шоу, переходят на системный плеер приставки. Свой плеер для канала есть в его меню. Выбор действует со следующего канала.</string>
+    <string name="settings_live_player_choice_description">Авто: VLC, а канал, который идёт на этой приставке слайд-шоу, переходит на системный плеер приставки. Свой плеер для канала есть в его меню. Выбор действует со следующего канала.</string>
     <string name="settings_live_player_vlc">VLC</string>
     <string name="settings_live_player_system">Системный</string>
     <string name="settings_line_live_player">Если каналы идут слайд-шоу</string>

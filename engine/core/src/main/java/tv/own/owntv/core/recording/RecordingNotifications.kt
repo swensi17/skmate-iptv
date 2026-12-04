@@ -57,6 +57,8 @@ internal object RecordingNotifications {
         val name = localized.getString(R.string.recording_notification_title)
         val key = "$effectiveLocale:$name"
         if (key == lastChannelLocaleKey) return
+        // Channels exist from Android 8; below that a notification needs none.
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         synchronized(channelLock) {
             if (key == lastChannelLocaleKey) return
             manager.createNotificationChannel(

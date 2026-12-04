@@ -48,7 +48,7 @@ android {
         // SkMate IPTV's own id: installs beside other builds, never over them. The Kotlin namespace stays the
         // upstream one so the fork keeps merging cleanly.
         applicationId = "uz.skmate.iptv"
-        minSdk = 26
+        minSdk = 24
         targetSdk = 36
         // CI injects these from the git tag (see .github/workflows/android.yml) so releases never
         // need a manual edit here. The fallbacks are only used for local/debug builds — pinned HIGH
@@ -254,6 +254,8 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+        // java.time on Android 7: the platform has it only from Android 8.
+        isCoreLibraryDesugaringEnabled = true
     }
 }
 
@@ -367,6 +369,7 @@ val verifyI18nLiterals = tasks.register<VerifyI18nLiterals>("verifyI18nLiterals"
 tasks.named("preBuild") { dependsOn(verifyI18nLiterals) }
 
 dependencies {
+    coreLibraryDesugaring(libs.desugar.jdk.libs)
     implementation(libs.lottie.compose)
     // The shared data/settings/sync module, built from source in /engine.
     implementation(libs.owntv.core)
