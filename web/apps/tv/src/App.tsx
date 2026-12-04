@@ -56,9 +56,12 @@ import { useCinema } from "./state/useCinema";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
-import { parseM3U, xtreamAccount } from "@skmate/core";
+import { parseM3U, warmMirrors, xtreamAccount } from "@skmate/core";
+import { forgetPlace, loadPlace, savePlace } from "./state/place";
+import { warmNameIndex } from "./state/nameIndex";
 
 type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
+const SECTIONS: readonly Section[] = ["live", "movies", "series", "guide", "sport", "search"];
 /**
  * The side menu (Android StageRail.kt, TV-box look): Home (the channels), Sport, Guide, Search, then the gear
  * (Settings, as a sheet). Films, series and downloads are not in the TV-box menu (StageRail.kt TvBoxHiddenSections).
@@ -98,8 +101,13 @@ const NO_CHANNELS: Channel[] = [];
 export function App() {
   // settings functions (Android): «Прямой эфир открывается в виде» Телегид = Live TV is drawn as the guide
   // (OwnTVShell.kt liveMode EpgScreen); [guideAsLive] tells that guide from the menu's own Guide.
-  const [section, setSection] = useState<Section>(() => (load().liveOpensIn === "guide" && load().startup !== "favorites" ? "guide" : "live"));
-  const [guideAsLive, setGuideAsLive] = useState(() => section === "guide");
+  // After the app reloaded itself it comes back where it was (state/place.ts), else it opens as set.
+  const [place] = useState(() => {
+    const p = loadPlace();
+    return p && SECTIONS.includes(p.section as Section) ? p : null;
+  });
+  const [section, setSection] = useState<Section>(() => (place ? (place.section as Section) : load().liveOpensIn === "guide" && load().startup !== "favorites" ? "guide" : "live"));
+  const [guideAsLive, setGuideAsLive] = useState(() => (place ? place.guideAsLive : section === "guide"));
   // `archive`: a past programme played from the provider's recording instead of the live stream.
   const [playing, setPlaying] = useState<{ list: readonly Channel[]; index: number; archive?: { programme: Programme; url: string } } | null>(null);
   // A film or an episode full screen, and the card it was opened from.
@@ -163,7 +171,7 @@ export function App() {
   const [backAt, setBackAt] = useState(0);
   useEffect(() => { if (!backAt) return; const id = setTimeout(() => setBackAt(0), EXIT_BACK_MS); return () => clearTimeout(id); }, [backAt]);
   const [redo, setRedo] = useState(false);
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState(() => place?.sheet != null);
   // Read by the menu's focus entry in the very event that closes the sheet, before the screen is drawn again.
   const sheetRef = useRef(false);
   sheetRef.current = sheet;
@@ -186,7 +194,8 @@ export function App() {
   const bottomBar = compact && orient === "portrait";
   // Updates wait for the picture to end: nothing interrupts a channel.
   const update = useUpdates({ auto: settings.autoUpdate, onStart: settings.updateOnStart, every: settings.updateEvery, window: settings.updateWindow }, playing !== null);
-  const [sheetPage, setSheetPage] = useState<Page | null>(null);
+  const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
+  useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
   // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
   // playlist picker ("Manage playlists"), never somewhere the viewer has not been.
   const [sheetFrom, setSheetFrom] = useState<"menu" | "screen" | "picker">("menu");
@@ -433,6 +442,13 @@ export function App() {
   const allChannels = useMemo(() => pl.channels.filter((c) => !c.media && !(hideAdult && isAdultFor(c, edits))), [pl.channels, hideAdult, edits]);
   const edited = useMemo(() => applyEdits(allChannels, edits), [allChannels, edits]);
   const channels = edited.shown;
+  // Search's index of names (state/nameIndex.ts) and the player's copies of each channel (core/mirrors.ts), made in the
+  // background a little after the whole list is in: built at the first press, each was a freeze on a TV.
+  useEffect(() => {
+    if (!pl.loaded || channels.length === 0) return;
+    const id = setTimeout(() => { warmNameIndex(channels); void warmMirrors(channels, () => new Promise((r) => { setTimeout(r, 16); })); }, 4000);
+    return () => clearTimeout(id);
+  }, [channels, pl.loaded]);
   // Edits follow a channel whose address changed (a new token), by its name (followEdits).
   // Only on the whole list: in a part still coming in, a channel further down would look gone.
   useEffect(() => { if (!pl.loaded) return; setEdits((cur) => { const next = followEdits(cur, pl.channels); if (next !== cur) saveEdits(next); return next; }); }, [pl.channels, pl.loaded]);
@@ -538,7 +554,7 @@ export function App() {
   // After a real sleep (the set was off) the app starts over as from cold: the shell runs the newest build, the
   // startup channel plays live. Short sleeps only tune the live channel again (usePlayback). Only on a TV: a browser
   // tab left in the background keeps its page.
-  useEffect(() => (detectPlatform() === "browser" ? undefined : watchWake(() => { try { window.location.reload(); } catch { /* stays */ } }, TV_OFF_MS)), []);
+  useEffect(() => (detectPlatform() === "browser" ? undefined : watchWake(() => { try { forgetPlace(); window.location.reload(); } catch { /* stays */ } }, TV_OFF_MS)), []);
   // Reminders, as on Android: the guide's "Remind me" sets one; when its moment comes the app asks to switch,
   // switches, or only says so (Settings, Guide). Watch or Close both end it.
   const reminded = (c: Channel, p: Programme) => rem.has(channelKey(c), p.start);
@@ -584,6 +600,7 @@ export function App() {
     if (!book) return;
     saveBook(switchProfile(book, id));
     if (opened) { try { sessionStorage.setItem(UNLOCKED_KEY, id); } catch { /* the PIN is asked once more */ } }
+    forgetPlace();
     location.reload(); // another profile = another set of playlists, favourites and guide: start clean
   };
   const switchTo = (id: string) => {

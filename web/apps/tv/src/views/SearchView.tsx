@@ -12,6 +12,7 @@ import { GuideContext } from "../state/GuideContext";
 import type { VodSource } from "../state/library";
 import { programmeAt } from "../state/guideGrid";
 import { ProgrammeSearch, type ProgrammeHit } from "../state/programmeSearch";
+import { nameIndex } from "../state/nameIndex";
 import { loadQueries, pushQuery, saveQueries } from "../state/recentQueries";
 import type { Settings } from "../state/settings";
 import { capitalize } from "../text";
@@ -121,7 +122,7 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
     return () => { live = false; };
   }, [searching, vod]);
 
-  const channelIndex = useMemo(() => new SearchIndex(channels, (c) => c.name), [channels]);
+  const channelIndex = useMemo(() => nameIndex(channels), [channels]);
   const numberOf = useMemo(() => { const m = new Map<string, number>(); channels.forEach((c, i) => m.set(c.id, i + 1)); return m; }, [channels]);
   const programmes = useMemo(() => new ProgrammeSearch(data, channels), [data, channels]);
   // The whole stored guide too, not only the hours in memory: a series later in the week or in the archive (#752).

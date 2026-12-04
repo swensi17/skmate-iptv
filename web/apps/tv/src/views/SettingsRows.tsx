@@ -439,6 +439,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // screens 2.5.4 (Android VideoPlayerSettingsScreen vp_programme_posters): a film's poster from TMDB in the logo's place.
   add({ key: "vp_programme_posters", icon: "IMAGE", title: t("sa_settings_programme_posters"), line: t("sa_settings_programme_posters_description"),
     end: sw(s.programmePosters), ok: () => set({ programmePosters: !s.programmePosters }) });
+  add({ key: "vp_seek_posters", icon: "IMAGE", title: t("sa_settings_seek_posters"), line: t("sa_settings_seek_posters_description"),
+    end: sw(s.seekPosters), ok: () => set({ seekPosters: !s.seekPosters }) });
   // 2.5.8 (Android vp_info_hide): how long the channel info stays up; the same setting as the player panel's.
   add({ key: "vp_info_hide", icon: "CLOCK", title: t("sa_settings_info_hide"), line: t("seconds", { n: s.osdSeconds }),
     editor: choice(([3, 5, 8, 15, 30] as const).map((n) => ({ value: n, label: t("seconds", { n }), recommended: n === 5 })), s.osdSeconds, (v) => set({ osdSeconds: v })) });
@@ -825,7 +827,7 @@ function TickIcon() {
 export const GROUP_ITEMS: Record<string, Item[]> = {
   sources: [{ h: "sa_settings_sources_title", first: true }, "tab_SOURCES", "tab_EPG"],
   guide: [{ h: "sa_settings_part_guide_catchup", first: true }, "epg_offset", "reminders", "reminder_lead", "guide_days", "catchup", "catchup_sources",
-    "tab_GUIDE_WIDTH", { h: "sa_settings_part_programme" }, "vp_programme_posters"],
+    "tab_GUIDE_WIDTH", { h: "sa_settings_part_programme" }, "vp_programme_posters", "vp_seek_posters"],
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
     { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],

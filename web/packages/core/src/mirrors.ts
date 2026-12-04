@@ -51,6 +51,34 @@ function indexOf(all: readonly Channel[]): Map<string, Channel[]> {
   return idx;
 }
 
+/**
+ * Builds the index of [all] ahead of time, a few milliseconds at a time with [pause] between: made on the first channel
+ * opened, it read every name of the playlist at that press and the player came up late (half a second on a TV with
+ * thousands of channels). A list already indexed, or one being indexed, is left alone.
+ */
+const WARMING = new WeakSet<readonly Channel[]>();
+export async function warmMirrors(all: readonly Channel[], pause: () => Promise<void>, sliceMs = 6): Promise<void> {
+  if (INDEXES.has(all) || WARMING.has(all)) return;
+  WARMING.add(all);
+  const idx = new Map<string, Channel[]>();
+  const clock = (): number => (typeof performance !== "undefined" ? performance.now() : Date.now());
+  let i = 0;
+  while (i < all.length) {
+    const t0 = clock();
+    do {
+      const c = all[i++] as Channel;
+      const k = mirrorKey(c.name);
+      if (k === "") continue;
+      const bucket = idx.get(k);
+      if (bucket) bucket.push(c); else idx.set(k, [c]);
+    } while (i < all.length && clock() - t0 < sliceMs);
+    if (INDEXES.has(all)) { WARMING.delete(all); return; } // a lookup made it meanwhile
+    if (i < all.length) await pause();
+  }
+  if (!INDEXES.has(all)) INDEXES.set(all, idx);
+  WARMING.delete(all);
+}
+
 export function pickMirrors(channel: Channel, all: readonly Channel[], tried: ReadonlySet<string> = new Set()): Channel[] {
   const key = mirrorKey(channel.name);
   if (key === "") return [];

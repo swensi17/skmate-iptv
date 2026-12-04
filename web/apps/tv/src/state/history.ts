@@ -26,7 +26,17 @@ export const historyKey = (c: Channel): string => `${c.name}|${c.url}`;
  * not found and the oldest one with a lasting key started instead (webOS 6, #1875). Such a key goes to the one
  * channel of that name at the same provider, as favourites do (migrateFavorites); never one key to several channels.
  */
+const RESOLVERS = new WeakMap<readonly Channel[], (key: string) => Channel | undefined>();
+
 export function historyResolver(channels: readonly Channel[]): (key: string) => Channel | undefined {
+  // One per list: the recent channels are worked out again after every channel played, and reading every key of a
+  // playlist of thousands each time was a pause as the player closed.
+  let r = RESOLVERS.get(channels);
+  if (!r) { r = makeResolver(channels); RESOLVERS.set(channels, r); }
+  return r;
+}
+
+function makeResolver(channels: readonly Channel[]): (key: string) => Channel | undefined {
   const byKey = new Map<string, Channel>();
   let byName: Map<string, Channel[]> | null = null;
   for (const c of channels) if (!byKey.has(historyKey(c))) byKey.set(historyKey(c), c);

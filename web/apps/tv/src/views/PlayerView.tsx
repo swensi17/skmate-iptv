@@ -990,7 +990,7 @@ export function PlayerView(p: Props) {
   const moving = !!run && Date.now() - runAt.current <= SEEK_RUN_SHOW_MS + 100;
   const counter = moving && run ? t("tbSeekCounter", { d: signed(Math.round(run.moved)), t: clockSec(watching) }) : null;
   const peek = moving && counter && span && cur
-    ? { title: cur.title, range: t("tbRange", { a: clock(cur.start), b: clock(cur.stop) }), counter, posterUrl: art?.posterUrl ?? null }
+    ? { title: cur.title, range: t("tbRange", { a: clock(cur.start), b: clock(cur.stop) }), counter, posterUrl: settings.seekPosters ? art?.posterUrl ?? null : null }
     : null;
   const transportKey = (x: (typeof transport)[number]) => (
     <button key={x.id} class={`tp-key${x.active ? " active" : ""}${x.id === "tp-live" ? " live" : ""}${x.id === "tp-start" ? " named" : ""}`} data-focus={x.id} aria-label={x.label}

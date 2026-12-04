@@ -1,5 +1,6 @@
 import { SearchIndex, type Channel } from "@skmate/core";
 import type { GuideData } from "@skmate/epg";
+import { nameIndex } from "./nameIndex";
 
 /**
  * Channels for a search box on a channel list: those whose name answers the query first, then those whose
@@ -16,7 +17,7 @@ export class ChannelSearch {
   private indexes(): { byName: SearchIndex<Channel>; byNow: SearchIndex<Channel> } {
     if (!this.byName || !this.byNow) {
       const { channels, data, now } = this;
-      this.byName = new SearchIndex(channels, (c) => c.name);
+      this.byName = nameIndex(channels);
       const onAir = channels.filter((c) => data.nowNext(c.id, now).now !== null);
       this.byNow = new SearchIndex(onAir, (c) => data.nowNext(c.id, now).now?.title ?? "");
     }

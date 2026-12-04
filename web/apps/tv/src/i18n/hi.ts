@@ -1560,6 +1560,8 @@ export const hi: Record<keyof typeof en, string> = {
   sa_settings_adult_lock: "Adult channels behind a PIN",
   sa_settings_adult_lock_line: "प्रोफ़ाइल का PIN डालने तक 18+ ग्रुप छिपे रहते हैं। PIN नहीं है? कोड @skmatetv चैट के पिन किए गए संदेशों में है",
   sa_settings_adult_lock_help: "Groups with adult content are hidden with their channels on every profile. Live channels › More › Show adult channels opens them until the app restarts. Switching this off also asks for the PIN.",
+  sa_settings_seek_posters: "Poster while seeking",
+  sa_settings_seek_posters_description: "The programme's poster over the archive timeline, off: only its title and time while seeking",
   sa_settings_programme_posters: "फ़िल्म पोस्टर",
   sa_settings_programme_posters_description: "चल रही फ़िल्म या सीरीज़ चैनल लोगो की जगह TMDB से अपना पोस्टर दिखाती है",
   sa_settings_info_hide: "जानकारी दिखने का समय",
