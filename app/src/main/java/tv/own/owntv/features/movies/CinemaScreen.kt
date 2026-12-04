@@ -55,9 +55,7 @@ import tv.own.owntv.features.shell.components.VOD_SEARCH_W
 import tv.own.owntv.features.shell.components.VOD_TOOL_H
 import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
 import tv.own.owntv.features.shell.components.VodEmptyState
-import tv.own.owntv.features.shell.components.VodHeader
 import tv.own.owntv.features.shell.components.VodPosterArt
-import tv.own.owntv.features.shell.components.vodCount
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -69,6 +67,7 @@ import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
 
 /** Where the viewer was on Films and on Series: the category and the card last opened, kept while the app runs. */
@@ -155,9 +154,13 @@ internal fun CinemaScreen(
         val screenW = maxWidth
         fun fx(px: Int) = screenW * (px / DESIGN_W)
         val tvBox = tv.own.owntv.features.shell.TvBoxNav
-        VodHeader(
-            section = sectionName, category = catLabel, count = vodCount(kind == CinemaKind.SERIES, shown.size),
-            showChevron = false,
+        // Only the section's name: the category is on the button in the corner, the count says nothing here.
+        Text(
+            sectionName,
+            style = stageText(TITLE_TEXT, TITLE_WEIGHT, (-1).mpxSp),
+            color = StageColors.Text,
+            maxLines = 1,
+            overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier
                 .padding(start = fx(EDGE_L), top = if (tvBox) HEADER_TOP_TV_BOX.mpx else HEADER_TOP.mpx)
                 .width(fx(HEADER_W)),
@@ -372,6 +375,8 @@ private const val EDGE_L = 84
 private const val EDGE_R = 64
 private const val TOOLS_L = 68
 private const val HEADER_W = 900
+private const val TITLE_TEXT = 46
+private const val TITLE_WEIGHT = 800
 private const val HEADER_TOP = 52
 private const val HEADER_TOP_TV_BOX = 28
 
