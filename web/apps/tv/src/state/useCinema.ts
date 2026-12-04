@@ -8,8 +8,9 @@ import {
 import { lookupCinema, type ArtSettings } from "./tmdb";
 
 /** The first question waits for the start to settle; then one every few seconds, never a burst. */
-const START_MS = 20_000;
-const GAP_MS = 2_500;
+const START_MS = 8_000;
+/** 40 a minute at most: within the shared key's allowance (tmdb.ts spend). */
+const GAP_MS = 1_500;
 /** The allowance spent or the network down: tried again this much later. */
 const RETRY_MS = 10 * 60_000;
 /** The screens are drawn anew after this many answers (and at the end), not after each. */
@@ -74,10 +75,13 @@ export function useCinema(channels: readonly Channel[], s: Pick<ArtSettings, "me
   }, [asking, on, s.metadataOn, s.tmdbKey, s.tmdbLanguage]);
 
   return useMemo(() => {
-    if (!on || items.length === 0) return { source: null, channelOf: () => null };
+    // Only the films and shows TMDB found, each with its poster: a channel without one is not a film to pick here.
+    const answerOf = (i: CinemaItem) => { const q = lookupTitle(i); return q ? known(q) : undefined; };
+    const shown = items.filter((i) => !!answerOf(i)?.poster);
+    if (!on || shown.length === 0) return { source: null, channelOf: () => null };
     const cards = new Map<string, { card: CinemaCard; item: CinemaItem }>();
-    const of = (kind: "movie" | "series") => items.filter((i) => i.kind === kind).map((i) => {
-      const card = cinemaCard(i, (() => { const q = lookupTitle(i); return q ? known(q) : undefined; })());
+    const of = (kind: "movie" | "series") => shown.filter((i) => i.kind === kind).map((i) => {
+      const card = cinemaCard(i, answerOf(i));
       cards.set(card.id, { card, item: i });
       return card;
     });
@@ -85,7 +89,7 @@ export function useCinema(channels: readonly Channel[], s: Pick<ArtSettings, "me
     const shows = of("series");
     const inCat = <T extends { category: string }>(list: T[], cat: string | null) => (cat === null ? list : list.filter((x) => x.category === cat));
     const source: VodSource = {
-      categories: async (kind) => cinemaCategories(items, kind === "movie" ? "movie" : "series"),
+      categories: async (kind) => cinemaCategories(shown, kind === "movie" ? "movie" : "series"),
       movies: async (cat) => inCat(movies, cat) as Movie[],
       shows: async (cat) => inCat(shows, cat) as Show[],
       episodes: async () => [],
@@ -95,7 +99,7 @@ export function useCinema(channels: readonly Channel[], s: Pick<ArtSettings, "me
       const hit = id ? cards.get(id) : undefined;
       if (!hit) return null;
       // Zapping goes through the cards of the same section, in their order.
-      const list = items.filter((i) => i.kind === hit.item.kind).map((i) => i.channel);
+      const list = shown.filter((i) => i.kind === hit.item.kind).map((i) => i.channel);
       return { channel: hit.item.channel, list };
     };
     return { source, channelOf };
