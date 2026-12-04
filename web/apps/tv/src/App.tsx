@@ -56,6 +56,7 @@ import { useCinema } from "./state/useCinema";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
+import { playlistMarks } from "./state/playlistMark";
 import { parseM3U, warmMirrors, xtreamAccount } from "@skmate/core";
 import { forgetPlace, loadPlace, savePlace } from "./state/place";
 import { warmNameIndex } from "./state/nameIndex";
@@ -216,6 +217,8 @@ export function App() {
     return 0;
   });
   const pl = usePlaylists(settings.plEvery);
+  // With every playlist shown at once, the playlist each search result comes from (Android 2.8.3).
+  const marks = useMemo(() => playlistMarks(pl.store.list, pl.active?.id === ALL_PLAYLISTS), [pl.store.list, pl.active?.id]);
   const rem = useReminders();
   // The reminder whose moment has come first; asked about only in the "ask" mode, and never over the lock screen.
   const firstDue = rem.due[0] ?? null;
@@ -835,7 +838,7 @@ export function App() {
             onPlayMovie={playMovie} onPlayEpisode={playEpisode} onClose={() => setDetails(null)} />
         ) : null}
         {/* guide-sport-search: films and series are searched too (Android SearchScreen); OK on one opens its card. */}
-        {section === "search" ? <SearchView channels={channels} favorites={favorites} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded} onFav={toggleFavorite}
+        {section === "search" ? <SearchView channels={channels} marks={marks} favorites={favorites} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded} onFav={toggleFavorite}
           settings={settings} vod={vod} onOpenVod={(item, kind) => openVod(item, kind)}
           recents={recents} onGroup={(key) => { rememberLivePlace(key, ""); goTo("live"); }} /> : null}
       </main>

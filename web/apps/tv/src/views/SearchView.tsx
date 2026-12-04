@@ -1,4 +1,5 @@
-import { Marquee, Title } from "./ChannelRow";
+import { Marquee, PlaylistCorner, Title } from "./ChannelRow";
+import { markOf, type PlaylistMark } from "../state/playlistMark";
 import { hasArchive } from "@skmate/core";
 import { LoadingState } from "./Spinner";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -65,7 +66,12 @@ type Entry =
   | { k: "se"; key: string; show: Show }
   | { k: "all"; key: string; count: number };
 
+/** No playlist marks: one playlist shown. */
+const NO_MARKS: ReadonlyMap<string, PlaylistMark> = new Map();
+
 interface Props {
+  /** With every playlist shown at once, each playlist's mark by its id (playlistMark.ts). */
+  marks?: ReadonlyMap<string, PlaylistMark>;
   channels: Channel[];
   favorites: ReadonlySet<string>;
   onOpen: (c: Channel, list: readonly Channel[]) => void;
@@ -87,7 +93,7 @@ interface Props {
 let saved = { query: "", kinds: [] as Kind[], lastKey: null as string | null };
 const vodCache = new WeakMap<VodSource, Promise<{ movies: Movie[]; shows: Show[] }>>();
 
-export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settings, recents = [], onGroup }: Props) {
+export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settings, recents = [], onGroup, marks = NO_MARKS }: Props) {
   const { data, now } = useContext(GuideContext);
   const { compact } = useLayout();
   const tags = useMemo(() => (compact
@@ -405,7 +411,7 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
               onFocusOut={(e) => { if (!(e.currentTarget as HTMLElement).contains(e.relatedTarget as Node | null)) setListFocused(false); }}
             >
               {shownEntries.map((e, i) => (
-                <ResultRow key={e.key} entry={e} first={i === 0} now={now} data={data} numberOf={numberOf}
+                <ResultRow key={e.key} entry={e} first={i === 0} now={now} data={data} numberOf={numberOf} marks={marks}
                   on={listFocused && focusedKey === e.key} onOpen={openerOf(e)} onAll={onAll} />
               ))}
             </div>
@@ -454,7 +460,7 @@ function Plate({ src, icon }: { src?: string | undefined; icon: "live_tv" | "mov
 /** No results yet: one object, so the lists below keep their identity between draws. */
 const NONE = { live: [] as Channel[], tv: [] as ProgrammeHit[], movies: [] as Movie[], series: [] as Show[] };
 
-const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideData; numberOf: Map<string, number>; on: boolean; onOpen: () => void; onAll: () => void }) {
+const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideData; numberOf: Map<string, number>; marks: ReadonlyMap<string, PlaylistMark>; on: boolean; onOpen: () => void; onAll: () => void }) {
   const e = p.entry;
   if (e.k === "head") return <div class={`sr-group${p.first ? " first" : ""}`}>{e.text}</div>;
   if (e.k === "all") {
@@ -469,6 +475,8 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
   let lead = null;
   /** The blue archive tag in the row's top right corner, as on the channels screen: a channel's depth ("7 дней"), or "Архив" on a recorded programme that is over. */
   let archive = "";
+  /** With every playlist shown at once: the playlist the channel comes from, in the bottom-right corner. */
+  const mark = e.k === "ch" ? markOf(p.marks, e.channel.id) : e.k === "pr" ? markOf(p.marks, e.hit.channel.id) : null;
   if (e.k === "ch") {
     const c = e.channel;
     if ((c.catchupDays ?? 0) > 0) archive = daysText(c.catchupDays as number);
@@ -489,11 +497,12 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
     lead = <span class="sr-poster"><Plate src={item.poster} icon={e.k === "mv" ? "movies" : "series"} /></span>;
   }
   return (
-    <button class="st-focusable sr-row" data-focus={`sr-${e.key}`} onClick={p.onOpen}>
+    <button class={`st-focusable sr-row${mark ? " marked" : ""}`} data-focus={`sr-${e.key}`} onClick={p.onOpen}>
       {lead}
       {/* The focused row's lines run to their end when they do not fit (the channel list's marquee). */}
       <span class="sr-row-b"><Marquee class="sr-row-t" text={title} on={p.on} /><Marquee class="sr-row-l" text={line} on={p.on} /></span>
       {archive ? <span class="st-archive corner">{archive}</span> : null}
+      {mark ? <PlaylistCorner mark={mark} /> : null}
     </button>
   );
 });

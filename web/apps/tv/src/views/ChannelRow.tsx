@@ -223,6 +223,19 @@ const MARQUEE_DELAY_MS = 900;
  * scrolls to its end after 900 ms, the text repeated a third of the box apart, and again after each 900 ms pause.
  * Only a transform moves (the Web Animations API, Chromium 36+). [tail] is drawn in the same line at 60% (the time left).
  */
+/**
+ * Which playlist a row comes from (Android StagePlaylistCorner): the playlist's whole name in its colour and outline,
+ * in the row's bottom-right corner, the same width on every row so the lines stop at one place; a longer name scrolls
+ * on and on inside it.
+ */
+export function PlaylistCorner(p: { mark: { name: string; color: string } }) {
+  return (
+    <span class="pl-corner" style={{ color: p.mark.color }}>
+      <Marquee class="pl-corner-t" text={p.mark.name} on />
+    </span>
+  );
+}
+
 export function Marquee(p: { class: string; text: string; tail?: string; on: boolean }) {
   // A live broadcast's title (#950): its invisible mark drawn as a red dot before the text.
   const live = liveTitle(p.text);

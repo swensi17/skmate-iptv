@@ -360,3 +360,14 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 .screen.vod .vod-tools .vod-cat-pick { margin-left: auto; max-width: 420px; }
 .vod-cat-pick > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .vod-cat-pick > svg:last-child { margin: 0 0 0 10px; }
+
+/* Which playlist a row comes from, with every playlist shown at once (Android StagePlaylistCorner, 2.8.3): the whole
+   name in the playlist's colour and outline in the bottom-right corner, 140 wide on every row, a long name scrolls. */
+.pl-corner { position: absolute; right: 10px; bottom: 10px; width: 140px; height: 22px; padding: 0 7px; box-sizing: border-box;
+  border: 1.5px solid currentColor; border-radius: 7px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pl-corner-t { display: block; max-width: 100%; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; line-height: 19px; white-space: nowrap; overflow: hidden; }
+:root[data-theme="light"] .pl-corner { filter: brightness(0.72); }
+.sr-row.marked .sr-row-b { padding-right: 150px; }
+:root[data-layout="compact"] .pl-corner { right: 6px; bottom: 4px; width: 110px; height: 18px; }
+:root[data-layout="compact"] .pl-corner-t { font-size: 10px; line-height: 15px; }
+:root[data-layout="compact"] .sr-row.marked .sr-row-b { padding-right: 116px; }
