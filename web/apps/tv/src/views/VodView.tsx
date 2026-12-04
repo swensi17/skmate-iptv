@@ -35,13 +35,17 @@ export function Poster({ src, name, logo }: { src?: string; name: string; logo?:
   return <span class="poster-img badge" style={{ "--h": String(hueOf(name)) }} aria-hidden="true">{monogram(name)}</span>;
 }
 
-/** The channel a film runs on, in the poster's bottom right corner: its logo with a shadow, else its name. */
+/**
+ * The channel a film or a show runs on, in the poster's bottom right corner: its logo with a shadow. Without a logo
+ * (a film of the playlist that is a file, not a channel: "Блиндаж (2024)") the corner stays empty; the name would only
+ * repeat the title under the poster. One mark for Films and Series.
+ */
 function ChannelMark({ name, logo }: { name?: string; logo?: string }) {
   const [broken, setBroken] = useState(false);
-  if (!name) return null;
+  if (!name || !logo || broken) return null;
   return (
     <span class="poster-channel">
-      {logo && !broken ? <img class="poster-chlogo" src={logo} alt={name} loading="lazy" decoding="async" onError={() => setBroken(true)} /> : name}
+      <img class="poster-chlogo" src={logo} alt={name} loading="lazy" decoding="async" onError={() => setBroken(true)} />
     </span>
   );
 }
