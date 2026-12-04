@@ -218,6 +218,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
         "vp_corner_clock", SECTION_CONTROLS, OwnTVIcon.CLOCK,
         R.string.settings_player_corner_clock, R.string.settings_player_corner_clock_description,
     ),
+    VideoQuickRef(
+        "vp_info_text", SECTION_CONTROLS, OwnTVIcon.TEXT_SIZE,
+        R.string.settings_player_info_text, R.string.settings_player_info_text_description,
+    ),
     VideoQuickRef("vp_recents", SECTION_LISTS, OwnTVIcon.HISTORY, RECENTS_TITLE, RECENTS_DESC),
     VideoQuickRef("vp_panel_columns", SECTION_LISTS, OwnTVIcon.LIST, COLUMNS_TITLE, COLUMNS_DESC),
     VideoQuickRef("vp_afr", SECTION_FRAME_RATE, OwnTVIcon.VIDEO, R.string.settings_auto_frame_rate, R.string.settings_auto_frame_rate_description),
@@ -349,6 +353,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_corner_clock" -> {
             val on by vm.playerCornerClock.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setPlayerCornerClock(!on) }
+        }
+        "vp_info_text" -> {
+            val pct by vm.playerInfoText.collectAsStateWithLifecycle()
+            link(stringResource(R.string.player_percent, pct), pct > tv.own.owntv.core.settings.INFO_TEXT_MIN)
         }
         "vp_panel_dwell" -> {
             val on by vm.playerPanelDwell.collectAsStateWithLifecycle()
@@ -704,6 +712,7 @@ internal fun VideoPlayerGroupRows(
     val playerClock by vm.playerClock.collectAsStateWithLifecycle()
     val playerRecents by vm.playerRecents.collectAsStateWithLifecycle()
     val playerCornerClock by vm.playerCornerClock.collectAsStateWithLifecycle()
+    val playerInfoText by vm.playerInfoText.collectAsStateWithLifecycle()
     val playerPanelColumns by vm.playerPanelColumns.collectAsStateWithLifecycle()
     val playerPanelDwell by vm.playerPanelDwell.collectAsStateWithLifecycle()
     val multiviewEnabled by vm.multiviewEnabled.collectAsStateWithLifecycle()
@@ -1270,6 +1279,21 @@ internal fun VideoPlayerGroupRows(
             desc = stringResource(R.string.settings_player_corner_clock_description),
             value = SettingValue.Switch(playerCornerClock),
             onClick = { vm.setPlayerCornerClock(!playerCornerClock) },
+        )
+        // The programme's text in the channel info, larger for a far sofa: 100, 120, 140, 160 %, OK goes round.
+        KeyedSettingRow(
+            quickKey = "vp_info_text",
+            onStep = { vm.setPlayerInfoText(playerInfoText + it * tv.own.owntv.core.settings.INFO_TEXT_STEP) },
+            icon = OwnTVIcon.TEXT_SIZE,
+            title = stringResource(R.string.settings_player_info_text),
+            desc = stringResource(R.string.settings_player_info_text_description),
+            value = SettingValue.Stepper(stringResource(R.string.player_percent, playerInfoText)),
+            onClick = {
+                vm.setPlayerInfoText(
+                    if (playerInfoText >= tv.own.owntv.core.settings.INFO_TEXT_MAX) tv.own.owntv.core.settings.INFO_TEXT_MIN
+                    else playerInfoText + tv.own.owntv.core.settings.INFO_TEXT_STEP,
+                )
+            },
         )
         KeyedSettingRow(
             quickKey = "vp_seek_step",

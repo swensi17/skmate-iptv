@@ -34,6 +34,9 @@ val LocalTvBoxStreamFacts = androidx.compose.runtime.compositionLocalOf<StreamFa
 /** Whether the TV-box info shows its clock and date: off in Settings › Player when they cover the channel's logo. */
 val LocalTvBoxCornerClock = androidx.compose.runtime.compositionLocalOf { true }
 
+/** How large the programme's text is in the TV-box info, 1 = as drawn (Settings › Player › Programme text size). */
+val LocalTvBoxInfoText = androidx.compose.runtime.compositionLocalOf { 1f }
+
 /** The top right of the TV-box info: the clock and the date. */
 @Composable
 internal fun tvBoxStreamCorner(modifier: Modifier = Modifier) {

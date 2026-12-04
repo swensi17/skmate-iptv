@@ -3192,6 +3192,8 @@
     <string name="settings_player_clock_description">Time in the corner of the screen</string>
     <string name="settings_player_corner_clock">Clock and date on channel info</string>
     <string name="settings_player_corner_clock_description">The time and date in the top right corner of the channel info in the player. Turn off if they cover the channel logo</string>
+    <string name="settings_player_info_text">Programme text size</string>
+    <string name="settings_player_info_text_description">The title, the times and what follows in the channel info</string>
     <string name="settings_player_recents">Recently watched in the player</string>
     <string name="settings_player_recents_description">The row of recent channels with TV guide and history under live TV</string>
     <string name="settings_player_panel_columns">Programme in the middle, three columns</string>

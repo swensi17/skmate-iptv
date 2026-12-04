@@ -79,11 +79,11 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.mpx)) {
                 if (current != null) {
                     Text(
-                        current.title, style = stageText(34, 700), color = Color.White,
+                        current.title, style = infoText(34, 700), color = Color.White,
                         maxLines = if (about) 2 else 1, overflow = TextOverflow.Ellipsis,
                     )
                 } else {
-                    GuideStatusText(stringResource(R.string.content_no_guide), stageText(34, 700), Color.White)
+                    GuideStatusText(stringResource(R.string.content_no_guide), infoText(34, 700), Color.White)
                 }
                 Row(
                     Modifier.fillMaxWidth(),
@@ -91,10 +91,17 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     if (current != null) {
-                        Text(range(formatTime, current), style = stageText(20, 500), color = Soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        val times = infoText(20, 500)
+                        Text(
+                            range(formatTime, current),
+                            style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
                         MiniBar(((watching - current.startMs).toFloat() / (current.stopMs - current.startMs).coerceAtLeast(1)).coerceIn(0f, 1f))
                         val left = ((current.stopMs - watching) / 60_000L).toInt().coerceAtLeast(0)
-                        Text(stringResource(R.string.player_duration_minutes, left), style = stageText(20, 500), color = Soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+                        Text(
+                            stringResource(R.string.player_duration_minutes, left),
+                            style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
                     }
                     if (channel != null) {
                         // Larger than the times beside it: which channel this is reads first.
@@ -104,7 +111,7 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                             horizontalArrangement = Arrangement.spacedBy(8.mpx),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
-                            val name = stageText(CHANNEL_NAME, 700)
+                            val name = infoText(CHANNEL_NAME, 700)
                             val cut = TextOverflow.Ellipsis
                             channel.number?.let {
                                 Text(it.toString(), style = name, color = Color.White, maxLines = 1, overflow = cut)
@@ -166,12 +173,12 @@ private fun nextLine(next: XtEpgEntry?, formatTime: (Long) -> String) {
     ) {
         if (next != null) {
             Text(
-                range(formatTime, next), style = stageText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
+                range(formatTime, next), style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
         Text(
-            next?.title.orEmpty(), style = stageText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
+            next?.title.orEmpty(), style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
         facts?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
@@ -461,7 +468,7 @@ private fun programmeAbout(art: tv.own.owntv.core.metadata.ProgrammeArt) {
     val text = listOfNotNull(art.year?.toString(), art.overview).joinToString(separator)
     if (text.isBlank()) return
     Text(
-        text, style = stageText(ABOUT_TEXT, 500), color = Soft, maxLines = 2, overflow = TextOverflow.Ellipsis,
+        text, style = infoText(ABOUT_TEXT, 500), color = Soft, maxLines = 2, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.widthIn(max = ABOUT_WIDTH.mpx),
     )
 }
@@ -475,10 +482,15 @@ private fun fullAbout(guide: String?, art: tv.own.owntv.core.metadata.ProgrammeA
     if (text.isBlank()) return
     Text(
         text,
-        style = stageText(ABOUT_TEXT, 500), color = Soft, maxLines = FULL_ABOUT_LINES, overflow = TextOverflow.Ellipsis,
+        style = infoText(ABOUT_TEXT, 500), color = Soft, maxLines = FULL_ABOUT_LINES, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.widthIn(max = ABOUT_WIDTH.mpx),
     )
 }
+
+/** The programme's text, at the size chosen in Settings › Player › Programme text size. */
+@Composable
+private fun infoText(size: Number, weight: Int) =
+    stageText(size.toFloat() * tv.own.owntv.player.LocalTvBoxInfoText.current, weight)
 
 private const val FULL_ABOUT_LINES = 9
 private const val POSTER_WIDTH = 120

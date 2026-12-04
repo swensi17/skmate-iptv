@@ -3550,6 +3550,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_clock_size
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_clock_weight
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_corner_clock
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_info_text
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_panel_columns
 1	regex	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_panel_dwell
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_recents

@@ -348,6 +348,11 @@ class SettingsViewModel(
 
     fun setPlayerCornerClock(enabled: Boolean) { viewModelScope.launch { settings.setPlayerCornerClock(enabled) } }
 
+    val playerInfoText: StateFlow<Int> = settings.playerInfoText
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.INFO_TEXT_MIN)
+
+    fun setPlayerInfoText(percent: Int) { viewModelScope.launch { settings.setPlayerInfoText(percent) } }
+
     val playerClock: StateFlow<Boolean> = settings.playerClock
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 

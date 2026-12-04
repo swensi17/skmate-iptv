@@ -432,6 +432,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PLAYER_CLOCK = booleanPreferencesKey("player_clock")
         val PLAYER_RECENTS = booleanPreferencesKey("player_recents")
         val PLAYER_CORNER_CLOCK = booleanPreferencesKey("player_corner_clock")
+        val PLAYER_INFO_TEXT = intPreferencesKey("player_info_text")
         val PLAYER_PANEL_COLUMNS = booleanPreferencesKey("player_panel_columns")
         val PLAYER_PANEL_DWELL = booleanPreferencesKey("player_panel_dwell")
         val FESTIVE = booleanPreferencesKey("festive_decor_281")
@@ -2798,6 +2799,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.PLAYER_CORNER_CLOCK] = enabled }
     }
 
+    /** The programme's text in the live player's channel info (title, times, what follows), in percent. */
+    val playerInfoText: Flow<Int> = prefsFlow { it[Keys.PLAYER_INFO_TEXT] ?: INFO_TEXT_MIN }
+
+    suspend fun setPlayerInfoText(percent: Int) {
+        context.dataStore.edit { it[Keys.PLAYER_INFO_TEXT] = percent.coerceIn(INFO_TEXT_MIN, INFO_TEXT_MAX) }
+    }
+
     /** Profiles whose guide links from before 2.6.8 were already cleared, and what was taken away, kept aside. */
     suspend fun clearedGuideProfiles(): Set<String> = context.dataStore.data.first()[Keys.GUIDE_CLEARED].orEmpty()
 
@@ -3406,7 +3414,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.NAV_MENU_HIDDEN,
             Keys.REMOTE_SHORTCUT_BINDINGS,
         )
-        val ints = listOf(Keys.GUIDE_DAYS_TO_KEEP, Keys.LIST_LOGO_SCALE, Keys.FOCUS_HIGHLIGHT_WIDTH, Keys.DEFAULT_VOLUME, Keys.SEEK_STEP_SEC, Keys.LIVE_REWIND_STEP_SEC, Keys.UI_ZOOM_PCT, Keys.FONT_SIZE_PCT, Keys.AUDIO_DELAY_MS, Keys.CATCHUP_OFFSET_MIN, Keys.EPG_OFFSET_MIN, Keys.PROXY_PORT, Keys.DNS_PORT, Keys.CH_NAV_UP_SKIP, Keys.CH_NAV_DOWN_SKIP, Keys.MINI_PLAYER_SIZE_PCT, Keys.LIVE_LATENCY_CUSTOM_SECS, Keys.LIVE_PREROLL_SECS, Keys.LIVE_TUNE_TIMEOUT_SECS, Keys.GLASS_SCOPE, Keys.GLASS_ALPHA, Keys.BG_DIM, Keys.BG_BLUR, Keys.SUB_BG_OPACITY,
+        val ints = listOf(Keys.GUIDE_DAYS_TO_KEEP, Keys.LIST_LOGO_SCALE, Keys.PLAYER_INFO_TEXT, Keys.FOCUS_HIGHLIGHT_WIDTH, Keys.DEFAULT_VOLUME, Keys.SEEK_STEP_SEC, Keys.LIVE_REWIND_STEP_SEC, Keys.UI_ZOOM_PCT, Keys.FONT_SIZE_PCT, Keys.AUDIO_DELAY_MS, Keys.CATCHUP_OFFSET_MIN, Keys.EPG_OFFSET_MIN, Keys.PROXY_PORT, Keys.DNS_PORT, Keys.CH_NAV_UP_SKIP, Keys.CH_NAV_DOWN_SKIP, Keys.MINI_PLAYER_SIZE_PCT, Keys.LIVE_LATENCY_CUSTOM_SECS, Keys.LIVE_PREROLL_SECS, Keys.LIVE_TUNE_TIMEOUT_SECS, Keys.GLASS_SCOPE, Keys.GLASS_ALPHA, Keys.BG_DIM, Keys.BG_BLUR, Keys.SUB_BG_OPACITY,
             Keys.PLAYER_CLOCK_SIZE, Keys.PLAYER_CLOCK_WEIGHT, Keys.PLAYER_CLOCK_BG, Keys.PLAYER_CLOCK_COLOR, Keys.PLAYER_CLOCK_ALPHA, Keys.PLAYER_CLOCK_POS,
             Keys.PANEL_W_LIVE_CAT, Keys.PANEL_W_LIVE_LIST, Keys.PANEL_W_LIVE_PREVIEW,
             Keys.LIVE_STAGE_SHEET, Keys.LIVE_STAGE_LIST, Keys.LIVE_STAGE_PREVIEW,
@@ -3991,3 +3999,8 @@ const val LIST_LOGO_DEFAULT = 100
 const val LIST_LOGO_MIN = 70
 const val LIST_LOGO_MAX = 130
 const val LIST_LOGO_STEP = 10
+
+/** The programme text in the player's channel info: 100, 120, 140 or 160 percent. */
+const val INFO_TEXT_MIN = 100
+const val INFO_TEXT_MAX = 160
+const val INFO_TEXT_STEP = 20
