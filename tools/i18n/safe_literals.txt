@@ -725,6 +725,7 @@
 2	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_zoom
 5	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	DEPRECATION
+1	compiler	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	segmentW
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	segmentX
 1	technical	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	·

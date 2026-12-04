@@ -179,17 +179,17 @@
         <error line="1271" column="5" source="standard:kdoc" />
         <error line="1272" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="1345" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1480" column="5" source="standard:kdoc" />
-        <error line="1483" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1894" column="5" source="standard:kdoc" />
-        <error line="1899" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2057" column="30" source="standard:no-multi-spaces" />
-        <error line="2058" column="41" source="standard:no-multi-spaces" />
-        <error line="2458" column="5" source="standard:kdoc" />
-        <error line="2459" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2530" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2534" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2554" column="9" source="standard:kdoc" />
+        <error line="1493" column="5" source="standard:kdoc" />
+        <error line="1496" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1907" column="5" source="standard:kdoc" />
+        <error line="1912" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2070" column="30" source="standard:no-multi-spaces" />
+        <error line="2071" column="41" source="standard:no-multi-spaces" />
+        <error line="2471" column="5" source="standard:kdoc" />
+        <error line="2472" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2543" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2547" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2567" column="9" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -461,8 +461,8 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt">
-        <error line="390" column="11" source="standard:property-naming" />
-        <error line="637" column="1" source="standard:kdoc" />
+        <error line="391" column="11" source="standard:property-naming" />
+        <error line="638" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />

@@ -1413,10 +1413,23 @@ class LiveViewModel(
         val pid = currentProfileId() ?: return emptyList()
         val ctxKey = folderContextKeys.value[categoryId] ?: ""
         // A folder merging same-named folders of several playlists zaps through all of them.
-        return folderIds(categoryId).flatMap { id ->
-            val key = if (id == categoryId) ctxKey else folderContextKeys.value[id] ?: ""
-            channelDao.snapshotByCategoryManual(id, pid, key, ZAP_LIST_LIMIT)
+        val raw = withContext(Dispatchers.IO) {
+            folderIds(categoryId).flatMap { id ->
+                val key = if (id == categoryId) ctxKey else folderContextKeys.value[id] ?: ""
+                channelDao.snapshotByCategoryManual(id, pid, key, ZAP_LIST_LIMIT)
+            }
         }
+        // The same hide/move/rename treatment as the browsing list of this folder: picking the group again
+        // in the player (after All channels, say) used to bring its hidden channels back.
+        val cs = custResolved.value
+        val folder = LiveKey.Folder(categoryId)
+        val movedFrom = cs.cust.movedFromOrigin
+        return raw
+            .filter { ch ->
+                isChannelVisible(ch, cs.cust, cs.hiddenCats, folder) &&
+                    movedFrom[CustomizeKeys.channel(ch)]?.let { origin -> origin != ctxKey } ?: true
+            }
+            .map { ch -> cs.cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
     }
 
     /** [channel]'s own provider category, with the same hide/rename treatment the browsing lists get,

@@ -619,8 +619,8 @@
     <string name="settings_customize_range_move_start">Начат выбор диапазона для перемещения. Нажмите ⤒ ↑ ↓ ⤓ на конечном элементе, чтобы переместить весь диапазон.</string>
     <string name="settings_customize_span_hide">Выбрать диапазон, чтобы скрыть или показать</string>
     <string name="settings_customize_span_move">Выбрать диапазон для перемещения</string>
-    <string name="settings_customize_move_top">Переместить наверх</string>
-    <string name="settings_customize_move_bottom">Переместить вниз</string>
+    <string name="settings_customize_move_top">Переместить в начало</string>
+    <string name="settings_customize_move_bottom">Переместить в конец</string>
     <string name="settings_customize_custom_category">Своя</string>
     <string name="settings_customize_span_rename">Выбрать диапазон для переименования</string>
     <string name="settings_customize_range_hide_start_touch">Выбор диапазона начат. Коснитесь последнего элемента и выберите «Скрыть» или «Показать».</string>

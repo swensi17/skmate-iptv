@@ -66,6 +66,7 @@ import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
+import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.StageFocus
@@ -1791,3 +1792,69 @@ private fun choiceGap(sheet: Boolean) = (if (sheet) 0 else 2).mpx
 private const val CHOICE_ROW = 52
 private const val CHOICE_INSET_SHEET = 30
 private const val CHOICE_INSET = 14
+
+/**
+ * A row's actions as a menu, for the side-panel settings: the wide layout shows them in the help panel
+ * beside the row, which the sheet leaves out, so without this a category could be hidden from the list of
+ * groups but never shown again from Settings. [stays] keeps the menu up after an action (moving a row up
+ * step by step); the others close it.
+ */
+@Suppress("FunctionNaming")
+@androidx.compose.runtime.Composable
+fun StageActionMenu(
+    title: String,
+    actions: List<StageAction>,
+    onDismiss: () -> Unit,
+    stays: (StageAction) -> Boolean = { false },
+) {
+    val focus = remember { FocusRequester() }
+    androidx.compose.runtime.LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    androidx.activity.compose.BackHandler { onDismiss() }
+    tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
+        Box(
+            Modifier.fillMaxSize().background(StageColors.Scrim).longPressMenuGuard(),
+            contentAlignment = Alignment.Center,
+        ) {
+            tv.own.owntv.ui.stage.StageMenu(
+                Modifier.width(ACTION_MENU_W.mpx).trapAllFocusExit().focusGroup(),
+            ) {
+                tv.own.owntv.ui.stage.StageMenuHeader(title = title, subtitle = null)
+                actions.forEachIndexed { i, a ->
+                    tv.own.owntv.ui.stage.StageMenuItem(
+                        a.label,
+                        onClick = { a.onClick(); if (!stays(a)) onDismiss() },
+                        icon = a.icon,
+                        modifier = if (i == 0) Modifier.focusRequester(focus) else Modifier,
+                    )
+                }
+                tv.own.owntv.ui.stage.StageMenuItem(
+                    androidx.compose.ui.res.stringResource(R.string.common_cancel),
+                    onClick = onDismiss,
+                    icon = OwnTVIcon.CLOSE,
+                )
+            }
+        }
+    }
+}
+
+/**
+ * A row's OK in the side-panel settings: opens [StageActionMenu] with [lead] first, then the rest of
+ * [actions], then the [moves] move actions at their head, which keep the menu up.
+ */
+@androidx.compose.runtime.Composable
+fun rowActionMenu(title: String, actions: List<StageAction>, lead: List<StageAction>, moves: Int = ROW_MOVE_ACTIONS): () -> Unit {
+    var open by remember { mutableStateOf(false) }
+    if (open) {
+        val moveActions = actions.take(moves)
+        StageActionMenu(
+            title = title,
+            actions = lead + actions.drop(moves).filterNot { it in lead } + moveActions,
+            onDismiss = { open = false },
+            stays = { it in moveActions },
+        )
+    }
+    return { open = true }
+}
+
+private const val ACTION_MENU_W = 520
+private const val ROW_MOVE_ACTIONS = 4

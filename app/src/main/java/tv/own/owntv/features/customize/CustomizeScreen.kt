@@ -657,6 +657,14 @@ private fun CategoryRow(
             onHideLongPress,
         ),
     )
+    // Showing or hiding first: it is what a hidden group is opened for.
+    val openMenu = tv.own.owntv.features.settings.rowActionMenu(
+        row.displayName, actions,
+        lead = listOf(
+            actions.last(),
+            StageAction(OwnTVIcon.LIVE_TV, stringResource(R.string.settings_key_open), onOpenItems),
+        ),
+    )
     StageSettingRow(
         icon = OwnTVIcon.FOLDER,
         title = row.displayName,
@@ -664,7 +672,8 @@ private fun CategoryRow(
         value = if (row.hidden) SettingValue.Custom {
             androidx.tv.material3.Text(stringResource(R.string.settings_customize_hidden), style = tv.own.owntv.ui.theme.stageText(18, 700), color = tv.own.owntv.ui.theme.StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
         } else SettingValue.Opens(null),
-        onClick = onOpenItems,
+        // The side-panel settings have no room for the actions beside the row: OK lists them in a menu.
+        onClick = if (tv.own.owntv.features.settings.SettingsAsSidePanel) openMenu else onOpenItems,
         marked = isInSpan,
         keepPanel = keepPanel,
         help = SettingHelp(
