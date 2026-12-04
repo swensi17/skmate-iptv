@@ -13,7 +13,7 @@ internal class FieldProbe(private val client: OkHttpClient) {
     fun probe(url: String, userAgent: String, headers: Map<String, String>): FieldCoding.Scan = runCatching {
         var playlistUrl = url
         var text = fetchText(playlistUrl, userAgent, headers) ?: return FieldCoding.Scan.UNKNOWN
-        if (!text.trimStart('﻿', ' ', '\n', '\r').startsWith(HLS_HEADER)) return FieldCoding.Scan.UNKNOWN
+        if (!text.trimStart('\uFEFF', ' ', '\n', '\r').startsWith(HLS_HEADER)) return FieldCoding.Scan.UNKNOWN
         if (STREAM_INF in text) {
             val variant = firstVariant(text) ?: return FieldCoding.Scan.UNKNOWN
             playlistUrl = resolve(playlistUrl, variant)
