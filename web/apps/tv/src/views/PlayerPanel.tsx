@@ -29,6 +29,7 @@ import { Marquee, Title } from "./ChannelRow";
 import { clock } from "../time";
 import { PanelGuide, scheduleLines, UNDER_HEAD } from "./Schedule";
 import { Ticks } from "./Spinner";
+import { focusSurvivor, rowsAround } from "../state/hideFocus";
 import "./player.css";
 
 /** The two panels over the picture: ◀ the channels of the playing category, ▶ the recently watched. */
@@ -454,6 +455,7 @@ export function PlayerPanel(p: {
         <ChannelMenu
           channel={menuCh} favorite={isFavorite(p.favorites, menuCh)} closing={false} onClose={closeMenuCh}
           onFav={() => { p.onFav(menuCh); closeMenuCh(); }}
+          onHide={(hide) => { const ids = rowsAround("pc-", menuCh.id); hide(); setMenuCh(null); setTimeout(() => focusSurvivor(ids), 30); }}
           onMove={movable ? () => { setMovingCh(menuCh); setMenuCh(null); } : undefined}
           onWatch={() => { setMenuCh(null); pick(menuCh); }}
           onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (data.of(c.id).length === 0) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}

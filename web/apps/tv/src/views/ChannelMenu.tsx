@@ -76,6 +76,8 @@ export function ChannelMenu(p: {
   onFav: () => void; onWatch: () => void; onSchedule: () => void; onClose: () => void;
   /** "Move": only in a list with an order of its own (a provider group, the favourites). */
   onMove?: () => void;
+  /** "Hide": the list decides where the cursor goes, [hide] does the hiding (hideFocus.ts). */
+  onHide?: (hide: () => void) => void;
 }) {
   const root = useRef<HTMLDivElement>(null);
   const { edits, edit, all } = useContext(EditsContext);
@@ -166,7 +168,7 @@ export function ChannelMenu(p: {
             {p.onMove ? item("cm-move", "MOVE", t("kp_move"), p.onMove) : null}
             {item("cm-rename", "PENCIL", t("cmRename"), () => setStep("rename"))}
             {item("cm-logo", "IMAGE", t("cmLogo"), () => setStep("logo"))}
-            {item("cm-hide", "EYE_OFF", t("cmHide"), () => done({ hidden: true }))}
+            {item("cm-hide", "EYE_OFF", t("cmHide"), () => (p.onHide ? p.onHide(() => edit(p.channel, { hidden: true })) : done({ hidden: true })))}
             {item("cm-adult", "LOCK", t("cmAdult"), toggleAdult, undefined, adult)}
             <div class="st-menu-group">{t("cmGuideData")}</div>
             {item("cm-match", "EPG", t("cmMatchEpg"), () => setStep("epg"), epgFromName ?? t("cmAuto"))}

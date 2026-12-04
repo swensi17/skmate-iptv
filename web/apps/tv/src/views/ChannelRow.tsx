@@ -12,6 +12,7 @@ import { daysText, leftLabel, timeLeftText } from "./Left";
 import { StageIcon } from "./GroupIcon";
 import { holdProps, holdSpent } from "./longPress";
 import "./channel.css";
+import { focusSurvivor, rowsAround } from "../state/hideFocus";
 
 const isEnter = (e: KeyboardEvent) => e.key === "Enter" || e.keyCode === 13;
 /** OK held this long opens the channel's menu instead of the channel. */
@@ -89,6 +90,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
           <ChannelMenu
             channel={channel} favorite={props.favorite} closing={out} onClose={() => close()}
             onFav={() => { props.onFav(channel); close(); }}
+            onHide={(hide) => { const ids = rowsAround("ch-", channel.id); hide(); close(false); setTimeout(() => focusSurvivor(ids), 30); }}
             onMove={props.onMove ? () => { close(false); props.onMove?.(channel); } : undefined}
             onWatch={() => { close(false); props.onOpen(channel); }}
             onSchedule={() => {
