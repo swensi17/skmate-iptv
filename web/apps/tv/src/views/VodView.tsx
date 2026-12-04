@@ -61,6 +61,15 @@ export function sorted(items: Item[], sort: Sort): Item[] {
  * Films or series, as the Android app lays them out: the categories on the left, the posters on the right, a search
  * and the sort above them, "Continue watching" first. OK on a poster opens its card ([onOpen]).
  */
+/**
+ * Where the viewer was on Films and on Series: the category, the order and the poster last opened. OK on a cinema
+ * card opens a channel over this screen; Back then lands on that same poster, not on the search.
+ */
+const place: Record<VodKind, { cat: string | null; sort: Sort; focus: string | null }> = {
+  movie: { cat: null, sort: "provider", focus: null },
+  series: { cat: null, sort: "provider", focus: null },
+};
+
 export function VodView(p: {
   kind: VodKind;
   source: VodSource | null;
@@ -69,10 +78,14 @@ export function VodView(p: {
   onContinue: (p: Progress) => void;
 }) {
   const [cats, setCats] = useState<VodCategory[]>([]);
-  const [cat, setCat] = useState<string | null>(null);
+  const [cat, setCatNow] = useState<string | null>(place[p.kind].cat);
+  const setCat = (c: string | null) => { place[p.kind].cat = c; setCatNow(c); };
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [sort, setSort] = useState<Sort>("provider");
+  const [sort, setSortNow] = useState<Sort>(place[p.kind].sort);
+  const setSort = (s: Sort) => { place[p.kind].sort = s; setSortNow(s); };
+  /** The poster to land on once the cards are here (the one opened before), else the search. */
+  const back = useRef<string | null>(place[p.kind].focus);
   const [sorting, setSorting] = useState(false);
   const [picking, setPicking] = useState(false);
   const [query, setQuery] = useState("");
@@ -80,7 +93,7 @@ export function VodView(p: {
   useEffect(() => { const id = setTimeout(() => setSettled(query), TYPING_PAUSE_MS); return () => clearTimeout(id); }, [query]);
 
   useEffect(() => {
-    setCat(null); setCats([]);
+    setCatNow(place[p.kind].cat); setCats([]);
     p.source?.categories(p.kind).then(setCats, () => setCats([]));
   }, [p.source, p.kind]);
   useEffect(() => {
@@ -93,7 +106,7 @@ export function VodView(p: {
     );
     return () => { live = false; };
   }, [p.source, p.kind, cat]);
-  useEffect(() => { focusFirst(document, "vod-search"); }, [p.kind]);
+  useEffect(() => { back.current = place[p.kind].focus; if (!back.current) focusFirst(document, "vod-search"); }, [p.kind]);
   const allLabel = t(p.kind === "movie" ? "vodAllMovies" : "vodAllSeries");
   const catName = cat === null ? allLabel : cats.find((c) => c.id === cat)?.name ?? allLabel;
 
@@ -107,6 +120,14 @@ export function VodView(p: {
     for (let i = 0; i < shown.length; i += PER_ROW) out.push(shown.slice(i, i + PER_ROW));
     return out;
   }, [shown]);
+  // The row of the poster opened before: the list starts there and the poster takes the focus.
+  const backRow = back.current ? rows.findIndex((r) => r.some((i) => `vod-${i.id}` === back.current)) : -1;
+  useEffect(() => {
+    if (items === null || !back.current) return;
+    const id = back.current;
+    back.current = null;
+    if (backRow >= 0) setTimeout(() => focusFirst(document, id), 0); else focusFirst(document, "vod-search");
+  }, [items, rows]);
   const resume = cat === null && settled.trim() === "" ? p.continueRow : [];
   const empty = p.kind === "movie"
     ? (settled.trim() ? t("vodNoMoviesFound", { q: settled.trim() }) : t("vodNoMovies"))
@@ -156,12 +177,12 @@ export function VodView(p: {
             </div>
           ) : (
             <VirtualList
-              key={`${p.kind}|${cat}|${settled}|${sort}`} items={rows} rowHeight={ROW_H} height={resume.length > 0 ? ROW_H : LIST_H} peek={resume.length === 0} pageSize={1}
+              key={`${p.kind}|${cat}|${settled}|${sort}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={ROW_H} height={resume.length > 0 ? ROW_H : LIST_H} peek={resume.length === 0} pageSize={1}
               idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
               renderRow={(r) => (
                 <div class="poster-row">
                   {r.map((it) => (
-                    <button class="poster" key={it.id} data-focus={`vod-${it.id}`} onClick={() => p.onOpen(it)}>
+                    <button class="poster" key={it.id} data-focus={`vod-${it.id}`} onClick={() => { place[p.kind].focus = `vod-${it.id}`; p.onOpen(it); }}>
                       {/* The year large in the top left corner, the channel (a cinema hall) in the bottom right, both on the
                           poster; under it only the film's own name, and the rating if the provider gives one. */}
                       <span class="poster-frame">

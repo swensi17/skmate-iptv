@@ -456,7 +456,9 @@ export function App() {
   /** A card of a cinema channel opens the channel itself; any other the film's or the show's page. */
   const openVod = (item: Movie | Show, kind: "movie" | "series") => {
     const hit = cinema.channelOf(item);
-    if (hit) open(hit.channel, hit.list); else setDetails({ item, kind });
+    // The player gets the whole list, as from the channels screen: its categories are all the playlist's groups (the
+    // section's list alone gave only the four or five cinema groups).
+    if (hit) open(hit.channel, channels); else setDetails({ item, kind });
   };
   const playlistId = pl.active?.id ?? "";
   const [progressTick, setProgressTick] = useState(0);
