@@ -288,17 +288,20 @@ export function applyBoard(
     for (const r of new SearchIndex(kept0, (it) => [it.title, ...it.channels.map((c) => c.name)].join(" ")).search(query)) ranks.set(r.item, r.rank);
   }
   const kept = searching ? kept0.filter((it) => ranks.has(it)) : kept0.slice();
-  const relevance = (a: GuideSportItem, b: GuideSportItem) => {
-    const pa = preferred.size === 0 || preferred.has(countryOf(a) ?? "") ? 0 : 1;
-    const pb = preferred.size === 0 || preferred.has(countryOf(b) ?? "") ? 0 : 1;
-    return pa - pb || knownRank(a) - knownRank(b) || b.channels.length - a.channels.length || a.start - b.start;
-  };
+  // Each item's sort keys worked out once, not inside the comparator: the country and the known-channel rank are regular
+  // expressions over every channel of the item, and a sort compares each item many times (hundreds of matches a day).
+  const memo = <T,>(of: (it: GuideSportItem) => T) => { const m = new Map<GuideSportItem, T>(); return (it: GuideSportItem): T => { let v = m.get(it); if (v === undefined && !m.has(it)) { v = of(it); m.set(it, v); } return v as T; }; };
+  const away = memo((it) => (preferred.size === 0 || preferred.has(countryOf(it) ?? "") ? 0 : 1));
+  const known = memo(knownRank);
+  const relevance = (a: GuideSportItem, b: GuideSportItem) =>
+    away(a) - away(b) || known(a) - known(b) || b.channels.length - a.channels.length || a.start - b.start;
   const rankOf = (it: GuideSportItem) => ranks.get(it) ?? 0;
   const byText = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
   if (searching && sort === "RELEVANCE") return kept.sort((a, b) => rankOf(a) - rankOf(b) || relevance(a, b));
   if (searching && sort === "TIME") return kept.sort((a, b) => rankOf(a) - rankOf(b) || a.start - b.start);
   if (sort === "RELEVANCE") return kept.sort(relevance);
-  if (sort === "TIME") return kept.sort((a, b) => a.start - b.start || byText(a.title.toLowerCase(), b.title.toLowerCase()));
-  if (sort === "TITLE") return kept.sort((a, b) => byText(normalize(a.title), normalize(b.title)));
-  return kept.sort((a, b) => byText(normalize(a.channels[0]?.name ?? ""), normalize(b.channels[0]?.name ?? "")) || a.start - b.start);
+  if (sort === "TIME") { const low = memo((it) => it.title.toLowerCase()); return kept.sort((a, b) => a.start - b.start || byText(low(a), low(b))); }
+  if (sort === "TITLE") { const title = memo((it) => normalize(it.title)); return kept.sort((a, b) => byText(title(a), title(b))); }
+  const channel = memo((it) => normalize(it.channels[0]?.name ?? ""));
+  return kept.sort((a, b) => byText(channel(a), channel(b)) || a.start - b.start);
 }
