@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Movie, Show, VodCategory } from "@skmate/core";
+import { StageIcon } from "./GroupIcon";
 import { focusFirst, Icon, Menu, MenuItem, useOwnBack, VirtualList } from "@skmate/ui";
 import { t } from "../i18n";
 import type { VodKind, VodSource } from "../state/library";
@@ -130,8 +131,10 @@ export function VodView(p: {
           {items === null ? (
             <LoadingState class="vod-state" title={t("playlistLoading")} />
           ) : rows.length === 0 ? (
+            // Android a3d4cabf VodEmptyState: a mark in a soft circle, a short line, the hint, in the middle of the screen.
             <div class="empty-idle state vod-state">
-              <div class="empty-title">{error ? t("playlistErrNetwork") : empty}</div>
+              <div class="vod-empty-mark"><StageIcon name={p.kind === "movie" ? "movies" : "series"} size={56} /></div>
+              <div class="empty-title">{(error ? t("playlistErrNetwork") : empty).replace(/[.。।]$/, "")}</div>
               {error ? <div class="empty-hint">{error}</div> : !settled.trim() ? <div class="empty-hint">{t("vodNoLibraryHint", { path: `${t("sa_common_nav_settings")} › ${t("sa_settings_short_sources")}` })}</div> : null}
             </div>
           ) : (
