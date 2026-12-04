@@ -102,7 +102,6 @@ class LiveLadder {
         } else {
             listOf(Rung.EXO_HLS, Rung.EXO_TS, Rung.MPV_HLS, Rung.MPV_TS)
         }.filter { preference.allowsHandover || it.onMpv == preference.startsOnMpv }
-            .filter { MpvSupport.available || !it.onMpv }
         // Drop the HLS rungs this channel has no use for: no swap happened at all, or that engine has
         // already learned in this session that its `.m3u8` doesn't work. Keeping the ladder honest
         // matters — a rung the tune code would silently turn into the `.ts` one anyway would otherwise

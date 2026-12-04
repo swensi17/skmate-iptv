@@ -181,15 +181,15 @@
         <error line="1438" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="1586" column="5" source="standard:kdoc" />
         <error line="1589" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2000" column="5" source="standard:kdoc" />
-        <error line="2005" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2163" column="30" source="standard:no-multi-spaces" />
-        <error line="2164" column="41" source="standard:no-multi-spaces" />
-        <error line="2564" column="5" source="standard:kdoc" />
-        <error line="2565" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2636" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2640" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2666" column="9" source="standard:kdoc" />
+        <error line="2001" column="5" source="standard:kdoc" />
+        <error line="2006" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2164" column="30" source="standard:no-multi-spaces" />
+        <error line="2165" column="41" source="standard:no-multi-spaces" />
+        <error line="2565" column="5" source="standard:kdoc" />
+        <error line="2566" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2637" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2641" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2667" column="9" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />

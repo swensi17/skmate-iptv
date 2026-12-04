@@ -242,7 +242,6 @@ class LiveTuneController(
      */
     fun toggleEngine() {
         val channel = current ?: return
-        if (!MpvSupport.available) return
         // A protected channel has only one engine that can obtain its key.
         if (channel.drmConfig != null) return
         val goToMpv = _liveOnExo.value

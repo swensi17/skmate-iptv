@@ -1989,8 +1989,9 @@ class LiveViewModel(
     /** HUD "compatibility mode" toggle: flip the current channel's engine and pin the choice. */
     fun toggleForceMpv() {
         // A catch-up archive is loaded, not the live stream: re-tuning here would replace the programme
-        // the user is watching with the channel's CURRENT one. The HUD hides the toggle then too.
-        if (_catchupActive.value) return
+        // the user is watching with the channel's CURRENT one. The HUD hides the toggle then too. And on
+        // Android 7 there is no mpv to switch to.
+        if (_catchupActive.value || !tv.own.owntv.player.MpvSupport.available) return
         // Same while rewound into the live archive: swapping engines re-opens the channel at the edge.
         // Not for a copy saved on this device: the other engine continues it at the same moment.
         if (timeshift.isRewound && live.localTimeshift.value == null) return
