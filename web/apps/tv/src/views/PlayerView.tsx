@@ -2,6 +2,7 @@ import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { SeekTimeline } from "./SeekTimeline";
+import { InfoChannelMark } from "./InfoChannelMark";
 import { Marquee, Title } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
@@ -1012,7 +1013,7 @@ export function PlayerView(p: Props) {
             {cur ? <span>{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
             {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
             {cur ? <span>{t("tbMinutes", { n: Math.max(0, Math.floor((cur.stop - watching) / 60_000)) })}</span> : null}
-            <span class="tb-ch">{number ? <span class="tb-num">{number}</span> : null}{compactLayout() ? <Marquee class="tb-ch-name" text={channel.name} on={shown} /> : channel.name}</span>
+            <span class="tb-ch">{number ? <span class="tb-num">{number}</span> : null}{compactLayout() ? <Marquee class="tb-ch-name" text={channel.name} on={shown} /> : <InfoChannelMark channel={channel}>{channel.name}</InfoChannelMark>}</span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
             {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
             {chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>)}
