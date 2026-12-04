@@ -135,7 +135,7 @@ export function cinemaItems(channels: readonly Channel[], known: (title: string)
 /* ---------- The cards, as the films and series screens take them ---------- */
 
 /** [channelName]: the channel the film or show runs on, shown in the poster's corner. */
-export type CinemaCard = (Movie | Show) & { logo?: boolean; channelId: string; channelName?: string };
+export type CinemaCard = (Movie | Show) & { logo?: boolean; channelId: string; channelName?: string; channelLogo?: string };
 
 const rank = (name: string): number => (name === "Фильмы" || name === "Сериалы" ? 0 : name === "Мультфильмы" || name === "Мультсериалы" ? 1 : name === "Киноканалы" || name === "Кинозалы" ? 3 : 2);
 
@@ -161,6 +161,7 @@ export function cinemaCard(i: CinemaItem, answer: ShowAnswer | undefined): Cinem
     // the channel itself, under its whole name (without a brand several halls are all "Series"), its logo above.
     name: found ? (answer?.name as string) : channelName,
     ...(found ? { channelName } : {}),
+    ...(found && i.channel.logo ? { channelLogo: i.channel.logo } : {}),
     url: i.channel.url,
     ...(poster ? { poster } : {}),
     ...(!answer?.poster && i.channel.logo ? { logo: true } : {}),

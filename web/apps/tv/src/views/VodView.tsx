@@ -35,6 +35,17 @@ export function Poster({ src, name, logo }: { src?: string; name: string; logo?:
   return <span class="poster-img badge" style={{ "--h": String(hueOf(name)) }} aria-hidden="true">{monogram(name)}</span>;
 }
 
+/** The channel a film runs on, in the poster's bottom right corner: its logo with a shadow, else its name. */
+function ChannelMark({ name, logo }: { name?: string; logo?: string }) {
+  const [broken, setBroken] = useState(false);
+  if (!name) return null;
+  return (
+    <span class="poster-channel">
+      {logo && !broken ? <img class="poster-chlogo" src={logo} alt={name} loading="lazy" decoding="async" onError={() => setBroken(true)} /> : name}
+    </span>
+  );
+}
+
 export function sorted(items: Item[], sort: Sort): Item[] {
   if (sort === "provider") return items;
   const list = [...items];
@@ -156,7 +167,7 @@ export function VodView(p: {
                       <span class="poster-frame">
                         <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
                         {it.year ? <span class="poster-year">{it.year}</span> : null}
-                        {(it as { channelName?: string }).channelName ? <span class="poster-channel">{(it as { channelName?: string }).channelName}</span> : null}
+                        <ChannelMark name={(it as { channelName?: string }).channelName} logo={(it as { channelLogo?: string }).channelLogo} />
                       </span>
                       <span class="poster-name">{it.name}</span>
                       {it.rating ? <span class="poster-meta">{t("vodRating", { r: it.rating.toFixed(1) })}</span> : null}
