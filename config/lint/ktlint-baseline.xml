@@ -161,9 +161,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="1174" column="19" source="standard:property-naming" />
-        <error line="1177" column="19" source="standard:property-naming" />
-        <error line="1180" column="19" source="standard:property-naming" />
+        <error line="1196" column="19" source="standard:property-naming" />
+        <error line="1199" column="19" source="standard:property-naming" />
+        <error line="1202" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -173,23 +173,23 @@
         <error line="536" column="5" source="standard:kdoc" />
         <error line="589" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="657" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="946" column="30" source="standard:wrapping" />
-        <error line="948" column="37" source="standard:wrapping" />
-        <error line="1303" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1332" column="5" source="standard:kdoc" />
-        <error line="1333" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1406" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1554" column="5" source="standard:kdoc" />
-        <error line="1557" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1968" column="5" source="standard:kdoc" />
-        <error line="1973" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2131" column="30" source="standard:no-multi-spaces" />
-        <error line="2132" column="41" source="standard:no-multi-spaces" />
-        <error line="2532" column="5" source="standard:kdoc" />
-        <error line="2533" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2604" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2608" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2631" column="9" source="standard:kdoc" />
+        <error line="948" column="30" source="standard:wrapping" />
+        <error line="950" column="37" source="standard:wrapping" />
+        <error line="1305" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="1334" column="5" source="standard:kdoc" />
+        <error line="1335" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1408" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1556" column="5" source="standard:kdoc" />
+        <error line="1559" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1970" column="5" source="standard:kdoc" />
+        <error line="1975" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2133" column="30" source="standard:no-multi-spaces" />
+        <error line="2134" column="41" source="standard:no-multi-spaces" />
+        <error line="2534" column="5" source="standard:kdoc" />
+        <error line="2535" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2606" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2610" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2633" column="9" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />

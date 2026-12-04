@@ -740,8 +740,27 @@ internal data class LiveCategoryEntry(
 @Composable
 internal fun liveCategoryEntries(railItems: List<LiveRailItem>, railCounts: Map<tv.own.owntv.core.live.LiveKey, Int>): Pair<List<LiveCategoryEntry>, String> {
     val recentLabel = stringResource(R.string.content_category_recently_watched)
-    val entries = railItems.map { item ->
-        val label = if (item.key == tv.own.owntv.core.live.LiveKey.History) recentLabel else item.displayLabel()
+    val labels = railItems.map { item ->
+        if (item.key == tv.own.owntv.core.live.LiveKey.History) recentLabel else item.displayLabel()
+    }
+    val headings = stringResource(R.string.content_live_groups_country, GROUPS_COUNTRY_SLOT) to
+        stringResource(R.string.content_live_groups)
+    val locale = androidx.compose.ui.text.intl.Locale.current.platformLocale
+    // Worked out again only when the categories, their counts or the language change, not on every draw of the screen.
+    return androidx.compose.runtime.remember(railItems, railCounts, labels, headings, locale) {
+        buildCategoryEntries(railItems, railCounts, labels, headings, locale)
+    }
+}
+
+private fun buildCategoryEntries(
+    railItems: List<LiveRailItem>,
+    railCounts: Map<tv.own.owntv.core.live.LiveKey, Int>,
+    labels: List<String>,
+    headings: Pair<String, String>,
+    locale: java.util.Locale,
+): Pair<List<LiveCategoryEntry>, String> {
+    val entries = railItems.mapIndexed { i, item ->
+        val label = labels[i]
         val parsed = if (item.key is tv.own.owntv.core.live.LiveKey.Folder || item.key is tv.own.owntv.core.live.LiveKey.Custom) ProviderTags.parse(label) else null
         LiveCategoryEntry(
             item = item,
@@ -761,10 +780,13 @@ internal fun liveCategoryEntries(railItems: List<LiveRailItem>, railCounts: Map<
     val groupCountry = ProviderTags.sharedCountry(entries.mapNotNull { it.name })
     // A group keeps its "UK|" unless the heading below says it for every group.
     val labelled = entries.map { e -> e.name?.let { e.copy(label = ProviderTags.groupLabel(it, groupCountry)) } ?: e }
-    val heading = (if (groupCountry != null) stringResource(R.string.content_live_groups_country, groupCountry) else stringResource(R.string.content_live_groups))
-        .uppercase(androidx.compose.ui.text.intl.Locale.current.platformLocale)
+    val heading = (if (groupCountry != null) headings.first.replace(GROUPS_COUNTRY_SLOT, groupCountry) else headings.second)
+        .uppercase(locale)
     return labelled to heading
 }
+
+/** Stands in for the country in the "GROUPS · %s" heading until the country is known. */
+private val GROUPS_COUNTRY_SLOT = Char(0).toString()
 
 /** How long the cursor rests on a group before the list beside it follows. */
 private const val FOLLOW_REST_MS = 300L

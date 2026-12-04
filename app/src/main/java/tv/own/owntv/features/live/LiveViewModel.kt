@@ -802,6 +802,8 @@ class LiveViewModel(
                 }
             }
         }
+        // Classifying every group name by regex is CPU work: kept off the main thread so start stays smooth.
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     /** Customizations + resolved hidden-category ids, bundled so the list pipeline takes one flow. */

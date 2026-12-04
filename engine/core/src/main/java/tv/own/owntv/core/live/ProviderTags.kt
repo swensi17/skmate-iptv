@@ -27,7 +27,20 @@ object ProviderTags {
     fun withoutCountryPrefix(raw: String): String =
         prefixOf(raw)?.let { raw.substring(it.range.last + 1) } ?: raw
 
+    private val spaces = Regex("""\s+""")
+
+    // The same names are parsed again on every draw of a list (rows, categories, the player panel): the answer for a
+    // name never changes, so it is kept. Bounded, oldest first out, and safe from any thread.
+    private val parsed = object : LinkedHashMap<String, ProviderName>(PARSE_CACHE, LOAD, true) {
+        override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, ProviderName>?) = size > PARSE_CACHE
+    }
+
     fun parse(raw: String): ProviderName {
+        synchronized(parsed) { parsed[raw] }?.let { return it }
+        return parseNow(raw).also { synchronized(parsed) { parsed[raw] = it } }
+    }
+
+    private fun parseNow(raw: String): ProviderName {
         val prefix = prefixOf(raw)
         var rest = if (prefix != null) raw.substring(prefix.range.last + 1) else raw
         val tags = mutableListOf<String>()
@@ -43,7 +56,7 @@ object ProviderTags {
             if (isSuperscript(ch)) run.append(ch) else { endRun(); name.append(ch) }
         }
         endRun()
-        rest = name.toString().replace(Regex("""\s+"""), " ").trim()
+        rest = name.toString().replace(spaces, " ").trim()
         // A name that was nothing but a prefix and tags keeps the provider's own spelling.
         if (rest.isEmpty()) return ProviderName(raw.trim(), emptyList(), null)
         return ProviderName(rest, tags, prefix?.groupValues?.get(1))
@@ -63,6 +76,9 @@ object ProviderTags {
      */
     fun groupLabel(name: ProviderName, headingCountry: String?): String =
         if (name.country == null || name.country == headingCountry) name.name else "${name.country}| ${name.name}"
+
+    private const val PARSE_CACHE = 4096
+    private const val LOAD = 0.75f
 
     // Superscript digits and letters, and the small-capital/modifier letters providers use for them
     // (ᴴᴰ, ʳᴬᵂ, ⁴ᴷ). Each folds to a plain letter or digit under NFKC.

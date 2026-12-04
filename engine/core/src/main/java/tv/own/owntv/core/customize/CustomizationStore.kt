@@ -97,6 +97,12 @@ class EpgMatchResolver(private val matches: Map<String, String>) {
         unambiguous { EpgMatcher.normalizeForEpg(CustomizeKeys.tailOf(it)) }
     }
 
+    /** Builds the lookup tables now, so the first [epgIdFor] on a UI thread finds them ready. */
+    fun warm() {
+        byTail.size
+        byName.size
+    }
+
     /** The guide id this channel's stored match points at, or null if it has none. */
     fun epgIdFor(channel: ChannelEntity): String? {
         if (matches.isEmpty()) return null

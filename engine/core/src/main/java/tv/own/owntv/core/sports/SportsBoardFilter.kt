@@ -79,31 +79,48 @@ object SportsBoardFilter {
     ): List<GuideSportItem> {
         val variants = QueryVariants.of(query)
         val searching = variants.all.isNotEmpty()
+        // Each item's rank is worked out once here, not again on every comparison of the sort below: the regexes and
+        // the text folding behind it cost far more than the sort itself on a board of hundreds of matches.
+        val rank = java.util.IdentityHashMap<GuideSportItem, Int>()
         val kept = items.filter { item ->
             (sports.isEmpty() || item.sport in sports) &&
                 (countries.isEmpty() || countryOf(item) in countries) &&
-                (!searching || ranked(item, variants) != null)
+                (!searching || ranked(item, variants)?.also { rank[item] = it } != null)
         }
         return when {
-            searching && sort == BoardSort.RELEVANCE -> kept.sortedWith(compareBy<GuideSportItem> { ranked(it, variants) }.thenComparing(relevance(preferred)))
-            searching && sort == BoardSort.TIME -> kept.sortedWith(compareBy({ ranked(it, variants) }, { it.startMs }))
-            sort == BoardSort.RELEVANCE -> kept.sortedWith(relevance(preferred))
+            searching && sort == BoardSort.RELEVANCE ->
+                kept.sortedWith(compareBy<GuideSportItem> { rank[it] }.thenComparing(relevance(kept, preferred)))
+            searching && sort == BoardSort.TIME -> kept.sortedWith(compareBy({ rank[it] }, { it.startMs }))
+            sort == BoardSort.RELEVANCE -> kept.sortedWith(relevance(kept, preferred))
             sort == BoardSort.TIME -> kept.sortedWith(compareBy({ it.startMs }, { it.title.lowercase() }))
-            sort == BoardSort.TITLE -> kept.sortedBy { SearchText.normalize(it.title) }
-            else -> kept.sortedWith(compareBy({ SearchText.normalize(it.channels.firstOrNull()?.name.orEmpty()) }, { it.startMs }))
+            sort == BoardSort.TITLE -> kept.sortedByKey { SearchText.normalize(it.title) }
+            else -> kept.map { it to SearchText.normalize(it.channels.firstOrNull()?.name.orEmpty()) }
+                .sortedWith(compareBy({ it.second }, { it.first.startMs })).map { it.first }
         }
     }
+
+    /** Sorted by a key worked out once per item. */
+    private fun <K : Comparable<K>> List<GuideSportItem>.sortedByKey(key: (GuideSportItem) -> K): List<GuideSportItem> =
+        map { it to key(it) }.sortedBy { it.second }.map { it.first }
 
     /**
      * What a viewer most likely wants first: the sport of their own country, on the channels everyone
      * there knows, shown on many channels, and then what began first.
      */
-    private fun relevance(preferred: Set<String>): Comparator<GuideSportItem> = compareBy(
-        { if (preferred.isEmpty() || countryOf(it) in preferred) 0 else 1 },
-        { knownRank(it) },
-        { -it.channels.size },
-        { it.startMs },
-    )
+    private fun relevance(items: List<GuideSportItem>, preferred: Set<String>): Comparator<GuideSportItem> {
+        val home = java.util.IdentityHashMap<GuideSportItem, Int>()
+        val known = java.util.IdentityHashMap<GuideSportItem, Int>()
+        for (it in items) {
+            home[it] = if (preferred.isEmpty() || countryOf(it) in preferred) 0 else 1
+            known[it] = knownRank(it)
+        }
+        return compareBy(
+            { home[it] },
+            { known[it] },
+            { -it.channels.size },
+            { it.startMs },
+        )
+    }
 
     private fun ranked(item: GuideSportItem, variants: QueryVariants): Int? {
         val names = (listOf(item.title) + item.channels.map(ChannelEntity::name)).joinToString(" ")

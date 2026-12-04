@@ -4,10 +4,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.EpgMatchResolver
 import tv.own.owntv.core.database.dao.EpgDao
@@ -71,7 +73,9 @@ object EpgLogoStore {
             settings.activeProfileId
                 .flatMapLatest { profileId -> customize.observe(profileId, MediaType.LIVE) }
                 .collectLatest {
-                    matches = it.epgMatchResolver
+                    // Its lookup tables are built once per lineup: off the main thread, not in the first frame.
+                    val resolver = withContext(Dispatchers.Default) { it.epgMatchResolver.also(EpgMatchResolver::warm) }
+                    matches = resolver
                     custom = it.itemLogos
                 }
         }
