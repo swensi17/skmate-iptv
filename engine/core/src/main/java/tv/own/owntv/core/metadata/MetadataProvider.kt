@@ -32,6 +32,8 @@ data class MetadataSearchResult(
     val posterPath: String?,
     /** TMDB popularity — used as a tiebreak when several titles match. */
     val popularity: Double,
+    /** TMDB's genre 16 (animation): a cartoon, put with the cartoons of its section. */
+    val animation: Boolean = false,
 )
 
 /**

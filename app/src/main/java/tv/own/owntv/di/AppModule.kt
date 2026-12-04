@@ -5,6 +5,7 @@ import tv.own.owntv.features.sports.SportsSettingsViewModel
 import tv.own.owntv.features.sports.SportsViewModel
 import org.koin.core.module.dsl.viewModel
 import org.koin.core.module.dsl.singleOf
+import tv.own.owntv.features.movies.CinemaCatalog
 import org.koin.core.module.dsl.viewModelOf
 import tv.own.owntv.features.more.MoreCountsViewModel
 import tv.own.owntv.features.shell.RailCountsViewModel
@@ -71,6 +72,8 @@ val appModule = module {
     singleOf(::RemoteCommands)
     singleOf(::OwnTelegramBot)
     singleOf(::AuthorPlaylistWatcher)
+    // Films and series of a playlist made of cinema channels, shared by both screens.
+    singleOf(::CinemaCatalog)
     // Process-long scope for work that must outlive the screen that started it (a first-run restore).
     single<kotlinx.coroutines.CoroutineScope> {
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Default)

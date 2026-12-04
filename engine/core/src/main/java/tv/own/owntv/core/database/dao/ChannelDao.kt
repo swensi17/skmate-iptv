@@ -100,6 +100,10 @@ interface ChannelDao {
     @Query("SELECT * FROM channels WHERE sourceId IN (:sourceIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC LIMIT :limit")
     suspend fun allForSources(sourceIds: List<Long>, limit: Int): List<ChannelEntity>
 
+    /** The channels of these groups, in the playlist's order (films and series made of cinema channels). */
+    @Query("SELECT * FROM channels WHERE categoryId IN (:categoryIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC")
+    suspend fun byCategoryIds(categoryIds: List<Long>): List<ChannelEntity>
+
     /** Distinct normalised (lower+trim) tvg-ids across ALL channels — the set of EPG ids the user's
      *  channels actually reference, used to filter the bulk EPG sync down from the whole feed. */
     @Query("SELECT DISTINCT LOWER(TRIM(epgChannelId)) FROM channels WHERE epgChannelId IS NOT NULL AND epgChannelId != ''")

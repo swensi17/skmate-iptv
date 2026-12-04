@@ -138,6 +138,8 @@ val dataModule = module {
         val locales = get<tv.own.owntv.core.i18n.LocaleStore>()
         tv.own.owntv.core.metadata.ProgrammeArtLookup(get(), get()) { locales.currentTag.value }
     }
+    // Films and series of a playlist made of cinema channels: TMDB's word on their titles, kept for a month.
+    single { tv.own.owntv.core.metadata.CinemaLookup(androidContext(), get(), get()) }
     // Gates the TMDB Trending download to once every 5–8 days per playlist and holds the shared
     // candidate list; deliberately DataStore, not Room (derived state, no migration, no backup).
     single { tv.own.owntv.core.trending.TrendingScheduleStore(androidContext()) }

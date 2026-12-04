@@ -278,6 +278,9 @@ fun OwnTVShell(
     // up/down (CH+/CH-). Guide tunes start through LiveViewModel too (they set zapSource = LIVE_TV), so
     // there is exactly ONE zap path: liveVm's. The Guide keeps its own EpgViewModel only for the grid.
     val liveVm = org.koin.androidx.compose.koinViewModel<LiveViewModel>()
+    // Films and Series of a playlist made of cinema channels: the visible channels of its film groups, all along.
+    val cinema = koinInject<tv.own.owntv.features.movies.CinemaCatalog>()
+    LaunchedEffect(liveVm) { liveVm.cinemaChannels.collect { cinema.feed(it) } }
     // "Previous" from the system media controls on a live channel goes back a channel.
     DisposableEffect(playbackSession, liveVm) {
         playbackSession.livePrevious = { liveVm.previousChannel() }
@@ -1635,6 +1638,7 @@ fun OwnTVShell(
 
                         selectedSection == MainSection.MOVIES -> MoviesScreen(
                             onFullscreen = { openFullscreen() },
+                            onPlayChannel = { id -> playChannelById(id) },
                             onChildFocused = { focusedLayer = ShellLayer.CONTENT },
                             restoreFocus = restoreFocus,
                             onRestored = { restoreFocus = false },
@@ -1644,6 +1648,7 @@ fun OwnTVShell(
 
                         selectedSection == MainSection.SERIES -> SeriesScreen(
                             onFullscreen = { openFullscreen() },
+                            onPlayChannel = { id -> playChannelById(id) },
                             onChildFocused = { focusedLayer = ShellLayer.CONTENT },
                             restoreFocus = restoreFocus,
                             onRestored = { restoreFocus = false },

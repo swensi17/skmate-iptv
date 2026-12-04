@@ -135,6 +135,8 @@ import tv.own.owntv.core.live.LiveKey
 fun MoviesScreen(
     onFullscreen: () -> Unit,
     onChildFocused: () -> Unit,
+    /** A playlist made of cinema channels: OK on a card opens the channel ([CinemaScreen]). */
+    onPlayChannel: (Long) -> Unit = {},
     restoreFocus: Boolean = false,
     onRestored: () -> Unit = {},
     modifier: Modifier = Modifier,
@@ -146,6 +148,25 @@ fun MoviesScreen(
     /** Hands the shell this screen's way in from the rail (Separate: the open category; Cinematic: the title). */
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
 ) {
+    // A playlist with no films or series of its own, only cinema channels: its film channels as cards.
+    if (lockedKey == null) {
+        val cinema = org.koin.compose.koinInject<tv.own.owntv.features.movies.CinemaCatalog>()
+        val cinemaOn by cinema.on.collectAsStateWithLifecycle()
+        val cinemaCards by cinema.cards.collectAsStateWithLifecycle()
+        if (cinemaOn && cinemaCards.any { it.kind == tv.own.owntv.core.content.CinemaKind.MOVIE }) {
+            tv.own.owntv.features.movies.CinemaScreen(
+                kind = tv.own.owntv.core.content.CinemaKind.MOVIE,
+                cards = cinemaCards,
+                onPlay = { onPlayChannel(it.channel.id) },
+                onChildFocused = onChildFocused,
+                restoreFocus = restoreFocus,
+                onRestored = onRestored,
+                onEntryHook = onEntryHook,
+                modifier = modifier,
+            )
+            return
+        }
+    }
     val vm: MovieViewModel = koinViewModel()
     // Locking and unlocking are one pair: the pin belongs to this screen's lifetime, not to the view
     // model's. On the television that view model is a single instance shared with the browse section,

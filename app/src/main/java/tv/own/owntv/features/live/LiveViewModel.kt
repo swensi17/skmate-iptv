@@ -810,6 +810,28 @@ class LiveViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), CustState(SectionCustomizations(), emptySet()))
 
     /**
+     * The channels of the film, series and cartoon groups the viewer can see, each with its group's name, in the
+     * playlist's order: what Films and Series show when the playlists have none of their own (CinemaCatalog).
+     * Hidden channels and groups stay out, as on the channels screen.
+     */
+    val cinemaChannels: Flow<List<tv.own.owntv.core.content.CinemaChannel>> = combine(ctx, custResolved) { c, cs -> c to cs }
+        .flatMapLatest { (c, cs) -> categoryDao.observe(c.sourceIds, MediaType.LIVE).map { cats -> Triple(c, cs, cats) } }
+        .mapLatest { (_, cs, cats) ->
+            val groups = cats.filter { cat ->
+                cat.id !in cs.hiddenCats && tv.own.owntv.core.content.Cinema.isCinemaGroup(cat.name)
+            }
+            if (groups.isEmpty()) return@mapLatest emptyList()
+            val order = groups.withIndex().associate { it.value.id to it.index }
+            val names = groups.associate { it.id to it.name }
+            channelDao.byCategoryIds(groups.map { it.id })
+                .filter { isChannelVisible(it, cs.cust, cs.hiddenCats) }
+                .sortedBy { order[it.categoryId] ?: Int.MAX_VALUE }
+                .map { tv.own.owntv.core.content.CinemaChannel(it, names[it.categoryId].orEmpty()) }
+        }
+        .flowOn(Dispatchers.IO)
+        .distinctUntilChanged()
+
+    /**
      * The channels of the active playlists the viewer hid by hand. The counts beside the groups come from
      * SQL, which knows nothing of them, so a group of seven with one hidden said 7 over six rows.
      */

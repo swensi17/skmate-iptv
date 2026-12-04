@@ -377,6 +377,7 @@ class TmdbProvider(
                 overview = o.optString("overview").takeIf { it.isNotBlank() },
                 posterPath = o.optString("poster_path").takeIf { it.isNotBlank() && it != "null" },
                 popularity = o.optDouble("popularity", 0.0),
+                animation = o.optJSONArray("genre_ids")?.let { g -> (0 until g.length()).any { g.optInt(it) == ANIMATION_GENRE } } == true,
             )
         }
         // TMDB already sorts by relevance; keep its order but drop obvious empties.
@@ -387,6 +388,9 @@ class TmdbProvider(
 
     companion object {
         private const val TAG = "TmdbProvider"
+
+        /** TMDB's genre id of animation, films and series alike. */
+        private const val ANIMATION_GENRE = 16
 
         /** Own tag so a spend trace can be filtered on its own: `adb logcat -s OwnTVSpend`. */
         private const val SPEND_TAG = "OwnTVSpend"

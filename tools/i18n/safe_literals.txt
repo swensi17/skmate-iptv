@@ -247,6 +247,12 @@
 1	regex	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	sync
 1	regex	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	telegram
 1	technical	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	▶
+1	empty	app/src/main/java/tv/own/owntv/features/movies/CinemaScreen.kt	\0
+1	compiler	app/src/main/java/tv/own/owntv/features/movies/CinemaScreen.kt	CyclomaticComplexMethod
+3	compiler	app/src/main/java/tv/own/owntv/features/movies/CinemaScreen.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/movies/CinemaScreen.kt	LongMethod
+2	compiler	app/src/main/java/tv/own/owntv/features/movies/CinemaScreen.kt	LongParameterList
+1	technical	app/src/main/java/tv/own/owntv/features/movies/CinemaScreen.kt	cinema
 5	empty	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	${StorageAccess.sanitize(movie.name)}.${movie.containerExt ?: StorageAccess.extOf(movie.streamUrl)}
 1	technical	app/src/main/java/tv/own/owntv/features/movies/MovieViewModel.kt	MOVIE

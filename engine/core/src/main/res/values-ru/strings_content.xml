@@ -402,4 +402,24 @@
     <string name="content_guide_days">Дни</string>
     <string name="content_hint_archive_days">▶ Программа и архив по дням</string>
     <string name="content_ratings_label">Оценки:</string>
+    <!-- Films and Series made of cinema channels: the genres a card is under. -->
+    <string name="content_cinema_films">Фильмы</string>
+    <string name="content_cinema_series">Сериалы</string>
+    <string name="content_cinema_cartoons">Мультфильмы</string>
+    <string name="content_cinema_cartoon_series">Мультсериалы</string>
+    <string name="content_cinema_soviet">Советское кино</string>
+    <string name="content_cinema_horror">Ужасы и мистика</string>
+    <string name="content_cinema_action">Боевики</string>
+    <string name="content_cinema_comedy">Комедии</string>
+    <string name="content_cinema_scifi">Фантастика</string>
+    <string name="content_cinema_crime">Детективы и криминал</string>
+    <string name="content_cinema_war">Военные</string>
+    <string name="content_cinema_romance">Мелодрамы</string>
+    <string name="content_cinema_adventure">Приключения</string>
+    <string name="content_cinema_drama">Драмы</string>
+    <string name="content_cinema_documentary">Документальные</string>
+    <string name="content_cinema_indian">Индийское кино</string>
+    <string name="content_cinema_retro">Ретро</string>
+    <string name="content_cinema_channels">Киноканалы</string>
+    <string name="content_cinema_halls">Кинозалы</string>
 </resources>

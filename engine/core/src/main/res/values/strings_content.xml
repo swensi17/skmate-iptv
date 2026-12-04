@@ -689,4 +689,24 @@
     <string name="content_guide_days">Days</string>
     <string name="content_hint_archive_days">▶ Schedule and archive by day</string>
     <string name="content_ratings_label">Ratings:</string>
+    <!-- Films and Series made of cinema channels: the genres a card is under. -->
+    <string name="content_cinema_films">Films</string>
+    <string name="content_cinema_series">Series</string>
+    <string name="content_cinema_cartoons">Cartoons</string>
+    <string name="content_cinema_cartoon_series">Animated series</string>
+    <string name="content_cinema_soviet">Soviet films</string>
+    <string name="content_cinema_horror">Horror and mystery</string>
+    <string name="content_cinema_action">Action</string>
+    <string name="content_cinema_comedy">Comedy</string>
+    <string name="content_cinema_scifi">Sci-fi</string>
+    <string name="content_cinema_crime">Crime and detective</string>
+    <string name="content_cinema_war">War</string>
+    <string name="content_cinema_romance">Romance</string>
+    <string name="content_cinema_adventure">Adventure</string>
+    <string name="content_cinema_drama">Drama</string>
+    <string name="content_cinema_documentary">Documentary</string>
+    <string name="content_cinema_indian">Indian films</string>
+    <string name="content_cinema_retro">Retro</string>
+    <string name="content_cinema_channels">Film channels</string>
+    <string name="content_cinema_halls">Cinema halls</string>
 </resources>
