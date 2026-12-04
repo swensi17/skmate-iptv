@@ -80,6 +80,14 @@
 .screen.vod .poster-row .poster { width: calc((100% - 40px) / 6); height: 486px; overflow: hidden; box-sizing: border-box; }
 .screen.vod .poster-row .poster + .poster { margin-left: 8px; }
 .screen.vod .poster-row .poster-img { width: 100%; height: 370px; }
+/* The poster with its corners: the year large at the top left, the channel at the bottom right, each on a soft shade
+   of its own so it reads over any picture. */
+.screen.vod .poster-frame { position: relative; display: block; flex: none; width: 100%; height: 370px; border-radius: var(--radius); overflow: hidden; }
+.screen.vod .poster-year { position: absolute; left: 0; top: 0; padding: 10px 40px 26px 14px; font: 800 30px/1 var(--st-font); color: #fff;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); background: radial-gradient(ellipse at 0 0, rgba(0, 0, 0, 0.6), transparent 70%); }
+.screen.vod .poster-channel { position: absolute; right: 0; bottom: 0; max-width: 100%; box-sizing: border-box; padding: 40px 12px 10px 30px;
+  font: 700 21px/1.2 var(--st-font); color: #fff; text-align: right; text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(to top, rgba(0, 0, 0, 0.7), transparent); left: 0; }
 /* A cinema channel without a poster of its own: its logo whole, in the middle of a quiet plate. */
 .screen.vod .poster-img.logo { object-fit: contain; padding: 48px 28px; box-sizing: border-box; background: rgba(255, 255, 255, 0.06); }
 .screen.vod .poster-row .poster-img.logo { padding: 80px 36px; }

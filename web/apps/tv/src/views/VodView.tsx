@@ -151,9 +151,15 @@ export function VodView(p: {
                 <div class="poster-row">
                   {r.map((it) => (
                     <button class="poster" key={it.id} data-focus={`vod-${it.id}`} onClick={() => p.onOpen(it)}>
-                      <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
+                      {/* The year large in the top left corner, the channel (a cinema hall) in the bottom right, both on the
+                          poster; under it only the film's own name, and the rating if the provider gives one. */}
+                      <span class="poster-frame">
+                        <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
+                        {it.year ? <span class="poster-year">{it.year}</span> : null}
+                        {(it as { channelName?: string }).channelName ? <span class="poster-channel">{(it as { channelName?: string }).channelName}</span> : null}
+                      </span>
                       <span class="poster-name">{it.name}</span>
-                      <span class="poster-meta">{[it.year, it.rating ? t("vodRating", { r: it.rating.toFixed(1) }) : null].filter(Boolean).join(" · ")}</span>
+                      {it.rating ? <span class="poster-meta">{t("vodRating", { r: it.rating.toFixed(1) })}</span> : null}
                     </button>
                   ))}
                 </div>

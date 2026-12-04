@@ -134,7 +134,8 @@ export function cinemaItems(channels: readonly Channel[], known: (title: string)
 
 /* ---------- The cards, as the films and series screens take them ---------- */
 
-export type CinemaCard = (Movie | Show) & { logo?: boolean; channelId: string };
+/** [channelName]: the channel the film or show runs on, shown in the poster's corner. */
+export type CinemaCard = (Movie | Show) & { logo?: boolean; channelId: string; channelName?: string };
 
 const rank = (name: string): number => (name === "Фильмы" || name === "Сериалы" ? 0 : name === "Мультфильмы" || name === "Мультсериалы" ? 1 : name === "Киноканалы" || name === "Кинозалы" ? 3 : 2);
 
@@ -152,11 +153,14 @@ const IMAGE = "https://image.tmdb.org/t/p/w342";
 
 export function cinemaCard(i: CinemaItem, answer: ShowAnswer | undefined): CinemaCard {
   const poster = answer?.poster ? `${IMAGE}${answer.poster}` : i.channel.logo;
+  const found = !!answer?.poster && !!answer.name;
+  const channelName = i.channel.name.replace(QUALITY, " ").replace(/\s+/g, " ").trim() || i.title;
   return {
     id: `cin-${i.channel.id}`, channelId: i.channel.id, category: i.category,
-    // TMDB's name for a film or a show it found; else the channel's own name without its quality marks, brand kept
-    // ("Fresh Series", "CineMan Военные Сериалы"): several halls are all "Series" once the brand is gone.
-    name: answer?.poster && answer.name ? answer.name : i.channel.name.replace(QUALITY, " ").replace(/\s+/g, " ").trim() || i.title,
+    // A film or a show TMDB found: its own name under the poster, the channel in the poster's corner. Else the card is
+    // the channel itself, under its whole name (without a brand several halls are all "Series"), its logo above.
+    name: found ? (answer?.name as string) : channelName,
+    ...(found ? { channelName } : {}),
     url: i.channel.url,
     ...(poster ? { poster } : {}),
     ...(!answer?.poster && i.channel.logo ? { logo: true } : {}),

@@ -36,6 +36,7 @@ describe("cinema channels as films and series", () => {
     expect(card.poster).toBe("https://image.tmdb.org/t/p/w342/friends.jpg");
     expect(card.logo).toBeUndefined();
     expect(card.year).toBe(1994);
+    expect(card).toMatchObject({ name: "Друзья", channelName: "VF Друзья" });
     // Without an answer the logo stands in, shown whole.
     expect(cinemaCard(item!, undefined)).toMatchObject({ poster: "http://x/logo.png", logo: true, name: "VF Друзья" });
   });
