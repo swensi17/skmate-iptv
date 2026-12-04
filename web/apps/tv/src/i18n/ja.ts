@@ -208,8 +208,6 @@ export const ja: Record<keyof typeof en, string> = {
   vodSortAdded: "追加日",
   vodSortRating: "評価",
   vodSortProvider: "プロバイダー順",
-  vodShapeTall: "ポスター",
-  vodShapeSquare: "正方形",
   mvButton: "マルチビュー",
   mvAddChannel: "チャンネルを追加",
   mvRefusedSingle: "このプロバイダーは同時に1つのストリームまでです。",

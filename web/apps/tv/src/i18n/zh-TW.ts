@@ -208,8 +208,6 @@ export const zhTW: Record<keyof typeof en, string> = {
   vodSortAdded: "新增日期",
   vodSortRating: "評分",
   vodSortProvider: "供應商順序",
-  vodShapeTall: "海報",
-  vodShapeSquare: "方形",
   mvButton: "多畫面",
   mvAddChannel: "新增頻道",
   mvRefusedSingle: "你的供應商每次只允許一路串流。",

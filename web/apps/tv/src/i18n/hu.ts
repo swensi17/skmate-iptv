@@ -208,8 +208,6 @@ export const hu: Record<keyof typeof en, string> = {
   vodSortAdded: "Hozzáadás dátuma",
   vodSortRating: "Értékelés",
   vodSortProvider: "Szolgáltatói sorrend",
-  vodShapeTall: "Plakátok",
-  vodShapeSquare: "Négyzetek",
   mvButton: "Többnézet",
   mvAddChannel: "Csatorna hozzáadása",
   mvRefusedSingle: "A szolgáltatód egyszerre egy adást enged.",

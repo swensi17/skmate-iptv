@@ -208,8 +208,6 @@ export const ml: Record<keyof typeof en, string> = {
   vodSortAdded: "ചേർത്ത തീയതി",
   vodSortRating: "റേറ്റിംഗ്",
   vodSortProvider: "ദാതാവിന്റെ ക്രമം",
-  vodShapeTall: "പോസ്റ്ററുകൾ",
-  vodShapeSquare: "ചതുരങ്ങൾ",
   mvButton: "മൾട്ടിവ്യൂ",
   mvAddChannel: "ചാനൽ ചേർക്കുക",
   mvRefusedSingle: "നിങ്ങളുടെ ദാതാവ് ഒരു സമയം ഒരു സ്ട്രീം മാത്രമേ അനുവദിക്കൂ.",

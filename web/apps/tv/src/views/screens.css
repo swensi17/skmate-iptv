@@ -63,7 +63,7 @@
 /* ===== Films and series ===== */
 /* The title on the clock's line (its centre at 60, as on the channels screen), then one row of tools, then the columns. */
 .screen.vod h2 { margin-top: -24px; margin-bottom: 20px; }
-/* The space under the toolbar to the bottom of the 1728×972 stage: 768, two rows of tall cards or three of squares. */
+/* The space under the toolbar to the bottom of the 1728×972 stage. */
 .screen.vod .vod-columns { height: 768px; }
 .screen.vod .vod-cats { scrollbar-width: none; padding-bottom: 24px; }
 .screen.vod .vod-cats::-webkit-scrollbar { display: none; }
@@ -72,22 +72,17 @@
 .screen.vod .vod-main .toolbar { flex: none; }
 /* A card of fixed size: poster 200×300, two lines of title, one of year and rating. 416 px in a 428 px row, so the
    focused card never covers the row below (it used to be ~435 px in a 430 px row). */
-/* Eight cards across the toolbar's whole width (the search's left edge to the category's right edge): each an eighth
-   of the 1600 less the 16 px between them (186), set by margins, old TVs have no flex gap. The poster is 170 wide:
-   255 high as a tall poster (2:3), 170 as a square. A row: the card and 6 px above and below. */
-.screen.vod .poster-row { height: 384px; padding: 6px 0; gap: 0; box-sizing: border-box; }
-.screen.vod .poster-row .poster { width: calc((100% - 112px) / 8); height: 372px; overflow: hidden; box-sizing: border-box; }
-.screen.vod .poster-row .poster + .poster { margin-left: 16px; }
-.screen.vod .poster-row .poster-img { width: 100%; height: 255px; }
-/* Squares: three rows, the title on one line, the lines closer. */
-.screen.vod .shape-square .poster-row { height: 256px; }
-.screen.vod .shape-square .poster-row .poster { height: 244px; gap: 6px; }
-.screen.vod .shape-square .poster-row .poster-img { height: 170px; }
-.screen.vod .shape-square .poster-row .poster-name { -webkit-line-clamp: 1; }
+/* Six cards to a row, the posters' outer edges on the toolbar's (the search's left, the category's right): the list
+   reaches 8 px past both sides, the cards' own padding, and the cards stand 8 px apart (by margins: old TVs have no
+   flex gap), 24 between the posters. At the 1600 of the stage a poster is 247 wide and 370 high (2:3). */
+.screen.vod .vod-main .vlist { margin: 0 -8px; }
+.screen.vod .poster-row { height: 498px; padding: 6px 0; gap: 0; box-sizing: border-box; }
+.screen.vod .poster-row .poster { width: calc((100% - 40px) / 6); height: 486px; overflow: hidden; box-sizing: border-box; }
+.screen.vod .poster-row .poster + .poster { margin-left: 8px; }
+.screen.vod .poster-row .poster-img { width: 100%; height: 370px; }
 /* A cinema channel without a poster of its own: its logo whole, in the middle of a quiet plate. */
 .screen.vod .poster-img.logo { object-fit: contain; padding: 48px 28px; box-sizing: border-box; background: rgba(255, 255, 255, 0.06); }
-.screen.vod .poster-row .poster-img.logo { padding: 44px 24px; }
-.screen.vod .shape-square .poster-row .poster-img.logo { padding: 28px 24px; }
+.screen.vod .poster-row .poster-img.logo { padding: 80px 36px; }
 .screen.vod .poster-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 24px; }
 .screen.vod .vod-continue { flex: none; }
 .screen.vod .vod-strip .poster { flex: none; }
@@ -350,6 +345,5 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 .screen.vod .vod-tools .vod-sort { font-size: 20px; }
 /* The category, in the right corner of the same row: its name and a chevron, as wide as the name needs. */
 .screen.vod .vod-tools .vod-cat-pick { margin-left: auto; max-width: 420px; }
-.screen.vod .vod-tools .vod-shape { margin-left: 12px; }
 .vod-cat-pick > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .vod-cat-pick > svg:last-child { margin: 0 0 0 10px; }

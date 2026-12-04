@@ -208,8 +208,6 @@ export const tr: Record<keyof typeof en, string> = {
   vodSortAdded: "Eklenme tarihi",
   vodSortRating: "Puan",
   vodSortProvider: "Sağlayıcı sırası",
-  vodShapeTall: "Afişler",
-  vodShapeSquare: "Kareler",
   mvButton: "Çoklu görünüm",
   mvAddChannel: "Kanal ekle",
   mvRefusedSingle: "Sağlayıcınız aynı anda tek yayına izin veriyor.",

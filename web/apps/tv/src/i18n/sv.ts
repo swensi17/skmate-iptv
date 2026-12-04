@@ -208,8 +208,6 @@ export const sv: Record<keyof typeof en, string> = {
   vodSortAdded: "Datum tillagt",
   vodSortRating: "Betyg",
   vodSortProvider: "Leverantörens ordning",
-  vodShapeTall: "Affischer",
-  vodShapeSquare: "Kvadrater",
   mvButton: "Multivy",
   mvAddChannel: "Lägg till kanal",
   mvRefusedSingle: "Din leverantör tillåter en ström i taget.",

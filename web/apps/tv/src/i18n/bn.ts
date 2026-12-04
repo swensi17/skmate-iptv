@@ -208,8 +208,6 @@ export const bn: Record<keyof typeof en, string> = {
   vodSortAdded: "যোগ করার তারিখ",
   vodSortRating: "রেটিং",
   vodSortProvider: "প্রোভাইডারের ক্রম",
-  vodShapeTall: "পোস্টার",
-  vodShapeSquare: "বর্গ",
   mvButton: "মাল্টিভিউ",
   mvAddChannel: "চ্যানেল যোগ করুন",
   mvRefusedSingle: "আপনার প্রোভাইডার একসঙ্গে একটি স্ট্রিম দেয়।",

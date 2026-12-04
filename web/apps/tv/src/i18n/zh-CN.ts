@@ -208,8 +208,6 @@ export const zhCN: Record<keyof typeof en, string> = {
   vodSortAdded: "添加日期",
   vodSortRating: "评分",
   vodSortProvider: "提供商顺序",
-  vodShapeTall: "海报",
-  vodShapeSquare: "方形",
   mvButton: "多画面",
   mvAddChannel: "添加频道",
   mvRefusedSingle: "你的供应商每次只允许一路流。",

@@ -21,6 +21,8 @@ export interface VirtualListProps<T> {
   autofocus?: boolean;
   /** Not used any more: CH+/CH- and rewind/forward page by Settings > Remote buttons (chNav.ts), as on Android. */
   pageSize?: number;
+  /** The whole [height] is shown, the last row cut at the bottom edge (it says there is more below); else whole rows only. */
+  peek?: boolean;
   /** false: the paging keys do nothing here (Android's player channel panel is not wired to them). Default true. */
   paging?: boolean;
   /** false: a held paging key pages like a short press instead of jumping to the first / last row (the "All" list). */
@@ -41,7 +43,7 @@ export interface VirtualListProps<T> {
  */
 export function VirtualList<T>(p: VirtualListProps<T>) {
   // Whole rows only: a row cut by the bottom edge (or a sliver of one at the top) never shows, whatever room the screen gives.
-  const viewH = Math.max(p.rowHeight, Math.floor(p.height / p.rowHeight + 1e-6) * p.rowHeight);
+  const viewH = p.peek ? Math.max(p.rowHeight, p.height) : Math.max(p.rowHeight, Math.floor(p.height / p.rowHeight + 1e-6) * p.rowHeight);
   const [top, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
   const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
   const box = useRef<HTMLDivElement>(null);

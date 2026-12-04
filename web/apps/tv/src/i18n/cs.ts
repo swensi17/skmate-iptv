@@ -208,8 +208,6 @@ export const cs: Record<keyof typeof en, string> = {
   vodSortAdded: "Datum přidání",
   vodSortRating: "Hodnocení",
   vodSortProvider: "Pořadí poskytovatele",
-  vodShapeTall: "Plakáty",
-  vodShapeSquare: "Čtverce",
   mvButton: "Multiview",
   mvAddChannel: "Přidat kanál",
   mvRefusedSingle: "Váš poskytovatel povoluje jeden stream najednou.",
