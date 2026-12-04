@@ -25,9 +25,39 @@ function makeResponse(xhr: XMLHttpRequest, url: string) {
   };
 }
 
+/** Hosts whose HTTPS failed on this TV: asked over plain HTTP at once from then on. */
+const plainHosts = new Set<string>();
+const hostOf = (url: string): string => (/^https?:\/\/([^/?#]+)/i.exec(url)?.[1] ?? "").toLowerCase();
+/** Told once per host (the journal), so a report shows it; set by main.tsx, kept out of this file's imports. */
+let onPlainHttp: (host: string) => void = () => undefined;
+export function setOnPlainHttp(f: (host: string) => void): void { onPlainHttp = f; }
+
+/**
+ * fetch() on XMLHttpRequest, with one more try over plain HTTP when HTTPS fails at the network level: a 2016 TV knows
+ * none of Let's Encrypt's roots (ISRG X1, X2), so every HTTPS request to a site certified by it fails as "no network"
+ * (the author's playlist, the code from the phone, the reports; Vladimir, Tizen 2.4). Only where fetch is missing,
+ * i.e. on such TVs; an HTTP status (404, 500) is an answer and is not retried.
+ */
 export function installFetch(w: Window & { fetch?: unknown } = window): void {
   if (typeof w.fetch === "function") return;
-  (w as unknown as { fetch: unknown }).fetch = (input: string | { url: string }, init: Init = {}) => new Promise((resolve, reject) => {
+  const once = xhrFetch;
+  (w as unknown as { fetch: unknown }).fetch = (input: string | { url: string }, init: Init = {}) => {
+    const url = typeof input === "string" ? input : input.url;
+    const host = hostOf(url);
+    const plain = (): string => url.replace(/^https:/i, "http:");
+    if (/^https:/i.test(url) && plainHosts.has(host)) return once(plain(), init);
+    return once(url, init).catch((e: unknown) => {
+      if (!/^https:/i.test(url) || (e as { name?: string }).name === "AbortError" || init.signal?.aborted) throw e;
+      return once(plain(), init).then((r) => {
+        if (!plainHosts.has(host)) { plainHosts.add(host); try { onPlainHttp(host); } catch { /* no journal */ } }
+        return r;
+      });
+    });
+  };
+}
+
+function xhrFetch(input: string | { url: string }, init: Init = {}): Promise<ReturnType<typeof makeResponse>> {
+  return new Promise((resolve, reject) => {
     const url = typeof input === "string" ? input : input.url;
     const xhr = new XMLHttpRequest();
     xhr.open(init.method || "GET", url, true);

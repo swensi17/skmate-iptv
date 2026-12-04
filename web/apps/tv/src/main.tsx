@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { OLD_TV } from "./platform/oldTv";
 import { installIntlStub } from "./platform/intlStub";
-import { installFetch } from "./platform/fetchXhr";
+import { installFetch, setOnPlainHttp } from "./platform/fetchXhr";
 import { installTextDecoder } from "./platform/textDecoder";
 import "@skmate/ui/src/tokens.css";
 import "@skmate/ui/src/ui.css";
@@ -16,14 +16,14 @@ import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
 import { finishClearing } from "./state/backup";
-import { installJournal } from "./state/journal";
+import { installJournal, note } from "./state/journal";
 import { load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
 
 // First of all: an engine without Intl (webOS 1-2).
 installIntlStub();
 // The oldest Samsung TVs (Tizen 2.4): no fetch, no CSS variables; the heavy effects off (app.css html.old-tv).
-if (OLD_TV) { installFetch(); installTextDecoder(); document.documentElement.classList.add("old-tv"); }
+if (OLD_TV) { installFetch(); setOnPlainHttp((host) => note("net", `https refused, plain http: ${host}`)); installTextDecoder(); document.documentElement.classList.add("old-tv"); }
 // The TV it runs on, for the few looks a set draws differently (a Samsung's video plane: views/home.css).
 document.documentElement.setAttribute("data-platform", detectPlatform());
 // First: old TV engines (Chromium 53-63) get `html.no-flex-gap` and a few polyfills before anything is drawn.

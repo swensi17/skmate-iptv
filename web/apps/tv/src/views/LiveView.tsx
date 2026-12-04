@@ -216,6 +216,9 @@ interface Props {
 /** The open playlist's section folded by the viewer (kept while the app runs). */
 let plFoldedMemory = false;
 
+/** An id for a selector. `CSS` itself is missing on old engines (Tizen 2.4): `CSS.escape ?` threw there and the right arrow from the rail went nowhere. */
+const cssId = (id: string): string => (typeof CSS !== "undefined" && typeof CSS.escape === "function" ? CSS.escape(id) : id.replace(/["\\]/g, "\\$&"));
+
 export function LiveView(p: Props) {
   // Compact (tablet, phone): a list that measures itself, category chips, the preview only when there is room beside the list.
   const { compact, orient } = useLayout();
@@ -301,7 +304,7 @@ export function LiveView(p: Props) {
     setGuideActive(false);
     const id = guideCh?.id;
     setTimeout(() => {
-      const row = id ? document.querySelector<HTMLElement>(`.home-rows [data-focus="ch-${CSS.escape ? CSS.escape(id) : id}"]`) : null;
+      const row = id ? document.querySelector<HTMLElement>(`.home-rows [data-focus="ch-${cssId(id)}"]`) : null;
       if (row) row.focus(); else focusCurrentRow();
     }, 0);
   };
@@ -424,7 +427,7 @@ export function LiveView(p: Props) {
   const focusCurrentRow = (): boolean => {
     const ids = [preview?.id, memory.channel].filter((x): x is string => !!x);
     for (const id of ids) {
-      const el = document.querySelector<HTMLElement>(`.home-rows [data-focus="ch-${CSS.escape ? CSS.escape(id) : id}"]`);
+      const el = document.querySelector<HTMLElement>(`.home-rows [data-focus="ch-${cssId(id)}"]`);
       if (el) { el.focus(); return true; }
     }
     const first = document.querySelector<HTMLElement>(".home-rows [data-focus]");

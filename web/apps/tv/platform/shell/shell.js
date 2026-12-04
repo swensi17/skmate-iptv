@@ -37,7 +37,9 @@
   var OLD = !!(root.__SKMATE_EMBEDDED_OLD__ && root.document && oldEngine(root));
   if (OLD) {
     STATE = "skmate.ota.old.v1";
-    SOURCES = ["https://skmate.uz/update-old.json", "https://swensi17.github.io/skmate-tv/update-old.json"];
+    // A 2016 TV knows none of Let's Encrypt's roots: HTTPS fails there. Plain HTTP first; the manifest is signed and
+    // every file checked by its SHA-256, so the way it travels adds nothing to trust.
+    SOURCES = ["http://skmate.uz/update-old.json", "https://skmate.uz/update-old.json", "https://swensi17.github.io/skmate-tv/update-old.json"];
   }
   /**
    * The author's Ed25519 key: update.json is { payload, sig } and only a payload signed by its private half (kept
