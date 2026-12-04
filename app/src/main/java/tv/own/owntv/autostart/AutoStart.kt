@@ -97,7 +97,12 @@ object AutoStart {
 /** Switching the box on: the system's boot broadcast (and the quick-boot one some TV boxes send instead). */
 class AutoStartBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action !in BOOT_ACTIONS) return
+        // Only the system may send BOOT_COMPLETED; the quick-boot ones are open to any app, so they count
+        // only in the first minutes after the box really started.
+        val action = intent.action
+        val booted = action == Intent.ACTION_BOOT_COMPLETED ||
+            (action in BOOT_ACTIONS && android.os.SystemClock.elapsedRealtime() < QUICK_BOOT_WINDOW_MS)
+        if (!booted) return
         AutoStart.open(context.applicationContext)
     }
 
@@ -107,5 +112,6 @@ class AutoStartBootReceiver : BroadcastReceiver() {
             "android.intent.action.QUICKBOOT_POWERON",
             "com.htc.intent.action.QUICKBOOT_POWERON",
         )
+        const val QUICK_BOOT_WINDOW_MS = 5 * 60_000L
     }
 }
