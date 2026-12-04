@@ -23,11 +23,18 @@ interface AvPlay {
   getCurrentStreamInfo?(): AvTrack[];
   setSelectTrack(type: string, index: number): void;
   getState?(): string;
+  setStreamingProperty?(name: string, value: string): void;
 }
 
 function avplay(): AvPlay | null {
   const w = (typeof window !== "undefined" ? window : {}) as { webapis?: { avplay?: AvPlay } };
   return w.webapis?.avplay ?? null;
+}
+
+/** The User-Agent a stream asks for (`#EXTVLCOPT:http-user-agent`, or the one chosen in the settings), or null. */
+export function agentOf(headers: Record<string, string> | undefined): string | null {
+  for (const [k, v] of Object.entries(headers ?? {})) if (k.toLowerCase() === "user-agent" && v.trim()) return v.trim();
+  return null;
 }
 
 function isTizen(): boolean {
@@ -78,7 +85,10 @@ export class AvPlayEngine implements PlayerEngine {
   private chosen: number | null = null;
 
   supports(source: Source): boolean {
-    return isTizen() && (!source.headers || Object.keys(source.headers).length === 0);
+    // The page's players cannot send a User-Agent (a browser drops it); Samsung's own can (USER_AGENT), so a stream that
+    // asks for one is opened here. Other headers (Referer) it cannot send: such a stream is left to the others.
+    const keys = Object.keys(source.headers ?? {}).map((k) => k.toLowerCase());
+    return isTizen() && keys.every((k) => k === "user-agent");
   }
 
   async start(video: HTMLVideoElement, source: Source): Promise<void> {
@@ -98,6 +108,8 @@ export class AvPlayEngine implements PlayerEngine {
     return new Promise<void>((resolve, reject) => {
       try {
         av.open(source.url);
+        const agent = agentOf(source.headers);
+        if (agent) { try { av.setStreamingProperty?.("USER_AGENT", agent); } catch { /* an older model: its own agent */ } }
         av.setListener({
           onerror: (e: unknown) => this.fail(String(e)),
           onstreamcompleted: () => undefined,

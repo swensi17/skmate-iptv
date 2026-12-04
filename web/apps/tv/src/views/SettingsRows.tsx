@@ -1,3 +1,4 @@
+import { detectPlatform } from "../platform";
 import { clearDownloads } from "../state/backup";
 import { guideKv } from "../state/useGuide";
 import { clearJournal, entriesNow, lineOf } from "../state/journal";
@@ -341,6 +342,12 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const textSizes = ["100%", "120%", "140%", "160%"];
   const textAt = (d: number) => set({ infoText: ((s.infoText | 0) + d + textSizes.length) % textSizes.length });
   add({ key: "vp_info_text", icon: "TEXT_SIZE", title: t("sa_settings_info_text"), line: textSizes[s.infoText | 0] ?? textSizes[0], ok: () => textAt(1), step: textAt, pin: false });
+  // Samsung only: the one TV whose player can send it (a browser drops it), for providers that admit one app only.
+  const agents: Array<[string, string]> = [["", t("sa_settings_user_agent_playlist")], ["VLC/3.0.21 LibVLC/3.0.21", "VLC"], ["Kodi/21.2 (Linux; Android 12.0) Android/12.0.0 Sys_CPU/aarch64", "Kodi"],
+    ["Mozilla/5.0 (Linux; Android 11; SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36", "Chrome Android"], ["okhttp/4.12.0", "OkHttp"], ["Lavf/60.16.100", "FFmpeg"]];
+  const agentAt = Math.max(0, agents.findIndex(([v]) => v === s.userAgent));
+  const agentStep = (d: number) => set({ userAgent: agents[(agentAt + d + agents.length) % agents.length]![0] });
+  add({ key: "vp_user_agent", icon: "NETWORK", title: t("sa_settings_user_agent"), line: agents[agentAt]![1], ok: () => agentStep(1), step: agentStep, pin: false, hidden: detectPlatform() !== "tizen" });
   add({ key: "vp_clock", icon: "CLOCK", title: t("sa_settings_player_clock"), line: t("sa_settings_player_clock_description"), end: sw(s.playerClock), ok: () => set({ playerClock: !s.playerClock }) });
   const look = (key: string, icon: string, title: Key, opts: Key[] | string[], field: "clockSize" | "clockWeight" | "clockBg" | "clockColor" | "clockAlpha" | "clockCorner", hidden = false) => {
     const labels = (opts as string[]).map((o) => (o.startsWith("sa_") ? t(o as Key) : o));

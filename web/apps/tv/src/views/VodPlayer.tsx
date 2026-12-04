@@ -49,7 +49,7 @@ export function VodPlayer(p: Props) {
   const itemKey = p.trackKey ?? p.url;
   const { state, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason } = usePlayback(video, target, {
     // Settings › films and archive buffer: seconds ahead, 0 = Auto (hls.js' own amount).
-    engine: p.settings.engine, bufferSeconds: p.settings.vodBuffer, openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart,
+    userAgent: p.settings.userAgent, engine: p.settings.engine, bufferSeconds: p.settings.vodBuffer, openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart,
     log: p.settings.playbackLog, trackKey: itemKey, explain: true,
   });
   const [pos, setPos] = useState(p.startMs);

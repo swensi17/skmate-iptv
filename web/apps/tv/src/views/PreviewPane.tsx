@@ -213,7 +213,7 @@ export function NoGuide() {
 export function PreviewVideo({ channel, settings, stage }: { channel: Channel; settings: Settings; stage?: boolean }) {
   const video = useRef<HTMLVideoElement>(null);
   const { state } = usePlayback(video, channel, {
-    engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: true,
+    userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: true,
   });
   // Settings › Preview sound (Android livePreviewAudio): the preview is heard; turning it off mutes the one playing now.
   // A desktop browser refuses sound before the first key press (the stream would hang for the engine's whole

@@ -45,7 +45,7 @@ interface TileProps {
 function Picture(p: { channel: Channel; audible: boolean; hidden: boolean; settings: Settings; onState: (state: "loading" | "playing" | "failed", retry: () => void) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const { state, retry } = usePlayback(video, p.channel, {
-    engine: p.settings.engine, bufferSeconds: Math.min(p.settings.buffer, 30), openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart, live: true,
+    userAgent: p.settings.userAgent, engine: p.settings.engine, bufferSeconds: Math.min(p.settings.buffer, 30), openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart, live: true,
     ...(p.audible ? {} : { maxHeight: BACKGROUND_TILE_HEIGHT }),
   });
   useEffect(() => { p.onState(state, retry); }, [state]);

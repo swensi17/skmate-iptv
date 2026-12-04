@@ -1,11 +1,12 @@
 import { note } from "./journal";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV } from "../platform/oldTv";
+import { detectPlatform } from "../platform";
 import { watchWake } from "./wake";
 import { repaintVideo } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
 import {
-  audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
+  agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
   probeStream,
 } from "@skmate/player";
@@ -56,6 +57,8 @@ export interface PlaybackOptions {
    * or a film, which go on from where they stood.
    */
   live?: boolean;
+  /** Settings › User-Agent: sent where the playlist names none (only Samsung's own player can send it). */
+  userAgent?: string;
 }
 
 /** A sleep shorter than this (a look at the TV's own menu) leaves the picture as it is. */
@@ -86,6 +89,13 @@ export function releaseVideo(el: HTMLVideoElement): void {
 
 const sameTracks = (a: readonly TrackOption[], b: readonly TrackOption[]) =>
   a.length === b.length && a.every((x, i) => { const y = b[i] as TrackOption; return x.id === y.id && x.selected === y.selected && x.label === y.label && x.lang === y.lang; });
+
+/** The playlist's headers, with [agent] as the User-Agent where they name none. */
+export function withAgent(headers: Record<string, string> | undefined, agent: string | undefined): Record<string, string> | undefined {
+  const a = agent?.trim();
+  if (!a || agentOf(headers) !== null) return headers;
+  return { ...(headers ?? {}), "User-Agent": a };
+}
 
 export function usePlayback(
   video: { current: HTMLVideoElement | null },
@@ -118,7 +128,9 @@ export function usePlayback(
     if (!el) return;
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
-    const engines = defaultEngines({ preference: o.engine, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) });
+    // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
+    const headers = withAgent(source0.headers, detectPlatform() === "tizen" ? o.userAgent : undefined);
+    const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) });
     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const ladder = new PlayerLadder(
@@ -226,7 +238,7 @@ export function usePlayback(
       read();
     };
 
-    const source = { url: source0.url, ...(source0.headers ? { headers: source0.headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
+    const source = { url: source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
     const sinceLast = Date.now() - lastTuneAt;
     lastTuneAt = Date.now();
     const settle = sinceLast > ZAP_RUN_MS ? 0 : ZAP_SETTLE_MS;
@@ -275,7 +287,7 @@ export function usePlayback(
       ladder.stop();
       releaseVideo(el);
     };
-  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.maxHeight, o.tuneBudgetMs]);
+  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.maxHeight, o.tuneBudgetMs, o.userAgent]);
 
   // A new channel starts with a fresh allowance of restarts.
   useEffect(() => { restarts.current = 0; setHop(0); }, [channel.url]);

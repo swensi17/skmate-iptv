@@ -200,7 +200,7 @@ export function PlayerView(p: Props) {
   const avRemembered = () => { try { return onTizen && !archive && localStorage.getItem(avKey) === "1"; } catch { return false; } };
   useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : null); setPendingAudio(null); setRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
   const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, facts: engineFacts } = usePlayback(video, target, {
-    engine: engineOverride ?? settings.engine, openTimeoutMs: settings.openTimeout * 1000, autoRestart: settings.autoRestart,
+    userAgent: settings.userAgent, engine: engineOverride ?? settings.engine, openTimeoutMs: settings.openTimeout * 1000, autoRestart: settings.autoRestart,
     // A recording is played like a film: Settings › films and archive buffer (0 = Auto, hls.js' own); live keeps the live delay.
     bufferSeconds: archive ? settings.vodBuffer : settings.buffer,
     liveBehindSeconds: liveBehind,

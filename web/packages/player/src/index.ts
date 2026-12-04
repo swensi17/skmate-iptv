@@ -10,7 +10,7 @@ export * from "./probe";
 export { NativeEngine } from "./engines/native";
 export { HlsJsEngine, preloadHls, type HlsOptions } from "./engines/hls";
 export { MpegTsEngine } from "./engines/mpegts";
-export { AvPlayEngine, avTrackOption } from "./engines/avplay";
+export { AvPlayEngine, agentOf, avTrackOption } from "./engines/avplay";
 
 import { HlsJsEngine } from "./engines/hls";
 import { MpegTsEngine } from "./engines/mpegts";
@@ -35,6 +35,11 @@ export interface EngineOptions {
    * A TV's own decoder is the lightest and knows its codecs, so there native stays first.
    */
   hlsFirst?: boolean;
+  /**
+   * The stream asks for a User-Agent: only Samsung's own player sends one (a browser drops it), so on a Tizen it goes
+   * first. Elsewhere it takes nothing and the order is as usual.
+   */
+  agentFirst?: boolean;
 }
 
 /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
@@ -59,6 +64,6 @@ export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
     // Samsung's own player is the last resort on every Tizen, not only the oldest: a stream the page's decoders refuse
     // often still plays in the TV's own pipeline (it takes HLS and raw TS with no work in the page). Elsewhere it
     // takes nothing (supports() is false off Tizen), so it costs nothing there.
-    default: return [...auto, new AvPlayEngine()];
+    default: return options.agentFirst ? [new AvPlayEngine(), ...auto] : [...auto, new AvPlayEngine()];
   }
 }
