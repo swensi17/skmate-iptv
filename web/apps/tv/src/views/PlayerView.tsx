@@ -1095,7 +1095,7 @@ export function PlayerView(p: Props) {
                 <button class="tb-back" aria-label={t("wzBack")} onClick={(ev) => { ev.stopPropagation(); hide(); p.onExit(); }}><Icon name="back" size={24} /></button>
                 {settings.infoClock ? <StreamCorner /> : null}
               </div>
-              <div class="tb-col">
+              <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
                 {info}
                 {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
                 {step === "tiles" && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (

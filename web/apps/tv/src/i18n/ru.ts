@@ -1379,6 +1379,8 @@ export const ru = {
   sa_settings_player_clock: "Часы поверх видео",
   sa_settings_info_clock: "Часы и дата при переключении",
   sa_settings_info_clock_description: "В углу плеера, когда появляется информация о канале",
+  sa_settings_info_text: "Размер текста передач",
+  sa_settings_info_text_description: "Название, время и следующая передача при переключении",
   sa_settings_player_clock_description: "Время в углу экрана",
   sa_settings_playlists: "Плейлисты",
   sa_settings_popup_font_size: "Размер шрифта всплывающих окон",

@@ -1381,6 +1381,8 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_player_clock: "Videonun üzerinde saat",
   sa_settings_info_clock: "Clock and date on channel change",
   sa_settings_info_clock_description: "In the player's corner, with the channel info",
+  sa_settings_info_text: "Programme text size",
+  sa_settings_info_text_description: "The title, the times and what follows, with the channel info",
   sa_settings_player_clock_description: "Ekranın köşesinde saat",
   sa_settings_playlists: "Oynatma listeleri",
   sa_settings_popup_font_size: "Açılır pencere yazı tipi boyutu",

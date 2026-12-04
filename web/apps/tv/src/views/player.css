@@ -41,6 +41,10 @@
 .tb-line .tb-num { margin-right: 8px; }
 .tb-next { color: rgba(255, 255, 255, .62); }
 .tb-next .tb-next-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+/* Settings › Размер текста передач (#2400): the programme lines larger, in steps; plain rules, for engines without CSS variables. */
+:root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-title { font-size: 41px; } :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-line { font-size: 24px; } :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-line .tb-ch { font-size: 31px; } :root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-about { font-size: 23px; }
+:root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-title { font-size: 48px; } :root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-line { font-size: 28px; } :root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-line .tb-ch { font-size: 36px; } :root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-about { font-size: 27px; }
+:root:not([data-layout="compact"]) .tb-col[data-text="3"] .tb-title { font-size: 54px; } :root:not([data-layout="compact"]) .tb-col[data-text="3"] .tb-line { font-size: 32px; margin-top: 10px; } :root:not([data-layout="compact"]) .tb-col[data-text="3"] .tb-line .tb-ch { font-size: 42px; } :root:not([data-layout="compact"]) .tb-col[data-text="3"] .tb-about { font-size: 30px; }
 .tb-mini { position: relative; width: 64px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .3); overflow: hidden; }
 .tb-mini i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #fff; }
 /* A stream fact ("FHD", "HLS"): 14/700 caps in a thin outlined box. */
