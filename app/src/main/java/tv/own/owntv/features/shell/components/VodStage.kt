@@ -686,8 +686,8 @@ internal const val VOD_TOOL_TEXT = 20
 internal const val VOD_SEARCH_W = 760
 
 /**
- * The films or series screen with nothing to list: one block in the middle of the screen, a mark in a
- * soft circle, a short line and the hint under it, so an empty library reads as a state, not as a hole.
+ * The films or series screen with nothing to list: one block in the middle of the screen, the section's
+ * mark, large, a short line and the hint under it, so an empty library reads as a state, not as a hole.
  */
 @Suppress("FunctionNaming")
 @Composable
@@ -697,15 +697,8 @@ fun VodEmptyState(
     hint: String?,
     modifier: Modifier = Modifier,
 ) {
-    val glow = StageColors.Text
     Column(modifier, horizontalAlignment = Alignment.CenterHorizontally) {
-        Box(
-            Modifier.size(EMPTY_MARK_BOX.mpx).clip(CircleShape)
-                .background(Brush.radialGradient(listOf(glow.copy(alpha = 0.10f), glow.copy(alpha = 0.03f)))),
-            contentAlignment = Alignment.Center,
-        ) {
-            OwnTVIcon(icon, StageColors.Muted, Modifier.size(EMPTY_MARK.mpx))
-        }
+        OwnTVIcon(icon, StageColors.Muted, Modifier.size(EMPTY_MARK.mpx))
         Text(
             title.trimEnd('.'),
             style = stageText(EMPTY_TITLE_TEXT, EMPTY_TITLE_WEIGHT),
@@ -725,8 +718,7 @@ fun VodEmptyState(
     }
 }
 
-private const val EMPTY_MARK_BOX = 132
-private const val EMPTY_MARK = 56
+private const val EMPTY_MARK = 128
 private const val EMPTY_TITLE_TEXT = 30
 private const val EMPTY_TITLE_WEIGHT = 600
 private const val EMPTY_HINT_TEXT = 20
