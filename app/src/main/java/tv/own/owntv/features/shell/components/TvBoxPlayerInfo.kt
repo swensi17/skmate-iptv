@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -164,6 +165,7 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             span?.let { tv.own.owntv.player.programmeMarks(programmes, it) }.orEmpty()
         }
         val dot = span?.let { tv.own.owntv.player.fracIn(watching, it) } ?: progress
+        val seekPoster = seekPosterOn()
         val under = span?.let { programmes.firstOrNull { p -> watching >= p.startMs && watching < p.stopMs } }
         Box(
             Modifier.fillMaxWidth().then(
@@ -179,7 +181,7 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             tv.own.owntv.player.LocalTvBoxSeekRun.current?.let { moved ->
                 if (under != null) {
                     // The poster already looked up for the info, when the dot is on the same programme: no new lookups.
-                    val poster = art?.posterUrl?.takeIf { under.title == current?.title }
+                    val poster = art?.posterUrl?.takeIf { under.title == current?.title && seekPoster }
                     seekPeek(dot, under, poster, seekLabel(moved, watching), formatTime)
                 } else {
                     seekCounter(dot, seekLabel(moved, watching))
@@ -607,6 +609,14 @@ private fun fullAbout(guide: String?, art: tv.own.owntv.core.metadata.ProgrammeA
         style = infoText(ABOUT_TEXT, 500), color = Soft, maxLines = FULL_ABOUT_LINES, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.widthIn(max = ABOUT_WIDTH.mpx),
     )
+}
+
+/** Settings › Guide › Poster while seeking: the card over the slider with the programme's poster or without. */
+@Composable
+private fun seekPosterOn(): Boolean {
+    val settings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    return androidx.compose.runtime.remember(settings) { settings.seekPoster }
+        .collectAsState(true).value
 }
 
 /** The programme's text, at the size chosen in Settings › Player › Programme text size. */

@@ -280,6 +280,13 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setProgrammePosters(enabled) }
     }
 
+    val seekPoster: StateFlow<Boolean> = settings.seekPoster
+        .stateIn(viewModelScope, SharingStarted.Eagerly, true)
+
+    fun setSeekPoster(enabled: Boolean) {
+        viewModelScope.launch { settings.setSeekPoster(enabled) }
+    }
+
     val livePreviewAudio: StateFlow<Boolean> = settings.livePreviewAudio
         .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 

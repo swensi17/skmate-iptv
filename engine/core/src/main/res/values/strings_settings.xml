@@ -3380,6 +3380,8 @@
     <string name="help_a15">What works:\n• Pointer remotes: air mouse, gyro remote.\n• An ordinary mouse.\n\nIn the player:\n• A click on the left edge opens the channel list.\n• A click on the right edge opens the recently watched.\n• A click in the middle shows the programme info.\n\nIn lists and settings:\n• A click opens what the pointer is on.\n\n✓ After a click the remote’s keys carry on from the same place.</string>
     <string name="settings_programme_posters">Film posters</string>
     <string name="settings_programme_posters_description">A film or series on air shows its poster from TMDB in place of the channel logo</string>
+    <string name="settings_seek_poster">Poster while seeking</string>
+    <string name="settings_seek_poster_description">The programme\'s poster shows over the archive slider, turn it off and seeking shows only the title and time</string>
     <string name="help_section_start">Getting started</string>
     <string name="help_section_watch">Watching</string>
     <string name="help_section_archive">Catch-up and recording</string>

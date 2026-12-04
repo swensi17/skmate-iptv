@@ -3599,6 +3599,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	resume_last_channel
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	resume_mode
 3	json	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	s
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	seek_poster
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	seek_step_sec
 1	log	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	settings import: skipped ${k.name}
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	settings_menu_order_$menu

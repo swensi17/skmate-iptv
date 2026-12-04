@@ -1978,6 +1978,8 @@
     <string name="help_a15">Что поддерживается:\n• Пульты с курсором: аэромышь, гиропульт.\n• Обычная мышь.\n\nВ плеере:\n• Клик у левого края открывает список каналов.\n• Клик у правого края открывает недавно просмотренные.\n• Клик посередине показывает информацию о передаче.\n\nВ списках и настройках:\n• Клик открывает то, на что наведён курсор.\n\n✓ После клика кнопки пульта продолжают работать с того же места.</string>
     <string name="settings_programme_posters">Постеры фильмов</string>
     <string name="settings_programme_posters_description">Когда идёт фильм или сериал, вместо значка канала его постер из TMDB</string>
+    <string name="settings_seek_poster">Постер при перемотке</string>
+    <string name="settings_seek_poster_description">Над ползунком архива показывается постер передачи, выключите, и при перемотке будут только название и время</string>
     <string name="help_section_start">Начало работы</string>
     <string name="help_section_watch">Просмотр</string>
     <string name="help_section_archive">Архив и запись</string>

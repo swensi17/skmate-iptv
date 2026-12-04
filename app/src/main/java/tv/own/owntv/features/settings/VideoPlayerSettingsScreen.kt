@@ -238,6 +238,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
         R.string.settings_player_panel_dwell, R.string.settings_player_panel_dwell_description,
     ),
     VideoQuickRef("vp_programme_posters", SECTION_GUIDE, OwnTVIcon.IMAGE, R.string.settings_programme_posters, R.string.settings_programme_posters_description),
+    VideoQuickRef(
+        "vp_seek_poster", SECTION_GUIDE, OwnTVIcon.IMAGE,
+        R.string.settings_seek_poster, R.string.settings_seek_poster_description,
+    ),
     VideoQuickRef("vp_info_hide", SECTION_CONTROLS, OwnTVIcon.CLOCK, R.string.settings_info_hide, R.string.settings_info_hide_description),
     VideoQuickRef("vp_timeshift", SECTION_LIVE, OwnTVIcon.REWIND, R.string.settings_timeshift, R.string.settings_timeshift_description),
     VideoQuickRef("vp_timeshift_window", SECTION_LIVE, OwnTVIcon.REWIND, R.string.settings_timeshift_window, R.string.settings_timeshift_window_description),
@@ -457,6 +461,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_programme_posters" -> {
             val on by vm.programmePosters.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setProgrammePosters(!on) }
+        }
+        "vp_seek_poster" -> {
+            val on by vm.seekPoster.collectAsStateWithLifecycle()
+            toggle(onOff(on), on) { vm.setSeekPoster(!on) }
         }
         "vp_live_latency" -> {
             val mode by vm.liveLatencyMode.collectAsStateWithLifecycle()
@@ -729,6 +737,7 @@ internal fun VideoPlayerGroupRows(
     val livePreview by vm.livePreviewEnabled.collectAsStateWithLifecycle()
     val previewAudio by vm.livePreviewAudio.collectAsStateWithLifecycle()
     val programmePosters by vm.programmePosters.collectAsStateWithLifecycle()
+    val seekPoster by vm.seekPoster.collectAsStateWithLifecycle()
     val livePreviewPanelActive by vm.livePreviewPanelActive.collectAsStateWithLifecycle()
     val sources by vm.sources.collectAsStateWithLifecycle()
     // The playlist whose per-playlist "Pre-buffer" override is being edited.
@@ -1579,6 +1588,14 @@ internal fun VideoPlayerGroupRows(
             desc = stringResource(R.string.settings_programme_posters_description),
             value = SettingValue.Switch(programmePosters),
             onClick = { vm.setProgrammePosters(!programmePosters) },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_seek_poster",
+            icon = OwnTVIcon.IMAGE,
+            title = stringResource(R.string.settings_seek_poster),
+            desc = stringResource(R.string.settings_seek_poster_description),
+            value = SettingValue.Switch(seekPoster),
+            onClick = { vm.setSeekPoster(!seekPoster) },
         )
                     }
                     else -> {
