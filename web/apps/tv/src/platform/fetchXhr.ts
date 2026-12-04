@@ -38,21 +38,32 @@ const OWN = /(^|\.)(skmate\.uz|nutrokstore\.xyz)$/;
 let onPlainHttp: (host: string) => void = () => undefined;
 export function setOnPlainHttp(f: (host: string) => void): void { onPlainHttp = f; }
 
-/**
- * fetch() on XMLHttpRequest, with one more try over plain HTTP when HTTPS fails at the network level: a 2016 TV knows
- * none of Let's Encrypt's roots (ISRG X1, X2), so every HTTPS request to a site certified by it fails as "no network"
- * (the author's playlist, the code from the phone, the reports; Vladimir, Tizen 2.4). Only where fetch is missing,
- * i.e. on such TVs; an HTTP status (404, 500) is an answer and is not retried.
- */
+/** fetch() on XMLHttpRequest, only where fetch is missing (Tizen 2.4). */
 export function installFetch(w: Window & { fetch?: unknown } = window): void {
   if (typeof w.fetch === "function") return;
-  const once = xhrFetch;
+  (w as unknown as { fetch: unknown }).fetch = xhrFetch;
+}
+
+type AnyFetch = (input: string | { url: string }, init?: Init) => Promise<unknown>;
+
+/**
+ * One more try over plain HTTP when HTTPS to our own sites fails at the network level. A TV made before 2019 knows none
+ * of Let's Encrypt's roots (ISRG X1, X2), so every HTTPS request to a site certified by it fails as "no network": the
+ * author's playlist, the code from the phone, the reports (Vladimir, Tizen 2.4; an LG 50UK6300, webOS 4.3, whose
+ * fetch is its own). On every TV, over whatever fetch it has; a TV that trusts the certificate never gets here. An HTTP
+ * status (404, 500) is an answer and is not retried.
+ */
+export function installPlainFallback(w: Window & { fetch?: unknown } = window): void {
+  if (typeof w.fetch !== "function") return;
+  const native = w.fetch as AnyFetch;
+  const once: AnyFetch = (u, i) => native.call(w, u, i);
   (w as unknown as { fetch: unknown }).fetch = (input: string | { url: string }, init: Init = {}) => {
-    const url = typeof input === "string" ? input : input.url;
+    // A Request, a URL or a string: the first try is left exactly as asked.
+    const url = typeof input === "string" ? input : (input as { url?: string }).url ?? String(input);
     const host = hostOf(url);
     const plain = (): string => url.replace(/^https:/i, "http:");
     if (/^https:/i.test(url) && plainHosts.has(host)) return once(plain(), init);
-    return once(url, init).catch((e: unknown) => {
+    return once(input, init).catch((e: unknown) => {
       if (!/^https:/i.test(url) || !OWN.test(host) || (e as { name?: string }).name === "AbortError" || init.signal?.aborted) throw e;
       return once(plain(), init).then((r) => {
         if (!plainHosts.has(host)) { plainHosts.add(host); try { onPlainHttp(host); } catch { /* no journal */ } }

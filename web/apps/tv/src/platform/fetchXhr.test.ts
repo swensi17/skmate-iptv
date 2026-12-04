@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { installFetch, setOnPlainHttp } from "./fetchXhr";
+import { installFetch, installPlainFallback, setOnPlainHttp } from "./fetchXhr";
 
 /** An XHR whose HTTPS never connects (a 2016 TV without Let's Encrypt's roots) and whose HTTP answers. */
 class FakeXhr {
@@ -28,6 +28,7 @@ describe("fetch on an old TV", () => {
     setOnPlainHttp((h) => told.push(h));
     const w = {} as Window & { fetch?: (u: string) => Promise<{ ok: boolean; text(): Promise<string> }> };
     installFetch(w);
+    installPlainFallback(w);
     const r = await w.fetch!("https://nutrokstore.xyz/skmate/playlist.m3u8");
     expect(r.ok).toBe(true);
     expect(await r.text()).toBe("#EXTM3U");
@@ -37,5 +38,15 @@ describe("fetch on an old TV", () => {
     expect(FakeXhr.opened).toEqual(["https://nutrokstore.xyz/skmate/playlist.m3u8", "http://nutrokstore.xyz/skmate/playlist.m3u8", "http://nutrokstore.xyz/other", "https://user:pass@iptv.example/get.php"]);
     expect(told).toEqual(["nutrokstore.xyz"]);
     g.XMLHttpRequest = before;
+  });
+
+  it("does the same over a TV's own fetch (LG webOS 4.3: fetch is there, Let's Encrypt is not)", async () => {
+    const asked: string[] = [];
+    const own = (u: string) => { asked.push(u); return u.startsWith("https:") ? Promise.reject(new TypeError("Failed to fetch")) : Promise.resolve({ ok: true, url: u }); };
+    const w = { fetch: own } as unknown as Window & { fetch?: (u: string) => Promise<{ ok: boolean; url: string }> };
+    installPlainFallback(w);
+    expect((await w.fetch!("https://skmate.uz/update.json")).url).toBe("http://skmate.uz/update.json");
+    await expect(w.fetch!("https://cdn.example/a.m3u8")).rejects.toThrow("Failed to fetch");
+    expect(asked).toEqual(["https://skmate.uz/update.json", "http://skmate.uz/update.json", "https://cdn.example/a.m3u8"]);
   });
 });

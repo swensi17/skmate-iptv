@@ -1,7 +1,7 @@
 import { render } from "preact";
 import { OLD_TV } from "./platform/oldTv";
 import { installIntlStub } from "./platform/intlStub";
-import { installFetch, setOnPlainHttp } from "./platform/fetchXhr";
+import { installFetch, installPlainFallback, setOnPlainHttp } from "./platform/fetchXhr";
 import { installTextDecoder } from "./platform/textDecoder";
 import "@skmate/ui/src/tokens.css";
 import "@skmate/ui/src/ui.css";
@@ -23,7 +23,10 @@ import { preloadHls } from "@skmate/player";
 // First of all: an engine without Intl (webOS 1-2).
 installIntlStub();
 // The oldest Samsung TVs (Tizen 2.4): no fetch, no CSS variables; the heavy effects off (app.css html.old-tv).
-if (OLD_TV) { installFetch(); setOnPlainHttp((host) => note("net", `https refused, plain http: ${host}`)); installTextDecoder(); document.documentElement.classList.add("old-tv"); }
+if (OLD_TV) { installFetch(); installTextDecoder(); document.documentElement.classList.add("old-tv"); }
+// Any TV made before 2019 (Tizen 2.4, webOS 3-4) knows none of Let's Encrypt's roots: our own sites over plain HTTP.
+installPlainFallback();
+setOnPlainHttp((host) => note("net", `https refused, plain http: ${host}`));
 // The TV it runs on, for the few looks a set draws differently (a Samsung's video plane: views/home.css).
 document.documentElement.setAttribute("data-platform", detectPlatform());
 // First: old TV engines (Chromium 53-63) get `html.no-flex-gap` and a few polyfills before anything is drawn.

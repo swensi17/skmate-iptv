@@ -27,7 +27,9 @@
   var CHECK_AFTER_MS = 8000;
   /** How long the kept build may take to be read back before the package's own build starts instead. */
   var KEPT_MS = 8000;
-  var SOURCES = ["https://skmate.uz/update.json", "https://swensi17.github.io/skmate-tv/update.json"];
+  // Plain HTTP last: LG webOS 3-4 (2017-2018) knows none of Let's Encrypt's roots, and both sites are certified by it
+  // (an LG 50UK6300, webOS 4.3). The manifest is signed and every file checked by its SHA-256 either way.
+  var SOURCES = ["https://skmate.uz/update.json", "https://swensi17.github.io/skmate-tv/update.json", "http://skmate.uz/update.json"];
   /** An engine too old for the full build (no CSS variables), or forced so for a test. */
   function oldEngine(r) {
     try { if (r.localStorage && r.localStorage.getItem("skmate.shell.old") === "1") return true; } catch (e) { /* none */ }
@@ -379,9 +381,10 @@
         var m = opened(signed, root.nacl);
         var s2 = readState(store);
         if (!wanted(m, s2, Math.max(run, (s2.current && s2.current.build) || 0))) return null;
-        var base = sources[0].replace(/update(-old)?\.json(\?.*)?$/, "");
-        var other = (sources[1] || sources[0]).replace(/update(-old)?\.json(\?.*)?$/, "");
-        return download(m, base).catch(function () { return download(m, other); }).then(function (files) {
+        // The files from each source in turn: the one the manifest came from may be the last.
+        var bases = sources.map(function (u) { return u.replace(/update(-old)?\.json(\?.*)?$/, ""); });
+        var from = function (k) { return download(m, bases[k]).catch(function (e) { if (k + 1 >= bases.length) throw e; return from(k + 1); }); };
+        return from(0).then(function (files) {
           files["@manifest"] = new Blob([JSON.stringify(signed)]);
           return dbp.then(function (d) { return putFiles(d, m.build, files); }).then(function () {
             var s3 = readState(store);
