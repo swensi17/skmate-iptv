@@ -34,6 +34,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -1028,9 +1029,16 @@ fun PlayerHud(
             // TV-box look: no transport, no top bar — the channel info at the bottom over a soft shade,
             // and under it, after ▼, the tiles.
             // A soft see-through fall-off, never a dark band: the picture stays visible behind the text.
+            // Lighter under the glass card, which keeps the text readable itself.
+            val glass = LocalTvBoxGlass.current
             Box(
                 Modifier.align(Alignment.BottomStart).fillMaxWidth().height(if (tvActions) 760.dp else 420.dp)
-                    .gradientWash(vertical = true, 0.0f to Color.Transparent, 0.5f to TvBoxShade.copy(alpha = 0.35f), 1.0f to TvBoxShade),
+                    .gradientWash(
+                        vertical = true,
+                        0.0f to Color.Transparent,
+                        0.5f to TvBoxShade.copy(alpha = if (glass) 0.2f else 0.35f),
+                        1.0f to if (glass) TvBoxShade.copy(alpha = 0.45f) else TvBoxShade,
+                    ),
             )
             // Top right, as on other TV players: the clock, the date and what the stream is (1080p · 25 fps · H.265).
             if (LocalTvBoxCornerClock.current) {
@@ -1094,7 +1102,16 @@ fun PlayerHud(
                     LocalTvBoxReachSec provides (rewindReachSec?.invoke() ?: 0),
                     LocalTvBoxStreamFacts provides streamFacts,
                 ) {
-                    tvBoxInfo!!(streamChips.ifEmpty { listOfNotNull(videoRes) }, timeshiftOffset())
+                    // Chosen in the settings, on a pane of frosted glass: a rounded see-through card, lit along its
+                    // top edge, so the text reads over any picture and the picture still shows through.
+                    val card = if (glass) {
+                        Modifier.tvBoxGlass().padding(horizontal = TV_GLASS_PAD_X.dp, vertical = TV_GLASS_PAD_Y.dp)
+                    } else {
+                        Modifier
+                    }
+                    Box(Modifier.fillMaxWidth().then(card)) {
+                        tvBoxInfo!!(streamChips.ifEmpty { listOfNotNull(videoRes) }, timeshiftOffset())
+                    }
                 }
                 if (tvActions) {
                     if (recentsNow.isNotEmpty()) {
@@ -1654,3 +1671,29 @@ private val LIVE_KEY_REPEATS = setOf(
 
 /** Any key but Back wakes the panel; volume and mute belong to the system and are left alone. */
 private fun wakesPanel(key: Key) = key !in setOf(Key.Back, Key.VolumeUp, Key.VolumeDown, Key.VolumeMute)
+
+/** The TV-box info's glass: a dark see-through fill, a faint light from above and a thin rim. */
+private fun Modifier.tvBoxGlass(): Modifier = drawWithCache {
+    val r = androidx.compose.ui.geometry.CornerRadius(TV_GLASS_RADIUS.dp.toPx())
+    val light = androidx.compose.ui.graphics.Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.10f),
+        TV_GLASS_LIGHT_END to Color.White.copy(alpha = 0.03f),
+        1f to Color.Transparent,
+    )
+    val rim = androidx.compose.ui.graphics.Brush.verticalGradient(
+        0f to Color.White.copy(alpha = 0.22f), 1f to Color.White.copy(alpha = 0.06f),
+    )
+    val stroke = androidx.compose.ui.graphics.drawscope.Stroke(1.dp.toPx())
+    onDrawBehind {
+        drawRoundRect(TvGlassFill, cornerRadius = r)
+        drawRoundRect(light, cornerRadius = r)
+        drawRoundRect(rim, cornerRadius = r, style = stroke)
+    }
+}
+
+private val TvGlassFill = Color(TV_GLASS_RGB).copy(alpha = 0.55f)
+private const val TV_GLASS_RGB = 0xFF101318L
+private const val TV_GLASS_RADIUS = 28
+private const val TV_GLASS_PAD_X = 30
+private const val TV_GLASS_PAD_Y = 24
+private const val TV_GLASS_LIGHT_END = 0.35f

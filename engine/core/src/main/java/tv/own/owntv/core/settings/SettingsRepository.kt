@@ -437,6 +437,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PLAYER_CLOCK = booleanPreferencesKey("player_clock")
         val PLAYER_RECENTS = booleanPreferencesKey("player_recents")
         val PLAYER_CORNER_CLOCK = booleanPreferencesKey("player_corner_clock")
+        val PLAYER_GLASS_PANEL = booleanPreferencesKey("player_glass_panel")
         val PLAYER_INFO_TEXT = intPreferencesKey("player_info_text")
         val PLAYER_PANEL_COLUMNS = booleanPreferencesKey("player_panel_columns")
         val PLAYER_PANEL_DWELL = booleanPreferencesKey("player_panel_dwell")
@@ -2826,6 +2827,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setPlayerCornerClock(enabled: Boolean) {
         context.dataStore.edit { it[Keys.PLAYER_CORNER_CLOCK] = enabled }
+    }
+
+    /** The live player's channel info on a see-through glass card instead of the plain shade; off unless chosen. */
+    val playerGlassPanel: Flow<Boolean> = prefsFlow { it[Keys.PLAYER_GLASS_PANEL] ?: false }
+
+    suspend fun setPlayerGlassPanel(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.PLAYER_GLASS_PANEL] = enabled }
     }
 
     /** The programme's text in the live player's channel info (title, times, what follows), in percent. */

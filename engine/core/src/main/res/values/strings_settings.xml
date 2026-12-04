@@ -3194,6 +3194,8 @@
     <string name="settings_player_clock_description">Time in the corner of the screen</string>
     <string name="settings_player_corner_clock">Clock and date on channel info</string>
     <string name="settings_player_corner_clock_description">The time and date in the top right corner of the channel info in the player. Turn off if they cover the channel logo</string>
+    <string name="settings_player_glass_panel">Channel info on glass</string>
+    <string name="settings_player_glass_panel_description">The channel info at the bottom of the player on a see-through rounded card, the picture shows through it</string>
     <string name="settings_player_info_text">Programme text size</string>
     <string name="settings_player_info_text_description">The title, the times and what follows in the channel info</string>
     <string name="settings_player_recents">Recently watched in the player</string>
@@ -3369,6 +3371,7 @@
     <string name="menu_line_schedule_record">Record between two times you pick</string>
     <string name="menu_line_multiview">Watch it beside other channels</string>
     <string name="menu_line_play_external">Open it in another player, such as VLC</string>
+    <string name="menu_line_player">Which player shows this channel: Auto, VLC or the system one</string>
     <string name="menu_line_move">Put the channel elsewhere in the list</string>
     <string name="menu_line_move_to_category">Move it into a category of your own</string>
     <string name="menu_line_remove_from_category">Take it out of this category of yours</string>
@@ -3552,7 +3555,7 @@
     <string name="settings_line_video_output">Another way to draw the picture</string>
     <string name="settings_help_video_output">Paints live video through OpenGL instead of handing it to the screen directly. Some boxes drop most frames on the direct path; on others OpenGL shows a green picture. Try the other one if either happens.</string>
     <string name="settings_live_player_choice">Live TV player</string>
-    <string name="settings_live_player_choice_description">Auto: VLC, and the box\'s system player for a channel VLC plays like a slideshow here. The choice takes effect on the next channel.</string>
+    <string name="settings_live_player_choice_description">Auto: VLC, and the box\'s system player for interlaced 1080i channels and for a channel VLC plays like a slideshow here. A channel\'s own player is in its menu. The choice takes effect on the next channel.</string>
     <string name="settings_live_player_vlc">VLC</string>
     <string name="settings_live_player_system">System</string>
     <string name="settings_line_live_player">If channels play like a slideshow</string>

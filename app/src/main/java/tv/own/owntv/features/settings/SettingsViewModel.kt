@@ -363,6 +363,11 @@ class SettingsViewModel(
 
     fun setPlayerCornerClock(enabled: Boolean) { viewModelScope.launch { settings.setPlayerCornerClock(enabled) } }
 
+    val playerGlassPanel: StateFlow<Boolean> = settings.playerGlassPanel
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setPlayerGlassPanel(enabled: Boolean) { viewModelScope.launch { settings.setPlayerGlassPanel(enabled) } }
+
     val playerInfoText: StateFlow<Int> = settings.playerInfoText
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.INFO_TEXT_MIN)
 

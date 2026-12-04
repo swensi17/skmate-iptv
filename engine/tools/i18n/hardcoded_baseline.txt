@@ -350,7 +350,6 @@
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	end of stream
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	exoplayer
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hardware
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hls
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	libVLC keeps losing pictures on this box — the channel moves to the system player
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	libVLC lost $lost of $decoded pictures in ${secs}s
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpd

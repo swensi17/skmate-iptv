@@ -76,6 +76,9 @@ class LivePreviewEngine(
 
     private val softwareMemory by lazy { ChannelMemory.software(context) }
     private val systemMemory by lazy { ChannelMemory.systemPlayer(context) }
+    private val fieldsChecked by lazy { ChannelMemory.fieldsChecked(context) }
+    private val fieldProbe by lazy { FieldProbe(streamingHttp.client) }
+    private val probing = java.util.Collections.synchronizedSet(HashSet<String>())
 
     /** The system player, built the first time a channel needs it. */
     private var exoBackend: LiveExoBackend? = null
@@ -429,7 +432,37 @@ class LivePreviewEngine(
             )
         }
         freshOpen()
+        checkFields(url)
     }
+
+    /**
+     * On Auto, an HLS channel not read before is read once in the background: coded as fields, it moves to the system
+     * player now and opens there from then on ([FieldCoding]). An archive is left alone: its address changes.
+     */
+    private fun checkFields(url: String) {
+        if (fromStart || LivePlayerChoice.effective(context, url) != LivePlayerChoice.AUTO) return
+        if (url in fieldsChecked || !looksHls(url) || !probing.add(url)) return
+        val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
+        val agent = tv.own.owntv.core.network.StreamHeaders.userAgentOf(parsed) ?: userAgent ?: DEFAULT_UA
+        Thread({
+            val scan = fieldProbe.probe(url, agent, parsed)
+            probing.remove(url)
+            if (scan == FieldCoding.Scan.UNKNOWN) return@Thread
+            fieldsChecked.remember(url)
+            LiveDiagnosticsLog.event("stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}")
+            if (scan != FieldCoding.Scan.FIELDS) return@Thread
+            systemMemory.remember(url)
+            main.post {
+                if (currentUrl == url && !onExo && url !in SYSTEM_REFUSED) {
+                    LiveDiagnosticsLog.event("coded as fields — the channel moves to the system player")
+                    open(url)
+                }
+            }
+        }, "live-fields").apply { isDaemon = true }.start()
+    }
+
+    private fun looksHls(url: String): Boolean =
+        manifestType.equals("hls", ignoreCase = true) || url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
     /** What every open starts from, on either player: nothing known yet about the new channel, the watchdog armed. */
     private fun freshOpen() {
@@ -453,7 +486,7 @@ class LivePreviewEngine(
     /** This stream is an archive: it plays from its first second, not from a live edge. */
     private var fromStart = false
 
-    private fun wantsSystemPlayer(url: String): Boolean = url !in SYSTEM_REFUSED && when (LivePlayerChoice.of(context)) {
+    private fun wantsSystemPlayer(url: String): Boolean = url !in SYSTEM_REFUSED && when (LivePlayerChoice.effective(context, url)) {
         LivePlayerChoice.VLC -> false
         LivePlayerChoice.SYSTEM -> true
         LivePlayerChoice.AUTO -> url in systemMemory
@@ -600,7 +633,7 @@ class LivePreviewEngine(
     private fun framesLost(snap: Snapshot, url: String): Boolean {
         val at = SystemClock.elapsedRealtime()
         val watching = !onExo && hasPlayed && !_buffering.value && !hardwareOff && url !in SYSTEM_REFUSED &&
-            at - playedAt >= LOSS_SETTLE_MS && LivePlayerChoice.of(context) == LivePlayerChoice.AUTO
+            at - playedAt >= LOSS_SETTLE_MS && LivePlayerChoice.effective(context, url) == LivePlayerChoice.AUTO
         if (!watching) { loss.reset(); return false }
         val moved = loss.sample(snap.decoded, snap.lost, at)
         loss.lastLoss?.let { (lost, decoded, secs) -> LiveDiagnosticsLog.event("libVLC lost $lost of $decoded pictures in ${secs}s") }

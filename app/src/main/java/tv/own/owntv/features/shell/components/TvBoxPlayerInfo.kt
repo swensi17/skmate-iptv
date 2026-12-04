@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -468,18 +469,19 @@ private fun seekLabel(movedSec: Int, atMs: Long): String {
 }
 
 @Composable
-private fun counterPill(label: String, size: Int) {
+private fun counterPill(label: String, size: Int, modifier: Modifier = Modifier) {
     Text(
         label, style = stageText(size, COUNTER_WEIGHT), color = Color.Black, maxLines = 1,
-        overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.background(Color.White, RoundedCornerShape(10.mpx))
+        overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        modifier = modifier.background(Color.White, RoundedCornerShape(10.mpx))
             .padding(horizontal = 14.mpx, vertical = 6.mpx),
     )
 }
 
 /**
  * Over the dot while it moves through the archive: the programme it is on, its poster once known, its time and how
- * far the run went. Like the counter it takes no room and stays inside the bar at both ends.
+ * far the run went. Like the counter it takes no room and stays inside the bar at both ends. Set as a quote: an
+ * accent line down the left, and the counter as wide as the longest line, so no gap is left on the right.
  */
 @Composable
 private fun seekPeek(
@@ -492,13 +494,22 @@ private fun seekPeek(
     overDot(progress) {
         Row(
             Modifier.widthIn(max = PEEK_WIDTH.mpx)
-                .background(PeekBack, RoundedCornerShape(14.mpx))
-                .padding(10.mpx),
+                .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
+                .background(PeekBack, RoundedCornerShape(PEEK_RADIUS.mpx))
+                .border(1.mpx, PeekRim, RoundedCornerShape(PEEK_RADIUS.mpx))
+                .padding(PEEK_PAD.mpx),
             horizontalArrangement = Arrangement.spacedBy(14.mpx),
             verticalAlignment = Alignment.Bottom,
         ) {
+            Box(
+                Modifier.width(PEEK_LINE.mpx).fillMaxHeight()
+                    .background(tv.own.owntv.ui.theme.liveAccent, RoundedCornerShape(PEEK_LINE.mpx)),
+            )
             poster?.let { tv.own.owntv.ui.components.programmePoster(it, PEEK_POSTER.mpx) }
-            Column(verticalArrangement = Arrangement.spacedBy(6.mpx)) {
+            Column(
+                Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
+                verticalArrangement = Arrangement.spacedBy(6.mpx),
+            ) {
                 Text(
                     on.title, style = stageText(PEEK_TITLE, 700), color = Color.White,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -509,7 +520,7 @@ private fun seekPeek(
                     ),
                     style = stageText(PEEK_RANGE, 500), color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
-                counterPill(label, PEEK_COUNTER)
+                counterPill(label, PEEK_COUNTER, Modifier.fillMaxWidth())
             }
         }
     }
@@ -644,8 +655,13 @@ private const val PEEK_POSTER = 84
 private const val PEEK_TITLE = 24
 private const val PEEK_RANGE = 18
 private const val PEEK_COUNTER = 20
-private val PeekBack = Color.Black.copy(alpha = PEEK_ALPHA)
-private const val PEEK_ALPHA = 0.92f
+private val PeekBack = Color(PEEK_RGB).copy(alpha = PEEK_ALPHA)
+private const val PEEK_RGB = 0xFF14161BL
+private val PeekRim = Color.White.copy(alpha = 0.10f)
+private const val PEEK_ALPHA = 0.88f
+private const val PEEK_RADIUS = 16
+private const val PEEK_PAD = 12
+private const val PEEK_LINE = 4
 private const val COUNTER_TEXT = 22
 private const val COUNTER_WEIGHT = 700
 private const val MS_PER_SEC = 1000L

@@ -315,6 +315,12 @@ fun LiveScreen(
     // target by id and binding a dedicated requester makes the restore deterministic.
     var contextChannelId by remember { mutableStateOf<Long?>(null) }
     val contextFocus = remember { FocusRequester() }
+    // The row focus really rests on: a requester can report success and still leave focus where it was
+    // (a row carries several), so landing is checked here, not trusted.
+    val focusedRowId = remember { longArrayOf(-1L) }
+    // A channel just hidden from the menu and the row it stood on: the list drops it a moment later.
+    var hidingId by remember { mutableStateOf<Long?>(null) }
+    var hidingRow by remember { mutableStateOf(-1) }
     var enteringMoveMode by remember { mutableStateOf(false) }
     LaunchedEffect(moveState) { if (moveState != null) enteringMoveMode = false }
     // Bring row [idx] on screen only when it is not already fully there: returning focus to a row
@@ -387,6 +393,23 @@ fun LiveScreen(
             moveItem != null || creatingCategory
         ) return@LaunchedEffect
         restoreToContextRow()
+    }
+    // The hidden channel leaves the list only after the menu has closed. If the row the cursor stood on went
+    // with it, the cursor lands on the row that took its place instead of nowhere.
+    LaunchedEffect(hidingId) {
+        val gone = hidingId ?: return@LaunchedEffect
+        kotlinx.coroutines.withTimeoutOrNull(HIDE_SETTLE_MS) {
+            while (channels.itemSnapshotList.items.any { it.id == gone }) delay(HIDE_POLL_MS)
+        }
+        withFrameNanos { }
+        hidingId = null
+        val rows = channels.itemSnapshotList.items
+        if (contextChannel != null || rows.isEmpty() || rows.any { it.id == focusedRowId[0] }) return@LaunchedEffect
+        val idx = rows.indexOfFirst { it.id == contextChannelId }.takeIf { it >= 0 }
+            ?: hidingRow.coerceIn(0, rows.lastIndex)
+        revealRow(idx)
+        withFrameNanos { }
+        runCatching { rowFocus(idx).requestFocus() }
     }
     // The context menu closes before the shared Move-to-category dialog opens. Treat both the move
     // picker and its nested New-category prompt as one focus-owning flow, then restore the original
@@ -511,9 +534,6 @@ fun LiveScreen(
     // its row by id and focus it. The list can still be the old category's for a moment, so focus is
     // re-asserted for a short while; nothing found after ~5 s lands on the first row.
     val reveal by vm.reveal.collectAsStateWithLifecycle()
-    // The row focus really rests on: a requester can report success and still leave focus where it was
-    // (a row carries several), so landing is checked here, not trusted.
-    val focusedRowId = remember { longArrayOf(-1L) }
     LaunchedEffect(reveal, selectedKey) {
         val r = reveal ?: return@LaunchedEffect
         if (selectedKey != r.key) return@LaunchedEffect
@@ -1420,10 +1440,14 @@ fun LiveScreen(
             onRename = { renaming = ch; contextChannel = null },
             onChangeLogo = { changingLogo = ch; contextChannel = null },
             onHide = {
-                // The neighbour takes the cursor, not the top of a list of thousands.
+                // The neighbour takes the cursor, not the top of a list of thousands. Copies of the channel
+                // under the same name go with it, so the cursor skips them: sorted A–Z they sit next to it,
+                // and the cursor left with them and the remote held nothing.
                 val rows = channels.itemSnapshotList.items
                 val at = rows.indexOfFirst { it.id == ch.id }
-                (rows.getOrNull(at + 1) ?: rows.getOrNull(at - 1))?.let { contextChannelId = it.id }
+                hiddenNeighbour(rows, at, ch.name)?.let { contextChannelId = it.id }
+                hidingRow = at
+                hidingId = ch.id
                 vm.hideChannel(ch)
                 contextChannel = null
             },
@@ -1436,6 +1460,7 @@ fun LiveScreen(
             onRecord = { if (ch.id in recordingChannelIds) vm.stopRecordingOn(ch) else vm.recordNow(ch); contextChannel = null },
             onScheduleRecord = { schedulingChannel = ch; contextChannel = null },
             onPlayExternal = { vm.playExternal(ch); contextChannel = null },
+            onPlayer = { vm.setChannelPlayer(ch, it); contextChannel = null },
             // Only offered once Multiview is switched on. Adding is silent apart from the toast: the
             // grid opens when the user plays a channel, which is the gesture that says "now".
             onAddToMultiview = if (multiviewEnabled) {
@@ -1658,6 +1683,8 @@ private fun ChannelContextMenu(
     onPlayExternal: () -> Unit,
     // Null unless Multiview is switched on: keep this channel for the grid.
     onAddToMultiview: (() -> Unit)?,
+    // The channel's own live player (Auto follows the one in the player settings).
+    onPlayer: (tv.own.owntv.player.LivePlayerChoice) -> Unit,
     onMove: () -> Unit,
     // "Move to category…": send this channel into a user's combined category.
     onMoveToCategory: () -> Unit,
@@ -1666,6 +1693,16 @@ private fun ChannelContextMenu(
     onRemoveFromCategory: (() -> Unit)?,
     onDismiss: () -> Unit,
 ) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val ownPlayer = remember(channel.streamUrl) {
+        tv.own.owntv.player.LivePlayerChoice.forChannel(context, channel.streamUrl)
+            ?: tv.own.owntv.player.LivePlayerChoice.AUTO
+    }
+    var pickingPlayer by remember { mutableStateOf(false) }
+    if (pickingPlayer) {
+        ChannelPlayerPicker(current = ownPlayer, onPick = onPlayer, onDismiss = { pickingPlayer = false })
+        return
+    }
     val focus = remember { androidx.compose.ui.focus.FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     androidx.activity.compose.BackHandler { onDismiss() }
@@ -1693,6 +1730,8 @@ private fun ChannelContextMenu(
         // Always offered, regardless of the Live TV external-player default — this is the per-channel
         // escape hatch for a stream neither in-app engine can open (same as Movies/Series/Downloads).
         add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = watch, onClick = onPlayExternal))
+        val playerLabel = stringResource(R.string.settings_live_player_choice)
+        add(MenuAction("player", playerLabel, OwnTVIcon.LIVE_TV, group = watch) { pickingPlayer = true })
         add(MenuAction("rename", stringResource(R.string.content_rename), OwnTVIcon.PENCIL, group = chan, onClick = onRename))
         val logoLabel = stringResource(R.string.content_channel_logo)
         add(MenuAction("logo", logoLabel, OwnTVIcon.IMAGE, group = chan, onClick = onChangeLogo))
@@ -1710,7 +1749,10 @@ private fun ChannelContextMenu(
             add(MenuAction("remove_from_category", stringResource(R.string.content_remove_from_category), OwnTVIcon.CLOSE, group = organise, onClick = onRemoveFromCategory))
         }
     }
-    val values = mapOf("catchup" to catchupValue, "match_epg" to matchValue, "epg_offset" to offsetValue)
+    val values = mapOf(
+        "catchup" to catchupValue, "match_epg" to matchValue, "epg_offset" to offsetValue,
+        "player" to stringResource(channelPlayerLabel(ownPlayer)),
+    )
     val groupLabels = listOf(
         stringResource(R.string.content_menu_group_watch),
         stringResource(R.string.content_menu_group_channel),
@@ -2046,6 +2088,10 @@ private fun isOkKey(key: androidx.compose.ui.input.key.Key) =
 /** How many recently watched channels carry the history mark in the list. */
 private const val WATCHED_MARK_LIMIT = 200
 
+/** How long the list is given to drop a channel just hidden before the cursor is put back by hand. */
+private const val HIDE_SETTLE_MS = 5_000L
+private const val HIDE_POLL_MS = 50L
+
 /** How long the preview must rest before the history marks are read again. */
 private const val WATCHED_SETTLE_MS = 1_500L
 
@@ -2116,6 +2162,7 @@ internal fun PlayerChannelMenu(
             },
             onScheduleRecord = { step = PlayerMenuStep.SCHEDULE },
             onPlayExternal = { then { vm.playExternal(channel) } },
+            onPlayer = { then { vm.setChannelPlayer(channel, it) } },
             onAddToMultiview = if (multiviewEnabled) {
                 {
                     vm.addToMultiview(channel, tiles)

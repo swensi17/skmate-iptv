@@ -277,6 +277,7 @@ private fun actionLine(menu: ContentMenu, key: String): Int? = if (menu != Conte
     "schedule_record" -> R.string.menu_line_schedule_record
     "add_to_multiview" -> R.string.menu_line_multiview
     "play_external" -> R.string.menu_line_play_external
+    "player" -> R.string.menu_line_player
     "move" -> R.string.menu_line_move
     "move_to_category" -> R.string.menu_line_move_to_category
     "remove_from_category" -> R.string.menu_line_remove_from_category

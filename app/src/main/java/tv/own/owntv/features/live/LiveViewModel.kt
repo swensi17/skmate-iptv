@@ -977,6 +977,12 @@ class LiveViewModel(
         }
     }
 
+    /** The channel's own live player; a channel on screen opens again on it straight away. */
+    fun setChannelPlayer(channel: ChannelEntity, choice: tv.own.owntv.player.LivePlayerChoice) {
+        tv.own.owntv.player.LivePlayerChoice.setForChannel(appContext, channel.streamUrl, choice)
+        if (previewEngine.currentUrl == channel.streamUrl) previewEngine.retry()
+    }
+
     /** The viewer's own mark on a channel: adult or not, over what its name says. */
     fun setAdultChannel(channel: ChannelEntity, adult: Boolean) {
         val hiddenNow = adult && tv.own.owntv.core.content.AdultLock.locked.value
