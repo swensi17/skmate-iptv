@@ -208,6 +208,8 @@ export const nb: Record<keyof typeof en, string> = {
   vodSortAdded: "Dato lagt til",
   vodSortRating: "Vurdering",
   vodSortProvider: "Leverandørens rekkefølge",
+  vodShapeTall: "Plakater",
+  vodShapeSquare: "Firkanter",
   mvButton: "Multivisning",
   mvAddChannel: "Legg til kanal",
   mvRefusedSingle: "Leverandøren tillater én strøm om gangen.",

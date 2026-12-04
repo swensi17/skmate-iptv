@@ -208,6 +208,8 @@ export const da: Record<keyof typeof en, string> = {
   vodSortAdded: "Dato tilføjet",
   vodSortRating: "Bedømmelse",
   vodSortProvider: "Udbyderens rækkefølge",
+  vodShapeTall: "Plakater",
+  vodShapeSquare: "Firkanter",
   mvButton: "Multivisning",
   mvAddChannel: "Tilføj kanal",
   mvRefusedSingle: "Din udbyder tillader én stream ad gangen.",

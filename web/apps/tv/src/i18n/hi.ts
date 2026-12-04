@@ -208,6 +208,8 @@ export const hi: Record<keyof typeof en, string> = {
   vodSortAdded: "जोड़े जाने की तारीख",
   vodSortRating: "रेटिंग",
   vodSortProvider: "प्रदाता का क्रम",
+  vodShapeTall: "पोस्टर",
+  vodShapeSquare: "वर्ग",
   mvButton: "मल्टीव्यू",
   mvAddChannel: "चैनल जोड़ें",
   mvRefusedSingle: "आपका प्रोवाइडर एक बार में एक ही स्ट्रीम देता है।",

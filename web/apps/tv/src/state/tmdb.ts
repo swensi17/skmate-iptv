@@ -7,7 +7,8 @@ import { useEffect, useState } from "preact/hooks";
  * is not close enough shows nothing rather than a wrong film.
  *
  * The key: the viewer's own (Settings › metadata), else SkMate's, put into the build from a secret
- * (VITE_SKMATE_TMDB_KEY, see web/README.md) and never kept in the repository. With neither, nothing is asked.
+ * (VITE_SKMATE_TMDB_KEY or the release machine's secrets file, see vite.config.ts tmdbKey) and never kept in the
+ * repository. With neither, nothing is asked.
  * The built-in key is metered per TV as Android's MetadataBudget meters the shared one: 40 a minute, 150 an hour,
  * 400 a day. A key of the viewer's own is theirs and is not metered.
  */
@@ -111,7 +112,7 @@ export function titleScore(query: string, localized: string, original: string | 
 const EXACT_SCORE = 0.99;
 const HINTED_SCORE = 0.74;
 
-interface Result { type: ArtKind; title: string; original: string | null; year: number | null; overview: string | null; poster: string | null; popularity: number }
+interface Result { type: ArtKind; title: string; original: string | null; year: number | null; overview: string | null; poster: string | null; popularity: number; animation: boolean }
 
 /** TmdbProvider.parseResults: a search answer as candidates (adult ones are never taken). */
 export function parseResults(type: ArtKind, body: unknown): Result[] {
@@ -128,6 +129,8 @@ export function parseResults(type: ArtKind, body: unknown): Result[] {
       type, title: str(type === "tv" ? "name" : "title") ?? "?", original: str(type === "tv" ? "original_name" : "original_title"),
       year: Number.isFinite(year) ? year : null, overview: str("overview"), poster: str("poster_path"),
       popularity: typeof o.popularity === "number" ? o.popularity : 0,
+      // TMDB's genre 16 is Animation: a cartoon or an animated series.
+      animation: Array.isArray(o.genre_ids) && (o.genre_ids as unknown[]).includes(16),
     });
   }
   return out;
@@ -153,7 +156,7 @@ export function bestMatch(q: ProgrammeTitle, lists: readonly Result[][]): Progra
 /* ---------- The key, the allowance, the lookup ---------- */
 
 /** SkMate's key, put in at build time (never in the repo); "" when the build has none. Letters and digits only. */
-const BUILT_IN_KEY = String((import.meta.env as Record<string, string | undefined>).VITE_SKMATE_TMDB_KEY ?? "").replace(/[^A-Za-z0-9]/g, "");
+const BUILT_IN_KEY = String(typeof __SKMATE_TMDB_KEY__ !== "undefined" ? __SKMATE_TMDB_KEY__ : "").replace(/[^A-Za-z0-9]/g, "");
 
 /** The key to ask with, and whether it is the shared one (metered); null: no key, nothing is asked. */
 export function keyFor(s: Pick<ArtSettings, "tmdbKey">, builtIn: string = BUILT_IN_KEY): { key: string; metered: boolean } | null {
@@ -234,6 +237,41 @@ export async function lookupArt(title: string, s: ArtSettings): Promise<Programm
   pending.set(k, work);
   try { return await work; } finally { pending.delete(k); }
 }
+
+/**
+ * A cinema channel's title (state/cinema.ts): a series it runs all day, or with [year] the one film it shows. Only an
+ * all but exact name counts, and a one-word title only for a show people know (popularity), so a genre hall is never
+ * taken for an obscure series of the same name. undefined: not asked now (no key, the allowance spent, no network),
+ * to be asked again; null: TMDB has no such title.
+ */
+export async function lookupCinema(title: string, year: number | null, s: Pick<ArtSettings, "metadataOn" | "tmdbKey" | "tmdbLanguage">):
+  Promise<{ type: ArtKind; poster: string | null; year: number | null; plot: string | null; name: string | null; animation: boolean } | null | undefined> {
+  if (!s.metadataOn) return undefined;
+  const key = keyFor(s);
+  if (!key) return undefined;
+  if (key.metered && !spend(typeof localStorage !== "undefined" ? localStorage : null)) return undefined;
+  const type: ArtKind = year !== null ? "movie" : "tv";
+  const lang = s.tmdbLanguage.trim() || uiLanguage();
+  const extra = year !== null ? `&primary_release_year=${year}` : "";
+  let body: unknown;
+  try {
+    const res = await fetch(`${API_BASE}/3/search/${type}?query=${encodeURIComponent(title)}&include_adult=false&language=${encodeURIComponent(lang)}${extra}&api_key=${encodeURIComponent(key.key)}`);
+    if (!res.ok) return undefined;
+    body = await res.json();
+  } catch {
+    return undefined;
+  }
+  const q = fold(title);
+  const oneWord = !/\s/.test(title.trim());
+  let best: Result | null = null;
+  for (const r of parseResults(type, body)) {
+    if (!r.poster || titleScore(q, fold(r.title), r.original ? fold(r.original) : null) < EXACT_SCORE) continue;
+    if (oneWord && year === null && r.popularity < CINEMA_ONE_WORD_POPULARITY) continue;
+    if (!best || r.popularity > best.popularity) best = r;
+  }
+  return best ? { type, poster: best.poster, year: best.year, plot: best.overview, name: best.title, animation: best.animation } : null;
+}
+const CINEMA_ONE_WORD_POPULARITY = 4;
 
 /** Focus rests this long on a programme before it is looked up: a held key passing channels asks nothing. */
 const ART_SETTLE_MS = 450;

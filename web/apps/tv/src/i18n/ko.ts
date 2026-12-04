@@ -208,6 +208,8 @@ export const ko: Record<keyof typeof en, string> = {
   vodSortAdded: "추가한 날짜",
   vodSortRating: "평점",
   vodSortProvider: "제공자 순서",
+  vodShapeTall: "포스터",
+  vodShapeSquare: "정사각형",
   mvButton: "멀티뷰",
   mvAddChannel: "채널 추가",
   mvRefusedSingle: "제공업체가 한 번에 스트림 하나만 허용합니다.",

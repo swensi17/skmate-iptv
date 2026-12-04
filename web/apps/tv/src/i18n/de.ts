@@ -208,6 +208,8 @@ export const de: Record<keyof typeof en, string> = {
   vodSortAdded: "Hinzugefügt am",
   vodSortRating: "Bewertung",
   vodSortProvider: "Anbieter-Reihenfolge",
+  vodShapeTall: "Poster",
+  vodShapeSquare: "Quadrate",
   mvButton: "Multiview",
   mvAddChannel: "Sender hinzufügen",
   mvRefusedSingle: "Dein Anbieter erlaubt nur einen Stream gleichzeitig.",

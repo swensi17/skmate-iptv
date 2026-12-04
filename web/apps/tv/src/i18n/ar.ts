@@ -208,6 +208,8 @@ export const ar: Record<keyof typeof en, string> = {
   vodSortAdded: "تاريخ الإضافة",
   vodSortRating: "التقييم",
   vodSortProvider: "ترتيب المزوّد",
+  vodShapeTall: "ملصقات",
+  vodShapeSquare: "مربعات",
   mvButton: "العرض المتعدد",
   mvAddChannel: "إضافة قناة",
   mvRefusedSingle: "يسمح مزوّدك ببث واحد في المرة.",

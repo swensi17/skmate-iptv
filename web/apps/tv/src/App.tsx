@@ -51,7 +51,8 @@ import { episodeLabel } from "./views/episodeLabel";
 const VodDetails = lazyView(loadVodDetails);
 const VodPlayer = lazyView(loadVodPlayer);
 const VodView = lazyView(loadVodView);
-import { vodSourceOf } from "./state/library";
+import { vodKindsOf, vodSourceOf } from "./state/library";
+import { useCinema } from "./state/useCinema";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
 import { isStalker, loadStore } from "./state/playlists";
@@ -446,7 +447,17 @@ export function App() {
   // The edited guide is made when the guide or the channels change, not with the minute: each minute only the time moves.
   const editedGuide = useMemo(() => editGuide(guide.data, allChannels, edits), [guide.data, allChannels, edits]);
   const guideValue = useMemo(() => ({ data: editedGuide, now: guide.now }), [editedGuide, guide.now]);
-  const vod = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, pl.channels, hideAdult) : null), [pl.active?.url, pl.channels, hideAdult]);
+  const vodOwn = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, pl.channels, hideAdult) : null), [pl.active?.url, pl.channels, hideAdult]);
+  // A playlist with no films or series of its own (an M3U of channels, the author's): Films and Series are its cinema
+  // channels, split by TMDB (state/cinema.ts). The visible channel list is used, so hidden and adult ones stay out.
+  const cinemaOn = useMemo(() => { if (!pl.active) return false; const k = vodKindsOf(pl.active.url, pl.channels); return !k.movies && !k.series; }, [pl.active?.url, pl.channels]);
+  const cinema = useCinema(channels, settings, cinemaOn, section === "movies" || section === "series");
+  const vod = cinemaOn ? cinema.source : vodOwn;
+  /** A card of a cinema channel opens the channel itself; any other the film's or the show's page. */
+  const openVod = (item: Movie | Show, kind: "movie" | "series") => {
+    const hit = cinema.channelOf(item);
+    if (hit) open(hit.channel, hit.list); else setDetails({ item, kind });
+  };
   const playlistId = pl.active?.id ?? "";
   const [progressTick, setProgressTick] = useState(0);
   const progressOf = (kind: "movie" | "series") => (id: string): Progress | undefined => loadProgress()[progressKey(playlistId, kind, id)];
@@ -797,7 +808,7 @@ export function App() {
         {section === "movies" || section === "series" ? (
           <VodView kind={section === "movies" ? "movie" : "series"} source={vod}
             continueRow={continueRow.filter((r) => r.kind === (section === "movies" ? "movie" : "series"))}
-            onOpen={(item) => setDetails({ item, kind: section === "movies" ? "movie" : "series" })}
+            onOpen={(item) => openVod(item, section === "movies" ? "movie" : "series")}
             onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />
         ) : null}
         {details && vod ? (
@@ -806,7 +817,7 @@ export function App() {
         ) : null}
         {/* guide-sport-search: films and series are searched too (Android SearchScreen); OK on one opens its card. */}
         {section === "search" ? <SearchView channels={channels} favorites={favorites} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded} onFav={toggleFavorite}
-          settings={settings} vod={vod} onOpenVod={(item, kind) => setDetails({ item, kind })}
+          settings={settings} vod={vod} onOpenVod={(item, kind) => openVod(item, kind)}
           recents={recents} onGroup={(key) => { rememberLivePlace(key, ""); goTo("live"); }} /> : null}
       </main>
       {/* In season: snowflakes over the whole channels screen, the side menu and the categories too (Settings › Внешний

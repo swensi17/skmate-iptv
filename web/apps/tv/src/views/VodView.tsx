@@ -10,10 +10,18 @@ import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import "./screens.css";
 
-/** The posters take the whole width (the category is a button at the right of the tools): six to a row. */
-const PER_ROW = 6;
-/** One row of posters (the card's size is in screens.css): two whole rows fit under the toolbar, one under "Continue watching". */
-const ROW_H = 428;
+/**
+ * The posters fill the toolbar's width, from the search's left edge to the category's right edge: eight to a row. Two
+ * shapes (the button beside the order): tall posters 2:3, two rows; squares, three rows (a channel's logo fills one
+ * better, a film's poster is cut at the top and the bottom). The card's size is in screens.css.
+ */
+const PER_ROW = 8;
+export type Shape = "tall" | "square";
+const ROW_H: Record<Shape, number> = { tall: 384, square: 256 };
+/** The rows that fit under the toolbar; one under "Continue watching". */
+const ROWS: Record<Shape, number> = { tall: 2, square: 3 };
+const SHAPE_KEY = "skmate.vodShape";
+const loadShape = (): Shape => { try { return localStorage.getItem(SHAPE_KEY) === "square" ? "square" : "tall"; } catch { return "tall"; } };
 const TYPING_PAUSE_MS = 180;
 
 export type Sort = "provider" | "az" | "added" | "rating" | "year";
@@ -23,9 +31,10 @@ const SORTS: Array<[Sort, "vodSortProvider" | "vodSortAz" | "vodSortAdded" | "vo
 type Item = Movie | Show;
 
 /** A poster, else a coloured card with the title's letters (as a channel without a logo). */
-export function Poster({ src, name }: { src?: string; name: string }) {
+/** [logo]: a cinema channel's logo stands in for the poster (state/cinema.ts): shown whole on a plate, not cropped. */
+export function Poster({ src, name, logo }: { src?: string; name: string; logo?: boolean }) {
   const [broken, setBroken] = useState<string | null>(null);
-  if (src && broken !== src) return <img class="poster-img" src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(src)} />;
+  if (src && broken !== src) return <img class={`poster-img${logo ? " logo" : ""}`} src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(src)} />;
   return <span class="poster-img badge" style={{ "--h": String(hueOf(name)) }} aria-hidden="true">{monogram(name)}</span>;
 }
 
@@ -57,6 +66,12 @@ export function VodView(p: {
   const [error, setError] = useState<string | null>(null);
   const [sort, setSort] = useState<Sort>("provider");
   const [sorting, setSorting] = useState(false);
+  const [shape, setShape] = useState<Shape>(loadShape);
+  const flipShape = () => {
+    const next: Shape = shape === "tall" ? "square" : "tall";
+    setShape(next);
+    try { localStorage.setItem(SHAPE_KEY, next); } catch { /* kept for this run */ }
+  };
   const [picking, setPicking] = useState(false);
   const [query, setQuery] = useState("");
   const [settled, setSettled] = useState("");
@@ -107,12 +122,16 @@ export function VodView(p: {
         <button class="st-focusable vod-sort" data-focus="vod-sort" onClick={() => setSorting(true)}>
           <Icon name="sort" size={22} /><span>{t(SORTS.find(([x]) => x === sort)?.[1] ?? "vodSortProvider")}</span>
         </button>
+        {/* The shape of the cards: OK flips tall posters and squares, kept on the TV. */}
+        <button class="st-focusable vod-sort vod-shape" data-focus="vod-shape" onClick={flipShape}>
+          <Icon name={shape === "tall" ? "aspect" : "grid"} size={22} /><span>{t(shape === "tall" ? "vodShapeTall" : "vodShapeSquare")}</span>
+        </button>
         {/* The category in the right corner: OK opens the list of the provider's categories. */}
         <button class="st-focusable vod-sort vod-cat-pick" data-focus="vod-cat-pick" onClick={() => setPicking(true)}>
           <Icon name="list" size={22} /><span>{catName}</span><Icon name="chevron" size={20} />
         </button>
       </div>
-      <div class="vod-columns">
+      <div class={`vod-columns shape-${shape}`}>
         <div class="vod-main">
           {resume.length > 0 ? (
             <div class="vod-continue">
@@ -139,13 +158,13 @@ export function VodView(p: {
             </div>
           ) : (
             <VirtualList
-              key={`${p.kind}|${cat}|${settled}|${sort}`} items={rows} rowHeight={ROW_H} height={resume.length > 0 ? ROW_H : 2 * ROW_H} pageSize={2}
+              key={`${p.kind}|${cat}|${settled}|${sort}|${shape}`} items={rows} rowHeight={ROW_H[shape]} height={ROW_H[shape] * (resume.length > 0 ? 1 : ROWS[shape])} pageSize={ROWS[shape]}
               idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
               renderRow={(r) => (
                 <div class="poster-row">
                   {r.map((it) => (
                     <button class="poster" key={it.id} data-focus={`vod-${it.id}`} onClick={() => p.onOpen(it)}>
-                      <Poster src={it.poster} name={it.name} />
+                      <Poster src={it.poster} name={it.name} logo={(it as { logo?: boolean }).logo} />
                       <span class="poster-name">{it.name}</span>
                       <span class="poster-meta">{[it.year, it.rating ? t("vodRating", { r: it.rating.toFixed(1) }) : null].filter(Boolean).join(" · ")}</span>
                     </button>

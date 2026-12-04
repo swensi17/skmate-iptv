@@ -208,6 +208,8 @@ export const it: Record<keyof typeof en, string> = {
   vodSortAdded: "Data di aggiunta",
   vodSortRating: "Valutazione",
   vodSortProvider: "Ordine del fornitore",
+  vodShapeTall: "Locandine",
+  vodShapeSquare: "Quadrati",
   mvButton: "Multivista",
   mvAddChannel: "Aggiungi canale",
   mvRefusedSingle: "Il tuo fornitore consente un flusso alla volta.",

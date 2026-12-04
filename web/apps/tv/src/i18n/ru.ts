@@ -206,6 +206,8 @@ export const ru = {
   vodSortAdded: "Дата добавления",
   vodSortRating: "Рейтинг",
   vodSortProvider: "Порядок провайдера",
+  vodShapeTall: "Постеры",
+  vodShapeSquare: "Квадраты",
   mvButton: "Мультиэкран",
   mvAddChannel: "Добавить канал",
   mvRefusedSingle: "Провайдер разрешает только один поток одновременно.",

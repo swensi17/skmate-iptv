@@ -6,3 +6,5 @@ declare const __APP_VERSION__: string;
 declare const __APP_BUILD__: number;
 /** The package for the oldest Samsung TVs (Tizen 2.4): `vite build --mode old`. */
 declare const __OLD_TV__: boolean;
+/** SkMate's TMDB key, put in at build time (vite.config.ts tmdbKey); "" without one. */
+declare const __SKMATE_TMDB_KEY__: string;

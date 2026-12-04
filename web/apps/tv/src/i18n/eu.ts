@@ -208,6 +208,8 @@ export const eu: Record<keyof typeof en, string> = {
   vodSortAdded: "Gehitze-data",
   vodSortRating: "Balorazioa",
   vodSortProvider: "Hornitzailearen ordena",
+  vodShapeTall: "Kartelak",
+  vodShapeSquare: "Karratuak",
   mvButton: "Multiview",
   mvAddChannel: "Gehitu kanala",
   mvRefusedSingle: "Zure hornitzaileak jario bakarra onartzen du aldi berean.",

@@ -208,6 +208,8 @@ export const nl: Record<keyof typeof en, string> = {
   vodSortAdded: "Datum toegevoegd",
   vodSortRating: "Beoordeling",
   vodSortProvider: "Volgorde van aanbieder",
+  vodShapeTall: "Posters",
+  vodShapeSquare: "Vierkanten",
   mvButton: "Multiview",
   mvAddChannel: "Kanaal toevoegen",
   mvRefusedSingle: "Je provider staat één stream tegelijk toe.",

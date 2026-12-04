@@ -6,6 +6,7 @@ import { Readable } from "node:stream";
 import { readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
+import { homedir } from "node:os";
 
 const pkg = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as { version: string };
 
@@ -95,6 +96,24 @@ function versionFile(): Plugin {
   };
 }
 
+/*
+ * SkMate's TMDB key for the posters and the films / series split (state/tmdb.ts): from VITE_SKMATE_TMDB_KEY, else from
+ * the release machine's secrets file (SKMATE_TMDB_FILE, by default ~/dev/skmate-secrets/tmdb/tmdb.json, "api_key").
+ * Never in the repository. Without either the build simply asks TMDB nothing. Until 2.8.2 the release builds went out
+ * without it, so no TV ever saw a poster.
+ */
+function tmdbKey(): string {
+  const fromEnv = (process.env.VITE_SKMATE_TMDB_KEY ?? "").trim();
+  if (fromEnv) return fromEnv;
+  try {
+    const file = process.env.SKMATE_TMDB_FILE || `${homedir()}/dev/skmate-secrets/tmdb/tmdb.json`;
+    const k = (JSON.parse(readFileSync(file, "utf8")) as { api_key?: unknown }).api_key;
+    return typeof k === "string" ? k.replace(/[^A-Za-z0-9]/g, "") : "";
+  } catch {
+    return "";
+  }
+}
+
 // The oldest target is webOS 4 (Chromium 53) and Tizen 4 (Chromium 56): a legacy bundle goes next to the modern one.
 const inlineVars = nodeRequire("./postcss/inline-vars.cjs") as (o: { files: string[] }) => { postcssPlugin: string };
 
@@ -110,7 +129,7 @@ export default defineConfig(({ mode }) => {
   // One Preact for the whole bundle. The workspaces hold different copies (10.x beside the app, another one at the
   // root); two copies in one bundle break hooks ("Cannot read properties of undefined (reading '__H')").
   resolve: { dedupe: ["preact"], alias: old ? [{ find: /^\.\/views\/screens$/, replacement: here("./src/views/screens.old.ts") }] : [] },
-  define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old) },
+  define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old), __SKMATE_TMDB_KEY__: JSON.stringify(tmdbKey()) },
   plugins: [devProxy(), versionFile(), preact(), old
     ? legacy({ targets: ["ie >= 11"], renderModernChunks: false })
     : legacy({ targets: ["chrome >= 53", "safari >= 10"] })],
