@@ -128,7 +128,9 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                             channel.number?.let {
                                 Text(it.toString(), style = name, color = Color.White, maxLines = 1, overflow = cut)
                             }
-                            Text(channel.name, style = name, color = Color.White, maxLines = 1, overflow = cut)
+                            channelMark(channel) {
+                                Text(channel.name, style = name, color = Color.White, maxLines = 1, overflow = cut)
+                            }
                         }
                     }
                     // What the stream is shows once, in the tags at the bottom right: no chips beside the channel.
@@ -477,6 +479,23 @@ private fun infoArt(
     }
 }
 
+/** The channel's logo after its number, or its name when it has no logo or the logo does not load. */
+@Composable
+private fun channelMark(channel: ChannelEntity, name: @Composable () -> Unit) {
+    val logo = channel.displayLogoUrl
+    if (logo.isNullOrBlank()) {
+        name()
+        return
+    }
+    val high = (CHANNEL_LOGO_HIGH * tv.own.owntv.player.LocalTvBoxInfoText.current).mpx
+    ChannelLogoTile(
+        logoUrl = logo,
+        modifier = Modifier.size(high * CHANNEL_LOGO_WIDE, high),
+        fill = Color.Transparent,
+        fallback = name,
+    )
+}
+
 /** The year and what a film or series is about in one line that runs sideways, again and again, while shown. */
 @Composable
 private fun programmeAbout(art: tv.own.owntv.core.metadata.ProgrammeArt) {
@@ -528,3 +547,5 @@ private val Soft = Color.White.copy(alpha = 0.8f)
 private val Faint = Color.White.copy(alpha = 0.62f)
 
 private const val CHANNEL_NAME = 26
+private const val CHANNEL_LOGO_HIGH = 44
+private const val CHANNEL_LOGO_WIDE = 2
