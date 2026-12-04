@@ -41,7 +41,7 @@ M3U and Xtream Codes, TV guide (EPG), catch-up, profiles — built for the remot
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Download for Samsung" src="../brand/telegram/button-samsung.svg" width="170"></a><br>
-      <sub>Samsung (Tizen), 2018 and newer<br>.wgt</sub>
+      <sub>Samsung (Tizen), 2016 and newer<br>.wgt</sub>
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk"><img alt="Download for LG" src="../brand/telegram/button-lg.svg" width="170"></a><br>
@@ -222,8 +222,8 @@ What is verified and how: [COMPARISON.md](../COMPARISON.md).
 |---|---|---|
 | Android TV and Google TV sets and boxes | Android 7.0+ | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Amazon Fire TV | Fire OS 6+ | [the same APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
-| Samsung Smart TV | Tizen 4.0+ | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
-| LG Smart TV | webOS 4.0+ | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
+| Samsung Smart TV | Tizen 2.4+ (2016 models and newer) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
+| LG Smart TV | webOS 1.0+ | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
 | Any TV with Media Station X (beta) | Tizen, webOS, Android TV, Apple TV, VIDAA and more | address `skmate.uz`, [setup](../msx/README.en.md) |
 
 

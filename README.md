@@ -38,7 +38,7 @@ M3U и Xtream Codes, телегид (EPG), архив, профили — упр
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt"><img alt="Скачать для Samsung" src="docs/brand/telegram/button-samsung.svg" width="170"></a><br>
-      <sub>Samsung (Tizen), 2018 и новее<br>.wgt</sub>
+      <sub>Samsung (Tizen), 2016 и новее<br>.wgt</sub>
     </td>
     <td align="center" valign="top" width="33%">
       <a href="https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk"><img alt="Скачать для LG" src="docs/brand/telegram/button-lg.svg" width="170"></a><br>
@@ -249,7 +249,7 @@ SkMate рядом с самыми известными IPTV-плеерами.
 - **Нативные сборки** для `arm64-v8a` и `armeabi-v7a` (старые 32-битные приставки тоже).
 
 ### Открытость
-Исходный код открыт (GPL-3.0), подписанный APK собирается в GitHub Actions. Проверка VirusTotal: для v0.1.0 выполнена (ссылка ниже), для v2.0.0 пока нет, см. раздел «Проверка загрузки». Без рекламы, без аккаунта, без сбора данных.
+Исходный код открыт (GPL-3.0), подписанный APK собирается в GitHub Actions. Проверка VirusTotal: для v2.2.3 ни один антивирус не нашёл угроз, см. раздел «Проверка загрузки». Без рекламы, без аккаунта, без сбора данных.
 
 Подробно о том, что проверено и как: [docs/COMPARISON.md](docs/COMPARISON.md).
 
@@ -322,8 +322,8 @@ SkMate рядом с самыми известными IPTV-плеерами.
 |---|---|---|
 | Телевизоры и приставки Android TV, Google TV | Android 7.0 и новее | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | Amazon Fire TV | Fire OS 6 и новее | [тот же APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
-| Samsung Smart TV | Tizen 4.0 и новее | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
-| LG Smart TV | webOS 4.0 и новее | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
+| Samsung Smart TV | Tizen 2.4 и новее (модели с 2016 года) | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
+| LG Smart TV | webOS 1.0 и новее | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
 | Любой ТВ с Media Station X (бета) | Tizen, webOS, Android TV, Apple TV, VIDAA и др. | адрес `skmate.uz`, [как подключить](docs/msx/README.md) |
 
 Версии для Samsung и LG: [swensi17/skmate-tv](https://github.com/swensi17/skmate-tv). Новости: [канал @skmates](https://t.me/skmates), вопросы: [чат @skmatetv](https://t.me/skmatetv).
