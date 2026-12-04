@@ -86,7 +86,8 @@ import tv.own.owntv.ui.stage.StageGroupLabel
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageMenuHeader
 import tv.own.owntv.ui.stage.StageMenuItem
-import tv.own.owntv.ui.stage.StagePlaylistMark
+import tv.own.owntv.ui.stage.PLAYLIST_NAME_WIDTH
+import tv.own.owntv.ui.stage.StagePlaylistCorner
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageRow
 import tv.own.owntv.ui.stage.StageTag
@@ -429,22 +430,27 @@ internal fun VodListRow(
     onLongClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    StageRow(onClick = onClick, onLongClick = onLongClick, height = 118.mpx, horizontalPadding = 16.mpx, gap = 20.mpx, modifier = modifier.fillMaxWidth()) { focused ->
-        Box(Modifier.size(66.mpx, 99.mpx).clip(RoundedCornerShape(10.mpx)).background(StageColors.Ink.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
-            if (!posterUrl.isNullOrBlank()) {
-                AsyncImage(model = posterUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
-            } else {
-                OwnTVIcon(placeholder, StageColors.Dim, Modifier.size(28.mpx))
+    Box(modifier.fillMaxWidth()) {
+        StageRow(onClick = onClick, onLongClick = onLongClick, height = 118.mpx, horizontalPadding = 16.mpx, gap = 20.mpx, modifier = Modifier.fillMaxWidth()) { focused ->
+            Box(Modifier.size(66.mpx, 99.mpx).clip(RoundedCornerShape(10.mpx)).background(StageColors.Ink.copy(alpha = 0.06f)), contentAlignment = Alignment.Center) {
+                if (!posterUrl.isNullOrBlank()) {
+                    AsyncImage(model = posterUrl, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+                } else {
+                    OwnTVIcon(placeholder, StageColors.Dim, Modifier.size(28.mpx))
+                }
             }
-        }
-        Column(Modifier.weight(1f)) {
-            Text(title, style = stageText(21, 700), color = if (focused) StageColors.FxText else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (line.isNotEmpty()) {
-                Text(line, style = stageText(16, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
+            Column(Modifier.weight(1f)) {
+                Text(title, style = stageText(21, 700), color = if (focused) StageColors.FxText else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (line.isNotEmpty()) {
+                    Text(line, style = stageText(16, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.mpx))
+                }
+                if (progress != null && progress > 0f) StageProgress(progress, Modifier.padding(top = 10.mpx).width(260.mpx))
             }
-            if (progress != null && progress > 0f) StageProgress(progress, Modifier.padding(top = 10.mpx).width(260.mpx))
+            // Room for the playlist's name in the corner below: the lines stop short of it.
+            if (mark != null) Spacer(Modifier.width(PLAYLIST_NAME_WIDTH.mpx))
         }
-        mark?.let { StagePlaylistMark(it) }
+        // The playlist in the bottom-right corner, at the same place on every row.
+        mark?.let { StagePlaylistCorner(it) }
     }
 }
 

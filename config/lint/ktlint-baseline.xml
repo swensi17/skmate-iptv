@@ -161,9 +161,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="1196" column="19" source="standard:property-naming" />
-        <error line="1199" column="19" source="standard:property-naming" />
-        <error line="1202" column="19" source="standard:property-naming" />
+        <error line="1222" column="19" source="standard:property-naming" />
+        <error line="1225" column="19" source="standard:property-naming" />
+        <error line="1228" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -640,10 +640,10 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/VodStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="552" column="20" source="standard:property-naming" />
-        <error line="553" column="20" source="standard:property-naming" />
-        <error line="554" column="20" source="standard:property-naming" />
-        <error line="555" column="20" source="standard:property-naming" />
+        <error line="558" column="20" source="standard:property-naming" />
+        <error line="559" column="20" source="standard:property-naming" />
+        <error line="560" column="20" source="standard:property-naming" />
+        <error line="561" column="20" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/sports/SportsBoard.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -958,11 +958,11 @@
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="197" column="1" source="standard:spacing-between-declarations-with-annotations" />
         <error line="199" column="32" source="standard:annotation" />
-        <error line="886" column="19" source="standard:wrapping" />
-        <error line="889" column="27" source="standard:wrapping" />
-        <error line="966" column="18" source="standard:wrapping" />
-        <error line="967" column="94" source="standard:wrapping" />
-        <error line="1372" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="924" column="19" source="standard:wrapping" />
+        <error line="927" column="27" source="standard:wrapping" />
+        <error line="1004" column="18" source="standard:wrapping" />
+        <error line="1005" column="94" source="standard:wrapping" />
+        <error line="1410" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageControls.kt">
         <error line="3" column="1" source="standard:import-ordering" />

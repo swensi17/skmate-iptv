@@ -99,7 +99,8 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.stage.PlaylistMark
 import tv.own.owntv.ui.stage.StageKeyHints
-import tv.own.owntv.ui.stage.StagePlaylistMark
+import tv.own.owntv.ui.stage.PLAYLIST_NAME_WIDTH
+import tv.own.owntv.ui.stage.StagePlaylistCorner
 import tv.own.owntv.ui.stage.StageRow
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageSurface
@@ -662,10 +663,13 @@ private fun SearchRow(
             }
             Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
                 tags.forEach { StageTag(it) }
-                mark?.let { StagePlaylistMark(it) }
+                // Room for the playlist's name in the corner below: the lines stop short of it.
+                if (mark != null) Spacer(Modifier.width(PLAYLIST_NAME_WIDTH.mpx))
             }
         }
         archive?.let { ArchiveCornerTag(it, Modifier.align(Alignment.TopEnd)) }
+        // The playlist in the bottom-right corner, under the archive tag's corner, at the same place on every row.
+        mark?.let { StagePlaylistCorner(it) }
     }
 }
 

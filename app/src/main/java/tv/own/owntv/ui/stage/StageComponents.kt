@@ -657,6 +657,44 @@ fun StagePlaylistMark(mark: PlaylistMark) {
     }
 }
 
+/**
+ * Which playlist a row comes from, by the playlist's whole name in its colour and outline: always [width] wide, so
+ * every row's text stops on one line, and a name longer than that scrolls on and on inside it.
+ */
+@Composable
+fun StagePlaylistName(mark: PlaylistMark, modifier: Modifier = Modifier, width: Dp = PLAYLIST_NAME_WIDTH.mpx) {
+    val color = mark.shownColor
+    Box(
+        modifier
+            .width(width)
+            .height(22.mpx)
+            .drawBehind { drawInnerRing(color, 1.5f * 1.mpx.toPx(), 7.mpx.toPx()) }
+            .clip(RoundedCornerShape(7.mpx))
+            .padding(horizontal = 7.mpx),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(
+            mark.name, style = stageText(12, 800, 0.04.em), color = color, maxLines = 1,
+            overflow = tv.own.owntv.ui.components.marqueeOverflow(true), modifier = Modifier.focusMarquee(true),
+        )
+    }
+}
+
+/** [StagePlaylistName] in a row's bottom-right corner, the same distance from both edges: call in the row's Box. */
+@Composable
+fun androidx.compose.foundation.layout.BoxScope.StagePlaylistCorner(mark: PlaylistMark) {
+    StagePlaylistName(
+        mark,
+        Modifier.align(Alignment.BottomEnd).padding(end = PLAYLIST_NAME_INSET.mpx, bottom = PLAYLIST_NAME_INSET.mpx),
+    )
+}
+
+/** How wide a row's playlist name is, the same on every row. */
+const val PLAYLIST_NAME_WIDTH = 140
+
+/** From the row's bottom and right edges to its playlist name. */
+const val PLAYLIST_NAME_INSET = 10
+
 /** The mark's colour as shown: the pastel marks are darkened in light (`.mine.light .pm`, brightness .72) to read on white. */
 val PlaylistMark.shownColor: Color
     @Composable

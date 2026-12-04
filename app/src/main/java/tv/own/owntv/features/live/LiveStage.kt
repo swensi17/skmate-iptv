@@ -92,7 +92,9 @@ import tv.own.owntv.ui.stage.shownColor
 import tv.own.owntv.ui.stage.PlaylistMark
 import tv.own.owntv.ui.stage.StageGroupLabel
 import tv.own.owntv.ui.stage.StageLiveBadge
-import tv.own.owntv.ui.stage.StagePlaylistMark
+import tv.own.owntv.ui.stage.PLAYLIST_NAME_WIDTH
+import tv.own.owntv.ui.stage.StagePlaylistCorner
+import tv.own.owntv.ui.stage.StagePlaylistName
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageRow
 import tv.own.owntv.ui.stage.StageSearchField
@@ -241,10 +243,17 @@ internal fun LiveStageRow(
                 if (isFavorite && !(playing && tvBox)) {
                     OwnTVIcon(OwnTVIcon.FAVORITE, stageAccent.accent, Modifier.size(22.mpx), filled = true)
                 }
-                if (!tvBox) mark?.let { StagePlaylistMark(it) }
+                // Room for the playlist's name in the corner below: the lines stop short of it.
+                if (!tvBox && mark != null) Spacer(Modifier.width(PLAYLIST_NAME_WIDTH.mpx))
             }
         }
         archiveTag?.let { ArchiveCornerTag(it, Modifier.align(Alignment.TopEnd), small = logosOnly) }
+        // The playlist in the bottom-right corner, at the same place on every row.
+        if (!tvBox && !logosOnly && trailing == null) {
+            mark?.let {
+                StagePlaylistCorner(it)
+            }
+        }
         if (watched && tvBox && trailing == null && !logosOnly) {
             OwnTVIcon(
                 OwnTVIcon.HISTORY, StageColors.Dim,
@@ -253,6 +262,19 @@ internal fun LiveStageRow(
             )
         }
     }
+}
+
+/** A category's end: the dwell countdown while it runs, else the playlist the category comes from. */
+private fun categoryTrailing(
+    counting: Boolean,
+    countdown: Int,
+    mark: PlaylistMark?,
+): (@Composable androidx.compose.foundation.layout.RowScope.(focused: Boolean) -> Unit)? = when {
+    counting -> { _ ->
+        tv.own.owntv.ui.components.CountdownRing(countdown, tv.own.owntv.ui.components.DwellTiming.CategoryTotalMs)
+    }
+    mark != null -> { _ -> StagePlaylistName(mark, width = CATEGORY_PLAYLIST_NAME_WIDTH.mpx) }
+    else -> null
 }
 
 /**
@@ -282,6 +304,10 @@ internal fun ArchiveCornerTag(text: String, modifier: Modifier = Modifier, small
 }
 
 private const val WATCHED_MARK = 20
+
+/** A category's playlist name, in the narrower category list. */
+private const val CATEGORY_PLAYLIST_NAME_WIDTH = 84
+
 private const val ROW_END_MIN = 36
 private const val STAGE_POSTER = 130
 private const val ARCHIVE_TAG_ROOM = 70
@@ -1012,7 +1038,7 @@ internal fun LiveCategories(
                             tags = if (entry.name?.tags.isNullOrEmpty()) null else { focused ->
                                 entry.name.tags.forEach { StageTag(it, onAccent = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else null) }
                             },
-                            trailing = if (counting) { _ -> tv.own.owntv.ui.components.CountdownRing(countdown, tv.own.owntv.ui.components.DwellTiming.CategoryTotalMs) } else entry.mark?.let { m -> { _ -> StagePlaylistMark(m) } },
+                            trailing = categoryTrailing(counting, countdown, entry.mark),
                             onLongClick = { onLongSelect(index) },
                             modifier = rowModifier,
                         )

@@ -6,7 +6,12 @@ import java.util.Locale
  * The short outlined mark that says which playlist a row comes from ("GOLD"), and its colour as an
  * ARGB long (core has no Compose `Color`; each app wraps it once). Shared by the TV and the phone.
  */
-data class PlaylistMark(val text: String, val argb: Long) {
+data class PlaylistMark(
+    val text: String,
+    val argb: Long,
+    /** The playlist's whole name, for rows with room for it (a long one scrolls). */
+    val name: String = text,
+) {
     companion object {
         /**
          * The first four letters of the playlist's name, upper-case, after dropping a
@@ -17,7 +22,8 @@ data class PlaylistMark(val text: String, val argb: Long) {
          * The colour comes from [Palette] by [index] (the playlist's position), so marks
          * stay distinct and never change while the playlists do not.
          */
-        fun of(name: String, index: Int): PlaylistMark = PlaylistMark(textOf(name), Palette[Math.floorMod(index, Palette.size)])
+        fun of(name: String, index: Int): PlaylistMark =
+            PlaylistMark(textOf(name), Palette[Math.floorMod(index, Palette.size)], name.trim().ifEmpty { textOf(name) })
 
         internal fun textOf(name: String): String {
             val words = name.split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
