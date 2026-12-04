@@ -27,7 +27,13 @@ function makeResponse(xhr: XMLHttpRequest, url: string) {
 
 /** Hosts whose HTTPS failed on this TV: asked over plain HTTP at once from then on. */
 const plainHosts = new Set<string>();
-const hostOf = (url: string): string => (/^https?:\/\/([^/?#]+)/i.exec(url)?.[1] ?? "").toLowerCase();
+/** The host alone: no user:password@ (a provider's address may carry them), no port. */
+const hostOf = (url: string): string => (/^https?:\/\/(?:[^/?#@]*@)?([^/?#:]+)/i.exec(url)?.[1] ?? "").toLowerCase();
+/**
+ * Only our own sites go down to plain HTTP: they serve the same files there (the playlist, the update, the code from the
+ * phone), and the update is signed. A provider's server never does: its address carries the login and the password.
+ */
+const OWN = /(^|\.)(skmate\.uz|nutrokstore\.xyz)$/;
 /** Told once per host (the journal), so a report shows it; set by main.tsx, kept out of this file's imports. */
 let onPlainHttp: (host: string) => void = () => undefined;
 export function setOnPlainHttp(f: (host: string) => void): void { onPlainHttp = f; }
@@ -47,7 +53,7 @@ export function installFetch(w: Window & { fetch?: unknown } = window): void {
     const plain = (): string => url.replace(/^https:/i, "http:");
     if (/^https:/i.test(url) && plainHosts.has(host)) return once(plain(), init);
     return once(url, init).catch((e: unknown) => {
-      if (!/^https:/i.test(url) || (e as { name?: string }).name === "AbortError" || init.signal?.aborted) throw e;
+      if (!/^https:/i.test(url) || !OWN.test(host) || (e as { name?: string }).name === "AbortError" || init.signal?.aborted) throw e;
       return once(plain(), init).then((r) => {
         if (!plainHosts.has(host)) { plainHosts.add(host); try { onPlainHttp(host); } catch { /* no journal */ } }
         return r;

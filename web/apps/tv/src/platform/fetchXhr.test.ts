@@ -20,7 +20,7 @@ class FakeXhr {
 }
 
 describe("fetch on an old TV", () => {
-  it("tries plain HTTP once HTTPS fails, then asks that host over HTTP at once", async () => {
+  it("tries plain HTTP on our own sites once HTTPS fails, never on a provider's", async () => {
     const g = globalThis as unknown as { XMLHttpRequest: unknown };
     const before = g.XMLHttpRequest;
     g.XMLHttpRequest = FakeXhr;
@@ -28,12 +28,14 @@ describe("fetch on an old TV", () => {
     setOnPlainHttp((h) => told.push(h));
     const w = {} as Window & { fetch?: (u: string) => Promise<{ ok: boolean; text(): Promise<string> }> };
     installFetch(w);
-    const r = await w.fetch!("https://a.tv/skmate/playlist.m3u8");
+    const r = await w.fetch!("https://nutrokstore.xyz/skmate/playlist.m3u8");
     expect(r.ok).toBe(true);
     expect(await r.text()).toBe("#EXTM3U");
-    await w.fetch!("https://a.tv/other");
-    expect(FakeXhr.opened).toEqual(["https://a.tv/skmate/playlist.m3u8", "http://a.tv/skmate/playlist.m3u8", "http://a.tv/other"]);
-    expect(told).toEqual(["a.tv"]);
+    await w.fetch!("https://nutrokstore.xyz/other");
+    // A provider's server, its login in the address: never sent over plain HTTP.
+    await expect(w.fetch!("https://user:pass@iptv.example/get.php")).rejects.toThrow();
+    expect(FakeXhr.opened).toEqual(["https://nutrokstore.xyz/skmate/playlist.m3u8", "http://nutrokstore.xyz/skmate/playlist.m3u8", "http://nutrokstore.xyz/other", "https://user:pass@iptv.example/get.php"]);
+    expect(told).toEqual(["nutrokstore.xyz"]);
     g.XMLHttpRequest = before;
   });
 });
