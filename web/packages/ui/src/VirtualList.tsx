@@ -21,6 +21,8 @@ export interface VirtualListProps<T> {
   autofocus?: boolean;
   /** Not used any more: CH+/CH- and rewind/forward page by Settings > Remote buttons (chNav.ts), as on Android. */
   pageSize?: number;
+  /** A row with nothing to focus (a heading): Up and Down step over it. */
+  skip?: (item: T) => boolean;
   /** The whole [height] is shown, the last row cut at the bottom edge (it says there is more below); else whole rows only. */
   peek?: boolean;
   /** false: the paging keys do nothing here (Android's player channel panel is not wired to them). Default true. */
@@ -114,7 +116,13 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     if (past && !(p.wrap && !e.repeat && p.items.length > 1)) return;
     e.preventDefault();
     e.stopPropagation();
-    const to = past ? (step > 0 ? 0 : p.items.length - 1) : clampIndex(from, step, p.items.length);
+    let to = past ? (step > 0 ? 0 : p.items.length - 1) : clampIndex(from, step, p.items.length);
+    // A heading is stepped over; one at the very end of the list leaves the focus where it was.
+    while (p.skip && p.items[to] !== undefined && p.skip(p.items[to] as T)) {
+      const next = to + step;
+      if (next < 0 || next > p.items.length - 1) return;
+      to = next;
+    }
     heading.current = to;
     logoGate.busy();
     stepped();

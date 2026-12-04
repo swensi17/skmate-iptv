@@ -80,7 +80,8 @@ const narrowed = (r: DockRect, by: number): DockRect => (by ? { ...r, w: r.w - b
 /** The category the panel was last on: reopening it lands there while the picture still plays from it. */
 const memory: { key: string | null } = { key: null };
 
-interface CatItem { key: string; label: string; count: number; channels: readonly Channel[] }
+/** [head]: the "Groups" heading between the viewer's own lists and the provider's groups, as on the channels screen. */
+interface CatItem { key: string; label: string; count: number; channels: readonly Channel[]; head?: boolean }
 
 /** The side menu over the picture (StageRail.kt, TV-box): Home, Sport, Guide, Search, and the gear. */
 const RAIL: Array<[string, IconName, Key, Go | "home" | "settings"]> = [
@@ -153,11 +154,14 @@ export function PlayerPanel(p: {
     const archive = p.catalog.filter((c) => (c.catchupDays ?? 0) > 0);
     const groups = groupsOf(p.catalog);
     const byName = new Map(groups.map((g) => [g.name, g.channels] as const));
-    return categoryList(p.catalog, favs.length, p.recents.length, p.interests ?? [], loadCategories(), { groups, archived: archive.length }).map((g) => ({
+    const list: CatItem[] = categoryList(p.catalog, favs.length, p.recents.length, p.interests ?? [], loadCategories(), { groups, archived: archive.length }).map((g) => ({
       key: g.key, label: g.label || "—", count: g.count,
       channels: g.key === "~fav" ? favs : g.key === "~recent" ? p.recents : g.key === "~archive" ? archive : g.key === "~all" ? p.catalog
         : orderChannels(byName.get(g.key) ?? [], order[g.key]),
     }));
+    const first = list.findIndex((c) => !c.key.startsWith("~"));
+    if (first >= 0) list.splice(first, 0, { key: "~groups-head", label: t("homeGroups"), count: 0, channels: [], head: true });
+    return list;
   }, [p.catalog, p.favorites, p.recents, p.interests, orderRev]);
   // The category the playing list is: the one picked here last, else the playing channel's own group, else all.
   const initialKey = useMemo(() => {
@@ -514,8 +518,8 @@ export function PlayerPanel(p: {
             <VirtualList
               key="cats" items={cats} rowHeight={CAT_ROW} height={CATS_H} autofocus={!menuOpen}
               initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
-              idOf={(c) => `pg:${c.key}`}
-              renderRow={(c) => (
+              idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
+              renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (
                 <button class={`st-focusable st-sheet-item${c.key === catKey ? " sel" : ""}`} data-focus={`pg:${c.key}`}
                   onFocus={() => setCatFocus(c.key)} onClick={() => pickCat(c.key)}>
                   <GroupIcon id={c.key} size={28} />

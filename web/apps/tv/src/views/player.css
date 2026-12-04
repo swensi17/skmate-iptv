@@ -277,6 +277,8 @@
   animation: tp-cats-in 240ms cubic-bezier(.4, 0, .2, 1) both; }
 @keyframes tp-cats-in { from { opacity: 0; transform: translateX(-110px); } to { opacity: 1; transform: none; } }
 .tp-cats-title { padding: 0 14px 16px; font-size: 26px; font-weight: 800; line-height: 1.3; }
+/* "Groups" between the viewer's lists and the provider's groups: the channels screen's heading (home.css .home-cats-head), a row of the list. */
+.tp-cats-head { display: flex; align-items: flex-end; height: 100%; box-sizing: border-box; padding: 0 16px 8px; font-size: 19px; font-weight: 700; color: var(--st-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tp-cats .st-sheet-item { border-radius: var(--st-r-focus); font-family: inherit; color: var(--st-item, #d7dade); font-size: 20px; font-weight: 600; text-align: left; border: 0; cursor: pointer; }
 .tp-cats .st-sheet-item .tp-ring { margin-left: 14px; }
 
