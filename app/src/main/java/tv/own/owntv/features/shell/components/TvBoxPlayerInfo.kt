@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -480,8 +479,8 @@ private fun counterPill(label: String, size: Int, modifier: Modifier = Modifier)
 
 /**
  * Over the dot while it moves through the archive: the programme it is on, its poster once known, its time and how
- * far the run went. Like the counter it takes no room and stays inside the bar at both ends. Set as a quote: an
- * accent line down the left, and the counter as wide as the longest line, so no gap is left on the right.
+ * far the run went. Like the counter it takes no room and stays inside the bar at both ends. The counter is as
+ * wide as the longest line, so no gap is left on the right.
  */
 @Composable
 private fun seekPeek(
@@ -494,17 +493,12 @@ private fun seekPeek(
     overDot(progress) {
         Row(
             Modifier.widthIn(max = PEEK_WIDTH.mpx)
-                .height(androidx.compose.foundation.layout.IntrinsicSize.Min)
                 .background(PeekBack, RoundedCornerShape(PEEK_RADIUS.mpx))
                 .border(1.mpx, PeekRim, RoundedCornerShape(PEEK_RADIUS.mpx))
                 .padding(PEEK_PAD.mpx),
             horizontalArrangement = Arrangement.spacedBy(14.mpx),
             verticalAlignment = Alignment.Bottom,
         ) {
-            Box(
-                Modifier.width(PEEK_LINE.mpx).fillMaxHeight()
-                    .background(tv.own.owntv.ui.theme.liveAccent, RoundedCornerShape(PEEK_LINE.mpx)),
-            )
             poster?.let { tv.own.owntv.ui.components.programmePoster(it, PEEK_POSTER.mpx) }
             Column(
                 Modifier.width(androidx.compose.foundation.layout.IntrinsicSize.Max),
@@ -661,7 +655,6 @@ private val PeekRim = Color.White.copy(alpha = 0.10f)
 private const val PEEK_ALPHA = 0.88f
 private const val PEEK_RADIUS = 16
 private const val PEEK_PAD = 12
-private const val PEEK_LINE = 4
 private const val COUNTER_TEXT = 22
 private const val COUNTER_WEIGHT = 700
 private const val MS_PER_SEC = 1000L
