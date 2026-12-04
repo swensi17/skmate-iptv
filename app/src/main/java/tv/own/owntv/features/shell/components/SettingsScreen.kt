@@ -1271,6 +1271,11 @@ fun SettingsScreen(
                 chip = startupLabel(startupMode)
             ) { saveScroll(); dialogReturn = searchFieldFocus; showStartup = true },
             SettingsSearchEntry(
+                stringResource(R.string.settings_group_app), stringResource(R.string.settings_app_autostart),
+                stringResource(R.string.settings_search_keywords_startup), OwnTVIcon.POWER, TileTone.SECONDARY,
+                chip = stringResource(if (autoStart) R.string.common_on else R.string.common_off), showChevron = false,
+            ) { tv.own.owntv.autostart.AutoStart.toggle(appContext) },
+            SettingsSearchEntry(
                 stringResource(R.string.settings_group_app), stringResource(R.string.settings_check_updates), stringResource(R.string.settings_search_keywords_updates), OwnTVIcon.REFRESH, TileTone.PRIMARY,
                 chip = "v${tv.own.owntv.BuildConfig.VERSION_NAME}"
             ) { saveScroll(); dialogReturn = searchFieldFocus; showUpdate = true },
