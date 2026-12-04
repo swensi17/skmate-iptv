@@ -33,6 +33,18 @@ export function viewSize(win: Pick<Window, "innerWidth" | "innerHeight"> & { scr
 }
 
 /** Keeps `--stage-scale` and the box position on the root in step with the window; returns the function that stops it. */
+/**
+ * Settings › interface scale on a browser without CSS variables (Tizen 2.4): there `--ui-zoom` is never read, the
+ * stage's own transform takes it. Set by the settings; a fitted stage is redrawn at once.
+ */
+let plainZoom = 1;
+let refit: (() => void) | null = null;
+export function setStageZoom(z: number): void {
+  if (!(z > 0) || z === plainZoom) return;
+  plainZoom = z;
+  refit?.();
+}
+
 export function fitStage(root: HTMLElement = document.documentElement, win: Window = window): () => void {
   let lastW = -1;
   let lastH = -1;
@@ -64,10 +76,12 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
     // A browser without CSS variables (Tizen 2.4): the stage is placed by its own style.
     if (!varsWork) {
       const app = typeof win.document.getElementById === "function" ? win.document.getElementById("app") : null;
-      if (app) { app.style.left = `${left}px`; app.style.top = `${top}px`; app.style.transform = `scale(${fitScale(w, h)})`; (app.style as unknown as Record<string, string>).webkitTransform = `scale(${fitScale(w, h)})`; }
+      const scale = `scale(${fitScale(w, h) * plainZoom})`;
+      if (app) { app.style.left = `${left}px`; app.style.top = `${top}px`; app.style.transform = scale; (app.style as unknown as Record<string, string>).webkitTransform = scale; }
     }
   };
   apply();
+  if (!varsWork) refit = apply;
   // An old TV may settle its window only after the page has started, without a resize event: fitted again a few times.
   const settle = [500, 1500, 4000].map((ms) => setTimeout(apply, ms));
   // Leaving a field may come with the keyboard closing and no resize at all: fit again then.

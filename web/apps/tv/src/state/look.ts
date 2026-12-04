@@ -43,7 +43,12 @@ export function scaleTimes(v: string, k: number): string {
 
 interface Times { rule: CSSStyleRule; props: Array<[string, string, string]> }
 
-const seen = typeof WeakSet === "function" ? new WeakSet<CSSStyleSheet>() : null;
+// The sheets already taken. An engine without WeakSet keeps them in a list: taking a sheet twice would scale its sizes twice.
+const seenList: CSSStyleSheet[] = [];
+const seen = typeof WeakSet === "function" ? new WeakSet<CSSStyleSheet>() : {
+  has: (x: CSSStyleSheet) => seenList.indexOf(x) >= 0,
+  add: (x: CSSStyleSheet) => { seenList.push(x); },
+};
 const timed: Times[] = [];
 let factor = 1;
 
@@ -58,7 +63,39 @@ function rulesOf(list: CSSRuleList, out: CSSStyleRule[]): void {
 function prepare(rule: CSSStyleRule): void {
   const st = rule.style;
   if (!OLD_TV) prepareFont(st);
+  else prepareOldFont(rule, st);
   prepareTimes(rule, st);
+}
+
+/**
+ * The light build's font sizes (Tizen 2.4 knows no var()): each rule's own size is kept and written again in plain px
+ * times the chosen scale. Settings › font size did nothing there before ("the text stays small from the sofa"). The
+ * stylesheets are read only once the size is not 100 %, so an old TV at the usual size starts as fast as before.
+ */
+interface OldSize { rule: CSSStyleRule; prop: "font-size" | "font"; value: string; prio: string }
+const oldSized: OldSize[] = [];
+let oldScale = 1;
+
+function prepareOldFont(rule: CSSStyleRule, st: CSSStyleDeclaration): void {
+  const size = st.getPropertyValue("font-size");
+  let o: OldSize | null = null;
+  if (size && PX.test(size.trim())) o = { rule, prop: "font-size", value: size.trim(), prio: st.getPropertyPriority("font-size") };
+  else if (!size) {
+    const font = st.getPropertyValue("font");
+    if (font && /(^|\s)\d*\.?\d+px(?=\s|\/|$)/.test(font)) o = { rule, prop: "font", value: font, prio: st.getPropertyPriority("font") };
+  }
+  if (!o) return;
+  oldSized.push(o);
+  if (oldScale !== 1) resizeOld(o);
+}
+
+/** "20px" or "600 20px Sans" with its size times [k], in plain px. */
+export function timesPx(v: string, k: number): string {
+  return v.replace(/(^|\s)(\d*\.?\d+)px(?=\s|\/|$)/, (_, pre: string, n: string) => `${pre}${Math.round(parseFloat(n) * k * 10) / 10}px`);
+}
+
+function resizeOld(o: OldSize): void {
+  o.rule.style.setProperty(o.prop, oldScale === 1 ? o.value : timesPx(o.value, oldScale), o.prio);
 }
 
 /** Font sizes made scalable. Not in the light build: its engines refuse var(), the rewritten size would be dropped. */
@@ -110,10 +147,10 @@ function scan(): void {
   if (typeof document === "undefined") return;
   for (let i = 0; i < document.styleSheets.length; i++) {
     const sheet = document.styleSheets[i] as CSSStyleSheet;
-    if (seen?.has(sheet)) continue;
+    if (seen.has(sheet)) continue;
     let list: CSSRuleList;
     try { list = sheet.cssRules; } catch { continue; } // another origin's sheet: not ours to change
-    seen?.add(sheet);
+    seen.add(sheet);
     const rules: CSSStyleRule[] = [];
     rulesOf(list, rules);
     rules.forEach(prepare);
@@ -149,7 +186,9 @@ export function applyLook(l: Look, root: HTMLElement = document.documentElement)
   const k = MOTION_FACTOR[l.motionSpeed] ?? 1;
   // The light build has only the times to change: at the usual speed its stylesheets are not read at all (thousands
   // of rules read and written at every start of an old TV, for nothing).
-  if (!OLD_TV || k !== 1 || timed.length > 0) { scan(); watch(); }
+  const oldK = OLD_TV ? Math.max(60, Math.min(140, l.fontSize)) / 100 : 1;
+  if (!OLD_TV || k !== 1 || timed.length > 0 || oldK !== 1 || oldSized.length > 0) { scan(); watch(); }
+  if (oldK !== oldScale) { oldScale = oldK; oldSized.forEach(resizeOld); }
   const pctOf = (n: number, a: number, b: number) => String(Math.max(a, Math.min(b, n)) / 100);
   // 100 % is a little larger than the design sizes (2.7.1): easier to read from the sofa.
   setVar(root, "--fs", String(Math.round(Number(pctOf(l.fontSize, 60, 140)) * TEXT_BASE * 1000) / 1000));

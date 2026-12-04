@@ -171,6 +171,31 @@ function polyfillScrollIntoViewOptions(doc: Document): void {
   } as typeof Element.prototype.scrollIntoView;
 }
 
+/** Latin letters with accents and the letters they are made on, place by place (what NFKD leaves once the marks go). */
+const ACCENTED = "ÀÁÂÃÄÅÇÈÉÊËÌÍÎÏÑÒÓÔÕÖÙÚÛÜÝàáâãäåçèéêëìíîïñòóôõöùúûüýÿĀāĂăĄąĆćĈĉĊċČčĎďĒēĔĕĖėĘęĚěĜĝĞğĠġĢģĤĥĨĩĪīĬĭĮįİĴĵĶķĹĺĻļĽľŃńŅņŇňŌōŎŏŐőŔŕŖŗŘřŚśŜŝŞşŠšŢţŤťŨũŪūŬŭŮůŰűŲųŴŵŶŷŸŹźŻżŽžſƠơƯưǍǎǏǐǑǒǓǔǕǖǗǘǙǚǛǜǞǟǠǡǢǣǦǧǨǩǪǫǬǭǮǯǰǴǵǸǹǺǻǼǽǾǿȀȁȂȃȄȅȆȇȈȉȊȋȌȍȎȏȐȑȒȓȔȕȖȗȘșȚțȞȟȦȧȨȩȪȫȬȭȮȯȰȱȲȳ";
+const PLAIN = "AAAAAACEEEEIIIINOOOOOUUUUYaaaaaaceeeeiiiinooooouuuuyyAaAaAaCcCcCcCcDdEeEeEeEeEeGgGgGgGgHhIiIiIiIiIJjKkLlLlLlNnNnNnOoOoOoRrRrRrSsSsSsSsTtTtUuUuUuUuUuUuWwYyYZzZzZzsOoUuAaIiOoUuUuUuUuUuAaAaÆæGgKkOoOoƷʒjGgNnAaÆæØøAaAaEeEeIiIiOoOoRrRrUuUuSsTtHhAaEeOoOoOoOoYy";
+
+/**
+ * `String.prototype.normalize` (Chrome 34, Safari 10): Tizen 2.4's engine has none, and search, the guide's matching
+ * and the 18+ words called it on every channel ("'undefined' is not a function", the guide never linked). The
+ * stand-in leaves the composed forms as they are and folds the accented Latin letters to their plain ones for the
+ * decomposed forms: every caller drops the accent marks right after, so it reads the same as the real one.
+ */
+export function polyfillNormalize(proto: { normalize?: unknown } = String.prototype as unknown as { normalize?: unknown }): boolean {
+  if (typeof proto.normalize === "function") return false;
+  proto.normalize = function (this: string, form?: string): string {
+    const s = String(this);
+    if (form !== "NFD" && form !== "NFKD") return s;
+    let out = "";
+    for (let i = 0; i < s.length; i++) {
+      const at = ACCENTED.indexOf(s.charAt(i));
+      out += at < 0 ? s.charAt(i) : PLAIN.charAt(at);
+    }
+    return out;
+  };
+  return true;
+}
+
 let preventScroll: boolean | null = null;
 
 /** Whether `focus({ preventScroll })` is honoured (Chromium 64): an older engine never reads the option. */
@@ -209,6 +234,7 @@ export function focusWithoutScroll(el: HTMLElement): void {
 export function installLegacySupport(doc: Document = document): string[] {
   const missing: string[] = [];
   try {
+    if (polyfillNormalize()) missing.push("normalize");
     if (typeof Element !== "undefined") polyfillElementMethods(Element.prototype, typeof NodeList !== "undefined" ? NodeList.prototype : undefined);
     if (typeof KeyboardEvent !== "undefined") polyfillKeyName(KeyboardEvent.prototype);
     polyfillIsConnected();

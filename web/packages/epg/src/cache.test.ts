@@ -176,6 +176,32 @@ describe("the guide kept in storage", () => {
     expect(cache.snapshot(now).nowNext("1", now).now).not.toBeNull();
   });
 
+  it("makes room on a full disk from unfinished downloads and other playlists' guides, then keeps the descriptions", async () => {
+    // Full while anything but this playlist's stored guide and the new download is on the disk.
+    class Full extends MemoryKv {
+      override write(puts: ReadonlyArray<[string, unknown]>, drops?: readonly KeyRange[]): Promise<void> {
+        const stale = this.keys().some((k) => k.includes("|1000|") || k.includes("|q|") || k === "m|q");
+        if (puts.length > 0 && stale && (!drops || drops.length === 0)) { const e = new Error("full"); e.name = "QuotaExceededError"; return Promise.reject(e); }
+        return super.write(puts, drops);
+      }
+    }
+    const kv = new Full();
+    const first = new GuideWriter(kv, "p", 500);
+    first.add("a", { start: now, stop: now + H, title: "Старое", desc: "о" });
+    const kept = await first.commit(new Map([["1", "a"]]), new Map(), now, 7);
+    // leftovers: a download of this playlist that never finished, and another playlist's guide
+    await MemoryKv.prototype.write.call(kv, [["b|p|1000|1|0", { ids: [], rows: [] }], ["b|q|2|1|0", { ids: [], rows: [] }], ["m|q", {}]], []);
+    const w = new GuideWriter(kv, "p", 2000);
+    w.add("a", { start: now, stop: now + H, title: "Новое", desc: "описание" });
+    const meta = await w.commit(new Map([["1", "a"]]), new Map(), now, 7);
+    expect(meta.desc).toBe(true);
+    expect(kv.keys().some((k) => k.includes("|1000|") || k.includes("|q|") || k === "m|q")).toBe(false);
+    expect(kept.gen).toBe(500);
+    const cache = new GuideCache(kv, "p", meta);
+    await cache.ensure([[now, now + H]], now);
+    expect(cache.snapshot(now).nowNext("1", now).now?.title).toBe("Новое");
+  });
+
   it("stores a programme by the block it ends in, so one still on is found from the block of now", async () => {
     const kv = new MemoryKv();
     const w = new GuideWriter(kv, "p", 1);

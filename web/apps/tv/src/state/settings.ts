@@ -1,4 +1,4 @@
-import { applyMotion, setChNavConfig, type MotionSetting } from "@skmate/ui";
+import { applyMotion, setChNavConfig, setStageZoom, type MotionSetting } from "@skmate/ui";
 import { OLD_TV } from "../platform/oldTv";
 import { applyLook, fontStack, setVar } from "./look";
 
@@ -423,6 +423,7 @@ export function applyAll(s: Settings, throttled: boolean): void {
   const root = document.documentElement;
   setVar(root, "--row-h", `${s.rowSize}px`);
   setVar(root, "--ui-zoom", String(clampZoom(s.uiScale) / 100));
+  setStageZoom(clampZoom(s.uiScale) / 100); // the same on an engine that never reads the variable (Tizen 2.4)
   applyTheme(s.theme);
   // The accent (Внешний вид › Акцентный цвет): the theme's own INK unless a preset or a hex is chosen.
   const accent = accentColor(s, root.getAttribute("data-theme") !== "light");

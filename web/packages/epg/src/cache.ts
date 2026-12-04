@@ -115,6 +115,7 @@ export class GuideWriter implements GuideSink {
   private seq = 0;
   private count = 0;
   private withDesc = true;
+  private swept = false;
   private readonly ids = new Set<string>();
   private readonly blockSet = new Set<number>();
   private until = 0;
@@ -168,18 +169,52 @@ export class GuideWriter implements GuideSink {
     this.blocks = new Map();
     this.descs = new Map();
     this.count = 0;
-    try {
+    const put = async () => {
       const all = this.withDesc ? rows.concat(descs) : rows;
       for (let i = 0; i < all.length; i += PUTS_PER_TASK) {
         if (i > 0) await breathe();
         await this.kv.write(all.slice(i, i + PUTS_PER_TASK));
       }
+    };
+    try {
+      await put();
     } catch (e) {
-      if (!isQuotaError(e) || !this.withDesc) throw e;
-      // The disk is full: every description goes (the old guide's too), the programmes still fit.
+      if (!isQuotaError(e)) throw e;
+      // The disk is full. First what nobody reads goes (sweep), and the batch is tried again.
+      if (!this.swept) {
+        this.swept = true;
+        await this.sweep();
+        try { await put(); return; } catch (again) { if (!isQuotaError(again)) throw again; }
+      }
+      if (!this.withDesc) throw e;
+      // Still full: every description goes (the old guide's too), the programmes still fit.
       this.withDesc = false;
       await this.kv.write(rows, [prefixRange(descPrefix(this.pid))]);
     }
+  }
+
+  /**
+   * Room on a full disk (a Tizen 10 set said QuotaExceededError at every download and never had a guide): the rows of
+   * downloads that never finished (the TV switched off halfway leaves them, nothing dropped them since), and the
+   * guides of the other playlists, which are downloaded again when one is opened. The stored guide of this playlist
+   * and this download stay.
+   */
+  private async sweep(): Promise<void> {
+    const current = await readGuideMeta(this.kv, this.pid).catch(() => null);
+    const drops: KeyRange[] = [];
+    for (const p of [rowsPrefix(this.pid), descPrefix(this.pid)]) {
+      const keep = current && current.gen < this.gen ? current.gen : null;
+      if (keep === null) drops.push([p, `${p}${this.gen}|`]);
+      else drops.push([p, `${p}${keep}|`], [`${p}${keep}|\uffff`, `${p}${this.gen}|`]);
+      // A gen after this one may be another window's download still running: left alone.
+    }
+    for (const kind of ["b|", "x|"]) {
+      const own = `${kind}${safe(this.pid)}|`;
+      drops.push([kind, own], [`${own}\uffff`, `${kind}\uffff`]);
+    }
+    const meta = metaKey(this.pid);
+    drops.push(["m|", meta], [`${meta}\u0000`, "m|\uffff"]);
+    await this.kv.write([], drops);
   }
 
   /**
