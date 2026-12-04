@@ -1,0 +1,59 @@
+package tv.own.owntv.player
+
+/** Presses closer than this are one hold (a TV repeats a held key every 30-100 ms). */
+internal const val HOLD_GAP_MS = 250L
+
+/**
+ * Held ◀ ▶, as a video site's scrubber: slow at first, then faster the longer the key stays down. Seconds of the
+ * programme moved per second held; it counts time, not the key's repeats, so every TV moves at the same pace.
+ */
+internal fun holdSpeed(heldMs: Long): Int = when {
+    heldMs < HOLD_STAGE_1_MS -> HOLD_SPEED_1
+    heldMs < HOLD_STAGE_2_MS -> HOLD_SPEED_2
+    heldMs < HOLD_STAGE_3_MS -> HOLD_SPEED_3
+    heldMs < HOLD_STAGE_4_MS -> HOLD_SPEED_4
+    else -> HOLD_SPEED_5
+}
+
+/** The seconds one repeat of a held key moves: the speed for how long it is held, over the time since the last one. */
+internal fun holdStepSec(heldMs: Long, sinceLastMs: Long): Double =
+    holdSpeed(heldMs) * sinceLastMs.coerceIn(0L, HOLD_GAP_MS) / MS_IN_SEC
+
+/** How much of the archive the timeline shows while seeking: a few programmes either side, not a whole week. */
+internal const val SEEK_WINDOW_MS = 3 * 3_600_000L
+
+/** A span of wall-clock time, in ms. */
+internal data class SeekSpan(val from: Long, val to: Long)
+
+/**
+ * The span the seeking timeline shows: it ends at live, and once the dot goes deeper than its first tenth it slides
+ * back with it, so the dot never leaves the bar. Never earlier than the archive reaches.
+ */
+internal fun seekWindow(watching: Long, now: Long, reachMs: Long, span: Long = SEEK_WINDOW_MS): SeekSpan {
+    val w = if (reachMs > 0) minOf(span, reachMs) else span
+    val lead = w / SPAN_LEAD_PARTS
+    var from = now - w
+    if (watching < from + lead) from = watching - lead
+    if (reachMs > 0) from = maxOf(from, now - reachMs)
+    return SeekSpan(from, from + w)
+}
+
+/** Where on the span a moment lies, 0..1. */
+internal fun fracIn(t: Long, span: SeekSpan): Float =
+    ((t - span.from).toFloat() / (span.to - span.from).coerceAtLeast(1)).coerceIn(0f, 1f)
+
+/** The starts of the programmes inside the span (not at its ends), as shares of it: the marks on the timeline. */
+internal fun programmeMarks(list: List<LiveProgramme>, span: SeekSpan): List<Float> =
+    list.filter { it.startMs > span.from && it.startMs < span.to }.map { fracIn(it.startMs, span) }
+
+private const val MS_IN_SEC = 1000.0
+private const val SPAN_LEAD_PARTS = 10
+private const val HOLD_STAGE_1_MS = 1_000L
+private const val HOLD_STAGE_2_MS = 2_500L
+private const val HOLD_STAGE_3_MS = 4_500L
+private const val HOLD_STAGE_4_MS = 7_000L
+private const val HOLD_SPEED_1 = 30
+private const val HOLD_SPEED_2 = 90
+private const val HOLD_SPEED_3 = 300
+private const val HOLD_SPEED_4 = 900
+private const val HOLD_SPEED_5 = 1_800

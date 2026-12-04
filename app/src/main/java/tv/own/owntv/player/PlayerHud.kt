@@ -351,6 +351,10 @@ fun PlayerHud(
     // Where the run is aiming, behind live: read from the offset only at its first press, since the offset
     // itself catches up a frame later and a fast run read it stale.
     var seekRunAim by remember { mutableStateOf<Int?>(null) }
+    // A held key: when the hold began, when its last repeat came and the part of a second not moved yet.
+    var holdSince by remember { mutableLongStateOf(0L) }
+    var holdLastAt by remember { mutableLongStateOf(0L) }
+    var holdCarry by remember { mutableStateOf(0.0) }
     LaunchedEffect(seekRunAt) {
         if (seekRunMoved != null) {
             kotlinx.coroutines.delay(SEEK_RUN_SHOW_MS)
@@ -365,13 +369,27 @@ fun PlayerHud(
         val at = android.os.SystemClock.uptimeMillis()
         val inRun = seekRunMoved != null && at - seekRunAt <= SEEK_RUN_SHOW_MS
         val quick = inRun && at - seekRunAt <= SEEK_TAP_GAP_MS
-        seekRunTaps = if (quick || repeat > 0) seekRunTaps + 1 else 0
+        // Held: the pace grows with the time the key is down (holdSpeed); pressed again and again: a step per press,
+        // larger when the presses come quickly.
+        val gap = at - holdLastAt
+        val held = inRun && repeat > 0 && gap < HOLD_GAP_MS
+        if (!held) {
+            holdSince = at
+            holdCarry = 0.0
+            seekRunTaps = if (quick || repeat > 0) seekRunTaps + 1 else 0
+        }
+        holdLastAt = at
         val moved = if (inRun) seekRunMoved ?: 0 else 0
         val from = (if (inRun) seekRunAim else null) ?: timeshiftOffset() ?: 0
         seekRunAt = at
-        val step = archiveSeekStepSec(maxOf(repeat, seekRunTaps))
+        val step = if (held) {
+            val raw = holdCarry + holdStepSec(at - holdSince, gap)
+            raw.toInt().also { holdCarry = raw - it }
+        } else {
+            archiveSeekStepSec(maxOf(repeat, seekRunTaps))
+        }
         val reach = rewindReachSec?.invoke() ?: Int.MAX_VALUE
-        val to = archiveSeekTarget(from, step, back, reach)
+        val to = if (step == 0) from else archiveSeekTarget(from, step, back, reach)
         seekRunAim = to
         seekRunMoved = moved + (from - to)
         if (to != from) onScrubLive?.invoke(to - from)
@@ -1071,6 +1089,9 @@ fun PlayerHud(
                     },
                     // Seconds the run has moved, + toward live: the counter over the dot.
                     LocalTvBoxSeekRun provides seekRunMoved,
+                    // The guide around the watched moment and how far back the archive goes: the seeking timeline.
+                    LocalTvBoxProgrammes provides liveProgrammes,
+                    LocalTvBoxReachSec provides (rewindReachSec?.invoke() ?: 0),
                     LocalTvBoxStreamFacts provides streamFacts,
                 ) {
                     tvBoxInfo!!(streamChips.ifEmpty { listOfNotNull(videoRes) }, timeshiftOffset())
@@ -1560,6 +1581,12 @@ object TvBoxAbout {
 
 /** The archive seek run in progress: seconds moved so far (+ toward live), or null when none is. */
 val LocalTvBoxSeekRun = androidx.compose.runtime.compositionLocalOf<Int?> { null }
+
+/** The channel's guide over its archive, for the marks on the seeking timeline. */
+val LocalTvBoxProgrammes = androidx.compose.runtime.compositionLocalOf<List<LiveProgramme>> { emptyList() }
+
+/** How far back the channel's archive goes, in seconds (0: unknown). */
+val LocalTvBoxReachSec = androidx.compose.runtime.compositionLocalOf { 0 }
 
 /**
  * One ◀ ▶ step in the archive: ten seconds a tap; taps in quick succession or a held key grow the steps

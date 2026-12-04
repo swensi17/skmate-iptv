@@ -150,17 +150,41 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
         } ?: 1f
         // With the transport up the slider is a focus stop of its own, above the keys: ◀ ▶ there move the archive.
         val transport = tv.own.owntv.player.LocalTvBoxTransport.current
+        // Seeking through an archive the bar spans a few hours, not one programme: a mark where each programme
+        // starts, and over the dot, while it moves, the programme it is on with its poster.
+        val programmes = tv.own.owntv.player.LocalTvBoxProgrammes.current
+        val reachMs = tv.own.owntv.player.LocalTvBoxReachSec.current * MS_PER_SEC
+        val span = if (transport != null && programmes.isNotEmpty()) {
+            tv.own.owntv.player.seekWindow(watching, now, reachMs)
+        } else {
+            null
+        }
+        val spanKey = span?.let { it.from / SPAN_KEY_MS }
+        val marks = remember(programmes, spanKey) {
+            span?.let { tv.own.owntv.player.programmeMarks(programmes, it) }.orEmpty()
+        }
+        val dot = span?.let { tv.own.owntv.player.fracIn(watching, it) } ?: progress
+        val under = span?.let { programmes.firstOrNull { p -> watching >= p.startMs && watching < p.stopMs } }
         Box(
             Modifier.fillMaxWidth().then(
                 if (transport != null) Modifier.focusRequester(transport.barFocus).focusable() else Modifier,
             ),
         ) {
             Timeline(
-                progress = progress,
+                progress = dot,
                 behind = (offsetSec ?: 0) > 0,
                 seeking = tv.own.owntv.player.LocalTvBoxSeeking.current && transport?.onBar != false,
+                marks = marks,
             )
-            tv.own.owntv.player.LocalTvBoxSeekRun.current?.let { moved -> seekCounter(progress, moved, watching) }
+            tv.own.owntv.player.LocalTvBoxSeekRun.current?.let { moved ->
+                if (under != null) {
+                    // The poster already looked up for the info, when the dot is on the same programme: no new lookups.
+                    val poster = art?.posterUrl?.takeIf { under.title == current?.title }
+                    seekPeek(dot, under, poster, seekLabel(moved, watching), formatTime)
+                } else {
+                    seekCounter(dot, seekLabel(moved, watching))
+                }
+            }
         }
         // On the timeline: how far into the programme, and back, pause and forward as the keys there use them.
         // Only a channel with an archive has a timeline and these keys: with nothing to go back to there is no row.
@@ -392,7 +416,7 @@ private const val TRANSPORT_LABEL = 15
  * (thicker, a larger ringed dot) while ▼ has put the viewer on it, which is where ◀ ▶ rewind.
  */
 @Composable
-private fun Timeline(progress: Float, behind: Boolean, seeking: Boolean) {
+private fun Timeline(progress: Float, behind: Boolean, seeking: Boolean, marks: List<Float> = emptyList()) {
     val liveC = tv.own.owntv.ui.theme.liveAccent
     Box(
         Modifier.fillMaxWidth().height(24.mpx).drawBehind {
@@ -403,6 +427,17 @@ private fun Timeline(progress: Float, behind: Boolean, seeking: Boolean) {
             drawRoundRect(track, topLeft = Offset(0f, y), size = Size(size.width, h), cornerRadius = r)
             val x = size.width * progress
             drawRoundRect(liveC, topLeft = Offset(0f, y), size = Size(x, h), cornerRadius = r)
+            // Where each programme starts on the span the bar shows: white ticks across the line.
+            val markW = MARK_WIDTH.mpx.toPx()
+            val markH = (if (seeking) MARK_HIGH_SEEKING else MARK_HIGH).mpx.toPx()
+            for (m in marks) {
+                drawRoundRect(
+                    Color.White.copy(alpha = MARK_ALPHA),
+                    topLeft = Offset(size.width * m - markW / 2, (size.height - markH) / 2),
+                    size = Size(markW, markH),
+                    cornerRadius = CornerRadius(markW / 2),
+                )
+            }
             val dot = (if (seeking) 12.mpx else 7.mpx).toPx()
             val center = Offset(x.coerceIn(dot, size.width - dot), size.height / 2)
             if (seeking) drawCircle(liveC.copy(alpha = 0.45f), radius = dot + 5.mpx.toPx(), center = center)
@@ -416,21 +451,73 @@ private fun Timeline(progress: Float, behind: Boolean, seeking: Boolean) {
  * moment they land on, to the second. It sits above the line and takes no room, so nothing moves under it.
  */
 @Composable
-private fun seekCounter(progress: Float, movedSec: Int, atMs: Long) {
+private fun seekCounter(progress: Float, label: String) {
+    overDot(progress) { counterPill(label, COUNTER_TEXT) }
+}
+
+/** "−1:20 · 13:42:10": how far the run went and the moment it lands on, to the second. */
+@Composable
+private fun seekLabel(movedSec: Int, atMs: Long): String {
     val clock = remember { java.time.format.DateTimeFormatter.ofLocalizedTime(java.time.format.FormatStyle.MEDIUM) }
     val at = remember(atMs / MS_PER_SEC) {
         java.time.Instant.ofEpochMilli(atMs).atZone(java.time.ZoneId.systemDefault()).format(clock)
     }
-    val label = stringResource(R.string.player_seek_counter, signedDuration(movedSec), at)
+    return stringResource(R.string.player_seek_counter, signedDuration(movedSec), at)
+}
+
+@Composable
+private fun counterPill(label: String, size: Int) {
+    Text(
+        label, style = stageText(size, COUNTER_WEIGHT), color = Color.Black, maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.background(Color.White, RoundedCornerShape(10.mpx))
+            .padding(horizontal = 14.mpx, vertical = 6.mpx),
+    )
+}
+
+/**
+ * Over the dot while it moves through the archive: the programme it is on, its poster once known, its time and how
+ * far the run went. Like the counter it takes no room and stays inside the bar at both ends.
+ */
+@Composable
+private fun seekPeek(
+    progress: Float,
+    on: tv.own.owntv.player.LiveProgramme,
+    poster: String?,
+    label: String,
+    formatTime: (Long) -> String,
+) {
+    overDot(progress) {
+        Row(
+            Modifier.widthIn(max = PEEK_WIDTH.mpx)
+                .background(PeekBack, RoundedCornerShape(14.mpx))
+                .padding(10.mpx),
+            horizontalArrangement = Arrangement.spacedBy(14.mpx),
+            verticalAlignment = Alignment.Bottom,
+        ) {
+            poster?.let { tv.own.owntv.ui.components.programmePoster(it, PEEK_POSTER.mpx) }
+            Column(verticalArrangement = Arrangement.spacedBy(6.mpx)) {
+                Text(
+                    on.title, style = stageText(PEEK_TITLE, 700), color = Color.White,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                Text(
+                    stringResource(
+                        R.string.content_live_time_range_plain, formatTime(on.startMs), formatTime(on.stopMs),
+                    ),
+                    style = stageText(PEEK_RANGE, 500), color = Faint, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+                counterPill(label, PEEK_COUNTER)
+            }
+        }
+    }
+}
+
+/** Places [content] above the bar over the dot, kept inside the bar at both ends, taking no room. */
+@Composable
+private fun overDot(progress: Float, content: @Composable () -> Unit) {
     androidx.compose.ui.layout.Layout(
-        content = {
-            Text(
-                label, style = stageText(COUNTER_TEXT, COUNTER_WEIGHT), color = Color.Black, maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.background(Color.White, RoundedCornerShape(10.mpx))
-                    .padding(horizontal = 14.mpx, vertical = 6.mpx),
-            )
-        },
+        content = content,
         modifier = Modifier.fillMaxWidth(),
     ) { measurables, constraints ->
         val pill = measurables.first().measure(constraints.copy(minWidth = 0, minHeight = 0))
@@ -537,6 +624,18 @@ private const val ABOUT_TEXT = 19
 private const val ABOUT_WIDTH = 1300
 
 private const val COUNTER_GAP = 10
+private const val SPAN_KEY_MS = 30_000L
+private const val MARK_WIDTH = 4
+private const val MARK_HIGH = 14
+private const val MARK_HIGH_SEEKING = 20
+private const val MARK_ALPHA = 0.9f
+private const val PEEK_WIDTH = 620
+private const val PEEK_POSTER = 84
+private const val PEEK_TITLE = 24
+private const val PEEK_RANGE = 18
+private const val PEEK_COUNTER = 20
+private val PeekBack = Color.Black.copy(alpha = PEEK_ALPHA)
+private const val PEEK_ALPHA = 0.92f
 private const val COUNTER_TEXT = 22
 private const val COUNTER_WEIGHT = 700
 private const val MS_PER_SEC = 1000L
