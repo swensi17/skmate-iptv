@@ -1,5 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { alreadyTried, fetchRelease, install, installedRecently, isUpdate, mayInstallNow, releaseUrl, updateEveryMs, type Release } from "./updates";
+import { fetchShellRelease, SHELL_WAIT, shellKept, waitForKept } from "./shellUpdates";
+
+const OLD_LINE = typeof __OLD_TV__ !== "undefined" && __OLD_TV__;
+const local = (): Storage | null => { try { return localStorage; } catch { return null; } };
+const session = (): Storage | null => { try { return sessionStorage; } catch { return null; } };
 
 /** Android OwnTVShell: the look at start waits 5 s. */
 const FIRST = 5000;
@@ -46,6 +51,14 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
 
   const run = useCallback((release: Release) => {
     setState({ kind: "installing", release });
+    // On a TV the shell installs: a build it keeps already starts with a reload; else the reload makes it fetch the
+    // build, and the app, started again, waits for it and reloads into it (the effect below).
+    if (underShell()) {
+      if (shellKept(local(), OLD_LINE) < release.build) { try { session()?.setItem(SHELL_WAIT, JSON.stringify(release)); } catch { /* storage off */ } }
+      try { localStorage.setItem("skmate.update.at", String(Date.now())); } catch { /* storage off */ }
+      location.reload();
+      return;
+    }
     void install(release, {
       caches: typeof caches !== "undefined" ? caches : undefined,
       workers: typeof navigator !== "undefined" ? navigator.serviceWorker : undefined,
@@ -56,14 +69,13 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
   }, []);
 
   const check = useCallback(async (quiet = true) => {
-    // Inside the TV package the shell updates the app (platform/shell): the package's own version.json is not the
-    // running build's (the light build has another number), so asking it would offer an update that never comes.
-    if (underShell()) { setState(quiet ? { kind: "idle" } : { kind: "current" }); return; }
     if (running.current) return;
     running.current = true;
     if (!quiet) setState({ kind: "checking" });
     try {
-      const rel = await fetchRelease(releaseUrl(location.href));
+      // Inside the TV package the shell updates the app (platform/shell): asked is the shell's own update.json (of this
+      // build's line), not the package's version.json, whose number is not the running build's.
+      const rel = underShell() ? await fetchShellRelease(OLD_LINE) : await fetchRelease(releaseUrl(location.href));
       if (rel === null) { if (!quiet) setState({ kind: "unreachable" }); return; }
       if (!isUpdate(rel, { version: __APP_VERSION__, build: __APP_BUILD__ })) { setState(quiet ? { kind: "idle" } : { kind: "current" }); return; }
       // The same build already tried and still here: a cache holds the old page; do not reload in a loop.
@@ -74,6 +86,20 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
     } finally {
       running.current = false;
     }
+  }, []);
+
+  // Started again by "Update now" on a TV: the shell is fetching the build; once it keeps it, one more reload starts it.
+  useEffect(() => {
+    if (!underShell()) return;
+    let want: Release | null = null;
+    try { want = JSON.parse(session()?.getItem(SHELL_WAIT) ?? "null") as Release | null; } catch { /* none */ }
+    if (!want || typeof want.build !== "number") return;
+    const release = want;
+    setState({ kind: "installing", release });
+    void waitForKept(release.build, local(), OLD_LINE).then((kept) => {
+      try { session()?.removeItem(SHELL_WAIT); } catch { /* storage off */ }
+      if (kept) location.reload(); else setState({ kind: "failed", release });
+    });
   }, []);
 
   // Once per start, and only when the viewer wants it (Android: startupUpdateCheckDone).
