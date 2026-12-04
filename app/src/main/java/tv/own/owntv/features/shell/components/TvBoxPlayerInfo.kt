@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
 import tv.own.owntv.R
@@ -44,6 +45,8 @@ import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.focusMarquee
+import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -69,14 +72,23 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
     val about = tv.own.owntv.player.TvBoxAbout.open
     // The info goes away: the next time it opens short again.
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { tv.own.owntv.player.TvBoxAbout.open = false } }
+    // The poster stands from the title to the last line, whatever the text size: its width follows the text's height.
+    val textHeight = remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val posterWidth = with(androidx.compose.ui.platform.LocalDensity.current) {
+        textHeight.intValue.takeIf { it > 0 }?.let { (it / POSTER_RATIO).toDp() } ?: POSTER_WIDTH.mpx
+    }
     Column(verticalArrangement = Arrangement.spacedBy(18.mpx)) {
         // A poster starts level with the title beside it; the smaller logo stays centred on the lines.
         Row(
             horizontalArrangement = Arrangement.spacedBy(24.mpx),
             verticalAlignment = if (art != null) Alignment.Top else Alignment.CenterVertically,
         ) {
-            infoArt(art, channel)
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.mpx)) {
+            infoArt(art, channel, posterWidth)
+            Column(
+                // With the full description open the poster keeps its size: a long story wraps by the width it leaves.
+                Modifier.weight(1f).onSizeChanged { if (!about) textHeight.intValue = it.height },
+                verticalArrangement = Arrangement.spacedBy(8.mpx),
+            ) {
                 if (current != null) {
                     Text(
                         current.title, style = infoText(34, 700), color = Color.White,
@@ -439,7 +451,11 @@ private fun signedDuration(sec: Int): String {
 
 /** The poster of a film or series on air, or else the channel's logo on its own over the picture. */
 @Composable
-private fun infoArt(art: tv.own.owntv.core.metadata.ProgrammeArt?, channel: ChannelEntity?) {
+private fun infoArt(
+    art: tv.own.owntv.core.metadata.ProgrammeArt?,
+    channel: ChannelEntity?,
+    posterWidth: androidx.compose.ui.unit.Dp,
+) {
     // The logo gives way to the poster in a short cross-fade, the space growing with it, never in one frame.
     androidx.compose.animation.Crossfade(
         targetState = art?.posterUrl,
@@ -450,7 +466,7 @@ private fun infoArt(art: tv.own.owntv.core.metadata.ProgrammeArt?, channel: Chan
         label = "info-art",
     ) { poster ->
         if (poster != null) {
-            tv.own.owntv.ui.components.programmePoster(poster, POSTER_WIDTH.mpx)
+            tv.own.owntv.ui.components.programmePoster(poster, posterWidth)
         } else {
             ChannelLogoTile(
                 logoUrl = channel?.displayLogoUrl,
@@ -461,15 +477,15 @@ private fun infoArt(art: tv.own.owntv.core.metadata.ProgrammeArt?, channel: Chan
     }
 }
 
-/** The year and what a film or series is about, two lines at most, under the programme's times. */
+/** The year and what a film or series is about in one line that runs sideways, again and again, while shown. */
 @Composable
 private fun programmeAbout(art: tv.own.owntv.core.metadata.ProgrammeArt) {
     val separator = stringResource(R.string.content_epg_bits_separator)
     val text = listOfNotNull(art.year?.toString(), art.overview).joinToString(separator)
     if (text.isBlank()) return
     Text(
-        text, style = infoText(ABOUT_TEXT, 500), color = Soft, maxLines = 2, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.widthIn(max = ABOUT_WIDTH.mpx),
+        text, style = infoText(ABOUT_TEXT, 500), color = Soft, maxLines = 1, overflow = marqueeOverflow(true),
+        modifier = Modifier.widthIn(max = ABOUT_WIDTH.mpx).focusMarquee(true),
     )
 }
 
@@ -494,6 +510,7 @@ private fun infoText(size: Number, weight: Int) =
 
 private const val FULL_ABOUT_LINES = 9
 private const val POSTER_WIDTH = 120
+private const val POSTER_RATIO = 1.5f
 private const val ART_FADE_MS = 260
 private const val NEXT_TEXT = 20
 private const val NEXT_WEIGHT = 500
