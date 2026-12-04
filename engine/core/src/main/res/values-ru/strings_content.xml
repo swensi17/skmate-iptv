@@ -157,7 +157,7 @@
     <string name="content_preview_select_channel">Выберите канал, чтобы посмотреть его здесь.</string>
     <string name="content_offline_banner">Нет интернета</string>
     <string name="content_subtitle_select_file">Выберите локальный файл субтитров</string>
-    <string name="content_subtitle_load_failed">Не удалось загрузить файл субтитров.</string>
+    <string name="content_subtitle_load_failed">Не удалось загрузить файл субтитров</string>
     <string name="content_all_playlists">Все плейлисты</string>
     <string name="content_search_categories">Поиск категорий…</string>
     <string name="content_action_resume">Продолжить</string>
@@ -188,7 +188,7 @@
     <string name="content_downloads_ready_short">Готово</string>
     <string name="content_downloads_ready">Можно смотреть</string>
     <string name="content_downloads_paused">Приостановлено</string>
-    <string name="content_downloads_file_missing">Файл отсутствует: его больше нет на накопителе</string>
+    <string name="content_downloads_file_missing">Файла больше нет на накопителе</string>
     <string name="content_downloads_reason_account_busy">Аккаунт занят: соединение использует другой поток</string>
     <string name="content_downloads_reason_refused">Сервер отклонил ссылку</string>
     <string name="content_downloads_reason_not_found">На сервере больше нет этого файла</string>
@@ -217,7 +217,7 @@
     <string name="content_epg_add_playlist">Добавьте плейлист, чтобы увидеть программу передач.</string>
     <string name="content_epg_no_channels_query">По запросу «<xliff:g id="query">%1$s</xliff:g>» каналы программы передач не найдены.</string>
     <string name="content_epg_mismatched_ids">Данные программы передач сохранены, но идентификаторы её каналов не совпадают с идентификаторами EPG ваших каналов — возможно, этот источник EPG предназначен для другого набора каналов поставщика.</string>
-    <string name="content_epg_catchup_unavailable">Архив для этого канала недоступен.</string>
+    <string name="content_epg_catchup_unavailable">У этого канала нет архива</string>
     <string name="content_epg_matched_no_programmes">Сопоставление выполнено, но в источнике EPG пока нет текущих телепередач для этого канала программы передач.</string>
     <string name="content_epg_add_playlist_first">Сначала добавьте плейлист.</string>
     <string name="content_epg_no_match_data">Пока нет данных EPG для сопоставления.</string>

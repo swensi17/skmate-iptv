@@ -48,7 +48,7 @@
     <string name="player_multiple_channels">Найдено несколько каналов</string>
     <string name="player_tune_failed">Не удалось переключиться</string>
     <string name="player_playback_error">Ошибка воспроизведения</string>
-    <string name="player_raw_error">ошибка: <xliff:g id="error">%1$s</xliff:g></string>
+    <string name="player_raw_error">Ошибка, <xliff:g id="error">%1$s</xliff:g></string>
     <string name="player_audio_track">Звуковая дорожка</string>
     <string name="player_subtitles">Субтитры</string>
     <string name="player_subtitle_timing">Задержка субтитров</string>
@@ -101,13 +101,13 @@
     <string name="player_error_image_format">Эти субтитры не поддерживаются</string>
     <string name="player_error_image_show">Субтитры не показываются</string>
     <string name="player_external_could_not_open">Не удалось открыть этот поток.</string>
-    <string name="player_external_not_found">Внешний плеер не найден — установите VLC или MX Player.</string>
+    <string name="player_external_not_found">Внешний плеер не найден, установите VLC или MX Player</string>
     <string name="player_error_audio_no_video">Есть звук, но нет картинки</string>
     <string name="player_error_file_corrupt">Файл повреждён</string>
     <string name="player_error_multiple_videos">Видео недоступны</string>
     <string name="player_error_decoder_busy">Декодер занят, попробуйте через минуту</string>
     <string name="player_error_no_internet">Нет интернета</string>
-    <string name="player_error_stream_unavailable">Поток недоступен — <xliff:g id="hint">%1$s</xliff:g></string>
+    <string name="player_error_stream_unavailable">Поток недоступен, <xliff:g id="hint">%1$s</xliff:g></string>
     <string name="player_error_account_in_use">Аккаунт занят другим устройством</string>
     <string name="player_error_mpv_open_decode">Файл не открывается</string>
     <string name="player_error_mpv_stream_never_started">Поток не запустился</string>
@@ -288,7 +288,7 @@
     <string name="player_frame_rate_turn_on">Включить</string>
     <string name="player_reason_live_fallback">Эфир на запасном плеере</string>
     <string name="player_reason_live_no_fallback">Эфир не запустился</string>
-    <string name="player_provider_retry_after">HTTP <xliff:g id="code">%1$d</xliff:g>: <xliff:g id="reason">%2$s</xliff:g> Повторная попытка через <xliff:g id="seconds">%3$d</xliff:g> с.</string>
+    <string name="player_provider_retry_after">Провайдер ответил <xliff:g id="code">%1$d</xliff:g> <xliff:g id="reason">%2$s</xliff:g>, повтор через <xliff:g id="seconds">%3$d</xliff:g> с</string>
     <string name="player_provider_busy">Провайдер занят.</string>
     <string name="player_reconnecting">Трансляция прервана. Переподключение…</string>
     <string name="player_error_data_saver">Включена экономия трафика</string>
@@ -299,7 +299,7 @@
     <string name="player_sleep_timer_remaining">Остановится через <xliff:g id="time">%1$s</xliff:g></string>
     <string name="player_sleep_timer_screen_off">Также выключать экран</string>
     <string name="player_sleep_timer_screen_off_explanation">Используется только для выключения экрана по окончании таймера и больше ни для чего.</string>
-    <string name="player_sleep_timer_screen_off_unavailable">Это устройство не позволяет приложениям выключать экран.</string>
+    <string name="player_sleep_timer_screen_off_unavailable">Этот телевизор не даёт приложениям выключать экран</string>
     <string name="player_pip_expand">Развернуть</string>
     <string name="player_error_cast_unsupported">Устройство не поддерживает этот поток</string>
     <string name="player_cast_playing_on">Воспроизводится на <xliff:g id="device">%1$s</xliff:g></string>
@@ -327,7 +327,7 @@
     <string name="multiview_tile_remove">Убрать плитку</string>
     <string name="multiview_audio_tile">Звук идёт с этой плитки</string>
     <string name="multiview_add_to">Добавить в мультиэкран</string>
-    <string name="multiview_added">Сохранено для мультиэкрана · <xliff:g id="count">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g>. Включите канал, чтобы открыть сетку.</string>
+    <string name="multiview_added">Добавлено в мультиэкран, <xliff:g id="count">%1$d</xliff:g> из <xliff:g id="total">%2$d</xliff:g>, включите канал, чтобы открыть сетку</string>
     <string name="multiview_tile_sound_only">Только звук</string>
     <string name="multiview_tile_show_picture">Показать изображение</string>
     <string name="multiview_sound_only_note">Только звук — всё равно занимает один поток провайдера</string>

@@ -1023,8 +1023,8 @@
     <string name="live_pick_hint">Channels showing it right now</string>
     <string name="live_pick_loading">Searching the guide…</string>
     <string name="live_pick_empty">Nothing yet. Try “Fix the guide”</string>
-    <string name="live_mirror_switched">Switched to a copy of the channel: <xliff:g id="name">%1$s</xliff:g></string>
-    <string name="live_weak_network">Weak network: added <xliff:g id="secs">%1$d</xliff:g> s of buffer so the picture does not break up</string>
+    <string name="live_mirror_switched">Channel switched to copy <xliff:g id="name">%1$s</xliff:g></string>
+    <string name="live_weak_network">Weak network, buffer raised by <xliff:g id="secs">%1$d</xliff:g> s</string>
     <string name="live_cleanup">Hide repeats</string>
     <string name="live_cleanup_hint">The same link listed twice</string>
     <string name="live_cleanup_title">Hide repeats: <xliff:g id="count">%1$d</xliff:g></string>

@@ -46,15 +46,16 @@ private const val NOTICE_PAD_V = 14
 
 /** Short notices at the top centre of the screen, newest on top; each leaves by itself. */
 object TvNotices {
-    data class Notice(val id: Long, val title: String, val text: String?, val millis: Long)
+    data class Notice(val id: Long, val title: String, val text: String?, val millis: Long, val kind: String? = null)
 
     val items = mutableStateListOf<Notice>()
     private var next = 0L
 
-    fun show(title: String, text: String? = null, millis: Long = 5_000L) {
+    fun show(title: String, text: String? = null, millis: Long = 5_000L, kind: String? = null) {
         // The same message twice in a row is one message: it stays and restarts its time, it does not stack.
-        items.removeAll { it.title == title && it.text == text }
-        items.add(0, Notice(next++, title, text, millis))
+        // A newer message of the same [kind] (the buffer grown again) takes the older one's place.
+        items.removeAll { (it.title == title && it.text == text) || (kind != null && it.kind == kind) }
+        items.add(0, Notice(next++, title, text, millis, kind))
         while (items.size > MAX) items.removeAt(items.lastIndex)
     }
 

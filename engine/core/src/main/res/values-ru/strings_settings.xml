@@ -43,12 +43,12 @@
     <string name="settings_proxy_privacy">Поставщик прокси может видеть, к каким серверам вы подключаетесь, а также содержимое всего трафика без HTTPS.</string>
     <string name="settings_proxy_limitations">Пока поддерживается только HTTP-прокси — SOCKS и отдельные прокси для каждого плейлиста ещё не поддерживаются.</string>
     <string name="settings_proxy_connected"><xliff:g id="millis">%1$d</xliff:g> мс</string>
-    <string name="settings_proxy_invalid_address">Введите допустимые хост и порт (1–65535).</string>
+    <string name="settings_proxy_invalid_address">Введите хост и порт от 1 до 65535</string>
     <string name="settings_proxy_host_unreachable">Не удалось связаться с хостом прокси.</string>
     <string name="settings_proxy_timed_out">Истёк тайм-аут подключения к прокси.</string>
-    <string name="settings_proxy_connection_failed">Не удалось подключиться к прокси (проверьте хост и порт).</string>
+    <string name="settings_proxy_connection_failed">Прокси не отвечает, проверьте хост и порт</string>
     <string name="settings_proxy_http">Прокси вернул код HTTP <xliff:g id="code">%1$d</xliff:g></string>
-    <string name="settings_proxy_failed">Не удалось проверить прокси.</string>
+    <string name="settings_proxy_failed">Не удалось проверить прокси</string>
     <string name="settings_ch_nav_up">Переход по CH+ / Перемотке назад (к началу)</string>
     <string name="settings_ch_nav_up_description">Количество элементов, на которое одно нажатие CH+/RW перемещает вверх. Долгое нажатие всегда выполняет переход к первому элементу.</string>
     <string name="settings_ch_nav_down">Переход по CH− / Перемотке вперёд (к концу)</string>
@@ -143,7 +143,7 @@
     <string name="settings_metadata_empty_title">Введите название для поиска.</string>
     <string name="settings_metadata_server_unavailable">Сервер метаданных не отвечает</string>
     <string name="settings_metadata_no_match">В TMDB нет совпадений для «<xliff:g id="query">%1$s</xliff:g>».</string>
-    <string name="settings_metadata_lookup_failed">Не удалось выполнить поиск.</string>
+    <string name="settings_metadata_lookup_failed">Поиск не удался, попробуйте позже</string>
     <string name="settings_metadata_match_result"><xliff:g id="title">%1$s</xliff:g><xliff:g id="year">%2$s</xliff:g> · tmdb #<xliff:g id="id">%3$d</xliff:g></string>
     <string name="settings_metadata_year">(<xliff:g id="year">%1$d</xliff:g>)</string>
     <string name="settings_lookup_movie">Поиск фильма по названию</string>
@@ -240,7 +240,7 @@
     <string name="settings_mobile_data_quality_description">При лимитном подключении воспроизводится не выше этого качества. Выкл.: как по Wi-Fi.</string>
     <string name="settings_tunneled_playback">Туннельное воспроизведение (экспериментально)</string>
     <string name="settings_tunneled_playback_description">Прямой эфир в ExoPlayer: аппаратура телевизора сама держит изображение и звук вместе, меньше нагружая процессор. Работает только на некоторых телевизорах и отключается само, если канал с ним даёт сбой. Пока оно включено, синхронизацию звука подстроить нельзя.</string>
-    <string name="settings_tunneled_playback_failed">Отключено после сбоя канала с ним на этом устройстве.</string>
+    <string name="settings_tunneled_playback_failed">Отключено, на этом устройстве канал с ним сбоил</string>
     <string name="settings_autoplay_next">Автовоспроизведение следующей серии</string>
     <string name="settings_autoplay_next_description">Когда серия заканчивается, автоматически начинать следующую, а после завершения сезона переходить к следующему сезону. Архив тоже продолжается со следующей передачи.</string>
     <string name="settings_catchup">Архив</string>
@@ -270,11 +270,11 @@
     <string name="settings_startup_last_channel">Последний канал</string>
     <string name="settings_startup_favorites">Прямой эфир · Избранное</string>
     <string name="settings_startup_specific_channel">Выбранный канал</string>
-    <string name="settings_startup_channel_unavailable">Стартовый канал недоступен. Открыт главный экран.</string>
+    <string name="settings_startup_channel_unavailable">Стартовый канал недоступен, открыт главный экран</string>
     <string name="settings_all_history">Вся история</string>
     <string name="settings_choose_history">Выберите, что удалить для этого профиля. Плейлисты, избранное и загрузки затронуты не будут.</string>
     <string name="settings_clear_history_confirm">Очистить историю «<xliff:g id="scope">%1$s</xliff:g>»?</string>
-    <string name="settings_cannot_undo">Это действие нельзя отменить.</string>
+    <string name="settings_cannot_undo">Это действие нельзя отменить</string>
     <string name="settings_no">Нет</string>
     <string name="settings_yes_clear">Да, очистить</string>
     <string name="settings_presets">Готовые цвета</string>
@@ -289,7 +289,7 @@
     <string name="settings_contributions">Мы приветствуем вклад в проект, сообщения об ошибках и звёзды на GitHub.</string>
     <string name="settings_playback_error_description_full">Последний сбой приложения и последние ошибки воспроизведения (сначала самые новые). Приложите эти сведения при сообщении о проблеме.</string>
     <string name="settings_loading">Загрузка…</string>
-    <string name="settings_no_playback_errors">Ошибки воспроизведения не зарегистрированы.</string>
+    <string name="settings_no_playback_errors">Ошибок воспроизведения не было</string>
     <string name="settings_live">Прямой эфир</string>
     <string name="settings_vod">VOD</string>
     <string name="settings_clear_log">Очистить журнал</string>
@@ -597,7 +597,7 @@
     <string name="settings_catchup_player">Воспроизводить архив через</string>
     <string name="settings_customize_title">Настройка категорий и элементов</string>
     <string name="settings_customize_pin_locked">Этот экран заблокирован с помощью PIN.</string>
-    <string name="settings_customize_wrong_pin">Неверный PIN — попробуйте снова</string>
+    <string name="settings_customize_wrong_pin">Неверный PIN, попробуйте снова</string>
     <string name="settings_customize_enter_pin">Введите PIN</string>
     <string name="settings_customize_set_pin">🔒 Установить PIN</string>
     <string name="settings_customize_change_pin">🔒 Изменить PIN</string>
@@ -750,7 +750,7 @@
     <string name="settings_epg_sources_add_sync">Добавить и синхронизировать</string>
     <string name="settings_epg_sources_save_sync">Сохранить и синхронизировать</string>
     <string name="settings_epg_sources_fill_playlist">Заполнить из плейлиста</string>
-    <string name="settings_epg_sources_none_playlist">Ни в одном из ваших плейлистов нет URL EPG.</string>
+    <string name="settings_epg_sources_none_playlist">Ни в одном плейлисте нет ссылки на EPG</string>
     <string name="settings_epg_sources_use_logos">Использовать логотипы каналов из этой программы передач</string>
     <string name="settings_epg_sources_logos_description">Показывать логотипы из этого источника XMLTV вместо логотипов из плейлиста. Если в источнике нет логотипа канала, сохраняется логотип из плейлиста.</string>
     <string name="settings_epg_sources_name">Название</string>
@@ -866,10 +866,10 @@
         <item quantity="many">Пропущено <xliff:g id="count">%1$d</xliff:g> источников, поскольку типы их плейлистов не поддерживаются.</item>
         <item quantity="other">Пропущено <xliff:g id="count">%1$d</xliff:g> источников, поскольку типы их плейлистов не поддерживаются.</item>
     </plurals>
-    <string name="settings_backup_export_error">Не удалось выполнить экспорт.</string>
-    <string name="settings_backup_read_error">Не удалось прочитать файл резервной копии.</string>
-    <string name="settings_backup_import_error">Не удалось выполнить импорт.</string>
-    <string name="settings_backup_invalid_locale">Эта резервная копия содержала неподдерживаемый язык приложения. Восстановление выполнено, но текущий язык не изменён.</string>
+    <string name="settings_backup_export_error">Не удалось сохранить резервную копию</string>
+    <string name="settings_backup_read_error">Не удалось прочитать файл резервной копии</string>
+    <string name="settings_backup_import_error">Не удалось восстановить резервную копию</string>
+    <string name="settings_backup_invalid_locale">Копия восстановлена, язык из неё не поддерживается, оставили текущий</string>
     <string name="settings_backup_which_profiles">Какие профили включить в резервную копию</string>
     <string name="settings_backup_selected_profiles">Резервная копия будет содержать только выбранные профили и их данные. Для заблокированных профилей требуется PIN.</string>
     <string name="settings_backup_profile_pin_description">Это не ваш текущий профиль. Введите его PIN, чтобы включить профиль в резервную копию — без PIN его данные не будут сохранены.</string>
@@ -887,7 +887,7 @@
     <string name="settings_bulk_rename_restore_original">↺ Восстановить исходные названия</string>
     <string name="settings_bulk_rename_rules_title">Правила массового переименования</string>
     <string name="settings_bulk_rename_rules_description">Правила выполняются сверху вниз. Разделяйте несколько значений символом «;» — правило «Добавить» принимает ровно одно значение.</string>
-    <string name="settings_bulk_rename_add_single_value_error">Для правила «Добавить» требуется ровно одно значение — точки с запятой предназначены для правил «Удалить».</string>
+    <string name="settings_bulk_rename_add_single_value_error">Для правила «Добавить» нужно одно значение, точка с запятой только для «Удалить»</string>
     <string name="settings_bulk_rename_rule_required">Добавьте хотя бы одно правило.</string>
     <string name="settings_bulk_rename_rule_type">Тип правила</string>
     <string name="settings_bulk_rename_action_add">Добавить</string>
@@ -973,7 +973,7 @@
     <string name="settings_dns_description">Использовать пользовательский DNS-сервер для разрешения доменных имён</string>
     <string name="settings_dns_toggle_description">Обрабатывать все запросы SkMate IPTV на разрешение доменных имён через пользовательский DNS-сервер.</string>
     <string name="settings_dns_use_custom">Использовать пользовательский DNS</string>
-    <string name="settings_dns_server_missing">Пользовательский DNS включён, но сервер не настроен. Введите адрес сервера и выберите «Сохранить» либо отключите эту функцию.</string>
+    <string name="settings_dns_server_missing">Свой DNS включён без сервера, введите адрес или выключите его</string>
     <string name="settings_dns_server">DNS-сервер</string>
     <string name="settings_dns_server_hint">8.8.8.8 или https://dns.google/dns-query</string>
     <string name="settings_dns_test">Проверить DNS</string>
@@ -985,7 +985,7 @@
     <string name="settings_dns_timed_out">Время ожидания DNS-запроса истекло.</string>
     <string name="settings_dns_network_unreachable">Сеть недоступна — проверьте адрес сервера.</string>
     <string name="settings_dns_connection_refused">В соединении отказано — проверьте адрес и порт сервера.</string>
-    <string name="settings_dns_test_failed">Не удалось проверить DNS — проверьте адрес сервера.</string>
+    <string name="settings_dns_test_failed">DNS не отвечает, проверьте адрес сервера</string>
     <string name="settings_dns_no_addresses">DNS не вернул адресов для <xliff:g id="host">%1$s</xliff:g>.</string>
     <string name="settings_subtitle_customize">Настроить субтитры</string>
     <string name="settings_subtitle_customize_off">При отключении субтитры отображаются именно так, как их отрисовывают поток и плеер.</string>
@@ -1080,14 +1080,14 @@
     <string name="settings_panel_width_list">Панель списка</string>
     <string name="settings_panel_width_preview_panel">Панель <xliff:g id="label">%1$s</xliff:g></string>
     <string name="settings_panel_width_total">Общий размер</string>
-    <string name="settings_panel_width_invalid_total">Общий размер составляет <xliff:g id="total">%1$d</xliff:g>%%. Он должен составлять 100%% — пожалуйста, измените значения.</string>
+    <string name="settings_panel_width_invalid_total">Сейчас в сумме <xliff:g id="total">%1$d</xliff:g>%%, нужно ровно 100%%</string>
     <string name="settings_language_help_translate">Помогите перевести SkMate IPTV на ваш язык</string>
     <string name="settings_language_contribution_description">Отсканируйте QR-код или откройте ссылку, чтобы выбрать любой доступный язык и внести вклад во все шесть компонентов перевода SkMate IPTV.</string>
     <string name="settings_language_contribution_qr_description">QR-код для обзора проекта перевода SkMate IPTV</string>
-    <string name="settings_language_contribution_qr_failed">Не удалось создать QR-код. Воспользуйтесь ссылкой ниже.</string>
+    <string name="settings_language_contribution_qr_failed">Не удалось создать QR-код, воспользуйтесь ссылкой ниже</string>
     <string name="settings_language_contribution_copy">Скопировать ссылку</string>
     <string name="settings_language_contribution_copied">Ссылка скопирована</string>
-    <string name="settings_language_contribution_open_failed">Не удалось открыть ссылку. Скопируйте её.</string>
+    <string name="settings_language_contribution_open_failed">Не удалось открыть ссылку, скопируйте её</string>
     <string name="settings_language_contribution_copy_failed">Ссылка не скопирована</string>
     <string name="settings_auto_frame_rate_warning_suffix">Не рекомендуется на этом телевизоре: на Android ниже 12 частота не может меняться плавно.</string>
     <string name="settings_auto_frame_rate_warning_title">Не рекомендуется на этом телевизоре</string>
@@ -1184,7 +1184,7 @@
     <string name="local_sync_found">Найдено в вашей сети</string>
     <string name="local_sync_scan_qr">Отсканировать код</string>
     <string name="local_sync_scan_qr_description">Наведите камеру на код на другом устройстве</string>
-    <string name="local_sync_camera_denied">Без камеры можно выбрать устройство из списка или ввести его адрес.</string>
+    <string name="local_sync_camera_denied">Без камеры выберите устройство из списка или введите его адрес</string>
     <string name="local_sync_manual_address">Или введите адрес</string>
     <string name="local_sync_manual_address_label">Адрес</string>
     <string name="local_sync_enter_pin">Введите PIN-код</string>
@@ -1225,7 +1225,7 @@
     <string name="local_sync_error_unreachable">Устройство не найдено, включите на нём синхронизацию</string>
     <string name="local_sync_error_unauthorized">Неверный PIN</string>
     <string name="local_sync_error_bad_payload">Данные не прочитаны, проверьте пароль</string>
-    <string name="local_sync_error_unknown">Что-то пошло не так. Попробуйте ещё раз.</string>
+    <string name="local_sync_error_unknown">Синхронизация не удалась, попробуйте ещё раз</string>
     <string name="local_sync_mode">Режим синхронизации</string>
     <string name="local_sync_connect">Подключиться</string>
     <string name="local_sync_connect_description">Найдите другое устройство с включённым режимом синхронизации</string>
@@ -2103,7 +2103,7 @@
     <string name="settings_adult_forgot_line">Замок снимется после 24 часов работы приложения</string>
     <string name="settings_adult_reset_cancel">Отменить сброс PIN</string>
     <string name="settings_adult_reset_left">Замок 18+ снимется примерно через <xliff:g id="hours">%1$d</xliff:g> ч работы</string>
-    <string name="settings_adult_reset_running">Идёт сброс PIN 18+. Отменить можно в настройках</string>
+    <string name="settings_adult_reset_running">Идёт сброс PIN 18+, отменить можно в настройках</string>
     <string name="content_adult_mark">Канал для взрослых (18+)</string>
     <string name="content_adult_unmark">Не канал для взрослых</string>
     <string name="settings_theme_oled">Чёрная (OLED)</string>

@@ -21,7 +21,7 @@
     <string name="profiles_save">Сохранить</string>
     <string name="profiles_gate_title">Кто смотрит?</string>
     <string name="profiles_gate_subtitle">У каждого профиля своё избранное и своя история</string>
-    <string name="profiles_wrong_pin">Неверный PIN — попробуйте ещё раз</string>
+    <string name="profiles_wrong_pin">Неверный PIN, попробуйте ещё раз</string>
     <string name="profiles_enter_pin"><xliff:g id="name">%1$s</xliff:g> — введите PIN</string>
     <string name="profiles_kids_badge">ДЕТСКИЙ</string>
     <string name="profiles_add">Добавить профиль</string>
@@ -137,11 +137,11 @@
     <string name="update_later">Позже</string>
     <string name="update_now">Обновить сейчас</string>
     <string name="update_try_again">Попробовать ещё раз</string>
-    <string name="update_failed_check">Не удалось проверить наличие обновлений.</string>
+    <string name="update_failed_check">Не удалось проверить обновления</string>
     <string name="update_failed_check_http">Проверка обновления не удалась (<xliff:g id="code">%1$s</xliff:g>)</string>
     <string name="update_no_compatible_apk">В выпуске не найден пакет обновления для этого устройства.</string>
-    <string name="update_invalid_release_response">Сервер обновлений вернул недопустимое описание выпуска.</string>
-    <string name="update_failed_download">Не удалось загрузить обновление из-за сбоя сетевого запроса.</string>
+    <string name="update_invalid_release_response">Сервер обновлений прислал неверные данные</string>
+    <string name="update_failed_download">Не удалось скачать обновление, проверьте интернет</string>
     <string name="update_failed_download_http">Загрузка не удалась (<xliff:g id="code">%1$s</xliff:g>)</string>
     <string name="update_empty_download">Сервер обновлений вернул пустой файл APK.</string>
     <string name="update_install_failed">Установщик не открыл файл</string>
@@ -218,7 +218,7 @@
     <string name="home_trending_pause">Пауза</string>
     <string name="home_trending_unavailable">Эта версия больше недоступна</string>
     <string name="recording_notification_title">Идёт запись</string>
-    <string name="recording_failed_no_space">Остановлено: нет свободного места</string>
+    <string name="recording_failed_no_space">Запись остановлена, нет свободного места</string>
     <string name="recording_failed_no_connection">У провайдера нет свободных подключений</string>
     <string name="recording_failed_clash">Подключение занимала другая запись</string>
     <string name="recording_failed_network">Соединение потеряно</string>
@@ -455,7 +455,7 @@
     <string name="sports_nothing_in_sport"><xliff:g id="sport">%1$s</xliff:g>: в этот день ничего</string>
     <string name="sports_change_leagues_hint">Добавить или убрать лиги можно в Настройки → Спорт</string>
     <string name="sports_loading_month">Загрузка: <xliff:g id="month">%1$s</xliff:g>…</string>
-    <string name="sports_offline_saved">Показано сохранённое <xliff:g id="time">%1$s</xliff:g> — ESPN недоступен</string>
+    <string name="sports_offline_saved">Показано сохранённое <xliff:g id="time">%1$s</xliff:g>, ESPN недоступен</string>
     <string name="sports_team_page">Страница команды</string>
     <string name="sports_next_match">Следующий матч</string>
     <string name="sports_last_five">Последние пять</string>
@@ -608,7 +608,7 @@
     <string name="live_fix_guide">Починить телегид</string>
     <string name="live_fix_guide_hint">Найти программу каналам без неё</string>
     <string name="live_fix_guide_running">Подбираем программу…</string>
-    <string name="live_fix_guide_none">Новых совпадений нет: телегид уже подобран или ещё не загружен</string>
+    <string name="live_fix_guide_none">Новых совпадений нет, телегид уже подобран или ещё не загружен</string>
     <plurals name="live_fix_guide_done">
         <item quantity="one">Подобрали программу для <xliff:g id="count">%1$d</xliff:g> канала</item>
         <item quantity="few">Подобрали программу для <xliff:g id="count">%1$d</xliff:g> каналов</item>
@@ -623,15 +623,15 @@
     <string name="live_pick_hint">Каналы, где это идёт прямо сейчас</string>
     <string name="live_pick_loading">Ищем в телепрограмме…</string>
     <string name="live_pick_empty">Пока пусто. Попробуйте «Починить телегид»</string>
-    <string name="live_mirror_switched">Включили копию канала: <xliff:g id="name">%1$s</xliff:g></string>
-    <string name="live_weak_network">Слабая сеть: увеличили запас буфера на <xliff:g id="secs">%1$d</xliff:g> с, чтобы картинка не прерывалась</string>
+    <string name="live_mirror_switched">Канал переключён на копию <xliff:g id="name">%1$s</xliff:g></string>
+    <string name="live_weak_network">Слабая сеть, запас буфера увеличен на <xliff:g id="secs">%1$d</xliff:g> с</string>
     <string name="live_cleanup">Скрыть повторы</string>
     <string name="live_cleanup_hint">Одна и та же ссылка в списке дважды</string>
     <string name="live_cleanup_title">Скрыть повторов: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="live_cleanup_body">Эти каналы открываются по той же ссылке, что и другие в списке. Первый останется, остальные скроются. Вернуть их можно в настройках списка каналов.</string>
     <string name="live_cleanup_confirm">Скрыть</string>
     <string name="live_cleanup_none">Повторов в списке нет</string>
-    <string name="live_cleanup_done">Скрыто повторов: <xliff:g id="count">%1$d</xliff:g></string>
+    <string name="live_cleanup_done">Повторы скрыты, всего <xliff:g id="count">%1$d</xliff:g></string>
     <string name="live_no_playlist">К этому профилю не подключён плейлист. Добавьте его в настройках</string>
     <string name="welcome_telegram_title">Наш чат в Telegram</string>
     <string name="welcome_telegram_body">Новости приложения, помощь и общение с другими зрителями. Задайте вопрос, расскажите об ошибке или предложите идею. Найдите нас в Telegram:</string>

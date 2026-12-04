@@ -239,7 +239,7 @@ class LiveViewModel(
                         tv.own.owntv.core.i18n.AppLocale.wrap(appContext, tag)
                             .getString(tv.own.owntv.R.string.live_weak_network, level * tv.own.owntv.player.NETWORK_SECS_PER_LEVEL)
                     }
-                    tv.own.owntv.ui.components.TvNotices.show(text)
+                    tv.own.owntv.ui.components.TvNotices.show(text, kind = WEAK_NETWORK_NOTICE)
                 }
                 shown = level
             }
@@ -2664,3 +2664,6 @@ private const val MS_PER_SECOND = 1_000L
 /** How long ◀ ▶ in the archive rest before the archive opens at where they stopped: time enough to press
  *  again (0.8 s was too short to keep a run going); the HUD's run counter (SEEK_RUN_SHOW_MS) lasts as long. */
 private const val ARCHIVE_SEEK_SETTLE_MS = 1_500L
+
+/** The weak-network notices replace one another: only the latest buffer size stays on screen. */
+private const val WEAK_NETWORK_NOTICE = "weak_network"

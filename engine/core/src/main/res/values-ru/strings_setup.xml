@@ -11,9 +11,9 @@
     <string name="setup_open_url">Или откройте этот URL-адрес</string>
     <string name="setup_try_again">Повторить</string>
     <string name="setup_start_again_new_pin">Начать заново с новым PIN</string>
-    <string name="setup_companion_invalid_port">Введите допустимый номер порта от 1 до 65535.</string>
+    <string name="setup_companion_invalid_port">Введите порт от 1 до 65535</string>
     <string name="setup_companion_port_in_use">Порт <xliff:g id="port">%1$d</xliff:g> уже используется. Попробуйте другой порт.</string>
-    <string name="setup_companion_unavailable">Не удалось запустить локальный сервер. Повторите попытку.</string>
+    <string name="setup_companion_unavailable">Не удалось запустить локальный сервер, попробуйте ещё раз</string>
     <string name="setup_companion_locked">Слишком много неверных попыток ввода PIN — в целях безопасности соединение было закрыто.</string>
     <string name="setup_tmdb_name">Указать название в TMDB</string>
     <string name="setup_tmdb_description">Введите точное название из TMDB для сопоставления. Год указывать необязательно, но он поможет, если названия нескольких произведений совпадают.</string>
@@ -65,7 +65,7 @@
     <string name="setup_restore">Восстановить</string>
     <string name="setup_restore_failed">Не удалось выполнить восстановление</string>
     <string name="setup_backup_read_failed">Не удалось прочитать файл резервной копии</string>
-    <string name="setup_invalid_mac">Недопустимый MAC-адрес — используйте формат AA:BB:CC:DD:EE:FF</string>
+    <string name="setup_invalid_mac">Неверный MAC-адрес, нужен формат AA:BB:CC:DD:EE:FF</string>
     <string name="setup_pick_backup_file">Выберите файл резервной копии для восстановления</string>
     <string name="setup_restore_a_backup">Восстановление резервной копии</string>
     <string name="setup_restore_choice_description">Отправьте резервную копию удалённо с любого устройства с браузером в той же сети Wi-Fi или выберите файл копии, который уже есть на этом устройстве.</string>
@@ -118,7 +118,7 @@
     <string name="setup_playlist_url_local_file">URL-адрес плейлиста или локальный файл</string>
     <string name="setup_playlist_example">http://…/плейлист.m3u</string>
     <string name="setup_playlist_file_unavailable">Файл не найден, выберите снова</string>
-    <string name="setup_playlist_path_unsupported">Этот путь к локальному плейлисту не поддерживается.</string>
+    <string name="setup_playlist_path_unsupported">Такой путь к плейлисту не поддерживается</string>
     <string name="setup_local_file_choose">Выбрать локальный файл .m3u / .m3u8…</string>
     <string name="setup_local_file_prefix">Локальный файл: <xliff:g id="name">%1$s</xliff:g></string>
     <string name="setup_portal_url">URL-адрес портала</string>
@@ -176,10 +176,10 @@
     <string name="companion_continue">Продолжить</string>
     <string name="companion_pin_mismatch">PIN не совпадает — повторите попытку.</string>
     <string name="companion_service_config_empty">Введите ключ API, URL-адрес Worker или оба значения.</string>
-    <string name="companion_service_config_invalid_key">Этот ключ API выглядит недействительным.</string>
-    <string name="companion_service_config_invalid_url">Введите корректный URL-адрес Worker с HTTPS.</string>
+    <string name="companion_service_config_invalid_key">Ключ API выглядит неверным</string>
+    <string name="companion_service_config_invalid_url">Введите адрес Worker, который начинается с https://</string>
     <string name="companion_service_config_empty_account">Введите имя пользователя и пароль OpenSubtitles или собственные данные API.</string>
-    <string name="companion_service_config_invalid_credentials">Эти данные учётной записи слишком длинные. Проверьте их и повторите попытку.</string>
+    <string name="companion_service_config_invalid_credentials">Данные учётной записи слишком длинные, проверьте их</string>
     <string name="companion_open_subtitles_description">Войдите в OpenSubtitles для своего телевизора. Собственные данные API ниже указывайте, только если они у вас есть.</string>
     <string name="companion_service_config_sent">Данные подключения ожидают на телевизоре. Проверьте и сохраните их там.</string>
     <string name="companion_service_config_again">Отправить другие данные подключения</string>
@@ -220,16 +220,16 @@
     <string name="companion_download_description">На вашем телевизоре подготовлен файл резервной копии SkMate IPTV. Нажмите кнопку, чтобы сохранить его на этом устройстве (owntv-backup.own). Храните его в надёжном месте — позже с его помощью можно выполнить восстановление.</string>
     <string name="companion_download_backup">Скачать резервную копию</string>
     <string name="companion_error_bad_request">Некорректный запрос</string>
-    <string name="companion_error_body_too_large">Тело запроса слишком большое.</string>
-    <string name="companion_error_unauthorized">Ошибка авторизации. Проверьте PIN и повторите попытку.</string>
-    <string name="companion_error_not_found">Не найдено.</string>
-    <string name="companion_error_no_backup">Нет доступной резервной копии.</string>
-    <string name="companion_error_backup_too_large">Резервная копия слишком большая.</string>
-    <string name="companion_error_empty_backup">Резервная копия пуста.</string>
-    <string name="companion_error_image_too_large">Изображение слишком большое.</string>
-    <string name="companion_error_invalid_image">Загруженный файл не является допустимым изображением.</string>
-    <string name="companion_error_missing_fields">Не заполнены обязательные поля.</string>
-    <string name="setup_invalid_locale">В этой резервной копии был указан неподдерживаемый язык приложения. Восстановление выполнено, но текущий язык не изменён.</string>
+    <string name="companion_error_body_too_large">Запрос слишком большой</string>
+    <string name="companion_error_unauthorized">Неверный PIN, проверьте его и попробуйте снова</string>
+    <string name="companion_error_not_found">Не найдено</string>
+    <string name="companion_error_no_backup">Резервной копии нет</string>
+    <string name="companion_error_backup_too_large">Резервная копия слишком большая</string>
+    <string name="companion_error_empty_backup">Резервная копия пустая</string>
+    <string name="companion_error_image_too_large">Картинка слишком большая</string>
+    <string name="companion_error_invalid_image">Этот файл не картинка</string>
+    <string name="companion_error_missing_fields">Заполните обязательные поля</string>
+    <string name="setup_invalid_locale">Копия восстановлена, язык из неё не поддерживается, оставили текущий</string>
     <string name="setup_prefer_hls_live_tv">Предпочитать HLS для прямого эфира</string>
     <string name="setup_hide_new_categories">По умолчанию скрывать новые категории</string>
     <string name="setup_hide_new_categories_description">Для всего профиля: категории, появившиеся при последующих синхронизациях, изначально будут скрыты. Их всегда можно найти на экране «Персонализация».</string>
@@ -238,7 +238,7 @@
     <string name="setup_prefer_hls_description_unsupported">Приоритет HLS (.m3u8) над MPEG-TS для прямого эфира. Если HLS не работает, используется MPEG-TS. Отложенный просмотр всегда использует MPEG-TS. Ваш провайдер не сообщает о поддержке HLS — вы всё равно можете попробовать.</string>
     <string name="setup_hls_test_support">Проверить поддержку HLS</string>
     <string name="setup_hls_testing">Проверка HLS…</string>
-    <string name="setup_hls_test_failed">Тест не удался: <xliff:g id="reason">%1$s</xliff:g></string>
+    <string name="setup_hls_test_failed">Тест не прошёл, <xliff:g id="reason">%1$s</xliff:g></string>
     <string name="setup_hls_test_provider_unreachable">Провайдер не отвечает</string>
     <string name="setup_hls_test_works">✓ HLS работает — ваш провайдер вернул плейлист.</string>
     <string name="setup_hls_test_works_unadvertised">✓ HLS работает — ваш провайдер вернул плейлист, хотя и не сообщает о поддержке HLS.</string>
@@ -260,7 +260,7 @@
     <string name="setup_stalker_signature_optional">Подпись (необязательно)</string>
     <string name="setup_stalker_login_optional">Логин портала (необязательно)</string>
     <string name="setup_stalker_password_optional">Пароль портала (необязательно)</string>
-    <string name="companion_error_pair_failed">Не удалось выполнить сопряжение с этим устройством.</string>
+    <string name="companion_error_pair_failed">Не удалось связаться с этим устройством</string>
     <string name="local_sync_browser_title">Локальная синхронизация SkMate IPTV</string>
     <string name="local_sync_browser_body">Этот адрес предназначен для приложения SkMate IPTV на другом устройстве. Откройте там локальную синхронизацию и выберите это устройство из списка.</string>
     <string name="setup_step_display">Экран</string>
