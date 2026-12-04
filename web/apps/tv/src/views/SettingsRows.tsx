@@ -313,6 +313,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "tab_CH_NAV", icon: "CH_NAV", title: t("sa_settings_ch_paging"), line: onOffText(s.chNav) });
   add({ key: "tab_PANEL_WIDTH", icon: "PANEL_WIDTH", title: t("sa_settings_panel_width"), line: t("sa_settings_subtitle_default") });
   add({ key: "tab_GUIDE_WIDTH", icon: "EPG", title: t("sa_settings_guide_width"), line: t("sa_settings_subtitle_default") });
+  // The fixed categories of the channel list (Все каналы, Недавно просмотренные, Архив): each can be hidden.
+  add({ key: "cat_all", icon: "LIST", title: t("homeAll"), line: t("sa_settings_cat_show_description"), end: sw(s.catAll), ok: () => set({ catAll: !s.catAll }) });
+  add({ key: "cat_recent", icon: "HISTORY", title: t("homeRecent"), line: t("sa_settings_cat_show_description"), end: sw(s.catRecent), ok: () => set({ catRecent: !s.catRecent }) });
+  add({ key: "cat_archive", icon: "EPG", title: t("homeArchive"), line: t("sa_settings_cat_show_description"), end: sw(s.catArchive), ok: () => set({ catArchive: !s.catArchive }) });
   add({ key: "browsing_lists", icon: "LIST_GRID", title: t("sa_settings_browsing_lists"), line: t("sa_settings_line_browsing") });
   // Not built in the web app (Android only): hidden, so no row leads to an empty page.
   add({ key: "tab_CONTENT_MENUS", icon: "MENU", title: t("sa_settings_content_menus_title"), line: t("sa_settings_line_content_menus"), hidden: true });
@@ -833,6 +837,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
+    { h: "sa_settings_part_categories" }, "cat_all", "cat_recent", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_columns", "vp_recents", "vp_tiles", "vp_list_wrap"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",

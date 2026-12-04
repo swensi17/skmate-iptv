@@ -92,13 +92,15 @@ export interface GroupItem { key: string; label: string; count: number }
  *  always; Archive only when some channel keeps one (LiveViewModel.kt railItems). */
 export function categoryList(channels: readonly Channel[], favCount: number, recentCount: number, interests: Settings["interests"], cats: CategoryState,
   /** What the caller has worked out already (the channels screen): two passes less over thousands of channels. */
-  known?: { groups: ReadonlyArray<{ name: string; channels: readonly Channel[] }>; archived: number }): GroupItem[] {
+  known?: { groups: ReadonlyArray<{ name: string; channels: readonly Channel[] }>; archived: number },
+  /** Settings › Вид экрана › Категории: All channels, Recently watched and Catch-up can each be hidden. */
+  shown: { catAll?: boolean; catRecent?: boolean; catArchive?: boolean } = {}): GroupItem[] {
   const archived = known ? known.archived : channels.filter((c) => (c.catchupDays ?? 0) > 0).length;
   return [
     { key: FAV, label: t("homeFavorites"), count: favCount },
-    { key: RECENT, label: t("homeRecent"), count: recentCount },
-    ...(archived > 0 ? [{ key: ARCHIVE, label: t("homeArchive"), count: archived }] : []),
-    { key: ALL, label: t("homeAll"), count: channels.length },
+    ...(shown.catRecent !== false ? [{ key: RECENT, label: t("homeRecent"), count: recentCount }] : []),
+    ...(archived > 0 && shown.catArchive !== false ? [{ key: ARCHIVE, label: t("homeArchive"), count: archived }] : []),
+    ...(shown.catAll !== false ? [{ key: ALL, label: t("homeAll"), count: channels.length }] : []),
     ...arrangeCategories(
       (known ? known.groups : groupsOf(channels as Channel[])).map((g) => ({ key: g.name, name: g.name, label: g.name, count: g.channels.length }))
         .map((g, i) => ({ g, i })).sort((a, b) => interestRank(a.g.label, interests) - interestRank(b.g.label, interests) || a.i - b.i).map((x) => x.g),
@@ -366,9 +368,19 @@ export function LiveView(p: Props) {
 
   // Favourites and Recently watched always; Archive only when some channel keeps one (LiveViewModel.kt railItems).
   const groupItems = useMemo<GroupItem[]>(
-    () => categoryList(p.channels, favs.length, p.recents.length, p.settings.interests, cats, { groups, archived: archive.length }),
-    [p.channels, favs.length, p.recents.length, p.settings.interests, cats, groups, archive],
+    () => categoryList(p.channels, favs.length, p.recents.length, p.settings.interests, cats, { groups, archived: archive.length }, p.settings),
+    [p.channels, favs.length, p.recents.length, p.settings.interests, cats, groups, archive, p.settings.catAll, p.settings.catRecent, p.settings.catArchive],
   );
+  // A fixed category just hidden (or All channels, where the screen starts, when it is hidden): Favourites if any, else
+  // the playlist's first group, so the list never stands on one that is not there.
+  useEffect(() => {
+    if (p.channels.length === 0 || group.charAt(0) !== "~" || group === FAV || groupItems.some((g) => g.key === group)) return;
+    const next = (groupItems.find((g) => g.key === FAV && g.count > 0) ?? groupItems.find((g) => g.key.charAt(0) !== "~" && g.count > 0)
+      ?? groupItems.find((g) => g.key !== RECENT && g.count > 0))?.key;
+    if (!next || next === group) return;
+    memory.channel = null;
+    setGroup(next);
+  }, [groupItems, group, p.channels.length]);
   // The count beside each category, written once per list and language (a number in the TV's language is slow on old
   // engines), and each one's place, for the "Groups" heading: worked out once, not on every key press.
   const lang = typeof document !== "undefined" ? document.documentElement.lang : "";

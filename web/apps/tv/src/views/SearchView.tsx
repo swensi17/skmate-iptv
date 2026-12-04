@@ -91,7 +91,7 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
   const { data, now } = useContext(GuideContext);
   const { compact } = useLayout();
   const tags = useMemo(() => (compact
-    ? categoryList(channels, channels.filter((c) => isFavorite(favorites, c)).length, recents.length, settings?.interests ?? [], loadCategories()).filter((g) => g.count > 0 && g.key !== "~recent")
+    ? categoryList(channels, channels.filter((c) => isFavorite(favorites, c)).length, recents.length, settings?.interests ?? [], loadCategories(), undefined, settings ?? {}).filter((g) => g.count > 0 && g.key !== "~recent")
     : []), [compact, channels, favorites, recents.length, settings?.interests]);
   const [query, setQuery] = useState(saved.query);
   const [settled, setSettled] = useState(saved.query);

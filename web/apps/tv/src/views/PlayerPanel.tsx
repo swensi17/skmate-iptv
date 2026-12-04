@@ -1,4 +1,5 @@
 import { isFavorite } from "../state/favorites";
+import { load as loadSettings } from "../state/settings";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
@@ -154,7 +155,7 @@ export function PlayerPanel(p: {
     const archive = p.catalog.filter((c) => (c.catchupDays ?? 0) > 0);
     const groups = groupsOf(p.catalog);
     const byName = new Map(groups.map((g) => [g.name, g.channels] as const));
-    const list: CatItem[] = categoryList(p.catalog, favs.length, p.recents.length, p.interests ?? [], loadCategories(), { groups, archived: archive.length }).map((g) => ({
+    const list: CatItem[] = categoryList(p.catalog, favs.length, p.recents.length, p.interests ?? [], loadCategories(), { groups, archived: archive.length }, loadSettings()).map((g) => ({
       key: g.key, label: g.label || "—", count: g.count,
       channels: g.key === "~fav" ? favs : g.key === "~recent" ? p.recents : g.key === "~archive" ? archive : g.key === "~all" ? p.catalog
         : orderChannels(byName.get(g.key) ?? [], order[g.key]),
@@ -167,8 +168,10 @@ export function PlayerPanel(p: {
   const initialKey = useMemo(() => {
     const has = (key: string | null) => key !== null && cats.some((c) => c.key === key && c.channels.some((x) => x.id === p.playing.id));
     if (has(memory.key)) return memory.key as string;
-    if (p.channels.length === p.catalog.length) return "~all";
-    return has(p.playing.group) ? p.playing.group : "~all";
+    // "~all" only while it is listed (Settings › Вид экрана › Категории); else the first category playing this channel.
+    const all = cats.some((c) => c.key === "~all") ? "~all" : cats.find((c) => !c.head && c.channels.some((x) => x.id === p.playing.id))?.key ?? "~all";
+    if (p.channels.length === p.catalog.length) return all;
+    return has(p.playing.group) ? p.playing.group : all;
   }, []);
   const [catKey, setCatKey] = useState<string>(initialKey);
   const [list, setList] = useState<readonly Channel[]>(history ? p.recents : p.channels);

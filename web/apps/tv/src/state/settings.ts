@@ -221,6 +221,10 @@ export interface Settings {
   programmePosters: boolean;
   /** The poster over the timeline's dot while seeking an archive (views/SeekTimeline); off: the card has no picture. */
   seekPosters: boolean;
+  /** The fixed categories of the channel list, each can be hidden: All channels, Recently watched, Catch-up. */
+  catAll: boolean;
+  catRecent: boolean;
+  catArchive: boolean;
   /**
    * player 2.5.4 (Android MetadataConfig, Settings › categories › metadata): TMDB on, the viewer's own key ("" = SkMate's,
    * put in at build time from VITE_SKMATE_TMDB_KEY), and the language TMDB answers in ("" = the app's).
@@ -252,7 +256,7 @@ export const DEFAULTS: Settings = {
   liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0,
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
   clockTimeColor: "", clockDateColor: "", clockWeatherColor: "", proxyOn: true, dnsOn: false, dnsServer: "", playbackLog: false,
-  adultLock: false, programmePosters: true, seekPosters: true,
+  adultLock: false, programmePosters: true, seekPosters: true, catAll: true, catRecent: true, catArchive: true,
   metadataOn: true, tmdbKey: "", tmdbLanguage: "",
 };
 

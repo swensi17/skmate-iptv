@@ -1562,6 +1562,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_settings_adult_lock_help: "Groups with adult content are hidden with their channels on every profile. Live channels › More › Show adult channels opens them until the app restarts. Switching this off also asks for the PIN.",
   sa_settings_seek_posters: "Poster while seeking",
   sa_settings_seek_posters_description: "The programme's poster over the archive timeline, off: only its title and time while seeking",
+  sa_settings_part_categories: "分类",
+  sa_settings_cat_show_description: "在频道列表中显示此分类，关闭则隐藏",
   sa_settings_programme_posters: "电影海报",
   sa_settings_programme_posters_description: "正在播放电影或剧集时，用 TMDB 的海报取代频道图标显示",
   sa_settings_info_hide: "信息显示时长",

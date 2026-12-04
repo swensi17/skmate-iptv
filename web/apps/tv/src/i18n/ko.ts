@@ -1562,6 +1562,8 @@ export const ko: Record<keyof typeof en, string> = {
   sa_settings_adult_lock_help: "Groups with adult content are hidden with their channels on every profile. Live channels › More › Show adult channels opens them until the app restarts. Switching this off also asks for the PIN.",
   sa_settings_seek_posters: "Poster while seeking",
   sa_settings_seek_posters_description: "The programme's poster over the archive timeline, off: only its title and time while seeking",
+  sa_settings_part_categories: "카테고리",
+  sa_settings_cat_show_description: "채널 목록에 이 카테고리 표시, 끄면 숨김",
   sa_settings_programme_posters: "영화 포스터",
   sa_settings_programme_posters_description: "영화나 시리즈를 방송 중일 때 채널 로고 대신 TMDB 포스터를 표시합니다",
   sa_settings_info_hide: "정보 표시 시간",

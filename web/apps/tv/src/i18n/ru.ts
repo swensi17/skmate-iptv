@@ -1560,6 +1560,8 @@ export const ru = {
   sa_settings_adult_lock_help: "Группы со взрослым содержимым скрыты вместе с каналами во всех профилях. «Каналы › Ещё › Показать взрослые каналы» открывает их до перезапуска приложения. Выключить это тоже можно только по PIN.",
   sa_settings_seek_posters: "Постер при перемотке",
   sa_settings_seek_posters_description: "Над ползунком архива показывается постер передачи, выключите, и при перемотке будут только название и время",
+  sa_settings_part_categories: "Категории",
+  sa_settings_cat_show_description: "Показывать эту категорию в списке каналов, выключите, и она пропадёт",
   sa_settings_programme_posters: "Постеры фильмов",
   sa_settings_programme_posters_description: "Когда идёт фильм или сериал, вместо значка канала его постер из TMDB",
   sa_settings_info_hide: "Время показа информации",

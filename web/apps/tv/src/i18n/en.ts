@@ -1562,6 +1562,8 @@ export const en: Record<keyof typeof ru, string> = {
   sa_settings_adult_lock_help: "Groups with adult content are hidden with their channels on every profile. Live channels › More › Show adult channels opens them until the app restarts. Switching this off also asks for the PIN.",
   sa_settings_seek_posters: "Poster while seeking",
   sa_settings_seek_posters_description: "The programme's poster over the archive timeline, off: only its title and time while seeking",
+  sa_settings_part_categories: "Categories",
+  sa_settings_cat_show_description: "Show this category in the channel list, off: it is hidden",
   sa_settings_programme_posters: "Film posters",
   sa_settings_programme_posters_description: "A film or series on air shows its poster from TMDB in place of the channel logo",
   sa_settings_info_hide: "Info display time",
