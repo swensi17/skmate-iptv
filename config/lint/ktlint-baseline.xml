@@ -563,11 +563,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2143" column="35" source="standard:wrapping" />
-        <error line="2722" column="19" source="standard:property-naming" />
-        <error line="2734" column="1" source="standard:kdoc" />
-        <error line="2740" column="19" source="standard:property-naming" />
-        <error line="2741" column="19" source="standard:property-naming" />
+        <error line="2146" column="35" source="standard:wrapping" />
+        <error line="2725" column="19" source="standard:property-naming" />
+        <error line="2737" column="1" source="standard:kdoc" />
+        <error line="2743" column="19" source="standard:property-naming" />
+        <error line="2744" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -631,9 +631,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="140" column="9" source="standard:property-naming" />
         <error line="141" column="9" source="standard:property-naming" />
-        <error line="1171" column="19" source="standard:property-naming" />
+        <error line="142" column="9" source="standard:property-naming" />
+        <error line="1176" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -981,7 +981,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/stage/StageSidePanel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="138" column="19" source="standard:property-naming" />
+        <error line="142" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/theme/Animations.kt">
         <error line="26" column="36" source="standard:annotation" />

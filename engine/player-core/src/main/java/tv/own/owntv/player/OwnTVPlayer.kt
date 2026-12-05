@@ -65,6 +65,8 @@ data class TrackOption(
     val lang: String? = null,
     val typeIndex: Int = -1,
     val labelKind: TrackLabelKind = TrackLabelKind.AUDIO,
+    /** The engine that lists it can play it. The system player also lists the sound tracks the box cannot decode. */
+    val playable: Boolean = true,
 )
 
 /** Image-based subtitle codecs. They carry no text, so the app-drawn (direct render) overlay can't show

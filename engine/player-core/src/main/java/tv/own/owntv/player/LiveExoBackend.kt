@@ -292,7 +292,7 @@ internal class LiveExoBackend(
     fun audioTracks(): List<TrackOption> = audioRefs().mapIndexed { i, (group, track) ->
         val f = group.getTrackFormat(track)
         val label = f.label ?: f.language?.let { java.util.Locale.forLanguageTag(it).displayLanguage.ifEmpty { it } }
-        TrackOption(label ?: "${i + 1}", i, group.isTrackSelected(track), lang = f.language)
+        TrackOption(label ?: "${i + 1}", i, group.isTrackSelected(track), lang = f.language, playable = group.isTrackSupported(track))
     }
 
     fun selectAudio(id: Int) {
@@ -303,10 +303,11 @@ internal class LiveExoBackend(
             .build()
     }
 
+    /** Every sound track of the stream, those the box cannot decode too: the viewer sees all the channel has. */
     private fun audioRefs(): List<Pair<Tracks.Group, Int>> =
         player?.currentTracks?.groups.orEmpty()
             .filter { it.type == C.TRACK_TYPE_AUDIO }
-            .flatMap { g -> (0 until g.length).filter { g.isTrackSupported(it) }.map { g to it } }
+            .flatMap { g -> (0 until g.length).map { g to it } }
 
     private inline fun <reified T : Throwable> hasCause(error: Throwable): Boolean =
         generateSequence(error as Throwable?) { it.cause }.take(MAX_CAUSES).any { it is T }

@@ -54,6 +54,26 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
 /**
+ * The clock the player's channel info is drawn at. Every tick rebuilds the whole card, so a weak box ticks every few
+ * seconds: the minutes left and the bars move slower than that. On the timeline, where the moment shows to the
+ * second, it ticks every second everywhere.
+ */
+@Composable
+internal fun rememberInfoClock(): androidx.compose.runtime.State<Long> {
+    val seconds = tv.own.owntv.player.LocalTvBoxSeeking.current || !tv.own.owntv.ui.theme.DevicePerf.lite
+    val tick = if (seconds) MS_PER_SEC else LITE_INFO_TICK_MS
+    return androidx.compose.runtime.produceState(System.currentTimeMillis(), tick) {
+        while (true) {
+            value = System.currentTimeMillis()
+            kotlinx.coroutines.delay(tick)
+        }
+    }
+}
+
+/** How often a weak box rebuilds the channel info away from the timeline. */
+private const val LITE_INFO_TICK_MS = 5_000L
+
+/**
  * The TV-box player's channel info, at the bottom of the picture: the logo, what is on, its times with
  * a short bar and the minutes left, the channel, what is on next with the stream's tags, and under it all
  * the timeline — the programme's span with the moment being watched ([offsetSec] behind live) marked.

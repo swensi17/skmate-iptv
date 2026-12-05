@@ -42,6 +42,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -280,24 +281,28 @@ fun TvBoxChannelPanel(
         val dockW = TvBoxDock.width(screenW, menuShift + guideShift)
         Box(
             Modifier.fillMaxSize()
-                .graphicsLayer { compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.Offscreen }
-                .drawBehind {
-                    // The clear window travels with the picture, from the whole screen into the corner,
-                    // so the picture is seen shrinking, not jumping inside a fixed frame.
-                    val t = dockProgress()
-                    fun lerp(a: Float, b: Float) = a + (b - a) * t
-                    // Opaque, the same grey as the guide column: one colour across the panel, no seam between.
-                    drawRect(c.fill.copy(alpha = t))
-                    val left = lerp(0f, (TvBoxDock.Left + guideShift).toPx())
-                    val top = lerp(0f, TvBoxDock.Top.toPx())
-                    drawRoundRect(
-                        Color.Transparent,
-                        topLeft = Offset(left, top),
-                        size = Size(lerp(size.width, dockW.toPx()), lerp(size.height, (dockW * 9f / 16f).toPx())),
+                // One shape with a hole, not a fill and a cleared window over it: no offscreen copy of the whole
+                // screen on every frame the panel is up, which a weak box's GPU pays over playing video.
+                .drawWithCache {
+                    val shape = androidx.compose.ui.graphics.Path()
+                    onDrawBehind {
+                        // The clear window travels with the picture, from the whole screen into the corner,
+                        // so the picture is seen shrinking, not jumping inside a fixed frame.
+                        val t = dockProgress()
+                        fun lerp(a: Float, b: Float) = a + (b - a) * t
+                        val left = lerp(0f, (TvBoxDock.Left + guideShift).toPx())
+                        val top = lerp(0f, TvBoxDock.Top.toPx())
                         // Softly rounded: the panel covers the picture's square corners.
-                        cornerRadius = CornerRadius(TvBoxDock.Radius.toPx() * t),
-                        blendMode = androidx.compose.ui.graphics.BlendMode.Clear,
-                    )
+                        val radius = CornerRadius(TvBoxDock.Radius.toPx() * t)
+                        shape.reset()
+                        shape.fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
+                        shape.addRect(androidx.compose.ui.geometry.Rect(Offset.Zero, size))
+                        val right = left + lerp(size.width, dockW.toPx())
+                        val bottom = top + lerp(size.height, (dockW * 9f / 16f).toPx())
+                        shape.addRoundRect(androidx.compose.ui.geometry.RoundRect(left, top, right, bottom, radius))
+                        // Opaque, the same grey as the guide column: one colour across the panel, no seam between.
+                        drawPath(shape, c.fill.copy(alpha = t))
+                    }
                 },
         )
         if (loading) {

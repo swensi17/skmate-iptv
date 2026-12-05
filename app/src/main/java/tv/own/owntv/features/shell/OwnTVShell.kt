@@ -608,6 +608,7 @@ fun OwnTVShell(
     }
     // The mini-player's own expand button always maximizes.
     val expandPlayer = { resumeVideo(); restoreFocus = false; playerMode = PlayerMode.FULLSCREEN }
+    SettingsReturnEffect(selectedSection, playerMode == PlayerMode.MINI, expandPlayer)
     // TV-box look: Back from full screen first shrinks the picture back into the preview, then leaves.
     var collapsingFull by remember { mutableStateOf(false) }
     // The picture has finished growing out of the preview to full screen. Until then the channels stay drawn
@@ -2115,7 +2116,9 @@ fun OwnTVShell(
                         player = if (liveOnExo) liveVm.previewEngine else mpvEngine, // HUD drives the active engine
                         onBack = exitPlayer,
                         onPip = dockPlayer, // PiP/dock works for live on either engine now
-                        onOpenSettings = if (TvBoxNav) { { dockPlayer(); onSelectSection(MainSection.SETTINGS) } } else null,
+                        onOpenSettings = if (TvBoxNav) {
+                            { settingsFromPlayer(dockPlayer) { onSelectSection(MainSection.SETTINGS) } }
+                        } else null,
                         onAudioMode = toAudioMode,
                         // The channel-list overlay draws ABOVE the HUD; while it's open the HUD goes inert so
                         // its hide/error focus grabs can't yank D-pad focus off the overlay.
@@ -2211,7 +2214,7 @@ fun OwnTVShell(
                         tvBoxInfo = if (TvBoxNav && !catchupActive) { _, offset ->
                             val epg by liveVm.nowNext.collectAsStateWithLifecycle()
                             val archiveEpg by liveVm.archiveNowNext.collectAsStateWithLifecycle()
-                            val clock by produceState(System.currentTimeMillis()) { while (true) { kotlinx.coroutines.delay(1_000); value = System.currentTimeMillis() } }
+                            val clock by tv.own.owntv.features.shell.components.rememberInfoClock()
                             // In the archive: the programme being watched and its progress at the watched moment. The
                             // live one shown here read as "it went back to live" and the bar as a broken seek.
                             // The moment itself is the clock less the offset (the info works it out): passing the

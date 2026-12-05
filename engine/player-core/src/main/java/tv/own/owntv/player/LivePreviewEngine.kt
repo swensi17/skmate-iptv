@@ -442,6 +442,7 @@ class LivePreviewEngine(
         _streamFacts.value = null // the last channel's facts are not this one's
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
         audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
+        audioPickedThisOpen = false
         _videoSize.value = null // nor its picture's size: this channel's is read afresh
         _pictureReady.value = false
         _pictureShown.value = false; main.removeCallbacks(markShown)
@@ -603,10 +604,10 @@ class LivePreviewEngine(
      */
     private fun framesLost(snap: Snapshot, url: String): Boolean {
         val at = SystemClock.elapsedRealtime()
-        // A channel with several sound tracks stays on libVLC: the system player lists only those the box decodes,
-        // and the choice of language would vanish with the move.
+        // A channel whose sound track the viewer chose stays on libVLC: the system player lists only those the box
+        // decodes, and the choice of language would vanish with the move. Unchosen, a smooth picture comes first.
         val watching = !onExo && hasPlayed && !_buffering.value && !hardwareOff && url !in SYSTEM_REFUSED &&
-            audioTracks.size <= 1 &&
+            (audioTracks.size <= 1 || !audioChosen()) &&
             at - playedAt >= LOSS_SETTLE_MS && LivePlayerChoice.effective(context, url) == LivePlayerChoice.AUTO
         if (!watching) { loss.reset(); return false }
         val moved = loss.sample(snap.decoded, snap.lost, at)
@@ -725,6 +726,7 @@ class LivePreviewEngine(
         audioTracks = p.audioTracks?.filter { it.id >= 0 }?.map { TrackOption(it.name ?: "", it.id, it.id == p.audioTrack) } ?: emptyList()
         textTracks = p.spuTracks?.filter { it.id >= 0 }?.map { TrackOption(it.name ?: "", it.id, it.id == p.spuTrack) } ?: emptyList()
         _audioCount.value = audioTracks.size
+        applyAudioFromSystem(p)
         applyRememberedAudio(p)
         _subCount.value = textTracks.size
     }
@@ -1148,7 +1150,13 @@ class LivePreviewEngine(
     override fun retry() { currentUrl?.let { reconnects = 0; gaveUp = false; open(it) } }
     override fun selectAudio(id: Int) {
         rememberAudio(audioTracks.firstOrNull { it.mpvId == id }?.label)
-        if (onExo) { exoBackend?.selectAudio(id); return }
+        audioPickedThisOpen = true
+        if (onExo) {
+            val pick = audioTracks.firstOrNull { it.mpvId == id }
+            // A track the box cannot decode: libVLC plays it, so the channel moves there on that track.
+            if (pick != null && !pick.playable) { audioOnVlc = audioTracks.indexOf(pick); refuseSystem("sound track ${pick.label}"); return }
+            exoBackend?.selectAudio(id); return
+        }
         player?.let { p -> ctlPost { p.audioTrack = id; readTracksNow(p) } }
     }
 
@@ -1161,8 +1169,17 @@ class LivePreviewEngine(
     @Volatile private var rememberedAudio: String? = null
     @Volatile private var audioRecalled = true
 
+    /** The sound track, by its place in the list, picked on the system player that libVLC is to start on; -1 for none. */
+    @Volatile private var audioOnVlc = -1
+
+    /** The viewer switched this channel's sound track since it opened. */
+    @Volatile private var audioPickedThisOpen = false
+
+    /** A sound track the viewer chose on this channel, now or on an earlier visit ([rememberAudio]). */
+    private fun audioChosen(): Boolean = audioPickedThisOpen || rememberedAudio != null
+
     private fun recallAudio(key: String?) {
-        audioKey = key; rememberedAudio = null; audioRecalled = key == null
+        audioKey = key; rememberedAudio = null; audioRecalled = key == null; audioOnVlc = -1
         if (key == null) return
         settingsScope.launch {
             val name = playbackPrefs.tracksFor(key)?.first
@@ -1179,6 +1196,14 @@ class LivePreviewEngine(
         audioRecalled = true
         if (name.isNullOrBlank()) return
         settingsScope.launch { playbackPrefs.rememberAudioLang(key, name) }
+    }
+
+    /** On the control thread: the track picked on the system player, the same place in libVLC's list, once it is there. */
+    private fun applyAudioFromSystem(p: MediaPlayer) {
+        val track = audioTracks.getOrNull(audioOnVlc.takeIf { it >= 0 } ?: return) ?: return
+        audioOnVlc = -1
+        audioPickedThisOpen = true
+        if (!track.selected) { p.audioTrack = track.mpvId; readTracksNow(p) }
     }
 
     /** On the control thread, with the tracks just read: switch to the remembered one if it is there. */

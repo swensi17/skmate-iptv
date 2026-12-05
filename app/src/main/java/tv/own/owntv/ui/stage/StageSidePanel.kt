@@ -84,7 +84,11 @@ fun StageSidePanel(
         Box(
             Modifier
                 .fillMaxSize()
-                .graphicsLayer { alpha = scrim }
+                // One flat fill: its alpha goes on the fill itself, no offscreen copy of the screen while it fades.
+                .graphicsLayer {
+                    alpha = scrim
+                    compositingStrategy = androidx.compose.ui.graphics.CompositingStrategy.ModulateAlpha
+                }
                 .background(PanelScrim),
         )
         Box(
