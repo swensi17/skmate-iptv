@@ -1,6 +1,8 @@
 import { ProgrammePoster } from "./ProgrammeArt";
 import { Title } from "./ChannelRow";
 
+const HAS_POINTER = typeof window !== "undefined" && typeof (window as { PointerEvent?: unknown }).PointerEvent === "function";
+
 /** What the dot is on while it moves: the programme there, its poster once known, and how far the run went. */
 export interface SeekPeek {
   title: string;
@@ -30,12 +32,18 @@ export function SeekTimeline(p: {
   onPointerCancel: () => void;
 }) {
   const pct = `${(p.dot * 100).toFixed(2)}%`;
+  // An LG magic remote or a mouse on an old TV engine without pointer events (webOS 3–4, Tizen 2.4–4) sends mouse
+  // events only: the same handlers take them, so a click on the bar seeks there on every TV.
+  const hands = HAS_POINTER
+    ? { onPointerDown: p.onPointerDown, onPointerMove: p.onPointerMove, onPointerUp: p.onPointerUp, onPointerCancel: p.onPointerCancel }
+    : { onMouseDown: p.onPointerDown as unknown as (e: MouseEvent) => void, onMouseMove: p.onPointerMove as unknown as (e: MouseEvent) => void,
+        onMouseUp: p.onPointerUp as unknown as (e: MouseEvent) => void, onMouseLeave: p.onPointerCancel };
   // Kept inside the bar at both ends: the box moves its own share of its width the way the dot moves along the bar.
   const hang = { left: pct, transform: `translateX(-${pct})` };
   return (
     <div class={`tb-time${p.seeking ? " seeking" : ""}${p.touchable ? " touchable" : ""}${p.dragging ? " dragging" : ""}`}
       data-focus={p.seeking ? "tp-bar" : undefined} tabIndex={p.seeking ? -1 : undefined}
-      onPointerDown={p.onPointerDown} onPointerMove={p.onPointerMove} onPointerUp={p.onPointerUp} onPointerCancel={p.onPointerCancel}>
+      {...hands}>
       <div class="tb-track"><i style={{ width: pct }} /></div>
       {p.marks.map((m) => <span class="tb-mark" key={m.toFixed(4)} style={{ left: `${(m * 100).toFixed(2)}%` }} />)}
       <div class={`tb-dot${p.behind ? " behind" : ""}`} style={{ left: pct }} />

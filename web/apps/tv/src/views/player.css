@@ -59,6 +59,9 @@
 
 /* The timeline: 24 high, track 4 (8 on the step), blue fill, the watched moment as a dot (7 / 12 radius, halo +5). */
 .tb-time { position: relative; height: 24px; margin-top: 18px; }
+/* A pointer (LG magic remote, a mouse, a finger) on an archive channel's bar: a click there seeks to that place. */
+.tb-time.touchable { pointer-events: auto; cursor: pointer; touch-action: none; }
+.tb-time.touchable::before { content: ""; position: absolute; left: 0; right: 0; top: -12px; bottom: -12px; }
 .tb-track { position: absolute; left: 0; right: 0; top: 10px; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .25); }
 .tb-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: var(--st-blue); }
 .tb-dot { position: absolute; top: 12px; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #fff; }
