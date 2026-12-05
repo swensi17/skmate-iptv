@@ -11,6 +11,10 @@ class ArchiveSeekStepTest {
         assertEquals(30, archiveSeekStepSec(2))
         assertEquals(60, archiveSeekStepSec(5))
         assertEquals(600, archiveSeekStepSec(100))
+        // The setting sets a tap, and a run never steps below it.
+        assertEquals(60, archiveSeekStepSec(0, 60))
+        assertEquals(60, archiveSeekStepSec(2, 60))
+        assertEquals(120, archiveSeekStepSec(10, 60))
     }
 
     @Test fun `back from live asks for at least the archive minimum`() {

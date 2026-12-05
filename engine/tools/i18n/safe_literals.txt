@@ -5900,7 +5900,6 @@
 1	log	core/src/main/java/tv/own/owntv/core/weather/WeatherRepository.kt	geo no match
 1	url	core/src/main/java/tv/own/owntv/core/weather/WeatherRepository.kt	http://ip-api.com/json/
 1	log	core/src/main/java/tv/own/owntv/core/weather/WeatherRepository.kt	https://api.open-meteo.com/v1/forecast
-1	log	core/src/main/java/tv/own/owntv/core/weather/WeatherRepository.kt	https://geocoding-api.open-meteo.com/v1/search?name=$name&count=1&language=en&format=json
 1	log	core/src/main/java/tv/own/owntv/core/weather/WeatherRepository.kt	https://ipapi.co/json/
 1	url	core/src/main/java/tv/own/owntv/core/weather/WeatherRepository.kt	https://ipwho.is/
 1	log	core/src/main/java/tv/own/owntv/core/weather/WeatherRepository.kt	is_day

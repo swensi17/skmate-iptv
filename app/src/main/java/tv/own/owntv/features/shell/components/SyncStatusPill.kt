@@ -154,8 +154,9 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
 
     // The Stage glass card (as the top-right pills): fully round for one line, a rounded card for a stack.
     val radius = if (lineCount > 1) 22.mpx else 30.mpx
-    // The grey plate is dark in both themes, so its text is light in both; the glass follows the theme.
-    val textColor = if (tv.own.owntv.features.shell.TvBoxNav) PillText else StageColors.ItemText
+    // The TV-box plate is the side panel's own colours, so it follows the theme like the panels do.
+    val plate = tvBoxPanelColors()
+    val textColor = if (tv.own.owntv.features.shell.TvBoxNav) plate.text else StageColors.ItemText
     Column(
         modifier = modifier
             .padding(bottom = 28.mpx)
@@ -163,7 +164,7 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
             // TV-box look: a solid grey plate like every other panel, never see-through over the list.
             .then(
                 if (tv.own.owntv.features.shell.TvBoxNav) {
-                    Modifier.background(PillFill, androidx.compose.foundation.shape.RoundedCornerShape(4.mpx))
+                    Modifier.background(plate.fill, androidx.compose.foundation.shape.RoundedCornerShape(4.mpx))
                 } else {
                     Modifier.stageGlass(radius, overContent = true)
                 },
@@ -416,8 +417,3 @@ private fun recordingSizeMb(bytes: Long): String =
         minimumFractionDigits = 1
         maximumFractionDigits = 1
     }.format(bytes / 1_048_576.0)
-
-/** The same grey as the notices that drop in from the top: it stands out from the dark screen behind. */
-private const val PILL_FILL_ARGB = 0xFF3A3E44
-private val PillFill = androidx.compose.ui.graphics.Color(PILL_FILL_ARGB)
-private val PillText = androidx.compose.ui.graphics.Color.White

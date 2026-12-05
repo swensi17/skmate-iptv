@@ -1,6 +1,7 @@
 package tv.own.owntv.player
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ArchiveSeekHoldTest {
@@ -20,13 +21,18 @@ class ArchiveSeekHoldTest {
         assertEquals(0.0, holdStepSec(0, -5), 1e-9)
     }
 
-    @Test fun `the window ends at live until the dot goes deep, then slides with it`() {
+    @Test fun `the window ends at live until the dot goes deep, then turns a page and stays still`() {
         val now = 100 * hour
-        assertEquals(SeekSpan(now - 3 * hour, now), seekWindow(now - hour, now, reachMs = 7 * 24 * hour))
+        val week = 7 * 24 * hour
+        assertEquals(SeekSpan(now - 3 * hour, now), seekWindow(now - hour, now, reachMs = week))
         val deep = now - 10 * hour
-        val w = seekWindow(deep, now, reachMs = 7 * 24 * hour)
-        assertEquals(deep - 3 * hour / 10, w.from)
-        assertEquals(0.1f, fracIn(deep, w), 1e-4f)
+        val w = seekWindow(deep, now, reachMs = week)
+        val f = fracIn(deep, w)
+        assertTrue("dot on the bar: $f", f >= 0.1f && f <= 0.9f)
+        // A minute further back on the same page: the bar stays, only the dot moves.
+        val w2 = seekWindow(deep - 60_000L, now, reachMs = week)
+        assertEquals(w, w2)
+        assertTrue(fracIn(deep - 60_000L, w2) < f)
     }
 
     @Test fun `the window never starts before the archive does`() {

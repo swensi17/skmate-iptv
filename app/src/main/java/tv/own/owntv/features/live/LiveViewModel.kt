@@ -626,6 +626,33 @@ class LiveViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    // ---- Where the archive was left, per channel ----------------------------------------------------
+    // Opening the same programme from the archive again carries on from that moment instead of its start.
+    private val archiveResume by lazy {
+        appContext.getSharedPreferences(ARCHIVE_RESUME_PREFS, android.content.Context.MODE_PRIVATE)
+    }
+
+    init {
+        // Once a minute is enough: the moment is rounded to it anyway, and a write a second wore the disk.
+        viewModelScope.launch {
+            val watchedMinute = watchingWallMs.map { ms -> ms?.let { it / MS_PER_MINUTE } }.distinctUntilChanged()
+            combine(_previewChannel, watchedMinute) { ch, minute ->
+                ch to minute
+            }.collect { (ch, minute) ->
+                if (ch != null && minute != null) {
+                    archiveResume.edit().putLong(ch.id.toString(), minute * MS_PER_MINUTE).apply()
+                }
+            }
+        }
+    }
+
+    /** The moment to start [programme] at: where it was left, unless that is at its very start or end. */
+    private fun resumeMoment(ch: ChannelEntity, programme: tv.own.owntv.core.database.entity.EpgProgrammeEntity): Long {
+        val left = archiveResume.getLong(ch.id.toString(), 0L)
+        val inside = left >= programme.startMs + RESUME_MIN_INTO_MS && left <= programme.stopMs - RESUME_MIN_LEFT_MS
+        return if (inside) left else programme.startMs
+    }
+
     /**
      * The playing channel's guide entries, for the player's live timeline: they become the programme
      * boundary ticks drawn on the bar and the name the scrub bubble reads out. Keyed on the channel
@@ -2140,7 +2167,7 @@ class LiveViewModel(
         // programme's start, in the live player with its own timeline, not a separate film-style player.
         // The archive then simply carries on into the programmes after it.
         if (tv.own.owntv.features.shell.TvBoxNav && ch.catchup) {
-            val backSec = ((System.currentTimeMillis() - programme.startMs) / MS_PER_SECOND).toInt()
+            val backSec = ((System.currentTimeMillis() - resumeMoment(ch, programme)) / MS_PER_SECOND).toInt()
             if (backSec > 0) {
                 playCatchupAt(ch, backSec)
                 return
@@ -2696,6 +2723,12 @@ class LiveViewModel(
 }
 
 private const val MS_PER_SECOND = 1_000L
+private const val MS_PER_MINUTE = 60_000L
+private const val ARCHIVE_RESUME_PREFS = "archive_resume"
+
+/** A programme left in its first minute or last two starts over: there is nothing to carry on from. */
+private const val RESUME_MIN_INTO_MS = 60_000L
+private const val RESUME_MIN_LEFT_MS = 120_000L
 
 /** How long ◀ ▶ in the archive rest before the archive opens at where they stopped: time enough to press
  *  again (0.8 s was too short to keep a run going); the HUD's run counter (SEEK_RUN_SHOW_MS) lasts as long. */

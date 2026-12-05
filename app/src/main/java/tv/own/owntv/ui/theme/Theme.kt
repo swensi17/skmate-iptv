@@ -121,6 +121,7 @@ fun OwnTVTheme(
         useDark -> StagePalette.Dark
         else -> StagePalette.Light
     }
+    SystemBarsFollowTheme(palette.page, light = !useDark)
 
     CompositionLocalProvider(
         LocalOwnTVColors provides if (oled) colors.copy(background = Color.Black) else colors,

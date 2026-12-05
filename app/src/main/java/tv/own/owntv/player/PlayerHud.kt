@@ -366,7 +366,8 @@ fun PlayerHud(
     }
     // One step back (or toward live) in the archive. Never past the archive's oldest moment, never past live:
     // at either end a press only shows the counter where it already is.
-    val inArchiveNow = { (timeshiftOffset() ?: 0) > 0 }
+    // Settings › Live rewind step: what one tap of ◀ ▶ moves the archive by, as the on-screen buttons do.
+    val tapStepSec = rememberTapStepSec()
     val scrubArchive: (Boolean, Int) -> Unit = { back, repeat ->
         val at = android.os.SystemClock.uptimeMillis()
         val inRun = seekRunMoved != null && at - seekRunAt <= SEEK_RUN_SHOW_MS
@@ -388,7 +389,7 @@ fun PlayerHud(
             val raw = holdCarry + holdStepSec(at - holdSince, gap)
             raw.toInt().also { holdCarry = raw - it }
         } else {
-            archiveSeekStepSec(maxOf(repeat, seekRunTaps))
+            archiveSeekStepSec(maxOf(repeat, seekRunTaps), tapStepSec.value)
         }
         val reach = rewindReachSec?.invoke() ?: Int.MAX_VALUE
         val to = if (step == 0) from else archiveSeekTarget(from, step, back, reach)
@@ -936,7 +937,7 @@ fun PlayerHud(
                 // never looks dead on a channel that has no guide.
                 !controlsVisible && error == null && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) &&
                     // Already in the archive: the keys move through it at once, without OK and the bar.
-                    (if (hasArchive) liveLeftRightRewinds || inArchiveNow() else !isLive && duration > 0L) -> {
+                    leftRightSeeks(hasArchive, liveLeftRightRewinds, timeshiftOffset, isLive, duration) -> {
                     val back = e.key == Key.DirectionLeft
                     if (hasArchive) {
                         scrubArchive(back, e.nativeKeyEvent.repeatCount)
@@ -1052,16 +1053,8 @@ fun PlayerHud(
             ) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalTvBoxSeeking provides tvSeek,
-                    LocalTvBoxSeekTo provides onScrubLive?.let { scrub ->
-                        { target: Long ->
-                            val watching = System.currentTimeMillis() - (timeshiftOffset() ?: 0) * MS_PER_SECOND
-                            val back = ((watching - target) / MS_PER_SECOND).toInt()
-                            // Not past the archive's oldest moment.
-                            val room = (rewindReachSec?.invoke() ?: Int.MAX_VALUE) - (timeshiftOffset() ?: 0)
-                            back.coerceAtMost(room).takeIf { it != 0 }?.let(scrub)
-                            wakeTick++
-                        }
-                    },
+                    LocalTvBoxSeekTo provides
+                        archiveSeekTo(onScrubLive, timeshiftOffset, rewindReachSec) { wakeTick++ },
                     LocalTvBoxPaused provides (!player.isPlaying.collectAsState().value && !player.buffering.collectAsState().value),
                     LocalTvBoxTransport provides if (tvSeek && onScrubLive != null) {
                         val watching = System.currentTimeMillis() - (timeshiftOffset() ?: 0) * MS_PER_SECOND
@@ -1621,18 +1614,21 @@ val LocalTvBoxProgrammes = androidx.compose.runtime.compositionLocalOf<List<Live
 val LocalTvBoxReachSec = androidx.compose.runtime.compositionLocalOf { 0 }
 
 /**
- * One ◀ ▶ step in the archive: ten seconds a tap; taps in quick succession or a held key grow the steps
- * (30 s, a minute, 2, 5, 10 minutes) so an hour back is still only a moment's hold. [repeat] counts the key's
- * auto-repeats or the run's quick taps.
+ * One ◀ ▶ step in the archive: [tapSec] a tap (Settings › Live rewind step); taps in quick succession or a held
+ * key grow the steps (30 s, a minute, 2, 5, 10 minutes, never below a tap) so an hour back is still only a
+ * moment's hold. [repeat] counts the key's auto-repeats or the run's quick taps.
  */
-internal fun archiveSeekStepSec(repeat: Int): Int = when {
-    repeat < SEEK_LEVEL_30S -> SEEK_STEP_TAP
-    repeat < SEEK_LEVEL_1M -> SEEK_STEP_30S
-    repeat < SEEK_LEVEL_2M -> SEEK_STEP_1M
-    repeat < SEEK_LEVEL_5M -> SEEK_STEP_2M
-    repeat < SEEK_LEVEL_10M -> SEEK_STEP_5M
-    else -> SEEK_STEP_10M
-}
+internal fun archiveSeekStepSec(repeat: Int, tapSec: Int = SEEK_STEP_TAP): Int = maxOf(
+    tapSec,
+    when {
+        repeat < SEEK_LEVEL_30S -> tapSec
+        repeat < SEEK_LEVEL_1M -> SEEK_STEP_30S
+        repeat < SEEK_LEVEL_2M -> SEEK_STEP_1M
+        repeat < SEEK_LEVEL_5M -> SEEK_STEP_2M
+        repeat < SEEK_LEVEL_10M -> SEEK_STEP_5M
+        else -> SEEK_STEP_10M
+    },
+)
 
 private const val SEEK_STEP_TAP = 10
 private const val SEEK_STEP_30S = 30

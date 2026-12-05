@@ -192,6 +192,11 @@ fun LiveScreen(
     // Not composition state: each focus step writes it, and a state read here rebuilt the whole screen
     // (list, panels, preview) on every key press, which a weak TV felt on each step.
     val pendingPreview = remember { kotlinx.coroutines.flow.MutableStateFlow<ChannelEntity?>(null) }
+    // Settings › Auto-switch in the list, the same switch as the list over the picture: off, the channel under the
+    // cursor is not tuned as you scroll; the first OK shows it in the pane, the second opens it full screen.
+    val autoSwitch by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+        .playerPanelDwell.collectAsStateWithLifecycle(false)
+    val tuneOnFocus = !tv.own.owntv.features.shell.TvBoxNav || autoSwitch
     LaunchedEffect(Unit) {
         pendingPreview.collectLatest { ch ->
             if (ch == null) return@collectLatest
@@ -1137,13 +1142,19 @@ fun LiveScreen(
                                         guidePicked = null
                                         if (guideChannel != null || threeColumnsNow) guideChannel = channel
                                         if (tv.own.owntv.features.shell.TvBoxNav) {
-                                            pendingPreview.value = channel
+                                            if (tuneOnFocus) pendingPreview.value = channel
                                         } else {
                                             vm.onChannelFocused(channel)
                                         }
                                         if (rememberLive) perCategoryChannelIds[selectedKey] = channel.id
                                     },
-                                    onClick = {
+                                    onClick = click@{
+                                        // Without auto-switch the first OK puts the channel in the pane; OK on the
+                                        // channel already there opens it full screen.
+                                        if (!tuneOnFocus && effectivePreview && previewChannel?.id != channel.id) {
+                                            vm.onChannelFocused(channel)
+                                            return@click
+                                        }
                                         guideChannel = null
                                         vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull())
                                         if (!externalPlayerOn) onFullscreen()

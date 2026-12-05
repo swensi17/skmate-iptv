@@ -26,14 +26,18 @@ internal const val SEEK_WINDOW_MS = 3 * 3_600_000L
 internal data class SeekSpan(val from: Long, val to: Long)
 
 /**
- * The span the seeking timeline shows: it ends at live, and once the dot goes deeper than its first tenth it slides
- * back with it, so the dot never leaves the bar. Never earlier than the archive reaches.
+ * The span the seeking timeline shows: it ends at live, and once the dot goes deeper than its first tenth the span
+ * turns a page back, so the dot lands near the right end again and keeps moving along a still bar. A span that slid
+ * with the dot held the dot in place and moved the scale under it, which read as a seek that did nothing.
+ * Never earlier than the archive reaches.
  */
 internal fun seekWindow(watching: Long, now: Long, reachMs: Long, span: Long = SEEK_WINDOW_MS): SeekSpan {
     val w = if (reachMs > 0) minOf(span, reachMs) else span
     val lead = w / SPAN_LEAD_PARTS
+    val page = (w - 2 * lead).coerceAtLeast(1)
     var from = now - w
-    if (watching < from + lead) from = watching - lead
+    val short = from + lead - watching
+    if (short > 0) from -= ((short + page - 1) / page) * page
     if (reachMs > 0) from = maxOf(from, now - reachMs)
     return SeekSpan(from, from + w)
 }

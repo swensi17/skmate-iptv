@@ -6,7 +6,11 @@ import androidx.compose.foundation.layout.size
 import tv.own.owntv.ui.theme.mpx
 
 /** The one "this channel is playing" mark, wherever a list shows it: a still, blue pause-style icon from the icon pack. */
+@Suppress("FunctionNaming")
 @Composable
-fun PlayingMark(modifier: Modifier = Modifier) {
-    OwnTVIcon(OwnTVIcon.PAUSE, tv.own.owntv.ui.theme.liveAccent, modifier.size(30.mpx), filled = true)
+fun PlayingMark(
+    modifier: Modifier = Modifier,
+    tint: androidx.compose.ui.graphics.Color = tv.own.owntv.ui.theme.liveAccent,
+) {
+    OwnTVIcon(OwnTVIcon.PAUSE, tint, modifier.size(30.mpx), filled = true)
 }

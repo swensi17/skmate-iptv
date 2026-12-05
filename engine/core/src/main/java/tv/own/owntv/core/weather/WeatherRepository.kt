@@ -24,6 +24,9 @@ class WeatherRepository(
     private var cachedLocation: String = ""
 
     companion object {
+        /** How close the geocoder's city must be to the IP location to count as the same place. */
+        private const val NEAR_DEG = 0.5
+
         /** IP-location services, in order, with their latitude / longitude keys. */
         private val IP_LOCATORS = listOf(
             "https://ipapi.co/json/" to ("latitude" to "longitude"),
@@ -90,7 +93,8 @@ class WeatherRepository(
                 val lat = loc.optDouble(latKey, Double.NaN)
                 val lon = loc.optDouble(lonKey, Double.NaN)
                 if (lat.isNaN() || lon.isNaN()) continue
-                return Triple(lat, lon, loc.optString("city", loc.optString("region", "")))
+                val city = loc.optString("city", loc.optString("region", ""))
+                return Triple(lat, lon, localName(city, lat, lon) ?: city)
             }
             error("no IP location")
         }
@@ -99,12 +103,33 @@ class WeatherRepository(
         if (parts.size == 2) return Triple(parts[0], parts[1], m)
         // Else geocode a city name via Open-Meteo's free geocoding API.
         val name = java.net.URLEncoder.encode(m, "UTF-8")
-        val url = "https://geocoding-api.open-meteo.com/v1/search?name=$name&count=1&language=en&format=json"
+        val url = "https://geocoding-api.open-meteo.com/v1/search?name=$name&count=1&language=${uiLanguage()}&format=json"
         val req = Request.Builder().url(url).build()
         val json = http.newCall(req).execute().use { it.body.string() }
         val hit = JSONObject(json).optJSONArray("results")?.optJSONObject(0) ?: return error("geo no match")
         return Triple(hit.getDouble("latitude"), hit.getDouble("longitude"), hit.optString("name", m))
     }
+
+    /** The interface language for the place name (ru, en, uz…): the city reads in the language of the app. */
+    private fun uiLanguage(): String = java.util.Locale.getDefault().language.ifBlank { "en" }
+
+    /**
+     * The IP services name the city in English. The same city in the interface language, from the geocoder,
+     * when it finds one near these coordinates; null keeps the English name.
+     */
+    private fun localName(city: String, lat: Double, lon: Double): String? = runCatching {
+        if (city.isBlank() || uiLanguage() == "en") return null
+        val name = java.net.URLEncoder.encode(city, "UTF-8")
+        val url = "https://geocoding-api.open-meteo.com/v1/search?name=$name&count=5&language=${uiLanguage()}&format=json"
+        val json = http.newCall(Request.Builder().url(url).build()).execute().use { it.body.string() }
+        val hits = JSONObject(json).optJSONArray("results") ?: return null
+        (0 until hits.length()).asSequence().mapNotNull { hits.optJSONObject(it) }
+            .firstOrNull {
+                kotlin.math.abs(it.optDouble("latitude") - lat) < NEAR_DEG &&
+                    kotlin.math.abs(it.optDouble("longitude") - lon) < NEAR_DEG
+            }
+            ?.optString("name")?.takeIf { it.isNotBlank() }
+    }.getOrNull()
 
     private fun error(msg: String): Nothing = throw IllegalStateException("Weather fetch failed: $msg")
 

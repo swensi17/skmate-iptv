@@ -957,7 +957,7 @@
     <!-- Translators: Setting label for how far rewind/forward jumps inside a live channel's archive. -->
     <string name="settings_live_rewind_step">Live rewind step</string>
     <!-- Translators: Description of the live rewind step setting. -->
-    <string name="settings_live_rewind_step_description">How far rewind and forward move on a live channel: in its catch-up archive, or in the copy saved by Pause and rewind live TV.</string>
+    <string name="settings_live_rewind_step_description">How far rewind and forward move on a live channel, with the left and right keys and the on-screen buttons: in its catch-up archive, or in the copy saved by Pause and rewind live TV.</string>
     <!-- Translators: Setting label for the resume playback behavior. -->
     <string name="settings_resume_playback">Resume playback</string>
     <!-- Translators: Description of the resume playback setting. -->
@@ -3502,7 +3502,7 @@
     <string name="settings_part_live_list">Channels in the list</string>
     <string name="settings_part_guide_look">How the guide looks</string>
     <string name="settings_player_panel_dwell">Switch channels in the list by itself</string>
-    <string name="settings_player_panel_dwell_description">Rest on a channel in the list over the player and after a 3-2-1 countdown it plays. Off: the channel changes only on OK.</string>
+    <string name="settings_player_panel_dwell_description">In the list over the player a channel plays after a 3-2-1 countdown, on Your channels at once in the pane. Off: scrolling switches nothing, a channel plays only on OK.</string>
     <string name="settings_festive">New Year decoration</string>
     <string name="settings_festive_description">Snow on the channels screen from 25 November to 14 January</string>
     <string name="settings_adult_change_pin">Change the 18+ PIN</string>

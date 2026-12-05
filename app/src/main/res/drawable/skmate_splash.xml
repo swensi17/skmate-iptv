@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The wordmark on the launch screen: SkMate's own logo, still, centred in the splash circle's safe area. -->
+<!-- The wordmark on the launch screen before Android 12: the compat splash clips the icon to a circle a third
+     smaller than Android 12's safe area, so the wide wordmark sits further in, whole and in its own proportions.
+     Android 12 and later: drawable-v31. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/skmate_logo"
-    android:insetLeft="30dp"
-    android:insetRight="30dp"
-    android:insetTop="95dp"
-    android:insetBottom="95dp" />
+    android:insetLeft="60dp"
+    android:insetRight="60dp"
+    android:insetTop="108dp"
+    android:insetBottom="108dp" />

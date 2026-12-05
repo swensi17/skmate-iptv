@@ -449,7 +449,7 @@
     <string name="settings_vod_reconnects_description">Сколько раз фильм или эпизод, потерявший соединение, открывается заново с места остановки, прежде чем появится ошибка. Минута стабильного воспроизведения возвращает попытки.</string>
     <string name="settings_vod_network_auto">Авто</string>
     <string name="settings_live_rewind_step">Шаг перемотки эфира</string>
-    <string name="settings_live_rewind_step_description">На сколько перематывают назад и вперёд на канале в эфире: в его архиве или в копии, сохранённой функцией «Пауза и перемотка эфира».</string>
+    <string name="settings_live_rewind_step_description">На сколько перематывают назад и вперёд на канале в эфире кнопками влево и вправо и кнопками на экране: в его архиве или в копии, сохранённой функцией «Пауза и перемотка эфира».</string>
     <string name="settings_resume_playback">Продолжить воспроизведение</string>
     <string name="settings_resume_playback_description">Что делать, если для фильма или серии сохранена позиция.</string>
     <string name="settings_subtitle_appearance">Внешний вид субтитров</string>
@@ -2100,7 +2100,7 @@
     <string name="settings_part_live_list">Каналы в списке</string>
     <string name="settings_part_guide_look">Вид программы</string>
     <string name="settings_player_panel_dwell">Автопереключение канала в списке</string>
-    <string name="settings_player_panel_dwell_description">Если задержаться на канале в списке поверх плеера, через отсчёт 3-2-1 он включится. Выключено: канал меняется только по OK.</string>
+    <string name="settings_player_panel_dwell_description">В списке поверх плеера канал включается после отсчёта 3-2-1, на экране «Ваши каналы» сразу в окне справа. Выключено: при листании ничего не переключается, канал включается только по OK.</string>
     <string name="settings_festive">Новогоднее оформление</string>
     <string name="settings_festive_description">Снежинки на экране каналов с 25 ноября по 14 января</string>
     <string name="settings_adult_change_pin">Сменить PIN 18+</string>

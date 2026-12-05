@@ -1097,12 +1097,19 @@ private fun ChannelLine(
             }
         }
         if (countdown > 0) tv.own.owntv.ui.components.CountdownRing(countdown, tv.own.owntv.ui.components.DwellTiming.CategoryTotalMs, diameter = 32.mpx)
-        else if (playing) tv.own.owntv.ui.components.PlayingMark()
-        else if (trailing != null) Text(trailing, style = stageText(15, 500), color = soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
+        else if (trailing != null && !playing) Text(trailing, style = stageText(15, 500), color = soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
     }
     if (channel.catchup) {
         tv.own.owntv.features.live.ArchiveCornerTag(
             tv.own.owntv.features.live.archiveTagText(channel.catchupDays), Modifier.align(Alignment.TopEnd), small = logosOnly,
+        )
+    }
+    // The channel on air: its pause mark in the bottom-right corner, clear of the archive tag above it, and in the
+    // focus ink on the lit row, where the blue would sink into the highlight.
+    if (playing && countdown <= 0 && !logosOnly) {
+        tv.own.owntv.ui.components.PlayingMark(
+            Modifier.align(Alignment.BottomEnd).padding(end = CHANNEL_LINE_INSET.mpx, bottom = PLAYING_MARK_BOTTOM.mpx),
+            tint = if (focused) c.focusInk else tv.own.owntv.ui.theme.liveAccent,
         )
     }
     }
@@ -1172,3 +1179,5 @@ private const val CHANNEL_ROW_GAP = 4
 
 private const val WRAP_ROWS_ABOVE = 3
 private const val WRAP_SETTLE_MS = 32L
+
+private const val PLAYING_MARK_BOTTOM = 8

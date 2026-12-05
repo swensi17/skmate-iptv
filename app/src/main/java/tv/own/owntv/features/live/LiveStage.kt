@@ -177,12 +177,14 @@ internal fun LiveStageRow(
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     val lite = tv.own.owntv.ui.theme.DevicePerf.lite
     val archiveTag = if (tvBox && channel.catchup && trailing == null) archiveTagText(channel.catchupDays) else null
+    // Whether the row is lit, for the corner mark drawn over it (outside the row's own focus scope).
+    var rowFocused by remember { mutableStateOf(false) }
     Box(modifier.fillMaxWidth()) {
         StageRow(
             onClick = onClick,
             onLongClick = onLongClick,
             height = if (tvBox) 92.mpx else 84.mpx,
-            modifier = Modifier.fillMaxWidth().onFocusChanged { if (it.hasFocus) onFocus() }
+            modifier = Modifier.fillMaxWidth().onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) onFocus() }
                 // TV-box look: a hairline under each channel.
                 .tableRule(tv.own.owntv.features.shell.TvBoxNav),
         ) { focused ->
@@ -235,7 +237,6 @@ internal fun LiveStageRow(
                 Modifier.widthIn(min = if (tvBox) ROW_END_MIN.mpx else 0.mpx),
                 horizontalArrangement = Arrangement.spacedBy(8.mpx, Alignment.End), verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (playing && tvBox) tv.own.owntv.ui.components.PlayingMark(Modifier.padding(start = 6.mpx))
                 name.tags.forEach { StageTag(it) }
                 // TV-box look: the archive is the blue corner tag, and no coloured playlist marks.
                 if (channel.catchup && !tvBox) OwnTVIcon(OwnTVIcon.REWIND, StageColors.Dim, Modifier.size(22.mpx))
@@ -254,7 +255,19 @@ internal fun LiveStageRow(
                 StagePlaylistCorner(it)
             }
         }
-        if (watched && tvBox && trailing == null && !logosOnly) {
+        // The channel on air: its pause mark in the bottom-right corner, clear of the archive tag above it.
+        val cornerFree = tvBox && trailing == null && !logosOnly
+        if (playing && cornerFree) {
+            // On the lit row the blue sinks into the highlight: the row's own focused ink there.
+            val markTint =
+                if (rowFocused) stageTone(Color(0xFFE6F2EE), StageColors.FxLine) else tv.own.owntv.ui.theme.liveAccent
+            tv.own.owntv.ui.components.PlayingMark(
+                Modifier.align(Alignment.BottomEnd)
+                    .padding(end = WATCHED_MARK_INSET.mpx, bottom = PLAYING_MARK_INSET.mpx),
+                tint = markTint,
+            )
+        }
+        if (watched && !playing && cornerFree) {
             OwnTVIcon(
                 OwnTVIcon.HISTORY, StageColors.Dim,
                 Modifier.align(Alignment.BottomEnd).padding(end = WATCHED_MARK_INSET.mpx, bottom = WATCHED_MARK_INSET.mpx)
@@ -315,6 +328,7 @@ internal const val LOGO_ONLY_W = 112
 internal const val LOGO_ONLY_H = 52
 private const val LOGO_ONLY_NUMBER = 21
 private const val WATCHED_MARK_INSET = 12
+private const val PLAYING_MARK_INSET = 8
 private const val ARCHIVE_TAG_RADIUS = 10
 private const val ARCHIVE_TAG_EDGE_RADIUS = 4
 private const val ARCHIVE_TAG_TEXT_SIZE = 14
