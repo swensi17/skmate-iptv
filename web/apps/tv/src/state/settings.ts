@@ -273,6 +273,17 @@ export function lightGuide<T extends { epgAuto: boolean; epgShared: boolean }>(s
 }
 
 /**
+ * 2.8.9: the guide is read piece by piece since 2.7.8's last build, so an old TV no longer holds the unpacked file whole.
+ * Its playlist's own guide comes back on (Vladimir, Tizen 2.4: "the guide does not work"), but one feed only, the
+ * lightest the playlist names: "lite" in its address (iptvx.one epg_lite, 9 MB against 40), else the first.
+ */
+export function lightSources<T extends { url: string }>(list: readonly T[]): T[] {
+  if (list.length <= 1) return list.slice();
+  const lite = list.find((g) => /lite/i.test(g.url));
+  return [lite ?? (list[0] as T)];
+}
+
+/**
  * Interface size, 50–100 % in steps of 5. Android goes to 150 % because it lays the screens out anew; here the whole
  * 1728×972 stage is scaled and already fills the TV at 100 %: anything above cuts it off at every edge, and the remote
  * could no longer leave the size row (a report from a TV set to 120 %). A larger size saved before counts as 100 %.
@@ -368,6 +379,11 @@ export function load(): Settings {
     if (OLD_TV && localStorage.getItem("skmate.oldGuide278") === null) {
       try { localStorage.setItem("skmate.oldGuide278", "1"); } catch { /* no storage */ }
       got = lightGuide(got);
+      save(got);
+    }
+    if (OLD_TV && localStorage.getItem("skmate.oldGuide289") === null) {
+      try { localStorage.setItem("skmate.oldGuide289", "1"); } catch { /* no storage */ }
+      got = { ...got, epgAuto: true };
       save(got);
     }
     // MSX: the preview that played by itself goes off once, also where it was saved on; the viewer may turn it on.

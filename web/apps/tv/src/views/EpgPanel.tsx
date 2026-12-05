@@ -6,6 +6,7 @@ import { t } from "../i18n";
 import type { PlaylistEntry } from "../state/playlists";
 import { normalizeUrl } from "../state/playlists";
 import type { Settings } from "../state/settings";
+import { autoGuides as lightOnOld } from "../state/useGuide";
 import { EPG_EVERY, RefreshRows } from "./refreshRows";
 import type { GuideStatus } from "../state/useGuide";
 import { clock } from "../time";
@@ -58,7 +59,7 @@ export const EPG_CATALOG: Array<{ name: string; url: string }> = [
 
 /** How many guides feed the channels now: those the playlist names (when automatic) and the viewer's own. */
 export function epgSourceCount(s: Settings, active: PlaylistEntry | null, headerGuides: string[]): number {
-  const auto = s.epgAuto && active ? guidesForPlaylist(active.name, active.url, headerGuides, s.epgShared) : [];
+  const auto = s.epgAuto && active ? lightOnOld(guidesForPlaylist(active.name, active.url, headerGuides, s.epgShared)) : [];
   return auto.length + s.epgSources.length;
 }
 
@@ -97,7 +98,7 @@ export function EpgPanel(p: Props) {
   const [acting, setActing] = useState<{ id: string; name: string; url: string; own: boolean } | null>(null);
   const [typing, setTyping] = useState<{ id: string | null; url: string } | null>(null);
   const [asking, setAsking] = useState<string | null>(null);
-  const autoGuides = s.epgAuto && p.active ? guidesForPlaylist(p.active.name, p.active.url, p.headerGuides, s.epgShared) : [];
+  const autoGuides = s.epgAuto && p.active ? lightOnOld(guidesForPlaylist(p.active.name, p.active.url, p.headerGuides, s.epgShared)) : [];
   const syncing = p.status.kind === "syncing";
   const doomed = s.epgSources.find((x) => x.id === asking);
 

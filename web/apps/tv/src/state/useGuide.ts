@@ -2,6 +2,8 @@ import { pruneStaleGuides } from "./memory";
 import { note } from "./journal";
 import { cacheGet } from "./fetchPlaylist";
 import { OLD_TV } from "../platform/oldTv";
+/** The playlist's own guides as this TV reads them: an old one takes the lightest alone (lightSources). */
+export const autoGuides = <T extends { url: string }>(list: readonly T[]): T[] => (OLD_TV ? lightSources(list) : list.slice());
 import { distinctGuides, parseM3UChunked } from "@skmate/core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { resolveArchiveZone, setArchiveZone, type Channel } from "@skmate/core";
@@ -13,7 +15,7 @@ import { t } from "../i18n";
 import { guideOpener } from "./guideTransport";
 import { scoped } from "./scope";
 import type { PlaylistEntry } from "./playlists";
-import type { Settings } from "./settings";
+import { lightSources, type Settings } from "./settings";
 
 /**
  * "restoring": the stored guide is being read (a moment); "syncing": a new one downloads, the old one stays shown.
@@ -82,12 +84,14 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   linkedNow.current = data.linked;
   opts.current = { shift: settings.epgOffsetMin, days: settings.guideDays };
 
+  // An old TV reads one of the playlist's guides; one that failed in this run gives way to the next it names.
+  const [skipped, setSkipped] = useState<readonly string[]>([]);
   const sources = useMemo<EpgSource[]>(() => {
     const own = settings.epgAuto && active
-      ? guidesForPlaylist(active.name, active.url, headerGuides, settings.epgShared).map((g) => ({ id: `auto:${g.url}`, name: g.name, url: g.url }))
+      ? autoGuides(guidesForPlaylist(active.name, active.url, headerGuides, settings.epgShared).filter((g) => !skipped.includes(g.url))).map((g) => ({ id: `auto:${g.url}`, name: g.name, url: g.url }))
       : [];
     return distinctGuides([...own, ...settings.epgSources], (g) => g.url);
-  }, [settings.epgAuto, settings.epgShared, settings.epgSources, active?.id, active?.url, headerGuides.join(",")]);
+  }, [settings.epgAuto, settings.epgShared, settings.epgSources, active?.id, active?.url, headerGuides.join(","), skipped]);
 
   // --- Reading the stored guide: what is on and the day after, plus what the grid asked for ---
   const publish = (c: GuideCache) => {
@@ -286,6 +290,10 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       setOutcomes(result.outcomes);
       for (const o of result.outcomes) if (!o.ok) note("guide", `${o.source.url} ${o.error ?? "failed"}`);
       if (result.data.linked === 0) note("guide", `nothing linked from ${result.outcomes.length} source(s), ${channels.length} channels`);
+      if (OLD_TV && result.data.linked === 0) {
+        const gone = result.outcomes.filter((o) => !o.ok && o.source.id.startsWith("auto:")).map((o) => o.source.url);
+        if (gone.length > 0) setSkipped((cur) => [...cur, ...gone]);
+      }
       // A refresh that found nothing must not wipe a guide that worked: the old one stays then.
       if (result.data.linked === 0) { await writer.abort(); return; }
       const m = await writer.commit(result.data.links, result.data.logos, at, days);
@@ -353,7 +361,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       // little at every start) and never for a guide that did not keep which channels it was linked for.
       || (m !== null && persistent && m.chans !== undefined && m.chans !== channelsPrint(channels) && Date.now() - data.updatedAt > RELINK_GAP);
     if (stale) void sync();
-  }, [restored, active?.id, channels, sources.length, settings.guideDays, settings.epgEvery, hourTick, freed, linkedHere === 0]);
+  }, [restored, active?.id, channels, sources.length, settings.guideDays, settings.epgEvery, hourTick, freed, linkedHere === 0, skipped.length]);
 
   const clear = useCallback(() => {
     if (active) {

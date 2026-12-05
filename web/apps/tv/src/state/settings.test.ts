@@ -89,4 +89,11 @@ describe("the oldest TVs", () => {
     const { DEFAULTS, lightGuide } = await import("./settings");
     expect(lightGuide(DEFAULTS)).toEqual({ ...DEFAULTS, epgAuto: false, epgShared: false });
   });
+  it("read one of the playlist's guides, the light one when it names one (#2686)", async () => {
+    const { lightSources } = await import("./settings");
+    const author = ["http://epg.one/epg.xml.gz", "http://epg.usp11.com/epg.xml.gz", "http://iptvx.one/epg/epg_lite.xml.gz", "http://epg.team/tvteam.xml.gz"].map((url) => ({ url }));
+    expect(lightSources(author)).toEqual([{ url: "http://iptvx.one/epg/epg_lite.xml.gz" }]);
+    expect(lightSources(author.slice(0, 2))).toEqual([{ url: "http://epg.one/epg.xml.gz" }]);
+    expect(lightSources([])).toEqual([]);
+  });
 });
