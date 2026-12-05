@@ -181,7 +181,11 @@
   transition-duration: 0ms !important;
   animation-duration: 0ms !important;
 }
-html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; background: var(--page); color: var(--text); font-family: var(--font); }
+html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; color: var(--text); font-family: var(--font); }
+/* One opaque fill under everything: the root's, which paints the whole canvas. The body over it is clear, or a weak TV
+   fills every pixel twice for nothing (Android 2.8.8 counted the same: each full-screen layer is one more pass). */
+html { background: var(--page); }
+body { background: transparent; }
 /* The design box is 1728×972 in Android mpx (Android draws at 90% and runs at 100% UI zoom, so 1 mpx = 1.111 px on a 1920 TV); `fitStage` scales this box to whatever window or TV it runs in. */
 #app { position: absolute; left: var(--stage-left, 0px); top: var(--stage-top, 0px); width: 1728px; height: 972px; transform: scale(calc(var(--stage-scale, 1) * var(--ui-zoom, 1))); transform-origin: center center; overflow: hidden; }
 * { box-sizing: border-box; }
