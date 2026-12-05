@@ -154,9 +154,16 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
 
     // The Stage glass card (as the top-right pills): fully round for one line, a rounded card for a stack.
     val radius = if (lineCount > 1) 22.mpx else 30.mpx
-    // The TV-box plate is the side panel's own colours, so it follows the theme like the panels do.
+    // TV-box plate: light in the light theme, like the panels; in the dark one the grey of the notices from the
+    // top, which stands out from the dark screen (the panel's own dark grey would melt into it).
+    val light = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
     val plate = tvBoxPanelColors()
-    val textColor = if (tv.own.owntv.features.shell.TvBoxNav) plate.text else StageColors.ItemText
+    val plateFill = if (light) plate.fill else DarkPlateFill
+    val textColor = when {
+        !tv.own.owntv.features.shell.TvBoxNav -> StageColors.ItemText
+        light -> plate.text
+        else -> androidx.compose.ui.graphics.Color.White
+    }
     Column(
         modifier = modifier
             .padding(bottom = 28.mpx)
@@ -164,7 +171,7 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
             // TV-box look: a solid grey plate like every other panel, never see-through over the list.
             .then(
                 if (tv.own.owntv.features.shell.TvBoxNav) {
-                    Modifier.background(plate.fill, androidx.compose.foundation.shape.RoundedCornerShape(4.mpx))
+                    Modifier.background(plateFill, androidx.compose.foundation.shape.RoundedCornerShape(4.mpx))
                 } else {
                     Modifier.stageGlass(radius, overContent = true)
                 },
@@ -417,3 +424,6 @@ private fun recordingSizeMb(bytes: Long): String =
         minimumFractionDigits = 1
         maximumFractionDigits = 1
     }.format(bytes / 1_048_576.0)
+
+private const val DARK_PLATE_ARGB = 0xFF3A3E44
+private val DarkPlateFill = androidx.compose.ui.graphics.Color(DARK_PLATE_ARGB)
