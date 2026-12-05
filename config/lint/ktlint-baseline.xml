@@ -744,25 +744,25 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHud.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="454" column="69" source="standard:wrapping" />
-        <error line="456" column="6" source="standard:wrapping" />
-        <error line="457" column="65" source="standard:wrapping" />
-        <error line="459" column="6" source="standard:wrapping" />
-        <error line="505" column="9" source="standard:keyword-spacing" />
-        <error line="1181" column="17" source="standard:wrapping" />
-        <error line="1187" column="17" source="standard:wrapping" />
-        <error line="1188" column="17" source="standard:wrapping" />
-        <error line="1194" column="17" source="standard:wrapping" />
-        <error line="1516" column="19" source="standard:property-naming" />
+        <error line="455" column="69" source="standard:wrapping" />
+        <error line="457" column="6" source="standard:wrapping" />
+        <error line="458" column="65" source="standard:wrapping" />
+        <error line="460" column="6" source="standard:wrapping" />
+        <error line="506" column="9" source="standard:keyword-spacing" />
+        <error line="1193" column="17" source="standard:wrapping" />
+        <error line="1199" column="17" source="standard:wrapping" />
+        <error line="1200" column="17" source="standard:wrapping" />
+        <error line="1206" column="17" source="standard:wrapping" />
+        <error line="1528" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudChrome.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudControls.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="474" column="45" source="standard:no-multi-spaces" />
-        <error line="505" column="81" source="standard:no-multi-spaces" />
-        <error line="506" column="83" source="standard:no-multi-spaces" />
+        <error line="500" column="45" source="standard:no-multi-spaces" />
+        <error line="531" column="81" source="standard:no-multi-spaces" />
+        <error line="532" column="83" source="standard:no-multi-spaces" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudDialogs.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -366,6 +366,7 @@ fun PlayerHud(
     }
     // One step back (or toward live) in the archive. Never past the archive's oldest moment, never past live:
     // at either end a press only shows the counter where it already is.
+    val inArchiveNow = { (timeshiftOffset() ?: 0) > 0 }
     val scrubArchive: (Boolean, Int) -> Unit = { back, repeat ->
         val at = android.os.SystemClock.uptimeMillis()
         val inRun = seekRunMoved != null && at - seekRunAt <= SEEK_RUN_SHOW_MS
@@ -934,7 +935,8 @@ fun PlayerHud(
                 // Without programme data there is no timeline to rewind on: ◀ ▶ then open the lists, so the key
                 // never looks dead on a channel that has no guide.
                 !controlsVisible && error == null && (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) &&
-                    (if (hasArchive) liveLeftRightRewinds else !isLive && duration > 0L) -> {
+                    // Already in the archive: the keys move through it at once, without OK and the bar.
+                    (if (hasArchive) liveLeftRightRewinds || inArchiveNow() else !isLive && duration > 0L) -> {
                     val back = e.key == Key.DirectionLeft
                     if (hasArchive) {
                         scrubArchive(back, e.nativeKeyEvent.repeatCount)
@@ -1050,6 +1052,16 @@ fun PlayerHud(
             ) {
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalTvBoxSeeking provides tvSeek,
+                    LocalTvBoxSeekTo provides onScrubLive?.let { scrub ->
+                        { target: Long ->
+                            val watching = System.currentTimeMillis() - (timeshiftOffset() ?: 0) * MS_PER_SECOND
+                            val back = ((watching - target) / MS_PER_SECOND).toInt()
+                            // Not past the archive's oldest moment.
+                            val room = (rewindReachSec?.invoke() ?: Int.MAX_VALUE) - (timeshiftOffset() ?: 0)
+                            back.coerceAtMost(room).takeIf { it != 0 }?.let(scrub)
+                            wakeTick++
+                        }
+                    },
                     LocalTvBoxPaused provides (!player.isPlaying.collectAsState().value && !player.buffering.collectAsState().value),
                     LocalTvBoxTransport provides if (tvSeek && onScrubLive != null) {
                         val watching = System.currentTimeMillis() - (timeshiftOffset() ?: 0) * MS_PER_SECOND
@@ -1584,6 +1596,9 @@ class TvBoxTransport(
     val recording: Boolean,
     val onKey: () -> Unit,
 )
+
+/** Takes the archive to a wall-clock moment (ms): a pointer click on the info's line. Null with no archive. */
+val LocalTvBoxSeekTo = androidx.compose.runtime.compositionLocalOf<((Long) -> Unit)?> { null }
 
 /** The transport's keys while the timeline step is up; null elsewhere. */
 val LocalTvBoxTransport = androidx.compose.runtime.compositionLocalOf<TvBoxTransport?> { null }

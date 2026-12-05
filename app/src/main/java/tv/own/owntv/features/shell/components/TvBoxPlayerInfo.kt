@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.player.pointerSeek
 import kotlinx.coroutines.launch
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
@@ -151,6 +152,7 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
         } ?: 1f
         // With the transport up the slider is a focus stop of its own, above the keys: ◀ ▶ there move the archive.
         val transport = tv.own.owntv.player.LocalTvBoxTransport.current
+        val seekTo = tv.own.owntv.player.LocalTvBoxSeekTo.current
         // Seeking through an archive the bar spans a few hours, not one programme: a mark where each programme
         // starts, and over the dot, while it moves, the programme it is on with its poster.
         val programmes = tv.own.owntv.player.LocalTvBoxProgrammes.current
@@ -170,6 +172,17 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
         Box(
             Modifier.fillMaxWidth().then(
                 if (transport != null) Modifier.focusRequester(transport.barFocus).focusable() else Modifier,
+            ).then(
+                // A pointer (air mouse, gyro remote) clicks a point on the line: the archive goes there.
+                seekTo?.let { go ->
+                    val from = span?.from ?: current?.startMs
+                    val to = span?.to ?: current?.stopMs
+                    if (from != null && to != null && to > from) {
+                        Modifier.pointerSeek { f -> go(minOf(from + (f * (to - from)).toLong(), now)) }
+                    } else {
+                        null
+                    }
+                } ?: Modifier,
             ),
         ) {
             Timeline(

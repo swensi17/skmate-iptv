@@ -70,6 +70,9 @@ import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.components.OwnTVIcon
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.ui.input.pointer.pointerInput
 import tv.own.owntv.ui.theme.animationsOn
 import tv.own.owntv.ui.theme.ownTvTween
 import tv.own.owntv.ui.format.localizedDecimal
@@ -413,6 +416,22 @@ private fun BoxScope.Playhead(frac: Float) {
     }
 }
 
+/**
+ * A pointer (an air mouse, a gyro remote, a mouse) on a bar: a click lands on that point, a drag lands where it
+ * lets go. [onFraction] gets the share of the bar's width, 0 at the left end. Remote keys are untouched.
+ */
+internal fun Modifier.pointerSeek(onFraction: (Float) -> Unit): Modifier = this
+    .pointerInput(Unit) {
+        detectTapGestures { o -> onFraction((o.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)) }
+    }
+    .pointerInput(Unit) {
+        var x = 0f
+        detectHorizontalDragGestures(
+            onDragStart = { o -> x = o.x },
+            onDragEnd = { onFraction((x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)) },
+        ) { change, dx -> change.consume(); x += dx }
+    }
+
 @Composable
 internal fun SeekBar(positionMs: Long, durationMs: Long, bufferedMs: Long, stepMs: Long, onSeek: (Long) -> Unit, focusRequester: FocusRequester? = null) {
     val interaction = remember { MutableInteractionSource() }
@@ -433,7 +452,14 @@ internal fun SeekBar(positionMs: Long, durationMs: Long, bufferedMs: Long, stepM
                     else -> false
                 } else false
             }
-            .focusable(interactionSource = interaction),
+            .focusable(interactionSource = interaction)
+            .then(
+                if (durationMs > 0) {
+                    Modifier.pointerSeek { f -> onSeek((f * durationMs).toLong() - positionMs) }
+                } else {
+                    Modifier
+                },
+            ),
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.fillMaxWidth().height(if (focused) 6.dp else 4.dp).clip(RoundedCornerShape(50)).background(hudInk.copy(alpha = if (focused) 0.4f else 0.22f))) {
@@ -507,7 +533,9 @@ internal fun LiveTimelineBar(
                     else -> false
                 } else false
             }
-            .focusable(interactionSource = interaction),
+            .focusable(interactionSource = interaction)
+            // A click on the bar: that far behind live (the right end is live itself).
+            .pointerSeek { f -> onScrub(((1f - f) * LIVE_WINDOW_SEC).roundToInt() - offsetSec) },
         contentAlignment = Alignment.CenterStart,
     ) {
         Box(Modifier.fillMaxWidth().height(if (focused) 6.dp else 4.dp).clip(RoundedCornerShape(50)).background(hudInk.copy(alpha = if (focused) 0.4f else 0.22f))) {

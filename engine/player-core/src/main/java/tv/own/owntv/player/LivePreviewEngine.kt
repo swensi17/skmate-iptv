@@ -440,6 +440,8 @@ class LivePreviewEngine(
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
         loss.reset()
         _streamFacts.value = null // the last channel's facts are not this one's
+        // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
+        audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
         _videoSize.value = null // nor its picture's size: this channel's is read afresh
         _pictureReady.value = false
         _pictureShown.value = false; main.removeCallbacks(markShown)
@@ -601,7 +603,10 @@ class LivePreviewEngine(
      */
     private fun framesLost(snap: Snapshot, url: String): Boolean {
         val at = SystemClock.elapsedRealtime()
+        // A channel with several sound tracks stays on libVLC: the system player lists only those the box decodes,
+        // and the choice of language would vanish with the move.
         val watching = !onExo && hasPlayed && !_buffering.value && !hardwareOff && url !in SYSTEM_REFUSED &&
+            audioTracks.size <= 1 &&
             at - playedAt >= LOSS_SETTLE_MS && LivePlayerChoice.effective(context, url) == LivePlayerChoice.AUTO
         if (!watching) { loss.reset(); return false }
         val moved = loss.sample(snap.decoded, snap.lost, at)
