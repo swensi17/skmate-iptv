@@ -1,6 +1,7 @@
 import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { keepArchivePlace, SCRUB_FROM } from "../state/archiveResume";
 import { SeekTimeline } from "./SeekTimeline";
 import { InfoChannelMark } from "./InfoChannelMark";
 import { Marquee, Title } from "./ChannelRow";
@@ -122,7 +123,6 @@ const RECONNECT_NOTICE_MS = 10_000;
 
 
 /** The wall-clock moment each archive address opened by the timeline starts at (the address itself does not say). */
-const SCRUB_FROM = new Map<string, number>();
 
 /** An address's form without anything of it that is the viewer's: the file's kind and the names of its parameters. */
 function addressForm(url: string): string {
@@ -336,6 +336,9 @@ export function PlayerView(p: Props) {
     return () => clearTimeout(id);
   }, [run]);
   const watching = run ? Math.min(Date.now(), run.base + run.moved * 1000) : tick - offsetSec * 1000;
+  // Where the archive is being watched, once a minute: the same programme opened again carries on from there.
+  const watchedMinute = scrubFrom !== undefined && !run ? Math.floor(watching / 60_000) : null;
+  useEffect(() => { if (watchedMinute !== null) keepArchivePlace(channel.id, watchedMinute * 60_000); }, [watchedMinute, channel.id]);
   const at = programmeAt(programmes, watching);
 
   const wake = (busy = hud.current.step !== "info") => {
@@ -800,9 +803,10 @@ export function PlayerView(p: Props) {
         if (k === "up") { zap(1); return; }
         if (k === "down") { zap(-1); return; }
         if (k === "left" || k === "right") {
-          // Outside the timeline ◀ ▶ open the lists, behind live too (Android 7eef6e97); only the setting
-          // "Left and right rewind live TV" makes them scrub a channel that has an archive and a guide.
-          if (settings.liveLeftRightRewinds && canScrub && programmes.length > 0) scrub(k === "left", rep);
+          // Outside the timeline ◀ ▶ open the lists (Android 7eef6e97); the setting "Left and right rewind live TV"
+          // makes them scrub a channel that has an archive and a guide, and so does being in its archive already
+          // (Android 2.8.6: the keys move through it at once, without OK and the bar).
+          if ((settings.liveLeftRightRewinds || offsetSec > 1) && canScrub && programmes.length > 0) scrub(k === "left", rep);
           else openPanel(k === "left" ? "channels" : "history");
           return;
         }

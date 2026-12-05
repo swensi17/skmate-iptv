@@ -404,9 +404,10 @@ export function LiveView(p: Props) {
     memory.channel = p.channels.find((c) => rowKey(c) === key)?.id ?? null;
   }
   const back = memory.channel !== null ? shown.findIndex((c) => c.id === memory.channel) : -1;
-  // Preview off (the default, as on Android's weak devices): the mini window keeps its channel while the cursor walks; OK on another
-  // channel puts that one in the window, OK on the one in the window opens it full screen.
-  const manual = !p.settings.preview;
+  // Preview off (the default, as on Android's weak devices), or on without Auto-switch in the list (Android 2.8.7: listing
+  // must not tune every row it passes): the mini window keeps its channel while the cursor walks; OK on another channel
+  // puts that one in the window, OK on the one in the window opens it full screen. With Auto-switch it follows the cursor.
+  const manual = !p.settings.preview || p.settings.panelDwell !== true;
   const [preview, setPreview] = useState<Channel | null>(() => (manual ? shown.find((c) => c.id === pinnedId) ?? null : back >= 0 ? shown[back] : shown[0]) ?? null);
   useEffect(() => { if (dwelled && !manual) setPreview(dwelled); }, [dwelled]);
   useEffect(() => { setAway(!manual && !!preview && !!focusedRef.current && focusedRef.current.id !== preview.id); }, [preview?.id]);
@@ -422,7 +423,9 @@ export function LiveView(p: Props) {
   /** OK on a channel row. */
   const okChannel = (ch: Channel, leaveGuide: boolean) => {
     clearTimeout(timer.current);
-    if (manual && !p.settings.openAtOnce && preview?.id !== ch.id) { pinnedId = ch.id; setPreview(ch); setAway(false); return; }
+    // "Open at once" belongs to the screen without a preview (its row is hidden while the preview is on): with the preview
+    // on, the first OK always puts the channel in the pane.
+    if (manual && (p.settings.preview || !p.settings.openAtOnce) && preview?.id !== ch.id) { pinnedId = ch.id; setPreview(ch); setAway(false); return; }
     if (manual) pinnedId = ch.id;
     if (leaveGuide) setGuideCh(null);
     p.onOpen(ch, shown);

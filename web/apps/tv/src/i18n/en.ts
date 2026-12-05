@@ -893,7 +893,7 @@ export const en: Record<keyof typeof ru, string> = {
   sa_settings_live_left_right_desc: "With the controls hidden, Left and Right rewind and go forward on channels you can rewind (catch-up, or saved by Pause and rewind live TV), instead of opening the channel list and history.",
   sa_settings_live_rewind_step: "Live rewind step",
   sa_settings_panel_dwell: "Switch channel in the list by itself",
-  sa_settings_panel_dwell_desc: "When the cursor rests on a channel in the list over the player, it plays after a 3-2-1 count. Off: only OK switches",
+  sa_settings_panel_dwell_desc: "In the list over the player a channel plays after a 3-2-1 countdown, on Your channels at once in the pane. Off: scrolling switches nothing, a channel plays only on OK",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",
   wizTermsConfirm: "By pressing Accept you confirm that you have read these terms and agree to them.",
   wizTermsAccept: "Accept",

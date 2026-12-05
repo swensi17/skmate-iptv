@@ -1,4 +1,5 @@
 import { ALL_PLAYLISTS } from "./state/playlists";
+import { resumeMoment, SCRUB_FROM } from "./state/archiveResume";
 import { Ticks } from "./views/Spinner";
 import { lazyView, preloadViews } from "./views/lazyView";
 import { Guard } from "./views/Guard";
@@ -372,7 +373,11 @@ export function App() {
   };
   /** A past programme: its recording when the channel keeps one, else the channel live. */
   const openArchive = (c: Channel, p: Programme, list: readonly Channel[]) => {
-    const url = archiveUrl(c, p.start, p.stop);
+    // The same programme left part way: it carries on from that minute (state/archiveResume.ts).
+    const from = resumeMoment(c.id, p);
+    const resumed = from > p.start ? archiveUrl(c, from, p.stop) : null;
+    if (resumed !== null) SCRUB_FROM.set(resumed, from);
+    const url = resumed ?? archiveUrl(c, p.start, p.stop);
     if (url === null) { open(c, list); return; }
     setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)), archive: { programme: p, url } });
   };
