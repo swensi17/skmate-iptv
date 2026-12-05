@@ -35,7 +35,7 @@ import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
 import { GuideView } from "./views/GuideView";
-import { LiveView, primeLive, rememberLivePlace, type LiveEntry } from "./views/LiveView";
+import { LiveView, primeLive, rememberLivePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
 import { detectPlatform, exitApp } from "./platform";
@@ -532,14 +532,34 @@ export function App() {
     startupDone.current = true;
     if (playing || vodPlay || multiview) return;
     const c = mode === "last" ? lastOne ?? recents[0] : historyResolver(channels)(settings.startupChannel);
-    if (c) { setPlaying({ list: channels, index: channels.indexOf(c) }); return; }
+    if (c) {
+      const list = mode === "last" ? startupList(c, channels, favorites, recents) : channels;
+      if (list === channels && startsOnAll()) startAll.current = channels;
+      setPlaying({ list, index: list.indexOf(c) });
+      return;
+    }
     if (mode === "channel") setFlash({ icon: "warning", text: t("sa_settings_startup_channel_unavailable") });
   }, [unlocked, book, redo, channels, pl.status.kind, pl.loaded]);
+  // The start plays the last channel as soon as it is in, often while a kept copy of the playlist still comes in part by
+  // part: the list it plays from is then a part of the playlist. Once the whole one is there it becomes the list, so
+  // the player's channels say "All channels" and CH+/CH- walk every channel (2.8.9).
+  const startAll = useRef<readonly Channel[] | null>(null);
+  useEffect(() => {
+    const was = startAll.current;
+    if (!was || was === channels) return;
+    // The copy may still come in further parts: followed until the whole playlist is in or another list is picked.
+    startAll.current = pl.loaded ? null : channels;
+    setPlaying((cur) => {
+      if (!cur || cur.list !== was) { startAll.current = null; return cur; }
+      const at = channels.findIndex((x) => x.id === cur.list[cur.index]?.id);
+      return at < 0 ? cur : { ...cur, list: channels, index: at };
+    });
+  }, [channels]);
   // The TV's own autostart: webOS often keeps the app alive behind the screen and only brings it back on power-on
   // (webOSRelaunch, then visible again), so the start above never runs a second time. Coming back with nothing playing,
   // the startup channel plays again, as on a cold start.
-  const relaunchState = useRef({ settings, recents, channels, unlocked, playing, vodPlay, multiview, book, redo });
-  relaunchState.current = { settings, recents, channels, unlocked, playing, vodPlay, multiview, book, redo };
+  const relaunchState = useRef({ settings, recents, channels, favorites, unlocked, playing, vodPlay, multiview, book, redo });
+  relaunchState.current = { settings, recents, channels, favorites, unlocked, playing, vodPlay, multiview, book, redo };
   useEffect(() => {
     const resume = () => {
       const s = relaunchState.current;
@@ -547,7 +567,9 @@ export function App() {
       if (s.playing || s.vodPlay || s.multiview || s.channels.length === 0) return;
       const mode = s.settings.startup;
       const c = mode === "last" ? s.recents[0] : mode === "channel" ? historyResolver(s.channels)(s.settings.startupChannel) : undefined;
-      if (c) setPlaying({ list: s.channels, index: s.channels.indexOf(c) });
+      if (!c) return;
+      const list = mode === "last" ? startupList(c, s.channels, s.favorites, s.recents) : s.channels;
+      setPlaying({ list, index: list.indexOf(c) });
     };
     const onVisible = () => { if (!document.hidden) resume(); };
     document.addEventListener("webOSRelaunch", resume);

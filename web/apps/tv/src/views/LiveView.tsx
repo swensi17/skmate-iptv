@@ -161,6 +161,21 @@ if (typeof window !== "undefined") {
 }
 
 /** Before the channels screen first opens: where it starts. Off = "All channels", at the top (Android LiveKey.All). */
+/**
+ * The list the last channel plays from at startup (LiveViewModel.kt resumeFullscreen, 2.8.9): the category the
+ * channels screen came back to (Favourites, Recently watched, Catch-up) while it holds the channel, else every channel.
+ * A provider's group stays as it was: the player's panel finds the channel's own folder by itself.
+ */
+export function startupList(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] {
+  const g = memory.group;
+  const list = g === FAV ? orderChannels(channels.filter((x) => isFavorite(favorites, x)), loadChannelOrder()[FAV])
+    : g === RECENT ? recents : g === ARCHIVE ? channels.filter((x) => (x.catchupDays ?? 0) > 0) : null;
+  return list && list.includes(c) ? list : channels;
+}
+
+/** The channels screen came back to "All channels" at this start. */
+export const startsOnAll = (): boolean => memory.group === ALL;
+
 /** A channel picked in the player from another category: Back lands in that category, on it (not in the one left). */
 export function rememberLivePlace(group: string, channelId: string): void {
   memory.group = group;

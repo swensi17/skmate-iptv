@@ -169,6 +169,10 @@ export function PlayerPanel(p: {
   const initialKey = useMemo(() => {
     const has = (key: string | null) => key !== null && cats.some((c) => c.key === key && c.channels.some((x) => x.id === p.playing.id));
     if (has(memory.key)) return memory.key as string;
+    // The list the channel plays from is one of the categories (Favourites, Recently watched, a group): the panel names
+    // that one, not the channel's own folder (2.8.9: opened from Favourites, the panel said "Эфирные").
+    const same = p.channels.length < p.catalog.length ? cats.find((c) => !c.head && c.channels.length === p.channels.length && c.channels.every((x, i) => x.id === p.channels[i]?.id)) : undefined;
+    if (same && has(same.key)) return same.key;
     // "~all" only while it is listed (Settings › Вид экрана › Категории); else the first category playing this channel.
     const all = cats.some((c) => c.key === "~all") ? "~all" : cats.find((c) => !c.head && c.channels.some((x) => x.id === p.playing.id))?.key ?? "~all";
     if (p.channels.length === p.catalog.length) return all;
