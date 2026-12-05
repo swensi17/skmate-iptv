@@ -108,7 +108,7 @@ button.home-tool:focus .st-tool-value { color: #121212; }
 /* A category's rows rise softly into place (LiveScreen.kt ListFadeMs 240, ListRisePx 14 dp). */
 @keyframes home-rise { from { opacity: 0; transform: translateY(25px); } to { opacity: 1; transform: none; } }
 
-/* --- The channel row (LiveStage.kt LiveStageRow, TV-box): 92 high, 20 in, 18 between the parts --- */
+/* --- The channel row (LiveStage.kt LiveStageRow, TV-box): 92 high, 20 in, 18 between the parts; 2.8.9 larger type (#2756): name 26, programme 20 --- */
 button.lrow { position: relative; display: flex; align-items: center; width: 100%; height: 92px; padding: 0 20px; border: 0;
   background: none; color: var(--st-text); font-family: var(--st-font); text-align: left; cursor: pointer; }
 .lrow > * { flex: none; }
@@ -116,19 +116,19 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow > .lrow-logo { position: relative; margin-right: 18px; }
 .lrow-logo > .logo-tile { width: var(--st-row-logo-w, 100px); height: var(--st-row-logo-h, 66px); }
 .lrow-num { position: absolute; top: -9px; right: -12px; z-index: 1; min-width: 36px; height: 30px; box-sizing: border-box; padding: 0 9px;
-  border-radius: 15px; background: rgba(14, 16, 20, 0.92); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 19px;
+  border-radius: 15px; background: rgba(14, 16, 20, 0.92); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.18); color: #ffffff; font-size: 21px;
   font-weight: 800; line-height: 30px; text-align: center; font-variant-numeric: tabular-nums; white-space: nowrap; pointer-events: none; }
 .lrow:focus .lrow-num { background: var(--st-blue); box-shadow: none; }
 /* The number as before, in its own column left of the logo (Settings › channel number on the logo, off). */
 .lrow > .lrow-num.left { position: static; width: 58px; height: auto; min-width: 0; margin-right: 14px; padding: 0; border-radius: 0; background: none; box-shadow: none;
-  color: var(--st-muted); font-size: 24px; font-weight: 700; line-height: normal; text-align: left; overflow: hidden; text-overflow: ellipsis; }
+  color: var(--st-muted); font-size: 26px; font-weight: 700; line-height: normal; text-align: left; overflow: hidden; text-overflow: ellipsis; }
 .lrow:focus > .lrow-num.left { color: var(--st-fx-line); background: none; }
 .lrow-text { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; }
 .lrow-name, .lrow-prog { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lrow-name { font-size: 23px; font-weight: 700; color: var(--st-text); }
+.lrow-name { font-size: 26px; font-weight: 700; color: var(--st-text); }
 /* 2.7.2: the archive tag sits in the row's top corner; the name stops short of it (LiveStage.kt ARCHIVE_TAG_ROOM 70). */
 .lrow.has-arch .lrow-name { margin-right: 70px; }
-.lrow-prog { margin-top: 2px; font-size: 18px; font-weight: 400; color: var(--st-muted); }
+.lrow-prog { margin-top: 2px; font-size: 20px; font-weight: 400; color: var(--st-muted); }
 .lrow:focus .lrow-prog { color: var(--st-fx-line); }
 .mq-tail { opacity: 0.6; }
 .mq-run { text-overflow: clip; }
