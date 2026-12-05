@@ -98,7 +98,8 @@ import androidx.tv.material3.Text
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.player.alignment
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.stage.stageBackground
+import tv.own.owntv.ui.stage.shellFill
+import tv.own.owntv.ui.stage.stagePage
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.LocalRemoteShortcuts
 import tv.own.owntv.ui.components.RemoteShortcutEnvironment
@@ -1127,7 +1128,7 @@ fun OwnTVShell(
         tv.own.owntv.features.shell.components.LocalClockWeather provides (weatherInfo to weatherFahrenheit),
     ) {
     Box(
-        modifier = modifier.fillMaxSize().background(shellBase)
+        modifier = modifier.fillMaxSize().then(Modifier.shellFill(shellBase))
             .onPreviewKeyEvent { e ->
                 if (e.type == KeyEventType.KeyDown) {
                     if (e.key == Key.DirectionLeft || e.key == Key.DirectionRight) railKeyAt = android.os.SystemClock.uptimeMillis()
@@ -1342,12 +1343,9 @@ fun OwnTVShell(
                 modifier = Modifier
                     .weight(1f)
                     .fillMaxSize()
-                    // Transparent while Glass is on, so the picture or the Stage page shows through the gaps
-                    // between the panels; the page colour otherwise.
-                    .background(shellBase)
-                    // The Stage page, across the whole width — under a docked rail's reserve too.
-                    // Over a picture it draws only the Accent light; the picture shows through.
-                    .then(if (darkTvBox) Modifier else Modifier.stageBackground(tv.own.owntv.ui.theme.stageAccent.accent)),
+                    // The Stage page, across the whole width — under a docked rail's reserve too. Over a picture
+                    // it draws only the Accent light; Glass leaves the shell's fill transparent so it shows through.
+                    .then(Modifier.stagePage(shellBase, darkTvBox, tv.own.owntv.ui.theme.stageAccent.accent)),
             ) {
                 // Live TV's view (List / Guide), and how a guide — the TV Guide or Live TV's Guide view —
                 // starts a channel or an archive programme: through LiveViewModel, the one live path.

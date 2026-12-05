@@ -564,6 +564,7 @@ open class MainActivity : ComponentActivity() {
                     ) {
                         // Background image sits behind everything when a path is set; otherwise the solid
                         // base color shows through and glass renders over that instead.
+                        tv.own.owntv.ui.theme.DropWindowFill()
                         if (background.showsPicture) BackgroundLayer(background, blurred)
 
                         Box(modifier = Modifier.fillMaxSize()) {

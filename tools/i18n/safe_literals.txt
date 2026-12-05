@@ -1748,3 +1748,4 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/UpdatePrefs.kt	every
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/UpdatePrefs.kt	updates
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/UpdatePrefs.kt	window
+1	compiler	app/src/main/java/tv/own/owntv/ui/theme/WindowFill.kt	FunctionNaming
