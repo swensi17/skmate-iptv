@@ -1077,23 +1077,30 @@ private fun ChannelLine(
         Logo(channel, ROW_LOGO_W.mpx * TvBoxPanels.logoScale, ROW_LOGO_H.mpx * TvBoxPanels.logoScale)
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
             Row(Modifier.padding(end = if (channel.catchup) ARCHIVE_TAG_ROOM.mpx else 0.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
-                channel.number?.let { Text(it.toString(), style = stageText(20, 700), color = soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }
+                channel.number?.let {
+                    Text(
+                        it.toString(), style = stageText(LINE_NAME_TEXT, 700), color = soft,
+                        maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    )
+                }
                 // The channel being watched: its name in brand blue, nothing else.
                 Text(
-                    channel.name, style = stageText(20, 700), color = if (playing) tv.own.owntv.ui.theme.liveAccent else ink,
+                    channel.name, style = stageText(LINE_NAME_TEXT, 700), color = if (playing) tv.own.owntv.ui.theme.liveAccent else ink,
                     maxLines = 1, overflow = marqueeOverflow(focused),
                     modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
                 )
             }
             if (now != null) {
                 Text(
-                    now.title, style = stageText(16, 500), color = soft,
+                    now.title, style = stageText(LINE_PROGRAMME_TEXT, 500), color = soft,
                     maxLines = 1, overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
                 )
                 // The same thin line as the channels list: blue, the whole width, running out as the programme does.
                 tv.own.owntv.ui.stage.StageProgress(((nowMs - now.startMs).toFloat() / (now.stopMs - now.startMs).coerceAtLeast(1)).coerceIn(0f, 1f), Modifier.fillMaxWidth(), flat = true)
             } else {
-                GuideStatusText(stringResource(R.string.content_no_guide_short), stageText(16, 500), soft)
+                GuideStatusText(
+                    stringResource(R.string.content_no_guide_short), stageText(LINE_PROGRAMME_TEXT, 500), soft,
+                )
             }
         }
         if (countdown > 0) tv.own.owntv.ui.components.CountdownRing(countdown, tv.own.owntv.ui.components.DwellTiming.CategoryTotalMs, diameter = 32.mpx)
@@ -1175,6 +1182,10 @@ private const val CHANNEL_LINE_INSET = 28
 private const val ARCHIVE_TAG_ROOM = 70
 
 private const val CHANNEL_ROW_H = 92
+
+/** The channel line's type: read from the sofa over a playing picture, the row's height leaves room for it. */
+private const val LINE_NAME_TEXT = 24
+private const val LINE_PROGRAMME_TEXT = 19
 private const val CHANNEL_ROW_GAP = 4
 
 private const val WRAP_ROWS_ABOVE = 3

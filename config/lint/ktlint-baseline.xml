@@ -161,9 +161,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="1236" column="19" source="standard:property-naming" />
-        <error line="1239" column="19" source="standard:property-naming" />
-        <error line="1242" column="19" source="standard:property-naming" />
+        <error line="1240" column="19" source="standard:property-naming" />
+        <error line="1243" column="19" source="standard:property-naming" />
+        <error line="1246" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -175,21 +175,21 @@
         <error line="684" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="980" column="30" source="standard:wrapping" />
         <error line="982" column="37" source="standard:wrapping" />
-        <error line="1362" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1391" column="5" source="standard:kdoc" />
-        <error line="1392" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1465" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1613" column="5" source="standard:kdoc" />
-        <error line="1616" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2028" column="5" source="standard:kdoc" />
-        <error line="2033" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2191" column="30" source="standard:no-multi-spaces" />
-        <error line="2192" column="41" source="standard:no-multi-spaces" />
-        <error line="2592" column="5" source="standard:kdoc" />
-        <error line="2593" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2664" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2668" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2694" column="9" source="standard:kdoc" />
+        <error line="1366" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="1395" column="5" source="standard:kdoc" />
+        <error line="1396" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1469" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1617" column="5" source="standard:kdoc" />
+        <error line="1620" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2052" column="5" source="standard:kdoc" />
+        <error line="2057" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2215" column="30" source="standard:no-multi-spaces" />
+        <error line="2216" column="41" source="standard:no-multi-spaces" />
+        <error line="2616" column="5" source="standard:kdoc" />
+        <error line="2617" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2688" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2692" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2718" column="9" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -633,7 +633,7 @@
         <error line="5" column="1" source="standard:import-ordering" />
         <error line="140" column="9" source="standard:property-naming" />
         <error line="141" column="9" source="standard:property-naming" />
-        <error line="1164" column="19" source="standard:property-naming" />
+        <error line="1171" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt">
         <error line="3" column="1" source="standard:import-ordering" />

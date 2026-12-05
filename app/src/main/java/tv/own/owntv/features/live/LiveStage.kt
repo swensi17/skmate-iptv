@@ -202,7 +202,10 @@ internal fun LiveStageRow(
                 Text(
                     channel.number?.toString().orEmpty(),
                     // TV-box look: from the left, so the numbers start on the search field's line.
-                    style = stageText(20, 600).copy(textAlign = if (tv.own.owntv.features.shell.TvBoxNav) TextAlign.Start else TextAlign.End, fontFeatureSettings = Tabular),
+                    style = stageText(ROW_NUMBER_TEXT, 600).copy(
+                        textAlign = if (tv.own.owntv.features.shell.TvBoxNav) TextAlign.Start else TextAlign.End,
+                        fontFeatureSettings = Tabular,
+                    ),
                     color = if (focused) stageTone(Color(0xFFE6F2EE), StageColors.FxLine) else StageColors.Dim,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.width(50.mpx),
@@ -213,7 +216,7 @@ internal fun LiveStageRow(
                 // The archive tag sits in the row's top corner: the name stops short of it.
                 val nameRoom = if (archiveTag != null) ARCHIVE_TAG_ROOM.mpx else 0.mpx
                 Box(Modifier.padding(end = nameRoom)) {
-                    rowName(name.name, if (tvBox) 23 else 22, focused)
+                    rowName(name.name, if (tvBox) ROW_NAME_TV_BOX else ROW_NAME_TEXT, focused)
                 }
                 val title = now?.title ?: nowTitle
                 if (title != null) {
@@ -224,7 +227,8 @@ internal fun LiveStageRow(
                             append(title)
                             if (left != null) withStyle(SpanStyle(color = (if (focused) StageColors.FxLine else StageColors.Muted).copy(alpha = 0.6f))) { append(" · $left") }
                         },
-                        style = stageText(if (tvBox) 18 else 17, 400), color = if (focused) StageColors.FxLine else StageColors.Muted,
+                        style = stageText(if (tvBox) ROW_PROGRAMME_TV_BOX else ROW_PROGRAMME_TEXT, 400),
+                        color = if (focused) StageColors.FxLine else StageColors.Muted,
                         maxLines = 1, overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
                     )
                 }
@@ -1256,6 +1260,13 @@ private fun RowProgress(now: XtEpgEntry, focused: Boolean, tvBox: Boolean, lite:
         StageProgress(progressOf(now), if (tvBox) Modifier.fillMaxWidth() else Modifier.width(300.mpx), flat = true)
     }
 }
+
+/** The channel row's type: large enough to read from the sofa, the row's height leaves room for it. */
+private const val ROW_NAME_TEXT = 25
+private const val ROW_NAME_TV_BOX = 26
+private const val ROW_PROGRAMME_TEXT = 19
+private const val ROW_PROGRAMME_TV_BOX = 20
+private const val ROW_NUMBER_TEXT = 22
 
 /** The flat progress bar's height ([StageProgress]), kept as room on rows that do not draw it. */
 private const val ROW_PROGRESS_HEIGHT = 4

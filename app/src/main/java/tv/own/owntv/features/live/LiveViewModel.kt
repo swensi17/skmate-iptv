@@ -1228,6 +1228,9 @@ class LiveViewModel(
      */
     private var lockedKey: LiveKey? = null
 
+    /** The remembered category's restore at startup, for [resumeFullscreen] to wait on. */
+    private var categoryRestored: kotlinx.coroutines.Job? = null
+
     /** What the browse section was showing before the pin, so [unlock] can put it back. */
     private var previousKey: LiveKey? = null
 
@@ -1288,6 +1291,7 @@ class LiveViewModel(
                 _selected.value = saved
             }
         }
+        categoryRestored = categoryRestore
         // Standing on a fixed category the viewer hid (All channels, where the screen starts, included): Favourites
         // when it has channels, else the first group, so the list never shows one that is not there. After the
         // restore above, so a remembered category that is still listed is kept.
@@ -1677,6 +1681,26 @@ class LiveViewModel(
             categoryId = (key as? LiveKey.Folder)?.id,
         )
         ensurePlaying(channel)
+    }
+
+    /**
+     * The last channel at startup: it plays at once on its own folder, then the list behind it becomes the
+     * category it was watched in (Favourites, a custom category), once that is restored and still holds it.
+     */
+    fun resumeFullscreen(channel: ChannelEntity) {
+        watchFullscreen(channel, emptyList())
+        viewModelScope.launch {
+            categoryRestored?.join()
+            val key = _selected.value
+            val loaded = when (key) {
+                is LiveKey.Folder -> return@launch
+                is LiveKey.Custom -> channelsInCustom(key)
+                else -> channelsInRail(key)
+            }
+            if (_previewChannel.value?.id != channel.id || loaded.none { it.id == channel.id }) return@launch
+            val title = (key as? LiveKey.Custom)?.let { k -> railItems.value.firstOrNull { it.key == k }?.title }
+            zapList.armFromBrowse(channels = loaded, title = title, key = key, categoryId = null)
+        }
     }
 
     /** Tune a channel picked outside the Live TV list — the Guide. Same as

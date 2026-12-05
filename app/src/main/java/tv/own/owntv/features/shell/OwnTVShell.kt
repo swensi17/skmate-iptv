@@ -495,7 +495,7 @@ fun OwnTVShell(
                     zapSource = MainSection.LIVE_TV
                     // There is no caller-owned browse rail here. Let LiveViewModel build the channel's
                     // provider context instead of permanently arming a one-item list that disables CH+/CH-.
-                    liveVm.watchFullscreen(ch, emptyList())
+                    liveVm.resumeFullscreen(ch)
                     playerMode = PlayerMode.FULLSCREEN
                 }
             }
