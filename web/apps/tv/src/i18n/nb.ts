@@ -891,6 +891,7 @@ export const nb: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Venstre og høyre spoler direkte-TV",
   sa_settings_live_left_right_desc: "Når kontrollene er skjult, spoler venstre og høyre bakover og fremover på kanaler som kan spoles tilbake (catch-up, eller lagret av Pause og spol tilbake i direkte-TV), i stedet for å åpne kanallisten og loggen.",
+  sa_settings_live_rewind_step: "Spolesteg for direkte",
   sa_settings_panel_dwell: "Bytt kanal i listen av seg selv",
   sa_settings_panel_dwell_desc: "Når markøren blir stående på en kanal i listen over spilleren, spilles den etter 3-2-1. Av: bare OK bytter",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

@@ -54,7 +54,7 @@ function devProxy(): Plugin {
   };
 }
 
-const BUILD = Date.now();
+const BUILD = Number(process.env.SKMATE_BUILD) || Date.now();
 
 const here = (p: string) => fileURLToPath(new URL(p, import.meta.url));
 

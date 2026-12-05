@@ -891,6 +891,7 @@ export const da: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Venstre og højre spoler live-tv",
   sa_settings_live_left_right_desc: "Når betjeningen er skjult, spoler venstre og højre tilbage og frem på kanaler, der kan spoles tilbage (catch-up eller gemt af Pause og spol tilbage i live-tv), i stedet for at åbne kanallisten og historikken.",
+  sa_settings_live_rewind_step: "Live-spolingstrin",
   sa_settings_panel_dwell: "Skift kanal i listen af sig selv",
   sa_settings_panel_dwell_desc: "Når markøren hviler på en kanal i listen over afspilleren, vises den efter 3-2-1. Slået fra skifter kun OK",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

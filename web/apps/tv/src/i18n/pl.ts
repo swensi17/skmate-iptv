@@ -891,6 +891,7 @@ export const pl: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Lewo i prawo przewijają telewizję na żywo",
   sa_settings_live_left_right_desc: "Gdy elementy sterujące są ukryte, lewo i prawo przewijają do tyłu i do przodu na kanałach, które można przewijać (catch-up lub zapisane przez Wstrzymywanie i przewijanie telewizji na żywo), zamiast otwierać listę kanałów i historię.",
+  sa_settings_live_rewind_step: "Krok przewijania na żywo",
   sa_settings_panel_dwell: "Przełączaj kanał na liście sam",
   sa_settings_panel_dwell_desc: "Gdy kursor zatrzyma się na kanale na liście nad odtwarzaczem, po odliczeniu 3-2-1 zostanie włączony. Wyłączone: przełącza tylko OK",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

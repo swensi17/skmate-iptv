@@ -891,6 +891,7 @@ export const es: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Izquierda y derecha rebobinan la TV en directo",
   sa_settings_live_left_right_desc: "Con los controles ocultos, izquierda y derecha rebobinan y avanzan en los canales que se pueden rebobinar (catch-up, o guardados por Pausar y rebobinar la TV en directo), en lugar de abrir la lista de canales y el historial.",
+  sa_settings_live_rewind_step: "Salto en directo",
   sa_settings_panel_dwell: "Cambiar de canal en la lista solo",
   sa_settings_panel_dwell_desc: "Al detenerse en un canal de la lista sobre el reproductor, se reproduce tras contar 3-2-1. Desactivado: solo cambia con OK",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

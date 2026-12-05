@@ -891,6 +891,7 @@ export const cs: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Vlevo a vpravo přetáčí živé vysílání",
   sa_settings_live_left_right_desc: "Když jsou ovládací prvky skryté, šipky vlevo a vpravo přetáčejí zpět a vpřed na kanálech, které lze přetáčet (zpětné sledování, nebo uložené funkcí Pozastavit a přetáčet živé vysílání), místo aby otevřely seznam kanálů a historii.",
+  sa_settings_live_rewind_step: "Krok převíjení živého vysílání",
   sa_settings_panel_dwell: "Přepínat kanál v seznamu samo",
   sa_settings_panel_dwell_desc: "Když se v seznamu nad přehrávačem zastavíte na kanálu, po odpočtu 3-2-1 se pustí. Vypnuto: přepíná jen OK",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

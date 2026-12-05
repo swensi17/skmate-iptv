@@ -1,6 +1,6 @@
 import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
-import { archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { SeekTimeline } from "./SeekTimeline";
 import { InfoChannelMark } from "./InfoChannelMark";
 import { Marquee, Title } from "./ChannelRow";
@@ -120,8 +120,6 @@ const compactLayout = (): boolean => typeof document !== "undefined" && document
 const RECONNECT_NOTICE_MS = 10_000;
 
 
-/** LIVE_SCRUB_STEP_SEC: a step of the Rewind / Fast forward jobs given to a remote key (the arrows use archiveStepSec). */
-const LIVE_SCRUB_STEP_SEC = 60;
 
 /** The wall-clock moment each archive address opened by the timeline starts at (the address itself does not say). */
 const SCRUB_FROM = new Map<string, number>();
@@ -426,7 +424,8 @@ export function PlayerView(p: Props) {
     const held = rep > 0 && gap < HOLD_GAP_MS;
     if (!held) { lv.since = now; lv.level = gap <= QUICK_PRESS_MS ? lv.level + 1 : 0; }
     lv.at = now;
-    const stepS = fixedStep ?? (held ? holdStepSec(now - lv.since, gap) : archiveStepSec(lv.level));
+    const stepBase = liveRewindStepOf(settings);
+    const stepS = fixedStep ?? (held ? holdStepSec(now - lv.since, gap, stepBase) : archiveStepSec(lv.level, stepBase));
     const reach = Math.max(0, (channel.catchupDays ?? 0) * 86_400);
     // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
     const base = fresh ? tick - offsetSec * 1000 - (scrubFrom !== undefined || !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
@@ -712,7 +711,7 @@ export function PlayerView(p: Props) {
       // Opens the stream again at once, for a picture stuck before the player gives up on it by itself.
       restart: () => retry(),
       nothing: () => undefined,
-      ...(canScrub ? { rewind: () => scrub(true, rep, LIVE_SCRUB_STEP_SEC), forward: () => scrub(false, rep, LIVE_SCRUB_STEP_SEC) } : {}),
+      ...(canScrub ? { rewind: () => scrub(true, rep, liveRewindStepOf(settings)), forward: () => scrub(false, rep, liveRewindStepOf(settings)) } : {}),
     };
     const run = can[job];
     if (!run) return false;

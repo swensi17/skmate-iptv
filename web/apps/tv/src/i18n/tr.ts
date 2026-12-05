@@ -891,6 +891,7 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Sol ve sağ canlı TV’yi geri sarar",
   sa_settings_live_left_right_desc: "Kontroller gizliyken, geri sarılabilen kanallarda (geri izleme veya Canlı TV’yi duraklat ve geri sar ile kaydedilen) sol ve sağ, kanal listesini ve geçmişi açmak yerine geri ve ileri sarar.",
+  sa_settings_live_rewind_step: "Canlı geri sarma adımı",
   sa_settings_panel_dwell: "Listede kanalı kendiliğinden değiştir",
   sa_settings_panel_dwell_desc: "Oynatıcının üstündeki listede bir kanalda durunca 3-2-1 sayımından sonra açılır. Kapalı: yalnızca OK değiştirir",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

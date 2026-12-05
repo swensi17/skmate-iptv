@@ -891,6 +891,7 @@ export const nl: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Links en rechts spoelen live-tv terug",
   sa_settings_live_left_right_desc: "Met verborgen bediening spoelen links en rechts terug en vooruit op zenders die je kunt terugspoelen (terugkijken, of opgeslagen door Live-tv pauzeren en terugspoelen), in plaats van de zenderlijst en de geschiedenis te openen.",
+  sa_settings_live_rewind_step: "Live-terugspoelstap",
   sa_settings_panel_dwell: "Zender in de lijst vanzelf wisselen",
   sa_settings_panel_dwell_desc: "Blijft de cursor in de lijst boven de speler op een zender staan, dan speelt die na 3-2-1. Uit: alleen OK wisselt",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

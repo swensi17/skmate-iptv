@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fetchShellRelease, parseShellManifest, shellKept, shellSources, shellStateKey, waitForKept } from "./shellUpdates";
+import { fetchedShare, fetchShellRelease, parseShellManifest, shellFileOf, shellKept, shellSources, shellStateKey, waitForKept } from "./shellUpdates";
 
 const signed = (m: object) => JSON.stringify({ payload: JSON.stringify(m), sig: "x" });
 const store = (v: unknown) => ({ getItem: (k: string) => (k === shellStateKey(false) ? JSON.stringify(v) : null) });
@@ -37,7 +37,30 @@ describe("the TV package's updates, as the app sees them", () => {
     let v: unknown = null;
     const s = { getItem: () => JSON.stringify(v) };
     setTimeout(() => { v = { candidate: { build: 9 } }; }, 20);
-    expect(await waitForKept(9, s, false, 1000, 5)).toBe(true);
-    expect(await waitForKept(99, s, false, 30, 5)).toBe(false);
+    expect(await waitForKept(9, s, false, { maxMs: 1000, everyMs: 5, followed: false })).toBe(true);
+    expect(await waitForKept(99, s, false, { maxMs: 30, everyMs: 5, followed: false })).toBe(false);
+  });
+
+  it("keeps waiting while the shell's files keep coming, and stops when they stop", async () => {
+    const s = { getItem: () => "null" };
+    let n = 0;
+    const seen: number[] = [];
+    const moving = setInterval(() => { n = Math.min(4, n + 1); }, 10);
+    // Files coming in for 40 ms with a stall limit of 25 ms: still waiting past the stall limit, then gives up.
+    const t0 = Date.now();
+    const ok = await waitForKept(99, s, false, { files: ["a", "b", "c", "d"], followed: true, stallMs: 25, maxMs: 2000, everyMs: 5, share: () => n / 4, progress: (x) => seen.push(x) });
+    clearInterval(moving);
+    expect(ok).toBe(false);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(40);
+    expect(seen[seen.length - 1]).toBe(1);
+  });
+
+  it("knows the shell's files by their site and name", () => {
+    expect(shellFileOf("https://skmate.uz/assets/index-legacy-B.js")).toBe("index-legacy-B.js");
+    expect(shellFileOf("https://swensi17.github.io/skmate-tv/assets/a.css?x=1")).toBe("a.css");
+    expect(shellFileOf("https://skmate.uz/update.json?t=1")).toBeNull();
+    expect(shellFileOf("http://epg.one/img/1.png")).toBeNull();
+    expect(fetchedShare(["a.js", "b.js"], new Set(["a.js"]))).toBe(0.5);
+    expect(fetchedShare(undefined, new Set(["a.js"]))).toBe(0);
   });
 });

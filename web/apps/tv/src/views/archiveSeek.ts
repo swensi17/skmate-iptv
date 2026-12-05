@@ -1,12 +1,24 @@
 /**
- * The timeline's ◀ ▶ (Android PlayerHud.kt, ArchiveSeekStepTest): a single press moves 10 s; held, or pressed fast
- * (≤ 450 ms apart), the step grows. Offsets are seconds back from live.
+ * The timeline's ◀ ▶ (Android PlayerHud.kt, ArchiveSeekStepTest): a single press moves the viewer's step (Settings ›
+ * Шаг перемотки эфира); held, or pressed fast (≤ 450 ms apart), the step grows, never below it. Offsets are seconds
+ * back from live.
  */
 export const MIN_OFFSET_SEC = 60;
 export const QUICK_PRESS_MS = 450;
 
-export function archiveStepSec(level: number): number {
-  return level >= 35 ? 600 : level >= 20 ? 300 : level >= 10 ? 120 : level >= 5 ? 60 : level >= 2 ? 30 : 10;
+/** Settings › Шаг перемотки эфира: the steps offered (Android SeekSteps.LIVE_REWIND_CHOICES) and the one by default. */
+export const LIVE_REWIND_CHOICES = [10, 15, 30, 60, 120] as const;
+export const DEFAULT_LIVE_REWIND_SEC = 30;
+
+/** The viewer's step, one of the choices (anything else, as from an old backup, is the default). */
+export function liveRewindStepOf(s: { liveRewindStep?: number }): number {
+  const v = s.liveRewindStep;
+  return typeof v === "number" && (LIVE_REWIND_CHOICES as readonly number[]).includes(v) ? v : DEFAULT_LIVE_REWIND_SEC;
+}
+
+/** A press's step: the viewer's [base] at first, growing as the presses come quickly, never below [base]. */
+export function archiveStepSec(level: number, base = 10): number {
+  return Math.max(base, level >= 35 ? 600 : level >= 20 ? 300 : level >= 10 ? 120 : level >= 5 ? 60 : level >= 2 ? 30 : 10);
 }
 
 /**
@@ -31,21 +43,28 @@ export function holdSpeed(heldMs: number): number {
 }
 
 /** The seconds one repeat of a held key moves: the speed for how long it is held, over the time since the last one. */
-export function holdStepSec(heldMs: number, sinceLastMs: number): number {
-  return (holdSpeed(heldMs) * Math.min(HOLD_GAP_MS, Math.max(0, sinceLastMs))) / 1000;
+export function holdStepSec(heldMs: number, sinceLastMs: number, base = 0): number {
+  return (Math.max(base, holdSpeed(heldMs)) * Math.min(HOLD_GAP_MS, Math.max(0, sinceLastMs))) / 1000;
 }
 
 /** How much of the archive the timeline shows while seeking: a few programmes either side, not a whole week. */
 export const SEEK_WINDOW_MS = 3 * 3_600_000;
 
+/** How far the timeline turns over when the dot reaches its first tenth: most of a page, a tenth kept on each side. */
+export const SEEK_PAGE = 0.8;
+
 /**
- * The span the seeking timeline shows: it ends at live, and once the dot goes deeper than its first tenth it slides
- * back with it, so the dot never leaves the bar. Never earlier than the archive reaches.
+ * The span the seeking timeline shows: it ends at live, and once the dot goes deeper than its first tenth the bar turns
+ * over a whole page (as a book, not under the dot), so the dot sits near the right end again and moves along a scale
+ * that stands still (asked for in the chat: the bar running under the dot was hard to follow). Pages are counted
+ * from live, so going forward turns them back the same way. Never earlier than the archive reaches.
  */
 export function seekWindow(watching: number, now: number, reachMs: number, span = SEEK_WINDOW_MS): { from: number; to: number } {
   const w = reachMs > 0 ? Math.min(span, reachMs) : span;
-  let from = now - w;
-  if (watching < from + w * 0.1) from = watching - w * 0.1;
+  const page = w * SEEK_PAGE;
+  const over = now - w + w * 0.1 - watching;
+  const turns = over > 0 ? Math.ceil(over / page) : 0;
+  let from = now - w - turns * page;
   if (reachMs > 0) from = Math.max(from, now - reachMs);
   return { from, to: from + w };
 }

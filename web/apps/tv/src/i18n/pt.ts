@@ -891,6 +891,7 @@ export const pt: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Esquerda e direita retrocedem a TV ao vivo",
   sa_settings_live_left_right_desc: "Com os controles ocultos, esquerda e direita retrocedem e avançam nos canais que podem ser retrocedidos (catch-up, ou salvos por Pausar e retroceder a TV ao vivo), em vez de abrir a lista de canais e o histórico.",
+  sa_settings_live_rewind_step: "Salto ao vivo",
   sa_settings_panel_dwell: "Mudar de canal na lista sozinho",
   sa_settings_panel_dwell_desc: "Ao parar num canal da lista sobre o reprodutor, ele toca após a contagem 3-2-1. Desligado: só muda com OK",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

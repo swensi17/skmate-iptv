@@ -891,6 +891,7 @@ export const ja: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "左右キーでライブ TV を巻き戻す",
   sa_settings_live_left_right_desc: "操作パネルが非表示のとき、巻き戻せるチャンネル（キャッチアップ、または「ライブ TV の一時停止と巻き戻し」で保存）では左右キーでチャンネルリストと履歴を開く代わりに巻き戻し・早送りします。",
+  sa_settings_live_rewind_step: "ライブ巻き戻しの幅",
   sa_settings_panel_dwell: "リストでチャンネルを自動で切り替える",
   sa_settings_panel_dwell_desc: "プレーヤー上のリストでチャンネルに止まると、3-2-1 のカウント後に再生します。オフにすると OK でのみ切り替わります",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

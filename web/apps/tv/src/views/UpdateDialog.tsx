@@ -42,9 +42,13 @@ function Notes({ release }: { release: Release }) {
 }
 
 /** A new version is out (found by itself): install it now, or leave it until the next start. Focus starts on Update now. */
-export function UpdateDialog(p: { release: Release; installing: boolean; onInstall: () => void; onLater: () => void }) {
+/** How far the TV's download is, " 42 %", once it has begun. */
+const percent = (share: number | undefined): string => (share && share > 0 && share < 1 ? ` ${Math.round(share * 100)} %` : "");
+
+export function UpdateDialog(p: { release: Release; installing: boolean; progress?: number; onInstall: () => void; onLater: () => void }) {
   const root = useRef<HTMLDivElement>(null);
-  useOwnBack(root, () => { if (!p.installing) p.onLater(); });
+  // Back while it installs hides the dialog: the download goes on, and the new version starts at the next start.
+  useOwnBack(root, p.onLater);
   useEffect(() => { setTimeout(() => focusFirst(document, "update-ok"), 0); }, []);
   return (
     <OverSheet>
@@ -56,7 +60,7 @@ export function UpdateDialog(p: { release: Release; installing: boolean; onInsta
               <Button small id="update-ok" text={t("sa_update_now")} onClick={p.onInstall} />
             </>
           )}>
-          {p.installing ? <div class="set-update-busy"><Spinner /><span>{t("updateInstalling")}</span></div> : <Notes release={p.release} />}
+          {p.installing ? <div class="set-update-busy"><Spinner /><span>{t("updateInstalling")}{percent(p.progress)}</span></div> : <Notes release={p.release} />}
         </Popup>
       </div>
     </OverSheet>
@@ -85,7 +89,7 @@ export function UpdatePopup(p: { state: UpdateState; check: () => void; install:
       <div ref={root}>
         <Popup title={t("sa_update_title")} width={900} onClose={p.onClose} returnFocus buttons={buttons}>
           {busy ? (
-            <div class="set-update-busy"><Spinner /><span>{s.kind === "installing" ? t("updateInstalling") : t("sa_update_checking")}</span></div>
+            <div class="set-update-busy"><Spinner /><span>{s.kind === "installing" ? t("updateInstalling") + percent(s.progress) : t("sa_update_checking")}</span></div>
           ) : s.kind === "found" ? <Notes release={s.release} />
             : s.kind === "failed" ? <div class="set-update-text error">{t("updFailed", { version: s.release.version })}</div>
               : s.kind === "unreachable" ? <div class="set-update-text">{t("updUnreachable")}</div>

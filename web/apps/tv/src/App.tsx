@@ -926,7 +926,7 @@ export function App() {
         )}
       </Presence>
       {update.dialog ? (
-        <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} onInstall={update.install} onLater={update.later} />
+        <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} progress={update.state.kind === "installing" ? update.state.progress : undefined} onInstall={update.install} onLater={update.later} />
       ) : null}
       <TelegramWelcome quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog && section === "live"} />
       {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}

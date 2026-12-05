@@ -1,9 +1,15 @@
 import { describe, expect, it } from "vitest";
-import { archiveSeekTarget, archiveStepSec, holdSpeed, holdStepSec, programmeMarks, seekWindow } from "./archiveSeek";
+import { archiveSeekTarget, archiveStepSec, holdSpeed, holdStepSec, liveRewindStepOf, programmeMarks, seekWindow } from "./archiveSeek";
 
 describe("the timeline's steps (Android ArchiveSeekStepTest)", () => {
   it("grows the step with the level", () => {
-    expect([0, 1, 2, 5, 10, 20, 35].map(archiveStepSec)).toEqual([10, 10, 30, 60, 120, 300, 600]);
+    expect([0, 1, 2, 5, 10, 20, 35].map((l) => archiveStepSec(l))).toEqual([10, 10, 30, 60, 120, 300, 600]);
+    // The viewer's step comes first, and quick presses never go below it.
+    expect([0, 1, 2, 5, 10].map((l) => archiveStepSec(l, 60))).toEqual([60, 60, 60, 60, 120]);
+    expect(liveRewindStepOf({ liveRewindStep: 60 })).toBe(60);
+    expect(liveRewindStepOf({ liveRewindStep: 45 })).toBe(30);
+    expect(liveRewindStepOf({})).toBe(30);
+    expect(holdStepSec(0, 100, 60)).toBe(6);
   });
   it("goes back at least a minute, never past the archive", () => {
     expect(archiveSeekTarget(0, 10, true, 3600)).toBe(60);
@@ -30,11 +36,18 @@ describe("holding ◀ ▶ (slow first, then faster)", () => {
 
 describe("the seeking timeline", () => {
   const now = 10 * 3_600_000;
-  it("ends at live and slides back with a deep dot, within the archive", () => {
-    expect(seekWindow(now - 600_000, now, 86_400_000)).toEqual({ from: now - 3 * 3_600_000, to: now });
-    const deep = seekWindow(now - 5 * 3_600_000, now, 86_400_000);
-    expect(deep.to - deep.from).toBe(3 * 3_600_000);
-    expect((now - 5 * 3_600_000 - deep.from) / (deep.to - deep.from)).toBeCloseTo(0.1);
+  it("ends at live and turns over a whole page once the dot reaches the first tenth, within the archive", () => {
+    const w = 3 * 3_600_000;
+    expect(seekWindow(now - 600_000, now, 86_400_000)).toEqual({ from: now - w, to: now });
+    // Still on the first page down to its first tenth: the scale stands still while the dot moves.
+    expect(seekWindow(now - 0.9 * w, now, 86_400_000)).toEqual({ from: now - w, to: now });
+    // A step past it: the next page, the dot back near the right end.
+    const next = seekWindow(now - 0.9 * w - 60_000, now, 86_400_000);
+    expect(next.to - next.from).toBe(w);
+    expect(next.from).toBe(now - w - 0.8 * w);
+    expect((now - 0.9 * w - 60_000 - next.from) / w).toBeGreaterThan(0.85);
+    // The same page for every place on it: the scale does not move under the dot.
+    expect(seekWindow(now - 1.2 * w, now, 86_400_000)).toEqual(next);
     expect(seekWindow(now - 3_000_000, now, 3_600_000)).toEqual({ from: now - 3_600_000, to: now });
   });
   it("marks where each programme starts", () => {

@@ -891,6 +891,7 @@ export const ml: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "ഇടത്തും വലത്തും ലൈവ് ടിവി പിന്നോട്ടാക്കുന്നു",
   sa_settings_live_left_right_desc: "നിയന്ത്രണങ്ങൾ മറഞ്ഞിരിക്കുമ്പോൾ, പിന്നോട്ടാക്കാവുന്ന ചാനലുകളിൽ (ക്യാച്ച്-അപ്പ്, അല്ലെങ്കിൽ ലൈവ് ടിവി താൽക്കാലികമായി നിർത്തുകയും പിന്നോട്ടാക്കുകയും ചെയ്യുക സംരക്ഷിച്ചത്) ഇടത്തും വലത്തും ചാനൽ ലിസ്റ്റും ചരിത്രവും തുറക്കുന്നതിന് പകരം പിന്നോട്ടും മുന്നോട്ടും നീക്കുന്നു.",
+  sa_settings_live_rewind_step: "ലൈവ് റിവൈൻഡ് സ്റ്റെപ്പ്",
   sa_settings_panel_dwell: "ലിസ്റ്റിൽ ചാനൽ സ്വയം മാറ്റുക",
   sa_settings_panel_dwell_desc: "പ്ലേയറിന് മുകളിലെ ലിസ്റ്റിൽ ഒരു ചാനലിൽ നിൽക്കുമ്പോൾ 3-2-1 എണ്ണലിന് ശേഷം അത് പ്ലേ ചെയ്യും. ഓഫ്: OK മാത്രം മാറ്റും",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

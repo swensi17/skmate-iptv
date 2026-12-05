@@ -891,6 +891,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "左右键倒回直播",
   sa_settings_live_left_right_desc: "控制栏隐藏时，在可以倒回的频道上（支持回看，或由“暂停和倒回直播”保存），左右键会快退和快进，而不是打开频道列表和历史记录。",
+  sa_settings_live_rewind_step: "直播回看步长",
   sa_settings_panel_dwell: "列表中自动切换频道",
   sa_settings_panel_dwell_desc: "在播放器上方的列表中停在某个频道时，倒数 3-2-1 后开始播放。关闭后只有按 OK 才切换",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

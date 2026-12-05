@@ -98,7 +98,33 @@ async function locate(place: string): Promise<{ lat: number; lon: number; city: 
   }));
   const best = pickPlace(found);
   if (!best) throw new Error("no IP location");
-  return best;
+  return { ...best, city: await localCity(best, uiLanguage()) };
+}
+
+/** The interface's language ("ru", "de"…), as the page says it. */
+const uiLanguage = (): string => ((typeof document !== "undefined" && document.documentElement.lang) || "en").split("-")[0] || "en";
+
+/**
+ * The city of an address lookup in the interface's language. The address services give English names ("Tashkent",
+ * "Samara"): the same place is looked up by that name in Open-Meteo's geocoding in the viewer's language, and its name
+ * taken when it lies within half a degree of the address (Android does the same). Anything else keeps the English name.
+ */
+async function localCity(at: Found, lang: string): Promise<string> {
+  if (!at.city || lang === "en") return at.city;
+  try {
+    const g = await getJson(`https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(at.city)}&count=10&language=${encodeURIComponent(lang)}&format=json`);
+    return nearbyName(g.results, at) ?? at.city;
+  } catch { return at.city; }
+}
+
+/** The name of the first geocoding result within half a degree of [at], or null. */
+export function nearbyName(results: unknown, at: { lat: number; lon: number }): string | null {
+  if (!Array.isArray(results)) return null;
+  for (const r of results as Array<Record<string, unknown>>) {
+    const lat = Number(r.latitude), lon = Number(r.longitude);
+    if (typeof r.name === "string" && r.name && Math.abs(lat - at.lat) <= 0.5 && Math.abs(lon - at.lon) <= 0.5) return r.name;
+  }
+  return null;
 }
 
 async function fetchWeather(place: string): Promise<Weather> {
@@ -113,8 +139,8 @@ async function fetchWeather(place: string): Promise<Weather> {
 function readCache(place: string): { at: number; w: Weather } | null {
   try {
     const raw = localStorage.getItem(CACHE_KEY);
-    const c = raw ? JSON.parse(raw) as { at: number; w: Weather; place?: string } : null;
-    return c && (c.place ?? "") === place.trim() ? c : null;
+    const c = raw ? JSON.parse(raw) as { at: number; w: Weather; place?: string; lang?: string } : null;
+    return c && (c.place ?? "") === place.trim() && (c.lang ?? "") === uiLanguage() ? c : null;
   } catch { return null; }
 }
 
@@ -131,7 +157,7 @@ export function useWeather(on = true, place = ""): Weather | null {
       fetchWeather(place).then((fresh) => {
         if (!alive) return;
         setW(fresh);
-        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), w: fresh, place: place.trim() })); } catch { /* kept in memory only */ }
+        try { localStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), w: fresh, place: place.trim(), lang: uiLanguage() })); } catch { /* kept in memory only */ }
       }, () => { /* offline, refused or no such place: the clock stays without weather (or with the last one) */ });
     };
     // Without a kept answer the lookup waits a few seconds: the playlist and the guide come first on a slow TV.

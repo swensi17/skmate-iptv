@@ -1,4 +1,5 @@
 import { detectPlatform } from "../platform";
+import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
 import { clearDownloads } from "../state/backup";
 import { guideKv } from "../state/useGuide";
 import { clearJournal, entriesNow, lineOf } from "../state/journal";
@@ -70,6 +71,7 @@ const cyc = <T,>(list: readonly T[], cur: T, d: number, wrap = true): T => {
 };
 const pct = (n: number) => tf("sa_common_percent", n);
 const secs = (n: number) => tf("sa_settings_live_buffer_seconds", n);
+const rewindLabel = (n: number) => secs(liveRewindStepOf({ liveRewindStep: n }));
 
 /** "+1 ч 30 мин", "−30 мин", "Выкл." (SettingsScreen.kt epgShiftLabel). */
 export function epgShiftLabel(min: number): string {
@@ -396,6 +398,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // instead of opening the channel list and the recently watched.
   add({ key: "vp_live_left_right", icon: "CATCHUP", title: t("sa_settings_live_left_right"), line: t("sa_settings_live_left_right_desc"),
     end: sw(s.liveLeftRightRewinds), ok: () => set({ liveLeftRightRewinds: !s.liveLeftRightRewinds }) });
+  // Android vp_rewind_step: how far the first ◀ ▶ press goes in a channel's archive (asked for in the chat: a minute).
+  add({ key: "vp_rewind_step", icon: "CATCHUP", title: t("sa_settings_live_rewind_step"), line: rewindLabel(s.liveRewindStep),
+    editor: choice(LIVE_REWIND_CHOICES.map((n) => ({ value: n, label: rewindLabel(n), recommended: n === 30 })), liveRewindStepOf(s), (v) => set({ liveRewindStep: v })) });
   add({
     key: "vp_live_latency", icon: "LIVE_TV", title: t("sa_settings_live_latency"), line: latencyLabel(s.liveLatency, s.liveCustomSec),
     editor: () => <LatencyEditor s={s} options={latencyOptions(false)} close={close} setLatency={setLatency} lowWarning={lowWarning} />,
@@ -843,7 +848,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_text", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
-  live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right"],
+  live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],
   watching: [{ h: "sa_settings_vp_cat_multiview", first: true }, "vp_multiview", "vp_multiview_tiles",
     // screens 2.5.4 (Android a8ce6c4 RecordingSettingsRows): a TV browser cannot record a stream, so each opens the page
     // that says it is only in the Android TV app.

@@ -891,6 +891,7 @@ export const hu: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "Balra és jobbra tekeri az élő adást",
   sa_settings_live_left_right_desc: "Rejtett vezérlőknél a balra és jobbra gomb visszatekeri és előretekeri a visszatekerhető csatornákat (visszanézés, vagy az Élő adás szüneteltetése és visszatekerése által mentve), ahelyett hogy megnyitná a csatornalistát és az előzményeket.",
+  sa_settings_live_rewind_step: "Élő visszatekerés lépésköze",
   sa_settings_panel_dwell: "Csatornaváltás a listában magától",
   sa_settings_panel_dwell_desc: "Ha a lejátszó feletti listában egy csatornán megáll a kijelölés, 3-2-1 után elindul. Kikapcsolva csak az OK vált",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

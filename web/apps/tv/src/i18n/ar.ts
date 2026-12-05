@@ -891,6 +891,7 @@ export const ar: Record<keyof typeof en, string> = {
   sa_settings_festive_desc: "Snowflakes on the home screen",
   sa_settings_live_left_right: "اليسار واليمين لإرجاع البث المباشر",
   sa_settings_live_left_right_desc: "عند إخفاء عناصر التحكم، يُرجع اليسار واليمين البث ويقدّمانه في القنوات التي يمكن إرجاعها (الإعادة، أو المحفوظة عبر إيقاف البث المباشر مؤقتًا وإرجاعه)، بدلاً من فتح قائمة القنوات والسجل.",
+  sa_settings_live_rewind_step: "خطوة الإرجاع المباشر",
   sa_settings_panel_dwell: "تبديل القناة تلقائيًا في القائمة",
   sa_settings_panel_dwell_desc: "عند التوقف على قناة في القائمة فوق المشغل، تُعرض بعد عدّ 3-2-1. عند الإيقاف تتبدل القناة بزر OK فقط",
   wizTermsContact: "Questions and bug reports: chat t.me/skmatetv and github.com/swensi17/skmate-iptv.",

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { alreadyTried, fetchRelease, install, installedRecently, isUpdate, mayInstallNow, releaseUrl, updateEveryMs, type Release } from "./updates";
-import { fetchShellRelease, SHELL_WAIT, shellKept, waitForKept } from "./shellUpdates";
+import { fetchedShare, fetchShellRelease, SHELL_WAIT, shellKept, waitForKept, watchShellFetches, type ShellRelease } from "./shellUpdates";
 
 const OLD_LINE = typeof __OLD_TV__ !== "undefined" && __OLD_TV__;
 const local = (): Storage | null => { try { return localStorage; } catch { return null; } };
@@ -29,7 +29,7 @@ export type UpdateState =
   | { kind: "current" }
   | { kind: "unreachable" }
   | { kind: "found"; release: Release }
-  | { kind: "installing"; release: Release }
+  | { kind: "installing"; release: Release; progress?: number }
   | { kind: "failed"; release: Release };
 
 /** The TV package's update shell runs this app (it alone updates it). */
@@ -48,12 +48,35 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
   const [state, setState] = useState<UpdateState>({ kind: "idle" });
   const [dismissed, setDismissed] = useState(false);
   const running = useRef(false);
+  const hidden = useRef(false);
+  useEffect(() => { if (underShell()) watchShellFetches(); }, []);
+
+  /**
+   * The shell is fetching [release]: wait while its files keep coming (each one moves the percent), then reload into
+   * it. Hidden by Back, the wait goes on and the build starts at the next start instead of cutting into the picture.
+   */
+  const follow = useCallback((release: ShellRelease) => {
+    setState({ kind: "installing", release });
+    void waitForKept(release.build, local(), OLD_LINE, {
+      files: release.files,
+      progress: (share) => setState((s) => (s.kind === "installing" && s.release.build === release.build ? { ...s, progress: share } : s)),
+    }).then((kept) => {
+      try { session()?.removeItem(SHELL_WAIT); } catch { /* storage off */ }
+      if (kept) { if (!hidden.current) location.reload(); else setState({ kind: "idle" }); } else setState({ kind: "failed", release });
+    });
+  }, []);
 
   const run = useCallback((release: Release) => {
+    hidden.current = false;
     setState({ kind: "installing", release });
     // On a TV the shell installs: a build it keeps already starts with a reload; else the reload makes it fetch the
-    // build, and the app, started again, waits for it and reloads into it (the effect below).
+    // build, and the app, started again, waits for it and reloads into it (the effect below). When the shell is
+    // fetching it already, no reload: that would cut its fetch off and start it again from the first file.
     if (underShell()) {
+      const files = (release as ShellRelease).files;
+      // Also right after a start: the shell looks for a build 8 s after it, by itself, so no reload is needed either.
+      const early = typeof performance !== "undefined" && performance.now() < 7000;
+      if (shellKept(local(), OLD_LINE) < release.build && (fetchedShare(files) > 0 || early)) { follow(release); return; }
       if (shellKept(local(), OLD_LINE) < release.build) { try { session()?.setItem(SHELL_WAIT, JSON.stringify(release)); } catch { /* storage off */ } }
       try { localStorage.setItem("skmate.update.at", String(Date.now())); } catch { /* storage off */ }
       location.reload();
@@ -71,18 +94,21 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
   const check = useCallback(async (quiet = true) => {
     if (running.current) return;
     running.current = true;
-    if (!quiet) setState({ kind: "checking" });
+    // A look that ends while an install is under way leaves it alone: the start's own look (5 s after it) used to come
+    // back during the TV's download and take the "Installing" dialog away.
+    const settle = (next: UpdateState) => setState((prev) => (prev.kind === "installing" ? prev : next));
+    if (!quiet) settle({ kind: "checking" });
     try {
       // Inside the TV package the shell updates the app (platform/shell): asked is the shell's own update.json (of this
       // build's line), not the package's version.json, whose number is not the running build's.
       const rel = underShell() ? await fetchShellRelease(OLD_LINE) : await fetchRelease(releaseUrl(location.href));
-      if (rel === null) { if (!quiet) setState({ kind: "unreachable" }); return; }
-      if (!isUpdate(rel, { version: __APP_VERSION__, build: __APP_BUILD__ })) { setState(quiet ? { kind: "idle" } : { kind: "current" }); return; }
+      if (rel === null) { if (!quiet) settle({ kind: "unreachable" }); return; }
+      if (!isUpdate(rel, { version: __APP_VERSION__, build: __APP_BUILD__ })) { settle(quiet ? { kind: "idle" } : { kind: "current" }); return; }
       // The same build already tried and still here: a cache holds the old page; do not reload in a loop.
       let tried = false;
       try { tried = alreadyTried(rel.build, sessionStorage); } catch { /* storage blocked */ }
       if (installedRecently()) tried = true; // one install per half hour at most, so nothing can loop
-      setState(tried ? { kind: "failed", release: rel } : { kind: "found", release: rel });
+      settle(tried ? { kind: "failed", release: rel } : { kind: "found", release: rel });
     } finally {
       running.current = false;
     }
@@ -91,15 +117,10 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
   // Started again by "Update now" on a TV: the shell is fetching the build; once it keeps it, one more reload starts it.
   useEffect(() => {
     if (!underShell()) return;
-    let want: Release | null = null;
-    try { want = JSON.parse(session()?.getItem(SHELL_WAIT) ?? "null") as Release | null; } catch { /* none */ }
+    let want: ShellRelease | null = null;
+    try { want = JSON.parse(session()?.getItem(SHELL_WAIT) ?? "null") as ShellRelease | null; } catch { /* none */ }
     if (!want || typeof want.build !== "number") return;
-    const release = want;
-    setState({ kind: "installing", release });
-    void waitForKept(release.build, local(), OLD_LINE).then((kept) => {
-      try { session()?.removeItem(SHELL_WAIT); } catch { /* storage off */ }
-      if (kept) location.reload(); else setState({ kind: "failed", release });
-    });
+    follow(want);
   }, []);
 
   // Once per start, and only when the viewer wants it (Android: startupUpdateCheckDone).
@@ -134,11 +155,11 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
 
   // Asked when automatic is off, or it is on but this is not the hour to install (Android shows Install / Later then).
   const asking = (!auto || !allowed) && !busy && !dismissed && state.kind === "found" ? state.release : null;
-  const dialog = state.kind === "installing" ? state.release : asking;
+  const dialog = state.kind === "installing" && !hidden.current ? state.release : asking;
   return {
     state, asking, dialog,
     check: () => check(false),
     install: () => { if (state.kind === "found" || state.kind === "failed") run(state.release); },
-    later: () => setDismissed(true),
+    later: () => { if (state.kind === "installing") hidden.current = true; setDismissed(true); },
   };
 }
