@@ -160,10 +160,13 @@ export class GuideIndex {
     // The candidates sharing the most words come first; far fewer than the guide, but never zero for a real match.
     const ranked = Array.from(votes).sort((x, y) => y[1] - x[1]).slice(0, 120);
     let best: Match | null = null;
+    const dt = digitRuns(target);
     for (const [i] of ranked) {
       const it = this.items[i] as Prepared;
-      const byName = it.normName === "" ? 0 : scoreWithDigits(target, it.normName, it.digitsName);
-      const byId = scoreWithDigits(target, it.normId, it.digitsId);
+      // A score that cannot reach the bar or beat the best so far is not worked out (the string measures are the cost).
+      const floor = Math.max(minScore, best?.score ?? 0);
+      const byName = it.normName === "" ? 0 : scoreWithDigits(target, it.normName, it.digitsName, dt, floor);
+      const byId = scoreWithDigits(target, it.normId, it.digitsId, dt, floor);
       const score = Math.max(byName, byId);
       if (score >= minScore && (best === null || score > best.score)) best = { id: it.id, score };
       if (score === 1) break;
@@ -172,11 +175,14 @@ export class GuideIndex {
   }
 }
 
-function scoreWithDigits(target: string, other: string, otherDigits: string[]): number {
+/**
+ * [target] against [other]; [dt] is [target]'s digit runs. When the digits differ the score is capped below [floor]
+ * at most, and then the cap is all a caller can use: it is returned without the string measures (the same answer).
+ */
+function scoreWithDigits(target: string, other: string, otherDigits: string[], dt: string[] = digitRuns(target), floor = 0): number {
   if (target === "" || other === "") return 0;
   if (target === other) return 1;
-  let score = Math.max(jaroWinkler(target, other), tokenDice(target, other));
-  const dt = digitRuns(target);
-  if (!same(dt, otherDigits)) score = Math.min(score, dt.length > 0 && otherDigits.length > 0 ? DIGIT_MISMATCH_CAP : DIGIT_MISSING_CAP);
-  return score;
+  const cap = same(dt, otherDigits) ? 1 : dt.length > 0 && otherDigits.length > 0 ? DIGIT_MISMATCH_CAP : DIGIT_MISSING_CAP;
+  if (cap < floor) return 0;
+  return Math.min(cap, Math.max(jaroWinkler(target, other), tokenDice(target, other)));
 }

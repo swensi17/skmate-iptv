@@ -37,3 +37,50 @@ describe("a User-Agent the playlist or the settings ask for", () => {
     expect(new AvPlayEngine().supports({ url: "http://x/a.m3u8", headers: { "User-Agent": "VLC" } })).toBe(false);
   });
 });
+
+describe("the hidden video speaks for Samsung's player (#2711)", () => {
+  it("pauses, plays, tells the place and seeks through it, and lets go on stop", async () => {
+    const g = globalThis as { window?: unknown; document?: unknown };
+    const before = [g.window, g.document];
+    let state = "IDLE"; let at = 0; const seeks: number[] = [];
+    const av = {
+      open() { state = "READY"; }, close() { state = "NONE"; }, stop() { state = "IDLE"; },
+      play() { state = "PLAYING"; }, pause() { state = "PAUSED"; },
+      prepareAsync(ok: () => void) { ok(); },
+      seekTo(ms: number) { seeks.push(ms); at = ms; },
+      getCurrentTime: () => at, getDuration: () => 3_600_000, getState: () => state,
+      setListener() {}, setDisplayRect() {}, setDisplayMethod() {}, getTotalTrackInfo: () => [],
+      setSelectTrack() {},
+    };
+    const events: string[] = [];
+    const host = { insertBefore() {} };
+    const video = { parentElement: host, style: {} as Record<string, string>, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1920, height: 1080 }),
+      dispatchEvent: (e: { type: string }) => { events.push(e.type); return true; } } as unknown as HTMLVideoElement;
+    g.window = { webapis: { avplay: av }, tizen: {}, innerWidth: 1920 };
+    g.document = { createElement: () => ({ setAttribute() {}, style: {}, parentElement: null }) };
+    const getComputed = (globalThis as { getComputedStyle?: unknown }).getComputedStyle;
+    (globalThis as { getComputedStyle?: unknown }).getComputedStyle = () => ({ objectFit: "contain" });
+    try {
+      const e = new AvPlayEngine();
+      await e.start(video, { url: "http://x/arch.ts" });
+      at = 125_000;
+      expect(video.currentTime).toBe(125);
+      expect(video.duration).toBe(3600);
+      expect(video.paused).toBe(false);
+      video.pause();
+      expect(state).toBe("PAUSED");
+      expect(video.paused).toBe(true);
+      void video.play();
+      expect(state).toBe("PLAYING");
+      video.currentTime = 30;
+      expect(seeks).toContain(30_000);
+      expect(events).toEqual(["pause", "play"]);
+      e.stop();
+      expect(Object.prototype.hasOwnProperty.call(video, "currentTime")).toBe(false);
+      expect(Object.prototype.hasOwnProperty.call(video, "pause")).toBe(false);
+    } finally {
+      [g.window, g.document] = before;
+      (globalThis as { getComputedStyle?: unknown }).getComputedStyle = getComputed;
+    }
+  });
+});

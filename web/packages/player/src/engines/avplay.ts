@@ -14,6 +14,9 @@ interface AvPlay {
   close(): void;
   stop(): void;
   play(): void;
+  pause?(): void;
+  getCurrentTime?(): number;
+  getDuration?(): number;
   prepareAsync(ok: () => void, fail: (e: unknown) => void): void;
   seekTo?(ms: number, ok?: () => void, fail?: (e: unknown) => void): void;
   setListener(l: Record<string, (...a: unknown[]) => void>): void;
@@ -83,6 +86,7 @@ export class AvPlayEngine implements PlayerEngine {
   private filled = false;
   private listeners: Array<() => void> = [];
   private chosen: number | null = null;
+  private mirrored: HTMLVideoElement | null = null;
 
   supports(source: Source): boolean {
     // The page's players cannot send a User-Agent (a browser drops it); Samsung's own can (USER_AGENT), so a stream that
@@ -121,6 +125,7 @@ export class AvPlayEngine implements PlayerEngine {
             // A recording from its first second (see Source.fromStart); a TV that refuses plays where it opened.
             if (source.fromStart) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
             av.play();
+            this.mirror(video, av);
             this.timer = setInterval(() => this.place(), 400); // the box moves (the panel's corner, full screen)
             resolve();
           } catch (e) { reject(new PlayFailure(this.id, "error", String(e))); }
@@ -129,6 +134,33 @@ export class AvPlayEngine implements PlayerEngine {
         reject(new PlayFailure(this.id, "error", String(e)));
       }
     });
+  }
+
+  /**
+   * The (hidden) video element speaks for Samsung's player: its time, length, pause and play are the TV player's. The
+   * app reads the place in a recording and pauses through the element alone, so on this engine pause did nothing and
+   * the place stood at 0, and a rewind in the archive counted from where it opened (Tizen 10, Margarita #2711).
+   * [stop] takes the stand-ins off again.
+   */
+  private mirror(video: HTMLVideoElement, av: AvPlay): void {
+    const state = (): string => { try { return av.getState?.() ?? ""; } catch { return ""; } };
+    const own = (name: string, d: PropertyDescriptor) => { try { Object.defineProperty(video, name, { configurable: true, ...d }); } catch { /* a locked element */ } };
+    own("currentTime", {
+      get: () => { try { return (av.getCurrentTime?.() ?? 0) / 1000; } catch { return 0; } },
+      set: (t: number) => { try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
+    });
+    own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
+    own("paused", { get: () => state() === "PAUSED" });
+    own("pause", { value: () => { try { av.pause?.(); } catch { /* not playing */ } video.dispatchEvent(new Event("pause")); } });
+    own("play", { value: () => { try { av.play(); } catch { /* not ready */ } video.dispatchEvent(new Event("play")); return Promise.resolve(); } });
+    this.mirrored = video;
+  }
+
+  private unmirror(): void {
+    const v = this.mirrored;
+    if (!v) return;
+    for (const k of ["currentTime", "duration", "paused", "pause", "play"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
+    this.mirrored = null;
   }
 
   private fail(detail: string): void {
@@ -195,6 +227,7 @@ export class AvPlayEngine implements PlayerEngine {
     this.filled = false;
     this.chosen = null;
     this.listeners = [];
+    this.unmirror();
     const av = avplay();
     try { av?.stop(); av?.close(); } catch { /* already closed */ }
     this.object?.parentElement?.removeChild(this.object);

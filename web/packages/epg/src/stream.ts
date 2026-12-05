@@ -32,7 +32,35 @@ export async function readGuide(res: Response, onText: (text: string) => void | 
   let first = true;
 
   const body = res.body;
-  if (!body) {
+  const Native = (globalThis as { DecompressionStream?: new (format: string) => TransformStream<Uint8Array, Uint8Array> }).DecompressionStream;
+  if (body && Native) {
+    // The engine's own gzip (Chromium 80+: webOS 6+, Tizen 7+): several times faster than unpacking in script, which
+    // was most of the time a weak TV spent on a guide. The first piece tells a packed file from a plain one.
+    const reader = body.getReader();
+    const head = await reader.read();
+    const firstPiece = head.value;
+    if (!head.done && firstPiece && firstPiece[0] === 0x1f && firstPiece[1] === 0x8b) {
+      first = false;
+      const packed = new ReadableStream<Uint8Array>({
+        start(c) { c.enqueue(firstPiece); },
+        async pull(c) { const { done, value } = await reader.read(); if (done) c.close(); else if (value) c.enqueue(value); },
+        cancel(reason) { return reader.cancel(reason); },
+      });
+      const out = packed.pipeThrough(new Native("gzip")).getReader();
+      for (;;) {
+        const { done, value } = await out.read();
+        if (done) break;
+        if (value) await feed(value);
+      }
+    } else {
+      if (!head.done && firstPiece) await feed(firstPiece);
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        if (value) await feed(value);
+      }
+    }
+  } else if (!body) {
     // No streaming (an old engine, fetch on XMLHttpRequest): the file arrives whole, but it is still unpacked and
     // read piece by piece. Unpacked in one go, a 20 MB guide became a string of hundreds of megabytes in one task,
     // more than a TV with 1 GB has (a webOS 2 TV restarted).
