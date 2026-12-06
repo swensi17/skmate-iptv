@@ -57,6 +57,9 @@ let lastBandwidth = 0;
 export function preloadHls(): void { void import("hls.js").catch(() => undefined); }
 /** Played live picture kept behind the playhead: a TV's memory is small and an evening of live TV is long. */
 const LIVE_BACK_BUFFER_S = 10;
+/** The same for a 4K level, and the bytes kept ahead of it. */
+const UHD_BACK_BUFFER_S = 3;
+const UHD_BUFFER_BYTES = 24 * 1000 * 1000;
 
 /** How much played live picture hls.js keeps to wind back in while timeshifting (the browser may keep less). */
 const TIMESHIFT_BACK_BUFFER_S = 900;
@@ -165,6 +168,14 @@ export class HlsJsEngine implements PlayerEngine {
       hls.on(HlsLib.Events.LEVEL_LOADED, (_e, d) => denied((d as { url?: string }).url));
       hls.on(HlsLib.Events.FRAG_LOADING, (_e, d) => denied((d as { frag?: { url?: string } }).frag?.url));
       video.addEventListener("playing", () => resolve(), { once: true });
+      // A 4K picture is 3-5 MB a second: the played part is let go sooner and less is read ahead, so the page's memory
+      // and the decoder's queue stay small (the lag and the heat of a weak TV on 4K channels).
+      hls.on(HlsLib.Events.LEVEL_SWITCHED, (_e, d) => {
+        const h = hls.levels[d.level]?.height ?? 0;
+        const big = h >= 1800;
+        hls.config.backBufferLength = big ? UHD_BACK_BUFFER_S : this.options.liveBehindSeconds ? TIMESHIFT_BACK_BUFFER_S : LIVE_BACK_BUFFER_S;
+        hls.config.maxBufferSize = big ? UHD_BUFFER_BYTES : 30 * 1000 * 1000;
+      });
       hls.on(HlsLib.Events.MANIFEST_PARSED, (_e, data) => {
         const cap = this.options.maxHeight;
         if (cap) hls.autoLevelCapping = capLevelFor(data.levels.map((l) => l.height), cap);

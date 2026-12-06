@@ -35,9 +35,9 @@ export class MpegTsEngine implements PlayerEngine {
           // A provider that redirects to its stream server: the next reads go there straight.
           reuseRedirectedURL: true,
           // A small stash smooths a provider's uneven delivery (mpegts.js documents stalls on network jitter without it);
-          // 128 KB is a fraction of a second of picture, so the first frame is not held back. Played picture is let go.
+          // 128 KB is a fraction of a second of picture, so the first frame is not held back. Played picture is let go soon: a minute of 4K behind the playhead is hundreds of MB a TV's browser has to hold.
           enableStashBuffer: true, stashInitialSize: 128 * 1024, autoCleanupSourceBuffer: true,
-          autoCleanupMaxBackwardDuration: 60, autoCleanupMinBackwardDuration: 30,
+          autoCleanupMaxBackwardDuration: 20, autoCleanupMinBackwardDuration: 10,
         },
       );
       this.player = player;
