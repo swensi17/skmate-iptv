@@ -147,7 +147,7 @@ fun LiveScreen(
     val previewCategoryName by vm.previewCategoryName.collectAsStateWithLifecycle()
     val previewArmed by vm.previewArmed.collectAsStateWithLifecycle()
     val previewBlockedSingleSession by vm.previewBlockedSingleSession.collectAsStateWithLifecycle()
-    val nowNext by vm.nowNext.collectAsStateWithLifecycle()
+    val nowNext by vm.zapGuide.collectAsStateWithLifecycle()
     val searchQuery by vm.searchQuery.collectAsStateWithLifecycle()
     /** The search field's keyboard is open — ◀ then moves the text cursor, not to Categories. */
     var searchEditing by remember { mutableStateOf(false) }

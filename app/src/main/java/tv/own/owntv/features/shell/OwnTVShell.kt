@@ -2408,7 +2408,7 @@ fun OwnTVShell(
                 }
                 // Right — recently watched, to hop straight back to the previous channel.
                 if (showHistoryList && isLiveChannel && historyChannels.isNotEmpty() && TvBoxNav) {
-                    val playingGuide by liveVm.nowNext.collectAsStateWithLifecycle()
+                    val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
                     PanelEnter(fromX = 48f) {
                     tv.own.owntv.features.shell.components.TvBoxChannelPanel(
                         channels = historyChannels,

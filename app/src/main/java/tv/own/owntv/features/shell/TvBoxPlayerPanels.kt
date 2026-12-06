@@ -58,7 +58,7 @@ internal fun TvBoxPlayerPanels(
     var categoryMenu by remember { mutableStateOf<LiveRailItem?>(null) }
     var channelMenu by remember { mutableStateOf<ChannelEntity?>(null) }
     if (zapChannels.isNotEmpty()) {
-        val playingGuide by liveVm.nowNext.collectAsStateWithLifecycle()
+        val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
         val loading by liveVm.previewEngine.buffering.collectAsStateWithLifecycle()
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
         val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
