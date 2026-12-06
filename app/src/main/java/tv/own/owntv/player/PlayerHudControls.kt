@@ -350,8 +350,31 @@ internal fun CtrlButton(
     label: String,
     onClick: () -> Unit,
 ) {
+    val look = LocalControlLook.current
+    val bar = LocalBarLook.current
+    val iconDp = (CTRL_ICON_DP * (bar.iconSizePercent ?: FULL_PERCENT) / FULL_PERCENT.toFloat()).dp
     ToolTile(label = label, active = active, activeTint = activeTint, onClick = onClick) { tint ->
-        OwnTVIcon(icon, tint = tint, filled = true, modifier = Modifier.size(26.dp))
+        val glyph = look.glyph
+        when {
+            glyph == "TEXT" -> Text(
+                look.label ?: label,
+                style = tv.own.owntv.ui.theme.stageText(TEXT_GLYPH_SP, 700),
+                color = tint,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            glyph != null && glyph.startsWith("http") -> coil3.compose.AsyncImage(
+                model = glyph,
+                contentDescription = null,
+                modifier = Modifier.size(iconDp),
+            )
+            else -> OwnTVIcon(
+                glyph?.let { name -> OwnTVIcon.entries.firstOrNull { it.name == name } } ?: icon,
+                tint = tint,
+                filled = true,
+                modifier = Modifier.size(iconDp),
+            )
+        }
         if (badge != null) {
             Box(
                 Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-4).dp).size(16.dp).clip(CircleShape).background(hudAccent),
@@ -363,9 +386,14 @@ internal fun CtrlButton(
     }
 }
 
+private const val CTRL_ICON_DP = 26
+private const val TEXT_GLYPH_SP = 22
+private const val FULL_PERCENT = 100
+
 /**
  * One tool of the bottom bar: the glyph over its caption, always both. The caption is the button's name, so
- * nothing has to be guessed at or waited for (the old buttons showed it only while focused).
+ * nothing has to be guessed at or waited for (the old buttons showed it only while focused). An assistant's spec
+ * ([LocalBarLook], [LocalControlLook]) may change its shape, size, colours and caption; with none it is as before.
  */
 @Composable
 internal fun ToolTile(
@@ -375,30 +403,52 @@ internal fun ToolTile(
     onClick: () -> Unit,
     glyph: @Composable BoxScope.(tint: Color) -> Unit,
 ) {
+    val bar = LocalBarLook.current
+    val look = LocalControlLook.current
+    val scale = (look.scalePercent ?: FULL_PERCENT) / FULL_PERCENT.toFloat()
+    val width = ((bar.tileWidth ?: TOOL_TILE_WIDTH_DP) * scale).dp
+    val radius = when (bar.shape) {
+        "CIRCLE" -> width / 2
+        "SQUARE" -> 4.dp
+        else -> (bar.radius ?: TILE_RADIUS_DP).dp
+    }
+    val ink = bar.ink.asColor() ?: hudInk
+    val accent = bar.accent.asColor() ?: hudAccent
+    val fill = bar.tileFill.asColor()?.copy(alpha = (bar.tileFillAlpha ?: FULL_PERCENT) / FULL_PERCENT.toFloat())
+    val ownTint = look.tint.asColor()
     StageSurface(
         onClick = onClick,
-        radius = 14.dp,
-        modifier = Modifier.width(TOOL_TILE_WIDTH_DP.dp).heightIn(min = 74.dp),
+        radius = radius,
+        modifier = Modifier.width(width).heightIn(min = (TILE_MIN_HEIGHT_DP * scale).dp),
         // Focus as light: the accent rim, a wash of it and a soft glow, all from the accent that reads over video.
         focusStyle = StageFocus.FX,
-        accent = hudFocus(ring = hudAccent),
+        idle = if (fill != null) Modifier.background(fill, RoundedCornerShape(radius)) else Modifier,
+        accent = hudFocus(ring = accent),
+        pill = bar.shape == null || bar.shape == "CIRCLE",
         contentAlignment = Alignment.Center,
     ) { focused ->
-        val tint = if (active) activeTint else if (focused) hudInk else hudInk.copy(alpha = 0.8f)
+        val tint = if (active) (ownTint ?: activeTint.takeUnless { bar.accent != null } ?: accent) else if (focused) ink else (ownTint ?: ink.copy(alpha = 0.8f))
         Column(Modifier.padding(horizontal = 6.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.height(28.dp), contentAlignment = Alignment.Center) { glyph(tint) }
-            Spacer(Modifier.height(6.dp))
-            Text(
-                label,
-                style = tv.own.owntv.ui.theme.stageText(19, if (focused) 700 else 500),
-                color = tint,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = androidx.compose.ui.text.style.TextAlign.Center,
-            )
+            Box(Modifier.height((GLYPH_BOX_DP * scale).dp), contentAlignment = Alignment.Center) { glyph(tint) }
+            if (bar.captions != false) {
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    look.label ?: label,
+                    style = tv.own.owntv.ui.theme.stageText(((CAPTION_SP * (bar.captionSizePercent ?: FULL_PERCENT)) / FULL_PERCENT), if (focused) 700 else 500),
+                    color = tint,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                )
+            }
         }
     }
 }
+
+private const val TILE_RADIUS_DP = 14
+private const val TILE_MIN_HEIGHT_DP = 74
+private const val GLYPH_BOX_DP = 28
+private const val CAPTION_SP = 19
 
 /** Width of a tool tile: room for a caption of about a dozen letters. */
 private const val TOOL_TILE_WIDTH_DP = 104
@@ -497,7 +547,7 @@ private fun Modifier.atFraction(fraction: Float): Modifier = layout { measurable
     layout(width, placeable.height) { placeable.place(x, 0) }
 }
 
-internal const val LIVE_SCRUB_STEP_SEC = 60     // per Left/Right press (hold to scrub fast); buttons stay 30 s
+internal const val LIVE_SCRUB_STEP_SEC = 60 // per Left/Right press (hold to scrub fast); buttons stay 30 s
 
 /** Scrubbable live timeline for a catch-up channel: spans the last [LIVE_WINDOW_SEC] up to the live edge.
  *  Left = back in time, Right = toward live; the thumb is the watched point and the gap to the red LIVE dot
@@ -528,8 +578,8 @@ internal fun LiveTimelineBar(
             .onKeyEvent { e ->
                 // Physical by design: left moves away from live; right moves toward the live edge.
                 if (e.type == KeyEventType.KeyDown) when (e.key) {
-                    Key.DirectionLeft -> { onScrub(LIVE_SCRUB_STEP_SEC); true }    // back in time
-                    Key.DirectionRight -> { onScrub(-LIVE_SCRUB_STEP_SEC); true }  // toward live
+                    Key.DirectionLeft -> { onScrub(LIVE_SCRUB_STEP_SEC); true } // back in time
+                    Key.DirectionRight -> { onScrub(-LIVE_SCRUB_STEP_SEC); true } // toward live
                     else -> false
                 } else false
             }

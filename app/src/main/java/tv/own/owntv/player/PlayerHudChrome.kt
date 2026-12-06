@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -342,53 +343,12 @@ internal fun BottomBar(
     // Only whether one runs: the countdown itself ticks every second, and this bar must not.
     val sleepLeft = org.koin.compose.koinInject<SleepTimer>().remainingMs.collectAsStateWithLifecycle()
     val sleepRunning by androidx.compose.runtime.remember { androidx.compose.runtime.derivedStateOf { sleepLeft.value != null } }
-    Dock(modifier = modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 20.dp)) {
-        // Band A — the instrument. The times are the bar's own end caps now; the separate time row is
-        // gone, and on live the right cap is the state badge instead of a clock.
-        when {
-            // Catch-up live channel → a scrubbable live timeline (last LIVE_WINDOW up to the live edge).
-            onScrubLive != null -> {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) {
-                        // The live edge is now; the offset says how far behind it the picture is.
-                        LiveTimelineBar(
-                            offsetSec = timeshiftOffsetSec ?: 0,
-                            programmes = liveProgrammes,
-                            liveEdgeMs = System.currentTimeMillis(),
-                            onScrub = onScrubLive,
-                            focusRequester = seekFocus,
-                            gaps = liveGaps,
-                        )
-                    }
-                    Spacer(Modifier.width(12.dp))
-                    LiveStateBadge(timeshiftOffsetSec)
-                }
-                Spacer(Modifier.height(10.dp))
-            }
-            !isLive && duration > 0 -> {
-                VodTimeline(player, position, duration, seekFocus)
-                Spacer(Modifier.height(10.dp))
-            }
-            // A live channel with no archive has no timeline to scrub, but it still has a state to
-            // report — and the badge no longer lives in the top bar.
-            isLive -> {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { LiveStateBadge(timeshiftOffsetSec) }
-                Spacer(Modifier.height(10.dp))
-            }
-        }
-        // Band B — the tools. Each cluster hugs its own screen edge and the gap between them is the
-        // slack a focused button expands into, so growth is always toward the centre: the left cluster
-        // pushes only the buttons to its right, the right cluster only those to its left. Walk either
-        // cluster outward-in and nothing you have already passed ever moves.
-        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().focusGroup()) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                // The ORDER comes from core's canonical list, not from the order these lines
-                // happen to be written in. Each control keeps its own composable and its own
-                // condition; only the sequence is shared, which is what makes this bar and the
-                // phone's read alike. The `when` is exhaustive, so a control added to the shared
-                // list cannot be silently missing here.
-                PlayerControl.clusterFor(tv = true, cluster = ControlCluster.MEDIA).forEach { control ->
-                    when (control) {
+    val ui by org.koin.compose.koinInject<tv.own.owntv.core.uispec.UiSpecStore>().spec.collectAsStateWithLifecycle()
+
+    // One place draws a control, whichever half it sits in, so an assistant's spec can move it across.
+    @Composable
+    fun RenderControl(control: PlayerControl) {
+        when (control) {
                         // Go Live leads the media cluster, but only while there is actually a live
                         // edge to go back to: at the edge it is absent and the tools sit flush left,
                         // and falling behind inserts it and pushes them right. onGoToLive alone is
@@ -438,21 +398,6 @@ internal fun BottomBar(
                         }
                         // Not shown on the TV: Back from the player already returns to the match page.
                         PlayerControl.MATCH -> Unit
-                        // Belongs to the tools cluster; `clusterFor` never hands them to this loop.
-                        PlayerControl.BRIGHTNESS, PlayerControl.CHANNEL_LIST, PlayerControl.ENGINE,
-                        PlayerControl.ASPECT, PlayerControl.QUALITY, PlayerControl.MINI_PLAYER, PlayerControl.AUDIO_ONLY,
-                        PlayerControl.MULTIVIEW, PlayerControl.RECORD, PlayerControl.SLEEP_TIMER,
-                        PlayerControl.INFO, PlayerControl.REPORT,
-                        -> Unit
-                    }
-                }
-            }
-            Spacer(Modifier.weight(1f))
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                // The ORDER is core's, exactly as in the media cluster above. Each control
-                // keeps its own composable and condition; only the sequence is shared.
-                PlayerControl.clusterFor(tv = true, cluster = ControlCluster.TOOLS).forEach { control ->
-                    when (control) {
                         // The engine pill is gone: there is one player, so there is nothing to switch.
                         PlayerControl.ENGINE -> Unit
                         // Aspect/zoom works in every mode now — direct mode resizes the surface view
@@ -513,16 +458,70 @@ internal fun BottomBar(
                         PlayerControl.REPORT -> if (infoOn && onReport != null) {
                             CtrlButton(OwnTVIcon.SHARE, label = stringResource(R.string.player_tool_report)) { onReport() }
                         }
-                        // Belongs to the media cluster; `clusterFor` never hands them to this loop.
-                        PlayerControl.GO_LIVE, PlayerControl.VOLUME, PlayerControl.BRIGHTNESS,
-                        PlayerControl.SPEED, PlayerControl.SUBTITLES, PlayerControl.AUDIO,
-                        PlayerControl.FAVOURITE, PlayerControl.CATCH_UP, PlayerControl.PREVIOUS_CHANNEL,
-                        PlayerControl.OTHER_CHANNELS, PlayerControl.MATCH, PlayerControl.CHANNEL_LIST,
-                        -> Unit
+            // Not drawn on a television.
+            PlayerControl.BRIGHTNESS, PlayerControl.CHANNEL_LIST -> Unit
+        }
+    }
+    CompositionLocalProvider(LocalBarLook provides ui.player.film.look) {
+    Dock(modifier = modifier.fillMaxWidth().padding(horizontal = 28.dp, vertical = 20.dp)) {
+        // Band A — the instrument. The times are the bar's own end caps now; the separate time row is
+        // gone, and on live the right cap is the state badge instead of a clock.
+        when {
+            // Catch-up live channel → a scrubbable live timeline (last LIVE_WINDOW up to the live edge).
+            onScrubLive != null -> {
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.weight(1f)) {
+                        // The live edge is now; the offset says how far behind it the picture is.
+                        LiveTimelineBar(
+                            offsetSec = timeshiftOffsetSec ?: 0,
+                            programmes = liveProgrammes,
+                            liveEdgeMs = System.currentTimeMillis(),
+                            onScrub = onScrubLive,
+                            focusRequester = seekFocus,
+                            gaps = liveGaps,
+                        )
                     }
+                    Spacer(Modifier.width(12.dp))
+                    LiveStateBadge(timeshiftOffsetSec)
+                }
+                Spacer(Modifier.height(10.dp))
+            }
+            !isLive && duration > 0 -> {
+                VodTimeline(player, position, duration, seekFocus)
+                Spacer(Modifier.height(10.dp))
+            }
+            // A live channel with no archive has no timeline to scrub, but it still has a state to
+            // report — and the badge no longer lives in the top bar.
+            isLive -> {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) { LiveStateBadge(timeshiftOffsetSec) }
+                Spacer(Modifier.height(10.dp))
+            }
+        }
+        // Band B — the tools. Each cluster hugs its own screen edge and the gap between them is the
+        // slack a focused button expands into, so growth is always toward the centre: the left cluster
+        // pushes only the buttons to its right, the right cluster only those to its left. Walk either
+        // cluster outward-in and nothing you have already passed ever moves.
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().focusGroup()) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                // The ORDER comes from core's canonical list, not from the order these lines
+                // happen to be written in. Each control keeps its own composable and its own
+                // condition; only the sequence is shared, which is what makes this bar and the
+                // phone's read alike. The `when` is exhaustive, so a control added to the shared
+                // list cannot be silently missing here.
+                ui.player.film.arrange(ControlCluster.MEDIA, PlayerControl.clusterFor(tv = true, cluster = ControlCluster.MEDIA)).forEach { control ->
+                    CompositionLocalProvider(LocalControlLook provides ui.player.film.lookOf(control)) { RenderControl(control) }
+                }
+            }
+            Spacer(Modifier.weight(1f))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                // The ORDER is core's, exactly as in the media cluster above. Each control
+                // keeps its own composable and condition; only the sequence is shared.
+                ui.player.film.arrange(ControlCluster.TOOLS, PlayerControl.clusterFor(tv = true, cluster = ControlCluster.TOOLS)).forEach { control ->
+                    CompositionLocalProvider(LocalControlLook provides ui.player.film.lookOf(control)) { RenderControl(control) }
                 }
             }
         }
+    }
     }
 }
 

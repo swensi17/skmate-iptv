@@ -24,11 +24,15 @@ class McpFull(
             koin.get(), applier,
         )
     }
+    private val ui by lazy { McpUiTools(koin.get(), settings, scope) }
     private val channels by lazy {
         McpChannelTools(context, settings, koin.get(), koin.get(), koin.get(), koin.get(), koin.get())
     }
 
     suspend fun status(): JSONObject = library.status()
+
+    /** Ends a running layout preview (the link closed): the layout is put back. */
+    fun stop() = ui.stop()
 
     @Suppress("CyclomaticComplexMethod")
     suspend fun call(tool: String, args: JSONObject): JSONObject {
@@ -59,6 +63,12 @@ class McpFull(
             "switch_profile" -> library.switchProfile(args)
             "create_profile" -> library.createProfile(args)
             "set_profile_picture" -> library.setProfilePicture(args)
+            "get_ui_schema" -> ui.schema()
+            "get_ui_spec" -> ui.get()
+            "preview_ui_spec" -> ui.preview(args)
+            "apply_ui_spec" -> ui.apply(args)
+            "revert_ui_spec" -> ui.revert()
+            "reset_ui_spec" -> ui.reset()
             "set_background_image" -> library.setBackgroundImage(args)
             "clear_background_image" -> library.clearBackgroundImage()
             else -> return JSONObject().put("ok", false).put("error", "unknown tool")
@@ -79,6 +89,7 @@ class McpFull(
             "list_categories", "update_categories", "set_category_order", "search_channels", "update_channels",
             "revert_channels", "list_profiles", "switch_profile", "create_profile", "set_profile_picture",
             "set_background_image", "clear_background_image",
+            "get_ui_schema", "get_ui_spec", "preview_ui_spec", "apply_ui_spec", "revert_ui_spec", "reset_ui_spec",
         )
     }
 }

@@ -39,6 +39,7 @@ class McpTools(
 
     /** Ends a running preview without changing anything (the link closed: the look is put back). */
     suspend fun stop() {
+        full.stop()
         if (previewJob?.isActive == true) {
             previewJob?.cancel()
             applier.revert()

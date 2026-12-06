@@ -43,6 +43,7 @@ internal val MCP_SEARCH_ROWS: List<Int> = listOf(
     R.string.settings_mcp_toggle,
     R.string.settings_mcp_full,
     R.string.settings_mcp_renew,
+    R.string.settings_mcp_layout_reset,
     R.string.settings_mcp_revert,
 )
 
@@ -60,11 +61,13 @@ fun McpScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var canRevert by remember { mutableStateOf(mcp.canRevert()) }
     var reverted by remember { mutableStateOf(false) }
     var full by remember { mutableStateOf(mcp.fullAccess) }
+    var layoutChanged by remember { mutableStateOf(mcp.layoutChanged()) }
     val rowsFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { rowsFocus.requestFocus() } }
     LaunchedEffect(state) {
         canRevert = mcp.canRevert()
         full = mcp.fullAccess
+        layoutChanged = mcp.layoutChanged()
     }
 
     val explanation = stringResource(R.string.settings_mcp_explanation)
@@ -112,6 +115,21 @@ fun McpScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 value = null,
                 onClick = { mcp.renew() },
                 help = SettingHelp(renew, explanation, hints = settingHints(null, pinnable = false)),
+            )
+        }
+        if (layoutChanged) {
+            val reset = stringResource(R.string.settings_mcp_layout_reset)
+            StageSettingRow(
+                icon = OwnTVIcon.GRID,
+                title = reset,
+                desc = stringResource(R.string.settings_mcp_layout_reset_desc),
+                value = null,
+                onClick = {
+                    mcp.resetLayout()
+                    layoutChanged = false
+                    canRevert = mcp.canRevert()
+                },
+                help = SettingHelp(reset, explanation, hints = settingHints(null, pinnable = false)),
             )
         }
         if (canRevert || reverted) {

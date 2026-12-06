@@ -78,6 +78,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
     override fun onCreate() {
         Perf.begin() // zero-point for the OwnTVPerf startup timeline (adb logcat -s OwnTVPerf)
         super.onCreate()
+        // The icon names an AI-set screen layout may use (core does not know the icon set).
+        tv.own.owntv.core.uispec.UiSpecs.knownIcons = tv.own.owntv.ui.components.OwnTVIcon.entries.map { it.name }.toSet()
         tv.own.owntv.ui.theme.DevicePerf.init(this)
         // "Restart now" after an icon change runs a few milliseconds in a process of its own; nothing
         // below may start there (core's AppRestartActivity).

@@ -3581,6 +3581,8 @@
     <string name="settings_mcp_full">Full access</string>
     <string name="settings_mcp_full_desc">The assistant can also change playlists, channels, logos, profiles and all settings</string>
     <string name="settings_mcp_full_on">Full access is on: whoever has the address can manage the TV</string>
+    <string name="settings_mcp_layout_reset">Standard screens</string>
+    <string name="settings_mcp_layout_reset_desc">Remove the layout an assistant made for the player and bring back the standard one</string>
     <string name="settings_mcp_revert">Restore the previous look</string>
     <string name="settings_mcp_revert_desc">Undo the last change made by an assistant</string>
     <string name="settings_mcp_reverted">Done, the previous look is back</string>

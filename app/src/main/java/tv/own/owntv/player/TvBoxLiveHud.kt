@@ -28,6 +28,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -41,7 +43,14 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
 /** One button of the TV-box player's action row: what it says, its icon and what it does. */
-internal data class TvBoxAction(val label: String, val icon: OwnTVIcon, val onClick: () -> Unit, val active: Boolean = false)
+internal data class TvBoxAction(
+    val label: String,
+    val icon: OwnTVIcon,
+    val onClick: () -> Unit,
+    val active: Boolean = false,
+    /** The tile's name in the UI spec (a `PlayerTile` name); empty for rows the spec does not cover. */
+    val id: String = "",
+)
 
 /**
  * The TV-box player's second step (▼ again under the channel info): one even row of tools, each a glyph over
@@ -49,10 +58,19 @@ internal data class TvBoxAction(val label: String, val icon: OwnTVIcon, val onCl
  * and a bolder caption, the way a TV's own menus show it.
  */
 @Composable
-internal fun TvBoxActionRow(actions: List<TvBoxAction>, firstFocus: FocusRequester, modifier: Modifier = Modifier) {
+internal fun TvBoxActionRow(standard: List<TvBoxAction>, firstFocus: FocusRequester, modifier: Modifier = Modifier) {
+    // An assistant's UI spec may reorder, hide and restyle the tiles; with none the row is exactly as it always was.
+    val spec by org.koin.compose.koinInject<tv.own.owntv.core.uispec.UiSpecStore>().spec.collectAsStateWithLifecycle()
+    val live = spec.player.live
+    val bar = live.look
+    val byId = standard.associateBy { it.id }
+    val actions = if (standard.any { it.id.isEmpty() }) standard else live.arrange(standard.map { it.id }).mapNotNull { byId[it] }
+    val ink = bar.ink.asColor() ?: Color.White
+    val accent = bar.accent.asColor() ?: Color.White
+    val onAccent = if (bar.accent == null) Color(0xFF16181D) else accent.readableInk()
     androidx.compose.foundation.layout.Row(
         modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.SpaceBetween,
+        horizontalArrangement = if (bar.tileWidth != null) Arrangement.SpaceEvenly else Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
         actions.forEachIndexed { i, action ->
@@ -61,14 +79,24 @@ internal fun TvBoxActionRow(actions: List<TvBoxAction>, firstFocus: FocusRequest
             // OK acts on release, and only for a press that also went down here: the release of the OK
             // that opened the controls, or of one held on the row above, must not toggle a tile.
             var okDown by remember { mutableStateOf(false) }
+            val look = live.lookOf(action.id)
+            val scale = (look.scalePercent ?: FULL) / FULL.toFloat()
+            val own = look.tint.asColor()
             val tint = when {
-                focused -> Color(0xFF16181D)
-                action.active -> tv.own.owntv.ui.theme.liveAccent
-                else -> Color.White.copy(alpha = 0.86f)
+                focused -> onAccent
+                action.active -> own ?: if (bar.accent != null) accent else tv.own.owntv.ui.theme.liveAccent
+                else -> own ?: ink.copy(alpha = 0.86f)
             }
+            val disc = (DISC_DP * scale).mpx
+            val shape = when (bar.shape) {
+                "SQUARE" -> RoundedCornerShape(4.mpx)
+                "ROUNDED" -> RoundedCornerShape((bar.radius ?: ROUNDED_DP).mpx)
+                else -> androidx.compose.foundation.shape.CircleShape
+            }
+            val idle = bar.tileFill.asColor()?.copy(alpha = (bar.tileFillAlpha ?: FULL) / FULL.toFloat()) ?: Color.Transparent
             Column(
                 Modifier
-                    .weight(1f)
+                    .then(if (bar.tileWidth != null) Modifier.width(bar.tileWidth!!.mpx) else Modifier.weight(1f))
                     .then(if (i == 0) Modifier.focusRequester(firstFocus) else Modifier)
                     .onKeyEvent { e ->
                         val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
@@ -91,22 +119,48 @@ internal fun TvBoxActionRow(actions: List<TvBoxAction>, firstFocus: FocusRequest
                 verticalArrangement = Arrangement.spacedBy(18.mpx),
             ) {
                 Box(
-                    Modifier.size(64.mpx).background(if (focused) Color.White else Color.Transparent, androidx.compose.foundation.shape.CircleShape),
+                    Modifier.size(disc).background(if (focused) accent else idle, shape),
                     contentAlignment = Alignment.Center,
                 ) {
-                    tv.own.owntv.ui.components.OwnTVIcon(action.icon, tint, Modifier.size(32.mpx), filled = action.active)
+                    val glyph = look.glyph
+                    val iconSize = (ICON_DP * scale * (bar.iconSizePercent ?: FULL) / FULL).mpx
+                    when {
+                        glyph == "TEXT" -> Text(
+                            look.label ?: action.label,
+                            style = stageText(TEXT_GLYPH_SP, 800), color = tint, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        glyph != null && glyph.startsWith("http") ->
+                            coil3.compose.AsyncImage(model = glyph, contentDescription = null, modifier = Modifier.size(iconSize))
+                        else -> tv.own.owntv.ui.components.OwnTVIcon(
+                            glyph?.let { n -> OwnTVIcon.entries.firstOrNull { it.name == n } } ?: action.icon,
+                            tint, Modifier.size(iconSize), filled = action.active,
+                        )
+                    }
                 }
-                Text(
-                    action.label,
-                    style = stageText(18, if (focused) 700 else 500),
-                    color = if (focused) Color.White else Color.White.copy(alpha = 0.78f),
-                    maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(horizontal = 4.mpx),
-                )
+                if (bar.captions != false && look.glyph != "TEXT") {
+                    Text(
+                        look.label ?: action.label,
+                        style = stageText(CAPTION_SP * (bar.captionSizePercent ?: FULL) / FULL, if (focused) 700 else 500),
+                        color = if (focused) ink else ink.copy(alpha = 0.78f),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,
+                        modifier = Modifier.padding(horizontal = 4.mpx),
+                    )
+                }
             }
         }
     }
 }
+
+private const val FULL = 100
+private const val DISC_DP = 64
+private const val ICON_DP = 32
+private const val ROUNDED_DP = 18
+private const val TEXT_GLYPH_SP = 20
+private const val CAPTION_SP = 18
+private const val DARK_INK = 0xFF16181D
+
+/** Black or white, whichever reads better on this colour. */
+private fun Color.readableInk(): Color = if (luminance() > 0.4f) Color(DARK_INK) else Color.White
 
 /**
  * A recently watched channel for the row under the tiles: its name, logo, what is on it ([nowTitle] from

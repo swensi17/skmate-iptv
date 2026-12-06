@@ -1168,7 +1168,7 @@ fun PlayerHud(
                     )
                     TvBoxActionRow(
                         // In the viewer's order, without the ones they took away (Settings › Remote buttons).
-                        playerTiles.shown.mapNotNull { tiles[it] },
+                        playerTiles.shown.mapNotNull { t -> tiles[t]?.copy(id = t.name) },
                         firstFocus = tvActionFocus,
                     )
                     }

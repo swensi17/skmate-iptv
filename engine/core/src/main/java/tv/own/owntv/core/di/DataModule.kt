@@ -95,6 +95,8 @@ val dataModule = module {
     // settings, sourceDao, customize, channelDao, epgDao, epgRepository, profileDao
     single { tv.own.owntv.core.epg.GuideAutoLink(get(), get(), get(), get(), get(), get(), get(), get()) }
     single { tv.own.owntv.core.epg.EpgSourceStore(androidContext()) }
+    // The screen layout an AI assistant set through MCP (empty = the standard look).
+    single { tv.own.owntv.core.uispec.UiSpecStore(androidContext()) }
     single { tv.own.owntv.core.player.ForceMpvStore(androidContext(), get()) }
     // Per-channel "watched without a picture" memory, for the mobile audio-only mode.
     single { tv.own.owntv.core.player.AudioOnlyStore(androidContext(), get()) }

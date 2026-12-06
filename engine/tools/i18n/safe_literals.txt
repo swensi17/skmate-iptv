@@ -2456,6 +2456,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	CyclomaticComplexMethod
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	add_epg_source
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	add_playlist
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	apply_ui_spec
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	clear_background_image
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	create_profile
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	delete_playlist
@@ -2463,20 +2464,25 @@
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	edit_playlist
 4	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	error
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	get_setting
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	get_ui_schema
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	get_ui_spec
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_categories
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_epg_sources
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_playlists
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_profiles
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_settings
 3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	ok
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	preview_ui_spec
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	refresh_epg_source
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	refresh_playlist
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	remove_epg_source
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	reset_setting
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	reset_ui_spec
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	restore_playlist
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	result
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	revert_channels
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	revert_settings
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	revert_ui_spec
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	search_channels
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	set_background_image
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	set_category_order
@@ -2679,6 +2685,102 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	title
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	unknown preset, see list_presets
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	unknown tool: ${tool.take(MAX_NAME)}
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	${UiLimits.MIN_CONTRAST.toInt()}:1 between a colour and what it sits on
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	;
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	ASPECT
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	AUDIO
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	AUDIO_ONLY
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Adds or removes the channel from favourites.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Adds or removes the playing item from favourites.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Audio track and delay.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Audio track picker.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Back to the live edge of a channel with an archive.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Back to the previous channel.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	CHANNEL_LIST
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Change playback buttons, the seek bar, channel switching or remote-control (D-pad) behaviour: the structure and focus stay.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Each tile is a glyph in a disc over its caption; focus lights the disc. The viewer's own order and hidden
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	FAVORITE
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Floating mini player.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	GUIDE
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	HISTORY
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Hide VOLUME, AUDIO or SUBTITLES: the viewer needs them to control playback.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Jump to a time in this channel's archive (catch-up channels only).
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	MINI_PLAYER
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	MULTIVIEW
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Multi-picture grid.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens Settings: always kept, so a layout can be undone from the player.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the channel list.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the programme guide.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the volume panel.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Other channels showing the same match (Sports Hub only).
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	PREVIOUS_CHANNEL
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Picture fit / zoom mode.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Picture fit / zoom.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Playback speed (its glyph is the current rate, e.g. 1.0x).
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	QUALITY
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	RECORD
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Recently watched channels.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Records the channel.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Records the playing channel (only when enabled in settings).
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Reports the stream (shown only while Info is open).
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Return to the previously watched channel.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Run code: no CSS, JavaScript, HTML or scripts; pictures only as http(s) links.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SETTINGS
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SLEEP_TIMER
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SUBTITLES
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Shows stream technical information.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Shrinks the picture into a floating mini player.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Sleep timer.
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Sound-only mode.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Starts the multi-picture grid (only when enabled in settings).
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Stops playback after a chosen time.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Subtitle picker; the badge shows how many tracks exist.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Subtitles.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	The control bar for movies, series and channels without the TV-box tiles: a row of tool tiles (icon over
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	The row of round tiles under the channel info of a live channel (press down twice on the remote).
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	The screens are native, so there is no CSS or JavaScript. Describe the layout as a JSON spec
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Use colours with less than 3:1 contrast against what they sit on, tiles narrower than 72, captions or icons smaller than 60-70%.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality of streams that offer several.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	and channel switching are not in the spec: they stay.
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	canRevert
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	cannot
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	caption) along the bottom, in two halves: media (left) and tools (right). Playback buttons, the seek bar
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	controls
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	defaultHalf
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	error
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	example
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	field, replace:true starts from the standard look), preview_ui_spec shows it for 60 seconds first. The app
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	fields
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	film
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	how
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	icons
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	id
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	instead: spec = {"player": {...}}. apply_ui_spec merges it into the current spec (a JSON null removes a
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	labelMaxChars
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	limits
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	live
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	look
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	minContrast
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	nothing to revert
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	pass spec: an object, see get_ui_schema
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	player
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	replace
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	required
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	requiredControls
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	revertsInSeconds
+4	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	role
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	spec
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	standard
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	tiles
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	tiles (Settings > Remote buttons) are the starting point, the spec reorders and restyles from there.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	validates everything and refuses the whole spec on one error, with the reason. Standard look = empty spec.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	zones
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	{ "control": {"hidden": "bool", "label": "text up to 14 chars", "glyph": "ICON_NAME | TEXT (caption only, large) | https picture link", "tint": "#RRGGBB", "scalePercent": "70..160"}, "bar": { "shape": "ROUNDED | CIRCLE | SQUARE (tile outline)", "radius": "0..60 corner radius for ROUNDED", "tileWidth": "72..200", "captions": "bool, show the caption under the glyph", "captionSizePercent": "70..160", "iconSizePercent": "60..180", "tileFill": "#RRGGBB background of every tile", "tileFillAlpha": "0..100 opacity of tileFill", "ink": "#RRGGBB colour of glyphs and captions", "accent": "#RRGGBB colour of the focused / active tile" } }
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	{ "media": "array of control ids: puts exactly these first, in this order, into the left half (others keep their place)", "tools": "array of control ids, same for the right half; an id may move from one half to the other", "controls": "object id -> control look (see look.control)", "look": "bar look shared by all tiles (see look.bar)" }
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	{ "order": "array of tile ids: these first, in this order; the rest follow in the viewer's order", "tiles": "object tile id -> control look (see look.control)", "look": "bar look shared by all tiles (see look.bar)" }
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	{"player":{"film":{"tools":["INFO","ASPECT"],"controls":{"FAVOURITE":{"glyph":"TEXT","label":"Like"}}, "look":{"shape":"SQUARE","tileFill":"#1B2A41","accent":"#FFD166"}}, "live":{"order":["FAVORITE","GUIDE"],"tiles":{"HISTORY":{"hidden":true},"GUIDE":{"glyph":"TEXT","label":"TV"}}, "look":{"shape":"ROUNDED","radius":20,"tileFill":"#1B2A41","tileFillAlpha":70,"accent":"#FFD166"}}}}
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeApplier.kt	#
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeApplier.kt	background PICTURE needs a picture the user chose on the TV first
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeApplier.kt	mcp_theme
@@ -6140,6 +6242,66 @@
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM4 21a8 8 0 0 1 16 0
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M9 18l6-6-6-6
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M9.5 2.5H14.5A2.5 2.5 0 0 1 17 5V19A2.5 2.5 0 0 1 14.5 21.5H9.5A2.5 2.5 0 0 1 7 19V5A2.5 2.5 0 0 1 9.5 2.5zM11 18.5h2
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	#000000
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	#F4F7F5
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$key $v is too close to the background $onSurface: contrast must be at least ${UiLimits.MIN_CONTRAST.toInt()}:1
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$key must be 1..$max characters
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$key must be a colour like #RRGGBB
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$key must be a whole number from $min to $max
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where cannot be hidden: the viewer needs it to control playback
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where.$key must be an array of ids
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where.$key must be true or false
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where.$key.$name
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where.$key.$name must be an object
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where.$key: unknown id $n
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where.$key: unknown id $name
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where.glyph must be an icon name, TEXT or an http(s) link
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where.shape must be one of ${UiLimits.SHAPES.joinToString()}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where: unknown field $it (allowed: ${allowed.joinToString()})
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	,
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	CIRCLE
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	ROUNDED
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	SETTINGS
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	SQUARE
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	TEXT
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	^#[0-9a-fA-F]{6}$
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	accent
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	captionSizePercent
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	captions
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	controls
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	film
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	glyph
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	hidden
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	http://
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	https://
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	iconSizePercent
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	ink
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	label
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	live
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	look
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	media
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	order
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	player
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	player.film
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	player.film.look
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	player.film: a control is listed twice in media and tools
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	player.live
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	player.live.look
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	radius
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	scalePercent
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	shape
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tileFill
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tileFillAlpha
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tileWidth
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tiles
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tint
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tools
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	unknown zone: ${unknown.joinToString(",")}; only "player" exists, see get_ui_schema
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	{}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	current
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	previous
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	ui_spec
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	{}
 1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	.apk
 2	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	arm64
 3	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	x86_64

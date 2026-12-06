@@ -20,8 +20,10 @@ class McpController(
     context: Context,
     settings: SettingsRepository,
     private val scope: CoroutineScope,
-    koin: org.koin.core.Koin,
+    private val koin: org.koin.core.Koin,
 ) {
+    private val ui: tv.own.owntv.core.uispec.UiSpecStore by lazy { koin.get() }
+
     sealed interface State {
         data object Off : State
         data object Starting : State
@@ -82,10 +84,20 @@ class McpController(
         start()
     }
 
-    /** Puts the look back to what it was before the last change from an AI client. */
-    suspend fun revert(): Boolean = applier.revert()
+    /** Puts the look and the screen layout back to what they were before the last change from an AI client. */
+    suspend fun revert(): Boolean {
+        val look = applier.revert()
+        val layout = ui.revert()
+        return look || layout
+    }
 
-    fun canRevert(): Boolean = applier.hasPrevious()
+    fun canRevert(): Boolean = applier.hasPrevious() || ui.hasPrevious()
+
+    /** The screens the assistant arranged are not the standard ones. */
+    fun layoutChanged(): Boolean = !ui.isStandard()
+
+    /** Back to the standard screens; Restore brings the arrangement back. */
+    fun resetLayout() = ui.reset()
 
     @Suppress("TooGenericExceptionCaught")
     private suspend fun run() {
