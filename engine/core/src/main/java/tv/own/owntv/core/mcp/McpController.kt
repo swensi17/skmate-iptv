@@ -20,6 +20,7 @@ class McpController(
     context: Context,
     settings: SettingsRepository,
     private val scope: CoroutineScope,
+    koin: org.koin.core.Koin,
 ) {
     sealed interface State {
         data object Off : State
@@ -34,7 +35,7 @@ class McpController(
 
     private val prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
     private val applier = ThemeApplier(context, settings)
-    private val tools = McpTools(applier, scope)
+    private val tools = McpTools(applier, scope, McpFull(context.applicationContext, settings, scope, koin, applier)) { fullAccess }
     private val mutableState = MutableStateFlow<State>(State.Off)
     private var job: Job? = null
     private var session: McpLink.Session? = null
@@ -42,6 +43,11 @@ class McpController(
     val state: StateFlow<State> = mutableState.asStateFlow()
 
     val enabled: Boolean get() = prefs.getBoolean(KEY_ON, false)
+
+    /** "Full access": an AI client may also change playlists, channels and all settings. Off until the user turns it on. */
+    var fullAccess: Boolean
+        get() = prefs.getBoolean(KEY_FULL, false)
+        set(value) { prefs.edit().putBoolean(KEY_FULL, value).apply() }
 
     /** Call at app start: resumes the link when the user left it on. */
     fun resume() {
@@ -57,7 +63,7 @@ class McpController(
 
     /** Switches the link off for good: the session is closed and its address stops working. */
     fun stop() {
-        prefs.edit().putBoolean(KEY_ON, false).apply()
+        prefs.edit().putBoolean(KEY_ON, false).putBoolean(KEY_FULL, false).apply()
         job?.cancel()
         job = null
         val old = session ?: restored()
@@ -141,6 +147,7 @@ class McpController(
     private companion object {
         const val PREFS = "mcp_link"
         const val KEY_ON = "on"
+        const val KEY_FULL = "full"
         const val KEY_ID = "id"
         const val KEY_SECRET = "secret"
         const val KEY_URL = "url"

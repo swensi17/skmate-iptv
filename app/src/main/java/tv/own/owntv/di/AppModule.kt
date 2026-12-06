@@ -72,7 +72,7 @@ val appModule = module {
     singleOf(::RemoteCommands)
     singleOf(::OwnTelegramBot)
     // MCP (BETA): an AI client changes the look through a session the TV opens; off until the user turns it on.
-    single { tv.own.owntv.core.mcp.McpController(androidContext(), get(), get()) }
+    single { tv.own.owntv.core.mcp.McpController(androidContext(), get(), get(), getKoin()) }
     // Films and series of a playlist made of cinema channels, shared by both screens.
     singleOf(::CinemaCatalog)
     // Process-long scope for work that must outlive the screen that started it (a first-run restore).

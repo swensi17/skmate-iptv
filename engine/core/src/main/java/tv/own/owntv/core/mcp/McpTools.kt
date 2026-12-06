@@ -9,13 +9,24 @@ import org.json.JSONObject
 
 /**
  * The tools an AI client calls, run on the TV. A call is `{tool, args}`; the answer is `{ok: true, result}` or
- * `{ok: false, error}`. Nothing here reads or writes anything but the look of the app (see [ThemeSpec]).
+ * `{ok: false, error}`. The look of the app is always open to a connected client; everything else ([McpFull]) only while
+ * the user has switched "Full access" on.
  */
-class McpTools(private val applier: ThemeApplier, private val scope: CoroutineScope) {
+class McpTools(
+    private val applier: ThemeApplier,
+    private val scope: CoroutineScope,
+    private val full: McpFull,
+    private val fullAccess: () -> Boolean,
+) {
     private var previewJob: Job? = null
 
     suspend fun call(tool: String, args: JSONObject): JSONObject = runCatching {
+        if (tool in McpFull.TOOLS) {
+            if (!fullAccess()) return@runCatching fail(ACCESS_OFF)
+            return@runCatching capped(full.call(tool, args))
+        }
         when (tool) {
+            "get_status" -> status()
             "get_theme_schema" -> ok(JSONObject().put("schema", ThemeSpecs.schema()))
             "get_current_theme" -> ok(JSONObject().put("theme", applier.current().toJson()))
             "list_presets" -> ok(JSONObject().put("presets", presets()))
@@ -78,6 +89,16 @@ class McpTools(private val applier: ThemeApplier, private val scope: CoroutineSc
         return if (applier.revert()) ok(JSONObject().put("theme", applier.current().toJson())) else fail("nothing to revert")
     }
 
+    private suspend fun status(): JSONObject {
+        val info = full.status()
+        info.put("fullAccess", fullAccess()).put("canRevertTheme", applier.hasPrevious())
+        return ok(info)
+    }
+
+    /** An answer must fit what the service passes on; a long list is asked for in pages instead. */
+    private fun capped(answer: JSONObject): JSONObject =
+        if (answer.toString().length > MAX_ANSWER) fail("the answer is too long: ask for fewer items (limit, offset)") else answer
+
     private fun ok(result: JSONObject) = JSONObject().put("ok", true).put("result", result)
 
     private fun fail(error: String) = JSONObject().put("ok", false).put("error", error)
@@ -86,5 +107,7 @@ class McpTools(private val applier: ThemeApplier, private val scope: CoroutineSc
         const val PREVIEW_SECONDS = 60
         const val MS = 1000L
         const val MAX_NAME = 40
+        const val MAX_ANSWER = 22_000
+        const val ACCESS_OFF = "full access is off: ask the user to turn on Settings › General › Network › MCP › Full access on the TV"
     }
 }

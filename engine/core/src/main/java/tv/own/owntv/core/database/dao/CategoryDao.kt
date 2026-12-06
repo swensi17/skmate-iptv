@@ -48,4 +48,8 @@ interface CategoryDao {
 
     @Query("DELETE FROM categories WHERE sourceId = :sourceId AND mediaType = :type AND remoteId IN (:remoteIds)")
     suspend fun deleteByRemoteIds(sourceId: Long, type: MediaType, remoteIds: List<String>)
+
+    /** Categories of one type for the MCP tools; [sourceId] 0 = every source. */
+    @Query("SELECT * FROM categories WHERE (:sourceId = 0 OR sourceId = :sourceId) AND mediaType = :type ORDER BY sourceId ASC, sortOrder ASC, name ASC")
+    suspend fun mcpList(sourceId: Long, type: MediaType): List<CategoryEntity>
 }

@@ -41,14 +41,16 @@ import tv.own.owntv.ui.theme.stageText
 /** This screen's rows as Settings search finds them. */
 internal val MCP_SEARCH_ROWS: List<Int> = listOf(
     R.string.settings_mcp_toggle,
+    R.string.settings_mcp_full,
     R.string.settings_mcp_renew,
     R.string.settings_mcp_revert,
 )
 
 /**
- * MCP (BETA): lets an AI assistant (ChatGPT, Claude, Gemini, Grok) change the look of the app. Off until the user turns
+ * MCP (BETA): lets an AI assistant (ChatGPT, Claude, Gemini, Grok) change the look of the app,
+ * and with "Full access" (off by default) manage playlists, channels and settings. Off until the user turns
  * it on; then the page shows a QR code that opens the instructions on a phone, with the address kept after `#` so it
- * never reaches a server. Only the look can be changed; the logo cannot (see McpTools).
+ * never reaches a server. Without full access only the look can be changed (see McpTools).
  */
 @Composable
 fun McpScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
@@ -57,9 +59,13 @@ fun McpScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val scope = rememberCoroutineScope()
     var canRevert by remember { mutableStateOf(mcp.canRevert()) }
     var reverted by remember { mutableStateOf(false) }
+    var full by remember { mutableStateOf(mcp.fullAccess) }
     val rowsFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { rowsFocus.requestFocus() } }
-    LaunchedEffect(state) { canRevert = mcp.canRevert() }
+    LaunchedEffect(state) {
+        canRevert = mcp.canRevert()
+        full = mcp.fullAccess
+    }
 
     val explanation = stringResource(R.string.settings_mcp_explanation)
     StageFullPage(
@@ -82,6 +88,22 @@ fun McpScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             help = SettingHelp(toggle, explanation, hints = settingHints(SettingValue.Switch(on), pinnable = false)),
         )
         if (on) {
+            val fullTitle = stringResource(R.string.settings_mcp_full)
+            StageSettingRow(
+                icon = OwnTVIcon.CODE,
+                title = fullTitle,
+                desc = stringResource(if (full) R.string.settings_mcp_full_on else R.string.settings_mcp_full_desc),
+                value = SettingValue.Switch(full),
+                onClick = {
+                    full = !full
+                    mcp.fullAccess = full
+                },
+                help = SettingHelp(
+                    fullTitle,
+                    explanation,
+                    hints = settingHints(SettingValue.Switch(full), pinnable = false),
+                ),
+            )
             val renew = stringResource(R.string.settings_mcp_renew)
             StageSettingRow(
                 icon = OwnTVIcon.REFRESH,

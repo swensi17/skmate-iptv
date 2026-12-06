@@ -74,6 +74,18 @@ interface ChannelDao {
     @Query("SELECT * FROM channels WHERE id = :id")
     suspend fun getById(id: Long): ChannelEntity?
 
+    /** One page of channels for the MCP tools: [categoryId] 0 = any category, empty [query] = every name. */
+    @Query(
+        "SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND (:categoryId = 0 OR categoryId = :categoryId) " +
+            "AND (:query = '' OR name LIKE '%' || :query || '%') ORDER BY sourceId ASC, sortOrder ASC, name ASC " +
+            "LIMIT :limit OFFSET :offset",
+    )
+    suspend fun mcpPage(sourceIds: List<Long>, categoryId: Long, query: String, limit: Int, offset: Int): List<ChannelEntity>
+
+    @Query("SELECT COUNT(*) FROM channels WHERE categoryId = :categoryId")
+    suspend fun countInCategory(categoryId: Long): Int
+
+
     // --- Stable-key lookups (Backup & Restore resolution: content ids change on re-sync) ---
     @Query("SELECT * FROM channels WHERE sourceId = :sourceId AND remoteId = :remoteId LIMIT 1")
     suspend fun findByRemote(sourceId: Long, remoteId: String): ChannelEntity?

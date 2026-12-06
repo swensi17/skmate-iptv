@@ -2159,10 +2159,10 @@
     <string name="settings_app_autostart">Запуск после сна приставки</string>
     <string name="settings_app_autostart_description">SkMate открывается сам после сна и включения приставки</string>
     <string name="settings_mcp_title">MCP (BETA)</string>
-    <string name="settings_mcp_description">Нейросеть меняет оформление приложения</string>
+    <string name="settings_mcp_description">Нейросеть меняет оформление, а с полным доступом управляет всем приложением</string>
     <string name="settings_search_keywords_mcp">нейросеть ии chatgpt claude gemini grok ассистент тема дизайн mcp подключить</string>
     <string name="settings_mcp_toggle">Подключить нейросеть</string>
-    <string name="settings_mcp_toggle_desc">Меняется только оформление</string>
+    <string name="settings_mcp_toggle_desc">Оформление; с полным доступом всё остальное</string>
     <string name="settings_mcp_ready">Отсканируйте код телефоном</string>
     <string name="settings_mcp_connected">Подключено. Попросите нейросеть изменить оформление.</string>
     <string name="settings_mcp_starting">Подключаем…</string>
@@ -2171,13 +2171,16 @@
     <string name="settings_mcp_renew">Новый адрес</string>
     <string name="settings_mcp_renew_desc">Прежний адрес перестанет работать</string>
     <string name="settings_mcp_how_what_title">Что это</string>
-    <string name="settings_mcp_how_what">Нейросеть (ChatGPT, Claude, Gemini, Grok) сама меняет оформление: цвета, шрифты, размеры, фон, меню.</string>
+    <string name="settings_mcp_how_what">Нейросеть (ChatGPT, Claude, Gemini, Grok) сама меняет оформление: цвета, шрифты, размеры, фон, меню. С полным доступом ещё управляет плейлистами, каналами, значками, профилями и всеми настройками.</string>
     <string name="settings_mcp_how_steps_title">Как подключить</string>
     <string name="settings_mcp_how_steps">1. Включите и отсканируйте код телефоном.\n2. Скопируйте адрес на странице и добавьте в нейросеть как MCP-сервер.\n3. Попросите: сделай тёмную тему с янтарным акцентом.</string>
     <string name="settings_mcp_how_safe_title">Это безопасно</string>
-    <string name="settings_mcp_how_safe">Каналы, плейлисты и профили недоступны, логотип остаётся. Изменения можно отменить.</string>
+    <string name="settings_mcp_how_safe">Полный доступ по умолчанию выключен: без него меняется только оформление. С ним ничего не удаляется без подтверждения нейросети, удалённый плейлист можно вернуть, а PIN, пароли и родительский замок недоступны.</string>
+    <string name="settings_mcp_full">Полный доступ</string>
+    <string name="settings_mcp_full_desc">Нейросеть сможет менять плейлисты, каналы, значки, профили и все настройки</string>
+    <string name="settings_mcp_full_on">Полный доступ включён: у кого есть адрес, тот управляет телевизором</string>
     <string name="settings_mcp_revert">Вернуть прежний вид</string>
     <string name="settings_mcp_revert_desc">Отменить последнее изменение нейросети</string>
     <string name="settings_mcp_reverted">Готово, прежний вид вернулся</string>
-    <string name="settings_mcp_explanation">Подключённая нейросеть может менять цвета, шрифты, размеры, фон, боковое меню и расположение. Каналы, плейлисты, профили и настройки воспроизведения ей недоступны, логотип SkMate остаётся. С телевизора уходят только эти команды и только пока включено. Адрес добавляется в нейросеть один раз; «Вернуть прежний вид» отменяет последнее изменение, а новый адрес отключает старый.</string>
+    <string name="settings_mcp_explanation">Подключённая нейросеть может менять цвета, шрифты, размеры, фон, боковое меню и расположение. Включите полный доступ, и она сможет ещё добавлять, переименовывать, обновлять и удалять плейлисты и источники программы передач, переименовывать и скрывать каналы, ставить значки каналов и фон-картинку, переключать и создавать профили и менять настройки приложения. Адрес работает как ключ от телевизора: давайте его только своей нейросети. PIN, пароли, ключи API, родительский замок и сетевой маршрут ей недоступны. С телевизора уходят только эти команды и только пока включено. «Вернуть прежний вид» отменяет последнее изменение, а новый адрес отключает старый и выключает полный доступ.</string>
 </resources>

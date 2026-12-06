@@ -1150,6 +1150,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	DELETE FROM categories WHERE sourceId = :sourceId AND mediaType = :type AND remoteId IN (:remoteIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	JOIN sources ON sources.id = categories.sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	ORDER BY sources.createdAt ASC, categories.sortOrder ASC, categories.name ASC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT * FROM categories WHERE (:sourceId = 0 OR sourceId = :sourceId) AND mediaType = :type ORDER BY sourceId ASC, sortOrder ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT * FROM categories WHERE id = :id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT * FROM categories WHERE sourceId = :sourceId AND mediaType = :type AND remoteId IN (:remoteIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	SELECT COUNT(*) FROM categories WHERE sourceId IN (:sourceIds) AND mediaType = :type
@@ -1158,8 +1159,9 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CategoryDao.kt	WHERE categories.sourceId IN (:sourceIds) AND categories.mediaType = :type
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	(SELECT MIN(id) FROM channels WHERE sourceId IN (:sourceIds) AND streamUrl != '' GROUP BY streamUrl)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	) ORDER BY number ASC, name ASC LIMIT :limit
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (:query = '' OR name LIKE '%' || :query || '%')
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (:query = '' OR name LIKE '%' || :query || '%')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (:query = '' OR name LIKE '%' || :query || '%') ORDER BY number ASC, name ASC LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (:query = '' OR name LIKE '%' || :query || '%') ORDER BY sourceId ASC, sortOrder ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND (categoryId IS NULL OR categoryId NOT IN (:excludedCategoryIds))
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND LOWER(TRIM(epgChannelId)) IN (
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	AND LOWER(TRIM(epgChannelId)) NOT IN (SELECT DISTINCT epgChannelId FROM epg_programmes)
@@ -1172,6 +1174,7 @@
 4	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE'
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	LEFT JOIN categories cat ON c.categoryId = cat.id
 5	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	LEFT JOIN content_order o ON o.itemId = c.id AND o.profileId = :profileId AND o.mediaType = 'LIVE' AND o.contextKey = :contextKey
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	LIMIT :limit OFFSET :offset
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	ORDER BY (CASE WHEN o.position IS NULL THEN 1 ELSE 0 END), o.position, c.name
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	ORDER BY (CASE WHEN o.position IS NULL THEN 1 ELSE 0 END), o.position, c.sortOrder, c.name
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	ORDER BY (CASE WHEN o.position IS NULL THEN 1 ELSE 0 END), o.position, c.sortOrder, c.name LIMIT :limit
@@ -1194,6 +1197,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId = :sourceId AND remoteId = :remoteId LIMIT 1
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId = :sourceId AND remoteId IN (:remoteIds)
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND (:categoryId = 0 OR categoryId = :categoryId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND (name IN (:names) OR remoteId IN (:remoteIds))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND (remoteId IN (:tails) OR name IN (:tails))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND LOWER(TRIM(epgChannelId)) IN (:epgKeys)
@@ -1212,7 +1216,8 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId IN (:sourceIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COALESCE(MAX(catchupDays), 0) FROM channels WHERE sourceId IN (:sourceIds) AND catchup = 1
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE categoryId = :categoryId
+2	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE categoryId = :categoryId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE categoryId IN (:categoryIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE sourceId = :sourceId
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE sourceId IN (:sourceIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT COUNT(*) FROM channels WHERE sourceId IN (:sourceIds) AND catchup = 1
@@ -2392,13 +2397,175 @@
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	WatchSession
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	watch close sourceId=$sourceId watching=${_watching.value}
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	watch open sourceId=$sourceId watching=${_watching.value}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	LIVE
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	[]
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	at most $MAX_ITEMS ids
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	canRevert
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	categories
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	categoryId
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	category_id
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	changed
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	channels
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	customOrder
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	error
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	favorite
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	hasMore
+9	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	hidden
+8	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	id
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	ids
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	items
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	items must hold 1..$MAX_ITEMS entries
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	limit
+10	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	logo
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	logo must be an http(s) link or null
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	mcp_channels_undo
+14	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	name
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	name must be 1..$MAX_NAME characters or null
+5	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	no active profile
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	no such channel
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	nothing to revert
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	offset
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	ordered
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	pass ids: [category id, ...]
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	pass items: [{id, name?, hidden?}]
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	pass items: [{id, name?, logo?, hidden?, favorite?}]
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	playlist
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	playlist_id
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	profile
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	providerName
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	query
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	restored
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	shownAs
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	skipped
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	stack
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	type
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	type is LIVE, MOVIE or SERIES
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpChannelTools.kt	why
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	TooGenericExceptionCaught
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	full
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	id
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	mcp_link
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	on
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	secret
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	until
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	url
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFetch.kt	SkMate-IPTV
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFetch.kt	User-Agent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFetch.kt	http://
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFetch.kt	https://
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	CyclomaticComplexMethod
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	add_epg_source
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	add_playlist
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	clear_background_image
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	create_profile
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	delete_playlist
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	edit_epg_source
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	edit_playlist
+4	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	error
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	get_setting
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_categories
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_epg_sources
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_playlists
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_profiles
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	list_settings
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	ok
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	refresh_epg_source
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	refresh_playlist
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	remove_epg_source
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	reset_setting
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	restore_playlist
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	result
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	revert_channels
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	revert_settings
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	search_channels
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	set_background_image
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	set_category_order
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	set_profile_picture
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	set_setting
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	switch_profile
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	unknown tool
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	update_categories
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	update_channels
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	$1=***
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	(?i)(password|pass|pwd|token|key|secret)=[^&]*
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	EPG
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	LongParameterList
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	SkMate IPTV ${tv.own.owntv.core.CoreBuildInfo.versionName}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	TooManyFunctions
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	^([0-9A-F]{2}:){5}[0-9A-F]{2}$
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	active
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	activeProfile
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	add_epg_source with the same url: ${mask(source.url)}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	already refreshing
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	app
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	avatar_id
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	background
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	background_${System.currentTimeMillis()}.img
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	backgrounds
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	canRestore
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	canRevert
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	cancelled
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	channels
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	confirm
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	deleted
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	epgSources
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	epgUrl
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	epg_url
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	epg_url must be an http(s) link
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	epg_url must be an http(s) link or empty
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	error
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	failed: ${result.message.take(MAX_ERROR)}
+22	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	id
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	kids
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	lastSyncAt
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	m3u
+4	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	mac
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	mcp_add
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	mcp_deleted_playlists
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	mcp_refresh
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	mcp_update
+17	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	name
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	name must be 1..$MAX_NAME characters
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	no active profile
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	no active profile: finish the setup on the TV
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	no such EPG source
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	no such playlist
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	no such profile
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	not needed
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	nothing kept for this id: see list_playlists › deleted
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	nothing to change: pass name, url or user_agent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	nothing to change: pass name, url, epg_url, user_agent, username or password
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	ok
+5	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	password
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	picture
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	pinProtected
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	playlists
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	profiles
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	removed
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	set
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	stalker
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	stalker needs mac like AA:BB:CC:DD:EE:FF
+5	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	started
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	started: check list_playlists in a minute
+7	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	sync
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	syncing
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	the link is not a picture up to 8 MB
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	the picture could not be read
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	theme
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	this profile is protected by a PIN: switch to it on the TV
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	this removes the guide feed and its programmes: call again with confirm: true
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	this removes the playlist and its channels: call again with confirm: true
+4	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	type
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	type must be m3u, xtream or stalker
+12	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	url
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	url must be an http(s) link
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	url must be an http(s) link to an XMLTV file
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	userAgent
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	user_agent
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	username
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	xtream
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	xtream needs username and password
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	$BASE/$path
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	Content-Type
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	POST
@@ -2418,12 +2585,75 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	tool
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	until
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	url
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	(^|_)(pin|hash|token|password|pass|secret|credential|user|key)(_|$)|api_key|migrat|_checked$|_reset_|_prompted$|
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	Boolean
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	Double
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	Float
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	Integer
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	Long
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	Set
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	String
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	UNCHECKED_CAST
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	[]
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	^guide_links_|^measured_stream_stats$|festive
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	_applied$|moved_from|^restore_in_progress$|^terms_accepted|^last_backup|^recent_searches$|^guide_auto_matches$|
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	_pct
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	_percent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	_server_url
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	a key without value follows the app default; theme keys are easier through apply_theme
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	active_profile_id
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	adult_lock
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	boolean
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	canRevert
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	dns_
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	double
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	download_root
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	error
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	float
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	from 0 to $MAX_PERCENT
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	int
+5	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	key
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	kind
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	limit
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	long
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	mcp_settings_undo
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	note
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	nothing to revert
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	offset
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	old
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	only_set
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	pass value
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	proxy_
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	readOnly
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	restored
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	search
+4	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	setting
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	settings
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	stack
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	steps
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	string
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	string_list
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	this setting can only be changed on the TV itself: ${entry.name}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	total
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	type
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	type of ${entry.name} is not known yet: change it once on the TV
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	unknown
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	unknown setting: ${args.optString("key").take(MAX_NAME)}; use list_settings
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	value
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	value must be ${kind.label}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	value must be a whole number${if (percentKey(name)) " from 0 to $MAX_PERCENT" else ""}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpSettingsTools.kt	…
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	;
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	apply_theme
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	canRevert
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	canRevertTheme
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	error
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	failed: ${it.javaClass.simpleName}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	full access is off: ask the user to turn on Settings › General › Network › MCP › Full access on the TV
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	fullAccess
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	get_current_theme
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	get_status
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	get_theme_schema
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	id
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	list_presets
@@ -2437,6 +2667,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	revert_theme
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	revertsInSeconds
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	schema
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	the answer is too long: ask for fewer items (limit, offset)
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	the theme has nothing to change
 6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	theme
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	theme must be an object

@@ -3561,10 +3561,10 @@
     <string name="settings_app_autostart">Start after sleep</string>
     <string name="settings_app_autostart_description">SkMate opens by itself when the box wakes or is switched on</string>
     <string name="settings_mcp_title">MCP (BETA)</string>
-    <string name="settings_mcp_description">Let an AI assistant change how the app looks</string>
+    <string name="settings_mcp_description">Let an AI assistant change how the app looks, and with full access run the whole app</string>
     <string name="settings_search_keywords_mcp">ai chatgpt claude gemini grok assistant theme design mcp connect</string>
     <string name="settings_mcp_toggle">Connect an AI assistant</string>
-    <string name="settings_mcp_toggle_desc">Only the look of the app changes</string>
+    <string name="settings_mcp_toggle_desc">The look of the app; with Full access, everything else</string>
     <string name="settings_mcp_ready">Scan the code with your phone</string>
     <string name="settings_mcp_connected">Connected. Ask your assistant to change the look.</string>
     <string name="settings_mcp_starting">Connecting…</string>
@@ -3573,13 +3573,16 @@
     <string name="settings_mcp_renew">New address</string>
     <string name="settings_mcp_renew_desc">The old address stops working</string>
     <string name="settings_mcp_how_what_title">What it is</string>
-    <string name="settings_mcp_how_what">An AI assistant (ChatGPT, Claude, Gemini, Grok) changes the look for you: colours, fonts, sizes, background, menu.</string>
+    <string name="settings_mcp_how_what">An AI assistant (ChatGPT, Claude, Gemini, Grok) changes the look for you: colours, fonts, sizes, background, menu. With Full access it also manages playlists, channels, logos, profiles and every setting.</string>
     <string name="settings_mcp_how_steps_title">How to connect</string>
     <string name="settings_mcp_how_steps">1. Turn it on and scan the code with your phone.\n2. Copy the address on the page and add it to your assistant as an MCP server.\n3. Ask: make a dark theme with an amber accent.</string>
     <string name="settings_mcp_how_safe_title">Safe to try</string>
-    <string name="settings_mcp_how_safe">Channels, playlists and profiles are out of reach, and the logo stays. Changes can be undone.</string>
+    <string name="settings_mcp_how_safe">Full access is off by default. Without it only the look can change. With it nothing is deleted without your assistant confirming, deleted playlists can be restored, and PINs, passwords and the parental lock stay out of reach.</string>
+    <string name="settings_mcp_full">Full access</string>
+    <string name="settings_mcp_full_desc">The assistant can also change playlists, channels, logos, profiles and all settings</string>
+    <string name="settings_mcp_full_on">Full access is on: whoever has the address can manage the TV</string>
     <string name="settings_mcp_revert">Restore the previous look</string>
     <string name="settings_mcp_revert_desc">Undo the last change made by an assistant</string>
     <string name="settings_mcp_reverted">Done, the previous look is back</string>
-    <string name="settings_mcp_explanation">An AI assistant you connect can change colours, fonts, sizes, the background, the side menu and layouts. It cannot see or change your channels, playlists, profiles or playback settings, and the SkMate logo stays. Nothing is sent from the TV except these commands, and only while this is on. Add the address to your assistant once; Restore brings the previous look back, and a new address cuts off the old one.</string>
+    <string name="settings_mcp_explanation">An AI assistant you connect can change colours, fonts, sizes, the background, the side menu and layouts. Turn on Full access and it can also add, rename, refresh and delete playlists and guide sources, rename or hide channels, set channel logos and the background picture, switch or create profiles and change app settings. The address works like a key to the TV: share it only with your own assistant. PINs, passwords, API keys, the parental lock and the network route cannot be read or changed. Nothing is sent from the TV except these commands, and only while this is on. Restore brings the previous look back, and a new address cuts off the old one and turns Full access off.</string>
 </resources>

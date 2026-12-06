@@ -343,6 +343,14 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     private val GLASS_SCOPE_DEFAULT_BITS: Int = 0
     private val NAV_WIDEN_OFF = "OFF"
 
+    /** Every stored setting as it is now, for the MCP tools (which list and change keys by name). */
+    internal suspend fun rawSnapshot(): Preferences = context.dataStore.data.first()
+
+    /** One edit of the settings file, for the MCP tools. */
+    internal suspend fun rawEdit(transform: (androidx.datastore.preferences.core.MutablePreferences) -> Unit) {
+        context.dataStore.edit { transform(it) }
+    }
+
     // Internal (not private) only so SettingsBackupCoverageTest can check every key has a backup decision.
     internal object Keys {
         val THEME_MODE = stringPreferencesKey("theme_mode")
