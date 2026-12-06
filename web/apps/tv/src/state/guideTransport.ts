@@ -16,13 +16,14 @@ const resolved = new Map<string, string | null>();
 export async function resolveEnd(url: string, fetchFn: typeof fetch = fetch): Promise<string | null> {
   if (resolved.has(url)) return resolved.get(url) ?? null;
   if (!/^https?:\/\/[^/?#@]+(?:[/?#]|$)/i.test(url)) return null; // no login (user:password@host) leaves the TV
+  if (/[?&#;](?:[^=&#]*(?:user|login|pass|pwd|token|key|auth|secret|sign|session|sid)[^=&#]*)=/i.test(url)) return null; // nor an address whose query carries a secret
   let end: string | null = null;
   try {
     const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
     const timer = setTimeout(() => ctl?.abort(), 15_000);
     try {
       const res = await fetchFn(RESOLVE_URL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ url }), ...(ctl ? { signal: ctl.signal } : {}) });
-      if (res.ok) { const j = (await res.json()) as { url?: unknown }; if (typeof j.url === "string" && j.url !== url) end = j.url; }
+      if (res.ok) { const j = (await res.json()) as { url?: unknown }; if (typeof j.url === "string" && j.url !== url && /^https?:\/\/[^/?#\s]+/i.test(j.url)) end = j.url; }
     } finally { clearTimeout(timer); }
   } catch { /* the server is not there: the first failure stands */ }
   resolved.set(url, end);

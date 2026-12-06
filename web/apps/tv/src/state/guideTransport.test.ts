@@ -35,8 +35,15 @@ describe("a guide address that is only a signpost", () => {
     const f = vi.fn(async () => { throw new TypeError("Failed to fetch"); });
     vi.stubGlobal("fetch", f);
     expect(await resolveEnd("http://user:pass@host.example/guide.xml.gz")).toBeNull();
+    expect(await resolveEnd("https://host.example/guide.xml.gz?token=abc")).toBeNull();
+    expect(await resolveEnd("https://host.example/guide.xml.gz?username=a&password=b")).toBeNull();
     await expect(playlistOpener()("https://sign.example/list.m3u?token=abc")).rejects.toThrow("Failed to fetch");
     expect(f.mock.calls.map((c) => (c as unknown[])[0])).toEqual(["https://sign.example/list.m3u?token=abc"]);
+  });
+
+  it("takes only a web address from the server's answer", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ url: "file:///etc/passwd" }) }) as unknown as Response));
+    expect(await resolveEnd("https://sign.example/guide-d.xml.gz")).toBeNull();
   });
 
   it("does not ask after an abort", async () => {
