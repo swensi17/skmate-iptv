@@ -145,6 +145,8 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             runCatching { GlobalContext.get().get<tv.own.owntv.features.remote.RemoteCommands>().start() }
             // A bot of the viewer, when a token was set: the TV runs it, the SkMate server is not involved.
             runCatching { GlobalContext.get().get<tv.own.owntv.features.remote.OwnTelegramBot>().start() }
+            // MCP (BETA): only when the user left it on; otherwise no connection is opened.
+            runCatching { GlobalContext.get().get<tv.own.owntv.core.mcp.McpController>().resume() }
         }
         appScope.launch {
             runCatching {

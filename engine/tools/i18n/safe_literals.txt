@@ -2392,6 +2392,141 @@
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	WatchSession
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	watch close sourceId=$sourceId watching=${_watching.value}
 1	log	core/src/main/java/tv/own/owntv/core/live/WatchSession.kt	watch open sourceId=$sourceId watching=${_watching.value}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	TooGenericExceptionCaught
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	id
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	mcp_link
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	on
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	secret
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	until
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpController.kt	url
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	$BASE/$path
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	Content-Type
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	POST
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	ai
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	application/json; charset=utf-8
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	args
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	call
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	close
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	https://
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	https://nutrokstore.xyz/skmate/tv/mcp
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	id
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	mcp poll $status
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	new
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	poll
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	result
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	secret
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	tool
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	until
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLink.kt	url
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	;
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	apply_theme
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	canRevert
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	error
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	failed: ${it.javaClass.simpleName}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	get_current_theme
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	get_theme_schema
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	id
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	list_presets
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	nothing to revert
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	ok
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	pass theme or preset
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	preset
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	presets
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	preview_theme
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	result
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	revert_theme
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	revertsInSeconds
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	schema
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	the theme has nothing to change
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	theme
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	theme must be an object
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	title
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	unknown preset, see list_presets
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpTools.kt	unknown tool: ${tool.take(MAX_NAME)}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeApplier.kt	#
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeApplier.kt	background PICTURE needs a picture the user chose on the TV first
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeApplier.kt	mcp_theme
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeApplier.kt	previous
+4	empty	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	#52DBC8
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	#5B8DEF
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	#5DBB3D
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	#FFB74D
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	#FFFFFF
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	BLUE
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	Blocky green, monospace
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	Light and clean
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	Midnight blue
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	Minimal and fast
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	OLED black with teal
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	Warm amber
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	amber
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	light
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	midnight
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	minimal
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	oled
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemePresets.kt	pixel
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	$key: ${e.message ?: "invalid"}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Accent colour: #RRGGBB or a preset ${AccentColor.entries.joinToString { it.name }}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Background blur in percent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Background darkening in percent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Colour mode
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Every field is optional. The app logo and name cannot be changed. Unknown fields are ignored,
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	FULL moves, OFF is instant
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Focus ring colour #RRGGBB, empty follows accent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Focus ring width in dp
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Font family
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Frosted panel opacity in percent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Frosted panels on or off
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Guide row height in percent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Live channels layout
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Menus and dialogs size in percent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Movies layout
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	STAGE soft colours, PLAIN flat dark; PICTURE only when the user already chose a picture on the TV
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Side menu width
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Side menu: floating or docked
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Text size in percent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	Whole-screen scale in percent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	^#[0-9A-Fa-f]{6}$
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	a wrong value refuses the whole theme.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	accent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	additionalProperties
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	animations
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	background
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	backgroundBlurPercent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	backgroundDimPercent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	boolean
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	description
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	enum
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	expected #RRGGBB or empty
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	expected #RRGGBB or one of ${AccentColor.entries.joinToString { it.name }}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	expected $min..$max
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	expected an integer
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	expected one of ${enumValues<E>().joinToString { it.name }}
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	expected text
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	expected true or false
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	focusColor
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	focusWidth
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	fontFamily
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	fontSizePercent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	glass
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	glassAlphaPercent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	guideDensityPercent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	integer
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	invalid
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	liveLayout
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	maximum
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	minimum
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	mode
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	navSize
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	navStyle
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	object
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	popupSizePercent
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	properties
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	string
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	type
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	vodLayout
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeSpec.kt	zoomPercent
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	add_to_multiview
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	catchup
 2	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	delete_subtitles

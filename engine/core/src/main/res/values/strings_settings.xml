@@ -3560,4 +3560,26 @@
     <string name="settings_help_live_player">Live channels play on VLC. On some boxes VLC loses frames on certain channels; on Auto such a channel moves by itself to the system player, which decodes on the box\'s own chip, and stays there. System plays every channel on it, VLC never uses it. A channel the system player cannot show always goes back to VLC.</string>
     <string name="settings_app_autostart">Start after sleep</string>
     <string name="settings_app_autostart_description">SkMate opens by itself when the box wakes or is switched on</string>
+    <string name="settings_mcp_title">MCP (BETA)</string>
+    <string name="settings_mcp_description">Let an AI assistant change how the app looks</string>
+    <string name="settings_search_keywords_mcp">ai chatgpt claude gemini grok assistant theme design mcp connect</string>
+    <string name="settings_mcp_toggle">Connect an AI assistant</string>
+    <string name="settings_mcp_toggle_desc">Only the look of the app changes</string>
+    <string name="settings_mcp_ready">Scan the code with your phone</string>
+    <string name="settings_mcp_connected">Connected. Ask your assistant to change the look.</string>
+    <string name="settings_mcp_starting">Connecting…</string>
+    <string name="settings_mcp_offline">No connection to the service. Trying again…</string>
+    <string name="settings_mcp_off">Turn it on to get an address for your AI assistant.</string>
+    <string name="settings_mcp_renew">New address</string>
+    <string name="settings_mcp_renew_desc">The old address stops working</string>
+    <string name="settings_mcp_how_what_title">What it is</string>
+    <string name="settings_mcp_how_what">An AI assistant (ChatGPT, Claude, Gemini, Grok) changes the look for you: colours, fonts, sizes, background, menu.</string>
+    <string name="settings_mcp_how_steps_title">How to connect</string>
+    <string name="settings_mcp_how_steps">1. Turn it on and scan the code with your phone.\n2. Copy the address on the page and add it to your assistant as an MCP server.\n3. Ask: make a dark theme with an amber accent.</string>
+    <string name="settings_mcp_how_safe_title">Safe to try</string>
+    <string name="settings_mcp_how_safe">Channels, playlists and profiles are out of reach, and the logo stays. Changes can be undone.</string>
+    <string name="settings_mcp_revert">Restore the previous look</string>
+    <string name="settings_mcp_revert_desc">Undo the last change made by an assistant</string>
+    <string name="settings_mcp_reverted">Done, the previous look is back</string>
+    <string name="settings_mcp_explanation">An AI assistant you connect can change colours, fonts, sizes, the background, the side menu and layouts. It cannot see or change your channels, playlists, profiles or playback settings, and the SkMate logo stays. Nothing is sent from the TV except these commands, and only while this is on. Add the address to your assistant once; Restore brings the previous look back, and a new address cuts off the old one.</string>
 </resources>

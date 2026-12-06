@@ -2158,4 +2158,26 @@
     <string name="settings_help_live_player">Эфир играет через VLC. На некоторых приставках VLC теряет кадры на отдельных каналах; в режиме Авто такой канал сам переходит на системный плеер, который декодирует на чипе приставки, и остаётся на нём. Системный включает его для всех каналов, VLC не включает никогда. Канал, который системный плеер не показывает, всегда возвращается на VLC.</string>
     <string name="settings_app_autostart">Запуск после сна приставки</string>
     <string name="settings_app_autostart_description">SkMate открывается сам после сна и включения приставки</string>
+    <string name="settings_mcp_title">MCP (BETA)</string>
+    <string name="settings_mcp_description">Нейросеть меняет оформление приложения</string>
+    <string name="settings_search_keywords_mcp">нейросеть ии chatgpt claude gemini grok ассистент тема дизайн mcp подключить</string>
+    <string name="settings_mcp_toggle">Подключить нейросеть</string>
+    <string name="settings_mcp_toggle_desc">Меняется только оформление</string>
+    <string name="settings_mcp_ready">Отсканируйте код телефоном</string>
+    <string name="settings_mcp_connected">Подключено. Попросите нейросеть изменить оформление.</string>
+    <string name="settings_mcp_starting">Подключаем…</string>
+    <string name="settings_mcp_offline">Нет связи с сервисом. Пробуем снова…</string>
+    <string name="settings_mcp_off">Включите, чтобы получить адрес для нейросети.</string>
+    <string name="settings_mcp_renew">Новый адрес</string>
+    <string name="settings_mcp_renew_desc">Прежний адрес перестанет работать</string>
+    <string name="settings_mcp_how_what_title">Что это</string>
+    <string name="settings_mcp_how_what">Нейросеть (ChatGPT, Claude, Gemini, Grok) сама меняет оформление: цвета, шрифты, размеры, фон, меню.</string>
+    <string name="settings_mcp_how_steps_title">Как подключить</string>
+    <string name="settings_mcp_how_steps">1. Включите и отсканируйте код телефоном.\n2. Скопируйте адрес на странице и добавьте в нейросеть как MCP-сервер.\n3. Попросите: сделай тёмную тему с янтарным акцентом.</string>
+    <string name="settings_mcp_how_safe_title">Это безопасно</string>
+    <string name="settings_mcp_how_safe">Каналы, плейлисты и профили недоступны, логотип остаётся. Изменения можно отменить.</string>
+    <string name="settings_mcp_revert">Вернуть прежний вид</string>
+    <string name="settings_mcp_revert_desc">Отменить последнее изменение нейросети</string>
+    <string name="settings_mcp_reverted">Готово, прежний вид вернулся</string>
+    <string name="settings_mcp_explanation">Подключённая нейросеть может менять цвета, шрифты, размеры, фон, боковое меню и расположение. Каналы, плейлисты, профили и настройки воспроизведения ей недоступны, логотип SkMate остаётся. С телевизора уходят только эти команды и только пока включено. Адрес добавляется в нейросеть один раз; «Вернуть прежний вид» отменяет последнее изменение, а новый адрес отключает старый.</string>
 </resources>

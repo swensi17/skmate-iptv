@@ -107,7 +107,7 @@ import tv.own.owntv.ui.theme.primary
 
 internal enum class TileTone { PRIMARY, SECONDARY, TERTIARY }
 
-private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, TG_REMOTE, METADATA, OPEN_SUBTITLES, WEATHER, CH_NAV, PANEL_WIDTH, GUIDE_WIDTH, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, SPORTS, STORAGE, REPORT }
+private enum class SettingsTab { ROOT, LANGUAGE, SOURCES, EPG, BACKUP, LOCAL_SYNC, CUSTOMIZE, HOME, NETWORK, DNS, TG_REMOTE, MCP, METADATA, OPEN_SUBTITLES, WEATHER, CH_NAV, PANEL_WIDTH, GUIDE_WIDTH, GLASS_EFFECT, CONTENT_MENUS, FONTS, BROWSING, SUBTITLE_STYLE, SPORTS, STORAGE, REPORT }
 
 @Composable
 internal fun surroundModeLabel(mode: SurroundMode): String = stringResource(
@@ -446,6 +446,10 @@ fun SettingsScreen(
         SettingsTab.NETWORK -> { tv.own.owntv.features.settings.NetworkSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
         SettingsTab.DNS -> { tv.own.owntv.features.settings.DnsSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
         SettingsTab.TG_REMOTE -> { tv.own.owntv.features.settings.TelegramRemoteScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
+        SettingsTab.MCP -> tv.own.owntv.features.settings.McpScreen(
+            onBack = { tab = SettingsTab.ROOT },
+            modifier = modifier,
+        )
         SettingsTab.METADATA -> { tv.own.owntv.features.settings.MetadataSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
         SettingsTab.OPEN_SUBTITLES -> { tv.own.owntv.features.settings.OpenSubtitlesAccountScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
         SettingsTab.WEATHER -> { tv.own.owntv.features.settings.WeatherSettingsScreen(onBack = { tab = SettingsTab.ROOT }, modifier = modifier) }
@@ -930,6 +934,13 @@ fun SettingsScreen(
             focus = rowFocus.getValue(SettingsTab.TG_REMOTE),
             onClick = { open(SettingsTab.TG_REMOTE) },
         ),
+        RootRow(
+            tabRowKey(SettingsTab.MCP), TileTone.SECONDARY, OwnTVIcon.CODE,
+            title = stringResource(R.string.settings_mcp_title),
+            desc = stringResource(R.string.settings_mcp_description),
+            focus = rowFocus.getValue(SettingsTab.MCP),
+            onClick = { open(SettingsTab.MCP) },
+        ),
         // About and the error log live in More. A page of facts and a log are
         // not preferences; both are More rows now, opening the very same dialogs.
     ).filterNot { it.key in RemovedRootKeys }.let { items ->
@@ -1270,6 +1281,11 @@ fun SettingsScreen(
                 stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)),
                 stringResource(R.string.settings_tg_remote), stringResource(R.string.settings_search_keywords_tg_remote), OwnTVIcon.SEND, TileTone.SECONDARY,
             ) { open(SettingsTab.TG_REMOTE) },
+            SettingsSearchEntry(
+                stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)),
+                stringResource(R.string.settings_mcp_title), stringResource(R.string.settings_search_keywords_mcp),
+                OwnTVIcon.CODE, TileTone.SECONDARY,
+            ) { open(SettingsTab.MCP) },
             SettingsSearchEntry(stringResource(R.string.settings_group_app), stringResource(R.string.sports_title), stringResource(R.string.sports_leagues), OwnTVIcon.SPORTS, TileTone.PRIMARY) { open(SettingsTab.SPORTS) },
             // Settings inside a sub-screen, by their own names (kept out of line: this function is at the JVM size limit).
             *subScreenSearchEntries { t -> open(t) }.toTypedArray(),
@@ -1392,6 +1408,10 @@ fun SettingsScreen(
                 stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)),
                 tv.own.owntv.features.settings.TELEGRAM_REMOTE_SEARCH_ROWS, R.string.settings_search_keywords_tg_remote, OwnTVIcon.SEND,
             ) { open(SettingsTab.TG_REMOTE) } +
+            rowsOf(
+                stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_app), stringResource(R.string.settings_group_network)),
+                tv.own.owntv.features.settings.MCP_SEARCH_ROWS, R.string.settings_search_keywords_mcp, OwnTVIcon.CODE,
+            ) { open(SettingsTab.MCP) } +
             // The Catch-up popup's second row; its first (the time zone) is the Catch-up entry above.
             rowsOf(
                 stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_sources), stringResource(R.string.settings_catchup)),
@@ -3325,7 +3345,7 @@ private fun partDefs(group: SettingsGroup): List<PartDef> = when (group) {
     SettingsGroup.APP -> listOf(
         PartDef(R.string.settings_app_group, OwnTVIcon.GEAR, emptySet()),
         PartDef(R.string.settings_part_updates, OwnTVIcon.REFRESH, setOf("check_updates", "update_startup", "update_auto", "update_every", "update_window")),
-        PartDef(R.string.settings_group_network, OwnTVIcon.NETWORK, setOf("tab_NETWORK", "tab_DNS", "tab_TG_REMOTE")),
+        PartDef(R.string.settings_group_network, OwnTVIcon.NETWORK, setOf("tab_NETWORK", "tab_DNS", "tab_TG_REMOTE", "tab_MCP")),
     )
     else -> emptyList()
 }

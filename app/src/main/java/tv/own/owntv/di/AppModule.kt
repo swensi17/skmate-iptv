@@ -37,6 +37,7 @@ import tv.own.owntv.features.settings.OpenSubtitlesViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.features.remote.OwnTelegramBot
 import tv.own.owntv.features.remote.RemoteCommands
+import org.koin.android.ext.koin.androidContext
 import tv.own.owntv.features.remote.TelegramRemote
 import tv.own.owntv.features.setup.DisplaySizeViewModel
 import tv.own.owntv.features.setup.SetupViewModel
@@ -70,6 +71,8 @@ val appModule = module {
     singleOf(::TelegramRemote)
     singleOf(::RemoteCommands)
     singleOf(::OwnTelegramBot)
+    // MCP (BETA): an AI client changes the look through a session the TV opens; off until the user turns it on.
+    single { tv.own.owntv.core.mcp.McpController(androidContext(), get(), get()) }
     // Films and series of a playlist made of cinema channels, shared by both screens.
     singleOf(::CinemaCatalog)
     // Process-long scope for work that must outlive the screen that started it (a first-run restore).
