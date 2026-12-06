@@ -111,13 +111,21 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                 Modifier.weight(1f).onSizeChanged { if (!about) textHeight.intValue = it.height },
                 verticalArrangement = Arrangement.spacedBy(8.mpx),
             ) {
-                if (current != null) {
-                    Text(
-                        current.title, style = infoText(34, 700), color = Color.White,
-                        maxLines = if (about) 2 else 1, overflow = TextOverflow.Ellipsis,
-                    )
-                } else {
-                    GuideStatusText(stringResource(R.string.content_no_guide), infoText(34, 700), Color.White)
+                // The channel comes first, as on any television: which channel this is reads before what is on it.
+                if (channel != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.spacedBy(14.mpx),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        val head = infoText(34, 700)
+                        val cut = TextOverflow.Ellipsis
+                        channel.number?.let {
+                            Text(it.toString(), style = head, color = Color.White, maxLines = 1, overflow = cut)
+                        }
+                        channelMark(channel) {
+                            Text(channel.name, style = head, color = Color.White, maxLines = 1, overflow = cut)
+                        }
+                    }
                 }
                 Row(
                     Modifier.fillMaxWidth(),
@@ -137,29 +145,22 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                             style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
                     }
-                    if (channel != null) {
-                        // Larger than the times beside it: which channel this is reads first.
-                        // Only the room left: a long name ends in "…" before the stream's tags, never under them.
-                        Row(
-                            Modifier.weight(1f),
-                            horizontalArrangement = Arrangement.spacedBy(8.mpx),
-                            verticalAlignment = Alignment.CenterVertically,
-                        ) {
-                            val name = infoText(CHANNEL_NAME, 700)
-                            val cut = TextOverflow.Ellipsis
-                            channel.number?.let {
-                                Text(it.toString(), style = name, color = Color.White, maxLines = 1, overflow = cut)
-                            }
-                            channelMark(channel) {
-                                Text(channel.name, style = name, color = Color.White, maxLines = 1, overflow = cut)
-                            }
+                    // The programme on air takes the channel's old place, after the times and the bar.
+                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                        if (current != null) {
+                            Text(
+                                current.title, style = infoText(CHANNEL_NAME, 700), color = Color.White,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            )
+                        } else {
+                            val style = infoText(CHANNEL_NAME, 700)
+                            GuideStatusText(stringResource(R.string.content_no_guide), style, Color.White)
                         }
                     }
                     // What the stream is shows once, in the tags at the bottom right: no chips beside the channel.
                     val factsShown = tv.own.owntv.player.LocalTvBoxStreamFacts.current != null
-                    // With nothing to follow there is no next line: the stream's tags sit level with the channel.
+                    // With nothing to follow there is no next line: the stream's tags sit level with the programme.
                     if (next == null && factsShown) {
-                        if (channel == null) androidx.compose.foundation.layout.Spacer(Modifier.weight(1f))
                         tv.own.owntv.player.LocalTvBoxStreamFacts.current?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
                     }
                 }
