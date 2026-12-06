@@ -5,6 +5,16 @@ import { GuideContext } from "../state/GuideContext";
 import { hueOf, monogram } from "../text";
 import { StageIcon } from "./GroupIcon";
 import { pickLogo } from "./logoPick";
+import { note } from "../state/journal";
+
+/** Hosts whose logo failed, told once each per run: a report then shows which server the missing logos are on. */
+const toldHosts = new Set<string>();
+function tellLogo(kind: string, url: string): void {
+  const host = /^https?:\/\/([^/?#:]+)/i.exec(url)?.[1] ?? "";
+  if (!host || toldHosts.has(host)) return;
+  toldHosts.add(host);
+  note("logo", `${kind} ${host} did not load`);
+}
 
 /**
  * The channel's logo: its own (`tvg-logo`), else the one the programme guide gives it; when there is none, or it does
@@ -22,7 +32,7 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
   const own = channel.logo, guide = data.logoOf(channel.id);
   const src = pickLogo(own, guide, brokenList);
   const broken = src && brokenList.includes(src) ? src : null;
-  const setBroken = (u: string) => setBrokenList((l) => (l.includes(u) ? l : [...l, u]));
+  const setBroken = (u: string) => { tellLogo(u === own ? "own" : "guide", u); setBrokenList((l) => (l.includes(u) ? l : [...l, u])); };
   // A logo starts loading only once the list has stood still (see logoGate); until then the badge / grey holds its place.
   const [armed, setArmed] = useState<string | null>(null);
   // A picture whose server stayed silent: cancelled (its connection freed), the badge or the TV glyph in its place.
