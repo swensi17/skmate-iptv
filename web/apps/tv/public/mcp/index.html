@@ -29,9 +29,9 @@ code.u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:now
 .none{color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:left;max-width:584px;margin:0 auto}
 .no{display:none!important}
 .car{position:relative;margin:32px -16px 0}
-.track{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 16px;cursor:grab;user-select:none;-webkit-user-select:none}
+.track{overscroll-behavior-x:contain;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 16px;cursor:grab;user-select:none;-webkit-user-select:none}
 .track::-webkit-scrollbar{display:none}.track.drag{cursor:grabbing}
-.it{flex:none;width:112px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:14px;border:0;background:none;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.it{transition:transform .18s cubic-bezier(.2,.8,.2,1),background .18s;-webkit-tap-highlight-color:transparent;flex:none;width:112px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:14px;border:0;background:none;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
 .it:hover,.it:focus-visible{background:var(--hover);outline:0}
 .it svg{width:34px;height:34px}
 .arr{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;display:none;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.15)}
@@ -57,7 +57,7 @@ footer{color:var(--muted);font-size:12px;margin:0 auto;max-width:584px;padding:1
 .alt .cp{width:24px;height:24px;pointer-events:none}.alt .cp svg{width:18px;height:18px}
 .alt.done .ok{opacity:1;transform:none}.alt.done .cc{opacity:0;transform:scale(.4) rotate(30deg)}
 @media (max-width:560px){.lg{height:38px}h1{font-size:28px}}
-</style>
+.it:active{transform:scale(.94)}.go:active,.cb:active{transform:scale(.97)}</style>
 </head>
 <body>
 <main>
@@ -160,7 +160,8 @@ var ICONS={};document.querySelectorAll("#icons i").forEach?0:0;
 var tpl=document.getElementById("icons");var frag=tpl.content;
 frag.querySelectorAll("i").forEach(function(i){ICONS[i.getAttribute("data-i")]=i.innerHTML});
 
-function flash(el){el.classList.add("done");setTimeout(function(){el.classList.remove("done")},1600)}
+function buzz(n){try{if(navigator.vibrate)navigator.vibrate(n||12)}catch(e){}}
+function flash(el){buzz(12);el.classList.add("done");setTimeout(function(){el.classList.remove("done")},1600)}
 function copyText(text,el){
  var ok=function(){flash(el)};
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,function(){fb()})}else{fb()}
@@ -219,7 +220,7 @@ document.getElementById("aL").addEventListener("click",function(){pauseFor(4000)
 
 /* the small window */
 var ov=document.getElementById("ov"),go=document.getElementById("shGo"),cmdBox=document.getElementById("shC"),cur=null;
-function openSheet(id){
+function openSheet(id){buzz(12);
  var a=A.filter(function(x){return x.id===id})[0];if(!a)return;cur=a;
  document.getElementById("shIc").innerHTML=ICONS[id];document.getElementById("shT").textContent=a.n;
  document.getElementById("shS").textContent=T.s[id];
@@ -232,7 +233,7 @@ function openSheet(id){
  else{go.className="go no"}
  ov.classList.add("on");ov.setAttribute("aria-hidden","false");
 }
-function closeSheet(){ov.classList.remove("on");ov.setAttribute("aria-hidden","true")}
+function closeSheet(){buzz(8);ov.classList.remove("on");ov.setAttribute("aria-hidden","true")}
 document.getElementById("shX").onclick=closeSheet;
 ov.addEventListener("click",function(e){if(e.target===ov)closeSheet()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
