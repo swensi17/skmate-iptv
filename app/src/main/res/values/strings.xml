@@ -28,4 +28,6 @@
     <string name="about_social_telegram">Author</string>
     <string name="about_social_code">Source code</string>
     <string name="about_social_x">Project news</string>
+    <string name="settings_number_per_category">Numbering from 1 in each group</string>
+    <string name="settings_number_per_category_desc">The number on a row is its place in the list, and dialling a number picks that place in the list you are watching</string>
 </resources>

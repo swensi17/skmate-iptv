@@ -134,6 +134,7 @@ fun LiveScreen(
     val count by vm.count.collectAsStateWithLifecycle()
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val showChannelNumbers by vm.showChannelNumbers.collectAsStateWithLifecycle()
+    val perCategoryNumbers = tv.own.owntv.ui.theme.NumberingPrefs.perCategory
     val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
     val catchupPlayer by vm.catchupPlayer.collectAsStateWithLifecycle()
     val previewChannel by vm.previewChannel.collectAsStateWithLifecycle()
@@ -1072,7 +1073,7 @@ fun LiveScreen(
                                 }
                                 val parsed = remember(channel.name) { ProviderTags.parse(channel.name) }
                                 LiveStageRow(
-                                    channel = channel,
+                                    channel = if (perCategoryNumbers) channel.copy(number = index + 1) else channel,
                                     name = parsed,
                                     // The channel under the cursor answers from the preview itself, so the row
                                     // and the stage beside it can never disagree.

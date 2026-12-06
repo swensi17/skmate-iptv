@@ -327,6 +327,7 @@ open class MainActivity : ComponentActivity() {
         val splash = installSplashScreen()
         tv.own.owntv.ui.theme.MotionPrefs.init(this)
         tv.own.owntv.ui.theme.UpdatePrefs.init(this)
+        tv.own.owntv.ui.theme.NumberingPrefs.init(this)
         super.onCreate(savedInstanceState)
         androidx.core.content.ContextCompat.registerReceiver(
             this,

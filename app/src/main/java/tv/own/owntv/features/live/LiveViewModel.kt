@@ -1797,6 +1797,9 @@ class LiveViewModel(
             // list for anchor selection and the "already present, skip rebuild" check. Using the
             // stale snapshot there would lose the fallback anchor or incorrectly skip rebuilding.
             val snapshotZapList = zapList.channels.value
+            if (tv.own.owntv.ui.theme.NumberingPrefs.perCategory) {
+                return tuneByPlace(number, currentChannel, snapshotZapList)
+            }
 
             // DB queries on IO; playback on Main (ExoPlayer/mpv require main thread).
             val resolved = withContext(Dispatchers.IO) {
@@ -1883,6 +1886,20 @@ class LiveViewModel(
             Log.w(TAG, "tuneByNumber($number) failed", e)
             return tv.own.owntv.player.DirectTuneResult.Failed(number)
         }
+    }
+
+    /** Dialling in the mode where a number is a place in the list being watched. */
+    private suspend fun tuneByPlace(
+        number: Int,
+        currentChannel: ChannelEntity,
+        list: List<ChannelEntity>,
+    ): tv.own.owntv.player.DirectTuneResult {
+        val tuned = list.getOrNull(number - 1) ?: return tv.own.owntv.player.DirectTuneResult.NotFound(number)
+        val info = tv.own.owntv.player.DirectTuneChannelInfo(
+            number, tuned.name, tuned.displayLogoUrl, restarted = tuned.id != currentChannel.id,
+        )
+        if (tuned.id != currentChannel.id) live.launch { playChannel(tuned) }.join()
+        return tv.own.owntv.player.DirectTuneResult.Found(info)
     }
 
     /** Leaf outcome of the IO database lookup inside [tuneByNumber]. */

@@ -361,7 +361,11 @@ fun TvBoxChannelPanel(
                         val isLit by remember(ch.id) { derivedStateOf { sideFor?.id == ch.id } }
                         val onFocus = remember(ch.id) { { focusedId = ch.id } }
                         ChannelLine(
-                            channel = ch,
+                            channel = if (tv.own.owntv.ui.theme.NumberingPrefs.perCategory) {
+                                ch.copy(number = index + 1)
+                            } else {
+                                ch
+                            },
                             now = nowProgrammes[ch.id]?.takeIf { now in it.startMs until it.stopMs },
                             playing = index == playingIndex,
                             trailing = watchedAt?.get(ch.id)?.let { if (index == playingIndex) null else formatTime(it) },
