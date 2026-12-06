@@ -2,7 +2,7 @@
 
 > история: [docs/HISTORY.md](docs/HISTORY.md), полные тексты версий: [docs/release-notes](docs/release-notes)
 
-## следующая версия
+## v2.9.3 — 2026-12-06
 
 - заставка на android 11 и старше показывает логотип в своих пропорциях
 
