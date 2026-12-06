@@ -5,13 +5,33 @@ import { reportText, type Facts } from "./journal";
 /** The report service next to the pairing one (nutrok, skmate_report.py): one POST, a six-letter code back. */
 const URL = "https://nutrokstore.xyz/skmate/tv/report/new";
 
+/** What the engine says of its storage (asked once, when the page loads): a TV whose flash is full cannot keep a new build. */
+let quota = "";
+try {
+  const st = (navigator as unknown as { storage?: { estimate?: () => Promise<{ usage?: number; quota?: number }> } }).storage;
+  void st?.estimate?.().then((e) => { quota = `storage quota: used ${Math.round((e.usage ?? 0) / 1024)} KB of ${Math.round((e.quota ?? 0) / 1024)} KB`; }, () => undefined);
+} catch { /* no estimate */ }
+
+/** The package shell's record of the builds it keeps: what runs, what is waiting, what was dropped. */
+function otaLine(): string | null {
+  try {
+    for (const k of ["skmate.ota.v1", "skmate.ota.old.v1"]) {
+      const raw = localStorage.getItem(k);
+      if (!raw) continue;
+      const s = JSON.parse(raw) as { current?: { build?: number; version?: string } | null; candidate?: { build?: number; version?: string } | null; tries?: number; bad?: unknown[] };
+      return `update: ${k.includes("old") ? "old " : ""}current ${s.current?.version ?? "-"}, kept ${s.candidate?.version ?? "-"}, tries ${s.tries ?? 0}, dropped ${Array.isArray(s.bad) ? s.bad.length : 0}`;
+    }
+  } catch { /* unreadable */ }
+  return null;
+}
+
 export function currentFacts(language: string): Facts {
   const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory;
   const b = localBytes();
   return {
     version: __APP_VERSION__, build: __APP_BUILD__, platform: detectPlatform(), ua: navigator.userAgent,
     screen: `${window.innerWidth}x${window.innerHeight}`, language, memoryGb: mem,
-    extra: [`storage: caches ${Math.round(b.caches / 1024)} KB, own ${Math.round(b.own / 1024)} KB`, `online: ${navigator.onLine}`],
+    extra: [`storage: caches ${Math.round(b.caches / 1024)} KB, own ${Math.round(b.own / 1024)} KB`, `online: ${navigator.onLine}`, ...(quota ? [quota] : []), ...(otaLine() ? [otaLine() as string] : [])],
   };
 }
 
