@@ -7,32 +7,54 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
 <title>skmate mcp</title>
 <style>
-:root{color-scheme:light dark;--bg:#fff;--text:#202124;--muted:#5f6368;--line:#dfe1e5;--hover:#f1f3f4;--chip:#f8f9fa}
-@media (prefers-color-scheme:dark){:root{--bg:#202124;--text:#e8eaed;--muted:#9aa0a6;--line:#5f6368;--hover:#303134;--chip:#303134}}
-*{box-sizing:border-box}
+:root{color-scheme:light dark;--bg:#fff;--text:#202124;--muted:#5f6368;--line:#dfe1e5;--hover:#f1f3f4;--chip:#f8f9fa;--btn:#1a73e8;--btnt:#fff;--shadow:0 8px 32px rgba(32,33,36,.28)}
+@media (prefers-color-scheme:dark){:root{--bg:#202124;--text:#e8eaed;--muted:#9aa0a6;--line:#5f6368;--hover:#303134;--chip:#303134;--btn:#8ab4f8;--btnt:#202124;--shadow:0 8px 32px rgba(0,0,0,.6)}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Arial,"Helvetica Neue",Roboto,sans-serif}
-main{max-width:584px;margin:0 auto;padding:12vh 16px 64px;text-align:center}
+main{max-width:720px;margin:0 auto;padding:10vh 16px 56px;text-align:center}
 h1{font-size:44px;font-weight:400;letter-spacing:-.5px;margin:0 0 8px}
-.sub{color:var(--muted);margin:0 0 28px;font-size:16px}
-.bar{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:24px;padding:6px 6px 6px 20px;min-height:46px;text-align:left}
+.sub{color:var(--muted);margin:0 0 28px}
+.bar{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:24px;padding:5px 5px 5px 20px;min-height:48px;text-align:left;max-width:584px;margin:0 auto}
 .bar:hover{box-shadow:0 1px 6px rgba(32,33,36,.28);border-color:transparent}
-.bar code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
-button{font:inherit;font-size:14px;border:0;border-radius:18px;padding:9px 18px;background:var(--chip);color:var(--text);cursor:pointer;border:1px solid var(--chip)}
-button:hover{border-color:var(--line)}
+code.u{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
+.cp{position:relative;flex:none;width:40px;height:40px;border-radius:50%;border:0;background:none;color:var(--muted);cursor:pointer;padding:0;transition:background .2s,color .2s,transform .15s}
+.cp:hover{background:var(--hover);color:var(--text)}.cp:active{transform:scale(.92)}
+.cp svg{position:absolute;inset:0;margin:auto;width:20px;height:20px;transition:opacity .22s,transform .22s}
+.cp .ok{opacity:0;transform:scale(.4) rotate(-30deg);color:#188038}
+.cp.done .ok{opacity:1;transform:none}.cp.done .cc{opacity:0;transform:scale(.4) rotate(30deg)}
 .hint{color:var(--muted);font-size:13px;margin:10px 0 0}
-.none{color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:left}
-.ai{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0 0}
-.ai a,.ai button.t{display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;padding:16px 8px;border-radius:12px;border:1px solid transparent;color:var(--text);text-decoration:none;background:none;font-size:14px;cursor:pointer}
-.ai a:hover,.ai button.t:hover,.ai .on{background:var(--hover)}
-.ic{width:32px;height:32px;color:var(--text)}
-.step{display:none;margin:14px 0 0;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:14px}
-.step.on{display:block}
-.step p{margin:0 0 8px;color:var(--muted)}
-pre{margin:6px 0;padding:10px 12px;background:var(--chip);border-radius:8px;overflow:auto;font-size:13px;text-align:left}
-.can{color:var(--muted);font-size:14px;margin:36px 0 0;text-align:left}
+.none{color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:left;max-width:584px;margin:0 auto}
+.no{display:none!important}
+.car{position:relative;margin:32px -16px 0}
+.track{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:4px 16px;cursor:grab;user-select:none;-webkit-user-select:none}
+.track::-webkit-scrollbar{display:none}.track.drag{cursor:grabbing}
+.it{flex:none;width:112px;display:flex;flex-direction:column;align-items:center;gap:8px;padding:16px 6px;border-radius:14px;border:0;background:none;color:var(--text);font:inherit;font-size:14px;cursor:pointer}
+.it:hover,.it:focus-visible{background:var(--hover);outline:0}
+.it svg{width:34px;height:34px}
+.arr{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:var(--bg);color:var(--text);cursor:pointer;display:none;padding:0;box-shadow:0 1px 4px rgba(0,0,0,.15)}
+.arr:hover{background:var(--hover)}.arr.l{left:4px}.arr.r{right:4px}
+@media (hover:hover) and (min-width:640px){.arr{display:block}}
+.can{color:var(--muted);font-size:14px;margin:32px auto 0;text-align:left;max-width:584px}
 .can b{color:var(--text);font-weight:400;display:block;margin-bottom:4px}
-footer{color:var(--muted);font-size:12px;margin-top:28px}
-.no{display:none}
+footer{color:var(--muted);font-size:12px;margin:28px auto 0;max-width:584px}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
+.ov.on{opacity:1;pointer-events:auto}
+.sheet{width:100%;max-width:420px;background:var(--bg);border-radius:20px;box-shadow:var(--shadow);padding:20px;text-align:left;transform:translateY(12px) scale(.98);transition:transform .22s}
+.ov.on .sheet{transform:none}
+.sh{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.sh svg{width:32px;height:32px;flex:none}.sh b{font-size:20px;font-weight:400;flex:1}
+.x{width:36px;height:36px;border-radius:50%;border:0;background:none;color:var(--muted);font-size:22px;cursor:pointer;line-height:1}
+.x:hover{background:var(--hover)}
+.st{color:var(--muted);font-size:14px;margin:0 0 14px}
+.cmd{display:flex;align-items:center;gap:6px;background:var(--chip);border-radius:12px;padding:4px 4px 4px 12px;margin:0 0 12px}
+.cmd code{flex:1;min-width:0;overflow-x:auto;white-space:nowrap;font:13px/1.5 ui-monospace,Menlo,Consolas,monospace;scrollbar-width:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.go,.alt{flex:1;min-width:140px;display:flex;align-items:center;justify-content:center;gap:8px;height:44px;border-radius:22px;border:1px solid var(--line);font:inherit;font-size:15px;cursor:pointer;text-decoration:none;color:var(--text);background:none;transition:background .2s,transform .15s}
+.go{background:var(--btn);border-color:var(--btn);color:var(--btnt)}
+.go:active,.alt:active{transform:scale(.97)}.alt:hover{background:var(--hover)}
+.alt .cp{width:24px;height:24px;pointer-events:none}.alt .cp svg{width:18px;height:18px}
+.alt.done .ok{opacity:1;transform:none}.alt.done .cc{opacity:0;transform:scale(.4) rotate(30deg)}
+@media (max-width:560px){h1{font-size:34px}.ov{align-items:flex-end;padding:0}.sheet{max-width:none;border-radius:20px 20px 0 0;padding:20px 16px calc(20px + env(safe-area-inset-bottom))}}
 </style>
 </head>
 <body>
@@ -41,68 +63,155 @@ footer{color:var(--muted);font-size:12px;margin-top:28px}
 <p class="sub" data-t="sub"></p>
 
 <div id="have">
-  <div class="bar"><code id="url"></code><button id="copy" data-t="copy"></button></div>
+  <div class="bar"><code class="u" id="url"></code><button class="cp" id="copy" data-ic="copy" aria-label="copy"></button></div>
   <p class="hint" data-t="secret"></p>
 </div>
 <div class="none no" id="none" data-t="noAddr"></div>
 
-<div class="ai">
-  <a id="claude" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg>claude</a>
-  <button class="t" data-open="gemini"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-0-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-1-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-2-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-0-_R_0_" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08B962"></stop><stop offset="1" stop-color="#08B962" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-1-_R_0_" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#F94543"></stop><stop offset="1" stop-color="#F94543" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-2-_R_0_" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#FABC12"></stop><stop offset=".46" stop-color="#FABC12" stop-opacity="0"></stop></linearGradient></defs></svg>gemini</button>
-  <button class="t" data-open="grok"><svg fill="currentColor" fill-rule="evenodd" class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg>grok</button>
+<div class="car">
+  <button class="arr l" id="aL" aria-label="left">‹</button>
+  <div class="track" id="track"></div>
+  <button class="arr r" id="aR" aria-label="right">›</button>
 </div>
-
-<div class="step" id="s-claude"></div>
-<div class="step" id="s-gemini"><p data-t="geminiNote"></p><pre id="geminiCmd"></pre></div>
-<div class="step" id="s-grok"><p data-t="grokNote"></p><pre id="grokCmd"></pre></div>
 
 <div class="can"><b data-t="canTitle"></b><span data-t="can"></span></div>
 <footer data-t="foot"></footer>
 </main>
+
+<div class="ov" id="ov" aria-hidden="true"><div class="sheet" role="dialog" aria-modal="true">
+  <div class="sh"><span id="shIc"></span><b id="shT"></b><button class="x" id="shX" aria-label="close">×</button></div>
+  <p class="st" id="shS"></p>
+  <div class="cmd no" id="shC"><code id="shCc"></code><button class="cp" id="shCb" data-ic="copy" aria-label="copy"></button></div>
+  <div class="row"><a class="go no" id="shGo" target="_blank" rel="noopener noreferrer"></a><button class="alt" id="shCopy"></button></div>
+</div></div>
+
+<template id="icons">
+<i data-i="claude"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg></i><i data-i="chatgpt"><svg fill="currentColor" fill-rule="evenodd" class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"></path></svg></i><i data-i="gemini"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-0-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-1-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-2-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-0-_R_0_" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08B962"></stop><stop offset="1" stop-color="#08B962" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-1-_R_0_" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#F94543"></stop><stop offset="1" stop-color="#F94543" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-2-_R_0_" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#FABC12"></stop><stop offset=".46" stop-color="#FABC12" stop-opacity="0"></stop></linearGradient></defs></svg></i><i data-i="grok"><svg fill="currentColor" fill-rule="evenodd" class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg></i>
+<i data-i="perplexity"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M19.785 0v7.272H22.5V17.62h-2.935V24l-7.037-6.194v6.145h-1.091v-6.152L4.392 24v-6.465H1.5V7.188h2.884V0l7.053 6.494V.19h1.09v6.49L19.786 0zm-7.257 9.044v7.319l5.946 5.234V14.44l-5.946-5.397zm-1.099-.08l-5.946 5.398v7.235l5.946-5.234V8.965zm8.136 7.58h1.844V8.349H13.46l6.105 5.54v2.655zm-8.982-8.28H2.59v8.195h1.8v-2.576l6.192-5.62zM5.475 2.476v4.71h5.115l-5.115-4.71zm13.219 0l-5.115 4.71h5.115v-4.71z" fill="#22B8CD" fill-rule="nonzero"></path></svg></i><i data-i="mistral"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M3.428 3.4h3.429v3.428H3.428V3.4zm13.714 0h3.43v3.428h-3.43V3.4z" fill="gold"></path><path d="M3.428 6.828h6.857v3.429H3.429V6.828zm10.286 0h6.857v3.429h-6.857V6.828z" fill="#FFAF00"></path><path d="M3.428 10.258h17.144v3.428H3.428v-3.428z" fill="#FF8205"></path><path d="M3.428 13.686h3.429v3.428H3.428v-3.428zm6.858 0h3.429v3.428h-3.429v-3.428zm6.856 0h3.43v3.428h-3.43v-3.428z" fill="#FA500F"></path><path d="M0 17.114h10.286v3.429H0v-3.429zm13.714 0H24v3.429H13.714v-3.429z" fill="#E10500"></path></svg></i><i data-i="cursor"><svg fill="currentColor" fill-rule="evenodd" class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M22.106 5.68L12.5.135a.998.998 0 00-.998 0L1.893 5.68a.84.84 0 00-.419.726v11.186c0 .3.16.577.42.727l9.607 5.547a.999.999 0 00.998 0l9.608-5.547a.84.84 0 00.42-.727V6.407a.84.84 0 00-.42-.726zm-.603 1.176L12.228 22.92c-.063.108-.228.064-.228-.061V12.34a.59.59 0 00-.295-.51l-9.11-5.26c-.107-.062-.063-.228.062-.228h18.55c.264 0 .428.286.296.514z"></path></svg></i><i data-i="vscode"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M16.295 5.29l-0.242 0.986h-2.32c-1.721 0-3.22 1.197-3.638 2.902l-2.101 8.593H3.798c-2.44 0-4.229-2.342-3.637-4.761l2.106-8.612c0.557-2.274 2.556-3.87 4.85-3.87h5.54c2.44 0 4.23 2.343 3.638 4.761" fill="url(#lobe-icons-copilot-0-_R_0_)"></path><path d="M16.295 5.29l-0.242 0.986h-2.32c-1.721 0-3.22 1.197-3.638 2.902l-2.101 8.593H3.798c-2.44 0-4.229-2.342-3.637-4.761l2.106-8.612c0.557-2.274 2.556-3.87 4.85-3.87h5.54c2.44 0 4.23 2.343 3.638 4.761" fill="url(#lobe-icons-copilot-1-_R_0_)"></path><path d="M7.752 18.758l0.242-0.986h2.321c1.72 0 3.22-1.197 3.637-2.903l2.102-8.593h4.196c2.439 0 4.228 2.343 3.637 4.762l-2.107 8.611c-0.556 2.274-2.555 3.87-4.85 3.87h-5.54c-2.44 0-4.229-2.342-3.638-4.761" fill="url(#lobe-icons-copilot-2-_R_0_)"></path><path d="M7.752 18.758l0.242-0.986h2.321c1.72 0 3.22-1.197 3.637-2.903l2.102-8.593h4.196c2.439 0 4.228 2.343 3.637 4.762l-2.107 8.611c-0.556 2.274-2.555 3.87-4.85 3.87h-5.54c-2.44 0-4.229-2.342-3.638-4.761" fill="url(#lobe-icons-copilot-3-_R_0_)"></path><defs><radialGradient cx="0" cy="0" gradientTransform="matrix(-9.77133 19.8405 38.9403 15.7727 12.674 0.587)" gradientUnits="userSpaceOnUse" id="lobe-icons-copilot-0-_R_0_" r="1"><stop offset=".25" stop-color="#109df2"></stop><stop offset=".72" stop-color="#aad445"></stop><stop offset=".97" stop-color="#ffd400"></stop></radialGradient><radialGradient cx="0" cy="0" gradientTransform="matrix(-9.94414 20.7959 24.6537 12.5336 21.948 4.756)" gradientUnits="userSpaceOnUse" id="lobe-icons-copilot-2-_R_0_" r="1"><stop offset=".07" stop-color="#8c48ff"></stop><stop offset=".5" stop-color="#f2598a"></stop><stop offset=".9" stop-color="#ffb152"></stop></radialGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-copilot-1-_R_0_" x1="8.275" x2="8.177" y1="0.534" y2="17.776"><stop stop-color="#3dcbff"></stop><stop offset=".25" stop-color="#0588f7" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-copilot-3-_R_0_" x1="15.839" x2="15.829" y1="5.211" y2="9.907"><stop offset=".06" stop-color="#f8adfa"></stop><stop offset=".71" stop-color="#a86edd" stop-opacity="0"></stop></linearGradient></defs></svg></i>
+<i data-i="claudecode"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path clip-rule="evenodd" d="M20.998 10.949H24v3.102h-3v3.028h-1.487V20H18v-2.921h-1.487V20H15v-2.921H9V20H7.488v-2.921H6V20H4.487v-2.921H3V14.05H0V10.95h3V5h17.998v5.949zM6 10.949h1.488V8.102H6v2.847zm10.51 0H18V8.102h-1.49v2.847z" fill="#D97757" fill-rule="evenodd"></path></svg></i><i data-i="lmstudio"><svg fill="currentColor" fill-rule="evenodd" class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M2.84 2a1.273 1.273 0 100 2.547h14.107a1.273 1.273 0 100-2.547H2.84zM7.935 5.33a1.273 1.273 0 000 2.548H22.04a1.274 1.274 0 000-2.547H7.935zM3.624 9.935c0-.704.57-1.274 1.274-1.274h14.106a1.274 1.274 0 010 2.547H4.898c-.703 0-1.274-.57-1.274-1.273zM1.273 12.188a1.273 1.273 0 100 2.547H15.38a1.274 1.274 0 000-2.547H1.273zM3.624 16.792c0-.704.57-1.274 1.274-1.274h14.106a1.273 1.273 0 110 2.547H4.898c-.703 0-1.274-.57-1.274-1.273zM13.029 18.849a1.273 1.273 0 100 2.547h9.698a1.273 1.273 0 100-2.547h-9.698z" fill-opacity=".3"></path><path d="M2.84 2a1.273 1.273 0 100 2.547h10.287a1.274 1.274 0 000-2.547H2.84zM7.935 5.33a1.273 1.273 0 000 2.548H18.22a1.274 1.274 0 000-2.547H7.935zM3.624 9.935c0-.704.57-1.274 1.274-1.274h10.286a1.273 1.273 0 010 2.547H4.898c-.703 0-1.274-.57-1.274-1.273zM1.273 12.188a1.273 1.273 0 100 2.547H11.56a1.274 1.274 0 000-2.547H1.273zM3.624 16.792c0-.704.57-1.274 1.274-1.274h10.286a1.273 1.273 0 110 2.547H4.898c-.703 0-1.274-.57-1.274-1.273zM13.029 18.849a1.273 1.273 0 100 2.547h5.78a1.273 1.273 0 100-2.547h-5.78z"></path></svg></i>
+</template>
+
 <script>
 (function(){
 var L={ru:{
 sub:"нейросеть меняет оформление skmate на вашем телевизоре",
-copy:"копировать",copied:"скопировано",
 secret:"не показывайте адрес другим, «новый адрес» в приложении отключает старый",
 noAddr:"адреса нет, на телевизоре откройте настройки › общие настройки › mcp (beta), включите подключение и отсканируйте код",
-claudeStep:"адрес скопирован, в claude нажмите «добавить свой коннектор», название skmate, вставьте адрес, вход не нужен",
-geminiNote:"в приложении gemini своего mcp пока нет, он работает в gemini cli:",
-grokNote:"в grok build выполните:",
 canTitle:"что можно менять",
 can:"цвета, акцент, рамку выделения, шрифт, размеры, масштаб, анимации, стекло, фон, боковое меню и расположение, каналы, плейлисты и логотип недоступны, любое изменение можно отменить в приложении",
-foot:"beta, claude, gemini и grok это товарные знаки их владельцев, skmate с ними не связан, адрес остаётся в вашем браузере и никуда не отправляется"},
+foot:"beta, названия и значки принадлежат их владельцам, skmate с ними не связан, адрес остаётся в вашем браузере и никуда не отправляется",
+go:"перейти",copyAddr:"скопировать адрес",copyCmd:"скопировать команду",copied:"скопировано",
+open:"открыть",
+s:{
+claude:"настройки › коннекторы › добавить свой коннектор, название skmate, вставьте адрес, вход не нужен",
+chatgpt:"настройки › коннекторы, включите режим разработчика и добавьте свой mcp сервер по адресу (есть не на всех тарифах)",
+gemini:"в приложении gemini своего mcp пока нет, он работает в gemini cli, выполните команду",
+grok:"в приложении grok подключение по адресу не подтверждено, работает в grok build, выполните команду",
+perplexity:"настройки › коннекторы › добавить свой удалённый коннектор, вставьте адрес (нужен платный тариф)",
+mistral:"intelligence › коннекторы › добавить коннектор › свой mcp, вставьте адрес",
+cursor:"cursor откроется сам и предложит добавить сервер skmate, нажмите установить",
+vscode:"vs code откроется сам и предложит добавить сервер skmate, нажмите установить",
+claudecode:"в терминале выполните команду",
+lmstudio:"lm studio откроется сам и предложит добавить сервер skmate"}},
 en:{
 sub:"an ai assistant changes the look of skmate on your tv",
-copy:"copy",copied:"copied",
 secret:"do not share the address, «new address» in the app cuts off the old one",
 noAddr:"no address yet, on the tv open settings › general › mcp (beta), turn it on and scan the code",
-claudeStep:"address copied, in claude press add custom connector, name it skmate and paste the address, no sign-in needed",
-geminiNote:"the gemini app has no custom mcp yet, it works in gemini cli:",
-grokNote:"in grok build run:",
 canTitle:"what it can change",
 can:"colours, accent, focus ring, font, sizes, zoom, animations, glass, background, side menu and layouts, channels, playlists and the logo are out of reach, any change can be undone in the app",
-foot:"beta, claude, gemini and grok are trademarks of their owners, skmate is not affiliated with them, the address stays in your browser and is sent nowhere"}};
+foot:"beta, names and icons belong to their owners, skmate is not affiliated with them, the address stays in your browser and is sent nowhere",
+go:"open",copyAddr:"copy address",copyCmd:"copy command",copied:"copied",
+open:"open",
+s:{
+claude:"settings › connectors › add custom connector, name it skmate, paste the address, no sign-in needed",
+chatgpt:"settings › connectors, turn on developer mode and add your own mcp server by address (not on every plan)",
+gemini:"the gemini app has no custom mcp yet, it works in gemini cli, run the command",
+grok:"connecting by address is not confirmed in the grok app, it works in grok build, run the command",
+perplexity:"settings › connectors › add custom remote connector, paste the address (paid plan needed)",
+mistral:"intelligence › connectors › add connector › custom mcp, paste the address",
+cursor:"cursor opens by itself and offers to add the skmate server, press install",
+vscode:"vs code opens by itself and offers to add the skmate server, press install",
+claudecode:"in a terminal run the command",
+lmstudio:"lm studio opens by itself and offers to add the skmate server"}}};
 var lang=(navigator.language||"ru").toLowerCase().indexOf("ru")===0?"ru":"en";var T=L[lang];document.documentElement.lang=lang;
 document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=T[e.getAttribute("data-t")]||""});
+
 var m=/[#&]u=([^&]+)/.exec(location.hash||"");var url="";
 try{url=m?decodeURIComponent(m[1]):""}catch(e){}
 if(!/^https:\/\/[A-Za-z0-9.\-]+\/[A-Za-z0-9._~\/\-]+$/.test(url))url="";
-var have=document.getElementById("have"),none=document.getElementById("none");
-function copy(btn,label){var done=function(){if(btn){btn.textContent=T.copied;setTimeout(function(){btn.textContent=label},1500)}};
- if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){sel()})}else{sel()}
- function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById("url"));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");done()}catch(e){}}}
-function show(id){document.querySelectorAll(".step").forEach(function(s){s.className="step"});document.querySelectorAll(".ai .t,.ai a").forEach(function(b){b.classList.remove("on")});if(id){document.getElementById("s-"+id).className="step on"}}
-if(url){document.getElementById("url").textContent=url;none.className="none no";
- var c=document.getElementById("copy");c.onclick=function(){copy(c,T.copy)};
- document.getElementById("geminiCmd").textContent="gemini mcp add --transport http skmate "+url;
- document.getElementById("grokCmd").textContent="grok mcp add --transport http skmate "+url;
- document.getElementById("claude").addEventListener("click",function(){copy(null);var s=document.getElementById("s-claude");s.textContent=T.claudeStep;show("claude")});
-}else{have.className="no";none.className="none";
- document.getElementById("geminiCmd").textContent="gemini mcp add --transport http skmate <address>";
- document.getElementById("grokCmd").textContent="grok mcp add --transport http skmate <address>"}
-document.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-open"));b.classList.add("on")}});
 if(location.hash){try{history.replaceState(null,"",location.pathname)}catch(e){}}
+var U=url||"<address>";
+var CP='<svg class="cc" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></svg><svg class="ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
+document.querySelectorAll("[data-ic]").forEach(function(b){b.innerHTML=CP});
+
+var A=[
+{id:"claude",n:"claude",go:"https://claude.ai/settings/connectors"},
+{id:"chatgpt",n:"chatgpt",go:"https://chatgpt.com/"},
+{id:"gemini",n:"gemini",cmd:"gemini mcp add --transport http skmate "+U},
+{id:"grok",n:"grok",cmd:"grok mcp add --transport http skmate "+U},
+{id:"perplexity",n:"perplexity",go:"https://www.perplexity.ai/"},
+{id:"mistral",n:"le chat",go:"https://chat.mistral.ai/"},
+{id:"cursor",n:"cursor",deep:function(u){return "cursor://anysphere.cursor-deeplink/mcp/install?name=skmate&config="+encodeURIComponent(btoa(JSON.stringify({url:u})))}},
+{id:"vscode",n:"vs code",deep:function(u){return "vscode:mcp/install?"+encodeURIComponent(JSON.stringify({name:"skmate",type:"http",url:u}))}},
+{id:"claudecode",n:"claude code",cmd:"claude mcp add --transport http skmate "+U},
+{id:"lmstudio",n:"lm studio",deep:function(u){return "lmstudio://add_mcp?name=skmate&config="+encodeURIComponent(btoa(JSON.stringify({url:u})))}}
+];
+var ICONS={};document.querySelectorAll("#icons i").forEach?0:0;
+var tpl=document.getElementById("icons");var frag=tpl.content;
+frag.querySelectorAll("i").forEach(function(i){ICONS[i.getAttribute("data-i")]=i.innerHTML});
+
+function flash(el){el.classList.add("done");setTimeout(function(){el.classList.remove("done")},1600)}
+function copyText(text,el){
+ var ok=function(){flash(el)};
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(ok,function(){fb()})}else{fb()}
+ function fb(){var t=document.createElement("textarea");t.value=text;t.setAttribute("readonly","");t.style.cssText="position:fixed;opacity:0";document.body.appendChild(t);t.select();try{document.execCommand("copy");ok()}catch(e){}document.body.removeChild(t)}
+}
+
+var have=document.getElementById("have"),none=document.getElementById("none");
+if(url){document.getElementById("url").textContent=url;none.className="none no";
+ document.getElementById("copy").onclick=function(){copyText(url,this)}
+}else{have.className="no";none.className="none"}
+
+/* carousel: three copies of the list, the middle one is the one in view; passing the edge jumps by one list width */
+var track=document.getElementById("track");
+for(var c=0;c<3;c++){A.forEach(function(a){
+ var b=document.createElement("button");b.className="it";b.setAttribute("data-id",a.id);
+ b.innerHTML=ICONS[a.id]+"<span>"+a.n+"</span>";
+ if(c!==1){b.tabIndex=-1;b.setAttribute("aria-hidden","true")}
+ track.appendChild(b)})}
+var W=0;function measure(){W=track.scrollWidth/3}
+function center(){measure();track.scrollLeft=W}
+function wrap(){if(!W)return;if(track.scrollLeft<W*.5)track.scrollLeft+=W;else if(track.scrollLeft>W*1.5)track.scrollLeft-=W}
+window.addEventListener("load",center);window.addEventListener("resize",center);setTimeout(center,0);
+var tick=0;track.addEventListener("scroll",function(){if(tick)return;tick=requestAnimationFrame(function(){tick=0;wrap()})});
+document.getElementById("aL").onclick=function(){track.scrollBy({left:-240,behavior:"smooth"})};
+document.getElementById("aR").onclick=function(){track.scrollBy({left:240,behavior:"smooth"})};
+var down=false,sx=0,sl=0,moved=false;
+track.addEventListener("pointerdown",function(e){if(e.pointerType!=="mouse")return;down=true;moved=false;sx=e.clientX;sl=track.scrollLeft});
+window.addEventListener("pointermove",function(e){if(!down)return;var d=e.clientX-sx;if(Math.abs(d)>5){moved=true;track.classList.add("drag")}track.scrollLeft=sl-d});
+window.addEventListener("pointerup",function(){down=false;track.classList.remove("drag")});
+track.addEventListener("click",function(e){if(moved){moved=false;e.preventDefault();e.stopPropagation();return}
+ var b=e.target.closest(".it");if(b)openSheet(b.getAttribute("data-id"))},true);
+
+/* the small window */
+var ov=document.getElementById("ov"),go=document.getElementById("shGo"),cmdBox=document.getElementById("shC"),cur=null;
+function openSheet(id){
+ var a=A.filter(function(x){return x.id===id})[0];if(!a)return;cur=a;
+ document.getElementById("shIc").innerHTML=ICONS[id];document.getElementById("shT").textContent=a.n;
+ document.getElementById("shS").textContent=T.s[id];
+ var alt=document.getElementById("shCopy");alt.innerHTML='<span class="cp">'+CP+'</span><span>'+T.copyAddr+'</span>';alt.classList.remove("done");
+ alt.onclick=function(){if(url)copyText(url,alt)};
+ alt.disabled=!url;alt.style.opacity=url?1:.5;
+ if(a.cmd){cmdBox.className="cmd";document.getElementById("shCc").textContent=a.cmd;var cb=document.getElementById("shCb");cb.classList.remove("done");cb.onclick=function(){copyText(a.cmd,cb)}}else{cmdBox.className="cmd no"}
+ if(a.go){go.className="go";go.textContent=T.go;go.href=a.go;go.onclick=function(){if(url)copyText(url,alt)}}
+ else if(a.deep&&url){go.className="go";go.textContent=T.open;go.href=a.deep(url);go.removeAttribute("target");go.onclick=null}
+ else{go.className="go no"}
+ ov.classList.add("on");ov.setAttribute("aria-hidden","false");
+}
+function closeSheet(){ov.classList.remove("on");ov.setAttribute("aria-hidden","true")}
+document.getElementById("shX").onclick=closeSheet;
+ov.addEventListener("click",function(e){if(e.target===ov)closeSheet()});
+document.addEventListener("keydown",function(e){if(e.key==="Escape")closeSheet()});
 })();
 </script>
 </body>
