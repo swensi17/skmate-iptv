@@ -396,6 +396,7 @@ fun TvBoxChannelPanel(
                 .width(dockW).fillMaxHeight(),
         ) {
             val head = shown
+            val numberedHead = head?.let { tv.own.owntv.ui.theme.NumberingPrefs.numbered(it, channels) ?: it }
             // The guide is open on the left: no second schedule here, only the channel, a larger poster with what it
             // is about, and what is on now.
             if (head != null && sideFor != null) {
@@ -407,7 +408,11 @@ fun TvBoxChannelPanel(
                     androidx.compose.runtime.CompositionLocalProvider(
                         LocalCardFocus provides CardFocus(cardFocus, onPoster = { cardArt?.let { bigPoster = it } }, onBack = { sideRefocus++ }),
                     ) {
-                    if (threeColumns || picked != null) programmeCard(cardP, now, formatTime) else guideCompanion(head, art, onAir, now, formatTime)
+                    if (threeColumns || picked != null) {
+                        programmeCard(cardP, now, formatTime)
+                    } else {
+                        guideCompanion(numberedHead ?: head, art, onAir, now, formatTime)
+                    }
                     }
                 }
             } else if (head != null) {
@@ -450,7 +455,7 @@ fun TvBoxChannelPanel(
                     else if (now in line.startMs until line.stopMs) onSelect(head)
                 }
                 LazyColumn(Modifier.fillMaxSize(), state = scheduleState) {
-                    item(key = "head") { panelHeader(head, c.text, Soft) }
+                    item(key = "head") { panelHeader(numberedHead ?: head, c.text, Soft) }
                     art?.let { a ->
                         item(key = "art") {
                             // Fades in and moves the guide down smoothly when the poster arrives, instead of a jump.

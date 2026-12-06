@@ -232,6 +232,9 @@ fun SearchScreen(
     }
     // The "now on" part of a channel row's line (the cache the Live TV list fills).
     val channelRows = shown.channels.map { it.channel }
+    // With numbering by group on, a channel is numbered by its place among the results, not by the playlist.
+    val numberByPlace = tv.own.owntv.ui.theme.NumberingPrefs.perCategory
+    val placeById = remember(channelRows) { channelRows.mapIndexed { i, c -> c.id to i + 1 }.toMap() }
     val formatTime = rememberSystemTimeFormatter()
     LaunchedEffect(channelRows.map { it.id }) { liveVm.ensureNowPlaying(channelRows) }
 
@@ -444,7 +447,7 @@ fun SearchScreen(
                             val name = ProviderTags.parse(ch.name)
                             val line = listOfNotNull(
                                 e.row.categoryName?.takeIf { it.isNotBlank() }?.let { ProviderTags.parse(it).name },
-                                ch.number?.toString(),
+                                (if (numberByPlace) placeById[ch.id] else ch.number)?.toString(),
                                 nowPlaying[ch.id],
                             ).joinToString(sep)
                             SearchRow(

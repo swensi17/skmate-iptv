@@ -4,6 +4,7 @@ import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import tv.own.owntv.core.database.entity.ChannelEntity
 
 /**
  * How channels are numbered in a list: by the playlist (its own numbers, one run for every group) or from one
@@ -24,6 +25,13 @@ object NumberingPrefs {
     fun toggle() {
         perCategory = !perCategory
         prefs?.edit()?.putBoolean(KEY_PER_CATEGORY, perCategory)?.apply()
+    }
+
+    /** The channel as a list shows it: with its place in [list] as the number while numbering by group is on. */
+    fun numbered(channel: ChannelEntity?, list: List<ChannelEntity>): ChannelEntity? {
+        if (channel == null || !perCategory) return channel
+        val place = list.indexOfFirst { it.id == channel.id }
+        return if (place >= 0) channel.copy(number = place + 1) else channel
     }
 
     private const val FILE = "numbering"

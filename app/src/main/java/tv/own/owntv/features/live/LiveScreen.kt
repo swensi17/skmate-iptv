@@ -1329,7 +1329,15 @@ fun LiveScreen(
                 // The programme on the pane, its poster ready for OK.
                 val stageArt = tv.own.owntv.ui.components.rememberProgrammeArt((guidePicked ?: nowNext?.now)?.title)
                 LiveStagePane(
-                    channel = previewChannel,
+                    // With numbering by group on, the picture shows the place in the list, like the row beside it.
+                    channel = if (perCategoryNumbers) {
+                        previewChannel?.let { pc ->
+                            val place = channels.itemSnapshotList.indexOfFirst { it?.id == pc.id }
+                            if (place >= 0) pc.copy(number = place + 1) else pc
+                        }
+                    } else {
+                        previewChannel
+                    },
                     channelName = previewChannel?.let { ProviderTags.parse(it.name).name },
                     nowNext = guidePicked?.takeIf { guideChannel != null && guideChannel?.id == previewChannel?.id }
                         ?.let { tv.own.owntv.core.live.EpgNowNext(it, null) } ?: nowNext,

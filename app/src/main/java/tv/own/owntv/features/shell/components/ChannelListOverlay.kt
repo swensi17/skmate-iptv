@@ -173,7 +173,8 @@ fun ChannelListOverlay(
                 history -> stringResource(R.string.content_history_overlay_hint)
                 playing != null -> listOfNotNull(
                     stringResource(R.string.shell_now_playing),
-                    playing.number?.toString()?.takeIf { showNumbers },
+                    (if (tv.own.owntv.ui.theme.NumberingPrefs.perCategory) playingIndex + 1 else playing.number)
+                        ?.toString()?.takeIf { showNumbers },
                     ProviderTags.parse(playing.name).name,
                 ).joinToString(" · ")
                 else -> null

@@ -153,11 +153,11 @@
         <error line="375" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="496" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="592" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2157" column="19" source="standard:property-naming" />
-        <error line="2160" column="19" source="standard:property-naming" />
-        <error line="2161" column="19" source="standard:property-naming" />
-        <error line="2164" column="19" source="standard:property-naming" />
-        <error line="2196" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="2165" column="19" source="standard:property-naming" />
+        <error line="2168" column="19" source="standard:property-naming" />
+        <error line="2169" column="19" source="standard:property-naming" />
+        <error line="2172" column="19" source="standard:property-naming" />
+        <error line="2204" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -564,10 +564,10 @@
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
         <error line="2146" column="35" source="standard:wrapping" />
-        <error line="2725" column="19" source="standard:property-naming" />
-        <error line="2737" column="1" source="standard:kdoc" />
-        <error line="2743" column="19" source="standard:property-naming" />
+        <error line="2726" column="19" source="standard:property-naming" />
+        <error line="2738" column="1" source="standard:kdoc" />
         <error line="2744" column="19" source="standard:property-naming" />
+        <error line="2745" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -633,7 +633,7 @@
         <error line="5" column="1" source="standard:import-ordering" />
         <error line="141" column="9" source="standard:property-naming" />
         <error line="142" column="9" source="standard:property-naming" />
-        <error line="1183" column="19" source="standard:property-naming" />
+        <error line="1188" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt">
         <error line="3" column="1" source="standard:import-ordering" />

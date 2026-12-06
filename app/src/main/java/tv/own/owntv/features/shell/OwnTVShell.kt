@@ -2221,7 +2221,8 @@ fun OwnTVShell(
                             // watched instant as the clock took the offset off twice, the dot twice as far back.
                             val inArchive = offset != null && archiveEpg != null
                             tv.own.owntv.features.shell.components.TvBoxPlayerInfo(
-                                previewChannel, if (inArchive) archiveEpg else epg, offset, clock,
+                                tv.own.owntv.ui.theme.NumberingPrefs.numbered(previewChannel, zapChannels),
+                                if (inArchive) archiveEpg else epg, offset, clock,
                             )
                         } else null,
                         onOpenGuide = if (TvBoxNav && (isTunedLive || (isLiveStream && !catchupActive))) { { showGuideOverlay = true } } else null,

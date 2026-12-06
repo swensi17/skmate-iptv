@@ -5836,7 +5836,6 @@
     <ID>MaxLineLength:TvBoxChannelPanel.kt$else</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$if</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$if (story.isNotEmpty()) Text(story, style = stageText(ART_TEXT, MEDIUM), color = soft, modifier = Modifier.cardStop(cf, first = true))</ID>
-    <ID>MaxLineLength:TvBoxChannelPanel.kt$if (threeColumns || picked != null) programmeCard(cardP, now, formatTime) else guideCompanion(head, art, onAir, now, formatTime)</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx).let { tv.own.owntv.ui.stage.wholeRows(it, CHANNEL_ROW_H.mpx, CHANNEL_ROW_GAP.mpx) }</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$onFocusInside = { inside -&gt; if (threeColumns) { if (inside) inSide = true else if (inSide) inSide = false } }</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$private val RatingMark = Regex("(Кинопоиск|КиноПоиск|IMDb|IMDB)\\s*:?\\s*\\[?\\s*(\\d{1,2}(?:[.,]\\d)?)(?![\\d.,]*\\d)\\s*(?:/\\s*10)?\\s*\\]?\\.?")</ID>
