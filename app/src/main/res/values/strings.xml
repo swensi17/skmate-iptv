@@ -40,4 +40,7 @@
     <string name="settings_channel_rows">Channels on screen</string>
     <string name="settings_channel_rows_desc">How many channels the list shows at once: from 5 to 20. OK switches to the next</string>
     <string name="settings_channel_rows_auto">Auto</string>
+    <string name="settings_external_pick">External player</string>
+    <string name="settings_external_pick_desc">Which installed player opens a stream outside the app. OK switches to the next</string>
+    <string name="settings_external_pick_ask">Ask every time</string>
 </resources>

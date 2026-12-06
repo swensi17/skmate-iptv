@@ -40,4 +40,7 @@
     <string name="settings_channel_rows">Каналов на экране</string>
     <string name="settings_channel_rows_desc">Сколько каналов список показывает сразу: от 5 до 20. OK переключает на следующее</string>
     <string name="settings_channel_rows_auto">Авто</string>
+    <string name="settings_external_pick">Внешний плеер</string>
+    <string name="settings_external_pick_desc">Какой установленный плеер открывает поток вне приложения. OK переключает на следующий</string>
+    <string name="settings_external_pick_ask">Спрашивать каждый раз</string>
 </resources>

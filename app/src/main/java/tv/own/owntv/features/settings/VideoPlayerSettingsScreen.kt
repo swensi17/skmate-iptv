@@ -1557,6 +1557,7 @@ internal fun VideoPlayerGroupRows(
             value = SettingValue.Switch(tv.own.owntv.ui.theme.HomePrefs.corner),
             onClick = { tv.own.owntv.ui.theme.HomePrefs.toggle() },
         )
+        ExternalPlayerPickRow()
         val view = tv.own.owntv.ui.theme.ChannelViewPrefs
         KeyedSettingRow(
             icon = OwnTVIcon.GRID,
@@ -2929,4 +2930,26 @@ private fun livePlayerLabel(choice: tv.own.owntv.player.LivePlayerChoice): Int =
     tv.own.owntv.player.LivePlayerChoice.AUTO -> R.string.settings_auto
     tv.own.owntv.player.LivePlayerChoice.VLC -> R.string.settings_live_player_vlc
     tv.own.owntv.player.LivePlayerChoice.SYSTEM -> R.string.settings_live_player_system
+}
+
+/** Which installed player takes a stream sent outside the app; OK moves to the next, the first asks every time. */
+@Composable
+private fun ExternalPlayerPickRow() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val players = remember { tv.own.owntv.core.player.ExternalPlayerChoice.installed(context) }
+    val choice = tv.own.owntv.core.player.ExternalPlayerChoice
+    var chosen by remember { mutableStateOf(choice.chosen(context)) }
+    val label = players.firstOrNull { it.packageName == chosen }?.label
+        ?: stringResource(R.string.settings_external_pick_ask)
+    KeyedSettingRow(
+        icon = OwnTVIcon.LIVE_TV,
+        title = stringResource(R.string.settings_external_pick),
+        desc = stringResource(R.string.settings_external_pick_desc),
+        value = SettingValue.Choice(label),
+        onClick = {
+            val index = players.indexOfFirst { it.packageName == chosen }
+            chosen = players.getOrNull(index + 1)?.packageName
+            choice.choose(context, chosen)
+        },
+    )
 }

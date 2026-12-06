@@ -76,6 +76,8 @@ class ExternalPlayerLauncher(private val context: Context) {
             if (players.isEmpty()) continue
             // Only one real player among them: open it straight, so the "Open with" list cannot offer a browser.
             if (players.size == 1 && players.size != handlers.size) intent.setPackage(players.single())
+            // The player picked in settings opens the stream without asking, while it is still installed.
+            ExternalPlayerChoice.chosen(context)?.takeIf { it in players }?.let { intent.setPackage(it) }
             // The intent itself, never Intent.createChooser: only the system's own "Open with" window
             // offers Just once / Always, so a user can make one player the default.
             return startActivity(intent)
@@ -84,11 +86,7 @@ class ExternalPlayerLauncher(private val context: Context) {
         return false
     }
 
-    /** Apps that open ordinary web pages: browsers, which are never offered a stream. */
-    private fun browserPackages(): Set<String> {
-        val page = Intent(Intent.ACTION_VIEW, "https://example.com/".toUri()).addCategory(Intent.CATEGORY_BROWSABLE)
-        return context.packageManager.queryIntentActivities(page, 0).map { it.activityInfo.packageName }.toSet()
-    }
+    private fun browserPackages(): Set<String> = ExternalPlayerChoice.browsers(context)
 
     // Whether any installed app can handle a video URL.
     fun isAvailable(): Boolean {
