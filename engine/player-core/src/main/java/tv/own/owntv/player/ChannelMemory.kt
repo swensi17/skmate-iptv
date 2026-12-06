@@ -6,7 +6,7 @@ import android.content.Context
  * Channels this box needed something else for, kept across launches, so the next open starts on it straight
  * away: [software] — the hardware decoder froze the picture; [systemPlayer] — libVLC dropped frames on the box's
  * decoder, or the channel is coded as fields, and the system player plays it smoothly; [fieldsChecked] — the stream
- * was already read for that ([FieldProbe]).
+ * was already read for that ([FieldProbe]); [heavy] — a 4K picture, which gets a deeper buffer on the next open.
  *
  * Only a hash of each address is stored (addresses carry the subscriber's login), newest last, at most
  * [MAX_ENTRIES].
@@ -42,10 +42,12 @@ internal class ChannelMemory private constructor(context: Context, name: String)
         fun software(context: Context) = ChannelMemory(context, SOFTWARE_PREFS)
         fun systemPlayer(context: Context) = ChannelMemory(context, SYSTEM_PLAYER_PREFS)
         fun fieldsChecked(context: Context) = ChannelMemory(context, FIELDS_CHECKED_PREFS)
+        fun heavy(context: Context) = ChannelMemory(context, HEAVY_PREFS)
 
         private const val SOFTWARE_PREFS = "live_software_decode"
         private const val SYSTEM_PLAYER_PREFS = "live_system_player"
         private const val FIELDS_CHECKED_PREFS = "live_fields_checked"
+        private const val HEAVY_PREFS = "live_heavy_stream"
         private const val KEY = "hashes"
         private const val SEP = ","
         private const val ALGORITHM = "SHA-256"

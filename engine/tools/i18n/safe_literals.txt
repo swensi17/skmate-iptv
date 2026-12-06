@@ -6030,6 +6030,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/AudioOutputPolicy.kt	stereo-only sink unavailable, using device capabilities
 1	technical	player-core/src/main/java/tv/own/owntv/player/AudioOutputPolicy.kt	·
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_fields_checked
+1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_heavy_stream
 1	log	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	ContentFds
 1	log	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	cannot open a descriptor for a document — letting mpv fail it
 1	uri	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	content://

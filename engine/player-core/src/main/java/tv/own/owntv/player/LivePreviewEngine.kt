@@ -77,6 +77,7 @@ class LivePreviewEngine(
     private val softwareMemory by lazy { ChannelMemory.software(context) }
     private val systemMemory by lazy { ChannelMemory.systemPlayer(context) }
     private val fieldsChecked by lazy { ChannelMemory.fieldsChecked(context) }
+    private val heavyMemory by lazy { ChannelMemory.heavy(context) }
     private val fieldProbe by lazy { FieldProbe(streamingHttp.client) }
     private val probing = java.util.Collections.synchronizedSet(HashSet<String>())
 
@@ -594,6 +595,7 @@ class LivePreviewEngine(
             val w = video.width; val h = video.height
             val sar = video.pixelWidthHeightRatio.takeIf { it > 0f } ?: 1f
             _videoSize.value = w to h
+            noteHeavy(h)
             _videoAspect.value = w * sar / h
             _videoRes.value = "${h}p"
             val fps = video.frameRate.takeIf { it in 1f..MAX_FPS }
@@ -650,13 +652,20 @@ class LivePreviewEngine(
         ?.map { it.split(':', limit = 2) }?.firstOrNull { it.size == 2 && it[0].trim().equals(name, true) }
         ?.get(1)?.trim()?.takeIf { it.isNotEmpty() }
 
+    /** A 4K picture is seen: the next open of this channel reads further ahead, so its bursts of data no longer stutter. */
+    private fun noteHeavy(height: Int) {
+        val url = currentUrl ?: return
+        if (height >= UHD_HEIGHT && url !in heavyMemory) heavyMemory.remember(url)
+    }
+
     private fun cachingMs(): Int {
         val secs = liveBufferOverride?.secs ?: liveBufferSecs
         // A connection that keeps stalling gets a deeper buffer on the next open (see [StallMeter]).
         // libVLC holds the first picture until this much is buffered, so it is most of the zap time: 1 s
         // (libVLC's own default), 3 s on a weak box, where a short buffer stuttered on a slow provider. A connection that keeps stalling still gets more.
         val base = secs?.let { it * MS_PER_SEC } ?: if (lowSpec) LOW_SPEC_CACHE_MS else DEFAULT_CACHE_MS
-        return (base + stalls.extraSecs() * MS_PER_SEC).coerceIn(MIN_CACHE_MS, MAX_CACHE_MS)
+        val heavy = if (currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
+        return (base + heavy + stalls.extraSecs() * MS_PER_SEC).coerceIn(MIN_CACHE_MS, MAX_CACHE_MS)
     }
 
     private val stalls = StallMeter(SystemClock::elapsedRealtime)
@@ -732,6 +741,7 @@ class LivePreviewEngine(
             // new size: the window size is handed over again, or the picture stays in a corner at its own size.
             if (_videoSize.value != (w to h) && surfaceW > 0 && surfaceH > 0) applyWindowNow(p, surfaceW, surfaceH)
             _videoSize.value = w to h
+            noteHeavy(h)
             _videoAspect.value = w * sar / h
             _videoRes.value = "${h}p"
             val fps = if (video.frameRateDen > 0) video.frameRateNum.toFloat() / video.frameRateDen else null
@@ -1277,6 +1287,8 @@ class LivePreviewEngine(
         private const val SKIP_LOOP_FILTER_NON_REF = 1
         private const val MS_PER_SEC = 1_000
         private const val MIN_CACHE_MS = 500
+        private const val UHD_HEIGHT = 2000
+        private const val HEAVY_EXTRA_MS = 3_000
         private const val MAX_CACHE_MS = 30_000
         private const val WATCH_MS = 1_000L
         private const val DECODER_FIRST_NOTE_MS = 15_000L
