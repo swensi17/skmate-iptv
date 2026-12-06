@@ -1,4 +1,5 @@
 import type { ComponentChildren } from "preact";
+import { offlineNow } from "../platform/oldTv";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
 import { Icon, Option, Popup, type IconName } from "@skmate/ui";
@@ -114,7 +115,7 @@ const REASON_TEXT: Record<FailureReason, Key> = {
 };
 
 export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: string; reason?: FailureReason | null; frame?: { x: number; y: number; w: number; h: number } | null }) {
-  const offline = typeof navigator !== "undefined" && navigator.onLine === false;
+  const offline = offlineNow();
   const kind = offline ? "internet" : "signal";
   // 2.5.8: behind the channel panel the failure stands in the middle of the picture's window, its mark and headline.
   if (p.quiet) {

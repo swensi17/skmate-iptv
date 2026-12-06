@@ -1,6 +1,6 @@
 import { note } from "./journal";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
-import { OLD_TV } from "../platform/oldTv";
+import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform } from "../platform";
 import { watchWake } from "./wake";
 import { repaintVideo } from "../platform/repaint";
@@ -154,7 +154,7 @@ export function usePlayback(
       const known = said.map(classifyFailure).filter((r): r is FailureReason => r !== null).pop() ?? null;
       if (known) { setReason(known); return; }
       if (!o.explain) return;
-      if (typeof navigator !== "undefined" && navigator.onLine === false) return; // the screen says "no internet" already
+      if (offlineNow()) return; // the screen says "no internet" already
       const url = source0.url;
       void probeFailure(url).then((r) => {
         log(`probe after give-up: ${r.raw || "nothing"}`);
