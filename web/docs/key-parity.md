@@ -301,3 +301,7 @@ Add-source keys were not compared in depth (the screen is being rewritten); rech
 - Fixed: remote-button jobs (`liveKeys`) and the `chNav` switch in the player; CH+/CH-/rewind/forward paging in every `VirtualList` (skip 10 by default, 600 ms = first / last row, off with the switch); left/right rewind live setting field; seek step on films; Stop; media Next / Prev on films; no digit-Back special case; Back repeats ignored in the player, panel, multiview and film player; multiview Info removed, OK on key-up.
 - Kept on purpose: channel-list key (10073) and mouse-move HUD (harmless extras, see rows).
 - Open for other agents: Settings rows for `liveLeftRightRewinds`, `seekStep`, `chNavUp/Down` (new `Settings` fields, defaults as Android); the Settings page shows OK = info / up = **previous** / down = **next** as the usual jobs, Android's are up = next, down = previous (`LiveKeys.kt defaultFor`); `LiveView` should pass `endJump={false}` for the "All" list and has its own categories column; `App.tsx` should pass `prev` to `VodPlayer`.
+
+## Back в плеере на телевизоре (веб, решение пользователя 2026-12-06)
+
+- Back без панелей открывает панель каналов, как ◀ (программа меняется при листании); Back в панели закрывает её и оставляет канал; второй Back в течение 1,2 с выходит на экран каналов. На телефоне Back выходит сразу. Exit на LG приходит как Back. Android: Back выходит на экран каналов, отличие намеренное.

@@ -155,6 +155,8 @@ let keptKey: { id: string; at: number } | null = null;
 const keepKey = (): string | null => keptKey && Date.now() - keptKey.at < 6000 ? keptKey.id : null;
 interface RowCard { id: string; label: string; run: () => void; icon?: IconName; channel?: Channel }
 const RECENT_MAX = 10;
+/** A Back this soon after the panel closed leaves the player instead of opening the panel again. */
+const QUICK_BACK_MS = 1200;
 /** Into a programme by more than this, |◀ goes back to its start; within it, to the programme before. */
 const PROGRAMME_START_GRACE_S = 10;
 interface TileDef { id: string; icon: IconName; label: string; run: () => void; active?: boolean; glyph?: "audio" | "subtitle" }
@@ -547,6 +549,7 @@ export function PlayerView(p: Props) {
 
   // ---- Panels ----
   const startOfPanel = useRef<{ c: Channel; list: readonly Channel[] } | null>(null);
+  const lastBackAt = useRef(0);
   const openPanel = (kind: PanelTab) => {
     if (kind === "history" && p.recents.length === 0) return; // nothing is drawn for an empty history
     hide();
@@ -555,6 +558,7 @@ export function PlayerView(p: Props) {
     setPanel(kind);
   };
   const closePanel = () => {
+    lastBackAt.current = Date.now();
     const start = startOfPanel.current;
     startOfPanel.current = null;
     hud.current.panel = null;
@@ -791,7 +795,14 @@ export function PlayerView(p: Props) {
       }
       if (back) {
         swallow(e);
-        if (hidden) p.onExit();
+        // Nothing on screen: Back opens the channels panel (the one ◀ opens: the programme follows the list, Back there
+        // keeps this channel), so Exit on LG no longer drops to the channel screen. A second Back within a moment leaves.
+        if (hidden && compactLayout()) p.onExit(); // a phone: Back leaves, as on any phone
+        else if (hidden) {
+          const quick = Date.now() - lastBackAt.current < QUICK_BACK_MS;
+          lastBackAt.current = Date.now();
+          if (quick) p.onExit(); else openPanel("channels");
+        }
         else if (step === "seek") show("info");
         else hide(); // the info, and the row under it: everything goes at once (2.6.0)
         return;
