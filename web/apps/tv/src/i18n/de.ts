@@ -1154,6 +1154,8 @@ export const de: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Catch-up-Zeitzone pro Playlist",
   sa_settings_ch_paging: "Fernbedienungs-Kurzbefehle",
   sa_settings_channel_numbers: "Sendernummern",
+  sa_settings_number_per_category: "Nummerierung ab eins in jeder Gruppe",
+  sa_settings_number_per_category_desc: "Die Nummer ist der Platz in der Liste, und eine auf der Fernbedienung gewählte Nummer wählt diesen Platz in der Liste, die Sie sehen",
   sa_settings_number_on_logo: "Nummer auf dem Logo",
   sa_settings_line_number_on_logo: "In der Ecke des Logos; aus: links daneben wie bisher",
   sa_settings_check_now: "Jetzt prüfen",

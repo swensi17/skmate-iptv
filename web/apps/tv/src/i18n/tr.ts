@@ -1154,6 +1154,8 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Oynatma listesine göre catch-up saat dilimi",
   sa_settings_ch_paging: "Kumanda kısayolları",
   sa_settings_channel_numbers: "Kanal numaraları",
+  sa_settings_number_per_category: "Her grupta birden numaralandır",
+  sa_settings_number_per_category_desc: "Numara listedeki yerdir ve kumandayla çevrilen numara izlediğiniz listedeki o yeri seçer",
   sa_settings_number_on_logo: "Logoda numara",
   sa_settings_line_number_on_logo: "Logonun köşesinde; kapalı: eskisi gibi solunda",
   sa_settings_check_now: "Şimdi denetle",

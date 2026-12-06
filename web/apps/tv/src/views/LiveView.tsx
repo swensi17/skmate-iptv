@@ -262,6 +262,7 @@ export function LiveView(p: Props) {
   const [orderRev, setOrderRev] = useState(0);
   const [moving, setMoving] = useState<Channel | null>(null);
   const favs = useMemo(() => orderChannels(p.channels.filter((c) => isFavorite(p.favorites, c)), order[FAV]), [p.channels, p.favorites, order]);
+  const perGroup = p.settings.numberPerGroup === true;
   const numbers = useMemo(() => new Map(p.channels.map((c, i) => [c.id, i + 1])), [p.channels]);
   const [group, setGroupState] = useState<string>(memory.group);
   // The long-press menu of a provider category (Android CategoryContextMenu): hide, move, restore.
@@ -778,7 +779,7 @@ export function LiveView(p: Props) {
                 renderRow={(row, r) => (
                   <div class="ltiles">
                     {row.map((c, k) => (
-                      <ChannelRow key={c.id} variant="tile" onMove={startMove} channel={c} index={r * TILES_PER_ROW + k} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                      <ChannelRow key={c.id} variant="tile" onMove={startMove} channel={c} index={r * TILES_PER_ROW + k} number={perGroup ? undefined : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                         previewing={playing === c.id} watched={watchedIds.has(c.id)}
                         onOpen={(ch) => okChannel(ch, false)} onFav={p.onFav} onFocus={onFocusChannel} />
                     ))}
@@ -791,7 +792,7 @@ export function LiveView(p: Props) {
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
-                  <ChannelRow variant="live" onMove={startMove} channel={c} index={i} number={numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                  <ChannelRow variant="live" onMove={startMove} channel={c} index={i} number={perGroup ? undefined : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                     previewing={sidePane && playing === c.id} opened={shape && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
                     onOpen={(ch) => okChannel(ch, !cols)} onFav={p.onFav} onFocus={onFocusChannel}
                     onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />
@@ -816,7 +817,7 @@ export function LiveView(p: Props) {
         ) : null}
         {sidePane ? (
           <PreviewPane channel={p.paused ? null : preview} away={away} pinned={manual} settings={p.settings}
-            number={preview ? numbers.get(preview.id) : undefined}
+            number={preview ? (perGroup ? shown.findIndex((c) => c.id === preview.id) + 1 || undefined : numbers.get(preview.id)) : undefined}
             onBack={cardLeave}
             onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null}
             onCardLeave={cardLeave}

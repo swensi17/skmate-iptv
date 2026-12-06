@@ -1154,6 +1154,8 @@ export const it: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Fuso orario catch-up per playlist",
   sa_settings_ch_paging: "Scorciatoie del telecomando",
   sa_settings_channel_numbers: "Numeri dei canali",
+  sa_settings_number_per_category: "Numerazione da uno in ogni gruppo",
+  sa_settings_number_per_category_desc: "Il numero è il posto nella lista, e un numero digitato sul telecomando sceglie quel posto nella lista che stai guardando",
   sa_settings_number_on_logo: "Numero sul logo",
   sa_settings_line_number_on_logo: "Nell’angolo del logo; spento: a sinistra, come prima",
   sa_settings_check_now: "Controlla ora",

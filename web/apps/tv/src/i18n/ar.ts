@@ -1154,6 +1154,8 @@ export const ar: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "المنطقة الزمنية لإعادة المشاهدة لكل قائمة تشغيل",
   sa_settings_ch_paging: "اختصارات جهاز التحكم",
   sa_settings_channel_numbers: "أرقام القنوات",
+  sa_settings_number_per_category: "الترقيم من واحد في كل مجموعة",
+  sa_settings_number_per_category_desc: "الرقم هو مكان القناة في القائمة، والرقم الذي تدخله بالريموت يختار هذا المكان في القائمة التي تشاهدها",
   sa_settings_number_on_logo: "الرقم على الشعار",
   sa_settings_line_number_on_logo: "في زاوية الشعار؛ عند الإيقاف: على يساره كما كان",
   sa_settings_check_now: "تحقق الآن",

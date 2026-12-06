@@ -1154,6 +1154,8 @@ export const es: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Zona horaria de catch-up por lista",
   sa_settings_ch_paging: "Accesos directos del mando",
   sa_settings_channel_numbers: "Números de canal",
+  sa_settings_number_per_category: "Numeración desde uno en cada grupo",
+  sa_settings_number_per_category_desc: "El número es el lugar en la lista, y un número marcado en el mando elige ese lugar en la lista que estás viendo",
   sa_settings_number_on_logo: "Número en el logo",
   sa_settings_line_number_on_logo: "En la esquina del logo; apagado: a su izquierda, como antes",
   sa_settings_check_now: "Comprobar ahora",

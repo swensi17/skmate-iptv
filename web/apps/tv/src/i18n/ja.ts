@@ -1154,6 +1154,8 @@ export const ja: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "プレイリストごとのキャッチアップのタイムゾーン",
   sa_settings_ch_paging: "リモコンショートカット",
   sa_settings_channel_numbers: "チャンネル番号",
+  sa_settings_number_per_category: "グループごとに1から番号を振る",
+  sa_settings_number_per_category_desc: "番号はリスト内の位置になり、リモコンで入力した番号は、見ているリストのその位置を選びます",
   sa_settings_number_on_logo: "ロゴに番号",
   sa_settings_line_number_on_logo: "ロゴの角に表示。オフ：以前のように左側",
   sa_settings_check_now: "今すぐ確認",

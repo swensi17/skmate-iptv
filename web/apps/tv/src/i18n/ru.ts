@@ -1152,6 +1152,8 @@ export const ru = {
   sa_settings_catchup_timezone_per_playlist: "Часовой пояс архива для плейлиста",
   sa_settings_ch_paging: "Кнопки пульта",
   sa_settings_channel_numbers: "Номера каналов",
+  sa_settings_number_per_category: "Нумерация с единицы в каждой группе",
+  sa_settings_number_per_category_desc: "Номер в строке — место в списке, а набранный на пульте номер выбирает это место в списке, который вы смотрите",
   sa_settings_number_on_logo: "Номер на логотипе",
   sa_settings_line_number_on_logo: "В углу логотипа; выкл.: слева от него, как раньше",
   sa_settings_check_now: "Проверить",

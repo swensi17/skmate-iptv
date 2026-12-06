@@ -1154,6 +1154,8 @@ export const pl: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Strefa czasowa archiwum dla playlisty",
   sa_settings_ch_paging: "Skróty pilota",
   sa_settings_channel_numbers: "Numery kanałów",
+  sa_settings_number_per_category: "Numeracja od jedynki w każdej grupie",
+  sa_settings_number_per_category_desc: "Numer to miejsce na liście, a numer wybrany na pilocie wskazuje to miejsce na oglądanej liście",
   sa_settings_number_on_logo: "Numer na logo",
   sa_settings_line_number_on_logo: "W rogu logo; wyłączone: po lewej, jak dawniej",
   sa_settings_check_now: "Sprawdź teraz",

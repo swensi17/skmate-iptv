@@ -1154,6 +1154,8 @@ export const hi: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "प्लेलिस्ट के अनुसार कैच-अप समय क्षेत्र",
   sa_settings_ch_paging: "रिमोट शॉर्टकट",
   sa_settings_channel_numbers: "चैनल नंबर",
+  sa_settings_number_per_category: "हर समूह में एक से क्रमांक",
+  sa_settings_number_per_category_desc: "क्रमांक सूची में जगह है, और रिमोट से डायल किया नंबर आपकी देखी जा रही सूची में वही जगह चुनता है",
   sa_settings_number_on_logo: "लोगो पर नंबर",
   sa_settings_line_number_on_logo: "लोगो के कोने में; बंद होने पर: पहले की तरह बाईं ओर",
   sa_settings_check_now: "अभी जाँचें",

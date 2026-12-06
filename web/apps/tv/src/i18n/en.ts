@@ -1154,6 +1154,8 @@ export const en: Record<keyof typeof ru, string> = {
   sa_settings_catchup_timezone_per_playlist: "Catch-up time zone per playlist",
   sa_settings_ch_paging: "Remote buttons",
   sa_settings_channel_numbers: "Channel numbers",
+  sa_settings_number_per_category: "Number from one in every group",
+  sa_settings_number_per_category_desc: "A number is the place in the list, and a number dialled on the remote picks that place in the list you are watching",
   sa_settings_number_on_logo: "Number on the logo",
   sa_settings_line_number_on_logo: "In the logo’s corner; off: left of it, as before",
   sa_settings_check_now: "Check now",

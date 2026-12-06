@@ -1154,6 +1154,8 @@ export const cs: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Časové pásmo záznamů podle playlistu",
   sa_settings_ch_paging: "Zkratky ovladače",
   sa_settings_channel_numbers: "Čísla kanálů",
+  sa_settings_number_per_category: "Číslování od jedné v každé skupině",
+  sa_settings_number_per_category_desc: "Číslo je místo v seznamu a číslo vytočené na ovladači vybere toto místo v seznamu, který sledujete",
   sa_settings_number_on_logo: "Číslo na logu",
   sa_settings_line_number_on_logo: "V rohu loga; vypnuto: vlevo od něj jako dřív",
   sa_settings_check_now: "Zkontrolovat",

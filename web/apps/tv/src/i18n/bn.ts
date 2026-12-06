@@ -1154,6 +1154,8 @@ export const bn: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "প্লেলিস্ট অনুযায়ী ক্যাচ-আপ সময় অঞ্চল",
   sa_settings_ch_paging: "রিমোট শর্টকাট",
   sa_settings_channel_numbers: "চ্যানেল নম্বর",
+  sa_settings_number_per_category: "প্রতিটি গ্রুপে ১ থেকে নম্বর",
+  sa_settings_number_per_category_desc: "নম্বর মানে তালিকায় চ্যানেলের জায়গা, আর রিমোটে ডায়াল করা নম্বর আপনার দেখা তালিকার সেই জায়গা বেছে নেয়",
   sa_settings_number_on_logo: "লোগোর উপর নম্বর",
   sa_settings_line_number_on_logo: "লোগোর কোণে; বন্ধ থাকলে: আগের মতো বাঁ দিকে",
   sa_settings_check_now: "এখনই দেখুন",

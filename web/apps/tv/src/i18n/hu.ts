@@ -1154,6 +1154,8 @@ export const hu: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Visszanézés időzónája lejátszási listánként",
   sa_settings_ch_paging: "Távirányító-gyorsbillentyűk",
   sa_settings_channel_numbers: "Csatornaszámok",
+  sa_settings_number_per_category: "Számozás egytől minden csoportban",
+  sa_settings_number_per_category_desc: "A szám a lista helye, és a távirányítón tárcsázott szám ezt a helyet választja abban a listában, amelyet néz",
   sa_settings_number_on_logo: "Szám a logón",
   sa_settings_line_number_on_logo: "A logó sarkában; ki: tőle balra, mint korábban",
   sa_settings_check_now: "Ellenőrzés most",

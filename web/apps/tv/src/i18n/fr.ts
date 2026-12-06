@@ -1154,6 +1154,8 @@ export const fr: Record<keyof typeof en, string> = {
   sa_settings_catchup_timezone_per_playlist: "Fuseau horaire du replay par liste",
   sa_settings_ch_paging: "Raccourcis de la télécommande",
   sa_settings_channel_numbers: "Numéros des chaînes",
+  sa_settings_number_per_category: "Numérotation à partir de un dans chaque groupe",
+  sa_settings_number_per_category_desc: "Le numéro est la place dans la liste, et un numéro composé sur la télécommande choisit cette place dans la liste que vous regardez",
   sa_settings_number_on_logo: "Numéro sur le logo",
   sa_settings_line_number_on_logo: "Dans le coin du logo ; désactivé : à sa gauche, comme avant",
   sa_settings_check_now: "Vérifier",
