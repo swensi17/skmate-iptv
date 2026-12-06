@@ -506,10 +506,12 @@ export function PlayerView(p: Props) {
     clearTimeout(tuneTimer.current);
     setDigits("");
     const n = Number(d);
-    const c = n >= 1 ? channels[n - 1] : undefined;
+    // The number is the one shown on the screens: the place in the whole playlist, or in this list when that is chosen.
+    const wide = settings.numberPerGroup !== true && catalog.length > 0;
+    const c = n >= 1 ? (wide ? catalog : channels)[n - 1] : undefined;
     if (!c) { setTuneNote({ digits: d, error: t("tbNotFound") }); return; }
     setTuneNote({ channel: c, n });
-    if (c.id !== channel.id) p.onPick(c, channels);
+    if (c.id !== channel.id) p.onPick(c, wide && !channels.some((x) => x.id === c.id) ? catalog : channels);
   };
   const digit = (n: number) => {
     const d = digits + String(n);
@@ -960,7 +962,8 @@ export function PlayerView(p: Props) {
     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
     : look;
   const chips = [resolutionChip(video.current?.videoHeight ?? 0), engine && settings.showEngine ? engine : null].filter((x): x is string => !!x);
-  const number = ui.numbers ? String(index + 1) : null;
+  const place = settings.numberPerGroup === true ? index : catalog.findIndex((c) => c.id === channel.id);
+  const number = ui.numbers ? String((place >= 0 ? place : index) + 1) : null;
   const failed = state === "failed";
 
   // ---- TV-box info (TvBoxPlayerInfo.kt) ----

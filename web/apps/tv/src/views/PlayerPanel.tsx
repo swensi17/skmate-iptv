@@ -243,6 +243,9 @@ export function PlayerPanel(p: {
   const choose = (c: Channel) => { if (!p.preview && c.id !== p.playing.id) { keepPlace(c); p.onPreview(c, list); } else pick(c); };
   // With the preview off (the default) the picture stays on its channel however long the cursor rests: no countdown. OK on another
   // channel puts it in the picture (the panel stays), OK on the channel in the picture closes the panel.
+  // The same number as on the channels screen (the place in the whole playlist), or the place in this list when that is chosen.
+  const numberOf = useMemo(() => new Map(p.catalog.map((c, i) => [c.id, i + 1] as const)), [p.catalog]);
+  const perGroup = loadSettings().numberPerGroup === true;
   const dwell = useDwell(focused?.id ?? null, !history && p.preview && p.dwell === true && listActive && !!focused && focused.id !== p.playing.id,
     CHANNEL_QUIET_MS, () => { if (focused) p.onPreview(focused, list); });
 
@@ -495,7 +498,7 @@ export function PlayerPanel(p: {
                     const lit = focused?.id === c.id;
                     const counting = c.id !== p.playing.id && dwell.n > 0 && lit;
                     return (
-                      <PanelRow channel={c} index={i} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
+                      <PanelRow channel={c} index={i} number={perGroup ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
                         onFocus={() => { setFocused(c); setUAt(null); }} onClick={() => choose(c)} />
                     );
@@ -587,6 +590,8 @@ const PanelRow = memoRow(function PanelRow(p: {
   lit: boolean;
   /** The 3-2-1 before the picture follows the cursor (0: none) and when it began. */
   count: number; countFrom: number;
+  /** The number to show: the channel's place in the whole playlist (as on the channels screen), or its place in this list. */
+  number: number;
   onFocus: () => void; onClick: () => void;
 }) {
   const ui = useContext(UiContext);
@@ -596,9 +601,9 @@ const PanelRow = memoRow(function PanelRow(p: {
   return (
     <button class={`st-row tp-row${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
-      {ui.logos ? <span class="tp-row-logo"><ChannelLogo channel={c} />{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{i + 1}</span> : null}</span> : null}
+      {ui.logos ? <span class="tp-row-logo"><ChannelLogo channel={c} />{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
       <span class="tp-row-text">
-        <span class="tp-row-name">{ui.numbers && (!ui.logos || ui.onLogo === false) ? <span class="n">{i + 1}</span> : null}<Marquee class="t" text={c.name} on={p.lit} /></span>
+        <span class="tp-row-name">{ui.numbers && (!ui.logos || ui.onLogo === false) ? <span class="n">{p.number}</span> : null}<Marquee class="t" text={c.name} on={p.lit} /></span>
         {on.now ? (
           <>
             <Marquee class="tp-row-prog" text={on.now.title} on={p.lit} />
@@ -609,7 +614,7 @@ const PanelRow = memoRow(function PanelRow(p: {
       {p.count > 0 ? <span class="tp-row-end"><CountdownRing n={p.count} totalMs={3000} startedAt={p.countFrom} /></span>
         : p.playing ? <span class="tp-row-end" aria-label={t("tbLive")}><Icon name="pause" size={30} /></span> : null}
       {(c.catchupDays ?? 0) > 0 ? <span class="st-archive corner tp-row-days">{daysText(c.catchupDays as number)}</span> : null}
-      <span class="mini-num">{i + 1}</span>
+      <span class="mini-num">{p.number}</span>
       {on.now ? <span class="mini-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span> : null}
     </button>
   );
