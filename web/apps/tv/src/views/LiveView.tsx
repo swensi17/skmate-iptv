@@ -60,7 +60,7 @@ const TYPING_PAUSE_MS = 180;
 /** The categories need a search field only past this many entries (LiveStage.kt CategorySearchMin). */
 const CATEGORY_SEARCH_MIN = 20;
 /** Focus resting on another category this long shows its channels beside (2.6.9). */
-const CATEGORY_FOLLOW_MS = 300;
+const CATEGORY_FOLLOW_MS = 450;
 
 /** LiveSort.kt LiveSortModes, in Android's order. */
 type Sort = "provider" | "az" | "za" | "number" | "recent";

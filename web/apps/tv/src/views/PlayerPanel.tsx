@@ -54,7 +54,7 @@ const CAT_ROW = 56;
 const CATS_H = Math.floor((972 - 30 - 50) / CAT_ROW) * CAT_ROW;
 /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
 const CHANNEL_QUIET_MS = 1500;
-const CATEGORY_FOLLOW_MS = 300;
+const CATEGORY_FOLLOW_MS = 450;
 /** OK held this long on a channel opens its programme instead of tuning it. */
 
 export interface DockRect { x: number; y: number; w: number; h: number }
