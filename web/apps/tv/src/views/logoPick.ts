@@ -8,5 +8,5 @@ export function pickLogo(own: string | undefined, guide: string | undefined, bro
 
 /** The host of a logo address, never its login, port or path (it goes into a report): empty for anything not http(s). */
 export function hostOfLogo(url: string): string {
-  return /^https?:\/\/(?:[^/?#@]*@)?([^/?#:@]+)/i.exec(url)?.[1] ?? "";
+  return /^https?:\/\/(?:[^/?#]*@)?([^/?#:@]+)/i.exec(url)?.[1] ?? "";
 }
