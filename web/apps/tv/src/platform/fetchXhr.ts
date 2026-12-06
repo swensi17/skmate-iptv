@@ -70,8 +70,9 @@ export function installPlainFallback(w: Window & { fetch?: unknown } = window, p
     const plain = (): string => url.replace(/^https:/i, "http:");
     if (/^https:/i.test(url) && plainHosts.has(host)) return once(plain(), init);
     // Tizen 2.4 (2016): the secure request to our own site is known to be refused there (or to hang until the page gives
-    // up, which is no "refusal" to fall back on), so the plain address goes first and the secure one stays the second try.
-    if (plainFirst && /^https:/i.test(url) && OWN.test(host)) {
+    // up, which is no "refusal" to fall back on), so for a plain read (GET, no body, no token) the plain address goes first and the secure one stays the second try; anything sent out goes secure first.
+    const readOnly = (!init.method || /^get$/i.test(init.method)) && !init.body && !init.headers?.Authorization;
+    if (plainFirst && readOnly && /^https:/i.test(url) && OWN.test(host)) {
       return once(plain(), init).then((r) => {
         if (!plainHosts.has(host)) { plainHosts.add(host); try { onPlainHttp(host); } catch { /* no journal */ } }
         return r;
