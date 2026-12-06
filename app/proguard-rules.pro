@@ -26,3 +26,7 @@
 #     EpgAutoRefresh, PlaylistAutoRefresh, ...) round-trip through Enum.name/valueOf.
 #     Renaming a constant would silently reset settings and break old backups. ---
 -keep enum tv.own.owntv.** { *; }
+
+# The player's screen is one huge composable (about fifty parameters). R8 once compiled it into code the device's
+# verifier rejects (VerifyError, the app closed the moment a channel opened on full screen). Kept, it is not optimised.
+-keep class tv.own.owntv.player.PlayerHudKt { *; }
