@@ -103,7 +103,7 @@ internal class McpLibraryTools(
         if (args.has("url")) {
             val url = args.optString("url").trim()
             if (!McpFetch.validUrl(url)) return err("url must be an http(s) link")
-            if (hostOf(url) != hostOf(source.url) && holdsLogin(source) && !(args.has("password") && source.mac == null)) {
+            if (!sameOrigin(url, source.url) && holdsLogin(source) && !(args.has("password") && source.mac == null)) {
                 return err("a new server address needs the login entered again (password in the same call); a portal with a MAC cannot move")
             }
             next = next.copy(url = url)
@@ -319,7 +319,18 @@ internal class McpLibraryTools(
         return if (active?.isKids == true || settings.adultLockEnabled.first()) "profiles can only be changed on the TV while a kids profile or the parental lock is on" else null
     }
 
-    private fun hostOf(url: String): String = runCatching { java.net.URI(url).host.orEmpty().lowercase() }.getOrDefault("")
+    /** Same scheme, host and port, both readable; anything unclear counts as a different server (fails closed). */
+    private fun sameOrigin(a: String, b: String): Boolean {
+        val x = originOf(a) ?: return false
+        return x == originOf(b)
+    }
+
+    private fun originOf(url: String): Triple<String, String, Int>? = runCatching {
+        val u = java.net.URI(url)
+        val host = u.host?.lowercase()?.takeIf { it.isNotEmpty() } ?: return@runCatching null
+        val scheme = u.scheme.lowercase()
+        Triple(scheme, host, if (u.port >= 0) u.port else if (scheme == "https") HTTPS_PORT else HTTP_PORT)
+    }.getOrNull()
 
     /** A stored password or MAC would be sent to whatever address the playlist is moved to. */
     private fun holdsLogin(s: SourceEntity): Boolean = !s.password.isNullOrEmpty() || s.mac != null
@@ -333,6 +344,8 @@ internal class McpLibraryTools(
         const val MAX_ERROR = 120
         const val MAX_TRASH = 5
         const val MAX_AVATAR = 40
+        const val HTTPS_PORT = 443
+        const val HTTP_PORT = 80
         val MAC = Regex("^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
         val USERINFO = Regex("://[^/@?#]+@")
         val SECRET_PARAM = Regex("(?i)(password|pass|pwd|token|key|secret)=[^&]*")

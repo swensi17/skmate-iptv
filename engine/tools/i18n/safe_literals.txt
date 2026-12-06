@@ -2486,7 +2486,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	unknown tool
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	update_categories
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	update_channels
-7	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	\0
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	$1=***
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	(?i)(password|pass|pwd|token|key|secret)=[^&]*
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	://***@
@@ -2519,6 +2519,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	epg_url must be an http(s) link or empty
 3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	error
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	failed: ${result.message.take(MAX_ERROR)}
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	https
 22	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	id
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	kids
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	lastSyncAt
