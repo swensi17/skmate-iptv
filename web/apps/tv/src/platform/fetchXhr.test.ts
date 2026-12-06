@@ -40,6 +40,21 @@ describe("fetch on an old TV", () => {
     g.XMLHttpRequest = before;
   });
 
+  it("on the oldest TV the plain address goes first, the secure one is the second try", async () => {
+    const g = globalThis as unknown as { XMLHttpRequest: unknown };
+    const before = g.XMLHttpRequest;
+    g.XMLHttpRequest = FakeXhr;
+    FakeXhr.opened = [];
+    setOnPlainHttp(() => undefined);
+    const w = {} as Window & { fetch?: (u: string) => Promise<{ ok: boolean; text(): Promise<string> }> };
+    installFetch(w);
+    installPlainFallback(w, true);
+    await w.fetch!("https://cdn.skmate.uz/update-old.json");
+    await expect(w.fetch!("https://user:pass@iptv.example/get.php")).rejects.toThrow();
+    expect(FakeXhr.opened).toEqual(["http://cdn.skmate.uz/update-old.json", "https://user:pass@iptv.example/get.php"]);
+    g.XMLHttpRequest = before;
+  });
+
   it("does the same over a TV's own fetch (LG webOS 4.3: fetch is there, Let's Encrypt is not)", async () => {
     const asked: string[] = [];
     const own = (u: string) => { asked.push(u); return u.startsWith("https:") ? Promise.reject(new TypeError("Failed to fetch")) : Promise.resolve({ ok: true, url: u }); };

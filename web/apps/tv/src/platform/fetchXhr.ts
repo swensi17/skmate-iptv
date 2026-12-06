@@ -59,7 +59,7 @@ type AnyFetch = (input: string | { url: string }, init?: Init) => Promise<unknow
  * fetch is its own). On every TV, over whatever fetch it has; a TV that trusts the certificate never gets here. An HTTP
  * status (404, 500) is an answer and is not retried.
  */
-export function installPlainFallback(w: Window & { fetch?: unknown } = window): void {
+export function installPlainFallback(w: Window & { fetch?: unknown } = window, plainFirst = false): void {
   if (typeof w.fetch !== "function") return;
   const native = w.fetch as AnyFetch;
   const once: AnyFetch = (u, i) => native.call(w, u, i);
@@ -69,6 +69,17 @@ export function installPlainFallback(w: Window & { fetch?: unknown } = window): 
     const host = hostOf(url);
     const plain = (): string => url.replace(/^https:/i, "http:");
     if (/^https:/i.test(url) && plainHosts.has(host)) return once(plain(), init);
+    // Tizen 2.4 (2016): the secure request to our own site is known to be refused there (or to hang until the page gives
+    // up, which is no "refusal" to fall back on), so the plain address goes first and the secure one stays the second try.
+    if (plainFirst && /^https:/i.test(url) && OWN.test(host)) {
+      return once(plain(), init).then((r) => {
+        if (!plainHosts.has(host)) { plainHosts.add(host); try { onPlainHttp(host); } catch { /* no journal */ } }
+        return r;
+      }, (e: unknown) => {
+        if ((e as { name?: string }).name === "AbortError" || init.signal?.aborted) throw e;
+        return once(input, init);
+      });
+    }
     return once(input, init).catch((e: unknown) => {
       if (!/^https:/i.test(url) || !OWN.test(host) || (e as { name?: string }).name === "AbortError" || init.signal?.aborted) throw e;
       return once(plain(), init).then((r) => {
@@ -85,6 +96,7 @@ function xhrFetch(input: string | { url: string }, init: Init = {}): Promise<Ret
     const xhr = new XMLHttpRequest();
     xhr.open(init.method || "GET", url, true);
     xhr.responseType = "arraybuffer";
+    xhr.timeout = 25_000; // a dead connection ends as an error (the callers fall back), not as a wait without end
     for (const k of Object.keys(init.headers || {})) xhr.setRequestHeader(k, (init.headers as Record<string, string>)[k] as string);
     const abortErr = () => { const e = new Error("The operation was aborted."); (e as Error & { name: string }).name = "AbortError"; return e; };
     if (init.signal) {

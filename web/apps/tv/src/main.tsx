@@ -28,7 +28,7 @@ if (OLD_TV) { installFetch(); installTextDecoder(); document.documentElement.cla
 // our own sites over plain HTTP when HTTPS fails there. A newer TV trusts them, so it never goes down to HTTP at all
 // (nobody on its network can push it there by blocking HTTPS).
 if (OLD_TV || mayLackLetsEncrypt(navigator.userAgent)) {
-  installPlainFallback();
+  installPlainFallback(window, OLD_TV);
   setOnPlainHttp((host) => note("net", `https refused, plain http: ${host}`));
 }
 // The TV it runs on, for the few looks a set draws differently (a Samsung's video plane: views/home.css).
