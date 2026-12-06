@@ -1014,12 +1014,16 @@ export function PlayerView(p: Props) {
           : <div class="tb-logo" key="logo"><ChannelLogo channel={channel} /></div>}
         <div class="tb-text" ref={textBox}>
           {/* A line too long for the screen runs sideways while the info is up (the channel list's marquee), on a phone. */}
-          <Marquee class="tb-title" text={cur ? cur.title : t("tbNoGuide")} on={shown && compactLayout()} />
+          {/* The channel comes first, as on any television (Android 22614c08): which channel this is reads before what is on it. */}
+          {compactLayout()
+            ? <Marquee class="tb-title" text={number ? `${number} ${channel.name}` : channel.name} on={shown} />
+            : <div class="tb-title">{number ? <span class="tb-num">{number}</span> : null}<InfoChannelMark channel={channel}>{channel.name}</InfoChannelMark></div>}
           <div class="tb-line">
             {cur ? <span>{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
             {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
             {cur ? <span>{t("tbMinutes", { n: Math.max(0, Math.floor((cur.stop - watching) / 60_000)) })}</span> : null}
-            <span class="tb-ch">{number ? <span class="tb-num">{number}</span> : null}{compactLayout() ? <Marquee class="tb-ch-name" text={channel.name} on={shown} /> : <InfoChannelMark channel={channel}>{channel.name}</InfoChannelMark>}</span>
+            {/* The programme on air takes the channel's old place, after the times and the bar. */}
+            <span class="tb-ch">{compactLayout() ? <Marquee class="tb-ch-name" text={cur ? cur.title : t("tbNoGuide")} on={shown} /> : cur ? cur.title : t("tbNoGuide")}</span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
             {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
             {chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>)}
