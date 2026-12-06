@@ -1,10 +1,9 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { PL_EVERY, RefreshRows } from "./refreshRows";
-import { focusFirst, Icon, Popup, Presence, Toggle, useOwnBack } from "@skmate/ui";
+import { focusFirst, Icon, Popup, Presence, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionPayload } from "../state/desktop";
 import { isLocal } from "../state/localFiles";
-import { AUTHOR_NAME, AUTHOR_URL } from "../state/authorPlaylist";
 import { stalkerSource, xtreamUrl, type PlaylistStore } from "../state/playlists";
 import type { Status } from "../state/usePlaylists";
 import { EditPlaylist } from "./EditPlaylist";
@@ -160,20 +159,6 @@ export function PlaylistsPanel(p: Props) {
   };
   const active = p.store.list.find((x) => x.id === p.store.activeId) ?? null;
   const acting = p.store.list.find((x) => x.id === actions) ?? null;
-  // The author playlist: a switch row (ManageSourcesScreen.kt), off until the viewer turns it on; it is then an ordinary
-  // playlist called "SkMate". Off asks before removing it.
-  const author = p.store.list.find((x) => x.url === AUTHOR_URL) ?? null;
-  const namePending = useRef(false);
-  useEffect(() => {
-    if (author && namePending.current) { namePending.current = false; if (author.name !== AUTHOR_NAME) p.onEdit(author.id, AUTHOR_NAME, AUTHOR_URL); }
-  }, [author?.id]);
-  const toggleAuthor = () => {
-    if (author) { p.onAskDelete(author.id); return; }
-    namePending.current = true;
-    const err = p.onAdd(AUTHOR_URL);
-    if (err) { namePending.current = false; setRemoteError(err); }
-  };
-
   return (
     <div class="pl-panel">
       {p.store.list.length === 0 ? <SNote title={t("sa_settings_sources_empty")} /> : null}
@@ -187,8 +172,6 @@ export function PlaylistsPanel(p: Props) {
             onOk={() => setActions(pl.id)} />
         );
       })}
-      <SRow id="pl-author" icon="PLAYLIST" title={t("sa_settings_author_playlist")} line={t("sa_settings_author_playlist_desc")}
-        end={<Toggle on={author !== null} />} onOk={toggleAuthor} />
       {p.store.list.length > 0 ? (
         <RefreshRows id="pl-refresh" value={p.every} choices={PL_EVERY} busy={p.status.kind === "loading"} onPick={p.onEvery} onNow={p.onRefresh} />
       ) : null}

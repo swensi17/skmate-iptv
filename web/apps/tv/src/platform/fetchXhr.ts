@@ -30,8 +30,8 @@ const plainHosts = new Set<string>();
 /** The host alone: no user:password@ (a provider's address may carry them), no port. */
 const hostOf = (url: string): string => (/^https?:\/\/(?:[^/?#@]*@)?([^/?#:]+)/i.exec(url)?.[1] ?? "").toLowerCase();
 /**
- * Only our own sites go down to plain HTTP: they serve the same files there (the playlist, the update, the code from the
- * phone), and the update is signed. A provider's server never does: its address carries the login and the password.
+ * Only our own sites go down to plain HTTP: they serve the same files there (the update, the code from the phone, the
+ * reports), and the update is signed. A provider's server never does: its address carries the login and the password.
  */
 const OWN = /(^|\.)(skmate\.uz|nutrokstore\.xyz)$/;
 /** Told once per host (the journal), so a report shows it; set by main.tsx, kept out of this file's imports. */
@@ -55,7 +55,7 @@ type AnyFetch = (input: string | { url: string }, init?: Init) => Promise<unknow
 /**
  * One more try over plain HTTP when HTTPS to our own sites fails at the network level. A TV made before 2019 knows none
  * of Let's Encrypt's roots (ISRG X1, X2), so every HTTPS request to a site certified by it fails as "no network": the
- * author's playlist, the code from the phone, the reports (Vladimir, Tizen 2.4; an LG 50UK6300, webOS 4.3, whose
+ * update, the code from the phone, the reports (Vladimir, Tizen 2.4; an LG 50UK6300, webOS 4.3, whose
  * fetch is its own). On every TV, over whatever fetch it has; a TV that trusts the certificate never gets here. An HTTP
  * status (404, 500) is an answer and is not retried.
  */

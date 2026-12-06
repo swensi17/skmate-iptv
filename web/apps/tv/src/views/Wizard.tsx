@@ -23,7 +23,6 @@ import { InlineField } from "./InlineField";
 import { readCopiedPlaylist } from "../platform/clipboard";
 import { WelcomeTv } from "./WelcomeTv";
 import "./wizard.css";
-import { AUTHOR_NAME, AUTHOR_URL } from "../state/authorPlaylist";
 
 /** The terms of use come with the wizard (the host mounts both side by side). */
 export { Terms } from "./Terms";
@@ -429,16 +428,6 @@ export function Wizard(p: Props) {
     startImport(link, nm, origin);
     return null;
   };
-  const addAuthor = () => {
-    const err = pl.add(AUTHOR_URL);
-    if (err) { setFailure(err); setImporting({ url: AUTHOR_URL, name: AUTHOR_NAME, origin: "playlist" }); go("failed"); return; }
-    startImport(AUTHOR_URL, AUTHOR_NAME, "playlist");
-  };
-  // The author's playlist is called "SkMate" (Android AuthorPlaylist.NAME), not after its address.
-  useEffect(() => {
-    const own = pl.store.list.find((x) => x.url === AUTHOR_URL);
-    if (own && own.name !== AUTHOR_NAME && importing?.url === AUTHOR_URL) pl.update(own.id, AUTHOR_NAME, AUTHOR_URL);
-  }, [pl.store.list, importing?.url]);
   // Where the import is: the list loading, then its channels (All set) or the reason it failed.
   useEffect(() => {
     if (!importing || page !== "importing") return;
@@ -566,7 +555,6 @@ export function Wizard(p: Props) {
     sub = t("wizPlaylistSub");
     body = (
       <Cards cards={[
-        { id: "sw-card-author", icon: "playlist", title: t("cardAuthor"), line: t("cardAuthorLine"), onClick: addAuthor },
         // A phone fills the form: on the Windows app over the Wi-Fi, on a TV through the SkMate service (phoneRelay).
         { id: "sw-card-remote", icon: "phone" as const, title: t("cardRemote"), line: t("cardRemoteLine"), onClick: () => { setRemoteError(null); go("remote"); } },
         // What was copied on this TV goes in at once: a link as a playlist address, an M3U text as a playlist file.

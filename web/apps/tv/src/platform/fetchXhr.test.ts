@@ -29,13 +29,13 @@ describe("fetch on an old TV", () => {
     const w = {} as Window & { fetch?: (u: string) => Promise<{ ok: boolean; text(): Promise<string> }> };
     installFetch(w);
     installPlainFallback(w);
-    const r = await w.fetch!("https://nutrokstore.xyz/skmate/playlist.m3u8");
+    const r = await w.fetch!("https://nutrokstore.xyz/skmate/tv/version");
     expect(r.ok).toBe(true);
     expect(await r.text()).toBe("#EXTM3U");
     await w.fetch!("https://nutrokstore.xyz/other");
     // A provider's server, its login in the address: never sent over plain HTTP.
     await expect(w.fetch!("https://user:pass@iptv.example/get.php")).rejects.toThrow();
-    expect(FakeXhr.opened).toEqual(["https://nutrokstore.xyz/skmate/playlist.m3u8", "http://nutrokstore.xyz/skmate/playlist.m3u8", "http://nutrokstore.xyz/other", "https://user:pass@iptv.example/get.php"]);
+    expect(FakeXhr.opened).toEqual(["https://nutrokstore.xyz/skmate/tv/version", "http://nutrokstore.xyz/skmate/tv/version", "http://nutrokstore.xyz/other", "https://user:pass@iptv.example/get.php"]);
     expect(told).toEqual(["nutrokstore.xyz"]);
     g.XMLHttpRequest = before;
   });
