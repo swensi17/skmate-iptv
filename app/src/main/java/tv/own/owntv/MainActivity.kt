@@ -224,10 +224,13 @@ open class MainActivity : ComponentActivity() {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        val wanted = pipEligible && tv.own.owntv.ui.theme.HomePrefs.corner &&
-            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) shrinkToCorner()
+    }
+
+    @androidx.annotation.RequiresApi(android.os.Build.VERSION_CODES.O)
+    private fun shrinkToCorner() {
         val pip = android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE
-        if (!wanted || !packageManager.hasSystemFeature(pip)) return
+        if (!pipEligible || !tv.own.owntv.ui.theme.HomePrefs.corner || !packageManager.hasSystemFeature(pip)) return
         runCatching {
             enterPictureInPictureMode(
                 android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(16, 9)).build(),
