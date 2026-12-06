@@ -157,7 +157,10 @@ export interface Settings {
   /** The player's channel panel in three columns, the programme beside the list (2.7.1); off: by ▶ only. */
   threeColumns: boolean;
   /** The channels screen as a list (default) or as tiles, four in a row (#936). */
-  channelTiles: boolean;
+  /** How the channels screen draws its list (Android ChannelViewPrefs): rows, short rows or tiles. */
+  channelView: ChannelView;
+  /** How many channels the list shows at once: 5, 7, 10, 15 or 20; 0 keeps the usual row. */
+  channelRows: ChannelRows;
   /** The player's buttons: the order the person chose (empty: the default) and the hidden ones. */
   playerTiles: string[];
   playerTilesOff: string[];
@@ -256,7 +259,7 @@ export const DEFAULTS: Settings = {
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
   chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
-  playerRecents: true, threeColumns: false, channelTiles: false, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
+  playerRecents: true, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
   liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0,
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",
@@ -331,6 +334,15 @@ export function inMsx(): boolean {
   } catch { return false; }
 }
 
+export type ChannelView = "list" | "compact" | "tiles";
+export type ChannelRows = 0 | 5 | 7 | 10 | 15 | 20;
+export const CHANNEL_ROWS: readonly ChannelRows[] = [0, 5, 7, 10, 15, 20];
+/** Channels on screen in the short rows and in tiles when no number is chosen; the shortest row; the least height that still shows a programme. */
+export const COMPACT_ROWS = 10;
+export const TILES_AUTO = 12;
+/** Tiles across for [shown] channels on screen: three to five, so a tile keeps room for a name (Android ChannelViewPrefs.columns). */
+export const tileColumns = (shown: number): number => (shown <= 6 ? 3 : shown <= 12 ? 4 : 5);
+
 export function load(): Settings {
   // MSX loads this page from the site, so it has no store to update it: the page replaces itself with the newest build (autoUpdate).
   const base = inMsx() ? { ...DEFAULTS, preview: false } : DEFAULTS;
@@ -377,6 +389,8 @@ export function load(): Settings {
       const have = stored.quickPinned;
       if (Array.isArray(have) && have.length === old.length && old.every((k, i) => have[i] === k)) { stored.quickPinned = DEFAULTS.quickPinned; save({ ...DEFAULTS, ...stored }); }
     }
+    // 2.9.x: the tiles are one of three views; a viewer who had them on keeps them.
+    if (stored && (stored as { channelTiles?: boolean }).channelTiles === true && stored.channelView === undefined) stored.channelView = "tiles";
     let got: Settings = stored ? { ...base, ...stored } : base;
     if (OLD_TV && localStorage.getItem("skmate.oldGuide278") === null) {
       try { localStorage.setItem("skmate.oldGuide278", "1"); } catch { /* no storage */ }

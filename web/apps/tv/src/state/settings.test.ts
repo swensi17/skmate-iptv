@@ -97,3 +97,13 @@ describe("the oldest TVs", () => {
     expect(lightSources([])).toEqual([]);
   });
 });
+
+describe("the channel list's views (Android 7897594f)", () => {
+  it("tiles across: three up to six on screen, four up to twelve, else five", async () => {
+    const { tileColumns, CHANNEL_ROWS, DEFAULTS } = await import("./settings");
+    expect([5, 6, 7, 12, 15, 20].map(tileColumns)).toEqual([3, 3, 4, 4, 5, 5]);
+    expect(CHANNEL_ROWS).toEqual([0, 5, 7, 10, 15, 20]);
+    expect(DEFAULTS.channelView).toBe("list");
+    expect(DEFAULTS.channelRows).toBe(0);
+  });
+});

@@ -17,7 +17,7 @@ import { SearchIndex, type Channel } from "@skmate/core";
 import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import type { PlaylistEntry } from "../state/playlists";
-import { ACCENTS, accentColor, bufferFor, clampZoom, type Settings } from "../state/settings";
+import { ACCENTS, accentColor, bufferFor, CHANNEL_ROWS, clampZoom, type ChannelRows, type ChannelView, type Settings } from "../state/settings";
 import { BigStepper, ChoiceList, onOffText, SIcon, pl, SwitchList, tf, useSheet, useSheetBack, type Choice } from "./SettingsKit";
 import { Presence } from "@skmate/ui";
 import { TextEntry } from "./TextEntry";
@@ -341,7 +341,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     ]} />,
   });
   add({ key: "vp_list_wrap", icon: "LIST_GRID", title: t("listWrapTitle"), line: t("listWrapDesc"), end: sw(s.listWrap), ok: () => set({ listWrap: !s.listWrap }) });
-  add({ key: "vp_tiles", icon: "GRID", title: t("setChannelTiles"), line: t("setChannelTilesHint"), end: sw(s.channelTiles), ok: () => set({ channelTiles: !s.channelTiles }) });
+  const views: Array<Choice<ChannelView>> = [{ value: "list", label: t("sa_settings_channel_view_list") }, { value: "compact", label: t("sa_settings_channel_view_compact") }, { value: "tiles", label: t("sa_settings_channel_view_tiles") }];
+  add({ key: "vp_channel_view", icon: "GRID", title: t("sa_settings_channel_view"), line: views.find((o) => o.value === s.channelView)?.label, editor: choice(views, s.channelView, (v) => set({ channelView: v })) });
+  const rowsLabel = (n: ChannelRows) => (n === 0 ? t("sa_settings_channel_rows_auto") : String(n));
+  add({ key: "vp_channel_rows", icon: "GRID", title: t("sa_settings_channel_rows"), line: rowsLabel(s.channelRows), editor: choice(CHANNEL_ROWS.map((n) => ({ value: n, label: rowsLabel(n), recommended: n === 0 })), s.channelRows, (v) => set({ channelRows: v })) });
   add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), line: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
   add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), line: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   add({ key: "vp_info_clock", icon: "CLOCK", title: t("sa_settings_info_clock"), line: t("sa_settings_info_clock_description"), end: sw(s.infoClock), ok: () => set({ infoClock: !s.infoClock }) });
@@ -844,7 +847,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_recent", "cat_archive",
-    { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_columns", "vp_recents", "vp_tiles", "vp_list_wrap"],
+    { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_columns", "vp_recents", "vp_channel_view", "vp_channel_rows", "vp_list_wrap"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_text", "vp_info_hide"],

@@ -18,7 +18,8 @@ import { loadChannelOrder, mergeOrder, orderChannels, saveChannelOrder } from ".
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { scoped } from "../state/scope";
-import type { Settings } from "../state/settings";
+import { OLD_TV } from "../platform/oldTv";
+import { COMPACT_ROWS, TILES_AUTO, tileColumns, type Settings } from "../state/settings";
 import type { Status } from "../state/usePlaylists";
 import { ChannelSearch } from "../state/channelSearch";
 import { interestRank } from "../state/interests";
@@ -44,9 +45,6 @@ const RECENT = "~recent";
 const ARCHIVE = "~archive";
 /** Row 92 + the 8 between rows (LiveScreen.kt spacedBy(8), LiveStage.kt height 92). */
 const ROW_PITCH = 92;
-/** Channels as tiles: four in a row, a row this high (a tile and the gap under it). */
-const TILES_PER_ROW = 4;
-const TILE_PITCH = 196;
 /** Compact: one row's pitch (a finger needs 48 and more; the logo and two lines fit in 64). */
 const ROW_C = 64;
 /** Compact: the preview and the programme go beside the list from this width (a 7" tablet in landscape is 960). */
@@ -306,7 +304,19 @@ export function LiveView(p: Props) {
   const colsRef = useRef(shape);
   colsRef.current = shape;
   /** Settings › channels as tiles (#936): four in a row; with three columns the list stays a list. */
-  const tiles = !cols && !compact && p.settings.channelTiles === true;
+  // The light build has no CSS variables to size a row by: it keeps the usual rows.
+  const viewMode = !cols && !compact && !OLD_TV ? p.settings.channelView ?? "list" : "list";
+  const tiles = viewMode === "tiles";
+  // A set number of channels on screen sets the height of a row (Android ChannelViewPrefs): the rows fill the list exactly;
+  // "auto" keeps the usual row, and the short-rows view has ten. In tiles the number sets the columns and the rows of tiles.
+  const wantRows = OLD_TV ? 0 : p.settings.channelRows ?? 0;
+  const listRows = wantRows > 0 ? wantRows : viewMode === "compact" ? COMPACT_ROWS : 0;
+  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : ROW_PITCH;
+  const rowScale = Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH));
+  const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
+  const TILES_PER_ROW = tileColumns(tileShown);
+  const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / TILES_PER_ROW));
+  const tileScale = Math.min(1.15, Math.max(0.5, (tilePitch - 12) / 184));
   const [lineProg, setLineProg] = useState<Programme | null>(null);
   // The list stays shrunk only while the focus is in the programme column (its days included).
   // Focus gone from the programme: with three columns it stays beside; without, the list it covers comes back.
@@ -766,7 +776,7 @@ export function LiveView(p: Props) {
               ))}
             </div>
           ) : null}
-          <div class="home-rows" key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+          <div class={`home-rows${rowScale < 0.7 && !tiles ? " lrow-short" : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tc": String(TILES_PER_ROW) } : rowScale !== 1 ? { "--lh": `${rowPitch}px`, "--ls": String(rowScale) } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
             {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />
@@ -774,7 +784,7 @@ export function LiveView(p: Props) {
               </div>
             ) : tiles ? (
               <VirtualList
-                items={tileRows} rowHeight={TILE_PITCH} height={LIST_HEIGHT} pageSize={3} room={1} columns initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
+                items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                 renderRow={(row, r) => (
                   <div class="ltiles">
@@ -788,7 +798,7 @@ export function LiveView(p: Props) {
               />
             ) : (
               <VirtualList key={`${compact ? rowsH : 0}.${orderRev}`}
-                items={shown} rowHeight={compact ? ROW_C : ROW_PITCH} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
+                items={shown} rowHeight={compact ? ROW_C : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
