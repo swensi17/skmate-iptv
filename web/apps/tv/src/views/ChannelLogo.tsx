@@ -4,13 +4,13 @@ import type { Channel } from "@skmate/core";
 import { GuideContext } from "../state/GuideContext";
 import { hueOf, monogram } from "../text";
 import { StageIcon } from "./GroupIcon";
-import { pickLogo } from "./logoPick";
+import { hostOfLogo, pickLogo } from "./logoPick";
 import { note } from "../state/journal";
 
 /** Hosts whose logo failed, told once each per run: a report then shows which server the missing logos are on. */
 const toldHosts = new Set<string>();
 function tellLogo(kind: string, url: string): void {
-  const host = /^https?:\/\/([^/?#:]+)/i.exec(url)?.[1] ?? "";
+  const host = hostOfLogo(url);
   if (!host || toldHosts.has(host)) return;
   toldHosts.add(host);
   note("logo", `${kind} ${host} did not load`);
