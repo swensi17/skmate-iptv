@@ -5,112 +5,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
-<title>SkMate MCP (BETA)</title>
+<title>SkMate MCP</title>
 <style>
-:root{color-scheme:dark light;--bg:#0b1110;--card:#131b19;--line:#25302d;--text:#e6ece9;--muted:#9aa8a3;--accent:#52dbc8}
-@media (prefers-color-scheme:light){:root{--bg:#f4f8f6;--card:#fff;--line:#dbe4e0;--text:#14201d;--muted:#5b6b66;--accent:#0f8f7f}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif}
-main{max-width:720px;margin:0 auto;padding:24px 16px 64px}
-h1{font-size:26px;margin:8px 0 4px}h1 small{font-size:12px;vertical-align:middle;background:var(--accent);color:#04120f;border-radius:6px;padding:2px 7px;margin-left:6px;font-weight:700}
-p.lead{color:var(--muted);margin:0 0 20px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin:14px 0}
-.addr{display:flex;gap:8px;align-items:stretch}
-.addr code{flex:1;min-width:0;overflow:auto;white-space:nowrap;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font-size:13px}
-button{font:inherit;border:0;border-radius:10px;padding:10px 16px;background:var(--accent);color:#04120f;font-weight:700;cursor:pointer}
-button:active{opacity:.8}
-.warn{color:var(--muted);font-size:14px}
+:root{color-scheme:light dark;--bg:#fff;--text:#202124;--muted:#5f6368;--line:#dfe1e5;--hover:#f1f3f4;--chip:#f8f9fa}
+@media (prefers-color-scheme:dark){:root{--bg:#202124;--text:#e8eaed;--muted:#9aa0a6;--line:#5f6368;--hover:#303134;--chip:#303134}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Arial,"Helvetica Neue",Roboto,sans-serif}
+main{max-width:584px;margin:0 auto;padding:12vh 16px 64px;text-align:center}
+h1{font-size:44px;font-weight:400;letter-spacing:-.5px;margin:0 0 8px}
+.sub{color:var(--muted);margin:0 0 28px;font-size:16px}
+.bar{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:24px;padding:6px 6px 6px 20px;min-height:46px;text-align:left}
+.bar:hover{box-shadow:0 1px 6px rgba(32,33,36,.28);border-color:transparent}
+.bar code{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:14px/1.4 ui-monospace,Menlo,Consolas,monospace}
+button{font:inherit;font-size:14px;border:0;border-radius:18px;padding:9px 18px;background:var(--chip);color:var(--text);cursor:pointer;border:1px solid var(--chip)}
+button:hover{border-color:var(--line)}
+.hint{color:var(--muted);font-size:13px;margin:10px 0 0}
+.none{color:var(--muted);border:1px solid var(--line);border-radius:12px;padding:14px 18px;text-align:left}
+.ai{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin:28px 0 0}
+.ai a,.ai button.t{display:flex;flex-direction:column;align-items:center;gap:8px;width:120px;padding:16px 8px;border-radius:12px;border:1px solid transparent;color:var(--text);text-decoration:none;background:none;font-size:14px;cursor:pointer}
+.ai a:hover,.ai button.t:hover,.ai .on{background:var(--hover)}
+.ic{width:32px;height:32px;color:var(--text)}
+.step{display:none;margin:14px 0 0;text-align:left;border:1px solid var(--line);border-radius:12px;padding:14px 18px;font-size:14px}
+.step.on{display:block}
+.step p{margin:0 0 8px;color:var(--muted)}
+pre{margin:6px 0;padding:10px 12px;background:var(--chip);border-radius:8px;overflow:auto;font-size:13px;text-align:left}
+.can{color:var(--muted);font-size:14px;margin:36px 0 0;text-align:left}
+.can b{color:var(--text);font-weight:400;display:block;margin-bottom:4px}
+footer{color:var(--muted);font-size:12px;margin-top:28px}
 .no{display:none}
-details{border-top:1px solid var(--line);padding:6px 0}details:first-of-type{border-top:0}
-summary{display:flex;align-items:center;gap:12px;cursor:pointer;list-style:none;padding:10px 0;font-weight:700;font-size:17px}
-summary::-webkit-details-marker{display:none}
-.ic{width:28px;height:28px;flex:none;color:var(--text)}
-ol{margin:4px 0 10px 4px;padding-left:20px}li{margin:6px 0}
-code.i{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:1px 6px;font-size:13px}
-pre{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;overflow:auto;font-size:13px;margin:8px 0}
-footer{color:var(--muted);font-size:13px;margin-top:24px}
 </style>
 </head>
 <body>
 <main>
-<h1>SkMate MCP <small>BETA</small></h1>
-<p class="lead" data-t="lead"></p>
+<h1>SkMate MCP</h1>
+<p class="sub" data-t="sub"></p>
 
-<div class="card" id="have">
-  <div data-t="addrTitle" style="font-weight:700;margin-bottom:8px"></div>
-  <div class="addr"><code id="url"></code><button id="copy" data-t="copy"></button></div>
-  <p class="warn" data-t="secret" style="margin:10px 0 0"></p>
+<div id="have">
+  <div class="bar"><code id="url"></code><button id="copy" data-t="copy"></button></div>
+  <p class="hint" data-t="secret"></p>
 </div>
-<div class="card no" id="none"><span data-t="noAddr"></span></div>
+<div class="none no" id="none" data-t="noAddr"></div>
 
-<div class="card">
-  <details open>
-    <summary><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg> Claude</summary>
-    <ol data-t-list="claude"></ol>
-  </details>
-  <details>
-    <summary><svg fill="currentColor" fill-rule="evenodd" class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.205 8.658v-2.26c0-.19.072-.333.238-.428l4.543-2.616c.619-.357 1.356-.523 2.117-.523 2.854 0 4.662 2.212 4.662 4.566 0 .167 0 .357-.024.547l-4.71-2.759a.797.797 0 00-.856 0l-5.97 3.473zm10.609 8.8V12.06c0-.333-.143-.57-.429-.737l-5.97-3.473 1.95-1.118a.433.433 0 01.476 0l4.543 2.617c1.309.76 2.189 2.378 2.189 3.948 0 1.808-1.07 3.473-2.76 4.163zM7.802 12.703l-1.95-1.142c-.167-.095-.239-.238-.239-.428V5.899c0-2.545 1.95-4.472 4.591-4.472 1 0 1.927.333 2.712.928L8.23 5.067c-.285.166-.428.404-.428.737v6.898zM12 15.128l-2.795-1.57v-3.33L12 8.658l2.795 1.57v3.33L12 15.128zm1.796 7.23c-1 0-1.927-.332-2.712-.927l4.686-2.712c.285-.166.428-.404.428-.737v-6.898l1.974 1.142c.167.095.238.238.238.428v5.233c0 2.545-1.974 4.472-4.614 4.472zm-5.637-5.303l-4.544-2.617c-1.308-.761-2.188-2.378-2.188-3.948A4.482 4.482 0 014.21 6.327v5.423c0 .333.143.571.428.738l5.947 3.449-1.95 1.118a.432.432 0 01-.476 0zm-.262 3.9c-2.688 0-4.662-2.021-4.662-4.519 0-.19.024-.38.047-.57l4.686 2.71c.286.167.571.167.856 0l5.97-3.448v2.26c0 .19-.07.333-.237.428l-4.543 2.616c-.619.357-1.356.523-2.117.523zm5.899 2.83a5.947 5.947 0 005.827-4.756C22.287 18.339 24 15.84 24 13.296c0-1.665-.713-3.282-1.998-4.448.119-.5.19-.999.19-1.498 0-3.401-2.759-5.947-5.946-5.947-.642 0-1.26.095-1.88.31A5.962 5.962 0 0010.205 0a5.947 5.947 0 00-5.827 4.757C1.713 5.447 0 7.945 0 10.49c0 1.666.713 3.283 1.998 4.448-.119.5-.19 1-.19 1.499 0 3.401 2.759 5.946 5.946 5.946.642 0 1.26-.095 1.88-.309a5.96 5.96 0 004.162 1.713z"></path></svg> ChatGPT</summary>
-    <ol data-t-list="chatgpt"></ol>
-  </details>
-  <details>
-    <summary><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-0-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-1-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-2-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-0-_R_0_" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08B962"></stop><stop offset="1" stop-color="#08B962" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-1-_R_0_" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#F94543"></stop><stop offset="1" stop-color="#F94543" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-2-_R_0_" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#FABC12"></stop><stop offset=".46" stop-color="#FABC12" stop-opacity="0"></stop></linearGradient></defs></svg> Gemini</summary>
-    <ol data-t-list="gemini"></ol>
-    <pre id="geminiCmd"></pre>
-  </details>
-  <details>
-    <summary><svg fill="currentColor" fill-rule="evenodd" class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg> Grok</summary>
-    <ol data-t-list="grok"></ol>
-    <pre id="grokCmd"></pre>
-  </details>
+<div class="ai">
+  <a id="claude" href="https://claude.ai/settings/connectors" target="_blank" rel="noopener noreferrer"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M4.709 15.955l4.72-2.647.08-.23-.08-.128H9.2l-.79-.048-2.698-.073-2.339-.097-2.266-.122-.571-.121L0 11.784l.055-.352.48-.321.686.06 1.52.103 2.278.158 1.652.097 2.449.255h.389l.055-.157-.134-.098-.103-.097-2.358-1.596-2.552-1.688-1.336-.972-.724-.491-.364-.462-.158-1.008.656-.722.881.06.225.061.893.686 1.908 1.476 2.491 1.833.365.304.145-.103.019-.073-.164-.274-1.355-2.446-1.446-2.49-.644-1.032-.17-.619a2.97 2.97 0 01-.104-.729L6.283.134 6.696 0l.996.134.42.364.62 1.414 1.002 2.229 1.555 3.03.456.898.243.832.091.255h.158V9.01l.128-1.706.237-2.095.23-2.695.08-.76.376-.91.747-.492.584.28.48.685-.067.444-.286 1.851-.559 2.903-.364 1.942h.212l.243-.242.985-1.306 1.652-2.064.73-.82.85-.904.547-.431h1.033l.76 1.129-.34 1.166-1.064 1.347-.881 1.142-1.264 1.7-.79 1.36.073.11.188-.02 2.856-.606 1.543-.28 1.841-.315.833.388.091.395-.328.807-1.969.486-2.309.462-3.439.813-.042.03.049.061 1.549.146.662.036h1.622l3.02.225.79.522.474.638-.079.485-1.215.62-1.64-.389-3.829-.91-1.312-.329h-.182v.11l1.093 1.068 2.006 1.81 2.509 2.33.127.578-.322.455-.34-.049-2.205-1.657-.851-.747-1.926-1.62h-.128v.17l.444.649 2.345 3.521.122 1.08-.17.353-.608.213-.668-.122-1.374-1.925-1.415-2.167-1.143-1.943-.14.08-.674 7.254-.316.37-.729.28-.607-.461-.322-.747.322-1.476.389-1.924.315-1.53.286-1.9.17-.632-.012-.042-.14.018-1.434 1.967-2.18 2.945-1.726 1.845-.414.164-.717-.37.067-.662.401-.589 2.388-3.036 1.44-1.882.93-1.086-.006-.158h-.055L4.132 18.56l-1.13.146-.487-.456.061-.746.231-.243 1.908-1.312-.006.006z" fill="#D97757" fill-rule="nonzero"></path></svg>Claude</a>
+  <button class="t" data-open="gemini"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="#3186FF"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-0-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-1-_R_0_)"></path><path d="M20.616 10.835a14.147 14.147 0 01-4.45-3.001 14.111 14.111 0 01-3.678-6.452.503.503 0 00-.975 0 14.134 14.134 0 01-3.679 6.452 14.155 14.155 0 01-4.45 3.001c-.65.28-1.318.505-2.002.678a.502.502 0 000 .975c.684.172 1.35.397 2.002.677a14.147 14.147 0 014.45 3.001 14.112 14.112 0 013.679 6.453.502.502 0 00.975 0c.172-.685.397-1.351.677-2.003a14.145 14.145 0 013.001-4.45 14.113 14.113 0 016.453-3.678.503.503 0 000-.975 13.245 13.245 0 01-2.003-.678z" fill="url(#lobe-icons-gemini-2-_R_0_)"></path><defs><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-0-_R_0_" x1="7" x2="11" y1="15.5" y2="12"><stop stop-color="#08B962"></stop><stop offset="1" stop-color="#08B962" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-1-_R_0_" x1="8" x2="11.5" y1="5.5" y2="11"><stop stop-color="#F94543"></stop><stop offset="1" stop-color="#F94543" stop-opacity="0"></stop></linearGradient><linearGradient gradientUnits="userSpaceOnUse" id="lobe-icons-gemini-2-_R_0_" x1="3.5" x2="17.5" y1="13.5" y2="12"><stop stop-color="#FABC12"></stop><stop offset=".46" stop-color="#FABC12" stop-opacity="0"></stop></linearGradient></defs></svg>Gemini</button>
+  <button class="t" data-open="grok"><svg fill="currentColor" fill-rule="evenodd" class="ic" aria-hidden="true" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path d="M9.27 15.29l7.978-5.897c.391-.29.95-.177 1.137.272.98 2.369.542 5.215-1.41 7.169-1.951 1.954-4.667 2.382-7.149 1.406l-2.711 1.257c3.889 2.661 8.611 2.003 11.562-.953 2.341-2.344 3.066-5.539 2.388-8.42l.006.007c-.983-4.232.242-5.924 2.75-9.383.06-.082.12-.164.179-.248l-3.301 3.305v-.01L9.267 15.292M7.623 16.723c-2.792-2.67-2.31-6.801.071-9.184 1.761-1.763 4.647-2.483 7.166-1.425l2.705-1.25a7.808 7.808 0 00-1.829-1A8.975 8.975 0 005.984 5.83c-2.533 2.536-3.33 6.436-1.962 9.764 1.022 2.487-.653 4.246-2.34 6.022-.599.63-1.199 1.259-1.682 1.925l7.62-6.815"></path></svg>Grok</button>
 </div>
 
-<div class="card">
-  <div style="font-weight:700;margin-bottom:6px" data-t="canTitle"></div>
-  <div class="warn" data-t="can"></div>
-</div>
+<div class="step" id="s-claude"></div>
+<div class="step" id="s-gemini"><p data-t="geminiNote"></p><pre id="geminiCmd"></pre></div>
+<div class="step" id="s-grok"><p data-t="grokNote"></p><pre id="grokCmd"></pre></div>
+
+<div class="can"><b data-t="canTitle"></b><span data-t="can"></span></div>
 <footer data-t="foot"></footer>
 </main>
 <script>
 (function(){
 var L={ru:{
-lead:"Подключите нейросеть к SkMate на телевизоре, и она будет менять оформление по вашим словам: цвета, шрифты, фон, меню. Каналы, плейлисты и логотип она изменить не может.",
-addrTitle:"Адрес для нейросети",copy:"Копировать",copied:"Скопировано",
-secret:"Адрес даёт доступ к оформлению вашего телевизора. Не показывайте его другим. В приложении «Новый адрес» отключает старый.",
+sub:"Нейросеть меняет оформление SkMate на вашем телевизоре",
+copy:"Копировать",copied:"Скопировано",
+secret:"Не показывайте адрес другим. «Новый адрес» в приложении отключает старый.",
 noAddr:"Адреса нет. На телевизоре откройте Настройки › Общие настройки › MCP (BETA), включите подключение и отсканируйте код.",
-claude:["Откройте claude.ai › Настройки › Коннекторы › Добавить свой коннектор.","Название: SkMate. Адрес сервера: вставьте адрес выше.","Вход не нужен, оставьте поля пустыми и нажмите «Добавить».","В чате включите коннектор SkMate и напишите, например: сделай тёмную тему с зелёным акцентом."],
-chatgpt:["Откройте ChatGPT › Настройки › Приложения и коннекторы › Дополнительно, включите режим разработчика (на части тарифов и в части стран его нет).","Создайте приложение или коннектор: адрес вставьте выше, вход выберите «Без авторизации».","В чате добавьте коннектор SkMate. На личных тарифах команды могут быть доступны только для чтения, тогда смена оформления не пройдёт."],
-gemini:["В приложении Gemini своего MCP пока нет. Работает в Gemini CLI.","Выполните команду или добавьте запись в ~/.gemini/settings.json:"],
-grok:["В приложении Grok подключение по адресу не подтверждено. Работает через API xAI (удалённый MCP) и в Grok Build.","В Grok Build выполните:"],
-canTitle:"Что нейросеть может менять",
-can:"Режим темы, цвет акцента, рамку выделения, шрифт, размер текста и окон, масштаб, анимации, стекло, фон, боковое меню, раскладку эфира и фильмов, плотность телегида. Любое изменение можно отменить кнопкой «Вернуть прежний вид» в приложении. Эти данные уходят только на сервис SkMate, пока подключение включено.",
-foot:"BETA. ChatGPT, Claude, Gemini и Grok — товарные знаки их владельцев, SkMate с ними не связан, значки нужны только для подсказки. Адрес остаётся в вашем браузере и никуда не отправляется."},
+claudeStep:"Адрес скопирован. В Claude нажмите «Добавить свой коннектор», название SkMate, вставьте адрес. Вход не нужен.",
+geminiNote:"В приложении Gemini своего MCP пока нет, он работает в Gemini CLI:",
+grokNote:"В Grok Build выполните:",
+canTitle:"Что можно менять",
+can:"Цвета, акцент, рамку выделения, шрифт, размеры, масштаб, анимации, стекло, фон, боковое меню и расположение. Каналы, плейлисты и логотип недоступны. Любое изменение можно отменить в приложении.",
+foot:"BETA. Claude, Gemini и Grok — товарные знаки их владельцев, SkMate с ними не связан. Адрес остаётся в вашем браузере и никуда не отправляется."},
 en:{
-lead:"Connect an AI assistant to SkMate on your TV and it can change the look as you ask: colours, fonts, background, menu. It cannot change channels, playlists or the logo.",
-addrTitle:"Address for your assistant",copy:"Copy",copied:"Copied",
-secret:"This address gives access to your TV's look. Do not share it. 'New address' in the app cuts off the old one.",
+sub:"An AI assistant changes the look of SkMate on your TV",
+copy:"Copy",copied:"Copied",
+secret:"Do not share the address. 'New address' in the app cuts off the old one.",
 noAddr:"No address yet. On the TV open Settings › General › MCP (BETA), turn it on and scan the code.",
-claude:["Open claude.ai › Settings › Connectors › Add custom connector.","Name: SkMate. Server URL: paste the address above.","No sign-in is needed: leave the fields empty and press Add.","In a chat turn the SkMate connector on and ask, for example: make a dark theme with a green accent."],
-chatgpt:["Open ChatGPT › Settings › Apps and connectors › Advanced and turn on developer mode (not on every plan or in every country).","Create an app or connector: paste the address above, authentication: none.","Add the SkMate connector in a chat. On personal plans calls may be read-only, and then changing the look will not go through."],
-gemini:["The Gemini app has no custom MCP yet. It works in Gemini CLI.","Run the command, or add the entry to ~/.gemini/settings.json:"],
-grok:["Connecting by address is not confirmed in the Grok app. It works through the xAI API (remote MCP) and in Grok Build.","In Grok Build run:"],
-canTitle:"What the assistant can change",
-can:"Theme mode, accent colour, focus ring, font, text and window size, zoom, animations, glass, background, side menu, live and movies layout, guide density. Any change can be undone with 'Restore the previous look' in the app. This data goes only to the SkMate service while the connection is on.",
-foot:"BETA. ChatGPT, Claude, Gemini and Grok are trademarks of their owners; SkMate is not affiliated with them and the icons are only a hint. The address stays in your browser and is sent nowhere."}};
+claudeStep:"Address copied. In Claude press Add custom connector, name it SkMate and paste the address. No sign-in needed.",
+geminiNote:"The Gemini app has no custom MCP yet; it works in Gemini CLI:",
+grokNote:"In Grok Build run:",
+canTitle:"What it can change",
+can:"Colours, accent, focus ring, font, sizes, zoom, animations, glass, background, side menu and layouts. Channels, playlists and the logo are out of reach. Any change can be undone in the app.",
+foot:"BETA. Claude, Gemini and Grok are trademarks of their owners; SkMate is not affiliated with them. The address stays in your browser and is sent nowhere."}};
 var lang=(navigator.language||"ru").toLowerCase().indexOf("ru")===0?"ru":"en";var T=L[lang];document.documentElement.lang=lang;
 document.querySelectorAll("[data-t]").forEach(function(e){e.textContent=T[e.getAttribute("data-t")]||""});
-document.querySelectorAll("[data-t-list]").forEach(function(o){(T[o.getAttribute("data-t-list")]||[]).forEach(function(t){var li=document.createElement("li");li.textContent=t;o.appendChild(li)})});
 var m=/[#&]u=([^&]+)/.exec(location.hash||"");var url="";
 try{url=m?decodeURIComponent(m[1]):""}catch(e){}
 if(!/^https:\/\/[A-Za-z0-9.\-]+\/[A-Za-z0-9._~\/\-]+$/.test(url))url="";
 var have=document.getElementById("have"),none=document.getElementById("none");
-if(url){document.getElementById("url").textContent=url;none.className="card no";
- var c=document.getElementById("copy");c.onclick=function(){var done=function(){c.textContent=T.copied;setTimeout(function(){c.textContent=T.copy},1500)};
+function copy(btn,label){var done=function(){if(btn){btn.textContent=T.copied;setTimeout(function(){btn.textContent=label},1500)}};
  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(done,function(){sel()})}else{sel()}
- function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById("url"));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");done()}catch(e){}}};
- document.getElementById("geminiCmd").textContent="gemini mcp add --transport http skmate "+url+'\n\n# settings.json\n{ "mcpServers": { "skmate": { "httpUrl": "'+url+'" } } }';
+ function sel(){var r=document.createRange();r.selectNodeContents(document.getElementById("url"));var s=getSelection();s.removeAllRanges();s.addRange(r);try{document.execCommand("copy");done()}catch(e){}}}
+function show(id){document.querySelectorAll(".step").forEach(function(s){s.className="step"});document.querySelectorAll(".ai .t,.ai a").forEach(function(b){b.classList.remove("on")});if(id){document.getElementById("s-"+id).className="step on"}}
+if(url){document.getElementById("url").textContent=url;none.className="none no";
+ var c=document.getElementById("copy");c.onclick=function(){copy(c,T.copy)};
+ document.getElementById("geminiCmd").textContent="gemini mcp add --transport http skmate "+url;
  document.getElementById("grokCmd").textContent="grok mcp add --transport http skmate "+url;
-}else{have.className="card no";none.className="card";
+ document.getElementById("claude").addEventListener("click",function(){copy(null);var s=document.getElementById("s-claude");s.textContent=T.claudeStep;show("claude")});
+}else{have.className="no";none.className="none";
  document.getElementById("geminiCmd").textContent="gemini mcp add --transport http skmate <address>";
  document.getElementById("grokCmd").textContent="grok mcp add --transport http skmate <address>"}
+document.querySelectorAll("[data-open]").forEach(function(b){b.onclick=function(){show(b.getAttribute("data-open"));b.classList.add("on")}});
 if(location.hash){try{history.replaceState(null,"",location.pathname)}catch(e){}}
 })();
 </script>
