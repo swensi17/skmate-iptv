@@ -103,6 +103,9 @@ internal class McpLibraryTools(
         if (args.has("url")) {
             val url = args.optString("url").trim()
             if (!McpFetch.validUrl(url)) return err("url must be an http(s) link")
+            if (hostOf(url) != hostOf(source.url) && holdsLogin(source) && !(args.has("password") && source.mac == null)) {
+                return err("a new server address needs the login entered again (password in the same call); a portal with a MAC cannot move")
+            }
             next = next.copy(url = url)
             reload = true
         }
@@ -251,6 +254,7 @@ internal class McpLibraryTools(
 
     suspend fun switchProfile(args: JSONObject): JSONObject {
         val profile = profileDao.getById(args.optLong("id", -1)) ?: return err("no such profile")
+        locked()?.let { return err(it) }
         if (profile.pinHash != null) return err("this profile is protected by a PIN: switch to it on the TV")
         settings.setActiveProfile(profile.id)
         return JSONObject().put("active", profile.name)
@@ -258,6 +262,7 @@ internal class McpLibraryTools(
 
     /** A new profile without a PIN; a PIN can only be set on the TV. */
     suspend fun createProfile(args: JSONObject): JSONObject {
+        locked()?.let { return err(it) }
         val name = args.optString("name").trim()
         if (name.isEmpty() || name.length > MAX_NAME) return err("name must be 1..$MAX_NAME characters")
         val avatar = args.optInt("avatar_id", 0).coerceIn(0, MAX_AVATAR)
@@ -308,7 +313,18 @@ internal class McpLibraryTools(
             .put("epgSources", epgStore.getAll().size)
     }
 
-    private fun mask(url: String): String = url.replace(SECRET_PARAM, "$1=***")
+    /** Profiles stay with the user while the parental lock is on or a kids profile is in use. */
+    private suspend fun locked(): String? {
+        val active = profileDao.getById(settings.activeProfileId.first())
+        return if (active?.isKids == true || settings.adultLockEnabled.first()) "profiles can only be changed on the TV while a kids profile or the parental lock is on" else null
+    }
+
+    private fun hostOf(url: String): String = runCatching { java.net.URI(url).host.orEmpty().lowercase() }.getOrDefault("")
+
+    /** A stored password or MAC would be sent to whatever address the playlist is moved to. */
+    private fun holdsLogin(s: SourceEntity): Boolean = !s.password.isNullOrEmpty() || s.mac != null
+
+    private fun mask(url: String): String = url.replace(USERINFO, "://***@").replace(SECRET_PARAM, "$1=***")
 
     private companion object {
         const val TRASH = "mcp_deleted_playlists"
@@ -318,6 +334,7 @@ internal class McpLibraryTools(
         const val MAX_TRASH = 5
         const val MAX_AVATAR = 40
         val MAC = Regex("^([0-9A-F]{2}:){5}[0-9A-F]{2}$")
+        val USERINFO = Regex("://[^/@?#]+@")
         val SECRET_PARAM = Regex("(?i)(password|pass|pwd|token|key|secret)=[^&]*")
     }
 }

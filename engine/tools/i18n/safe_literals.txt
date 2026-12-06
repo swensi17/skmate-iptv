@@ -2486,14 +2486,17 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	unknown tool
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	update_categories
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpFull.kt	update_channels
-6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	\0
+7	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	$1=***
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	(?i)(password|pass|pwd|token|key|secret)=[^&]*
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	://***@
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	://[^/@?#]+@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	EPG
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	LongParameterList
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	SkMate IPTV ${tv.own.owntv.core.CoreBuildInfo.versionName}
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	TooManyFunctions
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	^([0-9A-F]{2}:){5}[0-9A-F]{2}$
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	a new server address needs the login entered again (password in the same call); a portal with a MAC cannot move
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	active
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	activeProfile
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	add_epg_source with the same url: ${mask(source.url)}
@@ -2537,11 +2540,12 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	nothing to change: pass name, url or user_agent
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	nothing to change: pass name, url, epg_url, user_agent, username or password
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	ok
-5	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	password
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	password
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	picture
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	pinProtected
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	playlists
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	profiles
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	profiles can only be changed on the TV while a kids profile or the parental lock is on
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	removed
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	set
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpLibraryTools.kt	stalker
