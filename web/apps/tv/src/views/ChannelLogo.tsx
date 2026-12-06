@@ -4,6 +4,7 @@ import type { Channel } from "@skmate/core";
 import { GuideContext } from "../state/GuideContext";
 import { hueOf, monogram } from "../text";
 import { StageIcon } from "./GroupIcon";
+import { pickLogo } from "./logoPick";
 
 /**
  * The channel's logo: its own (`tvg-logo`), else the one the programme guide gives it; when there is none, or it does
@@ -15,13 +16,18 @@ import { StageIcon } from "./GroupIcon";
  */
 export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolean }) {
   const { data } = useContext(GuideContext);
-  const [broken, setBroken] = useState<string | null>(null);
+  // Logos that did not load for this row: the next one (the guide's, after the playlist's own) takes its place.
+  const [brokenList, setBrokenList] = useState<readonly string[]>([]);
   const [loaded, setLoaded] = useState<string | null>(null);
-  const src = channel.logo ?? data.logoOf(channel.id);
+  const own = channel.logo, guide = data.logoOf(channel.id);
+  const src = pickLogo(own, guide, brokenList);
+  const broken = src && brokenList.includes(src) ? src : null;
+  const setBroken = (u: string) => setBrokenList((l) => (l.includes(u) ? l : [...l, u]));
   // A logo starts loading only once the list has stood still (see logoGate); until then the badge / grey holds its place.
   const [armed, setArmed] = useState<string | null>(null);
   // A picture whose server stayed silent: cancelled (its connection freed), the badge or the TV glyph in its place.
   const [late, setLate] = useState<string | null>(null);
+  const setLateOrNext = (u: string) => { setLate(u); setBroken(u); };
   const picture = useRef<HTMLImageElement>(null);
   /** The logo this one is loading now (its place among the few loads at a time), until it loads, fails or is given up. */
   const loading = useRef<string | null>(null);
@@ -30,7 +36,7 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
     const cancel = logoGate.request(src, () => { loading.current = src; setArmed(src); }, () => {
       loading.current = null;
       const img = picture.current;
-      if (img && !(img.complete && img.naturalWidth)) { img.removeAttribute("src"); setLate(src); }
+      if (img && !(img.complete && img.naturalWidth)) { img.removeAttribute("src"); setLateOrNext(src); }
     });
     // Gone mid-load: its place is freed. Only its own: another row loading the same logo keeps its place.
     return () => { cancel(); if (loading.current === src) { loading.current = null; logoGate.done(src, false); } };
