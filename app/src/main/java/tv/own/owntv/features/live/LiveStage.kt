@@ -259,15 +259,14 @@ internal fun LiveStageRow(
                 StagePlaylistCorner(it)
             }
         }
-        // The channel on air: its pause mark in the bottom-right corner, clear of the archive tag above it.
+        // The channel on air: its pause mark centred at the row's end, in the room every row leaves there.
         val cornerFree = tvBox && trailing == null && !logosOnly
         if (playing && cornerFree) {
             // On the lit row the blue sinks into the highlight: the row's own focused ink there.
             val markTint =
                 if (rowFocused) stageTone(Color(0xFFE6F2EE), StageColors.FxLine) else tv.own.owntv.ui.theme.liveAccent
             tv.own.owntv.ui.components.PlayingMark(
-                Modifier.align(Alignment.BottomEnd)
-                    .padding(end = WATCHED_MARK_INSET.mpx, bottom = PLAYING_MARK_INSET.mpx),
+                Modifier.align(Alignment.CenterEnd).padding(end = WATCHED_MARK_INSET.mpx),
                 tint = markTint,
             )
         }
@@ -325,14 +324,13 @@ private const val WATCHED_MARK = 20
 /** A category's playlist name, in the narrower category list. */
 private const val CATEGORY_PLAYLIST_NAME_WIDTH = 84
 
-private const val ROW_END_MIN = 36
+private const val ROW_END_MIN = 48
 private const val STAGE_POSTER = 130
 private const val ARCHIVE_TAG_ROOM = 70
 internal const val LOGO_ONLY_W = 112
 internal const val LOGO_ONLY_H = 52
 private const val LOGO_ONLY_NUMBER = 21
 private const val WATCHED_MARK_INSET = 12
-private const val PLAYING_MARK_INSET = 8
 private const val ARCHIVE_TAG_RADIUS = 10
 private const val ARCHIVE_TAG_EDGE_RADIUS = 4
 private const val ARCHIVE_TAG_TEXT_SIZE = 14

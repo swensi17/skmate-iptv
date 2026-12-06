@@ -1084,7 +1084,10 @@ private fun ChannelLine(
         }
         // Larger logos, the same on the channels screen: the row has the room (#976).
         Logo(channel, ROW_LOGO_W.mpx * TvBoxPanels.logoScale, ROW_LOGO_H.mpx * TvBoxPanels.logoScale)
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
+        // The pause mark of the channel on air has its own room at the row's end: the programme and its line stop
+        // short of it, so it never lies over a word or the progress line.
+        val markRoom = if (playing && countdown <= 0) PLAYING_MARK_ROOM.mpx else 0.mpx
+        Column(Modifier.weight(1f).padding(end = markRoom), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
             Row(Modifier.padding(end = if (channel.catchup) ARCHIVE_TAG_ROOM.mpx else 0.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
                 channel.number?.let {
                     Text(
@@ -1120,11 +1123,11 @@ private fun ChannelLine(
             tv.own.owntv.features.live.archiveTagText(channel.catchupDays), Modifier.align(Alignment.TopEnd), small = logosOnly,
         )
     }
-    // The channel on air: its pause mark in the bottom-right corner, clear of the archive tag above it, and in the
+    // The channel on air: its pause mark at the row's end, centred, in the room the text leaves it, and in the
     // focus ink on the lit row, where the blue would sink into the highlight.
     if (playing && countdown <= 0 && !logosOnly) {
         tv.own.owntv.ui.components.PlayingMark(
-            Modifier.align(Alignment.BottomEnd).padding(end = CHANNEL_LINE_INSET.mpx, bottom = PLAYING_MARK_BOTTOM.mpx),
+            Modifier.align(Alignment.CenterEnd).padding(end = CHANNEL_LINE_INSET.mpx),
             tint = if (focused) c.focusInk else tv.own.owntv.ui.theme.liveAccent,
         )
     }
@@ -1200,4 +1203,4 @@ private const val CHANNEL_ROW_GAP = 4
 private const val WRAP_ROWS_ABOVE = 3
 private const val WRAP_SETTLE_MS = 32L
 
-private const val PLAYING_MARK_BOTTOM = 8
+private const val PLAYING_MARK_ROOM = 46

@@ -161,9 +161,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="1240" column="19" source="standard:property-naming" />
-        <error line="1243" column="19" source="standard:property-naming" />
-        <error line="1246" column="19" source="standard:property-naming" />
+        <error line="1238" column="19" source="standard:property-naming" />
+        <error line="1241" column="19" source="standard:property-naming" />
+        <error line="1244" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -633,7 +633,7 @@
         <error line="5" column="1" source="standard:import-ordering" />
         <error line="141" column="9" source="standard:property-naming" />
         <error line="142" column="9" source="standard:property-naming" />
-        <error line="1180" column="19" source="standard:property-naming" />
+        <error line="1183" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt">
         <error line="3" column="1" source="standard:import-ordering" />
