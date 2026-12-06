@@ -831,7 +831,7 @@ private fun buildCategoryEntries(
 private val GROUPS_COUNTRY_SLOT = Char(0).toString()
 
 /** How long the cursor rests on a group before the list beside it follows. */
-private const val FOLLOW_REST_MS = 300L
+private const val FOLLOW_REST_MS = 450L
 
 /**
  * The categories: the glass sheet (450 wide, radius 32, "Categories · Live TV") or the flat

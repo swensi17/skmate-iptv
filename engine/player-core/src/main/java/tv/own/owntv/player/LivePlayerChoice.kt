@@ -4,9 +4,8 @@ import android.content.Context
 
 /**
  * Which player draws live channels. [AUTO]: libVLC, and the system player (ExoPlayer on the box's own decoders) for
- * a channel libVLC keeps dropping frames on; [VLC] and [SYSTEM] pin one of them. Either way a channel the system
- * player cannot show goes back to libVLC. Read on every channel open, so a change needs no restart. A channel can have
- * its own ([forChannel]).
+ * a channel libVLC keeps dropping frames on or that is coded as fields ([FieldCoding]); [VLC] and [SYSTEM] pin one of them. Either way a channel the system
+ * player cannot show goes back to libVLC. Read on every channel open, so a change needs no restart. A channel can have its own ([forChannel]).
  */
 enum class LivePlayerChoice {
     AUTO, VLC, SYSTEM;
