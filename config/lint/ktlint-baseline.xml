@@ -153,11 +153,11 @@
         <error line="375" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="496" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="592" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2076" column="19" source="standard:property-naming" />
         <error line="2079" column="19" source="standard:property-naming" />
-        <error line="2080" column="19" source="standard:property-naming" />
+        <error line="2082" column="19" source="standard:property-naming" />
         <error line="2083" column="19" source="standard:property-naming" />
-        <error line="2110" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="2086" column="19" source="standard:property-naming" />
+        <error line="2113" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />

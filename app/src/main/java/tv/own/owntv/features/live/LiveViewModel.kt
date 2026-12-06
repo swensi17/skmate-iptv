@@ -790,12 +790,12 @@ class LiveViewModel(
      * folder is marked in movedFromOrigin — the pager chain then drops it from that folder while
      * keeping it in All / search / recent.
      */
-    fun moveToCategory(itemKey: String, itemId: Long, originKey: String, targetId: String, keepInOrigin: Boolean) {
+    fun moveToCategory(itemKey: String, itemId: Long, originKey: String?, targetId: String, keepInOrigin: Boolean) {
         if (targetId == originKey) return
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             customCategoryDao.appendItem(pid, MediaType.LIVE, targetId, itemId)
-            if (!keepInOrigin) {
+            if (!keepInOrigin && originKey != null) {
                 when {
                     originKey == ContentOrderEntity.FAV_CONTEXT -> userDataWriter.removeFavorite(pid, MediaType.LIVE, itemId)
                     CustomizeKeys.isCustom(originKey) -> userDataWriter.removeCustomCategoryMember(pid, MediaType.LIVE, originKey, itemId)

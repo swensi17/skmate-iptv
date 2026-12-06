@@ -1446,7 +1446,8 @@ fun LiveScreen(
             isFavorite = favoriteIds.contains(ch.id),
             epgMatchManual = vm.currentEpgMatch(ch) != null,
             epgShiftMinutes = vm.currentEpgShift(ch),
-            canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom || selectedKey == LiveKey.Favorites,
+            canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom ||
+                selectedKey == LiveKey.Favorites || selectedKey == LiveKey.All,
             isHistory = selectedKey == LiveKey.History,
             onToggleFavorite = { vm.toggleFavorite(ch); contextChannel = null },
             onRename = { renaming = ch; contextChannel = null },
@@ -1539,14 +1540,16 @@ fun LiveScreen(
         )
     } else {
         moveItem?.let { ch ->
+            // From all channels there is no group to take it out of: it is added to the chosen one.
             val originKey = moveOriginKey
-            if (originKey != null) {
+            if (originKey != null || selectedKey == LiveKey.All) {
                 MoveToCategoryDialog(
                     moveTargets = moveTargets.filterNot { it.id == originKey },
                     originName = moveOriginName ?: stringResource(R.string.settings_customize_this_category),
                     onNewCategory = { creatingCategory = true },
                     onMove = { targetId, keepInOrigin ->
-                        vm.moveToCategory(CustomizeKeys.channel(ch), ch.id, originKey, targetId, keepInOrigin)
+                        val keep = keepInOrigin || originKey == null
+                        vm.moveToCategory(CustomizeKeys.channel(ch), ch.id, originKey, targetId, keep)
                         moveItem = null
                     },
                     onDismiss = { moveItem = null },

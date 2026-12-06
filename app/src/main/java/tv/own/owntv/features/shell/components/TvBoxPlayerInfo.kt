@@ -606,7 +606,7 @@ private fun infoArt(
     }
 }
 
-/** The channel's logo after its number, or its name when it has no logo or the logo does not load. */
+/** The channel's logo and name after its number; the name alone when it has no logo. */
 @Composable
 private fun channelMark(channel: ChannelEntity, name: @Composable () -> Unit) {
     val logo = channel.displayLogoUrl
@@ -619,8 +619,10 @@ private fun channelMark(channel: ChannelEntity, name: @Composable () -> Unit) {
         logoUrl = logo,
         modifier = Modifier.size(high * CHANNEL_LOGO_WIDE, high),
         fill = Color.Transparent,
-        fallback = name,
+        fallback = {},
     )
+    // The name stands beside the logo: a logo alone does not say which channel this is.
+    name()
 }
 
 /** The year and what a film or series is about in one line that runs sideways, again and again, while shown. */
