@@ -129,7 +129,8 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
   }, [searching, vod]);
 
   const channelIndex = useMemo(() => nameIndex(channels), [channels]);
-  const numberOf = useMemo(() => { const m = new Map<string, number>(); channels.forEach((c, i) => m.set(c.id, i + 1)); return m; }, [channels]);
+  const globalNumbers = useMemo(() => { const m = new Map<string, number>(); channels.forEach((c, i) => m.set(c.id, i + 1)); return m; }, [channels]);
+  const perGroup = settings?.numberPerGroup === true;
   const programmes = useMemo(() => new ProgrammeSearch(data, channels), [data, channels]);
   // The whole stored guide too, not only the hours in memory: a series later in the week or in the archive (#752).
   const [stored, setStored] = useState<{ q: string; hits: ProgrammeHit[] }>({ q: "", hits: [] });
@@ -179,12 +180,12 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
       const tv = near.concat(stored.q === q ? stored.hits.filter((h) => !seen.has(`${h.channel.id}|${h.programme.start}`)) : []);
       // A number is also a channel's place in the list ("949"): that channel comes first, then the names holding it.
       let liveList = live_.map((r) => r.item);
-      const byNumber = /^\d{1,5}$/.test(q) ? channels[Number(q) - 1] : undefined;
+      const byNumber = !perGroup && /^\d{1,5}$/.test(q) ? channels[Number(q) - 1] : undefined;
       if (byNumber) liveList = [byNumber, ...liveList.filter((c) => c !== byNumber)];
       if (live) setAnswer({ q, res: { live: liveList, tv, movies: movies.map((r) => r.item), series: series.map((r) => r.item) } });
     })();
     return () => { live = false; };
-  }, [q, searching, channels, channelIndex, programmes, movieIndex, showIndex, stored]);
+  }, [q, searching, channels, channelIndex, programmes, movieIndex, showIndex, stored, perGroup]);
   const busy = searching && (answer === null || answer.q !== q);
   const results = answer && answer.q === q ? answer.res : answer ? answer.res : NONE;
   const on = (k: Kind) => kinds.size === 0 || kinds.has(k);
@@ -192,6 +193,8 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
     live: on("live") ? results.live : [], tv: on("tv") ? results.tv : [],
     movies: on("movies") ? results.movies : [], series: on("series") ? results.series : [],
   };
+  // A number is the channel's place in the playlist, as on the channels screen; with the numbering from one in every group it is its place in this list.
+  const numberOf = useMemo(() => { if (!perGroup) return globalNumbers; const m = new Map<string, number>(); shown.live.forEach((c, i) => m.set(c.id, i + 1)); return m; }, [perGroup, globalNumbers, shown.live]);
   const total = shown.live.length + shown.tv.length + shown.movies.length + shown.series.length;
 
   const entries = useMemo<Entry[]>(() => {
