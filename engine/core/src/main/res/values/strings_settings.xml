@@ -3226,8 +3226,6 @@
     <string name="settings_clock_color_yellow">Yellow</string>
     <string name="settings_clock_color_blue">Light blue</string>
     <!-- Translators: The author's auto-updated playlist switch (Settings › Playlists, first run). -->
-    <string name="settings_author_playlist">SkMate playlist</string>
-    <string name="settings_author_playlist_desc">Kept up to date by the author</string>
     <string name="settings_live_keys">Buttons on a channel</string>
     <string name="settings_live_keys_description">What OK and the arrows do while a channel plays full screen with the controls hidden. A button left as it is keeps its usual job.</string>
     <string name="settings_live_keys_choose">Button <xliff:g id="button">%1$s</xliff:g></string>

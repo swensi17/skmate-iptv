@@ -1826,8 +1826,6 @@
     <string name="settings_clock_bg_blue">Синий</string>
     <string name="settings_clock_color_yellow">Жёлтый</string>
     <string name="settings_clock_color_blue">Голубой</string>
-    <string name="settings_author_playlist">Плейлист SkMate</string>
-    <string name="settings_author_playlist_desc">Автообновляемый плейлист от автора</string>
     <string name="settings_live_keys">Кнопки на канале</string>
     <string name="settings_live_keys_description">Что делают OK и стрелки, когда канал открыт на весь экран и панель скрыта. Кнопка, которую не меняли, работает как обычно.</string>
     <string name="settings_live_keys_choose">Кнопка <xliff:g id="button">%1$s</xliff:g></string>

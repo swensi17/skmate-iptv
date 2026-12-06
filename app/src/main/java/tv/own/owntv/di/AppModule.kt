@@ -35,7 +35,6 @@ import tv.own.owntv.features.settings.HomeSettingsViewModel
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.features.settings.OpenSubtitlesViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
-import tv.own.owntv.features.remote.AuthorPlaylistWatcher
 import tv.own.owntv.features.remote.OwnTelegramBot
 import tv.own.owntv.features.remote.RemoteCommands
 import tv.own.owntv.features.remote.TelegramRemote
@@ -71,7 +70,6 @@ val appModule = module {
     singleOf(::TelegramRemote)
     singleOf(::RemoteCommands)
     singleOf(::OwnTelegramBot)
-    singleOf(::AuthorPlaylistWatcher)
     // Films and series of a playlist made of cinema channels, shared by both screens.
     singleOf(::CinemaCatalog)
     // Process-long scope for work that must outlive the screen that started it (a first-run restore).

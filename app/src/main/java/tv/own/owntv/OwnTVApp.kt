@@ -99,7 +99,6 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
         // repository instead of relying on core to guess it, the same as the phone app does. A
         // default that happens to be right for one app is a trap for every other one.
         tv.own.owntv.core.CoreBuildInfo.releaseRepo = "swensi17/skmate-iptv"
-        tv.own.owntv.core.CoreBuildInfo.authorPlaylistUrl = "https://nutrokstore.xyz/skmate/playlist.m3u8"
         // The sk mark in the middle of every QR the app shows (the code is drawn with H correction for it).
         tv.own.owntv.core.companion.CompanionLink.mark = runCatching {
             android.graphics.BitmapFactory.decodeResource(resources, tv.own.owntv.R.drawable.skmate_sk_mark)

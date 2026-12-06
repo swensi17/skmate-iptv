@@ -1736,8 +1736,6 @@
     <string name="settings_clock_bg_blue">Mavi</string>
     <string name="settings_clock_color_yellow">Sarı</string>
     <string name="settings_clock_color_blue">Açık mavi</string>
-    <string name="settings_author_playlist">SkMate oynatma listesi</string>
-    <string name="settings_author_playlist_desc">Yazar tarafından güncel tutulur</string>
     <string name="settings_live_keys">Kanaldaki tuşlar</string>
     <string name="settings_live_keys_description">Kanal tam ekranda oynarken ve kontroller gizliyken OK ve oklar ne yapar. Olduğu gibi bırakılan tuş her zamanki işini yapar.</string>
     <string name="settings_live_keys_choose"><xliff:g id="button">%1$s</xliff:g> tuşu</string>

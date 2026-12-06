@@ -93,8 +93,6 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
     // Where "Try Again" returns to when an import fails (new source vs. linking existing).
     var importOrigin by remember { mutableStateOf(Step.ADD_SOURCE) }
     val companion: CompanionController = org.koin.compose.koinInject()
-    val wizardContext = androidx.compose.ui.platform.LocalContext.current
-    val authorUrl = remember { tv.own.owntv.core.setup.AuthorPlaylist.url(wizardContext) }
     // The playlist being imported, for "Importing <name>"; null when linking existing playlists.
     var importName by remember { mutableStateOf<String?>(null) }
     // Where Back from the backup-restore picker returns to (first-run choice vs. add-content step).
@@ -220,14 +218,6 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                             step = Step.IMPORTING
                         }
                         url != null
-                    },
-                    onAuthor = authorUrl?.let { url ->
-                        {
-                            importName = tv.own.owntv.core.setup.AuthorPlaylist.NAME
-                            vm.startM3u(importName!!, url, autoRefresh = tv.own.owntv.core.setup.AuthorPlaylist.REFRESH)
-                            importOrigin = Step.ADD_CONTENT
-                            step = Step.IMPORTING
-                        }
                     },
                 ),
             )
@@ -622,14 +612,13 @@ private fun AvatarStrip(ids: List<Int>, chosen: Int) {
     }
 }
 
-/** What the add-a-playlist step can lead to; [onAuthor] is null when this build offers no author playlist. */
+/** What the add-a-playlist step can lead to. */
 private class AddContentActions(
     val onPhone: () -> Unit,
     val onType: () -> Unit,
     val onExisting: () -> Unit,
     val onImport: () -> Unit,
     val onSkip: () -> Unit,
-    val onAuthor: (() -> Unit)? = null,
     /** A playlist copied on this TV, read when the card is pressed; false when there is none. */
     val onClipboard: (String?) -> Boolean = { false },
 )
@@ -643,7 +632,6 @@ private fun AddContentStep(hasExisting: Boolean, actions: AddContentActions) {
     val onExisting = actions.onExisting
     val onImport = actions.onImport
     val onSkip = actions.onSkip
-    val onAuthor = actions.onAuthor
     val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
     var noLink by remember { mutableStateOf(false) }
     val first = rememberFirstFocus()
@@ -660,14 +648,6 @@ private fun AddContentStep(hasExisting: Boolean, actions: AddContentActions) {
     ) {
         WizardCards(
             listOfNotNull(
-                onAuthor?.let {
-                    WizardCard(
-                        OwnTVIcon.PLAYLIST,
-                        stringResource(R.string.setup_card_author),
-                        stringResource(R.string.setup_author_playlist_line),
-                        it,
-                    )
-                },
                 WizardCard(OwnTVIcon.PHONE, stringResource(R.string.setup_from_phone), stringResource(R.string.setup_phone_card_line), onPhone),
                 WizardCard(
                     OwnTVIcon.LIST, stringResource(R.string.setup_card_clipboard),

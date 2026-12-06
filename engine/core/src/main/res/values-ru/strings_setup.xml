@@ -298,7 +298,6 @@
     <string name="setup_remote_wifi_named">Подключайтесь к своему Wi-Fi: <xliff:g id="ssid">%1$s</xliff:g>. Телефон должен быть в той же сети, что и телевизор</string>
     <string name="setup_remote_wifi_range">Подключайтесь к своему Wi-Fi: телефон должен быть в сети <xliff:g id="range">%1$s</xliff:g>, как и телевизор</string>
     <string name="setup_files_hidden_grant_access">Открыть файл на телевизоре</string>
-    <string name="setup_author_playlist_line">Каналы автора</string>
     <string name="setup_guide_attached">Телегид подключён. Можно добавить ещё один</string>
     <string name="terms_title">Условия использования</string>
     <string name="terms_intro">Эти условия — соглашение между вами и разработчиком SkMate IPTV. Пользуясь приложением, вы принимаете их. Если вы не согласны, не пользуйтесь приложением.</string>
@@ -337,7 +336,6 @@
     <string name="files_no_access_line">Разрешите доступ к файлам, и они появятся здесь</string>
     <string name="files_grant">Выдать доступ</string>
     <string name="files_types">Файлы: <xliff:g id="types">%1$s</xliff:g></string>
-    <string name="setup_card_author">Плейлист</string>
     <string name="setup_card_clipboard">Буфер</string>
     <string name="setup_card_clipboard_line">Ссылка, текст</string>
     <string name="setup_card_type">Вручную</string>

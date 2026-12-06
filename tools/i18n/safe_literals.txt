@@ -39,7 +39,6 @@
 1	performance	app/src/main/java/tv/own/owntv/MainActivity.kt	profiles-loaded
 1	technical	app/src/main/java/tv/own/owntv/MainActivity.kt	screen
 1	compiler	app/src/main/java/tv/own/owntv/OwnTVApp.kt	DEPRECATION
-1	url	app/src/main/java/tv/own/owntv/OwnTVApp.kt	https://nutrokstore.xyz/skmate/playlist.m3u8
 1	file-path	app/src/main/java/tv/own/owntv/OwnTVApp.kt	image_cache
 1	performance	app/src/main/java/tv/own/owntv/OwnTVApp.kt	koin-started
 1	url	app/src/main/java/tv/own/owntv/OwnTVApp.kt	swensi17/skmate-iptv
@@ -294,16 +293,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	webp
 1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	r_${it.id}
 1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	rhdr_$labelRes
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	AuthorWatcher
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	Cache-Control
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	ETag
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	If-None-Match
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	author playlist changed, syncing sourceId=${source.id}
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	author_playlist_watcher
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	author_update
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	check failed: ${it.javaClass.simpleName}
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	etag_v2
-1	technical	app/src/main/java/tv/own/owntv/features/remote/AuthorPlaylistWatcher.kt	no-cache
 14	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	$API$t/$method
 1	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	$method failed: ${it.javaClass.simpleName}
