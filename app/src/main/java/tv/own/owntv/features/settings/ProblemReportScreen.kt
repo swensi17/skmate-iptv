@@ -60,11 +60,14 @@ fun ProblemReportScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             ),
             enabled = !sending,
             onClick = {
-                sending = true
-                scope.launch {
-                    val code = withContext(Dispatchers.IO) { ProblemReport.send(ProblemReport.text(context)) }
-                    result = code?.let { codeFmt.format(it) } ?: failed
-                    sending = false
+                // One report, one code: pressing again while the code is on screen sends nothing new.
+                if (result == null || result == failed) {
+                    sending = true
+                    scope.launch {
+                        val code = withContext(Dispatchers.IO) { ProblemReport.send(ProblemReport.text(context)) }
+                        result = code?.let { codeFmt.format(it) } ?: failed
+                        sending = false
+                    }
                 }
             },
         )
