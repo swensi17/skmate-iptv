@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The wordmark on the launch screen before Android 12: the compat splash clips the icon to a circle a third
-     smaller than Android 12's safe area, so the wide wordmark sits further in, whole and in its own proportions.
+     smaller than Android 12's safe area, so the wide wordmark sits further in. The icon is a 288 dp square the inset drawable stretches its content over: 180 by 40 dp keeps the wordmark's 4.5 to 1, the old 168 by 72 squeezed it to 2.3 to 1.
      Android 12 and later: drawable-v31. -->
 <inset xmlns:android="http://schemas.android.com/apk/res/android"
     android:drawable="@drawable/skmate_logo"
-    android:insetLeft="60dp"
-    android:insetRight="60dp"
-    android:insetTop="108dp"
-    android:insetBottom="108dp" />
+    android:insetLeft="54dp"
+    android:insetRight="54dp"
+    android:insetTop="124dp"
+    android:insetBottom="124dp" />
