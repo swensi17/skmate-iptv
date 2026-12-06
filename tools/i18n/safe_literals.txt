@@ -174,6 +174,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	tnum
 2	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	· $left
+1	technical	app/src/main/java/tv/own/owntv/features/live/LiveTiles.kt	tiles
 6	empty	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	\0
 1	regex	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	"$word"*
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	#$it
@@ -1725,6 +1726,9 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageComponents.kt	−
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StagePopup.kt	$value ›
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageSidePanel.kt	panelScrim
+1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/ChannelViewPrefs.kt	channel_view
+1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/ChannelViewPrefs.kt	mode
+1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/ChannelViewPrefs.kt	rows
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/Glass.kt	glassPosition
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/HomePrefs.kt	corner
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/HomePrefs.kt	home_button

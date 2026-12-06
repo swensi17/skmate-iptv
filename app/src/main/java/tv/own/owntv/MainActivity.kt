@@ -327,6 +327,7 @@ open class MainActivity : ComponentActivity() {
         tv.own.owntv.ui.theme.UpdatePrefs.init(this)
         tv.own.owntv.ui.theme.NumberingPrefs.init(this)
         tv.own.owntv.ui.theme.HomePrefs.init(this)
+        tv.own.owntv.ui.theme.ChannelViewPrefs.init(this)
         super.onCreate(savedInstanceState)
         androidx.core.content.ContextCompat.registerReceiver(
             this,

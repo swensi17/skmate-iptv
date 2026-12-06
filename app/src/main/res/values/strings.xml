@@ -32,4 +32,12 @@
     <string name="settings_number_per_category_desc">The number on a row is its place in the list, and dialling a number picks that place in the list you are watching</string>
     <string name="settings_home_corner">Home shrinks the channel into a corner</string>
     <string name="settings_home_corner_desc">On Home the channel shrinks into a corner and keeps playing; off, it stops</string>
+    <string name="settings_channel_view">Channel list view</string>
+    <string name="settings_channel_view_desc">Rows, short rows or tiles on the channels screen. OK switches to the next</string>
+    <string name="settings_channel_view_list">Rows</string>
+    <string name="settings_channel_view_compact">Compact</string>
+    <string name="settings_channel_view_tiles">Tiles</string>
+    <string name="settings_channel_rows">Channels on screen</string>
+    <string name="settings_channel_rows_desc">How many channels the list shows at once: from 5 to 20. OK switches to the next</string>
+    <string name="settings_channel_rows_auto">Auto</string>
 </resources>

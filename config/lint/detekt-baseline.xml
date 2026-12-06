@@ -12,7 +12,6 @@
     <ID>ComplexCondition:LiveScreen.kt$renaming != null || changingLogo != null || matchingEpg != null || offsettingEpg != null || catchupChannel != null || schedulingChannel != null || enteringMoveMode || moveItem != null || creatingCategory</ID>
     <ID>ComplexCondition:LiveScreen.kt$searchHasFocus &amp;&amp; !searchEditing &amp;&amp; searchQuery.isBlank() &amp;&amp; lockedKey == null</ID>
     <ID>ComplexCondition:LiveStage.kt$onFollow == null || paused || okHeld || index == followed</ID>
-    <ID>ComplexCondition:LiveStage.kt$watched &amp;&amp; tvBox &amp;&amp; trailing == null &amp;&amp; !logosOnly</ID>
     <ID>ComplexCondition:MorePages.kt$index == back || (back == null &amp;&amp; lastOpenedExtra == null &amp;&amp; index == 0)</ID>
     <ID>ComplexCondition:MovieViewModel.kt$MovieViewModel$cust.hiddenItems.isEmpty() &amp;&amp; cust.itemNames.isEmpty() &amp;&amp; cs.hiddenCats.isEmpty() &amp;&amp; movedFrom.isEmpty()</ID>
     <ID>ComplexCondition:MoviesScreen.kt$e.type == KeyEventType.KeyDown &amp;&amp; e.key == Key.DirectionLeft &amp;&amp; !searchEditing &amp;&amp; lockedKey == null</ID>
@@ -104,9 +103,10 @@
     <ID>CyclomaticComplexMethod:LiveScreen.kt$@Composable private fun ChannelContextMenu( channel: ChannelEntity, title: String, subtitle: String?, isFavorite: Boolean, canMove: Boolean, isHistory: Boolean, epgMatchManual: Boolean, epgShiftMinutes: Int?, onToggleFavorite: () -&gt; Unit, onRename: () -&gt; Unit, onChangeLogo: () -&gt; Unit, onHide: () -&gt; Unit, isAdult: Boolean, onToggleAdult: () -&gt; Unit, onMatchEpg: () -&gt; Unit, onEpgOffset: () -&gt; Unit, onCatchup: () -&gt; Unit, // A recording of this channel is running: Record becomes Stop recording. isRecording: Boolean, onRecord: () -&gt; Unit, onScheduleRecord: () -&gt; Unit, onPlayExternal: () -&gt; Unit, // Null unless Multiview is switched on: keep this channel for the grid. onAddToMultiview: (() -&gt; Unit)?, // The channel's own live player (Auto follows the one in the player settings). onPlayer: (tv.own.owntv.player.LivePlayerChoice) -&gt; Unit, onMove: () -&gt; Unit, // "Move to category…": send this channel into a user's combined category. onMoveToCategory: () -&gt; Unit, onRemoveFromHistory: () -&gt; Unit, // Only inside a custom category: take the channel out of that category alone. onRemoveFromCategory: (() -&gt; Unit)?, onDismiss: () -&gt; Unit, )</ID>
     <ID>CyclomaticComplexMethod:LiveScreen.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable fun LiveScreen( onFullscreen: () -&gt; Unit, onChildFocused: () -&gt; Unit, previewEnabled: Boolean = true, restoreFocus: Boolean = false, onRestored: () -&gt; Unit = {}, modifier: Modifier = Modifier, /** * Pins the list to one folder and takes the category rail away — how More → Favourites and * More → History show channels without a second copy of this list existing. */ lockedKey: LiveKey? = null, /** Guide view (Live TV tool row): opens the TV Guide until an in-place guide exists. */ onOpenGuide: () -&gt; Unit = {}, /** Hands the shell what leaving the menu does here: back into the open categories, if any. */ onEntryHook: (((() -&gt; Boolean)?) -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:LiveScreen.kt$@Suppress("FunctionNaming", "LongMethod") @Composable internal fun PlayerChannelMenu( vm: LiveViewModel, channel: ChannelEntity, categoryKey: LiveKey?, categoryTitle: String, onPlayCatchup: () -&gt; Unit, onDone: () -&gt; Unit, )</ID>
-    <ID>CyclomaticComplexMethod:LiveStage.kt$@Composable internal fun LiveStageRow( channel: ChannelEntity, name: ProviderName, now: XtEpgEntry?, nowTitle: String?, isFavorite: Boolean, showNumber: Boolean, mark: PlaylistMark?, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, onLongClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, /** This channel is the one in the preview: a small blue "playing" mark at the row's end (TV-box look). */ playing: Boolean = false, /** Watched before on this profile: the history mark in the row's bottom-right corner, under the archive tag. */ watched: Boolean = false, /** The list squeezed beside the programme: only the channel's logo, large, and its archive tag. */ logosOnly: Boolean = false, /** In the squeezed list: this is the channel whose programme stands beside, so it stays marked. */ lit: Boolean = false, )</ID>
+    <ID>CyclomaticComplexMethod:LiveStage.kt$@Composable internal fun LiveStageRow( channel: ChannelEntity, name: ProviderName, now: XtEpgEntry?, nowTitle: String?, isFavorite: Boolean, showNumber: Boolean, mark: PlaylistMark?, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, onLongClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, /** This channel is the one in the preview: a small blue "playing" mark at the row's end (TV-box look). */ playing: Boolean = false, /** Watched before on this profile: the history mark in the row's bottom-right corner, under the archive tag. */ watched: Boolean = false, /** The list squeezed beside the programme: only the channel's logo, large, and its archive tag. */ logosOnly: Boolean = false, /** In the squeezed list: this is the channel whose programme stands beside, so it stays marked. */ lit: Boolean = false, /** The row's own height, when the list shows a set number of channels; null keeps the usual row. */ rowHeight: androidx.compose.ui.unit.Dp? = null, )</ID>
     <ID>CyclomaticComplexMethod:LiveStage.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable internal fun LiveCategories( entries: List&lt;LiveCategoryEntry&gt;, selectedIndex: Int, groupsHeading: String, sheet: Boolean, listState: LazyListState, onSelect: (Int) -&gt; Unit, onLongSelect: (Int) -&gt; Unit, onNavigateRight: () -&gt; Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, focusRowIndex: Int? = null, onRowFocused: () -&gt; Unit = {}, /** Which row has focus as the user moves (Movies / Series: CH± steps from it without selecting). */ onRowFocus: (Int) -&gt; Unit = {}, /** The sheet's heading and the line beside it; the TV Guide says "Guide category · Same list as Live TV". */ sheetTitle: String = stringResource(R.string.content_category_browser_title), sheetHint: String = stringResource(R.string.common_nav_live_tv), /** The category search, held by the screen's view model so it survives the player (issue: a * search for one of 100 categories was gone on return). Null = kept here, for this composition. */ searchQuery: String? = null, onSearchQueryChange: ((String) -&gt; Unit)? = null, /** The category search is being typed in (the player's sheet then leaves ◀ to the text cursor). */ onSearchEditingChange: (Boolean) -&gt; Unit = {}, /** A menu of a group is open: nothing may open by itself meanwhile. */ paused: Boolean = false, /** The list beside the categories follows the cursor: called when focus rests on a group, the sheet staying. */ onFollow: ((Int) -&gt; Unit)? = null, )</ID>
     <ID>CyclomaticComplexMethod:LiveStage.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable internal fun LiveStagePane( channel: ChannelEntity?, channelName: String?, nowNext: EpgNowNext?, previewEngine: tv.own.owntv.player.LivePreviewEngine, /** Non-null: the pane's channel plays on this mpv player (ExoPlayer could not open it). */ mpvPlayer: tv.own.owntv.player.OwnTVPlayer? = null, showVideo: Boolean, singleSessionBlocked: Boolean, scheduleFocus: FocusRequester, onOpenProgramme: (XtEpgEntry) -&gt; Unit, onBackToList: () -&gt; Unit, modifier: Modifier = Modifier, /** The programme column stands beside: no second schedule and no hint here. */ besideGuide: Boolean = false, /** ▶ from the programme lands here: ▼ ▲ read the whole text, ◀ goes back. Null: the pane takes no focus. */ infoFocus: FocusRequester? = null, onInfoLeft: () -&gt; Unit = {}, /** OK on the focused pane: the programme's poster over the whole screen. */ onInfoOk: () -&gt; Unit = {}, /** 0..1: the settings sheet is over the pane, the picture steps out to the left of it and keeps playing. */ aside: Float = 0f, /** How small the picture is beside the sheet (two columns: smaller, as the three-column one). */ asideScale: Float = 1f, )</ID>
+    <ID>CyclomaticComplexMethod:LiveTiles.kt$@Composable private fun ChannelTile( channel: ChannelEntity, index: Int, column: Int, columns: Int, set: TileSet, actions: TileActions, modifier: Modifier, )</ID>
     <ID>CyclomaticComplexMethod:LiveViewModel.kt$LiveViewModel$suspend fun tuneByNumber(number: Int): tv.own.owntv.player.DirectTuneResult</ID>
     <ID>CyclomaticComplexMethod:LocalSyncScreen.kt$@Composable fun LocalSyncScreen( onBack: (() -&gt; Unit)? = null, modifier: Modifier = Modifier, /** More › Local sync: what OK / ▶ on the sheet focuses. Settings passes none and gets focus on open. */ entry: FocusRequester? = null, )</ID>
     <ID>CyclomaticComplexMethod:LocalSyncScreen.kt$@Composable fun SetupLocalSyncScreen(onRestored: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
@@ -412,7 +412,7 @@
     <ID>FunctionNaming:LiveStage.kt$@Composable internal fun ChannelListSkeleton(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveStage.kt$@Composable internal fun LiveHeader(category: String, count: Int, showChevron: Boolean, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveStage.kt$@Composable internal fun LivePlate( logoUrl: String?, width: androidx.compose.ui.unit.Dp, height: androidx.compose.ui.unit.Dp, radius: androidx.compose.ui.unit.Dp = StageRadii.Plate, )</ID>
-    <ID>FunctionNaming:LiveStage.kt$@Composable internal fun LiveStageRow( channel: ChannelEntity, name: ProviderName, now: XtEpgEntry?, nowTitle: String?, isFavorite: Boolean, showNumber: Boolean, mark: PlaylistMark?, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, onLongClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, /** This channel is the one in the preview: a small blue "playing" mark at the row's end (TV-box look). */ playing: Boolean = false, /** Watched before on this profile: the history mark in the row's bottom-right corner, under the archive tag. */ watched: Boolean = false, /** The list squeezed beside the programme: only the channel's logo, large, and its archive tag. */ logosOnly: Boolean = false, /** In the squeezed list: this is the channel whose programme stands beside, so it stays marked. */ lit: Boolean = false, )</ID>
+    <ID>FunctionNaming:LiveStage.kt$@Composable internal fun LiveStageRow( channel: ChannelEntity, name: ProviderName, now: XtEpgEntry?, nowTitle: String?, isFavorite: Boolean, showNumber: Boolean, mark: PlaylistMark?, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, onLongClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, /** This channel is the one in the preview: a small blue "playing" mark at the row's end (TV-box look). */ playing: Boolean = false, /** Watched before on this profile: the history mark in the row's bottom-right corner, under the archive tag. */ watched: Boolean = false, /** The list squeezed beside the programme: only the channel's logo, large, and its archive tag. */ logosOnly: Boolean = false, /** In the squeezed list: this is the channel whose programme stands beside, so it stays marked. */ lit: Boolean = false, /** The row's own height, when the list shows a set number of channels; null keeps the usual row. */ rowHeight: androidx.compose.ui.unit.Dp? = null, )</ID>
     <ID>FunctionNaming:LiveStage.kt$@Composable internal fun LogoCell(number: Int?, progress: Float?, logo: @Composable () -&gt; Unit)</ID>
     <ID>FunctionNaming:LiveStage.kt$@Composable internal fun NoChannelsNote(text: String, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LiveStage.kt$@Composable internal fun NoGuideCard()</ID>
@@ -422,6 +422,8 @@
     <ID>FunctionNaming:LiveStage.kt$@Composable private fun TextSkeleton()</ID>
     <ID>FunctionNaming:LiveStage.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable internal fun LiveCategories( entries: List&lt;LiveCategoryEntry&gt;, selectedIndex: Int, groupsHeading: String, sheet: Boolean, listState: LazyListState, onSelect: (Int) -&gt; Unit, onLongSelect: (Int) -&gt; Unit, onNavigateRight: () -&gt; Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, focusRowIndex: Int? = null, onRowFocused: () -&gt; Unit = {}, /** Which row has focus as the user moves (Movies / Series: CH± steps from it without selecting). */ onRowFocus: (Int) -&gt; Unit = {}, /** The sheet's heading and the line beside it; the TV Guide says "Guide category · Same list as Live TV". */ sheetTitle: String = stringResource(R.string.content_category_browser_title), sheetHint: String = stringResource(R.string.common_nav_live_tv), /** The category search, held by the screen's view model so it survives the player (issue: a * search for one of 100 categories was gone on return). Null = kept here, for this composition. */ searchQuery: String? = null, onSearchQueryChange: ((String) -&gt; Unit)? = null, /** The category search is being typed in (the player's sheet then leaves ◀ to the text cursor). */ onSearchEditingChange: (Boolean) -&gt; Unit = {}, /** A menu of a group is open: nothing may open by itself meanwhile. */ paused: Boolean = false, /** The list beside the categories follows the cursor: called when focus rests on a group, the sheet staying. */ onFollow: ((Int) -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:LiveStage.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable internal fun LiveStagePane( channel: ChannelEntity?, channelName: String?, nowNext: EpgNowNext?, previewEngine: tv.own.owntv.player.LivePreviewEngine, /** Non-null: the pane's channel plays on this mpv player (ExoPlayer could not open it). */ mpvPlayer: tv.own.owntv.player.OwnTVPlayer? = null, showVideo: Boolean, singleSessionBlocked: Boolean, scheduleFocus: FocusRequester, onOpenProgramme: (XtEpgEntry) -&gt; Unit, onBackToList: () -&gt; Unit, modifier: Modifier = Modifier, /** The programme column stands beside: no second schedule and no hint here. */ besideGuide: Boolean = false, /** ▶ from the programme lands here: ▼ ▲ read the whole text, ◀ goes back. Null: the pane takes no focus. */ infoFocus: FocusRequester? = null, onInfoLeft: () -&gt; Unit = {}, /** OK on the focused pane: the programme's poster over the whole screen. */ onInfoOk: () -&gt; Unit = {}, /** 0..1: the settings sheet is over the pane, the picture steps out to the left of it and keeps playing. */ aside: Float = 0f, /** How small the picture is beside the sheet (two columns: smaller, as the three-column one). */ asideScale: Float = 1f, )</ID>
+    <ID>FunctionNaming:LiveTiles.kt$@Composable internal fun LiveTileGrid(state: LazyListState, set: TileSet, actions: TileActions, modifier: Modifier = Modifier)</ID>
+    <ID>FunctionNaming:LiveTiles.kt$@Composable private fun ChannelTile( channel: ChannelEntity, index: Int, column: Int, columns: Int, set: TileSet, actions: TileActions, modifier: Modifier, )</ID>
     <ID>FunctionNaming:LocalSyncScreen.kt$@Composable fun LocalSyncScreen( onBack: (() -&gt; Unit)? = null, modifier: Modifier = Modifier, /** More › Local sync: what OK / ▶ on the sheet focuses. Settings passes none and gets focus on open. */ entry: FocusRequester? = null, )</ID>
     <ID>FunctionNaming:LocalSyncScreen.kt$@Composable fun SetupLocalSyncScreen(onRestored: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:LocalSyncScreen.kt$@Composable private fun BusyRow()</ID>
@@ -543,7 +545,6 @@
     <ID>FunctionNaming:PlayerHudDialogs.kt$@Composable private fun ScreenOffRow(screenOff: ScreenOff = koinInject())</ID>
     <ID>FunctionNaming:PlayerHudDialogs.kt$@Composable private fun StepButton(label: String, enabled: Boolean, modifier: Modifier = Modifier, onClick: () -&gt; Unit)</ID>
     <ID>FunctionNaming:PlayerHudDialogs.kt$@Composable private fun StepperRow(title: String, value: String, step: Int, canStep: (Int) -&gt; Boolean, current: Int, onStep: (Int) -&gt; Unit, onClick: () -&gt; Unit = {})</ID>
-    <ID>FunctionNaming:PlayingMark.kt$@Composable fun PlayingMark(modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:PlaylistPickerDialog.kt$@Composable fun StagePlaylistMenu( playlists: List&lt;SourceEntity&gt;, activeId: Long, pillLabel: String, pillBounds: androidx.compose.ui.geometry.Rect?, onSelect: (Long) -&gt; Unit, onResync: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:PopupTheme.kt$@Composable fun PopupFontTheme(fontScale: Float = 1f, content: @Composable () -&gt; Unit)</ID>
     <ID>FunctionNaming:ProfileComponents.kt$@Composable internal fun PinDialog(title: String, onSubmit: (String) -&gt; Unit, onDismiss: () -&gt; Unit, compact: Boolean = false)</ID>
@@ -729,6 +730,7 @@
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageMenuItem( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: OwnTVIcon? = null, iconFilled: Boolean = false, value: String? = null, checked: Boolean = false, enabled: Boolean = true, /** Drawn where the icon goes, for rows that lead with something else (a playlist mark). */ leading: (@Composable () -&gt; Unit)? = null, )</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StagePill( text: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: OwnTVIcon? = null, iconFilled: Boolean = false, small: String? = null, trailingIcon: OwnTVIcon? = null, enabled: Boolean = true, highlighted: Boolean = false, /** Idle text in the dim colour: a choice that is currently off. */ dimmed: Boolean = false, )</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StagePlaylistMark(mark: PlaylistMark)</ID>
+    <ID>FunctionNaming:StageComponents.kt$@Composable fun StagePlaylistName(mark: PlaylistMark, modifier: Modifier = Modifier, width: Dp = PLAYLIST_NAME_WIDTH.mpx)</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StagePoster( title: String, onClick: () -&gt; Unit, width: Dp, height: Dp, modifier: Modifier = Modifier, rating: String? = null, onLongClick: (() -&gt; Unit)? = null, /** The Separate grid's smaller posters: 15.5 px title, the 66×28 chip. */ compact: Boolean = false, /** More › Favourites: a muted line under the title ("Movie"); the title is then 18/700 white. */ line: String? = null, /** How far the title has been watched: the 6 px accent bar along the artwork's bottom, as on `.ep`. */ progress: Float? = null, /** A finished title: the `.ep` ✓ badge in the top corner instead of a bar. */ watched: Boolean = false, artwork: @Composable BoxScope.() -&gt; Unit, )</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageRatingChip(rating: String, modifier: Modifier = Modifier, small: Boolean = false)</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageRow( onClick: () -&gt; Unit, height: Dp, modifier: Modifier = Modifier, horizontalPadding: Dp = 20.mpx, gap: Dp = 18.mpx, onLongClick: (() -&gt; Unit)? = null, /** The episode list's `.dl` rows are 24. */ radius: Dp = StageRadii.Row, content: @Composable RowScope.(focused: Boolean) -&gt; Unit, )</ID>
@@ -741,10 +743,9 @@
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageSwitch(on: Boolean)</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageTab( label: String, count: String, selected: Boolean, onClick: () -&gt; Unit, modifier: Modifier = Modifier, centered: Boolean = false, // Search's kinds: 21 px words in the text colour and the count in the accent, as plainly as the rows. large: Boolean = false, )</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageTag(text: String, onAccent: Color? = null, tint: Color? = null)</ID>
-    <ID>FunctionNaming:StageComponents.kt$@Composable fun StagePlaylistName(mark: PlaylistMark, modifier: Modifier = Modifier, width: Dp = PLAYLIST_NAME_WIDTH.mpx)</ID>
-    <ID>FunctionNaming:StageComponents.kt$@Composable fun androidx.compose.foundation.layout.BoxScope.StagePlaylistCorner(mark: PlaylistMark)</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageTile( modifier: Modifier = Modifier, onClick: (() -&gt; Unit)? = null, focusedLook: Boolean = false, padding: Dp = 24.mpx, content: @Composable ColumnScope.(focused: Boolean) -&gt; Unit, )</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable fun StageTool( text: String?, onClick: () -&gt; Unit, modifier: Modifier = Modifier, icon: OwnTVIcon? = null, value: String? = null, trailingIcon: OwnTVIcon? = null, boxed: Boolean = false, /** The value in accent (the guide's category, "**Sky Cinema** ▾"). */ valueAccent: Boolean = false, /** `.danger`: a destructive action in red ("Clear watch history"). */ danger: Boolean = false, /** The films' and series' header row is one height and one size throughout: 56 and 20. */ height: androidx.compose.ui.unit.Dp = 48.mpx, textSize: Int = 18, )</ID>
+    <ID>FunctionNaming:StageComponents.kt$@Composable fun androidx.compose.foundation.layout.BoxScope.StagePlaylistCorner(mark: PlaylistMark)</ID>
     <ID>FunctionNaming:StageComponents.kt$@Composable private fun StageIcon(icon: OwnTVIcon, tint: Color, size: Dp, filled: Boolean = false)</ID>
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageLiveBadge(text: String)</ID>
     <ID>FunctionNaming:StageControls.kt$@Composable fun StageLiveTag(text: String, size: Int = 15)</ID>
@@ -901,7 +902,7 @@
     <ID>LongMethod:LiveScreen.kt$@Composable internal fun EpgMatchDialog( channelName: String, currentMatch: String?, loadChannels: suspend (String) -&gt; List&lt;tv.own.owntv.core.epg.GuideCandidate&gt;, onPick: (String) -&gt; Unit, onClear: () -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongMethod:LiveScreen.kt$@Composable private fun ChannelContextMenu( channel: ChannelEntity, title: String, subtitle: String?, isFavorite: Boolean, canMove: Boolean, isHistory: Boolean, epgMatchManual: Boolean, epgShiftMinutes: Int?, onToggleFavorite: () -&gt; Unit, onRename: () -&gt; Unit, onChangeLogo: () -&gt; Unit, onHide: () -&gt; Unit, isAdult: Boolean, onToggleAdult: () -&gt; Unit, onMatchEpg: () -&gt; Unit, onEpgOffset: () -&gt; Unit, onCatchup: () -&gt; Unit, // A recording of this channel is running: Record becomes Stop recording. isRecording: Boolean, onRecord: () -&gt; Unit, onScheduleRecord: () -&gt; Unit, onPlayExternal: () -&gt; Unit, // Null unless Multiview is switched on: keep this channel for the grid. onAddToMultiview: (() -&gt; Unit)?, // The channel's own live player (Auto follows the one in the player settings). onPlayer: (tv.own.owntv.player.LivePlayerChoice) -&gt; Unit, onMove: () -&gt; Unit, // "Move to category…": send this channel into a user's combined category. onMoveToCategory: () -&gt; Unit, onRemoveFromHistory: () -&gt; Unit, // Only inside a custom category: take the channel out of that category alone. onRemoveFromCategory: (() -&gt; Unit)?, onDismiss: () -&gt; Unit, )</ID>
     <ID>LongMethod:LiveScreen.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable fun LiveScreen( onFullscreen: () -&gt; Unit, onChildFocused: () -&gt; Unit, previewEnabled: Boolean = true, restoreFocus: Boolean = false, onRestored: () -&gt; Unit = {}, modifier: Modifier = Modifier, /** * Pins the list to one folder and takes the category rail away — how More → Favourites and * More → History show channels without a second copy of this list existing. */ lockedKey: LiveKey? = null, /** Guide view (Live TV tool row): opens the TV Guide until an in-place guide exists. */ onOpenGuide: () -&gt; Unit = {}, /** Hands the shell what leaving the menu does here: back into the open categories, if any. */ onEntryHook: (((() -&gt; Boolean)?) -&gt; Unit)? = null, )</ID>
-    <ID>LongMethod:LiveStage.kt$@Composable internal fun LiveStageRow( channel: ChannelEntity, name: ProviderName, now: XtEpgEntry?, nowTitle: String?, isFavorite: Boolean, showNumber: Boolean, mark: PlaylistMark?, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, onLongClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, /** This channel is the one in the preview: a small blue "playing" mark at the row's end (TV-box look). */ playing: Boolean = false, /** Watched before on this profile: the history mark in the row's bottom-right corner, under the archive tag. */ watched: Boolean = false, /** The list squeezed beside the programme: only the channel's logo, large, and its archive tag. */ logosOnly: Boolean = false, /** In the squeezed list: this is the channel whose programme stands beside, so it stays marked. */ lit: Boolean = false, )</ID>
+    <ID>LongMethod:LiveStage.kt$@Composable internal fun LiveStageRow( channel: ChannelEntity, name: ProviderName, now: XtEpgEntry?, nowTitle: String?, isFavorite: Boolean, showNumber: Boolean, mark: PlaylistMark?, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, onLongClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, /** This channel is the one in the preview: a small blue "playing" mark at the row's end (TV-box look). */ playing: Boolean = false, /** Watched before on this profile: the history mark in the row's bottom-right corner, under the archive tag. */ watched: Boolean = false, /** The list squeezed beside the programme: only the channel's logo, large, and its archive tag. */ logosOnly: Boolean = false, /** In the squeezed list: this is the channel whose programme stands beside, so it stays marked. */ lit: Boolean = false, /** The row's own height, when the list shows a set number of channels; null keeps the usual row. */ rowHeight: androidx.compose.ui.unit.Dp? = null, )</ID>
     <ID>LongMethod:LiveStage.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable internal fun LiveCategories( entries: List&lt;LiveCategoryEntry&gt;, selectedIndex: Int, groupsHeading: String, sheet: Boolean, listState: LazyListState, onSelect: (Int) -&gt; Unit, onLongSelect: (Int) -&gt; Unit, onNavigateRight: () -&gt; Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, focusRowIndex: Int? = null, onRowFocused: () -&gt; Unit = {}, /** Which row has focus as the user moves (Movies / Series: CH± steps from it without selecting). */ onRowFocus: (Int) -&gt; Unit = {}, /** The sheet's heading and the line beside it; the TV Guide says "Guide category · Same list as Live TV". */ sheetTitle: String = stringResource(R.string.content_category_browser_title), sheetHint: String = stringResource(R.string.common_nav_live_tv), /** The category search, held by the screen's view model so it survives the player (issue: a * search for one of 100 categories was gone on return). Null = kept here, for this composition. */ searchQuery: String? = null, onSearchQueryChange: ((String) -&gt; Unit)? = null, /** The category search is being typed in (the player's sheet then leaves ◀ to the text cursor). */ onSearchEditingChange: (Boolean) -&gt; Unit = {}, /** A menu of a group is open: nothing may open by itself meanwhile. */ paused: Boolean = false, /** The list beside the categories follows the cursor: called when focus rests on a group, the sheet staying. */ onFollow: ((Int) -&gt; Unit)? = null, )</ID>
     <ID>LongMethod:LiveStage.kt$@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class) @Composable internal fun LiveStagePane( channel: ChannelEntity?, channelName: String?, nowNext: EpgNowNext?, previewEngine: tv.own.owntv.player.LivePreviewEngine, /** Non-null: the pane's channel plays on this mpv player (ExoPlayer could not open it). */ mpvPlayer: tv.own.owntv.player.OwnTVPlayer? = null, showVideo: Boolean, singleSessionBlocked: Boolean, scheduleFocus: FocusRequester, onOpenProgramme: (XtEpgEntry) -&gt; Unit, onBackToList: () -&gt; Unit, modifier: Modifier = Modifier, /** The programme column stands beside: no second schedule and no hint here. */ besideGuide: Boolean = false, /** ▶ from the programme lands here: ▼ ▲ read the whole text, ◀ goes back. Null: the pane takes no focus. */ infoFocus: FocusRequester? = null, onInfoLeft: () -&gt; Unit = {}, /** OK on the focused pane: the programme's poster over the whole screen. */ onInfoOk: () -&gt; Unit = {}, /** 0..1: the settings sheet is over the pane, the picture steps out to the left of it and keeps playing. */ aside: Float = 0f, /** How small the picture is beside the sheet (two columns: smaller, as the three-column one). */ asideScale: Float = 1f, )</ID>
     <ID>LongMethod:LiveViewModel.kt$LiveViewModel$suspend fun tuneByNumber(number: Int): tv.own.owntv.player.DirectTuneResult</ID>
@@ -1069,9 +1070,11 @@
     <ID>LongParameterList:LiveScreen.kt$( vm: LiveViewModel, channel: ChannelEntity, categoryKey: LiveKey?, categoryTitle: String, onPlayCatchup: () -&gt; Unit, onDone: () -&gt; Unit, )</ID>
     <ID>LongParameterList:LiveSortMenu.kt$( x: Float, top: Dp, fixing: Boolean, onFixGuide: () -&gt; Unit, onPick: (SmartPick) -&gt; Unit, onCleanup: () -&gt; Unit, onDismiss: () -&gt; Unit, /** Adult categories: null when the lock is off; true while they are closed (the row opens them). */ adultLocked: Boolean? = null, onAdult: () -&gt; Unit = {}, )</ID>
     <ID>LongParameterList:LiveSportsRow.kt$( cards: List&lt;Match&gt;, config: SportsConfig, start: Dp, onOpenMatch: (Match) -&gt; Unit, onFocus: () -&gt; Unit, firstItemFocusRequester: FocusRequester?, track: (FocusRequester) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongParameterList:LiveStage.kt$( channel: ChannelEntity, name: ProviderName, now: XtEpgEntry?, nowTitle: String?, isFavorite: Boolean, showNumber: Boolean, mark: PlaylistMark?, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, onLongClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, /** This channel is the one in the preview: a small blue "playing" mark at the row's end (TV-box look). */ playing: Boolean = false, /** Watched before on this profile: the history mark in the row's bottom-right corner, under the archive tag. */ watched: Boolean = false, /** The list squeezed beside the programme: only the channel's logo, large, and its archive tag. */ logosOnly: Boolean = false, /** In the squeezed list: this is the channel whose programme stands beside, so it stays marked. */ lit: Boolean = false, )</ID>
+    <ID>LongParameterList:LiveStage.kt$( channel: ChannelEntity, name: ProviderName, now: XtEpgEntry?, nowTitle: String?, isFavorite: Boolean, showNumber: Boolean, mark: PlaylistMark?, onFocus: () -&gt; Unit, onClick: () -&gt; Unit, onLongClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: (@Composable () -&gt; Unit)? = null, /** This channel is the one in the preview: a small blue "playing" mark at the row's end (TV-box look). */ playing: Boolean = false, /** Watched before on this profile: the history mark in the row's bottom-right corner, under the archive tag. */ watched: Boolean = false, /** The list squeezed beside the programme: only the channel's logo, large, and its archive tag. */ logosOnly: Boolean = false, /** In the squeezed list: this is the channel whose programme stands beside, so it stays marked. */ lit: Boolean = false, /** The row's own height, when the list shows a set number of channels; null keeps the usual row. */ rowHeight: androidx.compose.ui.unit.Dp? = null, )</ID>
     <ID>LongParameterList:LiveStage.kt$( channel: ChannelEntity?, channelName: String?, nowNext: EpgNowNext?, previewEngine: tv.own.owntv.player.LivePreviewEngine, /** Non-null: the pane's channel plays on this mpv player (ExoPlayer could not open it). */ mpvPlayer: tv.own.owntv.player.OwnTVPlayer? = null, showVideo: Boolean, singleSessionBlocked: Boolean, scheduleFocus: FocusRequester, onOpenProgramme: (XtEpgEntry) -&gt; Unit, onBackToList: () -&gt; Unit, modifier: Modifier = Modifier, /** The programme column stands beside: no second schedule and no hint here. */ besideGuide: Boolean = false, /** ▶ from the programme lands here: ▼ ▲ read the whole text, ◀ goes back. Null: the pane takes no focus. */ infoFocus: FocusRequester? = null, onInfoLeft: () -&gt; Unit = {}, /** OK on the focused pane: the programme's poster over the whole screen. */ onInfoOk: () -&gt; Unit = {}, /** 0..1: the settings sheet is over the pane, the picture steps out to the left of it and keeps playing. */ aside: Float = 0f, /** How small the picture is beside the sheet (two columns: smaller, as the three-column one). */ asideScale: Float = 1f, )</ID>
     <ID>LongParameterList:LiveStage.kt$( entries: List&lt;LiveCategoryEntry&gt;, selectedIndex: Int, groupsHeading: String, sheet: Boolean, listState: LazyListState, onSelect: (Int) -&gt; Unit, onLongSelect: (Int) -&gt; Unit, onNavigateRight: () -&gt; Unit, modifier: Modifier = Modifier, focusRequester: FocusRequester? = null, focusRowIndex: Int? = null, onRowFocused: () -&gt; Unit = {}, /** Which row has focus as the user moves (Movies / Series: CH± steps from it without selecting). */ onRowFocus: (Int) -&gt; Unit = {}, /** The sheet's heading and the line beside it; the TV Guide says "Guide category · Same list as Live TV". */ sheetTitle: String = stringResource(R.string.content_category_browser_title), sheetHint: String = stringResource(R.string.common_nav_live_tv), /** The category search, held by the screen's view model so it survives the player (issue: a * search for one of 100 categories was gone on return). Null = kept here, for this composition. */ searchQuery: String? = null, onSearchQueryChange: ((String) -&gt; Unit)? = null, /** The category search is being typed in (the player's sheet then leaves ◀ to the text cursor). */ onSearchEditingChange: (Boolean) -&gt; Unit = {}, /** A menu of a group is open: nothing may open by itself meanwhile. */ paused: Boolean = false, /** The list beside the categories follows the cursor: called when focus rests on a group, the sheet staying. */ onFollow: ((Int) -&gt; Unit)? = null, )</ID>
+    <ID>LongParameterList:LiveTiles.kt$( channel: ChannelEntity, index: Int, column: Int, columns: Int, set: TileSet, actions: TileActions, modifier: Modifier, )</ID>
+    <ID>LongParameterList:LiveTiles.kt$TileSet$( val items: LazyPagingItems&lt;ChannelEntity&gt;, val columns: Int, val tileHeight: Dp, val programmes: Map&lt;Long, XtEpgEntry&gt;, val showNumber: Boolean, val perCategoryNumbers: Boolean, val playingId: Long?, val favoriteIds: Set&lt;Long&gt;, )</ID>
     <ID>LongParameterList:LiveViewModel.kt$LiveViewModel$( private val appContext: Context, private val channelDao: ChannelDao, private val categoryDao: CategoryDao, private val favoriteDao: FavoriteDao, private val historyDao: HistoryDao, private val userDataWriter: tv.own.owntv.core.backup.UserDataWriter, private val profileDao: ProfileDao, private val sourceDao: SourceDao, private val settings: SettingsRepository, private val xtreamClient: XtreamClient, private val customize: CustomizationStore, private val launcherIntegrationRepository: LauncherIntegrationRepository, private val epgDao: tv.own.owntv.core.database.dao.EpgDao, /** Shared with the Guide: one now/next cache, so an invalidation reaches both screens. */ private val epgReader: LiveEpgReader, val player: OwnTVPlayer, val previewEngine: tv.own.owntv.player.LivePreviewEngine, private val forceMpvStore: tv.own.owntv.core.player.ForceMpvStore, private val contentOrderDao: ContentOrderDao, private val customCategoryDao: CustomCategoryDao, private val streamUrlResolver: tv.own.owntv.core.stalker.StreamUrlResolver, private val epgRepository: tv.own.owntv.core.repository.EpgRepository, private val externalPlayerLauncher: tv.own.owntv.core.player.ExternalPlayerLauncher, private val recordings: tv.own.owntv.core.recording.RecordingManager, /** Keeps the preview pane off a one-stream playlist while a download is using it. */ private val downloadWatchGuard: tv.own.owntv.core.download.DownloadWatchGuard, private val guideAutoLink: tv.own.owntv.core.epg.GuideAutoLink, private val searchReader: tv.own.owntv.core.content.SearchReader, )</ID>
     <ID>LongParameterList:LocalSyncScreen.kt$( icon: OwnTVIcon, title: String, body: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:ManageSourcesScreen.kt$( source: SourceEntity, autoRefresh: PlaylistRefresh, isDefault: Boolean, hidden: Boolean, onToggleHidden: () -&gt; Unit, expiry: String?, counts: SyncCounts?, syncState: CatalogSyncState, isDeleting: Boolean, rowFocus: FocusRequester?, actionsFocus: FocusRequester, keepPanel: Boolean, onFocused: () -&gt; Unit, onEdit: () -&gt; Unit, onTest: () -&gt; Unit, onResync: () -&gt; Unit, onCleanNames: () -&gt; Unit, onCancelSync: () -&gt; Unit, onDelete: () -&gt; Unit, )</ID>
@@ -1154,7 +1157,6 @@
     <ID>LongParameterList:SetupViewModel.kt$SetupViewModel$(name: String, url: String, userAgent: String = "", epgUrl: String = "", autoRefresh: PlaylistRefresh = PlaylistRefresh.OFF, httpReferer: String = "")</ID>
     <ID>LongParameterList:SetupWizard.kt$( state: SourceImporter.ImportState, progress: tv.own.owntv.core.sync.ImportStage?, name: String?, onContinue: () -&gt; Unit, onAddGuide: () -&gt; Unit, onRetry: () -&gt; Unit, onCancel: () -&gt; Unit, onBackground: () -&gt; Unit, )</ID>
     <ID>LongParameterList:SetupWizard.kt$( state: SourceImporter.ImportState, wizardStep: WizardStep, onPick: (java.io.File) -&gt; Unit, /** A file is picked: the browser closes, so it is not left behind the restore dialog. */ fileChosen: Boolean, onPassword: (java.io.File, String?) -&gt; Unit, onBack: () -&gt; Unit, )</ID>
-    <ID>LongParameterList:SetupWizard.kt$AddContentActions$( val onPhone: () -&gt; Unit, val onType: () -&gt; Unit, val onExisting: () -&gt; Unit, val onImport: () -&gt; Unit, val onSkip: () -&gt; Unit, val onAuthor: (() -&gt; Unit)? = null, /** A playlist copied on this TV, read when the card is pressed; false when there is none. */ val onClipboard: (String?) -&gt; Boolean = { false }, )</ID>
     <ID>LongParameterList:ShellViewModel.kt$ShellViewModel$( private val settings: SettingsRepository, private val sourceRepository: SourceRepository, private val profileDao: tv.own.owntv.core.database.dao.ProfileDao, connectivity: ConnectivityObserver, private val launcherIntegrationRepository: LauncherIntegrationRepository, private val epgMigration: tv.own.owntv.core.epg.EpgMigration, private val autoRefresh: tv.own.owntv.core.sync.AutoRefresh, private val weatherRepository: WeatherRepository, private val navVisibility: NavVisibility, private val profiles: tv.own.owntv.core.profile.ProfileManager, private val catalogSyncScheduler: tv.own.owntv.core.sync.work.CatalogSyncScheduler, private val importFinalizer: tv.own.owntv.core.sync.ImportFinalizer, )</ID>
     <ID>LongParameterList:SportsBoard.kt$( items: List&lt;GuideSportItem&gt;, loading: Boolean, now: Long, searchFocus: FocusRequester, /** False while a stream plays over the board; coming back, focus returns to the card that was opened. */ active: Boolean, onPlay: (GuideSportItem) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:SportsHubScreen.kt$( m: Match, featured: Boolean, config: SportsConfig, now: Long, reminded: Boolean, onClick: () -&gt; Unit, onPlay: () -&gt; Unit, onHold: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -1217,7 +1219,6 @@
     <ID>LoopWithTooManyJumpStatements:EpgViewModel.kt$EpgViewModel$for</ID>
     <ID>LoopWithTooManyJumpStatements:LogoTint.kt$for</ID>
     <ID>LoopWithTooManyJumpStatements:OwnTelegramBot.kt$OwnTelegramBot$while</ID>
-    <ID>LoopWithTooManyJumpStatements:RemoteCommands.kt$RemoteCommands$for</ID>
     <ID>LoopWithTooManyJumpStatements:SettingsViewModel.kt$SettingsViewModel$for</ID>
     <ID>LoopWithTooManyJumpStatements:SportsPlayback.kt$SportsPlayback$for</ID>
     <ID>LoopWithTooManyJumpStatements:SubtitleSearchViewModel.kt$SubtitleSearchViewModel$for</ID>
@@ -1395,6 +1396,15 @@
     <ID>MagicNumber:ChannelLogoTile.kt$48</ID>
     <ID>MagicNumber:ChannelLogoTile.kt$8</ID>
     <ID>MagicNumber:ChannelNameCleanupDialog.kt$80</ID>
+    <ID>MagicNumber:ChannelViewPrefs.kt$ChannelViewPrefs$10</ID>
+    <ID>MagicNumber:ChannelViewPrefs.kt$ChannelViewPrefs$12</ID>
+    <ID>MagicNumber:ChannelViewPrefs.kt$ChannelViewPrefs$15</ID>
+    <ID>MagicNumber:ChannelViewPrefs.kt$ChannelViewPrefs$20</ID>
+    <ID>MagicNumber:ChannelViewPrefs.kt$ChannelViewPrefs$3</ID>
+    <ID>MagicNumber:ChannelViewPrefs.kt$ChannelViewPrefs$4</ID>
+    <ID>MagicNumber:ChannelViewPrefs.kt$ChannelViewPrefs$5</ID>
+    <ID>MagicNumber:ChannelViewPrefs.kt$ChannelViewPrefs$6</ID>
+    <ID>MagicNumber:ChannelViewPrefs.kt$ChannelViewPrefs$7</ID>
     <ID>MagicNumber:ColorPicker.kt$0xFFFFFF</ID>
     <ID>MagicNumber:ContentMenuSettingsScreen.kt$15</ID>
     <ID>MagicNumber:ContentMenuSettingsScreen.kt$17</ID>
@@ -1849,6 +1859,7 @@
     <ID>MagicNumber:LiveStage.kt$0xFFCFD8D4</ID>
     <ID>MagicNumber:LiveStage.kt$0xFFE6F2EE</ID>
     <ID>MagicNumber:LiveStage.kt$0xFFEDEEF0</ID>
+    <ID>MagicNumber:LiveStage.kt$1.2f</ID>
     <ID>MagicNumber:LiveStage.kt$12.5f</ID>
     <ID>MagicNumber:LiveStage.kt$1300</ID>
     <ID>MagicNumber:LiveStage.kt$14</ID>
@@ -1861,7 +1872,6 @@
     <ID>MagicNumber:LiveStage.kt$19</ID>
     <ID>MagicNumber:LiveStage.kt$20</ID>
     <ID>MagicNumber:LiveStage.kt$22</ID>
-    <ID>MagicNumber:LiveStage.kt$23</ID>
     <ID>MagicNumber:LiveStage.kt$26</ID>
     <ID>MagicNumber:LiveStage.kt$260</ID>
     <ID>MagicNumber:LiveStage.kt$4</ID>
@@ -1878,6 +1888,8 @@
     <ID>MagicNumber:LiveStage.kt$800</ID>
     <ID>MagicNumber:LiveStage.kt$900</ID>
     <ID>MagicNumber:LiveStage.kt$9f</ID>
+    <ID>MagicNumber:LiveTiles.kt$600</ID>
+    <ID>MagicNumber:LiveTiles.kt$700</ID>
     <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$150</ID>
     <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$1_000</ID>
     <ID>MagicNumber:LiveViewModel.kt$LiveViewModel$20</ID>
@@ -2044,7 +2056,6 @@
     <ID>MagicNumber:MoviesScreen.kt$10_000</ID>
     <ID>MagicNumber:MoviesScreen.kt$1880</ID>
     <ID>MagicNumber:MoviesScreen.kt$1920f</ID>
-    <ID>MagicNumber:MoviesScreen.kt$20</ID>
     <ID>MagicNumber:MoviesScreen.kt$24</ID>
     <ID>MagicNumber:MoviesScreen.kt$26</ID>
     <ID>MagicNumber:MoviesScreen.kt$30</ID>
@@ -2053,7 +2064,6 @@
     <ID>MagicNumber:MoviesScreen.kt$40</ID>
     <ID>MagicNumber:MoviesScreen.kt$450</ID>
     <ID>MagicNumber:MoviesScreen.kt$50</ID>
-    <ID>MagicNumber:MoviesScreen.kt$500</ID>
     <ID>MagicNumber:MoviesScreen.kt$550</ID>
     <ID>MagicNumber:MoviesScreen.kt$60</ID>
     <ID>MagicNumber:MoviesScreen.kt$64</ID>
@@ -2100,7 +2110,6 @@
     <ID>MagicNumber:OwnTVShell.kt$0.7f</ID>
     <ID>MagicNumber:OwnTVShell.kt$12</ID>
     <ID>MagicNumber:OwnTVShell.kt$16f</ID>
-    <ID>MagicNumber:OwnTVShell.kt$1_000</ID>
     <ID>MagicNumber:OwnTVShell.kt$1_200</ID>
     <ID>MagicNumber:OwnTVShell.kt$1_500</ID>
     <ID>MagicNumber:OwnTVShell.kt$25</ID>
@@ -2926,7 +2935,6 @@
     <ID>MagicNumber:TvBoxChannelPanel.kt$15</ID>
     <ID>MagicNumber:TvBoxChannelPanel.kt$16</ID>
     <ID>MagicNumber:TvBoxChannelPanel.kt$16f</ID>
-    <ID>MagicNumber:TvBoxChannelPanel.kt$20</ID>
     <ID>MagicNumber:TvBoxChannelPanel.kt$21</ID>
     <ID>MagicNumber:TvBoxChannelPanel.kt$24</ID>
     <ID>MagicNumber:TvBoxChannelPanel.kt$3</ID>
@@ -3835,7 +3843,6 @@
     <ID>MaxLineLength:LiveScreen.kt$androidx.compose.ui.input.key.Key.DirectionUp -&gt; (stepTarget ?: index).let { from -&gt; from &gt; 0 &amp;&amp; run { stepTo(from - 1); true } } || wrapAround(e, channels.itemCount - 1, channels.itemCount)</ID>
     <ID>MaxLineLength:LiveScreen.kt$androidx.compose.ui.input.key.Key.Menu -&gt; { contextChannel = channel; contextChannelId = channel.id; true }</ID>
     <ID>MaxLineLength:LiveScreen.kt$buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.content_close), onClick = onDismiss, height = 56.mpx, textSize = 19) }</ID>
-    <ID>MaxLineLength:LiveScreen.kt$canMove = selectedKey is LiveKey.Folder || selectedKey is LiveKey.Custom || selectedKey == LiveKey.Favorites</ID>
     <ID>MaxLineLength:LiveScreen.kt$contentPadding = androidx.compose.foundation.layout.PaddingValues(start = glowRoom, end = glowRoom, bottom = 0.mpx)</ID>
     <ID>MaxLineLength:LiveScreen.kt$else</ID>
     <ID>MaxLineLength:LiveScreen.kt$guideChannel != null &amp;&amp; !threeColumnsNow -&gt; { guideChannel = null; true }</ID>
@@ -3864,9 +3871,12 @@
     <ID>MaxLineLength:LiveScreen.kt$onRemoveFromCategory = (selectedKey as? LiveKey.Custom)?.let { k -&gt; { vm.removeFromCustomCategory(ch, k); contextChannel = null } }</ID>
     <ID>MaxLineLength:LiveScreen.kt$onWatch = { catchupDetail = null; vm.watchFullscreen(ch, emptyList()); if (!externalPlayerOn) onFullscreen() }</ID>
     <ID>MaxLineLength:LiveScreen.kt$placeholder = if (separate) stringResource(R.string.common_search) else stringResource(R.string.content_search_in, headerLabel)</ID>
+    <ID>MaxLineLength:LiveScreen.kt$playingId = if (effectivePreview) previewChannel?.id else null</ID>
+    <ID>MaxLineLength:LiveScreen.kt$programmes = nowProgrammes</ID>
     <ID>MaxLineLength:LiveScreen.kt$resetLabel = stringResource(if (item.key is LiveKey.Custom) R.string.content_category_restore_custom else R.string.content_category_restore_playlist)</ID>
     <ID>MaxLineLength:LiveScreen.kt$resetLines = restorePlan?.let { categoryRestoreSummary(it, androidx.compose.ui.platform.LocalContext.current.resources) }</ID>
     <ID>MaxLineLength:LiveScreen.kt$row.offset + row.size + step &gt; info.viewportEndOffset -&gt; row.offset + row.size + step - info.viewportEndOffset</ID>
+    <ID>MaxLineLength:LiveScreen.kt$selectedId = if (targetChannelIdState.value == channel.id) channel.id else null</ID>
     <ID>MaxLineLength:LiveScreen.kt$stringResource(if (currentMinutes == null) R.string.content_epg_offset_following_global else R.string.content_epg_offset_channel_only, liveEpgShiftLabel(globalMinutes))</ID>
     <ID>MaxLineLength:LiveScreen.kt$style = tv.own.owntv.ui.theme.stageText(15, 500)</ID>
     <ID>MaxLineLength:LiveScreen.kt$style = tv.own.owntv.ui.theme.stageText(18, 500)</ID>
@@ -3883,6 +3893,7 @@
     <ID>MaxLineLength:LiveScreen.kt$val fullyVisible = row != null &amp;&amp; row.offset &gt;= info.viewportStartOffset &amp;&amp; row.offset + row.size &lt;= info.viewportEndOffset</ID>
     <ID>MaxLineLength:LiveScreen.kt$val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel</ID>
     <ID>MaxLineLength:LiveScreen.kt$val listFade = remember(selectedKey) { androidx.compose.animation.core.Animatable(if (tv.own.owntv.features.shell.TvBoxNav) 0f else 1f) }</ID>
+    <ID>MaxLineLength:LiveScreen.kt$val listRows = if (wantedRows &gt; 0) wantedRows else if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.COMPACT) COMPACT_ROWS else 0</ID>
     <ID>MaxLineLength:LiveScreen.kt$val offsetValue = epgShiftMinutes?.let { liveEpgShiftLabel(it) } ?: stringResource(R.string.content_epg_offset_global_short)</ID>
     <ID>MaxLineLength:LiveScreen.kt$val restorePlan by produceState&lt;CategoryRestorePlan?&gt;(null, item.key) { value = vm.categoryRestorePlan(item.key) }</ID>
     <ID>MaxLineLength:LiveScreen.kt$val settled = android.os.SystemClock.uptimeMillis() - categoriesClosedAt &gt; GUIDE_AFTER_SHEET_MS</ID>
@@ -3902,6 +3913,7 @@
     <ID>MaxLineLength:LiveStage.kt$Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.mpx.toPx(), videoR.toPx()) })</ID>
     <ID>MaxLineLength:LiveStage.kt$Column</ID>
     <ID>MaxLineLength:LiveStage.kt$LiveColumnItem(entry, selected, onClick = { onSelect(index) }, onLongClick = { onLongSelect(index) }, modifier = rowModifier)</ID>
+    <ID>MaxLineLength:LiveStage.kt$LivePlate(channel.displayLogoUrl, tv.own.owntv.features.shell.components.ROW_LOGO_W.mpx * logoScale, tv.own.owntv.features.shell.components.ROW_LOGO_H.mpx * logoScale)</ID>
     <ID>MaxLineLength:LiveStage.kt$LogoCell(channel.number, now?.let { progressOf(it) }) { LivePlate(channel.displayLogoUrl, LOGO_ONLY_W.mpx, LOGO_ONLY_H.mpx) }</ID>
     <ID>MaxLineLength:LiveStage.kt$Modifier.align(Alignment.BottomEnd).padding(end = WATCHED_MARK_INSET.mpx, bottom = WATCHED_MARK_INSET.mpx)</ID>
     <ID>MaxLineLength:LiveStage.kt$Modifier.onGloballyPositioned { tv.own.owntv.features.shell.components.TvBoxPanels.previewRect = it.boundsInRoot() }</ID>
@@ -3929,7 +3941,6 @@
     <ID>MaxLineLength:LiveStage.kt$horizontalArrangement = Arrangement.spacedBy(8.mpx, Alignment.End)</ID>
     <ID>MaxLineLength:LiveStage.kt$icon = entry.icon ?: if (tv.own.owntv.features.shell.TvBoxNav) tv.own.owntv.ui.components.OwnTVIcon.LIVE_TV else null</ID>
     <ID>MaxLineLength:LiveStage.kt$if</ID>
-    <ID>MaxLineLength:LiveStage.kt$if (!logosOnly) LivePlate(channel.displayLogoUrl, tv.own.owntv.features.shell.components.ROW_LOGO_W.mpx * tv.own.owntv.features.shell.components.TvBoxPanels.logoScale, tv.own.owntv.features.shell.components.ROW_LOGO_H.mpx * tv.own.owntv.features.shell.components.TvBoxPanels.logoScale)</ID>
     <ID>MaxLineLength:LiveStage.kt$if (!tv.own.owntv.features.shell.TvBoxNav) Text(sheetHint, style = stageText(17, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 16.mpx))</ID>
     <ID>MaxLineLength:LiveStage.kt$if (channel != null) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))</ID>
     <ID>MaxLineLength:LiveStage.kt$if (e.type == KeyEventType.KeyDown &amp;&amp; e.key == Key.DirectionLeft) { onBackToList(); true } else false</ID>
@@ -3947,19 +3958,23 @@
     <ID>MaxLineLength:LiveStage.kt$number?.toString().orEmpty()</ID>
     <ID>MaxLineLength:LiveStage.kt$sheet &amp;&amp; tv.own.owntv.features.shell.TvBoxNav</ID>
     <ID>MaxLineLength:LiveStage.kt$sheet -&gt; Modifier.stageGlass(StageRadii.Sheet, overContent = true).padding(horizontal = 16.mpx, vertical = 26.mpx)</ID>
+    <ID>MaxLineLength:LiveStage.kt$style = stageText(((if (tvBox) ROW_PROGRAMME_TV_BOX else ROW_PROGRAMME_TEXT) * scale).toInt(), 400)</ID>
     <ID>MaxLineLength:LiveStage.kt$style = stageText(19, 400)</ID>
-    <ID>MaxLineLength:LiveStage.kt$style = stageText(20, 600).copy(textAlign = if (tv.own.owntv.features.shell.TvBoxNav) TextAlign.Start else TextAlign.End, fontFeatureSettings = Tabular)</ID>
     <ID>MaxLineLength:LiveStage.kt$style = stageText(if (tv.own.owntv.features.shell.TvBoxNav) 20 else 18, 400)</ID>
-    <ID>MaxLineLength:LiveStage.kt$style = stageText(if (tvBox) 18 else 17, 400)</ID>
-    <ID>MaxLineLength:LiveStage.kt$trailing = if (counting) { _ -&gt; tv.own.owntv.ui.components.CountdownRing(countdown, tv.own.owntv.ui.components.DwellTiming.CategoryTotalMs) } else entry.mark?.let { m -&gt; { _ -&gt; StagePlaylistMark(m) } }</ID>
     <ID>MaxLineLength:LiveStage.kt$tv.own.owntv.features.shell.components.CardFocus(it, onPoster = onInfoOk, onBack = onInfoLeft)</ID>
     <ID>MaxLineLength:LiveStage.kt$tv.own.owntv.ui.components.OwnTVIcon(tv.own.owntv.ui.components.OwnTVIcon.PLAY_CIRCLE, StageColors.Dim, Modifier.size(44.mpx))</ID>
     <ID>MaxLineLength:LiveStage.kt$val</ID>
     <ID>MaxLineLength:LiveStage.kt$val firstGroup = entries.indexOfFirst { it.item.key is tv.own.owntv.core.live.LiveKey.Folder || it.item.key is tv.own.owntv.core.live.LiveKey.Custom }</ID>
     <ID>MaxLineLength:LiveStage.kt$val parsed = if (item.key is tv.own.owntv.core.live.LiveKey.Folder || item.key is tv.own.owntv.core.live.LiveKey.Custom) ProviderTags.parse(label) else null</ID>
+    <ID>MaxLineLength:LiveStage.kt$val scale = rowHeight?.let { (it.value / (if (tvBox) ROW_HEIGHT_TV_BOX else ROW_HEIGHT)).coerceIn(ROW_SCALE_MIN, 1.2f) } ?: 1f</ID>
     <ID>MaxLineLength:LiveStage.kt$val surfaceAlpha by androidx.compose.animation.core.animateFloatAsState(if (skeleton) 0f else 1f, androidx.compose.animation.core.tween(if (skeleton) 0 else tv.own.owntv.ui.theme.MotionPrefs.dur(260)), label = "previewSurface")</ID>
     <ID>MaxLineLength:LiveStage.kt$withStyle</ID>
     <ID>MaxLineLength:LiveStage.kt$}</ID>
+    <ID>MaxLineLength:LiveTiles.kt$ChannelLogoTile</ID>
+    <ID>MaxLineLength:LiveTiles.kt$Column</ID>
+    <ID>MaxLineLength:LiveTiles.kt$OwnTVIcon(OwnTVIcon.LIVE_TV, tint = StageColors.Dim, modifier = Modifier.align(Alignment.Center).size(TILE_PLACEHOLDER.mpx))</ID>
+    <ID>MaxLineLength:LiveTiles.kt$Row</ID>
+    <ID>MaxLineLength:LiveTiles.kt$e.key == Key.DirectionRight &amp;&amp; (column == columns - 1 || index == set.items.itemCount - 1) -&gt; actions.onRightEdge(channel)</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$*</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$.</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$Args</ID>
@@ -3970,7 +3985,6 @@
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$Log.i(ENGINE_TAG, "catch-up '${ch.name}' prog='${programme.title}' -&gt; ${tv.own.owntv.core.network.HttpClient.redactUrl(url)}")</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$cats.filter { CustomizeKeys.category(it) in cust.hiddenCategories }.forEach { activeHiddenCats += it.id }</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$combine(_previewChannel, live.localTimeshift) { ch, copy -&gt; ch?.catchup == true || (ch != null &amp;&amp; copy != null) }</ID>
-    <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$combine(single + folders) { parts -&gt; parts.fold(emptyMap&lt;LiveKey, Int&gt;()) { acc, m -&gt; acc + m } }.throttleLatest()</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$else</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$ensurePlaying(custom.value.itemNames[CustomizeKeys.channel(channel)]?.let { channel.copy(name = it) } ?: channel)</ID>
     <ID>MaxLineLength:LiveViewModel.kt$LiveViewModel$if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(current.profileId, channel.categoryId, profileDao, categoryDao)) return false</ID>
@@ -4390,7 +4404,6 @@
     <ID>MaxLineLength:OwnTVShell.kt$onOpenGuide = if (TvBoxNav &amp;&amp; (isTunedLive || (isLiveStream &amp;&amp; !catchupActive))) { { showGuideOverlay = true } } else null</ID>
     <ID>MaxLineLength:OwnTVShell.kt$onOpenGuide = { liveVm.setLiveView(tv.own.owntv.core.settings.SettingsRepository.LiveView.GUIDE) }</ID>
     <ID>MaxLineLength:OwnTVShell.kt$onOpenSeries = { id -&gt; seriesVm.openSeriesById(id); restoreFocus = true; onSelectSection(MainSection.SERIES) }</ID>
-    <ID>MaxLineLength:OwnTVShell.kt$onOpenSettings = if (TvBoxNav) { { dockPlayer(); onSelectSection(MainSection.SETTINGS) } } else null</ID>
     <ID>MaxLineLength:OwnTVShell.kt$onOtherChannels = matchSession?.takeIf { it.options.size &gt; 1 }?.let { { showOtherChannels = true } }</ID>
     <ID>MaxLineLength:OwnTVShell.kt$onPreviousChannel = if (isTunedLive &amp;&amp; previousLiveChannel != null) liveVm::previousChannel else null</ID>
     <ID>MaxLineLength:OwnTVShell.kt$onSwitch = { session, i -&gt; liveVm.ensurePlaying(session.options[i].channel); showOtherChannels = false }</ID>
@@ -4412,7 +4425,6 @@
     <ID>MaxLineLength:OwnTVShell.kt$tv.own.owntv.features.sports.GoalToast(a, Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(top = 45.mpx, end = 60.mpx))</ID>
     <ID>MaxLineLength:OwnTVShell.kt$tv.own.owntv.ui.theme.LocalStagePalette provides if (TvBoxNav) tv.own.owntv.ui.theme.StagePalette.Dark else tv.own.owntv.ui.theme.LocalStagePalette.current</ID>
     <ID>MaxLineLength:OwnTVShell.kt$val</ID>
-    <ID>MaxLineLength:OwnTVShell.kt$val clock by produceState(System.currentTimeMillis()) { while (true) { kotlinx.coroutines.delay(1_000); value = System.currentTimeMillis() } }</ID>
     <ID>MaxLineLength:OwnTVShell.kt$val clockColors by settingsRepo.clockColors.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.settings.ClockColors())</ID>
     <ID>MaxLineLength:OwnTVShell.kt$val contentLtr = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Ltr</ID>
     <ID>MaxLineLength:OwnTVShell.kt$val growFrom = if (TvBoxNav &amp;&amp; isFull &amp;&amp; tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer) tv.own.owntv.features.shell.components.TvBoxPanels.previewRect else null</ID>
@@ -4484,7 +4496,6 @@
     <ID>MaxLineLength:PanelWidthSettingsScreen.kt$val stage = section == PanelSection.LIVE &amp;&amp; liveLayout == tv.own.owntv.core.settings.SettingsRepository.LiveLayout.STAGE</ID>
     <ID>MaxLineLength:PanelWidthSettingsScreen.kt$val value = SettingValue.Opens(stringResource(if (enabled) R.string.settings_live_latency_custom else R.string.settings_subtitle_default))</ID>
     <ID>MaxLineLength:PlayerHud.kt$(e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter)</ID>
-    <ID>MaxLineLength:PlayerHud.kt$(if (onScrubLive != null &amp;&amp; liveProgrammes.isNotEmpty()) liveLeftRightRewinds else !isLive &amp;&amp; duration &gt; 0L)</ID>
     <ID>MaxLineLength:PlayerHud.kt$.</ID>
     <ID>MaxLineLength:PlayerHud.kt$Box</ID>
     <ID>MaxLineLength:PlayerHud.kt$CenterControls(player, nav, isPlaying, isLive, onRewindLive, onForwardLive, timeshiftOffset, playFocus, modifier = Modifier.align(Alignment.Center))</ID>
@@ -4529,7 +4540,6 @@
     <ID>MaxLineLength:PlayerHud.kt$tv.own.owntv.core.settings.PlayerTile.SLEEP_TIMER to TvBoxAction(stringResource(R.string.player_sleep_timer), OwnTVIcon.BEDTIME, { dialog = HudDialog.SLEEP_TIMER })</ID>
     <ID>MaxLineLength:PlayerHud.kt$tv.own.owntv.core.settings.PlayerTile.SUBTITLES to TvBoxAction(stringResource(R.string.player_tool_subtitles), OwnTVIcon.SUBTITLE, { dialog = HudDialog.SUBS }).takeIf { subCount &gt; 0 }</ID>
     <ID>MaxLineLength:PlayerHud.kt$tv.own.owntv.ui.stage.ErrorButton(stringResource(R.string.common_retry), onClick = { player.retry() }, modifier = Modifier.focusRequester(retryFocus))</ID>
-    <ID>MaxLineLength:PlayerHud.kt$tvLive &amp;&amp; error == null &amp;&amp; controlsVisible &amp;&amp; !tvActions &amp;&amp; !tvSeek &amp;&amp; onScrubLive != null &amp;&amp; liveProgrammes.isNotEmpty()</ID>
     <ID>MaxLineLength:PlayerHud.kt$tvLive &amp;&amp; error == null &amp;&amp; controlsVisible &amp;&amp; !tvActions &amp;&amp; e.key == Key.DirectionUp -&gt; { controlsVisible = false; true }</ID>
     <ID>MaxLineLength:PlayerHud.kt$tvLive &amp;&amp; error == null &amp;&amp; controlsVisible &amp;&amp; tvActions &amp;&amp; recentFocused &amp;&amp; e.key == Key.DirectionDown</ID>
     <ID>MaxLineLength:PlayerHud.kt$val heldLong = e.nativeKeyEvent.eventTime - shortcutPressedAt &gt;= PLAYER_SHORTCUT_LONG_PRESS_MS</ID>
@@ -5822,7 +5832,6 @@
     <ID>MaxLineLength:TvBoxChannelPanel.kt$androidx.compose.runtime</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$aroundPoster</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$channel.name</ID>
-    <ID>MaxLineLength:TvBoxChannelPanel.kt$channel.number?.let { Text(it.toString(), style = stageText(20, 700), color = soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$else</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$if</ID>
     <ID>MaxLineLength:TvBoxChannelPanel.kt$if (story.isNotEmpty()) Text(story, style = stageText(ART_TEXT, MEDIUM), color = soft, modifier = Modifier.cardStop(cf, first = true))</ID>
@@ -5859,11 +5868,7 @@
     <ID>MaxLineLength:TvBoxPlayerInfo.kt$)</ID>
     <ID>MaxLineLength:TvBoxPlayerInfo.kt$MiniBar(((watching - current.startMs).toFloat() / (current.stopMs - current.startMs).coerceAtLeast(1)).coerceIn(0f, 1f))</ID>
     <ID>MaxLineLength:TvBoxPlayerInfo.kt$Modifier.size((size * TRANSPORT_GLYPH).mpx).then(if (mirrored) Modifier.graphicsLayer { scaleX = -1f } else Modifier)</ID>
-    <ID>MaxLineLength:TvBoxPlayerInfo.kt$Text(channel.name, style = stageText(20, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:TvBoxPlayerInfo.kt$Text(range(formatTime, current), style = stageText(20, 500), color = Soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)</ID>
-    <ID>MaxLineLength:TvBoxPlayerInfo.kt$Text(stringResource(R.string.player_duration_minutes, left), style = stageText(20, 500), color = Soft, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)</ID>
     <ID>MaxLineLength:TvBoxPlayerInfo.kt$badge</ID>
-    <ID>MaxLineLength:TvBoxPlayerInfo.kt$channel.number?.let { Text(it.toString(), style = stageText(20, 700), color = Color.White, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) }</ID>
     <ID>MaxLineLength:TvBoxPlayerInfo.kt$e.key == androidx.compose.ui.input.key.Key.Enter</ID>
     <ID>MaxLineLength:TvBoxPlayerInfo.kt$if (paused) tv.own.owntv.ui.components.OwnTVIcon.PLAY else tv.own.owntv.ui.components.OwnTVIcon.PAUSE</ID>
     <ID>MaxLineLength:TvBoxPlayerInfo.kt$label</ID>
@@ -6030,6 +6035,7 @@
     <ID>MaxLineLength:VideoPlayerSettingsScreen.kt$val output by tv.own.owntv.core.player.AudioOutputWatch.current(LocalContext.current).collectAsStateWithLifecycle()</ID>
     <ID>MaxLineLength:VideoPlayerSettingsScreen.kt$value</ID>
     <ID>MaxLineLength:VideoPlayerSettingsScreen.kt$value = SettingValue.Choice(if (liveLatency == tv.own.owntv.core.settings.LiveLatency.CUSTOM) stringResource(R.string.settings_live_buffer_seconds, liveCustomSecs) else stringResource(liveLatencyLabelRes(liveLatency)))</ID>
+    <ID>MaxLineLength:VideoPlayerSettingsScreen.kt$value = SettingValue.Choice(if (view.rows == 0) stringResource(R.string.settings_channel_rows_auto) else view.rows.toString())</ID>
     <ID>MaxLineLength:VideoPlayerSettingsScreen.kt$value = SettingValue.Choice(stringResource(R.string.settings_multiview_tiles_max_value, multiviewTiles))</ID>
     <ID>MaxLineLength:VideoPlayerSettingsScreen.kt${ src?.let { vm.setSourceLiveLatency(it.id, name, FOLLOW_GLOBAL_LATENCY_SECS) }; latencySource = null }</ID>
     <ID>MaxLineLength:VodStage.kt$/** `.cast`: photos 64 round with a 2 px white-14% ring, the initials on the mint→blue gradient when there is no photo. */</ID>

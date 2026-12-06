@@ -1041,11 +1041,87 @@ fun LiveScreen(
                     // Scroll only as far as the focused row needs to be on screen, as Home does: the TV
                     // default pins focus a third of the way down, so each ▼ moved the highlight a row
                     // and then slid the whole list back under it — a double step.
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
+                    val baseRow = if (tv.own.owntv.features.shell.TvBoxNav) 92.mpx else 84.mpx
+                    val rowGap = 8.mpx
+                    val viewMode = tv.own.owntv.ui.theme.ChannelViewPrefs.mode
+                    val wantedRows = tv.own.owntv.ui.theme.ChannelViewPrefs.rows
+                    // A set number of channels on screen sets the row's height; "auto" keeps the usual row.
+                    val listRows = if (wantedRows > 0) wantedRows else if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.COMPACT) COMPACT_ROWS else 0
+                    val listRowH = if (listRows > 0 && viewMode != tv.own.owntv.ui.theme.ChannelViewPrefs.TILES) {
+                        ((maxHeight + rowGap) / listRows - rowGap).coerceAtLeast(MIN_ROW_HEIGHT.mpx)
+                    } else null
+                    if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.TILES) {
+                        val shown = if (wantedRows > 0) wantedRows else TILES_AUTO
+                        val cols = tv.own.owntv.ui.theme.ChannelViewPrefs.columns(shown)
+                        val tileRows = (shown + cols - 1) / cols
+                        LiveTileGrid(
+                            state = effectiveListState,
+                            set = TileSet(
+                                items = channels, columns = cols, tileHeight = (maxHeight + 10.mpx) / tileRows - 10.mpx,
+                                programmes = nowProgrammes, showNumber = showChannelNumbers, perCategoryNumbers = perCategoryNumbers,
+                                playingId = if (effectivePreview) previewChannel?.id else null, favoriteIds = favoriteIds,
+                            ),
+                            actions = TileActions(
+                                modifierFor = { index, channel ->
+                                    Modifier.gridFocusTarget(
+                                        itemId = channel.id, index = index,
+                                        contextId = contextChannelId, contextFocus = contextFocus,
+                                        selectedId = if (targetChannelIdState.value == channel.id) channel.id else null, selectedFocus = selFocus,
+                                        firstItemFocus = firstItemFocus,
+                                    ).focusRequester(rowFocus(index))
+                                },
+                                onFocus = { channel ->
+                                    focusedRowId[0] = channel.id
+                                    inGuide = false
+                                    guidePicked = null
+                                    if (guideChannel != null || threeColumnsNow) guideChannel = channel
+                                    if (tv.own.owntv.features.shell.TvBoxNav) {
+                                        if (tuneOnFocus) pendingPreview.value = channel
+                                    } else {
+                                        vm.onChannelFocused(channel)
+                                    }
+                                    if (rememberLive) perCategoryChannelIds[selectedKey] = channel.id
+                                },
+                                onClick = { channel ->
+                                    if (!tuneOnFocus && effectivePreview && previewChannel?.id != channel.id) {
+                                        vm.onChannelFocused(channel)
+                                    } else {
+                                        guideChannel = null
+                                        vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull())
+                                        if (!externalPlayerOn) onFullscreen()
+                                    }
+                                },
+                                onLongClick = { channel -> contextChannel = channel; contextChannelId = channel.id },
+                                onLeftEdge = {
+                                    when {
+                                        guideChannel != null && !threeColumnsNow -> { guideChannel = null; true }
+                                        lockedKey != null -> false
+                                        separate -> { runCatching { railFocus.requestFocus() }; true }
+                                        else -> { categoriesOpen = true; true }
+                                    }
+                                },
+                                onRightEdge = { channel ->
+                                    if (tv.own.owntv.features.shell.TvBoxNav) {
+                                        val settled = android.os.SystemClock.uptimeMillis() - categoriesClosedAt > GUIDE_AFTER_SHEET_MS
+                                        if (!categoriesOpen && settled) {
+                                            guideChannel = channel
+                                            inGuide = true
+                                            guideRefocus++
+                                        }
+                                    } else {
+                                        runCatching { scheduleFocus.requestFocus() }
+                                    }
+                                    true
+                                },
+                            ),
+                        )
+                    } else
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec) {
                     LazyColumn(
                         state = effectiveListState,
                         verticalArrangement = Arrangement.spacedBy(8.mpx),
-                        modifier = Modifier.fillMaxWidth().weight(1f).let { tv.own.owntv.ui.stage.wholeRows(it, if (tv.own.owntv.features.shell.TvBoxNav) 92.mpx else 84.mpx, 8.mpx) }
+                        modifier = Modifier.fillMaxSize().let { tv.own.owntv.ui.stage.wholeRows(it, listRowH ?: baseRow, rowGap) }
                             .graphicsLayer { alpha = listFade.value; translationY = (1f - listFade.value) * ListRisePx * density }
                             .layout { measurable, constraints ->
                             val extra = glowRoom.roundToPx()
@@ -1086,6 +1162,7 @@ fun LiveScreen(
                                     watched = channel.id in watchedIds,
                                     logosOnly = threeColumnsNow && inGuide,
                                     lit = channel.id == guideChannel?.id,
+                                    rowHeight = listRowH.takeUnless { threeColumnsNow && inGuide },
                                     modifier = Modifier.gridFocusTarget(
                                         itemId = channel.id, index = index,
                                         contextId = contextChannelId, contextFocus = contextFocus,
@@ -1164,6 +1241,7 @@ fun LiveScreen(
                                 )
                             }
                         }
+                    }
                     }
                     }
                 }
@@ -2090,6 +2168,11 @@ private const val SHEET_HIDE_MS = 240
 
 /** The three-column TV-box list: the programme column and the picture column, in design pixels. */
 private const val GUIDE_COLUMN = 619
+
+/** Channels on screen in the compact view with no number chosen, in tiles with none chosen, and the shortest row. */
+private const val COMPACT_ROWS = 10
+private const val TILES_AUTO = 12
+private const val MIN_ROW_HEIGHT = 30
 
 /** The channel list squeezed to its logos while the programme has the remote. */
 private const val LIST_LOGOS = 150

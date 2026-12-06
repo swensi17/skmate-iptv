@@ -1557,6 +1557,29 @@ internal fun VideoPlayerGroupRows(
             value = SettingValue.Switch(tv.own.owntv.ui.theme.HomePrefs.corner),
             onClick = { tv.own.owntv.ui.theme.HomePrefs.toggle() },
         )
+        val view = tv.own.owntv.ui.theme.ChannelViewPrefs
+        KeyedSettingRow(
+            icon = OwnTVIcon.GRID,
+            title = stringResource(R.string.settings_channel_view),
+            desc = stringResource(R.string.settings_channel_view_desc),
+            value = SettingValue.Choice(
+                stringResource(
+                    when (view.mode) {
+                        tv.own.owntv.ui.theme.ChannelViewPrefs.COMPACT -> R.string.settings_channel_view_compact
+                        tv.own.owntv.ui.theme.ChannelViewPrefs.TILES -> R.string.settings_channel_view_tiles
+                        else -> R.string.settings_channel_view_list
+                    },
+                ),
+            ),
+            onClick = { view.nextMode() },
+        )
+        KeyedSettingRow(
+            icon = OwnTVIcon.LIVE_TV,
+            title = stringResource(R.string.settings_channel_rows),
+            desc = stringResource(R.string.settings_channel_rows_desc),
+            value = SettingValue.Choice(if (view.rows == 0) stringResource(R.string.settings_channel_rows_auto) else view.rows.toString()),
+            onClick = { view.nextRows() },
+        )
         KeyedSettingRow(
             quickKey = "vp_cyclic_scroll",
             icon = OwnTVIcon.LIST,
