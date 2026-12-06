@@ -30,4 +30,6 @@
     <string name="about_social_x">Новости проекта</string>
     <string name="settings_number_per_category">Нумерация с единицы в каждой группе</string>
     <string name="settings_number_per_category_desc">Номер в строке — место в списке, а набранный на пульте номер выбирает это место в списке, который вы смотрите</string>
+    <string name="settings_home_corner">Домой сворачивает канал в угол</string>
+    <string name="settings_home_corner_desc">По кнопке Домой канал сворачивается в угол и играет дальше; выключено: канал останавливается</string>
 </resources>

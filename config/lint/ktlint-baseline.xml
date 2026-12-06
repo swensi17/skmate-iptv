@@ -506,20 +506,20 @@
         <error line="1480" column="40" source="standard:wrapping" />
         <error line="1481" column="124" source="standard:wrapping" />
         <error line="1481" column="143" source="standard:wrapping" />
-        <error line="2594" column="1" source="standard:kdoc" />
-        <error line="2643" column="25" source="standard:wrapping" />
-        <error line="2644" column="144" source="standard:wrapping" />
-        <error line="2645" column="25" source="standard:wrapping" />
-        <error line="2646" column="144" source="standard:wrapping" />
-        <error line="2648" column="25" source="standard:wrapping" />
-        <error line="2649" column="157" source="standard:wrapping" />
+        <error line="2601" column="1" source="standard:kdoc" />
         <error line="2650" column="25" source="standard:wrapping" />
-        <error line="2651" column="69" source="standard:wrapping" />
-        <error line="2653" column="25" source="standard:wrapping" />
-        <error line="2654" column="111" source="standard:wrapping" />
+        <error line="2651" column="144" source="standard:wrapping" />
+        <error line="2652" column="25" source="standard:wrapping" />
+        <error line="2653" column="144" source="standard:wrapping" />
         <error line="2655" column="25" source="standard:wrapping" />
-        <error line="2656" column="150" source="standard:wrapping" />
-        <error line="2815" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="2656" column="157" source="standard:wrapping" />
+        <error line="2657" column="25" source="standard:wrapping" />
+        <error line="2658" column="69" source="standard:wrapping" />
+        <error line="2660" column="25" source="standard:wrapping" />
+        <error line="2661" column="111" source="standard:wrapping" />
+        <error line="2662" column="25" source="standard:wrapping" />
+        <error line="2663" column="150" source="standard:wrapping" />
+        <error line="2822" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/WeatherSettingsScreen.kt">
         <error line="222" column="37" source="standard:annotation" />

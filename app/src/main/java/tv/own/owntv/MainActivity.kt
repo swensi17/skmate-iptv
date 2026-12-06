@@ -224,8 +224,10 @@ open class MainActivity : ComponentActivity() {
 
     override fun onUserLeaveHint() {
         super.onUserLeaveHint()
-        if (!pipEligible || android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O) return
-        if (!packageManager.hasSystemFeature(android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE)) return
+        val wanted = pipEligible && tv.own.owntv.ui.theme.HomePrefs.corner &&
+            android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O
+        val pip = android.content.pm.PackageManager.FEATURE_PICTURE_IN_PICTURE
+        if (!wanted || !packageManager.hasSystemFeature(pip)) return
         runCatching {
             enterPictureInPictureMode(
                 android.app.PictureInPictureParams.Builder().setAspectRatio(android.util.Rational(16, 9)).build(),
@@ -324,6 +326,7 @@ open class MainActivity : ComponentActivity() {
         tv.own.owntv.ui.theme.MotionPrefs.init(this)
         tv.own.owntv.ui.theme.UpdatePrefs.init(this)
         tv.own.owntv.ui.theme.NumberingPrefs.init(this)
+        tv.own.owntv.ui.theme.HomePrefs.init(this)
         super.onCreate(savedInstanceState)
         androidx.core.content.ContextCompat.registerReceiver(
             this,

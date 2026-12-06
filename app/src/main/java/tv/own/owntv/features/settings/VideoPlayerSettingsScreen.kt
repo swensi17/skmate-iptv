@@ -1551,6 +1551,13 @@ internal fun VideoPlayerGroupRows(
             onClick = { tv.own.owntv.ui.theme.NumberingPrefs.toggle() },
         )
         KeyedSettingRow(
+            icon = OwnTVIcon.LIVE_TV,
+            title = stringResource(R.string.settings_home_corner),
+            desc = stringResource(R.string.settings_home_corner_desc),
+            value = SettingValue.Switch(tv.own.owntv.ui.theme.HomePrefs.corner),
+            onClick = { tv.own.owntv.ui.theme.HomePrefs.toggle() },
+        )
+        KeyedSettingRow(
             quickKey = "vp_cyclic_scroll",
             icon = OwnTVIcon.LIST,
             title = stringResource(R.string.settings_cyclic_scroll),

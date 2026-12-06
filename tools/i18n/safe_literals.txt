@@ -1726,6 +1726,8 @@
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StagePopup.kt	$value ›
 1	technical	app/src/main/java/tv/own/owntv/ui/stage/StageSidePanel.kt	panelScrim
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/Glass.kt	glassPosition
+1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/HomePrefs.kt	corner
+1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/HomePrefs.kt	home_button
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/MotionPrefs.kt	auto
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/MotionPrefs.kt	learned_slow
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/MotionPrefs.kt	motion
