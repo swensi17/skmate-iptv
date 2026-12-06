@@ -258,6 +258,8 @@ export function forM3u(
   // "append" with no template: the common ?utc=&lutc= query, as "shift" (Kodi's convention).
   if (kind === "shift" || kind === "timeshift" || kind === "default" || kind === "append") return joinQuery(liveUrl, fromTemplate(SHIFT_TEMPLATE, start, end, nowMs));
   if (kind !== undefined && (kind.startsWith("flussonic") || kind === "fs")) return flussonic(liveUrl, start, end);
+  // Only the days, on a Flussonic address (the parser names it "days"): its own archive address is the one it answers.
+  if (kind === "days" && looksFlussonic(liveUrl)) return flussonic(liveUrl, start, end);
   if (kind === "xc" || kind === "xtream") return xtreamStyle(liveUrl, start, end, tz);
   return null;
 }

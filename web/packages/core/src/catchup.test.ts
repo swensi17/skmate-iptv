@@ -165,6 +165,8 @@ describe("archiveUrl", () => {
     expect(archiveUrl(xc, start, end, now, "UTC"))
       .toBe("http://x:8080/streaming/timeshift.php?username=u&password=p&stream=1234&start=2021-01-01:00-00&duration=60");
     expect(archiveUrl({ url: "http://x/ch/index.m3u8", catchupDays: 3 }, start, end, now)).toMatch(/^http:\/\/x\/ch\/timeshift_abs-\d+\.m3u8$/); // Flussonic (#840)
+    // The parser names a days-only Flussonic channel "days": it must reach the same archive address.
+    expect(archiveUrl({ url: "http://x/ch/index.m3u8", catchupDays: 3, catchupType: "days" }, start, end, now)).toMatch(/^http:\/\/x\/ch\/timeshift_abs-\d+\.m3u8$/);
     // Any other address with days only (tvg-rec alone): the ?utc=&lutc= convention, as Android's M3uParser reads tvg-rec.
     expect(archiveUrl({ url: "http://x/ch/stream", catchupDays: 3 }, start, end, now)).toBe(`http://x/ch/stream?utc=${start / 1000}&lutc=${now / 1000}`);
   });
