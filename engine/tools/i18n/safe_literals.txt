@@ -4150,6 +4150,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	pip_on_back
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	pip_size
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	pip_snap
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_about
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_clock
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_clock_alpha
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_clock_bg

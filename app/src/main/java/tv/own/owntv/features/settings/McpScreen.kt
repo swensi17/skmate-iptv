@@ -31,7 +31,10 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
+import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.mcp.McpController
+import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.theme.StageColors
@@ -45,6 +48,7 @@ internal val MCP_SEARCH_ROWS: List<Int> = listOf(
     R.string.settings_mcp_renew,
     R.string.settings_mcp_layout_reset,
     R.string.settings_mcp_revert,
+    R.string.settings_mcp_logos_reset,
 )
 
 /**
@@ -150,8 +154,30 @@ fun McpScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 help = SettingHelp(revert, explanation, hints = settingHints(null, pinnable = false)),
             )
         }
+        mcpLogosReset(explanation)
         McpHowTo()
     }
+}
+
+/** The assistant's channel logos stay after it is switched off: this puts the playlist's back. */
+@Composable
+private fun mcpLogosReset(explanation: String) {
+    val settings: SettingsRepository = koinInject()
+    val store: CustomizationStore = koinInject()
+    val profileId by settings.activeProfileId.collectAsStateWithLifecycle(null)
+    val id = profileId ?: return
+    val live by remember(id) { store.observe(id, MediaType.LIVE) }.collectAsStateWithLifecycle(null)
+    if (live?.itemLogos.isNullOrEmpty()) return
+    val scope = rememberCoroutineScope()
+    val title = stringResource(R.string.settings_mcp_logos_reset)
+    StageSettingRow(
+        icon = OwnTVIcon.REFRESH,
+        title = title,
+        desc = stringResource(R.string.settings_mcp_logos_reset_desc),
+        value = null,
+        onClick = { scope.launch { store.clearItemLogos(id, MediaType.LIVE) } },
+        help = SettingHelp(title, explanation, hints = settingHints(null, pinnable = false)),
+    )
 }
 
 /** What this is, how to connect and why it is safe: plain reading under the rows, so the QR card stays short. */

@@ -1797,6 +1797,8 @@
     <string name="settings_player_corner_clock">Часы и дата при переключении</string>
     <string name="settings_player_corner_clock_description">Время и дата в правом верхнем углу информации о канале в плеере. Выключите, если закрывают логотип канала</string>
     <string name="settings_player_glass_panel">Информация о канале на стекле</string>
+    <string name="settings_player_about">Описание фильма при переключении</string>
+    <string name="settings_player_about_description">Год и сюжет фильма или сериала бегущей строкой под названием.</string>
     <string name="settings_player_glass_panel_description">Информация о канале внизу плеера на полупрозрачной скруглённой карточке, картинка видна сквозь неё</string>
     <string name="settings_player_info_text">Размер текста передач</string>
     <string name="settings_player_info_text_description">Название, время и следующая передача при переключении</string>
@@ -2172,6 +2174,8 @@
     <string name="settings_mcp_off">Включите, чтобы получить адрес для нейросети.</string>
     <string name="settings_mcp_renew">Новый адрес</string>
     <string name="settings_mcp_renew_desc">Прежний адрес перестанет работать</string>
+    <string name="settings_mcp_logos_reset">Вернуть логотипы плейлиста</string>
+    <string name="settings_mcp_logos_reset_desc">Убирает значки каналов, которые поставила нейросеть</string>
     <string name="settings_mcp_how_what_title">Что это</string>
     <string name="settings_mcp_how_what">Нейросеть (ChatGPT, Claude, Gemini, Grok) сама меняет оформление: цвета, шрифты, размеры, фон, меню. С полным доступом ещё управляет плейлистами, каналами, значками, профилями и всеми настройками.</string>
     <string name="settings_mcp_how_steps_title">Как подключить</string>

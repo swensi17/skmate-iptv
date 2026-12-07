@@ -368,6 +368,11 @@ class SettingsViewModel(
 
     fun setPlayerGlassPanel(enabled: Boolean) { viewModelScope.launch { settings.setPlayerGlassPanel(enabled) } }
 
+    val playerAbout: StateFlow<Boolean> = settings.playerAbout
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setPlayerAbout(enabled: Boolean) { viewModelScope.launch { settings.setPlayerAbout(enabled) } }
+
     val playerInfoText: StateFlow<Int> = settings.playerInfoText
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.INFO_TEXT_MIN)
 

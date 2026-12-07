@@ -212,6 +212,13 @@ fun TvBoxChannelPanel(
         delay(ScheduleSettleMs)
         value = scheduleFor(ch)
     }
+    // What the guide column found for a channel is kept for its row: the stored guide the rows read can be
+    // empty where the provider's own answer is not, and the row said "no guide" beside a full column.
+    val learned = remember { androidx.compose.runtime.mutableStateMapOf<Long, XtEpgEntry>() }
+    LaunchedEffect(schedule) {
+        val id = focused?.id ?: return@LaunchedEffect
+        (schedule?.now ?: schedule?.next)?.let { learned[id] = it }
+    }
     // Focus resting on another channel counts down 3, 2, 1 beside it, then shows it in the picture: the same rule
     // as the categories (see rememberDwellCountdown), only a shorter quiet moment.
     val countdown = tv.own.owntv.ui.components.rememberDwellCountdown(
@@ -408,7 +415,11 @@ fun TvBoxChannelPanel(
                             } else {
                                 ch
                             },
-                            now = nowProgrammes[ch.id]?.takeIf { now in it.startMs until it.stopMs },
+                            now = nowProgrammes[ch.id]?.takeIf { now in it.startMs until it.stopMs }
+                                ?: learned[ch.id]?.takeIf { now < it.stopMs }?.let { found ->
+                                    val upcoming = "${formatTime(found.startMs)} ${found.title}"
+                                    if (found.startMs <= now) found else found.copy(title = upcoming)
+                                },
                             playing = index == playingIndex,
                             trailing = watchedAt?.get(ch.id)?.let { if (index == playingIndex) null else formatTime(it) },
                             nowMs = now,

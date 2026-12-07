@@ -2,6 +2,7 @@ package tv.own.owntv.features.shell.components
 
 import tv.own.owntv.player.pointerSeek
 import kotlinx.coroutines.launch
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
 import androidx.compose.ui.graphics.graphicsLayer
@@ -167,7 +168,8 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                         }
                     }
                 }
-                if (about) fullAbout(current?.description, art) else art?.let { programmeAbout(it) }
+                val running = art?.takeIf { runningAbout() }
+                if (about) fullAbout(current?.description, art) else running?.let { programmeAbout(it) }
                 nextLine(next, formatTime)
             }
         }
@@ -623,6 +625,13 @@ private fun channelMark(channel: ChannelEntity, name: @Composable () -> Unit) {
     )
     // The name stands beside the logo: a logo alone does not say which channel this is.
     name()
+}
+
+/** Settings › Player: whether the running line is wanted at all. */
+@Composable
+private fun runningAbout(): Boolean {
+    val settings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    return settings.playerAbout.collectAsStateWithLifecycle(true).value
 }
 
 /** The year and what a film or series is about in one line that runs sideways, again and again, while shown. */

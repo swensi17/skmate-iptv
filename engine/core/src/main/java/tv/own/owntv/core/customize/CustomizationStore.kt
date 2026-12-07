@@ -308,6 +308,10 @@ class CustomizationStore(private val context: Context) {
             it.copy(itemLogos = if (clean == null) it.itemLogos - itemKey else it.itemLogos + (itemKey to clean))
         }
 
+    /** Every item goes back to the guide's / playlist's logo. */
+    suspend fun clearItemLogos(profileId: Long, type: MediaType) =
+        update(profileId, type) { it.copy(itemLogos = emptyMap()) }
+
     suspend fun renameItem(profileId: Long, type: MediaType, itemKey: String, name: String?) =
         update(profileId, type) {
             it.copy(itemNames = if (name.isNullOrBlank()) it.itemNames - itemKey else it.itemNames + (itemKey to name.trim()))

@@ -103,6 +103,15 @@ class LiveZapListTest {
     }
 
     @Test
+    fun `a provider category picked in the player stays the current one`() {
+        val h = Harness(category = list)
+        h.zap.armForCategory(10) {}
+        h.await("the category") { h.zap.channels.value.isNotEmpty() }
+        assertEquals(tv.own.owntv.core.live.LiveKey.Folder(10), h.zap.key.value)
+        h.stop()
+    }
+
+    @Test
     fun `a single-channel list cannot be zapped`() {
         val h = Harness()
         h.zap.armFromBrowse(list.take(1), title = null, key = null, categoryId = null)

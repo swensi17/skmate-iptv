@@ -1758,6 +1758,8 @@
     <string name="settings_live_key_action_description">Program açıklaması</string>
     <string name="settings_live_key_action_nothing">Hiçbiri</string>
     <string name="settings_live_key_action_restart">Kanalı yeniden başlat</string>
+    <string name="settings_player_about">Kanal bilgisinde film açıklaması</string>
+    <string name="settings_player_about_description">Film veya dizinin yılı ve konusu başlığın altında kayan satır olarak gösterilir.</string>
     <string name="settings_live_key_action_volume_up">Sesi aç</string>
     <string name="settings_live_key_action_volume_down">Sesi kıs</string>
     <string name="setup_paste_link">Kopyalanan bağlantıyı yapıştır</string>

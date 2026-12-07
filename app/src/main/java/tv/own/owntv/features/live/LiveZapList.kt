@@ -162,7 +162,8 @@ class LiveZapList(
         armed = true
         replace(loaded)
         _title.value = title
-        _key.value = key
+        // A provider category is a list of its own as well: without its name the sheet went back to the top.
+        _key.value = key ?: categoryId?.let { LiveKey.Folder(it) }
     }
 
     /** Publish a list without touching the context around it — the guarded rebuild's landing point. */

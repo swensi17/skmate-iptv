@@ -3195,6 +3195,8 @@
     <string name="settings_player_corner_clock">Clock and date on channel info</string>
     <string name="settings_player_corner_clock_description">The time and date in the top right corner of the channel info in the player. Turn off if they cover the channel logo</string>
     <string name="settings_player_glass_panel">Channel info on glass</string>
+    <string name="settings_player_about">Film description in channel info</string>
+    <string name="settings_player_about_description">The year and story of a film or series run as one line under its title.</string>
     <string name="settings_player_glass_panel_description">The channel info at the bottom of the player on a see-through rounded card, the picture shows through it</string>
     <string name="settings_player_info_text">Programme text size</string>
     <string name="settings_player_info_text_description">The title, the times and what follows in the channel info</string>
@@ -3574,6 +3576,8 @@
     <string name="settings_mcp_off">Turn it on to get an address for your AI assistant.</string>
     <string name="settings_mcp_renew">New address</string>
     <string name="settings_mcp_renew_desc">The old address stops working</string>
+    <string name="settings_mcp_logos_reset">Playlist logos back</string>
+    <string name="settings_mcp_logos_reset_desc">Removes the channel logos set by the assistant</string>
     <string name="settings_mcp_how_what_title">What it is</string>
     <string name="settings_mcp_how_what">An AI assistant (ChatGPT, Claude, Gemini, Grok) changes the look for you: colours, fonts, sizes, background, menu. With Full access it also manages playlists, channels, logos, profiles and every setting.</string>
     <string name="settings_mcp_how_steps_title">How to connect</string>

@@ -649,6 +649,10 @@ fun EpgScreen(
                                 .padding(start = fx(48), end = fx(64), top = 48.mpx)
                                 .fillMaxSize()
                                 .onFocusChanged { gridHasFocus = it.hasFocus }
+                                .guidePaging({ gridHasFocus }, { state.channels.lastIndex }, { focusedRow }) {
+                                    focusedRow = it
+                                    focusGrid(it)
+                                }
                                 .focusProperties { onEnter = { runCatching { rowFocus(focusedRow.coerceIn(0, state.channels.size - 1)).requestFocus() } } }
                                 .focusGroup(),
                             verticalArrangement = Arrangement.spacedBy(GuideGridDefaults.RowGap),
