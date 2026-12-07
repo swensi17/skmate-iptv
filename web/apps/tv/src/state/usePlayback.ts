@@ -22,6 +22,8 @@ let lastTuneAt = 0;
 const OPENED_PAUSED_MS = 1500;
 /** Picture frozen for this long: the stream is opened again from the first engine. */
 export const STALL_RESTART_MS = 15_000;
+/** Playing this long without a freeze, a channel earns its automatic restart again. */
+export const STEADY_MS = 60_000;
 
 /**
  * Plays [channel] on [video]: the engines in turn, a settle delay for zapping, one automatic restart
@@ -189,6 +191,9 @@ export function usePlayback(
     const standDown = () => { clearTimeout(alarm); if (tune.current) tune.current.deadline = null; };
 
     let stall: ReturnType<typeof setTimeout> | undefined;
+    // A channel that has since played well for a while may be opened again at its next freeze: with one restart for the
+    // whole sitting, the second freeze stayed on the spinner until the viewer left the channel.
+    let steady: ReturnType<typeof setTimeout> | undefined;
     const armStall = () => {
       clearTimeout(stall);
       stall = setTimeout(() => {
@@ -198,12 +203,14 @@ export function usePlayback(
         setAttempt((n) => n + 1);
       }, STALL_RESTART_MS);
     };
-    const onWaiting = () => { if (alive) { setState("loading"); armStall(); } };
+    const onWaiting = () => { clearTimeout(steady); if (alive) { setState("loading"); armStall(); } };
     const onPlaying = () => {
       clearTimeout(stall);
       if (!alive) return;
       standDown();
       setState("playing");
+      clearTimeout(steady);
+      steady = setTimeout(() => { restarts.current = 0; }, STEADY_MS);
       // Samsung: the picture's plane is drawn again once it plays, now and a moment later (sound with no picture, #1730).
       repaintVideo(el);
       setTimeout(() => { if (alive) repaintVideo(el); }, 400);
@@ -277,6 +284,7 @@ export function usePlayback(
       alive = false;
       clearTimeout(start);
       clearTimeout(stall);
+      clearTimeout(steady);
       clearTimeout(alarm);
       unwatch?.();
       trackSource.current = null;

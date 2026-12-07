@@ -87,6 +87,8 @@ export class AvPlayEngine implements PlayerEngine {
   private listeners: Array<() => void> = [];
   private chosen: number | null = null;
   private mirrored: HTMLVideoElement | null = null;
+  /** [stop] was called: a start still on its way must not touch the TV's one player, which the next channel uses. */
+  private stopped = false;
 
   supports(source: Source): boolean {
     // The page's players cannot send a User-Agent (a browser drops it); Samsung's own can (USER_AGENT), so a stream that
@@ -96,7 +98,10 @@ export class AvPlayEngine implements PlayerEngine {
   }
 
   async start(video: HTMLVideoElement, source: Source): Promise<void> {
+    this.stopped = false;
     await loadWebapis();
+    // The channel was left while the TV's player was still loading: nothing of this start may open over the next one.
+    if (this.stopped) throw new PlayFailure(this.id, "error", "replaced by a newer request");
     const av = avplay();
     if (!av) throw new PlayFailure(this.id, "unsupported", "no webapis.avplay");
     this.video = video;
@@ -121,6 +126,7 @@ export class AvPlayEngine implements PlayerEngine {
         this.place();
         try { av.setDisplayMethod?.("PLAYER_DISPLAY_MODE_LETTER_BOX"); } catch { /* older models */ }
         av.prepareAsync(() => {
+          if (this.stopped) { reject(new PlayFailure(this.id, "error", "replaced by a newer request")); return; }
           try {
             // A recording from its first second (see Source.fromStart); a TV that refuses plays where it opened.
             if (source.fromStart) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
@@ -221,6 +227,7 @@ export class AvPlayEngine implements PlayerEngine {
   }
 
   stop(): void {
+    this.stopped = true;
     clearInterval(this.timer);
     this.timer = undefined;
     this.rect = "";

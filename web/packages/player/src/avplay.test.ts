@@ -84,3 +84,38 @@ describe("the hidden video speaks for Samsung's player (#2711)", () => {
     }
   });
 });
+
+describe("a channel left while Samsung's player was still opening it", () => {
+  it("opens nothing, and plays nothing when the old prepare answers late", async () => {
+    const g = globalThis as { window?: unknown; document?: unknown };
+    const before = [g.window, g.document];
+    const calls: string[] = [];
+    let ready: () => void = () => undefined;
+    const av = {
+      open(u: string) { calls.push(`open ${u}`); }, close() {}, stop() {}, play() { calls.push("play"); },
+      prepareAsync(ok: () => void) { ready = ok; }, setListener() {}, setDisplayRect() {}, setDisplayMethod() {},
+    };
+    const host = { insertBefore() { calls.push("object"); } };
+    const video = { parentElement: host, style: {} as Record<string, string>, getBoundingClientRect: () => ({ left: 0, top: 0, width: 1, height: 1 }) } as unknown as HTMLVideoElement;
+    g.window = { webapis: { avplay: av }, tizen: {}, innerWidth: 1920 };
+    g.document = { createElement: () => ({ setAttribute() {}, style: {}, parentElement: null }) };
+    try {
+      const gone = new AvPlayEngine();
+      const first = gone.start(video, { url: "http://x/a.ts" });
+      gone.stop(); // left before the TV's player had even loaded
+      await expect(first).rejects.toThrow();
+      expect(calls).toEqual([]);
+
+      const late = new AvPlayEngine();
+      const second = late.start(video, { url: "http://x/b.ts" });
+      await Promise.resolve(); await Promise.resolve();
+      expect(calls).toContain("open http://x/b.ts");
+      late.stop(); // left while preparing
+      ready();
+      await expect(second).rejects.toThrow();
+      expect(calls).not.toContain("play");
+    } finally {
+      [g.window, g.document] = before as [unknown, unknown];
+    }
+  });
+});
