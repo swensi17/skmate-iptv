@@ -3,13 +3,12 @@ import { note } from "../state/journal";
 import { archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, SCRUB_FROM } from "../state/archiveResume";
 import { SeekTimeline } from "./SeekTimeline";
-import { InfoChannelMark } from "./InfoChannelMark";
 import { Marquee, Title } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
-  archiveUrl, behindLive, earlierArchiveUrls, lagBehind, LIVE_EDGE_S, pickMirrors, startOverUrl, timeshiftPhpAlternate,
+  archiveUrl, behindLive, earlierArchiveUrls, flussonicRecordingUrl, lagBehind, LIVE_EDGE_S, pickMirrors, startOverUrl, timeshiftPhpAlternate,
   type Channel, type LiveAnchor, type SeekWindow,
 } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -177,14 +176,17 @@ export function PlayerView(p: Props) {
   const ui = useContext(UiContext);
   const guide = useContext(GuideContext);
   // A recording plays from its own address; its only fallback is the PHP form some Xtream panels need instead.
-  const target = useMemo(() => (archive ? { ...channel, url: archive.url } : channel), [channel, archive?.url]);
+  // Samsung gets a finished Flussonic programme as a closed recording (see flussonicRecordingUrl), the usual address next.
+  const closedRec = useMemo(() => (onTizen && archive ? flussonicRecordingUrl(archive.url, channel.url, archive.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000) : null), [channel, archive?.url]);
+  const target = useMemo(() => (archive ? { ...channel, url: closedRec ?? archive.url } : channel), [channel, archive?.url, closedRec]);
   const mirrors = useMemo(() => {
     if (!archive) return pickMirrors(channel, catalog);
     const alt = timeshiftPhpAlternate(archive.url);
     // Near the live edge a TV clock running ahead asks for an archive that has not begun yet (404): a little earlier then.
     const earlier = earlierArchiveUrls(archive.url).map((url) => ({ ...channel, url }));
-    return [...(alt ? [{ ...channel, url: alt }] : []), ...earlier];
-  }, [channel.id, catalog, archive?.url]);
+    const usual = closedRec ? [{ ...channel, url: archive.url }] : [];
+    return [...usual, ...(alt ? [{ ...channel, url: alt }] : []), ...earlier];
+  }, [channel.id, catalog, archive?.url, closedRec]);
   // Timeshift: the live stream opened this far behind its edge, on hls.js (the TV's own decoder cannot); 0 = live.
   const [liveBehind, setLiveBehind] = useState(0);
   useEffect(() => { setLiveBehind(0); }, [channel.id, archive?.url]);
@@ -824,8 +826,8 @@ export function PlayerView(p: Props) {
           return;
         }
         if (k === "channelList") { openPanel("channels"); return; }
-        // OK: a channel with an archive shows the info (▼ the timeline), one without it the controls at once.
-        if (k === "ok") { if (!e.repeat) show(canScrub ? "info" : "tiles", false); return; } // asked for: ▼ goes to the timeline
+        // OK: the controls at once, with an archive or without (#3142): ▲ goes on to the timeline, ▼ to the buttons.
+        if (k === "ok") { if (!e.repeat) show("tiles", false); return; }
         if (!e.repeat) show("info"); // any other key shows the info
         return;
       }
@@ -1028,13 +1030,13 @@ export function PlayerView(p: Props) {
           {/* The channel comes first, as on any television (Android 22614c08): which channel this is reads before what is on it. */}
           {compactLayout()
             ? <Marquee class="tb-title" text={number ? `${number} ${channel.name}` : channel.name} on={shown} />
-            : <div class="tb-title">{number ? <span class="tb-num">{number}</span> : null}<InfoChannelMark channel={channel}>{channel.name}</InfoChannelMark></div>}
+            : <div class="tb-title">{number ? <span class="tb-num">{number}</span> : null}{channel.name}</div>}
           <div class="tb-line">
             {cur ? <span>{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
             {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
             {cur ? <span>{t("tbMinutes", { n: Math.max(0, Math.floor((cur.stop - watching) / 60_000)) })}</span> : null}
             {/* The programme on air takes the channel's old place, after the times and the bar. */}
-            <span class="tb-ch">{compactLayout() ? <Marquee class="tb-ch-name" text={cur ? cur.title : t("tbNoGuide")} on={shown} /> : cur ? cur.title : t("tbNoGuide")}</span>
+            <span class="tb-ch"><Marquee class="tb-ch-name" text={cur ? cur.title : t("tbNoGuide")} on={shown} /></span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
             {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
             {chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>)}

@@ -38,15 +38,13 @@
 .tb-line > * + * { margin-left: 16px; }
 /* The channel stands out from the times beside it: larger than the guide's line (#2258), level with it. */
 .tb-line .tb-ch { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 26px; font-weight: 800; line-height: 1.2; color: #fff; }
+/* A programme name too long for its line runs sideways; a long playlist name gives way to it (#3227). */
+.tb-line .tb-ch-name { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.tb-line .tb-pl { flex: 0 4 auto; min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .tb-line .tb-num { margin-right: 8px; }
 .tb-title .tb-num { margin-right: 14px; }
 /* The channel's logo in place of its name (Android channelMark): 44 high and twice as wide, on the list's plate,
    growing with the programme text size; level with the line of times. */
-.tb-ch-logo { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 88px; height: 44px; padding: 3px 6px; box-sizing: border-box; border-radius: var(--st-r-plate, 8px); background: rgba(255, 255, 255, .1); }
-.tb-ch-logo > img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
-:root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-ch-logo { width: 106px; height: 53px; }
-:root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-ch-logo { width: 124px; height: 62px; }
-:root:not([data-layout="compact"]) .tb-col[data-text="3"] .tb-ch-logo { width: 140px; height: 70px; }
 .tb-next { color: rgba(255, 255, 255, .62); }
 .tb-next .tb-next-title { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 /* Settings › Размер текста передач (#2400): the programme lines larger, in steps; plain rules, for engines without CSS variables. */

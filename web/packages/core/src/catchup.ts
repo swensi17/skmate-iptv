@@ -221,6 +221,22 @@ function flussonic(liveUrl: string, startMs: number, endMs: number): string | nu
   return null;
 }
 
+/**
+ * A finished programme's Flussonic recording as a closed playlist, `…/ch/index-<start>-<duration>.m3u8`, made from its
+ * `timeshift_abs-<start>.m3u8` address. `timeshift_abs` grows like a live stream, and Samsung's player opens such a
+ * playlist at its end: the archive "plays live" (#3062). Null while the programme is still on, and for any other address.
+ */
+export function flussonicRecordingUrl(archive: string, liveUrl: string, endMs: number, nowMs: number = Date.now()): string | null {
+  const g = /^(.*\/)timeshift_abs-(\d+)\.m3u8(\?.*)?$/.exec(archive);
+  if (!g || endMs > nowMs - 60_000) return null;
+  const start = Number(g[2]);
+  const duration = Math.floor(endMs / 1000) - start;
+  if (duration <= 0) return null;
+  const file = (liveUrl.split("?")[0] as string).split("/").pop() ?? "";
+  const stem = /^(index|video|mono)\.m3u8$/i.exec(file)?.[1] ?? "index";
+  return `${g[1]}${stem}-${start}-${duration}.m3u8${g[3] ?? ""}`;
+}
+
 const XC_LIVE_URL = /^(https?:\/\/[^/]+)\/(?:live\/)?([^/]+)\/([^/]+)\/(\d+)(?:\.[A-Za-z0-9]+)?$/i;
 
 /** Xtream's start stamp: `2021-01-01:00-00` in the panel's zone. */

@@ -103,7 +103,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       // build's line), not the package's version.json, whose number is not the running build's.
       const rel = underShell() ? await fetchShellRelease(OLD_LINE) : await fetchRelease(releaseUrl(location.href));
       if (rel === null) { if (!quiet) settle({ kind: "unreachable" }); return; }
-      if (!isUpdate(rel, { version: __APP_VERSION__, build: __APP_BUILD__ })) { settle(quiet ? { kind: "idle" } : { kind: "current" }); return; }
+      if (!isUpdate(rel, { version: __APP_VERSION__ })) { settle(quiet ? { kind: "idle" } : { kind: "current" }); return; }
       // The same build already tried and still here: a cache holds the old page; do not reload in a loop.
       let tried = false;
       try { tried = alreadyTried(rel.build, sessionStorage); } catch { /* storage blocked */ }

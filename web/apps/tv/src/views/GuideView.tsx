@@ -77,6 +77,8 @@ const MINUTE = 60_000;
 
 /** The row the viewer last watched from, so the guide reopens on it (Android: `lastTunedChannelId`). */
 let lastTuned: string | null = null;
+/** The guide asked for from the player opens on the channel being watched there (#3122). */
+export function openGuideAt(channelId: string): void { lastTuned = channelId; }
 
 interface Props {
   settings: Settings;

@@ -27,10 +27,12 @@ export function compareVersions(a: string, b: string): number {
   return 0;
 }
 
-/** A higher version is an update; the same version rebuilt later is one too, an older or equal build never is. */
-export function isUpdate(remote: Release, running: Running): boolean {
-  const c = compareVersions(remote.version, running.version);
-  return c > 0 || (c === 0 && remote.build > running.build);
+/**
+ * Only a higher version is offered. The same version rebuilt later is never put to the viewer ("2.9.5 is out, you have
+ * 2.9.5", again and again, #3125): the TV package's shell still takes it quietly for the next start.
+ */
+export function isUpdate(remote: Release, running: Pick<Running, "version">): boolean {
+  return compareVersions(remote.version, running.version) > 0;
 }
 
 /** Looks for a newer release. Null on any failure: no update check may ever break the app. */

@@ -34,7 +34,7 @@ import { QrDialog } from "./views/QrDialog";
 import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
-import { GuideView } from "./views/GuideView";
+import { GuideView, openGuideAt } from "./views/GuideView";
 import { LiveView, primeLive, rememberLivePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
@@ -337,7 +337,9 @@ export function App() {
     try { localStorage.setItem("skmate.ota.checkAfter", "8000"); } catch { /* storage off */ }
     let v: string | null = null;
     try { v = localStorage.getItem("skmate.ota.updated"); if (v) localStorage.removeItem("skmate.ota.updated"); } catch { /* none */ }
-    if (v) setTimeout(() => setFlash({ icon: "refresh", text: t("otaUpdated", { v }) }), 1500);
+    // A rebuild of the same version came quietly: told once per version, not at every rebuild.
+    try { if (v && localStorage.getItem("skmate.ota.told") === v) v = null; else if (v) localStorage.setItem("skmate.ota.told", v); } catch { /* none */ }
+    if (v) setTimeout(() => setFlash({ icon: "refresh", text: t("otaUpdated", { v: v! }) }), 1500);
   }, []);
   useEffect(() => { if (!flash) return; const id = setTimeout(() => setFlash(null), 5000); return () => clearTimeout(id); }, [flash]);
   // A playlist that has just loaded after being added from the settings: say so, and take the viewer to the channels.
@@ -814,7 +816,7 @@ export function App() {
         onMultiview={openMultiview} onArchiveOf={openArchive} onUpcoming={openUpcoming}
         archive={playing.archive ?? null} onLive={() => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index } : cur))}
         onArchive={(programme, url) => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index, archive: { programme, url } } : cur))}
-        onGo={(to) => { setSection(to); exitPlayer(); }}
+        onGo={(to) => { const on = playing.list[playing.index]; if (to === "guide" && on) openGuideAt(on.id); setSection(to); exitPlayer(); }}
         settings={liveSettings} onChangeSettings={changeFromPlayer}
         suspended={prompt !== null || upcoming !== null}
         settingsOpen={sheet} onOpenSettings={() => openSheet(null, "menu")}

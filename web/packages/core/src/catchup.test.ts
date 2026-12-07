@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from "vitest";
-import { archiveUrl, earlierArchiveUrls, looksFlussonic, forM3u, fromTemplate, resolveArchiveZone, setArchiveZone, timeshiftPhpAlternate } from "./catchup";
+import { archiveUrl, earlierArchiveUrls, looksFlussonic, forM3u, flussonicRecordingUrl, fromTemplate, resolveArchiveZone, setArchiveZone, timeshiftPhpAlternate } from "./catchup";
 import { startOverUrl } from "./timeshift";
 
 // The same cases as the Android app's CatchupUrlTest, so both build the same archive address.
@@ -251,5 +251,18 @@ describe("earlierArchiveUrls", () => {
     expect(earlierArchiveUrls(at(now / 1000 - 7200), now)).toEqual([]);
     expect(earlierArchiveUrls("http://h/live/index-1799990000-3600.m3u8", now)).toEqual([]);
     expect(earlierArchiveUrls(null, now)).toEqual([]);
+  });
+});
+
+describe("a finished programme's Flussonic recording", () => {
+  const live = "http://h/ch/video.m3u8?token=1";
+  const abs = "http://h/ch/timeshift_abs-1000.m3u8?token=1";
+  it("is the closed playlist of its start and length", () => {
+    expect(flussonicRecordingUrl(abs, live, 4_600_000, 9_000_000)).toBe("http://h/ch/video-1000-3600.m3u8?token=1");
+    expect(flussonicRecordingUrl(abs, "http://h/ch/other.m3u8", 4_600_000, 9_000_000)).toBe("http://h/ch/index-1000-3600.m3u8?token=1");
+  });
+  it("is nothing while the programme is on, or for another address", () => {
+    expect(flussonicRecordingUrl(abs, live, 9_000_000, 9_000_000)).toBeNull();
+    expect(flussonicRecordingUrl("http://h/ch/index.m3u8?utc=1000", live, 4_600_000, 9_000_000)).toBeNull();
   });
 });

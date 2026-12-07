@@ -8,10 +8,10 @@ describe("versions", () => {
     expect(compareVersions("1.9.9", "2.0.0")).toBe(-1);
     expect(compareVersions("2.0.0-beta", "2.0.0")).toBe(0);
   });
-  it("a later version, or the same one rebuilt later, is an update; never an older one", () => {
+  it("only a later version is an update: not the same one rebuilt, not an older one", () => {
     const run = { version: "2.0.0", build: 1000 };
     expect(isUpdate({ version: "2.1.0", build: 1 }, run)).toBe(true);
-    expect(isUpdate({ version: "2.0.0", build: 2000 }, run)).toBe(true);
+    expect(isUpdate({ version: "2.0.0", build: 2000 }, run)).toBe(false);
     expect(isUpdate({ version: "2.0.0", build: 1000 }, run)).toBe(false);
     expect(isUpdate({ version: "1.9.0", build: 9999 }, run)).toBe(false);
   });
