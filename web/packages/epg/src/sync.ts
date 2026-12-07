@@ -142,6 +142,7 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
       const taken = new Map<string, Programme[]>();
       const pending: Array<[string, Programme]> = [];
       let wanted: Set<string> | null = null;
+      const iconOf = new Map<string, string>();
 
       const spans = new Map<string, [number, number]>();
       /** Channel -> [the guide it has now, the guide of this source that may take it]: decided when this source is read. */
@@ -182,7 +183,7 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
         }
         const exactOf = (name?: string) => (name ? exact.get(exactName(name)) ?? null : null);
         const found = new Set<string>();
-        const iconOf = new Map(guideChannels.filter((c) => c.icon).map((c) => [c.id, c.icon as string]));
+        for (const c of guideChannels) if (c.icon) iconOf.set(c.id, c.icon);
         const take = (ch: Channel, id: string) => {
           data.links.set(ch.id, id);
           found.add(id);
@@ -217,7 +218,9 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
         for (const ch of short()) {
           await breathe();
           const sure = ((ch.tvgId && ids.get(ch.tvgId.toLowerCase())) || null) ?? exactOf(ch.name) ?? exactOf(ch.tvgName);
-          const id = sure ?? index.best(ch.name, AUTO_THRESHOLD)?.id ?? null;
+          // A link by tvg-id or exact name gives way only to the same: a likeness would put another channel's programme
+          // and logo on it just because that guide reaches further.
+          const id = sure ?? (loose.has(ch.id) ? index.best(ch.name, AUTO_THRESHOLD)?.id ?? null : null);
           const now_ = data.links.get(ch.id);
           if (!id || !now_ || id === now_ || tentative.has(ch.id)) continue;
           tentative.set(ch.id, [now_, id]);
@@ -276,7 +279,12 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
       tentative.forEach(([old, next], chId) => {
         const oldEnd = covered.get(old)?.[1] ?? 0;
         const nextEnd = spans.get(next)?.[1] ?? 0;
-        if (nextEnd > oldEnd + SHORT_BEYOND_MS) { data.links.set(chId, next); outcome.linked++; }
+        if (nextEnd <= oldEnd + SHORT_BEYOND_MS) return;
+        // The logo goes with the channel: this guide's, else the one it had.
+        const icon = iconOf.get(next) ?? data.logos.get(old);
+        if (icon && !data.logos.has(next)) data.logos.set(next, icon);
+        data.links.set(chId, next);
+        outcome.linked++;
       });
 
       let done = 0;

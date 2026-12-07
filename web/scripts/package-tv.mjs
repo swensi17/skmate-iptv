@@ -67,6 +67,15 @@ if (!statSync(distOld, { throwIfNoEntry: false })?.isDirectory()) {
   console.error("apps/tv/dist-old is missing: run `npm run build:old` first");
   process.exit(1);
 }
+// A light build left from an earlier release went into 2.9.6-2.9.8 under their numbers: old TVs ran 2.9.5 and were
+// offered an update that could not install. Both builds are of this version, the light one made after the full one.
+const stamp = (dir) => JSON.parse(readFileSync(join(dir, "version.json"), "utf8"));
+const full = stamp(dist);
+const light = stamp(distOld);
+if (full.version !== version || light.version !== version || light.build < full.build) {
+  console.error(`stale build: package ${version}, dist ${full.version} (${full.build}), dist-old ${light.version} (${light.build}): run npm run build && npm run package`);
+  process.exit(1);
+}
 const htmlOld = readFileSync(join(distOld, "index.html"), "utf8");
 const pickOld = (re) => { const m = htmlOld.match(re); if (!m) { console.error("old index.html: not found " + re); process.exit(1); } return m[1].replace(/^\.\/assets\//, ""); };
 const assetsOld = readdirSync(join(distOld, "assets")).filter((n) => !n.endsWith(".map"));

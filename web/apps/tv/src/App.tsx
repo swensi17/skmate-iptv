@@ -60,6 +60,8 @@ import { isStalker, loadStore } from "./state/playlists";
 import { playlistMarks } from "./state/playlistMark";
 import { parseM3U, warmMirrors, xtreamAccount } from "@skmate/core";
 import { forgetPlace, loadPlace, savePlace } from "./state/place";
+import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
+import { note as journalNote } from "./state/journal";
 import { warmNameIndex } from "./state/nameIndex";
 
 type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
@@ -514,6 +516,14 @@ export function App() {
   const liveSettings = useMemo(() => liveSettingsFor(settings, pl.active?.id), [settings, pl.active?.id]);
   const changeFromPlayer = (next: Settings) => setSettings((cur) => (liveSettings === cur || next.buffer !== liveSettings.buffer || next.liveLatency !== liveSettings.liveLatency
     ? next : { ...next, buffer: cur.buffer, liveLatency: cur.liveLatency }));
+  // A viewer who leaves in the first moments closes the app by choice: not a start that was cut off.
+  useEffect(() => {
+    const left = () => { if (document.visibilityState === "hidden") startStood(); };
+    const gone = () => startStood();
+    window.addEventListener("pagehide", gone);
+    document.addEventListener("visibilitychange", left);
+    return () => { window.removeEventListener("pagehide", gone); document.removeEventListener("visibilitychange", left); };
+  }, []);
   // settings functions (Android): Запуск приложения, once, when the app first shows unlocked (OwnTVShell.kt): the last
   // channel or the chosen one full screen; a chosen channel that is gone says so and the channels stay.
   const startupDone = useRef(false);
@@ -535,6 +545,8 @@ export function App() {
     if (playing || vodPlay || multiview) return;
     const c = mode === "last" ? lastOne ?? recents[0] : historyResolver(channels)(settings.startupChannel);
     if (c) {
+      if (!mayStartPlaying()) { journalNote("app", "startup channel skipped: the last start was cut off"); return; }
+      setTimeout(startStood, START_SAFE_MS);
       const list = mode === "last" ? startupList(c, channels, favorites, recents) : channels;
       if (list === channels && startsOnAll()) startAll.current = channels;
       setPlaying({ list, index: list.indexOf(c) });

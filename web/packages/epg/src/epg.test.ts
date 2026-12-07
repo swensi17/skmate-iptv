@@ -262,6 +262,31 @@ describe("syncGuides: one guide per channel (2.6.6)", () => {
     expect(data.links.get("1")).toBe("a");
     expect(data.of("1").map((p) => p.title)).toEqual(["Вечером"]);
   });
+
+  it("a longer guide that takes a channel over keeps its logo", async () => {
+    const names = ["Канал", "Спорт", "Кино"];
+    const full = (prefix: string, icon: boolean, until: number) => `<tv>${names.map((n, i) => `<channel id="${prefix}${i}"><display-name>${n}</display-name>${icon ? `<icon src="http://l/${i}.png"/>` : ""}</channel>`).join("")}${
+      names.map((_, i) => prog(`${prefix}${i}`, now - 600_000, until, "П")).join("")}</tv>`;
+    const { data } = await syncGuides({
+      sources: [0, 1].map((i) => ({ id: String(i), name: `g${i}`, url: `http://g/${i}` })), channels: names.map((n, i) => ch(String(i), n)), now,
+      aheadMs: 7 * 86_400_000,
+      open: async (url) => new Response(url.endsWith("0") ? full("a", true, now + 3_600_000) : full("b", false, now + 3 * 86_400_000)),
+    });
+    expect(data.links.get("0")).toBe("b0");
+    expect(data.logoOf("0")).toBe("http://l/0.png");
+  });
+
+  it("a longer guide with only a likeness does not take over an exact name", async () => {
+    const full = (prefix: string, names: string[], until: number) => `<tv>${names.map((n, i) => `<channel id="${prefix}${i}"><display-name>${n}</display-name></channel>`).join("")}${
+      names.map((_, i) => prog(`${prefix}${i}`, now - 600_000, until, "П")).join("")}</tv>`;
+    const names = ["Первый городской", "Спортивный мир", "Мировое кино"];
+    const { data } = await syncGuides({
+      sources: [0, 1].map((i) => ({ id: String(i), name: `g${i}`, url: `http://g/${i}` })), channels: names.map((n, i) => ch(String(i), n)), now,
+      aheadMs: 7 * 86_400_000,
+      open: async (url) => new Response(url.endsWith("0") ? full("a", names, now + 3_600_000) : full("b", names.map((n) => `${n}х`), now + 3 * 86_400_000)),
+    });
+    expect([0, 1, 2].map((i) => data.links.get(String(i)))).toEqual(["a0", "a1", "a2"]);
+  });
 });
 
 describe("syncGuides: the past only where there is an archive (2.7.0)", () => {

@@ -1,3 +1,4 @@
+import { startStood } from "../state/bootGuard";
 import { capacitorApp } from "./android";
 
 export type PlatformId = "webos" | "tizen" | "browser";
@@ -81,6 +82,7 @@ interface PalmSystemApi { platformBack?(): void }
  * resort. In the Android shell Capacitor's App.exitApp closes the app. In a desktop browser there is nothing to leave to: false, and the page stays.
  */
 export function exitApp(platform: PlatformId = detectPlatform()): boolean {
+  startStood(); // leaving by choice is not a start that was cut off
   // The Android shell (Capacitor): its App plugin closes the app. `platform` is "browser" there (no TV user agent).
   if (platform === "browser") {
     const app = capacitorApp();
