@@ -75,10 +75,10 @@ object SduiCatalog {
                 "favoriteSeries" to mapOf("id" to TEXT, "title" to TEXT, "image" to IMAGE, "year" to TEXT),
             ),
             actions = mapOf(
-                "open_channel" to "plays the channel: id (a channel id, e.g. {{item.id}})",
-                "open_movie" to "opens the movie page: id (a favourite movie id)",
-                "open_series" to "opens the series page: id (a favourite series id)",
-                "resume" to "continues a movie or episode: key ({{item.key}} from continueWatching)",
+                "open_channel" to "plays the channel: id must be exactly {{item.id}} inside the item of recentChannels / favoriteChannels",
+                "open_movie" to "opens the movie page: id must be exactly {{item.id}} inside the item of favoriteMovies",
+                "open_series" to "opens the series page: id must be exactly {{item.id}} inside the item of favoriteSeries",
+                "resume" to "continues a movie or episode: key must be exactly {{item.key}} inside the item of continueWatching",
                 "open_section" to "goes to a section: section is one of ${SECTIONS.joinToString()}",
             ),
             example = """{"type":"scroll","style":{"padding":[48,32,48,32],"gap":24},"children":[

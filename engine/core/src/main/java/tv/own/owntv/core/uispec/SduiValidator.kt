@@ -146,7 +146,10 @@ internal class SduiValidator(private val light: Boolean, private val errors: Mut
         if (name == "open_section" && a.optString("section") !in SduiCatalog.SECTIONS) {
             errors.add("$path.onClick.section must be one of ${SduiCatalog.SECTIONS.joinToString()}")
         }
-        if (a.has(needs) && name != "open_section") bindings(a.optString(needs), "$path.onClick.$needs", scope)
+        // Only what the app listed on this screen can be opened: never a number picked by hand (a hidden or locked channel).
+        if (a.has(needs) && name != "open_section" && (scope.list == null || a.optString(needs).trim() != "{{item.$needs}}")) {
+            errors.add("$path.onClick.$needs must be exactly {{item.$needs}} inside a list's item: only entries the app shows can be opened")
+        }
         focusables++
     }
 
@@ -165,10 +168,16 @@ internal class SduiValidator(private val light: Boolean, private val errors: Mut
 
     private fun image(n: JSONObject, path: String, scope: Scope) {
         val src = n.optString("src")
-        if (src.isBlank()) errors.add("$path.src is needed: an https link or a {{binding}}")
-        if (!src.contains("{{") && !(src.startsWith("https://") || src.startsWith("http://"))) errors.add("$path.src must be an http(s) link or a {{binding}}")
+        if (src.isBlank()) errors.add("$path.src is needed: an https link or a {{binding}} to a picture")
+        val whole = WHOLE_BINDING.matchEntire(src.trim())
+        when {
+            whole != null -> if (lookup(whole.groupValues[1].trim(), scope) != SduiCatalog.IMAGE) {
+                errors.add("$path.src {{${whole.groupValues[1].trim()}}} is not a picture value; ${known(scope)}")
+            }
+            src.contains("{{") -> errors.add("$path.src may be a whole {{binding}} or a plain https link, not a mix: values are never put into an address")
+            src.isNotBlank() && !src.startsWith("https://") -> errors.add("$path.src must be an https link or a whole {{binding}} to a picture")
+        }
         if (src.length > UiLimits.URL_MAX) errors.add("$path.src is too long")
-        bindings(src, "$path.src", scope)
         enum(n, "fit", setOf("crop", "fit"), path)
         color(n, "tint", path, allowDark = true)
     }
@@ -352,6 +361,7 @@ internal class SduiValidator(private val light: Boolean, private val errors: Mut
         const val LIGHT_BG = 0xF4F7F5
 
         val BINDING = Regex("\\{\\{([^}]+)\\}\\}")
+        val WHOLE_BINDING = Regex("^\\{\\{([^}]+)\\}\\}$")
         val CONTAINERS = setOf("column", "row", "box", "scroll", "button")
         val LISTS = setOf("grid", "lazy_row", "lazy_column")
         val ALIGNS = setOf("start", "center", "end", "top", "bottom", "topStart", "topEnd", "bottomStart", "bottomEnd")

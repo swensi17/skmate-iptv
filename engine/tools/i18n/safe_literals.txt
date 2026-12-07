@@ -6304,7 +6304,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	clock.time
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	column
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	continueWatching
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	continues a movie or episode: key ({{item.key}} from continueWatching)
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	continues a movie or episode: key must be exactly {{item.key}} inside the item of continueWatching
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	empty space: style.width / style.height or style.weight
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	favoriteChannels
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	favoriteMovies
@@ -6332,10 +6332,10 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	open_movie
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	open_section
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	open_series
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	opens the movie page: id (a favourite movie id)
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	opens the series page: id (a favourite series id)
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	opens the movie page: id must be exactly {{item.id}} inside the item of favoriteMovies
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	opens the series page: id must be exactly {{item.id}} inside the item of favoriteSeries
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	picture from a link or {{binding}}: src, fit crop|fit, tint
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	plays the channel: id (a channel id, e.g. {{item.id}})
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	plays the channel: id must be exactly {{item.id}} inside the item of recentChannels / favoriteChannels
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	profile.name
 3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	progress
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	recentChannels
@@ -6394,14 +6394,15 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick is not allowed in a row template: the row itself is the button (its click opens the channel)
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick must be an object {"action":...}
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick needs "$needs": ${screen.actions[name]}
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick.$needs
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick.$needs must be exactly {{item.$needs}} inside a list's item: only entries the app shows can be opened
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick.action "$name" is unknown here; actions: ${screen.actions.keys.joinToString()}
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick.section must be one of ${SduiCatalog.SECTIONS.joinToString()}
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.padding must be a number or [left, top, right, bottom], each 0..$MAX_PAD
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src is needed: an https link or a {{binding}}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src is needed: an https link or a {{binding}} to a picture
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src is too long
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src must be an http(s) link or a {{binding}}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src may be a whole {{binding}} or a plain https link, not a mix: values are never put into an address
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src must be an https link or a whole {{binding}} to a picture
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src {{${whole.groupValues[1].trim()}}} is not a picture value; ${known(scope)}
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.style
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.style must be an object
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.text
@@ -6415,6 +6416,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	, item.
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	; inside this list also item.${scope.fields.keys.joinToString(", item.")}
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	\\{\\{([^}]+)\\}\\}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	^\\{\\{([^}]+)\\}\\}$
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	action
 4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	align
 4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	alpha
@@ -6448,7 +6450,6 @@
 5	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	grid
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	height
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	horizontal
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	http://
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	https://
 5	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	icon
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	id
@@ -6502,6 +6503,7 @@
 5	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	weight
 4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	width
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	{{
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	{{item.$needs}}
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	}}
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	#000000
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	#F4F7F5

@@ -182,7 +182,7 @@ private fun TextBlock(n: JSONObject, data: SduiData, item: Map<String, Any?>?, f
 @Composable
 private fun ImageBlock(n: JSONObject, data: SduiData, item: Map<String, Any?>?, m: Modifier) {
     val src = fill(n.optString("src"), data, item)
-    if (src.isBlank()) return Box(m)
+    if (src.isBlank() || !(src.startsWith("https://") || src.startsWith("http://"))) return Box(m)
     val tint = colorOf(n.optString("tint"))
     coil3.compose.AsyncImage(
         model = src,

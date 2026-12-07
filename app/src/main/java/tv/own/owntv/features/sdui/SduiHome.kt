@@ -65,7 +65,8 @@ internal fun SduiHome(
             ),
             onAction = { action, args ->
                 when (action) {
-                    "open_channel" -> args["id"]?.toLongOrNull()?.let(onPlayChannel)
+                    // Only a channel the page lists (so a hidden or locked one cannot be reached by a number).
+                    "open_channel" -> (state.recentLive + state.favoriteLive).firstOrNull { it.id.toString() == args["id"] }?.let { onPlayChannel(it.id) }
                     "open_movie" -> state.favoriteMovies.firstOrNull { it.id.toString() == args["id"] }?.let(onOpenMovie)
                     "open_series" -> state.favoriteSeries.firstOrNull { it.id.toString() == args["id"] }?.let(onOpenSeries)
                     "resume" -> continues.firstOrNull { it.stableKey == args["key"] }?.let { c ->
