@@ -76,6 +76,16 @@ main.content.menu-pushed .home-side.home-3col.pushed .hp-pane { width: 456px; }
 main.content.menu-pushed .home-side.pushed .hp-card { height: 414.45px; }
 main.content.menu-pushed .home-side.home-3col.pushed .hp-card { height: 256.5px; }
 :root[data-motion="off"] .home-side { transition: none; }
+/* A larger preview window (#3353): 60% and 70% of the screen's width, the channels take the rest; 16:9 kept. */
+.home-side.pv-1 .home-title { width: 593px; }
+.home-side.pv-1 .home-list { width: 611px; }
+.home-side.pv-1 .hp-pane { left: 666.8px; width: 1036px; }
+.home-side.pv-1 .hp-card { height: 582.75px; }
+.home-side.pv-2 .home-title { width: 419px; }
+.home-side.pv-2 .home-list { width: 437px; }
+.home-side.pv-2 .hp-pane { left: 493px; width: 1209.8px; }
+.home-side.pv-2 .hp-card { height: 680.5px; }
+.home-side.pv-2 .home-tool > span:not(.st-icon):not(svg) { display: none; }
 
 /* "Ваши каналы" 46/800, level with the clock (LiveStage.kt LiveHeader, LiveScreen.kt: x fx(48), top 28). */
 .home-title { position: absolute; left: 43.2px; top: 28px; width: 808.2px; margin: 0; font-size: 46px; font-weight: 800; letter-spacing: -1px;

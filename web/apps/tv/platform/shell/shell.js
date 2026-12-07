@@ -221,6 +221,14 @@
     });
   }
 
+  /**
+   * [put] the new build's files; a TV whose storage is full refuses them, so then every kept build but the one running
+   * is let go ([drop]) and they are put once more. Resolves true when room had to be made that way.
+   */
+  function withRoom(put, drop) {
+    return put().then(function () { return false; }, function () { return drop().then(put).then(function () { return true; }); });
+  }
+
   // ---------- starting a build ----------
   function addScript(src) {
     return new Promise(function (ok, no) {
@@ -386,18 +394,28 @@
         var from = function (k) { return download(m, bases[k]).catch(function (e) { if (k + 1 >= bases.length) throw e; return from(k + 1); }); };
         return from(0).then(function (files) {
           files["@manifest"] = new Blob([JSON.stringify(signed)]);
-          return dbp.then(function (d) { return putFiles(d, m.build, files); }).then(function () {
+          return dbp.then(function (d) {
+            return withRoom(function () { return putFiles(d, m.build, files); }, function () { return prune(d, [run]); });
+          }).then(function (dropped) {
             var s3 = readState(store);
+            if (dropped) {
+              if (s3.current && s3.current.build !== run) s3.current = null;
+              if (s3.previous && s3.previous.build !== run) s3.previous = null;
+            }
+            try { store.removeItem("skmate.ota.error"); } catch (e) { /* none */ }
             s3.candidate = { build: m.build, version: m.version };
             s3.tries = 0;
             writeState(store, s3);
           });
         });
-      }).catch(function () { /* tried again at the next start */ });
+      }).catch(function (e) {
+        // Tried again at the next start; what stood in the way goes into the viewer's report (#3347).
+        try { store.setItem("skmate.ota.error", String((e && (e.name + " " + e.message)) || e).slice(0, 120)); } catch (x) { /* full */ }
+      });
     }
   }
 
-  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, wanted: wanted, inTime: inTime, sha256: sha256, rewrite: rewrite };
+  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite };
   // On the light line Promise may be missing until its polyfills (core-js) are in: they are loaded first.
   /**
    * A TV where nothing gets drawn tells nothing about why (LG webOS 2.2: "a dark screen and that is all"). After

@@ -748,7 +748,7 @@ export function LiveView(p: Props) {
 
   return (
     <div class="screen home">
-      <div class={`home-side${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
+      <div class={`home-side${shape ? " home-3col" : ""}${!shape && guideCh ? " home-guide" : ""}${catsOpen ? " pushed" : ""}${shape && guideActive ? " guide-on" : ""}${!shape && !guideCh && !catsOpen && !tiles && p.settings.previewSize ? ` pv-${p.settings.previewSize}` : ""}`} onFocusIn={() => { if (catsRef.current) setCatsOpen(false); }}>
         <h1 class="home-title">{t("navLive")}</h1>
         <div class="home-list">
           <div class="home-tools" onKeyDown={onToolsKey as unknown as (e: Event) => void} onFocusIn={() => clearTimeout(timer.current)}>

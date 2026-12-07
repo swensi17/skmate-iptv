@@ -4,7 +4,7 @@ import { UiContext } from "../state/UiContext";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { hasArchive, type Channel } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { Button, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
+import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
@@ -157,6 +157,7 @@ function GuideGrid(p: Props) {
   const okDown = useRef(false);
   const holdTimer = useRef(0);
   const holdGuard = useRef(false);
+  const pager = useRef(createPager());
 
   // The time a programme is shown 3/8 of the way across, as the Android guide opens: room on both sides of "now".
   // Set before the frame is painted (2.5.2): the grid never shows the start of its window, and that date, first.
@@ -263,6 +264,8 @@ function GuideGrid(p: Props) {
     const code = e.keyCode;
     const consume = () => { e.preventDefault(); e.stopPropagation(); };
     const s = st.current;
+    // CH+/− and rewind / fast-forward page the channels, as in the lists (#3373).
+    if (pager.current.down(e)) { consume(); return; }
     if (k === "Enter" || code === 13) {
       consume();
       // Held: the programme menu, on the remote's own repeat (Android: the second KeyDown of a held OK) or after
@@ -301,6 +304,12 @@ function GuideGrid(p: Props) {
     }
   };
   const onKeyUp = (e: KeyboardEvent) => {
+    const paged = pager.current.up(e, st.current.row, rows.length - 1);
+    if (paged.handled) {
+      e.preventDefault(); e.stopPropagation();
+      if (paged.to !== null) { setCellMode(false); stepRow(paged.to); }
+      return;
+    }
     if (!(e.key === "Enter" || e.keyCode === 13) || !okDown.current) return;
     e.preventDefault();
     okDown.current = false;

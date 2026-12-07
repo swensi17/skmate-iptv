@@ -12,6 +12,12 @@ try {
   void st?.estimate?.().then((e) => { quota = `storage quota: used ${Math.round((e.usage ?? 0) / 1024)} KB of ${Math.round((e.quota ?? 0) / 1024)} KB`; }, () => undefined);
 } catch { /* no estimate */ }
 
+/** Why the shell could not keep the last build it fetched, if it could not. */
+function otaError(): string {
+  const e = localStorage.getItem("skmate.ota.error");
+  return e ? `, failed: ${e}` : "";
+}
+
 /** The package shell's record of the builds it keeps: what runs, what is waiting, what was dropped. */
 function otaLine(): string | null {
   try {
@@ -19,7 +25,7 @@ function otaLine(): string | null {
       const raw = localStorage.getItem(k);
       if (!raw) continue;
       const s = JSON.parse(raw) as { current?: { build?: number; version?: string } | null; candidate?: { build?: number; version?: string } | null; tries?: number; bad?: unknown[] };
-      return `update: ${k.includes("old") ? "old " : ""}current ${s.current?.version ?? "-"}, kept ${s.candidate?.version ?? "-"}, tries ${s.tries ?? 0}, dropped ${Array.isArray(s.bad) ? s.bad.length : 0}`;
+      return `update: ${k.includes("old") ? "old " : ""}current ${s.current?.version ?? "-"}, kept ${s.candidate?.version ?? "-"}, tries ${s.tries ?? 0}, dropped ${Array.isArray(s.bad) ? s.bad.length : 0}${otaError()}`;
     }
   } catch { /* unreadable */ }
   return null;

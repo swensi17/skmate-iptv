@@ -40,6 +40,15 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
     await expect(sh.inTime(new Promise(() => undefined), 20)).rejects.toThrow("did not answer");
     await expect(sh.inTime(Promise.resolve(7), 20)).resolves.toBe(7);
   });
+  it("makes room and tries once more when the storage refuses a new build", async () => {
+    let dropped = 0, tries = 0;
+    const drop = () => { dropped++; return Promise.resolve(); };
+    await expect(sh.withRoom(() => Promise.resolve(), drop)).resolves.toBe(false);
+    expect(dropped).toBe(0);
+    await expect(sh.withRoom(() => (++tries === 1 ? Promise.reject(new Error("quota")) : Promise.resolve()), drop)).resolves.toBe(true);
+    expect(dropped).toBe(1);
+    await expect(sh.withRoom(() => Promise.reject(new Error("quota")), drop)).rejects.toThrow("quota");
+  });
   it("checks files with SHA-256 like any other tool", () => {
     const b = Buffer.from("SkMate".repeat(5000));
     expect(sh.sha256(b.buffer.slice(b.byteOffset, b.byteOffset + b.length))).toBe(createHash("sha256").update(b).digest("hex"));
