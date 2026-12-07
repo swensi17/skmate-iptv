@@ -1520,7 +1520,22 @@ fun OwnTVShell(
                             }
                         }
                     }
+                    val homeDrawn = tv.own.owntv.features.sdui.rememberSduiScreen("home")
                     when {
+                        selectedSection == MainSection.HOME && homeDrawn != null -> tv.own.owntv.features.sdui.SduiHome(
+                            root = homeDrawn,
+                            vm = homeVm,
+                            profileName = profileName.ifBlank { stringResource(R.string.common_own_tv_user) },
+                            contentStart = if (TvBoxNav || navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.DOCKED) 64.mpx else 150.mpx,
+                            onPlayChannel = { id -> playChannelById(id) },
+                            onPlayMovie = { id, pos -> playMovieById(id, pos) },
+                            onPlayEpisode = { seriesId, epId, pos -> playEpisodeById(seriesId, epId, pos) },
+                            onOpenMovie = { movie -> restoreFocus = false; movieVm.revealMovie(movie); onSelectSection(MainSection.MOVIES) },
+                            onOpenSeries = { series -> seriesVm.openSeries(series); restoreFocus = true; onSelectSection(MainSection.SERIES) },
+                            onOpenSection = { onSelectSection(it) },
+                            onChildFocused = { focusedLayer = ShellLayer.CONTENT },
+                            modifier = Modifier.fillMaxSize(),
+                        )
                         selectedSection == MainSection.HOME -> HomeScreen(
                             vm = homeVm,
                             // Skip the fullscreen player when the global external-player toggle is on

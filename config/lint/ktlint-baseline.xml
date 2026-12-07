@@ -161,9 +161,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="1246" column="19" source="standard:property-naming" />
-        <error line="1249" column="19" source="standard:property-naming" />
-        <error line="1252" column="19" source="standard:property-naming" />
+        <error line="1284" column="19" source="standard:property-naming" />
+        <error line="1287" column="19" source="standard:property-naming" />
+        <error line="1290" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -563,11 +563,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2146" column="35" source="standard:wrapping" />
-        <error line="2726" column="19" source="standard:property-naming" />
-        <error line="2738" column="1" source="standard:kdoc" />
-        <error line="2744" column="19" source="standard:property-naming" />
-        <error line="2745" column="19" source="standard:property-naming" />
+        <error line="2161" column="35" source="standard:wrapping" />
+        <error line="2741" column="19" source="standard:property-naming" />
+        <error line="2753" column="1" source="standard:kdoc" />
+        <error line="2759" column="19" source="standard:property-naming" />
+        <error line="2760" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -760,9 +760,6 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudControls.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="500" column="45" source="standard:no-multi-spaces" />
-        <error line="531" column="81" source="standard:no-multi-spaces" />
-        <error line="532" column="83" source="standard:no-multi-spaces" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudDialogs.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -184,15 +184,22 @@ internal fun LiveStageRow(
     val archiveTag = if (tvBox && channel.catchup && trailing == null) archiveTagText(channel.catchupDays) else null
     // Whether the row is lit, for the corner mark drawn over it (outside the row's own focus scope).
     var rowFocused by remember { mutableStateOf(false) }
+    // An assistant may have drawn the inside of the row (the list's history sheet keeps its own end group).
+    val drawn = tv.own.owntv.features.sdui.rememberSduiScreen("channel_row")?.takeIf { trailing == null && !logosOnly }
+    val drawnData = drawn?.let { rowData(channel, name, now, nowTitle, isFavorite, playing, watched) }
     Box(modifier.fillMaxWidth()) {
         StageRow(
             onClick = onClick,
             onLongClick = onLongClick,
-            height = rowHeight ?: if (tvBox) 92.mpx else 84.mpx,
+            height = rowHeight ?: drawn?.optJSONObject("style")?.optInt("height", 0)?.takeIf { it > 0 }?.mpx ?: if (tvBox) 92.mpx else 84.mpx,
             modifier = Modifier.fillMaxWidth().onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) onFocus() }
                 // TV-box look: a hairline under each channel.
                 .tableRule(tv.own.owntv.features.shell.TvBoxNav),
         ) { focused ->
+            if (drawn != null && drawnData != null) {
+                tv.own.owntv.features.sdui.SduiView(drawn, drawnData, focused, Modifier.weight(1f).fillMaxHeight())
+                return@StageRow
+            }
             if (logosOnly) {
                 Box(
                     Modifier.weight(1f).fillMaxHeight()
@@ -260,15 +267,15 @@ internal fun LiveStageRow(
                 if (!tvBox && mark != null) Spacer(Modifier.width(PLAYLIST_NAME_WIDTH.mpx))
             }
         }
-        archiveTag?.let { ArchiveCornerTag(it, Modifier.align(Alignment.TopEnd), small = logosOnly) }
+        if (drawn == null) archiveTag?.let { ArchiveCornerTag(it, Modifier.align(Alignment.TopEnd), small = logosOnly) }
         // The playlist in the bottom-right corner, at the same place on every row.
-        if (!tvBox && !logosOnly && trailing == null) {
+        if (!tvBox && !logosOnly && trailing == null && drawn == null) {
             mark?.let {
                 StagePlaylistCorner(it)
             }
         }
         // The channel on air: its pause mark centred at the row's end, in the room every row leaves there.
-        val cornerFree = tvBox && trailing == null && !logosOnly
+        val cornerFree = tvBox && trailing == null && !logosOnly && drawn == null
         if (playing && cornerFree) {
             // On the lit row the blue sinks into the highlight: the row's own focused ink there.
             val markTint =
@@ -286,6 +293,37 @@ internal fun LiveStageRow(
             )
         }
     }
+}
+
+/** What a drawn channel row may show: the values the schema promises for `channel_row`. */
+@Composable
+private fun rowData(
+    channel: ChannelEntity,
+    name: ProviderName,
+    now: XtEpgEntry?,
+    nowTitle: String?,
+    isFavorite: Boolean,
+    playing: Boolean,
+    watched: Boolean,
+): tv.own.owntv.features.sdui.SduiData {
+    val archive = if (channel.catchup) archiveTagText(channel.catchupDays) else null
+    val left = now?.let { timeLeftText(minutesLeft(it)) }.orEmpty()
+    return tv.own.owntv.features.sdui.SduiData(
+        values = mapOf(
+            "channel.number" to channel.number?.toString().orEmpty(),
+            "channel.name" to name.name,
+            "channel.logo" to channel.displayLogoUrl.orEmpty(),
+            "channel.nowTitle" to (now?.title ?: nowTitle).orEmpty(),
+            "channel.timeLeft" to left,
+            "channel.progress" to (now?.let { progressOf(it) } ?: 0f),
+            "channel.favorite" to isFavorite,
+            "channel.playing" to playing,
+            "channel.catchup" to channel.catchup,
+            "channel.archive" to archive.orEmpty(),
+            "channel.watched" to watched,
+            "channel.tags" to name.tags.joinToString(" "),
+        ),
+    )
 }
 
 /** A category's end: the dwell countdown while it runs, else the playlist the category comes from. */

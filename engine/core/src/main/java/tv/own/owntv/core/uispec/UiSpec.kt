@@ -74,8 +74,8 @@ data class LiveTilesSpec(
 data class PlayerSpec(val film: FilmBarSpec = FilmBarSpec(), val live: LiveTilesSpec = LiveTilesSpec())
 
 /** Everything an AI client may change about the app's screens. For now: the player. */
-data class UiSpec(val player: PlayerSpec = PlayerSpec()) {
-    fun isEmpty(): Boolean = this == UiSpec()
+data class UiSpec(val player: PlayerSpec = PlayerSpec(), val screens: Map<String, JSONObject> = emptyMap()) {
+    fun isEmpty(): Boolean = player == PlayerSpec() && screens.isEmpty()
 }
 
 object UiLimits {
@@ -109,6 +109,12 @@ object UiSpecs {
         patch.keys().forEach { key ->
             val value = patch.get(key)
             when {
+                // A screen is one drawing: a new one replaces the old whole (null removes it), it is not mixed in.
+                key == SCREENS && value is JSONObject -> {
+                    val all = out.optJSONObject(SCREENS) ?: JSONObject()
+                    value.keys().forEach { id -> if (value.isNull(id)) all.remove(id) else all.put(id, value.get(id)) }
+                    if (all.length() == 0) out.remove(SCREENS) else out.put(SCREENS, all)
+                }
                 value == JSONObject.NULL -> out.remove(key)
                 value is JSONObject && out.optJSONObject(key) != null -> out.put(key, merge(out.getJSONObject(key), value))
                 else -> out.put(key, value)
@@ -119,10 +125,21 @@ object UiSpecs {
 
     fun parse(json: JSONObject, lightTheme: Boolean): UiParse {
         val errors = ArrayList<String>()
-        val unknown = json.keys().asSequence().filter { it != PLAYER }.toList()
-        if (unknown.isNotEmpty()) errors.add("unknown zone: ${unknown.joinToString(",")}; only \"player\" exists, see get_ui_schema")
+        val unknown = json.keys().asSequence().filter { it != PLAYER && it != SCREENS }.toList()
+        if (unknown.isNotEmpty()) errors.add("unknown zone: ${unknown.joinToString(",")}; zones are \"player\" and \"screens\", see get_ui_schema")
         val player = json.optJSONObject(PLAYER)?.let { PlayerParser(lightTheme, errors).parse(it) } ?: PlayerSpec()
-        return if (errors.isEmpty()) UiParse.Ok(UiSpec(player), json) else UiParse.Refused(errors.take(MAX_ERRORS))
+        val screens = LinkedHashMap<String, JSONObject>()
+        json.optJSONObject(SCREENS)?.let { all ->
+            val checker = SduiValidator(lightTheme, errors)
+            all.keys().forEach { id ->
+                val root = all.optJSONObject(id)
+                if (root == null) errors.add("screens.$id must be a block object") else {
+                    checker.check(id, root)
+                    screens[id] = root
+                }
+            }
+        }
+        return if (errors.isEmpty()) UiParse.Ok(UiSpec(player, screens), json) else UiParse.Refused(errors.take(MAX_ERRORS))
     }
 
     /** A stored spec read back without the strict contrast rule (it passed it when it was applied). */
@@ -131,7 +148,8 @@ object UiSpecs {
     }.getOrNull() ?: UiSpec()
 
     private const val PLAYER = "player"
-    private const val MAX_ERRORS = 6
+    private const val SCREENS = "screens"
+    private const val MAX_ERRORS = 12
 }
 
 private class PlayerParser(private val light: Boolean, private val errors: MutableList<String>) {
@@ -279,6 +297,10 @@ private class PlayerParser(private val light: Boolean, private val errors: Mutab
 /** Colour maths for the contrast rule (WCAG relative luminance). */
 object Colors {
     private val HEX = Regex("^#[0-9a-fA-F]{6}$")
+    private val HEX_ALPHA = Regex("^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$")
+
+    /** `#RRGGBB` or `#RRGGBBAA`: the colour part (the alpha is the renderer's business). */
+    fun parseAlpha(s: String): Int? = if (HEX_ALPHA.matches(s)) s.substring(1, 1 + RGB_DIGITS).toInt(HEX_RADIX) else null
 
     fun parse(s: String): Int? = if (HEX.matches(s)) s.substring(1).toInt(HEX_RADIX) else null
 
@@ -297,6 +319,7 @@ object Colors {
     }
 
     private const val HEX_RADIX = 16
+    private const val RGB_DIGITS = 6
     private const val OFFSET = 0.05
     private const val MAX_CHANNEL = 255.0
     private const val LINEAR_CUT = 0.03928

@@ -1,0 +1,120 @@
+package tv.own.owntv.core.uispec
+
+/**
+ * One screen an AI assistant may redraw: what it is for, what data the app hands to it and what its buttons may do.
+ * A [page] fills the content area (the side menu and Settings stay the app's own); a row template only draws the
+ * inside of one list row: the row itself keeps its focus, click and long-press.
+ */
+data class SduiScreen(
+    val id: String,
+    val title: String,
+    val role: String,
+    val page: Boolean,
+    /** Single values by path: `channel.name` -> `text`, `bool`, `number` (0..1 when it is a progress) or `image`. */
+    val values: Map<String, String>,
+    /** Lists by name, each with the fields of one item (reached as `item.field` inside the list's `item` node). */
+    val lists: Map<String, Map<String, String>> = emptyMap(),
+    /** Action name -> what it does and which arguments it takes. */
+    val actions: Map<String, String> = emptyMap(),
+    val example: String,
+)
+
+object SduiCatalog {
+    const val TEXT = "text"
+    const val BOOL = "bool"
+    const val NUMBER = "number"
+    const val IMAGE = "image"
+
+    val SECTIONS = listOf("HOME", "LIVE_TV", "SPORTS", "MOVIES", "SERIES", "DOWNLOADS", "EPG", "SEARCH", "MORE", "SETTINGS")
+
+    private val CHANNEL_ITEM = mapOf(
+        "id" to TEXT, "name" to TEXT, "number" to TEXT, "logo" to IMAGE, "nowTitle" to TEXT, "progress" to NUMBER,
+    )
+
+    val screens: Map<String, SduiScreen> = listOf(
+        SduiScreen(
+            id = "channel_row",
+            title = "A channel row",
+            role = "One row of the channel list (Live TV, and the channel list over the player). Draw what is inside the row: " +
+                "number, logo, name, what is on now, progress, marks. The row keeps its own focus light, click and long-press, " +
+                "so it always works with the remote; style.height of the root sets the row's height (48..200).",
+            page = false,
+            values = mapOf(
+                "channel.number" to TEXT, "channel.name" to TEXT, "channel.logo" to IMAGE, "channel.nowTitle" to TEXT,
+                "channel.timeLeft" to TEXT, "channel.progress" to NUMBER, "channel.favorite" to BOOL, "channel.playing" to BOOL,
+                "channel.catchup" to BOOL, "channel.archive" to TEXT, "channel.watched" to BOOL, "channel.tags" to TEXT,
+                "state.focused" to BOOL,
+            ),
+            example = """{"type":"row","style":{"height":96,"padding":[16,8,16,8],"gap":16,"align":"center"},"children":[
+              {"type":"text","text":"{{channel.number}}","size":22,"color":"#8FA3B3","style":{"width":56}},
+              {"type":"image","src":"{{channel.logo}}","fit":"fit","style":{"width":84,"height":56,"radius":10,"background":"#1B2A41"}},
+              {"type":"column","style":{"weight":1},"children":[
+                {"type":"text","text":"{{channel.name}}","size":26,"weight":700,"color":"#FFFFFF","maxLines":1},
+                {"type":"text","text":"{{channel.nowTitle}} {{channel.timeLeft}}","size":18,"color":"#B8C4CE","maxLines":1},
+                {"type":"progress","value":"{{channel.progress}}","color":"#FFD166","track":"#2A3441","style":{"height":4,"radius":2}}]},
+              {"type":"icon","icon":"FAVORITE","tint":"#FF6B81","if":"channel.favorite","style":{"width":28,"height":28}}]}""",
+        ),
+        SduiScreen(
+            id = "home",
+            title = "Home",
+            role = "The first screen: what to continue, recent and favourite channels, movies and series, and the way to every " +
+                "section. It fills the content area; the side menu stays, and Settings can always be opened from it.",
+            page = true,
+            values = mapOf(
+                "profile.name" to TEXT, "clock.time" to TEXT, "clock.date" to TEXT,
+                "state.hasContinue" to BOOL, "state.hasRecent" to BOOL, "state.hasFavoriteChannels" to BOOL,
+                "state.hasFavoriteMovies" to BOOL, "state.hasFavoriteSeries" to BOOL,
+            ),
+            lists = mapOf(
+                "continueWatching" to mapOf(
+                    "key" to TEXT, "title" to TEXT, "subtitle" to TEXT, "image" to IMAGE, "progress" to NUMBER, "kind" to TEXT,
+                ),
+                "recentChannels" to CHANNEL_ITEM,
+                "favoriteChannels" to CHANNEL_ITEM,
+                "favoriteMovies" to mapOf("id" to TEXT, "title" to TEXT, "image" to IMAGE, "year" to TEXT),
+                "favoriteSeries" to mapOf("id" to TEXT, "title" to TEXT, "image" to IMAGE, "year" to TEXT),
+            ),
+            actions = mapOf(
+                "open_channel" to "plays the channel: id (a channel id, e.g. {{item.id}})",
+                "open_movie" to "opens the movie page: id (a favourite movie id)",
+                "open_series" to "opens the series page: id (a favourite series id)",
+                "resume" to "continues a movie or episode: key ({{item.key}} from continueWatching)",
+                "open_section" to "goes to a section: section is one of ${SECTIONS.joinToString()}",
+            ),
+            example = """{"type":"scroll","style":{"padding":[48,32,48,32],"gap":24},"children":[
+              {"type":"row","style":{"gap":24,"align":"center"},"children":[
+                {"type":"text","text":"{{clock.time}}","size":56,"weight":800,"color":"#FFFFFF"},
+                {"type":"text","text":"{{profile.name}}","size":24,"color":"#B8C4CE"}]},
+              {"type":"text","text":"Continue","size":28,"weight":700,"color":"#FFD166","if":"state.hasContinue"},
+              {"type":"lazy_row","items":"continueWatching","style":{"gap":16,"height":220},"item":{"type":"column",
+                "style":{"width":260,"radius":16,"background":"#1B2A41","padding":10,"gap":8},
+                "focused":{"scale":1.06,"border":{"width":3,"color":"#FFD166"}},
+                "onClick":{"action":"resume","key":"{{item.key}}"},"children":[
+                  {"type":"image","src":"{{item.image}}","fit":"crop","style":{"height":120,"radius":10}},
+                  {"type":"text","text":"{{item.title}}","size":20,"color":"#FFFFFF","maxLines":1},
+                  {"type":"progress","value":"{{item.progress}}","color":"#FFD166","track":"#2A3441","style":{"height":4}}]}},
+              {"type":"row","style":{"gap":16},"children":[
+                {"type":"button","style":{"padding":[24,14,24,14],"radius":14,"background":"#1B2A41"},
+                 "focused":{"background":"#FFD166"},"onClick":{"action":"open_section","section":"LIVE_TV"},
+                 "children":[{"type":"text","text":"Live TV","size":24,"color":"#FFFFFF"}]}]}]}""",
+        ),
+    ).associateBy { it.id }
+
+    /** Every node type with what it does, for the schema an assistant reads. */
+    val nodeTypes: Map<String, String> = mapOf(
+        "column" to "children stacked top to bottom",
+        "row" to "children side by side",
+        "box" to "children on top of each other (first at the back); style.align places them",
+        "scroll" to "a column that scrolls up and down when it is taller than the screen",
+        "grid" to "items in a grid: columns 1..8, items = list name, item = the node drawn per entry",
+        "lazy_row" to "items in a horizontal scrolling row: items = list name, item = the node drawn per entry",
+        "lazy_column" to "items in a vertical scrolling list: items = list name, item = the node drawn per entry",
+        "text" to "text: text with {{bindings}}, size 12..120, weight 100..900, color, maxLines, align",
+        "image" to "picture from a link or {{binding}}: src, fit crop|fit, tint",
+        "icon" to "a built-in icon: icon (a name from icons), tint",
+        "shape" to "an empty block: fill it with style.background (colour or gradient), radius, border, shadow",
+        "spacer" to "empty space: style.width / style.height or style.weight",
+        "progress" to "a progress line: value 0..1 (or {{binding}}), color, track",
+        "button" to "like box but focusable: needs onClick; focused = how it looks when selected",
+    )
+}

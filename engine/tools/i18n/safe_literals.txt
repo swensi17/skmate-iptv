@@ -2688,11 +2688,14 @@
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	${UiLimits.MIN_CONTRAST.toInt()}:1 between a colour and what it sits on
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	;
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	A page needs at least one button or block with onClick, so the remote can select something; the side menu and Settings stay the app's own.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	A row template draws only the inside of the row: the row keeps focus, click and long-press, so onClick is not allowed there.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	ASPECT
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	AUDIO
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	AUDIO_ONLY
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Adds or removes the channel from favourites.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Adds or removes the playing item from favourites.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	At most 300 blocks, 12 levels deep, 60 children in one container, 40000 characters per screen.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Audio track and delay.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Audio track picker.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Back to the live edge of a channel with an archive.
@@ -2700,6 +2703,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	CHANNEL_LIST
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Change playback buttons, the seek bar, channel switching or remote-control (D-pad) behaviour: the structure and focus stay.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Each tile is a glyph in a disc over its caption; focus lights the disc. The viewer's own order and hidden
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Errors name the path (screens.home.children[2].style.padding) and what to change: fix and send again.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	FAVORITE
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Floating mini player.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	GUIDE
@@ -2718,6 +2722,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Picture fit / zoom mode.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Picture fit / zoom.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Playback speed (its glyph is the current rate, e.g. 1.0x).
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Preview first (preview_ui_spec shows it for 60 s), then apply_ui_spec. reset_ui_spec or the Standard screens row on the TV undoes everything.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	QUALITY
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	RECORD
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Recently watched channels.
@@ -2737,49 +2742,65 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Stops playback after a chosen time.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Subtitle picker; the badge shows how many tracks exist.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Subtitles.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Text is 12..120, text colour must have 3:1 contrast against the block behind it, blocks are 4..1920 wide or high.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	The control bar for movies, series and channels without the TV-box tiles: a row of tool tiles (icon over
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	The row of round tiles under the channel info of a live channel (press down twice on the remote).
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	The screens are native, so there is no CSS or JavaScript. Describe the layout as a JSON spec
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Use colours with less than 3:1 contrast against what they sit on, tiles narrower than 72, captions or icons smaller than 60-70%.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality of streams that offer several.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Video quality.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Whole screens drawn from blocks: spec = {"screens": {"<screen id>": <root block>}}. Each screen below says
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	actions
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	and channel switching are not in the spec: they stay.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	and which actions a button may run. A screen you send replaces that screen as a whole; null puts the standard one back.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	blocks
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	canRevert
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	cannot
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	caption) along the bottom, in two halves: media (left) and tools (right). Playback buttons, the seek bar
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	controls
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	defaultHalf
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	error
-1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	example
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	example
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	field, replace:true starts from the standard look), preview_ui_spec shows it for 60 seconds first. The app
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	fields
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	film
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	how
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	icons
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	id
-1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	instead: spec = {"player": {...}}. apply_ui_spec merges it into the current spec (a JSON null removes a
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	instead: spec = {"player": {...}, "screens": {...}}. apply_ui_spec merges it into the current spec (a JSON null removes a
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	kind
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	labelMaxChars
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	limits
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	lists
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	live
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	look
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	minContrast
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	nothing to revert
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	page (fills the content area)
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	pass spec: an object, see get_ui_schema
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	player
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	replace
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	required
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	requiredControls
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	revertsInSeconds
-4	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	role
+6	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	role
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	row template (the inside of one row)
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	rules
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	screens
 3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	spec
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	standard
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	style
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	tiles
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	tiles (Settings > Remote buttons) are the starting point, the spec reorders and restyles from there.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	title
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	validates everything and refuses the whole spec on one error, with the reason. Standard look = empty spec.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	values
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	what it is for, which values and lists the app hands to it ({{path}} in text, src, value, and "if": "bool.path")
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	zones
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	{ "control": {"hidden": "bool", "label": "text up to 14 chars", "glyph": "ICON_NAME | TEXT (caption only, large) | https picture link", "tint": "#RRGGBB", "scalePercent": "70..160"}, "bar": { "shape": "ROUNDED | CIRCLE | SQUARE (tile outline)", "radius": "0..60 corner radius for ROUNDED", "tileWidth": "72..200", "captions": "bool, show the caption under the glyph", "captionSizePercent": "70..160", "iconSizePercent": "60..180", "tileFill": "#RRGGBB background of every tile", "tileFillAlpha": "0..100 opacity of tileFill", "ink": "#RRGGBB colour of glyphs and captions", "accent": "#RRGGBB colour of the focused / active tile" } }
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	{ "media": "array of control ids: puts exactly these first, in this order, into the left half (others keep their place)", "tools": "array of control ids, same for the right half; an id may move from one half to the other", "controls": "object id -> control look (see look.control)", "look": "bar look shared by all tiles (see look.bar)" }
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	{ "order": "array of tile ids: these first, in this order; the rest follow in the viewer's order", "tiles": "object tile id -> control look (see look.control)", "look": "bar look shared by all tiles (see look.bar)" }
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	{ "style": {"width/height/minWidth/minHeight": "0..1920 or \\"fill\\"", "weight": "share of free space in a row/column", "padding": "n or [l,t,r,b]", "gap": "space between children", "background": "#RRGGBB[AA] or {gradient:{colors:[..],direction:vertical|horizontal|diagonal}}", "alpha": "0..1", "radius": "0..100", "border": "{width,color}", "shadow": "0..40", "align": "where children sit (start|center|end|top|bottom|topStart...)", "arrangement": "start|center|end|between|around|evenly", "scale": "0.5..1.5", "offsetX/offsetY": "-400..400"}, "focused": "what changes while the block is selected by the remote: background, alpha, scale (animated), border, shadow, radius, color", "if / ifNot": "show the block only when a bool value is true / false" }
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	{"player":{"film":{"tools":["INFO","ASPECT"],"controls":{"FAVOURITE":{"glyph":"TEXT","label":"Like"}}, "look":{"shape":"SQUARE","tileFill":"#1B2A41","accent":"#FFD166"}}, "live":{"order":["FAVORITE","GUIDE"],"tiles":{"HISTORY":{"hidden":true},"GUIDE":{"glyph":"TEXT","label":"TV"}}, "look":{"shape":"ROUNDED","radius":20,"tileFill":"#1B2A41","tileFillAlpha":70,"accent":"#FFD166"}}}}
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeApplier.kt	#
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/ThemeApplier.kt	background PICTURE needs a picture the user chose on the TV first
@@ -6242,6 +6263,246 @@
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M8 8a4 4 0 1 0 8 0a4 4 0 1 0 -8 0zM4 21a8 8 0 0 1 16 0
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M9 18l6-6-6-6
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M9.5 2.5H14.5A2.5 2.5 0 0 1 17 5V19A2.5 2.5 0 0 1 14.5 21.5H9.5A2.5 2.5 0 0 1 7 19V5A2.5 2.5 0 0 1 9.5 2.5zM11 18.5h2
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	A channel row
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	DOWNLOADS
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	EPG
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	HOME
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	Home
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	LIVE_TV
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	MORE
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	MOVIES
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	One row of the channel list (Live TV, and the channel list over the player). Draw what is inside the row:
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	SEARCH
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	SERIES
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	SETTINGS
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	SPORTS
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	The first screen: what to continue, recent and favourite channels, movies and series, and the way to every
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	a built-in icon: icon (a name from icons), tint
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	a column that scrolls up and down when it is taller than the screen
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	a progress line: value 0..1 (or {{binding}}), color, track
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	an empty block: fill it with style.background (colour or gradient), radius, border, shadow
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	bool
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	box
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	button
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.archive
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.catchup
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.favorite
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.logo
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.name
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.nowTitle
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.number
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.playing
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.progress
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.tags
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.timeLeft
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel.watched
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	channel_row
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	children on top of each other (first at the back); style.align places them
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	children side by side
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	children stacked top to bottom
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	clock.date
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	clock.time
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	column
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	continueWatching
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	continues a movie or episode: key ({{item.key}} from continueWatching)
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	empty space: style.width / style.height or style.weight
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	favoriteChannels
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	favoriteMovies
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	favoriteSeries
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	goes to a section: section is one of ${SECTIONS.joinToString()}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	grid
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	home
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	icon
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	id
+5	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	image
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	items in a grid: columns 1..8, items = list name, item = the node drawn per entry
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	items in a horizontal scrolling row: items = list name, item = the node drawn per entry
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	items in a vertical scrolling list: items = list name, item = the node drawn per entry
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	key
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	kind
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	lazy_column
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	lazy_row
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	like box but focusable: needs onClick; focused = how it looks when selected
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	logo
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	name
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	nowTitle
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	number
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	number, logo, name, what is on now, progress, marks. The row keeps its own focus light, click and long-press,
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	open_channel
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	open_movie
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	open_section
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	open_series
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	opens the movie page: id (a favourite movie id)
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	opens the series page: id (a favourite series id)
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	picture from a link or {{binding}}: src, fit crop|fit, tint
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	plays the channel: id (a channel id, e.g. {{item.id}})
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	profile.name
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	progress
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	recentChannels
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	resume
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	row
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	scroll
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	section. It fills the content area; the side menu stays, and Settings can always be opened from it.
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	shape
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	so it always works with the remote; style.height of the root sets the row's height (48..200).
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	spacer
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	state.focused
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	state.hasContinue
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	state.hasFavoriteChannels
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	state.hasFavoriteMovies
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	state.hasFavoriteSeries
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	state.hasRecent
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	subtitle
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	text
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	text: text with {{bindings}}, size 12..120, weight 100..900, color, maxLines, align
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	title
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	year
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	{"type":"row","style":{"height":96,"padding":[16,8,16,8],"gap":16,"align":"center"},"children":[ {"type":"text","text":"{{channel.number}}","size":22,"color":"#8FA3B3","style":{"width":56}}, {"type":"image","src":"{{channel.logo}}","fit":"fit","style":{"width":84,"height":56,"radius":10,"background":"#1B2A41"}}, {"type":"column","style":{"weight":1},"children":[ {"type":"text","text":"{{channel.name}}","size":26,"weight":700,"color":"#FFFFFF","maxLines":1}, {"type":"text","text":"{{channel.nowTitle}} {{channel.timeLeft}}","size":18,"color":"#B8C4CE","maxLines":1}, {"type":"progress","value":"{{channel.progress}}","color":"#FFD166","track":"#2A3441","style":{"height":4,"radius":2}}]}, {"type":"icon","icon":"FAVORITE","tint":"#FF6B81","if":"channel.favorite","style":{"width":28,"height":28}}]}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	{"type":"scroll","style":{"padding":[48,32,48,32],"gap":24},"children":[ {"type":"row","style":{"gap":24,"align":"center"},"children":[ {"type":"text","text":"{{clock.time}}","size":56,"weight":800,"color":"#FFFFFF"}, {"type":"text","text":"{{profile.name}}","size":24,"color":"#B8C4CE"}]}, {"type":"text","text":"Continue","size":28,"weight":700,"color":"#FFD166","if":"state.hasContinue"}, {"type":"lazy_row","items":"continueWatching","style":{"gap":16,"height":220},"item":{"type":"column", "style":{"width":260,"radius":16,"background":"#1B2A41","padding":10,"gap":8}, "focused":{"scale":1.06,"border":{"width":3,"color":"#FFD166"}}, "onClick":{"action":"resume","key":"{{item.key}}"},"children":[ {"type":"image","src":"{{item.image}}","fit":"crop","style":{"height":120,"radius":10}}, {"type":"text","text":"{{item.title}}","size":20,"color":"#FFFFFF","maxLines":1}, {"type":"progress","value":"{{item.progress}}","color":"#FFD166","track":"#2A3441","style":{"height":4}}]}}, {"type":"row","style":{"gap":16},"children":[ {"type":"button","style":{"padding":[24,14,24,14],"radius":14,"background":"#1B2A41"}, "focused":{"background":"#FFD166"},"onClick":{"action":"open_section","section":"LIVE_TV"}, "children":[{"type":"text","text":"Live TV","size":24,"color":"#FFFFFF"}]}]}]}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path is a button without onClick: say what OK does
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path is a vertical list inside a scrolling block: use lazy_row, or a plain column, or take the outer scroll away
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path is longer than $MAX_TEXT_CHARS characters
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path is nested deeper than $MAX_DEPTH levels
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path uses {{$p}} which this screen does not have; ${known(scope)}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.$key "$p" is $kind, not true/false: use a bool value
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.$key "$p" is not a value here; ${known(scope)}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.$key ${v.toInt()} is too small to see: use 0 (none) or at least $MIN_BLOCK
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.$key must be a colour like #RRGGBB (or #RRGGBBAA)
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.$key must be a number $min..$max
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.$key must be a number 0..$MAX_SIZE or "fill"
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.$key must be a whole number $min..$max
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.$key must be one of ${allowed.joinToString()}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.background must be a colour like #1B2A41 or {"gradient":{"colors":["#000000","#1B2A41"],"direction":"vertical"}}
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.background.gradient
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.background.gradient.colors needs 2..$MAX_STOPS colours
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.background.gradient.colors[$i] must be #RRGGBB or #RRGGBBAA
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.border
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.border must be {"width":2,"color":"#FFFFFF"}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.children has ${a.length()} blocks; at most $MAX_CHILDREN in one container
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.children must be an array of blocks
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.children[$i]
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.children[$i] must be an object
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.color is too close to the background behind it: contrast must be at least ${UiLimits.MIN_CONTRAST.toInt()}:1 (text on #${"%06X".format(bg)})
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.columns must be 1..$MAX_COLUMNS
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.focused
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.icon "${n.optString("icon")}" is not an icon name; use one from get_ui_schema icons
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.item
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.item is needed: the block drawn once for every entry of $name
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.items "$name" is not a list here; lists: $have
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick is not allowed in a row template: the row itself is the button (its click opens the channel)
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick must be an object {"action":...}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick needs "$needs": ${screen.actions[name]}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick.$needs
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick.action "$name" is unknown here; actions: ${screen.actions.keys.joinToString()}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.onClick.section must be one of ${SduiCatalog.SECTIONS.joinToString()}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.padding must be a number or [left, top, right, bottom], each 0..$MAX_PAD
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src is needed: an https link or a {{binding}}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src is too long
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.src must be an http(s) link or a {{binding}}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.style
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.style must be an object
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.text
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.text is needed
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.type "$type" is unknown; use one of ${SduiCatalog.nodeTypes.keys.joinToString()}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.value must be 0..1 or a {{binding}}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.value must be a number between 0 and 1 or a {{binding}} to a number; ${known(scope)}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$path.weight must be 0.1..${MAX_WEIGHT_F.toInt()}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	$where: unknown field "$it" (allowed: ${allowed.sorted().joinToString()})
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	%06X
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	, item.
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	; inside this list also item.${scope.fields.keys.joinToString(", item.")}
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	\\{\\{([^}]+)\\}\\}
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	action
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	align
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	alpha
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	around
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	arrangement
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	available: $v$i
+5	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	background
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	between
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	border
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	bottom
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	bottomEnd
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	bottomStart
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	box
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	button
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	center
+7	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	children
+8	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	color
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	colors
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	column
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	columns
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	crop
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	diagonal
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	direction
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	end
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	evenly
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	fill
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	fit
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	focused
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	gap
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	gradient
+5	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	grid
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	height
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	horizontal
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	http://
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	https://
+5	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	icon
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	id
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	if
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	ifNot
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	image
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	item
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	item.
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	items
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	key
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	lazy_column
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	lazy_row
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	maxLines
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	min
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	minHeight
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	minWidth
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	none on this screen
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	offsetX
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	offsetY
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	onClick
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	open_channel
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	open_movie
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	open_section
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	open_series
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	padding
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	progress
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	radius
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	resume
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	row
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	scale
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	screens.$id has $nodes blocks; at most $MAX_NODES
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	screens.$id has nothing the remote can select: add a button (or a block with onClick) so the viewer can move and press OK
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	screens.$id is longer than $MAX_CHARS characters: make it smaller
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	screens.$id: unknown screen; screens are ${SduiCatalog.screens.keys.joinToString()}
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	scroll
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	section
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	shadow
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	size
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	src
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	start
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	style
+5	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	text
+3	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	tint
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	top
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	topEnd
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	topStart
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	track
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	type
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	value
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	vertical
+5	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	weight
+4	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	width
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	{{
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiValidator.kt	}}
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	#000000
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	#F4F7F5
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$key $v is too close to the background $onSurface: contrast must be at least ${UiLimits.MIN_CONTRAST.toInt()}:1
@@ -6265,6 +6526,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	SQUARE
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	TEXT
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	^#[0-9a-fA-F]{6}$
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	^#[0-9a-fA-F]{6}([0-9a-fA-F]{2})?$
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	accent
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	captionSizePercent
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	captions
@@ -6289,6 +6551,8 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	player.live.look
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	radius
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	scalePercent
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	screens
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	screens.$id must be a block object
 3	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	shape
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tileFill
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tileFillAlpha
@@ -6296,9 +6560,11 @@
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tiles
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tint
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tools
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	unknown zone: ${unknown.joinToString(",")}; only "player" exists, see get_ui_schema
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	unknown zone: ${unknown.joinToString(",")}; zones are "player" and "screens", see get_ui_schema
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	{}
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	current
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	preview
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	preview_base
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	previous
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	ui_spec
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	{}

@@ -11,6 +11,7 @@ import tv.own.owntv.core.player.ControlCluster
 import tv.own.owntv.core.player.PlayerControl
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.theme.ThemeMode
+import tv.own.owntv.core.uispec.SduiCatalog
 import tv.own.owntv.core.uispec.UiLimits
 import tv.own.owntv.core.uispec.UiParse
 import tv.own.owntv.core.uispec.UiSpecStore
@@ -31,7 +32,7 @@ internal class McpUiTools(
 
     fun schema(): JSONObject = JSONObject()
         .put("how", HOW)
-        .put("zones", JSONObject().put("player", playerZone()))
+        .put("zones", JSONObject().put("player", playerZone()).put("screens", screensZone()))
         .put("cannot", JSONArray(CANNOT))
         .put("example", JSONObject(EXAMPLE))
 
@@ -69,6 +70,26 @@ internal class McpUiTools(
             .put("icons", JSONArray(UiSpecs.knownIcons.sorted()))
     }
 
+    private fun screensZone(): JSONObject {
+        val list = JSONObject()
+        SduiCatalog.screens.values.forEach { s ->
+            val o = JSONObject().put("title", s.title).put("role", s.role)
+                .put("kind", if (s.page) "page (fills the content area)" else "row template (the inside of one row)")
+                .put("values", JSONObject(s.values)).put("example", JSONObject(s.example))
+            if (s.lists.isNotEmpty()) o.put("lists", JSONObject(s.lists.mapValues { JSONObject(it.value) }))
+            if (s.actions.isNotEmpty()) o.put("actions", JSONObject(s.actions))
+            list.put(s.id, o)
+        }
+        return JSONObject()
+            .put("role", "Whole screens drawn from blocks: spec = {\"screens\": {\"<screen id>\": <root block>}}. Each screen below says " +
+                "what it is for, which values and lists the app hands to it ({{path}} in text, src, value, and \"if\": \"bool.path\") " +
+                "and which actions a button may run. A screen you send replaces that screen as a whole; null puts the standard one back.")
+            .put("screens", list)
+            .put("blocks", JSONObject(SduiCatalog.nodeTypes))
+            .put("style", STYLE_HELP)
+            .put("rules", JSONArray(SDUI_RULES))
+    }
+
     suspend fun get(): JSONObject = JSONObject().put("spec", store.currentJson()).put("standard", store.isStandard())
         .put("canRevert", store.hasPrevious())
 
@@ -88,8 +109,10 @@ internal class McpUiTools(
                     previewJob?.cancel()
                     store.revert()
                 }
+                val before = store.currentJson()
                 store.set(merged, parsed.spec)
                 previewJob = null
+                if (previewSeconds > 0) store.markPreview(before) else store.keep()
                 if (previewSeconds > 0) {
                     previewJob = scope.launch {
                         delay(previewSeconds * MS)
@@ -129,7 +152,7 @@ internal class McpUiTools(
         const val MS = 1000L
 
         const val HOW = "The screens are native, so there is no CSS or JavaScript. Describe the layout as a JSON spec " +
-            "instead: spec = {\"player\": {...}}. apply_ui_spec merges it into the current spec (a JSON null removes a " +
+            "instead: spec = {\"player\": {...}, \"screens\": {...}}. apply_ui_spec merges it into the current spec (a JSON null removes a " +
             "field, replace:true starts from the standard look), preview_ui_spec shows it for 60 seconds first. The app " +
             "validates everything and refuses the whole spec on one error, with the reason. Standard look = empty spec."
 
@@ -159,6 +182,26 @@ internal class McpUiTools(
             PlayerControl.SLEEP_TIMER to "Stops playback after a chosen time.",
             PlayerControl.INFO to "Shows stream technical information.",
             PlayerControl.REPORT to "Reports the stream (shown only while Info is open).",
+        )
+
+        val SDUI_RULES = listOf(
+            "A page needs at least one button or block with onClick, so the remote can select something; the side menu and Settings stay the app's own.",
+            "A row template draws only the inside of the row: the row keeps focus, click and long-press, so onClick is not allowed there.",
+            "Text is 12..120, text colour must have 3:1 contrast against the block behind it, blocks are 4..1920 wide or high.",
+            "At most 300 blocks, 12 levels deep, 60 children in one container, 40000 characters per screen.",
+            "Errors name the path (screens.home.children[2].style.padding) and what to change: fix and send again.",
+            "Preview first (preview_ui_spec shows it for 60 s), then apply_ui_spec. reset_ui_spec or the Standard screens row on the TV undoes everything.",
+        )
+
+        val STYLE_HELP: JSONObject = JSONObject(
+            """{
+              "style": {"width/height/minWidth/minHeight": "0..1920 or \"fill\"", "weight": "share of free space in a row/column", "padding": "n or [l,t,r,b]",
+                "gap": "space between children", "background": "#RRGGBB[AA] or {gradient:{colors:[..],direction:vertical|horizontal|diagonal}}",
+                "alpha": "0..1", "radius": "0..100", "border": "{width,color}", "shadow": "0..40", "align": "where children sit (start|center|end|top|bottom|topStart...)",
+                "arrangement": "start|center|end|between|around|evenly", "scale": "0.5..1.5", "offsetX/offsetY": "-400..400"},
+              "focused": "what changes while the block is selected by the remote: background, alpha, scale (animated), border, shadow, radius, color",
+              "if / ifNot": "show the block only when a bool value is true / false"
+            }""",
         )
 
         val TILE_ROLES = mapOf(
