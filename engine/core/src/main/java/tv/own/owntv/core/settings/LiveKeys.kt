@@ -25,6 +25,10 @@ enum class LiveKeyAction {
 
     /** The channel's stream opened anew, without waiting for the player to notice it stalled. */
     RESTART,
+
+    /** The TV's own volume, for remotes that have no buttons for it. */
+    VOLUME_UP,
+    VOLUME_DOWN,
     NOTHING,
 }
 

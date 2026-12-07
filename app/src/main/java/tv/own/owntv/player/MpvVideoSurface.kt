@@ -420,7 +420,8 @@ private fun PaddedSurfaceView(engine: LivePreviewEngine, modifier: Modifier, kee
         factory = { ctx ->
             SurfaceView(ctx).apply {
                 holder.addCallback(object : SurfaceHolder.Callback {
-                    override fun surfaceCreated(holder: SurfaceHolder) = engine.setSurface(holder.surface)
+                    override fun surfaceCreated(holder: SurfaceHolder) =
+                        engine.setSurface(holder.surface, overlay = true)
                     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) =
                         engine.setSurfaceSize(width, height)
                     override fun surfaceDestroyed(holder: SurfaceHolder) = engine.detachSurface(holder.surface)

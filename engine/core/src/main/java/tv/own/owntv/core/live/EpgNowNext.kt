@@ -17,3 +17,9 @@ data class EpgNowNext(
      *  null on the short-EPG path, which carries none. */
     val nowDetails: tv.own.owntv.core.parser.EpgDetails? = null,
 )
+
+/** Whether this answer still describes the moment [at]: its programme on air has not ended, nor the next begun. */
+internal fun EpgNowNext.holdsAt(at: Long): Boolean {
+    val turn = now?.stopMs ?: next?.startMs ?: return true
+    return at < turn
+}

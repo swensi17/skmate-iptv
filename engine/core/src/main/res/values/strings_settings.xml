@@ -3248,6 +3248,8 @@
     <string name="settings_live_key_action_description">Programme description</string>
     <string name="settings_live_key_action_nothing">Nothing</string>
     <string name="settings_live_key_action_restart">Restart channel</string>
+    <string name="settings_live_key_action_volume_up">Volume up</string>
+    <string name="settings_live_key_action_volume_down">Volume down</string>
     <string name="setup_paste_link">Paste the copied link</string>
     <string name="settings_player_tiles">Player tiles</string>
     <string name="settings_player_tiles_description">The tiles under a channel playing full screen. OK shows or hides a tile, ◀ ▶ move it along the row.</string>

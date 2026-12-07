@@ -176,6 +176,7 @@ class LiveZapList(
 
     /** A channel hidden or taken out of this list leaves the panel at once, not on its next opening. */
     fun remove(channelId: Long) {
+        left = left?.let { l -> Left(l.list.filterNot { it.id == channelId }, l.categoryId, l.title, l.key) }
         if (contains(channelId)) replace(list.filterNot { it.id == channelId })
     }
 

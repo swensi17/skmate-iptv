@@ -33,6 +33,14 @@ class LiveKeyMapTest {
     }
 
     @Test
+    fun volumeOnTheSideKeysIsKept() {
+        val map = LiveKeyMap.DEFAULT.with(LiveKey.LEFT, LiveKeyAction.VOLUME_DOWN).with(LiveKey.RIGHT, LiveKeyAction.VOLUME_UP)
+        val back = LiveKeyMap.decode(map.encode())
+        assertEquals(LiveKeyAction.VOLUME_DOWN, back[LiveKey.LEFT])
+        assertEquals(LiveKeyAction.VOLUME_UP, back[LiveKey.RIGHT])
+    }
+
+    @Test
     fun unknownPartsAreDropped() {
         val map = LiveKeyMap.decode("OK=CHANNEL_LIST,FOO=BAR,UP=TELEPORT,broken,,DOWN=NOTHING")
         assertEquals(LiveKeyAction.CHANNEL_LIST, map[LiveKey.OK])

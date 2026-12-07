@@ -23,6 +23,11 @@ class PanelFallbackIndexTest {
     }
 
     @Test
+    fun reopenedOnAnotherCategoryGoesToTheLastWatched() {
+        assertEquals(10, panelFallbackIndex(sport, sport, 0, playingId = 24L, recent = listOf(110L)))
+    }
+
+    @Test
     fun aHiddenChannelKeepsItsPlace() {
         assertEquals(23, panelFallbackIndex(cinema, cinema - 24L, 23, playingId = 1L, recent = emptyList()))
     }

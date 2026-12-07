@@ -74,6 +74,7 @@ import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
@@ -109,7 +110,7 @@ internal fun panelFallbackIndex(
     playingId: Long?,
     recent: List<Long>,
 ): Int {
-    val sameList = kotlin.math.abs(old.size - new.size) <= 1 &&
+    val sameList = old != new && kotlin.math.abs(old.size - new.size) <= 1 &&
         listOf(lastIndex + 1, lastIndex - 1).any { i -> old.getOrNull(i)?.let { it in new } == true }
     val target = playingId?.takeIf { it in new } ?: recent.firstOrNull { it in new }
     val index = if (sameList) lastIndex else target?.let { new.indexOf(it) } ?: 0
@@ -179,6 +180,10 @@ fun TvBoxChannelPanel(
     androidx.compose.runtime.SideEffect { lastIndex = focusedIndex; shownList[0] = channels }
     val listState = rememberLazyListState()
     val firstFocus = remember { FocusRequester() }
+    val prefs = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    val paging by prefs.chNavEnabled.collectAsStateWithLifecycle(true)
+    val pageUp by prefs.chNavUpSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.DEFAULT_SKIP)
+    val pageDown by prefs.chNavDownSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.DEFAULT_SKIP)
     val cyclic by remember { tv.own.owntv.features.settings.cyclicScrollFlow() }.collectAsStateWithLifecycle(false)
     var wrapTick by remember { mutableStateOf(0) }
     LaunchedEffect(wrapTick) {
@@ -347,6 +352,15 @@ fun TvBoxChannelPanel(
                 Modifier.width(listW).fillMaxHeight()
                     // The usual look: ▶ puts the programme where the channels were, so they step out of sight.
                     .graphicsLayer { alpha = if (!threeColumns && sideFor != null) 0f else 1f }
+                    .chNavPaging(
+                        enabled = paging,
+                        upSkip = pageUp,
+                        downSkip = pageDown,
+                        isFocused = { active },
+                        lastIndex = { channels.lastIndex },
+                        currentTargetIndex = { lastIndex },
+                        onJumpToIndex = { focusedId = channels[it].id; wrapTick++ },
+                    )
                     .onPreviewKeyEvent { e ->
                         if (!active) false
                         else if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {

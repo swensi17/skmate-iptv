@@ -7190,7 +7190,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	MPEG-4
 3	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	Referer
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	STEREO
-2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	UNUSED_PARAMETER
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	UNUSED_PARAMETER
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	User-Agent
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VLC/3.0.20 LibVLC/3.0.20
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VP8
@@ -7234,6 +7234,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stalled
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	tunneled playback failed ($why) — switched off
 2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	unused
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	vlc-control
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	vlc-probe

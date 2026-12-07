@@ -28,6 +28,7 @@ import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.source.MediaSource
 import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.source.UnrecognizedInputFormatException
+import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import androidx.media3.extractor.DefaultExtractorsFactory
 import androidx.media3.extractor.ts.DefaultTsPayloadReaderFactory
 import java.util.concurrent.atomic.AtomicLong
@@ -158,6 +159,7 @@ internal class LiveExoBackend(
         softwareFirst: Boolean,
         lowSpec: Boolean,
         fromStart: Boolean = false,
+        tunneled: Boolean = false,
     ) {
         this.url = url
         startAtZero = fromStart
@@ -170,9 +172,9 @@ internal class LiveExoBackend(
         decoderName = null
         bytes.set(0L)
         // The buffer is set when the player is built: one kept for another depth would start the channel with it.
-        val identity = listOf(userAgent, headers, softwareFirst, bufferMs, lowSpec)
+        val identity = listOf(userAgent, headers, softwareFirst, bufferMs, lowSpec, tunneled)
         if (builtFor != identity) { player?.release(); player = null }
-        val p = player ?: build(softwareFirst).also { player = it; builtFor = identity }
+        val p = player ?: build(softwareFirst, tunneled).also { player = it; builtFor = identity }
         this.surface = surface
         if (surface != null) p.setVideoSurface(surface) else p.clearVideoSurface()
         p.volume = volume
@@ -206,7 +208,7 @@ internal class LiveExoBackend(
         }
     }
 
-    private fun build(softwareFirst: Boolean): ExoPlayer {
+    private fun build(softwareFirst: Boolean, tunneled: Boolean): ExoPlayer {
         // A live buffer like libVLC's network cache: playback starts once [bufferMs] is in, as the other path does,
         // and the read-ahead stays short, so a zap never waits behind a long buffer and memory stays small.
         val start = bufferMs.coerceIn(MIN_START_MS, MAX_START_MS)
@@ -223,6 +225,8 @@ internal class LiveExoBackend(
             // otherwise fall silent on a zap.
             .setRenderersFactory(ownTVRenderers(context, forceStereo = true, softwareFirst = softwareFirst, passthrough = false))
             .setLoadControl(load)
+            // Picture and sound go through the TV's hardware together; where a renderer cannot, it plays as usual.
+            .setTrackSelector(DefaultTrackSelector(context).apply { setParameters(buildUponParameters().setTunnelingEnabled(tunneled)) })
             .setAudioAttributes(OWNTV_MEDIA_AUDIO, false)
             .build()
             .apply {

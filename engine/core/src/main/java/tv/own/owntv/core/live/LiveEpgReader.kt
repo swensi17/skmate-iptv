@@ -97,7 +97,7 @@ class LiveEpgReader(
     suspend fun nowNext(ch: ChannelEntity, cust: SectionCustomizations, globalShiftMinutes: Int): EpgNowNext? =
         withContext(Dispatchers.IO) {
             val now = System.currentTimeMillis()
-            cache[ch.id]?.takeIf { now - it.at < CACHE_TTL_MS }?.let { return@withContext it.data }
+            cache[ch.id]?.takeIf { now - it.at < CACHE_TTL_MS && it.data.holdsAt(now) }?.let { return@withContext it.data }
             // A channel with no guide anywhere: not asked again on every focus for a minute.
             noGuide[ch.id]?.takeIf { now - it < NO_GUIDE_TTL_MS }?.let { return@withContext null }
 

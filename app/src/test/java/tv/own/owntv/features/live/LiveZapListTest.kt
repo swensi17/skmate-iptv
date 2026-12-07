@@ -92,6 +92,17 @@ class LiveZapListTest {
     }
 
     @Test
+    fun `a channel hidden meanwhile does not come back with the list left behind`() {
+        val h = Harness()
+        h.zap.armFromBrowse(list, title = "Favorites", key = LiveKey.Favorites, categoryId = null)
+        h.playing = 2
+        h.zap.armFromBrowse((100L..102L).map(::channel), title = "Sports", key = null, categoryId = 20)
+        h.zap.remove(3)
+        assertEquals(4L, h.zap.next(1)?.id)
+        h.stop()
+    }
+
+    @Test
     fun `a single-channel list cannot be zapped`() {
         val h = Harness()
         h.zap.armFromBrowse(list.take(1), title = null, key = null, categoryId = null)

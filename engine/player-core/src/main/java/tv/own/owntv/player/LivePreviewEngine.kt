@@ -44,7 +44,7 @@ class LivePreviewEngine(
     private val context: Context,
     private val streamingHttp: tv.own.owntv.core.network.StreamingHttpClient,
     @Suppress("unused") private val diagnostics: PlayerDiagnostics,
-    settings: tv.own.owntv.core.settings.SettingsRepository,
+    private val settings: tv.own.owntv.core.settings.SettingsRepository,
     @Suppress("unused") connectivity: tv.own.owntv.core.network.ConnectivityObserver,
     private val playbackPrefs: tv.own.owntv.core.player.PlaybackPrefsStore,
 ) : PlaybackEngine {
@@ -225,13 +225,19 @@ class LivePreviewEngine(
         // Some boxes paint a hardware-decoded stream as green noise. Frames still arrive, so the stuck-picture
         // fallback never fires: the setting is the viewer's way out and must reach live, not only films.
         settingsScope.launch { settings.hwDecoding.collect { hardwareOff = !it } }
+        settingsScope.launch { settings.tunneledPlayback.collect { tunnelWanted = it } }
     }
 
     // ---- surfaces -----------------------------------------------------------------------------------------
 
-    fun setSurface(s: Surface?) {
+    /** [overlay]: a SurfaceView's own surface, the only kind tunneled playback can draw on. */
+    fun setSurface(s: Surface?, overlay: Boolean = false) {
         if (s == null) return
         surface = s
+        surfaceOverlay = overlay
+        // Tunneling starts or stops with the screen the picture moved to: the channel opens anew for it.
+        val url = currentUrl
+        if (url != null && !gaveUp && tunnels(url) != openedTunneled) { open(url); return }
         if (onExo) exoBackend?.setSurface(s) else player?.let { attach(it, s) }
     }
 
@@ -351,12 +357,14 @@ class LivePreviewEngine(
         _currentMeta.value = meta
         recallAudio(meta.trackKey ?: meta.contentKey)
         hasPlayed = false; gaveUp = false; reconnects = 0
+        backgrounded = false; lostWhileAway = false
         zapPressAt = ZapTiming.shared.claim(SystemClock.elapsedRealtime())
         softwareTried = url in SOFTWARE_URLS || url in softwareMemory
         open(url)
     }
 
     private fun open(url: String) {
+        openedTunneled = tunnels(url)
         if (wantsSystemPlayer(url)) { openSystem(url); return }
         dropWedgedPlayer()
         leaveSystem()
@@ -387,6 +395,7 @@ class LivePreviewEngine(
         applyWindow(p)
         val queuedAt = SystemClock.elapsedRealtime()
         ctlPost {
+            if (gen != openGen) return@ctlPost
             val startedAt = SystemClock.elapsedRealtime()
             // Built here, not above: a channel the viewer has already scrolled past never gets here, and
             // a Media made for it on the interface thread would be dropped with the queue and never freed — one
@@ -430,6 +439,8 @@ class LivePreviewEngine(
             } finally {
                 media.release()
             }
+            // Stuck here while the viewer moved on: this channel must not start, nor claim the events.
+            if (gen != openGen) return@ctlPost
             // set_media stops the previous channel first: how much of a zap that costs, against the wait in
             // the queue and the play() call.
             val mediaSetAt = SystemClock.elapsedRealtime()
@@ -512,7 +523,29 @@ class LivePreviewEngine(
     private fun wantsSystemPlayer(url: String): Boolean = url !in SYSTEM_REFUSED && when (LivePlayerChoice.effective(context, url)) {
         LivePlayerChoice.VLC -> false
         LivePlayerChoice.SYSTEM -> true
-        LivePlayerChoice.AUTO -> url in systemMemory
+        LivePlayerChoice.AUTO -> tunnelOn || url in systemMemory
+    }
+
+    // Tunneled playback, the viewer's choice and off by default. libVLC cannot tunnel, so while it is on the
+    // full-screen picture goes to the system player; a viewer who picked libVLC keeps libVLC.
+    @Volatile private var tunnelWanted = false
+    private var tunnelAllowed = true
+    private var surfaceOverlay = false
+    private var openedTunneled = false
+
+    private val tunnelOn: Boolean
+        get() = tunnelWanted && tunnelAllowed && surfaceOverlay && !hardwareOff &&
+            Tunneling.supported && !Tunneling.failedThisSession
+
+    private fun tunnels(url: String) = tunnelOn && wantsSystemPlayer(url)
+
+    /** A channel the system player could not show: tunneling is the first suspect and is switched off. */
+    private fun systemFailed(why: String) {
+        if (!openedTunneled) { refuseSystem(why); return }
+        LiveDiagnosticsLog.event("tunneled playback failed ($why) — switched off")
+        Tunneling.failedThisSession = true
+        settingsScope.launch { settings.disableTunnelingAfterFailure() }
+        currentUrl?.let(::open)
     }
 
     /** The channel's own User-Agent from the playlist, else the one set for the playlist, else ours. */
@@ -530,6 +563,7 @@ class LivePreviewEngine(
         val gen = ++openGen
         ctl.removeCallbacksAndMessages(null)
         snapshotBusy = false; attachPending = false
+        exoBackend?.stop()
         // Also from one system channel to the next: the first one's stop of libVLC may be running, or still
         // queued and just cleared, and the system player must not start beside it.
         dropWedgedPlayer()
@@ -562,7 +596,7 @@ class LivePreviewEngine(
         exo().open(
             url, agent, parsed.filterKeys { !it.equals("User-Agent", ignoreCase = true) }, mime, surface,
             volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs(),
-            softwareFirst = hardwareOff, lowSpec = lowSpec, fromStart = fromStart,
+            softwareFirst = hardwareOff, lowSpec = lowSpec, fromStart = fromStart, tunneled = openedTunneled,
         )
     }
 
@@ -610,7 +644,7 @@ class LivePreviewEngine(
             LiveDiagnosticsLog.event("system player error: $why")
             // A server or a connection that failed would fail libVLC as well: the usual reconnects. Anything else is
             // the stream or the decoder, which libVLC may well read.
-            if (network) lost(why) else refuseSystem(why)
+            if (network) lost(why) else systemFailed(why)
         }
     }
 
@@ -844,6 +878,9 @@ class LivePreviewEngine(
      * connection stuck on a dead server holds, so they are read on the control thread and only the verdict
      * is taken here. The "nothing arrived" verdict needs no libVLC call at all.
      */
+    private var backgrounded = false
+    private var lostWhileAway = false
+
     private val watchdog = object : Runnable {
         override fun run() {
             val url = currentUrl ?: return
@@ -872,7 +909,7 @@ class LivePreviewEngine(
             if (!snapshotBusy) {
                 snapshotBusy = true
                 val gen = openGen
-                ctl.post {
+                ctlPost {
                     val snap = runCatching {
                         // Released at once: the watchdog asks every second, and each ask retained the Media.
                         val stats = p.media?.let { m ->
@@ -929,7 +966,7 @@ class LivePreviewEngine(
         if (stuckChecks >= STUCK_CHECKS) {
             stuckChecks = 0
             if (onExo) {
-                refuseSystem("picture stuck while data arrives")
+                systemFailed("picture stuck while data arrives")
             } else if (!softwareTried) {
                 LiveDiagnosticsLog.event("picture stuck while data arrives — reopening on the software decoder")
                 softwareTried = true
@@ -1042,6 +1079,8 @@ class LivePreviewEngine(
     private fun lost(why: String, fatalAfter: Int = MAX_RECONNECTS) {
         val url = currentUrl ?: return
         if (gaveUp) return
+        // Off screen nothing reconnects: a reopen there played sound from an app the viewer had left.
+        if (backgrounded) { lostWhileAway = true; return }
         val now = SystemClock.elapsedRealtime()
         if (reconnects == 0) droppedAt = now
         if (reconnectSpent(hasPlayed, reconnects, fatalAfter, now - droppedAt)) {
@@ -1224,13 +1263,19 @@ class LivePreviewEngine(
     @Volatile private var maxVideoHeight: Int? = null
 
     fun setMaxVideoHeight(height: Int?) { maxVideoHeight = height }
-    fun setTunnelingAllowed(@Suppress("UNUSED_PARAMETER") allowed: Boolean) {}
+    fun setTunnelingAllowed(allowed: Boolean) { tunnelAllowed = allowed }
     fun onAppBackgrounded() {
+        backgrounded = true
+        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun)
         if (onExo) exoBackend?.pause() else player?.let { p -> ctlPost { p.pause() } }
     }
     fun onAppForegrounded() {
-        if (currentUrl == null) return
+        backgrounded = false
+        val url = currentUrl ?: return
+        // A channel still loading, or one that dropped while away, opens anew: nothing watched it meanwhile.
+        if (!gaveUp && (lostWhileAway || _buffering.value)) { lostWhileAway = false; open(url); return }
         if (onExo) exoBackend?.resume() else player?.let { p -> ctlPost { p.play() } }
+        main.removeCallbacks(watchdog); main.postDelayed(watchdog, watchMs)
     }
     fun discardBackgroundRestore() {}
 

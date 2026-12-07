@@ -1848,6 +1848,8 @@
     <string name="settings_live_key_action_description">Описание передачи</string>
     <string name="settings_live_key_action_nothing">Ничего</string>
     <string name="settings_live_key_action_restart">Перезапустить канал</string>
+    <string name="settings_live_key_action_volume_up">Громче</string>
+    <string name="settings_live_key_action_volume_down">Тише</string>
     <string name="setup_paste_link">Вставить скопированную ссылку</string>
     <string name="settings_player_tiles">Плитки плеера</string>
     <string name="settings_player_tiles_description">Плитки под каналом во весь экран. OK показывает или убирает плитку, ◀ ▶ переставляют её в ряду.</string>

@@ -10,11 +10,16 @@ import tv.own.owntv.ui.components.OwnTVIcon
 
 // Names and icons for "Buttons on a channel" in the remote buttons settings.
 
-/** The key's usual job first, then the rest; rewinding is offered on the side keys only. */
+/** The key's usual job first, then the rest; rewinding is on the side keys only, volume never takes OK. */
 internal fun liveKeyChoices(key: LiveKey): List<LiveKeyAction> {
     val usual = LiveKeyMap.defaultFor(key)
+    val side = key == LiveKey.LEFT || key == LiveKey.RIGHT
     val all = LiveKeyAction.entries.filter {
-        key == LiveKey.LEFT || key == LiveKey.RIGHT || (it != LiveKeyAction.REWIND && it != LiveKeyAction.FORWARD)
+        when (it) {
+            LiveKeyAction.REWIND, LiveKeyAction.FORWARD -> side
+            LiveKeyAction.VOLUME_UP, LiveKeyAction.VOLUME_DOWN -> key != LiveKey.OK
+            else -> true
+        }
     }
     return listOf(usual) + (all - usual)
 }
@@ -38,38 +43,28 @@ internal fun liveKeyIcon(key: LiveKey): OwnTVIcon = when (key) {
     LiveKey.RIGHT -> OwnTVIcon.CHEVRON
 }
 
-@Composable
-internal fun liveKeyActionLabel(action: LiveKeyAction): String = stringResource(
-    when (action) {
-        LiveKeyAction.INFO -> R.string.settings_live_key_action_info
-        LiveKeyAction.CHANNEL_LIST -> R.string.settings_live_key_action_list
-        LiveKeyAction.HISTORY -> R.string.settings_live_key_action_history
-        LiveKeyAction.NEXT_CHANNEL -> R.string.settings_live_key_action_next
-        LiveKeyAction.PREVIOUS_CHANNEL -> R.string.settings_live_key_action_previous
-        LiveKeyAction.LAST_CHANNEL -> R.string.settings_live_key_action_last
-        LiveKeyAction.REWIND -> R.string.settings_live_key_action_rewind
-        LiveKeyAction.FORWARD -> R.string.settings_live_key_action_forward
-        LiveKeyAction.PLAY_PAUSE -> R.string.settings_live_key_action_pause
-        LiveKeyAction.DESCRIPTION -> R.string.settings_live_key_action_description
-        LiveKeyAction.RESTART -> R.string.settings_live_key_action_restart
-        LiveKeyAction.NOTHING -> R.string.settings_live_key_action_nothing
-    },
+/** Each action's name and mark. */
+private val ACTION_LOOK: Map<LiveKeyAction, Pair<Int, OwnTVIcon>> = mapOf(
+    LiveKeyAction.INFO to (R.string.settings_live_key_action_info to OwnTVIcon.INFO),
+    LiveKeyAction.CHANNEL_LIST to (R.string.settings_live_key_action_list to OwnTVIcon.LIST),
+    LiveKeyAction.HISTORY to (R.string.settings_live_key_action_history to OwnTVIcon.HISTORY),
+    LiveKeyAction.NEXT_CHANNEL to (R.string.settings_live_key_action_next to OwnTVIcon.REMOTE_CHANNEL_UP),
+    LiveKeyAction.PREVIOUS_CHANNEL to (R.string.settings_live_key_action_previous to OwnTVIcon.REMOTE_CHANNEL_DOWN),
+    LiveKeyAction.LAST_CHANNEL to (R.string.settings_live_key_action_last to OwnTVIcon.SWAP),
+    LiveKeyAction.REWIND to (R.string.settings_live_key_action_rewind to OwnTVIcon.SEEK_BACK),
+    LiveKeyAction.FORWARD to (R.string.settings_live_key_action_forward to OwnTVIcon.SEEK_FORWARD),
+    LiveKeyAction.PLAY_PAUSE to (R.string.settings_live_key_action_pause to OwnTVIcon.PAUSE),
+    LiveKeyAction.DESCRIPTION to (R.string.settings_live_key_action_description to OwnTVIcon.INFO),
+    LiveKeyAction.RESTART to (R.string.settings_live_key_action_restart to OwnTVIcon.REFRESH),
+    LiveKeyAction.VOLUME_UP to (R.string.settings_live_key_action_volume_up to OwnTVIcon.VOLUME_HIGH),
+    LiveKeyAction.VOLUME_DOWN to (R.string.settings_live_key_action_volume_down to OwnTVIcon.VOLUME_LOW),
+    LiveKeyAction.NOTHING to (R.string.settings_live_key_action_nothing to OwnTVIcon.CLOSE),
 )
 
-internal fun liveKeyActionIcon(action: LiveKeyAction): OwnTVIcon = when (action) {
-    LiveKeyAction.INFO -> OwnTVIcon.INFO
-    LiveKeyAction.CHANNEL_LIST -> OwnTVIcon.LIST
-    LiveKeyAction.HISTORY -> OwnTVIcon.HISTORY
-    LiveKeyAction.NEXT_CHANNEL -> OwnTVIcon.REMOTE_CHANNEL_UP
-    LiveKeyAction.PREVIOUS_CHANNEL -> OwnTVIcon.REMOTE_CHANNEL_DOWN
-    LiveKeyAction.LAST_CHANNEL -> OwnTVIcon.SWAP
-    LiveKeyAction.REWIND -> OwnTVIcon.SEEK_BACK
-    LiveKeyAction.FORWARD -> OwnTVIcon.SEEK_FORWARD
-    LiveKeyAction.PLAY_PAUSE -> OwnTVIcon.PAUSE
-    LiveKeyAction.DESCRIPTION -> OwnTVIcon.INFO
-    LiveKeyAction.RESTART -> OwnTVIcon.REFRESH
-    LiveKeyAction.NOTHING -> OwnTVIcon.CLOSE
-}
+@Composable
+internal fun liveKeyActionLabel(action: LiveKeyAction): String = stringResource(ACTION_LOOK.getValue(action).first)
+
+internal fun liveKeyActionIcon(action: LiveKeyAction): OwnTVIcon = ACTION_LOOK.getValue(action).second
 
 private typealias Tile = tv.own.owntv.core.settings.PlayerTile
 

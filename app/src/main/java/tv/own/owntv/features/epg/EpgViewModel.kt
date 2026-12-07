@@ -973,7 +973,11 @@ class EpgViewModel(
                     null, tv.own.owntv.core.live.LiveKey.All -> sorted
                     tv.own.owntv.core.live.LiveKey.Catchup -> sorted.filter { it.catchup }
                     is tv.own.owntv.core.live.LiveKey.Folder -> sorted.filter { ch ->
-                        ch.categoryId == filter.id && (folderKey == null || cust.movedFromOrigin[CustomizeKeys.channel(ch)] != folderKey)
+                        ch.categoryId == filter.id &&
+                            (
+                                ch.id == pinnedId || folderKey == null ||
+                                    cust.movedFromOrigin[CustomizeKeys.channel(ch)] != folderKey
+                                )
                     }
                     else -> sorted.filter { it.id in memberIds.orEmpty() }
                 }

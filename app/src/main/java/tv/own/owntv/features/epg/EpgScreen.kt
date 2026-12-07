@@ -241,6 +241,13 @@ fun EpgScreen(
     var overlayPick by remember { mutableStateOf(overlayKey) }
     val liveKey = if (overlay) overlayPick ?: LiveKey.All else liveSelected
     val categoryKey: LiveKey? = if (liveMode) liveKey.takeUnless { it == LiveKey.All } else categoryFilter
+    // The guide over the player borrows the section's filter: given back on the way out.
+    if (overlay) {
+        androidx.compose.runtime.DisposableEffect(Unit) {
+            val before = vm.categoryFilter.value
+            onDispose { vm.pinChannel(null); vm.setCategoryFilter(before) }
+        }
+    }
     // Before the load below: the watched channel stays in the grid even with no programme of its own.
     LaunchedEffect(Unit) { vm.pinChannel(focusChannelId.takeIf { overlay }) }
     LaunchedEffect(liveMode, liveKey) { if (liveMode) vm.setCategoryFilter(liveKey) }

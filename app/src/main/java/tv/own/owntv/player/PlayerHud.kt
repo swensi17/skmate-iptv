@@ -809,6 +809,8 @@ fun PlayerHud(
                         }
                         put(LiveKeyAction.PLAY_PAUSE) { player.togglePlayPause() }
                         put(LiveKeyAction.RESTART) { player.retry() }
+                        put(LiveKeyAction.VOLUME_UP) { stepVolume(reportContext, player, up = true) }
+                        put(LiveKeyAction.VOLUME_DOWN) { stepVolume(reportContext, player, up = false) }
                         put(LiveKeyAction.NOTHING) {}
                     }
                     val handled = !run || runLiveKey(liveKeys[liveKey], e.nativeKeyEvent.repeatCount == 0, jobs)
@@ -1677,6 +1679,8 @@ private val LIVE_KEY_REPEATS = setOf(
     LiveKeyAction.PREVIOUS_CHANNEL,
     LiveKeyAction.REWIND,
     LiveKeyAction.FORWARD,
+    LiveKeyAction.VOLUME_UP,
+    LiveKeyAction.VOLUME_DOWN,
 )
 
 /** Any key but Back wakes the panel; volume and mute belong to the system and are left alone. */
