@@ -155,10 +155,11 @@ function m3uLine(st: M3UState, raw: string): void {
     st.headerCatchup = {};
     for (const k of CATCHUP_KEYS) if (h[k] !== undefined) st.headerCatchup[k] = h[k] as string;
   } else if (line.startsWith("#EXTINF:")) {
+    // Option lines may stand above their #EXTINF: only those of an entry that never got an address are dropped.
+    if (st.info !== null) st.headers = {};
     st.info = line.slice(8);
     st.infoAttrs = attrs(st.info);
     st.group = st.infoAttrs["group-title"] ?? "";
-    st.headers = {};
   } else if (line.startsWith("#EXTGRP:")) {
     if (st.group === "") st.group = line.slice(8).trim();
   } else if (line.startsWith("#EXTVLCOPT:")) {

@@ -129,3 +129,16 @@ describe("playlists a file can hold in another shape", () => {
     expect(parseM3U("﻿" + body.replace(/\n/g, "\r\n")).length).toBe(2);
   });
 });
+
+describe("option lines above the entry", () => {
+  it("belong to the entry below them and to no other", () => {
+    const ch = parseM3U([
+      "#EXTM3U", "#EXTVLCOPT:http-user-agent=Above/1.0", "#EXTINF:-1,A", "http://a",
+      "#EXTINF:-1,B", "http://b",
+      "#EXTINF:-1,Orphan", "#EXTVLCOPT:http-user-agent=Lost/1.0", "#EXTINF:-1,C", "http://c",
+    ].join("\n"));
+    expect(Object.values(ch[0]?.headers ?? {})).toEqual(["Above/1.0"]);
+    expect(ch[1]?.headers).toBeUndefined();
+    expect(ch[2]?.headers).toBeUndefined();
+  });
+});
