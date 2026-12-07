@@ -73,6 +73,7 @@ open class MainActivity : ComponentActivity() {
             finish()
             return true
         }
+        if (menuPressedFiveTimes(event)) return true
         if (dropRepeatThatOutrunsScreen(event)) return true
         if (event.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE) {
             return super.dispatchKeyEvent(
@@ -80,6 +81,49 @@ open class MainActivity : ComponentActivity() {
             )
         }
         return super.dispatchKeyEvent(event)
+    }
+
+    /**
+     * Opening the app three times within forty seconds also puts the app's own look back: a way out that needs no
+     * dialog, no menu and no assistant, for a screen drawn so badly that nothing on it can be reached.
+     */
+    private fun resetLayoutOnQuickRelaunch() {
+        val prefs = getSharedPreferences("layout_safety", MODE_PRIVATE)
+        val now = System.currentTimeMillis()
+        val recent = prefs.getString("launches", "").orEmpty().split(',').mapNotNull { it.toLongOrNull() }
+            .filter { now - it < QUICK_RELAUNCH_WINDOW_MS } + now
+        if (recent.size >= QUICK_RELAUNCH_COUNT) {
+            prefs.edit().remove("launches").apply()
+            if (!uiSpec.isStandard()) {
+                uiSpec.reset()
+                android.widget.Toast.makeText(this, getString(tv.own.owntv.R.string.settings_mcp_layout_reset_done), android.widget.Toast.LENGTH_LONG).show()
+            }
+        } else {
+            prefs.edit().putString("launches", recent.joinToString(",")).apply()
+        }
+    }
+
+    private var menuPresses = 0
+    private var menuFirstAt = 0L
+
+    /**
+     * The way out of any screen an assistant drew: Menu five times within six seconds puts the app's own look back,
+     * with the remote alone and no assistant. The key is let through (it still opens its usual menu).
+     */
+    private fun menuPressedFiveTimes(event: android.view.KeyEvent): Boolean {
+        if (event.keyCode != android.view.KeyEvent.KEYCODE_MENU || event.action != android.view.KeyEvent.ACTION_DOWN || event.repeatCount != 0) return false
+        val now = android.os.SystemClock.uptimeMillis()
+        if (now - menuFirstAt > MENU_RESET_WINDOW_MS) {
+            menuFirstAt = now
+            menuPresses = 0
+        }
+        menuPresses++
+        if (menuPresses >= MENU_RESET_PRESSES) {
+            menuPresses = 0
+            uiSpec.reset()
+            android.widget.Toast.makeText(this, getString(tv.own.owntv.R.string.settings_mcp_layout_reset_done), android.widget.Toast.LENGTH_LONG).show()
+        }
+        return false
     }
 
     /**
@@ -110,6 +154,7 @@ open class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         resumed = this
+        tv.own.owntv.core.mcp.McpBridge.device = tv.own.owntv.features.sdui.McpDevice(this)
         // Back from Settings with "Install unknown apps" switched on: the update that asked for it goes on.
         runCatching { updates.onAppResumed() }
     }
@@ -151,6 +196,10 @@ open class MainActivity : ComponentActivity() {
 
         /** Key repeats of a held Back that count as "hold to exit" (about a second). */
         private const val LONG_BACK_REPEATS = 12
+        private const val QUICK_RELAUNCH_COUNT = 3
+        private const val QUICK_RELAUNCH_WINDOW_MS = 40_000L
+        private const val MENU_RESET_PRESSES = 5
+        private const val MENU_RESET_WINDOW_MS = 6_000L
 
         private const val TAG = "OwnTVHome"
 
@@ -178,6 +227,7 @@ open class MainActivity : ComponentActivity() {
     @Volatile
     private var contentReady = false
 
+    private val uiSpec: tv.own.owntv.core.uispec.UiSpecStore by inject()
     private val updates: tv.own.owntv.core.update.UpdateManager by inject()
     private val player: tv.own.owntv.player.OwnTVPlayer by inject()
     private val previewEngine: tv.own.owntv.player.LivePreviewEngine by inject()
@@ -267,6 +317,7 @@ open class MainActivity : ComponentActivity() {
 
     override fun onDestroy() {
         runCatching { unregisterReceiver(sleepReceiver) }
+        if (resumed === this) tv.own.owntv.core.mcp.McpBridge.device = null
         super.onDestroy()
     }
 
@@ -326,6 +377,7 @@ open class MainActivity : ComponentActivity() {
         // Must be installed BEFORE super.onCreate() per the library's contract. It also applies
         // postSplashScreenTheme (Theme.OwnTV), so the activity ends up in the same theme as before.
         val splash = installSplashScreen()
+        resetLayoutOnQuickRelaunch()
         tv.own.owntv.ui.theme.MotionPrefs.init(this)
         tv.own.owntv.ui.theme.UpdatePrefs.init(this)
         tv.own.owntv.ui.theme.NumberingPrefs.init(this)
@@ -618,7 +670,8 @@ open class MainActivity : ComponentActivity() {
                                 onAddProfile = { gateSession.startAddingProfile() },
                                 modifier = Modifier.fillMaxSize(),
                             )
-                            shellReady -> OwnTVShell(
+                            shellReady -> tv.own.owntv.features.sdui.SduiHostBox("shell", mapOf("profile.name" to profileName), null, Modifier.fillMaxSize()) {
+                            OwnTVShell(
                                 selectedSection = selectedSection,
                                 visibleSections = visibleSections,
                                 onSelectSection = viewModel::selectSection,
@@ -654,6 +707,7 @@ open class MainActivity : ComponentActivity() {
                                 },
                                 modifier = Modifier.fillMaxSize(),
                             )
+                            }
                             // No unexpected combination of asynchronous state may fall through to
                             // the shell. The known loading/onboarding/gate cases are above; a blank
                             // frame is safer than rendering protected content if a new state is added.

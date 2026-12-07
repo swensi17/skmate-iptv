@@ -68,11 +68,37 @@ class UiSpecStore(context: Context) {
         return true
     }
 
-    private companion object {
-        const val PREFS = "ui_spec"
-        const val KEY_CURRENT = "current"
-        const val KEY_PREVIOUS = "previous"
-        const val KEY_PREVIEW = "preview"
-        const val KEY_PREVIEW_BASE = "preview_base"
+    private fun versions(): JSONObject = runCatching { JSONObject(prefs.getString(KEY_VERSIONS, "{}") ?: "{}") }.getOrDefault(JSONObject())
+
+    /** Names of the saved design versions, oldest first. */
+    fun versionNames(): List<String> = versions().keys().asSequence().toList()
+
+    fun version(name: String): JSONObject? = versions().optJSONObject(name)
+
+    /** Keeps the spec now in use under [name]; false when the store is full (a new name beyond [MAX_VERSIONS]). */
+    fun saveVersion(name: String): Boolean {
+        val all = versions()
+        if (!all.has(name) && all.length() >= MAX_VERSIONS) return false
+        all.put(name, currentJson())
+        prefs.edit().putString(KEY_VERSIONS, all.toString()).apply()
+        return true
+    }
+
+    fun deleteVersion(name: String): Boolean {
+        val all = versions()
+        if (all.remove(name) == null) return false
+        prefs.edit().putString(KEY_VERSIONS, all.toString()).apply()
+        return true
+    }
+
+    companion object {
+        const val MAX_VERSIONS = 20
+        const val MAX_NAME = 40
+        private const val PREFS = "ui_spec"
+        private const val KEY_CURRENT = "current"
+        private const val KEY_PREVIOUS = "previous"
+        private const val KEY_PREVIEW = "preview"
+        private const val KEY_PREVIEW_BASE = "preview_base"
+        private const val KEY_VERSIONS = "versions"
     }
 }

@@ -582,9 +582,10 @@
     <ID>FunctionNaming:ScheduleRecordingDialog.kt$@Composable internal fun ScheduleRecordingDialog( channelName: String, clashesFor: suspend (startMs: Long, stopMs: Long) -&gt; List&lt;RecordingEntity&gt;, onSchedule: (startMs: Long, stopMs: Long) -&gt; Unit, onDismiss: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:ScheduleRecordingDialog.kt$@Composable private fun ClockGroup(label: String, minuteOfDay: Int, nudge: (Int) -&gt; Unit, modifier: Modifier)</ID>
     <ID>FunctionNaming:SduiHome.kt$@Composable internal fun SduiHome( root: JSONObject, vm: HomeViewModel, profileName: String, contentStart: Dp, onPlayChannel: (Long) -&gt; Unit, onPlayMovie: (Long, Long) -&gt; Unit, onPlayEpisode: (Long, Long, Long) -&gt; Unit, onOpenMovie: (MovieEntity) -&gt; Unit, onOpenSeries: (SeriesEntity) -&gt; Unit, onOpenSection: (MainSection) -&gt; Unit, onChildFocused: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>FunctionNaming:SduiHost.kt$@Composable fun SduiHostBox( id: String?, values: Map&lt;String, Any?&gt; = emptyMap(), pageZone: String? = null, modifier: Modifier = Modifier, layers: Boolean = true, content: @Composable () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SduiRenderer.kt$@Composable fun SduiView(root: JSONObject, data: SduiData, hostFocused: Boolean = false, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SduiRenderer.kt$@Composable private fun Block(n: JSONObject, data: SduiData, item: Map&lt;String, Any?&gt;?, parentFocused: Boolean, extra: Modifier = Modifier)</ID>
-    <ID>FunctionNaming:SduiRenderer.kt$@Composable private fun IconBlock(n: JSONObject, focused: Boolean, tintOver: Color?, m: Modifier)</ID>
+    <ID>FunctionNaming:SduiRenderer.kt$@Composable private fun IconBlock(n: JSONObject, data: SduiData, item: Map&lt;String, Any?&gt;?, tintOver: Color?, m: Modifier)</ID>
     <ID>FunctionNaming:SduiRenderer.kt$@Composable private fun ImageBlock(n: JSONObject, data: SduiData, item: Map&lt;String, Any?&gt;?, m: Modifier)</ID>
     <ID>FunctionNaming:SduiRenderer.kt$@Composable private fun ProgressBlock(n: JSONObject, data: SduiData, item: Map&lt;String, Any?&gt;?, m: Modifier)</ID>
     <ID>FunctionNaming:SduiRenderer.kt$@Composable private fun TextBlock(n: JSONObject, data: SduiData, item: Map&lt;String, Any?&gt;?, focused: Boolean, tintOver: Color?, m: Modifier)</ID>
@@ -1141,6 +1142,7 @@
     <ID>LongParameterList:RemoteCommands.kt$RemoteCommands$( private val remote: TelegramRemote, private val settings: SettingsRepository, private val profileDao: ProfileDao, private val sourceDao: SourceDao, private val channelDao: ChannelDao, private val epgStore: EpgSourceStore, private val customize: CustomizationStore, )</ID>
     <ID>LongParameterList:RemoteSetupScreen.kt$( state: CompanionServerState, payloads: Flow&lt;CompanionPayload&gt;, onStartListener: (port: Int) -&gt; Unit, onStopListener: () -&gt; Unit, onPayloadReceived: (CompanionPayload) -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, /** A window in the middle of the screen instead of the side sheet. */ windowed: Boolean = false, )</ID>
     <ID>LongParameterList:SduiHome.kt$( root: JSONObject, vm: HomeViewModel, profileName: String, contentStart: Dp, onPlayChannel: (Long) -&gt; Unit, onPlayMovie: (Long, Long) -&gt; Unit, onPlayEpisode: (Long, Long, Long) -&gt; Unit, onOpenMovie: (MovieEntity) -&gt; Unit, onOpenSeries: (SeriesEntity) -&gt; Unit, onOpenSection: (MainSection) -&gt; Unit, onChildFocused: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
+    <ID>LongParameterList:SduiHost.kt$( id: String?, values: Map&lt;String, Any?&gt; = emptyMap(), pageZone: String? = null, modifier: Modifier = Modifier, layers: Boolean = true, content: @Composable () -&gt; Unit, )</ID>
     <ID>LongParameterList:SduiRenderer.kt$(n: JSONObject, data: SduiData, item: Map&lt;String, Any?&gt;?, focused: Boolean, tintOver: Color?, m: Modifier)</ID>
     <ID>LongParameterList:SearchScreen.kt$( /** OK on a result goes to it: the channel in Live TV, the movie in Movies, the series on its page. */ onGoToChannel: (ChannelEntity) -&gt; Unit, onGoToMovie: (MovieEntity) -&gt; Unit, onOpenSeries: (SeriesEntity) -&gt; Unit, onChildFocused: () -&gt; Unit, /** The channel panel is Live TV's own: its preview engine, guide data and Preview setting. */ liveVm: LiveViewModel, /** False while the fullscreen or mini player owns the picture. */ previewEnabled: Boolean, vm: SearchViewModel = koinViewModel(), returnToHomeOnBack: Boolean = false, onReturnToHome: () -&gt; Unit = {}, modifier: Modifier = Modifier, )</ID>
     <ID>LongParameterList:SearchScreen.kt$( firstFocus: FocusRequester, recent: List&lt;String&gt;, logos: Map&lt;String, String?&gt;, onRecent: (String) -&gt; Unit, onClearRecent: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
@@ -3890,7 +3892,7 @@
     <ID>MaxLineLength:LiveScreen.kt$listW = if (separate) fx(620) else if (tv.own.owntv.features.shell.TvBoxNav) row - stageW - gapStage else fx(846)</ID>
     <ID>MaxLineLength:LiveScreen.kt$minWidth = constraints.minWidth + extra * 2</ID>
     <ID>MaxLineLength:LiveScreen.kt$modifier</ID>
-    <ID>MaxLineLength:LiveScreen.kt$modifier = Modifier.padding(start = if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84), top = if (tv.own.owntv.features.shell.TvBoxNav) 28.mpx else 52.mpx).width(listX - (if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84)) + listWidth + listSqueeze)</ID>
+    <ID>MaxLineLength:LiveScreen.kt$modifier = Modifier.sduiZone("header").padding(start = if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84), top = if (tv.own.owntv.features.shell.TvBoxNav) 28.mpx else 52.mpx).width(listX - (if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84)) + listWidth + listSqueeze)</ID>
     <ID>MaxLineLength:LiveScreen.kt$modifier = if (epg == list.first()) Modifier.focusRequester(firstItemFocus) else Modifier</ID>
     <ID>MaxLineLength:LiveScreen.kt$multiviewToast.show(multiviewRes.getString(R.string.recording_scheduled_for, scheduledDay(at) + " " + scheduledTime(at)))</ID>
     <ID>MaxLineLength:LiveScreen.kt$now = if (isPreviewed) nowNext?.now ?: nowProgrammes[channel.id] else nowProgrammes[channel.id]</ID>
@@ -4075,11 +4077,14 @@
     <ID>MaxLineLength:MainActivity.kt$MainActivity$Log.d(TAG, "onCreate deepLinkHost=${intent.data?.host} deepLinkType=${pendingDeepLink?.javaClass?.simpleName ?: "none"}")</ID>
     <ID>MaxLineLength:MainActivity.kt$MainActivity$Log.d(TAG, "onNewIntent deepLinkHost=${intent.data?.host} deepLinkType=${pendingDeepLink?.javaClass?.simpleName ?: "none"}")</ID>
     <ID>MaxLineLength:MainActivity.kt$MainActivity$android.view.KeyEvent(event.downTime, event.eventTime, event.action, android.view.KeyEvent.KEYCODE_BACK, event.repeatCount)</ID>
+    <ID>MaxLineLength:MainActivity.kt$MainActivity$android.widget.Toast.makeText(this, getString(tv.own.owntv.R.string.settings_mcp_layout_reset_done), android.widget.Toast.LENGTH_LONG).show()</ID>
     <ID>MaxLineLength:MainActivity.kt$MainActivity$androidx.compose.animation</ID>
     <ID>MaxLineLength:MainActivity.kt$MainActivity$animationLevel = if (tv.own.owntv.ui.theme.MotionPrefs.active) animationLevel else tv.own.owntv.core.theme.AnimationLevel.OFF</ID>
+    <ID>MaxLineLength:MainActivity.kt$MainActivity$if (event.keyCode != android.view.KeyEvent.KEYCODE_MENU || event.action != android.view.KeyEvent.ACTION_DOWN || event.repeatCount != 0) return false</ID>
     <ID>MaxLineLength:MainActivity.kt$MainActivity$if (still) stillLaunchTheme(tv.own.owntv.core.brand.AppIconSwitcher.applied(this@MainActivity)) else 0</ID>
     <ID>MaxLineLength:MainActivity.kt$MainActivity$override</ID>
     <ID>MaxLineLength:MainActivity.kt$MainActivity$player.onAppBackgrounded()</ID>
+    <ID>MaxLineLength:MainActivity.kt$MainActivity$shellReady</ID>
     <ID>MaxLineLength:MainActivity.kt$MainActivity$tv.own.owntv.ui.theme.MotionPrefs.animationsOn = animationLevel != tv.own.owntv.core.theme.AnimationLevel.OFF</ID>
     <ID>MaxLineLength:MainActivity.kt$MainActivity.Companion$/** The activity behind [context], through any wrappers (the localized and themed ones the app puts around it). */</ID>
     <ID>MaxLineLength:MainActivity.kt$if (curAspect &gt; aspect) { ch = decoded.height; cw = (ch * aspect).toInt() } else { cw = decoded.width; ch = (cw / aspect).toInt() }</ID>
@@ -4109,6 +4114,12 @@
     <ID>MaxLineLength:ManageSourcesScreen.kt$tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_sources_try_again), onClick = { vm.resetImport() }, modifier = Modifier.focusRequester(errorFocus), tinted = true)</ID>
     <ID>MaxLineLength:ManageSourcesScreen.kt$val syncState by remember(source.id) { vm.syncState(source.id) }.collectAsStateWithLifecycle(CatalogSyncState.Idle)</ID>
     <ID>MaxLineLength:ManageSourcesScreen.kt$vm.addXtream(n.ifBlank { defaultIptvName }, server, u, p, ua, epg, autoRefresh, live, movies, series, isDefault, preferHls, httpReferer = ref)</ID>
+    <ID>MaxLineLength:McpDevice.kt$McpDevice$.</ID>
+    <ID>MaxLineLength:McpDevice.kt$McpDevice$PixelCopy.request(activity.window, Rect(0, 0, w, h), full, { code -&gt; cont.resume(code == PixelCopy.SUCCESS) }, Handler(Looper.getMainLooper()))</ID>
+    <ID>MaxLineLength:McpDevice.kt$McpDevice$x.config.getOrNull(SemanticsProperties.Text)?.joinToString(" ") { it.text }?.trim()?.takeIf { it.isNotEmpty() }?.let(parts::add)</ID>
+    <ID>MaxLineLength:McpDevice.kt$McpDevice.Companion$"menu" to KeyEvent.KEYCODE_MENU</ID>
+    <ID>MaxLineLength:McpDevice.kt$McpDevice.Companion$"right" to KeyEvent.KEYCODE_DPAD_RIGHT</ID>
+    <ID>MaxLineLength:McpDevice.kt$McpDevice.Companion$"up" to KeyEvent.KEYCODE_DPAD_UP</ID>
     <ID>MaxLineLength:MediaDetailsScreen.kt$AsyncImage(model = photo, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())</ID>
     <ID>MaxLineLength:MediaDetailsScreen.kt$Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).gradientWash(vertical = false, 0f to page.copy(alpha = 0.85f), 0.6f to Color.Transparent))</ID>
     <ID>MaxLineLength:MediaDetailsScreen.kt$Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f).gradientWash(vertical = true, 0.2f to Color.Transparent, 0.8f to page))</ID>
@@ -4391,6 +4402,7 @@
     <ID>MaxLineLength:OwnTVShell.kt$// Settings is reached through More now, so Back out of its root goes</ID>
     <ID>MaxLineLength:OwnTVShell.kt$// TV-box dark look: the whole screen is the side menu's grey, not black, so the panels and the page are one surface.</ID>
     <ID>MaxLineLength:OwnTVShell.kt$// TV-box style the channels list is one screen that stays put: the settings sheet opens over it, and</ID>
+    <ID>MaxLineLength:OwnTVShell.kt$// The assistant's remote: open a section, play something, type a search, say what is shown. It runs on the main thread.</ID>
     <ID>MaxLineLength:OwnTVShell.kt$// The menu opened over the picture owns the D-pad: the HUD must not pull focus back to itself.</ID>
     <ID>MaxLineLength:OwnTVShell.kt$// The same paths Home uses, so the engine ladder, resume and Continue all apply.</ID>
     <ID>MaxLineLength:OwnTVShell.kt$// surface, not a copy built anew behind the sheet. Behind the sheet it is out of the remote's reach.</ID>
@@ -4454,9 +4466,11 @@
     <ID>MaxLineLength:OwnTVShell.kt$tv.own.owntv.features.downloads.DownloadWatchPrompt(onClosePlayer = { if (playerMode != PlayerMode.NONE) exitPlayer() })</ID>
     <ID>MaxLineLength:OwnTVShell.kt$tv.own.owntv.features.home.ContinueAction.LAST_CHANNEL -&gt; R.string.content_action_last_channel</ID>
     <ID>MaxLineLength:OwnTVShell.kt$tv.own.owntv.features.home.ContinueAction.NEXT_UP -&gt; R.string.content_action_next_episode</ID>
+    <ID>MaxLineLength:OwnTVShell.kt$tv.own.owntv.features.sdui</ID>
     <ID>MaxLineLength:OwnTVShell.kt$tv.own.owntv.features.sports.GoalToast(a, Modifier.align(androidx.compose.ui.Alignment.TopEnd).padding(top = 45.mpx, end = 60.mpx))</ID>
     <ID>MaxLineLength:OwnTVShell.kt$tv.own.owntv.ui.theme.LocalStagePalette provides if (TvBoxNav) tv.own.owntv.ui.theme.StagePalette.Dark else tv.own.owntv.ui.theme.LocalStagePalette.current</ID>
     <ID>MaxLineLength:OwnTVShell.kt$val</ID>
+    <ID>MaxLineLength:OwnTVShell.kt$val bridgeEpisode by androidx.compose.runtime.rememberUpdatedState({ series: Long, ep: Long, pos: Long -&gt; playEpisodeById(series, ep, pos) })</ID>
     <ID>MaxLineLength:OwnTVShell.kt$val clockColors by settingsRepo.clockColors.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.settings.ClockColors())</ID>
     <ID>MaxLineLength:OwnTVShell.kt$val contentLtr = androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Ltr</ID>
     <ID>MaxLineLength:OwnTVShell.kt$val growFrom = if (TvBoxNav &amp;&amp; isFull &amp;&amp; tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer) tv.own.owntv.features.shell.components.TvBoxPanels.previewRect else null</ID>
@@ -4743,6 +4757,7 @@
     <ID>MaxLineLength:SduiHome.kt$"open_movie" -&gt; state.favoriteMovies.firstOrNull { it.id.toString() == args["id"] }?.let(onOpenMovie)</ID>
     <ID>MaxLineLength:SduiHome.kt$"open_series" -&gt; state.favoriteSeries.firstOrNull { it.id.toString() == args["id"] }?.let(onOpenSeries)</ID>
     <ID>MaxLineLength:SduiHome.kt$"progress" to (p?.let { ((now - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f) } ?: 0f)</ID>
+    <ID>MaxLineLength:SduiHost.kt$*</ID>
     <ID>MaxLineLength:SduiRenderer.kt$"box" -&gt; Box(m, contentAlignment = alignBox(style?.optString("align"))) { kids(n, data, item, focused) { Modifier } }</ID>
     <ID>MaxLineLength:SduiRenderer.kt$(over?.optDouble("alpha", Double.NaN)?.takeIf { !it.isNaN() } ?: style?.optDouble("alpha", Double.NaN)?.takeIf { !it.isNaN() })</ID>
     <ID>MaxLineLength:SduiRenderer.kt$(over?.optDouble("scale", Double.NaN)?.takeIf { !it.isNaN() } ?: style?.optDouble("scale", 1.0) ?: 1.0).toFloat()</ID>
@@ -6201,6 +6216,8 @@
     <ID>ReturnCount:LiveViewModel.kt$LiveViewModel$suspend fun tuneByNumber(number: Int): tv.own.owntv.player.DirectTuneResult</ID>
     <ID>ReturnCount:LiveZapList.kt$LiveZapList$fun next(delta: Int): ChannelEntity?</ID>
     <ID>ReturnCount:MainActivity.kt$MainActivity$@Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean</ID>
+    <ID>ReturnCount:McpDevice.kt$McpDevice$@OptIn(InternalComposeUiApi::class, ExperimentalComposeUiApi::class) private fun findRoot(v: View): ViewRootForTest?</ID>
+    <ID>ReturnCount:McpDevice.kt$McpDevice$override suspend fun screenshot(): JSONObject?</ID>
     <ID>ReturnCount:MovieViewModel.kt$MovieViewModel$suspend fun categoryRestorePlan(key: LiveKey): CategoryRestorePlan</ID>
     <ID>ReturnCount:OwnTelegramBot.kt$OwnTelegramBot$private suspend fun handle(u: JSONObject)</ID>
     <ID>ReturnCount:PlayerHud.kt$private fun runLiveKey(action: LiveKeyAction, firstPress: Boolean, jobs: Map&lt;LiveKeyAction, () -&gt; Unit&gt;): Boolean</ID>
@@ -6209,7 +6226,7 @@
     <ID>ReturnCount:RemoteCommands.kt$RemoteCommands$private suspend fun executeOnMain(type: String, a: JSONObject): JSONObject?</ID>
     <ID>ReturnCount:RevealPosition.kt$suspend fun &lt;T : Any&gt; PagingSource&lt;Int, T&gt;.positionOf(id: Long, idOf: (T) -&gt; Long, maxRows: Int = 60_000): Int?</ID>
     <ID>ReturnCount:SduiRenderer.kt$@Composable private fun Block(n: JSONObject, data: SduiData, item: Map&lt;String, Any?&gt;?, parentFocused: Boolean, extra: Modifier = Modifier)</ID>
-    <ID>ReturnCount:SduiRenderer.kt$private fun brushOf(b: Any): Brush?</ID>
+    <ID>ReturnCount:SduiRenderer.kt$internal fun brushOf(b: Any): Brush?</ID>
     <ID>ReturnCount:SduiRenderer.kt$private fun visible(n: JSONObject, data: SduiData, item: Map&lt;String, Any?&gt;?): Boolean</ID>
     <ID>ReturnCount:SeriesViewModel.kt$SeriesViewModel$private fun continueToNextSeason()</ID>
     <ID>ReturnCount:SeriesViewModel.kt$SeriesViewModel$suspend fun categoryRestorePlan(key: LiveKey): CategoryRestorePlan</ID>

@@ -1,5 +1,7 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.features.sdui.sduiZoneMove
+import tv.own.owntv.features.sdui.sduiZonePaint
 import androidx.compose.ui.draw.clip
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
@@ -213,6 +215,7 @@ fun StageRail(
         Column(
             modifier = Modifier
                 .align(Alignment.CenterStart)
+                .sduiZoneMove("menu")
                 .offset(x = edge)
                 .then(if (tvBoxStrip) Modifier.fillMaxHeight() else if (full) Modifier.padding(vertical = 24.mpx).fillMaxHeight() else Modifier)
                 .width(width)
@@ -293,6 +296,7 @@ fun StageRail(
                         else -> Modifier
                     },
                 )
+                .sduiZonePaint("menu")
                 .padding(
                     horizontal = if (open) 16.mpx else 0.mpx,
                     vertical = if (tvBoxStrip) 48.mpx else if (open) 22.mpx else 16.mpx,

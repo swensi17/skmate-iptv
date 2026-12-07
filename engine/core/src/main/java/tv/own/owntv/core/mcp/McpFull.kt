@@ -29,6 +29,8 @@ class McpFull(
         McpChannelTools(context, settings, koin.get(), koin.get(), koin.get(), koin.get(), koin.get())
     }
 
+    private val control by lazy { McpControlTools(settings, koin.get(), koin.get(), koin.get(), koin.get()) }
+
     suspend fun status(): JSONObject = library.status()
 
     /** Ends a running layout preview (the link closed): the layout is put back. */
@@ -63,12 +65,25 @@ class McpFull(
             "switch_profile" -> library.switchProfile(args)
             "create_profile" -> library.createProfile(args)
             "set_profile_picture" -> library.setProfilePicture(args)
+            "navigate" -> control.navigate(args)
+            "play" -> control.play(args)
+            "find_titles" -> control.findTitles(args)
+            "list_episodes" -> control.listEpisodes(args)
+            "player_control" -> control.playerControl(args)
+            "press_key" -> control.pressKey(args)
+            "search_live" -> control.search(args)
+            "get_screen_state" -> control.screenState()
+            "get_screenshot" -> control.screenshot()
             "get_ui_schema" -> ui.schema()
             "get_ui_spec" -> ui.get()
             "preview_ui_spec" -> ui.preview(args)
             "apply_ui_spec" -> ui.apply(args)
             "revert_ui_spec" -> ui.revert()
             "reset_ui_spec" -> ui.reset()
+            "save_ui_version" -> ui.saveVersion(args)
+            "list_ui_versions" -> ui.versions()
+            "restore_ui_version" -> ui.restoreVersion(args)
+            "delete_ui_version" -> ui.deleteVersion(args)
             "set_background_image" -> library.setBackgroundImage(args)
             "clear_background_image" -> library.clearBackgroundImage()
             else -> return JSONObject().put("ok", false).put("error", "unknown tool")
@@ -89,7 +104,10 @@ class McpFull(
             "list_categories", "update_categories", "set_category_order", "search_channels", "update_channels",
             "revert_channels", "list_profiles", "switch_profile", "create_profile", "set_profile_picture",
             "set_background_image", "clear_background_image",
+            "navigate", "play", "find_titles", "list_episodes", "player_control", "press_key", "search_live",
+            "get_screen_state", "get_screenshot",
             "get_ui_schema", "get_ui_spec", "preview_ui_spec", "apply_ui_spec", "revert_ui_spec", "reset_ui_spec",
+            "save_ui_version", "list_ui_versions", "restore_ui_version", "delete_ui_version",
         )
     }
 }

@@ -39,7 +39,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/MainActivity.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="150" column="27" source="standard:property-naming" />
+        <error line="195" column="27" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/OwnTVApp.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -148,16 +148,16 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="152" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="372" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="375" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="496" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="592" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2165" column="19" source="standard:property-naming" />
-        <error line="2168" column="19" source="standard:property-naming" />
-        <error line="2169" column="19" source="standard:property-naming" />
-        <error line="2172" column="19" source="standard:property-naming" />
-        <error line="2204" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="153" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="373" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="376" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="497" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="593" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2182" column="19" source="standard:property-naming" />
+        <error line="2185" column="19" source="standard:property-naming" />
+        <error line="2186" column="19" source="standard:property-naming" />
+        <error line="2189" column="19" source="standard:property-naming" />
+        <error line="2221" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -563,11 +563,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2161" column="35" source="standard:wrapping" />
-        <error line="2741" column="19" source="standard:property-naming" />
-        <error line="2753" column="1" source="standard:kdoc" />
-        <error line="2759" column="19" source="standard:property-naming" />
-        <error line="2760" column="19" source="standard:property-naming" />
+        <error line="2246" column="35" source="standard:wrapping" />
+        <error line="2829" column="19" source="standard:property-naming" />
+        <error line="2841" column="1" source="standard:kdoc" />
+        <error line="2847" column="19" source="standard:property-naming" />
+        <error line="2848" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -617,7 +617,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="114" column="1" source="standard:kdoc" />
+        <error line="116" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt">
         <error line="3" column="1" source="standard:import-ordering" />

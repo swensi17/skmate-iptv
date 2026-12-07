@@ -108,7 +108,7 @@ class McpTools(
         const val PREVIEW_SECONDS = 60
         const val MS = 1000L
         const val MAX_NAME = 40
-        const val MAX_ANSWER = 22_000
+        const val MAX_ANSWER = 90_000
         const val ACCESS_OFF = "full access is off: ask the user to turn on Settings › General › Network › MCP › Full access on the TV"
     }
 }

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell
 
+import tv.own.owntv.features.sdui.sduiZone
 import tv.own.owntv.ui.stage.stageGlass
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.VectorConverter
@@ -600,6 +601,54 @@ fun OwnTVShell(
         }
     }
 
+    // The assistant's remote: open a section, play something, type a search, say what is shown. It runs on the main thread.
+    val bridgeExit = remember { arrayOf<(() -> Unit)?>(null) }
+    val bridgeSection by androidx.compose.runtime.rememberUpdatedState(selectedSection)
+    val bridgeMode by androidx.compose.runtime.rememberUpdatedState(playerMode)
+    val bridgeSelect by androidx.compose.runtime.rememberUpdatedState(onSelectSection)
+    val bridgeChannel by androidx.compose.runtime.rememberUpdatedState({ id: Long -> playChannelById(id) })
+    val bridgeMovie by androidx.compose.runtime.rememberUpdatedState({ id: Long, pos: Long -> playMovieById(id, pos) })
+    val bridgeEpisode by androidx.compose.runtime.rememberUpdatedState({ series: Long, ep: Long, pos: Long -> playEpisodeById(series, ep, pos) })
+    DisposableEffect(Unit) {
+        val main = android.os.Handler(android.os.Looper.getMainLooper())
+        val impl = object : tv.own.owntv.core.mcp.McpBridge.Shell {
+            override fun navigate(section: String): String? {
+                val target = MainSection.entries.firstOrNull { it.name == section } ?: return "no such screen"
+                main.post { bridgeSelect(target) }
+                return null
+            }
+
+            override fun play(kind: String, id: Long, seriesId: Long, positionMs: Long): String? {
+                main.post {
+                    when (kind) {
+                        "channel" -> bridgeChannel(id)
+                        "movie" -> bridgeMovie(id, positionMs)
+                        else -> bridgeEpisode(seriesId, id, positionMs)
+                    }
+                }
+                return null
+            }
+
+            override fun closePlayer() {
+                main.post { bridgeExit[0]?.invoke() }
+            }
+
+            override fun search(query: String): String? {
+                main.post {
+                    bridgeSelect(MainSection.LIVE_TV)
+                    liveVm.setSearchQuery(query)
+                }
+                return null
+            }
+
+            override fun state(): org.json.JSONObject = org.json.JSONObject()
+                .put("section", bridgeSection.name)
+                .put("player", bridgeMode.name.lowercase())
+        }
+        tv.own.owntv.core.mcp.McpBridge.shell = impl
+        onDispose { if (tv.own.owntv.core.mcp.McpBridge.shell === impl) tv.own.owntv.core.mcp.McpBridge.shell = null }
+    }
+
     // Restore video output on both engines (no-op unless we were in Audio Mode). mpv `vid=auto` /
     // ExoPlayer surface is re-attached by the surface remount right after.
     val resumeVideo = {
@@ -652,6 +701,7 @@ fun OwnTVShell(
         if (TvBoxNav && playerMode == PlayerMode.FULLSCREEN && selectedSection == MainSection.LIVE_TV && tv.own.owntv.features.shell.components.TvBoxPanels.previewRect != null) collapsingFull = true
         else exitPlayerNow()
     }
+    androidx.compose.runtime.SideEffect { bridgeExit[0] = exitPlayer }
     LaunchedEffect(menuAfterExit) {
         if (!menuAfterExit || playerMode != PlayerMode.FULLSCREEN) return@LaunchedEffect
         kotlinx.coroutines.delay(MenuAfterExitMs)
@@ -1098,8 +1148,10 @@ fun OwnTVShell(
     // MainActivity behind this shell) shows through the gaps between and around panels. Solid otherwise.
     // TV-box dark look: the whole screen is the side menu's grey, not black, so the panels and the page are one surface.
     val darkTvBox = TvBoxNav && !tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
+    // An assistant's picture behind the whole app must show: the shell's own base paints nothing then.
+    val artBehind = tv.own.owntv.features.sdui.rememberSduiScreen("shell")?.has("behind") == true
     val shellBase = when {
-        LocalGlass.current.enabled -> Color.Transparent
+        LocalGlass.current.enabled || artBehind -> Color.Transparent
         darkTvBox -> tv.own.owntv.features.shell.components.TvBoxMenuFill
         else -> tv.own.owntv.ui.theme.LocalStagePalette.current.page
     }
@@ -1346,7 +1398,8 @@ fun OwnTVShell(
                     .fillMaxSize()
                     // The Stage page, across the whole width — under a docked rail's reserve too. Over a picture
                     // it draws only the Accent light; Glass leaves the shell's fill transparent so it shows through.
-                    .then(Modifier.stagePage(shellBase, darkTvBox, tv.own.owntv.ui.theme.stageAccent.accent)),
+                    .then(Modifier.stagePage(shellBase, darkTvBox, tv.own.owntv.ui.theme.stageAccent.accent))
+                    .sduiZone("content"),
             ) {
                 // Live TV's view (List / Guide), and how a guide — the TV Guide or Live TV's Guide view —
                 // starts a channel or an archive programme: through LiveViewModel, the one live path.
@@ -1469,6 +1522,12 @@ fun OwnTVShell(
                                     ) { focusRail(); true } else false
                                 },
                         ) {
+                            tv.own.owntv.features.sdui.SduiHostBox(
+                                id = if (sheetSection == MainSection.SETTINGS) "settings" else null,
+                                values = mapOf("section.title" to sheetSection.name, "profile.name" to profileName),
+                                pageZone = "page",
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
                             when (sheetSection) {
                                 MainSection.SETTINGS ->
                                                     SettingsScreen(
@@ -1518,9 +1577,22 @@ fun OwnTVShell(
                                                             .focusGroup(),
                                                     )
                             }
+                            }
                         }
                     }
                     val homeDrawn = tv.own.owntv.features.sdui.rememberSduiScreen("home")
+                    tv.own.owntv.features.sdui.SduiHostBox(
+                        id = when (selectedSection) {
+                            MainSection.EPG -> "epg"
+                            MainSection.MOVIES -> "movies"
+                            MainSection.SERIES -> "series"
+                            MainSection.SEARCH -> "search"
+                            else -> null
+                        },
+                        values = mapOf("section.title" to selectedSection.name, "profile.name" to profileName),
+                        pageZone = "page",
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
                     when {
                         selectedSection == MainSection.HOME && homeDrawn != null -> tv.own.owntv.features.sdui.SduiHome(
                             root = homeDrawn,
@@ -1707,6 +1779,7 @@ fun OwnTVShell(
                                 .focusGroup(),
                         )
                         }
+                    }
                     }
                 }
             }
@@ -2031,7 +2104,9 @@ fun OwnTVShell(
             // Only over the whole picture: never over the docked one beside the channel panel, nor while it grows.
             val clockShown = isFull && playerClock
             if (clockShown && !docked && !growingFull) {
-                tv.own.owntv.player.PlayerCornerClock(Modifier.fillMaxSize(), playerClockStyle)
+                tv.own.owntv.features.sdui.SduiHostBox("player", emptyMap(), null, Modifier.fillMaxSize(), layers = false) {
+                    tv.own.owntv.player.PlayerCornerClock(Modifier.fillMaxSize().sduiZone("clock"), playerClockStyle)
+                }
             }
             if (isFull && !autoFrameRate && !afrPrompted) {
                 // Frame rate of whichever engine is on screen. On the mpv side this is what the direct
@@ -2127,6 +2202,16 @@ fun OwnTVShell(
                           }
                       },
                   ) {
+                    tv.own.owntv.features.sdui.SduiHostBox(
+                        id = "player",
+                        values = mapOf(
+                            "channel.name" to previewChannel?.name.orEmpty(),
+                            "channel.number" to previewChannel?.number?.toString().orEmpty(),
+                            "channel.logo" to previewChannel?.logoUrl.orEmpty(),
+                        ),
+                        pageZone = "controls",
+                        modifier = Modifier.fillMaxSize(),
+                    ) {
                     PlayerHud(
                         player = if (liveOnExo) liveVm.previewEngine else mpvEngine, // HUD drives the active engine
                         onBack = exitPlayer,
@@ -2235,10 +2320,12 @@ fun OwnTVShell(
                             // The moment itself is the clock less the offset (the info works it out): passing the
                             // watched instant as the clock took the offset off twice, the dot twice as far back.
                             val inArchive = offset != null && archiveEpg != null
+                            androidx.compose.foundation.layout.Box(Modifier.sduiZone("info")) {
                             tv.own.owntv.features.shell.components.TvBoxPlayerInfo(
                                 tv.own.owntv.ui.theme.NumberingPrefs.numbered(previewChannel, zapChannels),
                                 if (inArchive) archiveEpg else epg, offset, clock,
                             )
+                            }
                         } else null,
                         onOpenGuide = if (TvBoxNav && (isTunedLive || (isLiveStream && !catchupActive))) { { showGuideOverlay = true } } else null,
                         // The zap banner's now/next. Collected inside the slot, so only the banner redraws.
@@ -2284,6 +2371,7 @@ fun OwnTVShell(
                         // The controls stay out of the way while the picture grows or shrinks.
                         modifier = Modifier.fillMaxSize().graphicsLayer { alpha = if (collapsingFull) 0f else ((grow.value - 0.7f) / 0.3f).coerceIn(0f, 1f) },
                     )
+                    }
                   }
                 }
                 goalToast?.let { a ->

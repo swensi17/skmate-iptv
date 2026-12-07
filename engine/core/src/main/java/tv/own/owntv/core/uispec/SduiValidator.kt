@@ -22,6 +22,10 @@ internal class SduiValidator(private val light: Boolean, private val errors: Mut
             return
         }
         screen = def
+        if (def.host) {
+            host(id, def, root)
+            return
+        }
         nodes = 0
         focusables = 0
         vertical = 0
@@ -31,6 +35,61 @@ internal class SduiValidator(private val light: Boolean, private val errors: Mut
         if (def.page && focusables == 0) {
             errors.add("screens.$id has nothing the remote can select: add a button (or a block with onClick) so the viewer can move and press OK")
         }
+    }
+
+    private var front = false
+
+    /** A host screen: layers behind and in front of what the app draws, and a look for each zone. */
+    private fun host(id: String, def: SduiScreen, root: JSONObject) {
+        val at = "screens.$id"
+        only(root, at, setOf("behind", "front", "zones"))
+        if (root.toString().length > MAX_CHARS) errors.add("$at is longer than $MAX_CHARS characters: make it smaller")
+        nodes = 0
+        focusables = 0
+        vertical = 0
+        for (key in listOf("behind", "front")) {
+            if (!root.has(key)) continue
+            val layer = root.optJSONObject(key)
+            if (layer == null) {
+                errors.add("$at.$key must be a block object")
+                continue
+            }
+            front = key == "front"
+            node(layer, "$at.$key", 0, Scope(null, emptyMap()), if (light) LIGHT_BG else DARK_BG)
+            front = false
+        }
+        if (nodes > MAX_NODES) errors.add("$at has $nodes blocks; at most $MAX_NODES")
+        if (!root.has("zones")) return
+        val zones = root.optJSONObject("zones")
+        if (zones == null) {
+            errors.add("$at.zones must be an object {\"<zone>\": {look}}")
+            return
+        }
+        zones.keys().asSequence().toList().forEach { zid ->
+            val zone = def.zones[zid]
+            val zp = "$at.zones.$zid"
+            val look = zones.optJSONObject(zid)
+            when {
+                zone == null -> errors.add("$zp: unknown zone; zones of $id are ${def.zones.keys.joinToString()}")
+                look == null -> errors.add("$zp must be an object")
+                else -> zoneLook(look, zp, zone)
+            }
+        }
+    }
+
+    private fun zoneLook(z: JSONObject, path: String, zone: SduiZone) {
+        only(z, path, setOf("hidden", "alpha", "scale", "offsetX", "offsetY", "background", "radius", "border", "shadow"))
+        if (z.has("hidden") && z.opt("hidden") !is Boolean) errors.add("$path.hidden must be true or false")
+        if (z.optBoolean("hidden", false) && !zone.hideable) errors.add("$path.hidden is not allowed: ${zone.role}")
+        decimal(z, "alpha", if (zone.hideable) 0.0 else MIN_ZONE_ALPHA, 1.0, path)
+        decimal(z, "scale", if (zone.hideable) MIN_SCALE_F else MIN_ZONE_SCALE, if (zone.hideable) MAX_SCALE_F else MAX_ZONE_SCALE, path)
+        val off = if (zone.hideable) MAX_OFFSET else MAX_ZONE_OFFSET
+        number(z, "offsetX", -off, off, path)
+        number(z, "offsetY", -off, off, path)
+        number(z, "radius", 0, MAX_RADIUS, path)
+        number(z, "shadow", 0, MAX_SHADOW, path)
+        border(z, path)
+        background(z, path)
     }
 
     /** The list item in scope: its list name and fields, so `item.x` is known inside a list's `item`. */
@@ -57,10 +116,20 @@ internal class SduiValidator(private val light: Boolean, private val errors: Mut
         condition(n, "if", path, scope)
         condition(n, "ifNot", path, scope)
         click(n, path, scope)
+        if (n.has("id") && !ID.matches(n.optString("id"))) errors.add("$path.id must be 1..40 letters, digits, _ or -: the assistant reads it back in get_screen_state")
+        if (front && (style?.has("background") == true || type == "image" || type == "shape" || n.has("src")) &&
+            (style?.optDouble("alpha", 1.0) ?: 1.0) > MAX_FRONT_ALPHA
+        ) {
+            errors.add("$path covers the app: blocks with a fill or a picture in front must have style.alpha of at most $MAX_FRONT_ALPHA (use behind for solid art)")
+        }
         when (type) {
             "text" -> text(n, path, scope, ownBg)
             "image" -> image(n, path, scope)
-            "icon" -> if (n.optString("icon") !in UiSpecs.knownIcons) errors.add("$path.icon \"${n.optString("icon")}\" is not an icon name; use one from get_ui_schema icons")
+            "icon" -> when {
+                n.has("src") -> image(n, path, scope)
+                n.optString("icon") !in UiSpecs.knownIcons ->
+                    errors.add("$path.icon \"${n.optString("icon")}\" is not an icon name; use one from get_ui_schema icons, or give src: an https link to your own png / svg / webp")
+            }
             "progress" -> progress(n, path, scope)
         }
         if ((type == "lazy_column" || type == "grid") && vertical > 0) {
@@ -120,6 +189,10 @@ internal class SduiValidator(private val light: Boolean, private val errors: Mut
     private fun click(n: JSONObject, path: String, scope: Scope) {
         if (!n.has("onClick")) {
             if (n.optString("type") == "button") errors.add("$path is a button without onClick: say what OK does")
+            return
+        }
+        if (screen.host) {
+            errors.add("$path.onClick is not allowed in a layer: layers are only looked at, the remote works on the app's own controls")
             return
         }
         if (!screen.page) {
@@ -357,15 +430,21 @@ internal class SduiValidator(private val light: Boolean, private val errors: Mut
         const val MIN_SCALE_F = 0.5
         const val MAX_SCALE_F = 1.5
         const val KNOWN_CHARS = 400
+        const val MIN_ZONE_ALPHA = 0.4
+        const val MIN_ZONE_SCALE = 0.7
+        const val MAX_ZONE_SCALE = 1.3
+        const val MAX_ZONE_OFFSET = 300
+        const val MAX_FRONT_ALPHA = 0.5
         const val DARK_BG = 0x000000
         const val LIGHT_BG = 0xF4F7F5
 
+        val ID = Regex("^[A-Za-z0-9_-]{1,40}$")
         val BINDING = Regex("\\{\\{([^}]+)\\}\\}")
         val WHOLE_BINDING = Regex("^\\{\\{([^}]+)\\}\\}$")
         val CONTAINERS = setOf("column", "row", "box", "scroll", "button")
         val LISTS = setOf("grid", "lazy_row", "lazy_column")
         val ALIGNS = setOf("start", "center", "end", "top", "bottom", "topStart", "topEnd", "bottomStart", "bottomEnd")
-        val COMMON = setOf("type", "style", "focused", "if", "ifNot", "onClick")
+        val COMMON = setOf("type", "style", "focused", "if", "ifNot", "onClick", "id")
         val STYLE_KEYS = setOf(
             "width", "height", "minWidth", "minHeight", "weight", "padding", "gap", "background", "alpha", "radius", "border",
             "shadow", "align", "arrangement", "scale", "offsetX", "offsetY",
@@ -375,7 +454,7 @@ internal class SduiValidator(private val light: Boolean, private val errors: Mut
             "scroll" to setOf("children"), "button" to setOf("children"),
             "grid" to setOf("items", "item", "columns"), "lazy_row" to setOf("items", "item"), "lazy_column" to setOf("items", "item"),
             "text" to setOf("text", "size", "weight", "color", "maxLines", "align"),
-            "image" to setOf("src", "fit", "tint"), "icon" to setOf("icon", "tint"),
+            "image" to setOf("src", "fit", "tint"), "icon" to setOf("icon", "tint", "src", "fit"),
             "progress" to setOf("value", "color", "track"),
         )
     }

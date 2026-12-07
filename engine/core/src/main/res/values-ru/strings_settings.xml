@@ -2179,7 +2179,8 @@
     <string name="settings_mcp_full">Полный доступ</string>
     <string name="settings_mcp_full_desc">Нейросеть сможет менять плейлисты, каналы, значки, профили и все настройки</string>
     <string name="settings_mcp_full_on">Полный доступ включён: у кого есть адрес, тот управляет телевизором</string>
-    <string name="settings_mcp_layout_reset">Стандартные экраны</string>
+    <string name="settings_mcp_layout_reset">Вернуть исходный вид</string>
+    <string name="settings_mcp_layout_reset_done">Исходный вид вернулся</string>
     <string name="settings_mcp_layout_reset_desc">Убрать расположение, которое нейросеть сделала для плеера, и вернуть стандартное</string>
     <string name="settings_mcp_revert">Вернуть прежний вид</string>
     <string name="settings_mcp_revert_desc">Отменить последнее изменение нейросети</string>

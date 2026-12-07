@@ -74,16 +74,31 @@ internal class McpUiTools(
         val list = JSONObject()
         SduiCatalog.screens.values.forEach { s ->
             val o = JSONObject().put("title", s.title).put("role", s.role)
-                .put("kind", if (s.page) "page (fills the content area)" else "row template (the inside of one row)")
+                .put(
+                    "kind",
+                    when {
+                        s.host -> "host screen: the app draws it; spec = {behind: <block>, front: <block>, zones: {<zone>: {look}}}"
+                        s.page -> "page (fills the content area)"
+                        else -> "row template (the inside of one row)"
+                    },
+                )
                 .put("values", JSONObject(s.values)).put("example", JSONObject(s.example))
             if (s.lists.isNotEmpty()) o.put("lists", JSONObject(s.lists.mapValues { JSONObject(it.value) }))
             if (s.actions.isNotEmpty()) o.put("actions", JSONObject(s.actions))
+            if (s.zones.isNotEmpty()) {
+                val z = JSONObject()
+                s.zones.forEach { (k, v) -> z.put(k, JSONObject().put("role", v.role).put("canHide", v.hideable)) }
+                o.put("zones", z)
+            }
             list.put(s.id, o)
         }
         return JSONObject()
             .put("role", "Whole screens drawn from blocks: spec = {\"screens\": {\"<screen id>\": <root block>}}. Each screen below says " +
                 "what it is for, which values and lists the app hands to it ({{path}} in text, src, value, and \"if\": \"bool.path\") " +
-                "and which actions a button may run. A screen you send replaces that screen as a whole; null puts the standard one back.")
+                "and which actions a button may run. A screen you send replaces that screen as a whole; null puts the standard one back. " +
+                "Host screens (shell, live, player, epg, movies, series, search, settings) keep the app's own controls and focus: you " +
+                "draw a background and art behind (behind), faint marks in front (front, fills at most 50% opaque), and move, scale, " +
+                "fade, repaint or hide each zone (zones). The side menu, the list and the tools can be moved and restyled but not hidden.")
             .put("screens", list)
             .put("blocks", JSONObject(SduiCatalog.nodeTypes))
             .put("style", STYLE_HELP)
@@ -139,6 +154,40 @@ internal class McpUiTools(
         return get()
     }
 
+    fun versions(): JSONObject {
+        val list = JSONArray()
+        store.versionNames().forEach { list.put(it) }
+        return JSONObject().put("versions", list).put("max", UiSpecStore.MAX_VERSIONS)
+    }
+
+    fun saveVersion(args: JSONObject): JSONObject {
+        val name = args.optString("name").trim()
+        if (name.isEmpty() || name.length > UiSpecStore.MAX_NAME) return err("name: 1..${UiSpecStore.MAX_NAME} characters")
+        if (!store.saveVersion(name)) return err("at most ${UiSpecStore.MAX_VERSIONS} versions: delete one with delete_ui_version first")
+        return versions().put("saved", name)
+    }
+
+    suspend fun restoreVersion(args: JSONObject): JSONObject {
+        val name = args.optString("name").trim()
+        val saved = store.version(name) ?: return err("no version named \"$name\": list_ui_versions shows the names")
+        previewJob?.cancel()
+        previewJob = null
+        store.keep()
+        val light = settings.themeMode.first() == ThemeMode.LIGHT
+        return when (val parsed = UiSpecs.parse(saved, light)) {
+            is UiParse.Refused -> err("this version no longer passes the checks: " + parsed.errors.joinToString("; "))
+            is UiParse.Ok -> {
+                store.set(saved, parsed.spec)
+                get().put("restored", name)
+            }
+        }
+    }
+
+    fun deleteVersion(args: JSONObject): JSONObject {
+        val name = args.optString("name").trim()
+        return if (store.deleteVersion(name)) versions() else err("no version named \"$name\"")
+    }
+
     fun stop() {
         if (previewJob?.isActive == true) {
             previewJob?.cancel()
@@ -191,6 +240,9 @@ internal class McpUiTools(
             "At most 300 blocks, 12 levels deep, 60 children in one container, 40000 characters per screen.",
             "Errors name the path (screens.home.children[2].style.padding) and what to change: fix and send again.",
             "Preview first (preview_ui_spec shows it for 60 s), then apply_ui_spec. reset_ui_spec or the Standard screens row on the TV undoes everything.",
+            "Read what is drawn now with get_ui_spec and change only what is needed: you do not have to start from nothing. Keep named snapshots with save_ui_version and come back with restore_ui_version.",
+            "Host screens: behind / front layers are blocks like any other but only looked at (no onClick); zones take hidden, alpha, scale, offsetX, offsetY, background, radius, border, shadow.",
+            "Your own icon or picture: any block icon / image takes src = an https link to a png, svg or webp.",
         )
 
         val STYLE_HELP: JSONObject = JSONObject(
@@ -200,7 +252,8 @@ internal class McpUiTools(
                 "alpha": "0..1", "radius": "0..100", "border": "{width,color}", "shadow": "0..40", "align": "where children sit (start|center|end|top|bottom|topStart...)",
                 "arrangement": "start|center|end|between|around|evenly", "scale": "0.5..1.5", "offsetX/offsetY": "-400..400"},
               "focused": "what changes while the block is selected by the remote: background, alpha, scale (animated), border, shadow, radius, color",
-              "if / ifNot": "show the block only when a bool value is true / false"
+              "if / ifNot": "show the block only when a bool value is true / false",
+              "id": "optional name of a block (1..40 letters, digits, _ -): get_screen_state lists its place and whether it is focused"
             }""",
         )
 

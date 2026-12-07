@@ -17,7 +17,13 @@ data class SduiScreen(
     /** Action name -> what it does and which arguments it takes. */
     val actions: Map<String, String> = emptyMap(),
     val example: String,
+    /** A screen the app still draws itself: the assistant adds layers behind and in front and restyles its [zones]. */
+    val host: Boolean = false,
+    val zones: Map<String, SduiZone> = emptyMap(),
 )
+
+/** A piece of a host screen the assistant may move, scale, fade, repaint or (when [hideable]) take away. */
+data class SduiZone(val role: String, val hideable: Boolean)
 
 object SduiCatalog {
     const val TEXT = "text"
@@ -31,7 +37,66 @@ object SduiCatalog {
         "id" to TEXT, "name" to TEXT, "number" to TEXT, "logo" to IMAGE, "nowTitle" to TEXT, "progress" to NUMBER,
     )
 
-    val screens: Map<String, SduiScreen> = listOf(
+    private val HOST_VALUES = mapOf(
+        "clock.time" to TEXT, "clock.date" to TEXT, "profile.name" to TEXT, "section.title" to TEXT,
+    )
+
+    private const val HOST_EXAMPLE = """{"behind":{"type":"box","children":[
+              {"type":"shape","style":{"width":"fill","height":"fill","background":{"gradient":{"colors":["#0B1220","#1B3A2A"],"direction":"vertical"}}}}]},
+            "front":{"type":"text","text":"{{clock.time}}","size":28,"color":"#FFD166","style":{"alpha":0.5,"offsetX":1500,"offsetY":16}},
+            "zones":{"__ZONE__":{"radius":24,"background":"#1B2A41CC","offsetY":8}}}"""
+
+    private fun hostScreen(id: String, title: String, role: String, zones: Map<String, SduiZone>, extra: Map<String, String> = emptyMap()) =
+        SduiScreen(
+            id = id, title = title, role = role, page = false, values = HOST_VALUES + extra, host = true, zones = zones,
+            example = HOST_EXAMPLE.replace("__ZONE__", zones.keys.first()),
+        )
+
+    private val HOST_SCREENS: List<SduiScreen> = listOf(
+        hostScreen(
+            "shell", "The whole app",
+            "The frame around every screen: the side menu and the area where screens are shown. behind is drawn under everything " +
+                "(a background, art, lights), front over everything (marks, a clock, a frame; faint and not touchable). The viewer's " +
+                "focus and the remote work as always.",
+            mapOf(
+                "menu" to SduiZone("The side menu with the section icons: move, scale, repaint; it stays on screen so every section can be opened.", false),
+                "content" to SduiZone("The area where the current section is shown.", false),
+            ),
+        ),
+        hostScreen(
+            "live", "Live TV",
+            "The channel screen: the title, the search and tool row, the channel list, the picture and the programme. Rows come from channel_row.",
+            mapOf(
+                "header" to SduiZone("The big title with the category name and the count.", true),
+                "tools" to SduiZone("Search, sort, guide view and more: the viewer's way to find a channel.", false),
+                "list" to SduiZone("The channel list (the rows are drawn by channel_row).", false),
+                "preview" to SduiZone("The live picture with the channel's name and what is on.", true),
+                "programme" to SduiZone("The programme and archive of the channel in focus.", true),
+            ),
+            mapOf("channel.name" to TEXT, "channel.number" to TEXT, "channel.logo" to IMAGE, "list.count" to NUMBER, "category.name" to TEXT),
+        ),
+        hostScreen(
+            "player", "The player",
+            "Over the picture: the channel info, the clock, the progress line and the tool tiles. Controls and the remote stay as they are.",
+            mapOf(
+                "info" to SduiZone("The channel name, the programme and its progress at the bottom.", true),
+                "clock" to SduiZone("The time and date in the corner.", true),
+                "controls" to SduiZone("Everything the viewer presses: tiles, seek bar. Move, scale, repaint; never hidden.", false),
+            ),
+            mapOf("channel.name" to TEXT, "channel.number" to TEXT, "channel.logo" to IMAGE),
+        ),
+        hostScreen("epg", "TV guide", "The programme grid.", mapOf("page" to SduiZone("The whole guide.", false))),
+        hostScreen("movies", "Movies", "The movie shelves and details.", mapOf("page" to SduiZone("The whole screen.", false))),
+        hostScreen("series", "Series", "The series shelves and details.", mapOf("page" to SduiZone("The whole screen.", false))),
+        hostScreen("search", "Search", "The search screen.", mapOf("page" to SduiZone("The whole screen.", false))),
+        hostScreen(
+            "settings", "Settings",
+            "The settings pages. The standard look can always be brought back with the remote alone: open the app three times within 40 seconds, or press Menu five times in a row.",
+            mapOf("page" to SduiZone("The whole screen.", false)),
+        ),
+    )
+
+    val screens: Map<String, SduiScreen> = (HOST_SCREENS + listOf(
         SduiScreen(
             id = "channel_row",
             title = "A channel row",
@@ -98,7 +163,7 @@ object SduiCatalog {
                  "focused":{"background":"#FFD166"},"onClick":{"action":"open_section","section":"LIVE_TV"},
                  "children":[{"type":"text","text":"Live TV","size":24,"color":"#FFFFFF"}]}]}]}""",
         ),
-    ).associateBy { it.id }
+    )).associateBy { it.id }
 
     /** Every node type with what it does, for the schema an assistant reads. */
     val nodeTypes: Map<String, String> = mapOf(
@@ -111,7 +176,7 @@ object SduiCatalog {
         "lazy_column" to "items in a vertical scrolling list: items = list name, item = the node drawn per entry",
         "text" to "text: text with {{bindings}}, size 12..120, weight 100..900, color, maxLines, align",
         "image" to "picture from a link or {{binding}}: src, fit crop|fit, tint",
-        "icon" to "a built-in icon: icon (a name from icons), tint",
+        "icon" to "a built-in icon: icon (a name from icons), tint; or your own icon: src = https link to a png, svg or webp (fit, tint)",
         "shape" to "an empty block: fill it with style.background (colour or gradient), radius, border, shadow",
         "spacer" to "empty space: style.width / style.height or style.weight",
         "progress" to "a progress line: value 0..1 (or {{binding}}), color, track",

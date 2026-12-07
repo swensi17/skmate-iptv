@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.features.sdui.sduiZone
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import tv.own.owntv.core.epg.displayLogoUrl
 import androidx.compose.foundation.background
@@ -749,6 +750,17 @@ fun LiveScreen(
     val stageSaved by settingsVm.liveStageWidths.collectAsStateWithLifecycle()
     val stageWidths = stageSaved.takeIf { panelOn && !separate }
     // TV-box look: focus on this screen is the white card with soft corners, as in the categories.
+    tv.own.owntv.features.sdui.SduiHostBox(
+        id = "live",
+        values = mapOf(
+            "channel.name" to previewChannel?.let { ProviderTags.parse(it.name).name }.orEmpty(),
+            "channel.number" to previewChannel?.number?.toString().orEmpty(),
+            "channel.logo" to previewChannel?.logoUrl.orEmpty(),
+            "list.count" to count,
+            "category.name" to headerLabel,
+        ),
+        modifier = Modifier.fillMaxSize(),
+    ) {
     androidx.compose.runtime.CompositionLocalProvider(tv.own.owntv.ui.stage.LocalWhiteFocus provides tv.own.owntv.features.shell.TvBoxNav) {
     BoxWithConstraints(
         modifier = modifier
@@ -884,11 +896,12 @@ fun LiveScreen(
                 count = count,
                 showChevron = !separate && lockedKey == null,
                 // TV-box look: level with the clock on the right, clear of the search field below.
-                modifier = Modifier.padding(start = if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84), top = if (tv.own.owntv.features.shell.TvBoxNav) 28.mpx else 52.mpx).width(listX - (if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84)) + listWidth + listSqueeze),
+                modifier = Modifier.sduiZone("header").padding(start = if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84), top = if (tv.own.owntv.features.shell.TvBoxNav) 28.mpx else 52.mpx).width(listX - (if (tv.own.owntv.features.shell.TvBoxNav) fx(48) else fx(84)) + listWidth + listSqueeze),
             )
             // Header tools + channel list: one focus group.
             Column(
                 modifier = Modifier
+                    .sduiZone("list")
                     .padding(start = listX, top = 118.mpx)
                     .width(listWidth)
                     .fillMaxHeight()
@@ -955,7 +968,7 @@ fun LiveScreen(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.mpx),
                     // TV-box look: the search and the two tools take the list's whole width.
-                    modifier = Modifier.padding(start = 4.mpx)
+                    modifier = Modifier.sduiZone("tools").padding(start = 4.mpx)
                         // The list squeezed to logos beside the programme: the search and tools step out of sight.
                         .graphicsLayer { alpha = if (threeColumnsNow && inGuide) 0f else 1f }
                         .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.fillMaxWidth().padding(end = 4.mpx) else Modifier)
@@ -1313,6 +1326,7 @@ fun LiveScreen(
                         .padding(start = listX + listWidth + gapStage - covered, top = 112.mpx, bottom = 24.mpx)
                         .fillMaxHeight()
                         .width(guideW + listSqueeze + covered)
+                        .sduiZone("programme")
                 } else {
                     // In the channels' place, the picture beside it stays as it is.
                     Modifier
@@ -1320,6 +1334,7 @@ fun LiveScreen(
                         .padding(start = listX, top = 112.mpx, bottom = 24.mpx)
                         .fillMaxHeight()
                         .width(listWidth)
+                        .sduiZone("programme")
                 },
                 // What a programme is about lives in the pane beside, never twice under the line too.
                 stay = true,
@@ -1355,7 +1370,8 @@ fun LiveScreen(
                     modifier = Modifier
                         // Never below zero: laid out at no width for a frame (a panel opening over it), it threw.
                         .padding(start = (screenW - margin - stageW - (if (tvBox) listPush else 0.dp)).coerceAtLeast(0.mpx), top = 120.mpx)
-                        .width((stageW - menuW).coerceAtLeast(0.mpx)),
+                        .width((stageW - menuW).coerceAtLeast(0.mpx))
+                        .sduiZone("preview"),
                 )
             }
         }
@@ -1407,6 +1423,7 @@ fun LiveScreen(
         val festive by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
             .festiveDecor.collectAsStateWithLifecycle(false)
         tv.own.owntv.ui.components.FestiveSnow(festive)
+    }
     }
     }
 

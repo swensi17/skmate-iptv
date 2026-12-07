@@ -41,6 +41,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -83,6 +84,7 @@ private fun Block(n: JSONObject, data: SduiData, item: Map<String, Any?>?, paren
         label = "sduiScale",
     )
     var m = extra
+    n.optString("id").takeIf { it.isNotEmpty() }?.let { m = m.testTag(it) }
     style?.let { s ->
         if (s.has("offsetX") || s.has("offsetY")) m = m.offset(s.optInt("offsetX").mpx, s.optInt("offsetY").mpx)
     }
@@ -122,7 +124,7 @@ private fun Block(n: JSONObject, data: SduiData, item: Map<String, Any?>?, paren
         "spacer" -> Box(m)
         "text" -> TextBlock(n, data, item, focused, tintOver, m)
         "image" -> ImageBlock(n, data, item, m)
-        "icon" -> IconBlock(n, focused, tintOver, m)
+        "icon" -> IconBlock(n, data, item, tintOver, m)
         "progress" -> ProgressBlock(n, data, item, m)
         "lazy_row" -> {
             val list = data.lists[n.optString("items")].orEmpty()
@@ -194,10 +196,17 @@ private fun ImageBlock(n: JSONObject, data: SduiData, item: Map<String, Any?>?, 
 }
 
 @Composable
-private fun IconBlock(n: JSONObject, focused: Boolean, tintOver: Color?, m: Modifier) {
-    val icon = OwnTVIcon.entries.firstOrNull { it.name == n.optString("icon") } ?: return
-    val tint = tintOver ?: colorOf(n.optString("tint")) ?: Color.White
-    OwnTVIcon(icon, tint, m.then(if (m == Modifier) Modifier.size(DEFAULT_ICON.mpx) else Modifier))
+private fun IconBlock(n: JSONObject, data: SduiData, item: Map<String, Any?>?, tintOver: Color?, m: Modifier) {
+    if (n.has("src")) {
+        val sized = if (m == Modifier) Modifier.size(DEFAULT_ICON.mpx) else m
+        ImageBlock(JSONObject(n.toString()).put("fit", n.optString("fit", "fit")), data, item, sized)
+    } else {
+        val icon = OwnTVIcon.entries.firstOrNull { it.name == n.optString("icon") }
+        if (icon != null) {
+            val tint = tintOver ?: colorOf(n.optString("tint")) ?: Color.White
+            OwnTVIcon(icon, tint, m.then(if (m == Modifier) Modifier.size(DEFAULT_ICON.mpx) else Modifier))
+        }
+    }
 }
 
 @Composable
@@ -261,7 +270,7 @@ internal fun colorOf(s: String?): Color? {
     }.getOrNull()
 }
 
-private fun brushOf(b: Any): Brush? {
+internal fun brushOf(b: Any): Brush? {
     if (b is String) return colorOf(b)?.let { androidx.compose.ui.graphics.SolidColor(it) }
     val g = (b as? JSONObject)?.optJSONObject("gradient") ?: return null
     val cs = g.optJSONArray("colors") ?: return null
