@@ -168,14 +168,17 @@ export function PlayerPanel(p: {
   // The category the playing list is: the one picked here last, else the playing channel's own group, else all.
   const initialKey = useMemo(() => {
     const has = (key: string | null) => key !== null && cats.some((c) => c.key === key && c.channels.some((x) => x.id === p.playing.id));
-    if (has(memory.key)) return memory.key as string;
+    const playingList = (c: CatItem) => !c.head && c.channels.length === p.channels.length && c.channels.every((x, i) => x.id === p.channels[i]?.id);
+    // The one picked here only while it is still the list that plays: a category just looked through is not (#3333).
+    if (has(memory.key) && cats.some((c) => c.key === memory.key && playingList(c))) return memory.key as string;
     // The list the channel plays from is one of the categories (Favourites, Recently watched, a group): the panel names
     // that one, not the channel's own folder (2.8.9: opened from Favourites, the panel said "Эфирные").
-    const same = p.channels.length < p.catalog.length ? cats.find((c) => !c.head && c.channels.length === p.channels.length && c.channels.every((x, i) => x.id === p.channels[i]?.id)) : undefined;
+    const same = p.channels.length < p.catalog.length ? cats.find(playingList) : undefined;
     if (same && has(same.key)) return same.key;
     // "~all" only while it is listed (Settings › Вид экрана › Категории); else the first category playing this channel.
     const all = cats.some((c) => c.key === "~all") ? "~all" : cats.find((c) => !c.head && c.channels.some((x) => x.id === p.playing.id))?.key ?? "~all";
     if (p.channels.length === p.catalog.length) return all;
+    if (has(memory.key)) return memory.key as string;
     return has(p.playing.group) ? p.playing.group : all;
   }, []);
   const [catKey, setCatKey] = useState<string>(initialKey);
@@ -603,7 +606,7 @@ const PanelRow = memoRow(function PanelRow(p: {
   const ui = useContext(UiContext);
   const { data } = useContext(GuideContext);
   const c = p.channel, i = p.index;
-  const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, progress: 0 };
+  const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
     <button class={`st-row tp-row${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
@@ -615,7 +618,10 @@ const PanelRow = memoRow(function PanelRow(p: {
             <Marquee class="tp-row-prog" text={on.now.title} on={p.lit} />
             <span class="tp-row-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span>
           </>
-        ) : <span class="tp-row-prog">{t("tbNoGuideShort")}</span>}
+        ) : ui.program ? (
+          // A gap in the guide: the next programme with its time, as the column beside already lists it (#3341).
+          <span class="tp-row-prog">{on.next ? `${clock(on.next.start)} ${on.next.title}` : t("tbNoGuideShort")}</span>
+        ) : null}
       </span>
       {p.count > 0 ? <span class="tp-row-end"><CountdownRing n={p.count} totalMs={3000} startedAt={p.countFrom} /></span>
         : p.playing ? <span class="tp-row-end" aria-label={t("tbLive")}><Icon name="pause" size={30} /></span> : null}

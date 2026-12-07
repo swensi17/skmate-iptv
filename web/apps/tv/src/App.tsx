@@ -7,7 +7,7 @@ import { loadMultiviewScreen, loadSearchView, loadSettingsSheet, loadSportView, 
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, canRemind, clampTiles, nextEpisode, previousEpisode, openGrid, type Grid, type Episode, type Movie, type Show, hashPin, validPin, verifyPin, adultResetLeftAfter, ADULT_RESET_MS, ADULT_RESET_TICK_MS, type Channel, type Reminder } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { Icon, installDpad, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
+import { Icon, installDpad, pagingDirection, Presence, setHaptics, useLayout, watchFrames, type IconName } from "@skmate/ui";
 import { applyLanguage, loadLanguage, t, type Key } from "./i18n";
 import skLogo from "./assets/skmate-sk.png";
 import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, toggle } from "./state/favorites";
@@ -517,6 +517,20 @@ export function App() {
   const changeFromPlayer = (next: Settings) => setSettings((cur) => (liveSettings === cur || next.buffer !== liveSettings.buffer || next.liveLatency !== liveSettings.liveLatency
     ? next : { ...next, buffer: cur.buffer, liveLatency: cur.liveLatency }));
   // A viewer who leaves in the first moments closes the app by choice: not a start that was cut off.
+  // What the TV sends for CH+/−, once each, for the report: some LG sets are said to ignore them (#3325).
+  useEffect(() => {
+    const seen = new Set<string>();
+    const log = (e: KeyboardEvent) => {
+      const what = `${e.type} ${e.keyCode} ${e.key}`;
+      if (!pagingDirection(e) || seen.has(what)) return;
+      seen.add(what);
+      journalNote("keys", what);
+    };
+    window.addEventListener("keydown", log, true);
+    window.addEventListener("keyup", log, true);
+    return () => { window.removeEventListener("keydown", log, true); window.removeEventListener("keyup", log, true); };
+  }, []);
+
   useEffect(() => {
     const left = () => { if (document.visibilityState === "hidden") startStood(); };
     const gone = () => startStood();
