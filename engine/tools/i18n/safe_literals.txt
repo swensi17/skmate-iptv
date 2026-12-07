@@ -2476,9 +2476,11 @@
 3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	name
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	next
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	next_channel
-2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	no active profile
+3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	no active profile
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	no such channel
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	no such episode
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	no such movie
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	no such series
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	ok
 3	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	pause
 2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpControlTools.kt	play
