@@ -17,6 +17,14 @@ export type PlayState = "loading" | "playing" | "failed";
 export const ZAP_SETTLE_MS = 250;
 /** A channel opened after a rest this long (not in the middle of a zapping run) starts at once, without waiting for the settle time. */
 export const ZAP_RUN_MS = 700;
+/**
+ * How long a channel waits before it is opened, [sinceLast] ms after the one before. Samsung takes more: its player
+ * opened and closed in quick turns can hang the whole app until the TV is restarted (Tizen 9, #3294).
+ */
+export function zapSettle(sinceLast: number, tizen: boolean): number {
+  if (sinceLast > (tizen ? 1200 : ZAP_RUN_MS)) return 0;
+  return tizen ? 500 : ZAP_SETTLE_MS;
+}
 let lastTuneAt = 0;
 /** An engine said it plays, the element still stands paused this long after: it is told to play. */
 const OPENED_PAUSED_MS = 1500;
@@ -248,7 +256,7 @@ export function usePlayback(
     const source = { url: source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
     const sinceLast = Date.now() - lastTuneAt;
     lastTuneAt = Date.now();
-    const settle = sinceLast > ZAP_RUN_MS ? 0 : ZAP_SETTLE_MS;
+    const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
     const start = setTimeout(() => {
       armStall();
       armAlarm();
