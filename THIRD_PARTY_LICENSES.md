@@ -181,6 +181,7 @@ Do not edit by hand. SkMate IPTV itself is GPL-3.0-or-later; see LICENSE and NOT
 | `co.touchlab:stately-strict-jvm` | 2.1.0 | Apache-2.0 |
 | `com.airbnb.android:lottie` | 6.7.1 | Apache-2.0 |
 | `com.airbnb.android:lottie-compose` | 6.7.1 | Apache-2.0 |
+| `com.caverock:androidsvg-aar` | 1.4 | Apache-2.0 |
 | `com.github.albfernandez:juniversalchardet` | 2.5.0 | MPL-1.1 OR GPL OR LGPL (used under the GPL) |
 | `com.google.accompanist:accompanist-drawablepainter` | 0.37.3 | Apache-2.0 |
 | `com.google.guava:failureaccess` | 1.0.2 | Apache-2.0 |
@@ -204,6 +205,8 @@ Do not edit by hand. SkMate IPTV itself is GPL-3.0-or-later; see LICENSE and NOT
 | `io.coil-kt.coil3:coil-network-core-android` | 3.6.0 | Apache-2.0 |
 | `io.coil-kt.coil3:coil-network-okhttp` | 3.6.0 | Apache-2.0 |
 | `io.coil-kt.coil3:coil-network-okhttp-android` | 3.6.0 | Apache-2.0 |
+| `io.coil-kt.coil3:coil-svg` | 3.6.0 | Apache-2.0 |
+| `io.coil-kt.coil3:coil-svg-android` | 3.6.0 | Apache-2.0 |
 | `io.insert-koin:koin-android` | 4.2.2 | Apache-2.0 |
 | `io.insert-koin:koin-androidx-compose` | 4.2.2 | Apache-2.0 |
 | `io.insert-koin:koin-compose` | 4.2.2 | Apache-2.0 |
