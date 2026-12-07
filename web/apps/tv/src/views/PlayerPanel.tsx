@@ -298,13 +298,19 @@ export function PlayerPanel(p: {
   // Categories: the playing list's category focused first. 2.6.9 (#667): resting ~300 ms on another shows its channels
   // beside at once, the categories staying open and the picture playing on; OK or ▶ go into the list.
   const [catFocus, setCatFocus] = useState<string | null>(null);
+  // Another category opens on the playing channel, else the last one watched that is in it, else its first (Android 2.9.7).
+  const landing = (channels: readonly Channel[]): Channel | null => {
+    const ids = new Map(channels.map((c) => [c.id, c] as const));
+    const seen = [p.playing, ...p.recents].find((c) => ids.has(c.id));
+    return (seen ? ids.get(seen.id) : channels[0]) ?? null;
+  };
   const showCat = (key: string) => {
     const item = cats.find((c) => c.key === key);
     if (!item) return;
     memory.key = key;
     setCatKey(key);
     setList(item.channels);
-    setFocused(item.channels.find((c) => c.id === p.playing.id) ?? item.channels[0] ?? null);
+    setFocused(landing(item.channels));
   };
   useEffect(() => {
     if (!catsOpen || menuOpen || catFocus === null || catFocus === catKey) return;
@@ -317,7 +323,7 @@ export function PlayerPanel(p: {
     memory.key = key;
     setCatKey(key);
     setList(item.channels);
-    setFocused(item.channels.find((c) => c.id === p.playing.id) ?? item.channels[0] ?? null);
+    setFocused(landing(item.channels));
     setCatsOpen(false);
   };
   const catDwell = { n: 0, startedAt: 0 };
