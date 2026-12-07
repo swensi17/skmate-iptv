@@ -43,6 +43,14 @@
 .tb-line .tb-pl { flex: 0 4 auto; min-width: 0; max-width: 220px; overflow: hidden; text-overflow: ellipsis; }
 .tb-line .tb-num { margin-right: 8px; }
 .tb-title .tb-num { margin-right: 14px; }
+.tb-head { display: flex; align-items: center; min-width: 0; }
+.tb-head > .tb-title { flex: 0 1 auto; min-width: 0; }
+.tb-head > * + * { flex: none; margin-left: 16px; }
+.tb-ch-logo { display: inline-flex; align-items: center; justify-content: center; vertical-align: middle; width: 72px; height: 40px; margin-right: 14px; }
+.tb-ch-logo > img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+:root:not([data-layout="compact"]) .tb-col[data-text="1"] .tb-ch-logo { width: 86px; height: 48px; }
+:root:not([data-layout="compact"]) .tb-col[data-text="2"] .tb-ch-logo { width: 100px; height: 56px; }
+:root:not([data-layout="compact"]) .tb-col[data-text="3"] .tb-ch-logo { width: 112px; height: 64px; }
 /* The channel's logo in place of its name (Android channelMark): 44 high and twice as wide, on the list's plate,
    growing with the programme text size; level with the line of times. */
 .tb-next { color: rgba(255, 255, 255, .62); }

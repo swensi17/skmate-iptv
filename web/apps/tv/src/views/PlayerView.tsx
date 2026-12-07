@@ -27,6 +27,7 @@ import type { Settings } from "../state/settings";
 import { UiContext } from "../state/UiContext";
 import { usePlayback } from "../state/usePlayback";
 import { clock } from "../time";
+import { InfoChannelMark } from "./InfoChannelMark";
 import { ChannelLogo } from "./ChannelLogo";
 import {
   AspectDialog, ClassicHud, clockSec, CornerClock, Loading, PauseMark, PlayerError, RecBadge, resolutionChip, signed, SleepDialog, Tool,
@@ -1018,6 +1019,7 @@ export function PlayerView(p: Props) {
       {x.id === "tp-start" ? <span class="tp-key-name">{x.label}</span> : null}
     </button>
   );
+  const qualityChips = chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>);
   const info = (
     <>
       <div class={`tb-row${art ? " art" : ""}`}>
@@ -1030,7 +1032,14 @@ export function PlayerView(p: Props) {
           {/* The channel comes first, as on any television (Android 22614c08): which channel this is reads before what is on it. */}
           {compactLayout()
             ? <Marquee class="tb-title" text={number ? `${number} ${channel.name}` : channel.name} on={shown} />
-            : <div class="tb-title">{number ? <span class="tb-num">{number}</span> : null}{channel.name}</div>}
+            : (
+              // The quality marks sit beside the channel, so the programme lines below take the whole width (#3227).
+              <div class="tb-head">
+                <div class="tb-title">{number ? <span class="tb-num">{number}</span> : null}<InfoChannelMark channel={channel} />{channel.name}</div>
+                {qualityChips}
+                {streamFacts ? <StreamFactsLine facts={streamFacts} /> : null}
+              </div>
+            )}
           <div class="tb-line">
             {cur ? <span>{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
             {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
@@ -1039,7 +1048,7 @@ export function PlayerView(p: Props) {
             <span class="tb-ch"><Marquee class="tb-ch-name" text={cur ? cur.title : t("tbNoGuide")} on={shown} /></span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
             {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
-            {chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>)}
+            {compactLayout() ? qualityChips : null}
             {/* With nothing to follow there is no next line: the tags sit level with the channel (2.5.9). */}
           </div>
           {/* The story in one line that runs sideways, again and again, while the info is up (the channel list's marquee). */}
@@ -1052,8 +1061,8 @@ export function PlayerView(p: Props) {
             </div>
           ) : null}
         </div>
-        {/* What the stream is, on the right, in the middle of the block (Android). */}
-        {streamFacts ? <div class="tb-side"><StreamFactsLine facts={streamFacts} /></div> : null}
+        {/* A phone keeps what the stream is in a row of its own (on a TV it is beside the channel). */}
+        {streamFacts && compactLayout() ? <div class="tb-side"><StreamFactsLine facts={streamFacts} /></div> : null}
       </div>
       <SeekTimeline
         dot={drag ?? bar.dot} marks={bar.marks} seeking={step === "seek"} behind={offsetSec > 1 || (!!run && run.moved < 0)}
