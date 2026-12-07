@@ -47,7 +47,12 @@ internal class McpControlTools(
             "movie" -> if (movieDao.getById(id)?.sourceId in sources) shell.play(kind, id, 0L, seconds * MS) else "no such movie"
             "episode" -> {
                 val series = args.optLong("series_id", 0L)
-                if (series <= 0L) "series_id is needed for an episode" else shell.play(kind, id, series, seconds * MS)
+                when {
+                    series <= 0L -> "series_id is needed for an episode"
+                    seriesDao.getSeriesById(series)?.sourceId !in sources -> "no such series"
+                    seriesDao.getEpisodeById(id)?.seriesId != series -> "no such episode"
+                    else -> shell.play(kind, id, series, seconds * MS)
+                }
             }
             else -> "kind is channel, movie or episode"
         }
@@ -79,6 +84,8 @@ internal class McpControlTools(
     suspend fun listEpisodes(args: JSONObject): JSONObject {
         val id = args.optLong("series_id", 0L)
         if (id <= 0L) return err("series_id is needed: from find_titles")
+        val profile = settings.activeProfileId.first().takeIf { it >= 0 } ?: return err("no active profile")
+        if (seriesDao.getSeriesById(id)?.sourceId !in sourceDao.sourceIdsForProfile(profile)) return err("no such series")
         val out = JSONArray()
         seriesDao.episodesBySeriesOnce(id).take(MAX_EPISODES).forEach { e ->
             out.put(JSONObject().put("id", e.id).put("season", e.seasonNumber).put("episode", e.episodeNumber).put("name", e.name))
