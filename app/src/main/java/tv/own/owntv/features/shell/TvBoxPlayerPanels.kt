@@ -63,7 +63,11 @@ internal fun TvBoxPlayerPanels(
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
         val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
             .playerPanelDwell.collectAsStateWithLifecycle(false)
+        val recent by androidx.compose.runtime.produceState(emptyList<Long>()) {
+            value = runCatching { liveVm.historyChannels().map { it.channel.id } }.getOrDefault(emptyList())
+        }
         TvBoxChannelPanel(
+            recentIds = recent,
             channels = zapChannels,
             currentId = previewChannel?.id,
             title = title,
@@ -175,6 +179,13 @@ internal fun TvBoxGuideOverlay(liveVm: LiveViewModel, focusChannelId: Long?, onC
     ) {
         // The guide's own handlers, composed after, go first.
         BackHandler { onClose() }
+        // The list the watched channel came from, else its own category: taken once, as the guide opens.
+        val openOn = remember {
+            val channel = liveVm.previewChannel.value
+            liveVm.zapListKey.value?.takeIf { liveVm.zapChannels.value.any { it.id == channel?.id } }
+                ?: channel?.categoryId?.let { LiveKey.Folder(it) }
+                ?: LiveKey.All
+        }
         Box(Modifier.fillMaxSize().background(GuideScrim)) {
             tv.own.owntv.features.epg.EpgScreen(
                 onPlayChannel = { ch, _ -> liveVm.watchFromGuide(ch); onClose() },
@@ -183,6 +194,7 @@ internal fun TvBoxGuideOverlay(liveVm: LiveViewModel, focusChannelId: Long?, onC
                 liveMode = true,
                 overlay = true,
                 focusChannelId = focusChannelId,
+                overlayKey = openOn,
                 onListView = onClose,
                 restoreFocus = true,
                 modifier = Modifier.fillMaxSize(),

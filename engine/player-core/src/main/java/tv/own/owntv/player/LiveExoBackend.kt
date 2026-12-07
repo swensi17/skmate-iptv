@@ -63,7 +63,7 @@ internal class LiveExoBackend(
     class Counters(val rendered: Int, val dropped: Int, val bytes: Long, val videoTracks: Int, val audioTracks: Int)
 
     private var player: ExoPlayer? = null
-    private var builtFor: Triple<String, Map<String, String>, Boolean>? = null
+    private var builtFor: List<Any>? = null
     private var surface: Surface? = null
     private var url: String? = null
     private var userAgent: String = ""
@@ -169,7 +169,8 @@ internal class LiveExoBackend(
         triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
         decoderName = null
         bytes.set(0L)
-        val identity = Triple(userAgent, headers, softwareFirst)
+        // The buffer is set when the player is built: one kept for another depth would start the channel with it.
+        val identity = listOf(userAgent, headers, softwareFirst, bufferMs, lowSpec)
         if (builtFor != identity) { player?.release(); player = null }
         val p = player ?: build(softwareFirst).also { player = it; builtFor = identity }
         this.surface = surface

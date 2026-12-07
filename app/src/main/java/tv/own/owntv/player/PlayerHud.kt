@@ -750,9 +750,9 @@ fun PlayerHud(
                 // A job the viewer gave OK keeps it, here as everywhere.
                 if (ok && e.nativeKeyEvent.repeatCount == 0 && !liveKeys.isCustom(LiveKey.OK)) {
                     passiveInfo = false
-                    // OK opens the info; with an archive the slider is a ▼ under it, without one the tiles come.
+                    // OK opens the info with the cursor on the tiles under it, archive or not.
                     tvSeek = false
-                    tvActions = !hasArchive
+                    tvActions = true
                     wakeTick++
                     return@onPreviewKeyEvent true
                 }
@@ -828,8 +828,8 @@ fun PlayerHud(
                 // de facto TV convention (Live Channels, YouTube TV, Pluto TV). All of these keys move
                 // the same way; there is deliberately no split between CH+ and D-pad Up. Wrapping is
                 // intended: CH-/Down from the first channel lands on the last, and vice versa.
-                // TV-box live, like a TV's own player: OK shows the channel info; ▼ goes to the timeline
-                // (where the channel can be rewound) and ▼ again to the tiles; ▲ and Back step back up.
+                // TV-box live: OK shows the channel info with the cursor on the tiles; ▲ goes to an archive's
+                // timeline (where the channel can be rewound), ▼ to the tools; Back puts it all away.
                 // ◀ ▶ rewind on the timeline only; on the info they do what they do with it hidden.
                 // With it hidden, ▲ ▼ change channel (below) and OK shows the info.
                 // OK with nothing on screen opens the controls: the info, and focus on the row under it.
@@ -837,10 +837,9 @@ fun PlayerHud(
                     (e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter) -> {
                     controlsVisible = true
                     passiveInfo = false
-                    // The info first, ▼ puts the cursor on the slider. A channel with nothing to rewind has no
-                    // slider: the tiles come straight away.
+                    // The same on every channel: the guide tile is under the cursor, an archive's slider is a ▲ away.
                     tvSeek = false
-                    tvActions = !hasArchive
+                    tvActions = true
                     true
                 }
                 tvLive && error == null && controlsVisible && !tvActions && !tvSeek && hasArchive &&
@@ -891,7 +890,7 @@ fun PlayerHud(
                 tvLive && error == null && controlsVisible && tvActions && e.key == Key.DirectionUp -> {
                     tvActions = false
                     tvSeek = hasArchive
-                    seekOnBar = false
+                    seekOnBar = true
                     wakeTick++
                     true
                 }

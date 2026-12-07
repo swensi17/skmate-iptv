@@ -81,6 +81,10 @@ class LiveZapList(
     )
     private var pending: PendingDirectTune? = null
 
+    /** The list the playing channel was left in, when another category was looked at without picking from it. */
+    private class Left(val list: List<ChannelEntity>, val categoryId: Long?, val title: String?, val key: LiveKey?)
+    private var left: Left? = null
+
     // ---- Arming the list ---------------------------------------------------------------------------
 
     /** Rebuild from [channel]'s own provider category. A no-op while zapping inside the same category
@@ -150,6 +154,10 @@ class LiveZapList(
      */
     private fun publish(loaded: List<ChannelEntity>, categoryId: Long?, title: String?, key: LiveKey?) {
         cancelPendingRebuild()
+        val playing = playingChannelId()
+        if (playing != null && contains(playing) && loaded.none { it.id == playing }) {
+            left = Left(list, this.categoryId, _title.value, _key.value)
+        }
         this.categoryId = categoryId
         armed = true
         replace(loaded)
@@ -188,6 +196,12 @@ class LiveZapList(
         if (i >= 0) {
             val nextIdx = wrappedZapIndex(i, delta, list.size) ?: return null
             return list[nextIdx]
+        }
+        // Another category was only looked at: CH± goes on in the list the playing channel came from.
+        left?.takeIf { back -> back.list.any { it.id == currentId } }?.let { back ->
+            left = null
+            publish(back.list, back.categoryId, back.title, back.key)
+            return next(delta)
         }
         // The anchor names the channel it was created for. If that is no longer what is playing (a newer
         // numeric tune, or CH± already moved on), it is stale — drop it rather than jump somewhere else.

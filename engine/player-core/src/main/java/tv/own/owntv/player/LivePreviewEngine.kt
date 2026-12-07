@@ -62,14 +62,21 @@ class LivePreviewEngine(
      * memory — so a failed step is written to the log and the stalled tune is left to the watchdog.
      */
     private fun ctlPost(block: () -> Unit) {
-        ctl.post {
+        val handler = ctl
+        handler.post {
+            if (handler === ctl) ctlBusySince = SystemClock.elapsedRealtime()
             try {
                 block()
             } catch (t: Throwable) {
                 LiveDiagnosticsLog.event("preview: control step failed (${t.javaClass.simpleName}: ${t.message})")
+            } finally {
+                if (handler === ctl) ctlBusySince = 0L
             }
         }
     }
+
+    /** When the step now running on the control thread began, 0 when it is idle. */
+    @Volatile private var ctlBusySince = 0L
     private val engineId = System.identityHashCode(this)
     /** How often the watchdog looks: every second, every two on a weak box (each look costs a native call). */
     private val watchMs: Long get() = if (lowSpec) LOW_SPEC_WATCH_MS else WATCH_MS
@@ -332,6 +339,8 @@ class LivePreviewEngine(
         fromStart: Boolean = false,
     ) {
         LiveDiagnosticsLog.event("play() engine=$engineId url=${HttpClient.redactUrl(url)} muted=$muted")
+        // The probe of the channel being left is a second connection; many providers allow one.
+        if (url != currentUrl) fieldProbe.cancel()
         currentUrl = url
         this.fromStart = fromStart
         this.muted = muted
@@ -342,12 +351,14 @@ class LivePreviewEngine(
         _currentMeta.value = meta
         recallAudio(meta.trackKey ?: meta.contentKey)
         hasPlayed = false; gaveUp = false; reconnects = 0
+        zapPressAt = ZapTiming.shared.claim(SystemClock.elapsedRealtime())
         softwareTried = url in SOFTWARE_URLS || url in softwareMemory
         open(url)
     }
 
     private fun open(url: String) {
         if (wantsSystemPlayer(url)) { openSystem(url); return }
+        dropWedgedPlayer()
         leaveSystem()
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun)
         val p = player ?: MediaPlayer(vlc).also { player = it; it.setEventListener(::onEvent) }
@@ -448,7 +459,8 @@ class LivePreviewEngine(
             val scan = fieldProbe.probe(url, agent, parsed)
             probing.remove(url)
             if (scan == FieldCoding.Scan.UNKNOWN) {
-                fieldsUnknown.add(url) // asked once a session, not on every return to the channel
+                // Asked once a session, not on every return to the channel. One cut short by a zap asks again.
+                if (currentUrl == url) fieldsUnknown.add(url)
                 return@Thread
             }
             fieldsChecked.remember(url)
@@ -493,6 +505,7 @@ class LivePreviewEngine(
     // ---- the system player --------------------------------------------------------------------------------
 
     private var manifestType: String? = null
+    private var zapPressAt: Long? = null
     /** This stream is an archive: it plays from its first second, not from a live edge. */
     private var fromStart = false
 
@@ -517,11 +530,14 @@ class LivePreviewEngine(
         val gen = ++openGen
         ctl.removeCallbacksAndMessages(null)
         snapshotBusy = false; attachPending = false
-        val p = player
-        if (p != null && !onExo) {
+        // Also from one system channel to the next: the first one's stop of libVLC may be running, or still
+        // queued and just cleared, and the system player must not start beside it.
+        dropWedgedPlayer()
+        val leaving = player
+        if (leaving != null) {
             ctlPost {
-                p.stop()
-                if (p.vlcVout.areViewsAttached()) p.vlcVout.detachViews()
+                leaving.stop()
+                if (leaving.vlcVout.areViewsAttached()) leaving.vlcVout.detachViews()
                 main.post { if (gen == openGen) startSystem(url) }
             }
         } else {
@@ -674,11 +690,14 @@ class LivePreviewEngine(
         val secs = liveBufferOverride?.secs ?: liveBufferSecs
         // A connection that keeps stalling gets a deeper buffer on the next open (see [StallMeter]).
         // libVLC holds the first picture until this much is buffered, so it is most of the zap time: 1 s
-        // (libVLC's own default), 3 s on a weak box, where a short buffer stuttered on a slow provider. A connection that keeps stalling still gets more.
-        val base = secs?.let { it * MS_PER_SEC } ?: if (lowSpec) LOW_SPEC_CACHE_MS else DEFAULT_CACHE_MS
+        // (libVLC's own default), 1.5 s on a weak box. A channel that has stalled once, where a short buffer
+        // stuttered on a slow provider, reads 3 s ahead there from then on.
+        val stalled = reconnects > 0 || currentUrl?.let { it in stalledUrls } == true
+        val weak = if (stalled) LOW_SPEC_STALLED_CACHE_MS else LOW_SPEC_CACHE_MS
+        val base = secs?.let { it * MS_PER_SEC } ?: if (lowSpec) weak else DEFAULT_CACHE_MS
         val heavy = if (currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
         // A new channel opens at once; the deeper buffer is for the one that stalled and its reconnects.
-        val extra = if (reconnects > 0 || currentUrl == stalledUrl) stalls.extraSecs() * MS_PER_SEC else 0
+        val extra = if (stalled) stalls.extraSecs() * MS_PER_SEC else 0
         return (base + heavy + extra).coerceIn(MIN_CACHE_MS, MAX_CACHE_MS)
     }
 
@@ -688,10 +707,10 @@ class LivePreviewEngine(
     /** 0 on a healthy connection; 1..3 as stalls pile up and the buffer is deepened. The app says so once. */
     val networkLevel: StateFlow<Int> = _networkLevel.asStateFlow()
 
-    private var stalledUrl: String? = null
+    private val stalledUrls = HashSet<String>()
 
     private fun noteStall() {
-        stalledUrl = currentUrl
+        currentUrl?.let { stalledUrls += it }
         stalls.onStall()
         _networkLevel.value = stalls.level()
     }
@@ -703,7 +722,8 @@ class LivePreviewEngine(
             MediaPlayer.Event.Buffering -> if (e.buffering < 100f) {
                 if (e.buffering > bufferedPercent || !_buffering.value) progressAt = SystemClock.elapsedRealtime()
                 bufferedPercent = e.buffering
-                if (hasPlayed && _stalledSinceMs.value == null) { _stalledSinceMs.value = SystemClock.elapsedRealtime(); noteStall() }
+                // The first picture can come before the buffer is full: filling it then is the start, not a stall.
+                if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null) { _stalledSinceMs.value = SystemClock.elapsedRealtime(); noteStall() }
                 _buffering.value = true
                 // Loading is shown by its own spinner; "sound only" is a verdict on a stream that plays.
                 _audioOnlyMedia.value = false
@@ -730,7 +750,11 @@ class LivePreviewEngine(
     }
 
     private fun onFirstPicture() {
-        if (!hasPlayed) LiveDiagnosticsLog.event("first frame after ${SystemClock.elapsedRealtime() - openedAt}ms")
+        if (!hasPlayed) {
+            val now = SystemClock.elapsedRealtime()
+            val press = ZapTiming.pressSuffix(ZapTiming.sincePress(zapPressAt, now))
+            LiveDiagnosticsLog.event("first frame after ${now - openedAt}ms$press")
+        }
         hasPlayed = true
         shownThisOpen = true
         playedAt = SystemClock.elapsedRealtime()
@@ -1086,6 +1110,17 @@ class LivePreviewEngine(
      * was worse in another way: a slow server answered later and that channel's sound played on, under the
      * next channel and after leaving the app, one more voice for every such channel.
      */
+    /**
+     * A stop that never returns holds every channel opened after it behind itself, and each press starts the
+     * watchdog over: the spinner then stays for as long as the viewer keeps trying. A step this old is wedged.
+     */
+    private fun dropWedgedPlayer() {
+        val since = ctlBusySince
+        if (since == 0L || SystemClock.elapsedRealtime() - since < WEDGED_STEP_MS) return
+        LiveDiagnosticsLog.event("control thread stuck, a new player takes the channel")
+        replaceWedgedPlayer()
+    }
+
     private fun replaceWedgedPlayer() {
         val oldPlayer = player ?: return
         val oldControl = control
@@ -1094,6 +1129,7 @@ class LivePreviewEngine(
         attachPending = false
         control = android.os.HandlerThread("vlc-control").apply { start() }
         ctl = Handler(control.looper)
+        ctlBusySince = 0L
         Thread({
             runCatching { oldPlayer.setEventListener(null); oldPlayer.vlcVout.detachViews() }
             runCatching { oldPlayer.volume = 0 }
@@ -1112,6 +1148,7 @@ class LivePreviewEngine(
         LiveDiagnosticsLog.event("stop() — intentional")
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun); main.removeCallbacks(markShown)
         currentUrl = null
+        fieldProbe.cancel()
         exoBackend?.stop()
         player?.let { p -> ctl.removeCallbacksAndMessages(null); snapshotBusy = false; ctlPost { p.stop() } }
         _state.value = State.IDLE; _isPlaying.value = false; _buffering.value = false
@@ -1314,12 +1351,14 @@ class LivePreviewEngine(
         private const val PROBE_TIMEOUT_MS = 4_000
         /** From the video output opening to the decoder's first frame drawn on the direct output. */
         private const val FIRST_FRAME_DRAW_MS = 150L
+        private const val WEDGED_STEP_MS = 4_000L
         private const val HTTP_SERVER_ERROR = 500
         /** The cache behind the picture when the latency setting says nothing: enough for a slow segment. */
         private const val DEFAULT_CACHE_MS = 1_000
         /** libVLC's own `adaptive-livedelay`: how far before a live playlist's end it starts. */
         private const val VLC_HLS_LIVE_DELAY_MS = 15_000L
-        private const val LOW_SPEC_CACHE_MS = 3_000
+        private const val LOW_SPEC_CACHE_MS = 1_500
+        private const val LOW_SPEC_STALLED_CACHE_MS = 3_000
         private const val LOW_SPEC_HLS_BUFFER_MS = 10_000
         private const val SKIP_LOOP_FILTER_NON_KEY = 3
         private const val SKIP_LOOP_FILTER_NON_REF = 1

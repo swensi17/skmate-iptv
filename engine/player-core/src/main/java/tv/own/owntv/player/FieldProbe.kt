@@ -10,6 +10,11 @@ import okhttp3.Request
  */
 internal class FieldProbe(private val client: OkHttpClient) {
 
+    @Volatile private var call: okhttp3.Call? = null
+
+    /** Drops the request in flight: the channel it asks about is being left. */
+    fun cancel() { call?.cancel() }
+
     fun probe(url: String, userAgent: String, headers: Map<String, String>): FieldCoding.Scan = runCatching {
         var playlistUrl = url
         var text = fetchText(playlistUrl, userAgent, headers) ?: return FieldCoding.Scan.UNKNOWN
@@ -32,7 +37,7 @@ internal class FieldProbe(private val client: OkHttpClient) {
         val request = Request.Builder().url(url).header("User-Agent", agent).apply {
             headers.forEach { (k, v) -> if (!k.equals("User-Agent", ignoreCase = true)) header(k, v) }
         }.build()
-        client.newCall(request).execute().use { response ->
+        client.newCall(request).also { call = it }.execute().use { response ->
             if (!response.isSuccessful) return null
             val source = response.body?.byteStream() ?: return null
             val out = java.io.ByteArrayOutputStream()

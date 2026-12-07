@@ -202,6 +202,8 @@ fun EpgScreen(
      *  opens on [focusChannelId]'s row. */
     overlay: Boolean = false,
     focusChannelId: Long? = null,
+    /** The category the overlay opens on: the one the watched channel came from. */
+    overlayKey: LiveKey? = null,
     /** How ▶ from the rail enters the guide: at the grid row focus was on (the rail's entry hook, as Home's). */
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
 ) {
@@ -234,9 +236,14 @@ fun EpgScreen(
     val previewArmed by liveVm.previewArmed.collectAsStateWithLifecycle()
     val guidePreview by vm.guidePreview.collectAsStateWithLifecycle()
 
-    // Live TV's Guide view shows Live TV's own category; the TV Guide keeps its own choice.
-    val categoryKey: LiveKey? = if (liveMode) liveSelected.takeUnless { it == LiveKey.All } else categoryFilter
-    LaunchedEffect(liveMode, liveSelected) { if (liveMode) vm.setCategoryFilter(liveSelected) }
+    // Live TV's Guide view shows Live TV's own category; the TV Guide keeps its own choice. Over the picture
+    // the guide starts on the watched channel's list, whatever the channels screen was left on.
+    var overlayPick by remember { mutableStateOf(overlayKey) }
+    val liveKey = if (overlay) overlayPick ?: LiveKey.All else liveSelected
+    val categoryKey: LiveKey? = if (liveMode) liveKey.takeUnless { it == LiveKey.All } else categoryFilter
+    // Before the load below: the watched channel stays in the grid even with no programme of its own.
+    LaunchedEffect(Unit) { vm.pinChannel(focusChannelId.takeIf { overlay }) }
+    LaunchedEffect(liveMode, liveKey) { if (liveMode) vm.setCategoryFilter(liveKey) }
     LaunchedEffect(Unit) { vm.load() } // reload from DB each time the guide is opened
 
     // The preview follows the row the cursor rests on ([PREVIEW_DWELL_MS]; listing fast opens no stream per row)
@@ -343,12 +350,18 @@ fun EpgScreen(
     }
 
     // Back from a channel tuned in the guide: its row again, once the reload has the grid on screen.
-    LaunchedEffect(restoreFocus, state.loading, state.channels.size) {
+    var overlayRestored by remember { mutableStateOf(false) }
+    // The list may come back equal to the last visit's: what it was built for is a key of its own.
+    LaunchedEffect(restoreFocus, state.loading, state.channels, state.pinnedId, state.filter) {
         if (!restoreFocus || state.loading || state.channels.isEmpty()) return@LaunchedEffect
+        // Over the picture: once, and only on the list asked for, not on the one left from the last visit.
+        val asked = state.pinnedId == focusChannelId && state.filter == liveKey.takeUnless { it == LiveKey.All }
+        if (overlay && (overlayRestored || !asked)) return@LaunchedEffect
         val idx = (focusChannelId ?: vm.lastTunedChannelId)?.let { id -> state.channels.indexOfFirst { it.id == id } }?.takeIf { it >= 0 } ?: 0
         focusedRow = idx
         delay(80)
         focusGrid(idx)
+        overlayRestored = true
         onRestored()
     }
 
@@ -727,7 +740,10 @@ fun EpgScreen(
                 sheet = true,
                 listState = catListState,
                 onSelect = { idx ->
-                    railItems.getOrNull(idx)?.key?.let { key -> if (liveMode) liveVm.select(key) else vm.setCategoryFilter(key) }
+                    railItems.getOrNull(idx)?.key?.let { key ->
+                        if (overlay) overlayPick = key
+                        if (liveMode) liveVm.select(key) else vm.setCategoryFilter(key)
+                    }
                     sheetOpen = false
                     focusedRow = 0
                     scope.launch { runCatching { rowListState.scrollToItem(0) } }

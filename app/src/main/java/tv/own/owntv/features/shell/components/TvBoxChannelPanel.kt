@@ -99,6 +99,24 @@ object TvBoxDock {
 }
 
 /**
+ * The row to stand on when the focused channel is not in [new]. The same list less a channel keeps the
+ * place; another list goes to the playing channel, then the last watched one in it, then the first.
+ */
+internal fun panelFallbackIndex(
+    old: List<Long>,
+    new: List<Long>,
+    lastIndex: Int,
+    playingId: Long?,
+    recent: List<Long>,
+): Int {
+    val sameList = kotlin.math.abs(old.size - new.size) <= 1 &&
+        listOf(lastIndex + 1, lastIndex - 1).any { i -> old.getOrNull(i)?.let { it in new } == true }
+    val target = playingId?.takeIf { it in new } ?: recent.firstOrNull { it in new }
+    val index = if (sameList) lastIndex else target?.let { new.indexOf(it) } ?: 0
+    return index.coerceIn(0, maxOf(new.lastIndex, 0))
+}
+
+/**
  * The TV-box player's channel panel (◀ for the category, ▶ for history): dark glass columns over the
  * picture, which shrinks into [TvBoxDock]. Left, the channels with what is on; in the middle, the guide
  * of the focused channel; right, under the picture, what the playing channel is showing. OK watches.
@@ -135,6 +153,8 @@ fun TvBoxChannelPanel(
     archiveFor: (suspend (ChannelEntity) -> List<tv.own.owntv.core.database.entity.EpgProgrammeEntity>)? = null,
     /** OK on an aired programme under the picture: play it from the archive. */
     onPlayArchive: ((ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -> Unit)? = null,
+    /** Watched channels, newest first: where another category's list opens when the playing one is not in it. */
+    recentIds: List<Long> = emptyList(),
 ) {
     val formatTime = rememberSystemTimeFormatter()
     val c = tvBoxPanelColors()
@@ -145,12 +165,18 @@ fun TvBoxChannelPanel(
     // row number would then point at another channel.
     var focusedId by remember { mutableStateOf(currentId) }
     // A channel hidden or taken out of the list: the remote stays where it was, on the neighbour that moved up.
+    // Another category's list starts on the playing channel, else the last watched one there, else the top.
     var lastIndex by remember { mutableStateOf(0) }
-    val focusedIndex = remember(channels, focusedId) {
+    val shownList = remember { arrayOf(channels) }
+    val focusedIndex = remember(channels, focusedId, recentIds) {
         val found = channels.indexOfFirst { it.id == focusedId }
-        if (found >= 0) found else lastIndex.coerceIn(0, maxOf(channels.lastIndex, 0))
+        if (found >= 0) {
+            found
+        } else {
+            panelFallbackIndex(shownList[0].map { it.id }, channels.map { it.id }, lastIndex, currentId, recentIds)
+        }
     }
-    androidx.compose.runtime.SideEffect { lastIndex = focusedIndex }
+    androidx.compose.runtime.SideEffect { lastIndex = focusedIndex; shownList[0] = channels }
     val listState = rememberLazyListState()
     val firstFocus = remember { FocusRequester() }
     val cyclic by remember { tv.own.owntv.features.settings.cyclicScrollFlow() }.collectAsStateWithLifecycle(false)
@@ -162,10 +188,12 @@ fun TvBoxChannelPanel(
         runCatching { firstFocus.requestFocus() }
     }
     // Back from the categories: the channel being watched again, not wherever the list was left.
-    LaunchedEffect(active) { if (active && currentId != null) focusedId = currentId }
+    LaunchedEffect(active) { if (active && channels.any { it.id == currentId }) focusedId = currentId }
     LaunchedEffect(channels, active) {
         // Only scroll when the focused row is off screen: the list re-emits as programmes load.
-        val visible = listState.layoutInfo.visibleItemsInfo.any { it.index == focusedIndex }
+        // A list that no longer holds the focused channel is another one: its rows on screen say nothing.
+        val visible = channels.any { it.id == focusedId } &&
+            listState.layoutInfo.visibleItemsInfo.any { it.index == focusedIndex }
         if (!visible) runCatching { listState.scrollToItem((focusedIndex - 3).coerceAtLeast(0)) }
         if (!active) return@LaunchedEffect
         delay(16)

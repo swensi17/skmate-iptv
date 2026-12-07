@@ -84,6 +84,9 @@ data class EpgUiState(
     val message: EpgMessage? = null,
     /** False when the user hasn't added any EPG source yet → the screen shows an "Add EPG" prompt. */
     val hasEpgSources: Boolean = true,
+    /** The category and the kept channel this list was built for. */
+    val filter: tv.own.owntv.core.live.LiveKey? = null,
+    val pinnedId: Long? = null,
 )
 
 /**
@@ -263,6 +266,11 @@ class EpgViewModel(
     }
 
     private val _state = MutableStateFlow(EpgUiState())
+
+    @Volatile private var pinnedId: Long? = null
+
+    /** A channel the grid keeps even without a programme: the one being watched under it. */
+    fun pinChannel(id: Long?) { pinnedId = id }
     val state: StateFlow<EpgUiState> = _state.asStateFlow()
 
     private val _query = MutableStateFlow("")
@@ -911,6 +919,9 @@ class EpgViewModel(
         val q = _query.value.trim()
         val rawChannels = if (settings.guideShowEmpty.first()) channelDao.channelsForGuide(playlistIds, q, MAX_CHANNELS)
             else channelDao.channelsWithGuide(ids, q, MAX_CHANNELS)
+        val pin = pinnedId
+        val kept = pin?.takeIf { id -> q.isEmpty() && rawChannels.none { it.id == id } }
+            ?.let { channelDao.getById(it) }?.takeIf { it.sourceId in playlistIds }
         val favoriteIds = favoriteDao.observeFavoriteIds(pid, MediaType.LIVE).first().toSet()
         val sortGuideMode = settings.sortGuide.first()
         // Hidden categories keep their channels out of the guide too (parity with Live TV), and a
@@ -939,7 +950,7 @@ class EpgViewModel(
         // Heavy work — filter hidden, apply renames + manual EPG matches, sort, category-filter — runs off
         // the main thread (#3/#5) so a 50k-channel playlist never freezes the UI building the guide list.
         val channels = withContext(Dispatchers.Default) {
-            val auto = rawChannels
+            val auto = (rawChannels + listOfNotNull(kept))
                 .filter { !cust.hidesChannel(it) }
                 .filter {
                     memberIds != null || it.categoryId == null || it.categoryId !in hiddenCatIds
@@ -1014,7 +1025,7 @@ class EpgViewModel(
         }
         _state.value = EpgUiState(
             channels = channels, windowStart = windowStart, windowEnd = windowEnd, now = now,
-            loading = false, message = message, hasEpgSources = hasEpg,
+            loading = false, message = message, hasEpgSources = hasEpg, filter = filter, pinnedId = pin,
         )
 
         tv.own.owntv.core.CorePerf.log {

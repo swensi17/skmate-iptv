@@ -112,20 +112,29 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                 verticalArrangement = Arrangement.spacedBy(8.mpx),
             ) {
                 // The channel comes first, as on any television: which channel this is reads before what is on it.
-                if (channel != null) {
+                // What the stream is sits at its right end, so the programme lines below get the whole width.
+                Row(
+                    Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(16.mpx),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Row(
+                        Modifier.weight(1f),
                         horizontalArrangement = Arrangement.spacedBy(14.mpx),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        val head = infoText(34, 700)
-                        val cut = TextOverflow.Ellipsis
-                        channel.number?.let {
-                            Text(it.toString(), style = head, color = Color.White, maxLines = 1, overflow = cut)
-                        }
-                        channelMark(channel) {
-                            Text(channel.name, style = head, color = Color.White, maxLines = 1, overflow = cut)
+                        if (channel != null) {
+                            val head = infoText(34, 700)
+                            val cut = TextOverflow.Ellipsis
+                            channel.number?.let {
+                                Text(it.toString(), style = head, color = Color.White, maxLines = 1, overflow = cut)
+                            }
+                            channelMark(channel) {
+                                Text(channel.name, style = head, color = Color.White, maxLines = 1, overflow = cut)
+                            }
                         }
                     }
+                    tv.own.owntv.player.LocalTvBoxStreamFacts.current?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
                 }
                 Row(
                     Modifier.fillMaxWidth(),
@@ -156,12 +165,6 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                             val style = infoText(CHANNEL_NAME, 700)
                             GuideStatusText(stringResource(R.string.content_no_guide), style, Color.White)
                         }
-                    }
-                    // What the stream is shows once, in the tags at the bottom right: no chips beside the channel.
-                    val factsShown = tv.own.owntv.player.LocalTvBoxStreamFacts.current != null
-                    // With nothing to follow there is no next line: the stream's tags sit level with the programme.
-                    if (next == null && factsShown) {
-                        tv.own.owntv.player.LocalTvBoxStreamFacts.current?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
                     }
                 }
                 if (about) fullAbout(current?.description, art) else art?.let { programmeAbout(it) }
@@ -235,27 +238,23 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
     }
 }
 
-/** What follows on the left; on its right, level with it, what the stream is (50 fps · H.264 · 4.7 Mbps). */
+/** What follows the programme on air. */
 @Composable
 private fun nextLine(next: XtEpgEntry?, formatTime: (Long) -> String) {
-    val facts = tv.own.owntv.player.LocalTvBoxStreamFacts.current
     if (next == null) return
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (next != null) {
-            Text(
-                range(formatTime, next), style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
-            )
-        }
         Text(
-            next?.title.orEmpty(), style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
+            range(formatTime, next), style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            next.title, style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
         )
-        facts?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
     }
 }
 
