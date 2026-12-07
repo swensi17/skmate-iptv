@@ -208,7 +208,9 @@ class LiveTuneController(
             route.onMpv -> startOnMpv(channel, source, route.why, resolved = resolved)
             // The preview already found that ExoPlayer can't open this channel. Promoting it put the
             // preview's error on screen for ~1 s while the ladder moved on to mpv: go there directly.
-            previewedChannelId == channel.id && engines.exoFailed -> {
+            // Only its own failure: after a zap away and back the engine's error is the other channel's.
+            previewedChannelId == channel.id && engines.exoFailed &&
+                (host.needsResolve(source) || engines.exoUrl == exoUrlFor(channel, source)) -> {
                 engineLog("'${channel.name}' — its ExoPlayer preview had already failed; trying the next engine")
                 advance(channel, source, "the ExoPlayer preview had already failed", aboutFormat = false)
             }
@@ -650,7 +652,7 @@ class LiveTuneController(
             return
         }
         val url = exoUrlFor(channel, source)
-        if (engines.exoUrl == url) {
+        if (engines.exoUrl == url && !engines.exoFailed) {
             engines.exoSetMuted(false) // promote — instant if already playing, otherwise keeps loading
         } else {
             // Leaving a UHD channel: release its 4K decoder before the rebuild (no-op for SD/HD).
@@ -664,7 +666,7 @@ class LiveTuneController(
     }
 
     private suspend fun startOnExoStalker(channel: ChannelEntity, source: SourceEntity, resolved: String?) {
-        if (exoStalkerCmd == channel.streamUrl && resolved == null) {
+        if (exoStalkerCmd == channel.streamUrl && resolved == null && engines.exoUrl != null && !engines.exoFailed) {
             engines.exoSetMuted(false) // promote the preview that already holds this command
             setReconnect(channel, source)
             host.onEngineStarted()

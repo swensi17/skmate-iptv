@@ -40,6 +40,22 @@ class M3uHeaderParsingTest {
     }
 
     @Test
+    fun optionLinesAboveTheEntryBelongToIt() {
+        val entries = parse(
+            """
+            #EXTM3U
+            #EXTVLCOPT:http-user-agent=Above/1.0
+            #EXTINF:-1,Channel A
+            http://host/a.ts
+            #EXTINF:-1,Channel B
+            http://host/b.ts
+            """.trimIndent(),
+        )
+        assertEquals("Above/1.0", entries[0].headers["User-Agent"])
+        assertTrue(entries[1].headers.isEmpty())
+    }
+
+    @Test
     fun extHttpJsonAndKodiPropAreParsed() {
         val entries = parse(
             """

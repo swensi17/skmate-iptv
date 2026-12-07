@@ -124,8 +124,11 @@ class M3uParser {
                     } else {
                         headerArchive + own
                     }
-                    pendingHeaders = null // a new entry starts; drop anything the previous one left
-                    pendingKodiProps = null
+                    // Option lines may stand above their #EXTINF: only an entry that never got an address is dropped.
+                    if (pending != null) {
+                        pendingHeaders = null
+                        pendingKodiProps = null
+                    }
                     val catchup = attrs.attr("catchup") ?: attrs.attr("catchup-type")
                     // Legacy SIPTV `timeshift="N"`: N days of archive in the `shift` convention. Only when
                     // the entry says nothing in the newer attributes, which win.

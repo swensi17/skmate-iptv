@@ -349,7 +349,7 @@ class LivePreviewEngine(
     private fun open(url: String) {
         if (wantsSystemPlayer(url)) { openSystem(url); return }
         leaveSystem()
-        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun)
+        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun)
         val p = player ?: MediaPlayer(vlc).also { player = it; it.setEventListener(::onEvent) }
         surface?.let { attach(p, it) }
         val software = softwareTried || hardwareOff
@@ -362,7 +362,7 @@ class LivePreviewEngine(
             else -> null
         }
         val caching = cachingMs()
-        val agent = userAgent ?: DEFAULT_UA
+        val agent = streamAgent()
         val referer = headerValue("Referer")
         val vol = if (muted) 0 else _volume.value
         val gen = ++openGen
@@ -433,7 +433,6 @@ class LivePreviewEngine(
             )
         }
         freshOpen()
-        checkFields(url)
     }
 
     /**
@@ -442,13 +441,16 @@ class LivePreviewEngine(
      */
     private fun checkFields(url: String) {
         if (fromStart || LivePlayerChoice.effective(context, url) != LivePlayerChoice.AUTO) return
-        if (url in fieldsChecked || !looksHls(url) || !probing.add(url)) return
+        if (url in fieldsChecked || url in fieldsUnknown || !looksHls(url) || !probing.add(url)) return
         val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
-        val agent = tv.own.owntv.core.network.StreamHeaders.userAgentOf(parsed) ?: userAgent ?: DEFAULT_UA
+        val agent = streamAgent()
         Thread({
             val scan = fieldProbe.probe(url, agent, parsed)
             probing.remove(url)
-            if (scan == FieldCoding.Scan.UNKNOWN) return@Thread
+            if (scan == FieldCoding.Scan.UNKNOWN) {
+                fieldsUnknown.add(url) // asked once a session, not on every return to the channel
+                return@Thread
+            }
             fieldsChecked.remember(url)
             LiveDiagnosticsLog.event("stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}")
             if (scan != FieldCoding.Scan.FIELDS) return@Thread
@@ -462,6 +464,9 @@ class LivePreviewEngine(
         }, "live-fields").apply { isDaemon = true }.start()
     }
 
+    private val fieldsRun = Runnable { currentUrl?.let { if (!onExo) checkFields(it) } }
+    private val fieldsUnknown = java.util.Collections.synchronizedSet(HashSet<String>())
+
     private fun looksHls(url: String): Boolean =
         manifestType.equals("hls", ignoreCase = true) || url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
@@ -470,6 +475,7 @@ class LivePreviewEngine(
         _error.value = null; _errorInfo.value = null
         _state.value = State.LOADING; _buffering.value = true; _isPlaying.value = false
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
+        progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f
         loss.reset()
         _streamFacts.value = null // the last channel's facts are not this one's
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
@@ -496,12 +502,18 @@ class LivePreviewEngine(
         LivePlayerChoice.AUTO -> url in systemMemory
     }
 
+    /** The channel's own User-Agent from the playlist, else the one set for the playlist, else ours. */
+    private fun streamAgent(): String {
+        val own = tv.own.owntv.core.network.StreamHeaders.userAgentOf(tv.own.owntv.core.network.StreamHeaders.decode(headers))
+        return own ?: userAgent?.takeIf { it.isNotBlank() } ?: DEFAULT_UA
+    }
+
     /**
      * Opens [url] on the system player. libVLC stops and lets go of the surface first, on its control thread (two
      * players cannot draw on one surface), and the system player starts once it has.
      */
     private fun openSystem(url: String) {
-        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun)
+        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun)
         val gen = ++openGen
         ctl.removeCallbacksAndMessages(null)
         snapshotBusy = false; attachPending = false
@@ -524,7 +536,7 @@ class LivePreviewEngine(
         if (currentUrl == null) return
         startedGen = openGen
         val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
-        val agent = tv.own.owntv.core.network.StreamHeaders.userAgentOf(parsed) ?: userAgent ?: DEFAULT_UA
+        val agent = streamAgent()
         val mime = when (manifestType?.lowercase()) {
             "hls" -> androidx.media3.common.MimeTypes.APPLICATION_M3U8
             "mpd" -> androidx.media3.common.MimeTypes.APPLICATION_MPD
@@ -665,7 +677,9 @@ class LivePreviewEngine(
         // (libVLC's own default), 3 s on a weak box, where a short buffer stuttered on a slow provider. A connection that keeps stalling still gets more.
         val base = secs?.let { it * MS_PER_SEC } ?: if (lowSpec) LOW_SPEC_CACHE_MS else DEFAULT_CACHE_MS
         val heavy = if (currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
-        return (base + heavy + stalls.extraSecs() * MS_PER_SEC).coerceIn(MIN_CACHE_MS, MAX_CACHE_MS)
+        // A new channel opens at once; the deeper buffer is for the one that stalled and its reconnects.
+        val extra = if (reconnects > 0 || currentUrl == stalledUrl) stalls.extraSecs() * MS_PER_SEC else 0
+        return (base + heavy + extra).coerceIn(MIN_CACHE_MS, MAX_CACHE_MS)
     }
 
     private val stalls = StallMeter(SystemClock::elapsedRealtime)
@@ -674,7 +688,10 @@ class LivePreviewEngine(
     /** 0 on a healthy connection; 1..3 as stalls pile up and the buffer is deepened. The app says so once. */
     val networkLevel: StateFlow<Int> = _networkLevel.asStateFlow()
 
+    private var stalledUrl: String? = null
+
     private fun noteStall() {
+        stalledUrl = currentUrl
         stalls.onStall()
         _networkLevel.value = stalls.level()
     }
@@ -684,6 +701,8 @@ class LivePreviewEngine(
         if (onExo) return // libVLC stopping while the system player has the channel
         when (e.type) {
             MediaPlayer.Event.Buffering -> if (e.buffering < 100f) {
+                if (e.buffering > bufferedPercent || !_buffering.value) progressAt = SystemClock.elapsedRealtime()
+                bufferedPercent = e.buffering
                 if (hasPlayed && _stalledSinceMs.value == null) { _stalledSinceMs.value = SystemClock.elapsedRealtime(); noteStall() }
                 _buffering.value = true
                 // Loading is shown by its own spinner; "sound only" is a verdict on a stream that plays.
@@ -722,6 +741,9 @@ class LivePreviewEngine(
         _state.value = State.PLAYING; _buffering.value = false; _stalledSinceMs.value = null
         _audioOnlyMedia.value = false
         readTracks()
+        // Not while the channel opens: the probe is a second connection, and many providers allow one.
+        main.removeCallbacks(fieldsRun)
+        if (!onExo) main.postDelayed(fieldsRun, FIELDS_AFTER_MS)
         if (!_pictureShown.value) { main.removeCallbacks(markShown); main.postDelayed(markShown, FIRST_FRAME_DRAW_MS) }
     }
 
@@ -783,6 +805,10 @@ class LivePreviewEngine(
     /** Anything at all came back from the stream since the open: bytes, a decoded picture or a found track (HLS reports no bytes). */
     @Volatile private var sawLife = false
 
+    /** When the stream last moved: more of the buffer filled, more bytes, more pictures. */
+    private var progressAt = 0L
+    private var bufferedPercent = 0f
+
     /** A picture came on screen since the last open (the first one, or a reconnect). */
     private var shownThisOpen = false
 
@@ -803,6 +829,12 @@ class LivePreviewEngine(
             // nothing raises no event, and the spinner stayed for good. That channel keeps its patience for drops.
             if (!shownThisOpen && SystemClock.elapsedRealtime() - openedAt > OPEN_TIMEOUT_MS && !sawLife) {
                 lost(OPEN_TIMEOUT_WHY, fatalAfter = if (hasPlayed) MAX_RECONNECTS else 1)
+                return
+            }
+            // A server that sends a little and falls silent without closing raises no event either: the spinner
+            // stayed for good, most often on a return to the channel just left.
+            if (_buffering.value && !gaveUp && SystemClock.elapsedRealtime() - progressAt > STALL_QUIET_MS) {
+                lost("stalled")
                 return
             }
             // The system player's counters are plain fields on this thread: read at once.
@@ -857,6 +889,7 @@ class LivePreviewEngine(
         _audioOnlyMedia.value = noVideo && !_buffering.value && SystemClock.elapsedRealtime() - openedAt > AUDIO_ONLY_AFTER_MS
         if (read > 0L || shown > 0 || snap.videoTracks > 0 || snap.audioTracks > 0) sawLife = true
         val dataFlows = read > lastRead
+        if (dataFlows || shown != lastShown) progressAt = SystemClock.elapsedRealtime()
         receivingNow = dataFlows
         if (!noVideo && dataFlows && shown == lastShown && !_buffering.value) stuckChecks++ else if (shown != lastShown) stuckChecks = 0
         if (!noVideo && dataFlows && shown == lastShown && SystemClock.elapsedRealtime() - openedAt > FIRST_PICTURE_MS && !hasPlayed) stuckChecks++
@@ -1000,7 +1033,8 @@ class LivePreviewEngine(
             return
         }
         reconnects++
-        if (hasPlayed) noteStall() // a stream that was playing and dropped: the connection, not the channel
+        // A stream that was playing and dropped: the connection, not the channel. Once per stall.
+        if (hasPlayed && _stalledSinceMs.value == null) noteStall()
         LiveDiagnosticsLog.event("reconnect $reconnects, ${(now - droppedAt) / MS_PER_SEC}s after the drop: $why")
         _state.value = State.LOADING; _buffering.value = true
         if (_stalledSinceMs.value == null) _stalledSinceMs.value = SystemClock.elapsedRealtime()
@@ -1020,7 +1054,7 @@ class LivePreviewEngine(
      * error is still that channel's.
      */
     private fun probeWhy(url: String) {
-        val agent = userAgent ?: DEFAULT_UA
+        val agent = streamAgent()
         val referer = headerValue("Referer")
         Thread({
             val raw = runCatching {
@@ -1076,7 +1110,7 @@ class LivePreviewEngine(
 
     fun stop() {
         LiveDiagnosticsLog.event("stop() — intentional")
-        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(markShown)
+        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun); main.removeCallbacks(markShown)
         currentUrl = null
         exoBackend?.stop()
         player?.let { p -> ctl.removeCallbacksAndMessages(null); snapshotBusy = false; ctlPost { p.stop() } }
@@ -1104,6 +1138,10 @@ class LivePreviewEngine(
         exoBackend?.stop()
         player?.let { p -> ctlPost { p.stop() } }
         _state.value = State.ERROR
+        // Without these the screen kept its spinner: the error screen is drawn only when an error is named.
+        _buffering.value = false; _isPlaying.value = false; _stalledSinceMs.value = null
+        _error.value = PlaybackFailure.LostConnection
+        _errorInfo.value = ErrorInfo(null, null, reason)
     }
 
     // ---- what the tune controller asks --------------------------------------------------------------------
@@ -1345,6 +1383,8 @@ class LivePreviewEngine(
         internal fun reconnectSpent(played: Boolean, tries: Int, fatalAfter: Int, droppedForMs: Long): Boolean =
             if (played && fatalAfter == MAX_RECONNECTS) droppedForMs >= DROP_PATIENCE_MS else tries >= fatalAfter
         private const val RECONNECT_BASE_MS = 1_000L
+        private const val STALL_QUIET_MS = 20_000L
+        private const val FIELDS_AFTER_MS = 4_000L
         /** Channels that needed the software decoder this session: they open on it straight away. */
         private val SOFTWARE_URLS = java.util.Collections.synchronizedSet(HashSet<String>())
 
