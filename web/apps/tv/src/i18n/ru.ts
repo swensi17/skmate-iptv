@@ -1382,6 +1382,8 @@ export const ru = {
   sa_settings_player_clock: "Часы поверх видео",
   sa_settings_info_clock: "Часы и дата при переключении",
   sa_settings_info_clock_description: "В углу плеера, когда появляется информация о канале",
+  sa_settings_info_story: "Описание фильма при переключении",
+  sa_settings_info_story_description: "Строка под передачей, длинная идёт бегущей строкой",
   sa_settings_user_agent: "User-Agent",
   sa_settings_user_agent_playlist: "Как в плейлисте",
   sa_settings_info_text: "Размер текста передач",

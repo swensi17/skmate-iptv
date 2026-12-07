@@ -1052,7 +1052,7 @@ export function PlayerView(p: Props) {
             {/* With nothing to follow there is no next line: the tags sit level with the channel (2.5.9). */}
           </div>
           {/* The story in one line that runs sideways, again and again, while the info is up (the channel list's marquee). */}
-          {about ? <Marquee class="tb-about" text={about} on={shown} /> : null}
+          {about && settings.infoStory ? <Marquee class="tb-about" text={about} on={shown} /> : null}
           {/* What follows on the left; on its right, level with it, what the stream is (2.5.4 nextLine). */}
           {at.next ? (
             <div class="tb-line tb-next">
