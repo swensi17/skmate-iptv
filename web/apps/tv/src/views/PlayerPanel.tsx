@@ -25,7 +25,8 @@ import { MoveOrder } from "./CategoryMenu";
 import { NoGuide } from "./PreviewPane";
 import { daysText } from "./Left";
 import { useFocusInside } from "./focusInside";
-import { Marquee, Title } from "./ChannelRow";
+import { Marquee, PlaylistCorner, Title } from "./ChannelRow";
+import { markOf } from "../state/playlistMark";
 import { clock } from "../time";
 import { PanelGuide, scheduleLines, UNDER_HEAD } from "./Schedule";
 import { Ticks } from "./Spinner";
@@ -507,7 +508,7 @@ export function PlayerPanel(p: {
                     const lit = focused?.id === c.id;
                     const counting = c.id !== p.playing.id && dwell.n > 0 && lit;
                     return (
-                      <PanelRow channel={c} index={i} number={perGroup ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
+                      <PanelRow showPlaylist={catKey === "~fav" && !history} channel={c} index={i} number={perGroup ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
                         onFocus={() => { setFocused(c); setUAt(null); }} onClick={() => choose(c)} />
                     );
@@ -601,14 +602,17 @@ const PanelRow = memoRow(function PanelRow(p: {
   count: number; countFrom: number;
   /** The number to show: the channel's place in the whole playlist (as on the channels screen), or its place in this list. */
   number: number;
+  /** In Favourites: the playlist the channel is from. */
+  showPlaylist?: boolean;
   onFocus: () => void; onClick: () => void;
 }) {
   const ui = useContext(UiContext);
+  const plMark = p.showPlaylist && ui.marks ? markOf(ui.marks, p.channel.id) : null;
   const { data } = useContext(GuideContext);
   const c = p.channel, i = p.index;
   const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
-    <button class={`st-row tp-row${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
+    <button class={`st-row tp-row${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
       {ui.logos ? <span class="tp-row-logo"><ChannelLogo channel={c} />{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
       <span class="tp-row-text">
@@ -626,6 +630,7 @@ const PanelRow = memoRow(function PanelRow(p: {
       {p.count > 0 ? <span class="tp-row-end"><CountdownRing n={p.count} totalMs={3000} startedAt={p.countFrom} /></span>
         : p.playing ? <span class="tp-row-end" aria-label={t("tbLive")}><Icon name="pause" size={30} /></span> : null}
       {(c.catchupDays ?? 0) > 0 ? <span class="st-archive corner tp-row-days">{daysText(c.catchupDays as number)}</span> : null}
+      {plMark ? <PlaylistCorner mark={plMark} /> : null}
       <span class="mini-num">{p.number}</span>
       {on.now ? <span class="mini-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span> : null}
     </button>

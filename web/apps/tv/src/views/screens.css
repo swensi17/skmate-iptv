@@ -365,6 +365,8 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
    name in the playlist's colour and outline in the bottom-right corner, 140 wide on every row, a long name scrolls. */
 .pl-corner { position: absolute; right: 10px; bottom: 10px; width: 140px; height: 22px; padding: 0 7px; box-sizing: border-box;
   border: 1.5px solid currentColor; border-radius: 7px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+/* A channel row with the corner keeps its text clear of it. */
+.pl-marked .lrow-text, .pl-marked .tp-row-text { padding-right: 150px; }
 .pl-corner-t { display: block; max-width: 100%; font-size: 12px; font-weight: 800; letter-spacing: 0.04em; line-height: 19px; white-space: nowrap; overflow: hidden; }
 :root[data-theme="light"] .pl-corner { filter: brightness(0.72); }
 .sr-row.marked .sr-row-b { padding-right: 150px; }

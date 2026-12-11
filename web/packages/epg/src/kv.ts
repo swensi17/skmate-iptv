@@ -109,8 +109,10 @@ export function isQuotaError(e: unknown): boolean {
 /**
  * Opens the guide's IndexedDB, or null when there is none or it does not answer within [timeoutMs] (some engines
  * never fire an event when storage is blocked): the caller then keeps the guide in memory for the session.
+ * The wait is long on purpose: a slow TV reading a big playlist at the start took more than 4 s to answer, and the
+ * guide, kept in memory only, was downloaded again at every start (Tizen 4, #3596).
  */
-export function openGuideKv(name = "skmate-guide", timeoutMs = 4000): Promise<GuideKv | null> {
+export function openGuideKv(name = "skmate-guide", timeoutMs = 20_000): Promise<GuideKv | null> {
   return new Promise((resolve) => {
     let factory: IDBFactory | undefined;
     try { factory = typeof indexedDB === "undefined" ? undefined : indexedDB; } catch { factory = undefined; }

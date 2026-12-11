@@ -1,4 +1,5 @@
 import { detectPlatform } from "../platform";
+import { rollbackTarget } from "../state/rollback";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
 import { clearDownloads } from "../state/backup";
 import { guideKv } from "../state/useGuide";
@@ -499,6 +500,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "app_haptics", icon: "MOTION", title: t("sa_settings_haptics"), line: t("sa_settings_haptics_desc"), end: sw(s.haptics), hidden: !touchHere,
     ok: () => { setHaptics(!s.haptics); if (!s.haptics) haptic("select"); set({ haptics: !s.haptics }); } });
   add({ key: "check_updates", icon: "REFRESH", title: t("sa_settings_check_updates"), line: t("sa_settings_check_now"), ok: c.openUpdate });
+  const back = typeof window === "undefined" ? null : rollbackTarget(__APP_BUILD__);
+  add({ key: "update_back", icon: "HISTORY", title: t("setRollback"), line: back ? t("setRollbackDesc", { v: back.version }) : "", hidden: !back, pin: false,
+    editor: choice([{ value: false, label: t("confirmCancel") }, { value: true, label: t("setRollbackDo", { v: back?.version ?? "" }) }], false, (yes) => { if (yes) back?.apply(); }) });
   add({ key: "update_startup", icon: "REFRESH", title: t("sa_settings_update_startup"), line: t("sa_settings_line_when_app_opens"), end: sw(s.updateOnStart), ok: () => set({ updateOnStart: !s.updateOnStart }) });
   add({ key: "update_auto", icon: "REFRESH", title: t("sa_settings_update_auto"), line: t("sa_settings_update_auto_desc"), end: sw(s.autoUpdate), ok: () => set({ autoUpdate: !s.autoUpdate }) });
   add({ key: "update_every", icon: "CLOCK", title: t("sa_settings_update_every"), line: t(EVERY.find((x) => x.v === s.updateEvery)?.k ?? "sa_update_every_6h"),
@@ -862,7 +866,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     // that says it is only in the Android TV app.
     { h: "sa_recording_settings_group" }, "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll"],
   app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics", "app_memory", "app_journal",
-    { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window",
+    { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window", "update_back",
     { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS", "tab_TG_REMOTE",
     { h: "sa_settings_part_diagnostics" }, "vp_logging"],
 };

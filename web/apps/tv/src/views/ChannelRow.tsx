@@ -1,3 +1,4 @@
+import { markOf } from "../state/playlistMark";
 import { liveTitle } from "@skmate/epg";
 import { createOkHold } from "../okHold";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
@@ -31,6 +32,8 @@ function archiveShort(n: number): string {
  */
 export const ChannelRow = memoRow(function ChannelRow(props: {
   channel: Channel; index: number; favorite: boolean;
+  /** In Favourites, which mixes the playlists: the row says which one the channel is from (#3455). */
+  showPlaylist?: boolean;
   onOpen: (c: Channel) => void; onFav: (c: Channel) => void; onFocus?: (c: Channel) => void;
   /** The channel on the screen now: marked with a play sign in the player's list. */
   playing?: boolean;
@@ -56,6 +59,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
   const { channel } = props;
   const { data, now } = useContext(GuideContext);
   const ui = useContext(UiContext);
+  const plMark = props.showPlaylist && ui.marks ? markOf(ui.marks, channel.id) : null;
   const { now: on, progress } = ui.program ? data.nowNext(channel.id, now) : { now: null, progress: 0 };
 
   // OK is taken on its release: a short press opens the channel, a long one (the timer fires first) the menu.
@@ -140,7 +144,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
     return (
       <>
         <button
-          class={`st-focusable st-row lrow${props.index === 0 ? " st-row-first" : ""}${props.opened ? " opened" : ""}${channel.catchupDays ? " has-days" : ""}`} data-focus={`ch-${channel.id}`}
+          class={`st-focusable st-row lrow${props.index === 0 ? " st-row-first" : ""}${props.opened ? " opened" : ""}${channel.catchupDays ? " has-days" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`ch-${channel.id}`}
           {...(compact ? holdProps(() => { cancel(); setLayer("menu"); }) : {})}
           onClick={() => { if (holdSpent()) return; props.onOpen(channel); }}
           onFocus={() => { setLit(true); props.onFocus?.(channel); }}
@@ -167,6 +171,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
             {props.favorite && !props.previewing ? <span class="lrow-fav"><StageIcon name="favorite_fill" size={22} /></span> : null}
           </span>
           {channel.catchupDays ? <span class="st-archive corner">{daysText(channel.catchupDays)}</span> : null}
+          {plMark ? <PlaylistCorner mark={plMark} /> : null}
           <span class="mini-num">{props.number ?? props.index + 1}</span>
           {on ? <span class="mini-bar"><i style={{ width: `${(progress * 100).toFixed(1)}%` }} /></span> : null}
         </button>
