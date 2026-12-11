@@ -167,6 +167,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         setTimeout(() => { void pruneStaleGuides(kv, legacyKey(pid)).catch(() => undefined); }, 30_000);
         const read = kv.persistent ? await readGuideMeta(kv, legacyKey(pid)) : null;
         if (gone) return;
+        // A guide that downloads at every start (#3596): a report says what was found on the TV.
+        note("guide", `kept on ${kv.persistent ? "disk" : "memory"}: ${read ? `${read.links.length} channels, ${Math.round((Date.now() - read.at) / 3_600_000)} h old${read.partial ? ", unfinished" : ""}` : "nothing"}`);
         // A guide linked before 2.7.0 keeps its channels by their place in the list ("0", "1", …): turned into the
         // lasting ids through the copy of the very list it was linked for, so it shows at once, not after a download.
         // The copy is read in short slices (a whole-list parse was 0.7 s of a frozen screen at the start, while the first channels are scrolled).

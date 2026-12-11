@@ -69,6 +69,14 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
     if (typing() && w === lastW && h < lastH) return;
     lastW = w;
     lastH = h;
+    // The window said to be smaller than the picture (above): the page, which clips to its window, is given the
+    // picture's size too, or everything past 1280×720 is cut off, the first screen's buttons with it (webOS 3.9, #3589).
+    const wider = w > win.innerWidth;
+    for (const box of [root, win.document.body]) {
+      if (!box || !box.style) continue;
+      if (wider) { box.style.width = `${w}px`; box.style.height = `${h}px`; }
+      else if (box.style.width) { box.style.width = ""; box.style.height = ""; }
+    }
     const { left, top } = stageOffset(w, h);
     root.style.setProperty("--stage-scale", String(fitScale(w, h)));
     root.style.setProperty("--stage-left", `${left}px`);
