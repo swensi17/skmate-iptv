@@ -155,8 +155,8 @@ let keptKey: { id: string; at: number } | null = null;
 const keepKey = (): string | null => keptKey && Date.now() - keptKey.at < 6000 ? keptKey.id : null;
 interface RowCard { id: string; label: string; run: () => void; icon?: IconName; channel?: Channel }
 const RECENT_MAX = 10;
-/** A Back this soon after the panel closed leaves the player instead of opening the panel again. */
-const QUICK_BACK_MS = 1200;
+/** A Back this soon after the panel closed leaves the player instead of opening the panel again: three calm presses always get out (#3669). */
+const QUICK_BACK_MS = 4000;
 /** Into a programme by more than this, |◀ goes back to its start; within it, to the programme before. */
 const PROGRAMME_START_GRACE_S = 10;
 interface TileDef { id: string; icon: IconName; label: string; run: () => void; active?: boolean; glyph?: "audio" | "subtitle" }

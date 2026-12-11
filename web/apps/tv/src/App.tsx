@@ -555,9 +555,11 @@ export function App() {
     // A kept copy comes onto the screen part by part with the status already idle: a channel far down the list (a later
     // category) is not there yet in the first parts, and the start took another one. It waits for the whole list.
     if (!lastOne && (pl.status.kind === "loading" || !pl.loaded) && (mode === "last" ? !!history[0] : true)) return;
+    const c = mode === "last" ? lastOne ?? recents[0] : historyResolver(channels)(settings.startupChannel);
+    // Favourites and the like are cut from the playlist: from a part of it they would stay short for good.
+    if (mode === "last" && c && !pl.loaded && startupList(c, channels, favorites, recents) !== channels) return;
     startupDone.current = true;
     if (playing || vodPlay || multiview) return;
-    const c = mode === "last" ? lastOne ?? recents[0] : historyResolver(channels)(settings.startupChannel);
     if (c) {
       if (!mayStartPlaying()) { journalNote("app", "startup channel skipped: the last start was cut off"); return; }
       setTimeout(startStood, START_SAFE_MS);

@@ -110,7 +110,12 @@ export function installDpad(onBack: () => boolean, onLongBack?: () => void): () 
   // A long press on a touch screen sends the same event: that is not a Back, and must not open the browser menu either.
   const onContext = (e: MouseEvent) => { e.preventDefault(); if (document.documentElement.getAttribute("data-input") !== "touch") onBack(); };
   // A repeat that outruns the screen is dropped (MainActivity.kt:85-107) in the capture phase, before any row sees it.
-  const pace = (e: KeyboardEvent) => { if (!gate(e)) { e.preventDefault(); e.stopImmediatePropagation(); } };
+  const pace = (e: KeyboardEvent) => {
+    if (!gate(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
+    // OK still held when a question opens must not press its first button: "Delete" would answer itself with
+    // "Cancel" (#3453). Only the click is stopped, a long OK is still seen.
+    if (e.repeat && e.keyCode === KEY.ENTER && (document.activeElement as HTMLElement | null)?.closest?.("[data-modal]")) e.preventDefault();
+  };
   window.addEventListener("keydown", pace, true);
   document.addEventListener("keydown", handler);
   document.addEventListener("contextmenu", onContext);

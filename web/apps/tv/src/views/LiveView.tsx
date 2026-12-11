@@ -139,10 +139,13 @@ let lastKey: string | null = null;
 /** The key restored at start, until the playlist is there to find it in. */
 let pendingKey: string | null = null;
 let primed = false;
+/** The category last chosen, kept apart from where the channels screen starts: the start plays on in it even with
+ * "remember the category" off (#3470: after the TV was off, CH walked out of Favourites into every folder). */
+let playGroup: string | null = null;
 function writeLast(): void {
   clearTimeout(saveTimer);
   saveTimer = undefined;
-  try { localStorage.setItem(scoped(LAST_KEY), JSON.stringify({ group: memory.group, channel: lastKey })); } catch { /* not remembered */ }
+  try { localStorage.setItem(scoped(LAST_KEY), JSON.stringify({ group: memory.group, channel: lastKey, play: playGroup })); } catch { /* not remembered */ }
 }
 function saveLast(): void {
   clearTimeout(saveTimer);
@@ -165,7 +168,7 @@ if (typeof window !== "undefined") {
  * A provider's group stays as it was: the player's panel finds the channel's own folder by itself.
  */
 export function startupList(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] {
-  const g = memory.group;
+  const g = playGroup ?? memory.group;
   const list = g === FAV ? orderChannels(channels.filter((x) => isFavorite(favorites, x)), loadChannelOrder()[FAV])
     : g === RECENT ? recents : g === ARCHIVE ? channels.filter((x) => (x.catchupDays ?? 0) > 0) : null;
   return list && list.includes(c) ? list : channels;
@@ -177,6 +180,7 @@ export const startsOnAll = (): boolean => memory.group === ALL;
 /** A channel picked in the player from another category: Back lands in that category, on it (not in the one left). */
 export function rememberLivePlace(group: string, channelId: string): void {
   memory.group = group;
+  playGroup = group;
   memory.channel = channelId;
   saveLast();
 }
@@ -184,10 +188,12 @@ export function rememberLivePlace(group: string, channelId: string): void {
 export function primeLive(o: { favorites: boolean; rememberGroup: boolean; rememberItem: boolean }): void {
   if (primed) return; // once per start: a shell drawn again must not send the screen back to where it began
   primed = true;
-  let last: { group?: unknown; channel?: unknown } = {};
+  let last: { group?: unknown; channel?: unknown; play?: unknown } = {};
   try { last = JSON.parse(localStorage.getItem(scoped(LAST_KEY)) ?? "{}") as typeof last; } catch { /* nothing kept */ }
   memory.group = o.favorites ? FAV : o.rememberGroup && typeof last.group === "string" && last.group ? last.group : ALL;
   memory.channel = null;
+  const played = typeof last.play === "string" ? last.play : last.group;
+  playGroup = typeof played === "string" && played ? played : null;
   pendingKey = o.rememberItem && typeof last.channel === "string" ? last.channel : null;
   lastKey = typeof last.channel === "string" ? last.channel : null;
 }
@@ -273,7 +279,7 @@ export function LiveView(p: Props) {
   const [sort, setSortState] = useState<Sort>(loadSort);
   const [query, setQueryState] = useState(memory.query);
   const [settled, setSettled] = useState(memory.query);
-  const setGroup = (g: string) => { memory.group = g; setGroupState(g); saveLast(); };
+  const setGroup = (g: string) => { memory.group = g; playGroup = g; setGroupState(g); saveLast(); };
   // A remembered provider category that this playlist no longer has: back to "All channels" (Android restores it only
   // while it still exists).
   useEffect(() => {
