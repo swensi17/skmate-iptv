@@ -270,7 +270,10 @@ class LivePreviewEngine(
     @Volatile private var surfaceH = 0
 
     /** The surface's size in pixels: libVLC scales the picture to it (Fit), the composable sizes the view. */
-    fun setSurfaceSize(width: Int, height: Int) {
+    fun setSurfaceSize(s: Surface, width: Int, height: Int) {
+        // The preview's view on its way out reports its small size after the full screen one is in place:
+        // taken, it left the picture in the top left corner.
+        if (s !== surface) return
         surfaceW = width; surfaceH = height
         if (!onExo) player?.let { applyWindow(it) }
     }
@@ -731,7 +734,13 @@ class LivePreviewEngine(
         val base = secs?.let { it * MS_PER_SEC } ?: if (lowSpec) weak else DEFAULT_CACHE_MS
         val heavy = if (currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
         // A new channel opens at once; the deeper buffer is for the one that stalled and its reconnects.
-        val extra = if (stalled) stalls.extraSecs() * MS_PER_SEC else 0
+        // Coming back to it later costs a couple of seconds at most, not the whole depth a bad minute built up.
+        val deeper = stalls.extraSecs() * MS_PER_SEC
+        val extra = when {
+            reconnects > 0 -> deeper
+            stalled -> minOf(deeper, RETURN_EXTRA_MS)
+            else -> 0
+        }
         return (base + heavy + extra).coerceIn(MIN_CACHE_MS, MAX_CACHE_MS)
     }
 
@@ -952,7 +961,8 @@ class LivePreviewEngine(
         val dataFlows = read > lastRead
         if (dataFlows || shown != lastShown) progressAt = SystemClock.elapsedRealtime()
         receivingNow = dataFlows
-        if (!noVideo && dataFlows && shown == lastShown && !_buffering.value) stuckChecks++ else if (shown != lastShown) stuckChecks = 0
+        val frozen = !noVideo && dataFlows && shown == lastShown && !_buffering.value
+        if (frozen && (!hasPlayed || _isPlaying.value)) stuckChecks++ else if (hasPlayed || shown != lastShown) stuckChecks = 0
         if (!noVideo && dataFlows && shown == lastShown && SystemClock.elapsedRealtime() - openedAt > FIRST_PICTURE_MS && !hasPlayed) stuckChecks++
         noteRates(read, shown)
         noteDecoder(snap)
@@ -963,10 +973,15 @@ class LivePreviewEngine(
             open(url)
             return
         }
-        if (stuckChecks >= STUCK_CHECKS) {
+        // A picture that froze in the middle of watching is given longer than one that never came.
+        if (stuckChecks >= if (hasPlayed) STUCK_CHECKS_PLAYING else STUCK_CHECKS) {
             stuckChecks = 0
             if (onExo) {
                 systemFailed("picture stuck while data arrives")
+            } else if (hasPlayed) {
+                // It decoded here a moment ago: a fresh open, as a switch away and back, and nothing remembered.
+                LiveDiagnosticsLog.event("picture froze while data arrives — reopening the channel")
+                open(url)
             } else if (!softwareTried) {
                 LiveDiagnosticsLog.event("picture stuck while data arrives — reopening on the software decoder")
                 softwareTried = true
@@ -1402,7 +1417,7 @@ class LivePreviewEngine(
         private const val DEFAULT_CACHE_MS = 1_000
         /** libVLC's own `adaptive-livedelay`: how far before a live playlist's end it starts. */
         private const val VLC_HLS_LIVE_DELAY_MS = 15_000L
-        private const val LOW_SPEC_CACHE_MS = 1_500
+        private const val LOW_SPEC_CACHE_MS = 2_000
         private const val LOW_SPEC_STALLED_CACHE_MS = 3_000
         private const val LOW_SPEC_HLS_BUFFER_MS = 10_000
         private const val SKIP_LOOP_FILTER_NON_KEY = 3
@@ -1446,6 +1461,8 @@ class LivePreviewEngine(
         private const val OPEN_TIMEOUT_MS = 10_000L
         private const val OPEN_TIMEOUT_WHY = "open timeout"
         private const val STUCK_CHECKS = 2
+        private const val STUCK_CHECKS_PLAYING = 6
+        private const val RETURN_EXTRA_MS = 2_000
         private const val SOFTWARE_GRACE_MS = 12_000L
         private const val FIRST_PICTURE_MS = 6_000L
         private const val AUDIO_ONLY_AFTER_MS = 5_000L

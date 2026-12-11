@@ -74,6 +74,10 @@ internal fun rememberInfoClock(): androidx.compose.runtime.State<Long> {
 /** How often a weak box rebuilds the channel info away from the timeline. */
 private const val LITE_INFO_TICK_MS = 5_000L
 
+/** The channel's name in the info: as the first line, and under the programme. */
+private const val CHANNEL_HEAD = 34
+private const val CHANNEL_SMALL = 24
+
 /**
  * The TV-box player's channel info, at the bottom of the picture: the logo, what is on, its times with
  * a short bar and the minutes left, the channel, what is on next with the stream's tags, and under it all
@@ -112,61 +116,13 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                 Modifier.weight(1f).onSizeChanged { if (!about) textHeight.intValue = it.height },
                 verticalArrangement = Arrangement.spacedBy(8.mpx),
             ) {
-                // The channel comes first, as on any television: which channel this is reads before what is on it.
-                // What the stream is sits at its right end, so the programme lines below get the whole width.
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.mpx),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Row(
-                        Modifier.weight(1f),
-                        horizontalArrangement = Arrangement.spacedBy(14.mpx),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (channel != null) {
-                            val head = infoText(34, 700)
-                            val cut = TextOverflow.Ellipsis
-                            channel.number?.let {
-                                Text(it.toString(), style = head, color = Color.White, maxLines = 1, overflow = cut)
-                            }
-                            channelMark(channel) {
-                                Text(channel.name, style = head, color = Color.White, maxLines = 1, overflow = cut)
-                            }
-                        }
-                    }
-                    tv.own.owntv.player.LocalTvBoxStreamFacts.current?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
-                }
-                Row(
-                    Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(16.mpx),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    if (current != null) {
-                        val times = infoText(20, 500)
-                        Text(
-                            range(formatTime, current),
-                            style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
-                        MiniBar(((watching - current.startMs).toFloat() / (current.stopMs - current.startMs).coerceAtLeast(1)).coerceIn(0f, 1f))
-                        val left = ((current.stopMs - watching) / 60_000L).toInt().coerceAtLeast(0)
-                        Text(
-                            stringResource(R.string.player_duration_minutes, left),
-                            style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                    // The programme on air takes the channel's old place, after the times and the bar.
-                    Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
-                        if (current != null) {
-                            Text(
-                                current.title, style = infoText(CHANNEL_NAME, 700), color = Color.White,
-                                maxLines = 1, overflow = TextOverflow.Ellipsis,
-                            )
-                        } else {
-                            val style = infoText(CHANNEL_NAME, 700)
-                            GuideStatusText(stringResource(R.string.content_no_guide), style, Color.White)
-                        }
-                    }
+                // The channel comes first, as on any television, unless the viewer put the programme there.
+                if (programmeFirst()) {
+                    programmeLine(current, watching, formatTime, CHANNEL_HEAD)
+                    channelLine(channel, CHANNEL_SMALL)
+                } else {
+                    channelLine(channel, CHANNEL_HEAD)
+                    programmeLine(current, watching, formatTime, CHANNEL_NAME)
                 }
                 val running = art?.takeIf { runningAbout() }
                 if (about) fullAbout(current?.description, art) else running?.let { programmeAbout(it) }
@@ -236,6 +192,74 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                 paused = tv.own.owntv.player.LocalTvBoxPaused.current,
                 moved = tv.own.owntv.player.LocalTvBoxSeekRun.current,
             )
+        }
+    }
+}
+
+@Composable
+private fun programmeFirst(): Boolean {
+    val settings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    return settings.playerProgrammeFirst.collectAsStateWithLifecycle(false).value
+}
+
+/** The channel's number and name; what the stream is sits at the right end, so the lines below get the width. */
+@Composable
+private fun channelLine(channel: ChannelEntity?, size: Int) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.mpx),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Row(
+            Modifier.weight(1f),
+            horizontalArrangement = Arrangement.spacedBy(14.mpx),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (channel != null) {
+                val head = infoText(size, 700)
+                val cut = TextOverflow.Ellipsis
+                channel.number?.let {
+                    Text(it.toString(), style = head, color = Color.White, maxLines = 1, overflow = cut)
+                }
+                channelMark(channel) {
+                    Text(channel.name, style = head, color = Color.White, maxLines = 1, overflow = cut)
+                }
+            }
+        }
+        tv.own.owntv.player.LocalTvBoxStreamFacts.current?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
+    }
+}
+
+/** What is on: its times, a short bar, the minutes left and the title. */
+@Composable
+private fun programmeLine(current: XtEpgEntry?, watching: Long, formatTime: (Long) -> String, size: Int) {
+    Row(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(16.mpx),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (current != null) {
+            val times = infoText(20, 500)
+            Text(
+                range(formatTime, current),
+                style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+            MiniBar(((watching - current.startMs).toFloat() / (current.stopMs - current.startMs).coerceAtLeast(1)).coerceIn(0f, 1f))
+            val left = ((current.stopMs - watching) / 60_000L).toInt().coerceAtLeast(0)
+            Text(
+                stringResource(R.string.player_duration_minutes, left),
+                style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            )
+        }
+        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+            if (current != null) {
+                Text(
+                    current.title, style = infoText(size, 700), color = Color.White,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            } else {
+                GuideStatusText(stringResource(R.string.content_no_guide), infoText(size, 700), Color.White)
+            }
         }
     }
 }

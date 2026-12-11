@@ -87,6 +87,8 @@ internal fun LiveGuideSide(
     onPlayArchive: (EpgProgrammeEntity) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    /** Back, where it means something else than [onClose]. */
+    onBack: (() -> Unit)? = null,
     /** ◀: the categories beside it, the guide staying; null closes the guide as Back does. */
     onLeft: (() -> Unit)? = null,
     /** Bumped when focus should come back into the guide (the categories closed beside it). */
@@ -148,7 +150,7 @@ internal fun LiveGuideSide(
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val smooth = tv.own.owntv.ui.theme.MotionPrefs.smooth
     var hasFocus by remember { mutableStateOf(false) }
-    BackHandler(enabled = shown && (!stay || hasFocus)) { onClose() }
+    BackHandler(enabled = shown && (!stay || hasFocus)) { (onBack ?: onClose)() }
     val headFocus = remember { FocusRequester() }
     // The line in focus: its day is lit in the days column, and its poster is looked up once focus rests on it.
     var focusedLine by remember(channel.id) { mutableStateOf<SideLine?>(null) }
@@ -170,12 +172,6 @@ internal fun LiveGuideSide(
         if (loaded == null) return@LaunchedEffect
         if (loaded.isNotEmpty() && !hasFocus) runCatching { list.scrollToItem((onAirIndex - LINES_ABOVE).coerceAtLeast(0)) }
         if (!takeFocus) return@LaunchedEffect
-        // No programme to stand on: straight on to the card beside (the poster and what is on), not an empty column.
-        if (loaded.isEmpty() && onRightEdge != null) {
-            androidx.compose.runtime.withFrameNanos { }
-            onRightEdge()
-            return@LaunchedEffect
-        }
         repeat(FOCUS_TRIES) {
             if (hasFocus) return@LaunchedEffect
             androidx.compose.runtime.withFrameNanos { }
@@ -209,7 +205,12 @@ internal fun LiveGuideSide(
     Column(
         Modifier.weight(1f).fillMaxHeight()
             .onPreviewKeyEvent { e ->
-                if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { (onLeft ?: onClose)(); true } else false
+                when {
+                    e.type != KeyEventType.KeyDown -> false
+                    e.key == Key.DirectionLeft -> { (onLeft ?: onClose)(); true }
+                    // With no programme there is nothing to the right: the focus stays instead of getting lost.
+                    else -> e.key == Key.DirectionRight && loaded?.isEmpty() == true
+                }
             }
             .padding(top = 36.mpx),
     ) {
@@ -373,6 +374,7 @@ internal fun LiveGuideSideHost(
     onPlayArchive: (ChannelEntity, EpgProgrammeEntity) -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
+    onBack: (() -> Unit)? = null,
     onLeft: (() -> Unit)? = null,
     refocus: Int = 0,
     onShowPoster: (tv.own.owntv.core.metadata.ProgrammeArt) -> Unit = {},
@@ -412,6 +414,7 @@ internal fun LiveGuideSideHost(
             onWatch = { onWatch(ch) },
             onPlayArchive = { onPlayArchive(ch, it) },
             onClose = onClose,
+            onBack = onBack,
             modifier = Modifier.fillMaxSize(),
             onLeft = onLeft,
             refocus = refocus,

@@ -9,6 +9,9 @@ enum class LiveKeyAction {
     INFO,
     CHANNEL_LIST,
     HISTORY,
+
+    /** The guide on the channel being watched, its archive included. */
+    GUIDE,
     NEXT_CHANNEL,
     PREVIOUS_CHANNEL,
 

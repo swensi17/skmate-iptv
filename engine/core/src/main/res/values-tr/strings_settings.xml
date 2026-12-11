@@ -1720,6 +1720,8 @@
     <string name="settings_clock_position">Saat konumu</string>
     <string name="settings_clock_top_right">Sağ üst</string>
     <string name="settings_clock_top_left">Sol üst</string>
+    <string name="settings_clock_bottom_right">Sağ alt</string>
+    <string name="settings_clock_bottom_left">Sol alt</string>
     <string name="settings_clock_size">Saat boyutu</string>
     <string name="settings_clock_weight">Saat yazı tipi</string>
     <string name="settings_clock_bg">Saat arka planı</string>
@@ -1758,6 +1760,8 @@
     <string name="settings_live_key_action_description">Program açıklaması</string>
     <string name="settings_live_key_action_nothing">Hiçbiri</string>
     <string name="settings_live_key_action_restart">Kanalı yeniden başlat</string>
+    <string name="settings_player_programme_first">Önce program</string>
+    <string name="settings_player_programme_first_description">Program adı büyük ilk satırda, kanal adı altında daha küçük</string>
     <string name="settings_player_about">Kanal bilgisinde film açıklaması</string>
     <string name="settings_player_about_description">Film veya dizinin yılı ve konusu başlığın altında kayan satır olarak gösterilir.</string>
     <string name="settings_live_key_action_volume_up">Sesi aç</string>

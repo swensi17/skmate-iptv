@@ -3195,6 +3195,8 @@
     <string name="settings_player_corner_clock">Clock and date on channel info</string>
     <string name="settings_player_corner_clock_description">The time and date in the top right corner of the channel info in the player. Turn off if they cover the channel logo</string>
     <string name="settings_player_glass_panel">Channel info on glass</string>
+    <string name="settings_player_programme_first">Programme first</string>
+    <string name="settings_player_programme_first_description">What is on is the large first line, the channel name goes under it, smaller</string>
     <string name="settings_player_about">Film description in channel info</string>
     <string name="settings_player_about_description">The year and story of a film or series run as one line under its title.</string>
     <string name="settings_player_glass_panel_description">The channel info at the bottom of the player on a see-through rounded card, the picture shows through it</string>
@@ -3211,6 +3213,8 @@
     <string name="settings_clock_position">Clock position</string>
     <string name="settings_clock_top_right">Top right</string>
     <string name="settings_clock_top_left">Top left</string>
+    <string name="settings_clock_bottom_right">Bottom right</string>
+    <string name="settings_clock_bottom_left">Bottom left</string>
     <string name="settings_clock_size">Clock size</string>
     <string name="settings_clock_weight">Clock font</string>
     <string name="settings_clock_bg">Clock background</string>

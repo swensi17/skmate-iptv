@@ -324,7 +324,6 @@
 1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	,
 1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	SHA-256
 1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	hashes
-1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_software_decode
 1	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_system_player
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	\0
 1	player-core/src/main/java/tv/own/owntv/player/LiveExoBackend.kt	${error.errorCodeName}${error.cause?.let { " (${it.javaClass.simpleName})" }.orEmpty()}

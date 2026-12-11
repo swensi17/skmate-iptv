@@ -585,6 +585,8 @@ fun TvBoxChannelPanel(
             archiveFor = { ch -> archiveFor?.invoke(ch).orEmpty() },
             onWatch = { ch -> sideFor = null; onSelect(ch) },
             onPlayArchive = { ch, p -> sideFor = null; onPlayArchive?.invoke(ch, p) },
+            // Back leaves the whole panel from any column, straight to the picture.
+            onBack = onDismiss,
             onClose = {
                 inSide = false
                 if (!threeColumns) sideFor = null

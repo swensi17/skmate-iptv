@@ -119,6 +119,11 @@ internal fun TvBoxPlayerPanels(
             onSelect = { key -> liveVm.loadChannelsForCategory(key) },
             onFollow = { key -> liveVm.loadChannelsForCategory(key, keepOpen = true) },
             onDismiss = { liveVm.hideCategoryBrowser() },
+            onBack = {
+                liveVm.hideCategoryBrowser()
+                startChannel = null
+                onClose()
+            },
             width = categoriesWidth,
             onLongSelect = { categoryMenu = it },
             paused = categoryMenu != null,

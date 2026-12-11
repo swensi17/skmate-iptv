@@ -223,6 +223,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
         R.string.settings_player_glass_panel, R.string.settings_player_glass_panel_description,
     ),
     VideoQuickRef(
+        "vp_programme_first", SECTION_CONTROLS, OwnTVIcon.EPG,
+        R.string.settings_player_programme_first, R.string.settings_player_programme_first_description,
+    ),
+    VideoQuickRef(
         "vp_about", SECTION_CONTROLS, OwnTVIcon.INFO,
         R.string.settings_player_about, R.string.settings_player_about_description,
     ),
@@ -369,6 +373,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_glass_panel" -> {
             val on by vm.playerGlassPanel.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setPlayerGlassPanel(!on) }
+        }
+        "vp_programme_first" -> {
+            val on by vm.playerProgrammeFirst.collectAsStateWithLifecycle()
+            toggle(onOff(on), on) { vm.setPlayerProgrammeFirst(!on) }
         }
         "vp_about" -> {
             val on by vm.playerAbout.collectAsStateWithLifecycle()
@@ -738,6 +746,7 @@ internal fun VideoPlayerGroupRows(
     val playerCornerClock by vm.playerCornerClock.collectAsStateWithLifecycle()
     val playerGlassPanel by vm.playerGlassPanel.collectAsStateWithLifecycle()
     val playerAbout by vm.playerAbout.collectAsStateWithLifecycle()
+    val programmeFirst by vm.playerProgrammeFirst.collectAsStateWithLifecycle()
     val playerInfoText by vm.playerInfoText.collectAsStateWithLifecycle()
     val playerPanelColumns by vm.playerPanelColumns.collectAsStateWithLifecycle()
     val playerPanelDwell by vm.playerPanelDwell.collectAsStateWithLifecycle()
@@ -1314,6 +1323,14 @@ internal fun VideoPlayerGroupRows(
             desc = stringResource(R.string.settings_player_glass_panel_description),
             value = SettingValue.Switch(playerGlassPanel),
             onClick = { vm.setPlayerGlassPanel(!playerGlassPanel) },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_programme_first",
+            icon = OwnTVIcon.EPG,
+            title = stringResource(R.string.settings_player_programme_first),
+            desc = stringResource(R.string.settings_player_programme_first_description),
+            value = SettingValue.Switch(programmeFirst),
+            onClick = { vm.setPlayerProgrammeFirst(!programmeFirst) },
         )
         KeyedSettingRow(
             quickKey = "vp_about",
@@ -2928,7 +2945,12 @@ private val CLOCK_SIZES = listOf(
     R.string.settings_clock_size_l,
 )
 private val CLOCK_WEIGHTS = listOf(R.string.settings_clock_weight_regular, R.string.settings_clock_weight_bold)
-private val CLOCK_POSITIONS = listOf(R.string.settings_clock_top_right, R.string.settings_clock_top_left)
+private val CLOCK_POSITIONS = listOf(
+    R.string.settings_clock_top_right,
+    R.string.settings_clock_top_left,
+    R.string.settings_clock_bottom_right,
+    R.string.settings_clock_bottom_left,
+)
 
 private val CLOCK_BGS = listOf(
     R.string.settings_clock_bg_none,

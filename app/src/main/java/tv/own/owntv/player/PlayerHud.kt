@@ -790,6 +790,9 @@ fun PlayerHud(
                         onOpenHistoryList?.let { open ->
                             put(LiveKeyAction.HISTORY) { controlsVisible = false; open() }
                         }
+                        onOpenGuide?.let { open ->
+                            put(LiveKeyAction.GUIDE) { controlsVisible = false; open() }
+                        }
                         if (canZap) {
                             put(LiveKeyAction.NEXT_CHANNEL) { zap(1) }
                             put(LiveKeyAction.PREVIOUS_CHANNEL) { zap(-1) }

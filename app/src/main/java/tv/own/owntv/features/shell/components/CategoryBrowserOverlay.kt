@@ -66,6 +66,8 @@ fun CategoryBrowserOverlay(
     currentKey: LiveKey?,
     onSelect: (LiveKey) -> Unit,
     onDismiss: () -> Unit,
+    /** Back, where it means something else than [onDismiss] (▶ uses that too). */
+    onBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     /** The sheet's width: 440 beside the channel panel, the same everywhere else. */
     width: androidx.compose.ui.unit.Dp = 440.mpx,
@@ -101,7 +103,7 @@ fun CategoryBrowserOverlay(
         if (selectedIndex < FIRST_SCREEN_ROWS) runCatching { listState.scrollToItem(0) }
     }
 
-    BackHandler { onDismiss() }
+    BackHandler { (onBack ?: onDismiss)() }
 
     val shade = tv.own.owntv.ui.theme.stageTone(Color(2, 5, 6), Color(244, 247, 245))
     Box(
@@ -167,6 +169,7 @@ fun TvBoxCategoryColumn(
     currentKey: LiveKey?,
     onSelect: (LiveKey) -> Unit,
     onDismiss: () -> Unit,
+    onBack: (() -> Unit)? = null,
     width: androidx.compose.ui.unit.Dp,
     modifier: Modifier = Modifier,
     onLongSelect: (LiveRailItem) -> Unit = {},
@@ -177,6 +180,6 @@ fun TvBoxCategoryColumn(
     CategoryBrowserOverlay(
         railItems = railItems, railCounts = railCounts, currentKey = currentKey, onSelect = onSelect, onDismiss = onDismiss,
         modifier = modifier, width = width, onLongSelect = onLongSelect, onOpenMenu = onOpenMenu, paused = paused,
-        onFollow = onFollow,
+        onFollow = onFollow, onBack = onBack,
     )
 }

@@ -48,6 +48,7 @@ private val ACTION_LOOK: Map<LiveKeyAction, Pair<Int, OwnTVIcon>> = mapOf(
     LiveKeyAction.INFO to (R.string.settings_live_key_action_info to OwnTVIcon.INFO),
     LiveKeyAction.CHANNEL_LIST to (R.string.settings_live_key_action_list to OwnTVIcon.LIST),
     LiveKeyAction.HISTORY to (R.string.settings_live_key_action_history to OwnTVIcon.HISTORY),
+    LiveKeyAction.GUIDE to (R.string.settings_seg_guide to OwnTVIcon.EPG),
     LiveKeyAction.NEXT_CHANNEL to (R.string.settings_live_key_action_next to OwnTVIcon.REMOTE_CHANNEL_UP),
     LiveKeyAction.PREVIOUS_CHANNEL to (R.string.settings_live_key_action_previous to OwnTVIcon.REMOTE_CHANNEL_DOWN),
     LiveKeyAction.LAST_CHANNEL to (R.string.settings_live_key_action_last to OwnTVIcon.SWAP),

@@ -368,6 +368,13 @@ class SettingsViewModel(
 
     fun setPlayerGlassPanel(enabled: Boolean) { viewModelScope.launch { settings.setPlayerGlassPanel(enabled) } }
 
+    val playerProgrammeFirst: StateFlow<Boolean> = settings.playerProgrammeFirst
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
+    fun setPlayerProgrammeFirst(enabled: Boolean) {
+        viewModelScope.launch { settings.setPlayerProgrammeFirst(enabled) }
+    }
+
     val playerAbout: StateFlow<Boolean> = settings.playerAbout
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 

@@ -1797,6 +1797,8 @@
     <string name="settings_player_corner_clock">Часы и дата при переключении</string>
     <string name="settings_player_corner_clock_description">Время и дата в правом верхнем углу информации о канале в плеере. Выключите, если закрывают логотип канала</string>
     <string name="settings_player_glass_panel">Информация о канале на стекле</string>
+    <string name="settings_player_programme_first">Сначала передача</string>
+    <string name="settings_player_programme_first_description">Название передачи крупной первой строкой, название канала мельче под ней</string>
     <string name="settings_player_about">Описание фильма при переключении</string>
     <string name="settings_player_about_description">Год и сюжет фильма или сериала бегущей строкой под названием.</string>
     <string name="settings_player_glass_panel_description">Информация о канале внизу плеера на полупрозрачной скруглённой карточке, картинка видна сквозь неё</string>
@@ -1812,6 +1814,8 @@
     <string name="settings_clock_position">Положение часов</string>
     <string name="settings_clock_top_right">Справа сверху</string>
     <string name="settings_clock_top_left">Слева сверху</string>
+    <string name="settings_clock_bottom_right">Справа снизу</string>
+    <string name="settings_clock_bottom_left">Слева снизу</string>
     <string name="settings_clock_size">Размер часов</string>
     <string name="settings_clock_weight">Шрифт часов</string>
     <string name="settings_clock_bg">Фон часов</string>

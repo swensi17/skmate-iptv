@@ -12,7 +12,7 @@ data class ClockStyle(
     val color: Int,
     /** How see-through the background is: an index into [TRANSPARENCY_PCT]. */
     val transparency: Int = DEFAULT_TRANSPARENCY,
-    /** Where it stands: 0 top right, 1 top left. */
+    /** Where it stands: 0 top right, 1 top left, 2 bottom right, 3 bottom left. */
     val position: Int = 0,
 ) {
     companion object {

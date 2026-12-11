@@ -3,6 +3,7 @@ package tv.own.owntv.player
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -59,26 +60,54 @@ fun PlayerCornerClock(
     } else {
         null
     }
-    Box(modifier, contentAlignment = if (style.position == 1) Alignment.TopStart else Alignment.TopEnd) {
+    val spot = clockSpot(style.position, plate)
+    Box(modifier, contentAlignment = spot.align) {
         Text(
             text,
             style = stageText(size, weight).copy(shadow = shadow),
             color = ink,
             modifier = Modifier
-                .padding(
-                    top = if (plate) 0.mpx else CORNER_CLOCK_TOP.mpx,
-                    start = if (style.position == 1) CORNER_CLOCK_END.mpx else 0.mpx,
-                    end = if (style.position == 1) 0.mpx else CORNER_CLOCK_END.mpx,
-                )
-                .background(
-                    fill,
-                    RoundedCornerShape(bottomStart = CORNER_CLOCK_RADIUS.mpx, bottomEnd = CORNER_CLOCK_RADIUS.mpx),
-                )
+                .padding(spot.margin)
+                .background(fill, spot.shape)
                 .padding(horizontal = CORNER_CLOCK_PAD_H.mpx, vertical = CORNER_CLOCK_PAD_V.mpx),
         )
     }
 }
 
+/** Where the clock hangs: its corner of the screen, the gap to the edges and the plate's shape. */
+private class ClockSpot(val align: Alignment, val margin: PaddingValues, val shape: RoundedCornerShape)
+
+@Composable
+private fun clockSpot(position: Int, plate: Boolean): ClockSpot {
+    val left = position == CLOCK_TOP_LEFT || position == CLOCK_BOTTOM_LEFT
+    val bottom = position == CLOCK_BOTTOM_RIGHT || position == CLOCK_BOTTOM_LEFT
+    val corner = CORNER_CLOCK_RADIUS.mpx
+    val edge = if (plate) 0.mpx else CORNER_CLOCK_TOP.mpx
+    val side = CORNER_CLOCK_END.mpx
+    val align = when {
+        bottom && left -> Alignment.BottomStart
+        bottom -> Alignment.BottomEnd
+        left -> Alignment.TopStart
+        else -> Alignment.TopEnd
+    }
+    val margin = PaddingValues(
+        start = if (left) side else 0.mpx,
+        end = if (left) 0.mpx else side,
+        top = if (bottom) 0.mpx else edge,
+        bottom = if (bottom) edge else 0.mpx,
+    )
+    // The plate keeps its rounded corners on the side away from the edge it hangs from.
+    val shape = if (bottom) {
+        RoundedCornerShape(topStart = corner, topEnd = corner)
+    } else {
+        RoundedCornerShape(bottomStart = corner, bottomEnd = corner)
+    }
+    return ClockSpot(align, margin, shape)
+}
+
+private const val CLOCK_TOP_LEFT = 1
+private const val CLOCK_BOTTOM_RIGHT = 2
+private const val CLOCK_BOTTOM_LEFT = 3
 private const val CLOCK_TEXT_S = 20
 private const val CLOCK_TEXT_L = 36
 private const val CLOCK_YELLOW = 0xFFFFD54F

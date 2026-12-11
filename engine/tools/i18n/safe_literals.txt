@@ -4163,6 +4163,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_info_text
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_panel_columns
 1	regex	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_panel_dwell
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_programme_first
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_recents
 1	regex	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_tiles
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_auto_refresh
@@ -7012,6 +7013,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/AudioOutputPolicy.kt	·
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_fields_checked
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_heavy_stream
+1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_software_decode_2
 1	log	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	ContentFds
 1	log	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	cannot open a descriptor for a document — letting mpv fail it
 1	uri	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	content://
@@ -7225,6 +7227,7 @@
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	network timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timing: queue ${startedAt - queuedAt}ms, stop+set ${mediaSetAt - startedAt}ms,
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture froze while data arrives — reopening the channel
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture ready after ${SystemClock.elapsedRealtime() - openedAt}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture stuck while data arrives — reopening on the software decoder
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	play ${SystemClock.elapsedRealtime() - mediaSetAt}ms

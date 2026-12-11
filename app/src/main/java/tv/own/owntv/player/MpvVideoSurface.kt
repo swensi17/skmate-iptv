@@ -252,10 +252,15 @@ fun ExoPreviewSurface(
                             var surface: Surface? = null
                             surfaceTextureListener = object : TextureView.SurfaceTextureListener {
                                 override fun onSurfaceTextureAvailable(texture: SurfaceTexture, width: Int, height: Int) {
-                                    surface = Surface(texture).also { engine.setSurface(it); engine.setSurfaceSize(width, height) }
+                                    val made = Surface(texture)
+                                    surface = made
+                                    engine.setSurface(made)
+                                    engine.setSurfaceSize(made, width, height)
                                 }
 
-                                override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) = engine.setSurfaceSize(width, height)
+                                override fun onSurfaceTextureSizeChanged(texture: SurfaceTexture, width: Int, height: Int) {
+                                    surface?.let { engine.setSurfaceSize(it, width, height) }
+                                }
 
                                 override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
                                     // Freed only once libVLC has let go of it; the texture goes with it, not before.
@@ -423,7 +428,7 @@ private fun PaddedSurfaceView(engine: LivePreviewEngine, modifier: Modifier, kee
                     override fun surfaceCreated(holder: SurfaceHolder) =
                         engine.setSurface(holder.surface, overlay = true)
                     override fun surfaceChanged(holder: SurfaceHolder, format: Int, width: Int, height: Int) =
-                        engine.setSurfaceSize(width, height)
+                        engine.setSurfaceSize(holder.surface, width, height)
                     override fun surfaceDestroyed(holder: SurfaceHolder) = engine.detachSurface(holder.surface)
                 })
             }

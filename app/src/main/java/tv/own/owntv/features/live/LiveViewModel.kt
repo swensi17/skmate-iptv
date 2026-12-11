@@ -1397,11 +1397,16 @@ class LiveViewModel(
     /** The channel the preview pane shows on mpv because ExoPlayer could not open it. */
     val previewOnMpv: StateFlow<Long?> get() = live.previewOnMpv
 
+    /** Whether a hidden folder keeps [channel] out of the list [key]: never out of one's own groups. */
+    private fun hiddenHere(channel: ChannelEntity, key: LiveKey?): Boolean =
+        tv.own.owntv.core.live.hiddenCategoryApplies(key) &&
+            channel.categoryId != null && channel.categoryId in hiddenCategoryIds.value
+
     /** ExoPlayer failed on the pane's channel: show it there on mpv instead. */
     fun previewFallback(channel: ChannelEntity) = live.previewFallback(channel, muted = !livePreviewAudio.value)
 
     fun playPreview(channel: ChannelEntity) {
-        if (channel.categoryId != null && channel.categoryId in hiddenCategoryIds.value) return
+        if (hiddenHere(channel, _selected.value)) return
         // Core keeps the preview off a promoted full-screen stream, re-mutes on a re-focus instead of
         // reloading, mints a Stalker link, and holds back on a one-session panel while mpv plays.
         live.preview(channel, muted = !livePreviewAudio.value)
@@ -1573,7 +1578,8 @@ class LiveViewModel(
         val cust = custom.value
         val hiddenCats = hiddenCategoryIds.value
         return raw
-            .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId !in hiddenCats) }
+            // The playing channel's own folder stays even when hidden: without it there is no list to open.
+            .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId == catId || it.categoryId !in hiddenCats) }
             .map { ch -> cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
     }
 
@@ -2377,8 +2383,10 @@ class LiveViewModel(
      *  it live would. Without that the channel-list overlay and zapping stay dead for the session. */
     fun playCatchupAt(ch: ChannelEntity, offsetSec: Int) {
         if (!ch.catchup) return
-        if (ch.categoryId != null && ch.categoryId in hiddenCategoryIds.value) return
-        zapList.armFor(ch)
+        val inZap = zapList.contains(ch.id)
+        if (hiddenHere(ch, zapList.key.value?.takeIf { inZap } ?: _selected.value)) return
+        // A list already holding the channel (one's own group) stays; the provider's folder is not put in its place.
+        if (!inZap) zapList.armFor(ch)
         _previewChannel.value = ch
         _catchupActive.value = false
         timeshift.beginAt(ch, offsetSec)
