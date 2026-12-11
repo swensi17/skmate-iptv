@@ -1283,6 +1283,7 @@ export const bn: Record<keyof typeof en, string> = {
   sa_settings_live_key_action_next: "Next channel",
   sa_settings_live_key_action_describe: "অনুষ্ঠানের বিবরণ",
   sa_settings_live_key_action_archive: "Programme archive",
+  sa_settings_live_key_action_guide: "TV guide",
   sa_settings_live_key_action_nothing: "Nothing",
   sa_settings_live_key_action_restart: "চ্যানেল আবার চালু করুন",
   sa_settings_live_key_action_pause: "Pause",

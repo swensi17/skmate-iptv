@@ -1281,6 +1281,7 @@ export const ru = {
   sa_settings_live_key_action_next: "Следующий канал",
   sa_settings_live_key_action_describe: "Описание передачи",
   sa_settings_live_key_action_archive: "Архив передачи",
+  sa_settings_live_key_action_guide: "Телегид",
   sa_settings_live_key_action_nothing: "Ничего",
   sa_settings_live_key_action_restart: "Перезапустить канал",
   sa_settings_live_key_action_pause: "Пауза",

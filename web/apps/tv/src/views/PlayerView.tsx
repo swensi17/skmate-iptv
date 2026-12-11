@@ -698,6 +698,7 @@ export function PlayerView(p: Props) {
       case "forward": if (canScrub) scrub(false, rep); return;
       case "pause": playPause(); show("info"); return;
       case "describe": setDialog("about"); return;
+      case "guide":
       case "archive": setPanelArchive(true); openPanel("channels"); return; // the channel's programme with its archive (#951)
       case "restart": retry(); return; // the stream opened again now, not after the player notices it froze (#1665)
       default: return; // nothing
@@ -724,6 +725,8 @@ export function PlayerView(p: Props) {
       restart: () => retry(),
       // The channel's programme with its archive (#3459): offered in the list, but the arrows did nothing with it.
       archive: () => { setPanelArchive(true); openPanel("channels"); },
+      // "TV guide" (Android 2.9.11): the programme of the channel being watched, as the green button opens it.
+      guide: () => { setPanelArchive(true); openPanel("channels"); },
       nothing: () => undefined,
       ...(canScrub ? { rewind: () => scrub(true, rep, liveRewindStepOf(settings)), forward: () => scrub(false, rep, liveRewindStepOf(settings)) } : {}),
     };
