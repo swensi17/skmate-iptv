@@ -872,7 +872,7 @@ export function App() {
             onAddPlaylist={() => openSheet("playlists", "screen")}
             greeting={greeting} playlistName={pl.active?.name ?? null} onPickPlaylist={() => setPicking(true)}
             playlists={pl.store.list.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.store.list] : pl.store.list} playlistId={pl.active?.id ?? null} onSelectPlaylist={pl.select}
-            recents={recents} paused={book === null || redo} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
+            recents={recents} paused={book === null || redo || (sheet && OLD_TV && detectPlatform() === "tizen") /* Tizen 2.4 draws the picture through the settings (#3394) */} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
             onGuideView={() => showLiveAs("guide")} onUpcoming={openUpcoming} onArchive={openArchive} entry={liveEntry}
             adultLocked={settings.adultLock ? adultLocked : null} onAdult={toggleAdult}
           />

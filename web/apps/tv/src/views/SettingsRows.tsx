@@ -313,7 +313,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const opensAt = (d: number) => set({ liveOpensIn: cyc(["list", "guide"] as const, s.liveOpensIn, d) });
   add({ key: "live_opens_in", icon: "LIVE_TV", title: t("sa_settings_live_opens_in"), line: t(s.liveOpensIn === "list" ? "sa_settings_view_list" : "sa_settings_seg_guide"), ok: () => opensAt(1), step: opensAt });
   add({ key: "tab_CH_NAV", icon: "CH_NAV", title: t("sa_settings_ch_paging"), line: onOffText(s.chNav) });
-  add({ key: "tab_PANEL_WIDTH", icon: "PANEL_WIDTH", title: t("sa_settings_panel_width"), line: t("sa_settings_subtitle_default") });
+  add({ key: "tab_PANEL_WIDTH", icon: "PANEL_WIDTH", title: t("sa_settings_panel_width"), line: t((["previewSizeNormal", "previewSizeLarge", "previewSizeHuge"] as const)[s.previewSize | 0] ?? "previewSizeNormal") });
   add({ key: "tab_GUIDE_WIDTH", icon: "EPG", title: t("sa_settings_guide_width"), line: t("sa_settings_subtitle_default") });
   // The fixed categories of the channel list (Все каналы, Недавно просмотренные, Архив): each can be hidden.
   add({ key: "cat_all", icon: "LIST", title: t("homeAll"), line: t("sa_settings_cat_show_description"), end: sw(s.catAll), ok: () => set({ catAll: !s.catAll }) });

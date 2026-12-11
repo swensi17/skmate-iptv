@@ -217,12 +217,14 @@ export function ChNavPage({ s, set }: P) {
   );
 }
 
-/** Настройка ширины панелей (PanelWidthSettingsScreen.kt): the sections and their widths. Not adjustable here yet. */
-export function PanelWidthPage() {
+/** Настройка ширины панелей (PanelWidthSettingsScreen.kt): here, the preview window of the channels screen (#3394). */
+export function PanelWidthPage({ s, set }: P) {
+  const sizes: Key[] = ["previewSizeNormal", "previewSizeLarge", "previewSizeHuge"];
+  const now = s.previewSize | 0;
   return (
     <Lines items={[
-      { id: "pw-live", icon: "LIVE_TV", title: `${t("sa_common_nav_live_tv")} · ${t("sa_settings_live_layout_stage")}`, line: t("sa_settings_subtitle_default"), disabled: true },
-      { note: t("sa_web_not_here_title"), body: t("sa_web_not_here_body") },
+      { h: "previewSizeTitle", first: true },
+      ...sizes.map((k, i): Line => ({ id: `pw-${i}`, icon: "LIVE_TV", title: t(k), end: <span class="set-tick">{now === i ? <SIcon name="CHECK" size={24} /> : null}</span>, onOk: () => set({ previewSize: i }) })),
     ]} />
   );
 }

@@ -283,7 +283,7 @@ export function SettingsSheet(p: Props) {
       case "fonts": return <FontsPage {...P} />;
       case "tab_WEATHER": return <WeatherPage {...P} />;
       case "tab_CH_NAV": return <ChNavPage {...P} />;
-      case "tab_PANEL_WIDTH": return <PanelWidthPage />;
+      case "tab_PANEL_WIDTH": return <PanelWidthPage {...P} />;
       case "tab_GUIDE_WIDTH": return <GuideWidthPage />;
       case "browsing_lists": return <BrowsingPage {...P} />;
       case "tab_CONTENT_MENUS": return <MenusPage />;
