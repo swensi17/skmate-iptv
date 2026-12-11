@@ -12,10 +12,10 @@
  *   2_39     the same with 2.39:1 (a scope film), across the screen's width
  */
 
-export type ZoomMode = "fit" | "crop" | "stretch" | "original" | "16_9" | "4_3" | "2_39";
+export type ZoomMode = "fit" | "crop" | "135" | "stretch" | "original" | "16_9" | "4_3" | "2_39";
 
 /** Android's order (OwnTVPlayer.kt:121-124), the order of the dialog's rows. */
-export const ZOOM_MODES: readonly ZoomMode[] = ["fit", "crop", "stretch", "original", "16_9", "4_3", "2_39"];
+export const ZOOM_MODES: readonly ZoomMode[] = ["fit", "crop", "135", "stretch", "original", "16_9", "4_3", "2_39"];
 
 export const ZOOM_CROP_FACTOR = 1.2;
 
@@ -44,6 +44,8 @@ export function zoomLook(mode: ZoomMode, video: Size | null, box: Size, devicePe
     const h = target >= boxAspect ? box.w / target : box.h;
     return { objectFit: "fill", scaleX: w / box.w, scaleY: h / box.h };
   }
+  // A flat 135%: cuts the bars some channels send inside their picture (#3450). Needs no picture size.
+  if (mode === "135") return { objectFit: "contain", scaleX: 1.35, scaleY: 1.35 };
   if (!video || !(video.w > 0) || !(video.h > 0)) return FIT;
   const aspect = video.w / video.h;
   const fitW = aspect >= boxAspect ? box.w : box.h * aspect;

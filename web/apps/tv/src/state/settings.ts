@@ -174,6 +174,8 @@ export interface Settings {
   infoClock: boolean;
   /** The story of the film on air under the times in the player's info (#3340: some want it gone). */
   infoStory: boolean;
+  /** The info plate: the programme on air in the big line, the channel under it (#3405). */
+  infoShowFirst: boolean;
   /** The preview window on the channels screen: 0 as it was, 1 large, 2 the largest (#3353). */
   previewSize: number;
   /** The programme lines in the channel info (title, times, what follows): 0 as designed, 1-3 larger (#2400). */
@@ -188,7 +190,7 @@ export interface Settings {
   /** Which top corner the player clock hangs in: 0 right (as Android), 1 left (web). */
   clockCorner: number;
   /** Default zoom: fit, crop and stretch drive aspect; the other three are stored. */
-  zoomMode: "fit" | "crop" | "stretch" | "original" | "16_9" | "4_3" | "2_39";
+  zoomMode: "fit" | "crop" | "135" | "stretch" | "original" | "16_9" | "4_3" | "2_39";
   /** Frame rate (stored: no web API). */
   afr: boolean;
   afrPause: number;
@@ -263,7 +265,7 @@ export const DEFAULTS: Settings = {
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
   chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
-  playerRecents: true, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoStory: true, previewSize: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
+  playerRecents: true, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoStory: true, infoShowFirst: false, previewSize: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
   liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0,
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",

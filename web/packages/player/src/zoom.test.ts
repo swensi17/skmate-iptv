@@ -6,7 +6,7 @@ const STAGE = { w: 1728, h: 972 }; // 16:9
 
 describe("zoomLook (VideoZoom.kt)", () => {
   it("has Android's six modes in its order", () => {
-    expect(ZOOM_MODES).toEqual(["fit", "crop", "stretch", "original", "16_9", "4_3", "2_39"]);
+    expect(ZOOM_MODES).toEqual(["fit", "crop", "135", "stretch", "original", "16_9", "4_3", "2_39"]);
   });
   it("fit letterboxes, stretch fills, both without a scale", () => {
     expect(zoomLook("fit", { w: 720, h: 576 }, STAGE)).toEqual({ objectFit: "contain", scaleX: 1, scaleY: 1 });

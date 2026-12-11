@@ -100,7 +100,7 @@ const vodBufferLabel = (n: number) => (n === 0 ? t("sa_settings_vod_network_auto
 const timeoutLabel = (n: number) => (n === 0 ? t("sa_common_never") : secs(n));
 
 const ZOOMS: Array<{ v: Settings["zoomMode"]; k: Key }> = [
-  { v: "fit", k: "sa_player_zoom_fit_screen" }, { v: "crop", k: "sa_player_zoom_fill_crop" }, { v: "stretch", k: "sa_player_zoom_stretch" },
+  { v: "fit", k: "sa_player_zoom_fit_screen" }, { v: "crop", k: "sa_player_zoom_fill_crop" }, { v: "135", k: "zoom135" }, { v: "stretch", k: "sa_player_zoom_stretch" },
   { v: "original", k: "sa_player_zoom_original" }, { v: "16_9", k: "sa_player_zoom_force_16_9" }, { v: "4_3", k: "sa_player_zoom_force_4_3" }, { v: "2_39", k: "sa_player_zoom_force_2_39" },
 ];
 const THEMES: Array<{ v: Settings["theme"]; k: Key }> = [
@@ -350,6 +350,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), line: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
   add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), line: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   add({ key: "vp_info_clock", icon: "CLOCK", title: t("sa_settings_info_clock"), line: t("sa_settings_info_clock_description"), end: sw(s.infoClock), ok: () => set({ infoClock: !s.infoClock }) });
+  add({ key: "vp_info_first", icon: "TEXT_SIZE", title: t("setInfoShowFirst"), line: t("setInfoShowFirstDesc"), end: sw(s.infoShowFirst), ok: () => set({ infoShowFirst: !s.infoShowFirst }) });
   add({ key: "vp_info_story", icon: "TEXT_SIZE", title: t("sa_settings_info_story"), line: t("sa_settings_info_story_description"), end: sw(s.infoStory), ok: () => set({ infoStory: !s.infoStory }) });
   const textSizes = ["100%", "120%", "140%", "160%"];
   const textAt = (d: number) => set({ infoText: ((s.infoText | 0) + d + textSizes.length) % textSizes.length });
@@ -367,7 +368,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     add({ key, icon, title: t(title), line: labels[s[field]] ?? labels[0], ok: () => at(1), step: at, hidden: !s.playerClock || hidden, pin: false });
   };
   add({ key: "vp_recents", icon: "HISTORY", title: t("setPlayerRecents"), line: t("setPlayerRecentsDesc"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
-  look("clock_corner", "MOVE", "setClockCorner", ["setClockCornerRight", "setClockCornerLeft"].map((k) => t(k as Key)), "clockCorner");
+  look("clock_corner", "MOVE", "setClockCorner", ["setClockCornerRight", "setClockCornerLeft", "setClockCornerBottomRight", "setClockCornerBottomLeft"].map((k) => t(k as Key)), "clockCorner");
   look("clock_size", "ZOOM", "sa_settings_clock_size", ["sa_settings_clock_size_s", "sa_settings_clock_size_m", "sa_settings_clock_size_l"], "clockSize");
   look("clock_weight", "THEME", "sa_settings_clock_weight", ["sa_settings_clock_weight_regular", "sa_settings_clock_weight_bold"], "clockWeight");
   look("clock_bg", "PALETTE", "sa_settings_clock_bg", ["sa_settings_clock_bg_none", "sa_settings_clock_bg_dark", "sa_settings_clock_bg_light", "sa_settings_clock_bg_blue"], "clockBg");
@@ -853,7 +854,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_recents", "vp_channel_view", "vp_channel_rows", "vp_list_wrap"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
-    { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_story", "vp_info_text", "vp_info_hide"],
+    { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_first", "vp_info_story", "vp_info_text", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],
   watching: [{ h: "sa_settings_vp_cat_multiview", first: true }, "vp_multiview", "vp_multiview_tiles",

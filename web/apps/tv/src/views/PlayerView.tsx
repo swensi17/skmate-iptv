@@ -722,6 +722,8 @@ export function PlayerView(p: Props) {
       describe: () => setDialog("about"),
       // Opens the stream again at once, for a picture stuck before the player gives up on it by itself.
       restart: () => retry(),
+      // The channel's programme with its archive (#3459): offered in the list, but the arrows did nothing with it.
+      archive: () => { setPanelArchive(true); openPanel("channels"); },
       nothing: () => undefined,
       ...(canScrub ? { rewind: () => scrub(true, rep, liveRewindStepOf(settings)), forward: () => scrub(false, rep, liveRewindStepOf(settings)) } : {}),
     };
@@ -1035,7 +1037,7 @@ export function PlayerView(p: Props) {
             : (
               // The quality marks sit beside the channel, so the programme lines below take the whole width (#3227).
               <div class="tb-head">
-                <div class="tb-title">{number ? <span class="tb-num">{number}</span> : null}<InfoChannelMark channel={channel} />{channel.name}</div>
+                <div class="tb-title">{settings.infoShowFirst && cur ? cur.title : <>{number ? <span class="tb-num">{number}</span> : null}<InfoChannelMark channel={channel} />{channel.name}</>}</div>
                 {qualityChips}
                 {streamFacts ? <StreamFactsLine facts={streamFacts} /> : null}
               </div>
@@ -1045,7 +1047,7 @@ export function PlayerView(p: Props) {
             {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
             {cur ? <span>{t("tbMinutes", { n: Math.max(0, Math.floor((cur.stop - watching) / 60_000)) })}</span> : null}
             {/* The programme on air takes the channel's old place, after the times and the bar. */}
-            <span class="tb-ch"><Marquee class="tb-ch-name" text={cur ? cur.title : t("tbNoGuide")} on={shown} /></span>
+            <span class="tb-ch"><Marquee class="tb-ch-name" text={settings.infoShowFirst && cur && !compactLayout() ? (number ? `${number} ${channel.name}` : channel.name) : cur ? cur.title : t("tbNoGuide")} on={shown} /></span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
             {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
             {compactLayout() ? qualityChips : null}

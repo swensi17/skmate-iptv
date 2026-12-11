@@ -242,7 +242,7 @@ export function CornerClock(p: { size: number; weight: number; bg: number; color
     fontSize: `${[20, 26, 36][p.size] ?? 26}px`, fontWeight: p.weight === 0 ? 500 : 700, color: ink,
     ...(fill ? { background: fill } : { textShadow: "0 0 8px rgba(0, 0, 0, .45)" }),
   };
-  return <div class={`pv-clock${fill ? " plate" : ""}${p.corner === 1 ? " left" : ""}`} style={style} aria-hidden="true">{clock(now)}</div>;
+  return <div class={`pv-clock${fill ? " plate" : ""}${p.corner === 1 || p.corner === 3 ? " left" : ""}${(p.corner ?? 0) >= 2 ? " bottom" : ""}`} style={style} aria-hidden="true">{clock(now)}</div>;
 }
 
 /** PlayerClock.kt: the real time, and while a recording plays the moment being watched first, in the accent. */
@@ -354,7 +354,7 @@ export type Aspect = ZoomMode;
 
 /** The six zoom modes' names (OwnTVPlayer.kt ZoomMode labels). */
 const ZOOM_LABELS: Record<ZoomMode, Key> = {
-  fit: "sa_player_zoom_fit_screen", crop: "sa_player_zoom_fill_crop", stretch: "sa_player_zoom_stretch",
+  fit: "sa_player_zoom_fit_screen", crop: "sa_player_zoom_fill_crop", "135": "zoom135", stretch: "sa_player_zoom_stretch",
   original: "sa_player_zoom_original", "16_9": "sa_player_zoom_force_16_9", "4_3": "sa_player_zoom_force_4_3", "2_39": "sa_player_zoom_force_2_39",
 };
 
