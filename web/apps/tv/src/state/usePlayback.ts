@@ -211,10 +211,22 @@ export function usePlayback(
         setAttempt((n) => n + 1);
       }, STALL_RESTART_MS);
     };
-    const onWaiting = () => { clearTimeout(steady); if (alive) { setState("loading"); armStall(); } };
+    // A freeze in the middle of watching goes into the report with how long and on which player: "it lags on my TV"
+    // (#3449) said nothing to go on.
+    let frozeAt = 0;
+    const onWaiting = () => {
+      clearTimeout(steady);
+      if (!alive) return;
+      if (!frozeAt && playingEngine.current) frozeAt = Date.now();
+      setState("loading");
+      armStall();
+    };
     const onPlaying = () => {
       clearTimeout(stall);
       if (!alive) return;
+      const froze = frozeAt ? Math.round((Date.now() - frozeAt) / 1000) : 0;
+      frozeAt = 0;
+      if (froze >= 3) note("player", `${source0.url} froze ${froze}s on ${playingEngine.current?.id ?? "?"}`);
       standDown();
       setState("playing");
       clearTimeout(steady);
