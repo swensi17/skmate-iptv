@@ -111,6 +111,8 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             verticalAlignment = if (art != null) Alignment.Top else Alignment.CenterVertically,
         ) {
             infoArt(art, channel, posterWidth)
+            // The big logo stands at the left already: the small one after the number only in a poster's time.
+            val smallLogo = art?.posterUrl != null
             Column(
                 // With the full description open the poster keeps its size: a long story wraps by the width it leaves.
                 Modifier.weight(1f).onSizeChanged { if (!about) textHeight.intValue = it.height },
@@ -119,9 +121,9 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                 // The channel comes first, as on any television, unless the viewer put the programme there.
                 if (programmeFirst()) {
                     programmeLine(current, watching, formatTime, CHANNEL_HEAD)
-                    channelLine(channel, CHANNEL_SMALL)
+                    channelLine(channel, CHANNEL_SMALL, smallLogo)
                 } else {
-                    channelLine(channel, CHANNEL_HEAD)
+                    channelLine(channel, CHANNEL_HEAD, smallLogo)
                     programmeLine(current, watching, formatTime, CHANNEL_NAME)
                 }
                 val running = art?.takeIf { runningAbout() }
@@ -204,7 +206,7 @@ private fun programmeFirst(): Boolean {
 
 /** The channel's number and name; what the stream is sits at the right end, so the lines below get the width. */
 @Composable
-private fun channelLine(channel: ChannelEntity?, size: Int) {
+private fun channelLine(channel: ChannelEntity?, size: Int, withLogo: Boolean) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.mpx),
@@ -221,7 +223,7 @@ private fun channelLine(channel: ChannelEntity?, size: Int) {
                 channel.number?.let {
                     Text(it.toString(), style = head, color = Color.White, maxLines = 1, overflow = cut)
                 }
-                channelMark(channel) {
+                channelMark(channel, withLogo) {
                     Text(channel.name, style = head, color = Color.White, maxLines = 1, overflow = cut)
                 }
             }
@@ -632,11 +634,11 @@ private fun infoArt(
     }
 }
 
-/** The channel's logo and name after its number; the name alone when it has no logo. */
+/** The channel's logo and name after its number; the name alone when it has no logo or the logo is shown already. */
 @Composable
-private fun channelMark(channel: ChannelEntity, name: @Composable () -> Unit) {
+private fun channelMark(channel: ChannelEntity, withLogo: Boolean, name: @Composable () -> Unit) {
     val logo = channel.displayLogoUrl
-    if (logo.isNullOrBlank()) {
+    if (!withLogo || logo.isNullOrBlank()) {
         name()
         return
     }
