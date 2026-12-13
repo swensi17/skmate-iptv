@@ -153,6 +153,7 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow-end { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: 36px; margin-left: 18px; }
 .lrow-end > *, .lrow-end svg { flex: none; }
 .st-archive.corner { white-space: nowrap; flex: none; }
+.st-archive.days svg { margin-right: 4px; vertical-align: -2px; }
 .lrow-end > * + * { margin-left: 8px; }
 .lrow-playing { display: flex; padding-left: 6px; color: var(--st-blue); }
 /* Android 2.8.7: the channel on air has its pause mark in the row's bottom-right corner, clear of the archive tag above;
@@ -206,7 +207,7 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .hp-card .spinner.hp-spin { width: 65px; height: 65px; margin: -32.5px 0 0 -32.5px; opacity: 0.85; }
 .hp-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.72) 100%); }
 .hp-facts { position: absolute; left: 20px; top: 18px; display: flex; }
-.hp-fact { padding: 3px 8px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 5px; background: rgba(0, 0, 0, 0.18);
+.hp-fact { display: flex; padding: 3px 6px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 5px; background: rgba(0, 0, 0, 0.18);
   font-size: 16px; font-weight: 700; line-height: normal; color: rgba(255, 255, 255, 0.92); text-transform: uppercase; white-space: nowrap; }
 .hp-chan { position: absolute; left: 26px; bottom: 22px; right: 26px; display: flex; align-items: center; }
 .hp-chan > .logo-tile { flex: none; width: 64px; height: 46px; margin-right: 14px; }
@@ -220,9 +221,7 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .hp-title { font-size: 42px; font-weight: 800; letter-spacing: -0.5px; line-height: normal; color: var(--st-text);
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .hp-details { padding: 8px 0 16px; font-size: 19px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.hp-progress { display: flex; align-items: center; }
-.hp-progress > .st-progress { flex: 1 1 0%; }
-.hp-left { flex: none; margin-left: 16px; font-size: 18px; color: var(--st-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hp-left { font-size: 18px; color: var(--st-muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
 .hp-desc { padding-top: 18px; font-size: 19px; line-height: 1.55; color: #ccd6d2; }
 :root[data-theme="light"] .hp-desc { color: var(--st-body); }
 /* Next and later: one line each, 20 px; next with the accent time and full-colour title, the rest muted. Max 240 high. */

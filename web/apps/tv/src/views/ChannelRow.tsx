@@ -9,7 +9,8 @@ import { GuideContext } from "../state/GuideContext";
 import { UiContext } from "../state/UiContext";
 import { ChannelLogo } from "./ChannelLogo";
 import { ChannelMenu, ChannelSchedule } from "./ChannelMenu";
-import { daysText, leftLabel, timeLeftText } from "./Left";
+import { DaysTag } from "./DaysTag";
+import { leftLabel, timeLeftText } from "./Left";
 import { StageIcon } from "./GroupIcon";
 import { holdProps, holdSpent } from "./longPress";
 import "./channel.css";
@@ -125,7 +126,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
           onContextMenu={(e) => { e.preventDefault(); e.stopPropagation(); setLayer("menu"); }}
         >
           {ui.numbers ? <span class="ltile-num">{props.number ?? props.index + 1}</span> : null}
-          {channel.catchupDays ? <span class="st-archive corner">{daysText(channel.catchupDays)}</span> : null}
+          {channel.catchupDays ? <DaysTag days={channel.catchupDays} /> : null}
           <span class="ltile-logo"><ChannelLogo channel={channel} tile /></span>
           <Marquee class="ltile-name" text={channel.name} on={lit} />
           {on ? <Marquee class="ltile-prog" text={on.title} on={lit} /> : <span class="ltile-prog none">{" "}</span>}
@@ -170,7 +171,7 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
             {props.previewing ? <span class="lrow-playing"><StageIcon name="pause_fill" size={30} /></span> : null}
             {props.favorite && !props.previewing ? <span class="lrow-fav"><StageIcon name="favorite_fill" size={22} /></span> : null}
           </span>
-          {channel.catchupDays ? <span class="st-archive corner">{daysText(channel.catchupDays)}</span> : null}
+          {channel.catchupDays ? <DaysTag days={channel.catchupDays} /> : null}
           {plMark ? <PlaylistCorner mark={plMark} /> : null}
           <span class="mini-num">{props.number ?? props.index + 1}</span>
           {on ? <span class="mini-bar"><i style={{ width: `${(progress * 100).toFixed(1)}%` }} /></span> : null}

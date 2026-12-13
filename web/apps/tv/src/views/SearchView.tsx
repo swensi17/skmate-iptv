@@ -19,7 +19,8 @@ import type { Settings } from "../state/settings";
 import { capitalize } from "../text";
 import { clock } from "../time";
 import { GroupIcon } from "./GroupIcon";
-import { daysText, leftLabel } from "./Left";
+import { DaysTag } from "./DaysTag";
+import { leftLabel } from "./Left";
 import { categoryList } from "./LiveView";
 import { PreviewVideo } from "./PreviewPane";
 import { SearchField } from "./SearchField";
@@ -478,11 +479,12 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
   let lead = null;
   /** The blue archive tag in the row's top right corner, as on the channels screen: a channel's depth ("7 дней"), or "Архив" on a recorded programme that is over. */
   let archive = "";
+  let days = 0;
   /** With every playlist shown at once: the playlist the channel comes from, in the bottom-right corner. */
   const mark = e.k === "ch" ? markOf(p.marks, e.channel.id) : e.k === "pr" ? markOf(p.marks, e.hit.channel.id) : null;
   if (e.k === "ch") {
     const c = e.channel;
-    if ((c.catchupDays ?? 0) > 0) archive = daysText(c.catchupDays as number);
+    days = c.catchupDays ?? 0;
     const nowOn = programmeAt(p.data.of(c.id), p.now);
     title = c.name;
     line = [c.group ? capitalize(c.group) : null, String(p.numberOf.get(c.id) ?? ""), nowOn && p.now < nowOn.stop ? nowOn.title : null].filter((x) => !!x).join(" · ");
@@ -504,6 +506,7 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
       {lead}
       {/* The focused row's lines run to their end when they do not fit (the channel list's marquee). */}
       <span class="sr-row-b"><Marquee class="sr-row-t" text={title} on={p.on} /><Marquee class="sr-row-l" text={line} on={p.on} /></span>
+      {days > 0 ? <DaysTag days={days} /> : null}
       {archive ? <span class="st-archive corner">{archive}</span> : null}
       {mark ? <PlaylistCorner mark={mark} /> : null}
     </button>

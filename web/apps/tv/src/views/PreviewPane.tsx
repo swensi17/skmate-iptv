@@ -2,7 +2,7 @@ import { Title } from "./ChannelRow";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { Icon } from "@skmate/ui";
+import { Icon, Mark } from "@skmate/ui";
 import { t } from "../i18n";
 import { Spinner } from "./Spinner";
 import type { Settings } from "../state/settings";
@@ -14,6 +14,14 @@ import { ProgDetails, Ratings, splitRatings } from "./ProgrammeArt";
 import { ChannelLogo } from "./ChannelLogo";
 import { StageIcon } from "./GroupIcon";
 import { detectPlatform } from "../platform";
+
+/** "On air" as a mark: a dot with waves on both sides.
+ */
+const ON_AIR = [
+  { cx: 12, cy: 12, r: 2.5, full: 1 },
+  { d: "M8 8a5.7 5.7 0 0 0 0 8M16 8a5.7 5.7 0 0 1 0 8", line: 1.8 },
+  { d: "M5 5a10 10 0 0 0 0 14M19 5a10 10 0 0 1 0 14", line: 1.8 },
+];
 
 /**
  * On a TV the preview opens only once the cursor has rested this long on one channel (on top of the list's own
@@ -122,7 +130,7 @@ export function PreviewPane(p: {
             <span class="hp-logo"><ChannelLogo channel={channel} tile /></span>
             {live && (settings.preview || p.pinned) ? <PreviewVideo key={live.url} channel={live} settings={settings} stage /> : null}
             <div class="hp-shade" />
-            <div class="hp-facts"><span class="hp-fact">{t("homeLive")}</span></div>
+            <div class="hp-facts"><span class="hp-fact" aria-label={t("homeLive")}><Mark shapes={ON_AIR} size={22} /></span></div>
             <div class="hp-chan">
               <ChannelLogo channel={channel} tile />
               <div class="hp-chan-text">
@@ -157,10 +165,7 @@ export function PreviewPane(p: {
           <>
             <div class="hp-title"><Title text={nn.now.title} /></div>
             <div class="hp-details">{t("homeTimeRange", { a: clock(nn.now.start), b: clock(nn.now.stop) })}</div>
-            <div class="hp-progress">
-              <span class="st-progress"><i style={{ width: `${(nn.progress * 100).toFixed(1)}%` }} /></span>
-              <span class="hp-left">{timeLeftText(nn.now.stop, now)}</span>
-            </div>
+            <div class="hp-left">{timeLeftText(nn.now.stop, now)}</div>
             {/* The archive by day lives behind ▶: a channel that has one says so, or nobody finds it (2.6.2). */}
             {(channel?.catchupDays ?? 0) > 0 ? <div class="hp-hint">{t("homeArchiveDays")}</div> : null}
             {nn.now.desc ? <div class="hp-desc"><ProgDetails prefix="hp" text={nn.now.desc} onLeave={p.onCardLeave} /></div> : null}

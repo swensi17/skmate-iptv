@@ -23,7 +23,7 @@ import { FAV_ORDER, loadChannelOrder, mergeOrder, orderChannels, saveChannelOrde
 import { editKey } from "../state/channelEdits";
 import { MoveOrder } from "./CategoryMenu";
 import { NoGuide } from "./PreviewPane";
-import { daysText } from "./Left";
+import { DaysTag } from "./DaysTag";
 import { useFocusInside } from "./focusInside";
 import { Marquee, PlaylistCorner, Title } from "./ChannelRow";
 import { markOf } from "../state/playlistMark";
@@ -629,7 +629,7 @@ const PanelRow = memoRow(function PanelRow(p: {
       </span>
       {p.count > 0 ? <span class="tp-row-end"><CountdownRing n={p.count} totalMs={3000} startedAt={p.countFrom} /></span>
         : p.playing ? <span class="tp-row-end" aria-label={t("tbLive")}><Icon name="pause" size={30} /></span> : null}
-      {(c.catchupDays ?? 0) > 0 ? <span class="st-archive corner tp-row-days">{daysText(c.catchupDays as number)}</span> : null}
+      {(c.catchupDays ?? 0) > 0 ? <DaysTag days={c.catchupDays as number} extra=" tp-row-days" /> : null}
       {plMark ? <PlaylistCorner mark={plMark} /> : null}
       <span class="mini-num">{p.number}</span>
       {on.now ? <span class="mini-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span> : null}
