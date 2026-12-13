@@ -903,7 +903,9 @@ class LivePreviewEngine(
             }
             // A server that sends a little and falls silent without closing raises no event either: the spinner
             // stayed for good, most often on a return to the channel just left.
-            if (_buffering.value && !gaveUp && SystemClock.elapsedRealtime() - progressAt > STALL_QUIET_MS) {
+            // The same while playing with no buffering event: the picture stood still until the app was reopened.
+            val quiet = _buffering.value || (hasPlayed && _isPlaying.value && !_audioOnlyMedia.value)
+            if (quiet && !gaveUp && SystemClock.elapsedRealtime() - progressAt > STALL_QUIET_MS) {
                 lost("stalled")
                 return
             }
@@ -961,9 +963,11 @@ class LivePreviewEngine(
         val dataFlows = read > lastRead
         if (dataFlows || shown != lastShown) progressAt = SystemClock.elapsedRealtime()
         receivingNow = dataFlows
+        // Pictures decoded in this open, not only a video output made: some hardware decoders make one and never decode.
+        val pictured = hasPlayed && shown > 0
         val frozen = !noVideo && dataFlows && shown == lastShown && !_buffering.value
-        if (frozen && (!hasPlayed || _isPlaying.value)) stuckChecks++ else if (hasPlayed || shown != lastShown) stuckChecks = 0
-        if (!noVideo && dataFlows && shown == lastShown && SystemClock.elapsedRealtime() - openedAt > FIRST_PICTURE_MS && !hasPlayed) stuckChecks++
+        if (frozen && (!pictured || _isPlaying.value)) stuckChecks++ else if (pictured || shown != lastShown) stuckChecks = 0
+        if (!noVideo && dataFlows && shown == lastShown && SystemClock.elapsedRealtime() - openedAt > FIRST_PICTURE_MS && !pictured) stuckChecks++
         noteRates(read, shown)
         noteDecoder(snap)
         lastShown = shown; lastRead = read
@@ -974,11 +978,11 @@ class LivePreviewEngine(
             return
         }
         // A picture that froze in the middle of watching is given longer than one that never came.
-        if (stuckChecks >= if (hasPlayed) STUCK_CHECKS_PLAYING else STUCK_CHECKS) {
+        if (stuckChecks >= if (pictured) STUCK_CHECKS_PLAYING else STUCK_CHECKS) {
             stuckChecks = 0
             if (onExo) {
                 systemFailed("picture stuck while data arrives")
-            } else if (hasPlayed) {
+            } else if (pictured) {
                 // It decoded here a moment ago: a fresh open, as a switch away and back, and nothing remembered.
                 LiveDiagnosticsLog.event("picture froze while data arrives — reopening the channel")
                 open(url)

@@ -13,8 +13,8 @@ class PanelFallbackIndexTest {
     }
 
     @Test
-    fun thenOnTheLastWatchedOneInIt() {
-        assertEquals(10, panelFallbackIndex(cinema, sport, 23, playingId = 24L, recent = listOf(24L, 110L)))
+    fun recentlyWatchedDoesNotMoveIt() {
+        assertEquals(0, panelFallbackIndex(cinema, sport, 23, playingId = 24L, recent = listOf(24L, 110L)))
     }
 
     @Test
@@ -23,8 +23,8 @@ class PanelFallbackIndexTest {
     }
 
     @Test
-    fun reopenedOnAnotherCategoryGoesToTheLastWatched() {
-        assertEquals(10, panelFallbackIndex(sport, sport, 0, playingId = 24L, recent = listOf(110L)))
+    fun reopenedOnAnotherCategoryStartsAtTheTop() {
+        assertEquals(0, panelFallbackIndex(sport, sport, 0, playingId = 24L, recent = listOf(110L)))
     }
 
     @Test

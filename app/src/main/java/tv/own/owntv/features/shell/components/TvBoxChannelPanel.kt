@@ -101,7 +101,7 @@ object TvBoxDock {
 
 /**
  * The row to stand on when the focused channel is not in [new]. The same list less a channel keeps the
- * place; another list goes to the playing channel, then the last watched one in it, then the first.
+ * place; another list goes to the playing channel, else to its start: what was watched last does not move it.
  */
 internal fun panelFallbackIndex(
     old: List<Long>,
@@ -112,7 +112,7 @@ internal fun panelFallbackIndex(
 ): Int {
     val sameList = old != new && kotlin.math.abs(old.size - new.size) <= 1 &&
         listOf(lastIndex + 1, lastIndex - 1).any { i -> old.getOrNull(i)?.let { it in new } == true }
-    val target = playingId?.takeIf { it in new } ?: recent.firstOrNull { it in new }
+    val target = playingId?.takeIf { it in new }
     val index = if (sameList) lastIndex else target?.let { new.indexOf(it) } ?: 0
     return index.coerceIn(0, maxOf(new.lastIndex, 0))
 }

@@ -774,7 +774,9 @@ fun PlayerHud(
                 val onInfo = tvLive && controlsVisible && !tvActions && !tvSeek
                 val free = !controlsVisible || (onInfo && liveKey != LiveKey.UP && liveKey != LiveKey.DOWN) ||
                     (tvLive && !tvActions && !tvSeek && liveKey == LiveKey.OK)
-                if (liveKey != null && free && liveKeys.isCustom(liveKey)) {
+                // Behind the live edge ◀ ▶ rewind and forward, whatever job they were given for live.
+                val seeking = (liveKey == LiveKey.LEFT || liveKey == LiveKey.RIGHT) && timeshiftOffset() != null
+                if (liveKey != null && free && !seeking && liveKeys.isCustom(liveKey)) {
                     val ok = liveKey == LiveKey.OK
                     val run = if (ok) {
                         if (e.type == KeyEventType.KeyDown) liveOkHeld = true

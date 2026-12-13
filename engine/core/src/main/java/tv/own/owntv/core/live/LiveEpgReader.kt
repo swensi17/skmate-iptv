@@ -52,6 +52,9 @@ private const val SHORT_EPG_LIMIT = 8
  */
 private const val UPCOMING_LIMIT = 18
 
+/** Programmes listed after the next one: five in all read as too few. */
+private const val UPCOMING_SHOWN = 11
+
 /**
  * Every guide read Live TV performs: now/next for the focused channel, the batched "what's on now" for a
  * list of channels, the catch-up programme list, and the "Match EPG" picker.
@@ -122,7 +125,7 @@ class LiveEpgReader(
                     // leaves this null, since its ~8 entries only span a few hours).
                     val days = runCatching { epgDao.coverageDays(epgKey) }.getOrNull()?.takeIf { it > 0 }
                     fun EpgProgrammeEntity.shifted() = EpgShift.apply(this, shift).toXt()
-                    val result = EpgNowNext(nowProg?.shifted(), nextProg?.shifted(), future.drop(1).take(4).map { it.shifted() }, previous = prevProg?.shifted(), coverageDays = days, nowDetails = nowProg?.details)
+                    val result = EpgNowNext(nowProg?.shifted(), nextProg?.shifted(), future.drop(1).take(UPCOMING_SHOWN).map { it.shifted() }, previous = prevProg?.shifted(), coverageDays = days, nowDetails = nowProg?.details)
                     cache[ch.id] = CachedEpg(now, result)
                     return@withContext result
                 }
@@ -138,7 +141,7 @@ class LiveEpgReader(
             val future = entries.filter { it.startMs > (current?.startMs ?: now) }.sortedBy { it.startMs }
             // Short-EPG responses sometimes include the just-finished programme — surface it as "Before".
             val previous = entries.filter { it.stopMs <= (current?.startMs ?: now) }.maxByOrNull { it.stopMs }
-            val result = EpgNowNext(current, future.firstOrNull(), future.drop(1).take(4), previous = previous)
+            val result = EpgNowNext(current, future.firstOrNull(), future.drop(1).take(UPCOMING_SHOWN), previous = previous)
             cache[ch.id] = CachedEpg(now, result)
             result
         }
