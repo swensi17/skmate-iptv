@@ -2103,6 +2103,17 @@
     <string name="settings_card_guide">Время, архив, напоминания, вид</string>
     <string name="settings_part_animation">Анимация</string>
     <string name="settings_part_updates">Обновления</string>
+    <string name="settings_archive_mark">Значок архива</string>
+    <string name="settings_archive_mark_desc">Отметка на канале, у которого есть архив</string>
+    <string name="settings_archive_mark_full">Часы и слово</string>
+    <string name="settings_archive_mark_word">Только слово</string>
+    <string name="settings_archive_mark_clock">Часы и число</string>
+    <string name="settings_archive_mark_off">Не показывать</string>
+    <string name="settings_archive_mark_color">Цвет значка архива</string>
+    <string name="settings_archive_mark_color_desc">Фон значка архива</string>
+    <string name="settings_archive_mark_blue">Синий</string>
+    <string name="settings_archive_mark_grey">Серый</string>
+    <string name="settings_archive_mark_plain">Без фона</string>
     <string name="settings_part_live_list">Каналы в списке</string>
     <string name="settings_part_guide_look">Вид программы</string>
     <string name="settings_player_panel_dwell">Автопереключение канала в списке</string>

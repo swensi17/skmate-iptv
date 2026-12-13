@@ -1148,7 +1148,7 @@ private fun ChannelLine(
         // short of it, so it never lies over a word or the progress line.
         val markRoom = if (playing && countdown <= 0) PLAYING_MARK_ROOM.mpx else 0.mpx
         Column(Modifier.weight(1f).padding(end = markRoom), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
-            Row(Modifier.padding(end = if (channel.catchup) ARCHIVE_TAG_ROOM.mpx else 0.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
+            Row(Modifier.padding(end = if (channel.catchup) tv.own.owntv.features.live.archiveTagRoom.mpx else 0.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
                 channel.number?.let {
                     Text(
                         it.toString(), style = stageText(LINE_NAME_TEXT, 700), color = soft,
@@ -1251,7 +1251,6 @@ private const val PANEL_LOGOS = 170
 private const val CHANNEL_LINE_INSET = 28
 
 /** The name stops this far from the row's end, where the archive tag sits. */
-private const val ARCHIVE_TAG_ROOM = 70
 
 private const val CHANNEL_ROW_H = 92
 

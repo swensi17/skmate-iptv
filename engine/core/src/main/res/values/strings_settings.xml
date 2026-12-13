@@ -3505,6 +3505,17 @@
     <string name="settings_card_guide">Time, archive, reminders, look</string>
     <string name="settings_part_animation">Animation</string>
     <string name="settings_part_updates">Updates</string>
+    <string name="settings_archive_mark">Archive mark</string>
+    <string name="settings_archive_mark_desc">The mark on a channel that keeps an archive</string>
+    <string name="settings_archive_mark_full">Clock and word</string>
+    <string name="settings_archive_mark_word">Word only</string>
+    <string name="settings_archive_mark_clock">Clock and number</string>
+    <string name="settings_archive_mark_off">Hidden</string>
+    <string name="settings_archive_mark_color">Archive mark colour</string>
+    <string name="settings_archive_mark_color_desc">The background of the archive mark</string>
+    <string name="settings_archive_mark_blue">Blue</string>
+    <string name="settings_archive_mark_grey">Grey</string>
+    <string name="settings_archive_mark_plain">No background</string>
     <string name="settings_part_live_list">Channels in the list</string>
     <string name="settings_part_guide_look">How the guide looks</string>
     <string name="settings_player_panel_dwell">Switch channels in the list by itself</string>

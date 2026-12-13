@@ -232,7 +232,7 @@ internal fun LiveStageRow(
             }
             if (!logosOnly) Column(Modifier.weight(1f)) {
                 // The archive tag sits in the row's top corner: the name stops short of it.
-                val nameRoom = if (archiveTag != null) ARCHIVE_TAG_ROOM.mpx else 0.mpx
+                val nameRoom = if (archiveTag != null) archiveTagRoom.mpx else 0.mpx
                 Box(Modifier.padding(end = nameRoom)) {
                     rowName(((if (tvBox) ROW_NAME_TV_BOX else ROW_NAME_TEXT) * scale).toInt(), name.name, focused)
                 }
@@ -349,25 +349,41 @@ private fun categoryTrailing(
 @Suppress("FunctionNaming")
 @Composable
 internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: Boolean = false) {
-    // A clock and the number of days; the words are left to a screen reader.
-    val text = archiveTagText(days)
+    val prefs = tv.own.owntv.ui.theme.ArchiveTagPrefs
+    val look = prefs.look
+    if (look == prefs.OFF) return
+    // "Archive 7": the word "days" is left to a screen reader.
+    val spoken = archiveTagText(days)
+    val word = stringResource(R.string.content_catchup)
+    val label = when {
+        look == prefs.CLOCK -> days.takeIf { it > 0 }?.toString()
+        days > 0 -> "$word $days"
+        else -> word
+    }
+    val plate = when (prefs.color) {
+        prefs.GREY -> ARCHIVE_TAG_GREY
+        prefs.PLAIN -> Color.Transparent
+        else -> tv.own.owntv.ui.theme.liveAccent
+    }
+    val ink = if (prefs.color == prefs.PLAIN) StageColors.Muted else Color.White
+    val size = if (small) ARCHIVE_TAG_SMALL_TEXT else ARCHIVE_TAG_TEXT_SIZE
     Row(
         modifier
-            .background(
-                tv.own.owntv.ui.theme.liveAccent,
-                RoundedCornerShape(topEnd = ARCHIVE_TAG_EDGE_RADIUS.mpx, bottomStart = ARCHIVE_TAG_RADIUS.mpx),
-            )
+            .background(plate, RoundedCornerShape(topEnd = ARCHIVE_TAG_EDGE_RADIUS.mpx, bottomStart = ARCHIVE_TAG_RADIUS.mpx))
             // Beside the programme, where the logos are the row, the tag is a small note on the corner.
-            .padding(horizontal = (if (small) 7 else 10).mpx, vertical = (if (small) 1 else 4).mpx)
-            .clearAndSetSemantics { contentDescription = text },
-        horizontalArrangement = Arrangement.spacedBy((if (small) 3 else 4).mpx),
+            .padding(horizontal = (if (small) 7 else 10).mpx, vertical = (if (small) 1 else 3).mpx)
+            .clearAndSetSemantics { contentDescription = spoken },
+        horizontalArrangement = Arrangement.spacedBy((if (small) 4 else 6).mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        val size = if (small) ARCHIVE_TAG_SMALL_TEXT else ARCHIVE_TAG_TEXT_SIZE
-        OwnTVIcon(OwnTVIcon.HISTORY, tint = Color.White, modifier = Modifier.size(size.mpx))
-        if (days > 0) Text(days.toString(), style = stageText(size, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (look != prefs.WORD) OwnTVIcon(OwnTVIcon.HISTORY, tint = ink, modifier = Modifier.size((size + ARCHIVE_TAG_CLOCK_EXTRA).mpx))
+        if (label != null) Text(label, style = stageText(size, 600), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
+
+/** The room a row keeps free for its archive mark; none when the mark is switched off. */
+internal val archiveTagRoom: Int
+    get() = if (tv.own.owntv.ui.theme.ArchiveTagPrefs.look == tv.own.owntv.ui.theme.ArchiveTagPrefs.OFF) 0 else ARCHIVE_TAG_ROOM
 
 private const val WATCHED_MARK = 20
 
@@ -376,7 +392,9 @@ private const val CATEGORY_PLAYLIST_NAME_WIDTH = 84
 
 private const val ROW_END_MIN = 48
 private const val STAGE_POSTER = 130
-private const val ARCHIVE_TAG_ROOM = 70
+private const val ARCHIVE_TAG_ROOM = 120
+private const val ARCHIVE_TAG_CLOCK_EXTRA = 6
+private val ARCHIVE_TAG_GREY = Color(0xFF5C6266)
 internal const val LOGO_ONLY_W = 112
 internal const val LOGO_ONLY_H = 52
 private const val LOGO_ONLY_NUMBER = 21

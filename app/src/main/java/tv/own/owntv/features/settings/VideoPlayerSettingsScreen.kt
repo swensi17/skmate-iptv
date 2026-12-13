@@ -1592,6 +1592,21 @@ internal fun VideoPlayerGroupRows(
             onClick = { tv.own.owntv.ui.theme.HomePrefs.toggle() },
         )
         ExternalPlayerPickRow()
+        val mark = tv.own.owntv.ui.theme.ArchiveTagPrefs
+        KeyedSettingRow(
+            icon = OwnTVIcon.HISTORY,
+            title = stringResource(R.string.settings_archive_mark),
+            desc = stringResource(R.string.settings_archive_mark_desc),
+            value = SettingValue.Choice(stringResource(listOf(R.string.settings_archive_mark_full, R.string.settings_archive_mark_word, R.string.settings_archive_mark_clock, R.string.settings_archive_mark_off)[mark.look])),
+            onClick = { mark.nextLook() },
+        )
+        KeyedSettingRow(
+            icon = OwnTVIcon.HISTORY,
+            title = stringResource(R.string.settings_archive_mark_color),
+            desc = stringResource(R.string.settings_archive_mark_color_desc),
+            value = SettingValue.Choice(stringResource(listOf(R.string.settings_archive_mark_blue, R.string.settings_archive_mark_grey, R.string.settings_archive_mark_plain)[mark.color])),
+            onClick = { mark.nextColor() },
+        )
         val view = tv.own.owntv.ui.theme.ChannelViewPrefs
         KeyedSettingRow(
             icon = OwnTVIcon.GRID,
