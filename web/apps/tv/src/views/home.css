@@ -153,7 +153,11 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow-end { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: 36px; margin-left: 18px; }
 .lrow-end > *, .lrow-end svg { flex: none; }
 .st-archive.corner { white-space: nowrap; flex: none; }
-.st-archive.days svg { margin-right: 4px; vertical-align: -2px; }
+.st-archive.days svg { margin-right: 6px; vertical-align: -4px; }
+:root[data-days-look="1"] .st-archive.days svg, :root[data-days-look="2"] .st-archive.days .days-word, :root[data-days-look="3"] .st-archive.days { display: none; }
+:root[data-days-color="1"] .st-archive.days { background: #5c6266; }
+:root[data-days-color="2"] .st-archive.days { background: none; color: var(--st-muted); }
+:root[data-days-color="2"] :focus > .st-archive.days { color: inherit; }
 .lrow-end > * + * { margin-left: 8px; }
 .lrow-playing { display: flex; padding-left: 6px; color: var(--st-blue); }
 /* Android 2.8.7: the channel on air has its pause mark in the row's bottom-right corner, clear of the archive tag above;

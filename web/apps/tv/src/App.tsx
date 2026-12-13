@@ -642,6 +642,11 @@ export function App() {
   // (memoRow) read this context, so they are drawn in the new language at once.
   // The groups' order and hidden ones are kept per playlist; the player's panel and Search read the one shown.
   setCategoriesPlaylist(pl.active?.id ?? null);
+  // The archive mark's look is the style sheet's business: the rows are not drawn again for it.
+  useEffect(() => {
+    document.documentElement.setAttribute("data-days-look", String(settings.daysLook));
+    document.documentElement.setAttribute("data-days-color", String(settings.daysColor));
+  }, [settings.daysLook, settings.daysColor]);
   const ui = useMemo(() => ({ rowH: settings.rowSize, logos: settings.showLogos, numbers: settings.showNumbers, onLogo: settings.numberOnLogo, program: settings.showProgram, lang: `${settings.language}.${langReady}`, marks }),
     [settings.rowSize, settings.showLogos, settings.showNumbers, settings.numberOnLogo, settings.showProgram, settings.language, langReady, marks]);
   const finishWizard = (r: WizardResult) => {
