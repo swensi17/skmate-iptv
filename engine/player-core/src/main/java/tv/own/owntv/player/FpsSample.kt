@@ -92,3 +92,9 @@ class FpsSample {
         }
     }
 }
+
+/** Some streams declare rubbish (a million frames a second): above this a rate is not a rate. */
+internal const val MAX_FPS = 120f
+
+/** This rate if a video could really run at it, else null: nothing is shown or matched for it. */
+internal fun Float?.plausibleFps(): Float? = this?.takeIf { it > 0f && it <= MAX_FPS }

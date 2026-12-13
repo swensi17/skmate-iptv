@@ -834,7 +834,7 @@ class LivePreviewEngine(
             _videoAspect.value = w * sar / h
             _videoRes.value = "${h}p"
             val fps = if (video.frameRateDen > 0) video.frameRateNum.toFloat() / video.frameRateDen else null
-            _videoFps.value = fps?.takeIf { it in 1f..240f }
+            _videoFps.value = fps?.takeIf { it in 1f..MAX_FPS }
             // getMedia() retains the native Media: it is released here, or every channel's stayed in memory.
             val channels = p.media?.let { m ->
                 try {
@@ -848,7 +848,7 @@ class LivePreviewEngine(
             _streamChips.value = listOfNotNull(
                 aspectLabel(w * sar / h),
                 "${h}p".uppercase(),
-                fps?.let { "${it.toInt()} FPS" },
+                fps.plausibleFps()?.let { "${it.toInt()} FPS" },
                 stereo?.let { if (it > 2) "${it}.0" else "STEREO" },
             )
         }
@@ -1434,7 +1434,6 @@ class LivePreviewEngine(
         private const val BITRATE_WEIGHT = 0.3
         private const val MS_PER_SECOND = 1000.0
         private const val FACTS_BEAT_MS = 2_000L
-        private const val MAX_FPS = 120f
 
         /** libVLC's four-letter codec as people know it: "hevc" is H.265, "mpgv" MPEG-2. */
         internal fun codecName(fourcc: String?): String? {

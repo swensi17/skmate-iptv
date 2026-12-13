@@ -1519,7 +1519,7 @@ class OwnTVPlayer(
         val m = mpv
         // mpv stays alive (just stopped/surfaceless) during a handoff, so check exoActive, not m == null.
         if (exoActive || m == null) {
-            (knownFps ?: exoEngine?.currentFps())?.let { if (it > 0) base += "${Math.round(it)} FPS" }
+            (knownFps ?: exoEngine?.currentFps()).plausibleFps()?.let { base += "${Math.round(it)} FPS" }
             exoEngine?.currentBitrateMbps()?.let { base += "%.1f Mbps".format(Locale.ROOT, it) }
             _streamChips.value = base
             return
@@ -1532,7 +1532,7 @@ class OwnTVPlayer(
                 val chips = ArrayList<String>(5).apply { addAll(base) }
                 runCatching {
                     (knownFps ?: m.getPropertyString("container-fps")?.toFloatOrNull())
-                        ?.let { if (it > 0) chips += "${Math.round(it)} FPS" }
+                        .plausibleFps()?.let { chips += "${Math.round(it)} FPS" }
                     m.getPropertyString("video-bitrate")?.toLongOrNull()
                         ?.let { if (it > 0) chips += "%.1f Mbps".format(Locale.ROOT, it / 1_000_000.0) }
                     when (m.getPropertyInt("audio-params/channel-count")) {

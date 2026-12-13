@@ -246,7 +246,7 @@ class ExoSubtitleEngine(
     /** Declared fps if present, else a live measurement. */
     fun currentFps(): Float? {
         val p = player ?: return null
-        return p.videoFormat?.frameRate?.takeIf { it > 0 } ?: fpsSample.sample(p)
+        return p.videoFormat?.frameRate.plausibleFps() ?: fpsSample.sample(p)
     }
 
     /** Declared bitrate in Mbps for the top-bar chip, or null when the provider didn't set one (raw
@@ -271,7 +271,7 @@ class ExoSubtitleEngine(
                 callbacks.onVideoSize(videoSize.width, videoSize.height)
             }
             // Report the video frame rate so the display can switch to match it (kills 24fps-on-60Hz judder).
-            player?.videoFormat?.frameRate?.let { if (it > 0f) callbacks.onVideoFps(it) }
+            player?.videoFormat?.frameRate.plausibleFps()?.let { callbacks.onVideoFps(it) }
         }
 
         override fun onPositionDiscontinuity(
