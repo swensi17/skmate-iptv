@@ -1039,8 +1039,9 @@ export function PlayerView(p: Props) {
             ? <Marquee class="tb-title" text={number ? `${number} ${channel.name}` : channel.name} on={shown} />
             : (
               // The quality marks sit beside the channel, so the programme lines below take the whole width (#3227).
+              // The small logo after the number only while a poster stands in the big logo's place.
               <div class="tb-head">
-                <div class="tb-title">{settings.infoShowFirst && cur ? cur.title : <>{number ? <span class="tb-num">{number}</span> : null}<InfoChannelMark channel={channel} />{channel.name}</>}</div>
+                <div class="tb-title">{settings.infoShowFirst && cur ? cur.title : <>{number ? <span class="tb-num">{number}</span> : null}{art ? <InfoChannelMark channel={channel} /> : null}{channel.name}</>}</div>
                 {qualityChips}
                 {streamFacts ? <StreamFactsLine facts={streamFacts} /> : null}
               </div>
