@@ -9,26 +9,21 @@ class PanelFallbackIndexTest {
 
     @Test
     fun anotherCategoryOpensOnThePlayingChannel() {
-        assertEquals(5, panelFallbackIndex(cinema, sport, 23, playingId = 105L, recent = listOf(110L)))
-    }
-
-    @Test
-    fun recentlyWatchedDoesNotMoveIt() {
-        assertEquals(0, panelFallbackIndex(cinema, sport, 23, playingId = 24L, recent = listOf(24L, 110L)))
+        assertEquals(5, panelFallbackIndex(cinema, sport, 23, playingId = 105L))
     }
 
     @Test
     fun otherwiseOnTheFirst() {
-        assertEquals(0, panelFallbackIndex(cinema, sport, 23, playingId = 24L, recent = emptyList()))
+        assertEquals(0, panelFallbackIndex(cinema, sport, 23, playingId = 24L))
     }
 
     @Test
     fun reopenedOnAnotherCategoryStartsAtTheTop() {
-        assertEquals(0, panelFallbackIndex(sport, sport, 0, playingId = 24L, recent = listOf(110L)))
+        assertEquals(0, panelFallbackIndex(sport, sport, 0, playingId = 24L))
     }
 
     @Test
     fun aHiddenChannelKeepsItsPlace() {
-        assertEquals(23, panelFallbackIndex(cinema, cinema - 24L, 23, playingId = 1L, recent = emptyList()))
+        assertEquals(23, panelFallbackIndex(cinema, cinema - 24L, 23, playingId = 1L))
     }
 }

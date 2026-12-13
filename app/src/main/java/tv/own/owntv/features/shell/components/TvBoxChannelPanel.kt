@@ -108,7 +108,6 @@ internal fun panelFallbackIndex(
     new: List<Long>,
     lastIndex: Int,
     playingId: Long?,
-    recent: List<Long>,
 ): Int {
     val sameList = old != new && kotlin.math.abs(old.size - new.size) <= 1 &&
         listOf(lastIndex + 1, lastIndex - 1).any { i -> old.getOrNull(i)?.let { it in new } == true }
@@ -154,8 +153,6 @@ fun TvBoxChannelPanel(
     archiveFor: (suspend (ChannelEntity) -> List<tv.own.owntv.core.database.entity.EpgProgrammeEntity>)? = null,
     /** OK on an aired programme under the picture: play it from the archive. */
     onPlayArchive: ((ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -> Unit)? = null,
-    /** Watched channels, newest first: where another category's list opens when the playing one is not in it. */
-    recentIds: List<Long> = emptyList(),
 ) {
     val formatTime = rememberSystemTimeFormatter()
     val c = tvBoxPanelColors()
@@ -166,15 +163,15 @@ fun TvBoxChannelPanel(
     // row number would then point at another channel.
     var focusedId by remember { mutableStateOf(currentId) }
     // A channel hidden or taken out of the list: the remote stays where it was, on the neighbour that moved up.
-    // Another category's list starts on the playing channel, else the last watched one there, else the top.
+    // Another category's list starts on the playing channel, else at the top.
     var lastIndex by remember { mutableStateOf(0) }
     val shownList = remember { arrayOf(channels) }
-    val focusedIndex = remember(channels, focusedId, recentIds) {
+    val focusedIndex = remember(channels, focusedId) {
         val found = channels.indexOfFirst { it.id == focusedId }
         if (found >= 0) {
             found
         } else {
-            panelFallbackIndex(shownList[0].map { it.id }, channels.map { it.id }, lastIndex, currentId, recentIds)
+            panelFallbackIndex(shownList[0].map { it.id }, channels.map { it.id }, lastIndex, currentId)
         }
     }
     androidx.compose.runtime.SideEffect { lastIndex = focusedIndex; shownList[0] = channels }

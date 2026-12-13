@@ -2671,6 +2671,12 @@ private fun subtitlePositionName(position: SubtitleStyle.Position): String = str
     },
 )
 
+/** Opens Subtitle appearance's page; provided by the Settings screen. */
+val LocalOpenSubtitleStyle = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
+
+/** The Settings screen's return target for that page: Back lands on the row that opened it. */
+val LocalSubtitleStyleRowFocus = androidx.compose.runtime.staticCompositionLocalOf<FocusRequester?> { null }
+
 /**
  * Settings › Sound & subtitles › Subtitle appearance as a Stage page: the custom look's
  * switch, then — while it is on — each engine's size, font, colour, position and background, with the
@@ -2681,13 +2687,6 @@ private fun subtitlePositionName(position: SubtitleStyle.Position): String = str
  * renderer, so Live TV keeps the broadcaster's own (CEA-608/teletext) styling; each option then has
  * its own "Default".
  */
-
-/** Opens Subtitle appearance's page; provided by the Settings screen. */
-val LocalOpenSubtitleStyle = androidx.compose.runtime.staticCompositionLocalOf<(() -> Unit)?> { null }
-
-/** The Settings screen's return target for that page: Back lands on the row that opened it. */
-val LocalSubtitleStyleRowFocus = androidx.compose.runtime.staticCompositionLocalOf<FocusRequester?> { null }
-
 @Composable
 fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
     val vm: SettingsViewModel = koinViewModel()
@@ -2720,20 +2719,49 @@ fun SubtitleStylePage(onBack: () -> Unit, modifier: Modifier = Modifier) {
             modifier = Modifier.focusRequester(first),
         )
         if (enabled) {
-            SubStyleRow(stringResource(R.string.settings_subtitle_size) + dotSeparator() + stringResource(R.string.settings_player_exoplayer),
-                stringResource(R.string.settings_subtitle_size_description), SettingValue.Choice(subSizeName(scaleExo)), sizes.map { it.second }) { editing = SubEdit.SIZE_EXO }
-            SubStyleRow(stringResource(R.string.settings_subtitle_size) + dotSeparator() + stringResource(R.string.settings_player_mpv),
-                stringResource(R.string.settings_subtitle_size_description), SettingValue.Choice(subSizeName(scaleMpv)), sizes.map { it.second }) { editing = SubEdit.SIZE_MPV }
+            SubStyleRow(
+                stringResource(R.string.settings_subtitle_size) + dotSeparator() +
+                    stringResource(R.string.settings_player_exoplayer),
+                stringResource(R.string.settings_subtitle_size_description),
+                SettingValue.Choice(subSizeName(scaleExo)),
+                sizes.map { it.second },
+            ) { editing = SubEdit.SIZE_EXO }
+            SubStyleRow(
+                stringResource(R.string.settings_subtitle_size) + dotSeparator() +
+                    stringResource(R.string.settings_player_mpv),
+                stringResource(R.string.settings_subtitle_size_description),
+                SettingValue.Choice(subSizeName(scaleMpv)),
+                sizes.map { it.second },
+            ) { editing = SubEdit.SIZE_MPV }
             val fonts = listOf("" to stringResource(R.string.settings_subtitle_default)) + AppFontFamily.entries.map { it.name to subtitleFontFamilyLabel(it) }
-            SubStyleRow(stringResource(R.string.settings_subtitle_font), stringResource(R.string.settings_choose_font),
-                SettingValue.Choice(font?.let { subtitleFontFamilyLabel(it) } ?: stringResource(R.string.settings_subtitle_default)), fonts.map { it.second }) { editing = SubEdit.FONT }
-            SubStyleRow(stringResource(R.string.settings_subtitle_color_short), stringResource(R.string.settings_subtitle_color_description),
-                SettingValue.Opens(subColorLabel(color)), emptyList()) { editing = SubEdit.COLOR }
+            SubStyleRow(
+                stringResource(R.string.settings_subtitle_font),
+                stringResource(R.string.settings_choose_font),
+                SettingValue.Choice(
+                    font?.let { subtitleFontFamilyLabel(it) } ?: stringResource(R.string.settings_subtitle_default),
+                ),
+                fonts.map { it.second },
+            ) { editing = SubEdit.FONT }
+            SubStyleRow(
+                stringResource(R.string.settings_subtitle_color_short),
+                stringResource(R.string.settings_subtitle_color_description),
+                SettingValue.Opens(subColorLabel(color)),
+                emptyList(),
+            ) { editing = SubEdit.COLOR }
             val positions = listOf(SubtitleStyle.Position.DEFAULT) + SubtitleStyle.Position.ANCHORS
-            SubStyleRow(stringResource(R.string.settings_subtitle_position_short), stringResource(R.string.settings_subtitle_position_description),
-                SettingValue.Choice(subtitlePositionName(position)), positions.map { subtitlePositionName(it) }) { editing = SubEdit.POSITION }
-            SubStyleRow(stringResource(R.string.settings_subtitle_background_transparency), stringResource(R.string.settings_subtitle_background_description),
-                SettingValue.Stepper(subOpacityLabel(bgOpacity)), emptyList(), onStep = { d -> vm.setSubtitleBgOpacity(stepSubOpacity(bgOpacity, d)) }) { editing = SubEdit.BACKGROUND }
+            SubStyleRow(
+                stringResource(R.string.settings_subtitle_position_short),
+                stringResource(R.string.settings_subtitle_position_description),
+                SettingValue.Choice(subtitlePositionName(position)),
+                positions.map { subtitlePositionName(it) },
+            ) { editing = SubEdit.POSITION }
+            SubStyleRow(
+                stringResource(R.string.settings_subtitle_background_transparency),
+                stringResource(R.string.settings_subtitle_background_description),
+                SettingValue.Stepper(subOpacityLabel(bgOpacity)),
+                emptyList(),
+                onStep = { d -> vm.setSubtitleBgOpacity(stepSubOpacity(bgOpacity, d)) },
+            ) { editing = SubEdit.BACKGROUND }
             val reset = stringResource(R.string.settings_subtitle_reset_all)
             StageSettingRow(
                 icon = OwnTVIcon.REFRESH, title = reset, desc = null, value = null,
@@ -2891,7 +2919,6 @@ private fun SubtitlePreview(
         }
     }
 }
-
 
 /** "Bluetooth · 150 ms": the output playing now and its extra delay. */
 @Composable

@@ -61,10 +61,9 @@ internal fun TvBoxPlayerPanels(
     // the next ◀ opens on the playing channel, not where browsing stopped.
     val openKey = remember { categoryKey }
     val keepPlayingList = {
-        val playing = previewChannel
-        if (openKey != null && openKey != categoryKey && playing != null && zapChannels.none { it.id == playing.id }) {
-            liveVm.loadChannelsForCategory(openKey, keepOpen = true)
-        }
+        val playingId = previewChannel?.id
+        val lost = playingId != null && zapChannels.none { it.id == playingId }
+        if (lost && openKey != null && openKey != categoryKey) liveVm.loadChannelsForCategory(openKey, keepOpen = true)
     }
     if (zapChannels.isNotEmpty()) {
         val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
@@ -72,11 +71,7 @@ internal fun TvBoxPlayerPanels(
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
         val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
             .playerPanelDwell.collectAsStateWithLifecycle(false)
-        val recent by androidx.compose.runtime.produceState(emptyList<Long>()) {
-            value = runCatching { liveVm.historyChannels().map { it.channel.id } }.getOrDefault(emptyList())
-        }
         TvBoxChannelPanel(
-            recentIds = recent,
             channels = zapChannels,
             currentId = previewChannel?.id,
             title = title,

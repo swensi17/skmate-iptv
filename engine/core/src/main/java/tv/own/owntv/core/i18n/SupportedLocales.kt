@@ -354,7 +354,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 96,
+            coverage = 95,
         ),
         SupportedLocale(
             id = "ml",

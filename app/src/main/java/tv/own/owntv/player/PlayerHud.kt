@@ -776,7 +776,8 @@ fun PlayerHud(
                     (tvLive && !tvActions && !tvSeek && liveKey == LiveKey.OK)
                 // Behind the live edge ◀ ▶ rewind and forward, whatever job they were given for live.
                 val seeking = (liveKey == LiveKey.LEFT || liveKey == LiveKey.RIGHT) && timeshiftOffset() != null
-                if (liveKey != null && free && !seeking && liveKeys.isCustom(liveKey)) {
+                val ownJob = free && !seeking
+                if (liveKey != null && ownJob && liveKeys.isCustom(liveKey)) {
                     val ok = liveKey == LiveKey.OK
                     val run = if (ok) {
                         if (e.type == KeyEventType.KeyDown) liveOkHeld = true
@@ -1028,10 +1029,10 @@ fun PlayerHud(
         }
         androidx.compose.animation.AnimatedVisibility(
             visible = controlsVisible && tvLive && error == null,
-            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TvHudFadeMs))) +
-                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TvHudFadeMs))) { it / 6 },
-            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TvHudFadeMs))) +
-                androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TvHudFadeMs))) { it / 6 },
+            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TV_HUD_FADE_MS))) +
+                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TV_HUD_FADE_MS))) { it / 6 },
+            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TV_HUD_FADE_MS))) +
+                androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TV_HUD_FADE_MS))) { it / 6 },
             modifier = Modifier.fillMaxSize(),
         ) {
           Box(Modifier.fillMaxSize()) {
@@ -1189,20 +1190,24 @@ fun PlayerHud(
             // the inner edge. A pure gradient faded out exactly where the chips and the Now/Next text sit,
             // so those washed out on bright scenes; a hard-edged band would instead draw a visible seam
             // across the picture. The colour stops give the panel first, then the feather.
-            Box(Modifier.align(Alignment.TopStart).fillMaxWidth().height(210.dp)
-                .gradientWash(
-                    vertical = true,
-                    0.0f to hudShade(0.72f),
-                    0.5f to hudShade(0.68f),
-                    1.0f to Color.Transparent,
-                ))
-            Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(260.dp)
-                .gradientWash(
-                    vertical = true,
-                    0.0f to Color.Transparent,
-                    0.45f to hudShade(0.68f),
-                    1.0f to hudShade(0.78f),
-                ))
+            Box(
+                Modifier.align(Alignment.TopStart).fillMaxWidth().height(210.dp)
+                    .gradientWash(
+                        vertical = true,
+                        0.0f to hudShade(0.72f),
+                        0.5f to hudShade(0.68f),
+                        1.0f to Color.Transparent,
+                    ),
+            )
+            Box(
+                Modifier.align(Alignment.BottomStart).fillMaxWidth().height(260.dp)
+                    .gradientWash(
+                        vertical = true,
+                        0.0f to Color.Transparent,
+                        0.45f to hudShade(0.68f),
+                        1.0f to hudShade(0.78f),
+                    ),
+            )
 
             // The active engine (MPV/EXO) leads the mini chips so users can always tell which player is on.
             // One unified strip: back · logo · chips-over-channel-name · Now/Next guide. The channel name
@@ -1524,7 +1529,7 @@ fun PlayerHud(
 }
 
 /** The TV-box info and tiles fading and sliding in and out. */
-private const val TvHudFadeMs = 220
+private const val TV_HUD_FADE_MS = 220
 
 /** Which picture suits a failure: a dead signal, no network, or a device that cannot show the video. */
 internal fun errorArtOf(failure: PlaybackFailure): tv.own.owntv.ui.stage.ErrorArt = when (failure) {

@@ -59,7 +59,7 @@ class SettingsSearchRowsTest {
     fun `subtitle appearance rows are searchable`() {
         val source = read("VideoPlayerSettingsScreen.kt")
         // The Stage page's five style rows, each drawn as `SubStyleRow(stringResource(R.string.…), …)`.
-        val drawn = Regex("""SubStyleRow\(stringResource\(R\.string\.([a-z_0-9]+)\)""").findAll(source)
+        val drawn = Regex("""SubStyleRow\(\s*stringResource\(R\.string\.([a-z_0-9]+)\)""").findAll(source)
             .map { it.groupValues[1] }.toSet()
         assertEquals(5, drawn.size)
         assertEquals(emptySet<String>(), drawn - listed(source, "SUBTITLE_APPEARANCE_SEARCH_ROWS"))

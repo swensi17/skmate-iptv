@@ -517,7 +517,7 @@ internal fun LiveStagePane(
                 // showed the first frames small in a corner before they filled the pane.
                 // A new channel's load starts within a moment of the switch and cancels this wait (the
                 // effect restarts on LOADING), so only a stream that really goes on playing gets here.
-                kotlinx.coroutines.delay(if (sawLoadingFor == id) PictureSettleMs else NoLoadWaitMs)
+                kotlinx.coroutines.delay(if (sawLoadingFor == id) PICTURE_SETTLE_MS else NO_LOAD_WAIT_MS)
                 // Already playing with no load seen here (back from full screen, where the same stream
                 // went on playing): the picture is ready now — waiting for a LOADING that never comes
                 // left the skeleton spinning over a channel that could already be heard.
@@ -1075,7 +1075,7 @@ internal fun LiveCategories(
             contentPadding = PaddingValues(start = listSide, end = listSide, top = 4.mpx, bottom = 8.mpx),
         ) {
             // TV-box look: a search field only where there are enough groups to need one.
-            if (!tv.own.owntv.features.shell.TvBoxNav || entries.size > CategorySearchMin || query.isNotEmpty()) item(key = "__search__") {
+            if (!tv.own.owntv.features.shell.TvBoxNav || entries.size > CATEGORY_SEARCH_MIN || query.isNotEmpty()) item(key = "__search__") {
                 StageSearchField(
                     query = query,
                     onQueryChange = setQuery,
@@ -1302,13 +1302,13 @@ internal fun NoChannelsNote(text: String, modifier: Modifier = Modifier) {
 }
 
 /** Below this many entries the categories need no search field. */
-private const val CategorySearchMin = 20
+private const val CATEGORY_SEARCH_MIN = 20
 
 /** After the first picture: long enough for the stream to settle into its real size, short enough not to feel slow. */
-private const val PictureSettleMs = 250L
+private const val PICTURE_SETTLE_MS = 250L
 
 /** Playing with no load seen: how long to wait for one before taking the stream as this channel's. */
-private const val NoLoadWaitMs = 700L
+private const val NO_LOAD_WAIT_MS = 700L
 
 /**
  * The row's progress under the programme. A weak TV draws it only on the focused row (a bar on every row
