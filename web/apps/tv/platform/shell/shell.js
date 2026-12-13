@@ -286,7 +286,11 @@
     // Pictures and fonts first, then the stylesheets that name them, then the scripts that name both. Scripts name
     // other scripts through System.resolve (see start), never written in.
     return Promise.all(plain.map(function (n) {
-      return getFile(d, m.build + "/" + n).then(function (b) { if (!b) throw new Error("missing " + n); urls[n] = URL.createObjectURL(b); });
+      return getFile(d, m.build + "/" + n).then(function (b) {
+        if (!b) throw new Error("missing " + n);
+        // Kept without a type: an svg from an untyped blob draws nothing (avatars), so name it.
+        urls[n] = URL.createObjectURL(/\.svg$/.test(n) && b.type !== "image/svg+xml" ? new Blob([b], { type: "image/svg+xml" }) : b);
+      });
     })).then(function () { return texts(styles); }).then(function () { return texts(scripts); }).then(function () { return urls; });
   }
 
