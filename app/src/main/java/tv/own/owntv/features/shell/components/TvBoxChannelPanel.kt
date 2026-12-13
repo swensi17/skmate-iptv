@@ -1180,7 +1180,7 @@ private fun ChannelLine(
     }
     if (channel.catchup) {
         tv.own.owntv.features.live.ArchiveCornerTag(
-            tv.own.owntv.features.live.archiveTagText(channel.catchupDays), Modifier.align(Alignment.TopEnd), small = logosOnly,
+            channel.catchupDays, Modifier.align(Alignment.TopEnd), small = logosOnly,
         )
     }
     // The channel on air: its pause mark at the row's end, centred, in the room the text leaves it, and in the

@@ -145,7 +145,7 @@ internal fun GuideVideo(
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))
         Box(Modifier.fillMaxSize().drawBehind { drawInnerRing(Color.White.copy(alpha = 0.08f), 1.mpx.toPx(), r.toPx()) })
         if (channel != null) {
-            if (!tv.own.owntv.features.shell.TvBoxNav) Box(Modifier.align(Alignment.TopStart).padding(start = 20.mpx, top = 18.mpx)) { StageLiveBadge(stringResource(R.string.player_live)) }
+            if (!tv.own.owntv.features.shell.TvBoxNav) Box(Modifier.align(Alignment.TopStart).padding(start = 20.mpx, top = 18.mpx)) { StageLiveBadge(stringResource(R.string.player_live), mark = true) }
             Text(
                 buildAnnotatedString {
                     append(channelLine.orEmpty())
@@ -309,7 +309,7 @@ internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?
     }
     if (tvBox && channel.catchup) {
         tv.own.owntv.features.live.ArchiveCornerTag(
-            tv.own.owntv.features.live.archiveTagText(channel.catchupDays), Modifier.align(Alignment.TopEnd), small = true,
+            channel.catchupDays, Modifier.align(Alignment.TopEnd), small = true,
         )
     }
     }

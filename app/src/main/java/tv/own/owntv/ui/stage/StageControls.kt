@@ -1,5 +1,10 @@
 package tv.own.owntv.ui.stage
 
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -231,16 +236,48 @@ fun StageKeyHints(hints: List<Pair<String, String>>, modifier: Modifier = Modifi
 
 /** `.live`: the red-dot LIVE badge on a video, 15/800 +0.08em on black 55%. */
 @Composable
-fun StageLiveBadge(text: String) {
+fun StageLiveBadge(text: String, mark: Boolean = false) {
     val red = Color(0xFFFF4D4D)
     Row(
         Modifier.background(Color.Black.copy(alpha = 0.55f), RoundedCornerShape(10.mpx)).padding(horizontal = 12.mpx, vertical = 6.mpx),
         horizontalArrangement = Arrangement.spacedBy(8.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(9.mpx).drawBehind { drawBoxShadow(red, 10.mpx.toPx(), size.minDimension / 2f); drawCircle(red) })
-        Text(text, style = stageText(15, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (mark) {
+            OnAirMark(text, red)
+        } else {
+            Box(Modifier.size(9.mpx).drawBehind { drawBoxShadow(red, 10.mpx.toPx(), size.minDimension / 2f); drawCircle(red) })
+            Text(text, style = stageText(15, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
     }
+}
+
+/** "On air" as a mark: a dot with two waves on both sides, drawn on a 24-unit grid. [label] is for screen readers. */
+@Composable
+fun OnAirMark(label: String, color: Color = Color.White) {
+    Box(
+        Modifier.size(22.mpx).clearAndSetSemantics { contentDescription = label }.drawBehind {
+            val u = size.minDimension / 24f
+            drawCircle(color, 2.5f * u)
+            val line = Stroke(width = 1.8f * u, cap = StrokeCap.Round)
+            for (r in listOf(5.7f, 10f)) {
+                val corner = Offset(center.x - r * u, center.y - r * u)
+                val box = Size(2 * r * u, 2 * r * u)
+                drawArc(color, -45f, 90f, false, corner, box, style = line)
+                drawArc(color, 135f, 90f, false, corner, box, style = line)
+            }
+        },
+    )
+}
+
+/** [OnAirMark] in the thin white outline the stream facts wear. */
+@Composable
+fun OnAirChip(label: String) {
+    Box(
+        Modifier.background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(5.mpx))
+            .border(1.mpx, Color.White.copy(alpha = 0.7f), RoundedCornerShape(5.mpx))
+            .padding(horizontal = 6.mpx, vertical = 3.mpx),
+    ) { OnAirMark(label) }
 }
 
 /**

@@ -79,7 +79,6 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.metadata.HeadlineTitle
 import tv.own.owntv.features.live.ArchiveCornerTag
 import tv.own.owntv.features.live.LivePlate
-import tv.own.owntv.features.live.archiveTagText
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.features.live.LiveStagePane
@@ -452,7 +451,7 @@ fun SearchScreen(
                             ).joinToString(sep)
                             SearchRow(
                                 title = name.name, line = AnnotatedString(line), tags = name.tags, mark = marks[ch.sourceId],
-                                archive = if (ch.catchup) archiveTagText(ch.catchupDays) else null,
+                                archive = if (ch.catchup) ch.catchupDays else null,
                                 onClick = { goTo(e) },
                                 leading = { LivePlate(ch.displayLogoUrl, 76.mpx, 54.mpx) },
                                 modifier = rowModifier.onPreviewKeyEvent { k ->
@@ -646,7 +645,7 @@ private fun SearchRow(
     leading: @Composable () -> Unit,
     modifier: Modifier = Modifier,
     /** The blue archive tag in the row's top right corner, as on the channels screen ("7 дней"). */
-    archive: String? = null,
+    archive: Int? = null,
 ) {
     Box(modifier.fillMaxWidth()) {
         // Hold OK does nothing here: the item's options live where OK takes you.

@@ -1,5 +1,8 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.ui.stage.OnAirChip
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.focusMarquee
@@ -181,7 +184,7 @@ internal fun LiveStageRow(
     val scale = rowHeight?.let { (it.value / (if (tvBox) ROW_HEIGHT_TV_BOX else ROW_HEIGHT)).coerceIn(ROW_SCALE_MIN, 1.2f) } ?: 1f
     val showProgramme = scale >= ROW_PROGRAMME_MIN_SCALE
     val lite = tv.own.owntv.ui.theme.DevicePerf.lite
-    val archiveTag = if (tvBox && channel.catchup && trailing == null) archiveTagText(channel.catchupDays) else null
+    val archiveTag = if (tvBox && channel.catchup && trailing == null) channel.catchupDays else null
     // Whether the row is lit, for the corner mark drawn over it (outside the row's own focus scope).
     var rowFocused by remember { mutableStateOf(false) }
     // An assistant may have drawn the inside of the row (the list's history sheet keeps its own end group).
@@ -345,23 +348,24 @@ private fun categoryTrailing(
  */
 @Suppress("FunctionNaming")
 @Composable
-internal fun ArchiveCornerTag(text: String, modifier: Modifier = Modifier, small: Boolean = false) {
-    Box(
+internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: Boolean = false) {
+    // A clock and the number of days; the words are left to a screen reader.
+    val text = archiveTagText(days)
+    Row(
         modifier
             .background(
                 tv.own.owntv.ui.theme.liveAccent,
                 RoundedCornerShape(topEnd = ARCHIVE_TAG_EDGE_RADIUS.mpx, bottomStart = ARCHIVE_TAG_RADIUS.mpx),
             )
             // Beside the programme, where the logos are the row, the tag is a small note on the corner.
-            .padding(horizontal = (if (small) 7 else 12).mpx, vertical = (if (small) 1 else 4).mpx),
+            .padding(horizontal = (if (small) 7 else 10).mpx, vertical = (if (small) 1 else 4).mpx)
+            .clearAndSetSemantics { contentDescription = text },
+        horizontalArrangement = Arrangement.spacedBy((if (small) 3 else 4).mpx),
+        verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(
-            text,
-            style = stageText(if (small) ARCHIVE_TAG_SMALL_TEXT else ARCHIVE_TAG_TEXT_SIZE, 600),
-            color = Color.White,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-        )
+        val size = if (small) ARCHIVE_TAG_SMALL_TEXT else ARCHIVE_TAG_TEXT_SIZE
+        OwnTVIcon(OwnTVIcon.HISTORY, tint = Color.White, modifier = Modifier.size(size.mpx))
+        if (days > 0) Text(days.toString(), style = stageText(size, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
@@ -597,8 +601,9 @@ internal fun LiveStagePane(
                         Modifier.align(Alignment.TopStart).padding(start = 20.mpx, top = 18.mpx),
                         horizontalArrangement = Arrangement.spacedBy(8.mpx),
                     ) {
-                        facts.take(4).forEach { fact ->
-                            Text(
+                        facts.take(4).forEachIndexed { index, fact ->
+                            // "On air" is a mark, not a word.
+                            if (index == 0) OnAirChip(fact) else Text(
                                 fact.uppercase(), style = stageText(14, 700), color = Color.White.copy(alpha = 0.92f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 modifier = Modifier
                                     .background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(5.mpx))
@@ -607,7 +612,7 @@ internal fun LiveStagePane(
                             )
                         }
                     }
-                } else Box(Modifier.align(Alignment.TopStart).padding(start = 24.mpx, top = 22.mpx)) { StageLiveBadge(stringResource(R.string.player_live)) }
+                } else Box(Modifier.align(Alignment.TopStart).padding(start = 24.mpx, top = 22.mpx)) { StageLiveBadge(stringResource(R.string.player_live), mark = true) }
                 if (!tv.own.owntv.features.shell.TvBoxNav && playing && streamChips.isNotEmpty()) {
                     Row(Modifier.align(Alignment.TopEnd).padding(end = 22.mpx, top = 22.mpx), horizontalArrangement = Arrangement.spacedBy(6.mpx)) {
                         // Three facts — quality, frame rate, sound: the
@@ -652,10 +657,8 @@ internal fun LiveStagePane(
                     style = stageText(19, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 8.mpx, bottom = 16.mpx),
                 )
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(16.mpx)) {
-                    StageProgress(progressOf(now), Modifier.weight(1f))
-                    Text(timeLeftText(minutesLeft(now)), style = stageText(17, 400).copy(fontFeatureSettings = Tabular), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
+                // No bar here: the channel's own row has one.
+                Text(timeLeftText(minutesLeft(now)), style = stageText(17, 400).copy(fontFeatureSettings = Tabular), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // The archive by day lives behind ▶; a channel that has one says so, or nobody finds it.
                 if (tvBox && channel?.catchup == true && !besideGuide) {
                     Text(
