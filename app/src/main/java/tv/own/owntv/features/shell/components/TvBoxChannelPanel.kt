@@ -85,9 +85,11 @@ import tv.own.owntv.ui.theme.stageText
  * Where the picture sits while the player's channel panel is open: top right, beside the two columns.
  * In design pixels (1920 wide); the shell lays the video out here and the panel puts its card under it.
  */
+private typealias PanelWidthLimits = tv.own.owntv.core.settings.PanelWidthLimits
+
 object TvBoxDock {
     // The usual look puts the picture exactly where the channels screen has its preview: one layout for both.
-    val Left: Dp get() = if (TvBoxPanels.threeColumns) 540.mpx else SCREEN_PREVIEW_LEFT.mpx
+    val Left: Dp get() = if (TvBoxPanels.threeColumns) 540.mpx else (screenListWidth() + LIST_TO_PICTURE).mpx
     val Top: Dp = 36.mpx
     val Radius: Dp = 14.mpx
 
@@ -265,6 +267,14 @@ fun TvBoxChannelPanel(
     // Settings › Player: the three columns, or the panel as it was (the guide only on ▶).
     val threeColumns by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
         .playerPanelColumns.collectAsStateWithLifecycle(false)
+    // The widths set for the channels screen hold here too: the same split of list and picture.
+    val panelSettings = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
+    val widthsOn by panelSettings.panelWidthEnabled(tv.own.owntv.core.settings.PanelSection.LIVE)
+        .collectAsStateWithLifecycle(false)
+    val stageWidths by panelSettings.liveStageWidths.collectAsStateWithLifecycle(null)
+    LaunchedEffect(widthsOn, stageWidths) {
+        TvBoxPanels.listShare = stageWidths?.takeIf { widthsOn && it.isValid && it.preview > 0 }?.list
+    }
     // Back from the categories beside the guide: focus into the guide again, after the list has taken it.
     var sideRefocus by remember { mutableIntStateOf(0) }
     LaunchedEffect(active) {
@@ -1219,12 +1229,20 @@ private fun Bar(progress: Float, width: Dp, base: Color, thick: Boolean = false)
     )
 }
 
-private val ListWidth: Dp get() = if (TvBoxPanels.threeColumns) 500.mpx else SCREEN_LIST_WIDTH.mpx
+private val ListWidth: Dp get() = if (TvBoxPanels.threeColumns) 500.mpx else screenListWidth().mpx
+
+/**
+ * The channels screen's list width in design pixels: the panel matches it, the widths the viewer set
+ * for that screen included (its row between the 28 px margins, less the gap to the preview, split by share).
+ */
+internal fun screenListWidth(): Int =
+    TvBoxPanels.listShare?.let { SCREEN_SPLIT_ROW * it / PanelWidthLimits.TOTAL } ?: SCREEN_LIST_WIDTH
 
 /** The channels screen's list width and preview start, in design pixels: the panel matches them. */
 private const val SCREEN_LIST_WIDTH = 918
 private const val SCREEN_PREVIEW_LEFT = 980
 private const val LIST_TO_PICTURE = SCREEN_PREVIEW_LEFT - SCREEN_LIST_WIDTH
+private const val SCREEN_SPLIT_ROW = 1920 - 28 * 2 - 34
 
 /** The player panels' colours: dark glass in the dark theme, light glass in the light one. */
 internal data class TvBoxPanelColors(val fill: Color, val text: Color, val soft: Color, val faint: Color, val focus: Color, val focusInk: Color, val line: Color)

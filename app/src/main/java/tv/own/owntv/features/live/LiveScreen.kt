@@ -661,12 +661,19 @@ fun LiveScreen(
         }
         scope.launch {
             if (channels.itemCount > 0) {
-                val targetIdx = if (targetId != null) {
-                    channels.itemSnapshotList.items.indexOfFirst { it.id == targetId }.takeIf { it >= 0 } ?: 0
-                } else 0
+                val rows = channels.itemSnapshotList.items
+                val foundIdx = if (targetId != null) rows.indexOfFirst { it.id == targetId } else -1
+                val targetIdx = foundIdx.coerceAtLeast(0)
                 revealRow(targetIdx)
                 withFrameNanos { }
                 repeat(3) {
+                    // Onto the target row itself: the row focus rested on last (at startup the top one, taken while
+                    // the preview was still loading) is not the channel on screen.
+                    if (foundIdx >= 0) {
+                        runCatching { rowFocus(foundIdx).requestFocus() }
+                        withFrameNanos { }
+                        if (focusedRowId[0] == targetId) return@launch
+                    }
                     if (targetId != null && focusCurrentRow()) return@launch
                     if (runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)) return@launch
                     withFrameNanos { }
@@ -872,9 +879,14 @@ fun LiveScreen(
             )
         }
 
+        // The same choice as focusChannelList: TV-box style the channel on screen, else the remembered row.
         val targetChannelIdState = remember {
             androidx.compose.runtime.derivedStateOf {
-                if (rememberLive) perCategoryChannelIds[selectedKey] ?: previewChannel?.id else previewChannel?.id
+                when {
+                    tv.own.owntv.features.shell.TvBoxNav -> previewChannel?.id ?: perCategoryChannelIds[selectedKey]
+                    rememberLive -> perCategoryChannelIds[selectedKey] ?: previewChannel?.id
+                    else -> previewChannel?.id
+                }
             }
         }
         val targetChannelId by targetChannelIdState

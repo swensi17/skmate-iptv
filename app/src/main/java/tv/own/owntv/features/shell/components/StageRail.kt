@@ -586,6 +586,9 @@ object TvBoxPanels {
     /** The player's channel panel in three columns (a setting); off, it is laid out as the channels screen. */
     var threeColumns by androidx.compose.runtime.mutableStateOf(false)
 
+    /** The list's share of list + preview set for the channels screen (Settings › Panel widths); null: the design's. */
+    var listShare by androidx.compose.runtime.mutableStateOf<Int?>(null)
+
     /** Settings › Player: the channel logos in both lists, as a share of their usual size. */
     var logoScale by androidx.compose.runtime.mutableFloatStateOf(1f)
 
