@@ -41,11 +41,20 @@ function frameAround(strips: HTMLDivElement[], r: { x1: number; y1: number; x2: 
   return out;
 }
 
+/** Ticks between full checks of what hides a picture (the rest reuse the last answer while it has not moved). */
+const DEEP_EVERY = 4;
+
 export function installVideoPlane(root: HTMLElement = document.documentElement, light = OLD_TV): void {
   let last = "";
   let strips: HTMLDivElement[] = [];
   let pageColor = "";
-  const sync = () => {
+  // A weak Tizen box paid a style walk up twelve ancestors for every picture twice a second, over playing video and the
+  // list scrolling: a picture that stays where it was keeps its answer, and the walk runs again on an event or every 2 s.
+  const seen = new WeakMap<HTMLVideoElement, { at: string; shown: boolean }>();
+  let tick = 0;
+  const sync = (fresh: unknown = true) => {
+    if (document.hidden) return;
+    const deep = fresh !== false || ++tick % DEEP_EVERY === 0;
     const vs = document.getElementsByTagName("video");
     const holes: string[] = [];
     let first: { x1: number; y1: number; x2: number; y2: number } | null = null;
@@ -53,8 +62,13 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
       const v = vs[i];
       if (!v || v.paused || v.ended || v.readyState < 3 || !v.videoWidth) continue;
       const r = v.getBoundingClientRect();
-      if (r.width < 2 || r.height < 2 || !shown(v, r)) continue;
+      if (r.width < 2 || r.height < 2) continue;
       const x1 = Math.round(r.left), y1 = Math.round(r.top), x2 = Math.round(r.right), y2 = Math.round(r.bottom);
+      const at = `${x1},${y1},${x2},${y2}`;
+      const known = seen.get(v);
+      const isShown = !deep && known && known.at === at ? known.shown : shown(v, r);
+      seen.set(v, { at, shown: isShown });
+      if (!isShown) continue;
       holes.push(`${x1}px ${y1}px, ${x1}px ${y2}px, ${x2}px ${y2}px, ${x2}px ${y1}px, ${x1}px ${y1}px`);
       if (!first) first = { x1, y1, x2, y2 };
     }
@@ -72,5 +86,5 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
   };
   for (const ev of ["playing", "pause", "ended", "emptied", "error", "abort", "loadeddata", "resize"]) document.addEventListener(ev, sync, true);
   window.addEventListener("resize", sync);
-  setInterval(sync, 500); // a moved or removed element raises no event
+  setInterval(() => sync(false), 500); // a moved or removed element raises no event
 }
