@@ -1710,8 +1710,8 @@ class LiveViewModel(
     private fun isListed(ch: ChannelEntity, cs: CustState, key: LiveKey): Boolean {
         if (!isChannelVisible(ch, cs.cust, cs.hiddenCats, key)) return false
         // Moved-out items leave ONLY their origin folder (they stay in All/search).
-        val origin = cs.cust.movedFromOrigin[CustomizeKeys.channel(ch)] ?: return true
-        return key !is LiveKey.Folder || origin != folderContextKeys.value[key.id]
+        val origin = cs.cust.movedFromOrigin[CustomizeKeys.channel(ch)]
+        return origin == null || key !is LiveKey.Folder || origin != folderContextKeys.value[key.id]
     }
 
     /**
