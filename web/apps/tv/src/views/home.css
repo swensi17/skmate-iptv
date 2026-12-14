@@ -121,6 +121,8 @@ button.home-tool:focus .st-tool-value { color: #121212; }
 /* --- The channel row (LiveStage.kt LiveStageRow, TV-box): 92 high, 20 in, 18 between the parts; 2.8.9 larger type (#2756): name 26, programme 20 --- */
 button.lrow { position: relative; display: flex; align-items: center; width: 100%; height: var(--lh, 92px); padding: 0 20px; border: 0;
   background: none; color: var(--st-text); font-family: var(--st-font); text-align: left; cursor: pointer; }
+/* The list sets the row's height (also in the light build, which has no variables). */
+.home-rows .vrow > button.lrow { height: 100%; }
 .lrow > * { flex: none; }
 /* The logo with the channel's number on its top right corner: a dark plate, large white figures. */
 .lrow > .lrow-logo { position: relative; margin-right: 18px; }
@@ -135,10 +137,10 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow:focus > .lrow-num.left { color: var(--st-fx-line); background: none; }
 .lrow-text { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; }
 .lrow-name, .lrow-prog { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.lrow-name { font-size: calc(26px * var(--ls, 1)); font-weight: 700; color: var(--st-text); }
+.lrow-name { font-size: calc(26px * var(--lt, 1)); font-weight: 700; color: var(--st-text); }
 /* 2.7.2: the archive tag sits in the row's top corner; the name stops short of it (LiveStage.kt ARCHIVE_TAG_ROOM 70). */
 .lrow.has-arch .lrow-name { margin-right: 70px; }
-.lrow-prog { margin-top: 2px; font-size: calc(20px * var(--ls, 1)); font-weight: 400; color: var(--st-muted); }
+.lrow-prog { margin-top: 2px; font-size: calc(20px * var(--lt, 1)); font-weight: 400; color: var(--st-muted); }
 .lrow:focus .lrow-prog { color: var(--st-fx-line); }
 .mq-tail { opacity: 0.6; }
 .mq-run { text-overflow: clip; }

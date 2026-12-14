@@ -1,5 +1,6 @@
 import { isFavorite } from "../state/favorites";
 import { load as loadSettings } from "../state/settings";
+import { rowNeed, textScale } from "./rowFit";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
@@ -46,7 +47,8 @@ const CATS_W = 440;
 const MENU_W = 84;
 /** A channel row is 92 high with 4 between; the list fills the column under its title (36 + 31 + 14 above, 24 below). */
 const ROW = 92;
-const LIST_H = Math.floor((972 - 36 - 31 - 14 - 24) / ROW) * ROW;
+/** The room the list has; it holds whole rows, taller ones for a large text size. */
+const LIST_ROOM = 972 - 36 - 31 - 14 - 24;
 /** A phone (layout "compact"): lower rows as on the channels screen, the list as tall as the screen allows. */
 const ROW_PHONE = 68;
 const phone = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
@@ -142,6 +144,7 @@ export function PlayerPanel(p: {
   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
   columns?: boolean;
 }) {
+  const row = Math.max(ROW, rowNeed(textScale(loadSettings().fontSize)));
   const ui = useContext(UiContext);
   const { data } = useContext(GuideContext);
   const now = useTick(30_000);
@@ -501,7 +504,7 @@ export function PlayerPanel(p: {
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
-                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : ROW} height={phone() ? phoneListH() : LIST_H} wrap={p.wrap} room={1} autofocus={listActive}
+                  key={`${p.kind}|${catKey}|${listActive}|${orderRev}`} items={list} rowHeight={phone() ? ROW_PHONE : row} height={phone() ? phoneListH() : Math.floor(LIST_ROOM / row) * row} wrap={p.wrap} room={1} autofocus={listActive}
                   initialIndex={focused ? places.get(focused.id) ?? 0 : start}
                   idOf={(c) => `pc-${c.id}`}
                   renderRow={(c, i) => {

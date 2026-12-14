@@ -279,7 +279,7 @@
 .tp-row-logo .logo { width: 100%; height: 100%; object-fit: contain; border-radius: 0; background: none; font-size: 18px; }
 .tp-row-text { flex: 1 1 0%; min-width: 0; margin-left: 16px; }
 .tp-row-name { display: flex; font-size: 24px; font-weight: 700; line-height: 1.3; white-space: nowrap; }
-.tp-row-name .n { flex: none; margin-right: 12px; font-size: 28px; color: var(--st-muted); font-variant-numeric: tabular-nums; }
+.tp-row-name .n { flex: none; align-self: center; line-height: 1; margin-right: 12px; font-size: 28px; color: var(--st-muted); font-variant-numeric: tabular-nums; }
 .st-row.tp-row:focus .lrow-num { background: var(--st-blue); box-shadow: none; }
 .tp-row-name .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tp-row.playing .tp-row-name .t { color: var(--st-blue); }
@@ -345,7 +345,7 @@
 .ch-chips > span { display: flex; align-items: center; }
 .tp-row-text, .tp-row-prog, .tp-row-bar { display: block; }
 .tp .vrow::after { display: none; }
-.tp .vrow > .tp-row { height: 92px; }
+.tp .vrow > .tp-row { height: 100%; }
 
 /* The player is a layer of its own (z-index), so a dialog of the app over the playing picture (a reminder, a programme
    to come) covers the HUD too, with no dimming layer over the video. Edges spelled out: no `inset` on Chromium 63. */

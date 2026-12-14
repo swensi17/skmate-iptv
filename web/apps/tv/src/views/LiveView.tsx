@@ -31,6 +31,7 @@ import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
 import { holdProps, holdSpent } from "./longPress";
 import "./home.css";
+import { rowNeed, textFit, textScale } from "./rowFit";
 
 /*
  * The channels screen ("Ваши каналы"), Android's Live TV in the TV-box look: features/live/LiveScreen.kt (state, keys,
@@ -317,8 +318,12 @@ export function LiveView(p: Props) {
   // "auto" keeps the usual row, and the short-rows view has ten. In tiles the number sets the columns and the rows of tiles.
   const wantRows = OLD_TV ? 0 : p.settings.channelRows ?? 0;
   const listRows = wantRows > 0 ? wantRows : viewMode === "compact" ? COMPACT_ROWS : 0;
-  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : ROW_PITCH;
-  const rowScale = Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH));
+  const textK = textScale(p.settings.fontSize);
+  const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : Math.max(ROW_PITCH, rowNeed(textK));
+  const counted = !tiles && listRows > 0;
+  const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
+  // A counted row may not grow: its text stops growing instead, so the lines never run into the next row.
+  const lineScale = counted ? Math.min(rowScale, Math.max(0.45, textFit(rowPitch, textK))) : 1;
   const tileShown = wantRows > 0 ? wantRows : TILES_AUTO;
   const TILES_PER_ROW = tileColumns(tileShown);
   const tilePitch = Math.floor(LIST_HEIGHT / Math.ceil(tileShown / TILES_PER_ROW));
@@ -782,7 +787,7 @@ export function LiveView(p: Props) {
               ))}
             </div>
           ) : null}
-          <div class={`home-rows${rowScale < 0.7 && !tiles ? " lrow-short" : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tc": String(TILES_PER_ROW) } : rowScale !== 1 ? { "--lh": `${rowPitch}px`, "--ls": String(rowScale) } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+          <div class={`home-rows${rowScale < 0.7 && !tiles ? " lrow-short" : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tc": String(TILES_PER_ROW) } : rowPitch !== ROW_PITCH || lineScale !== 1 ? { "--lh": `${rowPitch}px`, "--ls": String(rowScale), "--lt": String(lineScale) } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
             {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />
