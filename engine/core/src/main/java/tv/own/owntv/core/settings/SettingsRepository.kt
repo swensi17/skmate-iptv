@@ -546,6 +546,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val LAST_LIVE_CATEGORY = stringPreferencesKey("last_live_category")
         val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
         val LAST_LIVE_CHANNEL = androidx.datastore.preferences.core.longPreferencesKey("last_live_channel")
+        val LAST_LIVE_WATCHED = stringPreferencesKey("last_live_watched")
         val VOD_GRID_COLUMNS = intPreferencesKey("vod_grid_columns")
         val VOD_VIEW_MODE = stringPreferencesKey("vod_view_mode")
         val VOD_LAYOUT = stringPreferencesKey("vod_layout")
@@ -685,7 +686,9 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val LAST_SERIES_CATEGORY = stringPreferencesKey("last_series_category")
 
         /** Written while browsing, so kept in their own store rather than the settings file. */
-        val POSITIONS: List<Preferences.Key<*>> = listOf(LAST_LIVE_CHANNEL, LAST_LIVE_CATEGORY, LAST_MOVIES_CATEGORY, LAST_SERIES_CATEGORY)
+        val POSITIONS: List<Preferences.Key<*>> = listOf(
+            LAST_LIVE_CHANNEL, LAST_LIVE_CATEGORY, LAST_LIVE_WATCHED, LAST_MOVIES_CATEGORY, LAST_SERIES_CATEGORY,
+        )
         // Background picture (Glass & background). bg_image_path holds the absolute path of the image we
         // COPIED into app-private storage (so a USB unplug or source-folder delete never blanks it);
         // blank = no background (feature off, panels stay solid). glass_scope is Glass on (any bit set,
@@ -757,6 +760,12 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     val lastLiveChannelId: Flow<Long> = positionFlow(Keys.LAST_LIVE_CHANNEL).map { it ?: -1L }
     suspend fun setLastLiveChannelId(id: Long) {
         context.positionStore.edit { it[Keys.LAST_LIVE_CHANNEL] = id }
+    }
+
+    /** The channel last played and the list it was played from, see [watchedRecord]. */
+    val lastLiveWatched: Flow<String> = positionFlow(Keys.LAST_LIVE_WATCHED).map { it.orEmpty() }
+    suspend fun setLastLiveWatched(record: String) {
+        context.positionStore.edit { it[Keys.LAST_LIVE_WATCHED] = record }
     }
 
     // --- Startup: per-profile landing (v4.0.0). Falls back to the legacy global resume toggle for existing

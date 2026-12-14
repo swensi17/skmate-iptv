@@ -1327,10 +1327,15 @@ class LiveViewModel(
             _previewChannel.value = channel
             // In the remembered category, scroll to the channel and focus it the way search's "Go to
             // channel" does: the list opens at its top, where the channel's row is often not loaded yet.
+            val watched = watchedKeyFor(savedId)
             categoryRestore.join()
-            val key = _selected.value
-            val source = pagingSource(key, c, "", settings.sortLive.first())
-            val position = source.positionOf(channel.id, { it.id }) ?: return@launch
+            // The list it was played from comes first, when it still holds the channel.
+            val sort = settings.sortLive.first()
+            val found = listOfNotNull(watched, _selected.value).distinct().firstNotNullOfOrNull { k ->
+                pagingSource(k, c, "", sort).positionOf(channel.id, { it.id })?.let { k to it }
+            } ?: return@launch
+            val (key, position) = found
+            select(key)
             if (_reveal.value == null) _reveal.value = tv.own.owntv.features.search.Reveal(key, channel.id, position)
         }
     }
@@ -1719,18 +1724,27 @@ class LiveViewModel(
      * category it was watched in (Favourites, a custom category), once that is restored and still holds it.
      */
     fun resumeFullscreen(channel: ChannelEntity) {
-        watchFullscreen(channel, emptyList())
         viewModelScope.launch {
+            // Read before the tune, which writes the record anew.
+            val watched = watchedKeyFor(channel.id)
+            watchFullscreen(channel, emptyList())
             categoryRestored?.join()
-            val key = _selected.value
+            val key = watched ?: _selected.value
             val loaded = when (key) {
-                is LiveKey.Folder -> return@launch
+                is LiveKey.Folder -> if (watched == null) return@launch else channelsInCategory(key.id)
                 is LiveKey.Custom -> channelsInCustom(key)
                 else -> channelsInRail(key)
             }
             if (_previewChannel.value?.id != channel.id || loaded.none { it.id == channel.id }) return@launch
             val title = (key as? LiveKey.Custom)?.let { k -> railItems.value.firstOrNull { it.key == k }?.title }
-            zapList.armFromBrowse(channels = loaded, title = title, key = key, categoryId = null)
+            zapList.armFromBrowse(
+                channels = loaded,
+                title = title,
+                key = key,
+                categoryId = (key as? LiveKey.Folder)?.id,
+            )
+            select(key)
+            rememberWatched(channel)
         }
     }
 
@@ -2040,9 +2054,19 @@ class LiveViewModel(
         startTune(channel)
     }
 
+    /** Keeps the list [channel] plays from (Favourites, a custom category), so the next start returns to it. */
+    private fun rememberWatched(channel: ChannelEntity) {
+        val key = zapList.key.value?.takeIf { zapList.contains(channel.id) }
+        viewModelScope.launch { settings.setLastLiveWatched(key?.let { watchedRecord(channel.id, it) }.orEmpty()) }
+    }
+
+    private suspend fun watchedKeyFor(channelId: Long): LiveKey? =
+        watchedKey(settings.lastLiveWatched.first(), channelId)
+
     /** [ensurePlaying] without forgetting the zap press: the tune a CH+/- step opens, timed from that press. */
     private fun startTune(channel: ChannelEntity) {
         zapList.cancelPendingRebuild()
+        rememberWatched(channel)
         // A deliberate pick supersedes a CH+/- step still waiting out its delay — otherwise the deferred
         // tune would land half a second later and drag the user off the channel they just chose.
         pendingZapTuneJob?.cancel()

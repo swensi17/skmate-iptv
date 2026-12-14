@@ -34,7 +34,7 @@ class SettingsBackupCoverageTest {
         // When this device last asked for an update: restoring it elsewhere would claim a check that never ran.
         "last_update_check_at",
         // A Room channel id — meaningless after the next sync.
-        "last_live_channel",
+        "last_live_channel", "last_live_watched",
         // Playlists switched off, by this device's playlist ids: another device numbers its playlists anew.
         "playlist_hidden",
         // This device's acceptance of the terms: a restored device is asked itself.
