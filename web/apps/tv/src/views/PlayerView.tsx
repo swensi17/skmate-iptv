@@ -505,12 +505,15 @@ export function PlayerView(p: Props) {
   const [digits, setDigits] = useState("");
   const [tuneNote, setTuneNote] = useState<{ digits: string; error: string } | { channel: Channel; n: number } | null>(null);
   const tuneTimer = useRef<ReturnType<typeof setTimeout>>();
+  // Playing from Favourites (or with numbers per category) the numbers are places in this list, and the digits tune in it.
+  const favList = useMemo(() => channels.length < catalog.length && channels.every((c) => isFavorite(p.favorites, c)) && channels.length === catalog.filter((c) => isFavorite(p.favorites, c)).length, [channels, catalog, p.favorites]);
+  const ownNumbers = settings.numberPerGroup === true || favList;
   const submit = (d: string) => {
     clearTimeout(tuneTimer.current);
     setDigits("");
     const n = Number(d);
     // The number is the one shown on the screens: the place in the whole playlist, or in this list when that is chosen.
-    const wide = settings.numberPerGroup !== true && catalog.length > 0;
+    const wide = !ownNumbers && catalog.length > 0;
     const c = n >= 1 ? (wide ? catalog : channels)[n - 1] : undefined;
     if (!c) { setTuneNote({ digits: d, error: t("tbNotFound") }); return; }
     setTuneNote({ channel: c, n });
@@ -972,7 +975,7 @@ export function PlayerView(p: Props) {
     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
     : look;
   const chips = [resolutionChip(video.current?.videoHeight ?? 0), engine && settings.showEngine ? engine : null].filter((x): x is string => !!x);
-  const place = settings.numberPerGroup === true ? index : catalog.findIndex((c) => c.id === channel.id);
+  const place = ownNumbers ? index : catalog.findIndex((c) => c.id === channel.id);
   const number = ui.numbers ? String((place >= 0 ? place : index) + 1) : null;
   const failed = state === "failed";
 

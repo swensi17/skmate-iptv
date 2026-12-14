@@ -511,7 +511,7 @@ export function PlayerPanel(p: {
                     const lit = focused?.id === c.id;
                     const counting = c.id !== p.playing.id && dwell.n > 0 && lit;
                     return (
-                      <PanelRow showPlaylist={catKey === "~fav" && !history} channel={c} index={i} number={perGroup ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
+                      <PanelRow showPlaylist={catKey === "~fav" && !history} channel={c} index={i} number={perGroup || (catKey === "~fav" && !history) ? i + 1 : numberOf.get(c.id) ?? i + 1} now={now} playing={c.id === p.playing.id} opened={head?.id === c.id}
                         lit={lit && !colActive && guideCh === null} count={counting ? dwell.n : 0} countFrom={counting ? dwell.startedAt : 0}
                         onFocus={() => { setFocused(c); setUAt(null); }} onClick={() => choose(c)} />
                     );

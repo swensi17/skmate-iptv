@@ -384,6 +384,8 @@ export function LiveView(p: Props) {
   // Kept between renders: a new array each time made a new search index, the search ran again, its answer drew the
   // screen again, and so on without end while a query was typed in a provider group (and that group was sorted again
   // on every render).
+  // Favourites count from one in their own order.
+  const favNumbers = useMemo(() => new Map(favs.map((c, k) => [c.id, k + 1])), [favs]);
   const base = useMemo(
     () => group === FAV ? favs : group === RECENT ? p.recents : group === ARCHIVE ? archive : group === ALL ? p.channels : orderChannels(groups.find((g) => g.name === group)?.channels ?? [], order[group]),
     [group, favs, p.recents, archive, p.channels, groups, order],
@@ -831,7 +833,7 @@ export function LiveView(p: Props) {
                 renderRow={(row, r) => (
                   <div class="ltiles">
                     {row.map((c, k) => (
-                      <ChannelRow key={c.id} variant="tile" onMove={startMove} channel={c} index={r * TILES_PER_ROW + k} number={perGroup ? undefined : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                      <ChannelRow key={c.id} variant="tile" onMove={startMove} channel={c} index={r * TILES_PER_ROW + k} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                         previewing={playing === c.id} watched={watchedIds.has(c.id)}
                         onOpen={(ch) => okChannel(ch, false)} onFav={p.onFav} onFocus={onFocusChannel} />
                     ))}
@@ -844,7 +846,7 @@ export function LiveView(p: Props) {
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (
-                  <ChannelRow variant="live" showPlaylist={group === FAV} onMove={startMove} channel={c} index={i} number={perGroup ? undefined : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
+                  <ChannelRow variant="live" showPlaylist={group === FAV} onMove={startMove} channel={c} index={i} number={perGroup ? undefined : group === FAV ? favNumbers.get(c.id) : numbers.get(c.id)} favorite={isFavorite(p.favorites, c)}
                     previewing={sidePane && playing === c.id} opened={shape && guideActive && (guideCh ?? preview)?.id === c.id} watched={watchedIds.has(c.id)}
                     onOpen={(ch) => okChannel(ch, !cols)} onFav={p.onFav} onFocus={onFocusChannel}
                     onSchedule={compact ? (ch) => { clearTimeout(timer.current); setGuideCh(ch); setGuideActive(true); } : undefined} />
@@ -869,7 +871,7 @@ export function LiveView(p: Props) {
         ) : null}
         {sidePane ? (
           <PreviewPane channel={p.paused ? null : preview} away={away} pinned={manual} settings={p.settings}
-            number={preview ? (perGroup ? shown.findIndex((c) => c.id === preview.id) + 1 || undefined : numbers.get(preview.id)) : undefined}
+            number={preview ? (perGroup || group === FAV ? (perGroup ? shown : favs).findIndex((c) => c.id === preview.id) + 1 || undefined : numbers.get(preview.id)) : undefined}
             onBack={cardLeave}
             onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null}
             onCardLeave={cardLeave}
