@@ -394,9 +394,11 @@ export function PlayerPanel(p: {
       // OK on a channel: a press tunes it on release, a hold opens its programme with the archive (#761, #768).
       const onRow = (document.activeElement as HTMLElement | null)?.dataset.focus?.startsWith("pc-");
       // ▲ on the first channel stays there too: the programme beside is reached by ▶ only.
-      if (up && onRow && !menuOpen && !catsOpen && list.length > 0 && (document.activeElement as HTMLElement).dataset.focus === `pc-${list[0]!.id}`) { e.stopPropagation(); e.preventDefault(); return; }
+      // The ends are walls, unless the list loops: then the list itself takes a fresh press round (#4011).
+      const wall = !p.wrap || e.repeat || list.length < 2;
+      if (up && wall && onRow && !menuOpen && !catsOpen && list.length > 0 && (document.activeElement as HTMLElement).dataset.focus === `pc-${list[0]!.id}`) { e.stopPropagation(); e.preventDefault(); return; }
       // ▼ on the last channel stays there: the programme beside is reached by ▶ only.
-      if (down && onRow && !menuOpen && !catsOpen && list.length > 0 && (document.activeElement as HTMLElement).dataset.focus === `pc-${list[list.length - 1]!.id}`) { e.stopPropagation(); e.preventDefault(); return; }
+      if (down && wall && onRow && !menuOpen && !catsOpen && list.length > 0 && (document.activeElement as HTMLElement).dataset.focus === `pc-${list[list.length - 1]!.id}`) { e.stopPropagation(); e.preventDefault(); return; }
       if (ok && onRow && !menuOpen && !catsOpen && focused) {
         e.stopPropagation(); e.preventDefault();
         const c = focused;
@@ -444,7 +446,7 @@ export function PlayerPanel(p: {
     document.addEventListener("keydown", onKey, true);
     document.addEventListener("keyup", onKeyUp, true);
     return () => { document.removeEventListener("keydown", onKey, true); document.removeEventListener("keyup", onKeyUp, true); };
-  }, [menuOpen, catsOpen, history, catKey, list, focused, p.playing.id, p.preview, head, cols]);
+  }, [p.wrap, menuOpen, catsOpen, history, catKey, list, focused, p.playing.id, p.preview, head, cols]);
 
   const rail = (go: Go | "home" | "settings") => {
     if (go === "home") { setMenuOpen(false); p.onDismiss(); return; } // Home is the picture itself
