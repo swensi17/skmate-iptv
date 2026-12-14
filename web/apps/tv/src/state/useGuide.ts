@@ -357,6 +357,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       || (m !== null && m.days < (OLD_TV ? OLD_TV_DAYS : settings.guideDays) && persistent)
       // A guide kept from before 2.6.3 (or for a playlist with a shallower archive) lacks the archive's days.
       || (m !== null && persistent && !OLD_TV && (m.past ?? STORED_PAST_MS) < archiveDepthMs(channels))
+      // What is kept has run out (a week's guide on the next Monday): the sources have the new one, and it came only by
+      // "Update now" (#4006). Whatever the interval, but not more often than RAN_OUT_GAP.
+      || (settings.epgEvery !== 0 && Date.now() - data.updatedAt > RAN_OUT_GAP && ranOut(data, channels, Date.now()))
       // Channels added, removed or renamed since the guide was linked: linked again for this playlist (2.6.9). A guide
       // linked before channels had lasting ids (by place in the list) is linked again too.
       // Channels added or removed since: linked again, but never more often than RELINK_GAP (an Xtream list may differ a
@@ -379,6 +382,23 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   }, [active?.id]);
 
   return { data, status, outcomes, now, sync, clear, linkedHere };
+}
+
+/** A guide that has run out is read again at most this often: its source may simply have nothing newer yet. */
+const RAN_OUT_GAP = 3 * 3_600_000;
+/** How many linked channels are asked; enough to judge a list of any size. */
+const RAN_OUT_SAMPLE = 200;
+
+/** Fewer than a quarter of the linked channels have anything on now or later. */
+export function ranOut(data: Pick<GuideData, "links" | "nowNext">, channels: readonly { id: string }[], now: number): boolean {
+  let asked = 0, alive = 0;
+  for (const c of channels) {
+    if (!data.links.has(c.id)) continue;
+    const at = data.nowNext(c.id, now);
+    if (at.now || at.next) alive++;
+    if (++asked >= RAN_OUT_SAMPLE) break;
+  }
+  return asked > 0 && alive * 4 < asked;
 }
 
 /**
