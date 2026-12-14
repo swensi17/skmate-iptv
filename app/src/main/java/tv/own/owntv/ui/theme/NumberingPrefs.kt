@@ -36,7 +36,7 @@ object NumberingPrefs {
         if (key == LiveKey.Favorites) list.mapIndexed { i, c -> c.copy(number = i + 1) } else list
 
     /** The channel as the list [key] shows it: with its place in [list] as the number when numbered by place. */
-    fun numbered(channel: ChannelEntity?, list: List<ChannelEntity>, key: LiveKey?): ChannelEntity? {
+    fun numbered(channel: ChannelEntity?, list: List<ChannelEntity>, key: LiveKey? = null): ChannelEntity? {
         if (channel == null || !byPlace(key)) return channel
         val place = list.indexOfFirst { it.id == channel.id }
         return if (place >= 0) channel.copy(number = place + 1) else channel
