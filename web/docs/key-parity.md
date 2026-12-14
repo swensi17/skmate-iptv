@@ -302,6 +302,6 @@ Add-source keys were not compared in depth (the screen is being rewritten); rech
 - Kept on purpose: channel-list key (10073) and mouse-move HUD (harmless extras, see rows).
 - Open for other agents: Settings rows for `liveLeftRightRewinds`, `seekStep`, `chNavUp/Down` (new `Settings` fields, defaults as Android); the Settings page shows OK = info / up = **previous** / down = **next** as the usual jobs, Android's are up = next, down = previous (`LiveKeys.kt defaultFor`); `LiveView` should pass `endJump={false}` for the "All" list and has its own categories column; `App.tsx` should pass `prev` to `VodPlayer`.
 
-## Back в плеере на телевизоре (веб, решение пользователя 2026-12-06)
+## Back в плеере на телевизоре (веб)
 
-- Back без панелей открывает панель каналов, как ◀ (программа меняется при листании); Back в панели закрывает её и оставляет канал; второй Back в течение 1,2 с выходит на экран каналов. На телефоне Back выходит сразу. Exit на LG приходит как Back. Android: Back выходит на экран каналов, отличие намеренное.
+- Back без панелей выходит на экран каналов, как на Android; панель поверх эфира открывается на ◀ (возвращено по жалобам чата #3967–#4005, с 2.9.6 по 2.9.13 Back открывал панель). Exit на LG приходит как Back.
