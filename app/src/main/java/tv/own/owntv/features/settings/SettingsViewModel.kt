@@ -346,7 +346,12 @@ class SettingsViewModel(
     val playerPanelDwell: StateFlow<Boolean> = settings.playerPanelDwell
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
-    fun setPlayerPanelDwell(enabled: Boolean) { viewModelScope.launch { settings.setPlayerPanelDwell(enabled) } }
+    fun setPlayerPanelDwell(enabled: Boolean) {
+        viewModelScope.launch {
+            settings.setPlayerPanelDwell(enabled)
+            if (enabled && !settings.livePreviewEnabled.first()) settings.setLivePreviewEnabled(true)
+        }
+    }
 
     val listLogoScale: StateFlow<Int> = settings.listLogoScale
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.LIST_LOGO_DEFAULT)

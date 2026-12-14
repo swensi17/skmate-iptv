@@ -1842,7 +1842,7 @@ class LiveViewModel(
             // list for anchor selection and the "already present, skip rebuild" check. Using the
             // stale snapshot there would lose the fallback anchor or incorrectly skip rebuilding.
             val snapshotZapList = zapList.channels.value
-            if (tv.own.owntv.ui.theme.NumberingPrefs.perCategory) {
+            if (tv.own.owntv.ui.theme.NumberingPrefs.byPlace(zapList.key.value)) {
                 return tuneByPlace(number, currentChannel, snapshotZapList)
             }
 

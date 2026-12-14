@@ -72,7 +72,9 @@ internal fun TvBoxPlayerPanels(
         val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
             .playerPanelDwell.collectAsStateWithLifecycle(false)
         TvBoxChannelPanel(
-            channels = zapChannels,
+            channels = remember(zapChannels, categoryKey) {
+                tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, categoryKey)
+            },
             currentId = previewChannel?.id,
             title = title,
             nowProgrammes = nowProgrammes,

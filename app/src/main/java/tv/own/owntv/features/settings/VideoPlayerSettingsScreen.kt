@@ -122,13 +122,16 @@ internal fun videoSectionCounts(vm: SettingsViewModel): List<Int> {
 
     // Counted from the rows themselves, so a moved or hidden row can never leave a number behind.
     fun shown(key: String): Boolean = key !in RemovedVideoRows && when (key) {
-        "vp_preview_audio", "vp_panel_dwell" -> livePreview
+        "vp_preview_audio" -> livePreview
         "vp_multiview_tiles" -> multiview
         "vp_latency_sources", "vp_tune_timeout_sources" -> perPlaylist
         "vp_tunneled" -> vm.tunnelingSupported
         else -> true
     }
-    return (0..SECTION_GUIDE).map { sec -> VIDEO_QUICK_ROWS.count { it.section == sec && shown(it.key) } }
+    return (0..SECTION_GUIDE).map { sec ->
+        // The autoswitch row is listed a second time under Live TV.
+        VIDEO_QUICK_ROWS.count { it.section == sec && shown(it.key) } + if (sec == SECTION_LIVE) 1 else 0
+    }
 }
 
 /** Rows a [VideoGroup] shows right now. */
@@ -387,7 +390,9 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             link(stringResource(R.string.player_percent, pct), pct > tv.own.owntv.core.settings.INFO_TEXT_MIN)
         }
         "vp_panel_dwell" -> {
-            val on by vm.playerPanelDwell.collectAsStateWithLifecycle()
+            val dwell by vm.playerPanelDwell.collectAsStateWithLifecycle()
+            val preview by vm.livePreviewEnabled.collectAsStateWithLifecycle()
+            val on = dwell && preview
             toggle(onOff(on), on) { vm.setPlayerPanelDwell(!on) }
         }
         "vp_panel_columns" -> {
@@ -886,6 +891,13 @@ internal fun VideoPlayerGroupRows(
         }
     }
 
+    // Autoswitch is nothing without the preview, so turning it on turns the preview on as well.
+    val dwellOn = playerPanelDwell && livePreview
+    val toggleDwell = {
+        vm.setPlayerPanelDwell(!dwellOn)
+        if (!dwellOn && !livePreview) toggleLivePreview()
+    }
+
     val zoomMode = runCatching { ZoomMode.valueOf(zoom) }.getOrDefault(ZoomMode.FIT)
 
     val counts = videoSectionCounts(vm)
@@ -1164,6 +1176,14 @@ internal fun VideoPlayerGroupRows(
         )
                     }
                     SECTION_LIVE -> {
+        KeyedSettingRow(
+            quickKey = "vp_panel_dwell",
+            icon = OwnTVIcon.LIVE_TV,
+            title = stringResource(R.string.settings_player_panel_dwell),
+            desc = stringResource(R.string.settings_player_panel_dwell_description),
+            value = SettingValue.Switch(dwellOn),
+            onClick = toggleDwell,
+        )
         KeyedSettingRow(
             quickKey = "vp_timeshift",
             icon = OwnTVIcon.REWIND,
@@ -1657,16 +1677,14 @@ internal fun VideoPlayerGroupRows(
                 onClick = { vm.setLivePreviewAudio(!previewAudio) },
             )
         }
-        if (livePreview) {
-            KeyedSettingRow(
-                quickKey = "vp_panel_dwell",
-                icon = OwnTVIcon.LIVE_TV,
-                title = stringResource(R.string.settings_player_panel_dwell),
-                desc = stringResource(R.string.settings_player_panel_dwell_description),
-                value = SettingValue.Switch(playerPanelDwell),
-                onClick = { vm.setPlayerPanelDwell(!playerPanelDwell) },
-            )
-        }
+        KeyedSettingRow(
+            quickKey = "vp_panel_dwell",
+            icon = OwnTVIcon.LIVE_TV,
+            title = stringResource(R.string.settings_player_panel_dwell),
+            desc = stringResource(R.string.settings_player_panel_dwell_description),
+            value = SettingValue.Switch(dwellOn),
+            onClick = toggleDwell,
+        )
         KeyedSettingRow(
             quickKey = "vp_panel_columns",
             icon = OwnTVIcon.LIST,

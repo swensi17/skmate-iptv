@@ -37,6 +37,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -135,7 +136,7 @@ fun LiveScreen(
     val count by vm.count.collectAsStateWithLifecycle()
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val showChannelNumbers by vm.showChannelNumbers.collectAsStateWithLifecycle()
-    val perCategoryNumbers = tv.own.owntv.ui.theme.NumberingPrefs.perCategory
+    val perCategoryNumbers = tv.own.owntv.ui.theme.NumberingPrefs.byPlace(selectedKey)
     val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
     val catchupPlayer by vm.catchupPlayer.collectAsStateWithLifecycle()
     val previewChannel by vm.previewChannel.collectAsStateWithLifecycle()
@@ -362,6 +363,11 @@ fun LiveScreen(
             }
             if (delta != 0f) runCatching { effectiveListState.scrollBy(delta) }
             if (effectiveListState.layoutInfo.visibleItemsInfo.none { it.index == i }) runCatching { effectiveListState.scrollToItem(i) }
+            // A jump to the far end of a long list lands on rows not read yet: nothing to focus until they are.
+            kotlinx.coroutines.withTimeoutOrNull(STEP_LOAD_WAIT_MS) {
+                val read = { i >= channels.itemCount || channels.peek(i) != null }
+                androidx.compose.runtime.snapshotFlow(read).first { it }
+            }
             withFrameNanos { }
             runCatching { rowFocus(i).requestFocus() }
             stepTarget = null
@@ -2200,6 +2206,9 @@ private const val ListRisePx = 14f
 
 /** After full screen: how long the picture has to shrink back before the preview takes the channel. */
 private const val ReturnPreviewMs = 350L
+
+/** How long a step waits for the row it goes to. */
+private const val STEP_LOAD_WAIT_MS = 3_000L
 
 private const val SHEET_SLIDE_MS = 280
 private const val SHEET_HIDE_MS = 240
