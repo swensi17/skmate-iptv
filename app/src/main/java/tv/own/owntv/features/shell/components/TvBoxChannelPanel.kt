@@ -402,10 +402,12 @@ fun TvBoxChannelPanel(
             ) {
                 Text(title, style = stageText(24, 700), color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 28.mpx))
                 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
+                val lineHeight = channelLineHeight()
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides tv.own.owntv.features.live.edgeScrollSpec) {
                 LazyColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx).let { tv.own.owntv.ui.stage.wholeRows(it, CHANNEL_ROW_H.mpx, CHANNEL_ROW_GAP.mpx) },
+                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx)
+                        .let { tv.own.owntv.ui.stage.wholeRows(it, lineHeight, CHANNEL_ROW_GAP.mpx) },
                     // The rows span the column from edge to edge, as every list does; their content keeps its place.
                     contentPadding = PaddingValues(bottom = 0.mpx),
                     verticalArrangement = Arrangement.spacedBy(CHANNEL_ROW_GAP.mpx),
@@ -1126,7 +1128,7 @@ private fun ChannelLine(
     Row(
         Modifier
             .fillMaxWidth()
-            .height(CHANNEL_ROW_H.mpx)
+            .height(channelLineHeight())
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
@@ -1200,6 +1202,15 @@ private fun ChannelLine(
     }
     }
 }
+
+/** A panel row's height: it grows when large type no longer fits the usual one. */
+@Composable
+private fun channelLineHeight(): Dp = tv.own.owntv.features.live.ChannelRowFit.height(
+    base = CHANNEL_ROW_H,
+    name = LINE_NAME_TEXT,
+    programme = LINE_PROGRAMME_TEXT,
+    fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f),
+).mpx
 
 /** Minutes left, as the rest of the app says it. */
 @Composable

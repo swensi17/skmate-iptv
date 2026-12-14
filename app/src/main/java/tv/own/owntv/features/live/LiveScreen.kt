@@ -1067,7 +1067,7 @@ fun LiveScreen(
                     // default pins focus a third of the way down, so each ▼ moved the highlight a row
                     // and then slid the whole list back under it — a double step.
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    val baseRow = if (tv.own.owntv.features.shell.TvBoxNav) 92.mpx else 84.mpx
+                    val baseRow = channelRowHeight(tv.own.owntv.features.shell.TvBoxNav)
                     val rowGap = 8.mpx
                     val viewMode = tv.own.owntv.ui.theme.ChannelViewPrefs.mode
                     val wantedRows = tv.own.owntv.ui.theme.ChannelViewPrefs.rows
