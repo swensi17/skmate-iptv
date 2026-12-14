@@ -50,6 +50,21 @@ export function UpdateDialog(p: { release: Release; installing: boolean; progres
   // Back while it installs hides the dialog: the download goes on, and the new version starts at the next start.
   useOwnBack(root, p.onLater);
   useEffect(() => { setTimeout(() => focusFirst(document, "update-ok"), 0); }, []);
+  // It comes up by itself over a screen that may still be loading, and that screen then took the focus: the cursor
+  // was behind the dialog and "Update now" could not be pressed (#3956). The focus is brought back while it is on top.
+  useEffect(() => {
+    const hold = () => {
+      const box = root.current;
+      if (!box || box.contains(document.activeElement)) return;
+      const modals = document.querySelectorAll("[data-modal]");
+      const top = modals[modals.length - 1];
+      if (top && !box.contains(top)) return;
+      box.querySelector<HTMLElement>('[data-focus="update-ok"]')?.focus();
+    };
+    document.addEventListener("focusin", hold);
+    window.addEventListener("keydown", hold, true);
+    return () => { document.removeEventListener("focusin", hold); window.removeEventListener("keydown", hold, true); };
+  }, []);
   return (
     <OverSheet>
       <div ref={root}>
