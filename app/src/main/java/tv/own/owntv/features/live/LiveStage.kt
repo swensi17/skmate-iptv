@@ -386,6 +386,7 @@ internal val archiveTagRoom: Int
     get() = if (tv.own.owntv.ui.theme.ArchiveTagPrefs.look == tv.own.owntv.ui.theme.ArchiveTagPrefs.OFF) 0 else ARCHIVE_TAG_ROOM
 
 private const val WATCHED_MARK = 20
+private const val FULL_HD_WIDTH = 1920
 
 /** A category's playlist name, in the narrower category list. */
 private const val CATEGORY_PLAYLIST_NAME_WIDTH = 84
@@ -598,7 +599,15 @@ internal fun LiveStagePane(
             if (mpvPlayer != null && showVideo) tv.own.owntv.player.MpvVideoSurface(player = mpvPlayer, modifier = Modifier.fillMaxSize(), autoFrameRate = false)
             // A TextureView, drawn with the rest of the screen: a SurfaceView is a hole the display fills on its own,
             // and on MediaTek TVs every menu or settings sheet sliding over it flashed it black for a moment.
-            else if (playing) tv.own.owntv.player.ExoPreviewSurface(engine = previewEngine, modifier = Modifier.fillMaxSize().graphicsLayer { alpha = surfaceAlpha }, useTextureView = true)
+            else if (playing) {
+                // Through the GPU a 4K picture freezes on a weak TV while its sound goes on: it gets the hardware path.
+                val size by previewEngine.videoSize.collectAsStateWithLifecycle()
+                tv.own.owntv.player.ExoPreviewSurface(
+                    engine = previewEngine,
+                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = surfaceAlpha },
+                    useTextureView = (size?.first ?: 0) <= FULL_HD_WIDTH,
+                )
+            }
             if (skeleton) {
                 PreviewSkeleton(Modifier.fillMaxSize())
                 // TV-box look: the same spinner as the player while the channel opens.

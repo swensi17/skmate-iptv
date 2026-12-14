@@ -105,14 +105,12 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
         textHeight.intValue.takeIf { it > 0 }?.let { (it / POSTER_RATIO).toDp() } ?: POSTER_WIDTH.mpx
     }
     Column(verticalArrangement = Arrangement.spacedBy(18.mpx)) {
-        // A poster starts level with the title beside it; the smaller logo stays centred on the lines.
+        // The channel's logo always stands large at the left; a film's poster, when there is one, at the right.
         Row(
             horizontalArrangement = Arrangement.spacedBy(24.mpx),
-            verticalAlignment = if (art != null) Alignment.Top else Alignment.CenterVertically,
+            verticalAlignment = if (art?.posterUrl != null) Alignment.Top else Alignment.CenterVertically,
         ) {
-            infoArt(art, channel, posterWidth)
-            // The big logo stands at the left already: the small one after the number only in a poster's time.
-            val smallLogo = art?.posterUrl != null
+            infoLogo(channel)
             Column(
                 // With the full description open the poster keeps its size: a long story wraps by the width it leaves.
                 Modifier.weight(1f).onSizeChanged { if (!about) textHeight.intValue = it.height },
@@ -121,15 +119,16 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                 // The channel comes first, as on any television, unless the viewer put the programme there.
                 if (programmeFirst()) {
                     programmeLine(current, watching, formatTime, CHANNEL_HEAD)
-                    channelLine(channel, CHANNEL_SMALL, smallLogo)
+                    channelLine(channel, CHANNEL_SMALL)
                 } else {
-                    channelLine(channel, CHANNEL_HEAD, smallLogo)
+                    channelLine(channel, CHANNEL_HEAD)
                     programmeLine(current, watching, formatTime, CHANNEL_NAME)
                 }
                 val running = art?.takeIf { runningAbout() }
                 if (about) fullAbout(current?.description, art) else running?.let { programmeAbout(it) }
                 nextLine(next, formatTime)
             }
+            infoPoster(art?.posterUrl, posterWidth)
         }
         val progress = current?.let {
             ((watching - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
@@ -206,7 +205,7 @@ private fun programmeFirst(): Boolean {
 
 /** The channel's number and name; what the stream is sits at the right end, so the lines below get the width. */
 @Composable
-private fun channelLine(channel: ChannelEntity?, size: Int, withLogo: Boolean) {
+private fun channelLine(channel: ChannelEntity?, size: Int) {
     Row(
         Modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(16.mpx),
@@ -223,9 +222,7 @@ private fun channelLine(channel: ChannelEntity?, size: Int, withLogo: Boolean) {
                 channel.number?.let {
                     Text(it.toString(), style = head, color = Color.White, maxLines = 1, overflow = cut)
                 }
-                channelMark(channel, withLogo) {
-                    Text(channel.name, style = head, color = Color.White, maxLines = 1, overflow = cut)
-                }
+                Text(channel.name, style = head, color = Color.White, maxLines = 1, overflow = cut)
             }
         }
         tv.own.owntv.player.LocalTvBoxStreamFacts.current?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
@@ -606,51 +603,29 @@ private fun signedDuration(sec: Int): String {
     else String.format(java.util.Locale.ROOT, "%s%d:%02d", sign, m, s)
 }
 
-/** The poster of a film or series on air, or else the channel's logo on its own over the picture. */
 @Composable
-private fun infoArt(
-    art: tv.own.owntv.core.metadata.ProgrammeArt?,
-    channel: ChannelEntity?,
-    posterWidth: androidx.compose.ui.unit.Dp,
-) {
-    // The logo gives way to the poster in a short cross-fade, the space growing with it, never in one frame.
+private fun infoLogo(channel: ChannelEntity?) {
+    ChannelLogoTile(
+        logoUrl = channel?.displayLogoUrl,
+        modifier = Modifier.size(132.mpx).padding(6.mpx),
+        fill = Color.Transparent,
+    ) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(56.mpx)) }
+}
+
+/** The poster of a film or series on air. */
+@Composable
+private fun infoPoster(posterUrl: String?, width: androidx.compose.ui.unit.Dp) {
+    // It comes in a short cross-fade, the space growing with it, never in one frame.
     androidx.compose.animation.Crossfade(
-        targetState = art?.posterUrl,
+        targetState = posterUrl,
         animationSpec = androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(ART_FADE_MS)),
         modifier = Modifier.animateContentSize(
             androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(ART_FADE_MS)),
         ),
         label = "info-art",
     ) { poster ->
-        if (poster != null) {
-            tv.own.owntv.ui.components.programmePoster(poster, posterWidth)
-        } else {
-            ChannelLogoTile(
-                logoUrl = channel?.displayLogoUrl,
-                modifier = Modifier.size(132.mpx).padding(6.mpx),
-                fill = Color.Transparent,
-            ) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(56.mpx)) }
-        }
+        if (poster != null) tv.own.owntv.ui.components.programmePoster(poster, width)
     }
-}
-
-/** The channel's logo and name after its number; the name alone when it has no logo or the logo is shown already. */
-@Composable
-private fun channelMark(channel: ChannelEntity, withLogo: Boolean, name: @Composable () -> Unit) {
-    val logo = channel.displayLogoUrl
-    if (!withLogo || logo.isNullOrBlank()) {
-        name()
-        return
-    }
-    val high = (CHANNEL_LOGO_HIGH * tv.own.owntv.player.LocalTvBoxInfoText.current).mpx
-    ChannelLogoTile(
-        logoUrl = logo,
-        modifier = Modifier.size(high * CHANNEL_LOGO_WIDE, high),
-        fill = Color.Transparent,
-        fallback = {},
-    )
-    // The name stands beside the logo: a logo alone does not say which channel this is.
-    name()
 }
 
 /** Settings › Player: whether the running line is wanted at all. */
@@ -735,5 +710,3 @@ private val Soft = Color.White.copy(alpha = 0.8f)
 private val Faint = Color.White.copy(alpha = 0.62f)
 
 private const val CHANNEL_NAME = 26
-private const val CHANNEL_LOGO_HIGH = 44
-private const val CHANNEL_LOGO_WIDE = 2

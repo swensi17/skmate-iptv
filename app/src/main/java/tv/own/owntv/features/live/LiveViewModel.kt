@@ -594,6 +594,8 @@ class LiveViewModel(
         .debounce(350)
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
         .transformLatest { (ch, _) -> followGuide(ch?.id) { ch?.let { epgReader.nowNext(it, custom.value, epgOffset.value) } } }
+        // One answer for one channel: what the preview learned (the provider's short guide too) reaches its row.
+        .onEach { (id, epg) -> epg?.now?.let { now -> if (id != null) publishNowPlaying(mapOf(id to now)) } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null to null)
 
     val nowNext: StateFlow<EpgNowNext?> = keyedNowNext.map { it.second }
@@ -975,13 +977,7 @@ class LiveViewModel(
                 val nothingHidden = cust.hiddenItems.isEmpty() && !cust.hideAdult && hiddenCats.isEmpty()
                 if (nothingHidden && cust.itemNames.isEmpty() && movedFrom.isEmpty()) paging
                 else paging
-                    .filter { ch ->
-                        isChannelVisible(ch, cust, hiddenCats, key) &&
-                            // Moved-out items leave ONLY their origin folder (they stay in All/search).
-                            (movedFrom[CustomizeKeys.channel(ch)]?.let { origin ->
-                                key !is LiveKey.Folder || origin != folderContextKeys.value[key.id]
-                            } ?: true)
-                    }
+                    .filter { ch -> isListed(ch, cs, key) }
                     .map { ch -> cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
             }
         }
@@ -1688,6 +1684,34 @@ class LiveViewModel(
             categoryId = (key as? LiveKey.Folder)?.id,
         )
         ensurePlaying(channel)
+        completeZapList(key, list, channel.id)
+    }
+
+    /**
+     * The screen hands over only the rows it has paged in (the first 60 of a group), so the player's list and
+     * CH+ ended there. The same query the screen pages through is read whole and takes the window's place.
+     */
+    private fun completeZapList(key: LiveKey, window: List<ChannelEntity>, playingId: Long) {
+        viewModelScope.launch {
+            val source = pagingSource(key, ctx.value, _search.value.trim(), sortMode.value)
+            val page = runCatching {
+                val whole = PagingSource.LoadParams.Refresh<Int>(null, ZAP_LIST_LIMIT, placeholdersEnabled = false)
+                source.load(whole)
+            }.getOrNull() as? PagingSource.LoadResult.Page ?: return@launch
+            val cs = custResolved.value
+            val whole = page.data
+                .filter { isListed(it, cs, key) }
+                .map { ch -> cs.cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
+            if (whole.any { it.id == playingId }) zapList.complete(window, whole)
+        }
+    }
+
+    /** Whether the screen's list under [key] shows [ch]: not hidden, and not moved out of this very folder. */
+    private fun isListed(ch: ChannelEntity, cs: CustState, key: LiveKey): Boolean {
+        if (!isChannelVisible(ch, cs.cust, cs.hiddenCats, key)) return false
+        // Moved-out items leave ONLY their origin folder (they stay in All/search).
+        val origin = cs.cust.movedFromOrigin[CustomizeKeys.channel(ch)] ?: return true
+        return key !is LiveKey.Folder || origin != folderContextKeys.value[key.id]
     }
 
     /**

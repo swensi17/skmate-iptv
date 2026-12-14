@@ -275,7 +275,6 @@ class LiveEpgReader(
                 ?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
             if (key != null) Triple(ch.id, key, EpgShift.minutesFor(cust, ch, globalShiftMinutes)) else null
         }
-        if (channelKeys.isEmpty()) return@withContext emptyMap()
         val startedAt = android.os.SystemClock.elapsedRealtime()
         var chunks = 0
         val result = HashMap<Long, XtEpgEntry>()

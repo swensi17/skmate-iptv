@@ -167,7 +167,7 @@ fun StageColorPopup(
         ) {
             Column(
                 Modifier
-                    .padding(top = 170.mpx)
+                    .padding(top = 40.mpx)
                     .width(1100.mpx)
                     .stageGlass(30.mpx, overContent = true)
                     .verticalScroll(rememberScrollState())
@@ -235,6 +235,7 @@ fun StageColorPopup(
                     )
                 }
             }
+            preview()
             // The code and the two buttons on one line at the foot, as one row of choices.
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
                     StageFieldRow(

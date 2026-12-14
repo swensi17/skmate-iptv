@@ -2318,7 +2318,7 @@ private fun FocusHighlightDialog(
         onDone = { hex -> if (hex != null) onPickColor(hex) },
         onDismiss = onDismiss,
     ) {
-        Column(Modifier.padding(top = 20.mpx)) {
+        Column {
             Box(
                 Modifier.fillMaxWidth().height(64.mpx)
                     .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(18.mpx))

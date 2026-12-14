@@ -1164,7 +1164,8 @@ fun LiveScreen(
                             key = channels.itemKey { it.id },
                             contentType = channels.itemContentType { "channel" },
                         ) { index ->
-                            val channel = channels[index]
+                            // A list that has just shrunk can still be asked for its old last row.
+                            val channel = if (index < channels.itemCount) channels[index] else null
                             if (channel != null) {
                                 val isPreviewed by remember(channel.id) {
                                     androidx.compose.runtime.derivedStateOf { previewChannel?.id == channel.id }

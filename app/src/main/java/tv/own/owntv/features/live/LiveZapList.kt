@@ -166,6 +166,11 @@ class LiveZapList(
         _key.value = key ?: categoryId?.let { LiveKey.Folder(it) }
     }
 
+    /** [whole] takes the place of [window] (the rows the screen had paged in), unless the list changed meanwhile. */
+    fun complete(window: List<ChannelEntity>, whole: List<ChannelEntity>) {
+        if (list === window && whole.size > window.size) replace(whole)
+    }
+
     /** Publish a list without touching the context around it — the guarded rebuild's landing point. */
     private fun replace(loaded: List<ChannelEntity>) {
         list = loaded
