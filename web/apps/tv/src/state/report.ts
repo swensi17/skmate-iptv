@@ -31,12 +31,23 @@ function otaLine(): string | null {
   return null;
 }
 
+/** The window, the screen the engine reports and what webOS says of the set: an old LG may draw 1280×720 or
+ * 1920×1080 while saying the same window (#3727, #3589), and these figures are what tells them apart. */
+function screenLine(): string {
+  let tv = "";
+  try {
+    const d = JSON.parse((window as unknown as { PalmSystem?: { deviceInfo?: string } }).PalmSystem?.deviceInfo ?? "null") as { modelName?: string; screenWidth?: number; screenHeight?: number; platformVersion?: string } | null;
+    if (d) tv = `, tv ${d.modelName ?? "-"} ${d.screenWidth ?? "-"}x${d.screenHeight ?? "-"} webos ${d.platformVersion ?? "-"}`;
+  } catch { /* not a webOS set */ }
+  return `${window.innerWidth}x${window.innerHeight}, screen ${window.screen?.width ?? "-"}x${window.screen?.height ?? "-"}, ratio ${window.devicePixelRatio ?? "-"}${tv}`;
+}
+
 export function currentFacts(language: string): Facts {
   const mem = (navigator as unknown as { deviceMemory?: number }).deviceMemory;
   const b = localBytes();
   return {
     version: __APP_VERSION__, build: __APP_BUILD__, platform: detectPlatform(), ua: navigator.userAgent,
-    screen: `${window.innerWidth}x${window.innerHeight}`, language, memoryGb: mem,
+    screen: screenLine(), language, memoryGb: mem,
     extra: [`storage: caches ${Math.round(b.caches / 1024)} KB, own ${Math.round(b.own / 1024)} KB`, `online: ${navigator.onLine}`, ...(quota ? [quota] : []), ...(otaLine() ? [otaLine() as string] : [])],
   };
 }
