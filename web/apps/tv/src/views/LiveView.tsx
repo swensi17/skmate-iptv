@@ -165,14 +165,44 @@ if (typeof window !== "undefined") {
 /** Before the channels screen first opens: where it starts. Off = "All channels", at the top (Android LiveKey.All). */
 /**
  * The list the last channel plays from at startup (LiveViewModel.kt resumeFullscreen, 2.8.9): the category the
- * channels screen came back to (Favourites, Recently watched, Catch-up) while it holds the channel, else every channel.
- * A provider's group stays as it was: the player's panel finds the channel's own folder by itself.
+ * channel was watched from (Favourites, Recently watched, Catch-up, a group) while it holds it, else every channel.
  */
 export function startupList(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] {
   const g = playGroup ?? memory.group;
   const list = g === FAV ? orderChannels(channels.filter((x) => isFavorite(favorites, x)), loadChannelOrder()[FAV])
-    : g === RECENT ? recents : g === ARCHIVE ? channels.filter((x) => (x.catchupDays ?? 0) > 0) : null;
+    : g === RECENT ? recents : g === ARCHIVE ? channels.filter((x) => (x.catchupDays ?? 0) > 0) : g && g !== ALL ? groupList(channels, g) : null;
   return list && list.includes(c) ? list : channels;
+}
+
+const groupList = (channels: readonly Channel[], g: string): readonly Channel[] | null =>
+  orderChannels(groupsOf(channels as Channel[]).find((x) => x.name === g)?.channels ?? [], loadChannelOrder()[g]);
+
+/** The category a list on screen is, by what it holds; null for a list that is none of them (a search). */
+function listKey(list: readonly Channel[], channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): string | null {
+  const same = (other: readonly Channel[] | null) => !!other && other.length === list.length && list.every((x) => other.includes(x));
+  if (list === recents) return RECENT;
+  if (list.length === channels.length) return ALL;
+  if (same(channels.filter((x) => isFavorite(favorites, x)))) return FAV;
+  if (same(channels.filter((x) => (x.catchupDays ?? 0) > 0))) return ARCHIVE;
+  const group = list[0]?.group;
+  return group && same(groupList(channels, group)) ? group : null;
+}
+
+/** A channel opened by hand: the next start plays on in the list it was watched from, not the one browsed before. */
+export function keepPlayList(c: Channel, list: readonly Channel[], channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): void {
+  const key = listKey(list, channels, favorites, recents);
+  playGroup = key ?? ALL;
+  if (key) memory.group = key;
+  memory.channel = c.id;
+  lastKey = rowKey(c);
+  saveLast();
+}
+
+/** The start plays the last channel: Back lands in the list it plays from, on it. */
+export function resumePlace(c: Channel): void {
+  if (!playGroup) return;
+  memory.group = playGroup;
+  memory.channel = c.id;
 }
 
 /** The channels screen came back to "All channels" at this start. */

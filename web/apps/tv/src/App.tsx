@@ -35,7 +35,7 @@ import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
 import { GuideView, openGuideAt } from "./views/GuideView";
-import { LiveView, primeLive, rememberLivePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
+import { LiveView, keepPlayList, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
 import { detectPlatform, exitApp } from "./platform";
@@ -329,7 +329,10 @@ export function App() {
     return true;
   }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
 
-  const openHere = (c: Channel, list: readonly Channel[]) => setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) });
+  const openHere = (c: Channel, list: readonly Channel[]) => {
+    keepPlayList(c, list, channels, favorites, recents);
+    setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) });
+  };
   // A note at the top that goes by itself: a recording saved, an external player that did not start.
   const [flash, setFlash] = useState<{ icon: IconName; text: string } | null>(null);
   // The TV's shell moved to a new build over the air (platform/shell): told once, then forgotten (2.7.1).
@@ -565,6 +568,7 @@ export function App() {
       setTimeout(startStood, START_SAFE_MS);
       const list = mode === "last" ? startupList(c, channels, favorites, recents) : channels;
       if (list === channels && startsOnAll()) startAll.current = channels;
+      else if (mode === "last") resumePlace(c);
       setPlaying({ list, index: list.indexOf(c) });
       return;
     }
