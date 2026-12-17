@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { resolveArchiveZone, setArchiveZone, type Channel } from "@skmate/core";
 import {
   BASE_AHEAD_MS, clearStoredGuide, DAY_MS, GuideCache, GuideData, guidesForPlaylist, GuideWriter, MEMORY_PAST_MS, MemoryKv,
-  openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
+  isQuotaError, openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
 } from "@skmate/epg";
 import { t } from "../i18n";
 import { guideOpener } from "./guideTransport";
@@ -34,6 +34,23 @@ const MEMORY_DAYS = 2;
 const NEAR_EVERY_MS = 15 * MINUTE;
 /** While a first guide arrives, how often what is written so far is shown (Android LiveViewModel GUIDE_PROGRESS_MS). */
 const GUIDE_PROGRESS_MS = 8_000;
+
+/**
+ * A TV that gives the app little room (Samsung 2019: 13 MB in all) keeps fewer days, so the guide fits and is read at
+ * the next start instead of being downloaded again beside the remote. The second step is for a playlist so large that
+ * even the first does not fit; the step that did is remembered.
+ */
+const SMALL_STEPS = [{ ahead: 2, past: DAY_MS, desc: 6 * 3_600_000 }, { ahead: 1, past: STORED_PAST_MS, desc: 0 }] as const;
+const SMALL_KEY = "skmate.guideSmall";
+const smallStep = (): number => { try { return localStorage.getItem(SMALL_KEY) === "1" ? 1 : 0; } catch { return 0; } };
+
+/** The days ahead and the time back this TV stores, out of what the viewer asked for. */
+export function keptSpan(kv: Pick<GuideKv, "persistent" | "small"> | null, days: number, archive: number, step = smallStep()): { days: number; past: number; desc: number } {
+  if (OLD_TV) return { days: OLD_TV_DAYS, past: STORED_PAST_MS, desc: 0 };
+  if (!kv?.persistent) return { days: Math.min(days, MEMORY_DAYS), past: STORED_PAST_MS, desc: Infinity };
+  const s = SMALL_STEPS[step] ?? SMALL_STEPS[1];
+  return kv.small ? { days: Math.min(days, s.ahead), past: Math.min(archive, s.past), desc: s.desc } : { days, past: archive, desc: Infinity };
+}
 
 /** IndexedDB, opened once for the app; the in-memory stand-in where there is none. */
 let kvOnce: Promise<GuideKv> | null = null;
@@ -239,18 +256,21 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     try {
       const kv = kvRef.current ?? (await guideKv());
       kvRef.current = kv;
-      const days = OLD_TV ? OLD_TV_DAYS : kv.persistent ? settings.guideDays : Math.min(settings.guideDays, MEMORY_DAYS);
+      if (kv.small && (await kv.makeRoom?.())) note("guide", "store was full: made anew");
+      const kept = keptSpan(kv, settings.guideDays, archiveDepthMs(channels));
+      const days = kept.days;
       const at = Date.now();
       writer = new GuideWriter(kv, legacyKey(pid), at);
-      writer.past = kv.persistent && !OLD_TV ? archiveDepthMs(channels) : STORED_PAST_MS;
+      writer.past = kept.past;
       writer.chans = channelsPrint(channels);
       const span = descSpan(at, settings.epgEvery);
       writer.descFrom = span.from;
-      writer.descUntil = OLD_TV ? span.from : span.until; // the old TVs store no descriptions at all
+      writer.descUntil = OLD_TV ? span.from : Math.min(span.until, at + kept.desc); // the old TVs store no descriptions at all
+      if (kv.small) writer.descFrom = kept.desc > 0 ? at - 3_600_000 : Infinity;
       const result = await syncGuides({
         sources, channels, now: at, open: guideOpener(settings.proxy), isCancelled: () => activeId.current !== pid,
         aheadMs: days * DAY_MS, pastMs: writer.past, sink: writer,
-        pastFor: (c) => (OLD_TV ? STORED_PAST_MS : Math.min(7, c.catchupDays ?? 0) * DAY_MS + 3_600_000), shortPastMs: STORED_PAST_MS,
+        pastFor: (c) => (OLD_TV ? STORED_PAST_MS : Math.min(kept.past, Math.min(7, c.catchupDays ?? 0) * DAY_MS + 3_600_000)), shortPastMs: STORED_PAST_MS,
         // Nothing to show yet (a first start): the first source's channels appear while the others still download.
         onSource: async (sofar) => {
           const w = writer;
@@ -322,6 +342,14 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       const first = sources[0];
       if (first) setOutcomes([{ source: first, ok: false, error: why, guideChannels: 0, linked: 0, programmes: 0 }]);
       // The disk store refused (an engine that opens IndexedDB but cannot write it): the guide is kept in memory for this run, tried at once.
+      // A small store that this playlist's guide did not fit in: made anew and tried once more with the shorter span.
+      const small = kvRef.current;
+      if (small?.small && small.reset && isQuotaError(e) && smallStep() === 0) {
+        try { localStorage.setItem(SMALL_KEY, "1"); } catch { /* asked again next time */ }
+        await small.reset().catch(() => undefined);
+        setFreed((n) => n + 1);
+        return;
+      }
       if (kvRef.current?.persistent) {
         const memory = new MemoryKv();
         kvOnce = Promise.resolve(memory);
@@ -350,13 +378,14 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     if (!restored || !active || channels.length === 0 || sources.length === 0) return;
     const m = meta.current;
     const persistent = kvRef.current?.persistent ?? false;
+    const kept = keptSpan(kvRef.current, settings.guideDays, archiveDepthMs(channels));
     const stale = data.linked === 0 || linkedHere === 0 || (persistent && m === null) || (m !== null && m.partial === true)
       // Settings › guide update (2.6.9): never by itself (0), once at each start (-1), or every N hours.
       || (settings.epgEvery > 0 && Date.now() - data.updatedAt > settings.epgEvery * 3_600_000)
       || (settings.epgEvery === -1 && !syncedThisRun)
-      || (m !== null && m.days < (OLD_TV ? OLD_TV_DAYS : settings.guideDays) && persistent)
+      || (m !== null && m.days < kept.days && persistent)
       // A guide kept from before 2.6.3 (or for a playlist with a shallower archive) lacks the archive's days.
-      || (m !== null && persistent && !OLD_TV && (m.past ?? STORED_PAST_MS) < archiveDepthMs(channels))
+      || (m !== null && persistent && !OLD_TV && (m.past ?? STORED_PAST_MS) < kept.past)
       // What is kept has run out (a week's guide on the next Monday): the sources have the new one, and it came only by
       // "Update now" (#4006). Whatever the interval, but not more often than RAN_OUT_GAP.
       || (settings.epgEvery !== 0 && Date.now() - data.updatedAt > RAN_OUT_GAP && ranOut(data, channels, Date.now()))

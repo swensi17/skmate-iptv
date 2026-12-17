@@ -3,7 +3,7 @@ import { liveTitle } from "@skmate/epg";
 import { createOkHold } from "../okHold";
 import { useContext, useEffect, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
-import { focusFirst, Icon, isCompact, isMenuKey, memoRow, Presence } from "@skmate/ui";
+import { focusFirst, Icon, isCompact, isMenuKey, memoRow, Presence, useSettled } from "@skmate/ui";
 import { t } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import { UiContext } from "../state/UiContext";
@@ -61,7 +61,9 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
   const { data, now } = useContext(GuideContext);
   const ui = useContext(UiContext);
   const plMark = props.showPlaylist && ui.marks ? markOf(ui.marks, channel.id) : null;
-  const { now: on, progress } = ui.program ? data.nowNext(channel.id, now) : { now: null, progress: 0 };
+  // Under a held ▲ ▼ the row is a skeleton: its number and name, a grey plate and a grey line (see runGate).
+  const settled = useSettled();
+  const { now: on, progress } = ui.program && settled ? data.nowNext(channel.id, now) : { now: null, progress: 0 };
 
   // OK is taken on its release: a short press opens the channel, a long one (the timer fires first) the menu.
   const [layer, setLayer] = useState<null | "menu" | "schedule">(null);
@@ -157,22 +159,23 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
           {/* The number on the logo's top right corner (a plate of its own), or in a column left of it: Settings › channel number on the logo. */}
           {ui.numbers && ui.onLogo === false ? <span class="lrow-num left">{props.number ?? props.index + 1}</span> : null}
           <span class="lrow-logo">
-            <ChannelLogo channel={channel} tile />
+            {settled ? <ChannelLogo channel={channel} tile /> : <span class="logo-tile wait" />}
             {ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{props.number ?? props.index + 1}</span> : null}
           </span>
           <span class="lrow-text">
-            <Marquee class="lrow-name" text={channel.name} on={lit} />
+            {settled ? <Marquee class="lrow-name" text={channel.name} on={lit} /> : <span class="lrow-name">{channel.name}</span>}
+            {!settled && ui.program ? <><span class="lrow-prog sk-line">{"\u00a0"}</span><span class="lrow-bar" /></> : null}
             {on ? <Marquee class="lrow-prog" text={on.title} tail={left ? ` · ${left}` : ""} on={lit} /> : null}
             {on ? <span class="lrow-bar">{lit || compact ? <i style={{ width: `${(progress * 100).toFixed(1)}%` }} /> : null}</span> : null}
           </span>
           {/* Always there and never squeezed: every row's text and bar end at the same place, with a mark or without. */}
-          <span class="lrow-end">
+          {settled ? <span class="lrow-end">
             {props.watched && !props.previewing ? <span class="lrow-seen"><StageIcon name="history" size={20} /></span> : null}
             {props.previewing ? <span class="lrow-playing"><StageIcon name="pause_fill" size={30} /></span> : null}
             {props.favorite && !props.previewing ? <span class="lrow-fav"><StageIcon name="favorite_fill" size={22} /></span> : null}
-          </span>
-          {channel.catchupDays ? <DaysTag days={channel.catchupDays} /> : null}
-          {plMark ? <PlaylistCorner mark={plMark} /> : null}
+          </span> : <span class="lrow-end" />}
+          {settled && channel.catchupDays ? <DaysTag days={channel.catchupDays} /> : null}
+          {settled && plMark ? <PlaylistCorner mark={plMark} /> : null}
           <span class="mini-num">{props.number ?? props.index + 1}</span>
           {on ? <span class="mini-bar"><i style={{ width: `${(progress * 100).toFixed(1)}%` }} /></span> : null}
         </button>

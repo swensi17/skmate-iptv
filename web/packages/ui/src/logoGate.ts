@@ -8,7 +8,7 @@
  * Cancelled, never left hanging: there are never more than [MAX_LOADS] logo connections, so a host that serves both
  * logos and streams keeps connections free for the channel.
  */
-export const QUIET_MS = 160;
+export const QUIET_MS = 220;
 export const MAX_LOADS = 4;
 export const STALL_MS = 6000;
 export const DEAD_MS = 2500;

@@ -8,6 +8,7 @@ export * from "./dpad";
 export * from "./motion";
 export * from "./virtual";
 export * from "./chNav";
+export { runGate, useSettled } from "./runGate";
 export { logoGate, createLogoGate, QUIET_MS as LOGO_QUIET_MS, STALL_MS } from "./logoGate";
 export { VirtualList, type VirtualListProps } from "./VirtualList";
 export { memo, memoRow } from "./memo";

@@ -85,6 +85,33 @@ const legacyCssPlugin = {
   },
 };
 
+/**
+ * One copy of the stylesheet. Vite links the app's CSS in index.html and also writes all of it into the legacy entry,
+ * which puts it on the page a second time as a <style>. A TV of 2019 (the legacy build) then checked every element
+ * against 9000 rules instead of 4500: a third of the time of each step in the channel list. The linked copy stays;
+ * main.tsx waits for it before the first draw. Only CSS that index.html links is taken out.
+ */
+function singleStylesheet(): Plugin {
+  return {
+    name: "skmate-single-stylesheet",
+    apply: "build",
+    enforce: "post",
+    generateBundle(_o, bundle) {
+      for (const f of Object.values(bundle)) {
+        if (f.type !== "chunk" || !f.isEntry || !/-legacy/.test(f.fileName) || /polyfills/.test(f.fileName)) continue;
+        const at = /([\w$]+)\s*=\s*document\.createElement\((["'`])style\2\)([,;])\s*\1\.textContent\s*=\s*/.exec(f.code);
+        if (!at) { this.warn(`no inlined stylesheet found in ${f.fileName}`); continue; }
+        // The text is strings joined with the addresses of the fonts: all of it, up to where the <style> goes on the page.
+        const from = at.index + at[0].length;
+        const name = (at[1] as string).replace(/\$/g, "\\$");
+        const end = new RegExp(`[,;]\\s*document\\.head\\.appendChild\\(${name}\\)`).exec(f.code.slice(from));
+        if (!end) this.error(`the inlined stylesheet of ${f.fileName} has no end`);
+        else f.code = `${f.code.slice(0, from)}""${f.code.slice(from + end.index)}`;
+      }
+    },
+  };
+}
+
 /** Next to the app, `version.json` says which build is deployed: a running app compares it with its own to find an update. */
 function versionFile(): Plugin {
   return {
@@ -132,7 +159,7 @@ export default defineConfig(({ mode }) => {
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old), __SKMATE_TMDB_KEY__: JSON.stringify(tmdbKey()) },
   plugins: [devProxy(), versionFile(), preact(), old
     ? legacy({ targets: ["ie >= 11"], renderModernChunks: false })
-    : legacy({ targets: ["chrome >= 53", "safari >= 10"] })],
+    : legacy({ targets: ["chrome >= 53", "safari >= 10"] }), singleStylesheet()],
   css: { postcss: { plugins: old ? [legacyCssPlugin, inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] }), nodeRequire(here("./postcss/webkit-prefix.cjs"))()] : [legacyCssPlugin] } },
   // esbuild minifies the CSS for the oldest engine too: it must not fold the fallbacks back (top/right/bottom/left
   // into `inset`, for one).

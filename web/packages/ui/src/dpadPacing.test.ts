@@ -20,4 +20,15 @@ describe("held-key pacing (MainActivity.dropRepeatThatOutrunsScreen)", () => {
     expect(gate({ repeat: true, keyCode: 13 })).toBe(true);
     expect(gate({ repeat: true, keyCode: 13 })).toBe(true);
   });
+  it("with a [drawn] of its own passes the next repeat right after the frame, not a frame later", () => {
+    const frames: Array<() => void> = [], tasks: Array<() => void> = [];
+    const gate = makeRepeatGate((cb) => { frames.push(cb); }, (cb) => { tasks.push(cb); });
+    const rep = { repeat: true, keyCode: 40 };
+    expect(gate(rep)).toBe(true);
+    frames.shift()?.();
+    expect(gate(rep)).toBe(false); // the frame is being drawn
+    tasks.shift()?.();
+    expect(gate(rep)).toBe(true);
+    expect(frames.length).toBe(1); // only the new step's own frame was asked for
+  });
 });

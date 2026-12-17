@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { openGuideKv } from "./kv";
+import { openGuideKv, noRoom } from "./kv";
 
 /** An IndexedDB that answers [after] ms, as a busy TV does at its start. */
 function slowDb(after: number) {
@@ -29,5 +29,13 @@ describe("openGuideKv", () => {
     const opened = openGuideKv();
     await vi.advanceTimersByTimeAsync(20_000);
     expect(await opened).toBeNull();
+  });
+});
+
+describe("room for the guide", () => {
+  it("is short when a second copy would not fit beside what is taken", () => {
+    expect(noRoom({ usage: 13_719_740, quota: 13_228_550 })).toBe(true); // a Samsung of 2019, not one row stored
+    expect(noRoom({ usage: 7_123, quota: 13_228_550 })).toBe(false);
+    expect(noRoom(null)).toBe(false);
   });
 });

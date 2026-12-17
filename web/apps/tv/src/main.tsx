@@ -51,7 +51,10 @@ installJournal();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
 const start = () => render(<App />, document.getElementById("app") as HTMLElement);
 const language = () => loadLanguage(load().language);
+/** The linked stylesheet is in (the legacy build carries no second copy of it): the first frame is never drawn bare. */
+const stylesheetReady = () => Promise.all(Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).map((l) => (l.sheet ? undefined
+  : new Promise<void>((done) => { l.addEventListener("load", () => done()); l.addEventListener("error", () => done()); setTimeout(done, 5000); })))).then(() => undefined);
 // A cleared cache is finished first: the guide database can only be deleted before anything opens it.
-void finishClearing().then(language, language).then(start, start);
+void finishClearing().then(language, language).then(stylesheetReady, stylesheetReady).then(start, start);
 // The stream library while the list draws, not when OK is pressed on the first channel.
 if (!OLD_TV) setTimeout(preloadHls, 1500); // the old TVs play through their own decoder

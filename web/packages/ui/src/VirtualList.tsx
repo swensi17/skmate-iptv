@@ -1,6 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { logoGate } from "./logoGate";
+import { runGate } from "./runGate";
 import { supportsPreventScroll } from "./legacy";
 import { createPager, getChNavConfig, pagingDirection } from "./chNav";
 import { flingStep } from "./touch";
@@ -126,6 +127,8 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     heading.current = to;
     logoGate.busy();
     stepped();
+    // Held (or hammered as fast): the rows coming into view are skeletons until it ends.
+    if (e.repeat || snap.current) runGate.step();
     // The next row is nearly always drawn already (rows of room around the screen): it gets the focus in this very
     // task and the list draws once, for its scroll. Before, the press drew the list, waited a frame, focused, and drew
     // it again: two renders and a frame per step, the most of a step's time on an old TV.
@@ -133,6 +136,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     setWanted(to);
   };
   const onKeyUp = (e: KeyboardEvent) => {
+    if (e.key === "ArrowDown" || e.key === "ArrowUp") runGate.release();
     if (p.paging === false || pagingDirection(e) === 0) return;
     const current = (document.activeElement as HTMLElement | null)?.closest<HTMLElement>("[data-index]");
     const from = heading.current ?? (current ? Number(current.dataset.index) : -1);

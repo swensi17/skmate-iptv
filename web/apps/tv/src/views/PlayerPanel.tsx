@@ -6,7 +6,7 @@ import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
 import { loadCategories } from "../state/categories";
 import type { Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, memoRow, VirtualList, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, isBack, memoRow, useSettled, VirtualList, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
@@ -58,6 +58,8 @@ const CATS_H = Math.floor((972 - 30 - 50) / CAT_ROW) * CAT_ROW;
 /** DwellTiming: a channel rests 1.5 s before 3-2-1. */
 const CHANNEL_QUIET_MS = 1500;
 const CATEGORY_FOLLOW_MS = 450;
+/** Steps closer than this are a held (or hammered) key. */
+const RUN_MS = 350;
 /** OK held this long on a channel opens its programme instead of tuning it. */
 
 export interface DockRect { x: number; y: number; w: number; h: number }
@@ -260,10 +262,15 @@ export function PlayerPanel(p: {
   // and story of a film or series on it (TMDB), and its guide with the archive's aired programmes above what is on.
   const [head, setHead] = useState<Channel | null>(p.playing);
   const [day, setDay] = useState<Channel | null>(p.playing);
+  // A held ▲ ▼: a step takes a slow TV about as long as the 120 ms, so every row passed drew its programme, asked for its
+  // story and poster. While steps follow each other closely both wait until the list stands still.
+  const movedAt = useRef(0);
   useEffect(() => {
     if (!focused) return;
-    const a = setTimeout(() => setHead(focused), head ? 120 : 0);
-    const b = setTimeout(() => setDay(focused), 250);
+    const t = Date.now(), running = t - movedAt.current < RUN_MS;
+    movedAt.current = t;
+    const a = setTimeout(() => setHead(focused), head ? (running ? RUN_MS : 120) : 0);
+    const b = setTimeout(() => setDay(focused), running ? RUN_MS + 130 : 250);
     return () => { clearTimeout(a); clearTimeout(b); };
   }, [focused?.id]);
   const dayItems = day ? data.of(day.id) : null;
@@ -615,11 +622,12 @@ const PanelRow = memoRow(function PanelRow(p: {
   const plMark = p.showPlaylist && ui.marks ? markOf(ui.marks, p.channel.id) : null;
   const { data } = useContext(GuideContext);
   const c = p.channel, i = p.index;
-  const on = ui.program ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
+  const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
+  const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
     <button class={`st-row tp-row${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
-      {ui.logos ? <span class="tp-row-logo"><ChannelLogo channel={c} />{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
+      {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
       <span class="tp-row-text">
         <span class="tp-row-name">{ui.numbers && (!ui.logos || ui.onLogo === false) ? <span class="n">{p.number}</span> : null}<Marquee class="t" text={c.name} on={p.lit} /></span>
         {on.now ? (
@@ -627,14 +635,14 @@ const PanelRow = memoRow(function PanelRow(p: {
             <Marquee class="tp-row-prog" text={on.now.title} on={p.lit} />
             <span class="tp-row-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span>
           </>
-        ) : ui.program ? (
+        ) : !settled ? (ui.program ? <><span class="tp-row-prog sk-line">{"\u00a0"}</span><span class="tp-row-bar" /></> : null) : ui.program ? (
           // A gap in the guide: the next programme with its time, as the column beside already lists it (#3341).
           <span class="tp-row-prog">{on.next ? `${clock(on.next.start)} ${on.next.title}` : t("tbNoGuideShort")}</span>
         ) : null}
       </span>
       {p.count > 0 ? <span class="tp-row-end"><CountdownRing n={p.count} totalMs={3000} startedAt={p.countFrom} /></span>
         : p.playing ? <span class="tp-row-end" aria-label={t("tbLive")}><Icon name="pause" size={30} /></span> : null}
-      {(c.catchupDays ?? 0) > 0 ? <DaysTag days={c.catchupDays as number} extra=" tp-row-days" /> : null}
+      {settled && (c.catchupDays ?? 0) > 0 ? <DaysTag days={c.catchupDays as number} extra=" tp-row-days" /> : null}
       {plMark ? <PlaylistCorner mark={plMark} /> : null}
       <span class="mini-num">{p.number}</span>
       {on.now ? <span class="mini-bar"><i style={{ width: `${Math.round(on.progress * 100)}%` }} /></span> : null}

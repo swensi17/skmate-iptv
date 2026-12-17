@@ -21,7 +21,27 @@ export interface GuideKv {
   scan(prefix: string, each: (key: string, value: unknown) => void): Promise<void>;
   /** Removes every key in [drops], then writes [puts], in one transaction: a reader sees all of it or none. */
   write(puts: ReadonlyArray<[string, unknown]>, drops?: readonly KeyRange[]): Promise<void>;
+  /** The TV gives the app little room (a Samsung of 2019: 13 MB): fewer days are kept, see [SMALL_QUOTA]. */
+  readonly small?: boolean;
+  /** The whole database made anew when it has no room for a second copy of the guide. Resolves true when it was. */
+  makeRoom?(): Promise<boolean>;
+  /** The whole database made anew. */
+  reset?(): Promise<void>;
 }
+
+/** Less room than this does not hold a week of a big playlist's guide, let alone the old one beside the new. */
+export const SMALL_QUOTA = 60 * 1024 * 1024;
+
+interface Room { usage: number; quota: number }
+async function room(): Promise<Room | null> {
+  try {
+    const e = await navigator.storage?.estimate?.();
+    return e && e.quota ? { usage: e.usage ?? 0, quota: e.quota } : null;
+  } catch { return null; }
+}
+
+/** Whether a new guide beside what is stored would not fit: more than 45 % of the room is taken. Pure, so it is tested. */
+export const noRoom = (r: Room | null): boolean => !!r && r.usage > r.quota * 0.45;
 
 /** The stand-in: a Map, values kept as they are given (the writer never changes a value it has handed over). */
 export class MemoryKv implements GuideKv {
@@ -57,7 +77,34 @@ const STORE = "kv";
 
 class IdbKv implements GuideKv {
   readonly persistent = true;
-  constructor(private readonly db: IDBDatabase) {}
+  constructor(private db: IDBDatabase, private readonly name: string, readonly small: boolean) {}
+
+  /**
+   * Rows deleted one by one leave their space taken: Chromium's store frees it only when it tidies itself, and at a full
+   * quota it never gets to. A Samsung with 13 MB stood at "13.7 MB used" with not one row in it, so no guide was ever
+   * kept and the whole download ran again, beside the remote, at every start. Deleting the database does free it.
+   */
+  async makeRoom(): Promise<boolean> {
+    if (!noRoom(await room())) return false;
+    await this.reset();
+    return true;
+  }
+
+  async reset(): Promise<void> {
+    this.db.close();
+    await new Promise<void>((resolve) => {
+      const timer = setTimeout(resolve, 10_000);
+      const done = () => { clearTimeout(timer); resolve(); };
+      try {
+        const req = indexedDB.deleteDatabase(this.name);
+        req.onsuccess = done;
+        req.onerror = done;
+      } catch { done(); }
+    });
+    const next = await openDb(this.name, 20_000);
+    if (!next) throw new Error("guide store did not open again");
+    this.db = next;
+  }
 
   get<T>(key: string): Promise<T | undefined> {
     return new Promise((resolve, reject) => {
@@ -112,13 +159,20 @@ export function isQuotaError(e: unknown): boolean {
  * The wait is long on purpose: a slow TV reading a big playlist at the start took more than 4 s to answer, and the
  * guide, kept in memory only, was downloaded again at every start (Tizen 4, #3596).
  */
-export function openGuideKv(name = "skmate-guide", timeoutMs = 20_000): Promise<GuideKv | null> {
+export async function openGuideKv(name = "skmate-guide", timeoutMs = 20_000): Promise<GuideKv | null> {
+  const db = await openDb(name, timeoutMs);
+  if (!db) return null;
+  const r = await Promise.race([room(), new Promise<null>((ok) => { setTimeout(() => ok(null), 2_000); })]);
+  return new IdbKv(db, name, !!r && r.quota < SMALL_QUOTA);
+}
+
+function openDb(name: string, timeoutMs: number): Promise<IDBDatabase | null> {
   return new Promise((resolve) => {
     let factory: IDBFactory | undefined;
     try { factory = typeof indexedDB === "undefined" ? undefined : indexedDB; } catch { factory = undefined; }
     if (!factory) { resolve(null); return; }
     let settled = false;
-    const finish = (kv: GuideKv | null) => { if (!settled) { settled = true; clearTimeout(timer); resolve(kv); } };
+    const finish = (db: IDBDatabase | null) => { if (!settled) { settled = true; clearTimeout(timer); resolve(db); } };
     const timer = setTimeout(() => finish(null), timeoutMs);
     let req: IDBOpenDBRequest;
     try { req = factory.open(name, 1); } catch { finish(null); return; }
@@ -131,7 +185,7 @@ export function openGuideKv(name = "skmate-guide", timeoutMs = 20_000): Promise<
       if (settled) { db.close(); return; }
       // Another tab upgrading the database: this one steps aside rather than block it.
       db.onversionchange = () => db.close();
-      finish(new IdbKv(db));
+      finish(db);
     };
     req.onerror = () => finish(null);
   });

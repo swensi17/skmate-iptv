@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { relinkLegacy, descSpan, ranOut } from "./useGuide";
+import { relinkLegacy, descSpan, ranOut, keptSpan } from "./useGuide";
 
 describe("a guide linked by place in the list (before 2.7.0)", () => {
   const meta = { v: 3, gen: 1, at: 1, days: 7, links: [["0", "perviy"], ["1", "ntv"]], logos: [], ids: [], blocks: [], until: 0 } as never;
@@ -39,5 +39,17 @@ describe("a kept guide that has run out (#4006)", () => {
   });
   it("is not claimed for a list with nothing linked", () => {
     expect(ranOut(data([]), [{ id: "unlinked" }], 0)).toBe(false);
+  });
+});
+
+describe("keptSpan", () => {
+  const H = 3_600_000;
+  it("keeps all that was asked for where there is room", () => {
+    expect(keptSpan({ persistent: true, small: false }, 7, 169 * H)).toMatchObject({ days: 7, past: 169 * H });
+  });
+  it("keeps fewer days on a TV with little room, never more than asked", () => {
+    expect(keptSpan({ persistent: true, small: true }, 7, 169 * H, 0)).toMatchObject({ days: 2, past: 24 * H });
+    expect(keptSpan({ persistent: true, small: true }, 1, 6 * H, 0)).toMatchObject({ days: 1, past: 6 * H });
+    expect(keptSpan({ persistent: true, small: true }, 7, 169 * H, 1)).toMatchObject({ days: 1, past: 6 * H, desc: 0 });
   });
 });

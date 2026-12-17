@@ -24,14 +24,15 @@ const PACED = [37, 38, 39, 40, 33, 34, 427, 428];
  * once the frame of the previous one has been drawn; the repeats in between are dropped. Single presses never are.
  * [frame] is injectable for tests.
  */
-export function makeRepeatGate(frame: (cb: () => void) => void): (e: { repeat: boolean; keyCode: number }) => boolean {
+export function makeRepeatGate(frame: (cb: () => void) => void, drawn: (cb: () => void) => void = frame): (e: { repeat: boolean; keyCode: number }) => boolean {
   let open = true;
   return (e) => {
     if (!e.repeat || !PACED.includes(e.keyCode)) return true;
     if (!open) return false;
     open = false;
-    // First callback: the frame that draws the step has started. The next one means it was drawn.
-    frame(() => frame(() => { open = true; }));
+    // First callback: the frame that draws the step has started. [drawn] comes after it: a task queued inside the frame
+    // runs once it is laid out and painted, a whole frame sooner than waiting for the next one.
+    frame(() => drawn(() => { open = true; }));
     return true;
   };
 }
@@ -62,7 +63,7 @@ function boxes(root: ParentNode): Array<Box & { el: HTMLElement }> {
  * Returns the function that removes the handler.
  */
 export function installDpad(onBack: () => boolean, onLongBack?: () => void): () => void {
-  const gate = makeRepeatGate((cb) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(cb) : void setTimeout(cb, 16)));
+  const gate = makeRepeatGate((cb) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(cb) : void setTimeout(cb, 16)), (cb) => { setTimeout(cb, 0); });
   let backHeld = 0, backFrom = 0;
   const handler = (e: KeyboardEvent) => {
     const active = document.activeElement as HTMLElement | null;

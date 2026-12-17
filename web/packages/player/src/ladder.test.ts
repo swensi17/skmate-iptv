@@ -51,6 +51,15 @@ describe("PlayerLadder", () => {
     vi.useRealTimers();
   });
 
+  it("gives the others only a short time once the server has refused the address", async () => {
+    vi.useFakeTimers();
+    const refused = { ...fake("a", "fail"), start: () => Promise.reject(new PlayFailure("a", "error", "manifestLoadError http error 403")) };
+    const result = new PlayerLadder([refused, fake("b", "hang"), fake("c", "ok")], {}, { openTimeoutMs: 12_000 }).play(video, src);
+    await vi.advanceTimersByTimeAsync(4_000);
+    expect((await result).id).toBe("c");
+    vi.useRealTimers();
+  });
+
   it("reports the last failure when nothing plays", async () => {
     const ladder = new PlayerLadder([fake("a", "fail"), fake("b", "fail")]);
     await expect(ladder.play(video, src)).rejects.toMatchObject({ engineId: "b", reason: "error" });

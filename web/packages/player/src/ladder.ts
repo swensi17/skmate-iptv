@@ -16,6 +16,12 @@ export interface LadderOptions {
 }
 
 export const DEFAULT_OPEN_TIMEOUT_MS = 12_000;
+/**
+ * Once the server itself has refused the address (401, 403, 404, 410), the other players get only this long: they may
+ * still pass (the TV's own player names itself differently), but a dead channel must not hold the viewer for a minute.
+ */
+export const REFUSED_TIMEOUT_MS = 4_000;
+const REFUSED_RX = /http error (?:401|403|404|410)\b/i;
 
 function withTimeout<T>(work: Promise<T>, ms: number, engineId: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -48,7 +54,7 @@ export class PlayerLadder {
   async play(video: HTMLVideoElement, source: Source): Promise<PlayerEngine> {
     this.stop();
     const run = ++this.run;
-    const timeout = this.options.openTimeoutMs ?? DEFAULT_OPEN_TIMEOUT_MS;
+    let timeout = this.options.openTimeoutMs ?? DEFAULT_OPEN_TIMEOUT_MS;
     let last: PlayFailure | null = null;
     // `/play/123` may be a playlist or a raw stream: a short look first, and the engine for the other kind is passed by.
     const kind = this.options.probe && needsProbe(source.url) ? await this.options.probe(source).catch(() => null) : null;
@@ -71,6 +77,7 @@ export class PlayerLadder {
         this.starting = null;
         engine.stop();
         last = e instanceof PlayFailure ? e : new PlayFailure(engine.id, "error", String(e));
+        if (REFUSED_RX.test(last.message)) timeout = Math.min(timeout, REFUSED_TIMEOUT_MS);
         this.events.onFail?.(last);
       }
     }
