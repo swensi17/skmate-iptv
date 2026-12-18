@@ -380,6 +380,13 @@ export function LiveView(p: Props) {
   const [dwelled, setDwelled] = useState<Channel | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
+  // Hidden categories drop out of "All channels": its count and its list are what the shown categories hold.
+  const allShown = useMemo(() => {
+    if (cats.hidden.length === 0) return p.channels;
+    const out = new Set<Channel>();
+    for (const g of groups) if (cats.hidden.includes(g.name)) for (const c of g.channels) out.add(c);
+    return out.size === 0 ? p.channels : p.channels.filter((c) => !out.has(c));
+  }, [p.channels, groups, cats.hidden]);
   const archive = useMemo(() => p.channels.filter((c) => (c.catchupDays ?? 0) > 0), [p.channels]);
   // Kept between renders: a new array each time made a new search index, the search ran again, its answer drew the
   // screen again, and so on without end while a query was typed in a provider group (and that group was sorted again
@@ -387,8 +394,8 @@ export function LiveView(p: Props) {
   // Favourites count from one in their own order.
   const favNumbers = useMemo(() => new Map(favs.map((c, k) => [c.id, k + 1])), [favs]);
   const base = useMemo(
-    () => group === FAV ? favs : group === RECENT ? p.recents : group === ARCHIVE ? archive : group === ALL ? p.channels : orderChannels(groups.find((g) => g.name === group)?.channels ?? [], order[group]),
-    [group, favs, p.recents, archive, p.channels, groups, order],
+    () => group === FAV ? favs : group === RECENT ? p.recents : group === ARCHIVE ? archive : group === ALL ? allShown : orderChannels(groups.find((g) => g.name === group)?.channels ?? [], order[group]),
+    [group, favs, p.recents, archive, allShown, groups, order],
   );
   // A list with an order of its own: the favourites or a provider group, not a search's answer.
   const movable = (group === FAV || group.charAt(0) !== "~") && settled.trim() === "";
@@ -437,8 +444,8 @@ export function LiveView(p: Props) {
 
   // Favourites and Recently watched always; Archive only when some channel keeps one (LiveViewModel.kt railItems).
   const groupItems = useMemo<GroupItem[]>(
-    () => categoryList(p.channels, favs.length, p.recents.length, p.settings.interests, cats, { groups, archived: archive.length }, p.settings),
-    [p.channels, favs.length, p.recents.length, p.settings.interests, cats, groups, archive, p.settings.catAll, p.settings.catRecent, p.settings.catArchive],
+    () => categoryList(allShown, favs.length, p.recents.length, p.settings.interests, cats, { groups, archived: archive.length }, p.settings),
+    [allShown, favs.length, p.recents.length, p.settings.interests, cats, groups, archive, p.settings.catAll, p.settings.catRecent, p.settings.catArchive],
   );
   // A fixed category just hidden (or All channels, where the screen starts, when it is hidden): Favourites if any, else
   // the playlist's first group, so the list never stands on one that is not there.
