@@ -22,7 +22,11 @@ const PACED = [37, 38, 39, 40, 33, 34, 427, 428];
 
 /**
  * Held-key pacing (MainActivity.kt dropRepeatThatOutrunsScreen): a repeat of an arrow or CH key is let through only
- * once the frame of the previous one has been drawn; the repeats in between are dropped. Single presses never are.
+ * once the frame of the previous one has begun ([drawn] waits further, for tests); the repeats in between are dropped.
+ * Single presses never are. Measured on a Samsung of 2019: a step there takes about as long as the remote's repeat
+ * (100-120 ms). Waiting for the frame to be drawn dropped every repeat that came a little early, and the list stood
+ * still for two repeats (230 ms) several times a second. A repeat let through once the frame has begun waits in the
+ * queue until it is drawn and runs straight after: one step behind at most, and an even pace.
  * [frame] is injectable for tests.
  */
 export function makeRepeatGate(frame: (cb: () => void) => void, drawn: (cb: () => void) => void = frame): (e: { repeat: boolean; keyCode: number }) => boolean {
@@ -64,7 +68,7 @@ function boxes(root: ParentNode): Array<Box & { el: HTMLElement }> {
  * Returns the function that removes the handler.
  */
 export function installDpad(onBack: () => boolean, onLongBack?: () => void): () => void {
-  const gate = makeRepeatGate((cb) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(cb) : void setTimeout(cb, 16)), (cb) => { setTimeout(cb, 0); });
+  const gate = makeRepeatGate((cb) => (typeof requestAnimationFrame === "function" ? requestAnimationFrame(cb) : void setTimeout(cb, 16)), (cb) => cb());
   let backHeld = 0, backFrom = 0;
   const handler = (e: KeyboardEvent) => {
     const active = document.activeElement as HTMLElement | null;
