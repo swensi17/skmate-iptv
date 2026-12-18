@@ -125,20 +125,24 @@ function versionFile(): Plugin {
 
 /*
  * SkMate's TMDB key for the posters and the films / series split (state/tmdb.ts): from VITE_SKMATE_TMDB_KEY, else from
- * the release machine's secrets file (SKMATE_TMDB_FILE, by default ~/dev/skmate-secrets/tmdb/tmdb.json, "api_key").
+ * the release machine's secrets file (SKMATE_TMDB_FILE, else ~/Projects/skmate-secrets/tmdb/tmdb.json or ~/dev/..., "api_key").
  * Never in the repository. Without either the build simply asks TMDB nothing. Until 2.8.2 the release builds went out
  * without it, so no TV ever saw a poster.
  */
 function tmdbKey(): string {
   const fromEnv = (process.env.VITE_SKMATE_TMDB_KEY ?? "").trim();
   if (fromEnv) return fromEnv;
-  try {
-    const file = process.env.SKMATE_TMDB_FILE || `${homedir()}/dev/skmate-secrets/tmdb/tmdb.json`;
-    const k = (JSON.parse(readFileSync(file, "utf8")) as { api_key?: unknown }).api_key;
-    return typeof k === "string" ? k.replace(/[^A-Za-z0-9]/g, "") : "";
-  } catch {
-    return "";
+  // The secrets folder lies under ~/dev on the old release machine and under ~/Projects on this one.
+  const files = [process.env.SKMATE_TMDB_FILE, `${homedir()}/Projects/skmate-secrets/tmdb/tmdb.json`, `${homedir()}/dev/skmate-secrets/tmdb/tmdb.json`];
+  for (const file of files) {
+    if (!file) continue;
+    try {
+      const k = (JSON.parse(readFileSync(file, "utf8")) as { api_key?: unknown }).api_key;
+      if (typeof k === "string" && k.trim()) return k.replace(/[^A-Za-z0-9]/g, "");
+    } catch { /* the next place */ }
   }
+  console.warn("[skmate] no TMDB key found: this build shows no film posters (set VITE_SKMATE_TMDB_KEY or SKMATE_TMDB_FILE)");
+  return "";
 }
 
 // The oldest target is webOS 4 (Chromium 53) and Tizen 4 (Chromium 56): a legacy bundle goes next to the modern one.
