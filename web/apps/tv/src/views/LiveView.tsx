@@ -10,7 +10,7 @@ import { Fragment } from "preact";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { groupsOf, type Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, useLayout, VirtualList } from "@skmate/ui";
+import { focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
 import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, type CategoryState } from "../state/categories";
 import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
 import { editKey } from "../state/channelEdits";
@@ -618,7 +618,7 @@ export function LiveView(p: Props) {
     focusedRef.current = c;
     // The middle column always shows the programme of the channel the cursor rests on (#760).
     // Compact: the column opens only on a tap (see onSchedule), it does not follow the finger's focus.
-    if (!compact && (cols || guideCh)) { clearTimeout(guideFollow.current); guideFollow.current = setTimeout(() => setGuideCh(c), 150); }
+    if (!compact && (cols || guideCh)) { clearTimeout(guideFollow.current); guideFollow.current = setTimeout(() => runGate.wait(() => { if (focusedRef.current === c) setGuideCh(c); }), 150); }
     setAway(!manual && !!preview && c.id !== preview.id);
     clearTimeout(timer.current);
     if (!manual) timer.current = setTimeout(() => setDwelled(c), DWELL_MS);
@@ -630,8 +630,10 @@ export function LiveView(p: Props) {
   const countdown = 0;
   useEffect(() => {
     if (!catsOpen || catFocus === null || catFocus === group || menu !== null || catLayer !== null) return;
-    const id = setTimeout(() => { memory.channel = null; setGroup(catFocus); }, CATEGORY_FOLLOW_MS);
-    return () => clearTimeout(id);
+    // Not under a held ▲ ▼: the pause before a remote's first repeat is as long as this rest.
+    let off: (() => void) | undefined;
+    const id = setTimeout(() => { off = runGate.wait(() => { memory.channel = null; setGroup(catFocus); }); }, CATEGORY_FOLLOW_MS);
+    return () => { clearTimeout(id); off?.(); };
   }, [catFocus, catsOpen, group, menu, catLayer]);
   const pickCategory = (key: string) => {
     if (key !== group) { memory.channel = preview?.id ?? null; setGroup(key); }

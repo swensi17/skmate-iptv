@@ -1,3 +1,4 @@
+import { runGate } from "./runGate";
 import { nextFocus, type Box, type Direction } from "./spatial";
 
 /** Remote-control key codes of the TV platforms; the browser's own arrows are handled by `key`. */
@@ -111,17 +112,23 @@ export function installDpad(onBack: () => boolean, onLongBack?: () => void): () 
   // A long press on a touch screen sends the same event: that is not a Back, and must not open the browser menu either.
   const onContext = (e: MouseEvent) => { e.preventDefault(); if (document.documentElement.getAttribute("data-input") !== "touch") onBack(); };
   // A repeat that outruns the screen is dropped (MainActivity.kt:85-107) in the capture phase, before any row sees it.
+  const vertical = (e: KeyboardEvent) => e.keyCode === 38 || e.keyCode === 40;
   const pace = (e: KeyboardEvent) => {
+    // Every repeat counts as the key being held, the dropped ones too.
+    if (vertical(e)) { if (e.repeat) runGate.step(); else runGate.press(); }
     if (!gate(e)) { e.preventDefault(); e.stopImmediatePropagation(); return; }
     // OK still held when a question opens must not press its first button: "Delete" would answer itself with
     // "Cancel" (#3453). Only the click is stopped, a long OK is still seen.
     if (e.repeat && e.keyCode === KEY.ENTER && (document.activeElement as HTMLElement | null)?.closest?.("[data-modal]")) e.preventDefault();
   };
+  const letGo = (e: KeyboardEvent) => { if (vertical(e)) runGate.release(); };
   window.addEventListener("keydown", pace, true);
+  window.addEventListener("keyup", letGo, true);
   document.addEventListener("keydown", handler);
   document.addEventListener("contextmenu", onContext);
   return () => {
     window.removeEventListener("keydown", pace, true);
+    window.removeEventListener("keyup", letGo, true);
     document.removeEventListener("keydown", handler);
     document.removeEventListener("contextmenu", onContext);
   };

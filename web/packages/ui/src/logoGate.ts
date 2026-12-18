@@ -1,3 +1,5 @@
+import { runGate } from "./runGate";
+
 /**
  * Keeps channel logos from competing with the D-pad on a weak TV: while the list is being moved (held ▲/▼, paging,
  * wheel, fling) no logo starts loading; once it has been still for [QUIET_MS] the pending logos load, at most
@@ -8,6 +10,7 @@
  * Cancelled, never left hanging: there are never more than [MAX_LOADS] logo connections, so a host that serves both
  * logos and streams keeps connections free for the channel.
  */
+
 export const QUIET_MS = 220;
 export const MAX_LOADS = 4;
 export const STALL_MS = 6000;
@@ -36,6 +39,8 @@ export function createLogoGate(
   },
   quietMs = QUIET_MS,
   maxLoads = MAX_LOADS,
+  /** An arrow is held: no logo starts, however far apart the steps come. */
+  held: () => boolean = () => false,
 ): LogoGate {
   const seen = new Set<string>();
   const waiting: Array<{ src: string; go: () => void; stall?: (() => void) | undefined }> = [];
@@ -69,7 +74,11 @@ export function createLogoGate(
     busy() {
       isBusy = true;
       if (handle !== null) timer.clear(handle);
-      handle = timer.set(() => { handle = null; isBusy = false; pump(); }, quietMs);
+      const still = () => {
+        if (held()) { handle = timer.set(still, quietMs); return; }
+        handle = null; isBusy = false; pump();
+      };
+      handle = timer.set(still, quietMs);
     },
     request(src, go, stall) {
       if (seen.has(src)) { go(); return () => {}; }
@@ -91,4 +100,4 @@ export function createLogoGate(
   };
 }
 
-export const logoGate: LogoGate = createLogoGate();
+export const logoGate: LogoGate = createLogoGate(undefined, undefined, undefined, runGate.isRunning);

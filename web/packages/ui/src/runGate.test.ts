@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createRunGate, RUN_QUIET_MS, RUN_RELEASE_MS } from "./runGate";
+import { createRunGate, RUN_LOST_MS, RUN_RELEASE_MS } from "./runGate";
 
 function clock() {
   let n = 0;
@@ -20,7 +20,7 @@ describe("runGate", () => {
     for (let i = 0; i < 5; i++) g.wait(() => done.push(i));
     g.step();
     expect(done).toEqual([]);
-    expect(c.next()).toEqual([RUN_QUIET_MS]);
+    expect(c.next()).toEqual([RUN_LOST_MS]);
     c.fire();
     expect(done).toEqual([0, 1, 2]);
     c.fire();
@@ -45,6 +45,16 @@ describe("runGate", () => {
     c.fire();
     g.step();
     expect(done.length).toBe(3);
-    expect(c.next()).toEqual([RUN_QUIET_MS]);
+    expect(c.next()).toEqual([RUN_LOST_MS]);
+  });
+  it("a wait begun under a pressed key (before its first repeat) ends with the key-up", () => {
+    const c = clock(), g = createRunGate(c), done: string[] = [];
+    g.press();
+    expect(g.isRunning()).toBe(false); // one press draws whole rows
+    g.wait(() => done.push("category"));
+    expect(done).toEqual([]);
+    g.release();
+    c.fire();
+    expect(done).toEqual(["category"]);
   });
 });

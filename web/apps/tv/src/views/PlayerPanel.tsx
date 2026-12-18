@@ -6,7 +6,7 @@ import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
 import { loadCategories } from "../state/categories";
 import type { Programme } from "@skmate/epg";
-import { focusFirst, Icon, isBack, memoRow, useSettled, VirtualList, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, VirtualList, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
@@ -269,9 +269,11 @@ export function PlayerPanel(p: {
     if (!focused) return;
     const t = Date.now(), running = t - movedAt.current < RUN_MS;
     movedAt.current = t;
-    const a = setTimeout(() => setHead(focused), head ? (running ? RUN_MS : 120) : 0);
-    const b = setTimeout(() => setDay(focused), running ? RUN_MS + 130 : 250);
-    return () => { clearTimeout(a); clearTimeout(b); };
+    const offs: Array<() => void> = [];
+    const still = (f: () => void) => () => { offs.push(runGate.wait(f)); };
+    const a = setTimeout(still(() => setHead(focused)), head ? (running ? RUN_MS : 120) : 0);
+    const b = setTimeout(still(() => setDay(focused)), running ? RUN_MS + 130 : 250);
+    return () => { clearTimeout(a); clearTimeout(b); offs.forEach((f) => f()); };
   }, [focused?.id]);
   const dayItems = day ? data.of(day.id) : null;
   const lines = useMemo(() => (day && head && day.id === head.id && dayItems ? scheduleLines(day, dayItems, Date.now()) : null),
@@ -328,8 +330,9 @@ export function PlayerPanel(p: {
   };
   useEffect(() => {
     if (!catsOpen || menuOpen || catFocus === null || catFocus === catKey) return;
-    const id = setTimeout(() => showCat(catFocus), CATEGORY_FOLLOW_MS);
-    return () => clearTimeout(id);
+    let off: (() => void) | undefined;
+    const id = setTimeout(() => { off = runGate.wait(() => showCat(catFocus)); }, CATEGORY_FOLLOW_MS);
+    return () => { clearTimeout(id); off?.(); };
   }, [catFocus, catsOpen, menuOpen, catKey]);
   const pickCat = (key: string) => {
     const item = cats.find((c) => c.key === key);
