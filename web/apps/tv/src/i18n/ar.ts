@@ -64,6 +64,7 @@ export const ar: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "إضافة",
   phoneSendTitle: "الإرسال من الهاتف",
   phoneScanHint: "وجّه كاميرا الهاتف إلى رمز QR",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "لصق الرابط المنسوخ",
   pasteNone: "لا يوجد رابط في الحافظة",
   pasteFrom: "من الحافظة",

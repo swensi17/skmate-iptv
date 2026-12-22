@@ -64,6 +64,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "加入",
   phoneSendTitle: "從手機傳送",
   phoneScanHint: "用手機相機對準 QR 碼",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "貼上複製的連結",
   pasteNone: "剪貼簿中沒有連結",
   pasteFrom: "從剪貼簿",

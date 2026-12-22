@@ -64,6 +64,7 @@ export const hu: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "Hozzáadás",
   phoneSendTitle: "Küldés telefonról",
   phoneScanHint: "Irányítsa a telefon kameráját a QR-kódra",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "Másolt link beillesztése",
   pasteNone: "A vágólapon nincs link",
   pasteFrom: "A vágólapról",

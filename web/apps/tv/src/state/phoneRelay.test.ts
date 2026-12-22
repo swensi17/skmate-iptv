@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cachedCode, dropPhoneCode, relayWait, sanePayload } from "./phoneRelay";
-import { newKey, seal } from "./pairCrypto";
+import { newKey, seal, typedKey } from "./pairCrypto";
 
 const store = new Map<string, string>();
 (globalThis as unknown as { localStorage: Pick<Storage, "getItem" | "setItem" | "removeItem"> }).localStorage = {
@@ -9,7 +9,7 @@ const store = new Map<string, string>();
 
 describe("the kept phone code", () => {
   afterEach(() => store.clear());
-  const keep = (until: number, key: string | null = "k") => store.set("skmate.pair.phone", JSON.stringify({ code: "123456", secret: "s", until, key: key ?? undefined }));
+  const keep = (until: number, key: string | null = "k") => store.set("skmate.pair.phone", JSON.stringify({ code: "123456", secret: "s", until, key: key ?? undefined, typed: key ? "ABCD2345" : undefined }));
   it("is shown again while it lives, not in its last moments", () => {
     const now = 1_000_000_000;
     keep(now / 1000 + 300);
@@ -56,6 +56,12 @@ describe("a code with a key takes only what is sealed with it", () => {
     const key = newKey();
     answer({ kind: "enc", ...(await seal(key, "123456", plain)) });
     expect(await relayWait({ ...code, key })).toMatchObject({ type: "m3u", server: "http://h.com/a.m3u", name: "Дом" });
+  });
+  it("opens a box made on a computer with the short key typed there, and not with another", async () => {
+    const box = await seal((await typedKey("ABCD2345", "123456")) as string, "123456", plain);
+    answer({ kind: "enc", ...box });
+    expect(await relayWait({ ...code, key: newKey(), typed: "ABCD2345" })).toMatchObject({ server: "http://h.com/a.m3u" });
+    expect(await relayWait({ ...code, key: newKey(), typed: "ABCD2346" })).toBe("gone");
   });
   it("ends the code for a plain payload, a box of another key or code, and a sealed payload that is not a playlist", async () => {
     const key = newKey();

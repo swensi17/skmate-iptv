@@ -64,6 +64,7 @@ export const eu: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "Gehitu",
   phoneSendTitle: "Bidali telefonotik",
   phoneScanHint: "Zuzendu telefonoaren kamera QR kodera",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "Itsatsi kopiatutako esteka",
   pasteNone: "Arbelean ez dago estekarik",
   pasteFrom: "Arbeletik",

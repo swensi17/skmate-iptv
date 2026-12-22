@@ -1,5 +1,5 @@
 import type { CompanionPayload } from "./desktop";
-import { canSeal, newKey, openSealed } from "./pairCrypto";
+import { canSeal, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
 
 /*
  * A playlist from a phone on a TV (LG, Samsung). The Windows and Android apps open a port of their own for the phone;
@@ -12,8 +12,8 @@ const BASE = "https://nutrokstore.xyz/skmate/tv/pair";
 /** The page the phone opens (web/apps/tv/public/add, served with the site). */
 export const PHONE_PAGE = "https://skmate.uz/add/";
 
-/** [key]: the code's own key for sealing the playlist end to end (pairCrypto.ts); only a TV that can seal has one. */
-export interface RelayCode { code: string; secret: string; until: number; key?: string }
+/** [key]: the code's own key for sealing the playlist end to end (pairCrypto.ts); only a TV that can seal has one. [typed]: the short one for a computer. */
+export interface RelayCode { code: string; secret: string; until: number; key?: string; typed?: string }
 
 async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<{ status: number; json: T | null }> {
   const r = await fetch(`${BASE}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
@@ -41,7 +41,7 @@ export function cachedCode(now = Date.now()): RelayCode | null {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null") as RelayCode | null;
     // A TV that can seal takes no kept code without a key (one from an older build): it would be sent in the clear.
-    return c && /^\d{6}$/.test(c.code) && typeof c.secret === "string" && c.until - now / 1000 > LIVE_MIN_S && (!canSeal() || typeof c.key === "string") ? c : null;
+    return c && /^\d{6}$/.test(c.code) && typeof c.secret === "string" && c.until - now / 1000 > LIVE_MIN_S && (!canSeal() || (typeof c.key === "string" && typeof c.typed === "string")) ? c : null;
   } catch {
     return null;
   }
@@ -52,7 +52,7 @@ export async function phoneCode(fresh = false): Promise<RelayCode> {
   const kept = fresh ? null : cachedCode();
   if (kept) return kept;
   const c = await relayCode();
-  if (canSeal()) c.key = newKey();
+  if (canSeal()) { c.key = newKey(); c.typed = newTyped(); }
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* this session only */ }
   return c;
 }
@@ -102,7 +102,10 @@ export async function relayWait(c: RelayCode, signal?: AbortSignal): Promise<Com
     // A code with a key takes only what was sealed with it: a plain payload (from someone who guessed the number) or a
     // box that does not open is not a playlist of this TV's owner; the code is over, and a new one is made.
     if (p.kind !== "enc") return "gone";
-    const opened = await openSealed(c.key, c.code, p.n ?? "", p.b ?? "");
+    let opened = await openSealed(c.key, c.code, p.n ?? "", p.b ?? "");
+    // Typed on a computer: sealed with the short key instead of the QR's.
+    const short = !opened && c.typed ? await typedKey(c.typed, c.code) : null;
+    if (short) opened = await openSealed(short, c.code, p.n ?? "", p.b ?? "");
     if (!opened || (opened.kind !== "m3u" && opened.kind !== "xtream")) return "gone";
     p = opened;
   } else if (p.kind === "enc") {

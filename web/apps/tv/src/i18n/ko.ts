@@ -64,6 +64,7 @@ export const ko: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "추가",
   phoneSendTitle: "휴대폰에서 보내기",
   phoneScanHint: "휴대폰 카메라를 QR 코드에 대세요",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "복사한 링크 붙여넣기",
   pasteNone: "클립보드에 링크가 없습니다",
   pasteFrom: "클립보드에서",

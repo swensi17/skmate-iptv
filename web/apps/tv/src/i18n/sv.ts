@@ -64,6 +64,7 @@ export const sv: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "Lägg till",
   phoneSendTitle: "Skicka från telefonen",
   phoneScanHint: "Rikta telefonens kamera mot QR-koden",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "Klistra in den kopierade länken",
   pasteNone: "Det finns ingen länk i urklipp",
   pasteFrom: "Från urklipp",

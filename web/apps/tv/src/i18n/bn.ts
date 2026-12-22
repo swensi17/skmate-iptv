@@ -64,6 +64,7 @@ export const bn: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "যোগ করুন",
   phoneSendTitle: "ফোন থেকে পাঠান",
   phoneScanHint: "ফোনের ক্যামেরা QR কোডের দিকে ধরুন",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "কপি করা লিঙ্ক বসান",
   pasteNone: "ক্লিপবোর্ডে কোনো লিঙ্ক নেই",
   pasteFrom: "ক্লিপবোর্ড থেকে",

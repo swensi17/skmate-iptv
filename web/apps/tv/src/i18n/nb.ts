@@ -64,6 +64,7 @@ export const nb: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "Legg til",
   phoneSendTitle: "Send fra telefonen",
   phoneScanHint: "Rett telefonens kamera mot QR-koden",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "Lim inn den kopierte lenken",
   pasteNone: "Det er ingen lenke på utklippstavlen",
   pasteFrom: "Fra utklippstavlen",

@@ -62,6 +62,7 @@ export const ru = {
   phoneConfirmAdd: "Добавить",
   phoneSendTitle: "Отправка с телефона",
   phoneScanHint: "Наведите камеру телефона на QR-код",
+  phoneFromPc: "С компьютера: skmate.uz/add, код и ключ",
   pasteLink: "Вставить скопированную ссылку",
   pasteNone: "В буфере обмена нет ссылки",
   pasteFrom: "Из буфера обмена",

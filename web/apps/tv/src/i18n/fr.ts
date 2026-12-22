@@ -64,6 +64,7 @@ export const fr: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "Ajouter",
   phoneSendTitle: "Envoyer depuis un téléphone",
   phoneScanHint: "Pointez l'appareil photo du téléphone vers le code QR",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "Coller le lien copié",
   pasteNone: "Aucun lien dans le presse-papiers",
   pasteFrom: "Depuis le presse-papiers",

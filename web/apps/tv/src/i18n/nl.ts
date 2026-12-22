@@ -64,6 +64,7 @@ export const nl: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "Toevoegen",
   phoneSendTitle: "Versturen vanaf een telefoon",
   phoneScanHint: "Richt de camera van je telefoon op de QR-code",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "Gekopieerde link plakken",
   pasteNone: "Er staat geen link op het klembord",
   pasteFrom: "Van het klembord",

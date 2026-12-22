@@ -64,6 +64,7 @@ export const ja: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "追加",
   phoneSendTitle: "スマホから送る",
   phoneScanHint: "スマホのカメラをQRコードに向けてください",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "コピーしたリンクを貼り付け",
   pasteNone: "クリップボードにリンクがありません",
   pasteFrom: "クリップボードから",

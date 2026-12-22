@@ -64,6 +64,7 @@ export const tr: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "Ekle",
   phoneSendTitle: "Telefondan gönder",
   phoneScanHint: "Telefonun kamerasını QR koda tutun",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "Kopyalanan bağlantıyı yapıştır",
   pasteNone: "Panoda bağlantı yok",
   pasteFrom: "Panodan",

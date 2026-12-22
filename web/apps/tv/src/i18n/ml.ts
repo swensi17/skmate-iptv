@@ -64,6 +64,7 @@ export const ml: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "ചേർക്കുക",
   phoneSendTitle: "ഫോണിൽ നിന്ന് അയയ്ക്കുക",
   phoneScanHint: "ഫോണിന്റെ ക്യാമറ QR കോഡിലേക്ക് പിടിക്കുക",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "പകർത്തിയ ലിങ്ക് ഒട്ടിക്കുക",
   pasteNone: "ക്ലിപ്പ്ബോർഡിൽ ലിങ്ക് ഇല്ല",
   pasteFrom: "ക്ലിപ്പ്ബോർഡിൽ നിന്ന്",

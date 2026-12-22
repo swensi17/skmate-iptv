@@ -26,7 +26,7 @@ function pageStrings(): Record<string, string> {
  * The server runs while the dialog is open; ten wrong PINs close it, and Retry opens it again with a new PIN.
  */
 export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: string[]; backup?: string; onEvent: (e: CompanionEvent) => void; onClose: () => void; children?: preact.ComponentChildren }) {
-  const [link, setLink] = useState<{ urls: string[]; pin: string; until?: number } | null>(null);
+  const [link, setLink] = useState<{ urls: string[]; pin: string; until?: number; typed?: string } | null>(null);
   const [failed, setFailed] = useState(false);
   const [round, setRound] = useState(0);
   /**
@@ -56,7 +56,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
           fresh = false;
           if (!live) return;
           // The key goes after the "#": a browser never sends that part to a server, so only the phone that scans this gets it.
-          setLink({ urls: [`${PHONE_PAGE}?c=${c.code}${c.key ? `#k=${c.key}` : ""}`], pin: c.code, until: c.until });
+          setLink({ urls: [`${PHONE_PAGE}?c=${c.code}${c.key ? `#k=${c.key}` : ""}`], pin: c.code, until: c.until, typed: c.typed });
           for (;;) {
             const got = await relayWait(c, stop?.signal);
             if (!live) return;
@@ -110,6 +110,7 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
         ) : url && !desktop() ? (
           <>
             <CodeCard big qr={url} code={link.pin} until={link.until} hint={t("phoneScanHint")} />
+            {link.typed ? <div class="code-pc">{t("phoneFromPc")} <b>{link.typed.slice(0, 4)} {link.typed.slice(4)}</b></div> : null}
             <button class="st-focusable code-new" data-focus="link-new" onClick={newCode}>
               <Icon name="refresh" size={26} /><span>{t("sa_settings_tg_remote_new_code")}</span>
             </button>

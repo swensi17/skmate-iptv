@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fromB64u, newKey, openSealed, seal, toB64u } from "./pairCrypto";
+import { fromB64u, newKey, newTyped, openSealed, seal, toB64u, typedKey } from "./pairCrypto";
 
 describe("the phone's playlist sealed end to end", () => {
   const payload = { kind: "xtream", server: "http://srv.example:8080", user: "me", password: "p@ss w0rd", name: "Дом" };
@@ -9,6 +9,10 @@ describe("the phone's playlist sealed end to end", () => {
     expect(await openSealed(key, "123456", box.n, box.b)).toEqual(payload);
     expect(key).toHaveLength(43);
     expect(box.n).toHaveLength(16);
+  });
+  it("makes the same key from a typed one everywhere (Android checks this very value)", async () => {
+    expect(await typedKey("ABCD2345", "123456")).toBe("WV_76QQZqP96HaqbUovNJCPtdqoy8uNRbfutwtg3RYU");
+    expect(newTyped()).toMatch(/^[A-HJ-NP-Z2-9]{8}$/);
   });
   it("never shows the playlist in what it sends", async () => {
     const key = newKey();

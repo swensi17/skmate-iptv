@@ -43,6 +43,27 @@ export function newKey(): string {
   return toB64u(k);
 }
 
+/** Letters and digits nobody mixes up when typing them (no I, O, 0, 1). */
+const TYPED = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+const TYPED_ROUNDS = 200_000;
+
+/** The key a person can type: eight signs shown under the code, for a computer, which has no camera to scan the QR. */
+export function newTyped(): string {
+  const r = new Uint8Array(8);
+  crypto.getRandomValues(r);
+  let s = "";
+  for (let i = 0; i < r.length; i++) s += TYPED.charAt((r[i] as number) & 31);
+  return s;
+}
+
+/** The sealing key made from the typed one: PBKDF2-SHA256, slow on purpose, so the short key is not simply tried through. */
+export async function typedKey(typed: string, code: string): Promise<string | null> {
+  try {
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(typed), "PBKDF2", false, ["deriveBits"]);
+    return toB64u(new Uint8Array(await crypto.subtle.deriveBits({ name: "PBKDF2", hash: "SHA-256", salt: aad(code), iterations: TYPED_ROUNDS }, base, 256)));
+  } catch { return null; }
+}
+
 /** What the phone does (the page has its own copy of this): the JSON of [payload] sealed for [code]. Used by the tests. */
 export async function seal(keyB64: string, code: string, payload: Record<string, string>): Promise<{ n: string; b: string }> {
   const key = fromB64u(keyB64);

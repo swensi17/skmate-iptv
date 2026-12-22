@@ -64,6 +64,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "添加",
   phoneSendTitle: "从手机发送",
   phoneScanHint: "用手机摄像头对准二维码",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "粘贴复制的链接",
   pasteNone: "剪贴板中没有链接",
   pasteFrom: "从剪贴板",

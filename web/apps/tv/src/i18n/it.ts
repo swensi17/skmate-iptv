@@ -64,6 +64,7 @@ export const it: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "Aggiungi",
   phoneSendTitle: "Invia dal telefono",
   phoneScanHint: "Inquadra il codice QR con la fotocamera del telefono",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "Incolla il link copiato",
   pasteNone: "Negli appunti non c'è alcun link",
   pasteFrom: "Dagli appunti",

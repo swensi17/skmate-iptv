@@ -64,6 +64,7 @@ export const hi: Record<keyof typeof en, string> = {
   phoneConfirmAdd: "जोड़ें",
   phoneSendTitle: "फ़ोन से भेजें",
   phoneScanHint: "फ़ोन का कैमरा QR कोड की ओर करें",
+  phoneFromPc: "From a computer: skmate.uz/add, the code and the key",
   pasteLink: "कॉपी किया लिंक चिपकाएँ",
   pasteNone: "क्लिपबोर्ड में कोई लिंक नहीं है",
   pasteFrom: "क्लिपबोर्ड से",
