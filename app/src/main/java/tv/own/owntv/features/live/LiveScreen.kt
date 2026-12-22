@@ -1123,7 +1123,8 @@ fun LiveScreen(
                                     guidePicked = null
                                     if (guideChannel != null || threeColumnsNow) guideChannel = channel
                                     if (tv.own.owntv.features.shell.TvBoxNav) {
-                                        if (tuneOnFocus) pendingPreview.value = channel else vm.onChannelHovered(channel)
+                                        if (tuneOnFocus) pendingPreview.value = channel
+                                        if (!tuneOnFocus) vm.onChannelHovered(channel)
                                     } else {
                                         vm.onChannelFocused(channel)
                                     }
@@ -1266,7 +1267,8 @@ fun LiveScreen(
                                         guidePicked = null
                                         if (guideChannel != null || threeColumnsNow) guideChannel = channel
                                         if (tv.own.owntv.features.shell.TvBoxNav) {
-                                            if (tuneOnFocus) pendingPreview.value = channel else vm.onChannelHovered(channel)
+                                            if (tuneOnFocus) pendingPreview.value = channel
+                                            if (!tuneOnFocus) vm.onChannelHovered(channel)
                                         } else {
                                             vm.onChannelFocused(channel)
                                         }
