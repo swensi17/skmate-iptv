@@ -207,8 +207,7 @@ fun SeriesScreen(
             onDispose { vm.unlock() }
         }
     }
-    val openedSeries by vm.openedSeries.collectAsStateWithLifecycle()
-
+    val openedSeries = vm.openedSeries.collectAsStateWithLifecycle().value
     // Track leaving a show so the grid can put focus back on the poster you came from (the episode
     // view that held focus is unmounted on Back — focus would otherwise die and land on the sidebar).
     // The show itself, not "the selected one": the grid's way in can focus the first poster before
@@ -218,17 +217,18 @@ fun SeriesScreen(
     // Where that show sat in the titles, when it was opened from them: the list reloads from its
     // first page on the way back, so a show further down is found only after scrolling there again.
     var returnToIndex by remember { mutableIntStateOf(-1) }
-
     if (openedSeries != null) {
-        EpisodeView(
-            series = openedSeries!!,
-            vm = vm,
-            onFullscreen = onFullscreen,
-            onChildFocused = onChildFocused,
-            restoreFocus = restoreFocus,
-            onRestored = onRestored,
-            modifier = modifier,
-        )
+        tv.own.owntv.ui.stage.tallEnough(modifier.fillMaxSize(), needed = 860.mpx) {
+            EpisodeView(
+                series = openedSeries,
+                vm = vm,
+                onFullscreen = onFullscreen,
+                onChildFocused = onChildFocused,
+                restoreFocus = restoreFocus,
+                onRestored = onRestored,
+                modifier = Modifier,
+            )
+        }
     } else {
         // Not in a show → nothing episode-specific to restore; clear the flag so it doesn't linger.
         if (restoreFocus) onRestored()
