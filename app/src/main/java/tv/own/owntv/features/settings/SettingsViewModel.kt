@@ -620,7 +620,6 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SeekSteps.DEFAULT_LIVE_REWIND_STEP_SEC)
     fun setLiveRewindStepSec(seconds: Int) { viewModelScope.launch { settings.setLiveRewindStepSec(seconds) } }
 
-
     val measuredStreamStats: StateFlow<Boolean> = settings.measuredStreamStats.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), settings.measuredStreamStatsDefault)
     fun setMeasuredStreamStats(enabled: Boolean) { viewModelScope.launch { settings.setMeasuredStreamStats(enabled) } }
 
@@ -947,6 +946,7 @@ class SettingsViewModel(
     // --- Glass & background ---
     val backgroundConfig: StateFlow<tv.own.owntv.core.theme.BackgroundConfig> =
         settings.backgroundConfig.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.theme.BackgroundConfig())
+
     /** A newly picked picture: Background becomes Picture, on Soft. */
     fun setNewBackgroundPicture(path: String) { viewModelScope.launch { settings.setNewBackgroundPicture(path) } }
     fun setBackgroundStyle(style: tv.own.owntv.core.theme.BackgroundStyle) { viewModelScope.launch { settings.setBackgroundStyle(style) } }
@@ -959,6 +959,7 @@ class SettingsViewModel(
     fun setGlassAlphaPercent(pct: Int) { viewModelScope.launch { settings.setGlassAlphaPercent(pct) } }
 
     // --- Nav menu customization (v4.3.0) ---
+
     /** STATIC (default): user picks which icons to hide. DYNAMIC: icons adapt to the active playlist. */
     val navMenuMode: StateFlow<tv.own.owntv.core.settings.SettingsRepository.NavMenuMode> =
         settings.navMenuMode.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.SettingsRepository.NavMenuMode.STATIC)
@@ -1067,7 +1068,6 @@ class SettingsViewModel(
         viewModelScope.launch { sourceDao.updateLivePreroll(sourceId, secs) }
     }
 
-
     /** Per-playlist Live TV engine override; `null` = follow the global setting. */
     fun setSourceLiveEngine(sourceId: Long, preference: String?) {
         viewModelScope.launch { sourceDao.updateLiveEnginePreference(sourceId, preference) }
@@ -1113,6 +1113,7 @@ class SettingsViewModel(
     val reminderLeadMinutes: StateFlow<Int> =
         settings.reminderLeadMinutes.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.reminder.ReminderSchedule.DEFAULT_LEAD_MINUTES)
     fun setReminderLeadMinutes(minutes: Int) { viewModelScope.launch { settings.setReminderLeadMinutes(minutes) } }
+
     /** Live TV's Stage-layout widths: the categories sheet on its own, list + preview = 100. */
     val liveStageWidths: StateFlow<tv.own.owntv.core.settings.LiveStageWidths?> =
         settings.liveStageWidths.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)

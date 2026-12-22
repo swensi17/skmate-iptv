@@ -684,6 +684,7 @@ class LiveViewModel(
             categoryDao.getById(id)?.name
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
     /** This profile's hide/rename/reorder customizations for Live TV. */
     private val custom: StateFlow<SectionCustomizations> = ctx
         .flatMapLatest { c ->
@@ -1367,7 +1368,6 @@ class LiveViewModel(
     private val _previewArmed = MutableStateFlow(false)
     val previewArmed: StateFlow<Boolean> = _previewArmed.asStateFlow()
 
-
     /**
      * Live routing, the fallback ladder, the ExoPlayer ⇄ mpv handovers, the Stalker reconnect link and
      * the preview pane's engine — core's, the same code the phone runs. What stays here is the
@@ -1396,7 +1396,8 @@ class LiveViewModel(
     // dead — otherwise "no preview" looks like a broken channel.
     val previewBlockedSingleSession: StateFlow<Boolean> = live.previewBlockedSingleSession
 
-    /** In-pane preview playback (no history) — triggered by the UI after the focus settles. */
+    /* In-pane preview playback (no history) — triggered by the UI after the focus settles. */
+
     /** The channel the preview pane shows on mpv because ExoPlayer could not open it. */
     val previewOnMpv: StateFlow<Long?> get() = live.previewOnMpv
 
@@ -1475,6 +1476,7 @@ class LiveViewModel(
     val zapListKey: StateFlow<LiveKey?> = zapList.key
 
     // --- Category browser (second Left press shows all categories) ---
+
     /** The categories' search text. Here, not in the list, so it survives the player: the browse UI
      *  is removed while a channel plays full screen, and a search lost on return meant pressing Up
      *  through dozens of categories to reach the field again. */
@@ -1624,9 +1626,10 @@ class LiveViewModel(
         }
     }
 
-    /** Called when anything OTHER than a promoted live channel takes over full-screen (a movie/episode,
+    /* Called when anything OTHER than a promoted live channel takes over full-screen (a movie/episode,
      *  catch-up, an EPG/search channel — all play on mpv). Clears the ExoPlayer flag so the shell renders
      *  mpv's surface (not the leftover live channel) and stops the preview so it doesn't hold a connection. */
+
     /** Back out of full-screen to the Live screen: we're no longer full-screen on ExoPlayer, so the preview
      *  pane may re-take the engine (and re-apply the preview mute) on the next focus. Keeps the stream
      *  playing (no stop) — just clears the flag so [playPreview] works again. */
@@ -2123,11 +2126,12 @@ class LiveViewModel(
         live.toggleEngine()
     }
 
-    /**
+    /*
      * Tune the channel watched before this one (the remote's "last channel" key). Re-read by id, so
      * a channel removed by a sync is skipped, and only from a playlist this profile has active;
      * [playChannel] applies the adult filter. It is a deliberate pick, so it opens at once.
      */
+
     /** [previousChannel]'s target when it belongs to this profile's active playlists — the HUD button
      *  shows only while this is non-null. */
     val previousChannelTarget: StateFlow<ChannelEntity?> = combine(
@@ -2290,8 +2294,8 @@ class LiveViewModel(
             // needed when the HUD's engine toggle can't get a catch-up programme playing.
             Log.i(ENGINE_TAG, "catch-up '${ch.name}' prog='${programme.title}' -> ${tv.own.owntv.core.network.HttpClient.redactUrl(url)}")
             _previewChannel.value = ch
-            clearTimeshift()                 // a fixed programme replaces any live rewind in progress
-            _catchupActive.value = true      // HUD: VOD engine toggle, not the live compatibility toggle
+            clearTimeshift() // a fixed programme replaces any live rewind in progress
+            _catchupActive.value = true // HUD: VOD engine toggle, not the live compatibility toggle
             playingCatchupProgramme = programme // …and the anchor auto-play continues from
             releaseForArchive() // catch-up is a VOD-style archive on mpv, not the live ExoPlayer channel
             // isLive=false → seekable archive; isArchive → mid-GOP tolerant (hardware first, software rescue).
@@ -2693,7 +2697,8 @@ class LiveViewModel(
     /** The sort the user was on before [enterMoveMode] switched the list to playlist order. */
     private var sortBeforeMove: SettingsRepository.SortMode? = null
 
-    /** Takes the item being moved out and puts it back at [target]; the rest close up around it. */
+    /* Takes the item being moved out and puts it back at [target]; the rest close up around it. */
+
     /** Takes the item at [from] out and puts it back at [to]; the rest close up around it. */
     fun move(from: Int, to: Int) {
         val s = _moveState.value ?: return
@@ -2765,10 +2770,12 @@ class LiveViewModel(
 
         /** How long a channel must stay tuned before it counts as watched — see [recordLiveHistory]. */
         const val HISTORY_DEBOUNCE_MS = 5_000L
+
         /** The preview pane's video ceiling on a 2 GB TV. */
         // The preview pane is small: 540 lines are enough there and leave the decoder room to stay smooth.
         const val PREVIEW_MAX_HEIGHT = 540
         const val TAG = "OwnTVHome"
+
         // In-player channel lists: one category is normally far smaller, but cap the uncategorized
         // → All Channels fallback so a huge playlist can't be pulled into memory on every tune.
         const val ZAP_LIST_LIMIT = 2_000
@@ -2795,7 +2802,7 @@ class LiveViewModel(
         /** How long a hidden category's fallback waits for the groups and the favourites count to load. */
         private const val HIDDEN_FALLBACK_WAIT_MS = 5_000L
         const val ZAP_WINDOW_HALF = 50 // channels loaded on each side of the tuned channel for CH+/-
-        /**
+        /*
          * How long a channel that HAS played may stay stalled before it goes to mpv — see
          * [LiveExoWatchdog].
          *

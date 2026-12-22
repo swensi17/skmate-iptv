@@ -208,7 +208,7 @@ fun TvBoxChannelPanel(
     // The middle column follows focus once it rests, so holding ▼ does not read the guide for every row.
     val schedule by produceState<EpgNowNext?>(null, focused?.id) {
         val ch = focused ?: return@produceState
-        delay(ScheduleSettleMs)
+        delay(SCHEDULE_SETTLE_MS)
         value = scheduleFor(ch)
     }
     // What the guide column found for a channel is kept for its row: the stored guide the rows read can be
@@ -252,7 +252,7 @@ fun TvBoxChannelPanel(
         value = emptyList()
         val ch = focused?.takeIf { it.catchup } ?: return@produceState
         val read = archiveFor ?: return@produceState
-        delay(ScheduleSettleMs)
+        delay(SCHEDULE_SETTLE_MS)
         value = runCatching { read(ch) }.getOrDefault(emptyList())
     }
     val lines = remember(entries, archive, now) { scheduleLines(entries, archive, now) }
@@ -1266,7 +1266,7 @@ internal fun tvBoxPanelColors(): TvBoxPanelColors =
         // Dark: the side menu's grey (TvBoxMenuFill), the focus bar a step lighter on it.
         TvBoxPanelColors(tv.own.owntv.ui.theme.OledTheme.fill(Color(0xF2232629)), Color.White, Color.White.copy(alpha = 0.8f), Color.White.copy(alpha = 0.55f), Color(0xFF3A3F45), Color.White, Color(0x1FFFFFFF))
     }
-private const val ScheduleSettleMs = 250L
+private const val SCHEDULE_SETTLE_MS = 250L
 private const val SIDE_GAP = 24
 private const val SIDE_REFOCUS_MS = 40L
 private const val HEADER_SETTLE_MS = 120L

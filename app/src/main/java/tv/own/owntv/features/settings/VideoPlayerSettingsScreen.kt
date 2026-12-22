@@ -141,7 +141,7 @@ internal fun videoGroupCount(group: VideoGroup, vm: SettingsViewModel): Int {
     return group.parts.sumOf { (_, sections) -> sections.sumOf { counts[it] } }
 }
 
-/**
+/*
  * One row of this screen as Quick can show it: which section it lives in, and what to draw for it.
  * Quick pins keys, and a key pinned from in here has no row on the Settings root to borrow a title
  * from — so the catalogue below is what lets the pinned copy appear there and jump back to the real
@@ -253,7 +253,8 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_cyclic_scroll", SECTION_LISTS, OwnTVIcon.LIST, R.string.settings_cyclic_scroll, R.string.settings_cyclic_scroll_desc),
     VideoQuickRef("vp_live_preview", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_quick_live_preview, R.string.settings_live_preview_description),
     VideoQuickRef("vp_preview_audio", SECTION_LISTS, OwnTVIcon.AUDIO, R.string.settings_preview_audio, R.string.settings_preview_audio_description),
-    VideoQuickRef("vp_panel_dwell", SECTION_LISTS, OwnTVIcon.LIVE_TV,
+    VideoQuickRef(
+        "vp_panel_dwell", SECTION_LISTS, OwnTVIcon.LIVE_TV,
         R.string.settings_player_panel_dwell, R.string.settings_player_panel_dwell_description,
     ),
     VideoQuickRef("vp_programme_posters", SECTION_GUIDE, OwnTVIcon.IMAGE, R.string.settings_programme_posters, R.string.settings_programme_posters_description),
@@ -688,6 +689,19 @@ private fun liveLatencyLabelRes(mode: tv.own.owntv.core.settings.LiveLatency): I
     tv.own.owntv.core.settings.LiveLatency.CUSTOM -> R.string.settings_live_latency_custom
 }
 
+/** "Switch on focus" stands in two sections, the lists and live TV: one row, so the two cannot come apart. */
+@Composable
+private fun panelDwellRow(on: Boolean, onToggle: () -> Unit) {
+    KeyedSettingRow(
+        quickKey = "vp_panel_dwell",
+        icon = OwnTVIcon.LIVE_TV,
+        title = stringResource(R.string.settings_player_panel_dwell),
+        desc = stringResource(R.string.settings_player_panel_dwell_description),
+        value = SettingValue.Switch(on),
+        onClick = onToggle,
+    )
+}
+
 /**
  * The Video player rows of one Stage settings group: its parts, each under a sub-heading, drawn
  * inside the Settings page that hosts them. The rows' values, their popups and the Quick pins are
@@ -944,10 +958,12 @@ internal fun VideoPlayerGroupRows(
                 icon = OwnTVIcon.PLAY,
                 title = stringResource(R.string.settings_live_engine_per_playlist),
                 desc = stringResource(R.string.settings_live_engine_per_playlist_description),
-                value = SettingValue.Opens(sources.count { it.liveEnginePreference != null }.let { count ->
+                value = SettingValue.Opens(
+                    sources.count { it.liveEnginePreference != null }.let { count ->
                         if (count == 0) stringResource(R.string.common_off)
                         else pluralStringResource(R.plurals.settings_live_preroll_overrides, count, count)
-                    }),
+                    }
+                ),
                 modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_ENGINE_SOURCES)),
                 onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_ENGINE_SOURCES },
             )
@@ -957,8 +973,11 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.PLAY,
             title = stringResource(R.string.settings_reset_live_player_choices),
             desc = stringResource(R.string.settings_reset_live_player_choices_description),
-            value = SettingValue.Saved(if (livePins == 0) stringResource(R.string.settings_reset_player_choices_none)
-                else pluralStringResource(R.plurals.settings_reset_player_choices_count, livePins, livePins), livePins > 0),
+            value = SettingValue.Saved(
+                if (livePins == 0) stringResource(R.string.settings_reset_player_choices_none)
+                else pluralStringResource(R.plurals.settings_reset_player_choices_count, livePins, livePins),
+                    livePins > 0
+            ),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.RESET_LIVE_PINS)),
             // Opens the confirmation even with nothing pinned, as the films row does: a row that
             // swallows OK is a dead end on a remote.
@@ -982,10 +1001,12 @@ internal fun VideoPlayerGroupRows(
                 icon = OwnTVIcon.PLAY,
                 title = stringResource(R.string.settings_vod_engine_per_playlist),
                 desc = stringResource(R.string.settings_vod_engine_per_playlist_description),
-                value = SettingValue.Opens(sources.count { it.vodEnginePreference != null }.let { count ->
+                value = SettingValue.Opens(
+                    sources.count { it.vodEnginePreference != null }.let { count ->
                         if (count == 0) stringResource(R.string.common_off)
                         else pluralStringResource(R.plurals.settings_live_preroll_overrides, count, count)
-                    }),
+                    }
+                ),
                 modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.VOD_ENGINE_SOURCES)),
                 onClick = { savedScroll = scrollState.value; dialog = Dialog.VOD_ENGINE_SOURCES },
             )
@@ -995,8 +1016,11 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.PLAY,
             title = stringResource(R.string.settings_reset_player_choices),
             desc = stringResource(R.string.settings_reset_player_choices_description),
-            value = SettingValue.Saved(if (enginePins == 0) stringResource(R.string.settings_reset_player_choices_none)
-                else pluralStringResource(R.plurals.settings_reset_player_choices_count, enginePins, enginePins), enginePins > 0),
+            value = SettingValue.Saved(
+                if (enginePins == 0) stringResource(R.string.settings_reset_player_choices_none)
+                else pluralStringResource(R.plurals.settings_reset_player_choices_count, enginePins, enginePins),
+                    enginePins > 0
+            ),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.RESET_PINS)),
             // Opens the confirmation even with nothing pinned: a settings row that swallows the OK
             // press is a dead end on a remote, and the chip already says whether there is anything
@@ -1122,8 +1146,11 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.ASPECT,
             title = stringResource(R.string.settings_reset_saved_zoom),
             desc = stringResource(R.string.settings_reset_saved_zoom_description),
-            value = SettingValue.Saved(if (savedZoom == 0) stringResource(R.string.settings_reset_player_choices_none)
-                else pluralStringResource(R.plurals.settings_reset_player_choices_count, savedZoom, savedZoom), savedZoom > 0),
+            value = SettingValue.Saved(
+                if (savedZoom == 0) stringResource(R.string.settings_reset_player_choices_none)
+                else pluralStringResource(R.plurals.settings_reset_player_choices_count, savedZoom, savedZoom),
+                    savedZoom > 0
+            ),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.RESET_SAVED_ZOOM)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.RESET_SAVED_ZOOM },
         )
@@ -1185,14 +1212,7 @@ internal fun VideoPlayerGroupRows(
         )
                     }
                     SECTION_LIVE -> {
-        KeyedSettingRow(
-            quickKey = "vp_panel_dwell",
-            icon = OwnTVIcon.LIVE_TV,
-            title = stringResource(R.string.settings_player_panel_dwell),
-            desc = stringResource(R.string.settings_player_panel_dwell_description),
-            value = SettingValue.Switch(dwellOn),
-            onClick = toggleDwell,
-        )
+        panelDwellRow(dwellOn, toggleDwell)
         KeyedSettingRow(
             quickKey = "vp_timeshift",
             icon = OwnTVIcon.REWIND,
@@ -1258,10 +1278,12 @@ internal fun VideoPlayerGroupRows(
                 icon = OwnTVIcon.LIVE_TV,
                 title = stringResource(R.string.settings_live_latency_per_playlist),
                 desc = stringResource(R.string.settings_live_latency_per_playlist_description),
-                value = SettingValue.Opens(sources.count { it.liveLatencyMode != null }.let { count ->
+                value = SettingValue.Opens(
+                    sources.count { it.liveLatencyMode != null }.let { count ->
                         if (count == 0) stringResource(R.string.common_off)
                         else pluralStringResource(R.plurals.settings_live_preroll_overrides, count, count)
-                    }),
+                    }
+                ),
                 modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_LATENCY_SOURCES)),
                 onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_LATENCY_SOURCES },
             )
@@ -1274,11 +1296,13 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.LIVE_TV,
             title = stringResource(R.string.settings_live_preroll),
             desc = stringResource(R.string.settings_live_preroll_description),
-            value = SettingValue.Choice(if (livePreroll <= 0) {
+            value = SettingValue.Choice(
+                if (livePreroll <= 0) {
                     stringResource(R.string.common_off)
                 } else {
                     stringResource(R.string.settings_live_buffer_seconds, livePreroll)
-                }),
+                }
+            ),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_PREROLL)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_PREROLL },
         )
@@ -1288,10 +1312,12 @@ internal fun VideoPlayerGroupRows(
                 icon = OwnTVIcon.LIVE_TV,
                 title = stringResource(R.string.settings_live_preroll_per_playlist),
                 desc = stringResource(R.string.settings_live_preroll_per_playlist_description),
-                value = SettingValue.Opens(sources.count { it.livePrerollSecs >= 0 }.let { count ->
+                value = SettingValue.Opens(
+                    sources.count { it.livePrerollSecs >= 0 }.let { count ->
                         if (count == 0) stringResource(R.string.common_off)
                         else pluralStringResource(R.plurals.settings_live_preroll_overrides, count, count)
-                    }),
+                    }
+                ),
                 modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_PREROLL_SOURCES)),
                 onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_PREROLL_SOURCES },
             )
@@ -1304,11 +1330,13 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.LIVE_TV,
             title = stringResource(R.string.settings_live_tune_timeout),
             desc = stringResource(R.string.settings_live_tune_timeout_description),
-            value = SettingValue.Choice(if (liveTuneTimeout <= 0) {
+            value = SettingValue.Choice(
+                if (liveTuneTimeout <= 0) {
                     stringResource(R.string.common_never)
                 } else {
                     stringResource(R.string.settings_live_buffer_seconds, liveTuneTimeout)
-                }),
+                }
+            ),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_TUNE_TIMEOUT)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_TUNE_TIMEOUT },
         )
@@ -1318,10 +1346,12 @@ internal fun VideoPlayerGroupRows(
                 icon = OwnTVIcon.LIVE_TV,
                 title = stringResource(R.string.settings_live_tune_timeout_per_playlist),
                 desc = stringResource(R.string.settings_live_tune_timeout_per_playlist_description),
-                value = SettingValue.Opens(sources.count { it.liveTuneTimeoutSecs != null }.let { count ->
+                value = SettingValue.Opens(
+                    sources.count { it.liveTuneTimeoutSecs != null }.let { count ->
                         if (count == 0) stringResource(R.string.common_off)
                         else pluralStringResource(R.plurals.settings_live_preroll_overrides, count, count)
-                    }),
+                    }
+                ),
                 modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_TUNE_TIMEOUT_SOURCES)),
                 onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_TUNE_TIMEOUT_SOURCES },
             )
@@ -1469,8 +1499,11 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.VOLUME_HIGH,
             title = stringResource(R.string.settings_reset_saved_volume),
             desc = stringResource(R.string.settings_reset_saved_volume_description),
-            value = SettingValue.Saved(if (savedVolume == 0) stringResource(R.string.settings_reset_player_choices_none)
-                else pluralStringResource(R.plurals.settings_reset_player_choices_count, savedVolume, savedVolume), savedVolume > 0),
+            value = SettingValue.Saved(
+                if (savedVolume == 0) stringResource(R.string.settings_reset_player_choices_none)
+                else pluralStringResource(R.plurals.settings_reset_player_choices_count, savedVolume, savedVolume),
+                    savedVolume > 0
+            ),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.RESET_SAVED_VOLUME)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.RESET_SAVED_VOLUME },
         )
@@ -1548,8 +1581,11 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.AUDIO,
             title = stringResource(R.string.settings_reset_saved_audio_delay),
             desc = stringResource(R.string.settings_reset_saved_audio_delay_description),
-            value = SettingValue.Saved(if (savedAudioDelay == 0) stringResource(R.string.settings_reset_player_choices_none)
-                else pluralStringResource(R.plurals.settings_reset_player_choices_count, savedAudioDelay, savedAudioDelay), savedAudioDelay > 0),
+            value = SettingValue.Saved(
+                if (savedAudioDelay == 0) stringResource(R.string.settings_reset_player_choices_none)
+                else pluralStringResource(R.plurals.settings_reset_player_choices_count, savedAudioDelay, savedAudioDelay),
+                    savedAudioDelay > 0
+            ),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.RESET_SAVED_AUDIO_DELAY)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.RESET_SAVED_AUDIO_DELAY },
         )
@@ -1694,14 +1730,7 @@ internal fun VideoPlayerGroupRows(
                 onClick = { vm.setLivePreviewAudio(!previewAudio) },
             )
         }
-        KeyedSettingRow(
-            quickKey = "vp_panel_dwell",
-            icon = OwnTVIcon.LIVE_TV,
-            title = stringResource(R.string.settings_player_panel_dwell),
-            desc = stringResource(R.string.settings_player_panel_dwell_description),
-            value = SettingValue.Switch(dwellOn),
-            onClick = toggleDwell,
-        )
+        panelDwellRow(dwellOn, toggleDwell)
         KeyedSettingRow(
             quickKey = "vp_panel_columns",
             icon = OwnTVIcon.LIST,

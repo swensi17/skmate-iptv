@@ -151,6 +151,7 @@ fun LiveScreen(
     val previewBlockedSingleSession by vm.previewBlockedSingleSession.collectAsStateWithLifecycle()
     val nowNext by vm.zapGuide.collectAsStateWithLifecycle()
     val searchQuery by vm.searchQuery.collectAsStateWithLifecycle()
+
     /** The search field's keyboard is open — ◀ then moves the text cursor, not to Categories. */
     var searchEditing by remember { mutableStateOf(false) }
     val sortMode by vm.sortMode.collectAsStateWithLifecycle()
@@ -203,7 +204,7 @@ fun LiveScreen(
     LaunchedEffect(Unit) {
         pendingPreview.collectLatest { ch ->
             if (ch == null) return@collectLatest
-            delay(PreviewDwellMs)
+            delay(PREVIEW_DWELL_MS)
             vm.onChannelFocused(ch)
             pendingPreview.value = null
         }
@@ -219,7 +220,7 @@ fun LiveScreen(
     // into the menu, say, where no row focus would ask for it and the pane stayed black.
     LaunchedEffect(effectivePreview) {
         if (!tv.own.owntv.features.shell.TvBoxNav || !effectivePreview) return@LaunchedEffect
-        delay(ReturnPreviewMs)
+        delay(RETURN_PREVIEW_MS)
         previewChannel?.let { vm.playPreview(it) }
     }
 
@@ -376,9 +377,11 @@ fun LiveScreen(
     val cyclic by remember {
         tv.own.owntv.features.settings.cyclicScrollFlow()
     }.collectAsStateWithLifecycle(false)
+
     /** The edge of a looping list: one press goes to the far end, a held key stops where it is. */
     fun wrapAround(e: androidx.compose.ui.input.key.KeyEvent, target: Int, count: Int): Boolean =
         cyclic && count > 1 && e.nativeKeyEvent.repeatCount == 0 && run { stepTo(target); true }
+
     // Land focus back on the long-pressed channel's row (or a sensible fallback if it's gone).
     suspend fun restoreToContextRow() {
         val targetId = contextChannelId
@@ -500,6 +503,7 @@ fun LiveScreen(
     // Category rail focus restoration.
     var contextCategoryWasOpen by remember { mutableStateOf(false) }
     var categoryMoveWasOpen by remember { mutableStateOf(false) }
+
     // Land on the row the menu was opened from; fall back to the column if that row is gone (Hide).
     fun restoreToContextCategory() {
         val row = contextCategoryKey?.let { k -> railItems.indexOfFirst { it.key == k } }?.takeIf { it >= 0 }
@@ -596,6 +600,7 @@ fun LiveScreen(
     val hasLiveSources by vm.hasLiveSources.collectAsStateWithLifecycle()
     val sortToolFocus = remember { FocusRequester() }
     var sheetHadFocus by remember { mutableStateOf(false) }
+
     // The row the remote was on, by its number: the shared requesters could answer yes and leave the remote in
     // the programme column, with ◀ and Back doing nothing. A row off screen is brought into view first.
     // Without it, the requesters: after a long-press that row carries contextFocus instead of selFocus.
@@ -1050,7 +1055,11 @@ fun LiveScreen(
                 val listFade = remember(selectedKey) { androidx.compose.animation.core.Animatable(if (tv.own.owntv.features.shell.TvBoxNav) 0f else 1f) }
                 val hasRows = channels.itemCount > 0
                 LaunchedEffect(selectedKey, hasRows) {
-                    if (hasRows) listFade.animateTo(1f, androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(ListFadeMs), easing = androidx.compose.animation.core.FastOutSlowInEasing))
+                    if (hasRows) {
+                        val fadeMs = tv.own.owntv.ui.theme.MotionPrefs.dur(LIST_FADE_MS)
+                        val easing = androidx.compose.animation.core.FastOutSlowInEasing
+                        listFade.animateTo(1f, androidx.compose.animation.core.tween(fadeMs, easing = easing))
+                    }
                 }
                 if (channels.itemCount == 0) {
                     val emptyText = if (searchQuery.isNotBlank()) stringResource(R.string.content_no_channels_found, searchQuery.trim()) else if (!hasLiveSources) stringResource(R.string.live_no_playlist) else stringResource(R.string.content_no_channels_here)
@@ -1153,7 +1162,7 @@ fun LiveScreen(
                         state = effectiveListState,
                         verticalArrangement = Arrangement.spacedBy(8.mpx),
                         modifier = Modifier.fillMaxSize().let { tv.own.owntv.ui.stage.wholeRows(it, listRowH ?: baseRow, rowGap) }
-                            .graphicsLayer { alpha = listFade.value; translationY = (1f - listFade.value) * ListRisePx * density }
+                            .graphicsLayer { alpha = listFade.value; translationY = (1f - listFade.value) * LIST_RISE_PX * density }
                             .layout { measurable, constraints ->
                             val extra = glowRoom.roundToPx()
                             val placeable = measurable.measure(
@@ -2198,14 +2207,14 @@ internal fun liveEpgShiftLabel(minutes: Int): String {
 }
 
 /** How long focus rests on a channel row before the preview switches to it (TV-box look). */
-private const val PreviewDwellMs = 1000L
+private const val PREVIEW_DWELL_MS = 1000L
 
 /** A group's rows fading in, and how far (dp) they rise while they do. */
-private const val ListFadeMs = 240
-private const val ListRisePx = 14f
+private const val LIST_FADE_MS = 240
+private const val LIST_RISE_PX = 14f
 
 /** After full screen: how long the picture has to shrink back before the preview takes the channel. */
-private const val ReturnPreviewMs = 350L
+private const val RETURN_PREVIEW_MS = 350L
 
 /** How long a step waits for the row it goes to. */
 private const val STEP_LOAD_WAIT_MS = 3_000L
@@ -2239,7 +2248,6 @@ private const val HIDE_POLL_MS = 50L
 
 /** How long the preview must rest before the history marks are read again. */
 private const val WATCHED_SETTLE_MS = 1_500L
-
 
 /** After the categories close, a ▶ this soon is the one that closed them, not a request for the guide. */
 private const val GUIDE_AFTER_SHEET_MS = 350L
