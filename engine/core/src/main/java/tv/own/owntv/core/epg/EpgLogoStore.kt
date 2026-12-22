@@ -55,7 +55,7 @@ object EpgLogoStore {
         internal set
 
     /** The rows as the lookup map: a big guide has tens of thousands of them, so not on the thread that draws. */
-    private fun Flow<List<tv.own.owntv.core.database.dao.EpgChannelIcon>>.asMap(): Flow<Map<String, String>> =
+    private fun Flow<List<tv.own.owntv.core.database.entity.EpgChannelIcon>>.asMap(): Flow<Map<String, String>> =
         map { rows -> rows.associate { it.epgChannelId to it.iconUrl } }.distinctUntilChanged().flowOn(Dispatchers.Default)
 
     /** Follow the enabled EPG sources; while any is enabled, follow their stored feed icons and the matches. */
