@@ -59,11 +59,13 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.focus.FocusRequester as RowFocus
+import tv.own.owntv.ui.components.peekRow
+import tv.own.owntv.ui.components.rowAt
+import tv.own.owntv.ui.components.rowKey
+import tv.own.owntv.ui.components.rowType
 import tv.own.owntv.ui.theme.mpx
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
 import androidx.tv.material3.Text
@@ -366,7 +368,7 @@ fun LiveScreen(
             if (effectiveListState.layoutInfo.visibleItemsInfo.none { it.index == i }) runCatching { effectiveListState.scrollToItem(i) }
             // A jump to the far end of a long list lands on rows not read yet: nothing to focus until they are.
             kotlinx.coroutines.withTimeoutOrNull(STEP_LOAD_WAIT_MS) {
-                val read = { i >= channels.itemCount || channels.peek(i) != null }
+                val read = { i >= channels.itemCount || channels.peekRow(i) != null }
                 androidx.compose.runtime.snapshotFlow(read).first { it }
             }
             withFrameNanos { }
@@ -1176,11 +1178,10 @@ fun LiveScreen(
                     ) {
                         items(
                             count = channels.itemCount,
-                            key = channels.itemKey { it.id },
-                            contentType = channels.itemContentType { "channel" },
+                            key = channels.rowKey { it.id },
+                            contentType = channels.rowType("channel"),
                         ) { index ->
-                            // A list that has just shrunk can still be asked for its old last row.
-                            val channel = if (index < channels.itemCount) channels[index] else null
+                            val channel = channels.rowAt(index)
                             if (channel != null) {
                                 val isPreviewed by remember(channel.id) {
                                     androidx.compose.runtime.derivedStateOf { previewChannel?.id == channel.id }

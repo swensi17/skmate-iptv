@@ -116,8 +116,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
+import tv.own.owntv.ui.components.rowAt
+import tv.own.owntv.ui.components.rowKey
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
@@ -135,7 +135,7 @@ import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.ui.components.TextInputDialog
-import tv.own.owntv.features.live.displayLabel
+import tv.own.owntv.ui.components.rowType
 import tv.own.owntv.core.settings.PanelSection
 import tv.own.owntv.features.settings.data.computePanelWidths
 import tv.own.owntv.core.settings.SettingsRepository
@@ -716,8 +716,8 @@ private fun SeriesGrid(
                                 contentPadding = PaddingValues(start = fx(84), end = fx(64), top = 14.mpx, bottom = glowRoom),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
-                                items(count = series.itemCount, key = series.itemKey { it.id }, contentType = series.itemContentType { "series" }) { index ->
-                                    val show = series[index] ?: return@items
+                                items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
+                                    val show = series.rowAt(index) ?: return@items
                                     StagePoster(
                                         title = show.name,
                                         rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),
@@ -830,8 +830,8 @@ private fun SeriesGrid(
                             contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = 16.mpx),
                             modifier = Modifier.fillMaxWidth().weight(1f).then(glowWide),
                         ) {
-                            items(count = series.itemCount, key = series.itemKey { it.id }, contentType = series.itemContentType { "series" }) { index ->
-                                val show = series[index] ?: return@items
+                            items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
+                                val show = series.rowAt(index) ?: return@items
                                 VodListRow(
                                     title = show.name,
                                     line = vodLine(show.year, show.rating, null),
@@ -880,8 +880,8 @@ private fun SeriesGrid(
                             contentPadding = PaddingValues(start = glowRoom, end = glowRoom, top = 12.mpx, bottom = 24.mpx),
                             modifier = Modifier.fillMaxWidth().weight(1f).then(glowWide),
                         ) {
-                            items(count = series.itemCount, key = series.itemKey { it.id }, contentType = series.itemContentType { "series" }) { index ->
-                                val show = series[index] ?: return@items
+                            items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
+                                val show = series.rowAt(index) ?: return@items
                                 StagePoster(
                                     title = show.name,
                                     rating = show.rating?.takeIf { it > 0 }?.let(::vodRating),

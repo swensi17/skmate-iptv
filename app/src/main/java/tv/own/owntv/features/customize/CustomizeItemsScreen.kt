@@ -29,12 +29,12 @@ import kotlinx.coroutines.launch
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
-import androidx.paging.compose.itemContentType
-import androidx.paging.compose.itemKey
 import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.rowAt
+import tv.own.owntv.ui.components.rowKey
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
@@ -133,7 +133,7 @@ fun CustomizeItemsScreen(
         if (firstLanding && items.itemCount > 0) {
             firstLanding = false
             kotlinx.coroutines.delay(60)
-            items[0]?.let { rowFocusers[it.key] }?.let { runCatching { it.requestFocus() } }
+            items.rowAt(0)?.let { rowFocusers[it.key] }?.let { runCatching { it.requestFocus() } }
         } else if (firstLanding && items.itemCount == 0) {
             // Empty custom categories are valid. Their screen still needs a deterministic focus
             // owner while Paging is empty (and the first row takes over later if data arrives).
@@ -146,7 +146,7 @@ fun CustomizeItemsScreen(
             if (items.itemCount == 0) {
                 runCatching { backFocus.requestFocus() }
             } else {
-                items[items.itemCount - 1]?.let { rowFocusers[it.key] }?.let { runCatching { it.requestFocus() } }
+                items.rowAt(items.itemCount - 1)?.let { rowFocusers[it.key] }?.let { runCatching { it.requestFocus() } }
             }
         }
     }
@@ -237,17 +237,17 @@ fun CustomizeItemsScreen(
                             currentTargetIndex = { focusedItemIndex },
                             onJumpToIndex = { idx ->
                                 scope.jumpLazyListTo(listState, idx) {
-                                    items[idx]?.let { rowFocusers[it.key] }?.let { runCatching { it.requestFocus() } }
+                                    val focuser = items.rowAt(idx)?.let { rowFocusers[it.key] }
+                                    runCatching { focuser?.requestFocus() }
                                 }
                             },
                         ),
                 ) {
                     items(
                         count = items.itemCount,
-                        key = items.itemKey { it.key },
-                        contentType = items.itemContentType(),
+                        key = items.rowKey { it.key },
                     ) { index ->
-                        val row = items[index] ?: return@items
+                        val row = items.rowAt(index) ?: return@items
                         val inMoveRange = rangeAnchorKey != null && rangeMode == SpanSelector.Mode.MOVE
                         val inRenameRange = rangeAnchorKey != null && rangeMode == SpanSelector.Mode.RENAME
                         val isInSpan = row.key in rangeSelectedKeys || renaming?.key == row.key

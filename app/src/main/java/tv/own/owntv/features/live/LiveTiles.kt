@@ -25,7 +25,6 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.unit.Dp
 import androidx.paging.compose.LazyPagingItems
-import androidx.paging.compose.itemKey
 import androidx.tv.material3.Text
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
@@ -34,6 +33,8 @@ import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
+import tv.own.owntv.ui.components.peekRow
+import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.theme.StageColors
@@ -81,13 +82,13 @@ internal fun LiveTileGrid(state: LazyListState, set: TileSet, actions: TileActio
     ) {
         items(
             count = rowCount,
-            key = { r -> set.items.peek(r * cols)?.id ?: -(r + 1L) },
+            key = { r -> set.items.peekRow(r * cols)?.id ?: -(r + 1L) },
             contentType = { "tiles" },
         ) { r ->
             Row(Modifier.fillMaxWidth().height(set.tileHeight), horizontalArrangement = Arrangement.spacedBy(TILE_GAP.mpx)) {
                 for (c in 0 until cols) {
                     val index = r * cols + c
-                    val channel = if (index < set.items.itemCount) set.items[index] else null
+                    val channel = set.items.rowAt(index)
                     if (channel == null) {
                         Spacer(Modifier.weight(1f))
                     } else {
