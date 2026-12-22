@@ -92,7 +92,7 @@
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; background: linear-gradient(to top, rgba(0, 0, 0, 0.85), rgba(0, 0, 0, 0.45) 55%, transparent); left: 0; }
 /* The channel's logo instead of its name: whole, at most 52 high and 46% of the poster wide (a wide logo is kept small), lifted by a wide shadow. */
 .screen.vod .poster-chlogo { display: inline-block; vertical-align: bottom; max-width: 46%; max-height: 52px; object-fit: contain;
-  filter: drop-shadow(0 0 3px rgba(0, 0, 0, 0.95)) drop-shadow(0 3px 12px rgba(0, 0, 0, 0.9)); }
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.95)); } /* one small shadow: a wide one was worked out for every card of the row */
 /* A cinema channel without a poster of its own: its logo whole, in the middle of a quiet plate. */
 .screen.vod .poster-img.logo { object-fit: contain; padding: 48px 28px; box-sizing: border-box; background: rgba(255, 255, 255, 0.06); }
 .screen.vod .poster-row .poster-img.logo { padding: 80px 36px; }

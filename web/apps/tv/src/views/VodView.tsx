@@ -9,6 +9,7 @@ import type { Progress } from "../state/progress";
 import { hueOf, monogram } from "../text";
 import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
+import { useGatedImage } from "./gatedImage";
 import "./screens.css";
 
 /**
@@ -31,8 +32,9 @@ type Item = Movie | Show;
 /** A poster, else a coloured card with the title's letters (as a channel without a logo). */
 /** [logo]: a cinema channel's logo stands in for the poster (state/cinema.ts): shown whole on a plate, not cropped. */
 export function Poster({ src, name, logo }: { src?: string; name: string; logo?: boolean }) {
-  const [broken, setBroken] = useState<string | null>(null);
-  if (src && broken !== src) return <img class={`poster-img${logo ? " logo" : ""}`} src={src} alt="" loading="lazy" decoding="async" onError={() => setBroken(src)} />;
+  const pic = useGatedImage(src, true);
+  if (!pic.failed && !pic.ready) return <span class="poster-img wait" aria-hidden="true" />;
+  if (!pic.failed) return <img class={`poster-img${logo ? " logo" : ""}`} src={src} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} />;
   return <span class="poster-img badge" style={{ "--h": String(hueOf(name)) }} aria-hidden="true">{monogram(name)}</span>;
 }
 
@@ -42,11 +44,11 @@ export function Poster({ src, name, logo }: { src?: string; name: string; logo?:
  * repeat the title under the poster. One mark for Films and Series.
  */
 function ChannelMark({ name, logo }: { name?: string; logo?: string }) {
-  const [broken, setBroken] = useState(false);
-  if (!name || !logo || broken) return null;
+  const pic = useGatedImage(name ? logo : undefined);
+  if (pic.failed || !pic.ready) return null;
   return (
     <span class="poster-channel">
-      <img class="poster-chlogo" src={logo} alt={name} loading="lazy" decoding="async" onError={() => setBroken(true)} />
+      <img class="poster-chlogo" src={logo} alt={name} decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} />
     </span>
   );
 }
