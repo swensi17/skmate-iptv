@@ -182,13 +182,12 @@ fun SportsHubScreen(
     // TV-box style: just the sport on the user's channels now, one line each — no chips, leagues or cards.
     val simple = tv.own.owntv.features.shell.TvBoxNav
     // The search through the guide takes a moment; until then (or a rebuild) the rows show as skeletons.
-    var settled by remember { mutableStateOf(false) }
-    androidx.compose.runtime.LaunchedEffect(Unit) { kotlinx.coroutines.delay(SKELETON_MS); settled = true }
+    val looking = state.searching || state.rebuilding
     Box(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {
         if (simple) {
             SportsBoard(
                 items = state.onNow.values.flatten(),
-                loading = !settled || state.rebuilding,
+                loading = looking,
                 now = now,
                 searchFocus = chipFocus,
                 active = active,
@@ -247,7 +246,7 @@ fun SportsHubScreen(
             }
 
             val nothing = live.isEmpty() && soon.isEmpty() && onNow.isEmpty()
-            if (simple && onNow.isEmpty() && (!settled || state.rebuilding)) {
+            if (simple && onNow.isEmpty() && looking) {
                 // Still finding what is on: rows of the real rows' shape instead of "nothing on".
                 item(key = "simpleSkeleton") {
                     Column(Modifier.padding(top = 24.mpx)) {
@@ -599,9 +598,6 @@ private fun OnChannelsRow(item: GuideSportItem, now: Long, modifier: Modifier, o
         }
     }
 }
-
-/** How long the hub waits for "on your channels now" before it says there is nothing on. */
-private const val SKELETON_MS = 3_000L
 
 /** How visible the skeleton is where it does not pulse. */
 private const val SKELETON_STILL = 0.075f

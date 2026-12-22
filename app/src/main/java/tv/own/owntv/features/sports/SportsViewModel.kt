@@ -6,6 +6,8 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emitAll
@@ -94,6 +96,8 @@ data class SportsHubState(
     val onNow: Map<GuideSport, List<GuideSportItem>> = emptyMap(),
     val hasPlaylist: Boolean = true,
     val rebuilding: Boolean = false,
+    /** The guide has not been looked through yet: [onNow] is empty because nobody knows, not because nothing is on. */
+    val searching: Boolean = true,
     /** Start times of the profile's programme reminders, keyed `start|title`, so a card can show "Reminder". */
     val reminders: Set<String> = emptySet(),
 )
@@ -131,20 +135,31 @@ class SportsViewModel(
     /** The hub's ⟳ (and Settings → Sports → Refresh sports data now): the whole board built again. */
     fun rebuild() = repository.rebuild()
 
-    private val onNow = combine(board, hasPlaylist) { b, has -> has to b.matches.filter { it.isLive }.map { it.key } }
+    /** What was found last and for which playlists, shown while the guide is looked through again. */
+    @Volatile private var lastFound: Pair<List<Long>, Map<GuideSport, List<GuideSportItem>>>? = null
+
+    /** Null until the guide has been looked through once. */
+    private val onNow: Flow<Map<GuideSport, List<GuideSportItem>>?> =
+        combine(board, hasPlaylist) { b, has -> has to b.matches.filter { it.isLive }.map { it.key } }
         .distinctUntilChanged()
         .flatMapLatest { (has, _) ->
-            if (!has) flowOf(emptyMap()) else onChannels.observe { repository.board.value.matches.filter { it.isLive } }
+            if (!has) {
+                flowOf(emptyMap())
+            } else {
+                onChannels.observe { repository.board.value.matches.filter { it.isLive } }
+                    .onEach { lastFound = liveSources.value to it }
+            }
         }
         .flowOn(Dispatchers.Default)
-        .onStart { emit(emptyMap()) }
+        .map<Map<GuideSport, List<GuideSportItem>>, Map<GuideSport, List<GuideSportItem>>?> { it }
+        .onStart { emit(lastFound?.takeIf { it.first == liveSources.value }?.second) }
 
     private val reminderKeys = settings.activeProfileId.flatMapLatest { pid ->
         if (pid < 0) flowOf(emptySet()) else reminders.observe(pid).map { list -> list.map { reminderKey(it.startMs, it.title) }.toSet() }
     }
 
     val hub: StateFlow<SportsHubState> = combine(board, config, onNow, hasPlaylist, repository.rebuild) { b, c, n, has, r ->
-        SportsHubState(b, c, n, has, rebuilding = r is RebuildState.Running)
+        SportsHubState(b, c, n.orEmpty(), has, rebuilding = r is RebuildState.Running, searching = n == null)
     }.combine(reminderKeys) { s, r -> s.copy(reminders = r) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), SportsHubState())
 

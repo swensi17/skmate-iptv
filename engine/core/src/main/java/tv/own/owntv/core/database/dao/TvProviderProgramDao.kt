@@ -22,6 +22,10 @@ interface TvProviderProgramDao {
     )
     suspend fun find(profileId: Long, surface: TvProviderSurface, mediaType: MediaType, groupId: Long): TvProviderProgramEntity?
 
+    /** Every profile but [profileId] that has rows on the TV's home screen. */
+    @Query("SELECT DISTINCT profileId FROM tv_provider_programs WHERE profileId != :profileId")
+    suspend fun otherProfiles(profileId: Long): List<Long>
+
     @Query("SELECT * FROM tv_provider_programs WHERE profileId = :profileId ORDER BY surface ASC, lastPublishedAt DESC")
     suspend fun getAllForProfile(profileId: Long): List<TvProviderProgramEntity>
 

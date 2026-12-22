@@ -3,10 +3,12 @@ package tv.own.owntv.core.reminder
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
@@ -35,6 +37,19 @@ class ReminderManager(
     init {
         // Every launch re-arms: some TVs never deliver BOOT_COMPLETED (see RecordingManager in DataModule).
         scope.launch { scheduler.rearmAll() }
+        // While the app is open it keeps the time itself: Android 14 gives no exact alarms by default, and an
+        // inexact one can come many minutes late, with the programme already on.
+        scope.launch { reminderDao.observeAll().collectLatest(::tickAtNext) }
+    }
+
+    /** Bumps [tick] at each coming moment of [reminders]. In short steps, as the box's clock can be corrected. */
+    private suspend fun tickAtNext(reminders: List<ReminderEntity>) {
+        while (true) {
+            val now = clock()
+            val next = reminders.map { it.remindAtMs }.filter { it > now }.minOrNull() ?: return
+            delay(minOf(next - now, CLOCK_STEP_MS))
+            if (clock() >= next) tick.value = clock()
+        }
     }
 
     fun observe(profileId: Long): Flow<List<ReminderEntity>> = reminderDao.observeForProfile(profileId)
@@ -74,5 +89,9 @@ class ReminderManager(
     internal suspend fun onAlarm() {
         tick.value = clock()
         scheduler.rearmAll(armDue = false)
+    }
+
+    private companion object {
+        const val CLOCK_STEP_MS = 30_000L
     }
 }

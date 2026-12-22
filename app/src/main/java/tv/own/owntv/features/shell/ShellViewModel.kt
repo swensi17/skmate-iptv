@@ -10,6 +10,9 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
@@ -28,6 +31,7 @@ import tv.own.owntv.core.weather.WeatherRepository
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
+import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.core.theme.FontCustomization
@@ -36,6 +40,7 @@ import tv.own.owntv.core.theme.UiFontScale
 import tv.own.owntv.core.theme.UiZoom
 
 @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
+@Suppress("LongParameterList")
 class ShellViewModel(
     private val settings: SettingsRepository,
     private val sourceRepository: SourceRepository,
@@ -49,10 +54,15 @@ class ShellViewModel(
     private val profiles: tv.own.owntv.core.profile.ProfileManager,
     private val catalogSyncScheduler: tv.own.owntv.core.sync.work.CatalogSyncScheduler,
     private val importFinalizer: tv.own.owntv.core.sync.ImportFinalizer,
+    private val customize: tv.own.owntv.core.customize.CustomizationStore,
 ) : ViewModel() {
 
     companion object {
         private const val TAG = "OwnTVHome"
+        private val HOME_ROW_TYPES = listOf(MediaType.LIVE, MediaType.MOVIE, MediaType.SERIES)
+
+        /** Hiding is often a run of presses. Longer than the home row's own pause between two updates. */
+        private const val HIDDEN_SETTLE_MS = 6_000L
     }
 
     /** Which player presentation is on screen, and which section armed it. Held here rather than in
@@ -81,6 +91,20 @@ class ShellViewModel(
                     }
                 }
         }
+        viewModelScope.launch { followHidden() }
+    }
+
+    /** A group or a channel hidden in the app leaves the TV's home screen too, a moment after the last change. */
+    @OptIn(kotlinx.coroutines.FlowPreview::class)
+    private suspend fun followHidden() {
+        settings.activeProfileId.distinctUntilChanged()
+            .flatMapLatest { pid ->
+                if (pid < 0) return@flatMapLatest emptyFlow()
+                combine(HOME_ROW_TYPES.map { customize.observe(pid, it) }) { all ->
+                    all.map { it.hiddenCategories to it.hiddenItems.keys }
+                }.distinctUntilChanged().drop(1).debounce(HIDDEN_SETTLE_MS).map { pid }
+            }
+            .collect { pid -> runCatching { launcherIntegrationRepository.refreshProfile(pid) } }
     }
 
     /** Whether the device currently has internet (drives the offline banner). */

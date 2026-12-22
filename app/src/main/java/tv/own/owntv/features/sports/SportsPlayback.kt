@@ -54,6 +54,9 @@ class SportsPlayback(
     var hubChip: Any? = null
     var hubLeague: Any? = null
 
+    /** The sports board's filters and place in the list, kept while a channel opened from it plays. */
+    internal val boardMemory = SportsBoardMemory()
+
     /** The match page a channel was played full screen from: Back from the player lands on it again. */
     var returnToMatch: Match? = null
 

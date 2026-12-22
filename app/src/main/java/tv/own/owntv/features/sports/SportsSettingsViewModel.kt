@@ -92,13 +92,20 @@ class SportsSettingsViewModel(
 
     suspend fun searchTeams(query: String): List<FollowedTeam> {
         if (query.trim().length < 2) return emptyList()
+        // A league that did not answer is asked again at the next search, so only a whole index is kept.
+        var whole = true
         val index = teamIndex ?: buildList {
             for (key in config.value.followedLeagues()) {
                 val league = SportsCatalog.league(key) ?: continue
-                val teams: List<Team> = runCatching { source.teams(league) }.getOrDefault(emptyList())
+                val teams: List<Team> = runCatching { source.teams(league) }.getOrElse {
+                    // The next letter was typed: this search is over, its half of the leagues is not the answer.
+                    if (it is kotlinx.coroutines.CancellationException) throw it
+                    whole = false
+                    emptyList()
+                }
                 teams.forEach { t -> add(FollowedTeam(league.sport, t.id, t.name, t.abbreviation) to t.name) }
             }
-        }.distinctBy { it.first.key }.also { teamIndex = it }
+        }.distinctBy { it.first.key }.also { if (whole) teamIndex = it }
         val q = query.trim().lowercase()
         return index.filter { (_, name) -> name.lowercase().contains(q) }.map { it.first }.take(30)
     }

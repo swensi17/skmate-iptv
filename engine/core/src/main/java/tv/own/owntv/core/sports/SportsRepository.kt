@@ -67,6 +67,17 @@ data class SportsBoard(
         }
         return if (ends.isEmpty()) this else copy(endedAt = endedAt + ends.associate { it.key to now })
     }
+
+    /**
+     * The opened matches' own copies follow a newer scoreboard: [match] answers with them, and the score over
+     * the picture stood still while only the scoreboard was being refreshed.
+     */
+    fun withScores(fresh: List<Match>): SportsBoard {
+        if (summaries.isEmpty()) return this
+        val byKey = fresh.associateBy { it.key }
+        return copy(summaries = summaries.mapValues { (key, s) -> byKey[key]?.let { s.copy(match = s.match.scoredAs(it)) } ?: s })
+    }
+
     /** Every match on the board, today's first, each once. */
     val matches: List<Match> get() = (today.values.flatten() + tomorrow.values.flatten()).distinctBy { it.key }
 
@@ -438,6 +449,7 @@ class SportsRepository(
         val keys = fresh.mapTo(HashSet()) { it.key }
         val merged = (fresh + had.filter { it.key !in keys }).filter { SportsWindow.keeps(it, now) }
         val b = withEnds(fresh, now)
+            .withScores(fresh)
         return if (feed.tomorrow) b.copy(tomorrow = tomorrow + (feed.leagueKey to merged), failing = failing - feed)
         else b.copy(today = today + (feed.leagueKey to merged), failing = failing - feed)
     }

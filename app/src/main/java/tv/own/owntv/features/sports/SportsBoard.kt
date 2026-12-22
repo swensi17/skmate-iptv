@@ -28,11 +28,14 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
@@ -84,25 +87,35 @@ internal fun SportsBoard(
     onPlay: (GuideSportItem) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var query by rememberSaveable { mutableStateOf("") }
-    var sports by remember { mutableStateOf(emptySet<GuideSport>()) }
-    var countries by remember { mutableStateOf(emptySet<String>()) }
-    var sort by rememberSaveable { mutableStateOf(BoardSort.RELEVANCE) }
+    val memory = org.koin.compose.koinInject<SportsPlayback>().boardMemory
+    var query by memory::query
+    var sports by memory::sports
+    var countries by memory::countries
+    var sort by memory::sort
     var menu by remember { mutableStateOf<BoardMenu?>(null) }
     val requesters = remember { HashMap<String, FocusRequester>() }
-    var lastKey by remember { mutableStateOf<String?>(null) }
-    LaunchedEffect(active) {
-        val key = lastKey ?: return@LaunchedEffect
-        if (!active) return@LaunchedEffect
-        repeat(15) {
-            withFrameNanos { }
-            if (runCatching { requesters[key]?.requestFocus() }.getOrNull() == true) return@LaunchedEffect
-            delay(60)
-        }
-    }
     val locale = LocalConfiguration.current.locales[0]
     val preferred = remember(locale) { SportsBoardFilter.preferredCountries(locale.language, locale.country.ifBlank { null }) }
     val shown = remember(items, query, sports, countries, sort, preferred) { SportsBoardFilter.apply(items, query, sports, countries, sort, preferred) }
+    val order by rememberUpdatedState(shown.map(::cardKey))
+    LaunchedEffect(active) {
+        val key = memory.opened ?: return@LaunchedEffect
+        if (!active) return@LaunchedEffect
+        // The list may still be on its way; a programme that has ended is not in it, and the search field takes over.
+        val index = withTimeoutOrNull(RETURN_WAIT_MS) { snapshotFlow { order.indexOf(key) }.first { it >= 0 } }
+        val onScreen = memory.grid.layoutInfo.visibleItemsInfo.any { it.key == key }
+        if (index != null && !onScreen) memory.grid.scrollToItem(index)
+        repeat(15) {
+            withFrameNanos { }
+            val target = if (index != null) requesters[key] else searchFocus
+            if (runCatching { target?.requestFocus() }.getOrNull() == true) {
+                memory.opened = null
+                return@LaunchedEffect
+            }
+            delay(60)
+        }
+        memory.opened = null
+    }
     // Sports by how many programmes they have, so the long tail goes into the "More" menu, not the row.
     val sportList = remember(items) { SportsBoardFilter.sports(items).sortedByDescending { s -> items.count { it.sport == s } } }
     val rowSports = if (sportList.size > ROW_SPORTS) sportList.take(ROW_SPORTS - 1) else sportList
@@ -161,6 +174,7 @@ internal fun SportsBoard(
             }
             LazyVerticalGrid(
                 columns = GridCells.Fixed(2),
+                state = memory.grid,
                 modifier = Modifier.weight(1f).fillMaxWidth().focusGroup(),
                 contentPadding = PaddingValues(start = side, end = side, top = 14.mpx, bottom = 110.mpx),
                 horizontalArrangement = Arrangement.spacedBy(20.mpx),
@@ -175,7 +189,7 @@ internal fun SportsBoard(
                 val key = cardKey(item)
                 val requester = remember(key) { requesters.getOrPut(key) { FocusRequester() } }
                 BoardCard(item, now, Modifier.focusRequester(requester)) {
-                    lastKey = key
+                    memory.opened = key
                     onPlay(item)
                 }
             }
@@ -219,6 +233,9 @@ private enum class BoardMenu { COUNTRIES, SORT, MORE_SPORTS }
 
 /** Sports shown as buttons in the line, the "More" menu holding the rest. */
 private const val ROW_SPORTS = 7
+
+/** How long coming back from a channel waits for its card to be listed again. */
+private const val RETURN_WAIT_MS = 2_000L
 
 private fun sortLabel(sort: BoardSort): Int = when (sort) {
     BoardSort.RELEVANCE -> R.string.sports_board_sort_relevance

@@ -56,6 +56,39 @@ class TitleNormalizerTest {
         assertEquals(2012, y("2012"))
     }
 
+    /** The number in a name is not the year it came out, and the poster was looked for by half the title. */
+    @Test
+    fun keepsTheYearThatIsPartOfTheName() {
+        assertEquals("Blade Runner 2049", q("Blade Runner 2049"))
+        assertEquals(null, y("Blade Runner 2049"))
+        assertEquals("Blade Runner 2049", q("Blade Runner 2049 (2017)"))
+        assertEquals(2017, y("Blade Runner 2049 (2017)"))
+        assertEquals("1917", q("1917 (2019)"))
+        assertEquals("Wonder Woman 1984", q("Wonder Woman 1984 (2020)"))
+        assertEquals("2001: A Space Odyssey", q("2001: A Space Odyssey"))
+        assertEquals("2012", q("2012"))
+    }
+
+    @Test
+    fun dropsTheReleaseYearWherever() {
+        assertEquals("The Movie", q("The.Movie.2021.1080p.WEB-DL"))
+        assertEquals(2021, y("The.Movie.2021.1080p.WEB-DL"))
+        assertEquals("The Movie", q("The Movie 2021 FR"))
+    }
+
+    @Test
+    fun aWordBeforeAColonIsATagOnlyWhenItIsKnown() {
+        assertEquals("CSI: Vegas", q("CSI: Vegas"))
+        assertEquals("TRON: Legacy", q("TRON: Legacy"))
+        assertEquals("The Movie", q("AR: The Movie"))
+        assertEquals("The Movie", q("OSN| The Movie"))
+    }
+
+    @Test
+    fun lettersSetApartByDotsAreOneWord() {
+        assertEquals("SWAT", q("S.W.A.T."))
+    }
+
     @Test
     fun seasonTailNeverEmptiesTheQuery() {
         assertEquals("S01E01", q("S01E01"))

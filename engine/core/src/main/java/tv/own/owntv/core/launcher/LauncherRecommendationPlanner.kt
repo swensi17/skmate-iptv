@@ -9,6 +9,8 @@ import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.SourceDao
+import tv.own.owntv.core.customize.CustomizeKeys
+import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.entity.ChannelEntity
@@ -137,6 +139,13 @@ class LauncherRecommendationPlanner(
 
     suspend fun isCategoryVisibleToProfile(profileId: Long, categoryId: Long?): Boolean =
         tv.own.owntv.core.content.AdultCategoryClassifier.allows(profileId, categoryId, profileDao, categoryDao)
+
+    /** Whether the user hid the whole group: its titles leave the TV's home screen as they leave the app. */
+    suspend fun isCategoryHiddenByUser(categoryId: Long?, customizations: SectionCustomizations): Boolean {
+        if (categoryId == null || customizations.hiddenCategories.isEmpty()) return false
+        val category = categoryDao.getById(categoryId) ?: return false
+        return CustomizeKeys.category(category) in customizations.hiddenCategories
+    }
 
     /**
      * The one-shot query, not `episodesBySeries(...).first()`. Both run the same SQL with the same

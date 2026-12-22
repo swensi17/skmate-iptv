@@ -223,7 +223,8 @@ class TmdbProvider(
                     out += SeasonEpisode(o.optInt("season_number", season), number, parseEpisode(o))
                 }
             }
-            out.takeIf { it.isNotEmpty() }
+            // The show itself came back: having none of these seasons is an answer, not a failure to ask again.
+            out.takeIf { it.isNotEmpty() || root.has("id") }
         }.getOrNull()
     }
 

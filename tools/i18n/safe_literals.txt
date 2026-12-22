@@ -79,6 +79,9 @@
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	jm
 1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsScreen.kt	primary
 1	empty	app/src/main/java/tv/own/owntv/features/downloads/DownloadsViewModel.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsViewModel.kt	EPISODE
+1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsViewModel.kt	LongParameterList
+1	technical	app/src/main/java/tv/own/owntv/features/downloads/DownloadsViewModel.kt	MOVIE
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	$p
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	EEEdMMM
@@ -711,6 +714,7 @@
 1	locale	app/src/main/java/tv/own/owntv/features/settings/LanguageSettingsScreen.kt	en
 1	technical	app/src/main/java/tv/own/owntv/features/settings/LanguageSettingsScreen.kt	ru
 4	empty	app/src/main/java/tv/own/owntv/features/settings/LocalSyncScreen.kt	\0
+2	technical	app/src/main/java/tv/own/owntv/features/settings/LocalSyncScreen.kt	FunctionNaming
 1	url	app/src/main/java/tv/own/owntv/features/settings/LocalSyncScreen.kt	http://
 1	technical	app/src/main/java/tv/own/owntv/features/settings/LocalSyncScreen.kt	localSyncBusy
 1	technical	app/src/main/java/tv/own/owntv/features/settings/LocalSyncScreen.kt	localSyncBusyAngle
@@ -1074,6 +1078,7 @@
 1	regex	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	––––––
 1	technical	app/src/main/java/tv/own/owntv/features/setup/RemoteSetupScreen.kt	…
 14	empty	app/src/main/java/tv/own/owntv/features/setup/SetupViewModel.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/setup/SetupViewModel.kt	left_profile_id
 1	preference-key	app/src/main/java/tv/own/owntv/features/setup/SetupViewModel.kt	pending_profile_id
 1	preference-key	app/src/main/java/tv/own/owntv/features/setup/SetupViewModel.kt	setup_pending
 4	empty	app/src/main/java/tv/own/owntv/features/setup/SetupWizard.kt	\0
@@ -1121,6 +1126,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt	·
 1	compiler	app/src/main/java/tv/own/owntv/features/shell/SettingsReturn.kt	FunctionNaming
 8	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	LongParameterList
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	OwnTVHome
 1	log	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	activeProfileChanged profile=$pid androidTvHomeEnabled=${settings.androidTvHomeEnabled.first()}
 1	technical	app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt	manual_resync
@@ -1319,12 +1325,13 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/WeatherConditionIcon.kt	snow
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/WeatherConditionIcon.kt	sunny
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/WeatherConditionIcon.kt	thunder
-3	empty	app/src/main/java/tv/own/owntv/features/sports/SportsBoard.kt	\0
+2	empty	app/src/main/java/tv/own/owntv/features/sports/SportsBoard.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsBoard.kt	${item.sport.name}|${item.title}|${item.startMs}
 1	regex	app/src/main/java/tv/own/owntv/features/sports/SportsBoard.kt	+
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsBoard.kt	,
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsBoard.kt	boardCount
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsBoard.kt	empty
+1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsBoardMemory.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	${scoreText(m.sport, home.score)} – ${scoreText(m.sport, away.score)}
 1	technical	app/src/main/java/tv/own/owntv/features/sports/SportsHubScreen.kt	${sportEmoji(s)} ${sportLabel(s)}
@@ -1492,8 +1499,9 @@
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxLiveHud.kt	lead$it
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxLiveHud.kt	leadGrow
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxLiveHud.kt	recentGrow
-1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	$ch.0
+1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	$channels.0
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	$grade ${line}p
+1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	${channels - 1}.1
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	%.1f
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	2K
 1	technical	app/src/main/java/tv/own/owntv/player/TvBoxStreamCorner.kt	EEE, d MMM

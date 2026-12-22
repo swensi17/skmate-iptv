@@ -15,10 +15,12 @@ import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.content.SearchReader
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
+import tv.own.owntv.core.customize.EpgMatchResolver
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.SourceDao
+import tv.own.owntv.core.epg.EpgShift
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.model.MediaType
@@ -51,6 +53,7 @@ class GlobalSearchProvider : ContentProvider() {
                     val sources = activeProfileSources(koin.get<SettingsRepository>(), koin.get<SourceDao>()).first()
                     val ids = sources.liveSourceIds.ifEmpty { return@withTimeoutOrNull }
                     val epg = koin.get<EpgDao>()
+                    val offset = koin.get<SettingsRepository>().epgOffsetMinutes.first()
                     val now = System.currentTimeMillis()
                     val cust = koin.get<CustomizationStore>().observe(sources.profileId, MediaType.LIVE).first()
                     val hiddenGroups = AdultCategoryClassifier.hiddenCategoryIds(
@@ -67,11 +70,15 @@ class GlobalSearchProvider : ContentProvider() {
                         }
                         .take(MAX_RESULTS)
                         .toList()
+                    val guides = EpgMatchResolver(cust.epgMatches)
                     shown.forEach { found ->
                         val ch = found.channel
                         val name = cust.itemNames[CustomizeKeys.channel(ch)] ?: ch.name
-                        val onAir = ch.epgChannelId?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
-                            ?.let { key -> epg.upcomingOnce(key, now, 1).firstOrNull()?.takeIf { it.startMs <= now }?.title }
+                        // The guide this channel has in the app: its own link and time shift come first.
+                        val at = EpgShift.toStored(now, EpgShift.minutesFor(cust, ch, offset))
+                        val guide = guides.epgIdFor(ch) ?: ch.epgChannelId
+                        val onAir = guide?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
+                            ?.let { key -> epg.upcomingOnce(key, at, 1).firstOrNull()?.takeIf { it.startMs <= at }?.title }
                         val link = LauncherDeepLink.Live(sourceId = ch.sourceId, remoteId = ch.remoteId, name = ch.name, itemId = ch.id).toUri()
                         cursor.addRow(
                             arrayOf<Any?>(

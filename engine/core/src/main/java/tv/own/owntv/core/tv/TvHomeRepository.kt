@@ -97,12 +97,33 @@ class TvHomeRepository(
             clearProfile(profileId)
             return@withContext
         }
+        // The TV's home screen is one for every profile: it shows the one in use, and nobody else's rows. A sync
+        // refreshes each profile its playlist belongs to, and a switch leaves the previous one's rows behind.
+        val active = settings.activeProfileId.first()
+        if (active >= 0 && active != profileId) return@withContext
         mutex.withLock {
+            tvProviderProgramDao.otherProfiles(profileId).forEach { emptyRowsLocked(it) }
             logD("refreshProfile profile=$profileId publishing Watch Next and Recent Live rows")
             refreshWatchNextLocked(profileId)
             refreshRecentLiveLocked(profileId, allowBrowsableRequest)
         }
         logD("refreshProfile profile=$profileId done")
+    }
+
+    /**
+     * Takes [profileId]'s titles off the home screen. The row itself stays, empty and so not shown: made
+     * again, it would ask for permission to appear on every switch of profile.
+     */
+    private suspend fun emptyRowsLocked(profileId: Long) {
+        for (row in tvProviderProgramDao.getAllForProfile(profileId)) {
+            if (row.surface == TvProviderSurface.RECENT_LIVE && row.groupId == RECENT_LIVE_CHANNEL_GROUP_ID) {
+                // Not "just refreshed" any more: coming back to this profile fills it at once.
+                if (row.lastPublishedAt != 0L) tvProviderProgramDao.upsert(row.copy(lastPublishedAt = 0L))
+                continue
+            }
+            deletePlatformRow(row)
+            tvProviderProgramDao.delete(profileId, row.surface, row.mediaType, row.groupId)
+        }
     }
 
     suspend fun clearProfile(profileId: Long) = withContext(Dispatchers.IO) {
@@ -190,6 +211,7 @@ class TvHomeRepository(
             .filter { it.sourceId in liveSourceIds }
             .filter { !isHidden(customizations, it) }
             .filter { launcherPlanner.isCategoryVisibleToProfile(profileId, it.categoryId) }
+            .filter { !launcherPlanner.isCategoryHiddenByUser(it.categoryId, customizations) }
             .distinctBy { it.id }
             .take(RECENT_LIVE_MAX_ITEMS)
         val existingRows = tvProviderProgramDao.getForSurface(profileId, TvProviderSurface.RECENT_LIVE)
@@ -255,7 +277,10 @@ class TvHomeRepository(
             deleteExisting(profileId, existing, MediaType.MOVIE, groupId)
             return
         }
-        if (CustomizeKeys.movie(movie) in customize.observe(profileId, MediaType.MOVIE).first().hiddenItems) {
+        val customizations = customize.observe(profileId, MediaType.MOVIE).first()
+        val hidden = CustomizeKeys.movie(movie) in customizations.hiddenItems ||
+            launcherPlanner.isCategoryHiddenByUser(movie.categoryId, customizations)
+        if (hidden) {
             logD("syncMovie skip user-hidden profile=$profileId movieId=$movieId groupId=$groupId")
             deleteExisting(profileId, existing, MediaType.MOVIE, groupId)
             return
@@ -310,7 +335,10 @@ class TvHomeRepository(
             deleteExisting(profileId, existingCurrent, MediaType.EPISODE, currentGroupId)
             return
         }
-        if (CustomizeKeys.series(show) in customize.observe(profileId, MediaType.SERIES).first().hiddenItems) {
+        val customizations = customize.observe(profileId, MediaType.SERIES).first()
+        val hidden = CustomizeKeys.series(show) in customizations.hiddenItems ||
+            launcherPlanner.isCategoryHiddenByUser(show.categoryId, customizations)
+        if (hidden) {
             logD("syncEpisode skip user-hidden profile=$profileId episodeId=$episodeId showId=${show.id}")
             deleteExisting(profileId, existingCurrent, MediaType.EPISODE, currentGroupId)
             return

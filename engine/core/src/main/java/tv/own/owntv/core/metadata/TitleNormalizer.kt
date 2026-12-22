@@ -12,8 +12,14 @@ object TitleNormalizer {
     data class Normalized(val query: String, val year: Int?)
 
     // Leading provider/language tag ending in a pipe or colon, e.g. "EN|", "4K|", "AR:", "VIP:".
-    // Applied repeatedly to peel stacked tags ("EN| 4K| Movie" → "Movie").
-    private val PIPE_TAG = Regex("""^\s*[A-Z0-9+]{1,8}\s*[|:]\s*""")
+    // Applied repeatedly to peel stacked tags ("EN| 4K| Movie" → "Movie"). Before a colon only what is known to
+    // be a tag: "CSI: Vegas" and "TRON: Legacy" are titles.
+    private val PIPE_TAG = Regex(
+        """^\s*(?:[A-Z0-9+]{1,8}\s*\||""" +
+            "(?:EN|ENG|FR|FRA|DE|GER|ES|ESP|PT|BR|IT|ITA|NL|PL|TR|AR|RU|RUS|UA|UK|US|USA|GR|RO|BG|HU|CZ|SK|SE|NO|DK|FI|" +
+            "AL|EX|YU|IN|HI|IR|IL|CN|JP|KR|LAT|LATAM|SUB|DUB|MULTI|VIP|VOD|4K|8K|UHD|FHD|HD|SD|HEVC|H265|H264|3D)" +
+            """\s*:)\s*""",
+    )
 
     // Leading provider/quality prefix that ends at a " - " separator, e.g. "4K-OSN+ - Title",
     // "VIP - 4K - Title", "OSN - Title". The captured prefix is all uppercase/digits/+/-, so a normal
@@ -27,7 +33,7 @@ object TitleNormalizer {
 
     // Standalone quality / release markers anywhere in the title.
     private val QUALITY_MARKER = Regex(
-        "(?i)\\b(4k|uhd|fhd|hd|sd|hevc|h\\.?265|h\\.?264|x265|x264|hdr10?\\+?|dolby|atmos|" +
+        "(?i)\\b(4k|2160p|1080p|1080i|720p|576p|480p|uhd|fhd|hd|sd|hevc|h\\.?265|h\\.?264|x265|x264|hdr10?\\+?|dolby|atmos|" +
             "multi[- ]?sub|multisub|dual[- ]?audio|remux|web[- ]?dl|webrip|bluray|bdrip|dvdrip|hdrip|" +
             "imax|extended|uncut|remastered|vip|" +
             "vostfr|vost|vf|subbed|dubbed|dublado|legendado|castellano|truefrench|hdlight|" +
@@ -51,6 +57,12 @@ object TitleNormalizer {
     // A 4-digit year, optionally in parens/brackets: (2021), [1999], 2015.
     private val YEAR = Regex("""[\[(]?\b(19\d{2}|20\d{2})\b[\])]?""")
 
+    // Nothing is released further ahead than this: the number in "Blade Runner 2049" belongs to the name.
+    private val LAST_YEAR = java.time.LocalDate.now().year + 2
+
+    // Letters set apart by dots are one word: "S.W.A.T." is searched as "SWAT".
+    private val ACRONYM = Regex("""\b(?:\p{L}\.){2,}(?:\p{L}\b)?""")
+
     // Trailing junk separators/flags left after stripping.
     private val EMOJI_FLAG = Regex("""[🇦-🇿]""")
     private val MULTI_SPACE = Regex("""\s{2,}""")
@@ -61,18 +73,18 @@ object TitleNormalizer {
         var s = raw
 
         // 1. Extract a year (prefer the last 4-digit year — series often carry a leading channel number).
-        val year = YEAR.findAll(s).mapNotNull { it.groupValues[1].toIntOrNull() }
-            .lastOrNull()?.takeIf { it in 1900..2099 }
+        //    One the title starts with is its name: "2001: A Space Odyssey".
+        val year = YEAR.findAll(s).filterNot { isNameStart(raw, it) }
+            .map { it.groupValues[1].toInt() }.filter { it <= LAST_YEAR }.lastOrNull()
 
         // 2. Strip leading provider/language tags repeatedly: pipe/colon tags first ("EN| 4K| Movie"),
         //    then provider prefixes that end at a " - " separator ("4K-OSN+ - Gangs of London").
         var prev: String
         do { prev = s; s = s.replace(PIPE_TAG, ""); s = stripDashPrefix(s) } while (s != prev)
 
-        // 3. Remove bracketed tags, quality markers, flags, and any remaining year token.
-        s = s.replace(BRACKET_TAG, " ")
+        // 3. Remove bracketed tags, the release year, quality markers and flags.
+        s = dropReleaseYear(s, s.replace(BRACKET_TAG, " "), year)
             .replace(QUALITY_MARKER, " ")
-            .replace(YEAR, " ")
             .replace(EMOJI_FLAG, " ")
 
         // 3b. Peel trailing season/episode tails and language tags (repeatedly — "Show S01 FR"),
@@ -82,12 +94,31 @@ object TitleNormalizer {
         if (s.isBlank()) s = beforeTails
 
         // 4. Collapse separators/whitespace and trim edge junk.
-        s = s.replace('_', ' ').replace('.', ' ')
+        s = s.replace(ACRONYM) { it.value.replace(".", "") + " " }.replace('_', ' ').replace('.', ' ')
             .replace(MULTI_SPACE, " ")
             .replace(EDGE_JUNK, "")
             .trim()
 
         return Normalized(s, year)
+    }
+
+    /** Whether [year] opens a longer title without brackets. "2021 - Movie" is a tag, not a name. */
+    private fun isNameStart(raw: String, year: MatchResult): Boolean {
+        val rest = raw.substring(year.range.last + 1)
+        return raw.substring(0, year.range.first).isBlank() && year.value.first().isDigit() &&
+            rest.isNotBlank() && !rest.startsWith(" - ")
+    }
+
+    /**
+     * [bare] is [tagged] without its brackets. A year that went with them was the release year, and any other
+     * belongs to the name: "1917 (2019)", "Wonder Woman 1984 (2020)". Otherwise the last one goes, unless the
+     * title starts with it.
+     */
+    private fun dropReleaseYear(tagged: String, bare: String, year: Int?): String {
+        fun yearsIn(text: String) = YEAR.findAll(text).filter { it.groupValues[1].toInt() == year }.toList()
+        val left = yearsIn(bare)
+        val last = left.lastOrNull()?.takeIf { left.size == yearsIn(tagged).size } ?: return bare
+        return if (bare.substring(0, last.range.first).isBlank()) bare else bare.replaceRange(last.range, " ")
     }
 
     /**

@@ -21,6 +21,7 @@ import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.core.sports.model.MatchSummary
 import tv.own.owntv.core.sports.model.Ranking
+import tv.own.owntv.core.sports.model.Score
 import tv.own.owntv.core.sports.model.Sport
 import tv.own.owntv.core.sports.model.StandingsTable
 import tv.own.owntv.core.sports.model.Team
@@ -49,6 +50,23 @@ class SportsRebuildTest {
             id, Sport.ofPath(feed.substringBefore('/'))!!, feed, feed.substringAfter('/'), "League", start, state, "", "Home v Away",
             competitors = listOf(Competitor(team("h$id", athletes), true, null, null), Competitor(team("a$id", athletes), false, null, null)),
         )
+
+    /** The score over the picture reads the match's own copy, which stood still between two of its fetches. */
+    @Test
+    fun aNewerScoreboardReachesTheOpenedMatch() {
+        fun scored(state: MatchState, goals: Int) = match("m", state = state).let { m ->
+            m.copy(competitors = m.competitors.map { it.copy(score = Score("$goals", goals)) })
+        }
+        val opened = scored(MatchState.IN, 0)
+        val board = SportsBoard(summaries = mapOf(opened.key to MatchSummary(opened, emptyList(), emptyList(), emptyList())))
+
+        val after = board.withScores(listOf(scored(MatchState.IN, 1)))
+        assertEquals(1, after.match(opened.key)?.home?.score?.value)
+
+        // The scoreboard lags behind the match's own page: an ended match stays ended.
+        val ended = after.withScores(listOf(scored(MatchState.POST, 2)))
+        assertEquals(MatchState.POST, ended.withScores(listOf(scored(MatchState.IN, 1))).match(opened.key)?.state)
+    }
 
     private class Source : SportsSource {
         val calls = mutableListOf<String>()

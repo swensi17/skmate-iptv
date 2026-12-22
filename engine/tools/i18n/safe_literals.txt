@@ -205,7 +205,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/backup/DeviceIdentity.kt	SHA-256
 2	json	core/src/main/java/tv/own/owntv/core/backup/DeviceIdentity.kt	id
 2	json	core/src/main/java/tv/own/owntv/core/backup/DeviceIdentity.kt	name
-9	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	at
+10	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	at
 12	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	ctx
 3	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	dur
 3	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	edesc
@@ -214,7 +214,7 @@
 13	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	fav
 12	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	his
 17	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	kind
-13	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	member
+15	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	member
 12	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	name
 8	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	oid
 10	json	core/src/main/java/tv/own/owntv/core/backup/UserDataResolver.kt	order
@@ -1315,6 +1315,7 @@
 3	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	WHERE s.sourceId IN (:sourceIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	WHERE s.sourceId IN (:sourceIds) AND (s.name LIKE '%' || :query || '%' OR s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	m.contextKey AS contextKey, m.position AS position,
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE filePath = :path
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE id = :id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE profileId = :profileId ORDER BY createdAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE status = :status ORDER BY createdAt ASC
@@ -1753,7 +1754,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SubtitleDao.kt	SELECT * FROM subtitle_cache
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SubtitleDao.kt	SELECT * FROM subtitle_cache WHERE id = :id LIMIT 1
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SubtitleDao.kt	SELECT * FROM subtitle_cache WHERE openSubFileId = :fileId LIMIT 1
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SubtitleDao.kt	SELECT * FROM subtitle_cache WHERE source = 'LOCAL' AND fileName = :fileName LIMIT 1
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SubtitleDao.kt	SELECT * FROM subtitle_cache WHERE source = 'LOCAL' AND fileName = :fileName
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SubtitleDao.kt	SELECT * FROM subtitle_link
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SubtitleDao.kt	SELECT * FROM subtitle_selection
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SubtitleDao.kt	SELECT * FROM subtitle_selection WHERE profileId = :profileId AND contentKey = :contentKey LIMIT 1
@@ -1791,6 +1792,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/TvProviderProgramDao.kt	DELETE FROM tv_provider_programs WHERE profileId = :profileId AND surface = :surface AND mediaType = :mediaType AND groupId = :groupId
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/TvProviderProgramDao.kt	SELECT * FROM tv_provider_programs WHERE profileId = :profileId AND surface = :surface
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/TvProviderProgramDao.kt	SELECT * FROM tv_provider_programs WHERE profileId = :profileId ORDER BY surface ASC, lastPublishedAt DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/TvProviderProgramDao.kt	SELECT DISTINCT profileId FROM tv_provider_programs WHERE profileId != :profileId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/CatalogBackfillEntities.kt	catalog_backfill
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/CatalogBackfillEntities.kt	categoryRemoteId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/entity/CatalogBackfillEntities.kt	done
@@ -1946,6 +1948,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	bytes=$from-${to ?: ""}
 2	log	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	download attempt $attempt/$MAX_ATTEMPTS failed id=$id: ${e.message}
 1	log	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	download target unavailable id=$id path=${d.filePath}
+1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadManager.kt	($n)
 1	log	core/src/main/java/tv/own/owntv/core/download/DownloadManager.kt	DownloadManager
 1	log	core/src/main/java/tv/own/owntv/core/download/DownloadManager.kt	cannot create download target in ${root.stored} for $fileName
 1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadNotifications.kt	$effectiveLocale:${localized.getString(R.string.common_nav_downloads)}
@@ -3095,20 +3098,28 @@
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	w342
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	прямой эфир|в эфире|пусть говорят|место встречи)(?!\\p{L}))
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	телемагазин|реклам|малахов|(?:euro)?news|(?:euro)?sport|weather)\\p{L}*|
+5	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	\0
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	[^\\p{L}\\p{M}\\p{N}]+
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	\\s+
-10	empty	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	\0
+12	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	\0
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	(?:EN|ENG|FR|FRA|DE|GER|ES|ESP|PT|BR|IT|ITA|NL|PL|TR|AR|RU|RUS|UA|UK|US|USA|GR|RO|BG|HU|CZ|SK|SE|NO|DK|FI|
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	(?:\\s*(?:e|ep|episode|x)\\s*\\d{1,4})?\\s*$
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	(?i)[\\s\\-–—:._]*(?:(?:season|saison|temporada|staffel)\\s*\\d{1,2}|s\\d{1,2})
-1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	(?i)\\b(4k|uhd|fhd|hd|sd|hevc|h\\.?265|h\\.?264|x265|x264|hdr10?\\+?|dolby|atmos|
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	(?i)\\b(4k|2160p|1080p|1080i|720p|576p|480p|uhd|fhd|hd|sd|hevc|h\\.?265|h\\.?264|x265|x264|hdr10?\\+?|dolby|atmos|
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	-
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	.
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	10bit|8bit|60fps|50fps|aac|e?ac3|dts|ddp?|[257]\\.1|hdtc|hdcam|camrip)\\b
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	AL|EX|YU|IN|HI|IR|IL|CN|JP|KR|LAT|LATAM|SUB|DUB|MULTI|VIP|VOD|4K|8K|UHD|FHD|HD|SD|HEVC|H265|H264|3D)
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	[\\[(]?\\b(19\\d{2}|20\\d{2})\\b[\\])]?
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	[\\[{(][^\\[\\]{}()]*[\\]})]
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	[🇦-🇿]
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	\\b(?:\\p{L}\\.){2,}(?:\\p{L}\\b)?
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	\\s*:)\\s*
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	\\s+(?:FR|EN|DE|ES|PT|NL|PL|TR|AR|RU|LAT|SUB|DUB|MULTI)$
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	\\s{2,}
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	^[\\s\\-–—|:._]+|[\\s\\-–—|:._]+$
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	^\\s*(?:[A-Z0-9+]{1,8}\\s*\\||
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	^\\s*([0-9A-Z][0-9A-Z+\\-]*(?:\\s+[0-9A-Z+\\-]+)*)\\s+-\\s+
-1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	^\\s*[A-Z0-9+]{1,8}\\s*[|:]\\s*
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	imax|extended|uncut|remastered|vip|
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	multi[- ]?sub|multisub|dual[- ]?audio|remux|web[- ]?dl|webrip|bluray|bdrip|dvdrip|hdrip|
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	vostfr|vost|vf|subbed|dubbed|dublado|legendado|castellano|truefrench|hdlight|
@@ -3158,7 +3169,7 @@
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	https://image.tmdb.org/t/p
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	https://owntv-tmdb-meta.xiannero.workers.dev
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	https://tmdb.owntv.me
-3	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	id
+4	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	id
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	images
 3	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	imdb_id
 2	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbProvider.kt	iso_639_1
@@ -5578,6 +5589,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/storage/MediaTarget.kt	wa
 1	technical	core/src/main/java/tv/own/owntv/core/storage/MediaTarget.kt	wt
 4	empty	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	${System.currentTimeMillis()}-${named.name}
 1	mime	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	*/*
 1	file-path	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	.part
 1	technical	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	UTF-8

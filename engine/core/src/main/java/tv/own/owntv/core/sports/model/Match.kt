@@ -82,4 +82,15 @@ data class Match(
     val home: Competitor? get() = competitors.firstOrNull { it.home } ?: competitors.getOrNull(0)
     val away: Competitor? get() = competitors.firstOrNull { !it.home && it !== home } ?: competitors.getOrNull(1)
     val isLive: Boolean get() = state == MatchState.IN
+
+    /** This copy with the state, clock and score of [newer], the same match read later; the rest is kept. */
+    fun scoredAs(newer: Match): Match {
+        // The scoreboard can be a minute behind the match's own page: an ended match does not go live again.
+        if (state == MatchState.POST && newer.state == MatchState.IN) return this
+        val sides = newer.competitors.associateBy { it.team.id }
+        return copy(
+            startMs = newer.startMs, state = newer.state, statusText = newer.statusText, clock = newer.clock,
+            competitors = competitors.map { c -> sides[c.team.id]?.let { c.copy(score = it.score, winner = it.winner) } ?: c },
+        )
+    }
 }

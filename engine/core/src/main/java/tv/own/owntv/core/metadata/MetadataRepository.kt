@@ -217,7 +217,7 @@ class MetadataRepository(
                 key = tvCacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = null, type = TYPE_TV,
                 title = fallback.title, year = fallback.year, overview = fallback.overview,
                 posterPath = fallback.posterPath, backdropPath = null, rating = null,
-                genresJson = null, castJson = null, trailerKey = null, logoPath = null, updatedAt = now,
+                genresJson = null, castJson = null, trailerKey = null, logoPath = null, updatedAt = now - STUB_AGE_MS,
             )
             else -> return dao.getCache(tvCacheKey(tmdbId, lang))
         }
@@ -641,7 +641,7 @@ class MetadataRepository(
                 key = cacheKey(tmdbId, lang), tmdbId = tmdbId, imdbId = null, type = TYPE_MOVIE,
                 title = fallback.title, year = fallback.year, overview = fallback.overview,
                 posterPath = fallback.posterPath, backdropPath = null, rating = null,
-                genresJson = null, castJson = null, trailerKey = null, logoPath = null, updatedAt = now,
+                genresJson = null, castJson = null, trailerKey = null, logoPath = null, updatedAt = now - STUB_AGE_MS,
             )
             else -> return dao.getCache(cacheKey(tmdbId, lang)) // nothing to write; return existing if any
         }
@@ -687,9 +687,9 @@ class MetadataRepository(
 
         /**
          * Bump when a matcher change makes previously cached misses wrong — existing installs then drop
-         * their negative rows once ([healNegativeMatchesOnce]). 1 = scoring against `original_title`.
+         * their negative rows once ([healNegativeMatchesOnce]). 1 = scoring against `original_title`, 2 = words without signs and ё.
          */
-        private const val MATCH_HEURISTICS_VERSION = 1
+        private const val MATCH_HEURISTICS_VERSION = 2
 
         /**
          * Focus debounce for on-demand metadata resolves, shared by the movie / series / episode panes.
@@ -704,6 +704,12 @@ class MetadataRepository(
         // a re-download of identical JSON. Negative stays at 7 days — a miss is worth retrying sooner.
         private const val POSITIVE_TTL_MS = 180L * 24 * 3600 * 1000 // 180 days
         private const val NEGATIVE_TTL_MS = 7L * 24 * 3600 * 1000   // 7 days
+
+        /**
+         * A row made of the search hit alone, because the details did not come, is stored as if it were nearly
+         * out of date: it shows at once, and the details are asked for again within the hour.
+         */
+        private const val STUB_AGE_MS = POSITIVE_TTL_MS - 3600L * 1000
 
         /** Stable, re-sync-proof local key (mirrors CustomizeKeys): sourceId + remoteId, or name fallback. */
         fun movieLocalKey(movie: MovieEntity): String = "$TYPE_MOVIE:${movie.sourceId}:${movie.remoteId ?: movie.name}"
