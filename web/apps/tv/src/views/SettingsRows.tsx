@@ -93,8 +93,8 @@ export function utcLabel(min: number): string {
   return `UTC${min < 0 ? "-" : "+"}${String(Math.floor(a / 60)).padStart(2, "0")}:${String(a % 60).padStart(2, "0")}`;
 }
 
-const OFFSETS: number[] = [];
-for (let m = -720; m <= 840; m += 15) OFFSETS.push(m);
+// Not a top-level loop: see moduleLoops.test.ts.
+const OFFSETS: number[] = Array.from({ length: (840 + 720) / 15 + 1 }, (_, i) => i * 15 - 720);
 
 const leadLabel = (n: number) => (n === 0 ? t("sa_settings_reminder_at_start") : tf("sa_content_remind_before", tf("sa_player_duration_minutes", n)));
 const latencyLabel = (l: string, custom: number) =>
