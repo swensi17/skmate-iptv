@@ -52,6 +52,38 @@ class RecordingScheduleTest {
         assertNull(RecordingSchedule.manualWindow(nine, ten, now = ten))
     }
 
+    // --- Record pressed on a programme that already has a row ---
+
+    private fun row(status: RecordingStatus, bytes: Long = 0) = RecordingEntity(
+        profileId = 1, sourceId = 1, channelId = 5, channelName = "News", streamUrl = "http://x/5.ts", title = "News",
+        programmeStartMs = nine, programmeStopMs = ten, startMs = nine, stopMs = ten, status = status, bytes = bytes,
+    )
+
+    private fun again(existing: RecordingEntity, now: Long) = RecordingSchedule.again(existing, row(RecordingStatus.SCHEDULED), now)
+
+    @Test
+    fun `a waiting or running recording is found, not doubled`() {
+        assertEquals(RecordingSchedule.Again.KEEP, again(row(RecordingStatus.SCHEDULED), nine - minute))
+        assertEquals(RecordingSchedule.Again.KEEP, again(row(RecordingStatus.RECORDING, 1_000), nine + minute))
+    }
+
+    @Test
+    fun `stopped part way, the rest of the programme is a recording of its own`() {
+        assertEquals(RecordingSchedule.Again.NEW_ROW, again(row(RecordingStatus.COMPLETED, 1_000), nine + 20 * minute))
+        assertEquals(RecordingSchedule.Again.NEW_ROW, again(row(RecordingStatus.FAILED, 1_000), nine + 20 * minute))
+    }
+
+    @Test
+    fun `a failure with nothing on disk uses its row again`() {
+        assertEquals(RecordingSchedule.Again.SAME_ROW, again(row(RecordingStatus.FAILED), nine + 20 * minute))
+        assertEquals(RecordingSchedule.Again.SAME_ROW, again(row(RecordingStatus.MISSED), nine + 20 * minute))
+    }
+
+    @Test
+    fun `a programme recorded to its end keeps its file`() {
+        assertEquals(RecordingSchedule.Again.KEEP, again(row(RecordingStatus.COMPLETED, 1_000), ten + minute))
+    }
+
     // --- The recorded window ---
 
     @Test

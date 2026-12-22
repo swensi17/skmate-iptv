@@ -87,8 +87,13 @@ class EpgSourcesViewModel(
      */
     fun move(source: EpgSource, up: Boolean) {
         viewModelScope.launch {
+            val before = store.getAll().map { it.id }
             store.move(source.id, up)
             liveEpgReader.clearCache()
+            // What the feed that is now higher left to the other one is downloaded into it.
+            val after = store.getAll().map { it.id }
+            after.firstOrNull { id -> after.indexOf(id) < before.indexOf(id) }
+                ?.let { epgSyncScheduler.enqueueSync(it, "moved") }
         }
     }
 
@@ -124,8 +129,11 @@ class EpgSourcesViewModel(
                 // source would already be gone from the list while its programmes were left orphaned with
                 // nothing left to clean them up.
                 withContext(NonCancellable) {
+                    val below = store.getAll().map { it.id }.dropWhile { it != source.id }.drop(1)
                     epgRepository.clear(source.id)
                     store.remove(source.id)
+                    // The feeds under it did not keep what it already held; now they answer for its channels.
+                    below.forEach { epgSyncScheduler.enqueueSync(it, "source_removed") }
                 }
             } finally {
                 _deletingIds.value = _deletingIds.value - source.id

@@ -1,6 +1,8 @@
 package tv.own.owntv.core.epg
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 
@@ -97,6 +99,15 @@ class GuidePriorityTest {
         val a = row(1, playlist, 20 * h, 21 * h, "Provider Listing")
         val b = row(2, 8L, 21 * h, 22 * h, "Other Listing")
         assertEquals(listOf(1L), ids(GuidePriority.of(listOf(first)).resolve(listOf(a, b), now = 20 * h)))
+    }
+
+    @Test
+    fun `the feed that keeps a shared programme is the one that answers`() {
+        val priority = GuidePriority.of(listOf(second, first))
+        assertTrue(priority.isAbove(second, first))
+        assertFalse(priority.isAbove(first, second))
+        assertTrue(priority.isAbove(first, playlist))
+        assertTrue(priority.isAbove(playlist, 8L))
     }
 
     @Test

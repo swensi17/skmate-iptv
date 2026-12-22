@@ -307,6 +307,12 @@ class EpgViewModel(
         synchronized(rowCache) { rowCache.clear() }
     }
 
+    /** Forgets the rows read so far, and the visible ones ask again. */
+    private fun dropRows() {
+        clearRows()
+        _cacheRevision.value++
+    }
+
     private fun cachedRowCount(): Int = synchronized(rowCache) { rowCache.size }
 
     /** The row prefetch in flight. One at a time — see [prefetchAfter]. */
@@ -544,8 +550,8 @@ class EpgViewModel(
      *  still inside the channel's archive window. The Guide gates its "Watch from start" button on this. */
     fun canCatchup(channel: ChannelEntity, programme: EpgProgrammeEntity, now: Long): Boolean {
         if (!channel.catchup || programme.startMs > now) return false
-        val windowMs = channel.catchupDays.coerceAtLeast(1) * 24L * 60 * 60 * 1000
-        return now - programme.startMs <= windowMs
+        val days = channel.catchupDays.takeIf { it > 0 } ?: tv.own.owntv.core.live.DEFAULT_CATCHUP_DAYS
+        return now - programme.startMs <= days * DAY_MS
     }
 
     /** Live channels this profile has favourited — so the Guide can show/toggle a channel's star. */
@@ -621,8 +627,7 @@ class EpgViewModel(
             kotlinx.coroutines.withTimeoutOrNull(1_000) { custom.first { it.epgShifts[key]?.toIntOrNull() == minutes } }
             // Cached rows are keyed by shift, so the old offset's rows are simply stale. One cache now,
             // so this drops them all rather than only the shifted ones.
-            clearRows()
-            _cacheRevision.value++ // visible rows re-read with the new shift
+            dropRows()
         }
     }
 
@@ -644,7 +649,11 @@ class EpgViewModel(
     fun setEpgMatch(channel: ChannelEntity, epgChannelId: String?) {
         viewModelScope.launch {
             val pid = settings.activeProfileId.first()
-            customize.setEpgMatch(pid, MediaType.LIVE, CustomizeKeys.channel(channel), epgChannelId)
+            val key = CustomizeKeys.channel(channel)
+            customize.setEpgMatch(pid, MediaType.LIVE, key, epgChannelId)
+            // The rows re-read the match from `custom`, so the write has to land there first.
+            kotlinx.coroutines.withTimeoutOrNull(1_000) { custom.first { it.epgMatches[key] == epgChannelId } }
+            dropRows()
             if (epgChannelId != null) fillMatchedInBackground(listOf(epgChannelId)) else load()
         }
     }
@@ -659,6 +668,7 @@ class EpgViewModel(
             // (returns false when it held none of the matched channels' programmes).
             val handled = runCatching { epgRepository.storeProgrammesForIdsFromCache(ids) }.getOrDefault(false)
             if (!handled) runCatching { refreshAllEpgFromNetwork() }
+            dropRows()
             load()
             // Single-channel match (manual pick / review Accept / single auto-match): if the feed has no
             // current-or-upcoming programmes for it, its guide row will be empty even though the match
@@ -676,8 +686,13 @@ class EpgViewModel(
 
     private suspend fun refreshAllEpgFromNetwork() {
         val pid = settings.activeProfileId.first()
-        if (pid >= 0) sourceRepository.observeSources(pid).first().forEach { runCatching { epgRepository.refresh(it) } }
-        epgSourceStore.getAll().forEach { runCatching { epgRepository.refreshUrl(it.id, it.url, it.userAgent) } }
+        val feeds = epgSourceStore.getAll()
+        val listed = feeds.mapTo(HashSet()) { it.url }
+        // A playlist whose guide is on the EPG sources list is refreshed there, not downloaded a second time.
+        val playlists = if (pid >= 0) sourceRepository.observeSources(pid).first() else emptyList()
+        playlists.filter { source -> epgRepository.guideUrls(source).none { it in listed } }
+            .forEach { runCatching { epgRepository.refresh(it) } }
+        feeds.forEach { runCatching { epgRepository.refreshUrl(it.id, it.url, it.userAgent) } }
     }
 
     // ---- Smart EPG matching: scan channels with no working guide and match them by name ----
@@ -1010,8 +1025,7 @@ class EpgViewModel(
             // small query each instead of materialising the window. That is also why this is now
             // safe to run repeatedly during a sync — it is a map clear, not a 349,077-row read.
             cachedWindow = windowStart to windowEnd
-            clearRows()
-            _cacheRevision.value++
+            dropRows()
         }
 
         val hasEpg = epgIds.isNotEmpty()

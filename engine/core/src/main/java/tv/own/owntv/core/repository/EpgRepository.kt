@@ -48,6 +48,7 @@ class EpgRepository(
     private val bulkInsertHelper: BulkInsertHelper,
     private val sourceDao: tv.own.owntv.core.database.dao.SourceDao,
     private val stalkerEpg: tv.own.owntv.core.stalker.StalkerEpgLoader,
+    private val epgSources: tv.own.owntv.core.epg.EpgSourceStore,
 ) {
 
     /** Where a source's downloaded XMLTV is cached, so a later smart-match can top up programmes from it
@@ -208,7 +209,7 @@ class EpgRepository(
      * The keep-set goes into a temporary table rather than an `IN (...)` list: it can run to thousands
      * of ids, and SQLite rejects a statement with more than 999 bound parameters on older Android.
      */
-    private suspend fun pruneFinishedProgrammes(now: Long) = withContext(Dispatchers.IO) {
+    private suspend fun pruneFinishedProgrammes(now: Long, storeId: Long) = withContext(Dispatchers.IO) {
         val archiveCutoff = now - WINDOW_BACK_MS
         val recentCutoff = now - RECENT_PAST_MS
         // Anything beyond the horizon the user asked for is dropped as well, so lowering "Guide days
@@ -217,8 +218,9 @@ class EpgRepository(
             .onFailure { Log.w("EpgRepository", "Unable to prune beyond the guide horizon", it) }
         // Beyond the archive window nothing is replayable, whatever the channel is.
         epgDao.prune(archiveCutoff)
-        // One copy of a programme two guides both carry: the first one stored stays, as the screens already showed.
-        runCatching { epgDao.deleteCopies() }.onFailure { Log.w("EpgRepository", "Unable to drop copied programmes", it) }
+        // One copy of a programme two guides both carry, and it stays with the one that answers for the channel:
+        // dropped from that one, its schedule had holes, because a lower guide never fills them.
+        runCatching { dropCopies(storeId) }.onFailure { Log.w("EpgRepository", "Unable to drop copied programmes", it) }
         // Out of the description window a programme keeps its title only: most of the guide's size was text.
         runCatching { epgDao.dropDescriptionsOutside(EpgDescriptionWindow.from(now), EpgDescriptionWindow.to(now)) }
             .onFailure { Log.w("EpgRepository", "Unable to drop old descriptions", it) }
@@ -268,6 +270,29 @@ class EpgRepository(
             connection.execSQL("DROP TABLE IF EXISTS `epg_keep_history`")
         }
         CorePerf.log { "epg_retention catchupIds=${keep.size} recentPastH=${RECENT_PAST_MS / 3_600_000} archiveH=${WINDOW_BACK_MS / 3_600_000}" }
+    }
+
+    /** Leaves each programme with the highest guide that carries it, for every pair [storeId] is part of. */
+    private suspend fun dropCopies(storeId: Long) {
+        val priority = epgSources.priority()
+        storedGuides().filter { it != storeId }.forEach { other ->
+            if (priority.isAbove(other, storeId)) {
+                epgDao.deleteCopies(higher = other, lower = storeId)
+            } else {
+                epgDao.deleteCopies(higher = storeId, lower = other)
+            }
+        }
+    }
+
+    /** The guides with programmes stored, one index step each. */
+    private suspend fun storedGuides(): List<Long> {
+        val ids = ArrayList<Long>()
+        var id = epgDao.nextStoredGuide(Long.MIN_VALUE)
+        while (id != null) {
+            ids += id
+            id = epgDao.nextStoredGuide(id)
+        }
+        return ids
     }
 
     /** How far back a catch-up channel's history is kept: its own archive days and half a day, never past the window. */
@@ -371,9 +396,9 @@ class EpgRepository(
         // must never be mirrored into one giant in-memory map on a low-RAM TV box. Channels beyond the
         // cap degrade to write-through (REPLACE on the natural-key unique index keeps that correct).
         val hashTracker = ProgrammeHashTracker(epgDao, storeId, freshSource, MAX_TRACKED_PROGRAMMES)
-        // The same programme another guide already holds is not stored twice: four guides on one playlist
-        // kept a quarter of their rows as copies the screens then hid.
-        val elsewhere = if (globallyEmpty) null else otherSourcesKeys(storeId)
+        // The same programme a guide above this one already holds is not stored twice: four guides on one
+        // playlist kept a quarter of their rows as copies the screens then hid.
+        val elsewhere = if (globallyEmpty) null else higherGuidesKeys(storeId)
         val preloadStartedAt = SystemClock.elapsedRealtime()
         hashTracker.preload(db)
         Log.d("EpgRepository", "EPG hash preload sourceId=$storeId ms=${SystemClock.elapsedRealtime() - preloadStartedAt}")
@@ -496,6 +521,8 @@ class EpgRepository(
                         )
                     }
                 }
+                // A login page or an empty answer is not a guide: the stored one stays.
+                if (channels.isEmpty() && processedCount == 0) throw NotAGuideException()
                 if (buffer.isNotEmpty()) {
                     val batchSize = buffer.size
                     storeProgrammes(buffer.toList())
@@ -561,10 +588,10 @@ class EpgRepository(
         val parsedAt = SystemClock.elapsedRealtime()
         if (parseCompleted) {
             removedProgrammes = pruneRemovedProgrammes(storeId, hashTracker)
-            removedChannels = pruneRemovedChannels(storeId, channels.keys)
+            removedChannels = pruneRemovedChannels(storeId, channels.keys + channelsWithProgrammes)
         }
         val pruneStartedAt = SystemClock.elapsedRealtime()
-        pruneFinishedProgrammes(now)
+        pruneFinishedProgrammes(now, storeId)
         Log.d("EpgRepository", "EPG prune sourceId=$storeId ms=${SystemClock.elapsedRealtime() - pruneStartedAt}")
         // No collapse after the sync any more. Deleting one feed's copy of a programme another feed also
         // carries made it "missing" to that feed's next sync, which wrote it again — every row, every
@@ -622,6 +649,7 @@ class EpgRepository(
         val to = now + guideAheadMs()
         var written = 0
         val channels = LinkedHashSet<String>()
+        val crawled = CrawledProgrammes()
         // The portal keys its guide by its OWN channel id, but a channel that came with an `xmltv_id`
         // is stored under that instead — so the two disagree on exactly the channels most likely to
         // have a guide. Translate every row into the key its channel is actually stored under; a
@@ -653,7 +681,11 @@ class EpgRepository(
                 },
             )
             written += batch.size
-            batch.forEach { channels.add(guideKeys[it.epgChannelId] ?: it.epgChannelId) }
+            batch.forEach {
+                val key = guideKeys[it.epgChannelId] ?: it.epgChannelId
+                channels.add(key)
+                crawled.add(key, it.startMs)
+            }
         }
         if (outcome.programmes == 0) throw NoProgrammesInWindowException()
         // A guide channel row per channel we saw, so the EPG matcher and the "guide channels" counts
@@ -674,7 +706,8 @@ class EpgRepository(
         // Programmes this crawl did not replace and the window no longer covers. The portal is the
         // whole truth for this store, so anything outside the window it just served is stale.
         epgDao.pruneOutsideWindow(storeId, from, to)
-        pruneFinishedProgrammes(now)
+        dropMoved(storeId, crawled)
+        pruneFinishedProgrammes(now, storeId)
         ensureEpgIndexes()
         runCatching { bulkInsertHelper.analyzeTables("epg_programmes", "epg_channels") }
             .onFailure { Log.w("EpgRepository", "Unable to analyze EPG tables", it) }
@@ -687,6 +720,27 @@ class EpgRepository(
         )
         return written
     }
+
+    /** A programme the portal moved: its old start is inside what the crawl just brought, and not among it. */
+    private suspend fun dropMoved(storeId: Long, crawled: CrawledProgrammes) {
+        val gone = db.useReaderConnection { connection ->
+            connection.usePrepared("SELECT id, epgChannelId, startMs FROM epg_programmes WHERE sourceId = ?") { statement ->
+                statement.bindLong(1, storeId)
+                val ids = ArrayList<Long>()
+                while (statement.step()) {
+                    if (crawled.replaces(statement.getText(1), statement.getLong(2))) ids += statement.getLong(0)
+                }
+                ids
+            }
+        }
+        gone.chunked(QUERY_CHUNK).forEach { epgDao.deleteProgrammesByIds(it) }
+    }
+
+    /**
+     * The address answered with something that is not a guide: a login page, an empty body. Worth another try,
+     * and the stored guide stays. The message is a stable comparison key, as below.
+     */
+    class NotAGuideException : java.io.IOException("Not a guide: no channel START_TAG in the answer")
 
     /**
      * The feed downloaded and parsed in full, and carried no programme for the days we keep.
@@ -917,16 +971,21 @@ class EpgRepository(
             .orEmpty()
     }
 
-    /** Every programme the other guides hold, as [programmeKey]s: about 12 bytes a programme while a sync runs. */
-    private suspend fun otherSourcesKeys(storeId: Long): LongSet? = runCatching {
+    /** Every programme the guides above [storeId] hold, as [programmeKey]s: about 12 bytes each while a sync runs. */
+    private suspend fun higherGuidesKeys(storeId: Long): LongSet? = runCatching {
+        val priority = epgSources.priority()
+        val higher = storedGuides().filter { it != storeId && priority.isAbove(it, storeId) }
+        val set = LongSet()
         db.useReaderConnection { connection ->
-            connection.usePrepared("SELECT epgChannelId, startMs FROM epg_programmes WHERE sourceId != ?") { statement ->
-                statement.bindLong(1, storeId)
-                val set = LongSet()
-                while (statement.step()) set.add(programmeKey(statement.getText(0), statement.getLong(1)))
-                set
+            connection.usePrepared("SELECT epgChannelId, startMs FROM epg_programmes WHERE sourceId = ?") { statement ->
+                for (id in higher) {
+                    statement.bindLong(1, id)
+                    while (statement.step()) set.add(programmeKey(statement.getText(0), statement.getLong(1)))
+                    statement.reset()
+                }
             }
         }
+        set.takeIf { higher.isNotEmpty() }
     }.getOrNull()
 
     /**
@@ -1080,6 +1139,25 @@ internal fun programmeKey(epgChannelId: String, startMs: Long): Long {
 
 private const val FNV_OFFSET = -0x340d631b7bdddcdbL
 private const val FNV_PRIME = 0x100000001b3L
+
+/** What a portal crawl brought: every programme, and for each channel the first and last start among them. */
+internal class CrawledProgrammes {
+    private val keys = LongSet()
+    private val spans = HashMap<String, LongArray>()
+
+    fun add(epgChannelId: String, startMs: Long) {
+        keys.add(programmeKey(epgChannelId, startMs))
+        val span = spans.getOrPut(epgChannelId) { longArrayOf(startMs, startMs) }
+        span[0] = minOf(span[0], startMs)
+        span[1] = maxOf(span[1], startMs)
+    }
+
+    /** A stored start the crawl covers and no longer has. Outside the span it asked about, nothing is known. */
+    fun replaces(epgChannelId: String, startMs: Long): Boolean {
+        val span = spans[epgChannelId] ?: return false
+        return startMs in span[0]..span[1] && !keys.contains(programmeKey(epgChannelId, startMs))
+    }
+}
 
 /** A set of longs on one open-addressed array: about 12 bytes an entry instead of about 50 for HashSet<Long>. */
 private class LongSet {

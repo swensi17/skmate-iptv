@@ -6,6 +6,7 @@ import android.util.Xml
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import org.xmlpull.v1.XmlPullParser
+import java.io.IOException
 import java.io.InputStream
 import java.io.PushbackInputStream
 import java.util.zip.GZIPInputStream
@@ -83,7 +84,15 @@ object XmltvParser {
                 }
             }
             ctx.ensureActive()
-            event = try { parser.next() } catch (e: Exception) { break } // unrecoverable position → stop, keep what we have
+            event = try {
+                parser.next()
+            } catch (e: IOException) {
+                // The connection broke, so the feed goes on past here. Ending quietly made it look whole, and
+                // the caller deleted every programme it had not got to.
+                throw e
+            } catch (e: Exception) {
+                break // unrecoverable position → stop, keep what we have
+            }
         }
         Log.d(
             TAG,
@@ -159,6 +168,8 @@ object XmltvParser {
             }
         } catch (c: kotlin.coroutines.cancellation.CancellationException) {
             throw c
+        } catch (e: IOException) {
+            throw e
         } catch (e: Exception) {
             if (trackedKey) seenChannelIds.remove(key)
             recoverElement(parser, startDepth)
@@ -232,6 +243,8 @@ object XmltvParser {
             }
         } catch (c: kotlin.coroutines.cancellation.CancellationException) {
             throw c
+        } catch (e: IOException) {
+            throw e
         } catch (e: Exception) {
             recoverElement(parser, startDepth)
             Log.w(TAG, "Skipping malformed <programme> element", e)
@@ -303,6 +316,8 @@ object XmltvParser {
             ctx.ensureActive()
             val event = try {
                 parser.next()
+            } catch (e: IOException) {
+                throw e
             } catch (_: Exception) {
                 return
             }
@@ -324,6 +339,8 @@ object XmltvParser {
             ctx.ensureActive()
             val event = try {
                 parser.next()
+            } catch (e: IOException) {
+                throw e
             } catch (_: Exception) {
                 return
             }

@@ -34,6 +34,10 @@ class GuidePriority private constructor(private val rankBySource: Map<Long, Int>
     /** The source's place in the list; any source not on it (an old playlist guide) ranks last. */
     fun rankOf(sourceId: Long): Int = rankBySource[sourceId] ?: Int.MAX_VALUE
 
+    /** [other] answers for a channel before [sourceId] does, as long as it has programmes for it. */
+    fun isAbove(other: Long, sourceId: Long): Boolean =
+        compareValuesBy(other, sourceId, { rankOf(it) }, { it }) < 0
+
     companion object {
         /** [sourceIds] best first, as the EPG Sources list shows them. */
         fun of(sourceIds: List<Long>): GuidePriority =

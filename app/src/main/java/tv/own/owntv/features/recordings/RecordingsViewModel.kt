@@ -105,6 +105,6 @@ class RecordingsViewModel(
      * whether there is a connection for it.
      */
     fun retry(recording: RecordingEntity) {
-        viewModelScope.launch { recordings.schedule(recording) }
+        viewModelScope.launch { recordings.retry(recording) }
     }
 }

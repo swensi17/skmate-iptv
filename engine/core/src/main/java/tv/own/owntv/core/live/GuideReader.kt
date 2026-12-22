@@ -83,6 +83,16 @@ class GuideReader(
                 .programmeSummariesForChannel(epgKey, EpgShift.toStored(from, shift), EpgShift.toStored(to, shift))
                 .map { EpgShift.apply(it, shift) }
         }
+        val now = System.currentTimeMillis()
+        // A guide that has run out answers for the past only; from there on the provider's own does.
+        val ranOut = to > now && stored.none { it.stopMs > now }
+        if (stored.isNotEmpty() && ranOut) {
+            val past = epgSourceStore.priority().resolve(stored)
+            val end = past.maxOf { it.stopMs }
+            val ahead = liveEpgReader.providerProgrammes(channel, cust, globalShiftMinutes)
+                .filter { it.startMs >= end && it.startMs < to }
+            return@withContext past + ahead
+        }
         if (stored.isNotEmpty()) {
             return@withContext epgSourceStore.priority().resolve(stored).also { collapsed ->
                 CorePerf.log {

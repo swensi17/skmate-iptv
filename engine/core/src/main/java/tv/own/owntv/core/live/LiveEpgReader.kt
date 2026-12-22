@@ -79,7 +79,7 @@ class LiveEpgReader(
     private val cache = java.util.concurrent.ConcurrentHashMap<Long, CachedEpg>()
     private val noGuide = java.util.concurrent.ConcurrentHashMap<Long, Long>()
 
-    private data class CachedRows(val at: Long, val rows: List<EpgProgrammeEntity>)
+    private data class CachedRows(val at: Long, val shift: Int, val rows: List<EpgProgrammeEntity>)
 
     /** Provider-fetched guide rows per channel, so the grid and the preview share one request. */
     private val providerRows = java.util.concurrent.ConcurrentHashMap<Long, CachedRows>()
@@ -201,8 +201,9 @@ class LiveEpgReader(
         globalShiftMinutes: Int,
     ): List<EpgProgrammeEntity> = withContext(Dispatchers.IO) {
         val now = System.currentTimeMillis()
-        providerRows[channel.id]?.takeIf { now - it.at < CACHE_TTL_MS }?.let { return@withContext it.rows }
         val shift = EpgShift.minutesFor(cust, channel, globalShiftMinutes)
+        providerRows[channel.id]?.takeIf { it.shift == shift && now - it.at < CACHE_TTL_MS }
+            ?.let { return@withContext it.rows }
         val key = (cust.epgMatchResolver.epgIdFor(channel) ?: channel.epgChannelId)
             ?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: channel.streamUrl
         val rows = providerEntries(channel, shift).orEmpty().map {
@@ -216,7 +217,7 @@ class LiveEpgReader(
                 description = it.description,
             )
         }.sortedBy { it.startMs }
-        providerRows[channel.id] = CachedRows(now, rows)
+        providerRows[channel.id] = CachedRows(now, shift, rows)
         rows
     }
 

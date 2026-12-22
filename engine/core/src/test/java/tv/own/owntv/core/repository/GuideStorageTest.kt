@@ -55,6 +55,21 @@ class GuideStorageTest {
     }
 
     @Test
+    fun aProgrammeThePortalMovedIsReplaced() {
+        val crawled = CrawledProgrammes().apply { listOf(10L, 21L, 30L).forEach { add("perviy.ru", it) } }
+        assertTrue(crawled.replaces("perviy.ru", 20L))
+        assertFalse(crawled.replaces("perviy.ru", 21L))
+    }
+
+    @Test
+    fun whatThePortalWasNotAskedAboutStays() {
+        val crawled = CrawledProgrammes().apply { listOf(10L, 30L).forEach { add("perviy.ru", it) } }
+        assertFalse(crawled.replaces("perviy.ru", 5L))
+        assertFalse(crawled.replaces("perviy.ru", 31L))
+        assertFalse(crawled.replaces("rossiya1.ru", 20L))
+    }
+
+    @Test
     fun aProgrammeKeyTellsChannelsAndStartsApart() {
         val a = programmeKey("perviy.ru", 1_000L)
         assertEquals(a, programmeKey("perviy.ru", 1_000L))

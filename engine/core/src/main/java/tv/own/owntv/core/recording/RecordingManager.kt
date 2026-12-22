@@ -14,7 +14,10 @@ import tv.own.owntv.core.database.dao.RecordingDao
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.epg.CatchupUrl
+import tv.own.owntv.core.epg.EpgShift
+import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.database.entity.RecordingRuleEntity
 import tv.own.owntv.core.live.StreamGrant
@@ -22,6 +25,7 @@ import tv.own.owntv.core.live.StreamPurpose
 import tv.own.owntv.core.live.connectionBudget
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.live.OpenStreamRegistry
+import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.model.RecordingFailure
 import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.core.settings.SettingsRepository
@@ -50,6 +54,8 @@ class RecordingManager(
     private val scheduler: RecordingScheduler,
     private val channelDao: ChannelDao,
     private val epgDao: EpgDao,
+    private val customize: CustomizationStore,
+    private val epgSources: EpgSourceStore,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
@@ -131,17 +137,20 @@ class RecordingManager(
             recording.channelId,
             recording.programmeStartMs,
         )
-        // Already recording or already recorded: leave it alone. Re-scheduling a finished recording
-        // from the guide would otherwise wipe the row pointing at the file on disk.
-        if (existing != null && existing.status != RecordingStatus.MISSED &&
-            existing.status != RecordingStatus.CANCELLED
-        ) {
-            return@withContext existing
+        val now = System.currentTimeMillis()
+        val again = existing?.let { RecordingSchedule.again(it, recording, now) } ?: RecordingSchedule.Again.SAME_ROW
+        if (existing != null && again == RecordingSchedule.Again.KEEP) return@withContext existing
+        val sameRow = existing?.takeIf { again == RecordingSchedule.Again.SAME_ROW }
+        // The rest of a programme whose first part is already on disk: a recording of its own, named by its start.
+        val wanted = if (again == RecordingSchedule.Again.NEW_ROW) {
+            recording.copy(programmeStartMs = now, startMs = now)
+        } else {
+            recording
         }
         val target = recordingsRoot()
-            .child(MediaFolders.TV, RecordingRules.fileName(recording.channelName, recording.title, recording.startMs))
-        val row = recording.copy(
-            id = existing?.id ?: 0,
+            .child(MediaFolders.TV, RecordingRules.fileName(wanted.channelName, wanted.title, wanted.startMs))
+        val row = wanted.copy(
+            id = sameRow?.id ?: 0,
             filePath = target?.stored,
             status = RecordingStatus.SCHEDULED,
             failure = RecordingFailure.NONE,
@@ -324,15 +333,7 @@ class RecordingManager(
         if (rules.isEmpty()) return@withContext
         for (rule in rules) {
             val channel = channelDao.getById(rule.channelId) ?: continue
-            val epgKey = rule.epgChannelId ?: channel.epgChannelId ?: continue
-            // No source filter: a series rule matches on the channel's guide, and that guide routinely
-            // arrives from a separate EPG feed rather than the playlist the channel came from. Pinning
-            // it to the channel's own source made a rule miss showings that were sitting in the table.
-            val programmes = epgDao.programmesForChannel(
-                epgKey = epgKey,
-                from = now,
-                to = now + RULE_HORIZON_MS,
-            )
+            val programmes = guideAhead(rule, channel, now)
             val showings = RecordingRuleMatcher.showingsToSchedule(
                 titleKey = rule.titleKey,
                 channelId = rule.channelId,
@@ -367,6 +368,35 @@ class RecordingManager(
         }
     }
 
+
+    /**
+     * The schedule the channel shows on screen, ahead of [now]: the guide matched by hand first, one feed by
+     * priority, moved by the channel's shift. Read any other way, the rule recorded the wrong hour or nothing.
+     *
+     * No source filter: that guide routinely arrives from a separate EPG feed rather than the playlist the
+     * channel came from.
+     */
+    private suspend fun guideAhead(rule: RecordingRuleEntity, channel: ChannelEntity, now: Long): List<EpgProgrammeEntity> {
+        val cust = customize.observe(rule.profileId, MediaType.LIVE).first()
+        val epgKey = (cust.epgMatchResolver.epgIdFor(channel) ?: channel.epgChannelId ?: rule.epgChannelId)
+            ?.trim()?.lowercase()?.takeIf { it.isNotEmpty() } ?: return emptyList()
+        val shift = EpgShift.minutesFor(cust, channel, settings.epgOffsetMinutes.first())
+        val from = EpgShift.toStored(now, shift)
+        val rows = epgDao.programmesForChannel(epgKey, from = from, to = from + RULE_HORIZON_MS)
+        return EpgShift.apply(epgSources.priority().resolve(rows, from), shift)
+    }
+
+    /**
+     * Try a failed or missed recording again. An archive programme gets a window that opens now; a live one
+     * keeps its own, and is recorded only while that is still open.
+     */
+    suspend fun retry(recording: RecordingEntity): RecordingEntity {
+        if (!RecordingSchedule.isCatchUp(recording)) return schedule(recording)
+        val window = RecordingSchedule.catchUpWindowFor(
+            recording.programmeStartMs, recording.programmeStopMs, System.currentTimeMillis(),
+        )
+        return schedule(recording.copy(startMs = window.first, stopMs = window.last))
+    }
 
     /**
      * Stop a recording that is running, keeping what it has captured — a `.ts` is playable to

@@ -138,6 +138,25 @@ object RecordingSchedule {
         return programmeStopMs >= now - days * DAY_MS
     }
 
+    /** What pressing Record means for a programme that already has a row. */
+    enum class Again { KEEP, SAME_ROW, NEW_ROW }
+
+    /**
+     * Waiting, running or recorded to its end: the row stays. Never ran or failed with nothing on disk: the
+     * same row is used again. Stopped part way while the programme is still on: what was captured is kept,
+     * and the rest goes into a recording of its own.
+     */
+    fun again(existing: RecordingEntity, wanted: RecordingEntity, now: Long): Again = when (existing.status) {
+        RecordingStatus.SCHEDULED, RecordingStatus.RECORDING -> Again.KEEP
+        RecordingStatus.MISSED, RecordingStatus.CANCELLED -> Again.SAME_ROW
+        RecordingStatus.COMPLETED, RecordingStatus.FAILED -> when {
+            !isCatchUp(wanted) && wanted.startMs <= now && wanted.programmeStopMs > now ->
+                if (existing.bytes > 0) Again.NEW_ROW else Again.SAME_ROW
+            existing.status == RecordingStatus.FAILED -> Again.SAME_ROW
+            else -> Again.KEEP
+        }
+    }
+
     /**
      * A scheduled recording whose window has closed without it ever running — the app was off, or
      * the device was. There is nothing to retry, so it becomes MISSED with a reason rather than

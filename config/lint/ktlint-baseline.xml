@@ -95,21 +95,21 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="320" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="320" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="323" column="1" source="standard:spacing-between-declarations-with-annotations" />
-        <error line="324" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="676" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="765" column="28" source="standard:wrapping" />
-        <error line="767" column="17" source="standard:wrapping" />
-        <error line="769" column="27" source="standard:wrapping" />
-        <error line="776" column="17" source="standard:wrapping" />
-        <error line="988" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1116" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1120" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1124" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1126" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1128" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="326" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="326" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="329" column="1" source="standard:spacing-between-declarations-with-annotations" />
+        <error line="330" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="686" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="780" column="28" source="standard:wrapping" />
+        <error line="782" column="17" source="standard:wrapping" />
+        <error line="784" column="27" source="standard:wrapping" />
+        <error line="791" column="17" source="standard:wrapping" />
+        <error line="1003" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="1130" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1134" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1138" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1140" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1142" column="9" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/GuideCore.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -402,7 +402,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/EpgSourcesViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="160" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="168" column="1" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/EpgSyncPrompt.kt">
         <error line="3" column="1" source="standard:import-ordering" />
