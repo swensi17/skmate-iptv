@@ -1,126 +1,107 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { canWarm, StreamWarmer, WARM_BLAME_MS, WARM_BLAMED_MS, WARM_FAST_REST_MS, WARM_FAST_RUN, WARM_FRESH_MS, WARM_GAP_MS, WARM_REFUSED_MS, WARM_SLOW_FOR_MS, WARM_SLOW_MS } from "./warm";
+import { describe, expect, it } from "vitest";
+import { levelFor, levelsOf, lineFor, MAX_PIECE_BYTES, openingPiece, Warmer, warmLoader } from "./warm";
 
-const ch = (n: number, host = "a.tv") => `https://${host}/ch${n}/video.m3u8?token=t`;
+const MASTER = `#EXTM3U
+#EXT-X-STREAM-INF:BANDWIDTH=800000,RESOLUTION=640x360,CODECS="avc1.4d401e,mp4a.40.2"
+low/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=5000000,RESOLUTION=1920x1080
+high/index.m3u8
+#EXT-X-STREAM-INF:BANDWIDTH=20000000,RESOLUTION=3840x2160
+uhd/index.m3u8`;
+const live = (n = 6, first = 10) => `#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:${first}\n${Array.from({ length: n }, (_, i) => `#EXTINF:4,\ns${first + i}.ts`).join("\n")}\n`;
 
-describe("canWarm", () => {
-  it("takes a playlist with a token", () => {
-    expect(canWarm("http://a.tv/8522/video.m3u8?token=x")).toBe(true);
-    expect(canWarm("https://a.tv/iptv/KEY/301/index.m3u8")).toBe(true);
+function net(files: Record<string, string>, extra: Record<string, string> = {}) {
+  const log: string[] = [];
+  const get = (async (u: string) => {
+    log.push(u);
+    return u in files ? new Response(files[u], { headers: extra }) : new Response("no", { status: 404 });
+  }) as unknown as typeof fetch;
+  return { log, get };
+}
+const opts = { bandwidth: 10_000_000, maxHeight: 1080 };
+
+describe("the next channel made ready", () => {
+  it("picks the level the line and the screen carry", () => {
+    const levels = levelsOf(MASTER, "http://h/a/x.m3u8");
+    expect(levels.map((l) => l.url)).toEqual(["http://h/a/low/index.m3u8", "http://h/a/high/index.m3u8", "http://h/a/uhd/index.m3u8"]);
+    expect(levels[0]?.codecs).toBe("avc1.4d401e,mp4a.40.2");
+    expect(levelFor(levels, 100_000_000, 1080)?.height).toBe(1080);
+    expect(levelFor(levels, 3_000_000, 1080)?.height).toBe(360);
+    expect(levelFor(levels, 100_000, 1080)?.height).toBe(360);
   });
-  it("leaves accounts that count connections, raw streams and own headers alone", () => {
-    for (const u of ["http://a.tv/live/u/p/1.m3u8", "http://a.tv:8080/u/p/123.m3u8", "http://a.tv/x.m3u8?username=u&password=p", "http://u:p@a.tv/x.m3u8", "http://a.tv/1.ts", "http://a.tv/play/1", "rtmp://a.tv/x.m3u8"]) expect(canWarm(u), u).toBe(false);
-    expect(canWarm(ch(1), { Referer: "x" })).toBe(false);
+  it("takes the piece three target durations before the end; nothing of a recording", () => {
+    expect(openingPiece(live(), "http://h/a/i.m3u8")).toEqual({ url: "http://h/a/s13.ts", ms: 8000 });
+    expect(openingPiece(live(2), "http://h/a/i.m3u8")?.url).toBe("http://h/a/s10.ts");
+    expect(openingPiece(`${live()}#EXT-X-ENDLIST`, "http://h/")).toBeNull();
   });
-});
-
-describe("StreamWarmer", () => {
-  beforeEach(() => { vi.useFakeTimers(); });
-  afterEach(() => { vi.useRealTimers(); });
-  const make = (status = 200, took = 2000, slow = ["a.tv", "b.tv"]) => {
-    const asked: string[] = [];
-    const signals: AbortSignal[] = [];
-    const w = new StreamWarmer((u, s) => { asked.push(u); signals.push(s); return new Promise((r) => { setTimeout(() => r(status), took); }); });
-    for (const h of slow) w.opened(ch(0, h), WARM_SLOW_MS);
-    return { w, asked, signals };
-  };
-
-  it("asks nothing of a server whose channels open quickly, until one is slow", async () => {
-    const { w, asked } = make(200, 2000, []);
-    w.opened(ch(0), WARM_SLOW_MS - 1);
-    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
-    expect(asked).toHaveLength(0);
-    w.opened(ch(0), WARM_SLOW_MS);
-    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
-    expect(asked).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(WARM_SLOW_FOR_MS);
-    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
-    expect(asked).toHaveLength(1);
+  it("fetches the list, the level and one piece, and gives each once while fresh", async () => {
+    const n = net({ "http://h/a/x.m3u8": MASTER, "http://h/a/high/index.m3u8": live(), "http://h/a/high/s13.ts": "GGG" });
+    let now = 0;
+    const w = new Warmer(n.get, () => now);
+    await w.start("http://h/a/x.m3u8", opts);
+    expect(n.log).toEqual(["http://h/a/x.m3u8", "http://h/a/high/index.m3u8", "http://h/a/high/s13.ts"]);
+    expect(w.openOn).toBe("http://h/a/high/index.m3u8");
+    expect((await w.take("http://h/a/high/s13.ts"))?.data).toBeInstanceOf(ArrayBuffer);
+    expect(w.take("http://h/a/high/s13.ts")).toBeNull();
+    now = 20_000;
+    expect(await w.take("http://h/a/high/index.m3u8")).toBeNull();
+    expect(await w.take("http://h/a/x.m3u8")).not.toBeNull();
   });
-
-  it("asks only for the channel the cursor stopped on", async () => {
-    const { w, asked } = make();
-    for (let i = 0; i < 5; i++) { w.soon(ch(i), undefined, 350); await vi.advanceTimersByTimeAsync(100); }
-    await vi.advanceTimersByTimeAsync(400);
-    expect(asked).toEqual([ch(4)]);
+  it("leaves a slow line to the picture on screen", () => {
+    expect(lineFor(20_000_000, 5_000_000)).toBe(true);
+    expect(lineFor(9_000_000, 5_000_000)).toBe(false);
+    expect(lineFor(5_000_000, 0)).toBe(false);
   });
-
-  it("keeps a pause between requests and one request at a time", async () => {
-    const { w, asked, signals } = make();
-    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(1);
-    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(WARM_GAP_MS - 10);
-    expect(asked).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(20);
-    expect(asked).toHaveLength(2);
-    expect(signals[0]!.aborted).toBe(true);
-    expect(signals[1]!.aborted).toBe(false);
+  it("lets go of it when another channel opens, keeps it for its own", async () => {
+    const n = net({ "http://h/i.m3u8": live(), "http://h/s13.ts": "G" });
+    const w = new Warmer(n.get, () => 0);
+    await w.start("http://h/i.m3u8", opts);
+    w.only("http://h/i.m3u8");
+    expect(w.take("http://h/i.m3u8")).not.toBeNull();
+    w.only("http://h/other.m3u8");
+    expect(w.take("http://h/s13.ts")).toBeNull();
   });
-
-  it("does not ask again for a channel still awake", async () => {
-    const { w, asked } = make();
-    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
-    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
-    expect(asked).toHaveLength(1);
-    await vi.advanceTimersByTimeAsync(WARM_FRESH_MS);
-    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
-    expect(asked).toHaveLength(2);
+  it("a piece half way when the channel opens is left to the player, the list is kept", async () => {
+    let cut = false;
+    const get = ((u: string, o: { signal: AbortSignal }) => (u.endsWith(".ts")
+      ? new Promise((_ok, no) => { o.signal.addEventListener("abort", () => { cut = true; no(new Error("abort")); }); })
+      : Promise.resolve(new Response(live())))) as unknown as typeof fetch;
+    const w = new Warmer(get, () => 0);
+    void w.start("http://h/i.m3u8", opts);
+    await new Promise((r) => setTimeout(r, 20));
+    w.only("http://h/i.m3u8");
+    expect(cut).toBe(true);
+    expect(w.take("http://h/s13.ts")).toBeNull();
+    expect(await w.take("http://h/i.m3u8")).not.toBeNull();
   });
-
-  it("leaves a server that refused alone", async () => {
-    const { w, asked } = make(403);
-    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
-    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
-    expect(asked).toHaveLength(1);
-    w.soon(ch(2, "b.tv"), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
-    expect(asked).toHaveLength(2);
-    await vi.advanceTimersByTimeAsync(WARM_REFUSED_MS);
-    w.soon(ch(3), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
-    expect(asked).toHaveLength(3);
+  it("a refusal, a page instead of a list, a piece too large leave the opening to the player", async () => {
+    for (const files of [{}, { "http://h/i.m3u8": "<html>" }] as Array<Record<string, string>>) {
+      const w = new Warmer(net(files).get, () => 0);
+      await w.start("http://h/i.m3u8", opts);
+      expect(w.take("http://h/i.m3u8")).toBeNull();
+    }
+    const w = new Warmer(net({ "http://h/i.m3u8": live(), "http://h/s13.ts": "G" }, { "content-length": String(MAX_PIECE_BYTES + 1) }).get, () => 0);
+    await w.start("http://h/i.m3u8", opts);
+    expect(await w.take("http://h/s13.ts")).toBeNull();
   });
-
-  it("stops asking a server that answers at once", async () => {
-    const { w, asked } = make(200, 100);
-    for (let i = 0; i < WARM_FAST_RUN + 3; i++) { w.soon(ch(i), undefined, 0); await vi.advanceTimersByTimeAsync(2000); }
-    expect(asked).toHaveLength(WARM_FAST_RUN);
-    await vi.advanceTimersByTimeAsync(WARM_FAST_REST_MS);
-    w.soon(ch(99), undefined, 0); await vi.advanceTimersByTimeAsync(2000);
-    expect(asked).toHaveLength(WARM_FAST_RUN + 1);
-  });
-
-  it("lets the opened channel's request go on and drops another's", async () => {
-    const { w, signals } = make();
-    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(10);
-    w.cancel(ch(1)); expect(signals[0]!.aborted).toBe(false);
-    w.cancel(ch(2)); expect(signals[0]!.aborted).toBe(true);
-  });
-
-  it("leaves a server alone for a day when the picture broke right after a neighbour was woken", async () => {
-    const { w, asked } = make();
-    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
-    w.blame(ch(1, "b.tv")); // another server's trouble
-    w.soon(ch(3), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
-    expect(asked).toHaveLength(2);
-    w.blame(ch(1));
-    w.soon(ch(4), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
-    expect(asked).toHaveLength(2);
-    await vi.advanceTimersByTimeAsync(WARM_BLAMED_MS);
-    w.soon(ch(4), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
-    expect(asked).toHaveLength(3);
-  });
-
-  it("does not take the blame for a break long after", async () => {
-    const { w, asked } = make();
-    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(WARM_BLAME_MS + 1000);
-    w.blame(ch(1));
-    w.soon(ch(3), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
-    expect(asked).toHaveLength(2);
-  });
-
-  it("wakes nothing for a screen already left", async () => {
-    const { w, asked, signals } = make();
-    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(10);
-    w.soon(ch(2), undefined, 2500); w.forget(); await vi.advanceTimersByTimeAsync(5000);
-    expect(asked).toEqual([ch(1)]);
-    expect(signals[0]!.aborted).toBe(false);
+  it("hls.js' loader gets what is ready, and loads the rest itself", async () => {
+    const own: string[] = [];
+    class Plain {
+      context = null; stats = { loading: { start: 0, first: 0, end: 0 }, loaded: 0, total: 0 };
+      load(c: { url: string }) { own.push(c.url); }
+      abort() { /* */ } destroy() { /* */ }
+    }
+    const w = new Warmer(net({ "http://h/i.m3u8": live(), "http://h/s13.ts": "GGG" }).get);
+    await w.start("http://h/i.m3u8", opts);
+    const Loader = warmLoader(w) as unknown as new (c: object) => { load(c: object, o: object, cb: object): void; abort(): void; stats: { loaded: number }; getCacheAge(): number | null };
+    const ask = (url: string, progress: boolean) => new Promise<unknown[]>((ok) => {
+      const l = new Loader({ loader: Plain });
+      const got: unknown[] = [];
+      l.load({ url }, {}, { ...(progress ? { onProgress: (_s: unknown, _c: unknown, d: ArrayBuffer) => got.push(d.byteLength) } : {}), onSuccess: (r: { data: string | ArrayBuffer }) => { got.push(typeof r.data === "string" ? "text" : r.data.byteLength, l.stats.loaded); ok(got); } });
+    });
+    expect((await ask("http://h/i.m3u8", false))[0]).toBe("text");
+    expect(await ask("http://h/s13.ts", true)).toEqual([3, 0, 3]); // the piece as progress, then an empty end, as the fetch loader does
+    void ask("http://h/i.m3u8", false);
+    expect(own).toEqual(["http://h/i.m3u8"]);
   });
 });

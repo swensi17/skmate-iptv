@@ -1,11 +1,18 @@
 import "./screens.css";
 
-/** The loading spinner of an iPhone: twelve ticks round a circle, each fading after the one before. Sized by its parent. */
+/** The top tick is the brightest, the ones behind it (anticlockwise) fade out. */
+export const tickOpacity = (k: number): number => 1 - 0.85 * (((12 - k) % 12) / 12);
+
+/**
+ * The loading spinner of an iPhone: twelve ticks round a circle, each paler than the one before. Sized by its parent.
+ * The ticks stand still and the whole circle turns by one of them at a time: the TV moves a ready picture. Fading each
+ * tick drew all twelve again in every frame, just while a channel was opening.
+ */
 export function Ticks() {
   return (
     <svg class="ticks" viewBox="0 0 100 100" aria-hidden="true">
       {Array.from({ length: 12 }, (_, k) => (
-        <rect key={k} x="46" y="6" width="8" height="26" rx="4" transform={`rotate(${k * 30} 50 50)`} style={{ animationDelay: `${(k - 12) * 100}ms` }} />
+        <rect key={k} x="46" y="6" width="8" height="26" rx="4" transform={`rotate(${k * 30} 50 50)`} style={{ opacity: tickOpacity(k) }} />
       ))}
     </svg>
   );

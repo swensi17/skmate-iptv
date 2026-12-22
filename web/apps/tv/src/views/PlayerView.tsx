@@ -25,6 +25,7 @@ import { desktop, startRecording, stopRecording, useFullScreen, useRecording } f
 import { GuideContext } from "../state/GuideContext";
 import type { Settings } from "../state/settings";
 import { UiContext } from "../state/UiContext";
+import { warmNext, warmOnly } from "../state/warmNext";
 import { usePlayback } from "../state/usePlayback";
 import { clock } from "../time";
 import { InfoChannelMark } from "./InfoChannelMark";
@@ -594,15 +595,24 @@ export function PlayerView(p: Props) {
   useEffect(() => { if (inert) { clearTimeout(tuneTimer.current); setDigits(""); } }, [inert]);
   useEffect(() => () => clearTimeout(tuneTimer.current), []);
 
-  /** The way the viewer goes through the channels: the next one that way is woken while this one plays. */
+  /**
+   * The next channel the way the viewer goes is readied while this one plays, by one of two that never take the same
+   * address: an Xtream account with a connection to spare has its list and first piece fetched (warmNext.ts), a slow
+   * server with no login in the address is only woken (wake.ts).
+   */
   const zapWay = useRef<1 | -1>(1);
+  const quiet = state === "playing" && !archive && !panel && !liveBehind;
   useEffect(() => {
-    if (state !== "playing" || archive || panel || channels.length < 2) return;
-    const at = channels.findIndex((c) => c.id === channel.id);
-    const next = at < 0 ? undefined : channels[(at + zapWay.current + channels.length) % channels.length];
-    if (next) streamWarmer.soon(next.url, next.headers, WARM_NEXT_MS);
-    return () => streamWarmer.forget();
-  }, [state === "playing", channel.id, !archive, !panel]);
+    const n = p.channels.length;
+    const next = quiet && n > 1 ? p.channels[(p.index + zapWay.current + n) % n] : undefined;
+    if (!next) return;
+    const callOff = warmNext(next, channel, settings.engine);
+    streamWarmer.soon(next.url, next.headers, WARM_NEXT_MS);
+    return () => { callOff(); streamWarmer.forget(); };
+  }, [quiet, channel.id, p.channels, settings.engine]);
+  // What is ready for the channel that opens stays; anything else is let go, also when this one stalls or a panel opens.
+  useEffect(() => { warmOnly(target.url); }, [target.url, quiet]);
+  useEffect(() => () => warmOnly(null), []);
   const zapAt = useRef(0);
   // The channel is on screen: a held CH+ goes on from here, or the steps a slow TV could not draw went on after the key was up.
   useEffect(() => { zapAt.current = Date.now(); }, [channel.id]);
@@ -1130,8 +1140,6 @@ export function PlayerView(p: Props) {
             {/* The programme on air takes the channel's old place, after the times and the bar. */}
             <span class="tb-ch"><Marquee class="tb-ch-name" text={settings.infoShowFirst && cur && !compactLayout() ? (number ? `${number} ${channel.name}` : channel.name) : cur ? cur.title : t("tbNoGuide")} on={shown} /></span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
-            {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
-            {compactLayout() ? qualityChips : null}
             {/* With nothing to follow there is no next line: the tags sit level with the channel (2.5.9). */}
           </div>
           {/* The story in one line that runs sideways, again and again, while the info is up (the channel list's marquee). */}
@@ -1144,8 +1152,8 @@ export function PlayerView(p: Props) {
             </div>
           ) : null}
         </div>
-        {/* A phone keeps what the stream is in a row of its own (on a TV it is beside the channel). */}
-        {streamFacts && compactLayout() ? <div class="tb-side"><LiveFacts feed={facts.feed} /></div> : null}
+        {/* Phone and narrow window: all of the stream's tags together, under the text or on its right (on a TV they are beside the channel). */}
+        {compactLayout() && (streamFacts || qualityChips.length > 0) ? <div class="tb-side">{streamFacts ? <LiveFacts feed={facts.feed} /> : null}{qualityChips}</div> : null}
       </div>
       <SeekTimeline
         dot={drag ?? bar.dot} marks={bar.marks} seeking={step === "seek"} behind={offsetSec > 1 || (!!run && run.moved < 0)}

@@ -4,6 +4,7 @@ import { PlayFailure, type PlayerEngine, type Source } from "../engine";
 import { isDenyClip } from "../diagnose";
 import type { EngineFacts } from "../facts";
 import { hlsTracks, type HlsTrackApi, type TrackSource } from "../tracks";
+import { lineFor, warmer, warmLoader } from "../warm";
 
 /** How many times the whole decoder is rebuilt, and how many times one decoder tries to heal itself. */
 const REBUILDS = 2;
@@ -66,8 +67,21 @@ function keepBandwidth(bw: number): void {
   lastBandwidth = bw;
   try { localStorage.setItem(BANDWIDTH_KEY, String(Math.round(bw))); } catch { /* full or none: this run only */ }
 }
+/** The one that plays: its measure is newer than the last stream's. */
+let playing: Hls | null = null;
 /** Load hls.js ahead (it is the larger part of the player), so the first channel does not wait for it. */
 export function preloadHls(): void { void import("hls.js").catch(() => undefined); }
+/** The channel at [source] made ready to open at once (warm.ts): the caller has made sure the provider allows it. */
+export function warmUp(source: Source): Promise<void> {
+  const bandwidth = playing?.bandwidthEstimate || knownBandwidth();
+  const level = playing?.levels[playing.currentLevel];
+  // A slow line belongs to the picture on screen.
+  if (!lineFor(bandwidth, Math.max(level?.bitrate ?? 0, level?.realBitrate ?? 0))) return Promise.resolve();
+  const dpr = typeof window !== "undefined" ? window.devicePixelRatio || 1 : 1;
+  const tall = typeof window !== "undefined" ? Math.max(720, window.innerHeight * dpr) : 1080;
+  const plays = (codecs: string) => codecs === "" || (typeof MediaSource !== "undefined" && MediaSource.isTypeSupported(`video/mp4; codecs="${codecs}"`));
+  return warmer.start(source.url, { headers: source.headers, bandwidth, maxHeight: tall, plays });
+}
 /** Played live picture kept behind the playhead: a TV's memory is small and an evening of live TV is long. */
 const LIVE_BACK_BUFFER_S = 10;
 /** The same for a 4K level. */
@@ -144,6 +158,9 @@ export class HlsJsEngine implements PlayerEngine {
         maxBufferSize: 30 * 1000 * 1000,
         enableWorker: true,
         lowLatencyMode: false,
+        // What was made ready while the channel before played is taken from there.
+        pLoader: warmLoader() as unknown as NonNullable<Hls["config"]["pLoader"]>,
+        fLoader: warmLoader() as unknown as NonNullable<Hls["config"]["fLoader"]>,
         // Live: the media's duration is left infinite rather than set from the playlist. Setting it stalled live
         // channels on the 2018-2019 Samsung and LG engines (Chromium 53-63; hls.js discussion #5300).
         ...(this.options.liveBehindSeconds ? {} : { liveDurationInfinity: true }),
@@ -161,6 +178,7 @@ export class HlsJsEngine implements PlayerEngine {
         },
       });
       this.hls = hls;
+      playing = hls;
       let media = 0;
       let mediaAt = 0;
       let network = 0;
@@ -208,6 +226,9 @@ export class HlsJsEngine implements PlayerEngine {
         hls.config.backBufferLength = big ? UHD_BACK_BUFFER_S : this.options.liveBehindSeconds ? TIMESHIFT_BACK_BUFFER_S : LIVE_BACK_BUFFER_S;
       });
       hls.on(HlsLib.Events.MANIFEST_PARSED, (_e, data) => {
+        const ready = warmer.openOn;
+        const at = ready ? hls.levels.findIndex((l) => l.url.indexOf(ready) >= 0) : -1;
+        if (at >= 0) hls.startLevel = at;
         const cap = this.options.maxHeight;
         if (cap) hls.autoLevelCapping = capLevelFor(data.levels.map((l) => l.height), cap);
         playWithSound(video);
@@ -249,6 +270,7 @@ export class HlsJsEngine implements PlayerEngine {
   private destroy(): void {
     const bw = this.measured ? this.hls?.bandwidthEstimate : 0;
     if (bw && Number.isFinite(bw) && bw > 0) keepBandwidth(bw);
+    if (playing === this.hls) playing = null;
     this.hls?.destroy();
     this.hls = null;
   }

@@ -682,7 +682,7 @@ export function LiveView(p: Props) {
     if (!compact && (cols || guideCh)) { clearTimeout(guideFollow.current); guideFollow.current = setTimeout(() => runGate.wait(() => { if (focusedRef.current === c) setGuideCh(c); }), 150); }
     setAway(!manual && !!preview && c.id !== preview.id);
     clearTimeout(timer.current);
-    // Not opened by resting: its stream is woken, so OK shows the picture at once (warm.ts).
+    // Not opened by resting: its stream is woken, so OK shows the picture at once (wake.ts).
     if (manual) { if (c.id !== preview?.id) streamWarmer.soon(c.url, c.headers, WARM_REST_MS); }
     else timer.current = setTimeout(() => setDwelled(c), DWELL_MS);
   };

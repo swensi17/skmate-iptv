@@ -564,8 +564,17 @@
 :root[data-layout="compact"] .tb-mini { width: 36px; height: 3px; }
 :root[data-layout="compact"] .tb-chip { padding: 1px 5px; font-size: 10px; border-radius: 4px; }
 :root[data-layout="compact"] .tb-about { margin-top: 6px; font-size: 13px; }
-:root[data-layout="compact"] .tb-side { flex-basis: 100%; margin: 10px 0 0; }
-:root[data-layout="compact"] .tb-side { min-width: 0; max-width: 100%; pointer-events: auto; }
+/* One line with the text's own left edge (the logo's 56 px and the gap). */
+:root[data-layout="compact"] .tb-side { display: flex; align-items: center; flex: 0 1 100%; box-sizing: border-box; min-width: 0; max-width: 100%; margin: 8px 0 0; padding-left: 68px; pointer-events: auto; }
+:root[data-layout="compact"] .tb-row.art .tb-side { padding-left: 0; }
+:root[data-layout="compact"] .tb-side > .tb-facts { flex: 0 1 auto; min-width: 0; }
+:root[data-layout="compact"] .tb-side > .tb-chip { flex: none; padding: 0 6px; border: 1.5px solid rgba(255, 255, 255, .85); border-radius: 5px; font-size: 12px; color: #fff; }
+:root[data-layout="compact"] .tb-side > * + * { margin-left: 6px; }
+/* A window with the room: on the right, level with the channel. */
+@media (min-width: 760px) {
+  :root[data-layout="compact"] .tb-row { flex-wrap: nowrap; }
+  :root[data-layout="compact"] .tb-side { flex: 0 0 auto; max-width: 50%; margin: 0 0 0 20px; padding-left: 0; }
+}
 /* However many facts the stream has, one line a finger slides sideways. */
 :root[data-layout="compact"] .tb-facts { flex-wrap: nowrap; overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
 :root[data-layout="compact"] .tb-facts::-webkit-scrollbar { display: none; }
@@ -640,8 +649,6 @@
 :root[data-layout="compact"] .tb-time.touchable::before { content: ""; position: absolute; left: 0; right: 0; top: -14px; bottom: -14px; }
 :root[data-layout="compact"] .tb-time.dragging .tb-track { top: 8px; height: 8px; border-radius: 4px; }
 :root[data-layout="compact"] .tb-time.dragging .tb-dot { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
-/* Phone: the stream facts as a line above the logo and the title, starting where the logo starts. */
-:root[data-layout="compact"] .tb-side { order: -1; margin: 0 0 10px; }
 /* Phone: the waiting wheel, the pause mark, the reconnect line, the record badge and every error in phone sizes,
    kept inside the screen however narrow it is. */
 :root[data-layout="compact"] .pv-loading .spinner, :root[data-layout="compact"] .pv-loading.classic .spinner { left: -24px; top: -24px; width: 48px; height: 48px; }
