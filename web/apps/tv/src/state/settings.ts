@@ -176,6 +176,8 @@ export interface Settings {
   infoStory: boolean;
   /** The info plate: the programme on air in the big line, the channel under it (#3405). */
   infoShowFirst: boolean;
+  /** The stream's figures (resolution, frames, codec, speed) beside the channel in the info. */
+  infoStream: boolean;
   /** The preview window on the channels screen: 0 as it was, 1 large, 2 the largest (#3353). */
   previewSize: number;
   /** The archive mark on a channel: 0 clock and word, 1 word, 2 clock and number, 3 none. */
@@ -269,7 +271,7 @@ export const DEFAULTS: Settings = {
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
   chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,
-  playerRecents: true, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoStory: true, infoShowFirst: false, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
+  playerRecents: true, threeColumns: false, channelView: "list", channelRows: 0, playerTiles: [], playerTilesOff: [], haptics: true, festive: false, playerClock: false, infoClock: true, infoStory: true, infoShowFirst: false, infoStream: true, previewSize: 0, daysLook: 0, daysColor: 0, infoText: 0, userAgent: "", clockSize: 1, clockWeight: 1, clockBg: 1, clockColor: 0, clockAlpha: 1, clockCorner: 0,
   zoomMode: "fit", afr: false, afrPause: 0, afrResolution: false,
   liveLatency: "balanced", liveCustomSec: 8, latencyPerPlaylist: {}, tuneTimeout: 30, tuneTimeoutPerPlaylist: {}, vodBuffer: 0,
   miniSize: 25, miniPos: "br", startup: "home", startupChannel: "", startupChannelName: "",

@@ -3,7 +3,8 @@ import { detectPlatform } from "./index";
 /*
  * Files of this device, for the in-app explorer. A browser and the TVs without a file API use the system's own file
  * dialog (an <input type=file>); a Samsung (Tizen) has tizen.filesystem, so the app lists folders itself: Downloads,
- * Documents and every USB drive. webOS gives a web app no file API at all, there the system dialog is the only way.
+ * Documents and every USB drive. webOS gives a web app no file API
+ * and its browser opens no dialog either, so nothing to choose a file is offered there (#4328).
  */
 
 export interface FsEntry {
@@ -173,8 +174,8 @@ export function fsProvider(): FsProvider | null {
   return fs ? tizenProvider(fs) : null;
 }
 
-/** Whether a "choose a file" row makes sense here: a browser, a webOS TV (system dialog) or a Tizen with file access. */
+/** Whether a "choose a file" row makes sense here: a browser or a Tizen with file access. On webOS the row did nothing. */
 export function canPickFiles(): boolean {
   const p = detectPlatform();
-  return p !== "tizen" || fsProvider() !== null;
+  return p !== "webos" && (p !== "tizen" || fsProvider() !== null);
 }

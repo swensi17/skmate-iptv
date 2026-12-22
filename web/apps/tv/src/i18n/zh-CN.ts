@@ -79,6 +79,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
   setInfoShowFirstDesc: "The info bar shows the programme large, the channel under it",
+  setInfoStream: "Stream details",
+  setInfoStreamDesc: "Resolution, frames, codec and speed beside the channel",
   vodSortYear: "最新优先（按年份）",
   syHostTitle: "这台电视的代码",
   syHostHint: "在另一台电视上打开同步，选择“连接”并输入此代码。代码 10 分钟内有效。",

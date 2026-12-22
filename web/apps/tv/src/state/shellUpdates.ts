@@ -48,6 +48,25 @@ export function shellKept(store: Pick<Storage, "getItem"> | null, old: boolean):
   }
 }
 
+interface ShellState { candidate?: { build?: number } | null; current?: { build?: number } | null; tries?: number; bad?: number[] }
+
+/** The shell will not start [build] by itself any more: it failed once, or was closed twice before it held. */
+export function shellBlocked(build: number, store: Pick<Storage, "getItem"> | null, old: boolean): boolean {
+  try {
+    const s = JSON.parse(store?.getItem(shellStateKey(old)) ?? "null") as ShellState | null;
+    return !!s && ((s.bad ?? []).includes(build) || (s.candidate?.build === build && (s.tries ?? 0) >= 2));
+  } catch { return false; }
+}
+
+/** "Try again" by the viewer: the shell may fetch and start [build] once more (without this every retry ended the same). */
+export function shellUnblock(build: number, store: Pick<Storage, "getItem" | "setItem"> | null, old: boolean): void {
+  if (!shellBlocked(build, store, old)) return;
+  try {
+    const s = JSON.parse(store?.getItem(shellStateKey(old)) ?? "null") as ShellState;
+    store?.setItem(shellStateKey(old), JSON.stringify({ ...s, bad: (s.bad ?? []).filter((b) => b !== build), tries: 0, candidate: s.candidate?.build === build ? null : s.candidate ?? null }));
+  } catch { /* storage off */ }
+}
+
 /** The newest release on the shell's sites, each in turn; null when none answers. */
 export async function fetchShellRelease(old: boolean, open: typeof fetch = fetch, timeoutMs = 8000): Promise<ShellRelease | null> {
   for (const url of shellSources(old)) {

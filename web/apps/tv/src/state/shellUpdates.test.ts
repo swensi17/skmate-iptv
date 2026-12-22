@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fetchedShare, fetchShellRelease, parseShellManifest, shellFileOf, shellKept, shellSources, shellStateKey, waitForKept } from "./shellUpdates";
+import { fetchedShare, fetchShellRelease, parseShellManifest, shellBlocked, shellFileOf, shellUnblock, shellKept, shellSources, shellStateKey, waitForKept } from "./shellUpdates";
 
 const signed = (m: object) => JSON.stringify({ payload: JSON.stringify(m), sig: "x" });
 const store = (v: unknown) => ({ getItem: (k: string) => (k === shellStateKey(false) ? JSON.stringify(v) : null) });
@@ -15,6 +15,16 @@ describe("the TV package's updates, as the app sees them", () => {
     expect(parseShellManifest(signed({ version: "2.8.2", build: 5, line: "old" }), false)).toBeNull();
     expect(parseShellManifest(signed({ version: "2.8.2", build: 5, line: "old" }), true)).toEqual({ version: "2.8.2", build: 5 });
     expect(parseShellManifest("<html>", false)).toBeNull();
+  });
+
+  it("lets the viewer try a build again after the shell gave it up", () => {
+    let v = JSON.stringify({ current: { build: 3 }, candidate: { build: 7 }, tries: 2, bad: [5] });
+    const s = { getItem: () => v, setItem: (_k: string, x: string) => { v = x; } };
+    expect([shellBlocked(5, s, false), shellBlocked(7, s, false), shellBlocked(9, s, false)]).toEqual([true, true, false]);
+    shellUnblock(7, s, false);
+    expect(JSON.parse(v)).toEqual({ current: { build: 3 }, candidate: null, tries: 0, bad: [5] });
+    shellUnblock(5, s, false);
+    expect(shellBlocked(5, s, false)).toBe(false);
   });
 
   it("knows the build the shell keeps", () => {

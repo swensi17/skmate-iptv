@@ -163,7 +163,8 @@ export default defineConfig(({ mode }) => {
   define: { __APP_VERSION__: JSON.stringify(pkg.version), __APP_BUILD__: String(BUILD), __OLD_TV__: String(old), __SKMATE_TMDB_KEY__: JSON.stringify(tmdbKey()) },
   plugins: [devProxy(), versionFile(), preact(), old
     ? legacy({ targets: ["ie >= 11"], renderModernChunks: false })
-    : legacy({ targets: ["chrome >= 53", "safari >= 10"] }), singleStylesheet()],
+    // Only here: the light build has no linked stylesheet, the copy inside its entry is the only one (2.9.16 went out without it).
+    : [legacy({ targets: ["chrome >= 53", "safari >= 10"] }), singleStylesheet()]],
   css: { postcss: { plugins: old ? [legacyCssPlugin, inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] }), nodeRequire(here("./postcss/webkit-prefix.cjs"))()] : [legacyCssPlugin] } },
   // esbuild minifies the CSS for the oldest engine too: it must not fold the fallbacks back (top/right/bottom/left
   // into `inset`, for one).

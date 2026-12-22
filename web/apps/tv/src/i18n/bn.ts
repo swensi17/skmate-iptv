@@ -79,6 +79,8 @@ export const bn: Record<keyof typeof en, string> = {
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
   setInfoShowFirstDesc: "The info bar shows the programme large, the channel under it",
+  setInfoStream: "Stream details",
+  setInfoStreamDesc: "Resolution, frames, codec and speed beside the channel",
   vodSortYear: "নতুন আগে (বছর অনুযায়ী)",
   syHostTitle: "এই টিভির কোড",
   syHostHint: "অন্য টিভিতে সিঙ্ক খুলুন, «সংযোগ» বেছে এই কোড দিন। কোড ১০ মিনিট কাজ করে।",

@@ -79,6 +79,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
   setInfoShowFirstDesc: "The info bar shows the programme large, the channel under it",
+  setInfoStream: "Stream details",
+  setInfoStreamDesc: "Resolution, frames, codec and speed beside the channel",
   vodSortYear: "最新優先（依年份）",
   syHostTitle: "這台電視的代碼",
   syHostHint: "在另一台電視上開啟同步，選擇「連線」並輸入此代碼。代碼 10 分鐘內有效。",

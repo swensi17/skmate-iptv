@@ -79,6 +79,8 @@ export const ar: Record<keyof typeof en, string> = {
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
   setInfoShowFirstDesc: "The info bar shows the programme large, the channel under it",
+  setInfoStream: "Stream details",
+  setInfoStreamDesc: "Resolution, frames, codec and speed beside the channel",
   vodSortYear: "الأحدث أولاً (حسب السنة)",
   syHostTitle: "رمز هذا التلفاز",
   syHostHint: "على التلفاز الآخر افتح المزامنة واختر «اتصال» وأدخل هذا الرمز. يعمل الرمز 10 دقائق.",

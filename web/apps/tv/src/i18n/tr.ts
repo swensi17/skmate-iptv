@@ -79,6 +79,8 @@ export const tr: Record<keyof typeof en, string> = {
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
   setInfoShowFirstDesc: "The info bar shows the programme large, the channel under it",
+  setInfoStream: "Stream details",
+  setInfoStreamDesc: "Resolution, frames, codec and speed beside the channel",
   vodSortYear: "Önce en yeni (yıla göre)",
   syHostTitle: "Bu televizyonun kodu",
   syHostHint: "Diğer televizyonda eşitlemeyi açın, Bağlan'ı seçin ve bu kodu girin. Kod 10 dakika geçerlidir.",

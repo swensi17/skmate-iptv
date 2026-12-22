@@ -169,9 +169,27 @@ if (typeof window !== "undefined") {
  */
 export function startupList(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] {
   const g = playGroup ?? memory.group;
-  const list = g === FAV ? orderChannels(channels.filter((x) => isFavorite(favorites, x)), loadChannelOrder()[FAV])
-    : g === RECENT ? recents : g === ARCHIVE ? channels.filter((x) => (x.catchupDays ?? 0) > 0) : g && g !== ALL ? groupList(channels, g) : null;
+  const list = channelsOf(g, channels, favorites, recents);
   return list && list.includes(c) ? list : channels;
+}
+
+/** What a category holds; null for "All channels" and a category that is not there. */
+const channelsOf = (g: string, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] | null =>
+  g === FAV ? orderChannels(channels.filter((x) => isFavorite(favorites, x)), loadChannelOrder()[FAV])
+    : g === RECENT ? recents : g === ARCHIVE ? channels.filter((x) => (x.catchupDays ?? 0) > 0) : g && g !== ALL ? groupList(channels, g) : null;
+
+/**
+ * The player is left: the channels screen opens on the channel that was playing, also after zapping and after a start
+ * that went straight to a channel (#4139: the cursor was on the first row). The category stays while it holds it.
+ */
+export function leavePlace(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): void {
+  const held = memory.group === ALL || channelsOf(memory.group, channels, favorites, recents)?.some((x) => x.id === c.id);
+  if (!held) memory.group = ALL;
+  memory.channel = c.id;
+  pendingKey = null;
+  pinnedId = c.id;
+  lastKey = rowKey(c);
+  saveLast();
 }
 
 const groupList = (channels: readonly Channel[], g: string): readonly Channel[] | null =>

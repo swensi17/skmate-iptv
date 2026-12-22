@@ -26,7 +26,9 @@
   var HOLD_MS = 20000;
   var CHECK_AFTER_MS = 8000;
   /** How long the kept build may take to be read back before the package's own build starts instead. */
-  var KEPT_MS = 8000;
+  var KEPT_MS = 15000;
+  /** A kept build that could not be read back (storage, not the build itself) is let go this many times before it is given up. */
+  var MISSES = 3;
   // Plain HTTP last: LG webOS 3-4 (2017-2018) knows none of Let's Encrypt's roots, and both sites are certified by it
   // (an LG 50UK6300, webOS 4.3). The manifest is signed and every file checked by its SHA-256 either way.
   var SOURCES = ["https://skmate.uz/update.json", "https://swensi17.github.io/skmate-tv/update.json", "http://skmate.uz/update.json"];
@@ -118,6 +120,18 @@
     if (!s.candidate) return s;
     return { current: s.candidate, previous: s.current || s.previous, candidate: null, tries: 0, bad: s.bad, told: false };
   }
+  /**
+   * The kept copy of a build could not be read (files missing, storage that did not answer in time): the build itself is
+   * not to blame, so the copy is let go and fetched again, and only after MISSES such starts is the build given up.
+   */
+  function miss(s, build) {
+    var n = s.missed && s.missed.build === build ? s.missed.n + 1 : 1;
+    if (n >= MISSES) return fail(s, build);
+    var f = fail(s, build);
+    f.bad = s.bad;
+    f.missed = { build: build, n: n };
+    return f;
+  }
   /** A build failed to start: never again; the next start takes the one before it. */
   function fail(s, build) {
     var bad = s.bad.slice(-9);
@@ -134,7 +148,8 @@
     if ((m.minShell || 1) > SHELL) return false;
     if ((m.line === "old") !== OLD) return false; // a build of the other line (signed too) is never taken
     if (s.bad.indexOf(m.build) >= 0) return false;
-    if (s.candidate && s.candidate.build >= m.build) return false;
+    // Closed twice before it held, the candidate is never picked again: it is fetched anew instead of standing in the way.
+    if (s.candidate && s.candidate.build >= m.build && s.tries < 2) return false;
     return m.build > (running || 0);
   }
 
@@ -302,7 +317,8 @@
       .catch(function () { return null; })
       .then(function (m) { return m || getJson(urls, i + 1); });
   }
-  function download(m, base) {
+  /** [kept](name) gives a file already fetched by an earlier start, [keep](name, blob) stores one at once: a slow line cut off by closing the app goes on from where it was. */
+  function download(m, base, kept, keep) {
     var files = {};
     var names = Object.keys(m.files);
     var at = 0;
@@ -310,11 +326,14 @@
       if (at >= names.length) return Promise.resolve(files);
       var n = names[at++];
       var want = m.files[n];
-      return httpGet(base + m.path + n, "buffer").then(function (buf) {
-        if (!buf) throw new Error("http " + n);
-        if (buf.byteLength !== want.size || sha256(buf) !== want.sha256) throw new Error("check " + n);
-        files[n] = new Blob([buf]);
-        return next();
+      return kept(n).catch(function () { return null; }).then(function (had) {
+        if (had && had.size === want.size) { files[n] = had; return next(); }
+        return httpGet(base + m.path + n, "buffer").then(function (buf) {
+          if (!buf) throw new Error("http " + n);
+          if (buf.byteLength !== want.size || sha256(buf) !== want.sha256) throw new Error("check " + n);
+          files[n] = new Blob([buf]);
+          return keep(n, files[n]).catch(function () { /* no room yet: all of it is put again at the end */ }).then(next);
+        });
       });
     }
     return next();
@@ -337,12 +356,15 @@
     var embedded = OLD ? root.__SKMATE_EMBEDDED_OLD__ : root.__SKMATE_EMBEDDED__;
     var chosen = pick(s);
     var running = embedded.build;
+    /** The build being fetched now: its files are not swept away as leftovers. */
+    var fetching = 0;
     var dbp = root.indexedDB ? db() : Promise.reject(new Error("no indexedDB"));
 
     function fromPackage() {
       running = embedded.build;
       return start(embedded, function (n) { return embedded.files[n] ? absUrl(embedded.path + n, root.location.href) : null; });
     }
+    var read = false;
     var started = chosen && chosen.build.build > embedded.build
       ? inTime(dbp.then(function (d) {
         return getFile(d, chosen.build.build + "/@manifest").then(function (mb) {
@@ -359,11 +381,12 @@
           });
         });
       }), KEPT_MS).then(function (k) {
+        read = true;
         running = k.m.build;
         return start(k.m, function (n) { return k.urls[n] || null; });
       }).catch(function (e) {
         // The kept build would not start: it is dropped, and the package's own build runs now.
-        s = fail(s, chosen.build.build); writeState(store, s);
+        s = (read ? fail : miss)(s, chosen.build.build); writeState(store, s);
         try { console.warn("skmate shell: kept build failed", e); } catch (x) { /* no console */ }
         return fromPackage();
       })
@@ -372,12 +395,12 @@
     started.then(function () {
       setTimeout(function () {
         s = readState(store);
-        if (chosen && chosen.trial && running === chosen.build.build) {
+        if (chosen && chosen.trial && running === chosen.build.build && s.candidate && s.candidate.build === running) {
           s = promote(s);
           writeState(store, s);
         }
         dbp.then(function (d) {
-          var keep = [s.current && s.current.build, s.previous && s.previous.build, s.candidate && s.candidate.build].filter(Boolean);
+          var keep = [s.current && s.current.build, s.previous && s.previous.build, s.candidate && s.candidate.build, fetching].filter(Boolean);
           return prune(d, keep);
         }).catch(function () { /* nothing kept */ });
       }, HOLD_MS);
@@ -393,13 +416,16 @@
         var m = opened(signed, root.nacl);
         var s2 = readState(store);
         if (!wanted(m, s2, Math.max(run, (s2.current && s2.current.build) || 0))) return null;
+        fetching = m.build;
+        var kept = function (n) { return dbp.then(function (d) { return getFile(d, m.build + "/" + n); }); };
+        var keep = function (n, b) { var one = {}; one[n] = b; return dbp.then(function (d) { return putFiles(d, m.build, one); }); };
         // The files from each source in turn: the one the manifest came from may be the last.
         var bases = sources.map(function (u) { return u.replace(/update(-old)?\.json(\?.*)?$/, ""); });
-        var from = function (k) { return download(m, bases[k]).catch(function (e) { if (k + 1 >= bases.length) throw e; return from(k + 1); }); };
+        var from = function (k) { return download(m, bases[k], kept, keep).catch(function (e) { if (k + 1 >= bases.length) throw e; return from(k + 1); }); };
         return from(0).then(function (files) {
           files["@manifest"] = new Blob([JSON.stringify(signed)]);
           return dbp.then(function (d) {
-            return withRoom(function () { return putFiles(d, m.build, files); }, function () { return prune(d, [run]); });
+            return withRoom(function () { return putFiles(d, m.build, files); }, function () { return prune(d, [run, m.build]); });
           }).then(function (dropped) {
             var s3 = readState(store);
             if (dropped) {
@@ -419,7 +445,7 @@
     }
   }
 
-  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite };
+  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, miss: miss, download: download, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite };
   // On the light line Promise may be missing until its polyfills (core-js) are in: they are loaded first.
   /**
    * A TV where nothing gets drawn tells nothing about why (LG webOS 2.2: "a dark screen and that is all"). After

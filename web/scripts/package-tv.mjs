@@ -87,6 +87,11 @@ const manifestOld = {
   polyfills: pickOld(/id="vite-legacy-polyfill" src="([^"]+)"/), entry: pickOld(/id="vite-legacy-entry" data-src="([^"]+)"/),
   css: [...htmlOld.matchAll(/<link rel="stylesheet"[^>]*href="\.\/assets\/([^"]+)"/g)].map((m) => m[1]), files: filesOfOld,
 };
+// Each build must bring its stylesheet: linked in index.html, or inside the entry. 2.9.16 went out to the old TVs with
+// neither, and they drew bare white boxes.
+const styled = (dir, m) => (m.css.length > 0 ? m.css.some((n) => statSync(join(dir, "assets", n)).size > 50_000)
+  : /\.st-focusable/.test(readFileSync(join(dir, "assets", m.entry), "utf8")));
+for (const [dir, m] of [[dist, manifest], [distOld, manifestOld]]) if (!styled(dir, m)) { console.error(`no stylesheet in ${dir}`); process.exit(1); }
 const payloadOld = JSON.stringify(manifestOld);
 const sigOld = sign(null, Buffer.from(payloadOld, "utf8"), createPrivateKey(readFileSync(keyPath))).toString("base64");
 writeFileSync(join(dist, "update-old.json"), JSON.stringify({ payload: payloadOld, sig: sigOld }));

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { alreadyTried, fetchRelease, install, installedRecently, isUpdate, mayInstallNow, releaseUrl, updateEveryMs, type Release } from "./updates";
-import { fetchedShare, fetchShellRelease, SHELL_WAIT, shellKept, waitForKept, watchShellFetches, type ShellRelease } from "./shellUpdates";
+import { fetchedShare, fetchShellRelease, SHELL_WAIT, shellBlocked, shellKept, shellUnblock, waitForKept, watchShellFetches, type ShellRelease } from "./shellUpdates";
 
 const OLD_LINE = typeof __OLD_TV__ !== "undefined" && __OLD_TV__;
 const local = (): Storage | null => { try { return localStorage; } catch { return null; } };
@@ -62,7 +62,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       progress: (share) => setState((s) => (s.kind === "installing" && s.release.build === release.build ? { ...s, progress: share } : s)),
     }).then((kept) => {
       try { session()?.removeItem(SHELL_WAIT); } catch { /* storage off */ }
-      if (kept) { if (!hidden.current) location.reload(); else setState({ kind: "idle" }); } else setState({ kind: "failed", release });
+      if (kept) { if (!hidden.current) { try { localStorage.setItem("skmate.update.at", String(Date.now())); } catch { /* storage off */ } location.reload(); } else setState({ kind: "idle" }); } else setState({ kind: "failed", release });
     });
   }, []);
 
@@ -73,6 +73,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
     // build, and the app, started again, waits for it and reloads into it (the effect below). When the shell is
     // fetching it already, no reload: that would cut its fetch off and start it again from the first file.
     if (underShell()) {
+      shellUnblock(release.build, local(), OLD_LINE);
       const files = (release as ShellRelease).files;
       // Also right after a start: the shell looks for a build 8 s after it, by itself, so no reload is needed either.
       const early = typeof performance !== "undefined" && performance.now() < 7000;
@@ -107,7 +108,11 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       // The same build already tried and still here: a cache holds the old page; do not reload in a loop.
       let tried = false;
       try { tried = alreadyTried(rel.build, sessionStorage); } catch { /* storage blocked */ }
-      if (installedRecently()) tried = true; // one install per half hour at most, so nothing can loop
+      // One install per half hour at most, so nothing can loop. On a TV only a build the shell gave up, or one it keeps and
+      // still did not start, has failed: an app closed in the middle of the fetch just goes on fetching (it used to say
+      // "not installed" at every start for half an hour, LG G4).
+      if (underShell()) tried = shellBlocked(rel.build, local(), OLD_LINE) || (shellKept(local(), OLD_LINE) >= rel.build && installedRecently());
+      else if (installedRecently()) tried = true;
       settle(tried ? { kind: "failed", release: rel } : { kind: "found", release: rel });
     } finally {
       running.current = false;

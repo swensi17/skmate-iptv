@@ -356,6 +356,7 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), line: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   add({ key: "vp_info_clock", icon: "CLOCK", title: t("sa_settings_info_clock"), line: t("sa_settings_info_clock_description"), end: sw(s.infoClock), ok: () => set({ infoClock: !s.infoClock }) });
   add({ key: "vp_info_first", icon: "TEXT_SIZE", title: t("setInfoShowFirst"), line: t("setInfoShowFirstDesc"), end: sw(s.infoShowFirst), ok: () => set({ infoShowFirst: !s.infoShowFirst }) });
+  add({ key: "vp_info_stream", icon: "INFO", title: t("setInfoStream"), line: t("setInfoStreamDesc"), end: sw(s.infoStream), ok: () => set({ infoStream: !s.infoStream }) });
   add({ key: "vp_info_story", icon: "TEXT_SIZE", title: t("sa_settings_info_story"), line: t("sa_settings_info_story_description"), end: sw(s.infoStory), ok: () => set({ infoStory: !s.infoStory }) });
   const textSizes = ["100%", "120%", "140%", "160%"];
   const textAt = (d: number) => set({ infoText: ((s.infoText | 0) + d + textSizes.length) % textSizes.length });
@@ -862,7 +863,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_recents", "vp_channel_view", "vp_channel_rows", "vp_list_wrap"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
-    { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_first", "vp_info_story", "vp_info_text", "vp_info_hide"],
+    { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
   live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_preview", "vp_panel_dwell", "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],
   watching: [{ h: "sa_settings_vp_cat_multiview", first: true }, "vp_multiview", "vp_multiview_tiles",

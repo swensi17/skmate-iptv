@@ -79,6 +79,8 @@ export const cs: Record<keyof typeof en, string> = {
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
   setInfoShowFirstDesc: "The info bar shows the programme large, the channel under it",
+  setInfoStream: "Stream details",
+  setInfoStreamDesc: "Resolution, frames, codec and speed beside the channel",
   vodSortYear: "Nejnovější první (podle roku)",
   syHostTitle: "Kód této televize",
   syHostHint: "Na druhé televizi otevřete synchronizaci, zvolte Připojit a zadejte tento kód. Kód platí 10 minut.",

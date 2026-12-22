@@ -99,6 +99,8 @@ interface Props {
   onFav?: (c: Channel) => void;
   /** Live TV opened as the guide (phone): the way back to the channel list, which has no Back key to go by. */
   onList?: (() => void) | undefined;
+  /** To the channels from a guide with nothing in it (#4296: opened as the guide, it had no visible way out). */
+  onNoGuide?: () => void;
 }
 
 type MenuFor = { channel: Channel; programme: Programme | null } | null;
@@ -194,7 +196,7 @@ function GuideGrid(p: Props) {
   useEffect(() => {
     // The state follows the focus call itself too: a window that is not focused yet (a TV app still starting) sends no focus event.
     if (grid && view.current) { focusWithoutScroll(view.current); if (document.activeElement === view.current) setGridFocused(true); }
-    else if (!loading) focusFirst(document, "guide-empty-refresh");
+    else if (!loading) focusFirst(document, p.onNoGuide ? "guide-empty-channels" : "guide-empty-refresh");
   }, [grid, loading]);
 
   // --- The preview: it follows the row the cursor rests on, and plays 700 ms later; OK opens the row full screen.
@@ -415,7 +417,7 @@ function GuideGrid(p: Props) {
         <div class="gd-state">
           <div class="gd-state-title">{t("gssNoGuide")}</div>
           <div class="gd-state-body">{t("guideEmptyHint")}</div>
-          <div class="gd-state-act"><Button small id="guide-empty-refresh" icon="refresh" text={t("guideRefresh")} onClick={p.onRefresh} /></div>
+          <div class="gd-state-act">{p.onNoGuide ? <Button small id="guide-empty-channels" icon="live_tv" text={t("navLive")} onClick={p.onNoGuide} /> : null}<Button small id="guide-empty-refresh" icon="refresh" text={t("guideRefresh")} onClick={p.onRefresh} /></div>
         </div>
       ) : (
         <>

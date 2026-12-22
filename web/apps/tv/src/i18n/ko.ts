@@ -79,6 +79,8 @@ export const ko: Record<keyof typeof en, string> = {
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
   setInfoShowFirstDesc: "The info bar shows the programme large, the channel under it",
+  setInfoStream: "Stream details",
+  setInfoStreamDesc: "Resolution, frames, codec and speed beside the channel",
   vodSortYear: "최신순 (연도)",
   syHostTitle: "이 TV의 코드",
   syHostHint: "다른 TV에서 동기화를 열고 「연결」을 선택한 뒤 이 코드를 입력하세요. 코드는 10분 동안 유효합니다.",

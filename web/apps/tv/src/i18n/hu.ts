@@ -79,6 +79,8 @@ export const hu: Record<keyof typeof en, string> = {
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
   setInfoShowFirstDesc: "The info bar shows the programme large, the channel under it",
+  setInfoStream: "Stream details",
+  setInfoStreamDesc: "Resolution, frames, codec and speed beside the channel",
   vodSortYear: "Legújabb elöl (év szerint)",
   syHostTitle: "Ennek a tévének a kódja",
   syHostHint: "A másik tévén nyissa meg a szinkronizálást, válassza a Csatlakozás lehetőséget, és írja be ezt a kódot. A kód 10 percig érvényes.",

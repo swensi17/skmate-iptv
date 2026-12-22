@@ -27,6 +27,34 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
     expect(s.bad).toEqual([2]);
     expect(sh.pick(s)?.build).toEqual({ build: 1 });
   });
+  it("a kept copy that could not be read is fetched again, and given up only after three starts", () => {
+    let s = { ...blank, current: { build: 1 }, candidate: { build: 2 } };
+    s = sh.miss(s, 2);
+    expect(s).toMatchObject({ candidate: null, current: { build: 1 }, bad: [] });
+    s = sh.miss({ ...s, candidate: { build: 2 } }, 2);
+    expect(s.bad).toEqual([]);
+    s = sh.miss({ ...s, candidate: { build: 2 } }, 2);
+    expect(s.bad).toEqual([2]);
+  });
+  it("a candidate closed twice before it held does not block its own update", () => {
+    const m = { build: 5, version: "2.7.2", files: { "a.js": {} }, entry: "a.js", polyfills: "p.js" };
+    const s = { ...blank, candidate: { build: 5 } };
+    expect(sh.wanted(m, s, 4)).toBe(false);
+    expect(sh.wanted(m, { ...s, tries: 2 }, 4)).toBe(true);
+  });
+  it("goes on with a fetch cut off earlier: files already kept are not asked for again", async () => {
+    const data = new TextEncoder().encode("two");
+    const m = { path: "assets/", files: { "a.js": { size: 3, sha256: "x" }, "b.js": { size: 3, sha256: sh.sha256(data.buffer) } } };
+    const asked = [], put = [];
+    const was = g.fetch;
+    g.fetch = async (u) => { asked.push(u); return { ok: true, arrayBuffer: async () => data.buffer }; };
+    try {
+      const got = await sh.download(m, "http://x/", async (n) => (n === "a.js" ? new Blob(["one"]) : undefined), async (n) => { put.push(n); });
+      expect(Object.keys(got)).toEqual(["a.js", "b.js"]);
+    } finally { g.fetch = was; }
+    expect(asked).toEqual(["http://x/assets/b.js"]);
+    expect(put).toEqual(["b.js"]);
+  });
   it("takes only a newer, whole update meant for this shell", () => {
     const m = { build: 5, version: "2.7.2", files: { "a.js": {} }, entry: "a.js", polyfills: "p.js", minShell: 1 };
     expect(sh.wanted(m, blank, 4)).toBe(true);

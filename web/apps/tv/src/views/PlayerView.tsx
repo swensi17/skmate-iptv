@@ -697,7 +697,7 @@ export function PlayerView(p: Props) {
       case "forward": if (canScrub) scrub(false, rep); return;
       case "pause": playPause(); show("info"); return;
       case "describe": setDialog("about"); return;
-      case "guide":
+      case "guide": hide(); p.onGo("guide"); return; // the guide itself, on this channel (#4061)
       case "archive": setPanelArchive(true); openPanel("channels"); return; // the channel's programme with its archive (#951)
       case "restart": retry(); return; // the stream opened again now, not after the player notices it froze (#1665)
       default: return; // nothing
@@ -724,8 +724,8 @@ export function PlayerView(p: Props) {
       restart: () => retry(),
       // The channel's programme with its archive (#3459): offered in the list, but the arrows did nothing with it.
       archive: () => { setPanelArchive(true); openPanel("channels"); },
-      // "TV guide" (Android 2.9.11): the programme of the channel being watched, as the green button opens it.
-      guide: () => { setPanelArchive(true); openPanel("channels"); },
+      // "TV guide": the guide itself, on the channel being watched, as on Android (the channel's programme is the job above).
+      guide: () => { hide(); p.onGo("guide"); },
       nothing: () => undefined,
       ...(canScrub ? { rewind: () => scrub(true, rep, liveRewindStepOf(settings)), forward: () => scrub(false, rep, liveRewindStepOf(settings)) } : {}),
     };
@@ -995,7 +995,7 @@ export function PlayerView(p: Props) {
     if (h > 0) setArtW((w) => { const next = Math.round(h / 1.5); return Math.abs(next - w) > 1 ? next : w; });
   });
   // What the stream is (2.5.3/2.5.4): on the right of the line of what follows, refreshed every two seconds while shown.
-  const streamFacts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
+  const allFacts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
   const progress = cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
   // Seeking through an archive the bar spans a few hours, not one programme: a mark where each programme starts, and
   // over the dot, while it moves, the programme it is on with its poster (the one already looked up for the info).
@@ -1018,7 +1018,9 @@ export function PlayerView(p: Props) {
       {x.id === "tp-start" ? <span class="tp-key-name">{x.label}</span> : null}
     </button>
   );
-  const qualityChips = chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>);
+  // Settings › stream details (#4275): off, neither the figures nor the quality marks stand beside the channel.
+  const streamFacts = settings.infoStream ? allFacts : null;
+  const qualityChips = !settings.infoStream ? [] : chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>);
   const info = (
     <>
       <div class={`tb-row${art ? " art" : ""}`}>

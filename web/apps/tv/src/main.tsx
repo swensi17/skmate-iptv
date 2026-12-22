@@ -16,6 +16,7 @@ import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
 import { finishClearing } from "./state/backup";
+import { installKeep, restoreKept } from "./state/keep";
 import { installJournal, note } from "./state/journal";
 import { load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
@@ -54,7 +55,12 @@ const language = () => loadLanguage(load().language);
 /** The linked stylesheet is in (the legacy build carries no second copy of it): the first frame is never drawn bare. */
 const stylesheetReady = () => Promise.all(Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).map((l) => (l.sheet ? undefined
   : new Promise<void>((done) => { l.addEventListener("load", () => done()); l.addEventListener("error", () => done()); setTimeout(done, 5000); })))).then(() => undefined);
-// A cleared cache is finished first: the guide database can only be deleted before anything opens it.
-void finishClearing().then(language, language).then(stylesheetReady, stylesheetReady).then(start, start);
+// A cleared cache is finished first: the guide database can only be deleted before anything opens it. A TV that lost
+// localStorage (switched off at the wall) gets the viewer's data back from its copy and starts again with it.
+void restoreKept().then((back) => {
+  if (back) { location.reload(); return; }
+  installKeep();
+  void finishClearing().then(language, language).then(stylesheetReady, stylesheetReady).then(start, start);
+});
 // The stream library while the list draws, not when OK is pressed on the first channel.
 if (!OLD_TV) setTimeout(preloadHls, 1500); // the old TVs play through their own decoder

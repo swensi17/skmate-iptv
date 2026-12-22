@@ -79,6 +79,8 @@ export const da: Record<keyof typeof en, string> = {
   setRollbackDo: "Go back to {v}",
   setInfoShowFirst: "Programme first",
   setInfoShowFirstDesc: "The info bar shows the programme large, the channel under it",
+  setInfoStream: "Stream details",
+  setInfoStreamDesc: "Resolution, frames, codec and speed beside the channel",
   vodSortYear: "Nyeste først (efter år)",
   syHostTitle: "Dette tv's kode",
   syHostHint: "Åbn synkronisering på det andet tv, vælg Forbind og indtast denne kode. Koden virker i 10 minutter.",

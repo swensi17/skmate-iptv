@@ -99,6 +99,7 @@
 .gd-state-title { max-width: 900px; font-size: 24px; font-weight: 700; color: var(--st-text); }
 .gd-state-body { max-width: 900px; margin-top: 8px; font-size: 19px; color: var(--st-muted); }
 .gd-state-act { margin-top: 24px; }
+.gd-state-act > * + * { margin-left: 16px; }
 
 /* A new guide downloading while the stored one is shown: one quiet line above the programme, not a spinner over it. */
 .gd-sync { position: absolute; left: 743.6px; top: 66px; max-width: 926.8px; height: 28px; display: flex; align-items: center;
