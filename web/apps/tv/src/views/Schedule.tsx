@@ -41,6 +41,7 @@ export function Schedule({ channel, onWatch, onArchive, onUpcoming }: {
   };
   useEffect(() => { setPicked(null); }, [channel?.id]);
   useEffect(() => {
+    if (box.current?.contains(document.activeElement)) return; // the viewer is walking the day: it stays under the cursor
     box.current?.querySelector<HTMLElement>(".sc-now")?.scrollIntoView({ block: "center" });
   }, [channel?.id, shown.length]);
 

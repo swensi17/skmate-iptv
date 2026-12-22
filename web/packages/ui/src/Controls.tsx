@@ -23,33 +23,6 @@ export function GroupLine(p: Press & { icon: IconName; title: string }) {
   );
 }
 
-/**
- * A setting in the sheet (SettingsStage.kt `StageSettingRow`, side): the icon, the title, its current value as the
- * line under it, and [end] on the right for what is worked in place (a `Toggle`, a `Stepper`).
- */
-export function SettingItem(p: Press & {
-  icon?: IconName; title: string; value?: string; end?: ComponentChildren; disabled?: boolean; marked?: boolean;
-}) {
-  return (
-    <button
-      class={cls("st-focusable st-setting", p.disabled && "off", p.marked && "marked", p.className)}
-      data-focus={p.id} onClick={p.onClick} onKeyDown={p.onKeyDown as never} aria-disabled={p.disabled || undefined}
-    >
-      {p.icon ? <span class="st-setting-icon"><Icon name={p.icon} size={38} /></span> : null}
-      <span class="st-setting-body">
-        <span class="st-setting-title">{p.title}</span>
-        {p.value ? <span class="st-setting-value">{p.value}</span> : null}
-      </span>
-      {p.end !== undefined && p.end !== null ? <span class="st-setting-end">{p.end}</span> : null}
-    </button>
-  );
-}
-
-/** A part of a settings page ("Player", "Control"): 24/800, in text colour. */
-export function SectionTitle(p: { children: ComponentChildren; first?: boolean }) {
-  return <div class={cls("st-section", p.first && "first")}>{p.children}</div>;
-}
-
 /** The switch (`StageSwitch`), drawn only: the row it sits in takes the OK. */
 export function Toggle(p: { on: boolean }) {
   return <span class={cls("st-switch", p.on && "on")} role="switch" aria-checked={p.on} />;
@@ -77,16 +50,6 @@ export function Segmented(p: { options: readonly string[]; selected: number; onP
       ))}
     </span>
   );
-}
-
-/** A provider or quality tag (`StageTag`); [tint] draws it as an outline in that colour (TV-box). */
-export function Badge(p: { children: ComponentChildren; tint?: string }) {
-  return <span class={cls("st-tag", p.tint && "tint")} style={p.tint ? { "--tag-color": p.tint } : undefined}>{p.children}</span>;
-}
-
-/** The blue archive tag of a channel row ("3 дня"); [corner] pins it to the row's top-right corner (the row is relative). */
-export function ArchiveTag(p: { text: string; corner?: boolean }) {
-  return <span class={cls("st-archive", p.corner && "corner")}>{p.text}</span>;
 }
 
 /** A tool in a tool row (`StageTool`): "Provider", "Guide view"; [boxed] = the grey slab; [value] = the bold part. */
@@ -159,20 +122,6 @@ export function Option(p: Press & {
       </span>
       {p.value ? <span class="st-option-value">{`${p.value} ›`}</span> : null}
       {p.checked !== undefined ? <span class="st-check">{p.checked ? <Icon name="check" size={24} /> : null}</span> : null}
-    </button>
-  );
-}
-
-/** A side-panel row (`StageSidePanelOption`): icon, title and a line under it; [danger] in red. */
-export function PanelOption(p: Press & { icon: IconName; title: string; subtitle?: string; danger?: boolean }) {
-  return (
-    <button class={cls("st-focusable st-panel-option", p.danger && "danger", p.className)}
-      data-focus={p.id} onClick={p.onClick} onKeyDown={p.onKeyDown as never}>
-      <Icon name={p.icon} size={30} />
-      <span class="st-panel-option-body">
-        <span class="st-panel-option-title">{p.title}</span>
-        {p.subtitle ? <span class="st-panel-option-sub">{p.subtitle}</span> : null}
-      </span>
     </button>
   );
 }

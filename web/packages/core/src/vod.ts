@@ -44,8 +44,6 @@ export interface Episode {
 /** Watched once 95 % of it has been seen; resume is offered from 10 s on (Android's MovieViewModel, planner). */
 export const WATCHED_FRACTION = 0.95;
 export const RESUME_MIN_MS = 10_000;
-/** Seconds a press of Left or Right winds a film (Android's default seek step). */
-export const VOD_SEEK_STEP_S = 10;
 /** The next episode starts this long before the end, its card shows this long before that (PlayerHud). */
 export const NEXT_EPISODE_AT_END_MS = 8_000;
 export const NEXT_EPISODE_CARD_MS = 30_000;

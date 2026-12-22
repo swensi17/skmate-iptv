@@ -202,10 +202,8 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
       if (!movies) return;
       const series = showIndex ? await showIndex.searchSliced(q, pause, { cancelled: stop, limit: 200 }) : [];
       if (!series) return;
-      const near = await programmes.searchSliced(q, now, pause, stop);
-      if (!near) return;
-      const seen = new Set(near.map((h) => `${h.channel.id}|${h.programme.start}`));
-      const tv = near.concat(stored.q === q ? stored.hits.filter((h) => !seen.has(`${h.channel.id}|${h.programme.start}`)) : []);
+      const tv = await programmes.searchSliced(q, now, pause, stop);
+      if (!tv) return;
       // A number is also a channel's place in the list ("949"): that channel comes first, then the names holding it.
       let liveList = live_.map((r) => r.item);
       const byNumber = !perGroup && /^\d{1,5}$/.test(q) ? channels[Number(q) - 1] : undefined;
@@ -213,9 +211,19 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
       if (live) setAnswer({ q, res: { live: liveList, tv, movies: movies.map((r) => r.item), series: series.map((r) => r.item) } });
     })();
     return () => { live = false; };
-  }, [q, searching, channels, channelIndex, programmes, movieIndex, showIndex, stored, perGroup]);
+  }, [q, searching, channels, channelIndex, programmes, movieIndex, showIndex, perGroup]);
   const busy = searching && (answer === null || answer.q !== q);
-  const results = answer && answer.q === q ? answer.res : answer ? answer.res : NONE;
+  // What the stored guide holds is laid under the answer when it comes: the search itself is not run again for it.
+  const joined = useRef<{ of: typeof answer; res: typeof NONE }>({ of: null, res: NONE });
+  const results = useMemo(() => {
+    let res = answer ? answer.res : NONE;
+    if (answer && stored.q === answer.q && stored.hits.length > 0) {
+      const seen = new Set(res.tv.map((h) => `${h.channel.id}|${h.programme.start}`));
+      res = { ...res, tv: res.tv.concat(stored.hits.filter((h) => !seen.has(`${h.channel.id}|${h.programme.start}`))) };
+    } else if (joined.current.of === answer) return joined.current.res; // the next query's hits are in, its answer is not
+    joined.current = { of: answer, res };
+    return res;
+  }, [answer, stored]);
   const on = (k: Kind) => kinds.size === 0 || kinds.has(k);
   const shown = {
     live: on("live") ? results.live : [], tv: on("tv") ? results.tv : [],

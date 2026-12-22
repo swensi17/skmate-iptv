@@ -28,11 +28,38 @@ export function saveChannelOrder(o: ChannelOrder): void {
   try { localStorage.setItem(scoped(KEY), JSON.stringify(o)); } catch { /* kept for this session only */ }
 }
 
+/** A stream's address without what a provider changes at every download (a token in the query). */
+const bare = (key: string): string => { const at = key.search(/[?#]/); return at >= 0 ? key.slice(0, at) : key; };
+
+/** The keys that stand alone under their bare address, by it: where several share one, the query says which channel it is. */
+function byBare(keys: readonly string[]): Map<string, string> {
+  const out = new Map<string, string>(), twice = new Set<string>();
+  for (const k of keys) { const b = bare(k); if (out.has(b)) twice.add(b); else out.set(b, k); }
+  twice.forEach((b) => out.delete(b));
+  return out;
+}
+
+/**
+ * Which saved key each of [keys] is kept under: its own, else the one of the same address with another token. Without
+ * it the viewer's order was gone at the next update of a playlist whose links carry a fresh token.
+ */
+function savedKeys(keys: readonly string[], order: readonly string[]): Map<string, string> {
+  const saved = new Set(order);
+  const out = new Map<string, string>();
+  let lost = false;
+  for (const k of keys) if (saved.has(k)) out.set(k, k); else lost = true;
+  if (!lost) return out;
+  const here = byBare(keys), there = byBare(order);
+  here.forEach((k, b) => { const s = there.get(b); if (s !== undefined && !out.has(k)) out.set(k, s); });
+  return out;
+}
+
 /** [list] in the saved order; channels the order does not know follow in their own. The same list when none is saved. */
 export function orderChannels<T extends Channel>(list: T[], order: readonly string[] | undefined): T[] {
   if (!order || order.length === 0) return list;
   const rank = new Map(order.map((k, i) => [k, i]));
-  return list.map((c, i) => ({ c, i })).sort((a, b) => (rank.get(editKey(a.c)) ?? 1e9) - (rank.get(editKey(b.c)) ?? 1e9) || a.i - b.i).map((x) => x.c);
+  const saved = savedKeys(list.map(editKey), order);
+  return list.map((c, i) => ({ c, i, r: rank.get(saved.get(editKey(c)) ?? "") ?? 1e9 })).sort((a, b) => a.r - b.r || a.i - b.i).map((x) => x.c);
 }
 
 /**
@@ -41,5 +68,6 @@ export function orderChannels<T extends Channel>(list: T[], order: readonly stri
  */
 export function mergeOrder(old: readonly string[] | undefined, shown: readonly string[]): string[] {
   const here = new Set(shown);
+  savedKeys(shown, old ?? []).forEach((k) => here.add(k)); // the same channels under their former tokens
   return [...shown, ...(old ?? []).filter((k) => !here.has(k))];
 }

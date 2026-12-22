@@ -48,13 +48,21 @@ const TV_MARK = /^\s*(?:т\/с|т\.с\.|м\/с|сериал|телесериал
 const DOC_MARK = /^\s*(?:д\/ф|д\/с|док\.\s*фильм)\s*/i;
 const AGE = /[[(]?\b\d{1,2}\+[\])]?/g;
 const BRACKETS = /\s*[([][^)\]]*[)\]]/g;
-const EPISODE = /(?:[.,:\s-]+(?:\d+\s*(?:-?я|-?й)?\s*)?(?:серия|сезон|выпуск|часть|эпизод|episode|season|part).*$)|(?:[.,:]\s*\d+\s*$)/i;
+const EPISODE = /(?:[.,:\s-]+(?:\d+\s*(?:-?я|-?й)?\s*)?(?:сери[яий]|сезон[аы]?|выпуск[аи]?|част[ьи]|эпизод[аы]?|episodes?|seasons?|parts?)(?![a-zа-яё]).*$)|(?:[.,:]\s*\d+\s*$)/i;
 const QUOTES = /[«»"„“”]/g;
 const NOT_FILMS = [
-  "новост", "вести", "известия", "время", "сегодня", "утро", "погода", "спорт", "футбол", "хоккей",
-  "теннис", "матч", "шоу", "телемагазин", "реклама", "прямой эфир", "в эфире", "итоги", "ток",
-  "минут", "пусть говорят", "малахов", "место встречи", "news", "live", "weather", "sport",
+  "новост", "известия", "погода", "футбол", "хоккей", "теннис", "матч", "телемагазин", "реклама", "прямой эфир", "в эфире",
+  "минут", "пусть говорят", "малахов", "место встречи", "news", "weather",
 ];
+/** Counted only as words of their own: "ток" is in "Жестокий романс", "live" in "Oliver". */
+const NOT_FILM_WORDS = ["вести", "время", "сегодня", "утро", "итоги", "ток", "live"];
+/** "Автоспорт" and "Телешоу", but not "Паспорт" and "Транспорт". */
+const NOT_FILM_ENDS = /(?:^|[^а-яё])(?!паспорт|транспорт)[а-яё]*(?:спорт|шоу)|sport/;
+function notFilm(lower: string): boolean {
+  if (NOT_FILMS.some((w) => lower.includes(w)) || NOT_FILM_ENDS.test(lower)) return true;
+  const own = lower.split(/[^a-zа-яё]+/);
+  return NOT_FILM_WORDS.some((w) => own.indexOf(w) >= 0);
+}
 
 export interface ProgrammeTitle { title: string; kind: ArtKind | null }
 
@@ -71,8 +79,7 @@ export function parseProgrammeTitle(raw: string): ProgrammeTitle | null {
   t = t.replace(AGE, " ").replace(BRACKETS, "").replace(QUOTES, "").replace(EPISODE, "")
     .replace(/\s+/g, " ").trim().replace(/[.,:\- ]+$/, "");
   if (t.length < 2) return null;
-  const lower = t.toLowerCase();
-  if (kind === null && NOT_FILMS.some((w) => lower.includes(w))) return null;
+  if (kind === null && notFilm(t.toLowerCase())) return null;
   return { title: t, kind };
 }
 

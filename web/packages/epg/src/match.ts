@@ -2,8 +2,6 @@ import { normalizeForEpg } from "./normalize";
 
 /** At or above this a name match is trusted without a person looking at it (as in the Android app). */
 export const AUTO_THRESHOLD = 0.92;
-/** At or above this a match is worth showing for review; below it is ignored. */
-export const REVIEW_THRESHOLD = 0.74;
 const DIGIT_MISMATCH_CAP = 0.6; // "MTV 2" vs "MTV 3" can never match
 const DIGIT_MISSING_CAP = 0.9; // a number on one side only stays below auto-apply
 

@@ -40,11 +40,6 @@
 /* The playlist in use, when the cursor is elsewhere: slightly lighter, as a chosen item is everywhere else. */
 .pl-row[aria-pressed="true"]:not(:focus) { background: var(--selected); }
 
-/* Adding one: the kinds, a line on what to have at hand, the values, what went wrong, the button. */
-.source-form .src-hint { margin: 14px 8px 0; font-size: 22px; line-height: 1.4; color: var(--muted); }
-.source-form .src-error { margin: 8px 8px 0; }
-.source-form .src-actions { margin-top: 16px; }
-
 /* The quick switch from the channel screen. */
 .pk-manage { margin-top: 12px; }
 

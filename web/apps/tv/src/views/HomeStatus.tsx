@@ -176,6 +176,8 @@ export function statusColor(v: string): string | undefined {
   return /^#[0-9a-fA-F]{6}$/.test(v) ? v : undefined;
 }
 
+const minuteNow = (): number => Math.floor(Date.now() / 60_000) * 60_000;
+
 /** "ср, 25 нояб." as Android's getBestDateTimePattern(locale, "EEEdMMM"). */
 function dateText(ms: number): string {
   const lang = document.documentElement.lang || "en";
@@ -200,8 +202,9 @@ function Rolling({ text, class: cls, style }: { text: string; class: string; sty
 
 /** The clock, the date and the weather at the top right of every screen but the full-screen player and Settings. */
 export function HomeStatus({ look }: { look?: StatusLook }) {
-  const [now, setNow] = useState(Date.now());
-  useEffect(() => { const id = setInterval(() => setNow(Date.now()), 15_000); return () => clearInterval(id); }, []);
+  // The whole minute: looked at often, so the clock turns on time (and right after a sleep), drawn anew once a minute.
+  const [now, setNow] = useState(minuteNow);
+  useEffect(() => { const id = setInterval(() => setNow(minuteNow()), 3_000); return () => clearInterval(id); }, []);
   const w = useWeather(look?.weatherOn ?? true, look?.weatherPlace ?? "");
   const color = (v: string | undefined) => { const c = statusColor(v ?? ""); return c ? { color: c } : undefined; };
   return (

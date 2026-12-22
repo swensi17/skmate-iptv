@@ -150,18 +150,7 @@
    It is a button: OK opens the entry panel, so the TV keyboard never pops up just because the cursor passed by.
    Margins, not flex gap (Chromium 63 on a 2019 TV has no gap for flexbox). */
 .search-entry { display: flex; align-items: center; flex: none; min-width: 0; }
-.search-box { display: flex; align-items: center; height: 64px; width: 380px; padding: 0 24px; border: 0; border-radius: var(--radius);
-  background: var(--control); color: var(--muted); font: 600 24px var(--font); text-align: left; outline: none; cursor: pointer;
-  transition: background-color 120ms linear, color 120ms linear; }
-.search-box svg { flex: none; margin-right: 16px; }
-.search-q, .search-ph { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.search-q { color: var(--text); font-weight: 700; }
-.search-box:focus { background: var(--focus-fill); color: var(--focus-text); }
-.search-box:focus .search-q { color: var(--focus-text); }
 .search-entry .search-reset { margin-left: 12px; min-width: 0; }
-/* In a header the box sits next to the title; whatever else the header holds stays on the right. */
-.live-top .search-entry, .screen-top .search-entry { margin-left: 48px; margin-right: auto; }
-.live-top .top-title { flex: none; }
 
 /* ===== Search (Android TV-box Search, features/search/SearchScreen.kt). Stage 1728×972: list x fx(64) = 57.6, list
    width fx(846) = 761.4, centred x 483.3, panel x fx(944) = 849.6, panel width fx(912) = 820.8; mpx = px. ===== */
@@ -259,9 +248,6 @@
 
 /* The entry popup of a search: how many the query finds, live, under the field (inset as the field's text). */
 .entry-note { margin-top: 10px; padding: 0 22px 0 72px; min-height: 28px; font-size: 18px; font-weight: 600; color: var(--st-muted); }
-/* The channels screen: the sort is one row under the categories, saying the order in use; OK steps to the next. */
-.live .groups .gr-sort { height: 64px; margin-top: 8px; font-size: 24px; color: var(--muted); border-top: 1px solid var(--line); border-radius: 0 0 var(--radius) var(--radius); }
-.live .groups .gr-sort:focus { color: var(--focus-text); border-top-color: transparent; border-radius: var(--radius); }
 
 /* key parity home (Android): the schedule under the Search preview (Right on a channel row) */
 .sr-sched { margin: 10px 0 0 -8px; max-height: 190px; overflow-y: auto; }
@@ -342,7 +328,6 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 .ss-field > span, .ss-field .ss-input { font-size: 20px; }
 .ss-field .ss-input { font-weight: 500; }
 .search-entry .ss-field { flex: 1 1 0%; }
-.live-top .search-entry, .screen-top .search-entry { width: 440px; }
 .search-entry .search-reset { display: inline-flex; align-items: center; height: 56px; padding: 0 18px; }
 .search-entry .search-reset > svg { margin-right: 8px; }
 .home-tools { height: 52px; }

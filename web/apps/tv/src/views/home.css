@@ -98,12 +98,6 @@ main.content.menu-pushed .home-side.home-3col.pushed .hp-card { height: 256.5px;
 .home-tools .search-entry { flex: 1 1 0%; min-width: 0; }
 .home-tools .search-entry > * + * { margin-left: 8px; }
 /* StageSearchField (TV-box): a 48-high grey slab, 4 corners; chosen = white with a faint shadow (LocalWhiteFocus). */
-.home .search-box { flex: 1 1 0%; width: auto; min-width: 0; height: 48px; padding: 0 18px; border-radius: 4px;
-  background: var(--st-control-solid); color: var(--st-dim); font: 400 18px var(--st-font); transition: none; }
-.home .search-box svg { width: 20px; height: 20px; margin-right: 12px; color: var(--st-dim); }
-.home .search-box .search-q { font-weight: 500; color: var(--st-text); }
-.home .search-box:focus { background: #ffffff; color: rgba(18, 18, 18, 0.6); box-shadow: 0 1px 3px rgba(0, 0, 0, 0.2); }
-.home .search-box:focus svg, .home .search-box:focus .search-q { color: #121212; }
 .home .search-entry .search-reset { height: 48px; margin-left: 8px; padding: 0 16px; border-radius: 4px; background: var(--st-control-solid);
   color: var(--st-muted); font: 700 18px var(--st-font); }
 .home .search-entry .search-reset:focus { background: var(--st-focus-fill); color: #121212; }
@@ -263,7 +257,6 @@ button.hp-sched-item:focus, button.hp-sched-item:focus > b { color: #121212; }
 .home-cats-list::-webkit-scrollbar { display: none; }
 .home-cats-search { padding: 0 28px 14px; }
 .home-cats-search .search-entry { width: 100%; }
-.home-cats-search .search-box { height: 54px; padding: 0 16px; }
 .home-cats-head { padding: 14px 16px 6px 30px; font-size: 19px; font-weight: 700; color: var(--st-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 button.home-cat { position: relative; display: flex; align-items: center; width: 100%; min-height: 56px; padding: 8px 30px; border: 0; background: none;
   font: 600 20px var(--st-font); color: #d7dade; color: var(--st-item); text-align: left; cursor: pointer; }
@@ -507,15 +500,11 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"][data-input="touch"] button.home-chip.all:focus { color: var(--st-text); }
 /* The toolbar: the search takes the width, the others are 48 px squares with an icon. */
 :root[data-layout="compact"] .home-tools { flex: none; height: 56px; padding: 4px var(--hr) 4px var(--hx); }
-:root[data-layout="compact"] .home .search-box { height: 48px; padding: 0 14px; font-size: var(--fs-body); }
 :root[data-layout="compact"] .home .search-entry .search-reset { height: 48px; font-size: var(--fs-body); }
 :root[data-layout="compact"] button.home-tool { width: 48px; height: 48px; padding: 0; justify-content: center; }
 :root[data-layout="compact"] button.home-tool > span { display: none; }
 :root[data-layout="compact"] button.home-tool > .st-icon { width: 22px; height: 22px; }
 :root[data-layout="compact"][data-input="touch"] button.home-tool:focus { background-color: var(--st-control-solid); background-image: none; color: var(--st-muted); }
-:root[data-layout="compact"][data-input="touch"] .home .search-box:focus { background: var(--st-control-solid); color: var(--st-dim); box-shadow: none; }
-:root[data-layout="compact"][data-input="touch"] .home .search-box:focus svg { color: var(--st-dim); }
-:root[data-layout="compact"][data-input="touch"] .home .search-box:focus .search-q { color: var(--st-text); }
 /* The rows: 64 px, the number, the logo, the name over the programme and its progress, always shown. */
 :root[data-layout="compact"] .home-rows { position: relative; flex: 1 1 0%; min-height: 0; left: auto; right: auto; top: auto; bottom: auto; }
 :root[data-layout="compact"] .home-rows .vrow::after { display: block; left: var(--hx); right: var(--hr); background: rgba(var(--st-ink-rgb), 0.08); }
@@ -550,7 +539,6 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"][data-input="touch"] .home-cats-close:focus { background: none; color: var(--st-text); }
 :root[data-layout="compact"] .home-cats-list { overscroll-behavior: contain; touch-action: pan-y; }
 :root[data-layout="compact"] .home-cats-search { padding: 0 var(--pad-r) 10px var(--pad-x); }
-:root[data-layout="compact"] .home-cats-search .search-box { height: 48px; }
 :root[data-layout="compact"] .home-cats-head { padding: 14px var(--pad-r) 6px var(--pad-x); }
 :root[data-layout="compact"] button.home-cat { min-height: var(--row-c); padding: 8px var(--pad-r) 8px var(--pad-x); font-size: var(--fs-body); }
 :root[data-layout="compact"] button.home-cat::after { left: var(--pad-x); right: var(--pad-r); }
