@@ -199,6 +199,13 @@ private fun RemoteWindow(
             stringResource(R.string.remote_setup_point_camera), style = stageText(LINE_TEXT, LINE_WEIGHT),
             color = StageColors.Text, maxLines = 2, overflow = Ellipsis, modifier = Modifier.padding(top = 24.mpx),
         )
+        relay?.code?.typed?.let { key ->
+            Text(
+                stringResource(R.string.remote_setup_from_computer, key.chunked(TYPED_GROUP).joinToString(" ")),
+                style = stageText(LINE_TEXT, LINE_WEIGHT), color = StageColors.Text, maxLines = 2, overflow = Ellipsis,
+                modifier = Modifier.padding(top = 10.mpx),
+            )
+        }
         val problem = when (state) {
             is CompanionServerState.Failed -> state.failure.displayText()
             CompanionServerState.Locked -> companionLockedText()
@@ -330,6 +337,7 @@ private const val NEW_CODE_W = 260
 private const val FOCUS_WAIT_MS = 120L
 private const val LINE_TEXT = 22
 private const val LINE_WEIGHT = 600
+private const val TYPED_GROUP = 4
 private const val PROBLEM_TEXT = 18
 private const val PROBLEM_WEIGHT = 500
 private const val RELAY_RETRY_MS = 30_000L

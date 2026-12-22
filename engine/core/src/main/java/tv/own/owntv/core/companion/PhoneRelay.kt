@@ -17,7 +17,8 @@ import java.net.URL
  *
  * End to end: each code has its own 32-byte key, given to the phone after the `#` of the QR's address (no browser
  * sends that part to a server). The phone seals the playlist with it (AES-256-GCM, the code as associated data), so
- * the service carries only a sealed box it cannot open, and guessing six digits gives nothing.
+ * the service carries only a sealed box it cannot open, and guessing six digits gives nothing. A computer has no camera
+ * for the QR: there the eight signs of [Code.typed] are typed beside the code, and the key is made from them.
  */
 object PhoneRelay {
     /** The page the phone opens. */
@@ -25,7 +26,7 @@ object PhoneRelay {
     private const val BASE = "https://nutrokstore.xyz/skmate/tv/pair"
 
     /** [key] null: a code of an older engine, which takes the open way; with a key only a sealed playlist is taken. */
-    class Code(val code: String, val secret: String, val untilMs: Long, val key: ByteArray? = null) {
+    class Code(val code: String, val secret: String, val untilMs: Long, val key: ByteArray? = null, val typed: String? = null) {
         val pageUrl: String get() = "$PAGE?c=$code" + (key?.let { "#k=${b64(it)}" } ?: "")
     }
 
@@ -48,7 +49,10 @@ object PhoneRelay {
             if (code.isEmpty() || secret.isEmpty()) {
                 null
             } else {
-                Code(code, secret, json.optLong("until") * MS_PER_SEC, ByteArray(KEY_BYTES).also { java.security.SecureRandom().nextBytes(it) })
+                val random = java.security.SecureRandom()
+                val key = ByteArray(KEY_BYTES).also { random.nextBytes(it) }
+                val typed = String(CharArray(TYPED_LENGTH) { TYPED_SIGNS[random.nextInt(TYPED_SIGNS.length)] })
+                Code(code, secret, json.optLong("until") * MS_PER_SEC, key, typed)
             }
         }.getOrNull()
     }
@@ -68,7 +72,7 @@ object PhoneRelay {
                 when {
                     // Something came that is not a playlist this TV takes: the service would hand it out again at
                     // once, so the code is done with and a new one is taken, rather than asking again in a loop.
-                    sent != null -> received(c, sent)?.let { Wait.Got(it) } ?: Wait.Gone
+                    sent != null -> withContext(Dispatchers.Default) { received(c, sent) }?.let { Wait.Got(it) } ?: Wait.Gone
                     System.currentTimeMillis() > c.untilMs -> Wait.Gone
                     else -> Wait.Nothing
                 }
@@ -84,7 +88,11 @@ object PhoneRelay {
     internal fun received(c: Code, sent: JSONObject): CompanionPayload? {
         val key = c.key ?: return if (sent.optString("kind") == "enc") null else toPayload(sent)
         if (sent.optString("kind") != "enc") return null
-        val open = runCatching { open(key, c.code, sent.optString("n"), sent.optString("b")) }.getOrNull() ?: return null
+        val nonce = sent.optString("n")
+        val box = sent.optString("b")
+        val open = runCatching { open(key, c.code, nonce, box) }.getOrNull()
+            ?: c.typed?.let { runCatching { open(typedKey(it, c.code), c.code, nonce, box) }.getOrNull() }
+            ?: return null
         return runCatching { toPayload(JSONObject(open)) }.getOrNull()
     }
 
@@ -99,6 +107,20 @@ object PhoneRelay {
         return String(cipher.doFinal(unb64(box)), Charsets.UTF_8)
     }
 
+    /** The sealing key made from the typed one: PBKDF2-SHA256, one block (written out: Android 7 has no such factory). */
+    internal fun typedKey(typed: String, code: String): ByteArray {
+        val mac = javax.crypto.Mac.getInstance("HmacSHA256")
+        mac.init(javax.crypto.spec.SecretKeySpec(typed.toByteArray(Charsets.UTF_8), "HmacSHA256"))
+        mac.update("$AAD_PREFIX$code".toByteArray(Charsets.UTF_8))
+        var round = mac.doFinal(byteArrayOf(0, 0, 0, 1))
+        val out = round.copyOf()
+        repeat(TYPED_ROUNDS - 1) {
+            round = mac.doFinal(round)
+            for (i in out.indices) out[i] = (out[i].toInt() xor round[i].toInt()).toByte()
+        }
+        return out
+    }
+
     internal fun b64(bytes: ByteArray): String = java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(bytes)
 
     private fun unb64(text: String): ByteArray = java.util.Base64.getUrlDecoder().decode(text)
@@ -111,6 +133,7 @@ object PhoneRelay {
             } else {
                 putString(KEY_CODE, c.code).putString(KEY_SECRET, c.secret).putLong(KEY_UNTIL, c.untilMs)
                 c.key?.let { putString(KEY_KEY, b64(it)) }
+                putString(KEY_TYPED, c.typed)
             }
         }.apply()
     }
@@ -122,7 +145,8 @@ object PhoneRelay {
         val until = prefs.getLong(KEY_UNTIL, 0L)
         // A kept code without its key is not shown: its QR could not seal anything.
         val key = prefs.getString(KEY_KEY, null)?.let { runCatching { unb64(it) }.getOrNull() } ?: return null
-        return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until, key)
+        val typed = prefs.getString(KEY_TYPED, null) ?: return null
+        return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until, key, typed)
     }
 
     /** The service's `{kind: m3u, url, name}` or `{kind: xtream, server, user, password, name}`; anything else is not a playlist. */
@@ -191,7 +215,13 @@ object PhoneRelay {
     private const val KEY_SECRET = "secret"
     private const val KEY_UNTIL = "until"
     private const val KEY_KEY = "key"
+    private const val KEY_TYPED = "typed"
     private const val KEY_BYTES = 32
+
+    /** Letters and digits nobody mixes up when typing them (no I, O, 0, 1). */
+    private const val TYPED_SIGNS = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"
+    private const val TYPED_LENGTH = 8
+    private const val TYPED_ROUNDS = 200_000
     private const val GCM_TAG_BITS = 128
     private const val AAD_PREFIX = "skmate-pair-v1:"
     private const val CONNECT_TIMEOUT_MS = 10_000

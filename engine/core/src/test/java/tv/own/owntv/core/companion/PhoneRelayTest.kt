@@ -60,6 +60,15 @@ class PhoneRelayTest {
     }
 
     @Test
+    fun aPlaylistFromAComputerOpensWithTheTypedKey() {
+        val short = PhoneRelay.typedKey("ABCD2345", "123456")
+        assertEquals("WV_76QQZqP96HaqbUovNJCPtdqoy8uNRbfutwtg3RYU", PhoneRelay.b64(short)) // the same value the web app and the page make
+        val sent = seal("123456", playlist, short)
+        assertEquals("http://h.tv/list.m3u", PhoneRelay.received(PhoneRelay.Code("123456", "s", 0L, key, "ABCD2345"), sent)?.server)
+        assertNull(PhoneRelay.received(PhoneRelay.Code("123456", "s", 0L, key, "ABCD2346"), sent))
+    }
+
+    @Test
     fun aCodeWithAKeyTakesNothingElse() {
         val code = PhoneRelay.Code("111111", "s", 0L, key)
         assertNull(PhoneRelay.received(code, JSONObject(playlist))) // open
