@@ -107,7 +107,7 @@ internal fun MediaSpec.displayText(): String {
 }
 
 @Composable
-private fun PlaybackFailure.displayText(): String {
+internal fun PlaybackFailure.displayText(): String {
     // Resolved through the same [describe] mapping the toast renderer uses. LocalConfiguration is read
     // so a language change still recomposes this, exactly as stringResource would.
     androidx.compose.ui.platform.LocalConfiguration.current
@@ -1309,10 +1309,10 @@ fun PlayerHud(
 
         // Status overlay (always shown).
         when {
-            // A clean screen of its own: a picture of what went wrong, a plain headline, one line of why.
+            // A clean screen of its own: a picture of what went wrong and one line saying it ([errorHeadline]).
             // The engine's raw wording stays out of sight in release builds (a debug build still shows it).
             // Behind the channel panels the failure is only a quiet mark: the panels are what the viewer is
-            // using, and the headline, reason and Retry showed through them as clutter.
+            // using, and the headline and Retry showed through them as clutter.
             // In the panel's window it stands in the middle of that window, the picture and its headline only.
             error != null && inert -> Box(Modifier.fillMaxSize().background(Color(0xFF0B0F14))) {
                 val art = error?.let { errorArtOf(it) } ?: tv.own.owntv.ui.stage.ErrorArt.SIGNAL
@@ -1321,7 +1321,7 @@ fun PlayerHud(
                         tv.own.owntv.ui.stage.ErrorIllustration(art, size = QUIET_ERROR_SIZE.dp)
                         Spacer(Modifier.height(QUIET_ERROR_GAP.dp))
                         Text(
-                            stringResource(errorTitleOf(art)),
+                            error?.let { errorHeadline(it, errorInfo?.reason) }.orEmpty(),
                             style = tv.own.owntv.ui.theme.stageText(QUIET_ERROR_TEXT, 700), color = Color.White,
                             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
@@ -1338,20 +1338,14 @@ fun PlayerHud(
                 val art = failure?.let { errorArtOf(it) } ?: tv.own.owntv.ui.stage.ErrorArt.SIGNAL
                 tv.own.owntv.ui.stage.ErrorIllustration(art, size = 190.dp)
                 Spacer(Modifier.height(26.dp))
+                // While a recording holds the provider's only stream, that is the reason, and the line says it.
                 Text(
-                    stringResource(errorTitleOf(art)),
+                    if (recordingConflict != null) stringResource(R.string.player_recording_conflict)
+                    else failure?.let { errorHeadline(it, errorInfo?.reason) }.orEmpty(),
                     style = tv.own.owntv.ui.theme.stageText(40, 700), color = Color.White, textAlign = TextAlign.Center,
+                    maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
-                Spacer(Modifier.height(10.dp))
-                // "Connection lost" is the engine's guess; once the reason is known (a 404) it says that instead.
-                failure?.takeUnless { it == PlaybackFailure.LostConnection && errorInfo?.reason != null }?.let {
-                    Text(it.displayText(), style = tv.own.owntv.ui.theme.stageText(25, 400), color = Color.White.copy(alpha = 0.7f), textAlign = TextAlign.Center)
-                }
                 errorInfo?.let { info ->
-                    info.reason?.let {
-                        Spacer(Modifier.height(8.dp))
-                        Text(it.displayText(), style = tv.own.owntv.ui.theme.stageText(25, 400), color = Color.White.copy(alpha = 0.92f), textAlign = TextAlign.Center)
-                    }
                     if (tv.own.owntv.BuildConfig.DEBUG) {
                         info.spec?.let {
                             Spacer(Modifier.height(4.dp))
@@ -1370,16 +1364,8 @@ fun PlayerHud(
                 // The default protects the recording — a live programme is gone forever, a rewatch
                 // is not — and the user can overrule it in one press. The parenthetical on the first
                 // button is the whole point: nobody should stop a recording without being told.
-                Spacer(Modifier.height(18.dp))
+                Spacer(Modifier.height(28.dp))
                 if (recordingConflict != null) {
-                    Text(
-                        stringResource(R.string.player_recording_conflict),
-                        style = tv.own.owntv.ui.theme.stageText(25, 400),
-                        color = Color.White.copy(alpha = 0.92f),
-                        textAlign = TextAlign.Center,
-                        modifier = Modifier.fillMaxWidth(0.8f),
-                    )
-                    Spacer(Modifier.height(14.dp))
                     Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                         tv.own.owntv.ui.stage.ErrorButton(
                             stringResource(R.string.player_keep_watching_stop_recording),
@@ -1551,7 +1537,7 @@ private const val QUIET_ERROR_GAP = 14
 private const val QUIET_ERROR_TEXT = 26
 
 /** The headline under an error's picture. */
-private fun errorTitleOf(art: tv.own.owntv.ui.stage.ErrorArt): Int = when (art) {
+internal fun errorTitleOf(art: tv.own.owntv.ui.stage.ErrorArt): Int = when (art) {
     tv.own.owntv.ui.stage.ErrorArt.SIGNAL -> R.string.player_error_title_signal
     tv.own.owntv.ui.stage.ErrorArt.NO_INTERNET -> R.string.player_error_title_internet
     tv.own.owntv.ui.stage.ErrorArt.DEVICE -> R.string.player_error_title_device
