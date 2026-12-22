@@ -1,7 +1,7 @@
 import type { ComponentChildren } from "preact";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
-import { focusFirst, Icon, Menu, MenuItem, Progress, useOwnBack, type IconName } from "@skmate/ui";
+import { focusFirst, Icon, logoGate, memoRow, Menu, MenuItem, Progress, runGate, useOwnBack, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import {
@@ -9,6 +9,7 @@ import {
   type BoardSort, type GuideSport, type GuideSportItem,
 } from "../state/guideSport";
 import { clock } from "../time";
+import { useGatedImage } from "./gatedImage";
 import { SearchField } from "./SearchField";
 import "./screens.css";
 import "./compact.css";
@@ -26,6 +27,10 @@ const ROW_SPORTS = 7;
 const SETTLE_MS = 3_000;
 const COUNT_MS = 500;
 const REFRESH_MS = 5 * 60_000;
+/** Cards drawn at once; the rest follow by as many while the remote rests, so a long board opens without a pause. */
+const CARDS_AT_ONCE = 24;
+const CARDS_GAP_MS = 60;
+const CARDS_AHEAD = 8;
 
 const SPORT_LABEL: Record<GuideSport, Key> = {
   FOOTBALL: "gssSportFootball", HANDBALL: "gssSportHandball", BASKETBALL: "gssSportBasketball", TENNIS: "gssSportTennis",
@@ -54,7 +59,14 @@ const sportLabel = (s: GuideSport) => t(SPORT_LABEL[s]);
 const appLanguage = () => (typeof document !== "undefined" && document.documentElement.lang) || "en";
 
 /** A country's name in the app's language; the code itself where the TV cannot name it (no Intl.DisplayNames before Chromium 81). */
+const countryNames = new Map<string, string>();
 function countryName(code: string): string {
+  const k = `${appLanguage()}|${code}`;
+  let name = countryNames.get(k);
+  if (name === undefined) { name = nameCountry(code); countryNames.set(k, name); }
+  return name;
+}
+function nameCountry(code: string): string {
   const I = Intl as unknown as { DisplayNames?: new (l: string[], o: { type: string }) => { of: (c: string) => string | undefined } };
   try { return (I.DisplayNames ? new I.DisplayNames([appLanguage()], { type: "region" }).of(code) : undefined) ?? code; } catch { return code; }
 }
@@ -86,6 +98,14 @@ export function SportView({ channels, onOpen }: Props) {
   const countryList = useMemo(() => countriesOf(items).sort((a, b) => (countryName(a).toLowerCase() < countryName(b).toLowerCase() ? -1 : 1)), [items]);
   const toggle = <T,>(set: ReadonlySet<T>, v: T): ReadonlySet<T> => { const n = new Set(set); if (n.has(v)) n.delete(v); else n.add(v); return n; };
 
+  const [drawn, setDrawn] = useState(() => CARDS_AT_ONCE + (lastKey ? Math.max(0, shown.findIndex((it) => cardKey(it) === lastKey)) : 0));
+  useEffect(() => {
+    if (drawn >= shown.length) return;
+    let off: (() => void) | undefined;
+    const id = setTimeout(() => { off = runGate.wait(() => setDrawn((n) => n + CARDS_AT_ONCE)); }, CARDS_GAP_MS);
+    return () => { clearTimeout(id); off?.(); };
+  }, [drawn, shown.length]);
+
   // Entry: the search field (Android: the entry hook), or the card a channel was opened from.
   useEffect(() => {
     const back = lastKey;
@@ -93,14 +113,13 @@ export function SportView({ channels, onOpen }: Props) {
     if (document.documentElement.dataset.layout !== "compact") focusFirst(document, "sp-search"); // a phone would raise its keyboard
   }, []);
 
-  const shownCount = useCountUp(shown.length);
   const play = (it: GuideSportItem) => { lastKey = cardKey(it); onOpen(it.channels[0] as Channel, it.channels); };
   const filtered = query.trim() !== "" || sports.size > 0 || chosen.size > 0;
 
   return (
     <div class="screen sp">
       <div class="sp-head">
-        <div class="sp-title">{t("gssSportsTitle")}<span class="sp-count"> {shownCount}</span></div>
+        <div class="sp-title">{t("gssSportsTitle")}<span class="sp-count"> <CountUp to={shown.length} /></span></div>
         <div class="sp-search">
           <SearchField id="sp-search" value={query} placeholder={t("gssBoardSearch")} title={t("gssSportsTitle")} hint={t("gssBoardSearch")}
             onChange={setQuery} className="sp-field" />
@@ -126,7 +145,11 @@ export function SportView({ channels, onOpen }: Props) {
       <div class="sp-grid">
         {shown.length === 0 ? (
           <div class="sp-empty">{t(!settled ? "gssLooking" : filtered ? "gssNothingFiltered" : "gssSportsEmpty")}</div>
-        ) : shown.map((it) => <Card key={cardKey(it)} item={it} now={now} onClick={() => play(it)} />)}
+        ) : shown.slice(0, drawn).map((it, i) => (
+          <Card key={cardKey(it)} item={it} now={now} onClick={() => play(it)}
+            // The cursor near the last one drawn: more at once, or a held key would stop there.
+            onFocus={() => { logoGate.busy(); if (i >= drawn - CARDS_AHEAD) setDrawn((n) => Math.max(n, i + CARDS_AT_ONCE)); }} />
+        ))}
       </div>
 
       {menu === "countries" ? (
@@ -159,8 +182,11 @@ export function SportView({ channels, onOpen }: Props) {
 const cssId = (s: string) => s.replace(/["\\]/g, "\\$&");
 const closeTo = (setMenu: (m: null) => void, id: string) => { setMenu(null); setTimeout(() => focusFirst(document, id), 60); };
 
-/** "Sport 37" counts up or down to the new number over half a second (none with animations off). */
-function useCountUp(target: number): number {
+/**
+ * "Sport 37" counts up or down to the new number over half a second (none with animations off). A component of its own:
+ * each of its frames draws the number, not the whole board.
+ */
+function CountUp({ to: target }: { to: number }) {
   const [shown, setShown] = useState(target);
   const from = useRef(target);
   useEffect(() => {
@@ -179,7 +205,7 @@ function useCountUp(target: number): number {
     frame = requestAnimationFrame(step);
     return () => cancelAnimationFrame(frame);
   }, [target]);
-  return shown;
+  return <>{shown}</>;
 }
 
 /** A boxed `StageTool` with a value and ▾. */
@@ -204,16 +230,16 @@ function Tab(p: { id: string; label: string; count: number; chosen: boolean; onC
 }
 
 /** One programme: the first channel's logo, "Handball · Kiel – Magdeburg", the channel and times, how far it is. */
-function Card({ item, now, onClick }: { item: GuideSportItem; now: number; onClick: () => void }) {
+const Card = memoRow(function Card({ item, now, onClick, onFocus }: { item: GuideSportItem; now: number; onClick: () => void; onFocus: () => void }) {
   const ch = item.channels[0] as Channel;
   const { data } = useContext(GuideContext);
-  const [broken, setBroken] = useState(false);
   const logo = ch.logo ?? data.logoOf(ch.id);
+  const pic = useGatedImage(logo);
   const more = item.channels.length > 1 ? ` +${item.channels.length - 1}` : "";
   const span = Math.max(1, item.stop - item.start);
   return (
-    <button class="st-focusable sp-card" data-focus={`sp-${cardKey(item)}`} onClick={onClick}>
-      <span class="sp-logo">{logo && !broken ? <img src={logo} alt="" decoding="async" onError={() => setBroken(true)} /> : <Icon name="live_tv" size={26} />}</span>
+    <button class="st-focusable sp-card" data-focus={`sp-${cardKey(item)}`} onClick={onClick} onFocus={onFocus}>
+      <span class="sp-logo">{pic.failed ? <Icon name="live_tv" size={26} /> : pic.ready ? <img src={logo} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} /> : null}</span>
       <span class="sp-body">
         <span class="sp-l1">{sportLabel(item.sport)} · {item.title}</span>
         <span class="sp-l2">{ch.name}{more} · {t("gssTimeRange", { a: clock(item.start), b: clock(item.stop) })}</span>
@@ -221,7 +247,7 @@ function Card({ item, now, onClick }: { item: GuideSportItem; now: number; onCli
       </span>
     </button>
   );
-}
+});
 
 /** The board's menus (`GuideMenuHost`, TV-box: centred). Back closes them. */
 function BoardMenu(p: { title: string; width: number; first: string; onClose: () => void; children: ComponentChildren }) {

@@ -391,10 +391,8 @@ html[data-rtl] #app * { unicode-bidi: plaintext; }
 button.sc-row { width: 100%; border: 0; background: none; font: 500 25px var(--font); text-align: left; padding: 0 20px; margin: 0; border-radius: var(--radius); color: var(--muted); flex: none; }
 button.sc-row:focus { background: var(--focus-fill); color: var(--focus-text); outline: none; }
 button.sc-now:not(:focus) { color: var(--text); }
-.sc-row.sk { animation: sk-pulse 1400ms ease-in-out infinite; }
 .sk-at { width: 72px; height: 20px; border-radius: 4px; background: rgba(255,255,255,.1); flex: none; }
 .sk-t { height: 20px; border-radius: 4px; background: rgba(255,255,255,.1); }
-@keyframes sk-pulse { 50% { background: rgba(255,255,255,.05); } }
 .sc-row.sk .sk-at, .sc-row.sk .sk-t { animation: sk-glow 1400ms ease-in-out infinite; animation-delay: inherit; }
 @keyframes sk-glow { 50% { opacity: .45; } }
 /* Channel numbers in the player's list all start at one edge, so 9 and 10 do not sit at different distances from the logo. */

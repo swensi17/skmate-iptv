@@ -1,7 +1,7 @@
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { archiveUrl, type Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
-import { Icon, isCompact, isBack, isMenuKey } from "@skmate/ui";
+import { Icon, isCompact, isBack, isMenuKey, memoRow } from "@skmate/ui";
 import { t } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import { useProgrammeArt, type ArtSettings, type ProgrammeArt } from "../state/tmdb";
@@ -41,7 +41,34 @@ function dayTitle(day: number, today: number): { name: string; date: string } {
 /** A press of OK held this long is a hold: the poster, never the programme (2.6.1). */
 const HOLD_MS = 600;
 
-interface Line { p: Programme; archive: boolean }
+interface Line { p: Programme; archive: boolean; /** The first of its day (a line over it). */ newDay: boolean }
+
+/**
+ * One programme of the column. Drawn again only when it changed: a step of the cursor redraws the two rows it moved
+ * between, not the hundred and more of three days.
+ */
+const GuideLine = memoRow(function GuideLine(p: {
+  i: number; x: Programme; archive: boolean; newDay: boolean; live: boolean; gone: boolean; on: boolean;
+  /** The time, on the programme on air only: the others do not change with it. */
+  now: number; onFocus: () => void; onPlay: () => void;
+}) {
+  const { x, live, now } = p;
+  const done = live ? Math.max(0, Math.min(1, (now - x.start) / Math.max(1, x.stop - x.start))) : 0;
+  return (
+    <button tabIndex={-1} data-focus={`gs-${p.i}`}
+      class={`st-row gs-line${p.newDay ? " gs-newday" : ""}${live ? " gs-onair" : ""}${p.gone ? " gs-gone" : ""}${p.i === 0 ? " st-row-first" : ""}`}
+      onFocus={p.onFocus} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) p.onPlay(); }}>
+      <span class="gs-at">{clock(x.start)}</span>
+      <span class="gs-main">
+        <Marquee class="gs-t" text={x.title} on={p.on} />
+        {live ? <span class="gs-left">{timeLeftText(x.stop, now)}</span> : null}
+        {live ? <span class="gs-bar"><i style={{ width: `${(done * 100).toFixed(1)}%` }} /></span> : null}
+      </span>
+      {live ? <LiveTag small /> : null}
+      {p.archive ? <span class="gs-arch"><Icon name="rewind" size={18} /></span> : null}
+    </button>
+  );
+});
 
 /**
  * The focused channel's programme in the list's place, ▶ on a channel, one day at a time (2.6.3, as asked in the
@@ -97,7 +124,10 @@ export function GuideSide(p: {
   const winTo = Math.min(lastDay + DAY, day + 2 * DAY);
   const lines = useMemo<Line[]>(() => items
     .filter((x) => x.stop > winFrom && x.start < winTo)
-    .map((x) => ({ p: x, archive: x.stop <= Date.now() && archiveUrl(ch, x.start, x.stop) !== null })),
+    .map((x, i, all) => ({
+      p: x, archive: x.stop <= Date.now() && archiveUrl(ch, x.start, x.stop) !== null,
+      newDay: i > 0 && dayOf(x.start) !== dayOf((all[i - 1] as Programme).start),
+    })),
   [ch.id, items, winFrom, winTo, Math.floor(now / 60_000)]);
   // Days not in memory yet are read in from the stored guide.
   // Also of a guide that came meanwhile: a new one starts with only the hours around now.
@@ -239,21 +269,10 @@ export function GuideSide(p: {
         <div class="gs-lines">
           {lines.map((l, i) => {
             const live = l.p.start <= now && now < l.p.stop;
-            const gone = l.p.stop <= now && !l.archive;
-            const done = live ? Math.max(0, Math.min(1, (now - l.p.start) / Math.max(1, l.p.stop - l.p.start))) : 0;
             return (
-              <button key={l.p.start} tabIndex={-1} data-focus={`gs-${i}`}
-                class={`st-row gs-line${i > 0 && dayOf(l.p.start) !== dayOf((lines[i - 1] as Line).p.start) ? " gs-newday" : ""}${live ? " gs-onair" : ""}${gone ? " gs-gone" : ""}${i === 0 ? " st-row-first" : ""}`}
-                onFocus={() => { if (at !== i) { moveTo(i); setOnHead(false); } }} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) play(l); }}>
-                <span class="gs-at">{clock(l.p.start)}</span>
-                <span class="gs-main">
-                  <Marquee class="gs-t" text={l.p.title} on={p.active && !onHead && i === at} />
-                  {live ? <span class="gs-left">{timeLeftText(l.p.stop, now)}</span> : null}
-                  {live ? <span class="gs-bar"><i style={{ width: `${(done * 100).toFixed(1)}%` }} /></span> : null}
-                </span>
-                {live ? <LiveTag small /> : null}
-                {l.archive ? <span class="gs-arch"><Icon name="rewind" size={18} /></span> : null}
-              </button>
+              <GuideLine key={l.p.start} i={i} x={l.p} archive={l.archive} newDay={l.newDay} live={live} gone={l.p.stop <= now && !l.archive}
+                on={p.active && !onHead && i === at} now={live ? now : 0}
+                onFocus={() => { if (at !== i) { moveTo(i); setOnHead(false); } }} onPlay={() => play(l)} />
             );
           })}
         </div>
