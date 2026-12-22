@@ -18,6 +18,8 @@ data class LiveRequest(
     val directSource: String?,
     /** An archive: played from its first second, not joined at a live edge. */
     val fromStart: Boolean = false,
+    /** The stream on screen again after a drop, opened further on: the wait for the drop goes on, not from the start. */
+    val continues: Boolean = false,
 )
 
 /** What mpv did with a channel it was just given: playback started, or an error. */
@@ -88,6 +90,18 @@ interface LiveEngines {
     /** The Stalker re-resolve hook, installed on both engines, or cleared with null. */
     fun setReconnectProvider(provider: ReconnectUrlProvider?)
 
+    /** See [LivePreviewEngine.resumeAtMoment]. */
+    fun onResume(resume: (played: Boolean) -> Boolean) {}
+
+    /** mpv let its channel go when the app left the screen, and the app is back: see [OwnTVPlayer.retuneLive]. */
+    fun onMpvReturn(retune: () -> Unit) {}
+
+    /** The app is off screen: an engine must not be started there, it would play behind another app. */
+    val offScreen: Boolean get() = false
+
+    /** Waits until the app is on screen. */
+    suspend fun awaitOnScreen() {}
+
     /** How far into its current stream the live engine on screen is — for a saved copy's clock. */
     fun positionMs(onExo: Boolean): Long = 0L
 
@@ -108,6 +122,7 @@ internal fun LivePreviewEngine.play(url: String, muted: Boolean, request: LiveRe
     manifestType = request.manifestType,
     directSource = request.directSource,
     fromStart = request.fromStart,
+    continues = request.continues,
 )
 
 /** The real engines: the live ExoPlayer engine and the process-wide mpv player. */
@@ -170,6 +185,11 @@ class EnginePair(private val exo: LivePreviewEngine, private val mpv: OwnTVPlaye
         exo.reconnectUrlProvider = provider
         mpv.reconnectUrlProvider = provider
     }
+
+    override fun onResume(resume: (played: Boolean) -> Boolean) { exo.resumeAtMoment = resume }
+    override fun onMpvReturn(retune: () -> Unit) { mpv.retuneLive = retune }
+    override val offScreen: Boolean get() = exo.offScreen.value
+    override suspend fun awaitOnScreen() { exo.offScreen.first { !it } }
 
     override fun positionMs(onExo: Boolean): Long = if (onExo) exo.livePositionMs() else mpv.position.value
 

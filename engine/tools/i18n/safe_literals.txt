@@ -7233,6 +7233,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpeg-2
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mpgv
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	network timeout
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	off screen: the stream is let go
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timing: queue ${startedAt - queuedAt}ms, stop+set ${mediaSetAt - startedAt}ms,
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture froze while data arrives — reopening the channel
@@ -7274,6 +7275,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	'${pane.first.name}' — the pane's saved copy lost the connection ($why); previewing it directly
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	ExoPlayer
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	LiveEngine
+1	log	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	closed meanwhile
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	engine toggle '${channel.name}' -> ${if (goToMpv) "mpv" else "exoplayer"}
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	engine: $message
 1	technical	player-core/src/main/java/tv/own/owntv/player/LiveTuneController.kt	exoplayer

@@ -111,6 +111,10 @@ class PlaybackSession(
     fun attach(engine: PlaybackEngine?) {
         if (this.engine === engine) return
         collectJob?.cancel()
+        // The engine being left gets its volume back while it is still ours to set: ducked for a voice prompt and
+        // swapped for another meanwhile, it stayed quiet for the rest of the session.
+        val wasDucked = preDuckVolume != null
+        unduck()
         // A different engine (or none) starts a fresh session as far as controllers are concerned, so the
         // next publish must send the metadata even if the title happens to match.
         lastMetaKey = null
@@ -118,7 +122,6 @@ class PlaybackSession(
         this.engine = engine
         _active.value = engine != null
         if (engine == null) {
-            unduck()
             abandonFocus()
             unregisterNoisy()
             pausedByUs = false
@@ -132,6 +135,7 @@ class PlaybackSession(
         val s = runCatching { session ?: createSession().also { session = it } }.getOrNull()
         runCatching { s?.isActive = true }
         registerNoisy()
+        if (wasDucked) duck() // the prompt is still speaking
         collectJob = combine(
             engine.isPlaying,
             engine.currentMeta,

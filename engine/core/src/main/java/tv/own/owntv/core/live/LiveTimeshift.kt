@@ -113,6 +113,7 @@ class LiveTimeshift(
     fun beginAt(ch: ChannelEntity, offsetSec: Int) {
         if (!canRewind(ch)) return
         noteLiveLag(ch)
+        stoppedAt = null
         val off = archiveFloor(ch, offsetSec.coerceIn(1, reachSec(ch).coerceAtLeast(1)), towardLive = false)
         _offsetSec.value = off
         scheduleLoad(ch, off)
@@ -128,8 +129,35 @@ class LiveTimeshift(
         noteLiveLag(ch)
         val next = archiveFloor(ch, ((_offsetSec.value ?: 0) + deltaSec).coerceIn(0, reachSec(ch)), towardLive = deltaSec < 0)
         if (next == 0) { onLiveEdge(); return }
+        stoppedAt = null
         _offsetSec.value = next
         scheduleLoad(ch, next)
+    }
+
+    /** The moment the archive on screen last stopped at by itself; null after any aim of the viewer's own. */
+    private var stoppedAt: Long? = null
+
+    /**
+     * The provider's archive on screen stopped arriving: open it again at the moment it showed. Its address starts
+     * where the rewind began, so opening that again threw the viewer back to there. A second stop at the same moment
+     * with a picture in between ([played]) is a hole in the recording: the archive goes on past it.
+     * False when no rewind into a provider's archive is on screen.
+     */
+    fun resume(ch: ChannelEntity, played: Boolean): Boolean {
+        val base = archiveBaseWall
+        if (base == null || _offsetSec.value == null || !ch.catchup) return false
+        val watching = base + playback.positionMs
+        val hole = played && stoppedAt?.let { kotlin.math.abs(watching - it) < SAME_MOMENT_MS } == true
+        stoppedAt = watching
+        val from = if (hole) watching + HOLE_STEP_MS else watching
+        val off = ((nowMs() - lagMs - from) / 1000).toInt()
+        if (off < CatchupJumps.MIN_OFFSET_SEC) {
+            onLiveEdge()
+            return true
+        }
+        _offsetSec.value = off
+        scheduleLoad(ch, off)
+        return true
     }
 
     /**
@@ -159,6 +187,7 @@ class LiveTimeshift(
         followingLocal = false
         _offsetSec.value = null
         archiveBaseWall = null
+        stoppedAt = null
         _watchingWallMs.value = null
         lagMs = 0L
     }
@@ -324,6 +353,10 @@ class LiveTimeshift(
         /** Behind the copy's edge by no more than this is "live" (a player keeps a few seconds buffered). */
         const val LOCAL_LIVE_SLACK_SEC = 8
         const val LOCAL_SETTLE_MS = 3_000L
+
+        /** An archive reopens on the minute, so its second stop at one hole lands within this of the first. */
+        const val SAME_MOMENT_MS = 5_000L
+        const val HOLE_STEP_MS = 60_000L
         /** A live picture further behind than this is a stalled stream, not a delay worth counting from. */
         const val MAX_LIVE_LAG_MS = 60_000L
     }

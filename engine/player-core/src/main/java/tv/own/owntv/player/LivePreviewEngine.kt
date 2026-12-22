@@ -351,6 +351,7 @@ class LivePreviewEngine(
         manifestType: String? = null,
         directSource: String? = null,
         fromStart: Boolean = false,
+        continues: Boolean = false,
     ) {
         LiveDiagnosticsLog.event("play() engine=$engineId url=${HttpClient.redactUrl(url)} muted=$muted")
         // The probe of the channel being left is a second connection; many providers allow one.
@@ -364,10 +365,13 @@ class LivePreviewEngine(
         this.manifestType = manifestType
         _currentMeta.value = meta
         recallAudio(meta.trackKey ?: meta.contentKey)
-        hasPlayed = false; gaveUp = false; reconnects = 0
-        backgrounded = false; lostWhileAway = false
+        // The same archive or saved copy opened further on after a drop keeps what is known about it: how long it has
+        // been away, and the decoder it needed.
+        if (!continues) { hasPlayed = false; reconnects = 0; softwareTried = false }
+        gaveUp = false
+        backgrounded = false; lostWhileAway = false; main.removeCallbacks(letGoRun)
         zapPressAt = ZapTiming.shared.claim(SystemClock.elapsedRealtime())
-        softwareTried = url in SOFTWARE_URLS || url in softwareMemory
+        softwareTried = softwareTried || url in SOFTWARE_URLS || url in softwareMemory
         open(url)
     }
 
@@ -509,6 +513,7 @@ class LivePreviewEngine(
         if (!keepPicture) _state.value = State.LOADING
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
         progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f
+        vlcPositionMs = 0L; heldPositionMs = null
         loss.reset(); steadyAt = 0L
         _streamFacts.value = null // the last channel's facts are not this one's
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
@@ -657,7 +662,11 @@ class LivePreviewEngine(
             }
         }
 
-        override fun onExoPlaying(playing: Boolean) { if (onExo) _isPlaying.value = playing }
+        override fun onExoPlaying(playing: Boolean) {
+            if (!onExo) return
+            if (playing && !_isPlaying.value) progressAt = SystemClock.elapsedRealtime()
+            _isPlaying.value = playing
+        }
         override fun onExoFirstFrame() { if (onExo) onFirstPicture() }
         override fun onExoTracks() { if (onExo) readTracks() }
         override fun onExoEnded() { if (onExo) lost("end of stream") }
@@ -812,7 +821,12 @@ class LivePreviewEngine(
                 }
                 _buffering.value = false; _stalledSinceMs.value = null
             }
-            MediaPlayer.Event.Playing -> { _isPlaying.value = true }
+            MediaPlayer.Event.Playing -> {
+                // Nothing moved during a pause, and that is no stall: the count of quiet seconds starts here.
+                if (!_isPlaying.value) progressAt = SystemClock.elapsedRealtime()
+                _isPlaying.value = true
+            }
+            MediaPlayer.Event.TimeChanged -> vlcPositionMs = e.timeChanged
             // The tracks are read again with the first picture: when they were added the size was still 0×0.
             MediaPlayer.Event.Vout -> if (e.voutCount > 0) { player?.let { applyWindow(it) }; onFirstPicture(); readTracks() }
             MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESSelected -> readTracks()
@@ -1026,7 +1040,7 @@ class LivePreviewEngine(
             } else if (pictured) {
                 // It decoded here a moment ago: a fresh open, as a switch away and back, and nothing remembered.
                 LiveDiagnosticsLog.event("picture froze while data arrives — reopening the channel")
-                open(url)
+                reopen(url, played = true)
             } else if (!softwareTried) {
                 LiveDiagnosticsLog.event("picture stuck while data arrives — reopening on the software decoder")
                 softwareTried = true
@@ -1134,7 +1148,23 @@ class LivePreviewEngine(
     /** When the stream facts last changed on screen. */
     private var factsShownAt = 0L
 
-    private val reconnectRun = Runnable { currentUrl?.let { open(it) } }
+    private val reconnectRun = Runnable { currentUrl?.let { reopen(it, played = shownThisOpen) } }
+
+    /**
+     * Opens a stream with a clock of its own again at the moment on screen, and says whether it did. An archive and a
+     * saved copy start at the beginning of their address, so a drop two hours into a rewind threw the viewer back
+     * two hours. The argument: a picture came since the last open. Null for a Multiview tile, which plays only live.
+     */
+    var resumeAtMoment: ((played: Boolean) -> Boolean)? = null
+
+    private fun hasClock(url: String): Boolean =
+        fromStart || tv.own.owntv.core.timeshift.TimeshiftServer.isLocal(url)
+
+    /** [open] for the stream that was on screen a moment ago. */
+    private fun reopen(url: String, played: Boolean) {
+        if (hasPlayed && hasClock(url) && resumeAtMoment?.invoke(played) == true) return
+        open(url)
+    }
 
     private fun lost(why: String, fatalAfter: Int = MAX_RECONNECTS) {
         val url = currentUrl ?: return
@@ -1151,7 +1181,8 @@ class LivePreviewEngine(
             _errorInfo.value = ErrorInfo(null, null, why)
             // A server that never answered leaves libVLC's input thread holding the player's lock, and every
             // later call on it (the next channel's open included) would queue behind. Start over on a new player.
-            if (why == OPEN_TIMEOUT_WHY && !onExo) replaceWedgedPlayer()
+            // Any other is stopped: a server that woke up later played its sound under the error.
+            if (why == OPEN_TIMEOUT_WHY && !onExo) replaceWedgedPlayer() else halt()
             probeWhy(url)
             return
         }
@@ -1266,13 +1297,24 @@ class LivePreviewEngine(
         ctl.post { control.quitSafely() }
     }
 
+    /**
+     * Stops whatever plays the stream and keeps the channel, to be opened again: the connection and the decoder are
+     * free. An open still waiting for its turn is dropped, and so are the events of the stopped one.
+     */
+    private fun halt() {
+        heldPositionMs = livePositionMs()
+        openGen++
+        main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun)
+        exoBackend?.stop()
+        player?.let { p -> ctlPost { p.stop() } }
+        _isPlaying.value = false
+    }
+
     fun abandon(reason: String) {
         LiveDiagnosticsLog.event("abandon: $reason")
         gaveUp = true
         // A reopen already waiting would bring the spinner back over the error, with nothing left to end it.
-        main.removeCallbacks(reconnectRun); main.removeCallbacks(watchdog)
-        exoBackend?.stop()
-        player?.let { p -> ctlPost { p.stop() } }
+        halt()
         _state.value = State.ERROR
         // Without these the screen kept its spinner: the error screen is drawn only when an error is named.
         _buffering.value = false; _isPlaying.value = false; _stalledSinceMs.value = null
@@ -1312,7 +1354,16 @@ class LivePreviewEngine(
         val caching = openedCaching.toLong()
         return if (isHlsStream) VLC_HLS_LIVE_DELAY_MS + caching else caching
     }
-    fun livePositionMs(): Long = if (onExo) exoBackend?.positionMs ?: 0L else player?.time?.coerceAtLeast(0L) ?: 0L
+
+    /** libVLC's clock as its own events tell it: asked directly, it waits for a lock a stuck stream holds, and the
+     *  whole screen waited with it. */
+    @Volatile private var vlcPositionMs = 0L
+
+    /** Where the stream was when it was stopped to be opened again later; the player itself has forgotten. */
+    private var heldPositionMs: Long? = null
+
+    fun livePositionMs(): Long =
+        heldPositionMs ?: (if (onExo) exoBackend?.positionMs ?: 0L else vlcPositionMs).coerceAtLeast(0L)
     fun releaseDecoderForUhd() {}
     /** Critical memory: the preview is the first thing a box short of memory can do without. */
     fun onMemoryPressure() {
@@ -1324,16 +1375,48 @@ class LivePreviewEngine(
 
     fun setMaxVideoHeight(height: Int?) { maxVideoHeight = height }
     fun setTunnelingAllowed(allowed: Boolean) { tunnelAllowed = allowed }
+
+    /**
+     * Off screen. A live channel is let go at once: paused, it kept the provider's only connection and the box's
+     * decoder for as long as the viewer was in another app, and came back to a stream long dropped. An archive waits
+     * [ARCHIVE_KEEP_MS] first, because opening it again steps back to a whole minute. A saved copy stays paused: it
+     * goes on being saved while the viewer is away, which is what it is for.
+     */
     fun onAppBackgrounded() {
         backgrounded = true
+        _offScreen.value = true
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun)
+        val url = currentUrl ?: return
+        if (!hasClock(url)) { letGoRun.run(); return }
         if (onExo) exoBackend?.pause() else player?.let { p -> ctlPost { p.pause() } }
+        if (fromStart) main.postDelayed(letGoRun, ARCHIVE_KEEP_MS)
     }
+
+    private val letGoRun = Runnable {
+        if (!backgrounded || currentUrl == null || gaveUp) return@Runnable
+        LiveDiagnosticsLog.event("off screen: the stream is let go")
+        lostWhileAway = true
+        halt()
+    }
+
+    private val _offScreen = MutableStateFlow(false)
+
+    /** The app is not on screen: nothing may start playing, whatever ran out of patience meanwhile. */
+    val offScreen: StateFlow<Boolean> = _offScreen.asStateFlow()
+
     fun onAppForegrounded() {
         backgrounded = false
+        _offScreen.value = false
+        main.removeCallbacks(letGoRun)
         val url = currentUrl ?: return
-        // A channel still loading, or one that dropped while away, opens anew: nothing watched it meanwhile.
-        if (!gaveUp && (lostWhileAway || _buffering.value)) { lostWhileAway = false; open(url); return }
+        // A channel given up on, one still loading, or one let go or dropped while away opens anew: nothing watched
+        // it meanwhile. One given up on used to play its sound under the error.
+        if (gaveUp || lostWhileAway || _buffering.value) {
+            gaveUp = false; reconnects = 0; lostWhileAway = false
+            reopen(url, played = false)
+            return
+        }
+        progressAt = SystemClock.elapsedRealtime()
         if (onExo) exoBackend?.resume() else player?.let { p -> ctlPost { p.play() } }
         main.removeCallbacks(watchdog); main.postDelayed(watchdog, watchMs)
     }
@@ -1356,6 +1439,9 @@ class LivePreviewEngine(
     // ---- PlaybackEngine -----------------------------------------------------------------------------------
 
     override fun togglePlayPause() {
+        // The remote's Play for whatever is in front now: a stream behind it must not start sounding.
+        if (backgrounded) return
+        progressAt = SystemClock.elapsedRealtime()
         if (onExo) { exoBackend?.togglePause(); return }
         val p = player ?: return
         ctlPost { if (p.isPlaying) p.pause() else p.play() }
@@ -1368,7 +1454,7 @@ class LivePreviewEngine(
         if (onExo) exoBackend?.setVolume(vol / PERCENT) else player?.let { p -> ctlPost { p.volume = vol } }
     }
     override fun toggleMute() = setMuted(!muted)
-    override fun retry() { currentUrl?.let { reconnects = 0; gaveUp = false; open(it) } }
+    override fun retry() { currentUrl?.let { reconnects = 0; gaveUp = false; reopen(it, played = false) } }
     override fun selectAudio(id: Int) {
         rememberAudio(audioTracks.firstOrNull { it.mpvId == id }?.label)
         audioPickedThisOpen = true
@@ -1534,6 +1620,9 @@ class LivePreviewEngine(
             if (played && fatalAfter == MAX_RECONNECTS) droppedForMs >= DROP_PATIENCE_MS else tries >= fatalAfter
         private const val RECONNECT_BASE_MS = 1_000L
         private const val STALL_QUIET_MS = 20_000L
+
+        /** How long a paused archive keeps its connection with the app off screen: a look at another app, not an evening. */
+        private const val ARCHIVE_KEEP_MS = 60_000L
         private const val FIELDS_AFTER_MS = 4_000L
         /** Channels that needed the software decoder this session: they open on it straight away. */
         private val SOFTWARE_URLS = java.util.Collections.synchronizedSet(HashSet<String>())

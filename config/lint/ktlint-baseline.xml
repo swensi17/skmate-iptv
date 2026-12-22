@@ -178,18 +178,18 @@
         <error line="1367" column="1" source="standard:no-consecutive-blank-lines" />
         <error line="1396" column="5" source="standard:kdoc" />
         <error line="1397" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1475" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1624" column="5" source="standard:kdoc" />
-        <error line="1627" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2076" column="5" source="standard:kdoc" />
-        <error line="2081" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2239" column="30" source="standard:no-multi-spaces" />
-        <error line="2240" column="41" source="standard:no-multi-spaces" />
-        <error line="2642" column="5" source="standard:kdoc" />
-        <error line="2643" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2714" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2718" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2744" column="9" source="standard:kdoc" />
+        <error line="1476" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1625" column="5" source="standard:kdoc" />
+        <error line="1628" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2077" column="5" source="standard:kdoc" />
+        <error line="2082" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2240" column="30" source="standard:no-multi-spaces" />
+        <error line="2241" column="41" source="standard:no-multi-spaces" />
+        <error line="2655" column="5" source="standard:kdoc" />
+        <error line="2656" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2727" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2731" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2757" column="9" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />

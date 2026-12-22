@@ -269,6 +269,49 @@ class LiveTimeshiftTest {
     }
 
     @Test
+    fun `an archive that stopped goes on from the moment on screen, not from its start`() {
+        val h = Harness()
+        try {
+            h.timeshift.beginAt(channel, 7_200)
+            h.await("the first load") { h.loads.size == 1 && h.timeshift.watchingWallMs.value != null }
+            val start = h.loads[0].first
+            h.playback.positionMs = 1_800_000 // half an hour in
+            h.now += 1_800_000
+
+            assertTrue(h.timeshift.resume(channel, played = true))
+            h.await("the second load") { h.loads.size == 2 }
+            assertEquals(start + 1_800_000, h.loads[1].first)
+        } finally { h.stop() }
+    }
+
+    @Test
+    fun `a second stop at one moment steps over the hole, a dead network does not`() {
+        val h = Harness()
+        try {
+            h.timeshift.beginAt(channel, 7_200)
+            h.await("the first load") { h.loads.size == 1 && h.timeshift.watchingWallMs.value != null }
+            val start = h.loads[0].first
+            h.timeshift.resume(channel, played = true)
+            h.await("the second load") { h.loads.size == 2 && h.timeshift.watchingWallMs.value != null }
+            h.timeshift.resume(channel, played = false) // nothing came: the same moment again
+            h.await("the third load") { h.loads.size == 3 && h.timeshift.watchingWallMs.value != null }
+            assertEquals(start, h.loads[2].first)
+            h.timeshift.resume(channel, played = true) // it played and stopped there again
+            h.await("the fourth load") { h.loads.size == 4 }
+            assertEquals(start + 60_000, h.loads[3].first)
+        } finally { h.stop() }
+    }
+
+    @Test
+    fun `nothing is resumed without a rewind on screen`() {
+        val h = Harness()
+        try {
+            assertFalse(h.timeshift.resume(channel, played = true))
+            assertEquals(0, h.loads.size)
+        } finally { h.stop() }
+    }
+
+    @Test
     fun `clearing drops the offset, the clock and any pending load`() {
         val h = Harness()
         h.timeshift.beginAt(channel, 600)

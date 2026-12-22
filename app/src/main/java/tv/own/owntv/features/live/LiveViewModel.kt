@@ -1411,6 +1411,7 @@ class LiveViewModel(
             // A handover re-opens the channel at its live edge: the rewind is over.
             backToLiveEdge = { clearTimeshift() },
             downloadHolds = downloadWatchGuard::holdsOnlyStream,
+            archiveResume = ::resumeArchive,
         ),
     )
 
@@ -2498,6 +2499,17 @@ class LiveViewModel(
         return next != null
     }
 
+    /** The archive about to load is the one on screen, opened again after it stopped. */
+    private var archiveContinues = false
+
+    /** The archive on screen stopped: near the present live takes over, further back it goes on from where it was. */
+    private fun resumeArchive(played: Boolean): Boolean {
+        val ch = _previewChannel.value?.takeIf { archiveOnLive } ?: return false
+        val nearLive = CatchupContinue.liveAfterStall(null, timeshift.watchingWallMs.value, System.currentTimeMillis())
+        if (nearLive) goToLive() else archiveContinues = timeshift.resume(ch, played)
+        return nearLive || archiveContinues
+    }
+
     /** A rewind into the provider's archive is playing on the live engine, not on mpv. */
     @Volatile private var archiveOnLive = false
 
@@ -2546,7 +2558,8 @@ class LiveViewModel(
         // several boxes played the archive with sound and no picture (TCL Android 11, Tanix TX5, Slimbox).
         val source = withContext(Dispatchers.IO) { sourceDao.getById(ch.sourceId) }
         archiveOnLive = true
-        live.playArchiveOnLive(ch, archive.url, source)
+        live.playArchiveOnLive(ch, archive.url, source, continues = archiveContinues)
+        archiveContinues = false
         earlierArchive = ArrayDeque(
             tv.own.owntv.core.epg.CatchupUrl.earlierArchiveUrls(archive.url, System.currentTimeMillis())
                 .map { url -> { live.playArchiveOnLive(ch, url, source) } },

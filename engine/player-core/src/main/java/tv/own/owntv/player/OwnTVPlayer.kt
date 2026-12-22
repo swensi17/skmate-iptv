@@ -2184,6 +2184,9 @@ class OwnTVPlayer(
         load.currentHwdec = null // keep the mpv decode guard inert while ExoPlayer owns playback
         if (mpvStuck) {
             hardReset()
+            // hardReset() counts a generation of its own: compared with the one before it, this start was always
+            // "superseded" and a dead film link kept its spinner for good.
+            val settled = loadGeneration
             // hardReset() destroys mpv on its own thread and forces a fresh Surface; give the core a
             // moment to die (it holds the panel's connection slot), then arm the deferred Exo start and
             // request ANOTHER surface recreate. Grabbing `attachedSurface` here instead would race the
@@ -2194,7 +2197,7 @@ class OwnTVPlayer(
             // surface startExo receives was created AFTER this point.
             scope.launch {
                 delay(CORE_RESET_SETTLE_MS)
-                if (gen != loadGeneration) return@launch // superseded (user zapped/backed out meanwhile)
+                if (settled != loadGeneration) return@launch // superseded (user zapped/backed out meanwhile)
                 pendingUrl = url
                 load.pendingSeekMs = pos
                 load.pendingExoSub = null
@@ -2211,6 +2214,7 @@ class OwnTVPlayer(
                 runCatching { this.detachSurface() }; mpvHasSurface = false
                 scope.launch {
                     delay(SURFACE_HANDOFF_MS) // let mpv's MediaCodec release — a busy decoder would fail Exo instantly
+                    if (gen != loadGeneration) return@launch // the viewer opened something else, or left
                     val s = attachedSurface ?: return@launch
                     startExo(url, pos, s, sub = null)
                 }
@@ -4037,6 +4041,7 @@ class OwnTVPlayer(
      */
     fun onAppBackgrounded() {
         val url = currentUrl ?: pendingUrl
+        liveLetGo = url != null && isLiveContent
         if (url != null) {
             // Remember a non-live item so the screensaver/Home → return can restore it paused at its
             // position. (Live just re-tunes; the archive/VOD stream is freed for memory while invisible.)
@@ -4056,6 +4061,11 @@ class OwnTVPlayer(
     /** Paired with [onAppBackgrounded]: restore a VOD that was freed while the app was in the background
      *  (e.g. the TV screensaver), so pressing Play just works instead of doing nothing on a freed stream. */
     fun onAppForegrounded() {
+        if (liveLetGo) {
+            liveLetGo = false
+            if (currentUrl == null) retuneLive?.invoke()
+            return
+        }
         val r = backgroundRestore ?: return
         backgroundRestore = null
         if (currentUrl != null) return // already playing something else
@@ -4093,7 +4103,14 @@ class OwnTVPlayer(
     }
 
     /** Drop any pending restore (e.g. on profile switch — don't bring back the previous user's item). */
-    fun discardBackgroundRestore() { backgroundRestore = null }
+    fun discardBackgroundRestore() { backgroundRestore = null; liveLetGo = false }
+
+    /** A live channel was stopped because the app left the screen. */
+    private var liveLetGo = false
+
+    /** Tunes the channel this player had when the app left the screen; its owner is the live tune controller. Without
+     *  it a channel on mpv came back from Home as a black screen. */
+    var retuneLive: (() -> Unit)? = null
 
     /**
      * The OS signaled serious memory pressure while we're alive: yield before the kernel takes.

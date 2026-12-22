@@ -84,6 +84,10 @@ class LiveTuneController(
         suspend fun maxVideoHeight(): Int? = null
         /** A download is using the only stream [sourceId] allows, so the preview pane must not take it. */
         fun downloadHoldsOnlyStream(sourceId: Long): Boolean = false
+
+        /** The provider's archive on the live engine stopped: open it again at the moment on screen. False when the
+         *  app follows no archive. [played]: it showed a picture since its last open. */
+        fun resumeArchive(played: Boolean): Boolean = false
     }
 
     /**
@@ -123,6 +127,8 @@ class LiveTuneController(
     val localTimeshift: StateFlow<LocalTimeshift?> = _localTimeshift.asStateFlow()
 
     init {
+        engines.onResume(::resumeAtMoment)
+        engines.onMpvReturn(::retuneOnReturn)
         host.timeshift?.let { manager ->
             scope.launch {
                 manager.gaveUp.collect { (token, why) -> if (ts?.token == token) onTimeshiftLost(why) }
@@ -432,13 +438,44 @@ class LiveTuneController(
      * point" a catch-up rewind does. No-op while the channel is not playing from a copy.
      */
     fun seekTimeshift(wallMs: Long?) {
-        val session = ts ?: return
-        val request = tsRequest ?: return
-        if (current == null) return
-        tsFromIndex = if (wallMs == null) null else session.pieceAt(wallMs) ?: return
+        openCopyAt(wallMs, continues = false)
+    }
+
+    /** The app is back, and mpv had stopped its channel for the time away: full screen or the preview pane. */
+    private fun retuneOnReturn() {
+        val channel = current
+        if (channel != null) {
+            if (!_liveOnExo.value) tune(channel)
+            return
+        }
+        if (_previewOnMpv.value == null) return
+        endMpvPreview(stop = false)
+        lastPreview?.let { (paned, muted) -> preview(paned, muted) }
+    }
+
+    private fun openCopyAt(wallMs: Long?, continues: Boolean): Boolean {
+        val session = ts?.takeIf { current != null } ?: return false
+        val request = tsRequest?.copy(continues = continues) ?: return false
+        tsFromIndex = if (wallMs == null) null else session.pieceAt(wallMs) ?: return false
         publishTimeshift(resumeAtWallMs = null)
-        val url = localUrl() ?: return
+        val url = localUrl() ?: return false
         if (_liveOnExo.value) engines.exoPlay(url, muted = false, request) else engines.mpvPlay(url, request)
+        return true
+    }
+
+    /**
+     * The live engine opens its stream again after a drop, a frozen picture or the app's return. An archive and a
+     * saved copy open at the start of their address, which is where the rewind began, not what was on screen: they
+     * are opened here at that moment. True when that was done, or something better.
+     */
+    private fun resumeAtMoment(played: Boolean): Boolean {
+        if (!TimeshiftServer.isLocal(engines.exoUrl)) return host.resumeArchive(played)
+        val session = ts ?: return false
+        if (session.isClosed) {
+            onTimeshiftLost("closed meanwhile")
+            return true
+        }
+        return openCopyAt(if (behindLive()) timeshiftWatchingWallMs() else null, continues = true)
     }
 
     /**
@@ -570,6 +607,8 @@ class LiveTuneController(
      * live engines' own outage handling takes it from there.
      */
     private fun onTimeshiftLost(why: String) {
+        // Off screen nothing is opened; the engine finds the copy closed when the app is back.
+        if (engines.offScreen) return
         val lostKey = ts?.channelKey
         val channel = current
         clearTimeshift()
@@ -598,7 +637,7 @@ class LiveTuneController(
      * (TCL Android 11, Tanix TX5, Slimbox) played the archive with sound and a black screen, while the same
      * channel live played fine; the archive is only another address to the same engine.
      */
-    fun playArchiveOnLive(channel: ChannelEntity, url: String, source: SourceEntity?) {
+    fun playArchiveOnLive(channel: ChannelEntity, url: String, source: SourceEntity?, continues: Boolean = false) {
         parkTimeshift()
         cancelLadderJobs()
         mpvOutcomeJob?.cancel()
@@ -611,7 +650,7 @@ class LiveTuneController(
         _previewOnMpv.value = null
         engines.mpvStop() // mpv lets go of the connection and the decoder first
         _liveOnExo.value = true
-        engines.exoPlay(url, muted = false, request(channel, source).copy(fromStart = true))
+        engines.exoPlay(url, muted = false, request(channel, source).copy(fromStart = true, continues = continues))
     }
 
     /** Where the archive on the live engine is, from its start: what the rewind counters add to the start time. */
@@ -854,8 +893,15 @@ class LiveTuneController(
         deadlineJob = scope.launch {
             while (ladder.owns(channel.streamUrl)) {
                 val left = (ladder.deadlineAt() ?: return@launch) - host.nowMs()
-                if (left <= 0) break
-                delay(left)
+                if (left > 0) {
+                    delay(left)
+                } else if (engines.offScreen) {
+                    // The channel was let go while the app is away: it opens again on return, with a full wait.
+                    engines.awaitOnScreen()
+                    ladder.restartDeadline(host.nowMs(), armedBudgetMs)
+                } else {
+                    break
+                }
             }
             // Both gates matter: the ladder can still own a channel the user walked away from, and this
             // alarm stops an engine — on mpv's side the shared player, which may be showing a film.
@@ -890,6 +936,15 @@ class LiveTuneController(
         aboutFormat: Boolean = !isRequestRefusal(reason),
     ) {
         if (!ladder.owns(channel.streamUrl)) return // a newer tune owns the ladder now
+        if (engines.offScreen) {
+            // Nothing failed but the wait for a channel let go with the app. The next engine would have started
+            // behind the launcher, sound and all. Back on screen this engine opens it again and is watched anew.
+            engines.awaitOnScreen()
+            if (!isStillExo(channel) || !ladder.owns(channel.streamUrl)) return
+            ladder.restartDeadline(host.nowMs(), armedBudgetMs)
+            watchExo(channel, source)
+            return
+        }
         val nowMs = host.nowMs()
         // ExoPlayer played this channel, then found its content unplayable (not a connection problem).
         // The opening budget is long spent by then, which would refuse mpv, the engine most likely to
@@ -1041,7 +1096,11 @@ class LiveTuneController(
         private val backToLiveEdge: () -> Unit = {},
         /** Core's `DownloadWatchGuard.holdsOnlyStream`; see [Host.downloadHoldsOnlyStream]. */
         private val downloadHolds: (Long) -> Boolean = { false },
+        /** See [Host.resumeArchive]. */
+        private val archiveResume: (Boolean) -> Boolean = { false },
     ) : Host {
+        override fun resumeArchive(played: Boolean): Boolean = archiveResume(played)
+
         override suspend fun sourceOf(sourceId: Long): SourceEntity? =
             sourceLookup?.invoke(sourceId) ?: sourceDao.getById(sourceId)
 
