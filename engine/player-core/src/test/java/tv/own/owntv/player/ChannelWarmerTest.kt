@@ -19,7 +19,10 @@ class ChannelWarmerTest {
     private fun url(n: Int, host: String = "a.tv") = "https://$host/ch$n/video.m3u8?token=t"
     private fun target(url: String) = ChannelWarmer.Target(url, null, emptyMap())
     private fun TestScope.warmer(status: Int = 200, tookMs: Long = 2_000) =
-        ChannelWarmer(backgroundScope, { currentTime }) { asked += it.url; delay(tookMs); status }
+        ChannelWarmer(backgroundScope, { currentTime }) { asked += it.url; delay(tookMs); status }.slow()
+
+    /** Both servers of these tests were seen to open a channel slowly. */
+    private fun ChannelWarmer.slow() = apply { listOf("a.tv", "b.tv").forEach { opened(url(0, it), ChannelWarmer.SLOW_MS) } }
 
     private fun TestScope.wake(w: ChannelWarmer, url: String) { w.soon(target(url), 0); advanceTimeBy(5_000) }
 
@@ -69,7 +72,7 @@ class ChannelWarmerTest {
 
     @Test fun `opening a channel keeps its own request and drops another's`() = runTest {
         var dropped = 0
-        val w = ChannelWarmer(backgroundScope, { currentTime }) { try { awaitCancellation() } finally { dropped++ } }
+        val w = ChannelWarmer(backgroundScope, { currentTime }) { try { awaitCancellation() } finally { dropped++ } }.slow()
         w.soon(target(url(1)), 0); advanceTimeBy(10)
         w.cancel(keep = url(1)); advanceTimeBy(10)
         assertEquals(0, dropped)
@@ -86,6 +89,16 @@ class ChannelWarmerTest {
         w.blame(url(1))
         w.soon(target(url(4)), 0); advanceTimeBy(3_000)
         assertEquals(2, asked.size)
+    }
+
+    @Test fun `only a server that opened a channel slowly is asked`() = runTest {
+        val w = ChannelWarmer(backgroundScope, { currentTime }) { asked += it.url; 200 }
+        w.opened(url(1), ChannelWarmer.SLOW_MS - 1)
+        wake(w, url(2))
+        assertTrue(asked.isEmpty())
+        w.opened(url(2), ChannelWarmer.SLOW_MS)
+        wake(w, url(3)); wake(w, url(3, "b.tv"))
+        assertEquals(listOf(url(3)), asked)
     }
 
     @Test fun `a break long after is not the warmer's`() = runTest {

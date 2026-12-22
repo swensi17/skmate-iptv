@@ -22,6 +22,9 @@ import kotlin.coroutines.resume
  * the next one 0.24 s. So the playlist of the channel the cursor rests on, or of the next one for CH+, is asked for
  * ahead: one small text, never a segment.
  *
+ * Only a server seen to be slow is asked at all ([opened]): where channels open quickly there is nothing to gain, and
+ * one that allows a single connection would cut the picture for it.
+ *
  * A provider must not notice it: one request at a time, a pause between them, no channel twice in a row. An account
  * that counts connections (Xtream, a portal) is never asked, nor a server that refused once, nor one that answers at
  * once anyway. An account may allow one connection without saying so: where the picture broke right after a neighbour
@@ -31,21 +34,25 @@ class ChannelWarmer(
     private val scope: CoroutineScope,
     private val now: () -> Long,
     /** The servers a picture broke on and until when (wall clock) they are left alone; kept between runs. */
-    private val blamed: Blamed = Blamed.None,
+    private val blamed: Marks = NoMarks(),
+    /** The servers seen to open channels slowly, kept the same way. */
+    private val slow: Marks = NoMarks(),
     /** Asks for the address and gives the HTTP status, or null when nothing answered. Off the main thread by itself. */
     private val ask: suspend (Target) -> Int?,
 ) {
     data class Target(val url: String, val userAgent: String?, val headers: Map<String, String>)
 
-    /** Where [blame] is kept: true while a server is still left alone. */
-    interface Blamed {
+    /** What is remembered of servers: true while the mark holds. */
+    interface Marks {
         fun has(host: String): Boolean
         fun add(host: String)
+    }
 
-        object None : Blamed {
-            override fun has(host: String) = false
-            override fun add(host: String) = Unit
-        }
+    /** Kept for this run only. */
+    private class NoMarks : Marks {
+        private val hosts = HashSet<String>()
+        override fun has(host: String) = host in hosts
+        override fun add(host: String) { hosts += host }
     }
 
     private class Server(var fast: Int = 0, var quietUntil: Long = 0L)
@@ -75,6 +82,13 @@ class ChannelWarmer(
         if (url != keep) { job.cancel(); running = null }
     }
 
+    /** [url] showed its first picture after [tookMs]: is its server one worth waking? */
+    fun opened(url: String, tookMs: Long) {
+        if (tookMs < SLOW_MS || !canWarm(url)) return
+        val host = hostOf(url)
+        if (!slow.has(host)) slow.add(host)
+    }
+
     /** The picture of [playing] froze or broke: was it the channel woken a moment before? */
     fun blame(playing: String) {
         val woken = lastUrl ?: return
@@ -89,7 +103,7 @@ class ChannelWarmer(
         if (running?.takeIf { it.second.isActive }?.first == url) return false
         if (warmed[url]?.let { now() - it < FRESH_MS } == true) return false
         val host = hostOf(url)
-        return (servers[host]?.quietUntil ?: 0L) <= now() && !blamed.has(host)
+        return slow.has(host) && (servers[host]?.quietUntil ?: 0L) <= now() && !blamed.has(host)
     }
 
     private fun go(target: Target) {
@@ -132,6 +146,9 @@ class ChannelWarmer(
         /** A picture broken this soon after another channel was woken: the server took the one for the other. */
         const val BLAME_MS = 8_000L
         const val BLAMED_MS = 24 * 3_600_000L
+        /** A channel that took this long to show a picture: its server is slow, and is taken for such for [SLOW_FOR_MS]. */
+        const val SLOW_MS = 2_500L
+        const val SLOW_FOR_MS = 7 * 24 * 3_600_000L
         private const val TIMEOUT_MS = 12_000L
         private const val MAX_WARMED = 60
         private val REFUSED = setOf(401, 403, 429, 458, 503)
@@ -152,15 +169,15 @@ class ChannelWarmer(
     }
 }
 
-/** [ChannelWarmer.Blamed] in the app's preferences; read once, off the first frame's way. */
-internal class SavedBlamed(context: android.content.Context) : ChannelWarmer.Blamed {
-    private val prefs by lazy { context.applicationContext.getSharedPreferences("channel_warmer", android.content.Context.MODE_PRIVATE) }
+/** [ChannelWarmer.Marks] in the app's preferences file [name], each for [forMs]; read once, off the first frame's way. */
+internal class SavedMarks(context: android.content.Context, name: String, private val forMs: Long) : ChannelWarmer.Marks {
+    private val prefs by lazy { context.applicationContext.getSharedPreferences(name, android.content.Context.MODE_PRIVATE) }
 
     override fun has(host: String): Boolean =
-        prefs.getLong(host, 0L).let { it > System.currentTimeMillis() && it - System.currentTimeMillis() <= ChannelWarmer.BLAMED_MS }
+        prefs.getLong(host, 0L).let { it > System.currentTimeMillis() && it - System.currentTimeMillis() <= forMs }
 
     override fun add(host: String) {
-        prefs.edit().putLong(host, System.currentTimeMillis() + ChannelWarmer.BLAMED_MS).apply()
+        prefs.edit().putLong(host, System.currentTimeMillis() + forMs).apply()
     }
 }
 

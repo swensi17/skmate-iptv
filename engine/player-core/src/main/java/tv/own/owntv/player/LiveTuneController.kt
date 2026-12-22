@@ -405,9 +405,13 @@ class LiveTuneController(
         stopExoEngine()
     }
 
-    /** Cancel the tune in flight, from outside [launch]. */
+    /**
+     * Cancel the tune in flight, from outside [launch]. With it the portal's link it may be waiting for: that is a job
+     * of its own, and between two CH+ steps the channel passed opened, or said "no link", under the next one's name.
+     */
     fun cancelTune() {
         tuneJob?.cancel()
+        exoResolveJob?.cancel()
     }
 
     /**

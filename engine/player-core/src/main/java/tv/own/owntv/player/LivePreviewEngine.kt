@@ -97,7 +97,8 @@ class LivePreviewEngine(
     val warmer = ChannelWarmer(
         scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main),
         now = SystemClock::elapsedRealtime,
-        blamed = SavedBlamed(context),
+        blamed = SavedMarks(context, "channel_warmer", ChannelWarmer.BLAMED_MS),
+        slow = SavedMarks(context, "channel_warmer_slow", ChannelWarmer.SLOW_FOR_MS),
         ask = { t -> askPlaylist(streamingHttp.client, t, DEFAULT_UA) },
     )
 
@@ -867,6 +868,7 @@ class LivePreviewEngine(
             val now = SystemClock.elapsedRealtime()
             val press = ZapTiming.pressSuffix(ZapTiming.sincePress(zapPressAt, now))
             LiveDiagnosticsLog.event("first frame after ${now - openedAt}ms$press")
+            currentUrl?.let { warmer.opened(it, openingFor()) }
         }
         hasPlayed = true
         shownThisOpen = true

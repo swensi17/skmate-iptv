@@ -99,8 +99,12 @@ class LiveTuneControllerTest {
         /** A Stalker portal, and the links it gives in turn; null for none. */
         var portal: SourceEntity? = null
         val links = ArrayDeque<String?>()
+        var linkDelayMs = 0L
         override fun needsResolve(source: SourceEntity?) = source != null
-        override suspend fun resolve(source: SourceEntity, cmd: String): String? = links.removeFirstOrNull()
+        override suspend fun resolve(source: SourceEntity, cmd: String): String? {
+            if (linkDelayMs > 0) delay(linkDelayMs)
+            return links.removeFirstOrNull()
+        }
         override suspend fun enginePin(channel: ChannelEntity): Boolean? = null
         override suspend fun pin(channel: ChannelEntity, onMpv: Boolean) { pins += onMpv }
         override suspend fun globalPreference() = preference
@@ -302,6 +306,20 @@ class LiveTuneControllerTest {
         advanceTimeBy(3_000)
         assertEquals("http://minted.invalid/1", engines.exoUrl)
         assertFalse(engines.log.contains("exo-abandon"))
+    }
+
+    @Test
+    fun `a channel zapped past does not open when its portal answers late`() = runTest {
+        for (answer in listOf("http://minted.invalid/1", null)) {
+            val engines = FakeEngines()
+            val host = FakeHost(this).apply { portal = portalSource(); linkDelayMs = 400; links.add(answer) }
+            val c = controller(engines, host)
+            c.tune(channel(15))
+            advanceTimeBy(100) // the link is asked for
+            c.cancelTune() // the next CH+ step, its own tune still waiting for the keys to rest
+            advanceTimeBy(5_000)
+            assertTrue("$answer: ${engines.log}", engines.log.isEmpty())
+        }
     }
 
     @Test
