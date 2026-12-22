@@ -96,7 +96,7 @@ export function FileExplorer(p: {
           buttons={<PopupButton id="fx-close" primary={false} text={t("sa_settings_close")} onClick={p.onClose} />}>
           <div class="fx-body" aria-busy={entries === null || busy}>
             {entries === null || busy ? (
-              <div class="fx-state"><Spinner label={busy ? t("playlistLoading") : undefined} /></div>
+              <div class="fx-state"><Spinner class="on" label={busy ? t("playlistLoading") : undefined} /></div>
             ) : rows.length === 0 ? (
               <div class="fx-state">{t("fxEmpty")}</div>
             ) : (
