@@ -595,7 +595,11 @@ class LiveViewModel(
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
         .transformLatest { (ch, _) -> followGuide(ch?.id) { ch?.let { epgReader.nowNext(it, custom.value, epgOffset.value) } } }
         // One answer for one channel: what the preview learned (the provider's short guide too) reaches its row.
-        .onEach { (id, epg) -> epg?.now?.let { now -> if (id != null) publishNowPlaying(mapOf(id to now)) } }
+        // Without its description, which the rows never show: with it the same programme counted as another one, and
+        // every channel the cursor rested on had the whole list drawn again.
+        .onEach { (id, epg) ->
+            epg?.now?.let { now -> if (id != null) publishNowPlaying(mapOf(id to now.copy(description = null))) }
+        }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null to null)
 
     val nowNext: StateFlow<EpgNowNext?> = keyedNowNext.map { it.second }
@@ -1051,7 +1055,7 @@ class LiveViewModel(
             // so the details pane reflects the new match immediately instead of after a restart.
             val id = epgChannelId?.trim()?.lowercase()?.takeIf { it.isNotEmpty() }
             if (id != null) runCatching { epgRepository.storeProgrammesForIdsFromCache(setOf(id)) }
-            epgReader.invalidate(channel.id)
+            forgetNowPlaying(channel.id)
             epgRefresh.value++
         }
     }
@@ -1137,7 +1141,7 @@ class LiveViewModel(
             customize.setEpgShift(pid, MediaType.LIVE, key, minutes)
             // The guide read takes the shift off `custom` — let the DataStore edit reach it before refreshing.
             kotlinx.coroutines.withTimeoutOrNull(1_000) { custom.first { it.epgShifts[key]?.toIntOrNull() == minutes } }
-            epgReader.invalidate(channel.id) // the cached now/next was built on the old shift
+            forgetNowPlaying(channel.id) // the cached now/next was built on the old shift
             epgRefresh.value++
         }
     }
@@ -2626,10 +2630,9 @@ class LiveViewModel(
         if (missing.isEmpty()) return
         nowPlayingJob?.cancel()
         nowPlayingJob = viewModelScope.launch {
-            val found = runCatching { nowPlayingFor(missing) }.getOrDefault(emptyMap())
             // Remember the ones with no guide too, as null — otherwise they are re-queried on
             // every single append, which is most of the cost this removes.
-            publishNowPlaying(found + missing.filter { it.id !in found }.associate { it.id to null })
+            readNowPlaying(missing)
         }
     }
 
@@ -2644,8 +2647,25 @@ class LiveViewModel(
         if (loaded.isEmpty()) return
         nowPlayingJob?.cancel()
         nowPlayingJob = viewModelScope.launch {
-            val found = runCatching { nowPlayingFor(loaded) }.getOrDefault(emptyMap())
-            publishNowPlaying(found + loaded.filter { it.id !in found }.associate { it.id to null })
+            readNowPlaying(loaded)
+        }
+    }
+
+    /**
+     * Reads and publishes. A read that failed or was cancelled (a scroll starts its own) says nothing about the
+     * channels: taken for "no guide", it blanked every row for a minute when the list moved as the minute turned.
+     */
+    private suspend fun readNowPlaying(asked: List<ChannelEntity>) {
+        val found = runCatching { nowPlayingFor(asked) }.getOrNull() ?: return
+        publishNowPlaying(nowPlayingAnswers(asked.map { it.id }, found, cachedNowPlaying(), System.currentTimeMillis()))
+    }
+
+    /** One channel's guide was matched or shifted anew: its row does not keep the programme of the old one. */
+    private fun forgetNowPlaying(channelId: Long) {
+        epgReader.invalidate(channelId)
+        synchronized(nowPlayingCache) {
+            nowPlayingCache.remove(channelId)
+            _nowPlaying.value = HashMap(nowPlayingCache)
         }
     }
 

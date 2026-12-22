@@ -980,7 +980,11 @@ private fun GuideRow(
                 )
             }
             programmes?.let { progs ->
-                val catchupIds = remember(progs, channel, now) { progs.filter { vm.canCatchup(channel, it, now) }.mapTo(HashSet()) { it.id } }
+                // The TV-box tiles have no catch-up mark, so nothing is looked up for them.
+                val catchupIds = remember(progs, channel, now) {
+                    val shown = if (tvBox) emptyList() else progs
+                    shown.filter { vm.canCatchup(channel, it, now) }.mapTo(HashSet()) { it.id }
+                }
                 ProgrammeStripCanvas(
                     programmes = progs,
                     windowStart = windowStart,

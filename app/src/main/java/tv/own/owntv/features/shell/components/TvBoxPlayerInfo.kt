@@ -506,7 +506,7 @@ private fun Timeline(progress: Float, behind: Boolean, seeking: Boolean, marks: 
                 )
             }
             val dot = (if (seeking) 12.mpx else 7.mpx).toPx()
-            val center = Offset(x.coerceIn(dot, size.width - dot), size.height / 2)
+            val center = Offset(x.coerceIn(dot, maxOf(dot, size.width - dot)), size.height / 2)
             if (seeking) drawCircle(liveC.copy(alpha = 0.45f), radius = dot + 5.mpx.toPx(), center = center)
             drawCircle(if (behind && !seeking) liveC else Color.White, radius = dot, center = center)
         },

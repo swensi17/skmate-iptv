@@ -82,6 +82,13 @@ internal fun ProgrammeStripCanvas(
     /** Time for the lit tile's running title (TV-box look), read only while drawing; 0 = still. */
     marqueeMs: () -> Long = { 0L },
 ) {
+    val emptyText = stringResource(R.string.content_epg_no_programme)
+    val tvBox = tv.own.owntv.features.shell.TvBoxNav
+    // Before anything below: these tiles carry no time, so a new row must not write it out for all its programmes.
+    if (tvBox) {
+        TileStripCanvas(programmes, windowStart, windowEnd, now, focusTime, recordingStarts, reminderStarts, scrollPx, marqueeMs, emptyText)
+        return
+    }
     val density = androidx.compose.ui.platform.LocalDensity.current
     val measurer = rememberTextMeasurer(cacheSize = 64)
     val a = tv.own.owntv.ui.theme.stageAccent
@@ -100,15 +107,8 @@ internal fun ProgrammeStripCanvas(
     val dimColor = if (onBar) BarInk.copy(alpha = 0.62f) else tv.own.owntv.ui.theme.StageColors.Dim
     val ink = if (onBar) Color.Black else tv.own.owntv.ui.theme.StageColors.Ink
     val palette = tv.own.owntv.ui.theme.LocalStagePalette.current
-    val tvBox = tv.own.owntv.features.shell.TvBoxNav
-    // A row with nothing in the window says so, rather than looking broken.
-    val emptyText = stringResource(R.string.content_epg_no_programme)
     // Clipped at the timeline's left edge only, so a focused cell's glow still spills up and down.
     val liveC = tv.own.owntv.ui.theme.liveAccent
-    if (tvBox) {
-        TileStripCanvas(programmes, windowStart, windowEnd, now, focusTime, recordingStarts, reminderStarts, scrollPx, marqueeMs, emptyText)
-        return
-    }
     Canvas(Modifier.fillMaxSize()) {
         val scrollPx = scrollPx()
         clipRect(left = 0f, top = -size.height, right = size.width + 40 * px, bottom = size.height * 2) {
@@ -508,9 +508,11 @@ private fun TileStripCanvas(
                 if (p.startMs > now && p.startMs in reminderStarts) glyph(OwnTVIcon.BELL, if (lit) litText else accent.copy(alpha = fade))
                 val room = (right - cx).toInt()
                 if (room <= 4) return@forEach
-                val whole = measurer.measure(p.title, titleStyle.copy(color = titleColor), maxLines = 1, softWrap = false)
-                val ty = (h - whole.size.height) / 2f
-                if (lit && whole.size.width > room) {
+                // Only the lit title can run, so only it is measured in full: the rest take one measuring, not two.
+                val style = titleStyle.copy(color = titleColor)
+                val whole = if (lit) measurer.measure(p.title, style, maxLines = 1, softWrap = false) else null
+                if (whole != null && whole.size.width > room) {
+                    val ty = (h - whole.size.height) / 2f
                     // The lit title runs to its end and comes round again, with a pause at the start.
                     val travel = whole.size.width + MARQUEE_GAP * px
                     val t = (marqueeMs() - MARQUEE_DELAY_MS).coerceAtLeast(0L)
@@ -521,10 +523,10 @@ private fun TileStripCanvas(
                     }
                 } else {
                     val title = measurer.measure(
-                        p.title, titleStyle.copy(color = titleColor), overflow = TextOverflow.Ellipsis, maxLines = 1, softWrap = false,
+                        p.title, style, overflow = TextOverflow.Ellipsis, maxLines = 1, softWrap = false,
                         constraints = Constraints(maxWidth = room),
                     )
-                    drawText(title, topLeft = Offset(cx, ty))
+                    drawText(title, topLeft = Offset(cx, (h - title.size.height) / 2f))
                 }
             }
             if (!drawnAny) {
