@@ -62,10 +62,45 @@
   .done p { margin: 0 0 30px; font-size: 17px; color: var(--muted); }
   .done .go { max-width: 320px; }
   .hx { position: fixed; left: -99px; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  .tab, .go { cursor: pointer; }
+  .go:disabled { cursor: default; }
+  .tab:focus { outline: none; }
+  .tab:focus-visible, .go:focus-visible { outline: 2px solid var(--brand-text); outline-offset: 2px; border-radius: 12px; }
+  /* A phone: the page is the form. A computer or a tablet: the same form as a card in the middle, never taller than the window. */
+  .card { display: contents; }
+  @media (min-width: 640px) {
+    body { align-items: center; justify-content: center; background: var(--soft); }
+    .card { display: flex; flex-direction: column; width: 460px; max-height: 96vh; overflow: hidden; border-radius: 28px; background: var(--bg); box-shadow: 0 1px 2px rgba(16, 24, 40, .06), 0 18px 50px rgba(16, 24, 40, .10); }
+    header { flex: none; padding: 28px 32px 4px; }
+    main { flex: 0 1 auto; min-height: 0; padding: 18px 32px 0; scrollbar-width: thin; }
+    .bar { flex: none; padding: 10px 32px 32px; }
+    .go:hover:not(:disabled) { filter: brightness(.97); }
+    .f input:hover:not(:focus) { border-color: var(--text); }
+    .done { flex: 0 1 auto; padding: 36px 32px 44px; }
+  }
+  @media (min-width: 640px) and (max-height: 700px) {
+    header { padding-top: 18px; }
+    main { padding-top: 8px; }
+    .digits { height: 56px; margin-bottom: 8px; font-size: 38px; }
+    .seg { margin-bottom: 16px; }
+    .tab { height: 38px; }
+    .f { margin-bottom: 14px; }
+    .f input { height: 48px; }
+    .f span { top: 12px; }
+    .f input:focus + span, .f input:not(:placeholder-shown) + span { transform: translateY(-22px) scale(.8); }
+    .go { height: 48px; }
+    .bar { padding-bottom: 20px; }
+    .check { width: 104px; height: 104px; margin-bottom: 16px; }
+  }
+  @media (min-width: 640px) and (max-height: 600px) {
+    #xtream { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+    #xtream > :nth-child(-n+2) { grid-column: 1 / -1; }
+  }
   [hidden] { display: none !important; }
 </style>
 </head>
 <body>
+<div class="card">
 <header>
   <img class="logo" src="logo.png" alt="skmate" width="92" height="20">
   <span class="tag"><svg class="lock" id="lock" hidden viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-label="end-to-end"><rect x="5" y="11" width="14" height="9.5" rx="2.5"/><path d="M8.5 11V8.2a3.5 3.5 0 0 1 7 0V11"/></svg><span id="tag" data-t="tag">Плейлист на ТВ</span></span>
@@ -100,6 +135,7 @@
   <h2 data-t="sent">Отправлено</h2>
   <p id="after" data-t="confirm">Подтвердите на телевизоре</p>
   <button class="go" id="again" type="button" data-t="again">Отправить ещё один</button>
+</div>
 </div>
 <script>
 (function () {
