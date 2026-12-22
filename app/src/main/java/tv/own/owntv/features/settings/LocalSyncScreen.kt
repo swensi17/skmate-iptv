@@ -425,16 +425,16 @@ private fun BusySpinner(modifier: Modifier, color: Color) {
             targetValue = 360f,
             animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Restart),
             label = "localSyncBusyAngle",
-        ).value
+        )
     } else {
-        0f
+        null
     }
     Canvas(modifier) {
         val stroke = size.minDimension * 0.14f
         val d = size.minDimension - stroke
         drawArc(
             color = color,
-            startAngle = angle - 90f,
+            startAngle = (angle?.value ?: 0f) - 90f,
             sweepAngle = 270f,
             useCenter = false,
             topLeft = Offset((size.width - d) / 2f, (size.height - d) / 2f),

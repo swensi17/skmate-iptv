@@ -6,7 +6,8 @@ import tv.own.owntv.core.settings.SettingsRepository
 
 /** What TMDB knows about a programme on air: its poster, year and what it is about. */
 data class ProgrammeArt(
-    val posterUrl: String,
+    /** Null when the picture cannot be loaded here: the text is still worth showing. */
+    val posterUrl: String?,
     val title: String,
     val year: Int?,
     val overview: String?,

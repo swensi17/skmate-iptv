@@ -226,7 +226,9 @@ internal fun TvBoxRecentRow(
                 var okDown by remember { mutableStateOf(false) }
                 // A square card: the logo on its own darker tile, what is on under it, and how far it has got along
                 // the card's foot. The focused one grows a little and lightens.
-                val grow by androidx.compose.animation.core.animateFloatAsState(if (focused) RECENT_GROW else 1f, label = "recentGrow")
+                val grow by androidx.compose.animation.core.animateFloatAsState(
+                    if (focused) RECENT_GROW else 1f, recentGrowSpec(), label = "recentGrow",
+                )
                 val shape = RoundedCornerShape(RECENT_RADIUS.mpx)
                 val onAir = r.nowTitle != null && now in r.startMs until r.stopMs
                 // The card takes the logo's own colour; the frame alone while it is not known yet.
@@ -286,13 +288,22 @@ internal fun TvBoxRecentRow(
     }
 }
 
+/** A card's growth follows the Animations switch and is short on a weak box, as every moving layer. */
+private fun recentGrowSpec() = androidx.compose.animation.core.tween<Float>(
+    tv.own.owntv.ui.theme.MotionPrefs.layerMs(RECENT_GROW_MS),
+)
+
+private const val RECENT_GROW_MS = 170
+
 /** One of the cards before the channels: its mark over its name on the matte grey, in the channels' size. */
 @Composable
 private fun recentLeadCard(action: TvBoxAction, first: Boolean, firstFocus: FocusRequester) {
     val interaction = remember { MutableInteractionSource() }
     val focused = interaction.collectIsFocusedAsState().value
     var okDown by remember { mutableStateOf(false) }
-    val grow by androidx.compose.animation.core.animateFloatAsState(if (focused) RECENT_GROW else 1f, label = "leadGrow")
+    val grow by androidx.compose.animation.core.animateFloatAsState(
+        if (focused) RECENT_GROW else 1f, recentGrowSpec(), label = "leadGrow",
+    )
     val shape = RoundedCornerShape(RECENT_RADIUS.mpx)
     Column(
         Modifier.size(RECENT_CARD_W.mpx, RECENT_CARD_H.mpx)

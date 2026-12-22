@@ -77,6 +77,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
+import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -468,7 +469,11 @@ fun TvBoxChannelPanel(
                 val cardScroll = androidx.compose.foundation.rememberScrollState()
                 Column(Modifier.fillMaxWidth().verticalScroll(cardScroll)) {
                     androidx.compose.runtime.CompositionLocalProvider(
-                        LocalCardFocus provides CardFocus(cardFocus, onPoster = { cardArt?.let { bigPoster = it } }, onBack = { sideRefocus++ }),
+                        LocalCardFocus provides CardFocus(
+                            cardFocus,
+                            onPoster = { cardArt.withPoster()?.let { bigPoster = it } },
+                            onBack = { sideRefocus++ },
+                        ),
                     ) {
                     if (threeColumns || picked != null) {
                         programmeCard(cardP, now, formatTime)
@@ -489,7 +494,8 @@ fun TvBoxChannelPanel(
                 var focusTopRow by remember { mutableStateOf(false) }
                 val scope = androidx.compose.runtime.rememberCoroutineScope()
                 // Rows come after the name, the poster (when there is one) and a gap.
-                val rowsFrom = if (art != null) ROWS_AFTER_ART else ROWS_AFTER_HEAD
+                val posterArt = art.withPoster()
+                val rowsFrom = if (posterArt != null) ROWS_AFTER_ART else ROWS_AFTER_HEAD
                 // The line just brought in above is laid out first, then focused: asked while it was still above the
                 // list's edge, the request found nothing to focus.
                 val shownLines = remember(lines, firstShown) { lines.drop(firstShown) }
@@ -518,10 +524,10 @@ fun TvBoxChannelPanel(
                 }
                 LazyColumn(Modifier.fillMaxSize(), state = scheduleState) {
                     item(key = "head") { panelHeader(numberedHead ?: head, c.text, Soft) }
-                    art?.let { a ->
+                    posterArt?.let { a ->
                         item(key = "art") {
                             // Fades in and moves the guide down smoothly when the poster arrives, instead of a jump.
-                            Box(Modifier.animateItem()) {
+                            Box(if (smooth) Modifier.animateItem() else Modifier) {
                                 panelProgrammeArt(a, c.text, Soft, posterFocus, onFocused = { showFrom(0) }) { key ->
                                     when (key) {
                                         Key.DirectionLeft -> { runCatching { firstFocus.requestFocus() }; true }
@@ -561,7 +567,7 @@ fun TvBoxChannelPanel(
                                     null
                                 },
                                 onFocused = { showFrom(rowsFrom + i - 1) },
-                                modifier = Modifier.animateItem()
+                                modifier = (if (smooth) Modifier.animateItem() else Modifier)
                                     .then(if (index == onAirIndex) Modifier.focusRequester(onAirFocus) else Modifier)
                                     .then(if (i == 0) Modifier.focusRequester(topRowFocus) else Modifier),
                             )
@@ -924,7 +930,7 @@ private fun guideCompanion(
         }
         val about = listOfNotNull(art?.year?.toString(), art?.overview ?: onAir?.description)
             .joinToString(stringResource(R.string.content_epg_bits_separator))
-        if (art != null) {
+        if (art?.posterUrl != null) {
             aroundPoster(posterW = COMPANION_POSTER, title = art.title, fullAbout = about, ink = c.text, soft = c.soft) {
                 tv.own.owntv.ui.components.programmePoster(art.posterUrl, COMPANION_POSTER.mpx)
             }
@@ -968,7 +974,7 @@ private fun programmeCard(p: XtEpgEntry?, now: Long, formatTime: (Long) -> Strin
             }
         }
         // The poster and the text round it, as every poster card: never cut with "…".
-        if (art != null) {
+        if (art?.posterUrl != null) {
             aroundPoster(posterW = CARD_POSTER, title = null, fullAbout = about.orEmpty(), ink = c.text, soft = c.soft) {
                 tv.own.owntv.ui.components.programmePoster(art.posterUrl, CARD_POSTER.mpx)
             }
@@ -1030,7 +1036,8 @@ private fun scheduleLine(
         past -> c.faint
         else -> c.text
     }
-    val about = line.description?.trim()?.takeIf { focused && it.isNotEmpty() }
+    val rested = tv.own.owntv.ui.components.rememberFocusRested(focused)
+    val about = line.description?.trim()?.takeIf { rested && it.isNotEmpty() }
     Column(
         modifier.fillMaxWidth()
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
@@ -1046,7 +1053,7 @@ private fun scheduleLine(
             }
             .clickable(interactionSource = interaction, indication = null) { onPick(line) }
             .padding(horizontal = SCHEDULE_INSET.mpx)
-            .animateContentSize(),
+            .then(if (tv.own.owntv.ui.theme.MotionPrefs.smooth) Modifier.animateContentSize() else Modifier),
     ) {
     Row(
         Modifier.fillMaxWidth().height(SCHEDULE_LINE.mpx),

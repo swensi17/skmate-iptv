@@ -20,9 +20,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,8 +32,7 @@ import androidx.tv.material3.Text
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.recording.RecordingActivityTracker
-import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.core.theme.AnimationLevel
+import tv.own.owntv.ui.theme.animationsOn
 
 /**
  * "REC", over the picture, for as long as anything is being recorded.
@@ -49,11 +48,8 @@ import tv.own.owntv.core.theme.AnimationLevel
 @Composable
 fun RecordingBadge(modifier: Modifier = Modifier) {
     val tracker: RecordingActivityTracker = koinInject()
-    val settings: SettingsRepository = koinInject()
     val active by tracker.active.collectAsStateWithLifecycle()
     if (active.isEmpty()) return
-
-    val animation by settings.animationLevel.collectAsStateWithLifecycle(initialValue = AnimationLevel.FULL)
 
     // The pulse is what makes a red dot read as "recording" rather than as an error marker — but with
     // Animations off there is NO transition started at all, rather than one scaled to zero.
@@ -61,11 +57,12 @@ fun RecordingBadge(modifier: Modifier = Modifier) {
     // That distinction is the whole reason this is written as a branch: an infinite animation whose
     // duration had been scaled to 0 ms is what crashed the app in 4.2.3, from the LIVE badge in this
     // very HUD. `AnimationLevel.scale(...)` returning 0 must never reach `infiniteRepeatable`.
-    val dotAlpha = if (animation == AnimationLevel.OFF) {
-        1f
+    // Read only while drawing, so the pulse redraws the dot and nothing else over a running picture.
+    val dotAlpha = if (!animationsOn) {
+        null
     } else {
         val transition = rememberInfiniteTransition(label = "rec")
-        val pulse by transition.animateFloat(
+        transition.animateFloat(
             initialValue = 1f,
             targetValue = 0.25f,
             animationSpec = infiniteRepeatable(
@@ -74,7 +71,6 @@ fun RecordingBadge(modifier: Modifier = Modifier) {
             ),
             label = "recPulse",
         )
-        pulse
     }
 
     Row(
@@ -89,7 +85,7 @@ fun RecordingBadge(modifier: Modifier = Modifier) {
         Box(
             Modifier
                 .size(8.dp)
-                .alpha(dotAlpha)
+                .graphicsLayer { alpha = dotAlpha?.value ?: 1f }
                 .clip(CircleShape)
                 .background(RecordingRed),
         )

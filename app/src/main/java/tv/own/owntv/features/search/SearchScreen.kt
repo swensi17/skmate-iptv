@@ -18,6 +18,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -315,11 +316,15 @@ fun SearchScreen(
         // the two columns under it (list left, preview right).
         val centredX = (screenW - listW) / 2
         // Over results the field and the lists share one left edge, beside the preview; empty, it is centred.
-        val fieldX by androidx.compose.animation.core.animateDpAsState(
-            targetValue = if (showingResults) listX else centredX,
+        // Everything is laid out where it ends up and only moved while it slides: laying the page out again on every
+        // frame made the first letter stutter.
+        val fieldX = if (showingResults) listX else centredX
+        val movingX = androidx.compose.animation.core.animateDpAsState(
+            targetValue = fieldX,
             animationSpec = androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(FIELD_RISE_MS), easing = androidx.compose.animation.core.FastOutSlowInEasing),
             label = "fieldX",
         )
+        val slide = Modifier.offset { androidx.compose.ui.unit.IntOffset((movingX.value - fieldX).roundToPx(), 0) }
 
         // Title band: "Search" + "“sky” · 12 results" (or "Searching…" while the lookup runs).
         if (showingResults) {
@@ -331,11 +336,12 @@ fun SearchScreen(
             )
         } else {
             // Nothing typed yet: what the field finds, one phrase at a time, rolling upwards over it.
-            SearchCaption(Modifier.padding(start = fieldX, top = LauncherCaptionTop).width(listW))
+            SearchCaption(slide.padding(start = fieldX, top = LauncherCaptionTop).width(listW))
         }
         // The field waits in the middle of the screen and rises to the top once something is typed.
-        val fieldTop by androidx.compose.animation.core.animateDpAsState(
-            targetValue = if (showingResults) ResultsFieldTop else LauncherFieldTop,
+        val fieldTop = if (showingResults) ResultsFieldTop else LauncherFieldTop
+        val movingTop = androidx.compose.animation.core.animateDpAsState(
+            targetValue = fieldTop,
             animationSpec = androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(FIELD_RISE_MS), easing = androidx.compose.animation.core.FastOutSlowInEasing),
             label = "fieldTop",
         )
@@ -347,7 +353,8 @@ fun SearchScreen(
             horizontalPadding = 22.mpx,
             iconSize = 24.mpx,
             textSize = 21,
-            modifier = Modifier
+            modifier = slide
+                .offset { androidx.compose.ui.unit.IntOffset(0, (movingTop.value - fieldTop).roundToPx()) }
                 .padding(start = fieldX, top = fieldTop)
                 .width(listW)
                 .focusRequester(fieldFocus)
@@ -362,21 +369,22 @@ fun SearchScreen(
                 logos = recentLogos,
                 onRecent = vm::setQuery,
                 onClearRecent = vm::clearRecentSearches,
-                modifier = Modifier.padding(start = fieldX, top = LauncherFieldTop + 72.mpx).width(listW),
+                modifier = slide.padding(start = fieldX, top = LauncherFieldTop + 72.mpx).width(listW),
             )
         } else if (shown.isEmpty && busy) {
-            SearchingNote(Modifier.padding(start = fieldX, top = ResultsTop).width(listW).height(ResultsHeight))
+            SearchingNote(slide.padding(start = fieldX, top = ResultsTop).width(listW).height(ResultsHeight))
         } else if (shown.isEmpty) {
             NothingFound(
                 title = if (searching) stringResource(R.string.search_nothing_found, query.trim())
                 else stringResource(R.string.search_nothing_in_list, intent?.displayLabel().orEmpty()),
-                modifier = Modifier.padding(start = fieldX, top = if (searching) ResultsTop else 192.mpx).width(listW).height(ResultsHeight),
+                modifier = slide.padding(start = fieldX, top = if (searching) ResultsTop else 192.mpx)
+                    .width(listW).height(ResultsHeight),
             )
         }
 
         if (searching) {
             // Filter buttons: OK switches one on or off, several can be on, none on shows everything.
-            Row(Modifier.padding(start = fieldX, top = 196.mpx).width(listW), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
+            Row(slide.padding(start = fieldX, top = 196.mpx).width(listW), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
                 // Each button as wide as its words: equal quarters cut "Прямой эфир 10" to "Прямой эфир …".
                 val tabs = SearchKind.entries.map { k -> Triple(k, k.label(), localizedInteger(results.count(k))) }
                 tabs.forEach { (k, label, count) ->
@@ -896,16 +904,17 @@ private fun SearchingNote(modifier: Modifier = Modifier) {
                     androidx.compose.animation.core.tween(1100, easing = androidx.compose.animation.core.LinearEasing),
                 ),
                 label = "sweep",
-            ).value
+            )
         } else {
-            0.35f
+            null
         }
         val track = StageColors.Dim
         val bar = StageColors.Muted
         androidx.compose.foundation.Canvas(Modifier.padding(top = 18.mpx).width(320.mpx).height(4.mpx)) {
             drawRoundRect(track, cornerRadius = androidx.compose.ui.geometry.CornerRadius(2f, 2f))
             val w = size.width * 0.3f
-            val x = (size.width + w) * sweep - w
+            // Read here, so each step of the bar only redraws it.
+            val x = (size.width + w) * (sweep?.value ?: SWEEP_STILL) - w
             drawRoundRect(
                 bar,
                 topLeft = androidx.compose.ui.geometry.Offset(x.coerceIn(0f, size.width), 0f),
@@ -915,6 +924,9 @@ private fun SearchingNote(modifier: Modifier = Modifier) {
         }
     }
 }
+
+/** Where the bar stands with animations off. */
+private const val SWEEP_STILL = 0.35f
 
 /** No results: "Nothing found for “qwzx”" and what search looks in. */
 @Composable

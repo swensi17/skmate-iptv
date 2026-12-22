@@ -87,6 +87,7 @@ import tv.own.owntv.ui.components.MoveOrderOverlay
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.core.model.ContentMenu
 import tv.own.owntv.ui.components.MenuAction
 import tv.own.owntv.ui.components.arranged
@@ -1378,12 +1379,17 @@ fun LiveScreen(
             if (previewShown) {
                 // The programme on the pane, its poster ready for OK.
                 val stageArt = tv.own.owntv.ui.components.rememberProgrammeArt((guidePicked ?: nowNext?.now)?.title)
+                // Counted again only when the list or the channel changes, not on every step through the list.
+                val stagePlace by remember(channels, previewChannel?.id) {
+                    androidx.compose.runtime.derivedStateOf {
+                        channels.itemSnapshotList.indexOfFirst { it?.id == previewChannel?.id }
+                    }
+                }
                 LiveStagePane(
                     // With numbering by group on, the picture shows the place in the list, like the row beside it.
                     channel = if (perCategoryNumbers) {
                         previewChannel?.let { pc ->
-                            val place = channels.itemSnapshotList.indexOfFirst { it?.id == pc.id }
-                            if (place >= 0) pc.copy(number = place + 1) else pc
+                            if (stagePlace >= 0) pc.copy(number = stagePlace + 1) else pc
                         }
                     } else {
                         previewChannel
@@ -1398,7 +1404,7 @@ fun LiveScreen(
                     scheduleFocus = scheduleFocus,
                     infoFocus = stageInfoFocus.takeIf { guideChannel != null },
                     onInfoLeft = { guideRefocus++ },
-                    onInfoOk = { stageArt?.let { guidePoster = it } },
+                    onInfoOk = { stageArt.withPoster()?.let { guidePoster = it } },
                     onOpenProgramme = { p -> previewChannel?.let { openProgramme = it to p } },
                     onBackToList = { focusCurrentRow() },
                     besideGuide = threeColumns,

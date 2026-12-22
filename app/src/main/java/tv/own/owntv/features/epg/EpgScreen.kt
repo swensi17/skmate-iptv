@@ -491,7 +491,11 @@ fun EpgScreen(
 
         // Read so the block fills in when the row's programmes arrive, not only once a row is focused.
         val cacheRevision by vm.cacheRevision.collectAsStateWithLifecycle()
-        val top = selected ?: state.channels.getOrNull(focusedRow)?.let { ch -> cacheRevision.let { ch to programmeAt(vm.cachedProgrammes(ch), liveNow) } }
+        // Holding ▲ ▼ passes channel after channel: the logo, the title and the text follow the one it stops on.
+        val top = tv.own.owntv.ui.components.rememberRested(selected)
+            ?: state.channels.getOrNull(focusedRow)?.let { ch ->
+                cacheRevision.let { ch to programmeAt(vm.cachedProgrammes(ch), liveNow) }
+            }
         val topChannel = top?.first
         val topProgramme = top?.second
         val full by produceState<EpgProgrammeEntity?>(null, topProgramme?.id) {
@@ -926,11 +930,20 @@ private fun GuideRow(
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     // The lit tile's running title: a clock that ticks only while this row has the cursor.
     val marqueeClock = remember { androidx.compose.runtime.mutableLongStateOf(0L) }
-    LaunchedEffect(focused, tvBox) {
+    // Drawing asks for the time only while the title does not fit; unasked, the clock rests instead of waking
+    // the screen on every frame. Each programme's title starts from its beginning.
+    val marqueeAsked = remember { booleanArrayOf(false) }
+    LaunchedEffect(focused, tvBox, cursorTime) {
         marqueeClock.longValue = 0L
         if (!focused || !tvBox) return@LaunchedEffect
         val start = withFrameMillis { it }
-        while (true) withFrameMillis { marqueeClock.longValue = it - start }
+        var quiet = 0
+        while (true) {
+            quiet = if (marqueeAsked[0]) 0 else quiet + 1
+            marqueeAsked[0] = false
+            if (quiet > MARQUEE_QUIET_FRAMES) delay(MARQUEE_REST_MS)
+            withFrameMillis { marqueeClock.longValue = it - start }
+        }
     }
     Row(Modifier.fillMaxWidth().height(GuideGridDefaults.RowHeight), verticalAlignment = Alignment.CenterVertically) {
         GuideChannelLabel(channel, name, dot, selected = selectedRow, numberWidth = numberWidth, modifier = Modifier.width(labelWidth))
@@ -997,7 +1010,10 @@ private fun GuideRow(
                     reminderStarts = reminderStarts,
                     scrollPx = scrollPx,
                     onLightBar = rowSelected,
-                    marqueeMs = { marqueeClock.longValue },
+                    marqueeMs = {
+                        marqueeAsked[0] = true
+                        marqueeClock.longValue
+                    },
                 )
             }
         }
@@ -1048,6 +1064,10 @@ private fun GuideKeyHints(cellMode: Boolean) {
 
 /** With the preview on, the picture follows the row the cursor rests on this long. */
 private const val PREVIEW_DWELL_MS = 600L
+
+/** Frames with nobody reading the running title's clock before it rests, and for how long. */
+private const val MARQUEE_QUIET_FRAMES = 10
+private const val MARQUEE_REST_MS = 250L
 
 /** How wide the soft edge at the channel column is. */
 private const val GUIDE_FADE_W = 36

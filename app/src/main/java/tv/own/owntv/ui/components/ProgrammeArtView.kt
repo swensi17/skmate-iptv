@@ -27,7 +27,9 @@ import coil3.compose.AsyncImage
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
 import coil3.request.crossfade
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.metadata.ProgrammeArt
 import tv.own.owntv.core.metadata.ProgrammeArtLookup
 import tv.own.owntv.ui.theme.mpx
@@ -49,41 +51,68 @@ fun rememberProgrammeArt(title: String?): ProgrammeArt? {
     // A programme seen before comes straight from memory, so there is no logo first and a poster a beat later.
     // The art is kept with the title it was found for and shown only for that title: the state outlives a change of
     // programme, and another programme's poster must never stay on screen, not even for a frame.
-    val known = androidx.compose.runtime.remember(title, language) { title?.let(lookup::peek) }
-    val found by produceState(initialValue = title to known, title, language) {
+    val known = androidx.compose.runtime.remember(title, language) {
+        title?.let(lookup::peek)?.let(posterGate::atOnce)
+    }
+    val context = LocalPlatformContext.current
+    val found by produceState(initialValue = title to known, title, language, posters) {
         value = title to known
-        if (title.isNullOrBlank()) return@produceState
+        if (title.isNullOrBlank() || !posters) return@produceState
         // Memory only makes it quicker: the lookup still runs (at once when the title is known, answered from its
         // cache), so turning TMDB off in Categories › Metadata takes even a poster already on screen away.
         if (known == null) delay(ART_SETTLE_MS)
-        value = title to runCatching { lookup.lookup(title) }.getOrNull()
+        val art = runCatching { lookup.lookup(title) }.getOrNull()
+        val url = art?.posterUrl
+        if (art == null || url == null) {
+            value = title to art
+            return@produceState
+        }
+        // The poster takes its place once it is loaded, never an empty frame before it. A slow one lets the text
+        // go first; one that cannot be loaded leaves the logo and the text.
+        val loading = async { posterGate.load(context, url) }
+        if (withTimeoutOrNull(POSTER_WAIT_MS) { loading.await() } == null) value = title to art.copy(posterUrl = null)
+        value = title to if (loading.await()) art else art.copy(posterUrl = null)
     }
     val (forTitle, art) = found
     // In the frame before the state catches up, what memory knows for this title, never the last one's.
     return (if (forTitle == title) art else known).takeIf { posters }
 }
 
-/** A programme's poster, [width] wide at the poster's own 2:3, softly rounded, fading in as it loads. */
+/** A programme's poster, [width] wide at the poster's own 2:3, softly rounded, fading in; nothing without a [url]. */
 @Composable
-fun programmePoster(url: String, width: Dp, modifier: Modifier = Modifier) {
+fun programmePoster(url: String?, width: Dp, modifier: Modifier = Modifier) {
+    if (url == null) return
+    val context = LocalPlatformContext.current
+    val smooth = tv.own.owntv.ui.theme.MotionPrefs.smooth
+    // The picture is already loaded, so the fade is the layer's own: the image loader fades only what it downloads.
+    val shown = androidx.compose.runtime.remember(url) {
+        androidx.compose.animation.core.Animatable(if (smooth) 0f else 1f)
+    }
+    androidx.compose.runtime.LaunchedEffect(shown) {
+        val fade = tv.own.owntv.ui.theme.MotionPrefs.dur(POSTER_FADE_MS)
+        shown.animateTo(1f, androidx.compose.animation.core.tween(fade))
+    }
     AsyncImage(
-        // A short fade as it arrives instead of the picture appearing in one frame.
-        model = ImageRequest.Builder(LocalPlatformContext.current).data(url).crossfade(POSTER_FADE_MS).build(),
+        model = androidx.compose.runtime.remember(url, context) {
+            ImageRequest.Builder(context).data(url).crossfade(false).build()
+        },
         contentDescription = null,
         contentScale = ContentScale.Crop,
         modifier = modifier
             .size(width, width * POSTER_RATIO)
+            .graphicsLayer { alpha = shown.value }
             .clip(RoundedCornerShape(POSTER_RADIUS.mpx))
             .background(Color.White.copy(alpha = POSTER_BACK_ALPHA)),
     )
 }
 
 /** The same poster large, for a whole-screen look ([programmePoster] keeps the light one for lists). */
-fun ProgrammeArt.largePosterUrl(): String = posterUrl.replace("/$SMALL_SIZE/", "/$LARGE_SIZE/")
+fun ProgrammeArt.largePosterUrl(): String? = posterUrl?.replace("/$SMALL_SIZE/", "/$LARGE_SIZE/")
 
 private const val SMALL_SIZE = "w342"
 private const val LARGE_SIZE = "w780"
 private const val ART_SETTLE_MS = 450L
+private const val POSTER_WAIT_MS = 1_500L
 private const val POSTER_FADE_MS = 220
 private const val POSTER_RATIO = 1.5f
 private const val POSTER_RADIUS = 10

@@ -38,6 +38,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -602,16 +603,20 @@ private fun OnChannelsRow(item: GuideSportItem, now: Long, modifier: Modifier, o
 /** How long the hub waits for "on your channels now" before it says there is nothing on. */
 private const val SKELETON_MS = 3_000L
 
+/** How visible the skeleton is where it does not pulse. */
+private const val SKELETON_STILL = 0.075f
+
 /** Rows the shape of [OnChannelsRow] — logo, two lines, progress — while the hub looks for what is on. */
 @Composable
 private fun OnChannelsSkeleton(modifier: Modifier = Modifier) {
-    val pulse = if (tv.own.owntv.ui.theme.DevicePerf.lite) 0.075f else androidx.compose.animation.core.rememberInfiniteTransition(label = "sportsSkeleton").animateFloat(
+    val pulse = if (tv.own.owntv.ui.theme.DevicePerf.lite) null else androidx.compose.animation.core.rememberInfiniteTransition(label = "sportsSkeleton").animateFloat(
         initialValue = 0.05f, targetValue = 0.10f,
         animationSpec = androidx.compose.animation.core.infiniteRepeatable(androidx.compose.animation.core.tween<Float>(900), androidx.compose.animation.core.RepeatMode.Reverse),
         label = "sportsSkeletonPulse",
-    ).value
-    val bar = StageColors.Text.copy(alpha = pulse)
-    Column(modifier) {
+    )
+    // The pulse only fades one layer: nothing is composed again on every frame.
+    val bar = StageColors.Text
+    Column(modifier.graphicsLayer { alpha = pulse?.value ?: SKELETON_STILL }) {
         repeat(5) {
             Row(Modifier.fillMaxWidth().height(96.mpx).padding(horizontal = 18.mpx), horizontalArrangement = Arrangement.spacedBy(18.mpx), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(78.mpx, 48.mpx).background(bar, RoundedCornerShape(10.mpx)))

@@ -641,7 +641,13 @@ open class MainActivity : ComponentActivity() {
                             shellReady -> 5
                             else -> 6
                         }
-                        androidx.compose.animation.Crossfade(screen, animationSpec = androidx.compose.animation.core.tween(ScreenFadeMs), label = "screen") { shown ->
+                        androidx.compose.animation.Crossfade(
+                            screen,
+                            animationSpec = androidx.compose.animation.core.tween(
+                                tv.own.owntv.ui.theme.MotionPrefs.layerMs(ScreenFadeMs),
+                            ),
+                            label = "screen",
+                        ) { shown ->
                         when {
                             shown != screen -> Unit // the screen fading out keeps no live content
                             profile == null || !profilesLoaded -> Unit // active id / Room list loading

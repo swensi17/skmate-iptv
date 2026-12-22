@@ -54,6 +54,7 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
+import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -164,7 +165,7 @@ internal fun LiveGuideSide(
         kotlinx.coroutines.delay(POSTER_SETTLE_MS)
         value = l.title
     }
-    val art = tv.own.owntv.ui.components.rememberProgrammeArt(restingTitle)
+    val art = tv.own.owntv.ui.components.rememberProgrammeArt(restingTitle).withPoster()
     val days = remember(loaded) { loaded.orEmpty().filterIsInstance<SideItem.Day>().map { it.startMs } }
     // Focus comes over from the list: asked again for a moment, since the list can still hold it while the panel
     // slides in. With no guide it rests on the channel's name, so ◀ and Back still answer.
@@ -522,7 +523,8 @@ private fun sideLine(
         line.stopMs <= now -> c.soft
         else -> c.text
     }
-    val about = line.description?.trim()?.takeIf { expand && focused && it.isNotEmpty() }
+    val rested = tv.own.owntv.ui.components.rememberFocusRested(focused)
+    val about = line.description?.trim()?.takeIf { expand && rested && it.isNotEmpty() }
     val posterUrl = poster?.posterUrl
     // Held OK opened the poster: its release must not also play the programme.
     var heldOk by remember { mutableStateOf(false) }
@@ -556,7 +558,7 @@ private fun sideLine(
             }
             .clickable(interactionSource = interaction, indication = null) { onPick(line) }
             .padding(horizontal = 16.mpx)
-            .animateContentSize(),
+            .then(if (tv.own.owntv.ui.theme.MotionPrefs.smooth) Modifier.animateContentSize() else Modifier),
     ) {
         Row(
             Modifier.fillMaxWidth().height(LINE_H.mpx),
