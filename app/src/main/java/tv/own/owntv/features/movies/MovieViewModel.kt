@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import tv.own.owntv.core.content.SearchReader
 import tv.own.owntv.core.content.resumePointMs
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
@@ -1022,6 +1023,7 @@ class MovieViewModel(
         val rating = sort == SettingsRepository.SortMode.RATING
         val byYear = sort == SettingsRepository.SortMode.YEAR
         val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
+        val fts = SearchReader.ftsQuery(query).orEmpty()
         return if (query.isBlank()) when (key) {
             // Catch-up is a Live TV-only rail (channels have archives, movies don't), but the rail model
             // is shared across all three sections — so it degrades to All here rather than existing.
@@ -1049,14 +1051,14 @@ class MovieViewModel(
             }
         } else when (key) {
             LiveKey.All, LiveKey.Catchup ->
-                if (dateAdded) movieDao.searchAllDateAdded(query, ids)
-                else movieDao.searchAll(query, ids)
-            LiveKey.Favorites -> movieDao.searchFavorites(query, c.profileId, ids)
-            LiveKey.History -> movieDao.searchHistory(query, c.profileId, ids)
-            is LiveKey.Custom -> customCategoryDao.searchMovies(query, c.profileId, key.id, ids)
+                if (dateAdded) movieDao.searchAllDateAdded(query, fts, ids)
+                else movieDao.searchAll(query, fts, ids)
+            LiveKey.Favorites -> movieDao.searchFavorites(query, fts, c.profileId, ids)
+            LiveKey.History -> movieDao.searchHistory(query, fts, c.profileId, ids)
+            is LiveKey.Custom -> customCategoryDao.searchMovies(query, fts, c.profileId, key.id, ids)
             is LiveKey.Folder ->
-                if (dateAdded) movieDao.searchInCategoryDateAdded(query, key.id)
-                else movieDao.searchInCategory(query, key.id)
+                if (dateAdded) movieDao.searchInCategoryDateAdded(query, fts, key.id)
+                else movieDao.searchInCategory(query, fts, key.id)
         }
     }
 

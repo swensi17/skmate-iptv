@@ -215,6 +215,7 @@ private fun Tile(
                 // went on making a noise from a channel nobody could see.
                 LaunchedEffect(engineState, index) {
                     if (engineState == LivePreviewEngine.State.ERROR) state.silenceFailed(index)
+                    if (engineState == LivePreviewEngine.State.PLAYING) state.playing(index)
                 }
                 when {
                     index in state.soundOnly -> Text(

@@ -604,7 +604,12 @@
 1	regex	core/src/main/java/tv/own/owntv/core/content/EpisodeTitles.kt	^[\\s\\-–—:|.·]+
 1	empty	core/src/main/java/tv/own/owntv/core/content/SearchReader.kt	\0
 1	sql	core/src/main/java/tv/own/owntv/core/content/SearchReader.kt	$it*
+1	sql	core/src/main/java/tv/own/owntv/core/content/SearchReader.kt	$token*
+1	sql	core/src/main/java/tv/own/owntv/core/content/SearchReader.kt	(
+1	sql	core/src/main/java/tv/own/owntv/core/content/SearchReader.kt	)
+1	sql	core/src/main/java/tv/own/owntv/core/content/SearchReader.kt	OR
 1	regex	core/src/main/java/tv/own/owntv/core/content/SearchReader.kt	[^\\p{L}\\p{M}\\p{Nd}]+
+1	sql	core/src/main/java/tv/own/owntv/core/content/SearchReader.kt	ё
 1	technical	core/src/main/java/tv/own/owntv/core/content/SmartPicks.kt	cartoon
 1	technical	core/src/main/java/tv/own/owntv/core/content/SmartPicks.kt	cinema
 1	technical	core/src/main/java/tv/own/owntv/core/content/SmartPicks.kt	film
@@ -1189,11 +1194,12 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	ORDER BY h.watchedAt DESC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	ORDER BY number ASC, name ASC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE catchup = 1
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY sortOrder ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE categoryId = :categoryId AND (sortOrder < :beforeSortOrder OR (sortOrder = :beforeSortOrder AND id < :beforeId)) ORDER BY sortOrder DESC, id DESC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE categoryId = :categoryId AND (sortOrder > :afterSortOrder OR (sortOrder = :afterSortOrder AND id > :afterId)) ORDER BY sortOrder ASC, id ASC LIMIT :limit
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE categoryId = :categoryId AND name LIKE '%' || :query || '%' ORDER BY sortOrder ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE categoryId = :categoryId ORDER BY name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE categoryId = :categoryId ORDER BY sortOrder ASC, name ASC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE categoryId IN (:categoryIds) AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE categoryId IN (:categoryIds) ORDER BY sourceId ASC, sortOrder ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE id = :id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	SELECT * FROM channels WHERE sourceId = :sourceId AND (sortOrder < :beforeSortOrder OR (sortOrder = :beforeSortOrder AND id < :beforeId)) ORDER BY sortOrder DESC, id DESC LIMIT :limit
@@ -1252,12 +1258,12 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE c.sourceId IN (:sourceIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE c.sourceId IN (:sourceIds) AND c.name LIKE '%' || :query || '%'
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds)
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) AND c.name LIKE '%' || :query || '%' ORDER BY f.addedAt DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) AND (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY f.addedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE f.profileId = :profileId AND f.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE f.profileId = :profileId ORDER BY LOWER(c.name) ASC, c.id ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE f.profileId = :profileId ORDER BY f.addedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds)
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) AND c.name LIKE '%' || :query || '%' ORDER BY h.watchedAt DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) AND (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY h.watchedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE h.profileId = :profileId AND h.mediaType = 'LIVE' AND c.sourceId IN (:sourceIds)
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ChannelDao.kt	WHERE h.profileId = :profileId ORDER BY h.watchedAt DESC LIMIT :limit
@@ -1303,8 +1309,11 @@
 4	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	SELECT s.* FROM series s
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	UNION ALL
 3	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	WHERE c.sourceId IN (:sourceIds)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	WHERE c.sourceId IN (:sourceIds) AND (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts))
 3	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	WHERE mv.sourceId IN (:sourceIds)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	WHERE mv.sourceId IN (:sourceIds) AND (mv.name LIKE '%' || :query || '%' OR mv.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts))
 3	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	WHERE s.sourceId IN (:sourceIds)
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	WHERE s.sourceId IN (:sourceIds) AND (s.name LIKE '%' || :query || '%' OR s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	m.contextKey AS contextKey, m.position AS position,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE id = :id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE profileId = :profileId ORDER BY createdAt DESC
@@ -1457,8 +1466,8 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	ORDER BY (CASE WHEN o.position IS NULL THEN 1 ELSE 0 END), o.position, m.sortOrder, m.name LIMIT :limit
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	ORDER BY sortOrder ASC, name ASC, id ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	ORDER BY sortOrder ASC, name ASC, id ASC LIMIT :limit
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId AND name LIKE '%' || :query || '%' ORDER BY addedAt DESC, sortOrder DESC, id DESC
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId AND name LIKE '%' || :query || '%' ORDER BY sortOrder ASC, name ASC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts)) ORDER BY addedAt DESC, sortOrder DESC, id DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts)) ORDER BY sortOrder ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY addedAt DESC, sortOrder DESC, id DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE categoryId = :categoryId ORDER BY rating DESC, name ASC
@@ -1471,8 +1480,8 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId = :sourceId AND remoteId IN (:remoteIds)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId = :sourceId AND titleSignature = '' LIMIT :limit
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds)
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY addedAt DESC, sortOrder DESC, id DESC
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY name ASC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts)) ORDER BY addedAt DESC, sortOrder DESC, id DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts)) ORDER BY name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY name ASC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) ORDER BY addedAt DESC, sortOrder DESC, id DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	SELECT * FROM movies WHERE sourceId IN (:sourceIds) ORDER BY name ASC
@@ -1500,10 +1509,10 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	UPDATE movies SET sortOrder = sortOrder - :parked WHERE sourceId = :sourceId AND sortOrder >= :parked / 2
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE f.profileId = :profileId AND f.mediaType = 'MOVIE' AND m.sourceId IN (:sourceIds)
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE f.profileId = :profileId AND m.sourceId IN (:sourceIds)
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE f.profileId = :profileId AND m.sourceId IN (:sourceIds) AND m.name LIKE '%' || :query || '%' ORDER BY f.addedAt DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE f.profileId = :profileId AND m.sourceId IN (:sourceIds) AND (m.name LIKE '%' || :query || '%' OR m.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts)) ORDER BY f.addedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE f.profileId = :profileId ORDER BY f.addedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE h.profileId = :profileId AND h.mediaType = 'MOVIE' AND m.sourceId IN (:sourceIds)
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE h.profileId = :profileId AND m.sourceId IN (:sourceIds) AND m.name LIKE '%' || :query || '%' ORDER BY h.watchedAt DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE h.profileId = :profileId AND m.sourceId IN (:sourceIds) AND (m.name LIKE '%' || :query || '%' OR m.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts)) ORDER BY h.watchedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE h.profileId = :profileId AND m.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE h.profileId = :profileId AND m.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/MovieDao.kt	WHERE h.profileId = :profileId ORDER BY h.watchedAt DESC LIMIT :limit
@@ -1642,8 +1651,8 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM episodes WHERE seriesId = :seriesId AND seasonNumber = :season AND episodeNumber = :episode LIMIT 1
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM episodes WHERE seriesId = :seriesId ORDER BY seasonNumber ASC, episodeNumber ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM seasons WHERE seriesId = :seriesId ORDER BY seasonNumber ASC
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId AND name LIKE '%' || :query || '%' ORDER BY addedAt DESC, sortOrder DESC, id DESC
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId AND name LIKE '%' || :query || '%' ORDER BY sortOrder ASC, name ASC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY addedAt DESC, sortOrder DESC, id DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY sortOrder ASC, name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId ORDER BY addedAt DESC, sortOrder DESC, id DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId ORDER BY name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE categoryId = :categoryId ORDER BY rating DESC, name ASC
@@ -1655,8 +1664,8 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId = :sourceId AND remoteId = :remoteId LIMIT 1
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId = :sourceId AND titleSignature = '' LIMIT :limit
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds)
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY addedAt DESC, sortOrder DESC, id DESC
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY name ASC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY addedAt DESC, sortOrder DESC, id DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY name ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY name ASC LIMIT :limit
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) ORDER BY addedAt DESC, sortOrder DESC, id DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	SELECT * FROM series WHERE sourceId IN (:sourceIds) ORDER BY name ASC
@@ -1689,10 +1698,10 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	UPDATE series SET sortOrder = sortOrder - :parked WHERE sourceId = :sourceId AND sortOrder >= :parked / 2
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE f.profileId = :profileId AND f.mediaType = 'SERIES' AND s.sourceId IN (:sourceIds)
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE f.profileId = :profileId AND s.sourceId IN (:sourceIds)
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE f.profileId = :profileId AND s.sourceId IN (:sourceIds) AND s.name LIKE '%' || :query || '%' ORDER BY f.addedAt DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE f.profileId = :profileId AND s.sourceId IN (:sourceIds) AND (s.name LIKE '%' || :query || '%' OR s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY f.addedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE f.profileId = :profileId ORDER BY f.addedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE h.profileId = :profileId AND h.mediaType = 'SERIES' AND s.sourceId IN (:sourceIds)
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) AND s.name LIKE '%' || :query || '%' ORDER BY h.watchedAt DESC
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) AND (s.name LIKE '%' || :query || '%' OR s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY h.watchedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC LIMIT :limit
 3	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SeriesDao.kt	WHERE s.categoryId = :categoryId
@@ -3073,42 +3082,19 @@
 9	empty	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	\0
 1	url	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	${TmdbProvider.IMAGE_BASE}/$POSTER_SIZE${it.posterPath}
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	${language()}|${query.kind}|${query.title.lowercase()}
-1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	(?:[.,:\\s-]+(?:\\d+\\s*(?:-?я|-?й)?\\s*)?(?:серия|сезон|выпуск|часть|эпизод|episode|season|part).*$)|(?:[.,:]\\s*\\d+\\s*$)
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	(?:[.,:\\s-]+(?:\\d+\\s*(?:-?я|-?й)?\\s*)?(?:сери[яи]|сезон[аы]?|выпуск[аи]?|част[ьи]|эпизод[аы]?|episodes?|seasons?|parts?)(?!\\p{L}).*$)|(?:[.,:]\\s*\\d+\\s*$)
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	(?:вести|известия|время|сегодня|утро|погода|матчи?|(?:теле)?шоу|итоги|ток|минуты?|live|
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	(?<!\\p{L})(?:(?:(?:теле)?новост|(?:теле|авто|мото|кибер|вело|евро)?спорт|футбол|хокке|теннис|
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	[\\[(]?\\b\\d{1,2}\\+[\\])]?
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	[«»"„“”]
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	\\s*[(\\[][^)\\]]*[)\\]]
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	\\s+
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	^\\s*(?:д/ф|д/с|док\\.\\s*фильм)\\s*
-1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	^\\s*(?:т/с|т\\.с\\.|м/с|сериал|телесериал|мультсериал)\\s*
-1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	^\\s*(?:х/ф|х\\.ф\\.|худ\\.\\s*фильм|м/ф|фильм|кино)\\s*
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	live
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	news
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	sport
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	^\\s*(?:т/с|т\\.с\\.|м/с|(?:сериал|телесериал|мультсериал)(?!\\p{L}))\\s*
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	^\\s*(?:х/ф|х\\.ф\\.|худ\\.\\s*фильм|м/ф|(?:фильм|кино)(?!\\p{L}))\\s*
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	w342
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	weather
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	в эфире
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	вести
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	время
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	известия
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	итоги
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	малахов
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	матч
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	место встречи
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	минут
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	новост
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	погода
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	прямой эфир
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	пусть говорят
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	реклама
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	сегодня
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	спорт
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	телемагазин
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	теннис
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	ток
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	утро
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	футбол
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	хоккей
-1	technical	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	шоу
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	прямой эфир|в эфире|пусть говорят|место встречи)(?!\\p{L}))
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/ProgrammeArtLookup.kt	телемагазин|реклам|малахов|(?:euro)?news|(?:euro)?sport|weather)\\p{L}*|
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TitleMatchScorer.kt	\\s+
 10	empty	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	(?:\\s*(?:e|ep|episode|x)\\s*\\d{1,4})?\\s*$
@@ -7421,6 +7407,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	OwnTVPlayer
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	PlayerBudget: $budget
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	STEREO
+1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD cut off on ExoPlayer at ${pos}ms of ${_duration.value}ms, attempt $next/$budget
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD ended mid-stream at ${pos}ms of ${dur}ms — reloading from position ($next/$budget)
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD ended mid-stream at ${pos}ms of ${dur}ms, reconnects spent — surfacing error
 1	log	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	VOD failed on BOTH engines — exo first: '$exoErr' / mpv: '$mpvMsg'

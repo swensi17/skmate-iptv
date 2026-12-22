@@ -281,26 +281,26 @@ interface CustomCategoryDao {
     @Query(
         "SELECT c.* FROM channels c " +
             "INNER JOIN custom_category_members m ON m.itemId = c.id AND m.profileId = :profileId AND m.mediaType = 'LIVE' AND m.contextKey = :contextKey " +
-            "WHERE c.sourceId IN (:sourceIds) AND c.name LIKE '%' || :query || '%' " +
+            "WHERE c.sourceId IN (:sourceIds) AND (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) " +
             "ORDER BY m.position, c.sortOrder, c.name",
     )
-    fun searchChannels(query: String, profileId: Long, contextKey: String, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
+    fun searchChannels(query: String, fts: String, profileId: Long, contextKey: String, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
 
     @Query(
         "SELECT mv.* FROM movies mv " +
             "INNER JOIN custom_category_members m ON m.itemId = mv.id AND m.profileId = :profileId AND m.mediaType = 'MOVIE' AND m.contextKey = :contextKey " +
-            "WHERE mv.sourceId IN (:sourceIds) AND mv.name LIKE '%' || :query || '%' " +
+            "WHERE mv.sourceId IN (:sourceIds) AND (mv.name LIKE '%' || :query || '%' OR mv.id IN (SELECT rowid FROM movies_fts WHERE movies_fts MATCH :fts)) " +
             "ORDER BY m.position, mv.sortOrder, mv.name",
     )
-    fun searchMovies(query: String, profileId: Long, contextKey: String, sourceIds: List<Long>): PagingSource<Int, MovieEntity>
+    fun searchMovies(query: String, fts: String, profileId: Long, contextKey: String, sourceIds: List<Long>): PagingSource<Int, MovieEntity>
 
     @Query(
         "SELECT s.* FROM series s " +
             "INNER JOIN custom_category_members m ON m.itemId = s.id AND m.profileId = :profileId AND m.mediaType = 'SERIES' AND m.contextKey = :contextKey " +
-            "WHERE s.sourceId IN (:sourceIds) AND s.name LIKE '%' || :query || '%' " +
+            "WHERE s.sourceId IN (:sourceIds) AND (s.name LIKE '%' || :query || '%' OR s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) " +
             "ORDER BY m.position, s.sortOrder, s.name",
     )
-    fun searchSeries(query: String, profileId: Long, contextKey: String, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
+    fun searchSeries(query: String, fts: String, profileId: Long, contextKey: String, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 }
 
 /**

@@ -108,20 +108,24 @@ class ProgrammeArtLookup(
  */
 data class ProgrammeTitle(val title: String, val kind: MetadataType?) {
     companion object {
-        private val MOVIE_MARK = Regex("""^\s*(?:х/ф|х\.ф\.|худ\.\s*фильм|м/ф|фильм|кино)\s*""", RegexOption.IGNORE_CASE)
-        private val TV_MARK = Regex("""^\s*(?:т/с|т\.с\.|м/с|сериал|телесериал|мультсериал)\s*""", RegexOption.IGNORE_CASE)
+        private val MOVIE_MARK = Regex("""^\s*(?:х/ф|х\.ф\.|худ\.\s*фильм|м/ф|(?:фильм|кино)(?!\p{L}))\s*""", RegexOption.IGNORE_CASE)
+        private val TV_MARK = Regex("""^\s*(?:т/с|т\.с\.|м/с|(?:сериал|телесериал|мультсериал)(?!\p{L}))\s*""", RegexOption.IGNORE_CASE)
         private val DOC_MARK = Regex("""^\s*(?:д/ф|д/с|док\.\s*фильм)\s*""", RegexOption.IGNORE_CASE)
         private val AGE = Regex("""[\[(]?\b\d{1,2}\+[\])]?""")
         private val BRACKETS = Regex("""\s*[(\[][^)\]]*[)\]]""")
         private val EPISODE = Regex(
-            """(?:[.,:\s-]+(?:\d+\s*(?:-?я|-?й)?\s*)?(?:серия|сезон|выпуск|часть|эпизод|episode|season|part).*$)|(?:[.,:]\s*\d+\s*$)""",
+            """(?:[.,:\s-]+(?:\d+\s*(?:-?я|-?й)?\s*)?(?:сери[яи]|сезон[аы]?|выпуск[аи]?|част[ьи]|эпизод[аы]?|episodes?|seasons?|parts?)(?!\p{L}).*$)|(?:[.,:]\s*\d+\s*$)""",
             RegexOption.IGNORE_CASE,
         )
         private val QUOTES = Regex("""[«»"„“”]""")
-        private val NOT_FILMS = listOf(
-            "новост", "вести", "известия", "время", "сегодня", "утро", "погода", "спорт", "футбол", "хоккей",
-            "теннис", "матч", "шоу", "телемагазин", "реклама", "прямой эфир", "в эфире", "итоги", "ток",
-            "минут", "пусть говорят", "малахов", "место встречи", "news", "live", "weather", "sport",
+
+        /** Whole words, and stems that take any ending: a part of a word («Паспорт», «Жестокий», "Oliver") is no mark. */
+        private val NOT_FILMS = Regex(
+            """(?<!\p{L})(?:(?:(?:теле)?новост|(?:теле|авто|мото|кибер|вело|евро)?спорт|футбол|хокке|теннис|""" +
+                """телемагазин|реклам|малахов|(?:euro)?news|(?:euro)?sport|weather)\p{L}*|""" +
+                """(?:вести|известия|время|сегодня|утро|погода|матчи?|(?:теле)?шоу|итоги|ток|минуты?|live|""" +
+                """прямой эфир|в эфире|пусть говорят|место встречи)(?!\p{L}))""",
+            RegexOption.IGNORE_CASE,
         )
         private const val MIN_LENGTH = 2
 
@@ -136,8 +140,7 @@ data class ProgrammeTitle(val title: String, val kind: MetadataType?) {
             t = t.replace(AGE, " ").replace(BRACKETS, "").replace(QUOTES, "").replace(EPISODE, "")
                 .replace(Regex("""\s+"""), " ").trim().trimEnd('.', ',', ':', '-', ' ')
             if (t.length < MIN_LENGTH) return null
-            val lower = t.lowercase()
-            if (kind == null && NOT_FILMS.any { lower.contains(it) }) return null
+            if (kind == null && NOT_FILMS.containsMatchIn(t)) return null
             return ProgrammeTitle(t, kind)
         }
     }

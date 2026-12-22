@@ -31,6 +31,9 @@ class LiveEnginePool(private val newEngine: () -> LivePreviewEngine) {
     /** The tile whose sound is playing, or null while every tile is muted. */
     private val _audibleTile = MutableStateFlow<Int?>(null)
 
+    /** Whether any tile has the sound; false after the only one playing failed. */
+    val soundGiven: Boolean get() = _audibleTile.value != null
+
     /** How many engines exist right now — tiles that have been asked for, filled or not. */
     val size: Int get() = engines.size
 

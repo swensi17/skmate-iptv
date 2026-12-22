@@ -35,6 +35,7 @@ fun moviePagingSource(
     hasManualOrder: (String) -> Boolean,
 ): PagingSource<Int, MovieEntity> {
     val ids = sourceIds.ifEmpty { listOf(-1L) }
+    val fts = SearchReader.ftsQuery(query).orEmpty()
     val rating = sort == SettingsRepository.SortMode.RATING
     val byYear = sort == SettingsRepository.SortMode.YEAR
     val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
@@ -68,13 +69,13 @@ fun moviePagingSource(
     } else {
         when (key) {
             LiveKey.All, LiveKey.Catchup ->
-                if (dateAdded) movieDao.searchAllDateAdded(query, ids) else movieDao.searchAll(query, ids)
-            LiveKey.Favorites -> movieDao.searchFavorites(query, profileId, ids)
-            LiveKey.History -> movieDao.searchHistory(query, profileId, ids)
-            is LiveKey.Custom -> customCategoryDao.searchMovies(query, profileId, key.id, ids)
+                if (dateAdded) movieDao.searchAllDateAdded(query, fts, ids) else movieDao.searchAll(query, fts, ids)
+            LiveKey.Favorites -> movieDao.searchFavorites(query, fts, profileId, ids)
+            LiveKey.History -> movieDao.searchHistory(query, fts, profileId, ids)
+            is LiveKey.Custom -> customCategoryDao.searchMovies(query, fts, profileId, key.id, ids)
             is LiveKey.Folder ->
-                if (dateAdded) movieDao.searchInCategoryDateAdded(query, key.id)
-                else movieDao.searchInCategory(query, key.id)
+                if (dateAdded) movieDao.searchInCategoryDateAdded(query, fts, key.id)
+                else movieDao.searchInCategory(query, fts, key.id)
         }
     }
 }

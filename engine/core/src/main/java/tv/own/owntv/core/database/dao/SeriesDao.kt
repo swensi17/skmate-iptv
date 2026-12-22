@@ -163,11 +163,11 @@ interface SeriesDao {
     @Query("SELECT * FROM series WHERE categoryId = :categoryId ORDER BY addedAt DESC, sortOrder DESC, id DESC")
     fun pagingByCategoryDateAdded(categoryId: Long): PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY addedAt DESC, sortOrder DESC, id DESC")
-    fun searchAllDateAdded(query: String, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
+    @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY addedAt DESC, sortOrder DESC, id DESC")
+    fun searchAllDateAdded(query: String, fts: String, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series WHERE categoryId = :categoryId AND name LIKE '%' || :query || '%' ORDER BY addedAt DESC, sortOrder DESC, id DESC")
-    fun searchInCategoryDateAdded(query: String, categoryId: Long): PagingSource<Int, SeriesEntity>
+    @Query("SELECT * FROM series WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY addedAt DESC, sortOrder DESC, id DESC")
+    fun searchInCategoryDateAdded(query: String, fts: String, categoryId: Long): PagingSource<Int, SeriesEntity>
 
     // --- Manual order (Move) — see ChannelDao for the join shape. ---
     @Query(
@@ -266,11 +266,11 @@ interface SeriesDao {
     fun search(query: String, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
     // --- Inline folder-scoped search (substring) ---
-    @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY name ASC")
-    fun searchAll(query: String, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
+    @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY name ASC")
+    fun searchAll(query: String, fts: String, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
-    @Query("SELECT * FROM series WHERE categoryId = :categoryId AND name LIKE '%' || :query || '%' ORDER BY sortOrder ASC, name ASC")
-    fun searchInCategory(query: String, categoryId: Long): PagingSource<Int, SeriesEntity>
+    @Query("SELECT * FROM series WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY sortOrder ASC, name ASC")
+    fun searchInCategory(query: String, fts: String, categoryId: Long): PagingSource<Int, SeriesEntity>
 
     /** Bounded list for global search (across all of a profile's sources). */
     @Query("SELECT * FROM series WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY name ASC LIMIT :limit")
@@ -285,9 +285,9 @@ interface SeriesDao {
 
     @Query(
         "SELECT s.* FROM series s INNER JOIN favorites f ON f.itemId = s.id AND f.mediaType = 'SERIES' " +
-            "WHERE f.profileId = :profileId AND s.sourceId IN (:sourceIds) AND s.name LIKE '%' || :query || '%' ORDER BY f.addedAt DESC",
+            "WHERE f.profileId = :profileId AND s.sourceId IN (:sourceIds) AND (s.name LIKE '%' || :query || '%' OR s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY f.addedAt DESC",
     )
-    fun searchFavorites(query: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
+    fun searchFavorites(query: String, fts: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
     @Query(
         "SELECT s.* FROM series s " +
@@ -317,9 +317,9 @@ interface SeriesDao {
 
     @Query(
         "SELECT s.* FROM series s INNER JOIN watch_history h ON h.itemId = s.id AND h.mediaType = 'SERIES' " +
-            "WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) AND s.name LIKE '%' || :query || '%' ORDER BY h.watchedAt DESC",
+            "WHERE h.profileId = :profileId AND s.sourceId IN (:sourceIds) AND (s.name LIKE '%' || :query || '%' OR s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts)) ORDER BY h.watchedAt DESC",
     )
-    fun searchHistory(query: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
+    fun searchHistory(query: String, fts: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, SeriesEntity>
 
     /** Search "Continue" chip: recently-watched series snapshot (one-shot). */
     @Query(

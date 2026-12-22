@@ -2378,7 +2378,30 @@ class OwnTVPlayer(
      *  (advance the episode queue, or signal the series VM at the end of a season). */
     private fun onExoEnded() {
         if (!exoActive || isLiveContent) return
-        if (reachedEnd(_duration.value, _position.value)) advanceAfterNaturalEnd()
+        if (reachedEnd(_duration.value, _position.value)) advanceAfterNaturalEnd() else reopenCutOffOnExo()
+    }
+
+    /** ExoPlayer's end came long before the film's: the provider cut the file off. Reopened where it stopped, as
+     *  mpv's END_FILE does, and an honest error once the attempts are spent. Without a known length nobody can
+     *  tell a cut from the end, and an archive cannot be opened at an offset: both stay as they are. */
+    private fun reopenCutOffOnExo() {
+        val pos = _position.value
+        if (_duration.value <= 0 || item.archiveThisItem) return
+        val budget = playbackSettings.value?.vodReconnects ?: 1
+        val next = FilmNetwork.nextReconnect(item.midStreamReloads, item.midStreamReloadAtMs, pos, budget)
+        android.util.Log.w(TAG, "VOD cut off on ExoPlayer at ${pos}ms of ${_duration.value}ms, attempt $next/$budget")
+        if (next == null) {
+            failExoOnly(PlaybackFailure.LostConnection)
+            return
+        }
+        item.midStreamReloads = next
+        item.midStreamReloadAtMs = pos
+        _buffering.value = true
+        val gen = loadGeneration
+        scope.launch {
+            delay(DECODER_RELEASE_MS)
+            if (gen == loadGeneration && exoActive) exoEngine?.reopenAt(pos)
+        }
     }
 
     /**

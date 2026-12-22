@@ -131,7 +131,7 @@ class LiveTimeshift(
         if (next == 0) { onLiveEdge(); return }
         stoppedAt = null
         _offsetSec.value = next
-        scheduleLoad(ch, next)
+        scheduleLoad(ch, next, towardLive = deltaSec < 0)
     }
 
     /** The moment the archive on screen last stopped at by itself; null after any aim of the viewer's own. */
@@ -188,6 +188,7 @@ class LiveTimeshift(
         _offsetSec.value = null
         archiveBaseWall = null
         stoppedAt = null
+        startsOnTheMinute = false
         _watchingWallMs.value = null
         lagMs = 0L
     }
@@ -217,7 +218,21 @@ class LiveTimeshift(
     fun reachSec(ch: ChannelEntity): Int =
         if (ch.catchup) windowSec(ch) else local?.takeIf { it.windowSec(ch) != null }?.depthSec() ?: 0
 
-    private fun scheduleLoad(ch: ChannelEntity, offsetSec: Int) {
+    /** The archive on screen opened at the start of the minute, not at the instant asked for (see [loadArchive]). */
+    private var startsOnTheMinute = false
+
+    /**
+     * Where a step forward to [asked] opens the archive. One that starts on the minute answers an instant in the
+     * minute being watched with that minute's start, so forward went back: the next minute is asked for instead.
+     */
+    private fun ahead(asked: Long): Long {
+        val watching = archiveBaseWall?.let { it + playback.positionMs } ?: return asked
+        val start = asked - Math.floorMod(asked, MINUTE_MS)
+        // An instant before the one watched is a run of presses that ended up going back: it stays as asked.
+        return if (startsOnTheMinute && watching in start..asked) start + MINUTE_MS else asked
+    }
+
+    private fun scheduleLoad(ch: ChannelEntity, offsetSec: Int, towardLive: Boolean = false) {
         loadJob?.cancel()
         tickJob?.cancel()
         if (!ch.catchup && local != null) {
@@ -232,7 +247,13 @@ class LiveTimeshift(
         }
         loadJob = scope.launch {
             delay(coalesceMs) // coalesce rapid rewind/forward presses into one archive load
-            val startMs = loadArchive(ch, nowMs() - lagMs - offsetSec * 1000L, offsetSec)
+            val live = nowMs() - lagMs
+            val asked = (live - offsetSec * 1000L).let { if (towardLive) ahead(it) else it }
+            if (towardLive && live - asked < CatchupJumps.MIN_OFFSET_SEC * 1000L) {
+                onLiveEdge() // the next minute is not recorded yet
+                return@launch
+            }
+            val startMs = loadArchive(ch, asked, offsetSec)
             if (startMs == null) {
                 // No archive opened — the provider has no recording, or the URL could not be built.
                 // The offset used to survive that, so the HUD went on claiming the viewer was ten
@@ -252,6 +273,7 @@ class LiveTimeshift(
             }
             // The archive's real start, not the asked-for one: both counters are measured from it.
             archiveBaseWall = startMs
+            if (startMs != asked) startsOnTheMinute = Math.floorMod(startMs, MINUTE_MS) == 0L
             startTick(rewinding = true)
         }
     }
@@ -357,6 +379,7 @@ class LiveTimeshift(
         /** An archive reopens on the minute, so its second stop at one hole lands within this of the first. */
         const val SAME_MOMENT_MS = 5_000L
         const val HOLE_STEP_MS = 60_000L
+        const val MINUTE_MS = 60_000L
         /** A live picture further behind than this is a stalled stream, not a delay worth counting from. */
         const val MAX_LIVE_LAG_MS = 60_000L
     }

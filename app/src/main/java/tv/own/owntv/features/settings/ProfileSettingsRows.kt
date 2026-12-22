@@ -174,8 +174,8 @@ private class ProfilePinAsk(val pins: List<String>, val then: () -> Unit)
 
 /**
  * The PINs that allow [change], or none when it is free. From a kids profile everything asks for a grown-up's
- * PIN, when there is one: otherwise the kids mode was lifted in its own settings. Editing somebody else's locked
- * profile asks for its PIN, which could be taken off there. The profile in use was already opened with its own.
+ * PIN, when there is one: otherwise the kids mode was lifted in its own settings. Editing a locked profile asks
+ * for its PIN, which could be changed or taken off there; the one in use too, since it may be left open on the TV.
  * Deleting stays possible without it from a grown-up's profile: the way out when that PIN is forgotten.
  */
 internal fun pinsGuarding(
@@ -185,7 +185,7 @@ internal fun pinsGuarding(
     all: List<ProfileEntity>,
 ): List<String> {
     if (active?.isKids == true) return all.filter { !it.isKids }.mapNotNull { it.pinHash }.filter { it.isNotBlank() }
-    val asks = change == ProfileChange.EDIT && target != null && target.id != active?.id
+    val asks = change == ProfileChange.EDIT
     return if (asks) listOfNotNull(target?.pinHash?.takeIf { it.isNotBlank() }) else emptyList()
 }
 

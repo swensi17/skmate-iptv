@@ -315,10 +315,10 @@ interface ChannelDao {
     fun pagingByCategoriesAlpha(categoryIds: List<Long>): PagingSource<Int, ChannelEntity>
 
     @Query(
-        "SELECT * FROM channels WHERE categoryId IN (:categoryIds) AND name LIKE '%' || :query || '%' " +
+        "SELECT * FROM channels WHERE categoryId IN (:categoryIds) AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) " +
             "ORDER BY sourceId ASC, sortOrder ASC, name ASC",
     )
-    fun searchInCategories(query: String, categoryIds: List<Long>): PagingSource<Int, ChannelEntity>
+    fun searchInCategories(query: String, fts: String, categoryIds: List<Long>): PagingSource<Int, ChannelEntity>
 
     @Query("SELECT COUNT(*) FROM channels WHERE categoryId IN (:categoryIds)")
     fun countByCategories(categoryIds: List<Long>): Flow<Int>
@@ -441,8 +441,8 @@ interface ChannelDao {
     @Query("SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND name LIKE '%' || :query || '%' ORDER BY name ASC")
     fun searchAll(query: String, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
 
-    @Query("SELECT * FROM channels WHERE categoryId = :categoryId AND name LIKE '%' || :query || '%' ORDER BY sortOrder ASC, name ASC")
-    fun searchInCategory(query: String, categoryId: Long): PagingSource<Int, ChannelEntity>
+    @Query("SELECT * FROM channels WHERE categoryId = :categoryId AND (name LIKE '%' || :query || '%' OR id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY sortOrder ASC, name ASC")
+    fun searchInCategory(query: String, fts: String, categoryId: Long): PagingSource<Int, ChannelEntity>
 
     @Query("SELECT * FROM channels WHERE sourceId IN (:sourceIds) AND catchup = 1 AND name LIKE '%' || :query || '%' ORDER BY name ASC")
     fun searchCatchup(query: String, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
@@ -479,15 +479,15 @@ interface ChannelDao {
 
     @Query(
         "SELECT c.* FROM channels c INNER JOIN favorites f ON f.itemId = c.id AND f.mediaType = 'LIVE' " +
-            "WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) AND c.name LIKE '%' || :query || '%' ORDER BY f.addedAt DESC",
+            "WHERE f.profileId = :profileId AND c.sourceId IN (:sourceIds) AND (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY f.addedAt DESC",
     )
-    fun searchFavorites(query: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
+    fun searchFavorites(query: String, fts: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
 
     @Query(
         "SELECT c.* FROM channels c INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +
-            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) AND c.name LIKE '%' || :query || '%' ORDER BY h.watchedAt DESC",
+            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) AND (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY h.watchedAt DESC",
     )
-    fun searchHistory(query: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
+    fun searchHistory(query: String, fts: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
 
     // --- Favorites / History (profile-scoped) ---
     @Query(

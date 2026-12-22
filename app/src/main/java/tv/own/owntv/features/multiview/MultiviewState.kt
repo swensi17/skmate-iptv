@@ -120,6 +120,11 @@ class MultiviewState(
         if (next != null) giveSoundTo(next) else pool.giveSoundTo(null)
     }
 
+    /** [tile] shows its picture (again): with the sound given to nobody after a failure, it takes it back. */
+    fun playing(tile: Int) {
+        if (!pool.soundGiven) giveSoundTo(tile)
+    }
+
     private fun failed(tile: Int): Boolean =
         pool.peek(tile)?.state?.value == tv.own.owntv.player.LivePreviewEngine.State.ERROR
 

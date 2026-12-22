@@ -56,11 +56,18 @@ class SmartSearchTest {
 
     @Test
     fun likeFormsCoverSqliteCaseSensitivity() {
-        val forms = QueryVariants.of("первый").likeForms()
-        assertTrue("первый" in forms)
-        assertTrue("ПЕРВЫЙ" in forms)
-        assertTrue("Первый" in forms)
+        val forms = QueryVariants.of("футбол").likeForms()
+        assertTrue("футбол" in forms)
+        assertTrue("ФУТБОЛ" in forms)
+        assertTrue("Футбол" in forms)
         assertTrue(forms.size <= QueryVariants.MAX_LIKE_FORMS)
+    }
+
+    /** LIKE keeps "ё" and "е" apart; a short word stays as typed, or it would match nearly everything. */
+    @Test
+    fun likeFormsLetYoStandForE() {
+        assertTrue("Ч_рно_" in QueryVariants.of("черное").likeForms())
+        assertTrue("Не" in QueryVariants.of("не").likeForms())
     }
 
     @Test

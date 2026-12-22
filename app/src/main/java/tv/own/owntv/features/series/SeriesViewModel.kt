@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import tv.own.owntv.core.content.SearchReader
 import tv.own.owntv.core.content.resumePointMs
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.SectionCustomizations
@@ -1364,6 +1365,7 @@ class SeriesViewModel(
         val rating = sort == SettingsRepository.SortMode.RATING
         val byYear = sort == SettingsRepository.SortMode.YEAR
         val dateAdded = sort == SettingsRepository.SortMode.DATE_ADDED
+        val fts = SearchReader.ftsQuery(query).orEmpty()
         return if (query.isBlank()) when (key) {
             // Catch-up is a Live TV-only rail (channels have archives, series don't), but the rail model
             // is shared across all three sections — so it degrades to All here rather than existing.
@@ -1391,14 +1393,14 @@ class SeriesViewModel(
             }
         } else when (key) {
             LiveKey.All, LiveKey.Catchup ->
-                if (dateAdded) seriesDao.searchAllDateAdded(query, ids)
-                else seriesDao.searchAll(query, ids)
-            LiveKey.Favorites -> seriesDao.searchFavorites(query, c.profileId, ids)
-            LiveKey.History -> seriesDao.searchHistory(query, c.profileId, ids)
-            is LiveKey.Custom -> customCategoryDao.searchSeries(query, c.profileId, key.id, ids)
+                if (dateAdded) seriesDao.searchAllDateAdded(query, fts, ids)
+                else seriesDao.searchAll(query, fts, ids)
+            LiveKey.Favorites -> seriesDao.searchFavorites(query, fts, c.profileId, ids)
+            LiveKey.History -> seriesDao.searchHistory(query, fts, c.profileId, ids)
+            is LiveKey.Custom -> customCategoryDao.searchSeries(query, fts, c.profileId, key.id, ids)
             is LiveKey.Folder ->
-                if (dateAdded) seriesDao.searchInCategoryDateAdded(query, key.id)
-                else seriesDao.searchInCategory(query, key.id)
+                if (dateAdded) seriesDao.searchInCategoryDateAdded(query, fts, key.id)
+                else seriesDao.searchInCategory(query, fts, key.id)
         }
     }
 

@@ -827,6 +827,15 @@ class ExoSubtitleEngine(
     }
 
     fun play() { player?.play() }
+
+    /** Open the same file again at [positionMs]: a seek alone stays inside what a cut-off download left. */
+    fun reopenAt(positionMs: Long) {
+        val p = player ?: return
+        p.stop()
+        p.seekTo(positionMs.coerceAtLeast(0))
+        p.prepare()
+        p.play()
+    }
     fun pause() { player?.pause() }
     fun togglePlayPause() { player?.let { if (it.isPlaying) it.pause() else it.play() } }
 

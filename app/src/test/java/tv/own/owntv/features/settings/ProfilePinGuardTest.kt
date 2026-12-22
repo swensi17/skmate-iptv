@@ -30,8 +30,13 @@ class ProfilePinGuardTest {
     }
 
     @Test
-    fun `the profile in use, and a locked one being deleted, ask for nothing`() {
-        assertTrue(pinsGuarding(ProfileChange.EDIT, parent, active = parent, all = all).isEmpty())
+    fun `the locked profile in use is edited with its pin too`() {
+        assertEquals(listOf("parent"), pinsGuarding(ProfileChange.EDIT, parent, active = parent, all = all))
+    }
+
+    @Test
+    fun `an unlocked profile, and a locked one being deleted, ask for nothing`() {
+        assertTrue(pinsGuarding(ProfileChange.EDIT, guest, active = parent, all = all).isEmpty())
         assertTrue(pinsGuarding(ProfileChange.DELETE, parent, active = guest, all = all).isEmpty())
     }
 }

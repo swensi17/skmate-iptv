@@ -25,6 +25,14 @@ class SearchFtsQueryTest {
         assertEquals("Pokémon*", SearchReader.ftsQuery("Pokémon"))
     }
 
+    /** The index keeps "ё" and "е" apart: «Ёлки» was found by neither "елки" nor "ёлки". */
+    @Test
+    fun ftsQuery_asksForBothSpellingsOfYo() {
+        assertEquals("(елки* OR ёлки*) 2*", SearchReader.ftsQuery("елки 2"))
+        assertEquals("(елки* OR ёлки*)", SearchReader.ftsQuery("ёлки"))
+        assertEquals("(черное* OR чёрное* OR черноё*) зимой*", SearchReader.ftsQuery("черное зимой"))
+    }
+
     @Test
     fun ftsQuery_isNullWithNothingToMatch() {
         assertNull(SearchReader.ftsQuery("-- !"))

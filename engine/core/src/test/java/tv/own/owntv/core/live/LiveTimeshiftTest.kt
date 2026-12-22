@@ -302,6 +302,22 @@ class LiveTimeshiftTest {
         } finally { h.stop() }
     }
 
+    /** Ten seconds forward inside the same minute opened that minute's start again: forward went back. */
+    @Test
+    fun `a step forward in an archive that starts on the minute never goes back`() {
+        val h = Harness(effectiveStart = { it - Math.floorMod(it, 60_000L) })
+        h.now = 1_000_000_010_000L // hh:mm:50
+        try {
+            h.timeshift.beginAt(channel, 600)
+            h.await("the archive") { h.timeshift.offsetSec.value == 650 }
+            val start = h.loads.single().first - 50_000L
+            h.playback.positionMs = 5_000
+            h.timeshift.scrub(channel, -10)
+            h.await("the next load") { h.loads.size == 2 }
+            assertEquals(start + 60_000L, h.loads.last().first)
+        } finally { h.stop() }
+    }
+
     @Test
     fun `nothing is resumed without a rewind on screen`() {
         val h = Harness()

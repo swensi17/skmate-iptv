@@ -170,7 +170,16 @@ class QueryVariants private constructor(val typed: String, val all: List<String>
     /** The forms to try with `LIKE '%…%'`, which is case-sensitive for non-ASCII letters in SQLite. */
     fun likeForms(): List<String> = all.flatMap { v ->
         listOf(v, v.uppercase(), v.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } })
-    }.distinct().take(MAX_LIKE_FORMS)
+    }.map(::anyYo).distinct().take(MAX_LIKE_FORMS)
+
+    /**
+     * "е" stands for "ё" too, which LIKE keeps apart: any letter is allowed in its place, when enough other letters
+     * are left to tell the word.
+     */
+    private fun anyYo(form: String): String {
+        val others = form.count { it.isLetter() && it != 'е' && it != 'Е' }
+        return if (others < MIN_KNOWN_LETTERS) form else form.replace('е', ANY_LETTER).replace('Е', ANY_LETTER)
+    }
 
     /**
      * Short prefixes for the fuzzy pass: the first [FUZZY_PREFIX] letters of each variant's longest
@@ -183,6 +192,10 @@ class QueryVariants private constructor(val typed: String, val all: List<String>
     companion object {
         const val MAX_VARIANTS = 6
         const val MAX_LIKE_FORMS = 9
+
+        /** LIKE's "any one character"; never part of the typed text, which holds only letters, digits and spaces. */
+        const val ANY_LETTER = '_'
+        private const val MIN_KNOWN_LETTERS = 3
         const val FUZZY_PREFIX = 3
 
         fun of(query: String): QueryVariants {

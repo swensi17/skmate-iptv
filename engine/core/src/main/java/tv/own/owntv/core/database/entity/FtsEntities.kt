@@ -10,7 +10,8 @@ import androidx.room.FtsOptions
  * `<table>_fts.rowid = <table>.id`. Only the name is indexed to keep the FTS small at 340k+ items.
  *
  * The unicode61 tokenizer folds case for every script (the default one only for ASCII, so "первый"
- * never found "ПЕРВЫЙ") and drops accents, so "ё" and "е", "é" and "e" are the same letter.
+ * never found "ПЕРВЫЙ") and drops the accents of Latin letters, so "é" and "e" are the same letter. Cyrillic
+ * "ё" stays a letter of its own: `SearchReader.ftsQuery` asks for both spellings.
  */
 
 private const val TOKENIZER = FtsOptions.TOKENIZER_UNICODE61

@@ -185,11 +185,16 @@ class SearchReader(
             for (row in fts(f, limit)) out.putIfAbsent(id(row), Found(row, true))
         }
         if (out.size < WIDEN_BELOW) {
-            for (q in variants.likeForms()) for (row in like(q, limit)) out.putIfAbsent(id(row), Found(row, true))
+            // A form with a wildcard also brings names that only look alike: those have to earn their place.
+            for (q in variants.likeForms()) {
+                val certain = QueryVariants.ANY_LETTER !in q
+                for (row in like(q, limit)) out.putIfAbsent(id(row), Found(row, certain))
+            }
         }
         if (out.size < FUZZY_BELOW) {
             for (prefix in variants.fuzzyPrefixes()) {
-                for (row in fts("$prefix*", FUZZY_CANDIDATES)) out.putIfAbsent(id(row), Found(row, false))
+                val f = ftsQuery(prefix) ?: continue
+                for (row in fts(f, FUZZY_CANDIDATES)) out.putIfAbsent(id(row), Found(row, false))
             }
         }
         return out.values.toList()
@@ -222,15 +227,19 @@ class SearchReader(
         horizonMs: Long = PROGRAMME_HORIZON_MS,
     ): List<ProgrammeSearchResult> {
         val now = System.currentTimeMillis()
-        // The stored window is widened by [PROGRAMME_SHIFT_SLACK_MS] on both sides, so a shifted channel
-        // still finds its rows; the exact window is applied after the shift, on the user's clock. The
-        // slack stays small: rows that ended before it would use up [PROGRAMME_ROWS] and push out what
+        val globalShift = settings.epgOffsetMinutes.first()
+        // The stored window is widened by the largest shift in use on both sides, so a shifted channel
+        // still finds its rows; the exact window is applied after the shift, on the user's clock. No
+        // wider than that: rows that ended before it would use up [PROGRAMME_ROWS] and push out what
         // is on now.
+        val widestShift = (cust.epgShifts.values.mapNotNull { it.toIntOrNull() } + globalShift).maxOf { kotlin.math.abs(it) }
+        val slack = maxOf(PROGRAMME_SHIFT_SLACK_MS, widestShift * 60_000L)
         val rows = variants.likeForms()
             .flatMap { q ->
-                epgDao.searchTitles(q, now - PROGRAMME_SHIFT_SLACK_MS, now + horizonMs + PROGRAMME_SHIFT_SLACK_MS, PROGRAMME_ROWS)
+                epgDao.searchTitles(q, now - slack, now + horizonMs + slack, PROGRAMME_ROWS)
             }
             .distinctBy { it.id }
+            .filter { row -> SearchText.normalize(row.title).let { title -> variants.all.any { it in title } } }
         if (rows.isEmpty()) return emptyList()
         val byKey = rows.groupBy { it.epgChannelId }
         val keys = byKey.keys.toList()
@@ -239,7 +248,6 @@ class SearchReader(
             .keys.map { CustomizeKeys.tailOf(it) }.filter { it.isNotEmpty() }.distinct()
         val candidates = keys.chunked(KEY_CHUNK).flatMap { channelDao.byEpgKeys(liveSourceIds, it) } +
             matchedTails.chunked(KEY_CHUNK).flatMap { channelDao.byRemoteIdsOrNames(liveSourceIds, it) }
-        val globalShift = settings.epgOffsetMinutes.first()
         return candidates
             .distinctBy { it.id }
             .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId !in hiddenCats) }
@@ -278,7 +286,36 @@ class SearchReader(
         limit: Int = LIMIT,
     ): SearchResults {
         if (profileId < 0 || !sources.hasAny) return SearchResults()
-        return when (intent) {
+        return allowed(profileId, sources, curatedRows(profileId, sources, intent, limit))
+    }
+
+    /**
+     * [found] without what this profile may not see: items hidden by the viewer, and adult folders while they are
+     * locked. A folder hidden by hand does not empty these lists: the viewer made them, as in Favorites and History.
+     */
+    private suspend fun allowed(profileId: Long, sources: ActiveProfileSources, found: SearchResults): SearchResults {
+        val live = customize.observe(profileId, MediaType.LIVE).first()
+        val movies = customize.observe(profileId, MediaType.MOVIE).first()
+        val series = customize.observe(profileId, MediaType.SERIES).first()
+        val isKids = profileDao.getById(profileId)?.isKids == true
+        val noneHidden = SectionCustomizations()
+        val adultLive = hiddenCategoryIds(sources.liveSourceIds, MediaType.LIVE, noneHidden, isKids)
+        val adultMovies = hiddenCategoryIds(sources.movieSourceIds, MediaType.MOVIE, noneHidden, isKids)
+        val adultSeries = hiddenCategoryIds(sources.seriesSourceIds, MediaType.SERIES, noneHidden, isKids)
+        return found.copy(
+            channels = found.channels.filter { !live.hidesChannel(it.channel) && it.channel.categoryId !in adultLive },
+            movies = found.movies.filter { CustomizeKeys.movie(it) !in movies.hiddenItems && it.categoryId !in adultMovies },
+            series = found.series.filter { CustomizeKeys.series(it) !in series.hiddenItems && it.categoryId !in adultSeries },
+        )
+    }
+
+    private suspend fun curatedRows(
+        profileId: Long,
+        sources: ActiveProfileSources,
+        intent: SearchIntent,
+        limit: Int,
+    ): SearchResults =
+        when (intent) {
             SearchIntent.CONTINUE -> SearchResults(
                 channels = channelDao.recentlyWatched(profileId, limit).first()
                     .filter { it.sourceId in sources.liveSourceIds }
@@ -301,7 +338,6 @@ class SearchReader(
                     .map { ChannelSearchResult(it, null) },
             )
         }
-    }
 
     /** DB ids of this profile's hidden categories for [type] (so hidden groups drop out of search too). */
     private suspend fun hiddenCategoryIds(
@@ -343,7 +379,7 @@ class SearchReader(
         private const val PROGRAMME_HORIZON_MS = 12 * 60 * 60_000L
         private const val PROGRAMME_LIMIT = 20
 
-        /** The largest guide shift "On TV" still allows for when reading stored times. */
+        /** The guide shift "On TV" always allows for when reading stored times; a larger one in use widens it. */
         private const val PROGRAMME_SHIFT_SLACK_MS = 2 * 60 * 60_000L
 
         /** Raw rows read before mapping to channels; one programme can be on many guide channels. */
@@ -364,8 +400,24 @@ class SearchReader(
         fun ftsQuery(query: String): String? {
             val tokens = query.split(Regex("[^\\p{L}\\p{M}\\p{Nd}]+")).filter { it.isNotEmpty() }
             if (tokens.isEmpty()) return null
-            return tokens.joinToString(" ") { "$it*" }
+            return tokens.joinToString(" ") { token ->
+                val forms = yoForms(token)
+                if (forms.size == 1) "$token*" else forms.joinToString(" OR ", "(", ")") { "$it*" }
+            }
         }
+
+        /**
+         * The spellings of [token] with "е" and with "ё": people type "елки" for «Ёлки», and the index keeps the two
+         * letters apart. A Russian word has one "ё", so each "е" is tried in turn, not every combination.
+         */
+        private fun yoForms(token: String): List<String> {
+            val plain = token.replace('ё', 'е').replace('Ё', 'Е')
+            val places = plain.indices.filter { plain[it] == 'е' || plain[it] == 'Е' }
+            if (places.isEmpty()) return listOf(token)
+            return (listOf(plain, token) + places.take(MAX_YO_PLACES).map { plain.replaceRange(it, it + 1, "ё") }).distinct()
+        }
+
+        private const val MAX_YO_PLACES = 5
     }
 }
 
