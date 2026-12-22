@@ -163,6 +163,9 @@ export class HlsJsEngine implements PlayerEngine {
         const code = (data as { response?: { code?: number } }).response?.code;
         reject(new PlayFailure(this.id, "error", code ? `${data.details} http error ${code}` : data.details));
       });
+      // The picture is coming again: the next break of the line, hours later, has its own retry. One was given for the
+      // whole evening, and the second break stood until the freeze was noticed and the channel opened anew.
+      hls.on(HlsLib.Events.FRAG_BUFFERED, () => { network = 0; });
       // A provider that sends a "deny" clip instead of the channel: shown as "access refused (403)", not a grey picture.
       const denied = (u: string | undefined | null) => {
         if (!isDenyClip(u, source.url)) return;

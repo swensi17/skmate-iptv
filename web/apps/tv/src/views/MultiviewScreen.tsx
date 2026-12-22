@@ -63,6 +63,8 @@ function Tile(p: TileProps) {
   useEffect(() => { p.onFailed(p.index, failed); }, [failed]);
   useEffect(() => { if (!live) setState("loading"); }, [live]);
 
+  // OK on a tile that did not open tries it again: its note could be pressed only with a pointer.
+  const press = () => { p.onOk(p.index); if (failed) retry.current(); };
   // The Menu key opens the tile's menu at once. OK acts when it is let go (MultiviewScreen.kt:171-186): held 500 ms or more
   // it opens the menu, a short OK acts on the tile (picks a channel, or gives it the sound). Info does nothing here.
   const onKeyDown = (e: KeyboardEvent) => {
@@ -76,14 +78,14 @@ function Tile(p: TileProps) {
     const at = down.current;
     down.current = null;
     if (at === null) return;
-    if (Date.now() - at >= LONG_PRESS_MS) p.onMenu(p.index); else p.onOk(p.index);
+    if (Date.now() - at >= LONG_PRESS_MS) p.onMenu(p.index); else press();
   };
   const message = p.refusal ?? (p.noDecoder && p.channel ? t("tbMvDecoder") : null) ?? (failed ? t("mvErrorChannel") : p.soundOnly && live ? t("mvSoundOnlyNote") : null);
   return (
     <button
       class={`mv-tile${p.focused ? " on" : ""}`} data-focus={tileId(p.index)} aria-label={p.channel?.name ?? t("mvAddChannel")}
       onKeyDown={onKeyDown as unknown as (e: Event) => void} onKeyUp={onKeyUp as unknown as (e: Event) => void}
-      onClick={(e) => { if ((e as MouseEvent).detail > 0) p.onOk(p.index); }}
+      onClick={(e) => { if ((e as MouseEvent).detail > 0) press(); }}
       onContextMenu={(e) => { e.preventDefault(); p.onMenu(p.index); }}
     >
       {live && p.channel ? (
@@ -91,7 +93,7 @@ function Tile(p: TileProps) {
           onState={(st, r) => { setState(st); retry.current = r; }} />
       ) : null}
       {p.channel === null ? <span class="mv-empty"><Icon name="plus" size={50} />{t("mvAddChannel")}</span> : null}
-      {message ? <span class="mv-note" onClick={failed ? () => retry.current() : undefined}>{message}</span> : null}
+      {message ? <span class="mv-note">{message}</span> : null}
       {p.channel ? (
         <span class="mv-caption">
           {p.audible ? <span aria-label={t("mvAudioTile")}><Icon name="volume_high" size={25} /></span> : null}

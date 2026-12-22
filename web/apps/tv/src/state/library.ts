@@ -51,6 +51,21 @@ const once = <T,>(make: () => Promise<T>): (() => Promise<T>) => {
   let p: Promise<T> | null = null;
   return () => { p ??= make().catch((e) => { p = null; throw e; }); return p; };
 };
+/** A show's episodes are kept this long: coming back from one of them asked the provider for the whole list again. */
+const EPISODES_MS = 10 * 60_000;
+/** [read] by key, its answers kept for [ms]; a failure is not kept. */
+export function keepFor<T>(ms: number, read: (key: string) => Promise<T>, now: () => number = Date.now): (key: string) => Promise<T> {
+  const kept = new Map<string, { at: number; answer: Promise<T> }>();
+  return (key) => {
+    const had = kept.get(key);
+    if (had && now() - had.at < ms) return had.answer;
+    const mine = { at: now(), answer: read(key) };
+    if (kept.size >= 20) kept.clear();
+    kept.set(key, mine);
+    mine.answer.catch(() => { if (kept.get(key) === mine) kept.delete(key); });
+    return mine.answer;
+  };
+}
 const inCategory = <T extends { category: string }>(list: T[], cat: string | null): T[] => (cat === null ? list : list.filter((x) => x.category === cat));
 
 function m3uSource(entries: readonly Channel[]): VodSource {
@@ -68,11 +83,12 @@ function xtreamSource(a: XtreamAccount): VodSource {
   const showCats = once(async () => parseXtreamCategories(await getJson(xtreamApiUrl(a, "get_series_categories"))));
   const movies = once(async () => parseXtreamMovies(await getJson(xtreamApiUrl(a, "get_vod_streams")), a));
   const shows = once(async () => parseXtreamShows(await getJson(xtreamApiUrl(a, "get_series"))));
+  const episodes = keepFor(EPISODES_MS, async (id) => parseXtreamEpisodes(await getJson(xtreamApiUrl(a, "get_series_info", { series_id: id })), a));
   return {
     categories: (kind) => (kind === "movie" ? movieCats() : showCats()),
     movies: async (cat) => inCategory(await movies(), cat),
     shows: async (cat) => inCategory(await shows(), cat),
-    episodes: async (show) => parseXtreamEpisodes(await getJson(xtreamApiUrl(a, "get_series_info", { series_id: show.id })), a),
+    episodes: (show) => episodes(show.id),
   };
 }
 

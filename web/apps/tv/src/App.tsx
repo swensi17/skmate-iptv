@@ -500,7 +500,9 @@ export function App() {
   };
   const playlistId = pl.active?.id ?? "";
   const [progressTick, setProgressTick] = useState(0);
-  const progressOf = (kind: "movie" | "series") => (id: string): Progress | undefined => loadProgress()[progressKey(playlistId, kind, id)];
+  // Read once per card opened: it was read and parsed whole again for every episode of a show, at every draw of the list.
+  const progressBook = useMemo(() => (details ? loadProgress() : {}), [details, progressTick, playlistId]);
+  const progressOf = (kind: "movie" | "series") => (id: string): Progress | undefined => progressBook[progressKey(playlistId, kind, id)];
   // With adult things hidden, "Continue watching" keeps only what the sections themselves would show: a film's category
   // must be one of those left. Not known yet (or not to be had): nothing is shown rather than too much.
   const [safeCats, setSafeCats] = useState<{ of: typeof vodOwn; ids: Set<string> } | null>(null);
@@ -911,12 +913,14 @@ export function App() {
   if (multiview) {
     return (
       <UiContext.Provider value={ui}>
+        <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}>
         <MultiviewScreen
           initial={multiview.grid} catalog={channels} favorites={favorites} settings={settings}
           maxTiles={clampTiles(settings.multiviewTiles)} maxConnections={multiview.limit}
           suspended={prompt !== null} onFullscreen={(c) => { setMultiview(null); open(c, allListFor(c, channels)); }}
           onExit={() => setMultiview(null)}
         />
+        </EditsContext.Provider></GuideContext.Provider>
         {overPicture}
       </UiContext.Provider>
     );

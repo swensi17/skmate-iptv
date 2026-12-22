@@ -183,7 +183,8 @@ export function usePlaylists(every = -1) {
         let changed = false;
         for (const p of store.list) {
           if (read.has(p.id) || isLocal(p.url) || !playlistDue(every, cacheAt(p.id), Date.now(), !again) || !mayAsk(p.id)) continue;
-          const old = cacheGet(p.id);
+          // A long list's copy is in IndexedDB: taken for "none", the same list was laid out and linked to the guide anew each time.
+          const old = (cacheOld(p.id) ? null : cacheGet(p.id)) ?? await bigGet(p.id);
           const got = await textOf(p, true);
           if (!live) return;
           heard(p.id, !got.failed);

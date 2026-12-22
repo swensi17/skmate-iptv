@@ -142,6 +142,8 @@ export function usePlayback(
   const hop = hopped.url === channel.url ? hopped.n : 0;
   const source0 = hop > 0 ? mirrors[hop - 1] ?? channel : channel;
   const restarts = useRef(0);
+  /** Paused by the viewer: the check for a stream opened but left standing must not play it on. */
+  const held = useRef(false);
   /** The channel that has shown a picture since it was chosen, and how often it was brought back after giving up. */
   const played = useRef<{ url: string; back: number } | null>(null);
   /** The running tune's deadline: set when a channel (or Retry) starts one, null once a picture came or with no budget. */
@@ -181,6 +183,7 @@ export function usePlayback(
     setState("loading");
     setEngine(null);
     setPaused(false);
+    held.current = false;
     setTracks(NO_TRACKS);
     setReason(null);
     trackSource.current = null;
@@ -378,7 +381,7 @@ export function usePlayback(
           // What the element was doing goes in the journal, so a report shows it.
           setTimeout(() => {
             // Samsung's own player draws on its own plane: the page's element stays empty and "paused" by design.
-            if (!alive || e.id === "avplay" || !el.paused || el.ended) return;
+            if (!alive || held.current || e.id === "avplay" || !el.paused || el.ended) return;
             note("player", `${source0.url} opened on ${e.id} but stood paused (ready ${el.readyState}, at ${Math.round(el.currentTime)}s): playing it`);
             void el.play()?.catch?.(() => undefined);
           }, OPENED_PAUSED_MS);
@@ -428,6 +431,7 @@ export function usePlayback(
   const togglePause = useCallback(() => {
     const el = video.current;
     if (!el) return;
+    held.current = !el.paused;
     if (el.paused) { void el.play().catch(() => undefined); setPaused(false); } else { el.pause(); setPaused(true); }
   }, []);
 

@@ -79,7 +79,7 @@ export class ItemPrefsStore {
       const p = all[k] as ItemPrefs;
       if (p.zoom === undefined) continue;
       delete p.zoom;
-      if (p.audio === undefined && p.sub === undefined) delete all[k];
+      if (p.audio === undefined && p.audioName === undefined && p.sub === undefined) delete all[k];
     }
     this.write(all);
   }

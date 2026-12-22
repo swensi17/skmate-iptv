@@ -12,6 +12,11 @@ import "./screens.css";
 
 const seasonName = (s: number): string => (s === 0 ? t("vodSpecials") : t("vodSeason", { n: s }));
 
+/** The first episode not watched to the end; all of them watched: the first one. */
+export function upNext(list: readonly Episode[], progressOf: (id: string) => Pick<Progress, "positionMs" | "durationMs"> | undefined): Episode | undefined {
+  return list.find((e) => { const g = progressOf(e.id); return !g || !isWatched(g.positionMs, g.durationMs); }) ?? list[0];
+}
+
 /**
  * A film's or a show's card, as on Android: poster, year, rating, plot; Play, or Resume and Start over when it was
  * left part way. A show lists its seasons and episodes, each marked watched or with how far it got.
@@ -34,7 +39,7 @@ export function VodDetails(p: {
     let live = true;
     setEpisodes(null); setFailed(null); setSeason(null);
     p.source.episodes(p.item as Show).then(
-      (list) => { if (live) { setEpisodes(list); setSeason(seasonsOf(list)[0] ?? null); } },
+      (list) => { if (live) { setEpisodes(list); setSeason(upNext(list, p.progressOf)?.season ?? null); } }, // the season being watched, not the first
       (e: unknown) => { if (live) { setEpisodes([]); setFailed(String(e instanceof Error ? e.message : e)); } },
     );
     return () => { live = false; };
@@ -45,7 +50,7 @@ export function VodDetails(p: {
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
   // Where Play goes in a show: the first episode not watched to the end (Android's watching order).
-  const nextUp = useMemo(() => (episodes ?? []).find((e) => { const g = p.progressOf(e.id); return !g || !isWatched(g.positionMs, g.durationMs); }) ?? episodes?.[0], [episodes]);
+  const nextUp = useMemo(() => upNext(episodes ?? [], p.progressOf), [episodes]);
 
   const movie = p.kind === "movie" ? (p.item as Movie) : null;
   const left = movie ? p.progressOf(movie.id) : nextUp ? p.progressOf(nextUp.id) : undefined;
