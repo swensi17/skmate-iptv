@@ -462,7 +462,8 @@ export function systemDark(mm?: (q: string) => { matches: boolean; media: string
 }
 
 export function applyTheme(theme: ThemeSetting, root: HTMLElement = document.documentElement): void {
-  const dark = systemDark(typeof matchMedia === "function" ? matchMedia : undefined);
+  // Asked only where it decides: the question makes the browser style the whole page at once.
+  const dark = theme !== "system" || systemDark(typeof matchMedia === "function" ? matchMedia : undefined);
   const next = resolveTheme(theme, dark);
   if (root.getAttribute("data-theme") !== next) root.setAttribute("data-theme", next);
   // The black theme is the dark one (every dark rule holds) with its grounds turned black (tokens.css [data-black]).

@@ -16,6 +16,25 @@ function tellLogo(kind: string, url: string): void {
   note("logo", `${kind} ${host} did not load`);
 }
 
+const stale = new Set<HTMLElement>();
+let freshId = 0;
+/**
+ * Lays [row] out anew at the next frame, all the rows asked for in one go: each forced a layout of the whole page for
+ * itself, and a screen of logos whose server is down held a slow TV for half a second at start.
+ */
+export function layOutAnew(row: HTMLElement): void {
+  stale.add(row);
+  if (freshId) return;
+  freshId = requestAnimationFrame(() => {
+    freshId = 0;
+    const rows = Array.from(stale);
+    stale.clear();
+    rows.forEach((r) => { r.style.display = "none"; });
+    void rows[0]?.offsetWidth;
+    rows.forEach((r) => { r.style.display = ""; });
+  });
+}
+
 /**
  * The channel's logo: its own (`tvg-logo`), else the one the programme guide gives it; when there is none, or it does
  * not load, a coloured badge with the channel's letters.
@@ -60,14 +79,10 @@ export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolea
   // puts both where they are.
   useLayoutEffect(() => {
     if (!failed) return;
-    const id = requestAnimationFrame(() => {
-      const row = box.current?.parentElement;
-      if (!row) return;
-      row.style.display = "none";
-      void row.offsetWidth;
-      row.style.display = "";
-    });
-    return () => cancelAnimationFrame(id);
+    const row = box.current?.parentElement;
+    if (!row) return;
+    layOutAnew(row);
+    return () => { stale.delete(row); };
   }, [failed]);
   const silent = !!src && late === src;
   if (tile) {
