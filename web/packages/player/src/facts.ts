@@ -21,6 +21,8 @@ export interface EngineFacts {
   fps?: number | null;
   /** The bitrate the playlist declares for the level playing (a fallback where bytes cannot be counted). */
   kbps?: number | null;
+  /** The length of the live playlist's segments, seconds, where the player has read it. */
+  segmentSec?: number | null;
 }
 
 const CODEC_NAMES: Record<string, string> = {

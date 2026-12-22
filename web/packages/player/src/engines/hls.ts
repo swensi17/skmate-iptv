@@ -256,7 +256,7 @@ export class HlsJsEngine implements PlayerEngine {
     const hls = this.hls;
     if (!hls) return null;
     const level = hls.levels[hls.currentLevel >= 0 ? hls.currentLevel : hls.loadLevel] as
-      | { videoCodec?: string; codecSet?: string; frameRate?: number; bitrate?: number } | undefined;
+      | { videoCodec?: string; codecSet?: string; frameRate?: number; bitrate?: number; details?: { targetduration?: number } } | undefined;
     const audio = hls.audioTracks[hls.audioTrack] as { channels?: string } | undefined;
     const channels = audio?.channels ? parseInt(audio.channels, 10) : NaN;
     return {
@@ -264,6 +264,7 @@ export class HlsJsEngine implements PlayerEngine {
       fps: level?.frameRate && level.frameRate > 0 ? level.frameRate : null,
       kbps: level?.bitrate ? level.bitrate / 1000 : null,
       channels: Number.isFinite(channels) ? channels : null,
+      segmentSec: level?.details?.targetduration ?? null,
     };
   }
 

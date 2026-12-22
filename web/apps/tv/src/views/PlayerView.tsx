@@ -1,4 +1,4 @@
-import { liveLagKnown, measureLiveLag } from "../state/liveLag";
+import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
@@ -304,7 +304,11 @@ export function PlayerView(p: Props) {
   const canArchive = (channel.catchupDays ?? 0) > 0;
   // Once the picture is there, never beside the opening (#4331): it reads the same playlist, and a provider that allows
   // one connection held the channel back for it. Only a rewind needs the answer.
-  useEffect(() => { if (canArchive && !archive && state === "playing") void measureLiveLag(channel.url); }, [channel.url, canArchive, archive?.url, state]);
+  // hls.js knows it without a request; for the TV's own player it is asked for when the viewer rewinds (scrub).
+  useEffect(() => {
+    const segment = canArchive && !archive && state === "playing" ? engineFacts()?.segmentSec : null;
+    if (segment) knowSegment(channel.url, segment);
+  }, [channel.url, canArchive, archive?.url, state]);
   const canShift = typeof MediaSource !== "undefined" && /\.m3u8(\?|$)/i.test(channel.url);
   const nowAtOpen = guide.data.nowNext(channel.id, Date.now()).now;
   /** Android: the timeline steps exist only with something to rewind and a guide to draw them on. */
@@ -358,6 +362,8 @@ export function PlayerView(p: Props) {
   };
   useEffect(() => () => clearTimeout(runPaint.current.timer), []);
   const runAt = useRef(0);
+  /** The live picture's lag a rewind from live was counted with; null in the archive, whose place is known. */
+  const runLag = useRef<number | null>(null);
   const repeat = useRef(0);
   const applyTimer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => {
@@ -488,6 +494,10 @@ export function PlayerView(p: Props) {
     // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
     const base = fresh ? now - offsetNow * 1000 - (scrubFrom !== undefined || !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
     const startOff = fresh ? offsetNow : (run as { from: number }).from;
+    if (fresh) {
+      runLag.current = archive ? null : liveLagKnown(channel.url);
+      if (!archive) void measureLiveLag(channel.url);
+    }
     // The target counts from where the run is already heading, so quick presses are not lost.
     const fromOff = fresh ? offsetNow : startOff - (run as { moved: number }).moved;
     const toOff = archiveSeekTarget(fromOff, stepS, back, reach);
@@ -495,7 +505,9 @@ export function PlayerView(p: Props) {
     runAt.current = now;
     putRun({ moved, base, from: startOff });
     clearTimeout(applyTimer.current);
-    applyTimer.current = setTimeout(() => (toOff === 0 ? toLive() : applyScrub(base + moved * 1000)), SCRUB_APPLY_MS);
+    // The lag may have been read while the presses came to rest.
+    const late = () => (runLag.current === null ? 0 : liveLagKnown(channel.url) - runLag.current);
+    applyTimer.current = setTimeout(() => (toOff === 0 ? toLive() : applyScrub(base + moved * 1000 - late())), SCRUB_APPLY_MS);
     show("seek");
   };
   // Another channel before the presses came to rest: the moment picked was the channel before's, and its archive opened

@@ -133,6 +133,8 @@ export function usePlayback(
 ) {
   const [state, setState] = useState<PlayState>("loading");
   const [engine, setEngine] = useState<string | null>(null);
+  /** The channel [state] and [engine] speak of: at the first draw of the next one they are still the last one's. */
+  const about = useRef(channel.url);
   const [paused, setPaused] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [tracks, setTracks] = useState<Tracks>(NO_TRACKS);
@@ -165,6 +167,7 @@ export function usePlayback(
   keyRef.current = o.trackKey;
 
   useEffect(() => {
+    about.current = channel.url;
     const el = video.current;
     if (!el) return;
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
@@ -473,5 +476,7 @@ export function usePlayback(
 
   const facts = useCallback((): EngineFacts | null => playingEngine.current?.facts?.() ?? null, []);
 
-  return { state, engine, paused, retry, togglePause, via: hop > 0 ? source0 : null, tracks, selectAudio, selectSubtitle, reason, facts };
+  // "Playing" said of a channel only now being opened sent its playlist's second request out beside the first.
+  const own = about.current === channel.url;
+  return { state: own ? state : "loading" as PlayState, engine: own ? engine : null, paused, retry, togglePause, via: hop > 0 ? source0 : null, tracks, selectAudio, selectSubtitle, reason, facts };
 }
