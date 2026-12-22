@@ -252,7 +252,8 @@ class LiveViewModel(
 
     private suspend fun hopToMirror() {
         val channel = _previewChannel.value ?: return
-        fun stillWatched() = hopArmed && !_catchupActive.value && channel.id == playedChannelId && channel.id == _previewChannel.value?.id
+        fun stillWatched() = hopArmed && !_catchupActive.value &&
+            channel.id == playedChannelId && channel.id == _previewChannel.value?.id
         if (!stillWatched()) return
         mirrorsTried += channel.id
         if (mirrorsTried.size > tv.own.owntv.core.live.ChannelMirrors.MAX_HOPS) return
