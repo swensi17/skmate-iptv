@@ -85,6 +85,11 @@ class LivePreviewEngine(
     private val systemMemory by lazy { ChannelMemory.systemPlayer(context) }
     private val fieldsChecked by lazy { ChannelMemory.fieldsChecked(context) }
     private val heavyMemory by lazy { ChannelMemory.heavy(context) }
+    private val startBuffer by lazy { StartBuffer.of(context) }
+    /** When the watchdog last saw the picture play with nothing loading, 0 after a stall or an open ([StartBuffer]). */
+    private var steadyAt = 0L
+    /** The buffer the channel on screen was opened with. */
+    private var openedCaching = 0
     private val fieldProbe by lazy { FieldProbe(streamingHttp.client) }
     private val probing = java.util.Collections.synchronizedSet(HashSet<String>())
 
@@ -383,7 +388,7 @@ class LivePreviewEngine(
             lowSpec -> LOW_SPEC_MAX_HEIGHT
             else -> null
         }
-        val caching = cachingMs()
+        val caching = cachingMs().also { openedCaching = it }
         val agent = streamAgent()
         val referer = headerValue("Referer")
         val vol = if (muted) 0 else _volume.value
@@ -502,7 +507,7 @@ class LivePreviewEngine(
         _state.value = State.LOADING; _buffering.value = true; _isPlaying.value = false
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
         progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f
-        loss.reset()
+        loss.reset(); steadyAt = 0L
         _streamFacts.value = null // the last channel's facts are not this one's
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
         audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
@@ -598,7 +603,7 @@ class LivePreviewEngine(
         LiveDiagnosticsLog.event("system player: opening")
         exo().open(
             url, agent, parsed.filterKeys { !it.equals("User-Agent", ignoreCase = true) }, mime, surface,
-            volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs(),
+            volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs().also { openedCaching = it },
             softwareFirst = hardwareOff, lowSpec = lowSpec, fromStart = fromStart, tunneled = openedTunneled,
         )
     }
@@ -733,6 +738,9 @@ class LivePreviewEngine(
         val weak = if (stalled) LOW_SPEC_STALLED_CACHE_MS else LOW_SPEC_CACHE_MS
         val base = secs?.let { it * MS_PER_SEC } ?: if (lowSpec) weak else DEFAULT_CACHE_MS
         val heavy = if (currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
+        // The viewer said nothing, and the channel is neither weak nor 4K: a server that has long played without a
+        // stall starts on less ([StartBuffer]).
+        if (secs == null && !stalled && heavy == 0) return StartBuffer.of(base, startStep()).coerceAtLeast(MIN_CACHE_MS)
         // A new channel opens at once; the deeper buffer is for the one that stalled and its reconnects.
         // Coming back to it later costs a couple of seconds at most, not the whole depth a bad minute built up.
         val deeper = stalls.extraSecs() * MS_PER_SEC
@@ -744,6 +752,16 @@ class LivePreviewEngine(
         return (base + heavy + extra).coerceIn(MIN_CACHE_MS, MAX_CACHE_MS)
     }
 
+    private fun startStep(): Int = if (fromStart) 0 else currentUrl?.let { startBuffer.step(it) } ?: 0
+
+    /** The watchdog's look at a playing channel: time without a stall counts for its server ([StartBuffer]). */
+    private fun noteSteady(url: String) {
+        val at = SystemClock.elapsedRealtime()
+        val playing = hasPlayed && bufferedOnce && _isPlaying.value && !_buffering.value && !fromStart
+        if (playing && steadyAt > 0L) startBuffer.onPlaying(url, minOf(at - steadyAt, 2 * watchMs))
+        steadyAt = if (playing) at else 0L
+    }
+
     private val stalls = StallMeter(SystemClock::elapsedRealtime)
     private val _networkLevel = MutableStateFlow(0)
 
@@ -753,7 +771,7 @@ class LivePreviewEngine(
     private val stalledUrls = HashSet<String>()
 
     private fun noteStall() {
-        currentUrl?.let { stalledUrls += it }
+        currentUrl?.let { stalledUrls += it; if (!fromStart) startBuffer.onStall(it) }
         stalls.onStall()
         _networkLevel.value = stalls.level()
     }
@@ -961,6 +979,7 @@ class LivePreviewEngine(
         _audioOnlyMedia.value = noVideo && !_buffering.value && SystemClock.elapsedRealtime() - openedAt > AUDIO_ONLY_AFTER_MS
         if (read > 0L || shown > 0 || snap.videoTracks > 0 || snap.audioTracks > 0) sawLife = true
         val dataFlows = read > lastRead
+        noteSteady(url)
         if (dataFlows || shown != lastShown) progressAt = SystemClock.elapsedRealtime()
         receivingNow = dataFlows
         // Pictures decoded in this open, not only a video output made: some hardware decoders make one and never decode.
@@ -1268,7 +1287,7 @@ class LivePreviewEngine(
     fun liveLagMs(): Long? {
         if (currentUrl == null) return null
         if (onExo) return exoBackend?.liveOffsetMs()
-        val caching = cachingMs().toLong()
+        val caching = openedCaching.toLong()
         return if (isHlsStream) VLC_HLS_LIVE_DELAY_MS + caching else caching
     }
     fun livePositionMs(): Long = if (onExo) exoBackend?.positionMs ?: 0L else player?.time?.coerceAtLeast(0L) ?: 0L
