@@ -6,7 +6,8 @@
  *
  * A provider must not notice it: one request at a time, a pause between them, no channel twice in a row; an account with
  * a login in its address (Xtream, which counts connections) is never asked, nor a server that refused once, nor one
- * that answers at once anyway.
+ * that answers at once anyway. A login may also hide in a token, and an account may allow one connection: where the picture
+ * broke right after a neighbour was woken, that server is left alone for a day ([StreamWarmer.blame]).
  */
 
 /** The cursor has to rest this long on a channel. */
@@ -25,6 +26,10 @@ export const WARM_FAST_RUN = 5;
 export const WARM_FAST_REST_MS = 10 * 60_000;
 /** A server that refused is left alone this long. */
 export const WARM_REFUSED_MS = 30 * 60_000;
+/** A picture broken this soon after another channel was woken: the server took the one for the other. */
+export const WARM_BLAME_MS = 8_000;
+export const WARM_BLAMED_MS = 24 * 3_600_000;
+const BLAMED_KEY = "skmate.warmBlamed.v1";
 const WARM_TIMEOUT_MS = 12_000;
 const REFUSED = [401, 403, 429, 458, 503];
 
@@ -63,12 +68,18 @@ export const askPlaylist: WarmAsk = async (url, signal) => {
   return 0;
 };
 
+/** The servers a picture broke on, and until when they are left alone. */
+function blamed(): Record<string, number> {
+  try { const v = JSON.parse(localStorage.getItem(BLAMED_KEY) ?? "null") as unknown; return v && typeof v === "object" ? (v as Record<string, number>) : {}; } catch { return {}; }
+}
+
 interface Server { fast: number; quietUntil: number }
 
 export class StreamWarmer {
   private timer: ReturnType<typeof setTimeout> | undefined;
   private running: { url: string; ctrl: AbortController } | null = null;
   private lastAt = -Infinity;
+  private lastUrl = "";
   private readonly warmed = new Map<string, number>();
   private readonly servers = new Map<string, Server>();
 
@@ -87,11 +98,27 @@ export class StreamWarmer {
     if (this.running && this.running.url !== keep) { this.running.ctrl.abort(); this.running = null; }
   }
 
+  /** The screen that asked is left: nothing more is woken, a request already out ends by itself. */
+  forget(): void { clearTimeout(this.timer); }
+
+  /** The picture of [playing] froze or broke: was it the channel woken a moment before? */
+  blame(playing: string): void {
+    const host = hostOf(playing);
+    if (this.lastUrl === "" || this.lastUrl === playing || hostOf(this.lastUrl) !== host || this.now() - this.lastAt > WARM_BLAME_MS) return;
+    this.forget();
+    const all = blamed();
+    all[host] = this.now() + WARM_BLAMED_MS;
+    for (const h in all) if ((all[h] as number) <= this.now()) delete all[h];
+    try { localStorage.setItem(BLAMED_KEY, JSON.stringify(all)); } catch { /* this run only */ }
+    this.servers.set(host, { fast: 0, quietUntil: all[host] as number });
+  }
+
   private wants(url: string): boolean {
     if (this.running?.url === url) return false;
     const at = this.warmed.get(url);
     if (at !== undefined && this.now() - at < WARM_FRESH_MS) return false;
-    return (this.servers.get(hostOf(url))?.quietUntil ?? 0) <= this.now();
+    const host = hostOf(url);
+    return Math.max(this.servers.get(host)?.quietUntil ?? 0, blamed()[host] ?? 0) <= this.now();
   }
 
   private go(url: string): void {
@@ -101,6 +128,7 @@ export class StreamWarmer {
     const mine = { url, ctrl };
     this.running = mine;
     const from = this.lastAt = this.now();
+    this.lastUrl = url;
     const limit = setTimeout(() => ctrl.abort(), WARM_TIMEOUT_MS);
     this.ask(url, ctrl.signal).then(
       (status) => { if (!ctrl.signal.aborted) this.learn(url, status, this.now() - from); },

@@ -564,7 +564,7 @@ export function LiveView(p: Props) {
     focusFirst(document, id ? `ch-${id}` : "live-search");
   }, [searching]);
   useEffect(() => { const id = setTimeout(() => setSettled(query), TYPING_PAUSE_MS); return () => clearTimeout(id); }, [query]);
-  useEffect(() => () => clearTimeout(timer.current), []);
+  useEffect(() => () => { clearTimeout(timer.current); streamWarmer.forget(); }, []);
 
   /** The channel's row: the one in the preview (Android: the previewed channel), else the remembered one, else the first drawn. */
   const focusCurrentRow = (): boolean => {

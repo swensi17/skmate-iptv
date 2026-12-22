@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { canWarm, StreamWarmer, WARM_FAST_REST_MS, WARM_FAST_RUN, WARM_FRESH_MS, WARM_GAP_MS, WARM_REFUSED_MS } from "./warm";
+import { canWarm, StreamWarmer, WARM_BLAME_MS, WARM_BLAMED_MS, WARM_FAST_REST_MS, WARM_FAST_RUN, WARM_FRESH_MS, WARM_GAP_MS, WARM_REFUSED_MS } from "./warm";
 
 const ch = (n: number, host = "a.tv") => `https://${host}/ch${n}/video.m3u8?token=t`;
 
@@ -78,5 +78,35 @@ describe("StreamWarmer", () => {
     w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(10);
     w.cancel(ch(1)); expect(signals[0]!.aborted).toBe(false);
     w.cancel(ch(2)); expect(signals[0]!.aborted).toBe(true);
+  });
+
+  it("leaves a server alone for a day when the picture broke right after a neighbour was woken", async () => {
+    const { w, asked } = make();
+    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
+    w.blame(ch(1, "b.tv")); // another server's trouble
+    w.soon(ch(3), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
+    expect(asked).toHaveLength(2);
+    w.blame(ch(1));
+    w.soon(ch(4), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
+    expect(asked).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(WARM_BLAMED_MS);
+    w.soon(ch(4), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
+    expect(asked).toHaveLength(3);
+  });
+
+  it("does not take the blame for a break long after", async () => {
+    const { w, asked } = make();
+    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(WARM_BLAME_MS + 1000);
+    w.blame(ch(1));
+    w.soon(ch(3), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
+    expect(asked).toHaveLength(2);
+  });
+
+  it("wakes nothing for a screen already left", async () => {
+    const { w, asked, signals } = make();
+    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(10);
+    w.soon(ch(2), undefined, 2500); w.forget(); await vi.advanceTimersByTimeAsync(5000);
+    expect(asked).toEqual([ch(1)]);
+    expect(signals[0]!.aborted).toBe(false);
   });
 });

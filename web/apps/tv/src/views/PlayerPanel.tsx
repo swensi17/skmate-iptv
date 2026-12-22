@@ -276,6 +276,7 @@ export function PlayerPanel(p: {
   // Not opened by resting: the channel under the cursor is woken for the OK to come.
   useEffect(() => {
     if (focused && listActive && !(p.preview && p.dwell === true) && focused.id !== p.playing.id) streamWarmer.soon(focused.url, focused.headers, WARM_REST_MS);
+    return () => streamWarmer.forget();
   }, [focused?.id, listActive]);
 
   // ---- Under the picture (2.5.3): the focused channel once it rests (120 ms the name, 250 ms its day), the poster

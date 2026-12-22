@@ -272,7 +272,7 @@ export function usePlayback(
     const onWaiting = () => {
       clearTimeout(steady);
       if (!alive) return;
-      if (!frozeAt && playingEngine.current) frozeAt = Date.now();
+      if (!frozeAt && playingEngine.current) { frozeAt = Date.now(); streamWarmer.blame(source0.url); }
       setState("loading");
       armStall();
     };
@@ -284,6 +284,7 @@ export function usePlayback(
       clearTimeout(steady);
       clearTimeout(stall);
       note("player", `${source0.url} ${why} on ${playingEngine.current.id}`);
+      streamWarmer.blame(source0.url);
       if (!o.autoRestart || (o.live !== true && restarts.current >= BROKE_TRIES)) { giveUp(why); return; }
       broken = true;
       setState("loading");

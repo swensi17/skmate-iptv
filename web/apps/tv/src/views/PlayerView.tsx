@@ -594,6 +594,7 @@ export function PlayerView(p: Props) {
     const at = channels.findIndex((c) => c.id === channel.id);
     const next = at < 0 ? undefined : channels[(at + zapWay.current + channels.length) % channels.length];
     if (next) streamWarmer.soon(next.url, next.headers, WARM_NEXT_MS);
+    return () => streamWarmer.forget();
   }, [state === "playing", channel.id, !archive, !panel]);
   const zap = (d: number) => {
     clearTimeout(tuneTimer.current);
