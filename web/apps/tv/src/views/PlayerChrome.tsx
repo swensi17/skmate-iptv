@@ -107,7 +107,7 @@ export function ErrorArt(p: { kind: "signal" | "internet" }) {
   );
 }
 
-/** The error screen: picture, headline, one line of why, Retry. [quiet]: behind an open panel, only the faded mark. */
+/** The error screen: picture, one headline saying why, Retry. [quiet]: behind an open panel, only the faded mark. */
 /** The reason's sentence (Android PlayerFailureReason.messageRes). */
 const REASON_TEXT: Record<FailureReason, Key> = {
   http509: "plReason509", oneSession: "plReasonOneSession", http403: "plReason403", http401: "plReason401", http404: "plReason404",
@@ -139,10 +139,8 @@ export function PlayerError(p: { quiet?: boolean; onRetry: () => void; retryId: 
     <div class="pv-error" data-modal>
       <div class="pv-error-col">
         <ErrorArt kind={kind} />
-        <div class="pv-error-title">{t(offline ? "tbErrInternet" : "tbErrSignal")}</div>
-        <div class="pv-error-text">{t("tbErrChannel")}</div>
-        {/* 2.5.2: once the reason is known (a 404, a 403, no answer), it says so under the failure. */}
-        {p.reason && !offline ? <div class="pv-error-reason">{t(REASON_TEXT[p.reason])}</div> : null}
+        {/* One line: the reason once it is known (a 404, a 403, no answer), else that the channel is silent. */}
+        <div class="pv-error-title">{t(offline ? "tbErrInternet" : p.reason ? REASON_TEXT[p.reason] : "tbErrSignal")}</div>
         <button class="pv-error-btn" data-focus={p.retryId} onClick={p.onRetry}>{t("tbRetry")}</button>
       </div>
     </div>

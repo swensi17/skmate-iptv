@@ -715,7 +715,6 @@ export const cs: Record<keyof typeof en, string> = {
   tbNotFound: "Kanál nebyl nalezen",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "Tento kanál se nepodařilo přehrát.",
   tbRetry: "Zkusit znovu",
   tbReconnecting: "Stream byl přerušen. Probíhá opětovné připojení…",
   tbGoLive: "Přejít živě",

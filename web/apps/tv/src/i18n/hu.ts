@@ -715,7 +715,6 @@ export const hu: Record<keyof typeof en, string> = {
   tbNotFound: "A csatorna nem található",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "Ezt a csatornát nem sikerült lejátszani.",
   tbRetry: "Újra",
   tbReconnecting: "Az adás megszakadt. Újracsatlakozás…",
   tbGoLive: "Ugrás az élőre",

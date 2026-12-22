@@ -715,7 +715,6 @@ export const eu: Record<keyof typeof en, string> = {
   tbNotFound: "Ez da kanala aurkitu",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "Ezin izan da kanal hau erreproduzitu.",
   tbRetry: "Saiatu berriro",
   tbReconnecting: "Jarioa geldituta. Berriro konektatzen…",
   tbGoLive: "Joan zuzenekora",

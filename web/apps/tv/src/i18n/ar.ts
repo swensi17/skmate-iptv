@@ -715,7 +715,6 @@ export const ar: Record<keyof typeof en, string> = {
   tbNotFound: "لم يتم العثور على القناة",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "تعذّر تشغيل هذه القناة.",
   tbRetry: "إعادة المحاولة",
   tbReconnecting: "انقطع البث. جارٍ إعادة الاتصال…",
   tbGoLive: "الانتقال للبث",

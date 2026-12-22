@@ -715,7 +715,6 @@ export const nl: Record<keyof typeof en, string> = {
   tbNotFound: "Zender niet gevonden",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "Kan deze zender niet afspelen.",
   tbRetry: "Opnieuw proberen",
   tbReconnecting: "Stream onderbroken. Opnieuw verbinden…",
   tbGoLive: "Naar live",

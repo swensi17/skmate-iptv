@@ -715,7 +715,6 @@ export const ko: Record<keyof typeof en, string> = {
   tbNotFound: "채널을 찾을 수 없음",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "이 채널을 재생하지 못했습니다.",
   tbRetry: "다시 시도",
   tbReconnecting: "스트림이 중단되었습니다. 다시 연결하는 중…",
   tbGoLive: "실시간으로",

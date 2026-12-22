@@ -715,7 +715,6 @@ export const zhCN: Record<keyof typeof en, string> = {
   tbNotFound: "未找到频道",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "无法播放此频道。",
   tbRetry: "重试",
   tbReconnecting: "流已中断。正在重新连接…",
   tbGoLive: "回到直播",

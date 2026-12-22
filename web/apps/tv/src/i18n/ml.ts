@@ -715,7 +715,6 @@ export const ml: Record<keyof typeof en, string> = {
   tbNotFound: "ചാനൽ കണ്ടെത്തിയില്ല",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "ഈ ചാനൽ പ്ലേ ചെയ്യാനായില്ല.",
   tbRetry: "വീണ്ടും ശ്രമിക്കുക",
   tbReconnecting: "സ്ട്രീം തടസ്സപ്പെട്ടു. വീണ്ടും കണക്റ്റ് ചെയ്യുന്നു…",
   tbGoLive: "ലൈവിലേക്ക്",

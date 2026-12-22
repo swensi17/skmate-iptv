@@ -713,7 +713,6 @@ export const ru = {
   tbNotFound: "Канал не найден",
   tbErrSignal: "Канал не отвечает",
   tbErrInternet: "Нет интернета",
-  tbErrChannel: "Канал не открылся",
   tbRetry: "Повторить",
   tbReconnecting: "Связь прервалась, переподключаемся…",
   tbGoLive: "К эфиру",

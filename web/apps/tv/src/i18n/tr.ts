@@ -715,7 +715,6 @@ export const tr: Record<keyof typeof en, string> = {
   tbNotFound: "Kanal bulunamadı",
   tbErrSignal: "Kanal yanıt vermiyor",
   tbErrInternet: "İnternet yok",
-  tbErrChannel: "Bu kanal oynatılamadı.",
   tbRetry: "Tekrar dene",
   tbReconnecting: "Yayın kesildi. Yeniden bağlanılıyor…",
   tbGoLive: "Canlıya git",

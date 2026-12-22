@@ -715,7 +715,6 @@ export const ja: Record<keyof typeof en, string> = {
   tbNotFound: "チャンネルが見つかりません",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "このチャンネルを再生できませんでした。",
   tbRetry: "再試行",
   tbReconnecting: "ストリームが中断されました。再接続しています…",
   tbGoLive: "ライブへ",

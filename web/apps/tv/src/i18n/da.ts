@@ -715,7 +715,6 @@ export const da: Record<keyof typeof en, string> = {
   tbNotFound: "Kanalen blev ikke fundet",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "Kunne ikke afspille denne kanal.",
   tbRetry: "Prøv igen",
   tbReconnecting: "Streamen blev afbrudt. Opretter forbindelse igen…",
   tbGoLive: "Gå til live",

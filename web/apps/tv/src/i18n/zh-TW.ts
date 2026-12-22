@@ -715,7 +715,6 @@ export const zhTW: Record<keyof typeof en, string> = {
   tbNotFound: "找不到頻道",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "無法播放此頻道。",
   tbRetry: "重試",
   tbReconnecting: "串流已中斷。正在重新連線…",
   tbGoLive: "回到直播",

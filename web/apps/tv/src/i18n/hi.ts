@@ -715,7 +715,6 @@ export const hi: Record<keyof typeof en, string> = {
   tbNotFound: "चैनल नहीं मिला",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "यह चैनल नहीं चलाया जा सका।",
   tbRetry: "फिर से कोशिश करें",
   tbReconnecting: "स्ट्रीम बाधित हुई। फिर से कनेक्ट किया जा रहा है…",
   tbGoLive: "लाइव पर जाएँ",

@@ -715,7 +715,6 @@ export const pt: Record<keyof typeof en, string> = {
   tbNotFound: "Canal não encontrado",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "Não foi possível reproduzir este canal.",
   tbRetry: "Tentar novamente",
   tbReconnecting: "Transmissão interrompida. Reconectando…",
   tbGoLive: "Ir ao vivo",

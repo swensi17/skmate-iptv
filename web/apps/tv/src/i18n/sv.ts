@@ -715,7 +715,6 @@ export const sv: Record<keyof typeof en, string> = {
   tbNotFound: "Kanalen hittades inte",
   tbErrSignal: "The channel is not responding",
   tbErrInternet: "No internet",
-  tbErrChannel: "Det gick inte att spela upp den här kanalen.",
   tbRetry: "Försök igen",
   tbReconnecting: "Strömmen avbröts. Ansluter igen…",
   tbGoLive: "Gå till live",
