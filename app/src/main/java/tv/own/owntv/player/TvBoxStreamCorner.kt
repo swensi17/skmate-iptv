@@ -106,6 +106,12 @@ private fun factTag(text: String) {
     )
 }
 
+/** "5.1" for six channels: from there on one of them is the subwoofer. */
+internal fun surroundLabel(channels: Int): String =
+    if (channels >= SURROUND_CHANNELS) "${channels - 1}.1" else "$channels.0"
+
+private const val SURROUND_CHANNELS = 6
+
 /** The resolution, frames, codec, sound and speed, leaving out what is not known yet. */
 @Composable
 private fun factParts(facts: StreamFacts, locale: Locale): List<String> {
@@ -113,7 +119,7 @@ private fun factParts(facts: StreamFacts, locale: Locale): List<String> {
         null -> null
         1 -> stringResource(R.string.player_audio_mono)
         2 -> stringResource(R.string.player_audio_stereo)
-        else -> "$ch.0"
+        else -> surroundLabel(ch)
     }?.replaceFirstChar { it.titlecase(locale) }
     return listOfNotNull(
         facts.height?.let(::resolutionLabel),

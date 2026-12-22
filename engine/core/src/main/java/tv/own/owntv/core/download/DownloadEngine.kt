@@ -103,7 +103,11 @@ class DownloadEngine(
         val report: (DownloadProgress) -> Unit = { activityTracker.progress(it); onProgress(it) }
         val seen = mutableSetOf<Long>()
         while (currentCoroutineContext().isActive) {
-            queueDirty = false
+            // Queued again while this drain ran (resumed, retried): a row already passed gets another turn.
+            if (queueDirty) {
+                queueDirty = false
+                seen.clear()
+            }
             val next = downloadDao.pending().firstOrNull { it.id !in suppressed && it.id !in seen }
             if (next == null) {
                 // Something was queued between the read above and now: look again rather than exit,

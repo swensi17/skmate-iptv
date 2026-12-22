@@ -1179,7 +1179,13 @@ class SeriesViewModel(
         viewModelScope.launch {
             val pid = currentProfileId() ?: return@launch
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, series.categoryId, profileDao, categoryDao)) return@launch
-            seriesDao.episodesBySeries(series.id).first().filter { season == null || it.seasonNumber == season }.forEach { ep ->
+            // One already here, or on its way, stays as it is: only new and failed episodes are queued.
+            val have = downloadManager.observe(pid).first()
+                .filter { it.mediaType == MediaType.EPISODE && it.status != tv.own.owntv.core.model.DownloadStatus.FAILED }
+                .mapTo(HashSet()) { it.itemId }
+            val wanted = seriesDao.episodesBySeries(series.id).first()
+                .filter { (season == null || it.seasonNumber == season) && it.id !in have }
+            wanted.forEach { ep ->
                 val ext = ep.containerExt ?: StorageAccess.extOf(ep.streamUrl)
                 downloadManager.enqueue(
                     profileId = pid,

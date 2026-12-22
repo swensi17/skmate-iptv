@@ -3,11 +3,16 @@
 package tv.own.owntv.features.downloads
 
 import tv.own.owntv.core.content.AdultCategoryClassifier
+import tv.own.owntv.core.content.resumePointMs
 import tv.own.owntv.core.storage.missingFiles
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -24,14 +29,18 @@ import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.database.dao.DownloadDao
 import tv.own.owntv.core.database.dao.MovieDao
+import tv.own.owntv.core.database.dao.ProgressDao
 import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.entity.DownloadEntity
+import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.download.DownloadManager
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.player.enginePinKey
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.OwnTVPlayer
 
 /** Lists the active profile's downloads and plays completed ones from local storage. */
+@Suppress("LongParameterList")
 class DownloadsViewModel(
     /** Only to check whether finished files are still there. */
     appContext: android.content.Context,
@@ -47,6 +56,7 @@ class DownloadsViewModel(
     private val externalPlayerLauncher: tv.own.owntv.core.player.ExternalPlayerLauncher,
     private val subtitleController: tv.own.owntv.core.subtitles.SubtitleController,
     private val metadata: tv.own.owntv.core.metadata.MetadataRepository,
+    private val progressDao: ProgressDao,
     tracker: tv.own.owntv.core.download.DownloadActivityTracker,
 ) : ViewModel() {
 
@@ -175,11 +185,17 @@ class DownloadsViewModel(
 
     /** "External player" for downloadable content — the screen must NOT open the fullscreen in-app player
      *  when on (mounting it spins up an mpv instance even though play() branched to the external app).
-     *  The list mixes movies and episodes, so this is true when EITHER section is set to play externally;
-     *  [play] then re-checks the individual download's own section before branching. */
-    val externalPlayerOn: StateFlow<Boolean> =
-        kotlinx.coroutines.flow.combine(settings.externalPlayerMovies, settings.externalPlayerSeries) { m, s -> m || s }
-            .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+     *  The list mixes movies and episodes, and each follows its own section: the types played externally. */
+    val externalTypes: StateFlow<Set<MediaType>> =
+        combine(
+            settings.externalPlayerFor(MediaType.MOVIE),
+            settings.externalPlayerFor(MediaType.EPISODE),
+        ) { film, episode ->
+            buildSet {
+                if (film) add(MediaType.MOVIE)
+                if (episode) add(MediaType.EPISODE)
+            }
+        }.stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
 
     /** Always play this download in an external player, regardless of the global toggle. */
     fun playExternal(download: DownloadEntity) {
@@ -205,8 +221,73 @@ class DownloadsViewModel(
                 externalPlayerLauncher.launch(path, download.title)
                 return@launch
             }
-            player.play(path, title = download.title, isLive = false)
+            val item = catalogItem(download)
+            val saved = item?.let { progressDao.get(pid, download.mediaType, download.itemId) }
+            val fromStart = settings.resumeMode.first() == SettingsRepository.ResumeMode.NEVER
+            val from = if (fromStart) 0L else saved.resumePointMs()
+            // The film's own key, not the file's path: what was chosen for it while streaming holds here too.
+            player.play(path, title = download.title, isLive = false, startPositionMs = from, contentKey = item?.key)
+            keepProgress(pid, download, path, known = item != null)
             setSubtitleContext(download, path)
+        }
+    }
+
+    /** What the player keys a download's film or episode by; null when its playlist no longer has it. */
+    private suspend fun catalogItem(download: DownloadEntity): CatalogItem? = when (download.mediaType) {
+        MediaType.MOVIE -> movieDao.getById(download.itemId)
+            ?.let { CatalogItem(enginePinKey(it.sourceId, "MOVIE", it.remoteId)) }
+        MediaType.EPISODE -> seriesDao.getEpisodeById(download.itemId)?.let { ep ->
+            seriesDao.getSeriesById(ep.seriesId)?.let { CatalogItem(enginePinKey(it.sourceId, "EPISODE", ep.remoteId)) }
+        }
+        else -> null
+    }
+
+    private class CatalogItem(val key: String?)
+
+    private var progressJob: Job? = null
+
+    /**
+     * Saves how far the downloaded copy was watched, as streaming the same title does: "Continue watching"
+     * and the ✓ do not care which copy it was. The last position seen is written when the player moves on.
+     */
+    private fun keepProgress(pid: Long, download: DownloadEntity, path: String, known: Boolean) {
+        progressJob?.cancel()
+        if (!known || pid < 0) return
+        progressJob = viewModelScope.launch {
+            var seen = 0L to 0L
+            var written = seen
+            var ticks = 0
+            var opened = false
+            try {
+                while (opened || ticks < OPEN_WAIT_TICKS) {
+                    delay(PROGRESS_TICK_MS)
+                    ticks++
+                    val playing = player.currentMediaUrl == path
+                    if (opened && !playing) break
+                    opened = playing
+                    val at = player.position.value to player.duration.value
+                    if (playing && at.first > 0 && at.second > 0) seen = at
+                    if (ticks % SAVE_EVERY_TICKS == 0 && seen != written) {
+                        saveProgress(pid, download, seen)
+                        written = seen
+                    }
+                }
+            } finally {
+                if (seen != written) withContext(NonCancellable) { saveProgress(pid, download, seen) }
+            }
+        }
+    }
+
+    private suspend fun saveProgress(pid: Long, download: DownloadEntity, at: Pair<Long, Long>) {
+        // The position belongs to the profile that started playback.
+        if (settings.activeProfileId.first() != pid) return
+        runCatching {
+            progressDao.save(
+                PlaybackProgressEntity(
+                    profileId = pid, mediaType = download.mediaType, itemId = download.itemId,
+                    positionMs = at.first, durationMs = at.second,
+                ),
+            )
         }
     }
 
@@ -232,15 +313,18 @@ class DownloadsViewModel(
         runCatching {
             when (download.mediaType) {
                 MediaType.MOVIE -> movieDao.getById(download.itemId)?.let { movie ->
+                    // First without the network: the subtitles saved for it are attached as the file opens.
+                    subtitleController.setMovie(pid, movie, null, localFilePath = localPath)
                     val tmdbId = runCatching { metadata.resolveMovie(movie)?.tmdbId?.toLong() }.getOrNull()
-                    subtitleController.setMovie(pid, movie, tmdbId, localFilePath = localPath)
+                    if (tmdbId != null) subtitleController.nameMovie(movie, tmdbId)
                 } ?: subtitleController.clear()
                 MediaType.EPISODE -> {
                     val ep = seriesDao.getEpisodeById(download.itemId)
                     val show = ep?.let { seriesDao.getSeriesById(it.seriesId) }
                     if (ep != null && show != null) {
+                        subtitleController.setEpisode(pid, show, ep, null, localFilePath = localPath)
                         val parentTmdbId = runCatching { metadata.resolveSeries(show)?.tmdbId?.toLong() }.getOrNull()
-                        subtitleController.setEpisode(pid, show, ep, parentTmdbId, localFilePath = localPath)
+                        if (parentTmdbId != null) subtitleController.nameEpisode(show, ep, parentTmdbId)
                     } else subtitleController.clear()
                 }
                 else -> subtitleController.clear()
@@ -254,6 +338,14 @@ class DownloadsViewModel(
     fun delete(download: DownloadEntity) = downloadManager.delete(download)
 
     private suspend fun categoryName(id: Long?): String? = id?.let { categoryDao.getById(it)?.name }
+
+    private companion object {
+        const val PROGRESS_TICK_MS = 1_000L
+
+        /** How long the player may take to switch to the file before the watching is not followed. */
+        const val OPEN_WAIT_TICKS = 15
+        const val SAVE_EVERY_TICKS = 10
+    }
 }
 
 /** See [DownloadsViewModel.details]. */

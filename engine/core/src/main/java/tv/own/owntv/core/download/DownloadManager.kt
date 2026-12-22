@@ -9,6 +9,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.database.dao.DownloadDao
 import tv.own.owntv.core.database.entity.DownloadEntity
@@ -45,6 +47,10 @@ class DownloadManager(
     private val watchSession: tv.own.owntv.core.live.WatchSession,
 ) {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    /** Downloads are queued in the order they were asked for. */
+    private val inOrder = Dispatchers.IO.limitedParallelism(1)
+    private val queueLock = Mutex()
 
     init {
         // Anything left QUEUED — or RUNNING when the process was killed — is picked up again.
@@ -102,21 +108,41 @@ class DownloadManager(
         profileId: Long, mediaType: MediaType, itemId: Long, title: String, posterUrl: String?,
         streamUrl: String, relativeDir: String, fileName: String,
     ) {
-        scope.launch {
-            val root = MediaRoot.of(context, settings.downloadRoot.first())
-            val target = root.child(relativeDir, fileName)
-            if (target == null) {
-                android.util.Log.w(TAG, "cannot create download target in ${root.stored} for $fileName")
+        scope.launch(inOrder) {
+            // One at a time: a whole season asks at once, and each has to see the names already given out.
+            queueLock.withLock {
+                val root = MediaRoot.of(context, settings.downloadRoot.first())
+                val target = freeTarget(root, relativeDir, fileName) { it.isFor(profileId, mediaType, itemId) }
+                if (target == null) {
+                    android.util.Log.w(TAG, "cannot create download target in ${root.stored} for $fileName")
+                }
+                downloadDao.upsert(
+                    DownloadEntity(
+                        profileId = profileId, mediaType = mediaType, itemId = itemId, title = title,
+                        posterUrl = posterUrl, streamUrl = streamUrl, filePath = target?.stored,
+                        status = DownloadStatus.QUEUED,
+                    ),
+                )
             }
-            downloadDao.upsert(
-                DownloadEntity(
-                    profileId = profileId, mediaType = mediaType, itemId = itemId, title = title,
-                    posterUrl = posterUrl, streamUrl = streamUrl, filePath = target?.stored,
-                    status = DownloadStatus.QUEUED,
-                ),
-            )
             kick()
         }
+    }
+
+    /**
+     * The file for a download, never one another download already has. Two titles with one name (a remake,
+     * the same film in two playlists) shared a file: the second carried on from the end of the first.
+     */
+    private suspend fun freeTarget(
+        root: MediaRoot,
+        relativeDir: String,
+        fileName: String,
+        own: (DownloadEntity) -> Boolean,
+    ): MediaTarget? {
+        for (n in 1..MAX_SAME_NAME) {
+            val target = root.child(relativeDir, numberedName(fileName, n)) ?: return null
+            if (downloadDao.byPath(target.stored).all(own)) return target
+        }
+        return null
     }
 
     fun retry(download: DownloadEntity) {
@@ -179,7 +205,9 @@ class DownloadManager(
         scope.launch {
             engine.suspendTransfer(download.id)
             try {
-                MediaTarget.of(context, download.filePath)?.delete()
+                // Rows made before every download had its own file can share one: it stays for the other.
+                val shared = download.filePath?.let { path -> downloadDao.byPath(path).any { it.id != download.id } } == true
+                if (!shared) MediaTarget.of(context, download.filePath)?.delete()
                 downloadDao.delete(download)
             } finally {
                 engine.release(download.id)
@@ -195,5 +223,18 @@ class DownloadManager(
 
     private companion object {
         const val TAG = "DownloadManager"
+
+        /** Downloads that may share one name before the folder is given up on. */
+        const val MAX_SAME_NAME = 100
     }
+}
+
+private fun DownloadEntity.isFor(profileId: Long, mediaType: MediaType, itemId: Long): Boolean =
+    this.profileId == profileId && this.mediaType == mediaType && this.itemId == itemId
+
+/** "Film.mp4" for the first, "Film (2).mp4" for the second download of that name. */
+internal fun numberedName(fileName: String, n: Int): String {
+    if (n <= 1) return fileName
+    val dot = fileName.lastIndexOf('.').takeIf { it > 0 } ?: fileName.length
+    return fileName.substring(0, dot) + " ($n)" + fileName.substring(dot)
 }

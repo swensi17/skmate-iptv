@@ -68,6 +68,12 @@ class SubtitleSearchViewModel(
 
     private var preferred: List<String> = emptyList()
 
+    /** What the user typed over the automatic title; null searches by the film itself. */
+    private var typed: String? = null
+
+    /** "Show all languages" was pressed for this film: it holds for every search after it. */
+    private var everyLanguage = false
+
     /**
      * (Re)start for the item currently playing — called each time the overlay opens (the ViewModel
      * instance is reused, so init-time work can't be relied on). Resets transient state and searches.
@@ -81,24 +87,26 @@ class SubtitleSearchViewModel(
         }
         viewModelScope.launch {
             preferred = controller.preferredLanguages()
-            runSearch(languages = preferred, editedQuery = null, showingAll = preferred.isEmpty())
+            typed = null
+            everyLanguage = false
+            runSearch()
         }
     }
 
     /** "Edit search" — free-text query overriding the metadata match. */
     fun editSearch(query: String) {
-        viewModelScope.launch {
-            runSearch(languages = if (showingAll()) emptyList() else preferred, editedQuery = query, showingAll = showingAll())
-        }
+        typed = query.takeIf { it.isNotBlank() }
+        viewModelScope.launch { runSearch() }
     }
 
     /** "Show all languages" — drops the preferred-language filter for this search. */
     fun showAllLanguages() {
-        viewModelScope.launch { runSearch(languages = emptyList(), editedQuery = null, showingAll = true) }
+        everyLanguage = true
+        viewModelScope.launch { runSearch() }
     }
 
     fun retry() {
-        viewModelScope.launch { runSearch(languages = if (showingAll()) emptyList() else preferred, editedQuery = null, showingAll = showingAll()) }
+        viewModelScope.launch { runSearch() }
     }
 
     fun select(result: Result) {
@@ -126,11 +134,10 @@ class SubtitleSearchViewModel(
         }
     }
 
-    private fun showingAll(): Boolean = (_state.value as? UiState.Results)?.showingAllLanguages ?: preferred.isEmpty()
-
-    private suspend fun runSearch(languages: List<String>, editedQuery: String?, showingAll: Boolean) {
+    private suspend fun runSearch() {
+        val showingAll = everyLanguage || preferred.isEmpty()
         _state.value = UiState.Loading
-        runCatching { controller.search(languages, editedQuery) }
+        runCatching { controller.search(if (showingAll) emptyList() else preferred, typed) }
             .onSuccess { json ->
                 val results = parse(json)
                 _state.value =

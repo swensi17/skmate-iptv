@@ -126,22 +126,24 @@ class SubtitleRepository(
      * Imports a user-picked local subtitle file: normalises the charset to UTF-8
      * (Windows-125x/ISO-8859 files must render correctly), keeps a managed copy in the
      * subtitle cache dir (playback never depends on the original path staying alive), and
-     * records a LOCAL cache row. Re-importing a file with the same name reuses the existing copy so
+     * records a LOCAL cache row. Re-importing the same file (its name and its text) reuses the existing copy so
      * an engine switch or replay never piles up duplicates.
      */
     suspend fun importLocalFile(file: File): ResolvedSubtitle = withContext(Dispatchers.IO) {
         if (!file.isFile) throw IOException()
-        dao.findLocalByFileName(file.name)?.let { existing ->
-            if (File(existing.cachedPath).exists()) {
-                dao.touchCache(existing.id, now())
-                return@withContext existing.toResolved()
-            }
-            dao.deleteCache(existing.id)
-        }
-
         val raw = file.readBytes()
         if (raw.isEmpty()) throw IOException()
         val utf8 = SubtitleCharset.toUtf8(raw)
+        dao.localsByFileName(file.name).forEach { existing ->
+            val copy = File(existing.cachedPath)
+            when {
+                !copy.exists() -> dao.deleteCache(existing.id)
+                copy.length() == utf8.size.toLong() && copy.readBytes().contentEquals(utf8) -> {
+                    dao.touchCache(existing.id, now())
+                    return@withContext existing.toResolved()
+                }
+            }
+        }
         // The managed copy gets the NORMALIZED extension (".webvtt" → ".vtt"): both engines pick
         // their parser from the path extension, and only the canonical ones are mapped.
         val format = normalizeFormat(file.extension)

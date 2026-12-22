@@ -22,6 +22,10 @@ interface DownloadDao {
     @Query("SELECT * FROM downloads WHERE id = :id")
     suspend fun getById(id: Long): DownloadEntity?
 
+    /** Every row that writes to, or plays, the file at [path]. */
+    @Query("SELECT * FROM downloads WHERE filePath = :path")
+    suspend fun byPath(path: String): List<DownloadEntity>
+
     @Query("SELECT * FROM downloads WHERE profileId = :profileId ORDER BY createdAt DESC")
     fun observeForProfile(profileId: Long): Flow<List<DownloadEntity>>
 

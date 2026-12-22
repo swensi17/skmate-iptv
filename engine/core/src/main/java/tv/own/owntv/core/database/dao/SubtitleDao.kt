@@ -41,9 +41,9 @@ interface SubtitleDao {
     @Query("SELECT * FROM subtitle_cache WHERE id = :id LIMIT 1")
     suspend fun cacheById(id: Long): SubtitleCacheEntity?
 
-    /** Local-file dedupe: re-importing the same file reuses the managed copy. */
-    @Query("SELECT * FROM subtitle_cache WHERE source = 'LOCAL' AND fileName = :fileName LIMIT 1")
-    suspend fun findLocalByFileName(fileName: String): SubtitleCacheEntity?
+    /** Local files of that name, for reusing the managed copy. Many films have a "rus.srt": the caller compares them. */
+    @Query("SELECT * FROM subtitle_cache WHERE source = 'LOCAL' AND fileName = :fileName")
+    suspend fun localsByFileName(fileName: String): List<SubtitleCacheEntity>
 
     @Query("UPDATE subtitle_cache SET lastUsedAt = :now WHERE id = :id")
     suspend fun touchCache(id: Long, now: Long)

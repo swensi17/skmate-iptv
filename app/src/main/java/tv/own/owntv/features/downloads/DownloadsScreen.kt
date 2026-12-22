@@ -127,7 +127,7 @@ fun DownloadsScreen(
     val active by vm.active.collectAsStateWithLifecycle()
     val lastPlayedId by vm.lastPlayedId.collectAsStateWithLifecycle()
     // Never mount the in-app player (it spins up mpv) when playback is handed to an external app.
-    val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
+    val externalTypes by vm.externalTypes.collectAsStateWithLifecycle()
     val storage by vm.storage.collectAsStateWithLifecycle()
     val downloadRoot by vm.downloadRoot.collectAsStateWithLifecycle()
     val recordings by recVm.rows.collectAsStateWithLifecycle()
@@ -356,10 +356,18 @@ fun DownloadsScreen(
                             )
                         } else {
                             downloadGroup(R.string.content_downloads_group_downloading, downloading, first = true) { d ->
-                                DownloadItem(d, details[d.id], active?.takeIf { it.id == d.id }, downloading, vm, onFullscreen, externalPlayerOn, focusOf(d.id), acted, rowFocused, wentExternal, gone = d.filePath in missing)
+                                DownloadItem(
+                                    d, details[d.id], active?.takeIf { it.id == d.id }, downloading, vm, onFullscreen,
+                                    d.mediaType in externalTypes, focusOf(d.id), acted, rowFocused, wentExternal,
+                                    gone = d.filePath in missing,
+                                )
                             }
                             downloadGroup(R.string.content_downloads_group_on_tv, onTv, first = downloading.isEmpty()) { d ->
-                                DownloadItem(d, details[d.id], null, downloading, vm, onFullscreen, externalPlayerOn, focusOf(d.id), acted, rowFocused, wentExternal, gone = d.filePath in missing)
+                                DownloadItem(
+                                    d, details[d.id], null, downloading, vm, onFullscreen,
+                                    d.mediaType in externalTypes, focusOf(d.id), acted, rowFocused, wentExternal,
+                                    gone = d.filePath in missing,
+                                )
                             }
                         }
                     }

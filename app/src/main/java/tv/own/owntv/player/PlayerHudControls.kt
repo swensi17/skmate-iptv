@@ -44,6 +44,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -472,17 +473,22 @@ private fun BoxScope.Playhead(frac: Float) {
  * A pointer (an air mouse, a gyro remote, a mouse) on a bar: a click lands on that point, a drag lands where it
  * lets go. [onFraction] gets the share of the bar's width, 0 at the left end. Remote keys are untouched.
  */
-internal fun Modifier.pointerSeek(onFraction: (Float) -> Unit): Modifier = this
-    .pointerInput(Unit) {
-        detectTapGestures { o -> onFraction((o.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)) }
-    }
-    .pointerInput(Unit) {
-        var x = 0f
-        detectHorizontalDragGestures(
-            onDragStart = { o -> x = o.x },
-            onDragEnd = { onFraction((x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)) },
-        ) { change, dx -> change.consume(); x += dx }
-    }
+@Composable
+internal fun Modifier.pointerSeek(onFraction: (Float) -> Unit): Modifier {
+    // The gestures outlive a composition; what they call has to know where playback is now, not at the first click.
+    val seek by rememberUpdatedState(onFraction)
+    return this
+        .pointerInput(Unit) {
+            detectTapGestures { o -> seek((o.x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)) }
+        }
+        .pointerInput(Unit) {
+            var x = 0f
+            detectHorizontalDragGestures(
+                onDragStart = { o -> x = o.x },
+                onDragEnd = { seek((x / size.width.coerceAtLeast(1)).coerceIn(0f, 1f)) },
+            ) { change, dx -> change.consume(); x += dx }
+        }
+}
 
 @Composable
 internal fun SeekBar(positionMs: Long, durationMs: Long, bufferedMs: Long, stepMs: Long, onSeek: (Long) -> Unit, focusRequester: FocusRequester? = null) {

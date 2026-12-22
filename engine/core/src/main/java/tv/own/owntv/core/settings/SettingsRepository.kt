@@ -1809,7 +1809,10 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     /** A download is a movie or an episode, so it follows that section's setting. */
     fun externalPlayerFor(mediaType: tv.own.owntv.core.model.MediaType): Flow<Boolean> =
-        if (mediaType == tv.own.owntv.core.model.MediaType.SERIES) externalPlayerSeries else externalPlayerMovies
+        when (mediaType) {
+            tv.own.owntv.core.model.MediaType.SERIES, tv.own.owntv.core.model.MediaType.EPISODE -> externalPlayerSeries
+            else -> externalPlayerMovies
+        }
 
     suspend fun setExternalPlayer(section: ExternalPlayerSection, enabled: Boolean) {
         val key = when (section) {
