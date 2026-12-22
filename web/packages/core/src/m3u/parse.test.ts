@@ -31,6 +31,11 @@ describe("parseM3U", () => {
   });
   it("groups in playlist order", () => {
     expect(groupsOf(ch).map((g) => g.name)).toEqual(["Новости", "Кино", ""]);
+    expect(groupsOf(ch)).toBe(groupsOf(ch));
+    const grown = ch.slice();
+    groupsOf(grown);
+    grown.push({ ...ch[0]!, id: "new", group: "Спорт" }); // a list that grew is laid out again
+    expect(groupsOf(grown).map((g) => g.name)).toEqual(["Новости", "Кино", "", "Спорт"]);
   });
 });
 

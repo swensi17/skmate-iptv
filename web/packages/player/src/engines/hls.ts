@@ -9,6 +9,8 @@ import { hlsTracks, type HlsTrackApi, type TrackSource } from "../tracks";
 const REBUILDS = 2;
 const MEDIA_RECOVERIES = 2;
 const NETWORK_RETRIES = 1;
+/** A damaged picture this long after the last one is a new trouble with recoveries of its own. */
+const MEDIA_CALM_MS = 60_000;
 
 /** `localStorage.setItem("skmate.hlsdebug", "1")` turns on hls.js' own log: the way to see why one channel will not play. */
 function debugOn(): boolean {
@@ -160,10 +162,15 @@ export class HlsJsEngine implements PlayerEngine {
       });
       this.hls = hls;
       let media = 0;
+      let mediaAt = 0;
       let network = 0;
       hls.on(HlsLib.Events.ERROR, (_e, data) => {
         if (!data.fatal) return;
         if (data.details === "mediaSourceRequiresReset") return reject(new NeedsRebuild(this.id, "error", data.details));
+        if (data.type === HlsLib.ErrorTypes.MEDIA_ERROR) {
+          if (Date.now() - mediaAt > MEDIA_CALM_MS) media = 0;
+          mediaAt = Date.now();
+        }
         if (data.type === HlsLib.ErrorTypes.MEDIA_ERROR && media < MEDIA_RECOVERIES) {
           if (media++ === 1) hls.swapAudioCodec(); // the second try also switches the audio codec guess
           hls.recoverMediaError();
