@@ -43,3 +43,12 @@ export function resumeMoment(channelId: string, programme: { start: number; stop
  * programme): the player counts the place it shows from it.
  */
 export const SCRUB_FROM = new Map<string, number>();
+
+/**
+ * What to do when the moment asked for has the very address that plays now (a programme's start over again, a rewind within
+ * an Xtream minute): opening it "again" changed nothing. [goal] and [now] are seconds into the piece.
+ */
+export function sameAddress(goal: number, now: number, canSeek: boolean): "seek" | "reopen" | "stay" | "next" {
+  if (Math.abs(goal - now) < 1) return "stay";
+  return canSeek ? "seek" : goal < now ? "reopen" : "next";
+}

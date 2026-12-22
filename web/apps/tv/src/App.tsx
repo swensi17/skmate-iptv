@@ -54,7 +54,7 @@ import { episodeLabel } from "./views/episodeLabel";
 const VodDetails = lazyView(loadVodDetails);
 const VodPlayer = lazyView(loadVodPlayer);
 const VodView = lazyView(loadVodView);
-import { vodKindsOf, vodSourceOf } from "./state/library";
+import { vodKindsOf, fromEntries, vodSourceOf } from "./state/library";
 import { useCinema } from "./state/useCinema";
 import { continueWatching, loadProgress, migrateStoredProgress, progressKey, saveProgress, type Progress } from "./state/progress";
 import { cacheGet } from "./state/fetchPlaylist";
@@ -483,7 +483,9 @@ export function App() {
   // The edited guide is made when the guide or the channels change, not with the minute: each minute only the time moves.
   const editedGuide = useMemo(() => editGuide(guide.data, allChannels, edits), [guide.data, allChannels, edits]);
   const guideValue = useMemo(() => ({ data: editedGuide, now: guide.now }), [editedGuide, guide.now]);
-  const vodOwn = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, pl.channels, hideAdult) : null), [pl.active?.url, pl.channels, hideAdult]);
+  // A provider's catalogue does not come from the channels: the list read again must not download it anew ("Update now" does).
+  const vodEntries = pl.active && fromEntries(pl.active.url) ? pl.channels : NO_CHANNELS;
+  const vodOwn = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, vodEntries, hideAdult) : null), [pl.active?.url, vodEntries, hideAdult, pl.renewed]);
   // A playlist with no films or series of its own (an M3U of channels, the author's): Films and Series are its cinema
   // channels, split by TMDB (state/cinema.ts). The visible channel list is used, so hidden and adult ones stay out.
   const cinemaOn = useMemo(() => { if (!pl.active) return false; const k = vodKindsOf(pl.active.url, pl.channels); return !k.movies && !k.series; }, [pl.active?.url, pl.channels]);
@@ -989,7 +991,7 @@ export function App() {
           onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: remKey(c, p.start), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
         {section === "sport" ? <SportView channels={channels} favorites={favorites} onOpen={open} onFav={toggleFavorite} /> : null}
         {section === "movies" || section === "series" ? (
-          <VodView kind={section === "movies" ? "movie" : "series"} source={vod}
+          <VodView kind={section === "movies" ? "movie" : "series"} playlist={pl.active?.id ?? ""} source={vod}
             continueRow={continueRow.filter((r) => r.kind === (section === "movies" ? "movie" : "series"))}
             onOpen={(item) => openVod(item, section === "movies" ? "movie" : "series")}
             onContinue={(r) => setDetails({ item: r.item, kind: r.kind })} />

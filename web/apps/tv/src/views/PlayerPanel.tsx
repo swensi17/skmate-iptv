@@ -144,6 +144,8 @@ export function PlayerPanel(p: {
   onFav: (c: Channel) => void;
   /** OK on a programme still to come: the app asks about a reminder over the picture. */
   onUpcoming?: (c: Channel, p: Programme, list: readonly Channel[]) => void;
+  /** A recording plays: "Watch" on its own channel leaves it for the broadcast. */
+  onLive?: (() => void) | undefined;
   /** Settings › interests: the groups the viewer likes first, as on the channels screen. */
   interests?: string[];
   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
@@ -261,6 +263,7 @@ export function PlayerPanel(p: {
   // Picked here: the channels screen under the player follows to this category, so Back lands there.
   const keepPlace = (c: Channel) => { if (!history) rememberLivePlace(catKey, c.id); };
   const pick = (c: Channel) => { keepPlace(c); p.onPick(c, list); };
+  const watchLive = (c: Channel) => { if (c.id === p.playing.id && p.onLive) { keepPlace(c); p.onLive(); } else pick(c); };
   const choose = (c: Channel) => { if (!p.preview && c.id !== p.playing.id) { keepPlace(c); p.onPreview(c, list); } else pick(c); };
   // With the preview off (the default) the picture stays on its channel however long the cursor rests: no countdown. OK on another
   // channel puts it in the picture (the panel stays), OK on the channel in the picture closes the panel.
@@ -491,7 +494,7 @@ export function PlayerPanel(p: {
       {guideCh ? (
         <div class="tp-guide">
           <GuideSide channel={guideCh} art={p.art} active onClose={closeGuide} onLeave={closeGuide} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
-            onWatch={(c) => { setGuideCh(null); pick(c); }}
+            onWatch={(c) => { setGuideCh(null); watchLive(c); }}
             onArchive={(c, prog) => { setGuideCh(null); p.onArchive(c, prog, list); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, list)} />
         </div>
@@ -502,7 +505,7 @@ export function PlayerPanel(p: {
           onFav={() => { p.onFav(menuCh); closeMenuCh(); }}
           onHide={(hide) => { const ids = rowsAround("pc-", menuCh.id); hide(); setMenuCh(null); setTimeout(() => focusSurvivor(ids), 30); }}
           onMove={movable ? () => { setMovingCh(menuCh); setMenuCh(null); } : undefined}
-          onWatch={() => { setMenuCh(null); pick(menuCh); }}
+          onWatch={() => { setMenuCh(null); watchLive(menuCh); }}
           onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (data.of(c.id).length === 0) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}
         />
       ) : null}
@@ -548,7 +551,7 @@ export function PlayerPanel(p: {
           {cols && head && !menuOpen && !catsOpen ? (
             <div class="tp-mid tp-shift" style={{ transform: `translateX(${inset}px)` }}>
               <GuideSide channel={head} art={p.art} compact active={colActive} onClose={leaveCol} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
-                onWatch={(c) => { setColActive(false); pick(c); }}
+                onWatch={(c) => { setColActive(false); watchLive(c); }}
                 onArchive={(c, prog) => { setColActive(false); p.onArchive(c, prog, list); }}
                 onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, list)} />
             </div>

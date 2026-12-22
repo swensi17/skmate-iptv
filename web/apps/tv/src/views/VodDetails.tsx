@@ -28,15 +28,19 @@ export function VodDetails(p: {
   const [episodes, setEpisodes] = useState<Episode[] | null>(null);
   const [failed, setFailed] = useState<string | null>(null);
   const [season, setSeason] = useState<number | null>(null);
+  const [round, setRound] = useState(0);
   useEffect(() => {
     if (p.kind !== "series") return;
+    let live = true;
+    setEpisodes(null); setFailed(null); setSeason(null);
     p.source.episodes(p.item as Show).then(
-      (list) => { setEpisodes(list); setSeason(seasonsOf(list)[0] ?? null); },
-      (e: unknown) => { setEpisodes([]); setFailed(String(e instanceof Error ? e.message : e)); },
+      (list) => { if (live) { setEpisodes(list); setSeason(seasonsOf(list)[0] ?? null); } },
+      (e: unknown) => { if (live) { setEpisodes([]); setFailed(String(e instanceof Error ? e.message : e)); } },
     );
-  }, [p.item.id]);
+    return () => { live = false; };
+  }, [p.item.id, round]);
   const root = useReturnFocus();
-  useEffect(() => { focusFirst(document, "vd-play"); }, [p.item.id, episodes === null]);
+  useEffect(() => { focusFirst(document, "vd-play"); }, [p.item.id, episodes === null, failed]);
 
   const seasons = useMemo(() => (episodes ? seasonsOf(episodes) : []), [episodes]);
   const inSeason = useMemo(() => (episodes ?? []).filter((e) => e.season === season), [episodes, season]);
@@ -75,7 +79,13 @@ export function VodDetails(p: {
                 </button>
               )}
             </div>
-          ) : null}
+          ) : (
+            // Nothing to play (yet): the card still holds the cursor, or the arrows moved the posters behind it.
+            <div class="vd-actions">
+              {failed ? <button class="btn" data-focus="vd-play" onClick={() => setRound((n) => n + 1)}>{t("playerRetry")}</button> : null}
+              <button class="btn" data-focus={failed ? "vd-close" : "vd-play"} onClick={p.onClose}>{t("sa_settings_close")}</button>
+            </div>
+          )}
           {p.kind === "series" ? (
             episodes === null ? <div class="vd-loading" role="status"><span class="vd-loading-spin"><Ticks /></span>{t("playlistLoading")}</div>
             : failed ? <div class="status error vd-note">{t("vodEpisodesFailed", { error: failed })}</div>

@@ -98,6 +98,32 @@ const HEADER_OPTS: Record<string, string> = {
   "http-referer": "Referer",
 };
 
+/** Where the `|Key=Value` part of an address begins, -1 without one (Android M3uParser.pipeSuffixAt). */
+function pipeAt(line: string): number {
+  const pipe = line.indexOf("|");
+  if (pipe <= 0) return -1;
+  const scheme = line.indexOf("://");
+  return scheme >= 0 && scheme < pipe && line.indexOf("=", pipe) > pipe ? pipe : -1;
+}
+
+const PIPE_HEADERS: Record<string, string> = {
+  "user-agent": "User-Agent", "http-user-agent": "User-Agent", referer: "Referer", referrer: "Referer", "http-referrer": "Referer", "http-referer": "Referer",
+  origin: "Origin", cookie: "Cookie", authorization: "Authorization",
+};
+
+function pipeHeaders(text: string): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const pair of text.split("&")) {
+    const eq = pair.indexOf("=");
+    const key = eq > 0 ? PIPE_HEADERS[pair.slice(0, eq).trim().toLowerCase()] : undefined;
+    if (!key) continue;
+    let v = pair.slice(eq + 1);
+    try { v = decodeURIComponent(v); } catch { /* as it is written */ }
+    if (v.trim() !== "") out[key] = v.trim();
+  }
+  return out;
+}
+
 /** `catchup-correction` is in hours, maybe fractional or negative ("-1.5"); whole minutes, or undefined. */
 function correctionMinutes(hours: string | undefined): number | undefined {
   if (hours === undefined || hours.trim() === "") return undefined;
@@ -113,6 +139,8 @@ export interface M3UState {
   channels: Channel[];
   info: string | null;
   group: string;
+  /** `#EXTGRP:` written above its `#EXTINF`: for the entry that follows. */
+  nextGroup: string;
   /** The attributes of [info], read once (each entry's line was read twice). */
   infoAttrs: Record<string, string>;
   headers: Record<string, string>;
@@ -145,11 +173,11 @@ export function plainPlaylist(text: string): string {
 
 export function m3uStart(text: string): M3UState {
   const t = plainPlaylist(text);
-  return { text: t, pos: 0, channels: [], info: null, group: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, headerCatchup: {}, seen: new Map() };
+  return { text: t, pos: 0, channels: [], info: null, group: "", nextGroup: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, headerCatchup: {}, seen: new Map() };
 }
 
 function m3uLine(st: M3UState, raw: string): void {
-  const line = raw.trim();
+  let line = raw.trim();
   if (line === "") return;
   if (line.startsWith("#EXTM3U")) {
     const h = attrs(line);
@@ -161,9 +189,11 @@ function m3uLine(st: M3UState, raw: string): void {
     if (st.info !== null) st.headers = {};
     st.info = line.slice(8);
     st.infoAttrs = attrs(st.info);
-    st.group = st.infoAttrs["group-title"] ?? "";
+    st.group = st.infoAttrs["group-title"] || st.nextGroup;
+    st.nextGroup = "";
   } else if (line.startsWith("#EXTGRP:")) {
-    if (st.group === "") st.group = line.slice(8).trim();
+    const group = line.slice(8).trim();
+    if (st.info === null) st.nextGroup = group; else if (st.group === "") st.group = group;
   } else if (line.startsWith("#EXTVLCOPT:")) {
     const eq = line.indexOf("=");
     const key = HEADER_OPTS[line.slice(11, eq).toLowerCase()];
@@ -171,6 +201,9 @@ function m3uLine(st: M3UState, raw: string): void {
   } else if (line.startsWith("#")) {
     return;
   } else if (st.info !== null) {
+    // `http://…|User-Agent=…&Referer=…`: what follows the bar goes with the request, it is not the address.
+    const pipe = pipeAt(line);
+    if (pipe > 0) { const own = pipeHeaders(line.slice(pipe + 1)); for (const k in own) st.headers[k] = own[k] as string; line = line.slice(0, pipe).trim(); }
     // An entry's own archive attributes win; the ones it lacks come from the #EXTM3U line (all or nothing, so an
     // entry with its own type does not take the header's days of another type).
     const own = CATCHUP_KEYS.some((k) => st.infoAttrs[k] !== undefined);

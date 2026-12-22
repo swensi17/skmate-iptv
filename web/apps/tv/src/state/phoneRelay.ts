@@ -25,8 +25,12 @@ async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promi
 export async function relayCode(): Promise<RelayCode> {
   const r = await post<RelayCode>("new", {});
   if (r.status !== 200 || !r.json?.code || !r.json.secret) throw new Error(`pair ${r.status}`);
-  return r.json;
+  return { ...r.json, until: lifeEnd(r.json.until, Date.now() / 1000) };
 }
+
+/** A code lives ten minutes at most: on a TV whose clock is off, the end is counted by the TV's own clock from now. */
+const LIFE_S = 600;
+export const lifeEnd = (until: number, now: number): number => (until - now > 60 && until - now <= 2 * LIFE_S ? until : now + LIFE_S);
 
 /*
  * The phone code is kept while it lives: the window opened again (or after the app restarts) shows the same code and

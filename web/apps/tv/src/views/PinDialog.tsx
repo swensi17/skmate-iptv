@@ -19,6 +19,19 @@ export function pinInput(raw: string): string | null {
  * The field has the focus at once, so the TV's number keyboard opens on it (the remote's digits type straight in).
  * [check] says whether the PIN is accepted (a wrong one says so and clears the field); [extra] are more buttons (another profile).
  */
+/** What had the focus before the first question of a run ("New PIN", then "Repeat"): each is a dialog of its own. */
+let before: HTMLElement | null = null;
+const inPin = (e: Element | null) => /^pin-/.test((e as HTMLElement | null)?.dataset?.focus ?? "");
+function giveBack(): void {
+  const on = document.activeElement;
+  if (document.querySelector(".pin-input") || (on && on !== document.body && on.isConnected)) return; // the next question, or a screen that took it
+  const id = before?.dataset.focus;
+  const same = before?.isConnected ? before : id ? Array.from(document.querySelectorAll<HTMLElement>("[data-focus]")).find((e) => e.dataset.focus === id) : undefined;
+  if (same) { same.focus(); return; }
+  const modals = document.querySelectorAll("[data-modal]");
+  modals[modals.length - 1]?.querySelector<HTMLElement>("[data-focus]")?.focus();
+}
+
 export function PinDialog(props: {
   title: string;
   hint?: string;
@@ -33,6 +46,8 @@ export function PinDialog(props: {
   const [wrong, setWrong] = useState(false);
   const [typing, setTyping] = useState(true);
   const input = useRef<HTMLInputElement>(null);
+  useState(() => { const on = document.activeElement as HTMLElement | null; if (on && on !== document.body && !inPin(on)) before = on; return 0; });
+  useEffect(() => () => { setTimeout(giveBack, 50); }, []);
   useEffect(() => { input.current?.focus(); }, []);
 
   const submit = () => {

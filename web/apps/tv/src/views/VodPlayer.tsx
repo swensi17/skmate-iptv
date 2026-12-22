@@ -5,6 +5,7 @@ import { t } from "../i18n";
 import { remoteKey } from "../platform";
 import type { Settings } from "../state/settings";
 import { defaultZoom, itemPrefs, type ZoomMode } from "@skmate/player";
+import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
 import { usePlayback } from "../state/usePlayback";
 import {
   AspectDialog, ClassicHud, CornerClock, hms, Loading, PlayerError, SleepDialog, Tool, TrackDialog, TrackGlyph, useTick, useZoomStyle,
@@ -62,9 +63,11 @@ export function VodPlayer(p: Props) {
   const [aspect, setAspect] = useState<ZoomMode>(() => itemPrefs.get(itemKey)?.zoom ?? defaultZoom(p.settings.zoomMode, p.settings.aspect));
   const pickZoom = (z: ZoomMode) => { setAspect(z); itemPrefs.rememberZoom(itemKey, z); };
   const [dialog, setDialog] = useState<"aspect" | "sleep" | "audio" | "subs" | null>(null);
-  // Settings › autoplay next episode (OwnTVPlayer advanceAfterNaturalEnd): off, an episode ends where it ends.
-  const autoNext = p.settings.autoPlayNext && !!p.next;
-  const [sleepAt, setSleepAt] = useState<number | null>(null);
+  const [sleep, setSleepState] = useState<VodSleep>(vodSleep);
+  const setSleep = (v: VodSleep) => { setVodSleep(v); setSleepState(v); };
+  // Settings › autoplay next episode (OwnTVPlayer advanceAfterNaturalEnd): off, an episode ends where it ends. So it does
+  // when the sleep timer waits for the end.
+  const autoNext = p.settings.autoPlayNext && !!p.next && sleep !== "end";
   const last = useRef(p.startMs);
   const hide = useRef<ReturnType<typeof setTimeout>>();
   const now = useTick(10_000, shown);
@@ -93,13 +96,18 @@ export function VodPlayer(p: Props) {
     };
     // The end: the next episode when it plays by itself; off, the controls come back on the last picture (Android
     // stays too); a single film closes as before.
-    const onEnded = () => { report(); if (autoNext && p.next) p.next.play(); else if (p.next) show("ch-play"); else p.onExit(); };
+    const onEnded = () => {
+      report();
+      if (sleep === "end") { setVodSleep(null); p.onExit(); }
+      else if (autoNext && !dismissed && p.next) p.next.play(); // "Cancel" on the card holds to the very end
+      else if (p.next) show("ch-play"); else p.onExit();
+    };
     el.addEventListener("loadedmetadata", onMeta);
     el.addEventListener("timeupdate", onTime);
     el.addEventListener("ended", onEnded);
     const save = setInterval(report, SAVE_EVERY_MS);
     return () => { el.removeEventListener("loadedmetadata", onMeta); el.removeEventListener("timeupdate", onTime); el.removeEventListener("ended", onEnded); clearInterval(save); };
-  }, [p.url, p.next, autoNext]);
+  }, [p.url, p.next, autoNext, dismissed, sleep]);
   useEffect(() => { if (paused) report(); }, [paused]);
 
   // The next episode: its card in the last 30 s before it starts, which is 8 s before this one ends.
@@ -111,10 +119,10 @@ export function VodPlayer(p: Props) {
 
   // Sleep timer: the end of the film, or so many minutes.
   useEffect(() => {
-    if (sleepAt === null) return;
-    const id = setInterval(() => { if (Date.now() >= sleepAt) { setSleepAt(null); report(); p.onExit(); } }, 5_000);
+    if (sleep === null || sleep === "end") return;
+    const id = setInterval(() => { if (Date.now() >= sleep.at) { setSleep(null); report(); p.onExit(); } }, 5_000);
     return () => clearInterval(id);
-  }, [sleepAt]);
+  }, [sleep]);
 
   /** Settings > seek step (default 10 s): the arrows and the media keys wind by it (PlayerHud, PlaybackSession onFastForward). */
   const stepS = Math.max(1, p.settings.seekStep || 10);
@@ -124,7 +132,7 @@ export function VodPlayer(p: Props) {
     el.currentTime = Math.max(0, Math.min(el.duration - 1, el.currentTime + by));
     setPos(el.currentTime * 1000);
   };
-  const leave = () => { report(); p.onExit(); };
+  const leave = () => { setVodSleep(null); report(); p.onExit(); };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -186,7 +194,7 @@ export function VodPlayer(p: Props) {
           tools={(
             <>
               <Tool id="vod-aspect" icon="aspect" label={t("tbAspect")} active={aspect !== "fit"} onClick={() => setDialog("aspect")} />
-              <Tool id="vod-sleep" icon="clock" label={t("tbSleep")} active={sleepAt !== null} onClick={() => setDialog("sleep")} />
+              <Tool id="vod-sleep" icon="clock" label={t("tbSleep")} active={sleep !== null} onClick={() => setDialog("sleep")} />
             </>
           )}
         />
@@ -208,12 +216,10 @@ export function VodPlayer(p: Props) {
           onPick={(x) => { setDialog(null); if (dialog === "audio") { if (x) selectAudio(x); } else selectSubtitle(x); }} />
       ) : null}
       {dialog === "sleep" ? (
-        <SleepDialog leftMs={sleepAt !== null ? sleepAt - Date.now() : null} endLabel={dur > 0 ? t("tbSleepEndMovie") : null} onClose={() => setDialog(null)}
+        <SleepDialog leftMs={sleepLeft(sleep, Date.now(), left)} endLabel={dur > 0 ? t("tbSleepEndMovie") : null} onClose={() => setDialog(null)}
           onPick={(m) => {
             setDialog(null);
-            const el = video.current;
-            const toEnd = el && Number.isFinite(el.duration) ? (el.duration - el.currentTime) * 1000 : 0;
-            setSleepAt(m === null ? null : m === "end" ? Date.now() + toEnd : Date.now() + m * 60_000);
+            setSleep(sleepFor(m, Date.now()));
           }} />
       ) : null}
     </div>

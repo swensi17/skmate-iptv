@@ -59,7 +59,7 @@ export function ProfilesPanel(p: Props) {
               </span>
             )}
             onOk={() => (inUse ? setEditing(true) : p.onSwitch(x.id))}
-            onHold={p.book.profiles.length > 1 ? () => p.onAskDelete(x.id) : undefined} />
+            onHold={!inUse ? () => p.onAskDelete(x.id) : undefined} />
         );
       })}
       <SRow id="pf-add" icon="ADD" title={t("sa_settings_profile_add")} line={t("sa_settings_profile_add_line")} onOk={() => setAdding(true)} />

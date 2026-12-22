@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centerTop, clampIndex, revealTop, visibleWindow } from "./virtual";
+import { centerTop, clampIndex, keepInside, revealTop, visibleWindow } from "./virtual";
 
 describe("visibleWindow", () => {
   it("draws the viewport plus a buffer, never the whole list", () => {
@@ -56,4 +56,10 @@ describe("centerTop", () => {
   it("is zero when the list is shorter than the viewport", () => {
     expect(centerTop(3, 84, 840, 5)).toBe(0);
   });
+});
+
+it("keeps a list that became shorter on its rows", () => {
+  expect(keepInside(900, 100, 500, 3)).toBe(0);
+  expect(keepInside(900, 100, 500, 10)).toBe(500);
+  expect(keepInside(200, 100, 500, 10)).toBe(200);
 });

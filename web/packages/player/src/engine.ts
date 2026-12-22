@@ -28,6 +28,8 @@ export interface PlayerEngine {
   tracks?(): TrackSource | null;
   /** What the engine knows of the stream (codec, sound, declared frame rate), for the info's facts; absent: nothing. */
   facts?(): EngineFacts | null;
+  /** The tallest picture from now on, without opening the stream again; absent where the engine has no say. */
+  limitHeight?(lines: number | undefined): void;
 }
 
 export class PlayFailure extends Error {

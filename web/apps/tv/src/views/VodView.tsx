@@ -51,6 +51,9 @@ function ChannelMark({ name, logo }: { name?: string; logo?: string }) {
   );
 }
 
+/** A title as it is searched: "елки" finds «Ёлки». */
+export const plainTitle = (s: string): string => s.toLowerCase().replace(/ё/g, "е");
+
 export function sorted(items: Item[], sort: Sort): Item[] {
   if (sort === "provider") return items;
   const list = [...items];
@@ -77,6 +80,8 @@ const place: Record<VodKind, { cat: string | null; sort: Sort; focus: string | n
 
 export function VodView(p: {
   kind: VodKind;
+  /** The playlist it is of: the same one read again keeps the posters on screen until the new ones are here. */
+  playlist: string;
   source: VodSource | null;
   continueRow: Progress[];
   onOpen: (item: Item) => void;
@@ -87,6 +92,7 @@ export function VodView(p: {
   const setCat = (c: string | null) => { place[p.kind].cat = c; setCatNow(c); };
   const [items, setItems] = useState<Item[] | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const shownOf = useRef("");
   const [sort, setSortNow] = useState<Sort>(place[p.kind].sort);
   const setSort = (s: Sort) => { place[p.kind].sort = s; setSortNow(s); };
   /** The poster to land on once the cards are here (the one opened before), else the search. */
@@ -112,20 +118,24 @@ export function VodView(p: {
   useEffect(() => {
     if (!p.source) { setItems([]); return; }
     let live = true;
-    setItems(null); setError(null);
+    const now = `${p.playlist}|${p.kind}|${cat ?? ""}`;
+    if (shownOf.current !== now) setItems(null);
+    shownOf.current = now;
+    setError(null);
     (p.kind === "movie" ? p.source.movies(cat) : p.source.shows(cat)).then(
       (list) => { if (live) setItems(list); },
       (e: unknown) => { if (live) { setItems([]); setError(String(e instanceof Error ? e.message : e)); } },
     );
     return () => { live = false; };
   }, [p.source, p.kind, cat]);
+  useEffect(() => { setSortNow(place[p.kind].sort); }, [p.kind]); // from Films straight to Series: its own order
   useEffect(() => { back.current = place[p.kind].focus; if (!back.current) focusFirst(document, "vod-search"); }, [p.kind]);
   const allLabel = t(p.kind === "movie" ? "vodAllMovies" : "vodAllSeries");
   const catName = cat === null ? allLabel : cats.find((c) => c.id === cat)?.name ?? allLabel;
 
   const shown = useMemo(() => {
-    const q = settled.trim().toLowerCase();
-    const list = q ? (items ?? []).filter((i) => i.name.toLowerCase().includes(q)) : items ?? [];
+    const q = plainTitle(settled.trim());
+    const list = q ? (items ?? []).filter((i) => plainTitle(i.name).includes(q)) : items ?? [];
     return sorted(list, sort);
   }, [items, settled, sort]);
   const rows = useMemo(() => {

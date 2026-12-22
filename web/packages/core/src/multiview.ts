@@ -89,6 +89,11 @@ export function silenceFailed(g: Grid, failed: ReadonlySet<number>): Grid {
   return { ...g, audible: next >= 0 ? next : -1 };
 }
 
+/** A tile that plays (again) while nobody has the sound takes it. */
+export function soundBack(g: Grid, tile: number, failed: ReadonlySet<number>): Grid {
+  return g.audible < 0 ? giveSound(g, tile, failed) : g;
+}
+
 // --- The provider's connection budget (Android's ConnectionBudget) ---
 
 export type Refusal = { kind: "single" } | { kind: "all-in-use"; max: number };

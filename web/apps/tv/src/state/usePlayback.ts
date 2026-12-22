@@ -2,7 +2,7 @@ import { note } from "./journal";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform } from "../platform";
-import { ENDED_RESTART_MS, REVIVE_MS, REVIVES, stallWait, STEADY_MS } from "./stall";
+import { BROKE_TRIES, brokeWait, REVIVE_MS, REVIVES, stallWait, STEADY_MS } from "./stall";
 import { watchWake } from "./wake";
 import { repaintVideo } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
@@ -82,6 +82,8 @@ export interface PlaybackOptions {
   live?: boolean;
   /** A recording opened again could not be wound to where it stood ([seconds] into it): the screen opens it from there. */
   onLostPlace?: (seconds: number) => void;
+  /** The picture must stay silent: a player that cannot be muted is not used. */
+  silent?: boolean;
   /** Settings › User-Agent: sent where the playlist names none (only Samsung's own player can send it). */
   userAgent?: string;
 }
@@ -153,6 +155,8 @@ export function usePlayback(
   const playingEngine = useRef<PlayerEngine | null>(null);
   /** Why the channel did not open, once known (Android ErrorInfo.reason, 2.5.2): the engines' words, else a probe. */
   const [reason, setReason] = useState<FailureReason | null>(null);
+  const heightRef = useRef(o.maxHeight);
+  heightRef.current = o.maxHeight;
   const keyRef = useRef(o.trackKey);
   keyRef.current = o.trackKey;
 
@@ -163,7 +167,7 @@ export function usePlayback(
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
     const headers = withAgent(source0.headers, detectPlatform() === "tizen" ? o.userAgent : undefined);
-    const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) });
+    const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}) });
     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const asked = Date.now();
@@ -242,7 +246,9 @@ export function usePlayback(
     // Only a picture that was playing can freeze. While the channel is still opening, each player has its own time to
     // answer: counted from the start of opening, this began again from the first player before the second had its turn.
     let steady: ReturnType<typeof setTimeout> | undefined;
+    let broken = false;
     const armStall = () => {
+      if (broken) return;
       clearTimeout(stall);
       if (!playingEngine.current) return;
       const wait = stallWait(restarts.current);
@@ -263,7 +269,31 @@ export function usePlayback(
       setState("loading");
       armStall();
     };
+    // The stream itself is over or broke while it played: a live channel whose provider closed the connection stood on
+    // its last picture for good (nothing "waits" then), and so did any stream the TV's decoder gave up on.
+    const broke = (why: string) => {
+      if (!alive || broken || !playingEngine.current) return;
+      clearTimeout(steady);
+      clearTimeout(stall);
+      note("player", `${source0.url} ${why} on ${playingEngine.current.id}`);
+      if (!o.autoRestart || (o.live !== true && restarts.current >= BROKE_TRIES)) { giveUp(why); return; }
+      broken = true;
+      setState("loading");
+      stall = setTimeout(() => {
+        if (!alive) return;
+        restarts.current++;
+        log(`'${channel.name}' ${why} — opening it again`);
+        setAttempt((n) => n + 1);
+      }, brokeWait(restarts.current));
+    };
+    const onEnded = () => { if (o.live === true) broke("ended"); };
+    const onError = () => {
+      if (!el.error || !playingEngine.current) return;
+      // hls.js and mpegts.js put a decoder's failure right themselves; if they do not, the freeze is noticed.
+      if (playingEngine.current.id === "native") broke(`failed (error ${el.error.code})`); else onWaiting();
+    };
     const onPlaying = () => {
+      broken = false;
       clearTimeout(stall);
       if (!alive) return;
       const froze = frozeAt ? Math.round((Date.now() - frozeAt) / 1000) : 0;
@@ -276,17 +306,6 @@ export function usePlayback(
       // Samsung: the picture's plane is drawn again once it plays, now and a moment later (sound with no picture, #1730).
       repaintVideo(el);
       setTimeout(() => { if (alive) repaintVideo(el); }, 400);
-    };
-    // A live stream that ended, or that the TV's decoder dropped in the middle: neither is a freeze ("waiting" never
-    // comes), so the last frame stood there until the viewer left the channel.
-    const onOver = (e: Event) => {
-      if (!alive || !o.live || !o.autoRestart || !playingEngine.current || (e.type === "error" && !el.error)) return;
-      clearTimeout(steady);
-      clearTimeout(stall);
-      setState("loading");
-      const wait = restarts.current === 0 ? ENDED_RESTART_MS : stallWait(restarts.current - 1);
-      note("player", `${source0.url} ${e.type === "error" ? `error ${el.error?.code}` : "ended"} on ${playingEngine.current.id}: opening it again`);
-      stall = setTimeout(() => { if (!alive) return; restarts.current++; setAttempt((n) => n + 1); }, wait);
     };
     // The place in a recording. Not while it is being opened again: the time counts from its start until it is wound.
     const resumeAt = o.live === false && place.current?.url === channel.url && place.current.at >= RESUME_FROM_S ? place.current.at : 0;
@@ -304,10 +323,11 @@ export function usePlayback(
         if (Math.abs(el.currentTime - resumeAt) > 30) lost(); else wound = true;
       }, 3000);
     };
-    if (o.live) { el.addEventListener("ended", onOver); el.addEventListener("error", onOver); }
     if (o.live === false) el.addEventListener("timeupdate", onTime);
     el.addEventListener("waiting", onWaiting);
     el.addEventListener("playing", onPlaying);
+    el.addEventListener("ended", onEnded);
+    el.addEventListener("error", onError);
 
     // The tracks of the engine that plays; a remembered language is applied once per half (TrackMemory).
     let unwatch: (() => void) | null = null;
@@ -352,6 +372,7 @@ export function usePlayback(
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
           playingEngine.current = e;
           wind();
+          if (heightRef.current !== o.maxHeight) e.limitHeight?.(heightRef.current); // changed while it was opening
           if (played.current?.url !== channel.url) played.current = { url: channel.url, back: 0 };
           // Opened but left standing (a Tizen archive of the programme on air, #2283): nobody paused it, so it plays.
           // What the element was doing goes in the journal, so a report shows it.
@@ -385,21 +406,25 @@ export function usePlayback(
       trackSource.current = null;
       playingEngine.current = null;
       gaveUpOn = null;
-      el.removeEventListener("ended", onOver);
-      el.removeEventListener("error", onOver);
       el.removeEventListener("timeupdate", onTime);
       el.removeEventListener("waiting", onWaiting);
       el.removeEventListener("playing", onPlaying);
+      el.removeEventListener("ended", onEnded);
+      el.removeEventListener("error", onError);
       ladder.stop();
       releaseVideo(el);
     };
-  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.maxHeight, o.tuneBudgetMs, o.userAgent]);
+  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent]);
+
+  // The sound went to another tile: the picture's limit moves with it, the streams stay as they are.
+  useEffect(() => { playingEngine.current?.limitHeight?.(o.maxHeight); }, [o.maxHeight]);
 
   // A new channel starts with a fresh allowance of restarts.
   useEffect(() => { restarts.current = 0; }, [channel.url]);
 
-  const retry = useCallback(() => { restarts.current = 0; tune.current = null; setHopped((h) => ({ ...h, n: 0 })); setAttempt((n) => n + 1); }, []);
-  useEffect(() => (o.live ? watchWake(retry, WAKE_SLEEP_MS) : undefined), [o.live, retry]);
+  /** [over]: a recording from its beginning, not from where it stood. */
+  const retry = useCallback((over?: boolean) => { if (over === true) { playingEngine.current = null; place.current = null; } restarts.current = 0; tune.current = null; setHopped((h) => ({ ...h, n: 0 })); setAttempt((n) => n + 1); }, []);
+  useEffect(() => (o.live ? watchWake(() => retry(), WAKE_SLEEP_MS) : undefined), [o.live, retry]);
   const togglePause = useCallback(() => {
     const el = video.current;
     if (!el) return;

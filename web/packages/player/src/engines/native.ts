@@ -18,7 +18,14 @@ export class NativeEngine implements PlayerEngine {
     this.off?.();
     this.video = video;
     return new Promise<void>((resolve, reject) => {
-      const off = () => { video.removeEventListener("playing", onPlaying); video.removeEventListener("error", onError); if (this.off === off) this.off = null; };
+      let toStart: (() => void) | null = null;
+      const off = () => {
+        video.removeEventListener("playing", onPlaying);
+        video.removeEventListener("error", onError);
+        // Left before its metadata came: the next channel, on the same element, must not be sent to the start of its window.
+        if (toStart) video.removeEventListener("loadedmetadata", toStart);
+        if (this.off === off) this.off = null;
+      };
       const onPlaying = () => { off(); resolve(); };
       // An old TV engine reports the emptied element of the channel left a moment ago as an error after the new address
       // is set; by then the element has no error of its own, and that one is not this stream's failure.
@@ -28,8 +35,8 @@ export class NativeEngine implements PlayerEngine {
       video.addEventListener("error", onError);
       if (source.fromStart) {
         // A recording from its first second (Source.fromStart): a growing playlist opens near its end otherwise.
-        const toStart = () => {
-          video.removeEventListener("loadedmetadata", toStart);
+        toStart = () => {
+          if (toStart) video.removeEventListener("loadedmetadata", toStart);
           try { const r = video.seekable; if (r.length > 0 && video.currentTime - r.start(0) > 5) video.currentTime = r.start(0); } catch { /* stays */ }
         };
         video.addEventListener("loadedmetadata", toStart);

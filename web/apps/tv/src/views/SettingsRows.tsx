@@ -2,6 +2,7 @@ import { detectPlatform } from "../platform";
 import { rollbackTarget } from "../state/rollback";
 import { LIVE_REWIND_CHOICES, liveRewindStepOf } from "./archiveSeek";
 import { clearDownloads } from "../state/backup";
+import { bigDropAll } from "../state/fetchPlaylist";
 import { guideKv } from "../state/useGuide";
 import { clearJournal, entriesNow, lineOf } from "../state/journal";
 import { currentReport, sendReport } from "../state/report";
@@ -758,7 +759,7 @@ function MemoryEditor(p: { ask: RowsCtx["ask"]; close: () => void }) {
     <ChoiceList key={use ? "ready" : "wait"} idPrefix="mem" value="none" options={options} onClose={p.close}
       onPick={(v) => {
         if (v !== "clear") return;
-        p.ask({ title: t("memClear"), body: t("memClearAsk", { size: size(cache) }), confirm: t("memClear"), onConfirm: () => { clearDownloads(); location.reload(); } });
+        p.ask({ title: t("memClear"), body: t("memClearAsk", { size: size(cache) }), confirm: t("memClear"), onConfirm: () => { clearDownloads(); const again = () => location.reload(); void bigDropAll().then(again, again); } });
       }} />
   );
 }

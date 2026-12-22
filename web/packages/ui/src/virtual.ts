@@ -24,6 +24,10 @@ export function revealTop(top: number, index: number, rowHeight: number, viewpor
   return Math.max(0, Math.min(next, Math.max(0, count * rowHeight - viewport)));
 }
 
+/** [top] kept inside a list that became shorter: past its end nothing is drawn, and the list stood empty. */
+export const keepInside = (top: number, rowHeight: number, viewport: number, count: number): number =>
+  Math.max(0, Math.min(top, Math.max(0, count * rowHeight - viewport)));
+
 /** The scroll position that puts row [index] in the middle of the viewport (as near as the ends of the list allow). */
 export function centerTop(index: number, rowHeight: number, viewport: number, count: number): number {
   const mid = index * rowHeight - (viewport - rowHeight) / 2;

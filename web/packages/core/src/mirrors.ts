@@ -83,8 +83,11 @@ export function pickMirrors(channel: Channel, all: readonly Channel[], tried: Re
   const key = mirrorKey(channel.name);
   if (key === "") return [];
   const q = quality(channel.name);
+  // One copy per address: the same stream listed in two groups is one try, not two (the second would change nothing and
+  // the player waited on it for good).
+  const urls = new Set([channel.url]);
   return (indexOf(all).get(key) ?? [])
-    .filter((c) => c.id !== channel.id && !tried.has(c.id) && c.url !== channel.url)
+    .filter((c) => { if (c.id === channel.id || tried.has(c.id) || urls.has(c.url)) return false; urls.add(c.url); return true; })
     .sort((a, b) => Math.abs(quality(a.name) - q) - Math.abs(quality(b.name) - q) || quality(b.name) - quality(a.name) || Number(a.id) - Number(b.id))
     .slice(0, MAX_HOPS);
 }

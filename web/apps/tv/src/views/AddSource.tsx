@@ -107,6 +107,7 @@ export function AddSourceForm(p: {
   useEffect(() => {
     if (!inForm) return;
     const onKey = (e: KeyboardEvent) => {
+      if (document.querySelector(".fx")) return; // the TV's files are open over the form: Back goes up a folder there
       if (!isBack(e) || ((document.activeElement instanceof HTMLInputElement && e.key === "Backspace") || typingOwnsBack())) return;
       e.preventDefault(); e.stopImmediatePropagation();
       setChoosing(true); setSent(null);

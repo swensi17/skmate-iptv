@@ -336,13 +336,16 @@ export function LiveView(p: Props) {
   const [query, setQueryState] = useState(memory.query);
   const [settled, setSettled] = useState(memory.query);
   const setGroup = (g: string) => { memory.group = g; playGroup = g; setGroupState(g); saveLast(); };
+  // A long playlist comes in parts: a category or a channel not there yet is not one that is gone. The first part used to
+  // throw the remembered place away for "All channels", and for good.
+  const partial = p.status.kind === "loading";
   // A remembered provider category that this playlist no longer has: back to "All channels" (Android restores it only
   // while it still exists).
   useEffect(() => {
-    if (p.channels.length === 0 || group.charAt(0) === "~" || groups.some((g) => g.name === group && !cats.hidden.includes(g.name))) return;
+    if (partial || p.channels.length === 0 || group.charAt(0) === "~" || groups.some((g) => g.name === group && !cats.hidden.includes(g.name))) return;
     memory.channel = null;
     setGroup(ALL);
-  }, [groups, group, cats]);
+  }, [groups, group, cats, partial]);
   const setSort = (v: Sort) => { try { localStorage.setItem(SORT_KEY, v); } catch { /* this session only */ } setSortState(v); };
   const setQuery = (q: string) => { memory.query = q; memory.channel = null; setQueryState(q); };
   const [catsOpen, setCatsOpen] = useState(false);
@@ -471,13 +474,13 @@ export function LiveView(p: Props) {
   // A fixed category just hidden (or All channels, where the screen starts, when it is hidden): Favourites if any, else
   // the playlist's first group, so the list never stands on one that is not there.
   useEffect(() => {
-    if (p.channels.length === 0 || group.charAt(0) !== "~" || group === FAV || groupItems.some((g) => g.key === group)) return;
+    if ((partial && group !== ALL) || p.channels.length === 0 || group.charAt(0) !== "~" || group === FAV || groupItems.some((g) => g.key === group)) return;
     const next = (groupItems.find((g) => g.key === FAV && g.count > 0) ?? groupItems.find((g) => g.key.charAt(0) !== "~" && g.count > 0)
       ?? groupItems.find((g) => g.key !== RECENT && g.count > 0))?.key;
     if (!next || next === group) return;
     memory.channel = null;
     setGroup(next);
-  }, [groupItems, group, p.channels.length]);
+  }, [groupItems, group, p.channels.length, partial]);
   // The count beside each category, written once per list and language (a number in the TV's language is slow on old
   // engines), and each one's place, for the "Groups" heading: worked out once, not on every key press.
   const lang = typeof document !== "undefined" ? document.documentElement.lang : "";
@@ -497,12 +500,28 @@ export function LiveView(p: Props) {
     return q === "" ? groupItems : groupItems.filter((g) => g.label.toLowerCase().indexOf(q) >= 0);
   }, [groupItems, catQuery]);
 
+  /** The remembered row came with a later part of the playlist: the list and the cursor move to it, if the viewer has not moved. */
+  const awaited = useRef(false);
+  const late = useRef(false);
+  const [landed, setLanded] = useState(0);
+  useEffect(() => {
+    if (!late.current || shown.length === 0 || pendingKey !== null) return;
+    late.current = false;
+    const on = document.activeElement as HTMLElement | null;
+    const at = on?.dataset?.focus;
+    if (catsRef.current || query !== "" || (on && on !== document.body && at !== "live-search" && at !== `ch-${shown[0]?.id}`)) return;
+    const id = shown.some((c) => c.id === memory.channel) ? memory.channel : shown[0]?.id;
+    setLanded((n) => n + 1);
+    setTimeout(() => focusFirst(document, `ch-${id}`), 30);
+  }, [shown, partial]);
   // The row the cursor was on before a channel was opened, while it is still in the list; else the first.
   if (pendingKey !== null && p.channels.length > 0) {
     const key = pendingKey;
-    pendingKey = null;
-    memory.channel = p.channels.find((c) => rowKey(c) === key)?.id ?? null;
+    const hit = p.channels.find((c) => rowKey(c) === key);
+    if (hit || !partial) { pendingKey = null; memory.channel = hit?.id ?? null; if (hit && awaited.current) late.current = true; }
+    awaited.current = true;
   }
+  if (partial && p.channels.length > 0 && shown.length === 0) late.current = true; // the remembered category is still to come
   const back = memory.channel !== null ? shown.findIndex((c) => c.id === memory.channel) : -1;
   // Preview off (the default, as on Android's weak devices), or on without Auto-switch in the list (Android 2.8.7: listing
   // must not tune every row it passes): the mini window keeps its channel while the cursor walks; OK on another channel
@@ -651,6 +670,8 @@ export function LiveView(p: Props) {
 
   // The preview follows the cursor only after it has rested on a channel: listing fast must not open a stream per row.
   const onFocusChannel = (c: Channel) => {
+    // The first row, focused by itself while the remembered one is still to come: nothing to remember yet.
+    if (pendingKey !== null) { if (c.id === shown[0]?.id) { focusedRef.current = c; return; } pendingKey = null; late.current = false; }
     memory.channel = c.id;
     lastKey = rowKey(c);
     saveLast();
@@ -874,7 +895,7 @@ export function LiveView(p: Props) {
               </div>
             ) : tiles ? (
               // A list of its own per category: the one before it must not leave its scroll behind (#3229).
-              <VirtualList key={group}
+              <VirtualList key={`${group}.${landed}`}
                 items={tileRows} rowHeight={tilePitch} height={LIST_HEIGHT} pageSize={3} room={1} columns wrap={p.settings.listWrap} initialIndex={Math.max(0, Math.floor(Math.max(0, back) / TILES_PER_ROW))}
                 idOf={(row) => `tr-${row[0]?.id ?? ""}`}
                 renderRow={(row, r) => (
@@ -888,7 +909,7 @@ export function LiveView(p: Props) {
                 )}
               />
             ) : (
-              <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}`}
+              <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
                 items={shown} rowHeight={compact ? ROW_C : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}

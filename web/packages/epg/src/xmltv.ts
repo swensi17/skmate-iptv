@@ -75,12 +75,14 @@ export function decodeEntities(s: string): string {
 
 /** The value of attribute [name] in an opening [tag] (` name="…"`), found by search, not a new RegExp per call. */
 const attr = (tag: string, name: string): string | null => {
-  const key = `${name}="`;
+  const key = `${name}=`;
   let at = tag.indexOf(key);
   while (at > 0 && !isSpace(tag.charCodeAt(at - 1))) at = tag.indexOf(key, at + 1);
   if (at <= 0) return null;
-  const from = at + key.length;
-  const to = tag.indexOf('"', from);
+  const quote = tag[at + key.length];
+  if (quote !== '"' && quote !== "'") return null;
+  const from = at + key.length + 1;
+  const to = tag.indexOf(quote, from);
   return to < 0 ? null : decodeEntities(tag.slice(from, to));
 };
 
@@ -124,6 +126,13 @@ export class XmltvScanner {
       const start = isChannel ? ic : ip;
       if (start < 0) { cut = Math.max(pos, this.buf.length - 16); break; } // nothing open: keep only what could begin a tag
       const closer = isChannel ? "</channel>" : "</programme>";
+      // `<channel id="1"/>` ends right there: looked for its closing tag, it swallowed the next channel, or the whole file.
+      const tagEnd = this.buf.indexOf(">", start);
+      if (tagEnd > 0 && this.buf[tagEnd - 1] === "/") {
+        if (isChannel) this.channel(this.buf.slice(start, tagEnd + 1));
+        pos = tagEnd + 1;
+        continue;
+      }
       const end = this.buf.indexOf(closer, start);
       if (end < 0) { cut = start; break; } // an element still arriving: keep it whole
       const element = this.buf.slice(start, end + closer.length);
@@ -142,7 +151,7 @@ export class XmltvScanner {
     const re = /<display-name(?:\s[^>]*)?>([\s\S]*?)<\/display-name>/g;
     let m: RegExpExecArray | null;
     while ((m = re.exec(el)) !== null) names.push(own(decodeEntities(m[1] as string)));
-    const icon = /<icon\s[^>]*src="([^"]+)"/.exec(el);
+    const icon = /<icon\s[^>]*src=["']([^"']+)["']/.exec(el);
     this.handlers.onChannel({ id: own(id), names, ...(icon ? { icon: own(decodeEntities(icon[1] as string)) } : {}) });
   }
 

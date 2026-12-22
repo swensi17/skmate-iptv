@@ -94,8 +94,11 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
     }).catch(() => setState({ kind: "failed", release }));
   }, []);
 
+  /** The viewer asked while a quiet look was under way: that one answers them. */
+  const loud = useRef(false);
   const check = useCallback(async (quiet = true) => {
-    if (running.current) return;
+    if (!quiet) loud.current = true;
+    if (running.current) { if (!quiet) setState((prev) => (prev.kind === "installing" ? prev : { kind: "checking" })); return; }
     running.current = true;
     // A look that ends while an install is under way leaves it alone: the start's own look (5 s after it) used to come
     // back during the TV's download and take the "Installing" dialog away.
@@ -105,8 +108,8 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       // Inside the TV package the shell updates the app (platform/shell): asked is the shell's own update.json (of this
       // build's line), not the package's version.json, whose number is not the running build's.
       const rel = underShell() ? await fetchShellRelease(OLD_LINE) : await fetchRelease(releaseUrl(location.href));
-      if (rel === null) { if (!quiet) settle({ kind: "unreachable" }); return; }
-      if (!isUpdate(rel, { version: __APP_VERSION__ })) { settle(quiet ? { kind: "idle" } : { kind: "current" }); return; }
+      if (rel === null) { if (loud.current) settle({ kind: "unreachable" }); return; }
+      if (!isUpdate(rel, { version: __APP_VERSION__ })) { settle(loud.current ? { kind: "current" } : { kind: "idle" }); return; }
       // The same build already tried and still here: a cache holds the old page; do not reload in a loop.
       let tried = false;
       try { tried = alreadyTried(rel.build, sessionStorage); } catch { /* storage blocked */ }
@@ -118,6 +121,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       settle(tried ? { kind: "failed", release: rel } : { kind: "found", release: rel });
     } finally {
       running.current = false;
+      loud.current = false;
     }
   }, []);
 

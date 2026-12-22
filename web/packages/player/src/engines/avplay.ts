@@ -89,6 +89,9 @@ export class AvPlayEngine implements PlayerEngine {
   private mirrored: HTMLVideoElement | null = null;
   /** [stop] was called: a start still on its way must not touch the TV's one player, which the next channel uses. */
   private stopped = false;
+  /** The place last read while it played, and whether the stream is over: some models then answer 0. */
+  private at = 0;
+  private over = false;
 
   supports(source: Source): boolean {
     // The page's players cannot send a User-Agent (a browser drops it); Samsung's own can (USER_AGENT), so a stream that
@@ -99,6 +102,8 @@ export class AvPlayEngine implements PlayerEngine {
 
   async start(video: HTMLVideoElement, source: Source): Promise<void> {
     this.stopped = false;
+    this.at = 0;
+    this.over = false;
     await loadWebapis();
     // The channel was left while the TV's player was still loading: nothing of this start may open over the next one.
     if (this.stopped) throw new PlayFailure(this.id, "error", "replaced by a newer request");
@@ -121,7 +126,7 @@ export class AvPlayEngine implements PlayerEngine {
         if (agent) { try { av.setStreamingProperty?.("USER_AGENT", agent); } catch { /* an older model: its own agent */ } }
         av.setListener({
           onerror: (e: unknown) => this.fail(String(e)),
-          onstreamcompleted: () => this.tell("ended"),
+          onstreamcompleted: () => { if (this.stopped) return; this.over = true; this.tell("ended"); },
           // About twice a second; the page's own element says it four times, once is enough for a clock.
           oncurrentplaytime: () => { const at = Date.now(); if (at - this.toldAt >= 1000) { this.toldAt = at; this.tell("timeupdate"); } },
         });
@@ -134,7 +139,7 @@ export class AvPlayEngine implements PlayerEngine {
             if (source.fromStart) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
             av.play();
             this.mirror(video, av);
-            this.timer = setInterval(() => this.place(), 400); // the box moves (the panel's corner, full screen)
+            this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
             resolve();
             // What the page's element would say by itself: a film goes on from its saved place at the first, the spinner
             // goes at the second, its clock follows the time, the next episode or piece of an archive starts at the end.
@@ -158,8 +163,8 @@ export class AvPlayEngine implements PlayerEngine {
     const state = (): string => { try { return av.getState?.() ?? ""; } catch { return ""; } };
     const own = (name: string, d: PropertyDescriptor) => { try { Object.defineProperty(video, name, { configurable: true, ...d }); } catch { /* a locked element */ } };
     own("currentTime", {
-      get: () => { try { return (av.getCurrentTime?.() ?? 0) / 1000; } catch { return 0; } },
-      set: (t: number) => { try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
+      get: () => { if (this.over) return this.at; try { return (av.getCurrentTime?.() ?? 0) / 1000; } catch { return 0; } },
+      set: (t: number) => { this.over = false; try { av.seekTo?.(Math.max(0, t * 1000), () => undefined, () => undefined); } catch { /* refused */ } },
     });
     own("duration", { get: () => { try { const ms = av.getDuration?.() ?? 0; return ms > 0 ? ms / 1000 : Infinity; } catch { return Infinity; } } });
     own("paused", { get: () => state() === "PAUSED" });

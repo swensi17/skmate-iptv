@@ -1,7 +1,7 @@
 import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
-import { keepArchivePlace, SCRUB_FROM } from "../state/archiveResume";
+import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { SeekTimeline } from "./SeekTimeline";
 import { Marquee, Title } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
@@ -204,6 +204,8 @@ export function PlayerView(p: Props) {
   const avKey = `skmate.avplay.${itemKey}`;
   const avRemembered = () => { try { return onTizen && !archive && localStorage.getItem(avKey) === "1"; } catch { return false; } };
   useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : null); setPendingAudio(null); setRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
+  /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
+  const lostRef = useRef<(s: number) => void>(() => undefined);
   const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, facts: engineFacts } = usePlayback(video, target, {
     userAgent: settings.userAgent, engine: engineOverride ?? settings.engine, openTimeoutMs: settings.openTimeout * 1000, autoRestart: settings.autoRestart,
     // A recording is played like a film: Settings › films and archive buffer (0 = Auto, hls.js' own); live keeps the live delay.
@@ -215,7 +217,7 @@ export function PlayerView(p: Props) {
     explain: true,
     live: !archive,
     // A recording that cannot be wound (a raw stream): its address from that moment.
-    onLostPlace: (s) => { if (scrubFrom !== undefined && canArchive) applyScrub(scrubFrom + s * 1000); },
+    onLostPlace: (s) => lostRef.current(s),
   }, mirrors);
   // A stream hls.js could not open behind its edge plays live again rather than end on an error screen.
   useEffect(() => { if (state === "failed" && liveBehind > 0) setLiveBehind(0); }, [state, liveBehind]);
@@ -383,7 +385,7 @@ export function PlayerView(p: Props) {
     if (archive) { p.onLive(); return; }
     setBehind(0);
     if (liveBehind > 0) setLiveBehind(0);
-    else { const el = video.current; const w = el ? liveWindow(el) : null; if (el && w) el.currentTime = w.end - (edge.current ?? 3); else retry(); }
+    else { const el = video.current; const w = el ? liveWindow(el) : null; if (el && w) { el.currentTime = w.end - (edge.current ?? 3); if (paused) togglePause(); } else retry(); }
   };
   /** Opens the moment [target] (wall clock): live at the edge, else the archive, else the live window behind. */
   // A finger or a mouse on the timeline (archive channels): the dot follows it, letting go plays from there, never
@@ -416,22 +418,24 @@ export function PlayerView(p: Props) {
   };
   /** A place picked outright (a programme's start, a finger on the bar): the run of presses before it is over. */
   const jumpTo = (target: number) => { putRun(null); applyScrub(target); };
-  const applyScrub = (target: number) => {
+  const applyScrub = (target: number, pieceOver = false) => {
     clearTimeout(applyTimer.current);
     const now = Date.now();
     if (target >= now - LIVE_EDGE_S * 1000) { toLive(); return; }
     const back = `${Math.round((now - target) / 60_000)} min back`;
     if (canArchive) {
       let found = scrubUrl(channel, programmes, target, now);
-      // The same minute of an address that knows no seconds: wound inside what plays, or where that cannot be, the next
-      // minute the way the viewer goes. Nothing was opened, and the clock moved on by itself.
-      if (found && archive && found.url === archive.url && scrubFrom !== undefined) {
-        const el = video.current;
-        const to = (target - scrubFrom) / 1000;
-        const s = el?.seekable;
-        if (el && !el.ended && s && s.length > 0 && to >= s.start(0) && to <= s.end(s.length - 1)) { el.currentTime = to; placeNow.current = to * 1000; return; }
-        const ahead = target >= scrubFrom + placeNow.current;
-        target += ahead ? 60_000 : -60_000;
+      // The very address that plays now (an Xtream minute, a programme's start over again): opened "again" it changed nothing.
+      // Wound inside what plays; where that cannot be, back is this piece from its start and forward the next minute.
+      const el = video.current;
+      if (found && archive && found.url === archive.url && scrubFrom !== undefined && el) {
+        const goal = Math.max(0, (target - scrubFrom) / 1000);
+        const does = pieceOver ? "next" : sameAddress(goal, el.currentTime, seekable(el, goal));
+        if (does === "stay") return;
+        if (does === "seek") { const over = el.ended; el.currentTime = goal; if (over) void el.play()?.catch?.(() => undefined); } else if (does === "reopen") retry(true);
+        if (does !== "next") { placeNow.current = does === "seek" ? goal * 1000 : 0; setPosition(placeNow.current); return; }
+        target += 60_000;
+        if (target >= now - LIVE_EDGE_S * 1000) { toLive(); return; }
         found = scrubUrl(channel, programmes, target, now);
       }
       // How the moment was opened, for a report: the programme on air from its start, or a past one; the address's form only.
@@ -446,6 +450,11 @@ export function PlayerView(p: Props) {
     note("seek", `${back}: ${w ? "live window" : canShift ? "timeshift" : "nothing to rewind"}`);
     if (w) { el.currentTime = Math.max(w.start, w.end - (edge.current ?? 0) - desired); setBehind(measure(el)); }
     else if (canShift) setLiveBehind(Math.round(desired));
+  };
+  lostRef.current = (s) => {
+    if (!archive || scrubFrom === undefined || !canArchive) return;
+    const found = scrubUrl(channel, programmes, scrubFrom + s * 1000, Date.now());
+    if (found && found.url !== archive.url) applyScrub(scrubFrom + s * 1000);
   };
   /** How fast the presses come: held (the key's repeats) or quick presses raise the step (archiveSeek.ts). */
   const seekLevel = useRef({ at: 0, level: 0, since: 0 });
@@ -488,7 +497,7 @@ export function PlayerView(p: Props) {
   useEffect(() => {
     const el = video.current;
     if (!el || scrubFrom === undefined) return;
-    const onEnded = () => applyScrub(scrubFrom + el.currentTime * 1000);
+    const onEnded = () => applyScrub(scrubFrom + el.currentTime * 1000, true);
     el.addEventListener("ended", onEnded);
     return () => el.removeEventListener("ended", onEnded);
   }, [scrubFrom, archive?.url]);
@@ -1270,6 +1279,7 @@ export function PlayerView(p: Props) {
             channels={channels} catalog={catalog} playing={channel} recents={p.recents} favorites={p.favorites} onFav={p.onFav} interests={settings.interests}
             preview={settings.preview} dwell={settings.panelDwell} loading={state === "loading"}
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
+            onLive={archive ? () => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onLive(); } : undefined}
             onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels }; p.onPick(c, list); }}
             onDismiss={closePanel}
             onUpcoming={p.onUpcoming}

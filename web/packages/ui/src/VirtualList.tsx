@@ -5,7 +5,7 @@ import { runGate } from "./runGate";
 import { supportsPreventScroll } from "./legacy";
 import { createPager, getChNavConfig, pagingDirection } from "./chNav";
 import { flingStep } from "./touch";
-import { centerTop, clampIndex, revealTop, visibleWindow } from "./virtual";
+import { centerTop, clampIndex, keepInside, revealTop, visibleWindow } from "./virtual";
 
 /** Two steps closer than this are a held key: the list does not slide between them, it follows at once. */
 const SNAP_MS = 170;
@@ -47,9 +47,9 @@ export interface VirtualListProps<T> {
 export function VirtualList<T>(p: VirtualListProps<T>) {
   // Whole rows only: a row cut by the bottom edge (or a sliver of one at the top) never shows, whatever room the screen gives.
   const viewH = p.peek ? Math.max(p.rowHeight, p.height) : Math.max(p.rowHeight, Math.floor(p.height / p.rowHeight + 1e-6) * p.rowHeight);
-  const [scrolled, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
-  // A list that got shorter (a search, a favourite taken off) may be scrolled past its new end: an empty box.
-  const top = Math.min(scrolled, Math.max(0, p.items.length * p.rowHeight - viewH));
+  const [rawTop, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
+  const top = keepInside(rawTop, p.rowHeight, viewH, p.items.length);
+  useEffect(() => { if (rawTop !== top && p.items.length > 0) setTop(top); }, [rawTop, top]);
   const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
   const box = useRef<HTMLDivElement>(null);
   /** The row a page jump is heading to: a second press before the first lands continues from there. */

@@ -434,7 +434,12 @@ export function load(): Settings {
   }
 }
 
+/** The one-time changes of old defaults [load] makes. */
+const ONCE = [COLUMNS_RESET_KEY, PREVIEW_RESET_KEY, "skmate.dwell276", "skmate.oldMotion275", "skmate.snow281", "skmate.quickZoom280"];
+
 export function save(s: Settings): void {
+  // Settings kept for the first time: there are no old defaults in them, and the second start must not undo what the viewer chose.
+  try { if (localStorage.getItem(KEY) === null) for (const k of ONCE) localStorage.setItem(k, "1"); } catch { /* no storage */ }
   try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* the setting just does not persist */ }
 }
 

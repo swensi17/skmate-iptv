@@ -14,6 +14,12 @@ export function stallWait(done: number): number {
 
 /** A live stream that said it ended (the provider closed the line) has nothing left to wait for: opened again this soon. */
 export const ENDED_RESTART_MS = 2_000;
+/** A stream that ended or broke by itself is opened again after this long, after [done] such restarts in a row. */
+export function brokeWait(done: number): number {
+  return done <= 0 ? ENDED_RESTART_MS : stallWait(done - 1);
+}
+/** A film or a recording that breaks at one place is opened again this many times, then the error is shown. */
+export const BROKE_TRIES = 3;
 
 /** A live channel that was playing and then gave up is tried again after this long, this many times (about ten minutes). */
 export const REVIVE_MS = 20_000;

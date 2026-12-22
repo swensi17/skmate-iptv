@@ -96,7 +96,12 @@ export const ChannelRow = memoRow(function ChannelRow(props: {
         {(out) => (
           <ChannelMenu
             channel={channel} favorite={props.favorite} closing={out} onClose={() => close()}
-            onFav={() => { props.onFav(channel); close(); }}
+            onFav={() => {
+              // Taken off inside Favourites the row goes, and the cursor with it: the next row takes it.
+              const ids = rowsAround("ch-", channel.id);
+              props.onFav(channel); close();
+              setTimeout(() => { const on = document.activeElement; if (!on || on === document.body) focusSurvivor(ids); }, 30);
+            }}
             onHide={(hide) => { const ids = rowsAround("ch-", channel.id); hide(); close(false); setTimeout(() => focusSurvivor(ids), 30); }}
             onMove={props.onMove ? () => { close(false); props.onMove?.(channel); } : undefined}
             onWatch={() => { close(false); props.onOpen(channel); }}

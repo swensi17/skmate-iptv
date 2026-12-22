@@ -40,10 +40,17 @@ export interface EngineOptions {
    * first. Elsewhere it takes nothing and the order is as usual.
    */
   agentFirst?: boolean;
+  /** The picture has to stay silent (the preview with its sound off): Samsung's own player cannot be muted, so it is left out. */
+  silent?: boolean;
 }
 
 /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
 export function defaultEngines(options: EngineOptions = {}): PlayerEngine[] {
+  const all = enginesFor(options);
+  return options.silent ? all.filter((e) => e.id !== "avplay") : all;
+}
+
+function enginesFor(options: EngineOptions): PlayerEngine[] {
   const native = new NativeEngine();
   const hls = new HlsJsEngine({ bufferSeconds: options.bufferSeconds, liveBehindSeconds: options.liveBehindSeconds, maxHeight: options.maxHeight });
   if (options.liveBehindSeconds) return [hls];

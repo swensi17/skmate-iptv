@@ -110,6 +110,9 @@ export function vodKindsOf(url: string, entries: readonly Channel[]): { movies: 
   return { movies, series };
 }
 
+/** Whether the films and series are the playlist's own entries (an M3U), not a catalogue asked of the provider. */
+export const fromEntries = (url: string): boolean => !isStalker(url) && !xtreamAccount(url);
+
 export function vodSourceOf(url: string, entries: readonly Channel[], kids: boolean): VodSource | null {
   if (isStalker(url)) return desktop() ? kidsSafe(stalkerSource(url), kids) : null;
   const xt = xtreamAccount(url);

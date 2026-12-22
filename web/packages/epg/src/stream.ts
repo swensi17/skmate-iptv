@@ -3,13 +3,25 @@ import { breathe } from "./yielder";
 
 const UNPACK_STEP = 16 * 1024;
 
+/** The decoder a guide's first bytes ask for; UTF-8 when they name none or the engine does not know it. */
+export function decoderFor(head: Uint8Array | undefined): TextDecoder {
+  let start = "";
+  for (let i = 0; head && i < Math.min(200, head.length); i++) start += String.fromCharCode(head[i] as number);
+  const name = /^[^<]*<\?xml[^>]*\sencoding=["']([\w.:-]+)["']/i.exec(start)?.[1];
+  if (name && !/^utf-?8$/i.test(name)) { try { return new TextDecoder(name); } catch { /* unknown here */ } }
+  return new TextDecoder("utf-8");
+}
+
 /**
  * Reads a guide response chunk by chunk into [onText]; gzip (the usual `.xml.gz`) is unpacked on the fly,
  * so neither the packed nor the unpacked file is ever held whole. Between chunks it lets the screen breathe:
  * a TV that decodes a 20 MB guide must still answer the remote.
  */
 export async function readGuide(res: Response, onText: (text: string) => void | Promise<void>): Promise<void> {
-  const decoder = new TextDecoder("utf-8");
+  // The first piece says how the file is written (<?xml … encoding="windows-1251"?>): read as UTF-8, a Cyrillic guide in
+  // another encoding had no readable name or title at all.
+  let known: TextDecoder | null = null;
+  const decoder = { decode: (b?: Uint8Array, o?: { stream: boolean }): string => { if (!known) known = decoderFor(b); return known.decode(b, o); } };
   let gz: Gunzip | null = null;
   let pending: Promise<void> | void = undefined;
   // Pieces are handed on strictly in order, also when one push unpacks into several.

@@ -3,7 +3,7 @@ import { Spinner } from "./Spinner";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
   addTile, BACKGROUND_TILE_HEIGHT, canAddTile, clear, connectionBudget, fill, focus as focusTile, giveSound, groupsOf, LONG_PRESS_MS, rowsOf,
-  silenceFailed, type Channel, type Grid, type Refusal,
+  silenceFailed, soundBack, type Channel, type Grid, type Refusal,
 } from "@skmate/core";
 import { focusFirst, Icon, isBack, Menu, MenuItem, VirtualList, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
@@ -177,7 +177,8 @@ export function MultiviewScreen(p: {
     failedNow.current = next;
     setFailed(next);
     // A tile that cannot play loses the sound to the first one that does.
-    if (bad) setGrid((g) => silenceFailed(g, next));
+    // The only one that played, back again: it has its sound back.
+    setGrid((g) => (bad ? silenceFailed(g, next) : soundBack(g, i, next)));
   };
   /** A channel on a tile, if the provider has a connection for it; the tile says why when it has not. */
   const fillTile = (tile: number, c: Channel) => {

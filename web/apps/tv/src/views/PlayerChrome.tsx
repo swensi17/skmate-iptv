@@ -439,14 +439,14 @@ export function TrackDialog(p: {
   const offRow = p.kind === "subtitle";
   const chosen = p.tracks.findIndex((x) => x.selected);
   useEffect(() => {
-    const id = chosen >= 0 ? `tr-${chosen}` : offRow ? "tr-off" : "tr-0";
+    const id = chosen >= 0 ? `trk-${chosen}` : offRow ? "trk-off" : "trk-0";
     setTimeout(() => (document.querySelector<HTMLElement>(`[data-focus="${id}"]`))?.focus(), 30);
   }, []);
   return (
     <Popup title={t(p.kind === "audio" ? "pfAudioTrack" : "pfSubtitlesTitle")} width={640} onClose={p.onClose}>
       {p.tracks.length === 0 && !offRow ? <div class="pv-no-tracks">{t("pfNoTracks")}</div> : null}
-      {offRow ? <Option id="tr-off" title={t("tbOff")} checked={chosen < 0} onClick={() => p.onPick(null)} /> : null}
-      {p.tracks.map((x, i) => <Option key={x.id} id={`tr-${i}`} title={trackLabel(x, p.kind, i)} checked={x.selected} onClick={() => p.onPick(x)} />)}
+      {offRow ? <Option id="trk-off" title={t("tbOff")} checked={chosen < 0} onClick={() => p.onPick(null)} /> : null}
+      {p.tracks.map((x, i) => <Option key={x.id} id={`trk-${i}`} title={trackLabel(x, p.kind, i)} checked={x.selected} onClick={() => p.onPick(x)} />)}
     </Popup>
   );
 }

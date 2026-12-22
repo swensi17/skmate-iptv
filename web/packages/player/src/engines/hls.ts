@@ -189,6 +189,13 @@ export class HlsJsEngine implements PlayerEngine {
     });
   }
 
+  /** The tallest picture from now on, while it plays (a multiview tile that got or lost the sound); undefined: no limit. */
+  limitHeight(lines: number | undefined): void {
+    this.options.maxHeight = lines;
+    const hls = this.hls;
+    if (hls && hls.levels.length > 0) hls.autoLevelCapping = lines ? capLevelFor(hls.levels.map((l) => l.height), lines) : -1;
+  }
+
   /** hls.js' alternate audio and subtitle renditions, and the in-stream captions it puts on the element. */
   tracks(): TrackSource | null {
     const video = this.video;
