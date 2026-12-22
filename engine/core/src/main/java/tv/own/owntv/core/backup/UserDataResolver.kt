@@ -181,9 +181,14 @@ class UserDataResolver(
         val pid = e.optLong("p", -1)
         if (pid < 0 || profileDao.getById(pid) == null) return false
         val at = e.optLong("at", 0)
+        val identity = canonicalIdentity(e)
+        // A membership has no time of its own. A deletion this device already knew about says nothing
+        // about a row put back since, so only a newer one may take it away.
+        val alreadyKnown = kind == "member" && (tombstoneDao.deletedAt(pid, kind, identity) ?: -1L) >= at
         // Recorded first: the row may not even exist here (nothing to delete), but a third device
         // still has to learn that it was deleted, and an older copy of it may arrive later.
-        tombstoneDao.record(pid, kind, canonicalIdentity(e), at)
+        tombstoneDao.record(pid, kind, identity, at)
+        if (alreadyKnown) return false
         val type = runCatching { MediaType.valueOf(e.getString("t")) }.getOrNull() ?: return false
         val itemId = locate(type, e) ?: return false
         val deleted = when (kind) {
@@ -221,9 +226,18 @@ class UserDataResolver(
                 out.put(it.put("p", o.profileId).put("kind", "order").put("ctx", o.contextKey).put("pos", o.position))
             }
         }
-        if ("member" in kinds) customCategoryDao.getAllOnce().forEach { m ->
-            describe(m.mediaType, m.itemId)?.let {
-                out.put(it.put("p", m.profileId).put("kind", "member").put("ctx", m.contextKey).put("pos", m.position))
+        if ("member" in kinds) {
+            // The row keeps no time, but the deletions do: one put back after its deletion is newer than
+            // it, one never deleted here is older than any deletion made on the other device. Without
+            // that, an item taken out of a folder came back from the other device on every sync.
+            val deleted = tombstoneDao.getAllOnce().filter { it.kind == "member" }
+                .associate { (it.profileId to it.identity) to it.deletedAt }
+            customCategoryDao.getAllOnce().forEach { m ->
+                describe(m.mediaType, m.itemId)?.let {
+                    it.put("ctx", m.contextKey)
+                    val at = deleted[m.profileId to canonicalIdentity(it)]?.let { t -> t + 1 } ?: 0L
+                    out.put(it.put("p", m.profileId).put("kind", "member").put("pos", m.position).put("at", at))
+                }
             }
         }
         // Per-series season/episode order. Always MediaType.SERIES, so it re-resolves through the
@@ -506,7 +520,8 @@ class UserDataResolver(
             "fav" -> favoriteDao.exists(profileId, type, itemId) && favoriteDao.addedAt(profileId, type, itemId).let { it != null && it <= at }
             "his" -> historyDao.watchedAt(profileId, type, itemId).let { it != null && it <= at }
             "prog" -> progressDao.get(profileId, type, itemId)?.let { it.updatedAt <= at } == true
-            "member" -> customCategoryDao.exists(profileId, type, e.optString("ctx"), itemId)
+            "member" -> customCategoryDao.exists(profileId, type, e.optString("ctx"), itemId) &&
+                (tombstoneDao.deletedAt(profileId, kind, canonicalIdentity(e)) ?: -1L) < at
             else -> false
         }
     }

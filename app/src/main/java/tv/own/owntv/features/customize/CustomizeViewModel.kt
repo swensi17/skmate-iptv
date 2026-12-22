@@ -421,7 +421,7 @@ class CustomizeViewModel(
         scope = viewModelScope,
         persist = { renames ->
             val pid = ctx.value.profileId
-            if (pid >= 0) customize.applyBulkRenames(pid, _section.value, renames)
+            if (pid >= 0) customize.applyBulkCategoryRenames(pid, _section.value, renames)
         },
         restore = { keys ->
             val pid = ctx.value.profileId

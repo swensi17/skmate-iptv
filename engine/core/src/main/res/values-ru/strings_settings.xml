@@ -1221,6 +1221,7 @@
     <string name="local_sync_done">Синхронизация завершена</string>
     <string name="local_sync_received_items">Полученные элементы: <xliff:g id="count">%1$d</xliff:g></string>
     <string name="local_sync_sent">Ваши данные отправлены</string>
+    <string name="local_sync_not_sent">Ваши данные не отправлены обратно</string>
     <string name="local_sync_failed">Синхронизация не удалась</string>
     <string name="local_sync_error_unreachable">Устройство не найдено, включите на нём синхронизацию</string>
     <string name="local_sync_error_unauthorized">Неверный PIN</string>

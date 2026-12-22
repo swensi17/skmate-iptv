@@ -348,6 +348,13 @@ class CustomizationStore(private val context: Context) {
         update(profileId, type) { it.copy(itemNames = it.itemNames + clean) }
     }
 
+    /** [applyBulkRenames] for category rows: a category's own name lives in its own map. */
+    suspend fun applyBulkCategoryRenames(profileId: Long, type: MediaType, renames: Map<String, String>) {
+        val clean = renames.mapValues { (_, v) -> v.trim() }.filterValues { it.isNotEmpty() }
+        if (clean.isEmpty()) return
+        update(profileId, type) { it.copy(categoryNames = it.categoryNames + clean) }
+    }
+
     /** Removes every rename entry for the given category keys in one atomic edit — the "↺ Restore
      *  original names" bulk path for category names. */
     suspend fun clearCategoryNames(profileId: Long, type: MediaType, keys: Set<String>) =
@@ -412,11 +419,19 @@ class CustomizationStore(private val context: Context) {
     }
 
     /** Merge-restore (backup): overwrites only the provided keys, keeping every other profile's
-     *  customizations untouched (restore must never wipe profiles that aren't in the file). */
-    suspend fun mergeAll(entries: Map<String, String>) {
+     *  customizations untouched (restore must never wipe profiles that aren't in the file).
+     *
+     *  [combine] is the local sync's rule: this device keeps what only it had set up and gains the other
+     *  one's. Overwriting there threw away the hidden and renamed categories made here. */
+    suspend fun mergeAll(entries: Map<String, String>, combine: Boolean = false) {
         if (entries.isEmpty()) return
         context.customizeStore.edit { prefs ->
-            entries.forEach { (k, v) -> if (k.startsWith("cust_")) prefs[stringPreferencesKey(k)] = v }
+            entries.forEach { (k, v) ->
+                if (!k.startsWith("cust_")) return@forEach
+                val key = stringPreferencesKey(k)
+                val here = prefs[key]
+                prefs[key] = if (combine && here != null) serialize(combineCustomizations(parse(here), parse(v))) else v
+            }
         }
     }
 
@@ -485,6 +500,28 @@ class CustomizationStore(private val context: Context) {
             )
         }
     }
+}
+
+/**
+ * What two devices set up for one section, put together: everything hidden, renamed or arranged on
+ * either stays. Where both chose something for the same row [there] wins, the one that has just
+ * arrived: after a merge goes back the other way the two devices agree, instead of each keeping its own.
+ */
+internal fun combineCustomizations(here: SectionCustomizations, there: SectionCustomizations): SectionCustomizations {
+    val customIds = here.customCategories.mapTo(HashSet()) { it.id }
+    return here.copy(
+        hiddenCategories = here.hiddenCategories + there.hiddenCategories,
+        hiddenItems = here.hiddenItems + there.hiddenItems,
+        categoryNames = here.categoryNames + there.categoryNames,
+        itemNames = here.itemNames + there.itemNames,
+        itemLogos = here.itemLogos + there.itemLogos,
+        categoryOrder = mergeCategoryOrder(here.categoryOrder, there.categoryOrder),
+        epgMatches = here.epgMatches + there.epgMatches,
+        epgShifts = here.epgShifts + there.epgShifts,
+        customCategories = here.customCategories + there.customCategories.filter { it.id !in customIds },
+        movedFromOrigin = here.movedFromOrigin + there.movedFromOrigin,
+        adultMarks = here.adultMarks + there.adultMarks,
+    )
 }
 
 /**

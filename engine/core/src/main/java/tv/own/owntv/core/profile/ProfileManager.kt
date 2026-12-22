@@ -120,6 +120,12 @@ class ProfileManager(
         profileDao.delete(profile)
         if (activeProfileId == profile.id) settings.setActiveProfile(remainingProfileId ?: -1L)
     }
+
+    /** Delete [id] if nothing was ever put in it: no playlist of its own, and not the one on screen. */
+    suspend fun deleteIfUnused(id: Long) {
+        if (settings.activeProfileId.first() == id || sourceDao.sourceIdsForProfile(id).isNotEmpty()) return
+        profileDao.getById(id)?.let { delete(it) }
+    }
 }
 
 /** One unlocked profile enters the app immediately; every chooser and PIN case stays gated. */

@@ -347,8 +347,6 @@ class BackupManager(
             timings.forEach { t -> t.subtitleKey.removePrefix(LOCAL_SUB_PREFIX)
                 .takeIf { t.subtitleKey.startsWith(LOCAL_SUB_PREFIX) }?.toLongOrNull()?.let { add(it) } }
         }
-        if (wanted.isEmpty()) return emptyMap()
-
         val files = LinkedHashMap<String, ByteArray>()
         val packed = HashMap<Long, String>() // cacheId → container entry name
         var budget = MAX_SUBTITLE_BYTES
@@ -382,8 +380,8 @@ class BackupManager(
                 },
             )
         }
-        if (exportedCache.length() == 0) return emptyMap()
-
+        // No early way out without files: "subtitles off" and a timing of an online subtitle mean
+        // something on their own, and used to be missing from every backup of a device without files.
         root.put(
             "subtitles",
             JSONObject().apply {
@@ -1070,7 +1068,7 @@ class BackupManager(
                         val pid = profileIdMap[filePid] ?: return@forEach
                         cust["cust_${pid}_${body.substringAfter('_')}"] = remapCustomizationValue(o.getString(k), sourceIdMap)
                     }
-                    customize.mergeAll(cust)
+                    customize.mergeAll(cust, combine = mode == ImportMode.MERGE)
                     count += cust.size
                 }
                 root.optJSONObject("homeConfigs")?.let { settings.importHomeConfigs(remapProfileKeys(it, profileIdMap), existingProfileIds) }
@@ -1115,7 +1113,9 @@ class BackupManager(
                         val e = arr.getJSONObject(i)
                         if (e.optString("kind") !in kinds) continue
                         val fileP = e.optLong("p", -1)
-                        val p = profileIdMap[fileP] ?: if (applySources) continue else fileP
+                        // Unmapped = that person is not on this device, whichever sections were ticked.
+                        // Only a file that names no profiles at all is taken by its own numbers.
+                        val p = profileIdMap[fileP] ?: if (fileProfiles.length() > 0) continue else fileP
                         e.put("p", p)
                         val src = e.optLong("src", -1)
                         sourceIdMap[src]?.let { e.put("src", it) }
@@ -1335,14 +1335,22 @@ class BackupManager(
             val fileName = e.optString("fileName").takeIf { it.isNotBlank() } ?: continue
             // Already here? Reuse it — the file cache is device-level and shared across profiles, so a
             // second copy of the same download would only waste space and split the dedupe.
+            val bytes = e.optString("file").takeIf { it.isNotBlank() }?.let { files[it] }
             val existing = runCatching {
-                if (openSubFileId != null) dao.findByOpenSubFileId(openSubFileId) else dao.findLocalByFileName(fileName)
+                if (openSubFileId != null) {
+                    dao.findByOpenSubFileId(openSubFileId)
+                } else {
+                    // Two films' "rus.srt" are two files: one of that name is reused only when it is this one.
+                    dao.localsByFileName(fileName).firstOrNull { row ->
+                        bytes == null || File(row.cachedPath).let { it.isFile && it.readBytes().contentEquals(bytes) }
+                    }
+                }
             }.getOrNull()
             if (existing != null) {
                 cacheIdMap[fileId] = existing.id
                 continue
             }
-            val bytes = e.optString("file").takeIf { it.isNotBlank() }?.let { files[it] } ?: continue
+            if (bytes == null) continue
             val written = runCatching {
                 if (!subtitlesDir.exists()) subtitlesDir.mkdirs()
                 // Never reuse the backup's own file name verbatim: it came from another device and may

@@ -67,18 +67,35 @@ class LocalSyncViewModel(
             /** The key that opens [file]. Worked out by core, never typed by anyone. */
             val password: String?,
         ) : Step
-        data class Result(val received: BackupManager.ImportSummary?, val sent: Boolean) : Step
+        data class Result(
+            val received: BackupManager.ImportSummary?,
+            val sent: Boolean,
+            /** A merge got the other device's data but could not send this one's back. */
+            val sendBack: SyncFailure? = null,
+        ) : Step
     }
 
     private var discovery: Job? = null
     private var incomingWatcher: Job? = null
+    private var hostJob: Job? = null
+
+    /** The step being worked on: one at a time, and gone when the user cancels it. */
+    private var working: Job? = null
 
     /** Opens the listener the moment the screen appears: on a television, waiting is the usual role. */
     fun startHosting() {
-        busy = true
-        viewModelScope.launch {
-            sync.startHosting().onFailure { error = SyncFailure.Unknown }
-            busy = false
+        val previous = hostJob
+        previous?.cancel()
+        error = null
+        hostJob = viewModelScope.launch {
+            // The one before has to let go of the port and the file first.
+            previous?.join()
+            busy = true
+            try {
+                sync.startHosting().onFailure { error = SyncFailure.Unknown }
+            } finally {
+                busy = false
+            }
         }
         // Guarded: hosting can be switched off and on again, and a second collector would preview the
         // same arriving container twice.
@@ -97,7 +114,24 @@ class LocalSyncViewModel(
         }
     }
 
-    fun stopHosting() = sync.stopHosting()
+    fun stopHosting() {
+        hostJob?.cancel()
+        sync.stopHosting()
+    }
+
+    /** Runs one step's work. A second press while it runs does nothing. */
+    private fun work(block: suspend () -> Unit) {
+        if (working?.isActive == true) return
+        error = null
+        busy = true
+        working = viewModelScope.launch {
+            try {
+                block()
+            } finally {
+                busy = false
+            }
+        }
+    }
 
     fun beginPairing() {
         step = Step.FindDevice
@@ -144,12 +178,10 @@ class LocalSyncViewModel(
 
     fun submitPin(pin: String) {
         val current = step as? Step.EnterPin ?: return
-        busy = true
-        viewModelScope.launch {
+        work {
             sync.pair(current.address, current.port, pin)
                 .onSuccess { step = Step.ChooseDirection(it) }
-                .onFailure { error = SyncFailure.NotAuthorized }
-            busy = false
+                .onFailure { error = sync.failureFor(it) }
         }
     }
 
@@ -168,8 +200,7 @@ class LocalSyncViewModel(
 
     fun start(sections: Set<BackupManager.Section>) {
         val current = step as? Step.ChooseSections ?: return
-        busy = true
-        viewModelScope.launch {
+        work {
             when (current.direction) {
                 SyncDirection.SEND -> sync.send(current.device, sections)
                     .onSuccess { step = Step.Result(received = null, sent = true) }
@@ -182,27 +213,32 @@ class LocalSyncViewModel(
                     }
                     .onFailure { error = reason() }
             }
-            busy = false
         }
     }
 
     /** [deviceSettings]: the other device's hardware settings were ticked on the confirm step. */
     fun confirm(deviceSettings: Boolean = false) {
         val current = step as? Step.Confirm ?: return
-        busy = true
-        viewModelScope.launch {
+        work {
             sync.apply(current.file, current.sections, current.password, deviceSettings)
                 .onSuccess { summary ->
-                    val sent = current.device != null && current.direction == SyncDirection.MERGE &&
-                        sync.send(current.device, current.sections).isSuccess
-                    step = Step.Result(received = summary, sent = sent)
+                    val back = current.device?.takeIf { current.direction == SyncDirection.MERGE }
+                        ?.let { sync.send(it, current.sections) }
+                    step = Step.Result(
+                        received = summary,
+                        sent = back?.isSuccess == true,
+                        sendBack = back?.exceptionOrNull()?.let(sync::failureFor),
+                    )
                 }
                 .onFailure { error = reason() }
-            busy = false
         }
     }
 
     fun cancel() {
+        // Data already going in is not cut off half way; everything before that is dropped with its answer.
+        if (step is Step.Confirm && working?.isActive == true) return
+        working?.cancel()
+        error = null
         (step as? Step.Confirm)?.file?.delete()
         discovery?.cancel()
         step = null
@@ -215,7 +251,7 @@ class LocalSyncViewModel(
 
     override fun onCleared() {
         discovery?.cancel()
-        sync.stopHosting()
+        stopHosting()
         super.onCleared()
     }
 

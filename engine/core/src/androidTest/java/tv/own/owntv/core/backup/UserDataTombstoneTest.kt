@@ -306,6 +306,38 @@ class UserDataTombstoneTest {
         assertEquals(900L, db.historyDao().getAllOnce().single().watchedAt)
     }
 
+    /** Taken out of a folder here: the other device's copy, which has no deletion, does not put it back. */
+    @Test
+    fun aMemberTakenOutOfAFolderStaysOut() = runBlocking {
+        val movieId = insertMovie("m-1", "Blade Runner")
+        val theirs = incomingMember(movieId, at = 0)
+        resolver.applyTombstones(incomingMember(movieId, at = 100))
+
+        resolver.importAll(theirs)
+
+        assertEquals("the item came back into the folder", 0, db.customCategoryDao().getAllOnce().size)
+    }
+
+    /** Put back after the deletion both devices know of: hearing of that deletion again changes nothing. */
+    @Test
+    fun aMemberPutBackSurvivesTheOldDeletion() = runBlocking {
+        val movieId = insertMovie("m-1", "Blade Runner")
+        resolver.applyTombstones(incomingMember(movieId, at = 100))
+        resolver.importAll(incomingMember(movieId, at = 101))
+        assertEquals(1, db.customCategoryDao().getAllOnce().size)
+
+        resolver.applyTombstones(incomingMember(movieId, at = 100))
+
+        assertEquals("the item left the folder", 1, db.customCategoryDao().getAllOnce().size)
+    }
+
+    private suspend fun incomingMember(itemId: Long, at: Long): JSONArray {
+        val record = resolver.identityOf(MediaType.MOVIE, itemId)!!
+        return JSONArray().put(
+            record.put("p", profileId).put("kind", "member").put("ctx", "custom:1").put("pos", 0).put("at", at),
+        )
+    }
+
     private fun progress(itemId: Long, positionMs: Long, at: Long) = PlaybackProgressEntity(
         profileId = profileId, mediaType = MediaType.MOVIE, itemId = itemId,
         positionMs = positionMs, durationMs = 7_200_000, updatedAt = at,

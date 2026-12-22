@@ -81,11 +81,36 @@ object StorageAccess {
             ?: return null
         val clean = sanitize(name)
         if (clean.substringAfterLast('.', "").lowercase() !in extensions) return null
-        val target = File(File(context.filesDir, PICKED_DIR).apply { mkdirs() }, clean)
-        val part = File(target.path + ".part")
+        val named = File(File(context.filesDir, PICKED_DIR).apply { mkdirs() }, clean)
+        val part = File(named.path + ".part")
         context.contentResolver.openInputStream(uri)?.use { from -> part.outputStream().use { from.copyTo(it) } } ?: return null
-        target.takeIf { part.renameTo(it) }
+        keepUnderFreeName(part, named)
     }.getOrNull()
+
+    /**
+     * Moves [part] to [named], or beside it when another file has that name: "playlist.m3u" from two
+     * providers was one playlist from then on. The same file picked again keeps its place.
+     */
+    internal fun keepUnderFreeName(part: File, named: File): File? {
+        if (named.exists() && sameContent(part, named)) {
+            part.delete()
+            return named
+        }
+        val target = named.takeIf { !it.exists() } ?: File(named.parentFile, "${System.currentTimeMillis()}-${named.name}")
+        return target.takeIf { part.renameTo(it) }
+    }
+
+    /** Whether two files hold the same bytes. */
+    fun sameContent(a: File, b: File): Boolean {
+        if (a.length() != b.length()) return false
+        return a.inputStream().buffered().use { left ->
+            b.inputStream().buffered().use { right ->
+                var byte = left.read()
+                while (byte >= 0 && byte == right.read()) byte = left.read()
+                byte < 0
+            }
+        }
+    }
 
     private const val PICKED_DIR = "playlists"
 

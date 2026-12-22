@@ -2217,6 +2217,8 @@
     <string name="local_sync_received_items">Items received: <xliff:g id="count">%1$d</xliff:g></string>
     <!-- Translators: Result line shown when this device\'s data was sent to the other one. -->
     <string name="local_sync_sent">Your data was sent</string>
+    <!-- Local sync result after a merge: the other device's data arrived, this device's did not reach it -->
+    <string name="local_sync_not_sent">Your data was not sent back</string>
     <!-- Translators: Title of the sheet shown when a sync failed. -->
     <string name="local_sync_failed">Sync failed</string>
     <!-- Translators: Failure reason: the other device did not answer. -->

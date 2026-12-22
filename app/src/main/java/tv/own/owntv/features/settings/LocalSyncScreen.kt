@@ -183,8 +183,9 @@ fun LocalSyncScreen(
                         )
                     }
                 }
-                if (vm.busy) BusyRow()
-                vm.error?.let { failure ->
+                // While a step's popup is up it says this itself: the page is behind it.
+                if (vm.busy && vm.step == null) BusyRow()
+                vm.error?.takeIf { vm.step == null }?.let { failure ->
                     Text(stringResource(failure.messageRes()), style = stageText(17, 500), color = StageColors.Danger, modifier = Modifier.padding(top = 16.mpx))
                     tv.own.owntv.ui.stage.StageButton(stringResource(R.string.settings_close), onClick = vm::dismissError, modifier = Modifier.padding(top = 8.mpx))
                 }
@@ -202,12 +203,12 @@ fun LocalSyncScreen(
         // Each step is a popup over the page, not a block spliced into it: a popup owns its focus.
         when (val step = vm.step) {
             null -> Unit
-            is LocalSyncViewModel.Step.FindDevice -> StepPopup(vm::cancel) { FindDeviceBlock(vm) }
-            is LocalSyncViewModel.Step.EnterPin -> StepPopup(vm::cancel) { PinBlock(vm) }
-            is LocalSyncViewModel.Step.ChooseDirection -> StepPopup(vm::cancel) { DirectionBlock(vm, step) }
-            is LocalSyncViewModel.Step.ChooseSections -> StepPopup(vm::cancel) { SectionsBlock(vm, step) }
-            is LocalSyncViewModel.Step.Confirm -> StepPopup(vm::cancel) { ConfirmBlock(vm, step) }
-            is LocalSyncViewModel.Step.Result -> StepPopup(vm::cancel) { ResultBlock(vm, step) }
+            is LocalSyncViewModel.Step.FindDevice -> StepPopup(vm) { FindDeviceBlock(vm) }
+            is LocalSyncViewModel.Step.EnterPin -> StepPopup(vm) { PinBlock(vm) }
+            is LocalSyncViewModel.Step.ChooseDirection -> StepPopup(vm) { DirectionBlock(vm, step) }
+            is LocalSyncViewModel.Step.ChooseSections -> StepPopup(vm) { SectionsBlock(vm, step) }
+            is LocalSyncViewModel.Step.Confirm -> StepPopup(vm) { ConfirmBlock(vm, step) }
+            is LocalSyncViewModel.Step.Result -> StepPopup(vm) { ResultBlock(vm, step) }
         }
         if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Spacer(Modifier.height(40.mpx))
     }
@@ -375,16 +376,31 @@ private fun SetupResultBlock(step: LocalSyncViewModel.Step.Result, onDone: () ->
  * field in them), the glass panel and its scroll, and keeps the D-pad from wandering back onto the
  * list behind.
  */
+@Suppress("FunctionNaming")
 @Composable
-private fun StepPopup(onDismiss: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+private fun StepPopup(vm: LocalSyncViewModel, content: @Composable ColumnScope.() -> Unit) {
     val panel = remember { FocusRequester() }
     // Requesting focus on the group hands it to the step's first focusable child, so every step lands
     // on its own first control without each block naming one. Retried per frame: the popup's window
     // does not own focus for the first frame or two after it opens.
     LaunchedEffect(Unit) { restoreAfterDialogClose(panel) }
-    tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = null, eyebrow = stringResource(R.string.local_sync_title).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]), width = 880.mpx) {
+    tv.own.owntv.ui.stage.StagePopup(onDismiss = vm::cancel, title = null, eyebrow = stringResource(R.string.local_sync_title).uppercase(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]), width = 880.mpx) {
         Column(Modifier.focusGroup().focusRequester(panel), verticalArrangement = Arrangement.spacedBy(2.mpx), content = content)
+        if (vm.busy) BusyRow()
+        vm.error?.let { FailureLine(it) }
     }
+}
+
+/** Why the step just tried did not work, in the popup it was tried in. */
+@Suppress("FunctionNaming")
+@Composable
+private fun FailureLine(failure: SyncFailure) {
+    Text(
+        stringResource(failure.messageRes()),
+        style = stageText(17, 500),
+        color = StageColors.Danger,
+        modifier = Modifier.padding(top = 16.mpx),
+    )
 }
 
 /** "Working…", with a spinner, in the shape of a row — not a bare grey line under the list. */
@@ -682,7 +698,12 @@ private fun ConfirmBlock(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step.C
             tv.own.owntv.ui.stage.StagePopupButton(stringResource(R.string.common_cancel), onClick = vm::cancel, primary = false)
             tv.own.owntv.ui.stage.StagePopupButton(
                 stringResource(R.string.local_sync_apply),
-                onClick = { if (!preview.isEmpty) vm.confirm(deviceSettings) },
+                onClick = {
+                    // Nothing to take is still something to do when this device's data goes back, or the
+                    // other one's hardware settings were ticked.
+                    val worth = !preview.isEmpty || deviceSettings || step.direction == SyncDirection.MERGE
+                    if (worth) vm.confirm(deviceSettings) else vm.cancel()
+                },
             )
         }
     }
@@ -697,6 +718,10 @@ private fun ResultBlock(vm: LocalSyncViewModel, step: LocalSyncViewModel.Step.Re
         }
         if (step.sent) {
             Text(stringResource(R.string.local_sync_sent), style = stageText(18, 400), color = StageColors.Muted)
+        }
+        step.sendBack?.let {
+            Text(stringResource(R.string.local_sync_not_sent), style = stageText(18, 500), color = StageColors.Danger)
+            FailureLine(it)
         }
         Row(Modifier.fillMaxWidth().padding(top = 22.mpx), horizontalArrangement = Arrangement.End) {
             tv.own.owntv.ui.stage.StagePopupButton(stringResource(R.string.common_done), onClick = vm::cancel, primary = false)

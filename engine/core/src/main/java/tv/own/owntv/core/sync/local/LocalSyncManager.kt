@@ -12,7 +12,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.json.JSONObject
@@ -174,7 +176,10 @@ class LocalSyncManager(
         // Read once, here, rather than per request: the server asks for these while answering, and a
         // device unpaired mid-session simply stops working on the next session, which is soon enough.
         acceptedSecrets = paired.secrets()
+        // Switched off, or the screen left, while the export was being written: nothing may start listening then.
+        ensureActive()
         startServing(port, File(exported), password)
+        if (!isActive) stopHosting()
         Result.success(Unit)
     }
 
@@ -390,8 +395,9 @@ class LocalSyncManager(
     /** Cache for sync payloads only, wiped before each export so one transfer cannot pick up another. */
     private fun cacheDir(): File = File(appContext.cacheDir, "local-sync").apply { mkdirs() }
 
-    private fun failureFor(t: Throwable): SyncFailure = when {
-        t is LocalSyncHttpException && t.code == 401 -> SyncFailure.NotAuthorized
+    /** What a failed step says to the user. */
+    fun failureFor(t: Throwable): SyncFailure = when {
+        t is LocalSyncHttpException && (t.code == 401 || t.code == 403) -> SyncFailure.NotAuthorized
         t is LocalSyncHttpException -> SyncFailure.BadPayload
         // A container that arrived whole and would not open. Its own answer, not the shrug: this is
         // precisely what [SyncFailure.BadPayload] says — "what arrived could not be read" — and

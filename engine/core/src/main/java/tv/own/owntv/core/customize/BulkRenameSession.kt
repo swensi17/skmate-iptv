@@ -74,7 +74,12 @@ class BulkRenameSession(
 
     // --- choice popup ---
     fun openBuilder() { _screen.value = Screen.BUILDER }
-    fun autoCleanup() { _rules.value = RenameRules.autoCleanupRules(); computePreview() }
+    fun autoCleanup() {
+        // Too many rows: the refusal stays on screen, and the previous session's rows are not cleaned up instead.
+        if (_screen.value == Screen.REFUSED) return
+        _rules.value = RenameRules.autoCleanupRules()
+        computePreview()
+    }
     fun requestRestore() { _screen.value = Screen.RESTORE_CONFIRM }
     fun confirmRestore() {
         scope.launch {

@@ -51,7 +51,11 @@ class SetupViewModel(
         val id = pending.getLong(PENDING_ID, -1L)
         if (id < 0L) return
         pending.edit().remove(PENDING_ID).apply()
-        appScope.launch { profileDao.getById(id)?.let { runCatching { profiles.delete(it) } } }
+        appScope.launch {
+            profileDao.getById(id)?.let { runCatching { profiles.delete(it) } }
+            // The only profile cannot be deleted: it goes when the wizard makes another, if still empty by then.
+            if (profileDao.getById(id) != null) pending.edit().putLong(LEFT_ID, id).apply()
+        }
     }
 
     /** Left without finishing (Cancel, Back out): the half-made profile goes too. */
@@ -123,7 +127,10 @@ class SetupViewModel(
     fun createProfile(name: String, avatarId: Int, isKids: Boolean, pin: String?, picture: File?, onCreated: (Long) -> Unit = {}) {
         viewModelScope.launch {
             val id = importer.createProfile(name, avatarId, isKids, pin)
-            pending.edit().putLong(PENDING_ID, id).apply()
+            // One left from a wizard that was cut short could not go while it was the only profile.
+            val left = pending.getLong(LEFT_ID, -1L)
+            pending.edit().putLong(PENDING_ID, id).remove(LEFT_ID).apply()
+            if (left >= 0L && left != id) runCatching { profiles.deleteIfUnused(left) }
             if (picture != null) profileDao.getById(id)?.let { profiles.setCustomAvatar(it, picture) }
             onCreated(id)
         }
@@ -177,8 +184,15 @@ class SetupViewModel(
      * from it, then raises the semi-auto EPG prompt if the playlist that just landed has a guide feed.
      */
     private fun runImport(block: suspend () -> Unit) {
-        importJob?.cancel()
+        val previous = importJob
+        previous?.cancel()
         val job = viewModelScope.launch {
+            // "Run in background" was about the import before this one. It is let go first: its playlist is
+            // kept only while the mark is still there.
+            if (importer.backgroundHandoff) {
+                previous?.join()
+                importer.backgroundHandoff = false
+            }
             block()
             val done = importer.state.value as? SourceImporter.ImportState.Success ?: return@launch
             AddSourceDraft.clear()
@@ -239,7 +253,10 @@ class SetupViewModel(
     // authenticating a viewer, so let MainActivity require the selected profile's PIN rather than
     // treating the restore as a gate pass.
     private fun onRestored(onDone: (Long?) -> Unit) {
+        // The profile made for this wizard is not needed beside the restored ones, unless the backup went into it.
+        val made = pending.getLong(PENDING_ID, -1L)
         pending.edit().remove(PENDING_ID).apply()
+        if (made >= 0L) appScope.launch { runCatching { profiles.deleteIfUnused(made) } }
         onDone(null)
     }
 
@@ -275,5 +292,8 @@ class SetupViewModel(
     private companion object {
         const val PENDING_PREFS = "setup_pending"
         const val PENDING_ID = "pending_profile_id"
+
+        /** A half-made profile that could not go because it was the only one. */
+        const val LEFT_ID = "left_profile_id"
     }
 }
