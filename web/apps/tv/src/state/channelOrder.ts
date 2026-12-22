@@ -55,7 +55,7 @@ function savedKeys(keys: readonly string[], order: readonly string[]): Map<strin
 }
 
 /** [list] in the saved order; channels the order does not know follow in their own. The same list when none is saved. */
-export function orderChannels<T extends Channel>(list: T[], order: readonly string[] | undefined): T[] {
+export function orderChannels<T extends Channel>(list: readonly T[], order: readonly string[] | undefined): readonly T[] {
   if (!order || order.length === 0) return list;
   const rank = new Map(order.map((k, i) => [k, i]));
   const saved = savedKeys(list.map(editKey), order);

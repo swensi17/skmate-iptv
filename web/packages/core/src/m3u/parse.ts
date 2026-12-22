@@ -264,15 +264,23 @@ export function parseM3U(text: string): Channel[] {
   return st.channels;
 }
 
-/** Channels grouped by `group-title`, groups in playlist order. */
-export function groupsOf(channels: readonly Channel[]): Array<{ name: string; channels: Channel[] }> {
+type Groups = ReadonlyArray<{ readonly name: string; readonly channels: readonly Channel[] }>;
+/** Lists laid out already. The player's panel, a channel opened and the search each went through every channel again. */
+const laidOut = new WeakMap<readonly Channel[], { size: number; groups: Groups }>();
+
+/** Channels grouped by `group-title`, groups in playlist order. The answer is shared: not to be changed. */
+export function groupsOf(channels: readonly Channel[]): Groups {
+  const had = laidOut.get(channels);
+  if (had && had.size === channels.length) return had.groups;
   const map = new Map<string, Channel[]>();
   for (const c of channels) {
     const list = map.get(c.group) ?? [];
     list.push(c);
     map.set(c.group, list);
   }
-  return Array.from(map, ([name, list]) => ({ name, channels: list }));
+  const groups = Array.from(map, ([name, list]) => ({ name, channels: list }));
+  laidOut.set(channels, { size: channels.length, groups });
+  return groups;
 }
 
 /** Guide addresses named in the playlist's first line: `#EXTM3U url-tvg="a,b" x-tvg-url="c"`. */

@@ -191,10 +191,14 @@ export function MultiviewScreen(p: {
     setSoundOnly((cur) => setIn(cur, tile, false));
     setGrid((g) => fill(g, tile, c));
   };
+  /** Tiles that play nothing: failed, refused by the provider, or one more than the TV decodes. The sound given to one was lost. */
+  const mute = (): ReadonlySet<number> => new Set(grid.tiles.map((_, i) => i).filter((i) => failed.has(i) || refused.has(i) || decoderRank(i) >= DECODERS));
   const onOk = (i: number) => {
     setGrid((g) => focusTile(g, i));
-    if (grid.tiles[i] === null) setPicking(i);
-    else setGrid((g) => giveSound(g, i, failed));
+    const c = grid.tiles[i] ?? null;
+    if (c === null) setPicking(i);
+    else if (refused.has(i)) fillTile(i, c); // another tile may have left its connection since
+    else setGrid((g) => giveSound(g, i, mute()));
   };
   const remove = (i: number) => {
     setRefused((cur) => { const n = new Map(cur); n.delete(i); return n; });
@@ -222,10 +226,10 @@ export function MultiviewScreen(p: {
     if (channel) {
       const m = menu;
       items.push([t("mvTileFullscreen"), "fullscreen", () => p.onFullscreen(channel)]);
-      items.push([t("mvAudioTile"), "volume_high", () => { setGrid((g) => giveSound(g, m, failed)); setMenu(null); }]);
+      items.push([t("mvAudioTile"), "volume_high", () => { setGrid((g) => giveSound(g, m, mute())); setMenu(null); }]);
       items.push([soundOnly.has(m) ? t("mvShowPicture") : t("mvSoundOnly"), "volume_high", () => {
         setSoundOnly((cur) => setIn(cur, m, !cur.has(m)));
-        setGrid((g) => giveSound(g, m, failed));
+        setGrid((g) => giveSound(g, m, mute()));
         setMenu(null);
       }]);
       items.push([t("mvTileRemove"), "close", () => { remove(m); setMenu(null); }]);

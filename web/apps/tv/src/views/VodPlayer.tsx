@@ -82,6 +82,12 @@ export function VodPlayer(p: Props) {
     wake();
     if (focus) setTimeout(() => focusFirst(document, focus), 16);
   };
+  /** A window closed: the controls are here with the remote on the button it came from (it was on nothing, behind hidden controls). */
+  const closeDialog = () => {
+    const from = dialog;
+    setDialog(null);
+    if (!card && state !== "failed") show(from ? `vod-${from}` : undefined);
+  };
   useEffect(() => { setDismissed(false); last.current = p.startMs; setPos(p.startMs); show("ch-play"); }, [p.url]);
 
   // Each time an engine has the picture (the first time, or after a restart) it goes to the place reached.
@@ -91,7 +97,7 @@ export function VodPlayer(p: Props) {
     const onMeta = () => { if (last.current > 1000 && Number.isFinite(el.duration)) el.currentTime = last.current / 1000; };
     const onTime = () => {
       if (el.currentTime > 0) last.current = el.currentTime * 1000;
-      setPos(el.currentTime * 1000);
+      setPos(Math.floor(el.currentTime) * 1000); // by whole seconds, as it is shown: four draws a second were for nothing
       if (Number.isFinite(el.duration)) setDur(el.duration * 1000);
     };
     // The end: the next episode when it plays by itself; off, the controls come back on the last picture (Android
@@ -115,7 +121,8 @@ export function VodPlayer(p: Props) {
   // The card counts down to a start that happens by itself, so it is shown only while autoplay is on.
   const card = autoNext && !dismissed && left <= NEXT_EPISODE_AT_END_MS + NEXT_EPISODE_CARD_MS && left > 0;
   useEffect(() => { if (autoNext && p.next && !dismissed && dur > 0 && left <= NEXT_EPISODE_AT_END_MS) { report(); p.next.play(); } }, [left <= NEXT_EPISODE_AT_END_MS]);
-  useEffect(() => { if (card) focusFirst(document, "vod-next-now"); }, [card]);
+  // Not from under an open window: the card takes the remote once that is closed.
+  useEffect(() => { if (card && !dialog) focusFirst(document, "vod-next-now"); }, [card, dialog === null]);
 
   // Sleep timer: the end of the film, or so many minutes.
   useEffect(() => {
@@ -139,7 +146,7 @@ export function VodPlayer(p: Props) {
       if (p.suspended) return; // a reminder asks over the film
       const swallow = () => { e.stopPropagation(); e.preventDefault(); };
       const k = remoteKey(e);
-      if (dialog) { if (isBack(e)) { swallow(); setDialog(null); } return; }
+      if (dialog) { if (isBack(e)) { swallow(); closeDialog(); } return; }
       const onCard = (document.activeElement as HTMLElement | null)?.closest(".ch-next") !== null;
       if (isBack(e) && e.repeat) return; // a held Back is counted by installDpad (about a second closes the app)
       if (isBack(e)) { swallow(); if (card) setDismissed(true); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
@@ -210,15 +217,15 @@ export function VodPlayer(p: Props) {
         </div>
       ) : null}
       {failed ? <PlayerError onRetry={retry} retryId="vod-retry" reason={reason} /> : null}
-      {dialog === "aspect" ? <AspectDialog value={aspect} onClose={() => setDialog(null)} onPick={(a) => { pickZoom(a); setDialog(null); }} /> : null}
+      {dialog === "aspect" ? <AspectDialog value={aspect} onClose={closeDialog} onPick={(a) => { pickZoom(a); closeDialog(); }} /> : null}
       {dialog === "audio" || dialog === "subs" ? (
-        <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? tracks.audio : tracks.subs} onClose={() => setDialog(null)}
-          onPick={(x) => { setDialog(null); if (dialog === "audio") { if (x) selectAudio(x); } else selectSubtitle(x); }} />
+        <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? tracks.audio : tracks.subs} onClose={closeDialog}
+          onPick={(x) => { closeDialog(); if (dialog === "audio") { if (x) selectAudio(x); } else selectSubtitle(x); }} />
       ) : null}
       {dialog === "sleep" ? (
-        <SleepDialog leftMs={sleepLeft(sleep, Date.now(), left)} endLabel={dur > 0 ? t("tbSleepEndMovie") : null} onClose={() => setDialog(null)}
+        <SleepDialog leftMs={sleepLeft(sleep, Date.now(), left)} endLabel={dur > 0 ? t("tbSleepEndMovie") : null} onClose={closeDialog}
           onPick={(m) => {
-            setDialog(null);
+            closeDialog();
             setSleep(sleepFor(m, Date.now()));
           }} />
       ) : null}
