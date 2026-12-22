@@ -9,7 +9,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { resolveArchiveZone, setArchiveZone, type Channel } from "@skmate/core";
 import {
   BASE_AHEAD_MS, clearStoredGuide, DAY_MS, GuideCache, GuideData, guidesForPlaylist, GuideWriter, MEMORY_PAST_MS, MemoryKv,
-  isQuotaError, openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
+  isQuotaError, openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, syncGuidesOn, WorkerLost, type WorkerLike, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
 } from "@skmate/epg";
 import { t } from "../i18n";
 import { guideOpener } from "./guideTransport";
@@ -57,6 +57,17 @@ let kvOnce: Promise<GuideKv> | null = null;
 export function guideKv(): Promise<GuideKv> {
   if (!kvOnce) kvOnce = openGuideKv().then((kv) => kv ?? new MemoryKv(), () => new MemoryKv());
   return kvOnce;
+}
+
+/** A worker failed once in this run: the guide is read on the page's thread from then on. */
+let noWorker = false;
+/** A thread for reading a guide (epg/offthread.ts), or null where there is none: the oldest TVs, an engine that refuses it. */
+async function guideWorker(): Promise<Worker | null> {
+  if (OLD_TV || noWorker || typeof Worker === "undefined") return null;
+  try {
+    const { default: GuideWorker } = await import("@skmate/epg/src/guide.worker?worker&inline");
+    return new GuideWorker();
+  } catch { noWorker = true; return null; }
 }
 
 /** The guide localStorage kept before IndexedDB (and still keeps where there is none): shown at once while the rest loads. */
@@ -267,7 +278,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       writer.descFrom = span.from;
       writer.descUntil = OLD_TV ? span.from : Math.min(span.until, at + kept.desc); // the old TVs store no descriptions at all
       if (kv.small) writer.descFrom = kept.desc > 0 ? at - 3_600_000 : Infinity;
-      const result = await syncGuides({
+      const worker = await guideWorker();
+      const order: Parameters<typeof syncGuidesOn>[1] = {
         sources, channels, now: at, open: guideOpener(settings.proxy), isCancelled: () => activeId.current !== pid,
         aheadMs: days * DAY_MS, pastMs: writer.past, sink: writer,
         pastFor: (c) => (OLD_TV ? STORED_PAST_MS : Math.min(kept.past, Math.min(7, c.catchupDays ?? 0) * DAY_MS + 3_600_000)), shortPastMs: STORED_PAST_MS,
@@ -303,7 +315,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
           inflight = show();
           await inflight;
         },
-      });
+      };
+      const result = worker ? await syncGuidesOn(worker as unknown as WorkerLike, order, { from: writer.descFrom, until: writer.descUntil }) : await syncGuides(order);
       clearInterval(progress);
       progress = undefined;
       await inflight; // a look still reading must not undo the commit below
@@ -338,6 +351,13 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       // An IndexedDB fault often comes with an empty message: its name (QuotaExceededError, AbortError, ...) says what it was.
       const err = e as { message?: string; name?: string } | null;
       const why = (err?.message || err?.name || String(e) || "unknown").slice(0, 160);
+      if (e instanceof WorkerLost) {
+        // The thread of its own is not to be had on this TV: read at once on the page's thread, as before, for the rest of the run.
+        noWorker = true;
+        note("guide", why);
+        setFreed((n) => n + 1);
+        return;
+      }
       note("guide", `sync failed: ${why} (store ${kvRef.current?.persistent ? "disk" : "memory"})`);
       const first = sources[0];
       if (first) setOutcomes([{ source: first, ok: false, error: why, guideChannels: 0, linked: 0, programmes: 0 }]);

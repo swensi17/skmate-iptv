@@ -21,4 +21,18 @@ describe("the engine that opened a stream", () => {
     mem.remember("http://h/x", "avplay");
     expect(mem.order([e("native"), e("hlsjs")], "http://h/x").map((x) => x.id)).toEqual(["native", "hlsjs"]);
   });
+  it("puts the player of the server's last three streams first for a channel never opened, and only when they agree", () => {
+    const s = store();
+    const mem = new EngineMemory(() => s);
+    const first = (url: string) => mem.order([e("native"), e("hlsjs")], url)[0]?.id;
+    mem.remember("http://h:80/1.m3u8", "hlsjs");
+    mem.remember("http://h:80/2.m3u8", "hlsjs");
+    expect(first("http://h:80/9.m3u8")).toBe("native"); // two are not enough
+    mem.remember("http://h:80/3.m3u8", "hlsjs");
+    expect(first("http://h:80/9.m3u8?t=1")).toBe("hlsjs");
+    expect(first("http://h:80/live/9")).toBe("native"); // the same server's raw streams are another matter
+    expect(first("http://other/9.m3u8")).toBe("native");
+    mem.remember("http://h:80/4.m3u8", "native");
+    expect(first("http://h:80/9.m3u8")).toBe("native");
+  });
 });

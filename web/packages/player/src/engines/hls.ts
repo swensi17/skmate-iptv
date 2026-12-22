@@ -112,7 +112,9 @@ export class HlsJsEngine implements PlayerEngine {
         debug: debugOn(),
         ...(this.options.bufferSeconds ? { maxBufferLength: this.options.bufferSeconds, maxMaxBufferLength: this.options.bufferSeconds * 2 } : {}),
         ...(this.options.liveBehindSeconds ? { liveSyncDuration: this.options.liveBehindSeconds, backBufferLength: TIMESHIFT_BACK_BUFFER_S } : { backBufferLength: LIVE_BACK_BUFFER_S }),
-        ...(lastBandwidth > 0 ? { abrEwmaDefaultEstimate: lastBandwidth } : {}),
+        // Known already: the first fragment is not spent on measuring it either (hls.js loads one of the lowest level,
+        // throws it away and only then asks for the picture it will show).
+        ...(lastBandwidth > 0 ? { abrEwmaDefaultEstimate: lastBandwidth, testBandwidth: false } : {}),
         // The first fragment is asked for while the playlist is still being read, not after.
         startFragPrefetch: true,
         ...(source.fromStart ? { startPosition: 0 } : {}),

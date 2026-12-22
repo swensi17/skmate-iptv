@@ -102,3 +102,19 @@ describe("two quick switches on one engine (webOS NATIVE, #1954)", () => {
     expect(ladder.current).toBe(e);
   });
 });
+
+describe("the look at a stream that does not name its type", () => {
+  const bare = { url: "http://h/live/u/p/42" };
+  const engine = (id: string, ok: boolean, plays?: "hls" | "ts") => ({ id, ...(plays ? { plays } : {}), supports: () => true, start: () => (ok ? Promise.resolve() : Promise.reject(new PlayFailure(id, "error"))), stop: () => undefined });
+  it("is not taken while the TV's own decoder plays it", async () => {
+    const probe = vi.fn(async () => "ts" as const);
+    await new PlayerLadder([engine("native", true), engine("hlsjs", true, "hls")], {}, { probe }).play(video, bare);
+    expect(probe).not.toHaveBeenCalled();
+  });
+  it("is taken once when the turn comes to an engine of one kind, and passes by the other", async () => {
+    const probe = vi.fn(async () => "ts" as const);
+    const played = await new PlayerLadder([engine("native", false), engine("hlsjs", true, "hls"), engine("mpegts", true, "ts")], {}, { probe }).play(video, bare);
+    expect(played.id).toBe("mpegts");
+    expect(probe).toHaveBeenCalledTimes(1);
+  });
+});

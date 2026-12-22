@@ -46,9 +46,12 @@ export async function yieldNow(): Promise<void> {
   sliceStart = clock();
 }
 
+/** In a worker there is no remote and no screen to give the thread back to: the work goes straight on. */
+const ALONE = typeof document === "undefined" && typeof (globalThis as { importScripts?: unknown }).importScripts === "function";
+
 /** Gives the thread back when the current slice of work has run long enough; otherwise goes straight on. */
 export function breathe(): Promise<void> | void {
-  if (clock() - sliceStart < SLICE_MS && clock() - lastInput >= QUIET_MS) return undefined;
+  if (ALONE || clock() - sliceStart < SLICE_MS && clock() - lastInput >= QUIET_MS) return undefined;
   return yieldNow();
 }
 

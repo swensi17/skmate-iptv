@@ -56,11 +56,17 @@ export class PlayerLadder {
     const run = ++this.run;
     let timeout = this.options.openTimeoutMs ?? DEFAULT_OPEN_TIMEOUT_MS;
     let last: PlayFailure | null = null;
-    // `/play/123` may be a playlist or a raw stream: a short look first, and the engine for the other kind is passed by.
-    const kind = this.options.probe && needsProbe(source.url) ? await this.options.probe(source).catch(() => null) : null;
+    // `/play/123` may be a playlist or a raw stream: a short look, and the engine for the other kind is passed by. Only
+    // when the turn comes to an engine that takes one kind: the TV's own takes both, and used to wait up to a second and
+    // a half (and a provider's one allowed connection) for an answer it has no use for, at every such channel.
+    let kind: StreamKind | undefined;
     for (const engine of this.engines) {
       if (run !== this.run) throw new PlayFailure(engine.id, "error", "replaced by a newer request");
       if (!engine.supports(source)) continue;
+      if (engine.plays && kind === undefined) {
+        kind = this.options.probe && needsProbe(source.url) ? await this.options.probe(source).catch(() => null) : null;
+        if (run !== this.run) throw new PlayFailure(engine.id, "error", "replaced by a newer request");
+      }
       if (kind && engine.plays && engine.plays !== kind) continue;
       this.events.onTry?.(engine.id);
       this.starting = engine;
