@@ -67,7 +67,13 @@ class CatalogBackfillWorker(
             // Paused for playback, or a category hit a page the portal would not serve. Either way
             // the plan still holds the position, so come back after a pause long enough that a
             // yielding drain is not re-woken into the same stream it just stepped away from.
-            scheduler.enqueueCatalogBackfill(sourceId, initialDelayMinutes = RETRY_DELAY_MINUTES)
+            // Appended after this run: under KEEP the request met this very worker, still running, and was
+            // dropped, so the rest of the catalogue never came.
+            scheduler.enqueueCatalogBackfill(
+                sourceId,
+                initialDelayMinutes = RETRY_DELAY_MINUTES,
+                policy = androidx.work.ExistingWorkPolicy.APPEND_OR_REPLACE,
+            )
             return Result.success()
         }
         // `pagesFetched > 0` is what distinguishes "this pass finished the catalogue" from "there

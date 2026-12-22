@@ -2,6 +2,8 @@ package tv.own.owntv.core.parser
 
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** A UTF-8 byte-order mark before #EXTM3U must not hide the playlist header. */
@@ -38,6 +40,24 @@ class M3uUrlTvgBomTest {
         val text = "#EXTM3U url-tvg=\"http://x/epg.xml.gz\"\r\n#EXTINF:-1,Ch\r\nhttp://x/1\r\n"
         val header = parseHeader(bom + text.toByteArray())
         assertEquals("http://x/epg.xml.gz", header.urlTvg)
+    }
+
+    @Test
+    fun aSecondHeaderWithoutAGuideKeepsTheFirstOne() {
+        val text = "#EXTM3U url-tvg=\"http://x/epg.xml.gz\"\n#EXTINF:-1,Ch\nhttp://x/1\n#EXTM3U\n#EXTINF:-1,Ch2\nhttp://x/2\n"
+        assertEquals("http://x/epg.xml.gz", parseHeader(text.toByteArray()).urlTvg)
+    }
+
+    @Test
+    fun aWebPageIsNotAPlaylist() {
+        assertFalse(parseHeader("<!DOCTYPE html>\n<html><body>Log in</body></html>\n".toByteArray()).isPlaylist)
+        assertFalse(parseHeader(ByteArray(0)).isPlaylist)
+    }
+
+    @Test
+    fun anEmptyPlaylistAndOneWithoutAHeaderAreStillPlaylists() {
+        assertTrue(parseHeader("#EXTM3U\n".toByteArray()).isPlaylist)
+        assertTrue(parseHeader("#EXTINF:-1,Ch\nhttp://x/1\n".toByteArray()).isPlaylist)
     }
 
     @Test

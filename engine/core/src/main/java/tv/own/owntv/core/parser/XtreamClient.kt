@@ -120,12 +120,14 @@ class XtreamClient(private val http: HttpClient) {
 
     private suspend fun categories(s: SourceEntity, action: String, onProgress: ((Long, Long?) -> Unit)? = null): List<XtCategory> {
         val out = ArrayList<XtCategory>()
-        http.get(api(s, action), s.userAgent, onProgress, maxAttempts = CATEGORY_MAX_ATTEMPTS) { input ->
+        val whole = http.get(api(s, action), s.userAgent, onProgress, maxAttempts = CATEGORY_MAX_ATTEMPTS) { input ->
             streamObjects(input) { m ->
                 val id = m["category_id"] ?: return@streamObjects
                 out.add(XtCategory(id, m["category_name"] ?: id))
             }
         }
+        // Part of the list, or an error instead of it, would leave the stored channels without their groups.
+        if (!whole && s.lastSyncAt != null) throw java.io.IOException("unexpected end of stream: $action")
         return out
     }
 
@@ -900,10 +902,11 @@ class XtreamClient(private val http: HttpClient) {
             JsonReader(input.reader(Charsets.UTF_8)).use { reader ->
                 reader.isLenient = true
                 if (reader.peek() != JsonToken.BEGIN_ARRAY) {
-                    // Some servers return {} or an error object instead of an array.
-                    reader.skipValue()
-                    Log.d(TAG, "streamArray non-array label=$label totalMs=${SystemClock.elapsedRealtime() - startedAt}")
-                    return true
+                    // {}, null or false is how some servers write an empty list. Anything else is an error in place of
+                    // the list, and says nothing about what the section holds.
+                    val empty = isEmptyValue(reader)
+                    Log.d(TAG, "streamArray non-array label=$label empty=$empty totalMs=${SystemClock.elapsedRealtime() - startedAt}")
+                    return empty
                 }
                 reader.beginArray()
                 while (reader.hasNext()) {
@@ -945,6 +948,16 @@ class XtreamClient(private val http: HttpClient) {
             )
             return false
         }
+    }
+
+    private fun isEmptyValue(reader: JsonReader): Boolean = when (reader.peek()) {
+        JsonToken.NULL -> true
+        JsonToken.BEGIN_OBJECT -> {
+            reader.beginObject()
+            !reader.hasNext()
+        }
+        JsonToken.BOOLEAN -> !reader.nextBoolean()
+        else -> false
     }
 
     private class StreamMetrics {

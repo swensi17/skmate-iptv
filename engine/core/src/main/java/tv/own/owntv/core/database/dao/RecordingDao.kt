@@ -99,6 +99,13 @@ interface RecordingDao {
         timestamp: Long,
     )
 
+    /** What a removed playlist still had to record: its channels are gone, and so is the reason for it. */
+    @Query("DELETE FROM recordings WHERE sourceId = :sourceId AND status = 'SCHEDULED'")
+    suspend fun deleteScheduledForSource(sourceId: Long)
+
+    @Query("DELETE FROM recording_rules WHERE sourceId = :sourceId")
+    suspend fun deleteRulesForSource(sourceId: Long)
+
     // --- Series rules ---
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)

@@ -7,6 +7,8 @@ import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import org.json.JSONArray
 import org.json.JSONObject
 import tv.own.owntv.core.database.dao.ChannelDao
@@ -367,7 +369,7 @@ class UserDataResolver(
     }
 
     /** Appends records to the pending set (de-duplicated by content), so they heal on a later resolve. */
-    private suspend fun addPending(extra: JSONArray) {
+    private suspend fun addPending(extra: JSONArray): Unit = pendingMutex.withLock {
         context.pendingStore.edit { prefs ->
             val existing = prefs[PENDING_KEY]?.let { runCatching { JSONArray(it) }.getOrNull() } ?: JSONArray()
             val seen = HashSet<String>()
@@ -395,7 +397,10 @@ class UserDataResolver(
      * sync and after a show's episodes load; resolved records are inserted (idempotently — the user
      * data tables have unique (profile, type, item) indices) and removed from the pending set.
      */
-    suspend fun resolvePending(): Int {
+    suspend fun resolvePending(): Int = pendingMutex.withLock { resolvePendingLocked() }
+
+    /** Read, resolve and write back as one step: a record added in between was overwritten and lost. */
+    private suspend fun resolvePendingLocked(): Int {
         val raw = context.pendingStore.data.first()[PENDING_KEY] ?: return 0
         val entries = runCatching { JSONArray(raw) }.getOrNull() ?: return 0
         if (entries.length() == 0) return 0
@@ -624,6 +629,9 @@ class UserDataResolver(
         if (isNull(key)) null else optString(key).takeIf { it.isNotEmpty() }
 
     companion object {
+        /** The pending set is read, resolved and written back: one at a time, across every caller. */
+        private val pendingMutex = Mutex()
+
         /** Records per write transaction in [resolveAllChunked]. */
         private const val RESOLVE_CHUNK = 500
 

@@ -271,8 +271,10 @@ internal class StalkerSyncer(
             }
             if (!freshSource && remoteIds != null) {
                 if (pageFailures.get() == 0) {
-                    support.pruneRemoteIds(label, s.id, remoteIds, stats, adapter.remoteIdsForSource, adapter.deleteByRemoteIds)
-                    support.pruneCategories(s.id, MediaType.LIVE, categories.seenRemoteIds, label, stats)
+                    val pruned = support.pruneRemoteIds(
+                        label, s.id, remoteIds, stats, adapter.remoteIdsForSource, adapter.deleteByRemoteIds,
+                    )
+                    if (pruned) support.pruneCategories(s.id, MediaType.LIVE, categories.seenRemoteIds, label, stats)
                 } else {
                     Log.i(TAG, "$label prune skipped sourceId=${s.id} reason=page_failures failures=${pageFailures.get()}")
                 }
@@ -605,8 +607,10 @@ internal class StalkerSyncer(
                     Log.i(TAG, "$label delta-skip sourceId=${s.id} unchangedCategories=${skippedCatDbIds.size}")
                 }
                 if (pageFailures.get() == 0) {
-                    support.pruneRemoteIds(label, s.id, remoteIds, stats, adapter.remoteIdsForSource, adapter.deleteByRemoteIds)
-                    support.pruneCategories(s.id, mediaType, categories.seenRemoteIds, label, stats)
+                    val pruned = support.pruneRemoteIds(
+                        label, s.id, remoteIds, stats, adapter.remoteIdsForSource, adapter.deleteByRemoteIds,
+                    )
+                    if (pruned) support.pruneCategories(s.id, mediaType, categories.seenRemoteIds, label, stats)
                 } else {
                     // Failed pages mean this pass's remoteIds set is incomplete; pruning against it would
                     // delete every item of the missing pages/categories as "stale" (mirrors Xtream's
@@ -918,7 +922,7 @@ internal class StalkerSyncer(
             profile[key]?.trim()?.takeIf { it.startsWith("http://", true) || it.startsWith("https://", true) }
         } ?: return
         Log.i(TAG, "adopting portal-advertised XMLTV url for sourceId=${s.id}")
-        sourceDao.update(s.copy(epgUrl = url))
+        sourceDao.adoptEpgUrl(s.id, url)
     }
 
     companion object {

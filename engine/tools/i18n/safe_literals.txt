@@ -1594,6 +1594,8 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	AND startMs < :stopMs AND stopMs > :startMs ORDER BY startMs ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	AND startMs <= :now AND stopMs > :now ORDER BY startMs ASC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	AND status IN ('SCHEDULED', 'RECORDING')
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	DELETE FROM recording_rules WHERE sourceId = :sourceId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	DELETE FROM recordings WHERE sourceId = :sourceId AND status = 'SCHEDULED'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	SELECT * FROM recording_rules WHERE enabled = 1
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	SELECT * FROM recording_rules WHERE profileId = :profileId AND channelId = :channelId AND titleKey = :titleKey
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	SELECT * FROM recording_rules WHERE profileId = :profileId ORDER BY title ASC
@@ -1606,6 +1608,7 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	SELECT * FROM recordings WHERE status IN ('SCHEDULED', 'RECORDING')
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	UPDATE recordings SET status = :status, failure = :failure, bytes = :bytes,
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/RecordingDao.kt	filePath = :filePath, startedAt = :startedAt, endedAt = :endedAt, updatedAt = :timestamp WHERE id = :id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	DELETE FROM programme_reminders WHERE channelId IN (SELECT id FROM channels WHERE sourceId = :sourceId)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	DELETE FROM programme_reminders WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	DELETE FROM programme_reminders WHERE stopMs <= :now
 2	sql	core/src/main/java/tv/own/owntv/core/database/dao/ReminderDao.kt	SELECT * FROM programme_reminders ORDER BY startMs ASC
@@ -1722,6 +1725,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	SELECT sourceId FROM profile_source WHERE profileId = :profileId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET catchupTimezone = :mode, catchupOffsetMin = :offsetMin WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET cleanChannelNames = :enabled, channelNameStrip = :strip WHERE id = :id
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET epgUrl = :url WHERE id = :id AND (epgUrl IS NULL OR TRIM(epgUrl) = '')
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET hlsSupported = :hlsSupported WHERE id = :id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET lastSyncAt = :timestamp WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/SourceDao.kt	UPDATE sources SET livePrerollSecs = :secs WHERE id = :id
@@ -3495,7 +3499,7 @@
 1	json	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	status
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	stop_timestamp
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	streamArray end count=$count label=$label totalMs=${SystemClock.elapsedRealtime() - startedAt}
-1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	streamArray non-array label=$label totalMs=${SystemClock.elapsedRealtime() - startedAt}
+1	log	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	streamArray non-array label=$label empty=$empty totalMs=${SystemClock.elapsedRealtime() - startedAt}
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	streamArray parsed count=$count label=$label deltaMs=${now - lastLogAt}
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	streamArray start label=$label
 2	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	stream_icon
@@ -3509,6 +3513,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	totalParseOrReadMs=${metrics.parseOrReadMs} totalCallbackMs=${metrics.callbackMs}
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	tv_archive
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	tv_archive_duration
+1	log	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	unexpected end of stream: $action
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	user_info
 1	protocol	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	year
 1	technical	core/src/main/java/tv/own/owntv/core/parser/XtreamClient.kt	yyyy-MM-dd HH:mm:ss
@@ -5747,6 +5752,7 @@
 3	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U series
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U series flush sourceId=${s.id} final=$final shows=${shows.size} dbInserted=${inserts.size}
 1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	M3U truncated-name rescue: ${rescued.size} row(s) relinked to their full name
+1	log	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	Not a playlist: no EXTM3U or EXTINF in the answer
 3	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	channels
 1	technical	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	channels_fts
 1	url	core/src/main/java/tv/own/owntv/core/sync/M3uSyncer.kt	content://
@@ -6842,6 +6848,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/util/ErrorMessages.kt	MAC may not be authorized
 1	protocol	core/src/main/java/tv/own/owntv/core/util/ErrorMessages.kt	MAC not authorized
 2	protocol	core/src/main/java/tv/own/owntv/core/util/ErrorMessages.kt	No address associated
+1	log	core/src/main/java/tv/own/owntv/core/util/ErrorMessages.kt	Not a playlist
 2	protocol	core/src/main/java/tv/own/owntv/core/util/ErrorMessages.kt	PROTOCOL_ERROR
 1	protocol	core/src/main/java/tv/own/owntv/core/util/ErrorMessages.kt	ParserException
 1	protocol	core/src/main/java/tv/own/owntv/core/util/ErrorMessages.kt	Portal handshake

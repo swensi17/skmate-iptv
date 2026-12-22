@@ -32,6 +32,10 @@ interface ReminderDao {
     @Query("SELECT * FROM programme_reminders ORDER BY startMs ASC")
     fun observeAll(): Flow<List<ReminderEntity>>
 
+    /** Asked while the playlist's channels are still there: a reminder knows its channel, not the playlist. */
+    @Query("DELETE FROM programme_reminders WHERE channelId IN (SELECT id FROM channels WHERE sourceId = :sourceId)")
+    suspend fun deleteForSource(sourceId: Long)
+
     @Query("DELETE FROM programme_reminders WHERE stopMs <= :now")
     suspend fun deleteEnded(now: Long): Int
 }

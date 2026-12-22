@@ -171,6 +171,7 @@ internal class SyncSupport(
         Log.i(TAG, "$label category prune sourceId=$sourceId type=$type stale=${stale.size} ms=${SystemClock.elapsedRealtime() - start}")
     }
 
+    /** False when the shrink guard kept the rows: their categories are still in use then, and stay as well. */
     suspend fun pruneRemoteIds(
         label: String,
         sourceId: Long,
@@ -178,13 +179,14 @@ internal class SyncSupport(
         stats: SyncStatsCollector,
         loadExisting: suspend (Long) -> List<String>,
         deleteRemoteIds: suspend (Long, List<String>) -> Unit,
-    ) {
+    ): Boolean {
         val start = SystemClock.elapsedRealtime()
         val existing = loadExisting(sourceId)
         val stale = existing.filterNot(seenRemoteIds::contains)
-        if (!pruneAllowed(label, sourceId, existing.size, stale.size, stats)) return
+        if (!pruneAllowed(label, sourceId, existing.size, stale.size, stats)) return false
         stale.chunked(QUERY_CHUNK).forEach { deleteRemoteIds(sourceId, it) }
         Log.i(TAG, "$label content prune sourceId=$sourceId stale=${stale.size} ms=${SystemClock.elapsedRealtime() - start}")
+        return true
     }
 
     suspend fun refreshCategories(

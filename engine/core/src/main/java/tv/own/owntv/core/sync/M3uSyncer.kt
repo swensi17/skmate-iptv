@@ -460,6 +460,8 @@ internal class M3uSyncer(
             } else {
                 http.get(s.url, s.userAgent, reportBytes, maxAttempts = M3U_DOWNLOAD_ATTEMPTS) { input -> m3u.parse(input, onEntry) }
             }
+            // A login page or an error text answered with HTTP 200: nothing below may touch what is stored.
+            if (!header.isPlaylist) throw NotAPlaylistException()
             if (buffer.isNotEmpty()) {
                 flushChannels()
             }
@@ -477,27 +479,30 @@ internal class M3uSyncer(
             // playlist really was emptied.
             M3uReclassifiedLive.prune(s.id, seenChannelKeys, seenAsVodKeys, channelDao, categoryDao)
             if (processed > 0 || stats.forcePrune) {
-                support.pruneRemoteIds("M3U live", s.id, seenChannelKeys, stats, { channelDao.remoteIdsForSource(it) }) { src, ids ->
+                val pruned = support.pruneRemoteIds("M3U live", s.id, seenChannelKeys, stats, { channelDao.remoteIdsForSource(it) }) { src, ids ->
                     channelDao.deleteByRemoteIds(src, ids)
                 }
                 channelDao.deleteNullRemoteIds(s.id)
-                support.pruneCategories(s.id, MediaType.LIVE, seenGroupsByType[MediaType.LIVE].orEmpty(), "M3U live", stats)
+                val groups = seenGroupsByType[MediaType.LIVE].orEmpty()
+                if (pruned) support.pruneCategories(s.id, MediaType.LIVE, groups, "M3U live", stats)
                 val renumbered = PlaylistNumbering.apply(channelDao, s.id, providerNumbered, unnumberedKeys)
                 Log.d(TAG, "M3U playlist numbering sourceId=${s.id} providerNumbered=$providerNumbered renumbered=$renumbered")
             }
             if (moviesProcessed > 0 || stats.forcePrune) {
-                support.pruneRemoteIds("M3U movies", s.id, seenMovieKeys, stats, { movieDao.remoteIdsForSource(it) }) { src, ids ->
+                val pruned = support.pruneRemoteIds("M3U movies", s.id, seenMovieKeys, stats, { movieDao.remoteIdsForSource(it) }) { src, ids ->
                     movieDao.deleteByRemoteIds(src, ids)
                 }
                 movieDao.deleteNullRemoteIds(s.id)
-                support.pruneCategories(s.id, MediaType.MOVIE, seenGroupsByType[MediaType.MOVIE].orEmpty(), "M3U movies", stats)
+                val groups = seenGroupsByType[MediaType.MOVIE].orEmpty()
+                if (pruned) support.pruneCategories(s.id, MediaType.MOVIE, groups, "M3U movies", stats)
             }
             if (seriesProcessed > 0 || stats.forcePrune) {
-                support.pruneRemoteIds("M3U series", s.id, seenSeriesKeys, stats, { seriesDao.remoteIdsForSource(it) }) { src, ids ->
+                val pruned = support.pruneRemoteIds("M3U series", s.id, seenSeriesKeys, stats, { seriesDao.remoteIdsForSource(it) }) { src, ids ->
                     seriesDao.deleteByRemoteIds(src, ids)
                 }
                 seriesDao.deleteNullRemoteIds(s.id) // seasons/episodes cascade
-                support.pruneCategories(s.id, MediaType.SERIES, seenGroupsByType[MediaType.SERIES].orEmpty(), "M3U series", stats)
+                val groups = seenGroupsByType[MediaType.SERIES].orEmpty()
+                if (pruned) support.pruneCategories(s.id, MediaType.SERIES, groups, "M3U series", stats)
             }
 
             // "Hide new categories on resync" — same behavior as Xtream/Stalker's refreshCategories.
@@ -510,9 +515,7 @@ internal class M3uSyncer(
             header
         }
         // Persist the playlist's EPG url (url-tvg) for the EPG engine if the source didn't have one.
-        if (!header.urlTvg.isNullOrBlank() && s.epgUrl.isNullOrBlank()) {
-            sourceDao.update(s.copy(epgUrl = header.urlTvg))
-        }
+        if (!header.urlTvg.isNullOrBlank()) sourceDao.adoptEpgUrl(s.id, header.urlTvg)
         progress.update(SyncPhase.LIVE, processed)
         if (moviesProcessed > 0) progress.update(SyncPhase.MOVIES, moviesProcessed)
         if (seriesProcessed > 0) progress.update(SyncPhase.SERIES, seriesProcessed)
@@ -522,6 +525,9 @@ internal class M3uSyncer(
         if (seriesProcessed > 0) stats.processedCounts["series"] = seriesProcessed
         Log.i(TAG, "M3U phase end sourceId=${s.id} processed=$processed movies=$moviesProcessed series=$seriesProcessed ms=${SystemClock.elapsedRealtime() - elapsedStart}")
     }
+
+    /** The address answered with something that is not a playlist. The message is a stable comparison key. */
+    class NotAPlaylistException : java.io.IOException("Not a playlist: no EXTM3U or EXTINF in the answer")
 
     private suspend fun loadHashLookup(
         label: String,

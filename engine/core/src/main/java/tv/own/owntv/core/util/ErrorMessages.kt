@@ -31,6 +31,9 @@ sealed interface FriendlySyncFailure {
     data object GuideMatchesNoChannel : FriendlySyncFailure
     data object PlaylistFileUnavailable : FriendlySyncFailure
     data object PlaylistPathUnsupported : FriendlySyncFailure
+
+    /** The link opened, and what is behind it is a web page or an error text. */
+    data object NotAPlaylist : FriendlySyncFailure
     data class Unknown(val rawMessage: String) : FriendlySyncFailure
 }
 
@@ -61,6 +64,7 @@ fun classifySyncFailure(raw: String?, online: Boolean): FriendlySyncFailure = wh
     raw.containsAny("Portal returned no guide", "no programmes in the guide window") -> FriendlySyncFailure.GuideEmpty
     raw.contains("playlist_file_unavailable", ignoreCase = true) -> FriendlySyncFailure.PlaylistFileUnavailable
     raw.contains("playlist_path_unsupported", ignoreCase = true) -> FriendlySyncFailure.PlaylistPathUnsupported
+    raw.contains("Not a playlist") -> FriendlySyncFailure.NotAPlaylist
     else -> FriendlySyncFailure.Unknown(raw)
 }
 

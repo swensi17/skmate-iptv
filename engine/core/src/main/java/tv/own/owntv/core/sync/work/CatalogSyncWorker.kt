@@ -55,7 +55,7 @@ class CatalogSyncWorker(
         // work data (not persisted anywhere) so it applies to exactly this run.
         val forcePrune = inputData.getBoolean(KEY_FORCE_PRUNE, false)
 
-        val source = sourceRepository.getById(sourceId) ?: run {
+        var source = sourceRepository.getById(sourceId) ?: run {
             Log.w(TAG, "Source $sourceId not found — skipping ($reason)")
             return Result.failure()
         }
@@ -64,6 +64,8 @@ class CatalogSyncWorker(
         if (reason == tv.own.owntv.core.sync.AutoRefresh.REASON && watchSession.watching.value.isNotEmpty()) {
             Log.i(TAG, "auto refresh waiting for playback to stop sourceId=$sourceId")
             watchSession.awaitIdle()
+            // Hours may have passed: the playlist could have been edited, synced by hand or deleted.
+            source = sourceRepository.getById(sourceId) ?: return Result.failure()
         }
 
         val effective = contentTypes.effectiveFor(source)

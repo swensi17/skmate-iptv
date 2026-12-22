@@ -123,7 +123,11 @@ class CatalogSyncScheduler(private val context: Context) {
         android.util.Log.i("ConnectionMeasurement", "measurement enqueued sourceId=$sourceId")
     }
 
-    fun enqueueCatalogBackfill(sourceId: Long, initialDelayMinutes: Long = 0) {
+    fun enqueueCatalogBackfill(
+        sourceId: Long,
+        initialDelayMinutes: Long = 0,
+        policy: ExistingWorkPolicy = ExistingWorkPolicy.KEEP,
+    ) {
         val request = OneTimeWorkRequestBuilder<CatalogBackfillWorker>()
             .setInputData(workDataOf(CatalogBackfillWorker.KEY_SOURCE_ID to sourceId))
             .setConstraints(
@@ -141,7 +145,7 @@ class CatalogSyncScheduler(private val context: Context) {
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(
             CatalogBackfillWorker.workName(sourceId),
-            ExistingWorkPolicy.KEEP,
+            policy,
             request,
         )
         android.util.Log.i(

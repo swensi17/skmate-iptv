@@ -285,8 +285,10 @@ internal class XtreamSyncer(
                 }
             }
             if (!freshSource && done && !backfillIncomplete) {
-                support.pruneRemoteIds(label, s.id, remoteIds, stats, p.adapter.remoteIdsForSource, p.adapter.deleteByRemoteIds)
-                support.pruneCategories(s.id, p.type, categories.seenRemoteIds, label, stats)
+                val pruned = support.pruneRemoteIds(
+                    label, s.id, remoteIds, stats, p.adapter.remoteIdsForSource, p.adapter.deleteByRemoteIds,
+                )
+                if (pruned) support.pruneCategories(s.id, p.type, categories.seenRemoteIds, label, stats)
             } else if (!freshSource) {
                 Log.i(TAG, "$label prune skipped sourceId=${s.id} reason=incomplete_bulk")
             }
@@ -354,7 +356,7 @@ internal class XtreamSyncer(
             return
         }
         Log.i(TAG, "$label fallback prune scope sourceId=${s.id} categories=${categoryIds.size}/${outcome.attempted} complete=${outcome.complete}")
-        support.pruneRemoteIds(
+        val pruned = support.pruneRemoteIds(
             label = "$label fallback",
             sourceId = s.id,
             seenRemoteIds = seenRemoteIds,
@@ -365,7 +367,7 @@ internal class XtreamSyncer(
         // The category list itself was fetched in full before the fallback began, so it is safe to
         // trim removed categories even though some of their item lists failed. Deleting a category
         // only nulls its items' categoryId (SET_NULL); it never deletes items.
-        support.pruneCategories(s.id, p.type, categories.seenRemoteIds, label, stats)
+        if (pruned) support.pruneCategories(s.id, p.type, categories.seenRemoteIds, label, stats)
     }
 
     private suspend inline fun guardStep(phase: String, stats: SyncStatsCollector, block: suspend () -> Unit) {

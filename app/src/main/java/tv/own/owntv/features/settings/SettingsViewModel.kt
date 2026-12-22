@@ -1194,6 +1194,8 @@ class SettingsViewModel(
         viewModelScope.launch { settings.setEpgAutoRefresh(sourceId, refresh) }
     }
 
+    private fun SourceEntity.connection() = listOf(url, username, password, mac)
+
     /**
      * Edit an existing source's settings. When enabledScope changes (or lastSyncAt is still null),
      * cancel any in-flight sync and enqueue a scoped resync so completion stamps and newly-On
@@ -1262,7 +1264,9 @@ class SettingsViewModel(
             if (scopeChanged) {
                 catalogSyncScheduler.cancelSync(id)
             }
-            if (scopeTurnedOn || updated.lastSyncAt == null) {
+            // Another address or login is another list: without a sync the old channels stayed until the next one.
+            val connectionChanged = existing.connection() != updated.connection()
+            if (scopeTurnedOn || connectionChanged || updated.lastSyncAt == null) {
                 val counts = importFinalizer.contentCounts(id)
                 catalogSyncScheduler.enqueueSync(
                     id,

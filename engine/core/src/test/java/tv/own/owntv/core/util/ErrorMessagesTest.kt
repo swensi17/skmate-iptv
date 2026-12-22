@@ -41,6 +41,14 @@ class ErrorMessagesTest {
     }
 
     @Test
+    fun `a web page in place of a playlist is said in words`() {
+        assertEquals(
+            FriendlySyncFailure.NotAPlaylist,
+            classifySyncFailure(tv.own.owntv.core.sync.M3uSyncer.NotAPlaylistException().message, online = true),
+        )
+    }
+
+    @Test
     fun `unmapped external failure preserves its raw text`() {
         val raw = "Provider-specific failure code X17"
 

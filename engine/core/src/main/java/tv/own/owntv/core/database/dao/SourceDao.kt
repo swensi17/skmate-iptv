@@ -31,6 +31,13 @@ interface SourceDao {
     @Query("UPDATE sources SET lastSyncAt = :timestamp WHERE id = :id")
     suspend fun markSynced(id: Long, timestamp: Long)
 
+    /**
+     * The guide address the playlist itself names, for a source that has none. One column, not the whole row:
+     * the caller's copy is as old as the sync, and writing it back undid whatever was edited meanwhile.
+     */
+    @Query("UPDATE sources SET epgUrl = :url WHERE id = :id AND (epgUrl IS NULL OR TRIM(epgUrl) = '')")
+    suspend fun adoptEpgUrl(id: Long, url: String)
+
     /** The verdict from "Test HLS support", which actually requested an `.m3u8` stream. Overwrites
      *  whatever the panel merely *claimed* at the last sync. */
     @Query("UPDATE sources SET hlsSupported = :hlsSupported WHERE id = :id")

@@ -54,7 +54,11 @@ data class M3uEntry(
 }
 
 /** Header info from the `#EXTM3U` line (notably the `url-tvg` EPG URL). */
-data class M3uHeader(val urlTvg: String?)
+data class M3uHeader(
+    val urlTvg: String?,
+    /** Whether the text was a playlist at all: an `#EXTM3U` or `#EXTINF` line was in it. */
+    val isPlaylist: Boolean = true,
+)
 
 /**
  * Streaming M3U / M3U8 parser. Reads line-by-line (never loads the whole file) and invokes [onEntry]
@@ -95,6 +99,7 @@ class M3uParser {
         // `#EXTGRP:` written above an #EXTINF instead of under it: kept for the next entry.
         var nextGroup: String? = null
         var firstLine = true
+        var isPlaylist = false
         if (debug) Log.d(TAG, "parse start")
 
         decodedReader(input).forEachLineSafe { read ->
@@ -109,14 +114,17 @@ class M3uParser {
                 line.isEmpty() -> Unit
 
                 line.startsWith("#EXTM3U") -> {
+                    isPlaylist = true
                     val attrs = parseAttrs(line)
-                    header = M3uHeader(urlTvg = attrs.attr("url-tvg") ?: attrs.attr("x-tvg-url"))
+                    // Lists glued together carry this line more than once: a later one without a guide keeps the first's.
+                    header = M3uHeader(urlTvg = attrs.attr("url-tvg") ?: attrs.attr("x-tvg-url") ?: header.urlTvg)
                     headerCorrectionMin = correctionMinutes(attrs.attr("catchup-correction")) ?: 0
                     headerAttrHeaders = attrHeaders(attrs)
                     headerArchive = attrs.filterKeys { it in ARCHIVE_ATTRS }
                 }
 
                 line.startsWith("#EXTINF") -> {
+                    isPlaylist = true
                     val own = parseAttrs(line)
                     // An entry that says nothing of its archive takes the list's; one that says anything keeps its own.
                     val attrs = if (headerArchive.isEmpty() || own.keys.any { it in ARCHIVE_ATTRS && own.attr(it) != null }) {
@@ -254,7 +262,7 @@ class M3uParser {
             }
         }
         Log.i(TAG, "parse end entries=$entries totalMs=${SystemClock.elapsedRealtime() - startedAt}")
-        return header
+        return header.copy(isPlaylist = isPlaylist)
     }
 
     private data class PendingExtInf(

@@ -28,6 +28,8 @@ class SourceRepository(
     private val categoryDao: tv.own.owntv.core.database.dao.CategoryDao,
     private val playbackQuirkDao: tv.own.owntv.core.database.dao.PlaybackQuirkDao,
     private val playbackPrefsDao: tv.own.owntv.core.database.dao.PlaybackPrefsDao,
+    private val recordingDao: tv.own.owntv.core.database.dao.RecordingDao,
+    private val reminderDao: tv.own.owntv.core.database.dao.ReminderDao,
 ) {
     fun observeSources(profileId: Long): Flow<List<SourceEntity>> = sourceDao.observeForProfile(profileId)
 
@@ -88,6 +90,9 @@ class SourceRepository(
      * are keyed by content, not by a foreign key, so without this they outlived the playlist forever.
      */
     suspend fun deleteSource(source: SourceEntity) {
+        runCatching { reminderDao.deleteForSource(source.id) }
+        runCatching { recordingDao.deleteScheduledForSource(source.id) }
+        runCatching { recordingDao.deleteRulesForSource(source.id) }
         sourceDao.delete(source)
         runCatching { playbackQuirkDao.deleteBySource(source.id) }
         runCatching { playbackPrefsDao.deleteBySource(source.id) }
@@ -122,6 +127,18 @@ class SourceRepository(
         contentTypes: SyncContentTypes = SyncContentTypes(),
         /** User-requested clean resync: allows this run to remove titles the provider no longer lists. */
         forcePrune: Boolean = false,
+        onProgress: (ImportStage) -> Unit,
+    ): SyncResult = syncLocks.getOrPut(source.id) { Mutex() }.withLock {
+        // One sync of a playlist at a time, and from the row as it is now: a second one that still believed
+        // the playlist was new inserted everything again.
+        val current = sourceDao.getById(source.id) ?: return@withLock SyncResult.Cancelled
+        syncLocked(current, contentTypes, forcePrune, onProgress)
+    }
+
+    private suspend fun syncLocked(
+        source: SourceEntity,
+        contentTypes: SyncContentTypes,
+        forcePrune: Boolean,
         onProgress: (ImportStage) -> Unit,
     ): SyncResult {
         val startedAt = SystemClock.elapsedRealtime()
@@ -189,6 +206,7 @@ class SourceRepository(
         const val TAG = "SourceRepository"
         /** Class-wide: SourceRepository is a Koin singleton, but keep the lock global regardless. */
         val relinkMutex = Mutex()
+        val syncLocks = java.util.concurrent.ConcurrentHashMap<Long, Mutex>()
     }
 }
 
