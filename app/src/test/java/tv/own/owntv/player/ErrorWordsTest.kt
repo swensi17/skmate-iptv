@@ -18,7 +18,8 @@ class ErrorWordsTest {
         assertEquals(ErrorWords.TITLE, errorWordsOf(null, null))
         assertEquals(ErrorWords.TITLE, errorWordsOf(PlaybackFailure.Channel, null))
         assertEquals(ErrorWords.TITLE, errorWordsOf(PlaybackFailure.LostConnection, null))
-        assertEquals(ErrorWords.TITLE, errorWordsOf(PlaybackFailure.StreamUnavailable(customUserAgentHint = false), null))
+        val refused = PlaybackFailure.StreamUnavailable(customUserAgentHint = false)
+        assertEquals(ErrorWords.TITLE, errorWordsOf(refused, null))
     }
 
     @Test
@@ -28,13 +29,15 @@ class ErrorWordsTest {
 
     @Test
     fun `the provider's own words and a busy account come before the code`() {
-        assertEquals(ErrorWords.FAILURE, errorWordsOf(PlaybackFailure.Raw("Channel limit"), PlayerFailureReason.HTTP_403))
-        assertEquals(ErrorWords.FAILURE, errorWordsOf(PlaybackFailure.AccountInUse, PlayerFailureReason.HTTP_403))
+        val code = PlayerFailureReason.HTTP_403
+        assertEquals(ErrorWords.FAILURE, errorWordsOf(PlaybackFailure.Raw("Channel limit"), code))
+        assertEquals(ErrorWords.FAILURE, errorWordsOf(PlaybackFailure.AccountInUse, code))
     }
 
     @Test
     fun `a failure that names its cause says it itself`() {
         assertEquals(ErrorWords.FAILURE, errorWordsOf(PlaybackFailure.StreamLink, null))
-        assertEquals(ErrorWords.FAILURE, errorWordsOf(PlaybackFailure.StreamUnavailable(customUserAgentHint = true), null))
+        val hinted = PlaybackFailure.StreamUnavailable(customUserAgentHint = true)
+        assertEquals(ErrorWords.FAILURE, errorWordsOf(hinted, null))
     }
 }
