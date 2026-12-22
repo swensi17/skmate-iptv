@@ -1113,8 +1113,6 @@ export function PlayerView(p: Props) {
             {/* The programme on air takes the channel's old place, after the times and the bar. */}
             <span class="tb-ch"><Marquee class="tb-ch-name" text={settings.infoShowFirst && cur && !compactLayout() ? (number ? `${number} ${channel.name}` : channel.name) : cur ? cur.title : t("tbNoGuide")} on={shown} /></span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
-            {/* The stream's tags on the right say the resolution: no chip for it beside the channel (2.5.9). */}
-            {compactLayout() ? qualityChips : null}
             {/* With nothing to follow there is no next line: the tags sit level with the channel (2.5.9). */}
           </div>
           {/* The story in one line that runs sideways, again and again, while the info is up (the channel list's marquee). */}
@@ -1127,8 +1125,8 @@ export function PlayerView(p: Props) {
             </div>
           ) : null}
         </div>
-        {/* A phone keeps what the stream is in a row of its own (on a TV it is beside the channel). */}
-        {streamFacts && compactLayout() ? <div class="tb-side"><StreamFactsLine facts={streamFacts} /></div> : null}
+        {/* Phone and narrow window: all of the stream's tags together, under the text or on its right (on a TV they are beside the channel). */}
+        {compactLayout() && (streamFacts || qualityChips.length > 0) ? <div class="tb-side">{streamFacts ? <StreamFactsLine facts={streamFacts} /> : null}{qualityChips}</div> : null}
       </div>
       <SeekTimeline
         dot={drag ?? bar.dot} marks={bar.marks} seeking={step === "seek"} behind={offsetSec > 1 || (!!run && run.moved < 0)}
