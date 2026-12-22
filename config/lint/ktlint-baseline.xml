@@ -167,29 +167,29 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="451" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="551" column="17" source="standard:backing-property-naming" />
-        <error line="554" column="17" source="standard:backing-property-naming" />
-        <error line="560" column="5" source="standard:kdoc" />
-        <error line="613" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="705" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1000" column="30" source="standard:wrapping" />
-        <error line="1002" column="37" source="standard:wrapping" />
-        <error line="1393" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1422" column="5" source="standard:kdoc" />
-        <error line="1423" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1502" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1656" column="5" source="standard:kdoc" />
-        <error line="1659" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2116" column="5" source="standard:kdoc" />
-        <error line="2121" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2290" column="30" source="standard:no-multi-spaces" />
-        <error line="2291" column="41" source="standard:no-multi-spaces" />
-        <error line="2713" column="5" source="standard:kdoc" />
-        <error line="2714" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2798" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2802" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2828" column="9" source="standard:kdoc" />
+        <error line="460" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="560" column="17" source="standard:backing-property-naming" />
+        <error line="563" column="17" source="standard:backing-property-naming" />
+        <error line="569" column="5" source="standard:kdoc" />
+        <error line="622" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="714" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1009" column="30" source="standard:wrapping" />
+        <error line="1011" column="37" source="standard:wrapping" />
+        <error line="1402" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="1431" column="5" source="standard:kdoc" />
+        <error line="1432" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1511" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1665" column="5" source="standard:kdoc" />
+        <error line="1668" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2131" column="5" source="standard:kdoc" />
+        <error line="2136" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2306" column="30" source="standard:no-multi-spaces" />
+        <error line="2307" column="41" source="standard:no-multi-spaces" />
+        <error line="2730" column="5" source="standard:kdoc" />
+        <error line="2731" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2815" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2819" column="9" source="standard:spacing-between-declarations-with-comments" />
+        <error line="2845" column="9" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />
