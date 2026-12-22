@@ -207,7 +207,7 @@ private fun programmeFirst(): Boolean {
 @Composable
 private fun channelLine(channel: ChannelEntity?, size: Int) {
     val facts = tv.own.owntv.player.LocalTvBoxStreamFacts.current
-    val content = @Composable {
+    val content: @Composable () -> Unit = {
         Row(
             horizontalArrangement = Arrangement.spacedBy(14.mpx),
             verticalAlignment = Alignment.CenterVertically,
