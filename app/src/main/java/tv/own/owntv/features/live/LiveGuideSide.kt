@@ -113,10 +113,11 @@ internal fun LiveGuideSide(
     val formatTime = tv.own.owntv.ui.format.rememberSystemTimeFormatter()
     val formatDay = tv.own.owntv.ui.format.rememberBestDateFormatter("EEEEdMMMM")
     val now = remember(channel.id) { System.currentTimeMillis() }
-    val items by produceState<List<SideItem>?>(null, channel.id) {
+    // Kept with the channel it was read for: OK on a line of the channel before opened this one's archive at its time.
+    val read by produceState<Pair<Long, List<SideItem>>?>(null, channel.id) {
         val guide = runCatching { scheduleFor(channel) }.getOrNull()
         val aired = if (channel.catchup) runCatching { archiveFor(channel) }.getOrDefault(emptyList()) else emptyList()
-        value = sideItems(guide, aired, now)
+        value = channel.id to sideItems(guide, aired, now)
     }
     val c = tv.own.owntv.features.shell.components.tvBoxPanelColors()
     // Reminders for what has not started yet: OK on a coming programme sets one or takes it away.
@@ -135,7 +136,7 @@ internal fun LiveGuideSide(
     val list = rememberLazyListState()
     val lineFocus = remember { FocusRequester() }
     val dayFocus = remember { FocusRequester() }
-    val loaded = items
+    val loaded = read?.takeIf { it.first == channel.id }?.second
     val firstLineIndex = remember(loaded) { loaded?.indexOfFirst { it is SideItem.Line } ?: -1 }
     // What is on, or — a channel with only its archive — the last aired line; never a day's heading.
     val onAirIndex = loaded?.let { items ->
@@ -155,8 +156,10 @@ internal fun LiveGuideSide(
     val headFocus = remember { FocusRequester() }
     // The line in focus: its day is lit in the days column, and its poster is looked up once focus rests on it.
     var focusedLine by remember(channel.id) { mutableStateOf<SideLine?>(null) }
-    LaunchedEffect(focusedLine, hasFocus) {
-        val l = focusedLine?.takeIf { hasFocus }
+    // Told once the cursor rests: the card beside lays out a picture and a long text for every line it is given.
+    val restedLine = tv.own.owntv.ui.components.rememberRested(focusedLine)
+    LaunchedEffect(restedLine, hasFocus) {
+        val l = restedLine?.takeIf { hasFocus }
         onLine(l?.let { tv.own.owntv.core.parser.XtEpgEntry(it.title, it.description, it.startMs, it.stopMs) })
     }
     val restingTitle by produceState<String?>(null, focusedLine) {

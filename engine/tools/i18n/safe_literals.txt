@@ -634,7 +634,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/content/SmartPicks.kt	формула
 1	technical	core/src/main/java/tv/own/owntv/core/content/SmartPicks.kt	футбол
 1	technical	core/src/main/java/tv/own/owntv/core/content/SmartPicks.kt	хоккей
-3	technical	core/src/main/java/tv/own/owntv/core/content/SmartSearch.kt	\0
+4	technical	core/src/main/java/tv/own/owntv/core/content/SmartSearch.kt	\0
 4	regex	core/src/main/java/tv/own/owntv/core/content/SmartSearch.kt	a
 3	technical	core/src/main/java/tv/own/owntv/core/content/SmartSearch.kt	b
 2	technical	core/src/main/java/tv/own/owntv/core/content/SmartSearch.kt	c
@@ -1590,6 +1590,7 @@
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT * FROM playback_progress WHERE profileId = :profileId AND mediaType = 'MOVIE'
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT * FROM playback_progress WHERE profileId = :profileId AND mediaType = :type
 2	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT * FROM playback_progress WHERE profileId = :profileId AND mediaType = :type AND itemId = :itemId
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT * FROM playback_progress WHERE profileId = :profileId ORDER BY updatedAt DESC
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT e.seriesId AS seriesId, p.positionMs AS positionMs, p.durationMs AS durationMs,
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT itemId FROM playback_progress
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/ProgressDao.kt	SELECT itemId FROM playback_progress WHERE profileId = :profileId AND mediaType = 'EPISODE'
@@ -2404,6 +2405,7 @@
 2	regex	core/src/main/java/tv/own/owntv/core/live/LiveSort.kt	WHERE c.sourceId IN ($marks)
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveSort.kt	WHERE c.sourceId IN ($marks) AND c.catchup = 1
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveSort.kt	c
+1	technical	core/src/main/java/tv/own/owntv/core/live/LiveSort.kt	watch_history
 1	log	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	ProbeChannelSource
 1	url	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	http
 1	log	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	no probe channels for source ${source.id}: ${it.message}

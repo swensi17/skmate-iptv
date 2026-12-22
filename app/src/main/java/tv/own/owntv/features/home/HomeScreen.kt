@@ -53,6 +53,9 @@ import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -225,13 +228,18 @@ fun HomeScreen(
     val playFocus = rowFocusRequester(HomeRow.TRENDING) ?: trendingPrimaryFocus
     // The control that last had focus on Home, so ▶ out of the rail comes back to exactly it (rail
     // carry-over). Compose's own restorer cannot follow a card inside a lazy row inside a lazy column.
-    var lastFocus by remember { mutableStateOf<FocusRequester?>(null) }
-    val track: (FocusRequester) -> Unit = { lastFocus = it }
-    val latestEntry by androidx.compose.runtime.rememberUpdatedState(
-        lastFocus ?: if (fullBleed) playFocus else renderRows.firstOrNull()?.let(rowFocusRequester),
+    // Read only by the way in, never drawn: a plain holder, so a step between cards does not redraw the page.
+    val lastFocus = remember { arrayOfNulls<FocusRequester>(1) }
+    val track: (FocusRequester) -> Unit = remember { { lastFocus[0] = it } }
+    val firstEntry by androidx.compose.runtime.rememberUpdatedState(
+        if (fullBleed) playFocus else renderRows.firstOrNull()?.let(rowFocusRequester),
     )
+    // Whether the remote is in the page: rows that arrive then leave the list where it is.
+    val pageHasFocus = remember { booleanArrayOf(false) }
     DisposableEffect(onEntryHook) {
-        onEntryHook?.invoke { latestEntry?.let { runCatching { it.requestFocus() }.getOrDefault(false) } ?: false }
+        onEntryHook?.invoke {
+            (lastFocus[0] ?: firstEntry)?.let { runCatching { it.requestFocus() }.getOrDefault(false) } ?: false
+        }
         onDispose { onEntryHook?.invoke(null) }
     }
 
@@ -292,8 +300,7 @@ fun HomeScreen(
             restoreFocus -> firstDataRow
             else -> null
         }
-        val targetIndex = targetRow?.let { renderRows.indexOf(it) } ?: 0
-        runCatching { listState.scrollToItem(targetIndex.coerceAtLeast(0)) }
+        homeScrollTarget(targetRow, renderRows, pageHasFocus[0])?.let { runCatching { listState.scrollToItem(it) } }
 
         // Only pull focus INTO the Home content when returning from the player (restoreFocus). On a cold
         // start or a tab switch, leave focus on the rail's Home item so the nav is immediately navigable.
@@ -362,7 +369,9 @@ fun HomeScreen(
     }
     val trendingItem = state.trendingItems.getOrNull(state.activeTrendingIndex)
         ?.takeIf { fullBleed && state.trendingItems.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }
-    val posterItem = state.trendingItems.getOrNull(posterIndex)
+    // The line and the picture above the posters wait for the cursor to rest: a held key loaded one for every poster.
+    val restedPoster = tv.own.owntv.ui.components.rememberRested(posterIndex)
+    val posterItem = state.trendingItems.getOrNull(restedPoster)
         ?.takeIf { posterHero && state.trendingItems.size >= TrendingDao.MIN_ELIGIBLE_ITEMS }
     // ▲ from the row right under a folded hero unfolds it and lands on Play — there is nothing focusable
     // in the one-line form for focus search to find.
@@ -381,13 +390,14 @@ fun HomeScreen(
 
     // The Stage page itself is painted by the shell, full width, so it also runs under a docked rail.
     Box(modifier.fillMaxSize()) {
-        trendingItem?.let { TrendingBackdrop(it, folded = inRows, modifier = Modifier.align(Alignment.TopEnd)) }
+        val restedTrending = tv.own.owntv.ui.components.rememberRested(trendingItem)
+        restedTrending?.let { TrendingBackdrop(it, folded = inRows, modifier = Modifier.align(Alignment.TopEnd)) }
         posterItem?.let { TrendingBackdrop(it, folded = true, modifier = Modifier.align(Alignment.TopEnd)) }
         CompositionLocalProvider(LocalBringIntoViewSpec provides homeBringIntoViewSpec) {
             LazyColumn(
                 modifier = Modifier
                     .fillMaxSize()
-                    .onFocusChanged { if (it.hasFocus) onChildFocused() }
+                    .onFocusChanged { pageHasFocus[0] = it.hasFocus; if (it.hasFocus) onChildFocused() }
                     // ▶ out of the rail comes back to the card it left from (rail carry-over): every level
                     // of the list remembers its focused child.
                     .focusGroup(),
@@ -821,7 +831,9 @@ private fun TrendingHero(
     }
 
     val snapshot = item.snapshot
-    val quality = ProviderVariantParser.displaySignals(snapshot.providerRawName).quality.label
+    val quality = remember(snapshot.providerRawName) {
+        ProviderVariantParser.displaySignals(snapshot.providerRawName).quality.label
+    }
     val runtime = when (item) {
         is TrendingHomeItem.Movie -> item.movie.durationSecs?.takeIf { it >= 60 }?.let { durationText(it / 60L) }
         is TrendingHomeItem.Series -> seasonCount?.let { pluralStringResource(R.plurals.home_trending_seasons, it, it) }
@@ -958,12 +970,19 @@ private fun TrendingHero(
             TrendingPager(
                 count = items.size,
                 activeIndex = activeIndex,
-                progress = progress,
+                progress = { progress },
                 onNavigate = ::navigate,
                 modifier = Modifier.tracked(track = track),
             )
         }
     }
+}
+
+/** One segment of the pager, filled from where reading starts. */
+private fun androidx.compose.ui.graphics.drawscope.DrawScope.drawPagerFill(color: Color, part: Float) {
+    val w = size.width * part
+    val rtl = layoutDirection == androidx.compose.ui.unit.LayoutDirection.Rtl
+    drawRect(color, Offset(if (rtl) size.width - w else 0f, 0f), Size(w, size.height))
 }
 
 /** The hero folded to its eyebrow and a 60/800 title, nothing focusable. */
@@ -990,8 +1009,15 @@ private fun FoldedHeroLine(item: TrendingHomeItem, start: Dp, height: Dp = Compa
  * look, current segment in the focus colour) and ◀ ▶ then change the title directly — see
  * [trendingPagerTarget].
  */
+@Suppress("FunctionNaming")
 @Composable
-private fun TrendingPager(count: Int, activeIndex: Int, progress: Float, onNavigate: (Int) -> Unit, modifier: Modifier = Modifier) {
+private fun TrendingPager(
+    count: Int,
+    activeIndex: Int,
+    progress: () -> Float,
+    onNavigate: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val a = stageAccent
     StageSurface(
         onClick = {},
@@ -1011,22 +1037,17 @@ private fun TrendingPager(count: Int, activeIndex: Int, progress: Float, onNavig
     ) { focused ->
         Row(Modifier.padding(horizontal = 14.mpx, vertical = 12.mpx), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
             repeat(count) { i ->
-                val fill = when {
-                    i < activeIndex -> 1f
-                    i == activeIndex -> progress
-                    else -> 0f
-                }
+                val filled = if (focused && i == activeIndex) a.focus else a.accent
                 Box(
                     Modifier
                         .size(if (i == activeIndex) 70.mpx else 34.mpx, 5.mpx)
                         .clip(RoundedCornerShape(3.mpx))
-                        .background(StageColors.Ink.copy(alpha = if (focused) 0.28f else 0.18f)),
-                ) {
-                    Box(
-                        Modifier.fillMaxWidth(fill).height(5.mpx)
-                            .background(if (focused && i == activeIndex) a.focus else a.accent),
-                    )
-                }
+                        .background(StageColors.Ink.copy(alpha = if (focused) 0.28f else 0.18f))
+                        // Read while drawing: the bar moves twelve times a second, and only it is drawn again.
+                        .drawBehind {
+                            drawPagerFill(filled, if (i == activeIndex) progress() else if (i < activeIndex) 1f else 0f)
+                        },
+                )
             }
         }
     }

@@ -60,6 +60,7 @@ import coil3.compose.AsyncImage
 import coil3.compose.AsyncImagePainter
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.withFrameNanos
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -528,21 +529,32 @@ internal fun VodCategoryMenu(
     onDismiss: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
+    val startAt = if (selected in entries.indices) selected else 0
+    // The heading is the list's first row, so the category is one further down; a few stand above it.
+    val firstRow = (startAt + 1 - CATEGORY_MENU_ABOVE).coerceAtLeast(0)
+    val rows = androidx.compose.foundation.lazy.rememberLazyListState(firstRow)
+    // The row is laid out a frame or two after the menu opens, and takes no focus before that.
+    LaunchedEffect(Unit) {
+        repeat(CATEGORY_MENU_FOCUS_TRIES) {
+            withFrameNanos { }
+            if (runCatching { focus.requestFocus() }.getOrDefault(false)) return@LaunchedEffect
+        }
+    }
     androidx.activity.compose.BackHandler { onDismiss() }
     tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
         Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.TopEnd) {
-            tv.own.owntv.ui.stage.StageMenu(
+            tv.own.owntv.ui.stage.StageLazyMenu(
+                rows,
                 Modifier.padding(top = CATEGORY_MENU_TOP.mpx, end = CATEGORY_MENU_END.mpx).width(CATEGORY_MENU_W.mpx)
                     .trapAllFocusExit()
                     .focusGroup(),
             ) {
-                StageMenuHeader(title = title, subtitle = null)
-                entries.forEachIndexed { i, e ->
+                item { StageMenuHeader(title = title, subtitle = null) }
+                itemsIndexed(entries) { i, e ->
                     StageMenuItem(
                         text = e.label, value = e.count?.toString(), checked = i == selected,
                         onClick = { onPick(i); onDismiss() },
-                        modifier = if (i == selected || (selected !in entries.indices && i == 0)) Modifier.focusRequester(focus) else Modifier,
+                        modifier = if (i == startAt) Modifier.focusRequester(focus) else Modifier,
                     )
                 }
             }
@@ -553,6 +565,8 @@ internal fun VodCategoryMenu(
 private const val CATEGORY_MENU_TOP = 110
 private const val CATEGORY_MENU_END = 64
 private const val CATEGORY_MENU_W = 520
+private const val CATEGORY_MENU_ABOVE = 3
+private const val CATEGORY_MENU_FOCUS_TRIES = 10
 
 /** Group ids of a title's options menu, in order: WATCH, LIBRARY, ORGANISE, DETAILS. */
 internal const val VodGroupWatch = 0
@@ -627,25 +641,38 @@ internal fun vodCategoryEntries(
     series: Boolean,
 ): Pair<List<LiveCategoryEntry>, String> {
     val allLabel = if (series) R.string.content_category_all_series else R.string.content_category_all_movies
-    val entries = railItems.map { item ->
-        val label = item.displayLabel(allLabel)
-        val parsed = if (item.key is LiveKey.Folder || item.key is LiveKey.Custom) ProviderTags.parse(label) else null
-        LiveCategoryEntry(
-            item = item,
-            // No country heading here, so a group keeps its "UK|".
-            label = parsed?.let { ProviderTags.groupLabel(it, headingCountry = null) } ?: label,
-            name = parsed,
-            icon = when (item.key) {
-                LiveKey.Favorites -> OwnTVIcon.FAVORITE
-                LiveKey.History -> OwnTVIcon.HISTORY
-                LiveKey.All -> if (series) OwnTVIcon.SERIES else OwnTVIcon.MOVIES
-                else -> null
-            },
-            count = counts[item.key],
-            mark = item.sourceId?.let(marks::get),
-        )
+    val labels = railItems.map { it.displayLabel(allLabel) }
+    // Worked out again only when the categories, their counts or the language change, not on every step of the cursor.
+    val entries = remember(railItems, counts, marks, labels) {
+        railItems.mapIndexed { i, item ->
+            vodCategoryEntry(item, labels[i], counts[item.key], item.sourceId?.let(marks::get), series)
+        }
     }
     return entries to stringResource(R.string.content_vod_providers).uppercase(androidx.compose.ui.text.intl.Locale.current.platformLocale)
+}
+
+private fun vodCategoryEntry(
+    item: LiveRailItem,
+    label: String,
+    count: Int?,
+    mark: PlaylistMark?,
+    series: Boolean,
+): LiveCategoryEntry {
+    val parsed = if (item.key is LiveKey.Folder || item.key is LiveKey.Custom) ProviderTags.parse(label) else null
+    return LiveCategoryEntry(
+        item = item,
+        // No country heading here, so a group keeps its "UK|".
+        label = parsed?.let { ProviderTags.groupLabel(it, headingCountry = null) } ?: label,
+        name = parsed,
+        icon = when (item.key) {
+            LiveKey.Favorites -> OwnTVIcon.FAVORITE
+            LiveKey.History -> OwnTVIcon.HISTORY
+            LiveKey.All -> if (series) OwnTVIcon.SERIES else OwnTVIcon.MOVIES
+            else -> null
+        },
+        count = count,
+        mark = mark,
+    )
 }
 
 /**

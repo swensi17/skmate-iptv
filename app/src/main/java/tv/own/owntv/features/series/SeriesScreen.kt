@@ -157,6 +157,7 @@ import tv.own.owntv.ui.components.chNavPaging
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.ui.components.gridFocusTarget
+import tv.own.owntv.ui.components.rememberTargetId
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.format.rememberAirDateFormatter
 import tv.own.owntv.core.live.LiveKey
@@ -515,8 +516,12 @@ private fun SeriesGrid(
     // the posters and the details card (Poster panel 0% = no card); Cinematic = the sheet and the hero height.
     val panelShares = rememberPanelShares(PanelSection.SERIES, settingsVm)
     val cinematicSheetPct by settingsVm.cinematicSheetWidth(PanelSection.SERIES).collectAsStateWithLifecycle()
-    val selectedMeta = selectedSeriesMeta?.takeIf { it.seriesId == selectedSeries?.id }?.cache
-    val titleInfo = selectedSeries?.let { seriesTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
+    // The hero, the backdrop and the card follow the show the cursor rests on, as in Movies.
+    val shownSeries = tv.own.owntv.ui.components.rememberRested(selectedSeries)
+    val selectedMeta = selectedSeriesMeta?.takeIf { it.seriesId == shownSeries?.id }?.cache
+    val titleInfo = remember(shownSeries, selectedMeta, metadataMode.tmdbWins) {
+        shownSeries?.let { seriesTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
+    }
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = true)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
 
@@ -561,7 +566,9 @@ private fun SeriesGrid(
             }
         }
     }
-    val targetSeriesId = if (rememberSeries) perCategorySeriesIds[selectedKey] ?: selectedSeries?.id else selectedSeries?.id
+    val targetSeriesId = androidx.compose.runtime.rememberUpdatedState(
+        if (rememberSeries) perCategorySeriesIds[selectedKey] ?: selectedSeries?.id else selectedSeries?.id,
+    )
     val openMenu: (tv.own.owntv.core.database.entity.SeriesEntity, Int) -> Unit = { show, index -> contextSeries = show; contextSeriesId = show.id; contextSeriesIndex = index }
     val onShowFocus: (tv.own.owntv.core.database.entity.SeriesEntity) -> Unit = { show ->
         vm.onSeriesFocused(show)
@@ -610,7 +617,8 @@ private fun SeriesGrid(
         )
         .focusProperties {
             onEnter = {
-                val landed = (targetSeriesId != null && focusCurrentTitle()) || runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
+                val landed = (targetSeriesId.value != null && focusCurrentTitle()) ||
+                    runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
                 // Landed on a title: stop the default entry, which would go on to the search field.
                 if (landed) cancelFocusChange()
             }
@@ -730,7 +738,8 @@ private fun SeriesGrid(
                                             .gridFocusTarget(
                                                 itemId = show.id, index = index,
                                                 contextId = contextSeriesId, contextFocus = contextFocus,
-                                                selectedId = targetSeriesId, selectedFocus = gridSelFocus,
+                                                selectedId = rememberTargetId(targetSeriesId, show.id),
+                                                selectedFocus = gridSelFocus,
                                                 firstItemFocus = firstItemFocus,
                                             )
                                             .onFocusChanged { if (it.isFocused) onShowFocus(show) }
@@ -846,7 +855,8 @@ private fun SeriesGrid(
                                         .gridFocusTarget(
                                             itemId = show.id, index = index,
                                             contextId = contextSeriesId, contextFocus = contextFocus,
-                                            selectedId = targetSeriesId, selectedFocus = gridSelFocus,
+                                            selectedId = rememberTargetId(targetSeriesId, show.id),
+                                            selectedFocus = gridSelFocus,
                                             firstItemFocus = firstItemFocus,
                                         )
                                         .focusRequester(stepper.focus(index))
@@ -895,7 +905,8 @@ private fun SeriesGrid(
                                         .gridFocusTarget(
                                             itemId = show.id, index = index,
                                             contextId = contextSeriesId, contextFocus = contextFocus,
-                                            selectedId = targetSeriesId, selectedFocus = gridSelFocus,
+                                            selectedId = rememberTargetId(targetSeriesId, show.id),
+                                            selectedFocus = gridSelFocus,
                                             firstItemFocus = firstItemFocus,
                                         )
                                         .onFocusChanged { if (it.isFocused) onShowFocus(show) }
@@ -1334,7 +1345,9 @@ private fun EpisodeView(
     // from Home or a Continue pill never focused it in the grid.
     LaunchedEffect(series.id) { vm.onSeriesFocused(series) }
     val seriesMeta = selectedSeriesMeta?.takeIf { it.seriesId == series.id }?.cache
-    val info = seriesTitleInfo(series, seriesMeta, metadataMode.tmdbWins)
+    val info = remember(series, seriesMeta, metadataMode.tmdbWins) {
+        seriesTitleInfo(series, seriesMeta, metadataMode.tmdbWins)
+    }
     val categoryName = series.categoryId
         ?.let { id -> railItems.firstOrNull { it.key == LiveKey.Folder(id) } }
         ?.let { ProviderTags.parse(it.displayLabel(R.string.content_category_all_series)).name }
@@ -1346,15 +1359,16 @@ private fun EpisodeView(
 
     // Seasons and episodes are ordered independently (the Episode order menu); both sort explicitly.
     // Specials (season 0) always come after the numbered seasons, in either order.
-    val seasons = episodes.map { it.seasonNumber }.distinct()
-        .let { if (seriesOrder.seasonsDescending) it.sortedDescending() else it.sorted() }
-        .sortedBy { it == 0 }
+    val seasonCounts = remember(episodes) { episodes.groupingBy { it.seasonNumber }.eachCount() }
+    val seasons = remember(seasonCounts, seriesOrder.seasonsDescending) {
+        seasonsInOrder(seasonCounts.keys, seriesOrder.seasonsDescending)
+    }
     val activeSeason = if (seasons.contains(selectedSeason)) selectedSeason else seasons.firstOrNull() ?: 1
-    val seasonEpisodes = episodes.filter { it.seasonNumber == activeSeason }
-        .let { list ->
-            if (seriesOrder.episodesDescending) list.sortedByDescending { ep -> ep.episodeNumber }
-            else list.sortedBy { ep -> ep.episodeNumber }
-        }
+    val seasonEpisodes = remember(episodes, activeSeason, seriesOrder.episodesDescending) {
+        val list = episodes.filter { it.seasonNumber == activeSeason }
+        if (seriesOrder.episodesDescending) list.sortedByDescending { it.episodeNumber }
+        else list.sortedBy { it.episodeNumber }
+    }
     // "Hide watched" drops episodes watched to ≥95%. Focus-index math below uses this list so a
     // filtered-out last-watched episode falls back to the first visible one instead of losing focus.
     val visibleEpisodes = remember(seasonEpisodes, hideWatched, completedIds) {
@@ -1432,8 +1446,10 @@ private fun EpisodeView(
     }
 
     // What the main button plays: the next-up episode (resumed when started), else the first one.
-    val target = nextUpId?.let { id -> episodes.firstOrNull { it.id == id } }
-        ?: episodes.minWithOrNull(tv.own.owntv.core.content.EpisodeOrder.episodes)
+    val target = remember(episodes, nextUpId) {
+        nextUpId?.let { id -> episodes.firstOrNull { it.id == id } }
+            ?: episodes.minWithOrNull(tv.own.owntv.core.content.EpisodeOrder.episodes)
+    }
     val targetProgress = target?.let { episodeProgress[it.id] }
         ?.takeIf { it.positionMs > 0 && it.durationMs > 0 && target.id !in completedIds }
     // The episode's own title: the provider's without its show/code prefix, TMDB's where that leaves
@@ -1544,7 +1560,7 @@ private fun EpisodeView(
                 items(seasons, key = { it }) { season ->
                     tv.own.owntv.ui.stage.StageTab(
                         label = if (season == 0) stringResource(R.string.content_season_specials) else stringResource(R.string.content_season, season),
-                        count = localizedInteger(episodes.count { it.seasonNumber == season }, grouping = false),
+                        count = localizedInteger(seasonCounts[season] ?: 0, grouping = false),
                         selected = season == activeSeason,
                         onClick = { vm.selectSeason(season) },
                     )

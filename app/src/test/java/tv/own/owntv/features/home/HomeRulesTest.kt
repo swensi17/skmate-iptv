@@ -3,6 +3,7 @@ package tv.own.owntv.features.home
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
+import tv.own.owntv.core.model.HomeRow
 
 class HomeRulesTest {
 
@@ -39,4 +40,17 @@ class HomeRulesTest {
 
     @Test
     fun singleTitleNeverPages() = assertNull(trendingPagerTarget(0, 1, 1))
+
+    // --- where the page scrolls when its rows change ---
+
+    private val rows = listOf(HomeRow.TRENDING, HomeRow.HERO, HomeRow.FAVORITE_MOVIES)
+
+    @Test
+    fun newRowsLeaveTheViewerWhereTheyAre() = assertNull(homeScrollTarget(null, rows, pageHasFocus = true))
+
+    @Test
+    fun thePageStaysAtItsTopWhileTheRemoteIsElsewhere() = assertEquals(0, homeScrollTarget(null, rows, pageHasFocus = false))
+
+    @Test
+    fun comingBackGoesToItsRow() = assertEquals(1, homeScrollTarget(HomeRow.HERO, rows, pageHasFocus = true))
 }

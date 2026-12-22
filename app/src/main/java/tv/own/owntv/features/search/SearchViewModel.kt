@@ -106,21 +106,24 @@ class SearchViewModel(
     fun clearRecentSearches() { viewModelScope.launch { settings.clearRecentSearches() } }
 
     /** For each recent term, the picture of its best match (a channel's logo, a film's poster), if any. */
-    val recentLogos: StateFlow<Map<String, String?>> = combine(recentSearches, ctx) { terms, c -> terms.take(RECENT_SHOWN) to c }
+    val recentLogos: StateFlow<Map<String, String?>> = combine(
+        recentSearches, ctx, tv.own.owntv.core.content.AdultLock.locked,
+    ) { terms, c, locked -> Triple(terms.take(RECENT_SHOWN), c, locked) }
         .distinctUntilChanged()
-        .mapLatest { (terms, c) ->
+        .mapLatest { (terms, c, locked) ->
             val pid = currentProfileId() ?: return@mapLatest emptyMap()
+            if (recentPicturesFor != c to locked) { recentPicturesFor = c to locked; recentPictures.clear() }
             withContext(Dispatchers.Default) {
                 terms.associateWith { term ->
-                    val r = runCatching { searchReader.search(pid, c, term, limit = 3) }.getOrNull() ?: return@associateWith null
-                    r.channels.firstOrNull()?.channel?.displayLogoUrl
-                        ?: r.programmes.firstOrNull()?.channel?.displayLogoUrl
-                        ?: r.movies.firstOrNull()?.posterUrl
-                        ?: r.series.firstOrNull()?.posterUrl
+                    recentPictures[term] ?: searchReader.pictureFor(pid, c, term)?.also { recentPictures[term] = it }
                 }
             }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** The pictures found so far, for these playlists: opening a result changes the list by one term, not by eight. */
+    private val recentPictures = java.util.concurrent.ConcurrentHashMap<String, String>()
+    private var recentPicturesFor: Pair<ActiveProfileSources, Boolean>? = null
 
     /** Save the current query into recents — called when the user actually opens a result. */
     fun rememberCurrentQuery() { viewModelScope.launch { settings.addRecentSearch(_query.value) } }
@@ -216,4 +219,13 @@ private suspend fun orNothing(read: suspend () -> SearchResults): SearchResults 
 } catch (e: android.database.SQLException) {
     android.util.Log.w("SearchViewModel", "search failed: ${e.message}")
     SearchResults()
+}
+
+/** The picture of the best match for [term]: a channel's logo, a film's poster. Asked of the index alone. */
+private suspend fun SearchReader.pictureFor(profileId: Long, sources: ActiveProfileSources, term: String): String? {
+    val r = orNothing { search(profileId, sources, term, limit = 3, indexOnly = true) }
+    return r.channels.firstOrNull()?.channel?.displayLogoUrl
+        ?: r.programmes.firstOrNull()?.channel?.displayLogoUrl
+        ?: r.movies.firstOrNull()?.posterUrl
+        ?: r.series.firstOrNull()?.posterUrl
 }

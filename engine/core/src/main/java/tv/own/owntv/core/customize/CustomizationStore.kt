@@ -6,10 +6,12 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import org.json.JSONArray
 import org.json.JSONObject
@@ -252,13 +254,18 @@ class CustomizationStore(private val context: Context) {
 
     fun observe(profileId: Long, type: MediaType): Flow<SectionCustomizations> =
         context.customizeStore.data
-            .map { prefs -> parse(prefs[key(profileId, type)]) }
+            // Read anew only when this very entry changed: any other profile's or section's edit re-read them all.
+            .map { prefs -> prefs[key(profileId, type)] }
+            .distinctUntilChanged()
+            .map(::parse)
             .combine(tv.own.owntv.core.content.AdultLock.locked) { stored, locked -> stored to locked }
             // Here, so that every list, search and playback check that reads this answers a kids profile alike.
             .combine(tv.own.owntv.core.content.AdultLock.kidsProfiles) { (stored, locked), kids ->
                 if (type == MediaType.LIVE && (locked || profileId in kids)) stored.copy(hideAdult = true) else stored
             }
             .distinctUntilChanged()
+            // Thousands of matched or hidden channels are a large JSON, and most of who reads it stands on the main thread.
+            .flowOn(Dispatchers.Default)
 
     suspend fun update(profileId: Long, type: MediaType, transform: (SectionCustomizations) -> SectionCustomizations) {
         context.customizeStore.edit { prefs ->

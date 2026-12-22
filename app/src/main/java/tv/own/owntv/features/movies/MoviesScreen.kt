@@ -129,6 +129,7 @@ import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.gridFocusTarget
+import tv.own.owntv.ui.components.rememberTargetId
 import androidx.compose.foundation.layout.width
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.core.live.LiveKey
@@ -455,8 +456,13 @@ fun MoviesScreen(
     // the posters and the details card (Poster panel 0% = no card); Cinematic = the sheet and the hero height.
     val panelShares = rememberPanelShares(PanelSection.MOVIES, settingsVm)
     val cinematicSheetPct by settingsVm.cinematicSheetWidth(PanelSection.MOVIES).collectAsStateWithLifecycle()
-    val selectedMeta = selectedMovieMeta?.takeIf { it.movieId == selectedMovie?.id }?.cache
-    val titleInfo = selectedMovie?.let { movieTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
+    // The hero, the backdrop and the card follow the title the cursor rests on: a held key laid out a large picture
+    // and a long text for every poster it passed.
+    val shownMovie = tv.own.owntv.ui.components.rememberRested(selectedMovie)
+    val selectedMeta = selectedMovieMeta?.takeIf { it.movieId == shownMovie?.id }?.cache
+    val titleInfo = remember(shownMovie, selectedMeta, metadataMode.tmdbWins) {
+        shownMovie?.let { movieTitleInfo(it, selectedMeta, metadataMode.tmdbWins) }
+    }
     val (categoryEntries, groupsHeading) = vodCategoryEntries(railItems, railCounts, playlistMarks, series = false)
     val headerLabel = if (selectedItem?.key is LiveKey.Folder || selectedItem?.key is LiveKey.Custom) ProviderTags.parse(selectedLabel).name else selectedLabel
 
@@ -501,7 +507,9 @@ fun MoviesScreen(
             }
         }
     }
-    val targetMovieId = if (rememberMovies) perCategoryMovieIds[selectedKey] ?: selectedMovie?.id else selectedMovie?.id
+    val targetMovieId = androidx.compose.runtime.rememberUpdatedState(
+        if (rememberMovies) perCategoryMovieIds[selectedKey] ?: selectedMovie?.id else selectedMovie?.id,
+    )
     val openMenu: (MovieEntity, Int) -> Unit = { movie, index -> contextMovie = movie; contextMovieId = movie.id; contextMovieIndex = index }
     val onMovieFocus: (MovieEntity) -> Unit = { movie ->
         vm.onMovieFocused(movie)
@@ -550,7 +558,8 @@ fun MoviesScreen(
         )
         .focusProperties {
             onEnter = {
-                val landed = (targetMovieId != null && focusCurrentTitle()) || runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
+                val landed = (targetMovieId.value != null && focusCurrentTitle()) ||
+                    runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
                 // Landed on a title: stop the default entry, which would go on to the search field.
                 if (landed) cancelFocusChange()
             }
@@ -673,7 +682,8 @@ fun MoviesScreen(
                                             .gridFocusTarget(
                                                 itemId = movie.id, index = index,
                                                 contextId = contextMovieId, contextFocus = contextFocus,
-                                                selectedId = targetMovieId, selectedFocus = selFocus,
+                                                selectedId = rememberTargetId(targetMovieId, movie.id),
+                                                selectedFocus = selFocus,
                                                 firstItemFocus = firstItemFocus,
                                             )
                                             .onFocusChanged { if (it.isFocused) onMovieFocus(movie) }
@@ -791,7 +801,8 @@ fun MoviesScreen(
                                         .gridFocusTarget(
                                             itemId = movie.id, index = index,
                                             contextId = contextMovieId, contextFocus = contextFocus,
-                                            selectedId = targetMovieId, selectedFocus = selFocus,
+                                            selectedId = rememberTargetId(targetMovieId, movie.id),
+                                            selectedFocus = selFocus,
                                             firstItemFocus = firstItemFocus,
                                         )
                                         .focusRequester(stepper.focus(index))
@@ -843,7 +854,8 @@ fun MoviesScreen(
                                         .gridFocusTarget(
                                             itemId = movie.id, index = index,
                                             contextId = contextMovieId, contextFocus = contextFocus,
-                                            selectedId = targetMovieId, selectedFocus = selFocus,
+                                            selectedId = rememberTargetId(targetMovieId, movie.id),
+                                            selectedFocus = selFocus,
                                             firstItemFocus = firstItemFocus,
                                         )
                                         .onFocusChanged { if (it.isFocused) onMovieFocus(movie) }

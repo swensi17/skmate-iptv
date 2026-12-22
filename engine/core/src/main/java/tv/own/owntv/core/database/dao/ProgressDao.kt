@@ -87,6 +87,10 @@ interface ProgressDao {
     )
     suspend fun episodeIdsWithProgress(profileId: Long, seriesId: Long): List<Long>
 
+    /** One profile's, the last watched first: what "continue watching" is picked from. */
+    @Query("SELECT * FROM playback_progress WHERE profileId = :profileId ORDER BY updatedAt DESC")
+    suspend fun recentForProfile(profileId: Long): List<PlaybackProgressEntity>
+
     /** Everything, for Backup & Restore. */
     @Query("SELECT * FROM playback_progress")
     suspend fun getAllOnce(): List<PlaybackProgressEntity>

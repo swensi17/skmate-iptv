@@ -167,10 +167,16 @@ object KeyboardLayouts {
  */
 class QueryVariants private constructor(val typed: String, val all: List<String>) {
 
-    /** The forms to try with `LIKE '%…%'`, which is case-sensitive for non-ASCII letters in SQLite. */
+    /**
+     * The forms to try with `LIKE '%…%'`, which is case-sensitive for non-ASCII letters in SQLite and not for ASCII ones:
+     * "matrix", "MATRIX" and "Matrix" are one question, and each costs a pass over the whole table.
+     */
     fun likeForms(): List<String> = all.flatMap { v ->
         listOf(v, v.uppercase(), v.split(' ').joinToString(" ") { w -> w.replaceFirstChar { it.uppercase() } })
-    }.map(::anyYo).distinct().take(MAX_LIKE_FORMS)
+    }.map(::anyYo).distinct().take(MAX_LIKE_FORMS).distinctBy(::asciiFolded)
+
+    private fun asciiFolded(form: String): String =
+        form.map { if (it in 'A'..'Z') it.lowercaseChar() else it }.joinToString("")
 
     /**
      * "е" stands for "ё" too, which LIKE keeps apart: any letter is allowed in its place, when enough other letters

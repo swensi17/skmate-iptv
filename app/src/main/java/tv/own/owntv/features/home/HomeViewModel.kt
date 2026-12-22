@@ -51,6 +51,12 @@ import tv.own.owntv.core.metadata.MetadataRepository
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.HeroPreviewEngine
 
+/** The stills of Keep watching: cards at most 384 wide in the design, so this size is enough up to a 4K screen. */
+private const val CARD_BACKDROP = "w780"
+
+/** How long a trending title stays before its details are asked for. */
+private const val TRENDING_SETTLE_MS = 250L
+
 @Immutable
 data class HomeHeroMetadata(
     val backdropUrl: String? = null,
@@ -274,8 +280,15 @@ class HomeViewModel(
         val items = _uiState.value.trendingItems
         if (index !in items.indices) return
         _uiState.value = _uiState.value.copy(activeTrendingIndex = index)
-        resolveTrendingExtras(items[index])
+        // The details of the title it stops on: leafing through asked TMDB and the catalogue for every one passed.
+        trendingExtrasJob?.cancel()
+        trendingExtrasJob = viewModelScope.launch {
+            kotlinx.coroutines.delay(TRENDING_SETTLE_MS)
+            resolveTrendingExtras(items[index])
+        }
     }
+
+    private var trendingExtrasJob: kotlinx.coroutines.Job? = null
 
     /** Favourite ids per type, for the hero's ♥ (the same favourites Movies and Series show). */
     @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
@@ -478,7 +491,7 @@ class HomeViewModel(
     private suspend fun heroMetadata(item: HeroItem): HomeHeroMetadata? = when (item) {
         is HeroItem.MovieHero -> metadata.resolveMovie(item.movie)?.let { cache ->
             HomeHeroMetadata(
-                backdropUrl = MetadataImages.backdrop(cache.backdropPath, size = "w1280"),
+                backdropUrl = MetadataImages.backdrop(cache.backdropPath, size = CARD_BACKDROP),
                 logoUrl = MetadataImages.logo(cache.logoPath),
                 plot = cache.overview?.takeIf { it.isNotBlank() },
             )
@@ -488,8 +501,8 @@ class HomeViewModel(
             val episode = if (show?.overview.isNullOrBlank()) metadata.resolveEpisode(item.series, item.episode) else null
             when {
                 show != null || episode != null -> HomeHeroMetadata(
-                    backdropUrl = MetadataImages.backdrop(show?.backdropPath, size = "w1280")
-                        ?: MetadataImages.backdrop(episode?.backdropPath ?: episode?.posterPath, size = "w1280"),
+                    backdropUrl = MetadataImages.backdrop(show?.backdropPath, size = CARD_BACKDROP)
+                        ?: MetadataImages.backdrop(episode?.backdropPath ?: episode?.posterPath, size = CARD_BACKDROP),
                     logoUrl = MetadataImages.logo(show?.logoPath),
                     plot = show?.overview?.takeIf { it.isNotBlank() } ?: episode?.overview?.takeIf { it.isNotBlank() },
                 )

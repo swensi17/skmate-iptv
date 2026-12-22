@@ -1,6 +1,7 @@
 package tv.own.owntv.core.live
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -57,5 +58,14 @@ class LiveSortTest {
     @Test fun menuListsFiveOrdersProviderFirst() {
         assertEquals(5, LiveSortModes.size)
         assertEquals(SortMode.PLAYLIST, LiveSortModes.first())
+    }
+
+    /** Every other order used to be read again after each channel watched. */
+    @Test
+    fun onlyRecentlyWatchedReadsTheHistory() {
+        fun reads(sort: SortMode) = liveSortQuery(LiveKey.All, sort, 1L, listOf(1L), null)!!.readsHistory
+        assertTrue(reads(SortMode.RECENT))
+        assertFalse(reads(SortMode.NUMBER))
+        assertFalse(reads(SortMode.ALPHA_DESC))
     }
 }

@@ -17,7 +17,10 @@ fun SortMode.forLive(): SortMode = if (this in LiveSortModes) this else SortMode
 fun SortMode.isCustomLiveOrder(): Boolean = this == SortMode.ALPHA_DESC || this == SortMode.NUMBER || this == SortMode.RECENT
 
 /** A built SQL query and its bind arguments (kept apart from Room so it is testable on the JVM). */
-data class LiveSortQuery(val sql: String, val args: List<Any>)
+data class LiveSortQuery(val sql: String, val args: List<Any>) {
+    /** Only then does the list have to be read again when a channel is watched. */
+    val readsHistory: Boolean get() = "watch_history" in sql
+}
 
 /**
  * The ORDER BY for the sort orders that the fixed DAO queries do not cover. Every order ends on

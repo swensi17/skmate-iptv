@@ -946,11 +946,11 @@ class EpgViewModel(
     val hiddenCatIds = if (cust.hiddenCategories.isEmpty() && !hidesAdult) {
         emptySet()
     } else {
-        tv.own.owntv.core.content.AdultCategoryClassifier.hiddenCategoryIds(
-            categoryDao.observe(ids, MediaType.LIVE).first(),
-            cust.hiddenCategories,
-            isKidsProfile,
-        )
+        val groups = categoryDao.observe(ids, MediaType.LIVE).first()
+        withContext(Dispatchers.Default) {
+            tv.own.owntv.core.content.AdultCategoryClassifier
+                .hiddenCategoryIds(groups, cust.hiddenCategories, isKidsProfile)
+        }
     }
         val filter = _categoryFilter.value
         // A provider folder keeps out the channels the user moved from it into a custom category.

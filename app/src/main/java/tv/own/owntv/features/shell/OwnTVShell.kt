@@ -460,14 +460,16 @@ fun OwnTVShell(
     val historyChannels = remember(historyEntries) { historyEntries.map { it.channel } }
     // The channels watched before this one, for the row under the player's tiles: read again after each zap.
     val recentChannels by produceState(emptyList<tv.own.owntv.core.database.entity.ChannelEntity>(), previewChannel?.id) {
+        // Once the channel is settled: a held CH± or a guide leafed through would read the history on every step.
+        kotlinx.coroutines.delay(RECENT_SETTLE_MS)
         value = runCatching { liveVm.historyChannels() }.getOrDefault(emptyList()).map { it.channel }
             .filter { it.id != previewChannel?.id }.take(tv.own.owntv.player.TV_BOX_RECENT_MAX)
     }
     // What is on them comes from the same guide reads the channel lists use: no extra request of its own.
-    LaunchedEffect(recentChannels) { liveVm.ensureNowPlaying(recentChannels) }
+    LaunchedEffect(recentChannels) { liveVm.ensureNowPlaying(recentChannels, onScreen = false) }
     val historyWatchedAt = remember(historyEntries) { historyEntries.associate { it.channel.id to it.watchedAt } }
     val historyNowPlaying = overlayNowPlaying // one shared map; the history rail adds to it below
-    LaunchedEffect(historyChannels) { liveVm.ensureNowPlaying(historyChannels) }
+    LaunchedEffect(historyChannels) { liveVm.ensureNowPlaying(historyChannels, onScreen = false) }
     // The single most-recent resumable item, surfaced as a shared top-bar "Continue" chip.
     val continueTarget by homeVm.continueTarget.collectAsStateWithLifecycle()
 
@@ -2261,7 +2263,9 @@ fun OwnTVShell(
                         // the single real clock and catch-up gets the pair.
                         watchingWallMs = { watchingWallState.value },
                         // "End of programme" only at the live edge: rewound, the programme on air is not the one being watched.
-                        sleepProgrammeEndMs = if (isTunedLive && !timeshifted) { { liveVm.nowNext.value?.now?.stopMs } } else null,
+                        sleepProgrammeEndMs = if (isTunedLive && !timeshifted) {
+                            { liveVm.zapGuide.value?.now?.stopMs }
+                        } else null,
                         liveLeftRightRewinds = liveLeftRightRewinds,
                         liveKeys = liveKeys,
                         playerTiles = playerTiles,
@@ -2305,8 +2309,9 @@ fun OwnTVShell(
                         // Every live channel, also in the beat between two of them when the engine has not yet said it is live:
                         // the old full control bar must never show there.
                         liveChannel = isTunedLive,
+                        // Empty right after CH± until the answer is this channel's, never the previous one's programme.
                         tvBoxInfo = if (TvBoxNav && !catchupActive) { _, offset ->
-                            val epg by liveVm.nowNext.collectAsStateWithLifecycle()
+                            val epg by liveVm.zapGuide.collectAsStateWithLifecycle()
                             val archiveEpg by liveVm.archiveNowNext.collectAsStateWithLifecycle()
                             val clock by tv.own.owntv.features.shell.components.rememberInfoClock()
                             // In the archive: the programme being watched and its progress at the watched moment. The
@@ -2332,7 +2337,7 @@ fun OwnTVShell(
                         // Guide card for the playing channel (nowNext follows previewChannel = what's playing).
                         liveEpgCard = if (isLiveChannel) {
                             {
-                                val epg by liveVm.nowNext.collectAsStateWithLifecycle()
+                                val epg by liveVm.zapGuide.collectAsStateWithLifecycle()
                                 val archiveEpg by liveVm.archiveNowNext.collectAsStateWithLifecycle()
                                 val watching by liveVm.watchingWallMs.collectAsStateWithLifecycle()
                                 // Stacked: what was on air at the replayed moment, then what is on air now.
@@ -2757,6 +2762,9 @@ fun OwnTVShell(
 
 /** A goal toast stays this long. */
 private const val GOAL_TOAST_MS = 8_000L
+
+/** How long a channel stays on screen before the ones watched before it are read again. */
+private const val RECENT_SETTLE_MS = 300L
 
 /** Long enough to read "Auto-matched 12 channels. 40 channels need review." from the sofa. */
 private const val EPG_MATCH_TOAST_MS = 6_000L

@@ -207,18 +207,29 @@ fun TvBoxChannelPanel(
     BackHandler(enabled = active) { onDismiss() }
     val focused = channels.getOrNull(focusedIndex)
     // The middle column follows focus once it rests, so holding ▼ does not read the guide for every row.
-    val schedule by produceState<EpgNowNext?>(null, focused?.id) {
+    // Kept with the channel it was read for: until the answer comes, the last one belongs to another channel.
+    val scheduleRead by produceState<Pair<Long, EpgNowNext?>?>(null, focused?.id) {
         val ch = focused ?: return@produceState
         delay(SCHEDULE_SETTLE_MS)
-        value = scheduleFor(ch)
+        value = ch.id to scheduleFor(ch)
     }
     // What the guide column found for a channel is kept for its row: the stored guide the rows read can be
     // empty where the provider's own answer is not, and the row said "no guide" beside a full column.
     val learned = remember { androidx.compose.runtime.mutableStateMapOf<Long, XtEpgEntry>() }
-    LaunchedEffect(schedule) {
-        val id = focused?.id ?: return@LaunchedEffect
-        (schedule?.now ?: schedule?.next)?.let { learned[id] = it }
+    LaunchedEffect(scheduleRead) {
+        val (id, read) = scheduleRead ?: return@LaunchedEffect
+        (read?.now ?: read?.next)?.let { learned[id] = it }
     }
+    // The block under the picture follows focus once it rests, like the guide: a held ▼ would otherwise
+    // load a logo and lay out a name for every row it passes.
+    var shown by remember { mutableStateOf(focused) }
+    LaunchedEffect(focused?.id) {
+        if (shown != null) delay(HEADER_SETTLE_MS)
+        shown = focused
+    }
+    // The guide of the channel the block names, never the one before it.
+    val answered = scheduleRead?.takeIf { it.first == shown?.id }
+    val schedule = answered?.second
     // Focus resting on another channel counts down 3, 2, 1 beside it, then shows it in the picture: the same rule
     // as the categories (see rememberDwellCountdown), only a shorter quiet moment.
     val countdown = tv.own.owntv.ui.components.rememberDwellCountdown(
@@ -304,13 +315,6 @@ fun TvBoxChannelPanel(
     )
     val onAirFocus = remember { FocusRequester() }
     var bigPoster by remember { mutableStateOf<tv.own.owntv.core.metadata.ProgrammeArt?>(null) }
-    // The block under the picture follows focus once it rests, like the guide: a held ▼ would otherwise
-    // load a logo and lay out a name for every row it passes.
-    var shown by remember { mutableStateOf(focused) }
-    LaunchedEffect(focused?.id) {
-        if (shown != null) delay(HEADER_SETTLE_MS)
-        shown = focused
-    }
     // Three columns, as the viewers asked: the programme of the channel under the cursor stands beside the list.
     // Categories open beside the list take the room: the programme column steps aside, the picture keeps its size.
     val besideCategories = inset > 1.mpx
@@ -548,7 +552,8 @@ fun TvBoxChannelPanel(
                         }
                     }
                     if (lines.isEmpty()) {
-                        item(key = "empty") {
+                        // Nothing yet while the guide is being read; "no guide" only once it has answered so.
+                        if (answered != null) item(key = "empty") {
                             GuideStatusText(
                                 stringResource(R.string.content_no_guide_short), stageText(21, 500), Faint,
                                 Modifier.padding(top = 22.mpx),

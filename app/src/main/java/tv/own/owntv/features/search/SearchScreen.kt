@@ -187,7 +187,8 @@ fun SearchScreen(
     val focusedMeta by vm.focusedMeta.collectAsStateWithLifecycle()
     val metadataMode by vm.metadataMode.collectAsStateWithLifecycle()
     val nowPlaying by liveVm.nowPlaying.collectAsStateWithLifecycle()
-    val nowNext by liveVm.nowNext.collectAsStateWithLifecycle()
+    val previewGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
+    val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val livePreviewSetting by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
     val singleSessionBlocked by liveVm.previewBlockedSingleSession.collectAsStateWithLifecycle()
 
@@ -211,6 +212,10 @@ fun SearchScreen(
     // The focused row drives the right side; nothing focused yet = the first result.
     var focusedKey by remember { mutableStateOf<String?>(null) }
     val active = entries.firstOrNull { it.key == focusedKey && it.isResult() } ?: entries.firstOrNull { it.isResult() }
+    // The right side shows the result the cursor rests on: a held key laid out a picture and a text for every row.
+    val shownEntry = tv.own.owntv.ui.components.rememberRested(active)
+    // The guide is the previewed channel's; before a row is focused that is still the one from Live TV.
+    val nowNext = previewGuide.takeIf { previewChannel != null && previewChannel?.id == shownEntry?.channel()?.id }
     // The preview plays only while the user is on a channel row (or its schedule), never just because
     // a channel is the first result under the field.
     var listHasFocus by remember { mutableStateOf(false) }
@@ -509,7 +514,7 @@ fun SearchScreen(
 
             // The right side, in one slot (x 944, w 912): Live TV's preview pane or the poster panel.
             val panelModifier = Modifier.padding(start = panelX, top = 120.mpx).width(panelW)
-            val activeCh = active?.channel()
+            val activeCh = shownEntry?.channel()
             when {
                 activeCh != null -> LiveStagePane(
                     channel = activeCh,
@@ -518,23 +523,25 @@ fun SearchScreen(
                     previewEngine = liveVm.previewEngine,
                     // The picture is asked for only while a channel row has the cursor; before that nothing is
                     // loading, so a spinner would never stop.
-                    showVideo = previewOn && activeChannel != null,
+                    showVideo = previewOn && activeChannel?.id == activeCh.id,
                     singleSessionBlocked = singleSessionBlocked,
                     scheduleFocus = scheduleFocus,
                     // Search only shows: a programme picked here goes to the channel, where its menu lives.
-                    onOpenProgramme = { goTo(active) },
-                    onBackToList = { runCatching { requesterFor(active.key).requestFocus() } },
+                    onOpenProgramme = { goTo(shownEntry) },
+                    onBackToList = { runCatching { requesterFor(shownEntry.key).requestFocus() } },
                     modifier = panelModifier.onFocusChanged { scheduleHasFocus = it.hasFocus },
                 )
-                active is Entry.Movie -> PosterPanel(
-                    movieTitleInfo(active.movie, focusedMeta?.takeIf { it.first == active.key }?.second, metadataMode.tmdbWins),
-                    series = false, modifier = panelModifier,
-                )
-                active is Entry.Series -> PosterPanel(
-                    seriesTitleInfo(active.series, focusedMeta?.takeIf { it.first == active.key }?.second, metadataMode.tmdbWins),
-                    series = true, modifier = panelModifier,
-                )
-                else -> Unit
+                else -> {
+                    val meta = focusedMeta?.takeIf { it.first == shownEntry?.key }?.second
+                    val info = remember(shownEntry, meta, metadataMode.tmdbWins) {
+                        when (shownEntry) {
+                            is Entry.Movie -> movieTitleInfo(shownEntry.movie, meta, metadataMode.tmdbWins)
+                            is Entry.Series -> seriesTitleInfo(shownEntry.series, meta, metadataMode.tmdbWins)
+                            else -> null
+                        }
+                    }
+                    info?.let { PosterPanel(it, series = shownEntry is Entry.Series, modifier = panelModifier) }
+                }
             }
         }
 

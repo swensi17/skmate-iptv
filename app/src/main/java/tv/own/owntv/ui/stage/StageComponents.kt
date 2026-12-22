@@ -230,22 +230,21 @@ fun StageSurface(
             .stageClickable(interaction, enabled, onClick, onLongClick),
         contentAlignment = contentAlignment,
     ) {
-        // The light bar takes the light theme's dark text.
-        if (sheetFocus || whiteFocus) {
-            // On the light grey bar text is dark: the light palette, and an accent whose "on" colour is ink.
-            val light = tv.own.owntv.ui.theme.StagePalette.Light
-            // A pale accent (white in the dark theme) vanishes on the light bar; the brand blue reads on it.
-            val onBar = if (accent.accent.luminance() > PALE_ACCENT_LUMINANCE) {
-                tv.own.owntv.ui.theme.liveAccent
+        // The light bar takes the light theme's dark text: the light palette, and an accent whose "on" colour is ink.
+        val onLightBar = sheetFocus || whiteFocus
+        val light = tv.own.owntv.ui.theme.StagePalette.Light
+        // A pale accent (white in the dark theme) vanishes on the light bar; the brand blue reads on it.
+        val pale = accent.accent.luminance() > PALE_ACCENT_LUMINANCE
+        val onBar = if (pale) tv.own.owntv.ui.theme.liveAccent else accent.accent
+        // One call of [content] for both looks: two of them built the row anew, pictures and all, as focus moved.
+        androidx.compose.runtime.CompositionLocalProvider(
+            LocalStagePalette provides if (onLightBar) light else palette,
+            tv.own.owntv.ui.theme.LocalStageAccentOverride provides if (onLightBar) {
+                tv.own.owntv.ui.theme.StageAccent(onBar, light.text, light.text)
             } else {
-                accent.accent
-            }
-            androidx.compose.runtime.CompositionLocalProvider(
-                LocalStagePalette provides light,
-                tv.own.owntv.ui.theme.LocalStageAccentOverride provides
-                    tv.own.owntv.ui.theme.StageAccent(onBar, light.text, light.text),
-            ) { content(focused) }
-        } else content(focused)
+                tv.own.owntv.ui.theme.LocalStageAccentOverride.current
+            },
+        ) { content(focused) }
     }
 }
 
@@ -746,6 +745,28 @@ fun StageRow(
  */
 @Composable
 fun StageMenu(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    MenuCard(modifier) {
+        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+    }
+}
+
+/** [StageMenu] for a list of any length (a provider's hundreds of categories): only the rows on screen are built. */
+@Suppress("FunctionNaming")
+@Composable
+fun StageLazyMenu(
+    state: androidx.compose.foundation.lazy.LazyListState,
+    modifier: Modifier = Modifier,
+    content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
+) {
+    MenuCard(modifier) {
+        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f, fill = false), state = state, content = content)
+    }
+}
+
+/** The menu's card, never taller than the screen, around the scrolling [content]. */
+@Suppress("FunctionNaming")
+@Composable
+private fun MenuCard(modifier: Modifier, content: @Composable ColumnScope.() -> Unit) {
     val screenHeight = androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp
     Column(
         modifier
@@ -758,7 +779,7 @@ fun StageMenu(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
     ) {
         // Items reach past the side padding to the card's edges, their text on the heading's line.
         androidx.compose.runtime.CompositionLocalProvider(LocalSheetEditorInset provides MENU_SIDE_PADDING.mpx) {
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+            content()
         }
     }
 }

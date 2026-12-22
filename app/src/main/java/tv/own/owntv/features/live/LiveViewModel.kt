@@ -15,6 +15,7 @@ import androidx.paging.PagingSource
 import androidx.paging.cachedIn
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -318,7 +319,11 @@ class LiveViewModel(
                 return@launch
             }
             val pid = currentProfileId() ?: return@launch
-            val row = startRecordingNow(channel, pid, nowNext.value?.now) ?: return@launch
+            // Asked for this very channel: with no panel open nothing keeps [zapGuide] fresh, and it may be another's.
+            val guide = kotlinx.coroutines.withTimeoutOrNull(RECORDING_GUIDE_WAIT_MS) {
+                epgReader.nowNext(channel, custom.value, epgOffset.value)
+            }
+            val row = startRecordingNow(channel, pid, guide?.now) ?: return@launch
             startingRecording.value = row
             kotlinx.coroutines.withTimeoutOrNull(RECORDING_START_WAIT_MS) {
                 recordings.observeRunning().first { rows -> rows.any { it.id == row.id } }
@@ -562,7 +567,7 @@ class LiveViewModel(
     /** Catch-up and live-rewind archive URL construction — see [LiveArchiveUrls]. */
     private val archiveUrls = LiveArchiveUrls(sourceDao, xtreamClient, streamUrlResolver, settings)
 
-    /** Bumped when a channel's EPG mapping changes so [nowNext] reloads for the same focused channel. */
+    /** Bumped when a channel's EPG mapping changes so [zapGuide] reloads for the same focused channel. */
     private val epgRefresh = MutableStateFlow(0)
 
     // ---- Live rewind / timeshift -------------------------------------------------------------------
@@ -607,7 +612,7 @@ class LiveViewModel(
 
 
     /** Now/next for the focused channel, fetched (debounced) — each answer with the id of the channel it
-     *  was looked up for, so [zapGuide] can tell a stale one. [nowNext] is the answer alone. */
+     *  was looked up for, so [zapGuide] can tell a stale one. */
     private val keyedNowNext: StateFlow<Pair<Long?, EpgNowNext?>> = combine(_previewChannel, epgRefresh) { ch, tick -> ch to tick }
         .debounce(350)
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
@@ -620,12 +625,9 @@ class LiveViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null to null)
 
-    val nowNext: StateFlow<EpgNowNext?> = keyedNowNext.map { it.second }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
-
     /**
-     * Now/next for the channel-change banner. Null until the answer is for the channel actually on
-     * screen: [nowNext] is debounced, so for a moment after a zap it still holds the previous channel's
+     * Now/next for the channel on screen. Null until the answer is for the channel actually on
+     * screen: [keyedNowNext] is debounced, so for a moment after a zap it still holds the previous channel's
      * programme, and the banner would otherwise name the new channel over the old one's show.
      */
     val zapGuide: StateFlow<EpgNowNext?> = combine(keyedNowNext, _previewChannel) { (id, epg), ch ->
@@ -689,7 +691,7 @@ class LiveViewModel(
             // Zapping: a week's guide per channel press piled up behind the tune; read the one the viewer stays on.
             .debounce(350)
             .mapLatest { (ch, _) ->
-                ch?.let { catchupProgrammes(it).map { p -> LiveProgramme(p.startMs, p.stopMs, p.title) } }.orEmpty()
+                ch?.let { programmeTimes(it).map { p -> LiveProgramme(p.startMs, p.stopMs, p.title) } }.orEmpty()
             }
             .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
@@ -762,7 +764,6 @@ class LiveViewModel(
         val waiting = rows.filter { known[it.id] == null }
         if (waiting.isEmpty()) return
         epgReader.clearCache()
-        // Not through nowPlayingJob: a scroll's own read in flight must not be cancelled by this one.
         viewModelScope.launch {
             val found = runCatching { nowPlayingFor(waiting) }.getOrDefault(emptyMap())
             if (found.isNotEmpty()) publishNowPlaying(found)
@@ -1574,10 +1575,19 @@ class LiveViewModel(
             }
         }
         val (cust, hiddenCats) = settledRules()
-        return raw
-            // The same rule as the screen's own list: a favourite stays even when its folder is hidden.
-            .filter { isChannelVisible(it, cust, hiddenCats, key) }
-            .map { ch -> cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
+        // The same rule as the screen's own list: a favourite stays even when its folder is hidden.
+        return raw.listed(cust) { isChannelVisible(it, cust, hiddenCats, key) }
+    }
+
+    /**
+     * The rows [keep] lets through, under the names the viewer gave them. Off the main thread: up to
+     * [ZAP_LIST_LIMIT] channels are gone through right as one of them opens.
+     */
+    private suspend fun List<ChannelEntity>.listed(
+        cust: SectionCustomizations,
+        keep: (ChannelEntity) -> Boolean,
+    ): List<ChannelEntity> = withContext(Dispatchers.Default) {
+        filter(keep).map { ch -> cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
     }
 
     /** One custom category in its rail order, with the hide/rename treatment the Live list gives it. */
@@ -1587,9 +1597,7 @@ class LiveViewModel(
         val cs = settledRules()
         return withContext(Dispatchers.IO) {
             customCategoryDao.snapshotChannels(c.profileId, key.id, c.sourceIds.ifEmpty { listOf(-1L) }, ZAP_LIST_LIMIT)
-        }
-            .filter { isChannelVisible(it, cs.cust, cs.hiddenCats, key) }
-            .map { ch -> cs.cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
+        }.listed(cs.cust) { isChannelVisible(it, cs.cust, cs.hiddenCats, key) }
     }
 
     /** One provider category, in its manual order — the in-player category browser's pick. */
@@ -1608,12 +1616,10 @@ class LiveViewModel(
         val cs = settledRules()
         val folder = LiveKey.Folder(categoryId)
         val movedFrom = cs.cust.movedFromOrigin
-        return raw
-            .filter { ch ->
-                isChannelVisible(ch, cs.cust, cs.hiddenCats, folder) &&
-                    movedFrom[CustomizeKeys.channel(ch)]?.let { origin -> origin != ctxKey } ?: true
-            }
-            .map { ch -> cs.cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
+        return raw.listed(cs.cust) { ch ->
+            isChannelVisible(ch, cs.cust, cs.hiddenCats, folder) &&
+                movedFrom[CustomizeKeys.channel(ch)]?.let { origin -> origin != ctxKey } ?: true
+        }
     }
 
     /** [channel]'s own provider category, with the same hide/rename treatment the browsing lists get,
@@ -1630,10 +1636,10 @@ class LiveViewModel(
             }
         }
         val (cust, hiddenCats) = settledRules()
-        return raw
-            // The playing channel's own folder stays even when hidden: without it there is no list to open.
-            .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId == catId || it.categoryId !in hiddenCats) }
-            .map { ch -> cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
+        // The playing channel's own folder stays even when hidden: without it there is no list to open.
+        return raw.listed(cust) {
+            !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId == catId || it.categoryId !in hiddenCats)
+        }
     }
 
     /** The profile's recently-watched channels and when each was watched, for the right-hand in-player
@@ -1758,9 +1764,7 @@ class LiveViewModel(
                 source.load(whole)
             }.getOrNull() as? PagingSource.LoadResult.Page ?: return@launch
             val cs = settledRules()
-            val whole = page.data
-                .filter { isListed(it, cs, key) }
-                .map { ch -> cs.cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
+            val whole = page.data.listed(cs.cust) { isListed(it, cs, key) }
             if (whole.any { it.id == playingId }) zapList.complete(window, whole)
         }
     }
@@ -1892,6 +1896,8 @@ class LiveViewModel(
         // Diagnostics only: the tune this press causes claims it and times its first frame from here.
         tv.own.owntv.player.ZapTiming.shared.markPress(now)
         pendingZapTuneJob?.cancel()
+        // The step before, still on its way to its stream: let go on, it put its own channel back on screen.
+        live.cancelTune()
         if (delayMs <= 0L) {
             pendingZapTuneJob = null
             startTune(channel)
@@ -2307,6 +2313,10 @@ class LiveViewModel(
     suspend fun catchupProgrammes(ch: ChannelEntity): List<tv.own.owntv.core.database.entity.EpgProgrammeEntity> =
         epgReader.catchupProgrammes(ch, custom.value, epgOffset.value, ctx.value.sourceIds)
 
+    /** The same without the descriptions, which the timeline never shows: a week of them is megabytes per channel. */
+    private suspend fun programmeTimes(ch: ChannelEntity): List<tv.own.owntv.core.database.entity.EpgProgrammeEntity> =
+        epgReader.catchupProgrammes(ch, custom.value, epgOffset.value, ctx.value.sourceIds, descriptions = false)
+
     /** Full description for a programme picked in the catch-up dialog. The list query drops it to stay
      *  under the CursorWindow limit, so the detail popup fetches it on demand (same as the Guide). */
     suspend fun programmeDescription(programmeId: Long): String? = epgReader.programmeDescription(programmeId)
@@ -2703,7 +2713,10 @@ class LiveViewModel(
         .map { found -> buildMap { found.forEach { (id, p) -> if (p != null) put(id, p) } } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
 
-    private var nowPlayingJob: kotlinx.coroutines.Job? = null
+    /** Every read of "now playing" in flight, dropped together when the guide under them changes. */
+    private val nowPlayingReads = kotlinx.coroutines.SupervisorJob(viewModelScope.coroutineContext[Job])
+    private val nowPlayingAsks = NowPlayingAsks()
+    private var nowPlayingRefresh: Job? = null
 
     /** The rows the list last asked about, asked again when a guide download brings new data. */
     @Volatile private var lastNowPlayingRows: List<ChannelEntity> = emptyList()
@@ -2725,6 +2738,8 @@ class LiveViewModel(
 
     /** Forget every resolved title — the guide data or the offset moved underneath them. */
     private fun clearNowPlaying() {
+        nowPlayingReads.cancelChildren()
+        nowPlayingAsks.clear()
         synchronized(nowPlayingCache) { nowPlayingCache.clear() }
         _nowPlaying.value = emptyMap()
     }
@@ -2736,10 +2751,12 @@ class LiveViewModel(
      * re-asked for every channel already on screen, and a 60-second timer then repeated that for the
      * full set. Scrolled deep into a large category that is a dozen chunked queries a minute to learn
      * almost nothing new. The phone has always done it this way; this is the television adopting it.
+     *
+     * [onScreen] is false for the short lists beside the main one: a new guide is asked for the main one's rows.
      */
-    fun ensureNowPlaying(loaded: List<ChannelEntity>) {
+    fun ensureNowPlaying(loaded: List<ChannelEntity>, onScreen: Boolean = true) {
         if (loaded.isEmpty()) return
-        lastNowPlayingRows = loaded
+        if (onScreen) lastNowPlayingRows = loaded
         val known = cachedNowPlaying()
         val now = System.currentTimeMillis()
         // Asked again: never asked; a programme that has ended; or "no guide" learned a while ago — the guide
@@ -2750,12 +2767,18 @@ class LiveViewModel(
             val p = known[ch.id]
             if (p != null) p.stopMs <= now else now - (nullAskedAt[ch.id] ?: 0L) > NO_GUIDE_RECHECK_MS
         }
-        if (missing.isEmpty()) return
-        nowPlayingJob?.cancel()
-        nowPlayingJob = viewModelScope.launch {
+        // Added to the reads in flight, never in their place: the short list under the player used to cut off the
+        // first page of the channels screen, whose rows then stood without a programme until the next minute.
+        val asked = nowPlayingAsks.claim(missing.map { it.id })
+        if (asked.isEmpty()) return
+        viewModelScope.launch(nowPlayingReads) {
             // Remember the ones with no guide too, as null — otherwise they are re-queried on
             // every single append, which is most of the cost this removes.
-            readNowPlaying(missing)
+            try {
+                readNowPlaying(missing.filter { it.id in asked })
+            } finally {
+                nowPlayingAsks.done(asked)
+            }
         }
     }
 
@@ -2768,8 +2791,8 @@ class LiveViewModel(
      */
     fun refreshNowPlaying(loaded: List<ChannelEntity>) {
         if (loaded.isEmpty()) return
-        nowPlayingJob?.cancel()
-        nowPlayingJob = viewModelScope.launch {
+        nowPlayingRefresh?.cancel()
+        nowPlayingRefresh = viewModelScope.launch(nowPlayingReads) {
             readNowPlaying(loaded)
         }
     }
@@ -2947,6 +2970,9 @@ class LiveViewModel(
 
         /** How long the button answers for a recording that has been asked for and not begun yet. */
         private const val RECORDING_START_WAIT_MS = 10_000L
+
+        /** How long a recording waits for the name of what is on: it starts without one rather than late. */
+        private const val RECORDING_GUIDE_WAIT_MS = 1_500L
         const val ZAP_WINDOW_HALF = 50 // channels loaded on each side of the tuned channel for CH+/-
         /*
          * How long a channel that HAS played may stay stalled before it goes to mpv — see

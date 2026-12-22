@@ -40,7 +40,8 @@ fun livePagingSource(
     val group = (key as? LiveKey.Folder)?.let { folderIds(it.id) }?.takeIf { it.size > 1 }
     if (query.isBlank()) {
         liveSortQuery(key, sort, profileId, sourceIds, null, group)?.let {
-            return channelDao.pagingSorted(androidx.sqlite.db.SimpleSQLiteQuery(it.sql, it.args.toTypedArray()))
+            val sql = androidx.sqlite.db.SimpleSQLiteQuery(it.sql, it.args.toTypedArray())
+            return if (it.readsHistory) channelDao.pagingSortedByHistory(sql) else channelDao.pagingSorted(sql)
         }
     }
     return if (query.isBlank()) {

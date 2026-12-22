@@ -6,8 +6,12 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.own.owntv.core.customize.CustomizationStore
@@ -50,6 +54,10 @@ object EpgLogoStore {
     var custom by mutableStateOf<Map<String, String>>(emptyMap())
         internal set
 
+    /** The rows as the lookup map: a big guide has tens of thousands of them, so not on the thread that draws. */
+    private fun Flow<List<tv.own.owntv.core.database.dao.EpgChannelIcon>>.asMap(): Flow<Map<String, String>> =
+        map { rows -> rows.associate { it.epgChannelId to it.iconUrl } }.distinctUntilChanged().flowOn(Dispatchers.Default)
+
     /** Follow the enabled EPG sources; while any is enabled, follow their stored feed icons and the matches. */
     @OptIn(ExperimentalCoroutinesApi::class)
     fun start(scope: CoroutineScope, settings: SettingsRepository, epgDao: EpgDao, customize: CustomizationStore) {
@@ -59,15 +67,13 @@ object EpgLogoStore {
                     icons = emptyMap()
                     return@collectLatest
                 }
-                epgDao.observeChannelIcons(sourceIds.toList()).collectLatest { rows ->
-                    // Several enabled feeds can carry the same channel: first one wins, which is stable
-                    // because the DAO returns rows in source order.
-                    icons = rows.associate { it.epgChannelId to it.iconUrl }
-                }
+                // Several enabled feeds can carry the same channel: first one wins, which is stable
+                // because the DAO returns rows in source order.
+                epgDao.observeChannelIcons(sourceIds.toList()).asMap().collectLatest { icons = it }
             }
         }
         scope.launch {
-            epgDao.observeAllChannelIcons().collectLatest { rows -> guideIcons = rows.associate { it.epgChannelId to it.iconUrl } }
+            epgDao.observeAllChannelIcons().asMap().collectLatest { guideIcons = it }
         }
         scope.launch {
             settings.activeProfileId

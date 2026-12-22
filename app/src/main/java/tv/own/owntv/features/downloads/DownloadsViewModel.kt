@@ -7,6 +7,7 @@ import tv.own.owntv.core.content.resumePointMs
 import tv.own.owntv.core.storage.missingFiles
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
@@ -21,6 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -82,6 +84,9 @@ class DownloadsViewModel(
             if (pid < 0) {
                 flowOf(emptyList())
             } else {
+                // The list comes anew twice a second while a file loads; what hides a title does not change with it.
+                var rules: Any? = null
+                val answers = HashMap<Long, Boolean>()
                 combine(
                 downloadDao.observeForProfile(pid),
                 customize.observe(pid, MediaType.MOVIE),
@@ -91,28 +96,39 @@ class DownloadsViewModel(
                 // Adult ones stay out for a kids profile, and for any profile while the adult lock is closed.
                 val hideAdult = AdultCategoryClassifier.hidesAdult(profile?.isKids == true)
                 if (custMovie.hiddenItems.isEmpty() && custSeries.hiddenItems.isEmpty() && !hideAdult) list
-                else list.filterNot { isHidden(it, custMovie, custSeries, hideAdult) }
+                else {
+                    val now = Triple(custMovie, custSeries, hideAdult)
+                    if (rules != now) { rules = now; answers.clear() }
+                    list.filterNot { d ->
+                        // One whose title is gone is asked again: a refresh may bring it back.
+                        answers[d.id]
+                            ?: isHidden(d, custMovie, custSeries, hideAdult)?.also { answers[d.id] = it }
+                            ?: hideAdult
+                    }
+                }
                 }
             }
         }
+        .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
+    /** Null when the playlist no longer has the title. */
     private suspend fun isHidden(
         d: DownloadEntity,
         custMovie: SectionCustomizations,
         custSeries: SectionCustomizations,
         isKidsProfile: Boolean,
-    ): Boolean = when (d.mediaType) {
+    ): Boolean? = when (d.mediaType) {
         MediaType.MOVIE -> movieDao.getById(d.itemId)?.let { movie ->
             CustomizeKeys.movie(movie) in custMovie.hiddenItems ||
                 (isKidsProfile && AdultCategoryClassifier.isAdult(categoryName(movie.categoryId)))
-        } ?: isKidsProfile
+        }
         MediaType.EPISODE -> seriesDao.getEpisodeById(d.itemId)
             ?.let { ep -> seriesDao.getSeriesById(ep.seriesId) }
             ?.let { series ->
                 CustomizeKeys.series(series) in custSeries.hiddenItems ||
                     (isKidsProfile && AdultCategoryClassifier.isAdult(categoryName(series.categoryId)))
-            } ?: isKidsProfile
+            }
         else -> false
     }
 

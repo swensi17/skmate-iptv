@@ -63,6 +63,14 @@ class SmartSearchTest {
         assertTrue(forms.size <= QueryVariants.MAX_LIKE_FORMS)
     }
 
+    /** SQLite reads ASCII letters alike in either case: three spellings of one word were three passes over the table. */
+    @Test
+    fun likeFormsAskAnAsciiWordOnce() {
+        val forms = QueryVariants.of("matrix").likeForms()
+        assertEquals(1, forms.count { it.equals("matrix", ignoreCase = true) })
+        assertEquals(forms.size, forms.distinctBy { form -> form.map { if (it in 'A'..'Z') it.lowercaseChar() else it } }.size)
+    }
+
     /** LIKE keeps "ё" and "е" apart; a short word stays as typed, or it would match nearly everything. */
     @Test
     fun likeFormsLetYoStandForE() {

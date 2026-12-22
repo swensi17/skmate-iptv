@@ -50,9 +50,13 @@ interface ChannelDao {
     )
     suspend fun duplicatesByUrl(sourceIds: List<Long>): List<ChannelEntity>
 
-    /** A paged list in an order the fixed queries do not cover (see `liveSortQuery`): Z–A, by number, recently watched. */
-    @RawQuery(observedEntities = [ChannelEntity::class, tv.own.owntv.core.database.entity.WatchHistoryEntity::class])
+    /** A paged list in an order the fixed queries do not cover (see `liveSortQuery`): Z–A, by number. */
+    @RawQuery(observedEntities = [ChannelEntity::class])
     fun pagingSorted(query: SupportSQLiteQuery): PagingSource<Int, ChannelEntity>
+
+    /** The same by when a channel was last watched: read again after each one watched, which the other orders need not be. */
+    @RawQuery(observedEntities = [ChannelEntity::class, tv.own.owntv.core.database.entity.WatchHistoryEntity::class])
+    fun pagingSortedByHistory(query: SupportSQLiteQuery): PagingSource<Int, ChannelEntity>
 
     /** Batch insert; the sync layer calls this in chunks (~500) inside a transaction. */
     @Insert(onConflict = OnConflictStrategy.REPLACE)

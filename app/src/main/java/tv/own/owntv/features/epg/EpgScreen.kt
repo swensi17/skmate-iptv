@@ -501,7 +501,8 @@ fun EpgScreen(
         val full by produceState<EpgProgrammeEntity?>(null, topProgramme?.id) {
             value = topProgramme?.id?.takeIf { it > 0 }?.let { vm.programmeFull(it) }
         }
-        val shown = full ?: topProgramme
+        // Until the full text is read, [full] is still the programme before this one.
+        val shown = full?.takeIf { it.id == topProgramme?.id } ?: topProgramme
 
         Column(Modifier.fillMaxSize()) {
         // Top (44 → 404): the video, and beside it the programme under the cursor.
@@ -627,19 +628,28 @@ fun EpgScreen(
                 else -> {
                     val gx = fx(48) + labelW
                     // The number column fits the longest channel number (38 = three digits).
-                    val numberWidth = maxOf(38f, (state.channels.maxOfOrNull { it.number?.toString()?.length ?: 0 } ?: 0) * 11f).mpx
+                    val numberWidth = remember(state.channels) {
+                        maxOf(38f, (state.channels.maxOfOrNull { it.number?.toString()?.length ?: 0 } ?: 0) * 11f)
+                    }.mpx
                     if (tv.own.owntv.features.shell.TvBoxNav) {
                         Text(
-                            formatViewDay(viewDay), style = stageText(19, 700), color = tv.own.owntv.ui.theme.liveAccent, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                            formatViewDay(viewDay),
+                            style = stageText(19, 700),
+                            color = tv.own.owntv.ui.theme.liveAccent,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.padding(start = fx(48) + 16.mpx).width(labelW - 24.mpx),
                         )
                     }
-                    // The preview on: the row the cursor rests on goes into it; a first one at once.
+                    // The row the cursor rests on is the chosen channel, and the preview, when on, plays it: the first
+                    // one at once. Over the full-screen player the picture is the channel being watched: moving
+                    // through the rows must not change it — only OK does.
                     LaunchedEffect(focusedRow, effectivePreview, gridHasFocus, state.channels) {
-                        if (!effectivePreview || overlay || !gridHasFocus) return@LaunchedEffect
+                        if (overlay || !gridHasFocus) return@LaunchedEffect
                         val ch = state.channels.getOrNull(focusedRow) ?: return@LaunchedEffect
                         if (previewArmed && previewChannel?.id == ch.id) return@LaunchedEffect
-                        if (previewChannel != null) delay(PREVIEW_DWELL_MS)
+                        val rest = if (effectivePreview) PREVIEW_DWELL_MS else CHANNEL_REST_MS
+                        if (previewChannel != null) delay(rest)
                         liveVm.onChannelFocused(ch)
                     }
                     GuideRuler(
@@ -688,9 +698,6 @@ fun EpgScreen(
                                     onFocused = {
                                         focusedRow = index
                                         if (cursorTime !in state.windowStart until state.windowEnd) cursorTime = System.currentTimeMillis()
-                                        // Over the full-screen player the picture is the channel being watched: moving
-                                        // through the rows must not change it — only OK does.
-                                        if (!effectivePreview && !overlay) liveVm.onChannelFocused(channel)
                                     },
                                     onCursor = { cursorTime = it },
                                     onShow = { p -> selected = channel to p },
@@ -1064,6 +1071,9 @@ private fun GuideKeyHints(cellMode: Boolean) {
 
 /** With the preview on, the picture follows the row the cursor rests on this long. */
 private const val PREVIEW_DWELL_MS = 600L
+
+/** With no preview: how long the cursor rests on a row before its channel becomes the chosen one. */
+private const val CHANNEL_REST_MS = 200L
 
 /** Frames with nobody reading the running title's clock before it rests, and for how long. */
 private const val MARQUEE_QUIET_FRAMES = 10

@@ -1321,8 +1321,11 @@ fun LiveScreen(
                 label = "guideCover",
             )
             val covered = (listWidth + gapStage) * guideCover
+            // Beside the list the column follows it once the cursor rests: a held key read the guide and the archive of
+            // every channel it passed. ▶ into the column takes the channel at once.
+            val restedGuide = tv.own.owntv.ui.components.rememberRested(guideChannel)
             LiveGuideSideHost(
-                channel = guideChannel,
+                channel = restedGuide.takeIf { threeColumns && !inGuide && guideChannel != null } ?: guideChannel,
                 scheduleFor = vm::scheduleFor,
                 archiveFor = vm::catchupProgrammes,
                 onWatch = { target ->

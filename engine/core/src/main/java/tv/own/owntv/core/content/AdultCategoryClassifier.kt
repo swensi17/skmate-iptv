@@ -49,11 +49,22 @@ object AdultCategoryClassifier {
     /** Asked for every channel of every list, so each name is looked at once. */
     private val channelAnswers = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
 
+    /** The same for the groups: a menu of hundreds is asked about on every change of a playlist. */
+    private val categoryAnswers = java.util.concurrent.ConcurrentHashMap<String, Boolean>()
+
+    private val marks = Regex("\\p{M}+")
+    private val punctuation = Regex("[^\\p{L}\\p{N}+]")
+    private val spaces = Regex("\\s+")
+
     fun isAdult(categoryName: String?): Boolean {
         if (categoryName.isNullOrBlank()) return false
+        return categoryAnswers.getOrPut(categoryName) { looksAdult(categoryName) }
+    }
+
+    private fun looksAdult(categoryName: String): Boolean {
         val raw = compact(categoryName.lowercase(Locale.ROOT))
         val withoutMarks = Normalizer.normalize(categoryName, Normalizer.Form.NFKD)
-            .replace(Regex("\\p{M}+"), "")
+            .replace(marks, "")
         val normalized = compact(withoutMarks.lowercase(Locale.ROOT))
         return listOf(raw, normalized).distinct().any { candidate ->
             val withoutSafePhrases = safeExceptions.fold(candidate) { value, exception ->
@@ -102,7 +113,7 @@ object AdultCategoryClassifier {
     }
 
     private fun compact(value: String): String = value
-            .replace(Regex("[^\\p{L}\\p{N}+]"), " ")
-            .replace(Regex("\\s+"), " ")
+            .replace(punctuation, " ")
+            .replace(spaces, " ")
             .trim()
 }

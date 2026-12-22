@@ -92,12 +92,16 @@ class SearchReader(
      *
      * [sources] is the profile's active playlists, per section, so a section switched Off never
      * surfaces. Returns nothing at all when the profile has no sources — there is nothing to search.
+     *
+     * [indexOnly] is the quick look: what the index knows, without the passes over whole tables, and the guide only
+     * when the index knows nothing.
      */
     suspend fun search(
         profileId: Long,
         sources: ActiveProfileSources,
         query: String,
         limit: Int = MATCH_LIMIT,
+        indexOnly: Boolean = false,
     ): SearchResults {
         if (profileId < 0 || !sources.hasAny) return SearchResults()
         val variants = QueryVariants.of(query)
@@ -113,12 +117,12 @@ class SearchReader(
         val byNumber = query.trim().takeIf { it.length in 1..MAX_NUMBER_DIGITS && it.all(Char::isDigit) }?.toIntOrNull()
             ?.takeIf { sources.liveSourceIds.isNotEmpty() }
             ?.let { channelDao.findByNumber(sources.liveSourceIds, it) }.orEmpty()
-        return SearchResults(
+        val found = SearchResults(
             channels = if (sources.liveSourceIds.isEmpty()) emptyList() else
                 (
                     byNumber.map { Found(ChannelSearchResult(it, null), true) } +
                         gather(
-                            variants, limit, id = { it.channel.id },
+                            variants, limit, indexOnly, id = { it.channel.id },
                             fts = { f, n -> channelDao.searchListDetailedFts(f, sources.liveSourceIds, n) },
                             like = { q, n -> channelDao.searchListDetailed(q, sources.liveSourceIds, n) },
                         )
@@ -136,7 +140,7 @@ class SearchReader(
                     .sortedBy { r -> if (byNumber.any { it.id == r.channel.id }) 0 else 1 },
             movies = if (sources.movieSourceIds.isEmpty()) emptyList() else
                 gather(
-                    variants, limit, id = { it.id },
+                    variants, limit, indexOnly, id = { it.id },
                     fts = { f, n -> movieDao.searchListFts(f, sources.movieSourceIds, n) },
                     like = { q, n -> movieDao.searchList(q, sources.movieSourceIds, n) },
                 )
@@ -148,7 +152,7 @@ class SearchReader(
                     .ranked(variants, limit) { it.name },
             series = if (sources.seriesSourceIds.isEmpty()) emptyList() else
                 gather(
-                    variants, limit, id = { it.id },
+                    variants, limit, indexOnly, id = { it.id },
                     fts = { f, n -> seriesDao.searchListFts(f, sources.seriesSourceIds, n) },
                     like = { q, n -> seriesDao.searchList(q, sources.seriesSourceIds, n) },
                 )
@@ -158,9 +162,9 @@ class SearchReader(
                     }
                     .map { f -> custSeries.itemNames[CustomizeKeys.series(f.row)]?.let { f.copy(row = f.row.copy(name = it)) } ?: f }
                     .ranked(variants, limit) { it.name },
-            programmes = if (sources.liveSourceIds.isEmpty()) emptyList() else
-                programmes(variants, sources.liveSourceIds, custLive, hiddenLiveCats),
         )
+        if (sources.liveSourceIds.isEmpty() || (indexOnly && !found.isEmpty)) return found
+        return found.copy(programmes = programmes(variants, sources.liveSourceIds, custLive, hiddenLiveCats))
     }
 
     /** A row a table returned, and whether the table vouched for it (a fuzzy candidate has to earn its place). */
@@ -175,6 +179,7 @@ class SearchReader(
     private suspend fun <T> gather(
         variants: QueryVariants,
         limit: Int,
+        indexOnly: Boolean,
         id: (T) -> Long,
         fts: suspend (String, Int) -> List<T>,
         like: suspend (String, Int) -> List<T>,
@@ -184,6 +189,7 @@ class SearchReader(
             val f = ftsQuery(v) ?: continue
             for (row in fts(f, limit)) out.putIfAbsent(id(row), Found(row, true))
         }
+        if (indexOnly) return out.values.toList()
         if (out.size < WIDEN_BELOW) {
             // A form with a wildcard also brings names that only look alike: those have to earn their place.
             for (q in variants.likeForms()) {

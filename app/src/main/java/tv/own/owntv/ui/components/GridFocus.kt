@@ -1,5 +1,10 @@
 package tv.own.owntv.ui.components
 
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -23,4 +28,14 @@ fun Modifier.gridFocusTarget(
     itemId == selectedId -> focusRequester(selectedFocus)
     index == 0 -> focusRequester(firstItemFocus)
     else -> this
+}
+
+/**
+ * [id] when it is the one [target] holds, else null, for a grid or list item. Read this way a step of the cursor
+ * redraws the two items it concerns; the bare id captured by the list redrew every item on screen.
+ */
+@Composable
+fun rememberTargetId(target: State<Long?>, id: Long): Long? {
+    val isTarget by remember(target, id) { derivedStateOf { target.value == id } }
+    return if (isTarget) id else null
 }
