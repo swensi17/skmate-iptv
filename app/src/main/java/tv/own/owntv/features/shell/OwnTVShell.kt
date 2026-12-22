@@ -2134,10 +2134,10 @@ fun OwnTVShell(
                 // Live rewind controls apply to a Live-TV channel (live OR its timeshift archive).
                 val isLiveChannel = zapSource == MainSection.LIVE_TV
                 // ...but NOT to a catch-up archive programme. That's VOD-style playback of a past
-                // programme, so it gets the VOD engine toggle (reloads the same archive URL at the same
-                // position on the other engine) rather than Live TV's compatibility toggle, which would
-                // re-tune the live stream and jump the user to the current programme.
+                // programme, so it gets the VOD engine toggle (the same archive URL at the same position on
+                // the other engine): Live TV's compatibility toggle would jump to the current programme.
                 val isTunedLive = isLiveChannel && !catchupActive
+                tv.own.owntv.features.live.LiveRevivalEffect(liveVm, enabled = isTunedLive)
                 val onArchive = catchupActive || timeshiftOffsetState.value != null
                 // Sports Hub: the extras exist only while the playing channel is one of the match's.
                 val sportsPlayback = koinInject<tv.own.owntv.features.sports.SportsPlayback>()

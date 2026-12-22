@@ -690,14 +690,16 @@ class LiveViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /** This profile's hide/rename/reorder customizations for Live TV. */
-    private val custom: StateFlow<SectionCustomizations> = ctx
+    private val customRead: StateFlow<SectionCustomizations?> = ctx
         .flatMapLatest { c ->
-            if (c.profileId < 0) flowOf(SectionCustomizations())
+            if (c.profileId < 0) flowOf<SectionCustomizations?>(null)
             else customize.observe(c.profileId, MediaType.LIVE)
                 .combine(profileDao.observeById(c.profileId)) { cust, profile ->
                     if (profile?.isKids == true) cust.copy(hideAdult = true) else cust
                 }
         }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    private val custom: StateFlow<SectionCustomizations> = customRead.map { it ?: SectionCustomizations() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SectionCustomizations())
 
     // A guide download that finishes while this screen is open: drop what was looked up before it (the
@@ -819,27 +821,44 @@ class LiveViewModel(
      * adult groups left them all visible under ALL). Resolving the hidden category keys to ids here lets
      * those lists filter the channels out, so hiding a group hides its channels everywhere.
      */
-    private val hiddenCategoryIds: StateFlow<Set<Long>> = ctx
+    private val listRules: StateFlow<ListRules?> = ctx
         .flatMapLatest { c ->
             if (c.profileId < 0) {
-                flowOf(emptySet())
+                flowOf<ListRules?>(null)
             } else {
                 combine(
-                    categoryDao.observe(c.sourceIds, MediaType.LIVE), custom, profileDao.observeById(c.profileId),
+                    categoryDao.observe(c.sourceIds, MediaType.LIVE),
+                    customRead.filterNotNull(),
+                    profileDao.observeById(c.profileId),
                     // Opening or closing adult categories with the PIN reshapes every list at once.
                     tv.own.owntv.core.content.AdultLock.locked,
                 ) { cats, cust, profile, _ ->
-                    tv.own.owntv.core.content.AdultCategoryClassifier.hiddenCategoryIds(
+                    val hidden = tv.own.owntv.core.content.AdultCategoryClassifier.hiddenCategoryIds(
                         cats,
                         cust.hiddenCategories,
                         profile?.isKids == true,
                     )
+                    ListRules(c, CustState(cust, hidden))
                 }
             }
         }
         // Classifying every group name by regex is CPU work: kept off the main thread so start stays smooth.
         .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+    private val hiddenCategoryIds: StateFlow<Set<Long>> = listRules.map { it?.state?.hiddenCats.orEmpty() }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
+
+    /** What a list leaves out and renames, as read for [ctx]. */
+    private data class ListRules(val ctx: Ctx, val state: CustState)
+
+    /**
+     * What is hidden and renamed, waited for. Right after a start the state still says "nothing hidden", and the
+     * player's list and CH+/CH- built from it held the channels of hidden groups for the whole session.
+     */
+    private suspend fun settledRules(): CustState =
+        kotlinx.coroutines.withTimeoutOrNull(RULES_WAIT_MS) {
+            listRules.filterNotNull().first { it.ctx == ctx.value }.state
+        } ?: custResolved.value
 
     /** Customizations + resolved hidden-category ids, bundled so the list pipeline takes one flow. */
     private data class CustState(val cust: SectionCustomizations, val hiddenCats: Set<Long>)
@@ -1528,10 +1547,10 @@ class LiveViewModel(
                 else -> channelDao.snapshotAll(sources, ZAP_LIST_LIMIT)
             }
         }
-        val cust = custom.value
-        val hiddenCats = hiddenCategoryIds.value
+        val (cust, hiddenCats) = settledRules()
         return raw
-            .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId !in hiddenCats) }
+            // The same rule as the screen's own list: a favourite stays even when its folder is hidden.
+            .filter { isChannelVisible(it, cust, hiddenCats, key) }
             .map { ch -> cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
     }
 
@@ -1539,7 +1558,7 @@ class LiveViewModel(
     private suspend fun channelsInCustom(key: LiveKey.Custom): List<ChannelEntity> {
         val c = ctx.value
         if (c.profileId < 0) return emptyList()
-        val cs = custResolved.value
+        val cs = settledRules()
         return withContext(Dispatchers.IO) {
             customCategoryDao.snapshotChannels(c.profileId, key.id, c.sourceIds.ifEmpty { listOf(-1L) }, ZAP_LIST_LIMIT)
         }
@@ -1560,7 +1579,7 @@ class LiveViewModel(
         }
         // The same hide/move/rename treatment as the browsing list of this folder: picking the group again
         // in the player (after All channels, say) used to bring its hidden channels back.
-        val cs = custResolved.value
+        val cs = settledRules()
         val folder = LiveKey.Folder(categoryId)
         val movedFrom = cs.cust.movedFromOrigin
         return raw
@@ -1584,8 +1603,7 @@ class LiveViewModel(
                 channelDao.snapshotAll(ctx.value.sourceIds.ifEmpty { listOf(-1L) }, ZAP_LIST_LIMIT)
             }
         }
-        val cust = custom.value
-        val hiddenCats = hiddenCategoryIds.value
+        val (cust, hiddenCats) = settledRules()
         return raw
             // The playing channel's own folder stays even when hidden: without it there is no list to open.
             .filter { !cust.hidesChannel(it) && (it.categoryId == null || it.categoryId == catId || it.categoryId !in hiddenCats) }
@@ -1596,8 +1614,7 @@ class LiveViewModel(
      *  history overlay. */
     suspend fun historyChannels(limit: Int = HISTORY_LIST_LIMIT): List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt> {
         val pid = currentProfileId() ?: return emptyList()
-        val cust = custom.value
-        val hiddenCats = hiddenCategoryIds.value
+        val (cust, hiddenCats) = settledRules()
         return channelDao.recentlyWatchedWithTimestamp(pid, limit).first()
             .filter { (ch) -> !cust.hidesChannel(ch) && (ch.categoryId == null || ch.categoryId !in hiddenCats) }
             .map { e -> cust.itemNames[CustomizeKeys.channel(e.channel)]?.let { e.copy(channel = e.channel.copy(name = it)) } ?: e }
@@ -1712,7 +1729,7 @@ class LiveViewModel(
                 val whole = PagingSource.LoadParams.Refresh<Int>(null, ZAP_LIST_LIMIT, placeholdersEnabled = false)
                 source.load(whole)
             }.getOrNull() as? PagingSource.LoadResult.Page ?: return@launch
-            val cs = custResolved.value
+            val cs = settledRules()
             val whole = page.data
                 .filter { isListed(it, cs, key) }
                 .map { ch -> cs.cust.itemNames[CustomizeKeys.channel(ch)]?.let { ch.copy(name = it) } ?: ch }
@@ -1801,6 +1818,8 @@ class LiveViewModel(
      * costs at most two opens — the first step and the channel the user stops on.
      */
     private fun zapTo(channel: ChannelEntity) {
+        // A rewind of the channel being left, still waiting for the key presses to rest, would open over this one.
+        clearTimeshift()
         _previewChannel.value = channel
         val now = android.os.SystemClock.elapsedRealtime()
         val delayMs = zapTuneDelayMs(lastZapPressMs, now)
@@ -1858,15 +1877,15 @@ class LiveViewModel(
             // DB queries on IO; playback on Main (ExoPlayer/mpv require main thread).
             val resolved = withContext(Dispatchers.IO) {
                 // Resolve hidden categories for sources not in the active set (source may have been removed).
-                val activeHiddenCats = hiddenCategoryIds.value.toMutableSet()
+                val (currentCustom, hiddenNow) = settledRules()
+                val activeHiddenCats = hiddenNow.toMutableSet()
                 if (currentChannel.sourceId !in snapshotSourceIds) {
                     val cats = categoryDao.observe(listOf(currentChannel.sourceId), MediaType.LIVE).first()
-                    val cust = custom.value
-                    if (cust.hiddenCategories.isNotEmpty()) {
-                        cats.filter { CustomizeKeys.category(it) in cust.hiddenCategories }.forEach { activeHiddenCats += it.id }
+                    val hiddenKeys = currentCustom.hiddenCategories
+                    if (hiddenKeys.isNotEmpty()) {
+                        cats.filter { CustomizeKeys.category(it) in hiddenKeys }.forEach { activeHiddenCats += it.id }
                     }
                 }
-                val currentCustom = custom.value
 
                 // Stage 1: query the currently playing source.
                 val currentSourceCandidates = channelDao.findByNumber(
@@ -1968,8 +1987,7 @@ class LiveViewModel(
      *  hidden-channel/category filtering and custom names applied. Pure builder: it mutates nothing,
      *  so [LiveZapList] can discard a stale or cancelled result. */
     private suspend fun buildZapList(channel: ChannelEntity): List<ChannelEntity> = withContext(Dispatchers.IO) {
-        val cust = custom.value
-        val hiddenCats = hiddenCategoryIds.value
+        val (cust, hiddenCats) = settledRules()
         val half = ZAP_WINDOW_HALF
         val afterRaw: List<ChannelEntity>
         val beforeRaw: List<ChannelEntity>
@@ -2489,6 +2507,19 @@ class LiveViewModel(
         _previewChannel.value?.let { ensurePlaying(it) }
     }
 
+    private val revival = tv.own.owntv.core.live.LiveRevival { if (!timeshift.isRewound) goToLive() }
+
+    /** Runs while a live channel is full-screen (see [tv.own.owntv.core.live.LiveRevival]). */
+    suspend fun reviveLostChannel(online: Flow<Boolean>) {
+        val onExo = live.liveOnExo
+        val playing = combine(onExo, previewEngine.isPlaying, player.isPlaying) { exo, a, b -> if (exo) a else b }
+        val failed = combine(onExo, previewEngine.error, player.error) { exo, a, b -> (if (exo) a else b) != null }
+        val pictures = combine(_previewChannel, playing, failed) { ch, on, lost ->
+            tv.own.owntv.core.live.LiveRevival.Picture(ch?.id, on, lost)
+        }
+        revival.watch(pictures, online)
+    }
+
     /**
      * Turn one point in [ch]'s archive into a playing stream — the "URL out" half of [LiveTimeshift],
      * and the only part of a rewind that needs this view model's collaborators.
@@ -2864,6 +2895,9 @@ private const val RESUME_MIN_LEFT_MS = 120_000L
 /** How long ◀ ▶ in the archive rest before the archive opens at where they stopped: time enough to press
  *  again (0.8 s was too short to keep a run going); the HUD's run counter (SEEK_RUN_SHOW_MS) lasts as long. */
 private const val ARCHIVE_SEEK_SETTLE_MS = 1_500L
+
+/** How long a list waits for the profile's hidden groups to be read: a moment after a start, never longer. */
+private const val RULES_WAIT_MS = 3_000L
 
 /** The weak-network notices replace one another: only the latest buffer size stays on screen. */
 private const val WEAK_NETWORK_NOTICE = "weak_network"
