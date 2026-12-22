@@ -203,16 +203,12 @@ private fun programmeFirst(): Boolean {
     return settings.playerProgrammeFirst.collectAsStateWithLifecycle(false).value
 }
 
-/** The channel's number and name; what the stream is sits at the right end, so the lines below get the width. */
+/** The channel's number and name, whole; what the stream is sits at the right end, in the room they leave. */
 @Composable
 private fun channelLine(channel: ChannelEntity?, size: Int) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.mpx),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    val facts = tv.own.owntv.player.LocalTvBoxStreamFacts.current
+    val content = @Composable {
         Row(
-            Modifier.weight(1f),
             horizontalArrangement = Arrangement.spacedBy(14.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -225,7 +221,18 @@ private fun channelLine(channel: ChannelEntity?, size: Int) {
                 Text(channel.name, style = head, color = Color.White, maxLines = 1, overflow = cut)
             }
         }
-        tv.own.owntv.player.LocalTvBoxStreamFacts.current?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
+        facts?.let { tv.own.owntv.player.tvBoxStreamFacts(it) }
+    }
+    androidx.compose.ui.layout.Layout(content, Modifier.fillMaxWidth()) { parts, limits ->
+        val loose = limits.copy(minWidth = 0, minHeight = 0)
+        val name = parts.first().measure(loose)
+        val room = (limits.maxWidth - name.width - 16.mpx.roundToPx()).coerceAtLeast(0)
+        val tags = parts.getOrNull(1)?.measure(loose.copy(maxWidth = room))
+        val height = maxOf(name.height, tags?.height ?: 0)
+        layout(limits.maxWidth, height) {
+            name.placeRelative(0, (height - name.height) / 2)
+            tags?.placeRelative(limits.maxWidth - tags.width, (height - tags.height) / 2)
+        }
     }
 }
 

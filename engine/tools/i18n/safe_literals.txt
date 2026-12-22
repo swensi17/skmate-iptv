@@ -4166,6 +4166,7 @@
 1	regex	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_panel_dwell
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_programme_first
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_recents
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_stream_facts
 1	regex	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_tiles
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_auto_refresh
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	playlist_hidden

@@ -1801,6 +1801,8 @@
     <string name="settings_player_programme_first_description">Название передачи крупной первой строкой, название канала мельче под ней</string>
     <string name="settings_player_about">Описание фильма при переключении</string>
     <string name="settings_player_about_description">Год и сюжет фильма или сериала бегущей строкой под названием.</string>
+    <string name="settings_player_stream_facts">Данные потока</string>
+    <string name="settings_player_stream_facts_description">Разрешение, кадры, кодек и скорость рядом с каналом в плеере.</string>
     <string name="settings_player_glass_panel_description">Информация о канале внизу плеера на полупрозрачной скруглённой карточке, картинка видна сквозь неё</string>
     <string name="settings_player_info_text">Размер текста передач</string>
     <string name="settings_player_info_text_description">Название, время и следующая передача при переключении</string>

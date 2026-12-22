@@ -585,6 +585,7 @@ fun PlayerHud(
     }
     // How long the info stays up by itself, as the viewer set it under Live and buffer.
     val hudSettings: tv.own.owntv.core.settings.SettingsRepository = org.koin.compose.koinInject()
+    val showStreamFacts by remember(hudSettings) { hudSettings.playerStreamFacts }.collectAsState(true)
     val infoHideSecs by remember(hudSettings) { hudSettings.infoHideSecs }
         .collectAsState(tv.own.owntv.core.settings.InfoHide.DEFAULT_SECS)
     LaunchedEffect(controlsVisible, wakeTick, forceShow, inert, tvSeek, tvActions, infoHideSecs, player) {
@@ -929,8 +930,9 @@ fun PlayerHud(
                     e.key.horizontalDirection(layoutDirection) == HorizontalDirection.START -> { controlsVisible = false; onOpenChannelList(); true }
                 tvLive && error == null && controlsVisible && !tvActions && onOpenHistoryList != null &&
                     e.key.horizontalDirection(layoutDirection) == HorizontalDirection.END -> { controlsVisible = false; onOpenHistoryList(); true }
-                canZap && e.key == Key.MediaNext -> { zap(1); true }
-                canZap && e.key == Key.MediaPrevious -> { zap(-1); true }
+                // Many boxes' remotes send Page Up / Page Down for their CH+ / CH- (#4083).
+                canZap && (e.key == Key.MediaNext || e.key == Key.PageUp) -> { zap(1); true }
+                canZap && (e.key == Key.MediaPrevious || e.key == Key.PageDown) -> { zap(-1); true }
                 canZap && isLive && !controlsVisible && e.key == Key.DirectionUp -> { zap(1); true }
                 canZap && isLive && !controlsVisible && e.key == Key.DirectionDown -> { zap(-1); true }
                 // Left/Right with the controls hidden: reveal them on the timeline and take the first
@@ -1112,7 +1114,7 @@ fun PlayerHud(
                     // The guide around the watched moment and how far back the archive goes: the seeking timeline.
                     LocalTvBoxProgrammes provides liveProgrammes,
                     LocalTvBoxReachSec provides (rewindReachSec?.invoke() ?: 0),
-                    LocalTvBoxStreamFacts provides streamFacts,
+                    LocalTvBoxStreamFacts provides streamFacts.takeIf { showStreamFacts },
                 ) {
                     // Chosen in the settings, on a pane of frosted glass: a rounded see-through card, lit along its
                     // top edge, so the text reads over any picture and the picture still shows through.

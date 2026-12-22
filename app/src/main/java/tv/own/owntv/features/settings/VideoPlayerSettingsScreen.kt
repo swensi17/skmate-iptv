@@ -234,6 +234,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
         R.string.settings_player_about, R.string.settings_player_about_description,
     ),
     VideoQuickRef(
+        "vp_stream_facts", SECTION_CONTROLS, OwnTVIcon.INFO,
+        R.string.settings_player_stream_facts, R.string.settings_player_stream_facts_description,
+    ),
+    VideoQuickRef(
         "vp_info_text", SECTION_CONTROLS, OwnTVIcon.TEXT_SIZE,
         R.string.settings_player_info_text, R.string.settings_player_info_text_description,
     ),
@@ -384,6 +388,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_about" -> {
             val on by vm.playerAbout.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setPlayerAbout(!on) }
+        }
+        "vp_stream_facts" -> {
+            val on by vm.playerStreamFacts.collectAsStateWithLifecycle()
+            toggle(onOff(on), on) { vm.setPlayerStreamFacts(!on) }
         }
         "vp_info_text" -> {
             val pct by vm.playerInfoText.collectAsStateWithLifecycle()
@@ -751,6 +759,7 @@ internal fun VideoPlayerGroupRows(
     val playerCornerClock by vm.playerCornerClock.collectAsStateWithLifecycle()
     val playerGlassPanel by vm.playerGlassPanel.collectAsStateWithLifecycle()
     val playerAbout by vm.playerAbout.collectAsStateWithLifecycle()
+    val playerStreamFacts by vm.playerStreamFacts.collectAsStateWithLifecycle()
     val programmeFirst by vm.playerProgrammeFirst.collectAsStateWithLifecycle()
     val playerInfoText by vm.playerInfoText.collectAsStateWithLifecycle()
     val playerPanelColumns by vm.playerPanelColumns.collectAsStateWithLifecycle()
@@ -1359,6 +1368,14 @@ internal fun VideoPlayerGroupRows(
             desc = stringResource(R.string.settings_player_about_description),
             value = SettingValue.Switch(playerAbout),
             onClick = { vm.setPlayerAbout(!playerAbout) },
+        )
+        KeyedSettingRow(
+            quickKey = "vp_stream_facts",
+            icon = OwnTVIcon.INFO,
+            title = stringResource(R.string.settings_player_stream_facts),
+            desc = stringResource(R.string.settings_player_stream_facts_description),
+            value = SettingValue.Switch(playerStreamFacts),
+            onClick = { vm.setPlayerStreamFacts(!playerStreamFacts) },
         )
         // The programme's text in the channel info, larger for a far sofa: 100, 120, 140, 160 %, OK goes round.
         KeyedSettingRow(

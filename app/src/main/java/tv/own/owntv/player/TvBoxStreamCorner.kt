@@ -3,7 +3,6 @@ package tv.own.owntv.player
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -72,13 +71,26 @@ internal fun tvBoxStreamCorner(modifier: Modifier = Modifier) {
 /**
  * "FHD 1080p", "50 fps", "H.264", "Stereo", "4.7 Mbps" on the right of the info's last line, each in the same white
  * outlined tag (as the preview's LIVE mark), refreshed every two seconds. Figures of even width, so the tags keep their
- * place as the bitrate moves.
+ * place as the bitrate moves. Those that do not fit are left out whole, the last first.
  */
 @Composable
 fun tvBoxStreamFacts(facts: StreamFacts) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
-    Row(horizontalArrangement = Arrangement.spacedBy(8.mpx), verticalAlignment = Alignment.CenterVertically) {
-        factParts(facts, locale).forEach { factTag(it) }
+    androidx.compose.ui.layout.Layout(content = { factParts(facts, locale).forEach { factTag(it) } }) { tags, limits ->
+        val gap = 8.mpx.roundToPx()
+        var end = 0
+        val fitting = tags.map { it.measure(androidx.compose.ui.unit.Constraints()) }.takeWhile { tag ->
+            val from = if (end == 0) 0 else end + gap
+            (from + tag.width <= limits.maxWidth).also { if (it) end = from + tag.width }
+        }
+        val height = fitting.maxOfOrNull { it.height } ?: 0
+        layout(end, height) {
+            var x = 0
+            fitting.forEach {
+                it.placeRelative(x, (height - it.height) / 2)
+                x += it.width + gap
+            }
+        }
     }
 }
 

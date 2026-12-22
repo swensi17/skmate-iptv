@@ -1298,14 +1298,16 @@ class LiveViewModel(
             selectedAndHidden.collectLatest { (key, hidden) ->
                 if (key !in hidden) return@collectLatest
                 val isGroup = { item: LiveRailItem -> item.key is LiveKey.Folder || item.key is LiveKey.Custom }
-                val items = kotlinx.coroutines.withTimeoutOrNull(HIDDEN_FALLBACK_WAIT_MS) {
-                    railItems.first { list -> list.any(isGroup) }
-                } ?: railItems.value
                 val favorites = kotlinx.coroutines.withTimeoutOrNull(HIDDEN_FALLBACK_WAIT_MS) {
                     railCounts.first { LiveKey.Favorites in it }
                 }?.get(LiveKey.Favorites) ?: 0
-                val group = items.firstOrNull(isGroup)?.key
-                select(if (favorites > 0 || group == null) LiveKey.Favorites else group)
+                if (favorites > 0) {
+                    select(LiveKey.Favorites)
+                } else {
+                    // Waited for as long as it takes: on a slow start giving up here opened an empty Favourites with
+                    // the hidden list still beside it (#4030). Another category chosen meanwhile ends the wait.
+                    railItems.first { list -> list.any(isGroup) }.firstOrNull(isGroup)?.key?.let(::select)
+                }
             }
         }
         // Persist the last focused/interacted channel (debounced), and restore it once at startup so opening
@@ -2128,12 +2130,16 @@ class LiveViewModel(
      */
     /** [previousChannel]'s target when it belongs to this profile's active playlists — the HUD button
      *  shows only while this is non-null. */
-    val previousChannelTarget: StateFlow<ChannelEntity?> = combine(live.previousChannel, ctx) { p, c ->
-        p?.takeIf { it.sourceId in c.sourceIds }
+    val previousChannelTarget: StateFlow<ChannelEntity?> = combine(
+        live.previousChannel, ctx, recentlyWatched, _previewChannel,
+    ) { p, c, recent, now ->
+        // Before a second channel is watched after a start: the one watched before it, from the history (#4292).
+        val target = p ?: recent.firstOrNull { it.id != now?.id }
+        target?.takeIf { it.sourceId in c.sourceIds }
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     fun previousChannel() {
-        val previous = live.previousChannel.value ?: return
+        val previous = live.previousChannel.value ?: previousChannelTarget.value ?: return
         viewModelScope.launch {
             val channel = withContext(Dispatchers.IO) { channelDao.getById(previous.id) } ?: return@launch
             if (channel.sourceId !in ctx.value.sourceIds) return@launch

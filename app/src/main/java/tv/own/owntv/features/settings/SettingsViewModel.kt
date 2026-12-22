@@ -385,6 +385,13 @@ class SettingsViewModel(
 
     fun setPlayerAbout(enabled: Boolean) { viewModelScope.launch { settings.setPlayerAbout(enabled) } }
 
+    val playerStreamFacts: StateFlow<Boolean> = settings.playerStreamFacts
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setPlayerStreamFacts(enabled: Boolean) {
+        viewModelScope.launch { settings.setPlayerStreamFacts(enabled) }
+    }
+
     val playerInfoText: StateFlow<Int> = settings.playerInfoText
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.INFO_TEXT_MIN)
 

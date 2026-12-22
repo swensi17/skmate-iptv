@@ -1764,6 +1764,8 @@
     <string name="settings_player_programme_first_description">Program adı büyük ilk satırda, kanal adı altında daha küçük</string>
     <string name="settings_player_about">Kanal bilgisinde film açıklaması</string>
     <string name="settings_player_about_description">Film veya dizinin yılı ve konusu başlığın altında kayan satır olarak gösterilir.</string>
+    <string name="settings_player_stream_facts">Yayın bilgileri</string>
+    <string name="settings_player_stream_facts_description">Oynatıcıda kanalın yanında çözünürlük, kare hızı, kodek ve hız.</string>
     <string name="settings_live_key_action_volume_up">Sesi aç</string>
     <string name="settings_live_key_action_volume_down">Sesi kıs</string>
     <string name="setup_paste_link">Kopyalanan bağlantıyı yapıştır</string>
