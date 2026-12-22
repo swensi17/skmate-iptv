@@ -40,6 +40,19 @@ export function hideCategory(s: CategoryState, name: string): CategoryState {
   return s.hidden.includes(name) ? s : { ...s, hidden: [...s.hidden, name] };
 }
 
+/**
+ * "All channels" without what the hidden categories hold: one list for the channels screen, the player's panel and the
+ * start. A channel that is in a shown category too stays; the same array comes back while nothing is hidden.
+ */
+export function withoutHidden<C>(channels: readonly C[], groups: ReadonlyArray<{ name: string; channels: readonly C[] }>, s: CategoryState): readonly C[] {
+  if (s.hidden.length === 0) return channels;
+  const out = new Set<C>();
+  for (const g of groups) if (s.hidden.includes(g.name)) for (const c of g.channels) out.add(c);
+  if (out.size === 0) return channels;
+  for (const g of groups) if (!s.hidden.includes(g.name)) for (const c of g.channels) out.delete(c);
+  return channels.filter((c) => !out.has(c));
+}
+
 /** [names] without the hidden ones, the saved order first (names it does not know keep their place after them). */
 export function arrangeCategories<T extends { name: string }>(items: readonly T[], s: CategoryState): T[] {
   const shown = items.filter((x) => !s.hidden.includes(x.name));

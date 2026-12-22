@@ -163,7 +163,14 @@ function GuideGrid(p: Props) {
 
   // The time a programme is shown 3/8 of the way across, as the Android guide opens: room on both sides of "now".
   // Set before the frame is painted (2.5.2): the grid never shows the start of its window, and that date, first.
-  useLayoutEffect(() => { setScrollX(Math.round(Math.min(maxX, Math.max(0, pxAt(Date.now(), win.start) - (TIMELINE_W * 3) / 8)))); }, [win.start, rows.length > 0]);
+  // The window moves on every half hour: a cursor among the programmes keeps the hours it is looking at, not thrown back to now.
+  const winStart = useRef(win.start);
+  useLayoutEffect(() => {
+    const was = winStart.current;
+    winStart.current = win.start;
+    const x = st.current.cellMode && was !== win.start ? st.current.scrollX - pxAt(win.start, was) : pxAt(Date.now(), win.start) - (TIMELINE_W * 3) / 8;
+    setScrollX(Math.round(Math.min(maxX, Math.max(0, x))));
+  }, [win.start, rows.length > 0]);
   // Other rows (a fresh guide has more or fewer channels): the focus stays on the channel it was on, at the same
   // height on the screen, before anything is painted; a playlist with fewer rows keeps it on one that exists.
   useLayoutEffect(() => {

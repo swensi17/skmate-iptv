@@ -278,7 +278,9 @@ export function PlayerView(p: Props) {
 
   // What can be rewound: a channel with an archive, or an hls.js live stream (its window, or reopened behind).
   const canArchive = (channel.catchupDays ?? 0) > 0;
-  useEffect(() => { if (canArchive && !archive) void measureLiveLag(channel.url); }, [channel.url, canArchive, archive?.url]);
+  // Once the picture is there, never beside the opening (#4331): it reads the same playlist, and a provider that allows
+  // one connection held the channel back for it. Only a rewind needs the answer.
+  useEffect(() => { if (canArchive && !archive && state === "playing") void measureLiveLag(channel.url); }, [channel.url, canArchive, archive?.url, state]);
   const canShift = typeof MediaSource !== "undefined" && /\.m3u8(\?|$)/i.test(channel.url);
   const nowAtOpen = guide.data.nowNext(channel.id, Date.now()).now;
   /** Android: the timeline steps exist only with something to rewind and a guide to draw them on. */

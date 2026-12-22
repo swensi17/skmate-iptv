@@ -4,7 +4,7 @@ import { rowNeed, textScale } from "./rowFit";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
-import { loadCategories } from "../state/categories";
+import { loadCategories, withoutHidden } from "../state/categories";
 import type { Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, VirtualList, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
@@ -162,9 +162,11 @@ export function PlayerPanel(p: {
     const archive = p.catalog.filter((c) => (c.catchupDays ?? 0) > 0);
     const groups = groupsOf(p.catalog);
     const byName = new Map(groups.map((g) => [g.name, g.channels] as const));
-    const list: CatItem[] = categoryList(p.catalog, favs.length, p.recents.length, p.interests ?? [], loadCategories(), { groups, archived: archive.length }, loadSettings()).map((g) => ({
+    const kept = loadCategories();
+    const all = withoutHidden(p.catalog, groups, kept);
+    const list: CatItem[] = categoryList(all, favs.length, p.recents.length, p.interests ?? [], kept, { groups, archived: archive.length }, loadSettings()).map((g) => ({
       key: g.key, label: g.label || "—", count: g.count,
-      channels: g.key === "~fav" ? favs : g.key === "~recent" ? p.recents : g.key === "~archive" ? archive : g.key === "~all" ? p.catalog
+      channels: g.key === "~fav" ? favs : g.key === "~recent" ? p.recents : g.key === "~archive" ? archive : g.key === "~all" ? all
         : orderChannels(byName.get(g.key) ?? [], order[g.key]),
     }));
     const first = list.findIndex((c) => !c.key.startsWith("~"));
@@ -283,9 +285,10 @@ export function PlayerPanel(p: {
   const onAirIndex = lines ? Math.max(0, lines.findIndex((l) => now < l.stop)) : 0;
   // The guide starts at the programme before what is on; ▲ at its top brings earlier ones from the archive.
   const [first, setFirst] = useState(0);
-  useEffect(() => { setFirst(Math.max(0, onAirIndex - 1)); }, [head?.id, lines?.length]);
   // What is focused under the picture: the poster, a line (its index in [lines]), or nothing (the list has the focus).
   const [uAt, setUAt] = useState<"poster" | number | null>(null);
+  // Not under a cursor that stands on a line: a programme that ended meanwhile took an earlier line away from under it.
+  useEffect(() => { if (typeof uAt !== "number") setFirst(Math.max(0, onAirIndex - 1)); }, [head?.id, lines?.length]);
   const [big, setBig] = useState<ProgrammeArt | null>(null);
   // Where the list under the picture is scrolled: by the focused line, to the top on the poster; it stays while focus
   // is back in the channels (Android keeps its list state), and a new channel starts at the top.

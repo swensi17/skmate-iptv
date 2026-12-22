@@ -26,6 +26,15 @@ export function zapSettle(sinceLast: number, tizen: boolean): number {
   return tizen ? 500 : ZAP_SETTLE_MS;
 }
 let lastTuneAt = 0;
+/** A channel that took this long to show its picture is written to the journal, with where the time went (#4331). */
+export const SLOW_OPEN_MS = 3_000;
+/** "5.2s: waited 0.5, native 4.0, hlsjs 0.7": the pause before opening, then each player tried, in seconds. */
+export function openTimes(asked: number, tries: ReadonlyArray<{ id: string; at: number }>, done: number): string {
+  const s = (ms: number) => (Math.max(0, ms) / 1000).toFixed(1);
+  const parts = tries.map((x, i) => `${x.id} ${s((tries[i + 1]?.at ?? done) - x.at)}`);
+  const wait = (tries[0]?.at ?? done) - asked;
+  return `${s(done - asked)}s: ${(wait >= 50 ? [`waited ${s(wait)}`] : []).concat(parts).join(", ")}`;
+}
 /** An engine said it plays, the element still stands paused this long after: it is told to play. */
 const OPENED_PAUSED_MS = 1500;
 /** Picture frozen for this long: the stream is opened again from the first engine. */
@@ -143,9 +152,11 @@ export function usePlayback(
     const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}) });
     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
+    const asked = Date.now();
+    const tries: Array<{ id: string; at: number }> = [];
     const ladder = new PlayerLadder(
       auto ? engineMemory.order(engines, source0.url) : engines,
-      { onFail: (f) => { if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => log(`'${source0.name}' trying ${id}`) },
+      { onFail: (f) => { if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => { tries.push({ id, at: Date.now() }); log(`'${source0.name}' trying ${id}`); } },
       { openTimeoutMs: o.openTimeoutMs, probe: probeStream },
     );
     let alive = true;
@@ -276,6 +287,8 @@ export function usePlayback(
         (e) => {
           if (!alive) return;
           log(`'${source0.name}' opened on ${e.id}`);
+          const opened = Date.now();
+          if (opened - asked >= SLOW_OPEN_MS) note("player", `${source0.url} opened in ${openTimes(asked, tries, opened)}`);
           if (auto) engineMemory.remember(source.url, e.id);
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
           playingEngine.current = e;

@@ -227,12 +227,6 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-disclaimer { padding: 18px 30px 0; font-size: 18px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
 .st-focusable:focus .set-card-body { color: var(--st-fx-line); }
 
-/* Telegram remote: the pairing card. */
-.set-tg-card { display: flex; flex-direction: column; align-items: center; padding: 8px 24px 12px; text-align: center; }
-.set-tg-qr { display: flex; align-items: center; justify-content: center; width: 300px; height: 300px; border-radius: 20px; background: rgba(var(--st-ink-rgb), 0.06); color: var(--st-dim); }
-.set-tg-state { margin-top: 14px; font-size: 24px; font-weight: 800; color: var(--st-text); }
-.set-tg-hint { margin-top: 8px; font-size: 18px; font-weight: 500; line-height: 1.26; color: var(--st-muted); }
-
 /* Popups opened from the sheet. */
 .set-qr { display: flex; flex-direction: column; align-items: center; padding: 0 18px; }
 .set-qr-box { padding: 12px; border-radius: 16px; background: #ffffff; line-height: 0; }

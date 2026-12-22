@@ -11,7 +11,7 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { groupsOf, type Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
-import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, type CategoryState } from "../state/categories";
+import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
 import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
 import { editKey } from "../state/channelEdits";
 import { loadChannelOrder, mergeOrder, orderChannels, saveChannelOrder } from "../state/channelOrder";
@@ -170,7 +170,11 @@ if (typeof window !== "undefined") {
 export function startupList(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] {
   const g = playGroup ?? memory.group;
   const list = channelsOf(g, channels, favorites, recents);
-  return list && list.includes(c) ? list : channels;
+  if (list && list.includes(c)) return list;
+  // "All channels" as the screen shows it: CH+ after a start does not walk through the hidden categories.
+  const cats = loadCategories();
+  const all = cats.hidden.length > 0 ? withoutHidden(channels, groupsOf(channels as Channel[]), cats) : channels;
+  return all.includes(c) ? all : channels;
 }
 
 /** What a category holds; null for "All channels" and a category that is not there. */
@@ -399,12 +403,7 @@ export function LiveView(p: Props) {
   const timer = useRef<ReturnType<typeof setTimeout>>();
 
   // Hidden categories drop out of "All channels": its count and its list are what the shown categories hold.
-  const allShown = useMemo(() => {
-    if (cats.hidden.length === 0) return p.channels;
-    const out = new Set<Channel>();
-    for (const g of groups) if (cats.hidden.includes(g.name)) for (const c of g.channels) out.add(c);
-    return out.size === 0 ? p.channels : p.channels.filter((c) => !out.has(c));
-  }, [p.channels, groups, cats.hidden]);
+  const allShown = useMemo(() => withoutHidden(p.channels, groups, cats) as Channel[], [p.channels, groups, cats.hidden]);
   const archive = useMemo(() => p.channels.filter((c) => (c.catchupDays ?? 0) > 0), [p.channels]);
   // Kept between renders: a new array each time made a new search index, the search ran again, its answer drew the
   // screen again, and so on without end while a query was typed in a provider group (and that group was sorted again

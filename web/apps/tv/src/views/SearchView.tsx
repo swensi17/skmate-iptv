@@ -3,11 +3,11 @@ import { markOf, type PlaylistMark } from "../state/playlistMark";
 import { hasArchive } from "@skmate/core";
 import { LoadingState } from "./Spinner";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import { SearchIndex, type Channel, type Movie, type Show } from "@skmate/core";
+import { groupsOf, SearchIndex, type Channel, type Movie, type Show } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, logoGate, memo, Progress, SocialIcon, useLayout } from "@skmate/ui";
 import { t, type Key } from "../i18n";
-import { loadCategories } from "../state/categories";
+import { loadCategories, withoutHidden } from "../state/categories";
 import { isFavorite } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
 import type { VodSource } from "../state/library";
@@ -97,9 +97,13 @@ const vodCache = new WeakMap<VodSource, Promise<{ movies: Movie[]; shows: Show[]
 export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settings, recents = [], onGroup, marks = NO_MARKS }: Props) {
   const { data, now } = useContext(GuideContext);
   const { compact } = useLayout();
-  const tags = useMemo(() => (compact
-    ? categoryList(channels, channels.filter((c) => isFavorite(favorites, c)).length, recents.length, settings?.interests ?? [], loadCategories(), undefined, settings ?? {}).filter((g) => g.count > 0 && g.key !== "~recent")
-    : []), [compact, channels, favorites, recents.length, settings?.interests]);
+  const tags = useMemo(() => {
+    if (!compact) return [];
+    const cats = loadCategories();
+    const groups = groupsOf(channels);
+    return categoryList(withoutHidden(channels, groups, cats), channels.filter((c) => isFavorite(favorites, c)).length, recents.length, settings?.interests ?? [], cats,
+      { groups, archived: channels.filter((c) => (c.catchupDays ?? 0) > 0).length }, settings ?? {}).filter((g) => g.count > 0 && g.key !== "~recent");
+  }, [compact, channels, favorites, recents.length, settings?.interests]);
   const [query, setQuery] = useState(saved.query);
   const [settled, setSettled] = useState(saved.query);
   const [kinds, setKinds] = useState<ReadonlySet<Kind>>(new Set(saved.kinds));

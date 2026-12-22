@@ -514,7 +514,6 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
     ok: () => set({ updateEvery: cyc(EVERY.map((x) => x.v), s.updateEvery, 1) }) });
   add({ key: "update_window", icon: "CLOCK", title: t("sa_settings_update_window"), line: t(s.updateWindow === "night" ? "sa_update_window_night" : "sa_update_window_any"),
     ok: () => set({ updateWindow: s.updateWindow === "night" ? "any" : "night" }) });
-  add({ key: "tab_TG_REMOTE", icon: "SEND", title: t("sa_settings_tg_remote"), line: t("sa_settings_tg_remote_description") });
   add({ key: "tab_NETWORK", icon: "NETWORK", title: t("sa_common_proxy"), line: s.proxyOn && s.proxy ? hostOf(s.proxy) : t("sa_common_off") });
   add({ key: "tab_DNS", icon: "DNS", title: t("sa_settings_dns"), line: s.dnsOn ? (s.dnsServer ? hostOf(s.dnsServer) : t("sa_common_on")) : t("sa_common_off") });
   add({ key: "vp_logging", icon: "CODE", title: t("sa_settings_detailed_playback_logging"), line: t("sa_settings_line_logging"), end: sw(s.playbackLog), ok: () => set({ playbackLog: !s.playbackLog }) });
@@ -872,7 +871,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_recording_settings_group" }, "rec_reserve", "rec_watching", "rec_pre_roll", "rec_post_roll"],
   app: [{ h: "sa_settings_app_group", first: true }, "tab_LANGUAGE", "app_startup", "app_haptics", "app_memory", "app_journal",
     { h: "sa_settings_part_updates" }, "check_updates", "update_startup", "update_auto", "update_every", "update_window", "update_back",
-    { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS", "tab_TG_REMOTE",
+    { h: "sa_settings_group_network" }, "tab_NETWORK", "tab_DNS",
     { h: "sa_settings_part_diagnostics" }, "vp_logging"],
 };
 

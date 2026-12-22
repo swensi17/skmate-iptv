@@ -12,6 +12,7 @@ import { daysText, timeLeftText } from "./Left";
 import { PosterViewer } from "./ProgrammeArt";
 import { LiveTag } from "./LiveTag";
 import { Marquee } from "./ChannelRow";
+import { cursorRow, type GuideCursor } from "./guideCursor";
 
 const DAY = 86_400_000;
 /** Local midnight of the day [ms] falls in. */
@@ -108,7 +109,10 @@ export function GuideSide(p: {
     const next = ls.findIndex((l) => l.p.start > now);
     return next >= 0 ? next : Math.max(0, ls.length - 1);
   };
-  const [at, setAt] = useState(() => startAt(lines));
+  const cursorAt = (ls: Line[], i: number): GuideCursor => ({ i, start: ls[i]?.p.start ?? null });
+  const [cursor, setCursor] = useState<GuideCursor>(() => cursorAt(lines, startAt(lines)));
+  const starts = useMemo(() => lines.map((l) => l.p.start), [lines]);
+  const at = cursorRow(starts, cursor);
   const [onHead, setOnHead] = useState(false);
   const [big, setBig] = useState<ProgrammeArt | null>(null);
   useEffect(() => { setDay(today); setOnHead(false); }, [ch.id]);
@@ -116,20 +120,15 @@ export function GuideSide(p: {
   // Until the viewer moves, the focus keeps to what is on today (or a day's start), also while the day's programmes
   // are still being read in from the stored guide.
   const moved = useRef(false);
-  /** The programme (its start) the focus keeps to while the window moves to the next day under it. */
-  const keep = useRef<number | null>(null);
-  useEffect(() => { keep.current = null; }, [ch.id]);
-  useEffect(() => { if (keep.current === null) moved.current = false; }, [ch.id, day]);
+  /** The day was changed by the cursor walking over midnight, not picked: the cursor stays where it is. */
+  const walked = useRef(false);
+  useEffect(() => { walked.current = false; moved.current = false; }, [ch.id]);
+  useEffect(() => { if (!walked.current) moved.current = false; walked.current = false; }, [day]);
   useEffect(() => {
-    if (keep.current !== null) {
-      const i = lines.findIndex((l) => l.p.start === keep.current);
-      if (i >= 0) { keep.current = null; setAt(i); }
-      return;
-    }
     if (moved.current) return;
-    if (day === today) { setAt(startAt(lines)); return; }
+    if (day === today) { setCursor(cursorAt(lines, startAt(lines))); return; }
     const first = lines.findIndex((l) => l.p.start >= day);
-    setAt(first >= 0 ? first : 0);
+    setCursor(cursorAt(lines, first >= 0 ? first : 0));
   }, [ch.id, day, lines]);
   /** Focus to line [i]; over a day's edge the date column goes with it. */
   const moveTo = (i: number) => {
@@ -137,9 +136,9 @@ export function GuideSide(p: {
     const l = lines[i];
     if (l) {
       const d = Math.max(firstDay, Math.min(lastDay, dayOf(l.p.start)));
-      if (d !== day) { keep.current = l.p.start; setDay(d); }
+      if (d !== day) { walked.current = true; setDay(d); }
     }
-    setAt(i);
+    setCursor(cursorAt(lines, i));
   };
   const line = lines[Math.min(at, Math.max(0, lines.length - 1))];
   const art = useProgrammeArt(line?.p.title ?? null, p.art);
@@ -235,20 +234,18 @@ export function GuideSide(p: {
             const gone = l.p.stop <= now && !l.archive;
             const done = live ? Math.max(0, Math.min(1, (now - l.p.start) / Math.max(1, l.p.stop - l.p.start))) : 0;
             return (
-              <>
-                <button key={l.p.start} tabIndex={-1} data-focus={`gs-${i}`}
-                  class={`st-row gs-line${i > 0 && dayOf(l.p.start) !== dayOf((lines[i - 1] as Line).p.start) ? " gs-newday" : ""}${live ? " gs-onair" : ""}${gone ? " gs-gone" : ""}${i === 0 ? " st-row-first" : ""}`}
-                  onFocus={() => { if (at !== i) { moveTo(i); setOnHead(false); } }} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) play(l); }}>
-                  <span class="gs-at">{clock(l.p.start)}</span>
-                  <span class="gs-main">
-                    <Marquee class="gs-t" text={l.p.title} on={p.active && !onHead && i === at} />
-                    {live ? <span class="gs-left">{timeLeftText(l.p.stop, now)}</span> : null}
-                    {live ? <span class="gs-bar"><i style={{ width: `${(done * 100).toFixed(1)}%` }} /></span> : null}
-                  </span>
-                  {live ? <LiveTag small /> : null}
-                  {l.archive ? <span class="gs-arch"><Icon name="rewind" size={18} /></span> : null}
-                </button>
-              </>
+              <button key={l.p.start} tabIndex={-1} data-focus={`gs-${i}`}
+                class={`st-row gs-line${i > 0 && dayOf(l.p.start) !== dayOf((lines[i - 1] as Line).p.start) ? " gs-newday" : ""}${live ? " gs-onair" : ""}${gone ? " gs-gone" : ""}${i === 0 ? " st-row-first" : ""}`}
+                onFocus={() => { if (at !== i) { moveTo(i); setOnHead(false); } }} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) play(l); }}>
+                <span class="gs-at">{clock(l.p.start)}</span>
+                <span class="gs-main">
+                  <Marquee class="gs-t" text={l.p.title} on={p.active && !onHead && i === at} />
+                  {live ? <span class="gs-left">{timeLeftText(l.p.stop, now)}</span> : null}
+                  {live ? <span class="gs-bar"><i style={{ width: `${(done * 100).toFixed(1)}%` }} /></span> : null}
+                </span>
+                {live ? <LiveTag small /> : null}
+                {l.archive ? <span class="gs-arch"><Icon name="rewind" size={18} /></span> : null}
+              </button>
             );
           })}
         </div>

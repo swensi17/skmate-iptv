@@ -354,27 +354,6 @@ export function SyncPage({ onDesktop }: { onDesktop: (() => void) | null }) {
   );
 }
 
-/**
- * Пульт через Telegram (TelegramRemoteScreen.kt): the pairing card and the two rows. Pairing talks to the SkMate
- * server and the bot's commands must reach the player; neither is built into the web app yet, so the card says the
- * code could not be fetched (Android's own failed state) and the rows explain.
- */
-export function TelegramPage() {
-  const [said, setSaid] = useState(false);
-  return (
-    <>
-      <div class="set-tg-card">
-        <div class="set-tg-qr"><SIcon name="SEND" size={96} /></div>
-        <div class="set-tg-state">{t("sa_settings_tg_remote_failed")}</div>
-        <div class="set-tg-hint">{t("sa_web_tg_body")}</div>
-      </div>
-      <SRow id="tg-new" icon="REFRESH" title={t("sa_settings_tg_remote_new_code")} onOk={() => setSaid(true)} />
-      <SRow id="tg-own" icon="SEND" title={t("sa_settings_tg_own")} line={t("sa_settings_tg_own_token_hint")} onOk={() => setSaid(true)} />
-      {said ? <div class="set-status">{t("sa_web_tg_body")}</div> : null}
-    </>
-  );
-}
-
 export { BigStepper };
 
 /** The languages TMDB takes (MetadataSettingsScreen.kt TMDB_LANGUAGE_CODES); "" follows the app's own language. */

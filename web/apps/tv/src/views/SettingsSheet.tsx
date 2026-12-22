@@ -19,7 +19,7 @@ import { ProfilesPanel } from "./ProfilesPanel";
 import { SheetCtx, SHeading, SIcon, SNote, SRow, EditorLayer, tf, type SheetApi, OverSheet } from "./SettingsKit";
 import {
   BrowsingPage, ChNavPage, DnsPage, FontsPage, GlassPage, GuideWidthPage, LanguagePage, MenusPage, MetadataPage, NotHerePage, PanelWidthPage,
-  ProxyPage, SyncPage, TelegramPage, WeatherPage,
+  ProxyPage, SyncPage, WeatherPage,
 } from "./SettingsPages";
 import { HelpPage } from "./HelpPages";
 import { buildRows, GROUP_ITEMS, homeGroup, type Confirmation, type RowDef } from "./SettingsRows";
@@ -33,7 +33,7 @@ import { canExit, exitApp } from "../platform";
 /** The sheet's pages: the twelve groups, the lower block of the list, and "playlists" (opened straight from a screen). */
 export type Page =
   | "quick" | "profile" | "sources" | "guide" | "appearance" | "layout" | "content" | "player" | "picture" | "live" | "watching" | "app"
-  | "backup" | "sync" | "telegram" | "help" | "about" | "playlists";
+  | "backup" | "sync" | "help" | "about" | "playlists";
 
 /** The list (MorePages.kt SettingsCards + MoreScreen.kt extras): icon and the short name, which is also the page title. */
 const GROUPS: Array<{ id: Page; icon: string; title: Key }> = [
@@ -53,14 +53,13 @@ const GROUPS: Array<{ id: Page; icon: string; title: Key }> = [
 const EXTRAS: Array<{ id: Page; icon: string; title: Key }> = [
   { id: "backup", icon: "DOWNLOADS", title: "sa_settings_short_backup" },
   { id: "sync", icon: "PHONE", title: "sa_settings_short_sync" },
-  { id: "telegram", icon: "SEND", title: "sa_settings_short_telegram" },
   // Android 2.5.5 (40de217): «Как пользоваться» with a question mark, «О приложении» with </>.
   { id: "help", icon: "HELP", title: "sa_help_title" },
   { id: "about", icon: "CODE", title: "sa_settings_short_about" },
 ];
 /** A page's title where it differs from its line in the list (MoreScreen.kt InSheet titles). */
 const PAGE_TITLE: Partial<Record<Page, Key>> = {
-  backup: "sa_settings_backup_restore", sync: "sa_local_sync_title", telegram: "sa_settings_tg_remote", about: "sa_settings_about", playlists: "sa_settings_playlists",
+  backup: "sa_settings_backup_restore", sync: "sa_local_sync_title", about: "sa_settings_about", playlists: "sa_settings_playlists",
 };
 /** The rows that open a page of their own, and that page's title. */
 const SUBS: Record<string, Key> = {
@@ -68,7 +67,7 @@ const SUBS: Record<string, Key> = {
   fonts: "sa_settings_title_fonts", tab_WEATHER: "sa_settings_title_date_time_weather", tab_CH_NAV: "sa_settings_ch_paging",
   tab_PANEL_WIDTH: "sa_settings_panel_width", tab_GUIDE_WIDTH: "sa_settings_guide_width", browsing_lists: "sa_settings_browsing_lists",
   tab_CONTENT_MENUS: "sa_settings_content_menus_title", tab_CUSTOMIZE: "sa_settings_customize_title", tab_SPORTS: "sa_sports_title", tab_METADATA: "sa_settings_metadata",
-  tab_LANGUAGE: "sa_settings_language", tab_TG_REMOTE: "sa_settings_tg_remote", tab_NETWORK: "sa_common_proxy", tab_DNS: "sa_settings_dns",
+  tab_LANGUAGE: "sa_settings_language", tab_NETWORK: "sa_common_proxy", tab_DNS: "sa_settings_dns",
   // screens 2.5.4: the recording rows (a TV browser cannot record): their page says it is only in the Android TV app.
   rec_reserve: "sa_settings_recording_reserve", rec_watching: "sa_settings_record_watching",
   rec_pre_roll: "sa_settings_recording_pre_roll", rec_post_roll: "sa_settings_recording_post_roll",
@@ -289,7 +288,6 @@ export function SettingsSheet(p: Props) {
       case "tab_CONTENT_MENUS": return <MenusPage />;
       case "tab_LANGUAGE": return <LanguagePage {...P} />;
       case "tab_METADATA": return <MetadataPage {...P} />;
-      case "tab_TG_REMOTE": return <TelegramPage />;
       case "tab_NETWORK": return <ProxyPage {...P} />;
       case "tab_DNS": return <DnsPage {...P} />;
       default: return <NotHerePage />;
@@ -314,7 +312,6 @@ export function SettingsSheet(p: Props) {
       );
       case "backup": return <BackupPanel playlists={p.store.list.length} />;
       case "sync": return <SyncPage onDesktop={desktop() ? () => setSyncing(true) : null} />;
-      case "telegram": return <TelegramPage />;
       case "help": return <HelpPage />;
       case "about": return <AboutPanel onQr={p.onQr} />;
       case "playlists": return playlists();
