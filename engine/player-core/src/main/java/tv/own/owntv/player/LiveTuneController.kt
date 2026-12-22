@@ -215,7 +215,8 @@ class LiveTuneController(
             // The preview already found that ExoPlayer can't open this channel. Promoting it put the
             // preview's error on screen for ~1 s while the ladder moved on to mpv: go there directly.
             // Only its own failure: after a zap away and back the engine's error is the other channel's.
-            previewedChannelId == channel.id && engines.exoFailed &&
+            // With one engine there is no next: the channel is asked for afresh, not refused unopened.
+            route.preference != EnginePreference.EXO_ONLY && previewedChannelId == channel.id && engines.exoFailed &&
                 (host.needsResolve(source) || engines.exoUrl == exoUrlFor(channel, source)) -> {
                 engineLog("'${channel.name}' — its ExoPlayer preview had already failed; trying the next engine")
                 advance(channel, source, "the ExoPlayer preview had already failed", aboutFormat = false)
@@ -340,7 +341,13 @@ class LiveTuneController(
                     engines.exoSetMuted(muted)
                     return@launch
                 }
-                val url = host.resolve(source!!, channel.streamUrl) ?: return@launch
+                val url = host.resolve(source!!, channel.streamUrl)
+                kotlinx.coroutines.yield() // a preview left meanwhile ends here: its link was not refused
+                if (url == null) {
+                    // No link: the pane must not go on with the channel before it.
+                    if (!_liveOnExo.value) { exoStalkerCmd = null; stopExoEngine() }
+                    return@launch
+                }
                 if (_liveOnExo.value) return@launch // promoted to full-screen while resolving
                 if (blockedBySingleSession(url, channel)) return@launch
                 exoStalkerCmd = channel.streamUrl
@@ -722,8 +729,20 @@ class LiveTuneController(
         // Detached: minting is a network call, and a ladder step that got here from a watcher must not
         // die with that watcher when [watchExo] replaces it.
         exoResolveJob = scope.launch {
-            val url = host.resolve(source, channel.streamUrl) ?: return@launch
+            var url = host.resolve(source, channel.streamUrl)
+            if (url == null) {
+                delay(PORTAL_RETRY_MS) // ends here when the viewer zapped away meanwhile
+                url = host.resolve(source, channel.streamUrl)
+                kotlinx.coroutines.yield()
+            }
             if (!isCurrent(channel)) return@launch // zapped away while minting
+            if (url == null) {
+                // The channel before it went on playing under this one's name until the alarm, and Retry opened it.
+                exoStalkerCmd = null
+                stopExoEngine()
+                advance(channel, source, NO_LINK, aboutFormat = false)
+                return@launch
+            }
             playExoStalker(channel, source, url)
         }
     }
@@ -1166,6 +1185,10 @@ class LiveTuneController(
     }
 
     companion object {
+        /** A portal that gave no link is asked once more after this. */
+        private const val PORTAL_RETRY_MS = 1_500L
+        private const val NO_LINK = "the portal gave no link"
+
         /** Tag for the engine decisions, so a support log can be filtered to just them. */
         const val ENGINE_TAG = "LiveEngine"
 

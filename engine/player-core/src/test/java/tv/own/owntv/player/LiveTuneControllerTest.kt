@@ -94,10 +94,13 @@ class LiveTuneControllerTest {
 
         override suspend fun sourceOf(sourceId: Long): SourceEntity? {
             if (sourceDelayMs > 0) delay(sourceDelayMs)
-            return null
+            return portal
         }
-        override fun needsResolve(source: SourceEntity?) = false
-        override suspend fun resolve(source: SourceEntity, cmd: String): String? = null
+        /** A Stalker portal, and the links it gives in turn; null for none. */
+        var portal: SourceEntity? = null
+        val links = ArrayDeque<String?>()
+        override fun needsResolve(source: SourceEntity?) = source != null
+        override suspend fun resolve(source: SourceEntity, cmd: String): String? = links.removeFirstOrNull()
         override suspend fun enginePin(channel: ChannelEntity): Boolean? = null
         override suspend fun pin(channel: ChannelEntity, onMpv: Boolean) { pins += onMpv }
         override suspend fun globalPreference() = preference
@@ -114,6 +117,13 @@ class LiveTuneControllerTest {
         sourceId = 1,
         name = "ch$id",
         streamUrl = "http://tune-controller-test.invalid/live/$id.ts",
+    )
+
+    private fun portalSource() = SourceEntity(
+        id = 1,
+        name = "portal",
+        type = tv.own.owntv.core.model.SourceType.STALKER,
+        url = "http://portal.invalid",
     )
 
     private fun TestScope.controller(engines: FakeEngines, host: FakeHost) =
@@ -257,6 +267,41 @@ class LiveTuneControllerTest {
         advanceTimeBy(OwnTVPlayer.SURFACE_HANDOFF_MS + 1_000)
         assertTrue(engines.log.any { it.startsWith("mpv:") })
         assertFalse("the failed preview is not promoted", engines.log.contains("exo-unmute"))
+    }
+
+    @Test
+    fun `a channel whose preview failed is asked for again when it is opened`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        c.preview(channel(12), muted = true)
+        runCurrent()
+        engines.exoFailed = true
+        c.tune(channel(12))
+        runCurrent()
+        assertEquals(2, engines.log.count { it.startsWith("exo:") })
+        assertFalse(engines.log.contains("exo-abandon"))
+    }
+
+    @Test
+    fun `a portal with no link stops the last channel and says so`() = runTest {
+        val engines = FakeEngines().apply { exoUrl = "http://last.invalid/x" }
+        val host = FakeHost(this).apply { portal = portalSource() }
+        val c = controller(engines, host)
+        c.tune(channel(13))
+        advanceTimeBy(3_000)
+        assertEquals(null, engines.exoUrl)
+        assertEquals("exo-abandon", engines.log.last())
+    }
+
+    @Test
+    fun `a portal that gives the link on the second ask opens the channel`() = runTest {
+        val engines = FakeEngines()
+        val host = FakeHost(this).apply { portal = portalSource(); links.addAll(listOf(null, "http://minted.invalid/1")) }
+        val c = controller(engines, host)
+        c.tune(channel(14))
+        advanceTimeBy(3_000)
+        assertEquals("http://minted.invalid/1", engines.exoUrl)
+        assertFalse(engines.log.contains("exo-abandon"))
     }
 
     @Test

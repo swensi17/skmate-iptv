@@ -216,6 +216,9 @@ class LiveViewModel(
     /** The channel the user actually opened (not one a list focus previewed): only its failure hops. */
     private var playedChannelId = -1L
 
+    /** It is watched full screen: behind the list its copy would play aloud over what the viewer does there. */
+    private var hopArmed = false
+
     init {
         // Two engines can carry a channel: libVLC (the preview engine) and the full player. Either giving up
         // on it means the channel will not open as it is.
@@ -249,7 +252,8 @@ class LiveViewModel(
 
     private suspend fun hopToMirror() {
         val channel = _previewChannel.value ?: return
-        if (_catchupActive.value || channel.id != playedChannelId) return
+        fun stillWatched() = hopArmed && !_catchupActive.value && channel.id == playedChannelId && channel.id == _previewChannel.value?.id
+        if (!stillWatched()) return
         mirrorsTried += channel.id
         if (mirrorsTried.size > tv.own.owntv.core.live.ChannelMirrors.MAX_HOPS) return
         val word = tv.own.owntv.core.live.ChannelMirrors.lookupWord(channel.name) ?: return
@@ -259,10 +263,14 @@ class LiveViewModel(
             .map { it.channel }
             .filterNot(cust::hidesChannel)
         val mirror = tv.own.owntv.core.live.ChannelMirrors.pick(channel, candidates, mirrorsTried).firstOrNull() ?: return
+        if (!stillWatched()) return // another channel, or the list, while the copy was looked for
         tv.own.owntv.ui.components.TvNotices.show(appContext.getString(tv.own.owntv.R.string.live_mirror_switched, mirror.name))
         zapList.standInFor(mirror.id)
-        hoppingToMirror = true
-        try { playChannel(mirror) } finally { hoppingToMirror = false }
+        // As any other tune, so the viewer's next choice cancels it.
+        live.launch {
+            hoppingToMirror = true
+            try { playChannel(mirror) } finally { hoppingToMirror = false }
+        }
     }
 
     private val _fixingGuide = MutableStateFlow(false)
@@ -1681,6 +1689,7 @@ class LiveViewModel(
      *  pane may re-take the engine (and re-apply the preview mute) on the next focus. Keeps the stream
      *  playing (no stop) — just clears the flag so [playPreview] works again. */
     fun onFullscreenExited() {
+        hopArmed = false
         dropPendingZap()
         live.detach() // the stream stays; its watchers and the give-up alarm stand down
         // Leaving full-screen ends the rewind: the archive stream is torn down with the player, and the
@@ -1694,6 +1703,7 @@ class LiveViewModel(
     }
 
     fun clearLiveOnExo() {
+        hopArmed = false
         // A live tune still in flight would otherwise start over whatever takes mpv now.
         dropPendingZap()
         live.cancelTune()
@@ -1827,6 +1837,10 @@ class LiveViewModel(
     private var zapWay = 1
 
     init {
+        viewModelScope.launch { live.liveOnExo.collect { previewEngine.fullScreen = it } }
+        viewModelScope.launch {
+            previewEngine.tuneAgain.collect { _previewChannel.value?.takeIf { live.liveOnExo.value }?.let(::startTune) }
+        }
         viewModelScope.launch {
             previewEngine.pictureShown.collect { shown ->
                 val next = if (shown && live.liveOnExo.value) zapList.peek(zapWay) else null
@@ -2200,6 +2214,7 @@ class LiveViewModel(
 
     /** Tunes [channel] in the app's own engines. */
     private suspend fun startInApp(channel: ChannelEntity) {
+        hopArmed = true
         _previewChannel.value = channel
         clearTimeshift() // normal live = not timeshifted
         _catchupActive.value = false // tuning live ends any archive playback the HUD was showing
@@ -2658,6 +2673,7 @@ class LiveViewModel(
     }
 
     fun stopPreview() {
+        hopArmed = false
         dropPendingZap()
         live.stop() // both engines, every watcher and the give-up alarm, and the reconnect link
         _previewChannel.value = null

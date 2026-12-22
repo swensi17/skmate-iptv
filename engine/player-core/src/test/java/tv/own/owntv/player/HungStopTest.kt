@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -17,5 +18,14 @@ class HungStopTest {
 
     @Test fun `a channel already started is left alone`() {
         assertFalse(LivePreviewEngine.stopHangs(busyForMs = 27_610, started = true))
+    }
+
+    @Test fun `the time the last channel takes to stop is not the new one's`() {
+        assertEquals(0L, LivePreviewEngine.openingFor(now = 6_000, openedAt = 0, startedAt = -9_000, stopping = true))
+        assertEquals(1_000L, LivePreviewEngine.openingFor(now = 7_000, openedAt = 0, startedAt = 6_000, stopping = false))
+    }
+
+    @Test fun `a channel that never got to start is still given up on`() {
+        assertEquals(11_000L, LivePreviewEngine.openingFor(now = 11_000, openedAt = 0, startedAt = -9_000, stopping = false))
     }
 }

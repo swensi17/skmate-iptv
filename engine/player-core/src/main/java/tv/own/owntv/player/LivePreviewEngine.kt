@@ -376,7 +376,12 @@ class LivePreviewEngine(
         recallAudio(meta.trackKey ?: meta.contentKey)
         // The same archive or saved copy opened further on after a drop keeps what is known about it: how long it has
         // been away, and the decoder it needed.
-        if (!continues) { hasPlayed = false; reconnects = 0; softwareTried = false }
+        if (!continues) {
+            hasPlayed = false; reconnects = 0; softwareTried = false
+            // The channel before it: its stall, its "sound only" mark and its picture's shape are not this one's.
+            _stalledSinceMs.value = null; _audioOnlyMedia.value = false
+            _videoAspect.value = null; _videoRes.value = null; _streamChips.value = emptyList()
+        }
         gaveUp = false
         backgrounded = false; lostWhileAway = false; main.removeCallbacks(letGoRun)
         zapPressAt = ZapTiming.shared.claim(SystemClock.elapsedRealtime())
@@ -469,7 +474,11 @@ class LivePreviewEngine(
             p.volume = vol
             // Through the interface thread's queue: an error or an end the channel being left had already put
             // there is read before this and dropped, not taken for the new channel's.
-            main.post { startedGen = gen }
+            main.post {
+                startedGen = gen
+                startedAtMs = SystemClock.elapsedRealtime()
+                if (gen == openGen) progressAt = startedAtMs
+            }
             p.play()
             LiveDiagnosticsLog.event(
                 "open timing: queue ${startedAt - queuedAt}ms, stop+set ${mediaSetAt - startedAt}ms, " +
@@ -528,6 +537,7 @@ class LivePreviewEngine(
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
         audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
         audioPickedThisOpen = false
+        if (rememberedAudio != null) audioRecalled = false
         _pictureReady.value = false
         if (!keepPicture) {
             _videoSize.value = null // nor its picture's size: this channel's is read afresh
@@ -658,7 +668,11 @@ class LivePreviewEngine(
         override fun onExoBuffering(buffering: Boolean) {
             if (!onExo) return
             if (buffering) {
-                if (hasPlayed && _stalledSinceMs.value == null) { _stalledSinceMs.value = SystemClock.elapsedRealtime(); noteStall() }
+                // Filling the buffer after a move to this player is the start, not the provider's stall.
+                if (hasPlayed && bufferedOnce && _stalledSinceMs.value == null) {
+                    _stalledSinceMs.value = SystemClock.elapsedRealtime()
+                    noteStall()
+                }
                 _buffering.value = true
                 _audioOnlyMedia.value = false
             } else {
@@ -946,6 +960,16 @@ class LivePreviewEngine(
     private var backgrounded = false
     private var lostWhileAway = false
 
+    /** When libVLC was given the newest channel it started. */
+    private var startedAtMs = 0L
+
+    /**
+     * How long this channel has had to show itself. Not counted while the one before is still being stopped: that took
+     * up to 6 s of the new channel's time, which was then opened over again or sent to the software decoder.
+     */
+    private fun openingFor(): Long =
+        openingFor(SystemClock.elapsedRealtime(), openedAt, startedAtMs, stopping = !onExo && startedGen != openGen && ctlBusySince != 0L)
+
     private val watchdog = object : Runnable {
         override fun run() {
             val url = currentUrl ?: return
@@ -960,7 +984,7 @@ class LivePreviewEngine(
             // and without this the picture stayed black for good. Two silent opens is a failure.
             // The same for a reconnect of a channel that had played: a server that takes the connection and sends
             // nothing raises no event, and the spinner stayed for good. That channel keeps its patience for drops.
-            if (!shownThisOpen && SystemClock.elapsedRealtime() - openedAt > OPEN_TIMEOUT_MS && !sawLife) {
+            if (!shownThisOpen && openingFor() > OPEN_TIMEOUT_MS && !sawLife) {
                 lost(OPEN_TIMEOUT_WHY, fatalAfter = if (hasPlayed) MAX_RECONNECTS else 1)
                 return
             }
@@ -1030,8 +1054,11 @@ class LivePreviewEngine(
         // Pictures decoded in this open, not only a video output made: some hardware decoders make one and never decode.
         val pictured = hasPlayed && shown > 0
         val frozen = !noVideo && dataFlows && shown == lastShown && !_buffering.value
-        if (frozen && (!pictured || _isPlaying.value)) stuckChecks++ else if (pictured || shown != lastShown) stuckChecks = 0
-        if (!noVideo && dataFlows && shown == lastShown && SystemClock.elapsedRealtime() - openedAt > FIRST_PICTURE_MS && !pictured) stuckChecks++
+        if (frozen && pictured && _isPlaying.value) stuckChecks++ else if (pictured || shown != lastShown) stuckChecks = 0
+        // One that never came has its own allowance: a stream may bring its first whole picture only seconds in.
+        if (!noVideo && dataFlows && shown == lastShown && openingFor() > FIRST_PICTURE_MS && !pictured) stuckChecks++
+        // Kept for the next launches only once that decoder has shown the picture the other did not.
+        if (pictured && !onExo && softwareTried && url in SOFTWARE_URLS && url !in softwareMemory) softwareMemory.remember(url)
         noteRates(read, shown)
         noteDecoder(snap)
         lastShown = shown; lastRead = read
@@ -1054,7 +1081,6 @@ class LivePreviewEngine(
                 LiveDiagnosticsLog.event("picture stuck while data arrives — reopening on the software decoder")
                 softwareTried = true
                 SOFTWARE_URLS += url
-                softwareMemory.remember(url)
                 open(url)
             }
         }
@@ -1286,7 +1312,7 @@ class LivePreviewEngine(
     fun stop() {
         LiveDiagnosticsLog.event("stop() — intentional")
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun); main.removeCallbacks(markShown)
-        currentUrl = null
+        currentUrl = null; reconnects = 0
         fieldProbe.cancel()
         warmer.cancel()
         exoBackend?.stop()
@@ -1375,8 +1401,15 @@ class LivePreviewEngine(
     fun livePositionMs(): Long =
         heldPositionMs ?: (if (onExo) exoBackend?.positionMs ?: 0L else vlcPositionMs).coerceAtLeast(0L)
     fun releaseDecoderForUhd() {}
-    /** Critical memory: the preview is the first thing a box short of memory can do without. */
+    /** The channel is watched full screen, not looked at in the pane. */
+    @Volatile var fullScreen = false
+
+    /**
+     * Critical memory: the preview is the first thing a box short of memory can do without. The channel being
+     * watched is not: stopped here, it left a black screen with no word until the next channel.
+     */
     fun onMemoryPressure() {
+        if (fullScreen) return
         LiveDiagnosticsLog.event("memory pressure: the preview lets go")
         main.post { stop() }
     }
@@ -1464,7 +1497,17 @@ class LivePreviewEngine(
         if (onExo) exoBackend?.setVolume(vol / PERCENT) else player?.let { p -> ctlPost { p.volume = vol } }
     }
     override fun toggleMute() = setMuted(!muted)
-    override fun retry() { currentUrl?.let { reconnects = 0; gaveUp = false; reopen(it, played = false) } }
+    /** Retry on a channel that never got an address to open: who tunes the channels asks for it again. */
+    val tuneAgain = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+
+    override fun retry() {
+        reconnects = 0; gaveUp = false
+        val url = currentUrl
+        if (url != null) { reopen(url, played = false); return }
+        _error.value = null; _errorInfo.value = null
+        _state.value = State.LOADING; _buffering.value = true
+        tuneAgain.tryEmit(Unit)
+    }
     override fun selectAudio(id: Int) {
         rememberAudio(audioTracks.firstOrNull { it.mpvId == id }?.label)
         audioPickedThisOpen = true
@@ -1501,7 +1544,7 @@ class LivePreviewEngine(
         settingsScope.launch {
             val name = playbackPrefs.tracksFor(key)?.first
             main.post {
-                if (audioKey != key) return@post
+                if (audioKey != key || rememberedAudio != null) return@post // picked by the viewer meanwhile
                 rememberedAudio = name
                 if (name == null) audioRecalled = true else player?.let { readTracks() }
             }
@@ -1509,9 +1552,10 @@ class LivePreviewEngine(
     }
 
     private fun rememberAudio(name: String?) {
-        val key = audioKey ?: return
         audioRecalled = true
         if (name.isNullOrBlank()) return
+        rememberedAudio = name // a reconnect of this channel starts on it as well
+        val key = audioKey ?: return
         settingsScope.launch { playbackPrefs.rememberAudioLang(key, name) }
     }
 
@@ -1563,6 +1607,9 @@ class LivePreviewEngine(
         private const val WEDGED_STEP_MS = 4_000L
         /** Longer than a slow stop that still ends (measured: 5.3 and 6.3 s), shorter than the open's own timeout. */
         private const val HUNG_STOP_MS = 7_000L
+
+        internal fun openingFor(now: Long, openedAt: Long, startedAt: Long, stopping: Boolean): Long =
+            if (stopping) 0L else now - maxOf(openedAt, startedAt)
 
         /** The control thread has been on one step for [busyForMs] and the channel wanted has not [started] yet. */
         internal fun stopHangs(busyForMs: Long, started: Boolean): Boolean = !started && busyForMs >= HUNG_STOP_MS
