@@ -14,6 +14,7 @@ export class MpegTsEngine implements PlayerEngine {
   private player: Mpegts.Player | null = null;
   private video: HTMLVideoElement | null = null;
   private stopped = false;
+  onBroken: ((why: string) => void) | undefined;
 
   supports(source: Source): boolean {
     return typeof MediaSource !== "undefined" && !/\.m3u8?(\?|$)/i.test(source.url);
@@ -24,7 +25,9 @@ export class MpegTsEngine implements PlayerEngine {
     this.video = video;
     const { default: lib } = await import("mpegts.js");
     if (this.stopped || !lib.isSupported()) throw new PlayFailure(this.id, "unsupported");
-    return new Promise<void>((resolve, reject) => {
+    return new Promise<void>((resolve, refuse) => {
+      let plays = false;
+      const reject = (f: PlayFailure) => { if (plays) { if (!this.stopped) this.onBroken?.(f.message); } else refuse(f); };
       const player = lib.createPlayer(
         { type: "mpegts", isLive: true, url: source.url, ...(source.headers ? { headers: source.headers } : {}) },
         {
@@ -46,7 +49,7 @@ export class MpegTsEngine implements PlayerEngine {
       // An HTTP status of the request goes with the failure ("http error 404"): it names the reason on the error screen.
       player.on(lib.Events.ERROR, (type: string, detail: string, info?: { code?: number }) =>
         reject(new PlayFailure(this.id, "error", `${type}/${detail}${info?.code && info.code >= 100 ? ` http error ${info.code}` : ""}`)));
-      video.addEventListener("playing", () => resolve(), { once: true });
+      video.addEventListener("playing", () => { plays = true; resolve(); }, { once: true });
       player.attachMediaElement(video);
       player.load();
       void Promise.resolve(player.play()).catch(() => playWithSound(video)); // refused: muted until the next key

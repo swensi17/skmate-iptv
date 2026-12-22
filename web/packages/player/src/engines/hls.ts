@@ -94,6 +94,9 @@ export class HlsJsEngine implements PlayerEngine {
   private hls: Hls | null = null;
   private video: HTMLVideoElement | null = null;
   private stopped = false;
+  /** This stream has measured the connection: until then the estimate is only the one it was given. */
+  private measured = false;
+  onBroken: ((why: string) => void) | undefined;
 
   supports(source: Source): boolean {
     return typeof MediaSource !== "undefined" && looksLikeHls(source.url);
@@ -119,7 +122,10 @@ export class HlsJsEngine implements PlayerEngine {
 
   private once(HlsLib: typeof Hls, video: HTMLVideoElement, source: Source): Promise<void> {
     const bandwidth = knownBandwidth();
-    return new Promise<void>((resolve, reject) => {
+    this.measured = false;
+    return new Promise<void>((resolve, refuse) => {
+      let plays = false;
+      const reject = (f: PlayFailure) => { if (plays) { if (!this.stopped) this.onBroken?.(f.message); } else refuse(f); };
       const hls = new HlsLib({
         debug: debugOn(),
         ...(this.options.bufferSeconds ? { maxBufferLength: this.options.bufferSeconds, maxMaxBufferLength: this.options.bufferSeconds * 2 } : {}),
@@ -177,7 +183,7 @@ export class HlsJsEngine implements PlayerEngine {
       });
       // The picture is coming again: the next break of the line, hours later, has its own retry. One was given for the
       // whole evening, and the second break stood until the freeze was noticed and the channel opened anew.
-      hls.on(HlsLib.Events.FRAG_BUFFERED, () => { network = 0; });
+      hls.on(HlsLib.Events.FRAG_BUFFERED, () => { network = 0; this.measured = true; });
       // A provider that sends a "deny" clip instead of the channel: shown as "access refused (403)", not a grey picture.
       const denied = (u: string | undefined | null) => {
         if (!isDenyClip(u, source.url)) return;
@@ -186,7 +192,7 @@ export class HlsJsEngine implements PlayerEngine {
       hls.on(HlsLib.Events.MANIFEST_LOADED, (_e, d) => denied((d as { networkDetails?: { responseURL?: string } }).networkDetails?.responseURL));
       hls.on(HlsLib.Events.LEVEL_LOADED, (_e, d) => denied((d as { url?: string }).url));
       hls.on(HlsLib.Events.FRAG_LOADING, (_e, d) => denied((d as { frag?: { url?: string } }).frag?.url));
-      video.addEventListener("playing", () => resolve(), { once: true });
+      video.addEventListener("playing", () => { plays = true; resolve(); }, { once: true });
       // A 4K picture is 3-5 MB a second: the played part is let go sooner, so the page's memory stays small;
       // what is read ahead is not cut (less of it stutters).
       hls.on(HlsLib.Events.LEVEL_SWITCHED, (_e, d) => {
@@ -234,7 +240,7 @@ export class HlsJsEngine implements PlayerEngine {
   }
 
   private destroy(): void {
-    const bw = this.hls?.bandwidthEstimate;
+    const bw = this.measured ? this.hls?.bandwidthEstimate : 0;
     if (bw && Number.isFinite(bw) && bw > 0) keepBandwidth(bw);
     this.hls?.destroy();
     this.hls = null;

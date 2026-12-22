@@ -2,7 +2,7 @@ import { note } from "./journal";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform } from "../platform";
-import { BROKE_TRIES, brokeWait, REVIVE_MS, REVIVES, stallWait, STEADY_MS } from "./stall";
+import { BROKE_TRIES, brokeWait, PictureWatch, QUICK_REVIVES, REVIVES, reviveWait, stallWait, STEADY_MS, WATCH_MS } from "./stall";
 import { watchWake } from "./wake";
 import { repaintVideo } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
@@ -217,16 +217,19 @@ export function usePlayback(
     // The line went away for longer than the players wait, in the middle of watching: the channel comes back by itself
     // once the line does, instead of standing on the error until someone takes the remote.
     let revive: ReturnType<typeof setTimeout> | undefined;
-    const comeBack = () => {
+    // True while it comes back so soon that the error screen is not worth showing.
+    const comeBack = (): boolean => {
       const p = played.current;
-      if (!o.live || !o.autoRestart || !p || p.url !== channel.url || p.back >= REVIVES) return;
+      if (!o.live || !o.autoRestart || !p || p.url !== channel.url || p.back >= REVIVES) return false;
+      const wait = reviveWait(p.back);
       revive = setTimeout(() => {
         p.back++;
         log(`'${channel.name}' played before: trying again (${p.back} of ${REVIVES})`);
         tune.current = null;
         setHopped({ url: channel.url, n: 0 });
         setAttempt((n) => n + 1);
-      }, REVIVE_MS);
+      }, wait);
+      return p.back < QUICK_REVIVES;
     };
     const giveUp = (why: string) => {
       if (!alive) return;
@@ -237,10 +240,10 @@ export function usePlayback(
       clearTimeout(start);
       ladder.stop();
       releaseVideo(el);
-      setState("failed");
       gaveUpOn = source0.url;
+      if (comeBack()) { setState("loading"); return; }
+      setState("failed");
       explain();
-      comeBack();
     };
     const armAlarm = () => {
       const at = tune.current?.deadline;
@@ -269,12 +272,14 @@ export function usePlayback(
     // A freeze in the middle of watching goes into the report with how long and on which player: "it lags on my TV"
     // (#3449) said nothing to go on.
     let frozeAt = 0;
+    // The engine gave up on the stream it plays; once the buffer is played out there is nothing to wait for.
+    let dead: string | null = null;
     const onWaiting = () => {
       clearTimeout(steady);
       if (!alive) return;
       if (!frozeAt && playingEngine.current) { frozeAt = Date.now(); streamWarmer.blame(source0.url); }
       setState("loading");
-      armStall();
+      if (dead) broke(dead); else armStall();
     };
     // The stream itself is over or broke while it played: a live channel whose provider closed the connection stood on
     // its last picture for good (nothing "waits" then), and so did any stream the TV's decoder gave up on.
@@ -295,7 +300,9 @@ export function usePlayback(
         setAttempt((n) => n + 1);
       }, wait);
     };
-    const onEnded = () => { if (o.live === true) broke("ended"); };
+    // Over: Samsung's player leaves the element's own "ended" unset, and its clock stands for a good reason.
+    let over = false;
+    const onEnded = () => { over = true; if (o.live === true) broke("ended"); };
     const onError = () => {
       if (!el.error || !playingEngine.current) return;
       // hls.js and mpegts.js put a decoder's failure right themselves; if they do not, the freeze is noticed.
@@ -306,6 +313,7 @@ export function usePlayback(
     };
     const onPlaying = () => {
       broken = false;
+      over = false;
       clearTimeout(stall);
       if (!alive) return;
       const froze = frozeAt ? Math.round((Date.now() - frozeAt) / 1000) : 0;
@@ -336,6 +344,12 @@ export function usePlayback(
       }, 3000);
     };
     if (o.live === false) el.addEventListener("timeupdate", onTime);
+    const picture = new PictureWatch();
+    const watching = setInterval(() => {
+      if (!alive || !playingEngine.current || broken || over || el.ended || document.hidden) return;
+      const seen = picture.look(el.currentTime, frozeAt > 0, el.paused);
+      if (seen === "frozen") { log(`'${channel.name}' picture stands with no word from the player`); onWaiting(); } else if (seen === "moving") onPlaying();
+    }, WATCH_MS);
     el.addEventListener("waiting", onWaiting);
     el.addEventListener("playing", onPlaying);
     el.addEventListener("ended", onEnded);
@@ -383,6 +397,7 @@ export function usePlayback(
           if (auto) engineMemory.remember(source.url, e.id);
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
           playingEngine.current = e;
+          e.onBroken = (why) => { if (!alive) return; dead = why; if (frozeAt) broke(why); };
           wind();
           if (heightRef.current !== o.maxHeight) e.limitHeight?.(heightRef.current); // changed while it was opening
           if (played.current?.url !== channel.url) played.current = { url: channel.url, back: 0 };
@@ -402,7 +417,7 @@ export function usePlayback(
           clearTimeout(stall);
           if (outOfTime()) { giveUp(`no picture within ${Math.round((o.tuneBudgetMs ?? 0) / 1000)}s of tuning`); return; }
           if (hop < mirrors.length) { log(`'${channel.name}' trying copy ${hop + 1} of ${mirrors.length}`); setHopped({ url: channel.url, n: hop + 1 }); } // the next copy, not an error screen yet
-          else { log(`'${channel.name}' — no engine left`); note("player", `${source0.url} no engine left (${said.slice(-2).join(" | ")})`); alive = false; gaveUpOn = source0.url; setState("failed"); explain(); comeBack(); }
+          else { log(`'${channel.name}' — no engine left`); note("player", `${source0.url} no engine left (${said.slice(-2).join(" | ")})`); alive = false; gaveUpOn = source0.url; if (!comeBack()) { setState("failed"); explain(); } }
         },
       );
     }, settle);
@@ -414,6 +429,7 @@ export function usePlayback(
       clearTimeout(steady);
       clearTimeout(alarm);
       clearTimeout(revive);
+      clearInterval(watching);
       unwatch?.();
       trackSource.current = null;
       playingEngine.current = null;

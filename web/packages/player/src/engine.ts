@@ -22,6 +22,11 @@ export interface PlayerEngine {
   supports(source: Source): boolean;
   /** Resolves when the first frame is playing, rejects with a [PlayFailure] otherwise. */
   start(video: HTMLVideoElement, source: Source): Promise<void>;
+  /**
+   * Called when the engine gives up on a stream it already plays (the line cut, its retries spent): what is buffered
+   * may still play out, nothing comes after it. Set by who plays; unheard, the freeze was only noticed by its length.
+   */
+  onBroken?: ((why: string) => void) | undefined;
   /** Releases everything; safe to call twice. */
   stop(): void;
   /** The audio and subtitle tracks of what plays, once [start] resolved; absent where the engine has no say. */

@@ -89,6 +89,7 @@ export class AvPlayEngine implements PlayerEngine {
   private mirrored: HTMLVideoElement | null = null;
   /** [stop] was called: a start still on its way must not touch the TV's one player, which the next channel uses. */
   private stopped = false;
+  onBroken: ((why: string) => void) | undefined;
   /** The place last read while it played, and whether the stream is over: some models then answer 0. */
   private at = 0;
   private over = false;
@@ -104,6 +105,7 @@ export class AvPlayEngine implements PlayerEngine {
     this.stopped = false;
     this.at = 0;
     this.over = false;
+    this.buffering = false;
     await loadWebapis();
     // The channel was left while the TV's player was still loading: nothing of this start may open over the next one.
     if (this.stopped) throw new PlayFailure(this.id, "error", "replaced by a newer request");
@@ -120,12 +122,16 @@ export class AvPlayEngine implements PlayerEngine {
     video.style.visibility = "hidden";
     try { av.stop(); av.close(); } catch { /* nothing was open */ }
     return new Promise<void>((resolve, reject) => {
+      let plays = false;
       try {
         av.open(source.url);
         const agent = agentOf(source.headers);
         if (agent) { try { av.setStreamingProperty?.("USER_AGENT", agent); } catch { /* an older model: its own agent */ } }
         av.setListener({
-          onerror: (e: unknown) => this.fail(String(e)),
+          onerror: (e: unknown) => { if (plays) this.fail(String(e)); else reject(new PlayFailure(this.id, "error", String(e))); },
+          // Short of data while it plays (it says so while opening too, when the spinner is there anyway).
+          onbufferingstart: () => { if (plays) { this.buffering = true; this.tell("waiting"); } },
+          onbufferingcomplete: () => { if (this.buffering) { this.buffering = false; this.tell("playing"); } },
           onstreamcompleted: () => { if (this.stopped) return; this.over = true; this.tell("ended"); },
           // About twice a second; the page's own element says it four times, once is enough for a clock.
           oncurrentplaytime: () => { const at = Date.now(); if (at - this.toldAt >= 1000) { this.toldAt = at; this.tell("timeupdate"); } },
@@ -138,6 +144,7 @@ export class AvPlayEngine implements PlayerEngine {
             // A recording from its first second (see Source.fromStart); a TV that refuses plays where it opened.
             if (source.fromStart) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
             av.play();
+            plays = true;
             this.mirror(video, av);
             this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
             resolve();
@@ -181,12 +188,13 @@ export class AvPlayEngine implements PlayerEngine {
   }
 
   private toldAt = 0;
+  private buffering = false;
   private tell(name: string): void { if (!this.stopped) this.video?.dispatchEvent(new Event(name)); }
 
   private fail(detail: string): void {
-    const v = this.video;
-    if (v) v.dispatchEvent(new Event("waiting")); // the player's own watch opens the channel again
-    void detail;
+    if (this.stopped) return;
+    this.onBroken?.(`${this.id}: ${detail}`);
+    this.tell("waiting"); // nothing is played out of a buffer here: the picture stands already
   }
 
   /** The plane in the object's box, in the 1920x1080 frame the TV's player counts in. */

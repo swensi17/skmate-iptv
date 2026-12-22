@@ -24,3 +24,46 @@ export const BROKE_TRIES = 3;
 /** A live channel that was playing and then gave up is tried again after this long, this many times (about ten minutes). */
 export const REVIVE_MS = 20_000;
 export const REVIVES = 15;
+/** The first two come sooner, without the error screen: a line that blinked is back in a few seconds. */
+export const QUICK_REVIVES = 2;
+export const reviveWait = (back: number): number => (back === 0 ? 3_000 : back < QUICK_REVIVES ? 8_000 : REVIVE_MS);
+
+/** How often the picture's clock is looked at. */
+export const WATCH_MS = 2_500;
+/** The clock stands this many looks in a row (10 s) with no word from the player: frozen. */
+const STILL_LOOKS = 4;
+/** The clock has to have been seen moving first: some TVs count no time for a live stream at all. */
+const MOVED_LOOKS = 3;
+/**
+ * The picture's own clock, for players that do not say what happens to it: a TV that freezes with no "waiting" left the
+ * picture standing for good, and one that goes on with no "playing" was opened again under a picture that plays.
+ */
+export class PictureWatch {
+  private last = -1;
+  private moved = 0;
+  private still = 0;
+  private waited = false;
+
+  /** [at]: the clock now; [waiting]: the player said it waits, and has not said it plays again. */
+  look(at: number, waiting: boolean, paused: boolean): "frozen" | "moving" | null {
+    const moves = at !== this.last;
+    this.last = at;
+    // Since the last look the clock went on up to the freeze: that says nothing of now.
+    const began = waiting && !this.waited;
+    this.waited = waiting;
+    if (began) { this.moved = 0; this.still = 0; return null; }
+    if (paused) { this.still = 0; if (waiting) this.moved = 0; return null; }
+    if (moves) {
+      this.still = 0;
+      this.moved++;
+      if (!waiting) return null;
+      if (this.moved < MOVED_LOOKS) return null;
+      return "moving";
+    }
+    if (waiting) { this.moved = 0; return null; }
+    if (this.moved < MOVED_LOOKS || ++this.still < STILL_LOOKS) return null;
+    this.still = 0;
+    this.moved = 0;
+    return "frozen";
+  }
+}
