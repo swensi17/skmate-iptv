@@ -305,7 +305,8 @@ class HomeFeedReader(
         val series = customize.observe(profileId, MediaType.SERIES).first()
         val isKidsProfile = profileDao.getById(profileId)?.isKids == true
         suspend fun catIds(type: MediaType, hiddenKeys: Set<String>): Set<Long> {
-            if ((hiddenKeys.isEmpty() && !isKidsProfile) || sourceIds.isEmpty()) return emptySet()
+            val nothingHidden = hiddenKeys.isEmpty() && !AdultCategoryClassifier.hidesAdult(isKidsProfile)
+            if (nothingHidden || sourceIds.isEmpty()) return emptySet()
             return AdultCategoryClassifier.hiddenCategoryIds(
                 categoryDao.observe(sourceIds, type).first(),
                 hiddenKeys,

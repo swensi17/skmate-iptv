@@ -259,6 +259,16 @@ class UpdateManager(
         }
     }
 
+    /** The version whose installer already came up by itself in this run of the app. */
+    private val _offeredByItself = MutableStateFlow<String?>(null)
+    val offeredByItself: StateFlow<String?> = _offeredByItself.asStateFlow()
+
+    /** Automatic updates: [installReady] without a press. Turned down, it is not opened again and again. */
+    fun installByItself(info: UpdateInfo) {
+        _offeredByItself.value = info.version
+        installReady()
+    }
+
     /** Opens the system installer for the downloaded update. The app is replaced in place: data and settings stay. */
     fun installReady() {
         // One press is enough: further presses while the file is handed over are ignored, where each one

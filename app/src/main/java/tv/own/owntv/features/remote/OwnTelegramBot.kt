@@ -9,7 +9,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -113,10 +115,12 @@ class OwnTelegramBot(
             val botName = me?.optJSONObject("result")?.optString("username").orEmpty()
             call("setMyCommands", JSONObject().put("commands", JSONArray().put(JSONObject().put("command", "start").put("description", s(R.string.tg_bot_menu)))))
             publishState(botName)
-            var offset = 0L
+            var offset = endOfQueue()
             var backoff = 1_000L
             while (isActive) {
-                val r = call("getUpdates", JSONObject().put("offset", offset).put("timeout", POLL_S).put("allowed_updates", JSONArray().put("message").put("callback_query")))
+                val r = updates(offset, POLL_S)
+                // Removed meanwhile: an answer that was already on its way is not acted on.
+                ensureActive()
                 if (r == null || !r.optBoolean("ok")) {
                     if (r?.optInt("error_code") == 401) { _state.value = State.BadToken; return@launch }
                     _state.value = State.NoNetwork
@@ -126,14 +130,39 @@ class OwnTelegramBot(
                 }
                 backoff = 1_000L
                 publishState(botName)
-                val updates = r.optJSONArray("result") ?: continue
+                val updates = updatesIn(r) ?: continue
                 for (i in 0 until updates.length()) {
                     val u = updates.optJSONObject(i) ?: continue
-                    offset = u.optLong("update_id") + 1
+                    offset = after(u)
                     runCatching { handle(u) }.onFailure { Log.w(TAG, "update failed: ${it.message}") }
                 }
             }
         }
+    }
+
+    private fun updates(from: Long, waitS: Int): JSONObject? {
+        val kinds = JSONArray().put("message").put("callback_query")
+        return call("getUpdates", JSONObject().put("offset", from).put("timeout", waitS).put("allowed_updates", kinds))
+    }
+
+    private fun updatesIn(answer: JSONObject): JSONArray? = answer.optJSONArray("result")
+
+    /** The offset that asks for what comes after [update]. */
+    private fun after(update: JSONObject): Long = update.optLong("update_id") + 1
+
+    /**
+     * Where the updates end now: what was pressed while the TV was off is not played back when it comes on.
+     * Before an owner is linked nothing is skipped: the code may be waiting there.
+     */
+    private suspend fun endOfQueue(): Long {
+        while (owner != null) {
+            val r = updates(LAST_ONLY, waitS = 0)
+            currentCoroutineContext().ensureActive()
+            if (r != null) return updatesIn(r)?.optJSONObject(0)?.let(::after) ?: 0L
+            _state.value = State.NoNetwork
+            delay(QUEUE_RETRY_MS)
+        }
+        return 0L
     }
 
     private fun publishState(botName: String) {
@@ -347,6 +376,10 @@ class OwnTelegramBot(
         const val TAG = "OwnTelegramBot"
         const val API = "https://api.telegram.org/bot"
         const val PREFS = "own_telegram_bot"
+
+        /** getUpdates from the end of the queue: the last update alone, and all before it forgotten. */
+        const val LAST_ONLY = -1L
+        const val QUEUE_RETRY_MS = 5_000L
         const val KEY_TOKEN = "token"
         const val KEY_OWNER = "owner"
         const val KEY_OWNER_NAME = "owner_name"

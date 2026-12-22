@@ -342,8 +342,11 @@ open class MainActivity : ComponentActivity() {
         engines.onAppForegrounded()
         // Staleness-based auto refresh on resume (interval modes only — STARTUP is cold-start only). The
         // ViewModel throttles this internally so a quick toggle doesn't re-run the check.
-        shellViewModel.checkAutoRefresh(includeStartup = false)
+        // Not behind the recovery screen: every read of a database that did not open is a crash.
+        if (!databaseFailed) shellViewModel.checkAutoRefresh(includeStartup = false)
     }
+
+    private var databaseFailed = false
 
     /**
      * Probe the database before anything touches it. Room opens lazily, so a failed migration would
@@ -395,10 +398,12 @@ open class MainActivity : ComponentActivity() {
         )
         val splashDeadline = SystemClock.uptimeMillis() + SPLASH_TIMEOUT_MS
         splash.setKeepOnScreenCondition { !contentReady && SystemClock.uptimeMillis() < splashDeadline }
-        pendingDeepLink = LauncherDeepLink.parse(intent.data)
+        // A rebuilt activity keeps the intent it was opened with: the link was followed the first time.
+        pendingDeepLink = if (savedInstanceState == null) LauncherDeepLink.parse(intent.data) else null
         Log.d(TAG, "onCreate deepLinkHost=${intent.data?.host} deepLinkType=${pendingDeepLink?.javaClass?.simpleName ?: "none"}")
         val dbError = probeDatabase()
         if (dbError != null) {
+            databaseFailed = true
             contentReady = true // the recovery screen IS the destination — don't hold the splash over it
             setContent {
                 tv.own.owntv.features.recovery.DatabaseRecoveryScreen(

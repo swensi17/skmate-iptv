@@ -54,18 +54,26 @@ internal fun ProfileSettingsRows() {
     var editing by remember { mutableStateOf<ProfileEntity?>(null) }
     var creating by remember { mutableStateOf(false) }
     var confirmDelete by remember { mutableStateOf<ProfileEntity?>(null) }
+    var pinAsk by remember { mutableStateOf<ProfilePinAsk?>(null) }
     // A closing editor or confirmation hands focus back to the row it came from (Add a profile, or the
     // profile — its neighbour when it was deleted).
     val rowFocus = remember { HashMap<Long, FocusRequester>() }
     val addFocus = remember { FocusRequester() }
     var returnTo by remember { mutableStateOf<Long?>(null) }
-    LaunchedEffect(editing, creating, confirmDelete, profiles) {
-        if (editing != null || creating || confirmDelete != null) return@LaunchedEffect
+    LaunchedEffect(editing, creating, confirmDelete, pinAsk, profiles) {
+        val windowOpen = listOf(editing, confirmDelete, pinAsk).any { it != null } || creating
+        if (windowOpen) return@LaunchedEffect
         val id = returnTo ?: return@LaunchedEffect
         withFrameNanos { }
         val target = rowFocus[id].takeIf { profiles.any { it.id == id } } ?: profiles.lastOrNull()?.let { rowFocus[it.id] } ?: addFocus
         if (id == ADD_ROW) runCatching { addFocus.requestFocus() } else runCatching { target.requestFocus() }
         returnTo = null
+    }
+
+    fun guarded(target: ProfileEntity?, change: ProfileChange, open: () -> Unit) {
+        val active = profiles.firstOrNull { it.id == activeProfileId }
+        val pins = pinsGuarding(change, target, active, profiles)
+        if (pins.isEmpty()) open() else pinAsk = ProfilePinAsk(pins, open)
     }
 
     val help = SettingHelp(
@@ -100,8 +108,11 @@ internal fun ProfileSettingsRows() {
                     if (!inUse) OwnTVIcon(OwnTVIcon.CHEVRON, StageColors.Muted, Modifier.size(20.mpx))
                 }
             },
-            onClick = { returnTo = p.id; editing = p },
-            onLongClick = if (profiles.size > 1) ({ returnTo = p.id; confirmDelete = p }) else null,
+            onClick = { returnTo = p.id; guarded(p, ProfileChange.EDIT) { editing = p } },
+            onLongClick = {
+                returnTo = p.id
+                guarded(p, ProfileChange.DELETE) { confirmDelete = p }
+            }.takeIf { profiles.size > 1 },
             help = help,
             modifier = Modifier.focusRequester(remember(p.id) { rowFocus.getOrPut(p.id) { FocusRequester() } }),
         )
@@ -111,12 +122,13 @@ internal fun ProfileSettingsRows() {
         title = stringResource(R.string.settings_profile_add),
         desc = stringResource(R.string.settings_profile_add_line),
         value = null,
-        onClick = { returnTo = ADD_ROW; creating = true },
+        onClick = { returnTo = ADD_ROW; guarded(null, ProfileChange.ADD) { creating = true } },
         help = help,
         modifier = Modifier.focusRequester(addFocus),
     )
     adultLockRow(profiles.firstOrNull { it.id == activeProfileId })
 
+    pinAsk?.let { ask -> ProfilePinWindow(ask, onDone = { pinAsk = null }) }
     if (creating) {
         ProfileEditorDialog(
             initial = null,
@@ -152,6 +164,48 @@ internal fun ProfileSettingsRows() {
             onDismiss = { confirmDelete = null },
         )
     }
+}
+
+/** What is about to be done to a profile. */
+internal enum class ProfileChange { ADD, EDIT, DELETE }
+
+/** A PIN wanted before [then]: any of [pins] opens it. */
+private class ProfilePinAsk(val pins: List<String>, val then: () -> Unit)
+
+/**
+ * The PINs that allow [change], or none when it is free. From a kids profile everything asks for a grown-up's
+ * PIN, when there is one: otherwise the kids mode was lifted in its own settings. Editing somebody else's locked
+ * profile asks for its PIN, which could be taken off there. The profile in use was already opened with its own.
+ * Deleting stays possible without it from a grown-up's profile: the way out when that PIN is forgotten.
+ */
+internal fun pinsGuarding(
+    change: ProfileChange,
+    target: ProfileEntity?,
+    active: ProfileEntity?,
+    all: List<ProfileEntity>,
+): List<String> {
+    if (active?.isKids == true) return all.filter { !it.isKids }.mapNotNull { it.pinHash }.filter { it.isNotBlank() }
+    val asks = change == ProfileChange.EDIT && target != null && target.id != active?.id
+    return if (asks) listOfNotNull(target?.pinHash?.takeIf { it.isNotBlank() }) else emptyList()
+}
+
+@Suppress("FunctionNaming")
+@Composable
+private fun ProfilePinWindow(ask: ProfilePinAsk, onDone: () -> Unit) {
+    var wrong by remember(ask) { mutableStateOf(false) }
+    tv.own.owntv.features.profiles.PinDialog(
+        title = stringResource(if (wrong) R.string.profiles_wrong_pin else R.string.settings_customize_enter_pin),
+        onSubmit = { pin ->
+            if (ask.pins.any { tv.own.owntv.core.util.Pin.verify(pin, it) }) {
+                onDone()
+                ask.then()
+            } else {
+                wrong = true
+            }
+        },
+        onDismiss = onDone,
+        compact = true,
+    )
 }
 
 /** What the 18+ PIN window is being asked for. */

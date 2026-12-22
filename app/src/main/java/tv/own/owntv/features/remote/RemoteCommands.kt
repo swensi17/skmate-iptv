@@ -14,8 +14,10 @@ import org.json.JSONArray
 import org.json.JSONObject
 import org.koin.core.context.GlobalContext
 import tv.own.owntv.MainActivity
+import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
+import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
@@ -27,6 +29,7 @@ import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.settings.EpgSourcesViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.ui.components.PopupWindows
 
 /** What the shell does for the remote: open a channel full screen, or a section. Read by OwnTVShell. */
 object RemoteShellRequests {
@@ -57,6 +60,7 @@ class RemoteCommands(
 
     // The settings screens' own view models, held for the app's life so their jobs finish.
     private val sourcesVm by lazy { GlobalContext.get().get<SettingsViewModel>() }
+    private val categoryDao by lazy { GlobalContext.get().get<CategoryDao>() }
     private val epgVm by lazy { GlobalContext.get().get<EpgSourcesViewModel>() }
 
     fun start() {
@@ -131,8 +135,7 @@ class RemoteCommands(
             }
             "channels.search" -> {
                 val q = a.optString("q").trim()
-                val ids = sourceIds()
-                val found = if (q.isEmpty() || ids.isEmpty()) emptyList() else channelDao.searchList(q, ids, SEARCH_LIMIT)
+                val found = searchChannels(q)
                 JSONObject().put(
                     ITEMS,
                     JSONArray().apply {
@@ -166,8 +169,8 @@ class RemoteCommands(
         }
         val code = KEYS[key] ?: return
         val now = SystemClock.uptimeMillis()
-        activity.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
-        activity.dispatchKeyEvent(KeyEvent(now, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
+        PopupWindows.dispatchKey(activity, KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
+        PopupWindows.dispatchKey(activity, KeyEvent(now, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
     }
 
     private fun adjustVolume(activity: MainActivity, direction: Int) {
@@ -186,6 +189,22 @@ class RemoteCommands(
 
     private suspend fun sourceFor(id: Long) = withContext(Dispatchers.IO) {
         if (id in sourceIds()) sourceDao.getById(id) else null
+    }
+
+    /** What the TV's own search would show this profile: hidden and locked channels are not named to the phone. */
+    private suspend fun searchChannels(q: String): List<ChannelEntity> = withContext(Dispatchers.IO) {
+        val ids = sourceIds()
+        val pid = profileId()
+        if (q.isEmpty() || ids.isEmpty() || pid == null) return@withContext emptyList()
+        val cust = customize.observe(pid, MediaType.LIVE).first()
+        val hiddenGroups = AdultCategoryClassifier.hiddenCategoryIds(
+            categoryDao.observe(ids, MediaType.LIVE).first(),
+            cust.hiddenCategories,
+            profileDao.getById(pid)?.isKids == true,
+        )
+        channelDao.searchList(q, ids, SEARCH_LIMIT * SEARCH_SPARE)
+            .filter { !cust.hidesChannel(it) && it.categoryId !in hiddenGroups }
+            .take(SEARCH_LIMIT)
     }
 
     private suspend fun byNumber(n: Int): ChannelEntity? = withContext(Dispatchers.IO) {
@@ -220,6 +239,9 @@ class RemoteCommands(
         const val NOT_FOUND = "not_found"
         const val UNKNOWN = "unknown"
         const val SEARCH_LIMIT = 16
+
+        /** Read this many times over, so the hidden ones do not leave the answer short. */
+        const val SEARCH_SPARE = 4
         val KEYS = mapOf(
             "up" to KeyEvent.KEYCODE_DPAD_UP,
             "down" to KeyEvent.KEYCODE_DPAD_DOWN,

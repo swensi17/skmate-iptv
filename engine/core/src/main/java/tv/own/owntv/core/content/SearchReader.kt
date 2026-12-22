@@ -310,7 +310,7 @@ class SearchReader(
         cust: SectionCustomizations,
         isKidsProfile: Boolean,
     ): Set<Long> {
-        if (cust.hiddenCategories.isEmpty() && !isKidsProfile) return emptySet()
+        if (cust.hiddenCategories.isEmpty() && !AdultCategoryClassifier.hidesAdult(isKidsProfile)) return emptySet()
         return AdultCategoryClassifier.hiddenCategoryIds(
             categoryDao.observe(sourceIds, type).first(),
             cust.hiddenCategories,

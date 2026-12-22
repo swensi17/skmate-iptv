@@ -26,6 +26,7 @@ import kotlinx.coroutines.withContext
 import org.json.JSONArray
 import org.json.JSONObject
 import tv.own.owntv.core.mcp.McpBridge
+import tv.own.owntv.ui.components.PopupWindows
 
 /**
  * The device side of the assistant's remote: key presses through the Activity (exactly what a remote sends), a small
@@ -37,8 +38,9 @@ class McpDevice(private val activity: Activity) : McpBridge.Device {
         repeat(count) {
             withContext(Dispatchers.Main) {
                 val now = SystemClock.uptimeMillis()
-                activity.dispatchKeyEvent(KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
-                activity.dispatchKeyEvent(KeyEvent(now, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0))
+                PopupWindows.dispatchKey(activity, KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0))
+                val up = KeyEvent(now, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, code, 0)
+                PopupWindows.dispatchKey(activity, up)
             }
             delay(PRESS_GAP_MS)
         }
@@ -59,7 +61,7 @@ class McpDevice(private val activity: Activity) : McpBridge.Device {
     @OptIn(InternalComposeUiApi::class)
     override suspend fun screen(): JSONObject = withContext(Dispatchers.Main) {
         val out = JSONObject()
-        val root = findRoot(activity.window.decorView)?.semanticsOwner?.unmergedRootSemanticsNode
+        val root = findRoot((PopupWindows.top ?: activity.window).decorView)?.semanticsOwner?.unmergedRootSemanticsNode
         if (root == null) return@withContext out.put("note", "the screen cannot be read now")
         val texts = JSONArray()
         val elements = JSONArray()

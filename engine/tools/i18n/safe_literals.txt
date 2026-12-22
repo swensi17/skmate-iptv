@@ -310,6 +310,7 @@
 1	regex	core/src/main/java/tv/own/owntv/core/companion/ClipboardPlaylist.kt	http://
 1	regex	core/src/main/java/tv/own/owntv/core/companion/ClipboardPlaylist.kt	https://
 4	empty	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	\0
+1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	${System.currentTimeMillis()}-$name
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	(unnamed)
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	.$extension
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	.json
@@ -324,6 +325,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Received remote background image (${bytes.size} bytes) → ${file.name}
 1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Received remote backup (${file.length()} bytes) → ${file.name}
 1	compiler	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	ResourceType
+1	log	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	Upload cleanup skipped
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	base64,
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	data:
 1	technical	core/src/main/java/tv/own/owntv/core/companion/CompanionController.kt	owntv-remote-bg
@@ -3691,6 +3693,8 @@
 1	log	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile $profileId: unable to scale the chosen image
 1	log	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile $profileId: unable to write the picture
 1	technical	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile_$profileId.jpg
+1	log	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile_${profileId}_
+1	log	core/src/main/java/tv/own/owntv/core/profile/ProfileAvatarStore.kt	profile_${profileId}_${System.nanoTime()}.jpg
 2	technical	core/src/main/java/tv/own/owntv/core/recording/DashManifest.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/recording/DashManifest.kt	$it/$ref
 1	technical	core/src/main/java/tv/own/owntv/core/recording/DashManifest.kt	%$format

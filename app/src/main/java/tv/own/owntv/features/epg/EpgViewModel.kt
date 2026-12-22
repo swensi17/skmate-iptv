@@ -942,7 +942,8 @@ class EpgViewModel(
         // Hidden categories keep their channels out of the guide too (parity with Live TV), and a
         // filter pointing at a now-hidden category falls back to "All" instead of an empty grid.
     val isKidsProfile = profileDao.getById(pid)?.isKids == true
-    val hiddenCatIds = if (cust.hiddenCategories.isEmpty() && !isKidsProfile) {
+    val hidesAdult = tv.own.owntv.core.content.AdultCategoryClassifier.hidesAdult(isKidsProfile)
+    val hiddenCatIds = if (cust.hiddenCategories.isEmpty() && !hidesAdult) {
         emptySet()
     } else {
         tv.own.owntv.core.content.AdultCategoryClassifier.hiddenCategoryIds(

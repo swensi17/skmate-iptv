@@ -28,8 +28,9 @@ class ProfileAvatarStore(private val context: Context) {
 
     private val dir: File get() = File(context.filesDir, DIR)
 
-    /** Where [profileId]'s picture would live. Present on disk only if one has been saved. */
-    fun fileFor(profileId: Long): File = File(dir, "profile_$profileId.jpg")
+    /** Every picture kept for [profileId]; the name without a time is from before a new one got its own name. */
+    internal fun picturesOf(profileId: Long): List<File> = dir.listFiles().orEmpty()
+        .filter { it.name == "profile_$profileId.jpg" || it.name.startsWith("profile_${profileId}_") }
 
     /**
      * Copy [source] in as [profileId]'s picture and return its absolute path, or null if the bytes
@@ -50,7 +51,9 @@ class ProfileAvatarStore(private val context: Context) {
             decoded.recycle()
             return@withContext null
         }
-        val dest = fileFor(profileId)
+        // A name of its own each time: under the old one the screens went on showing the picture they had kept.
+        val previous = picturesOf(profileId)
+        val dest = File(dir, "profile_${profileId}_${System.nanoTime()}.jpg")
         val written = runCatching {
             dir.mkdirs()
             dest.outputStream().use { square.compress(Bitmap.CompressFormat.JPEG, QUALITY, it) }
@@ -59,14 +62,16 @@ class ProfileAvatarStore(private val context: Context) {
         decoded.recycle()
         if (!written) {
             Log.w(TAG, "profile $profileId: unable to write the picture")
+            dest.delete()
             return@withContext null
         }
+        previous.forEach { it.delete() }
         dest.absolutePath
     }
 
     /** Forget [profileId]'s picture. Safe to call when there is none — the drawn tile returns. */
     suspend fun clear(profileId: Long) = withContext(Dispatchers.IO) {
-        runCatching { fileFor(profileId).delete() }
+        runCatching { picturesOf(profileId).forEach { it.delete() } }
         Unit
     }
 

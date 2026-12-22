@@ -1,5 +1,8 @@
 package tv.own.owntv.ui.components
 
+import android.app.Activity
+import android.view.KeyEvent
+import android.view.Window
 import android.view.WindowManager
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -73,6 +76,10 @@ fun OwnTVPopup(
             parent = parent.parent
         }
         val dialogWindow = provider?.window
+        DisposableEffect(dialogWindow) {
+            dialogWindow?.let(PopupWindows::opened)
+            onDispose { dialogWindow?.let(PopupWindows::closed) }
+        }
         DisposableEffect(dialogWindow) {
             val previousMode = dialogWindow?.attributes?.softInputMode
             dialogWindow?.clearFlags(WindowManager.LayoutParams.FLAG_LAYOUT_NO_LIMITS)
@@ -163,5 +170,30 @@ fun OwnTVPopup(
                 }
             }
         }
+    }
+}
+
+/**
+ * The popup windows on screen, the newest last. A popup is a window of its own, so a key handed to the activity
+ * goes to the page behind it: the phone's remote and the assistant send theirs through here.
+ */
+object PopupWindows {
+    private val open = ArrayList<Window>()
+
+    /** The window that has the viewer's attention, or null when no popup is open. */
+    val top: Window? get() = open.lastOrNull()
+
+    fun opened(window: Window) {
+        open += window
+    }
+
+    fun closed(window: Window) {
+        open -= window
+    }
+
+    /** [event] as the TV's own remote would send it. Main thread. */
+    fun dispatchKey(activity: Activity, event: KeyEvent) {
+        val popup = top
+        if (popup != null) popup.decorView.dispatchKeyEvent(event) else activity.dispatchKeyEvent(event)
     }
 }

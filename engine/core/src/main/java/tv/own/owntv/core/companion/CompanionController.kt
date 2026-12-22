@@ -5,12 +5,16 @@ import android.util.Log
 import java.io.File
 import java.net.BindException
 import java.security.SecureRandom
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.launch
 import tv.own.owntv.core.R
 import tv.own.owntv.core.i18n.LocaleStore
 
@@ -26,7 +30,13 @@ import tv.own.owntv.core.i18n.LocaleStore
  *
  * [start]/[stop] are safe to call from the UI thread; the server does its I/O on its own dispatcher.
  */
-class CompanionController(context: Context, localeStore: LocaleStore) {
+class CompanionController(
+    context: Context,
+    localeStore: LocaleStore,
+    private val sourceDao: tv.own.owntv.core.database.dao.SourceDao,
+) {
+
+    private val housekeeping = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     private val appContext = context.applicationContext
     private val server = CompanionHttpServer(appContext, localeStore)
@@ -215,17 +225,30 @@ class CompanionController(context: Context, localeStore: LocaleStore) {
         if (payload.playlistContent.isBlank()) return payload
         return runCatching {
             val dir = File(appContext.filesDir, PLAYLIST_UPLOAD_DIR).apply { mkdirs() }
-            // Keep only the newest few: a playlist can be megabytes, and every upload that was never
-            // imported would otherwise sit here forever.
-            dir.listFiles().orEmpty().sortedByDescending { it.lastModified() }
-                .drop(MAX_KEPT_UPLOADS - 1).forEach { it.delete() }
-            val file = File(dir, safePlaylistName(payload.playlistFileName))
+            val name = safePlaylistName(payload.playlistFileName)
+            // Never over a file already there: two uploads named alike were one playlist from then on.
+            val file = File(dir, name).takeIf { !it.exists() } ?: File(dir, "${System.currentTimeMillis()}-$name")
             file.writeText(payload.playlistContent)
+            pruneUploads(dir)
             Log.d(TAG, "Saved uploaded playlist (${file.length()} bytes) → ${file.name}")
             payload.copy(server = file.absolutePath, playlistContent = "")
         }.getOrElse {
             Log.w(TAG, "Failed to save uploaded playlist", it)
             payload.copy(playlistContent = "")
+        }
+    }
+
+    /**
+     * Keeps the newest few uploads: a playlist can be megabytes, and one that was never imported would sit here
+     * forever. The file of an added playlist stays whatever its age, or that playlist could not be read again.
+     */
+    private fun pruneUploads(dir: File) {
+        housekeeping.launch {
+            runCatching {
+                val inUse = sourceDao.getAllOnce().mapTo(HashSet()) { it.url }
+                dir.listFiles().orEmpty().filter { it.absolutePath !in inUse }.sortedByDescending { it.lastModified() }
+                    .drop(MAX_KEPT_UPLOADS).forEach { it.delete() }
+            }.onFailure { Log.w(TAG, "Upload cleanup skipped", it) }
         }
     }
 

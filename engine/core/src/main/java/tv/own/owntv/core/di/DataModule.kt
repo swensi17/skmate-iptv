@@ -209,7 +209,7 @@ val dataModule = module {
     // Per-item VOD engine pins made with the player's gear toggle (VOD counterpart of ForceMpvStore).
     single { tv.own.owntv.core.player.VodEngineStore(androidContext(), get()) }
     // Remote (companion) add-source LAN server — one shared instance for Setup + Settings.
-    single { tv.own.owntv.core.companion.CompanionController(androidContext(), get()) }
+    single { tv.own.owntv.core.companion.CompanionController(androidContext(), get(), get()) }
     // Local sync between two OwnTV devices on the same Wi-Fi. The payload is a
     // backup container, the listener is the companion server, and the merge is the restore path —
     // what is new here is the client, the pairing and the discovery.

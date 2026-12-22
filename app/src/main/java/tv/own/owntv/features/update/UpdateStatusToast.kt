@@ -42,8 +42,12 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
     val state by manager.state.collectAsStateWithLifecycle()
     val focus = remember { FocusRequester() }
     val auto = UpdatePrefs.auto
+    val offered by manager.offeredByItself.collectAsStateWithLifecycle()
+    // Once a version: after that the installer opens on the viewer's press.
+    val byItself = auto && (state as? UpdateManager.State.Ready)?.info?.version.let { it != null && it != offered } &&
+        manager.canInstallPackages()
 
-    LaunchedEffect(state) {
+    LaunchedEffect(state, byItself) {
         when (val s = state) {
             UpdateManager.State.UpToDate -> { manager.reset(); onDone() }
             // A failed look for an update stays quiet; only a failed download is worth a window.
@@ -53,8 +57,10 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
             is UpdateManager.State.Ready ->
                 // On its own only when the install may go ahead; asking for the permission is left to the Install
                 // press, never Settings opening in the middle of a programme.
-                if (auto && UpdatePrefs.mayInstallNow() && manager.canInstallPackages()) manager.installReady()
-                else { delay(120); runCatching { focus.requestFocus() } }
+                if (byItself) {
+                    while (!UpdatePrefs.mayInstallNow()) delay(WINDOW_CHECK_MS)
+                    manager.installByItself(s.info)
+                } else { delay(120); runCatching { focus.requestFocus() } }
             UpdateManager.State.Idle -> onDone()
             else -> Unit
         }
@@ -101,7 +107,8 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
             progress = s.percent,
             onDismiss = {},
         )
-        is UpdateManager.State.Ready -> UpdateWindow(
+        // Automatic, and waiting for the night: nothing to ask, so nothing on the screen.
+        is UpdateManager.State.Ready -> if (!byItself) UpdateWindow(
             title = stringResource(R.string.update_downloaded),
             body = stringResource(R.string.update_ready, s.info.version, manager.currentVersion),
             onDismiss = onDone,
@@ -111,6 +118,9 @@ fun UpdateStatusToast(onDone: () -> Unit, onViewChangelog: () -> Unit, modifier:
         }
     }
 }
+
+/** How often an update waiting for the night looks at the clock. */
+private const val WINDOW_CHECK_MS = 60_000L
 
 /** One compact window for every state of the prompt: a title, a line of text, an optional progress bar, the buttons. */
 @Composable
