@@ -120,7 +120,9 @@ internal fun LiveGuideSide(
         }
     }
     // Kept with the channel it was read for: OK on a line of the channel before opened this one's archive at its time.
+    val guideComing = tv.own.owntv.ui.components.rememberGuideComing()
     val read by produceState<Pair<Long, List<SideItem>>?>(null, channel.id) {
+        val arrival = GuideArrival(guideComing)
         while (true) {
             val at = System.currentTimeMillis()
             val guide = runCatching { scheduleFor(channel) }.getOrNull()
@@ -132,7 +134,8 @@ internal fun LiveGuideSide(
             // Once what is on has ended its line is the archive's, so the guide is read again then.
             val onAir = items.firstOrNull { it is SideItem.Line && at in it.line.startMs until it.line.stopMs }
             val ends = (onAir as? SideItem.Line)?.line?.stopMs
-            kotlinx.coroutines.delay((ends ?: return@produceState) - at + CLOCK_STEP_MS)
+            // Nothing on air known: read again as a guide still downloading arrives.
+            if (ends == null) arrival.next() else kotlinx.coroutines.delay(ends - at + CLOCK_STEP_MS)
         }
     }
     val c = tv.own.owntv.features.shell.components.tvBoxPanelColors()
@@ -192,10 +195,14 @@ internal fun LiveGuideSide(
     val days = remember(loaded) { loaded.orEmpty().filterIsInstance<SideItem.Day>().map { it.startMs } }
     // Focus comes over from the list: asked again for a moment, since the list can still hold it while the panel
     // slides in. With no guide it rests on the channel's name, so ◀ and Back still answer.
+    // Also when the lines come later than the column, with a guide still downloading.
+    LaunchedEffect(channel.id, loaded.isNullOrEmpty()) {
+        if (loaded.isNullOrEmpty() || hasFocus) return@LaunchedEffect
+        runCatching { list.scrollToItem((onAirIndex - LINES_ABOVE).coerceAtLeast(0)) }
+    }
     // Once for a channel: when a programme ended and the guide was read again, it pulled the remote from the card.
     LaunchedEffect(channel.id, loaded != null, takeFocus) {
         if (loaded == null) return@LaunchedEffect
-        if (loaded.isNotEmpty() && !hasFocus) runCatching { list.scrollToItem((onAirIndex - LINES_ABOVE).coerceAtLeast(0)) }
         if (!takeFocus) return@LaunchedEffect
         repeat(FOCUS_TRIES) {
             if (hasFocus) return@LaunchedEffect

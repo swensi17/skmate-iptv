@@ -30,6 +30,22 @@ class ChannelRowFitTest {
     }
 
     @Test
+    fun theArchiveTagTakesOnlyTheRoomTheRowsEndLacks() {
+        // Beside the open categories a row leaves 176 for the name: it keeps most of it.
+        val room = ChannelRowFit.archiveRoom("Архив 7", clock = true, taken = 86, fontScale = 1f)
+        assertTrue(room in 1..40)
+        val nearer = ChannelRowFit.archiveRoom("Архив 7", clock = true, taken = 28, fontScale = 1f)
+        assertEquals(room + 58, nearer)
+        assertEquals(0, ChannelRowFit.archiveRoom("7", clock = true, taken = 86, fontScale = 1f))
+    }
+
+    @Test
+    fun aLongArchiveWordNeverTakesTheNameAway() {
+        val room = ChannelRowFit.archiveRoom("Programação retroativa 14", clock = true, taken = 86, fontScale = 2f)
+        assertEquals(120, room)
+    }
+
+    @Test
     fun theProgrammeGoesBeforeTheNameIsRunInto() {
         assertEquals(false, ChannelRowFit.fit(50f, 26, 20, 0.54f, 1f).programme)
         assertEquals(ChannelRowFit.Fit(1f, programme = true), ChannelRowFit.fit(92f, 26, 20, 1f, 1f))

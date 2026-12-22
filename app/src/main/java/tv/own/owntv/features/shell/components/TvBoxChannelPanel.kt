@@ -208,10 +208,18 @@ fun TvBoxChannelPanel(
     val focused = channels.getOrNull(focusedIndex)
     // The middle column follows focus once it rests, so holding ▼ does not read the guide for every row.
     // Kept with the channel it was read for: until the answer comes, the last one belongs to another channel.
+    val guideComing = tv.own.owntv.ui.components.rememberGuideComing()
     val scheduleRead by produceState<Pair<Long, EpgNowNext?>?>(null, focused?.id) {
         val ch = focused ?: return@produceState
         delay(SCHEDULE_SETTLE_MS)
-        value = ch.id to scheduleFor(ch)
+        // A guide still downloading: asked again until it has this channel.
+        val arrival = tv.own.owntv.features.live.GuideArrival(guideComing)
+        while (true) {
+            val guide = scheduleFor(ch)
+            value = ch.id to guide
+            if (guide?.now != null) break
+            arrival.next()
+        }
     }
     // What the guide column found for a channel is kept for its row: the stored guide the rows read can be
     // empty where the provider's own answer is not, and the row said "no guide" beside a full column.
@@ -1169,7 +1177,10 @@ private fun ChannelLine(
         // short of it, so it never lies over a word or the progress line.
         val markRoom = if (playing && countdown <= 0) PLAYING_MARK_ROOM.mpx else 0.mpx
         Column(Modifier.weight(1f).padding(end = markRoom), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
-            Row(Modifier.padding(end = if (channel.catchup) tv.own.owntv.features.live.archiveTagRoom.mpx else 0.mpx), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
+            val nameEnd = CHANNEL_LINE_INSET + if (playing && countdown <= 0) PLAYING_MARK_ROOM else 0
+            val tagRoom =
+                if (channel.catchup) tv.own.owntv.features.live.archiveTagRoom(channel.catchupDays, nameEnd) else 0.mpx
+            Row(Modifier.padding(end = tagRoom), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
                 channel.number?.let {
                     Text(
                         it.toString(), style = stageText(LINE_NAME_TEXT, 700), color = soft,

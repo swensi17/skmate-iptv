@@ -9,6 +9,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
@@ -16,10 +17,19 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.sync.EpgActivityTracker
 import tv.own.owntv.ui.theme.DevicePerf
+
+/** [rememberGuideLoading] as a flow, for a panel that reads a channel again while its guide arrives. */
+@Composable
+fun rememberGuideComing(): Flow<Boolean> {
+    val tracker = koinInject<EpgActivityTracker>()
+    return remember(tracker) { tracker.active.map { it.isNotEmpty() } }
+}
 
 /** True while any programme guide is being downloaded or linked to the channels. */
 @Composable

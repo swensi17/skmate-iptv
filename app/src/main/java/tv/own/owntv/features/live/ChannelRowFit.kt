@@ -35,6 +35,27 @@ internal object ChannelRowFit {
         return Fit(shrunk(null, MIN_SCALE) ?: MIN_SCALE, programme = false)
     }
 
+    /**
+     * The room a name leaves for the archive tag in the row's corner: the tag's own width, less the [taken] pixels
+     * between the name's end and the row's edge. The whole tag used to be left free on top of those, and in the
+     * list narrowed by the categories two dots remained of the name.
+     */
+    fun archiveRoom(label: String, clock: Boolean, taken: Int, fontScale: Float): Int {
+        val letters = label.sumOf { if (it.code >= WIDE_LETTERS) TAG_WIDE_LETTER else TAG_LETTER } * fontScale
+        val tag = TAG_SIDES + (if (clock) TAG_CLOCK else 0) + letters.toInt()
+        return (tag.coerceAtMost(TAG_LONGEST) - taken).coerceAtLeast(0)
+    }
+
+    /** The tag's paddings with a small gap before it, its clock, and one letter of its type. */
+    private const val TAG_SIDES = 28
+    private const val TAG_CLOCK = 26
+    private const val TAG_LETTER = 9
+    private const val TAG_WIDE_LETTER = 14
+    private const val WIDE_LETTERS = 0x1100
+
+    /** A tag longer than this lies over the name's end rather than taking the name away. */
+    private const val TAG_LONGEST = 206
+
     /** No Stage type is drawn smaller than this. */
     private const val SMALLEST = 16f
     private const val LINE_HEIGHT = 1.25f

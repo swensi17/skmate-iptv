@@ -633,12 +633,21 @@ class LiveViewModel(
     val watchingWallMs: StateFlow<Long?> = timeshift.watchingWallMs
 
 
+    /** True while a guide is being downloaded. */
+    private val guideComing = org.koin.java.KoinJavaComponent.get<tv.own.owntv.core.sync.EpgActivityTracker>(
+        tv.own.owntv.core.sync.EpgActivityTracker::class.java,
+    ).active.map { it.isNotEmpty() }
+
     /** Now/next for the focused channel, fetched (debounced) — each answer with the id of the channel it
      *  was looked up for, so [zapGuide] can tell a stale one. */
     private val keyedNowNext: StateFlow<Pair<Long?, EpgNowNext?>> = combine(_previewChannel, epgRefresh) { ch, tick -> ch to tick }
         .debounce(350)
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
-        .transformLatest { (ch, _) -> followGuide(ch?.id) { ch?.let { epgReader.nowNext(it, custom.value, epgOffset.value) } } }
+        .transformLatest { (ch, _) ->
+            followGuide(ch?.id, arrival = ch?.let { GuideArrival(guideComing) }) {
+                ch?.let { epgReader.nowNext(it, custom.value, epgOffset.value) }
+            }
+        }
         // One answer for one channel: what the preview learned (the provider's short guide too) reaches its row.
         // Without its description, which the rows never show: with it the same programme counted as another one, and
         // every channel the cursor rested on had the whole list drawn again.
@@ -781,13 +790,18 @@ class LiveViewModel(
     /** The rows on screen with no programme yet, read again (the guide is still arriving). */
     private fun refreshRowsWithoutGuide() {
         @Suppress("USELESS_CAST")
-        val rows = lastNowPlayingRows as List<ChannelEntity>? ?: return
+        val listed = lastNowPlayingRows as List<ChannelEntity>? ?: return
+        // The channel on screen too: it may be outside the list it was opened from.
+        val rows = (listed + listOfNotNull(_previewChannel.value)).distinctBy { it.id }
         val known = cachedNowPlaying()
-        val waiting = rows.filter { known[it.id] == null }
+        val (waiting, ready) = rows.partition { known[it.id] == null }
+        // Their "no guide" from before the guide came is dropped, so the panels beside the list read it anew.
+        // Only theirs: a channel the guide has not reached yet would be asked of the provider every time.
+        ready.forEach { epgReader.invalidate(it.id) }
         if (waiting.isEmpty()) return
-        epgReader.clearCache()
         viewModelScope.launch {
             val found = runCatching { nowPlayingFor(waiting) }.getOrDefault(emptyMap())
+            found.keys.forEach(epgReader::invalidate)
             if (found.isNotEmpty()) publishNowPlaying(found)
         }
     }

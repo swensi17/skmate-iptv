@@ -240,7 +240,7 @@ internal fun LiveStageRow(
             }
             if (!logosOnly) Column(Modifier.weight(1f)) {
                 // The archive tag sits in the row's top corner: the name stops short of it.
-                val nameRoom = if (archiveTag != null) archiveTagRoom.mpx else 0.mpx
+                val nameRoom = archiveTag?.let { archiveTagRoom(it, taken = ROW_NAME_END) } ?: 0.mpx
                 Box(Modifier.padding(end = nameRoom)) {
                     rowName((nameSize * textScale).toInt(), name.name, focused)
                 }
@@ -375,12 +375,7 @@ internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: B
     if (look == prefs.OFF) return
     // "Archive 7": the word "days" is left to a screen reader.
     val spoken = archiveTagText(days)
-    val word = stringResource(R.string.content_catchup)
-    val label = when {
-        look == prefs.CLOCK -> days.takeIf { it > 0 }?.toString()
-        days > 0 -> "$word $days"
-        else -> word
-    }
+    val label = archiveTagLabel(days)
     val plate = when (prefs.color) {
         prefs.GREY -> ARCHIVE_TAG_GREY
         prefs.PLAIN -> Color.Transparent
@@ -402,13 +397,29 @@ internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: B
     }
 }
 
-/** The room a row keeps free for its archive mark; none when the mark is switched off. */
-internal val archiveTagRoom: Int
-    @Composable
-    get() {
-        val prefs = tv.own.owntv.ui.theme.ArchiveTagPrefs
-        return if (prefs.look == prefs.OFF) 0 else (ARCHIVE_TAG_ROOM * rowFontScale()).toInt()
+/** What the archive mark says: "Archive 7", or only the days beside the clock. */
+@Composable
+private fun archiveTagLabel(days: Int): String? {
+    val word = stringResource(R.string.content_catchup)
+    return when {
+        tv.own.owntv.ui.theme.ArchiveTagPrefs.look == tv.own.owntv.ui.theme.ArchiveTagPrefs.CLOCK ->
+            days.takeIf { it > 0 }?.toString()
+        days > 0 -> "$word $days"
+        else -> word
     }
+}
+
+/**
+ * The room a name keeps free for its row's archive mark; none when the mark is switched off. [taken] is what already
+ * lies between the name's end and the row's edge, in design pixels.
+ */
+@Composable
+internal fun archiveTagRoom(days: Int, taken: Int): androidx.compose.ui.unit.Dp {
+    val prefs = tv.own.owntv.ui.theme.ArchiveTagPrefs
+    if (prefs.look == prefs.OFF) return 0.mpx
+    val clock = prefs.look != prefs.WORD
+    return ChannelRowFit.archiveRoom(archiveTagLabel(days).orEmpty(), clock, taken, rowFontScale()).mpx
+}
 
 private const val WATCHED_MARK = 20
 private const val FULL_HD_WIDTH = 1920
@@ -417,8 +428,10 @@ private const val FULL_HD_WIDTH = 1920
 private const val CATEGORY_PLAYLIST_NAME_WIDTH = 84
 
 private const val ROW_END_MIN = 48
+
+/** From a name's end to the row's edge: the row's end group, the gap before it and the row's own padding. */
+private const val ROW_NAME_END = ROW_END_MIN + 18 + 20
 private const val STAGE_POSTER = 130
-private const val ARCHIVE_TAG_ROOM = 120
 private const val ARCHIVE_TAG_CLOCK_EXTRA = 6
 private val ARCHIVE_TAG_GREY = Color(0xFF5C6266)
 internal const val LOGO_ONLY_W = 112
