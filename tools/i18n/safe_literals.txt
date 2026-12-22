@@ -1505,6 +1505,7 @@
 1	log	app/src/main/java/tv/own/owntv/ui/components/BackgroundPicture.kt	BgImage
 1	log	app/src/main/java/tv/own/owntv/ui/components/BackgroundPicture.kt	background image load failed: ${it.result.throwable.message}
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FestiveSnow.kt	FunctionNaming
+1	mime	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	*/*
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	,
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	.
 1	regex	app/src/main/java/tv/own/owntv/ui/components/FileExplorer.kt	.$it

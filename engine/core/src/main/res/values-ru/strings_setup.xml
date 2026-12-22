@@ -333,7 +333,8 @@
     <string name="files_empty_playlists">Здесь нет плейлистов</string>
     <string name="files_empty">Здесь нет подходящих файлов</string>
     <string name="files_no_access">Нет доступа к файлам</string>
-    <string name="files_no_access_line">Разрешите доступ к файлам, и они появятся здесь</string>
+    <string name="files_no_access_line">Включите «Доступ ко всем файлам», иначе видны папки без плейлистов</string>
+    <string name="files_system">Системный проводник</string>
     <string name="files_grant">Выдать доступ</string>
     <string name="files_types">Файлы: <xliff:g id="types">%1$s</xliff:g></string>
     <string name="setup_card_clipboard">Буфер</string>

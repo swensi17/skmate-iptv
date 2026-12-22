@@ -302,7 +302,8 @@
     <string name="files_empty_playlists">Burada oynatma listesi yok</string>
     <string name="files_empty">Burada uygun dosya yok</string>
     <string name="files_no_access">Dosyalara erişim yok</string>
-    <string name="files_no_access_line">Dosyalara erişime izin verin, burada görünecekler</string>
+    <string name="files_no_access_line">“Tüm dosyaların yönetimine izin ver” seçeneğini açın, aksi halde klasörler listesiz görünür</string>
+    <string name="files_system">Sistem dosya seçici</string>
     <string name="files_grant">Erişim ver</string>
     <string name="files_types">Dosyalar: <xliff:g id="types">%1$s</xliff:g></string>
     <string name="setup_card_clipboard">Pano</string>

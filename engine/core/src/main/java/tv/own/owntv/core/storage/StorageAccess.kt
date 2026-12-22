@@ -4,9 +4,11 @@ import android.Manifest
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.os.Build
 import android.os.Environment
+import android.provider.OpenableColumns
 import android.provider.Settings
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
@@ -41,6 +43,9 @@ object StorageAccess {
      * it (TCL Android 12 routes it to "Permission Shield", which has no storage entry) — and NOT
      * a runtime permission dialog, which on 11–12L could only grant a useless media-only tier.
      * READ_EXTERNAL_STORAGE stays declared (maxSdk 32) so "Files and media" is listed there.
+     *
+     * A phone or tablet goes straight to its All-files switch: there the App-info page buries it, and the
+     * media-only choice it offers first leaves every playlist hidden while the folders show.
      */
     fun openStoragePermissionSettings(context: Context) {
         val pkg = "package:${context.packageName}".toUri()
@@ -49,10 +54,40 @@ object StorageAccess {
             Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, pkg),
             Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION),
         )
-        for (intent in candidates) {
+        val mode = context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
+        val direct = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R && mode != Configuration.UI_MODE_TYPE_TELEVISION
+        for (intent in if (direct) candidates.drop(1) + candidates.first() else candidates) {
             if (runCatching { context.startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }.isSuccess) return
         }
     }
+
+    /**
+     * Whether the device has a real system file picker, which gives a file with no permission at all. Televisions
+     * often answer the request with a stub that only says there is no such app.
+     */
+    fun hasSystemPicker(context: Context): Boolean = runCatching {
+        val ask = Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*")
+        val found = ask.resolveActivity(context.packageManager)
+        found != null && "stub" !in found.packageName.lowercase() && "stub" !in found.className.lowercase()
+    }.getOrDefault(false)
+
+    /**
+     * Copies the document the system picker gave into the app's own folder, so the playlist can be read again at
+     * every refresh. Null when it cannot be read or its name ends in none of [extensions].
+     */
+    fun keepPicked(context: Context, uri: Uri, extensions: Set<String>): File? = runCatching {
+        val name = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+            ?: return null
+        val clean = sanitize(name)
+        if (clean.substringAfterLast('.', "").lowercase() !in extensions) return null
+        val target = File(File(context.filesDir, PICKED_DIR).apply { mkdirs() }, clean)
+        val part = File(target.path + ".part")
+        context.contentResolver.openInputStream(uri)?.use { from -> part.outputStream().use { from.copyTo(it) } } ?: return null
+        target.takeIf { part.renameTo(it) }
+    }.getOrNull()
+
+    private const val PICKED_DIR = "playlists"
 
     /** App-specific external dir — always writable, no permission. Visible under Android/data/<pkg>/files. */
     fun defaultRoot(context: Context): File =

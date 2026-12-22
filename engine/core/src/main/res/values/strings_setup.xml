@@ -585,7 +585,8 @@
     <string name="files_empty_playlists">No playlists here</string>
     <string name="files_empty">No matching files here</string>
     <string name="files_no_access">No access to files</string>
-    <string name="files_no_access_line">Allow access to files and they will show up here</string>
+    <string name="files_no_access_line">Turn on “Allow management of all files”, otherwise folders show without playlists</string>
+    <string name="files_system">System file picker</string>
     <string name="files_grant">Grant access</string>
     <string name="files_types">Files: <xliff:g id="types">%1$s</xliff:g></string>
     <string name="setup_card_clipboard">Clipboard</string>

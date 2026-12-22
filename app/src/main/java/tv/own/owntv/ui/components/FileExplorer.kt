@@ -2,6 +2,8 @@ package tv.own.owntv.ui.components
 
 import android.os.Environment
 import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +28,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +44,7 @@ import androidx.tv.material3.Text
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.own.owntv.R
 import tv.own.owntv.core.storage.StorageAccess
@@ -147,6 +151,7 @@ private fun FileExplorerPage(
                 // places opened afresh, or in a folder that shows nothing without access.
                 val buttonFirst = if (dir == null) cameFrom == null else listEmpty
                 if (noAccess) NoAccess(focusFirst = buttonFirst)
+                if (noAccess && mark == OwnTVIcon.PLAYLIST) systemPicker(fileExtensions.orEmpty(), onPick)
                 if (dir == null) {
                     PlaceList(places, focusFirst = !noAccess || !buttonFirst, cameFrom = cameFrom, onOpen = open)
                 } else {
@@ -259,6 +264,28 @@ private fun NoAccess(focusFirst: Boolean) {
             height = 56.mpx, textSize = 19, tinted = true,
             modifier = Modifier.focusRequester(focus),
         )
+    }
+}
+
+/** The system's own file picker, where there is one: it hands a file over without any access being granted. */
+@Composable
+private fun systemPicker(fileExtensions: Set<String>, onPick: (File) -> Unit) {
+    val context = LocalContext.current
+    if (!remember { StorageAccess.hasSystemPicker(context) }) return
+    val scope = rememberCoroutineScope()
+    var refused by remember { mutableStateOf(false) }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri != null) {
+            scope.launch {
+                val file = withContext(Dispatchers.IO) { StorageAccess.keepPicked(context, uri, fileExtensions) }
+                refused = file == null
+                file?.let(onPick)
+            }
+        }
+    }
+    val line = if (refused) stringResource(R.string.files_empty) else null
+    ExplorerRow(OwnTVIcon.FOLDER, stringResource(R.string.files_system), line, Modifier.padding(bottom = 14.mpx)) {
+        refused = runCatching { ask.launch(arrayOf("*/*")) }.isFailure
     }
 }
 
