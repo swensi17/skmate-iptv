@@ -1753,7 +1753,7 @@ internal fun VideoPlayerGroupRows(
             quickKey = "vp_programme_posters",
             icon = OwnTVIcon.IMAGE,
             title = stringResource(R.string.settings_programme_posters),
-            desc = stringResource(R.string.settings_programme_posters_description),
+            desc = programmePostersLine(programmePosters),
             value = SettingValue.Switch(programmePosters),
             onClick = { vm.setProgrammePosters(!programmePosters) },
         )
@@ -3098,5 +3098,16 @@ private fun ExternalPlayerPickRow() {
             chosen = players.getOrNull(index + 1)?.packageName
             choice.choose(context, chosen)
         },
+    )
+}
+
+/** What film posters are, or, when neither TMDB nor SkMate's server gives a picture here, why there are none. */
+@Composable
+private fun programmePostersLine(on: Boolean): String {
+    val context = coil3.compose.LocalPlatformContext.current
+    LaunchedEffect(on) { if (on) tv.own.owntv.ui.components.checkTmdbPictures(context) }
+    val closed by tv.own.owntv.core.metadata.TmdbPictureFallback.closed.collectAsStateWithLifecycle()
+    return stringResource(
+        if (on && closed) R.string.settings_programme_posters_closed else R.string.settings_programme_posters_description,
     )
 }

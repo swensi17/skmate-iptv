@@ -1937,6 +1937,7 @@
     <string name="settings_tg_remote">ريموت تيليجرام</string>
     <string name="settings_programme_posters">ملصقات الأفلام</string>
     <string name="settings_programme_posters_description">يعرض الفيلم أو المسلسل الجاري بثه ملصقه من TMDB بدلًا من شعار القناة</string>
+    <string name="settings_programme_posters_closed">لا يمكن الوصول إلى TMDB من شبكتك (كما في روسيا)، فيبقى شعار القناة بدل الملصق</string>
     <string name="settings_sources_enable">تشغيل</string>
     <string name="help_d1">قائمة التشغيل هي قائمة قنواتك من المزوّد: رابط M3U أو بيانات Xtream Codes أو بوابة Stalker. وبدونها لا يوجد ما يُشاهد.</string>
     <string name="help_d2">المشغّل هو الشاشة التي تُعرض فيها القناة. تتحكم به الأسهم وOK في جهاز التحكم، وكل أزراره في صفه السفلي.</string>

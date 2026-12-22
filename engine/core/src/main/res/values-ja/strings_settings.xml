@@ -1736,6 +1736,7 @@
     <string name="settings_sources_disable">オフにして保持</string>
     <string name="settings_programme_posters">映画ポスター</string>
     <string name="settings_programme_posters_description">映画やシリーズの放送中は、チャンネルロゴの代わりに TMDB のポスターを表示します</string>
+    <string name="settings_programme_posters_closed">お使いのネットワークでは TMDB に接続できません（ロシアなど）。ポスターの代わりにチャンネルロゴを表示します</string>
     <string name="settings_tg_remote">Telegramリモコン</string>
     <string name="settings_short_sound">音声</string>
     <string name="settings_sources_enable">オンにする</string>

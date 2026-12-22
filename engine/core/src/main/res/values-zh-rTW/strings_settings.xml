@@ -1736,6 +1736,7 @@
     <string name="settings_sources_disable">關閉並保留</string>
     <string name="settings_programme_posters">電影海報</string>
     <string name="settings_programme_posters_description">正在播出電影或影集時，以 TMDB 的海報取代頻道標誌顯示</string>
+    <string name="settings_programme_posters_closed">您的網路無法連線 TMDB（例如在俄羅斯），將顯示頻道標誌而不是海報</string>
     <string name="settings_tg_remote">Telegram 遙控</string>
     <string name="settings_short_sound">音訊</string>
     <string name="settings_sources_enable">開啟</string>

@@ -1777,6 +1777,7 @@
     <string name="settings_sources_disable">Desaktibatu, baina mantendu</string>
     <string name="settings_programme_posters">Filmen posterrak</string>
     <string name="settings_programme_posters_description">Emititzen ari den film edo telesail batek TMDBko bere posterra erakusten du kanalaren logotipoaren ordez</string>
+    <string name="settings_programme_posters_closed">TMDB ez dago eskuragarri zure sarean (Errusian bezala), posterraren ordez kanalaren logotipoa geratzen da</string>
     <string name="settings_sources_enable">Aktibatu</string>
     <string name="help_d1">Erreprodukzio-zerrenda hornitzailearen kanalen zure zerrenda da: M3U esteka bat, Xtream Codes datuak edo Stalker ataria. Hau gabe ez dago ezer ikusterik.</string>
     <string name="help_d2">Erreproduzigailua kanal bat erreproduzitzen den pantaila da. Aginteko geziek eta OK botoiak kontrolatzen dute, eta botoi guztiak beheko lerroan daude.</string>

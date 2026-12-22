@@ -3082,6 +3082,25 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	resolveSeries search failed: ${it.message}
 1	json	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	season_fetched
 1	protocol	core/src/main/java/tv/own/owntv/core/metadata/MetadataRepository.kt	tv
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	$SERVER${if (size in SIZES) size else "w500"}/$file
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	${TmdbProvider.IMAGE_BASE}/w92/y6QnREbCTPmI4TvkqIsfydDjrns.jpg
+1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: HTTP ${answer.code}
+1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: no answer
+1	regex	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	[A-Za-z0-9]{8,64}\.(?:jpg|png)
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	https://nutrokstore.xyz/skmate/tmdb/
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	image.tmdb.org
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	media.themoviedb.org
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	p
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	t
+1	protocol	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	text
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	w1280
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	w154
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	w185
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	w300
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	w342
+2	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	w500
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	w780
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	w92
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/OriginalLanguageLookup.kt	MOVIE
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/OriginalLanguageLookup.kt	SERIES
 1	preference-key	core/src/main/java/tv/own/owntv/core/metadata/OwnTVClientId.kt	client_id

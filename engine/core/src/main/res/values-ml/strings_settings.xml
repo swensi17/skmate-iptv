@@ -1777,6 +1777,7 @@
     <string name="settings_sources_disable">ഓഫാക്കുക, പക്ഷേ സൂക്ഷിക്കുക</string>
     <string name="settings_programme_posters">സിനിമ പോസ്റ്ററുകൾ</string>
     <string name="settings_programme_posters_description">സംപ്രേഷണം ചെയ്യുന്ന സിനിമയോ സീരീസോ ചാനൽ ലോഗോയുടെ സ്ഥാനത്ത് TMDB-യിൽ നിന്നുള്ള പോസ്റ്റർ കാണിക്കുന്നു</string>
+    <string name="settings_programme_posters_closed">നിങ്ങളുടെ നെറ്റ്‌വർക്കിൽ TMDB ലഭ്യമല്ല (റഷ്യയിലെ പോലെ), പോസ്റ്ററിന് പകരം ചാനൽ ലോഗോ തുടരും</string>
     <string name="settings_sources_enable">ഓണാക്കുക</string>
     <string name="help_d1">പ്ലേലിസ്റ്റ് എന്നത് ദാതാവിൽ നിന്ന് ലഭിക്കുന്ന നിങ്ങളുടെ ചാനലുകളുടെ പട്ടികയാണ്: ഒരു M3U ലിങ്ക്, Xtream Codes വിവരങ്ങൾ അല്ലെങ്കിൽ ഒരു Stalker പോർട്ടൽ. ഇതില്ലാതെ കാണാൻ ഒന്നുമില്ല.</string>
     <string name="help_d2">ചാനൽ പ്ലേ ചെയ്യുന്ന സ്ക്രീനാണ് പ്ലെയർ. റിമോട്ടിലെ ആരോകളും OK-ഉം ഇതിനെ നിയന്ത്രിക്കുന്നു, എല്ലാ ബട്ടണുകളും ഇതിന്റെ താഴത്തെ നിരയിലാണ്.</string>

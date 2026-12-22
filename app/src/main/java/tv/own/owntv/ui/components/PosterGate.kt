@@ -8,6 +8,7 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import coil3.size.Size
 import tv.own.owntv.core.metadata.ProgrammeArt
+import tv.own.owntv.core.metadata.TmdbPictureFallback
 
 /**
  * Which posters can really be shown. A film can be found on TMDB while its picture cannot be loaded: some DNS
@@ -59,6 +60,13 @@ internal fun PosterGate.atOnce(art: ProgrammeArt): ProgrammeArt? = when {
     art.posterUrl?.let(::isReady) == true -> art
     resting -> art.copy(posterUrl = null)
     else -> null
+}
+
+/** Looks once whether TMDB's pictures can be shown here at all, and tells the settings screen. */
+internal suspend fun checkTmdbPictures(context: PlatformContext) {
+    val request = ImageRequest.Builder(context).data(TmdbPictureFallback.SAMPLE).size(Size.ORIGINAL)
+        .memoryCachePolicy(CachePolicy.DISABLED).diskCachePolicy(CachePolicy.DISABLED).build()
+    TmdbPictureFallback.setClosed(SingletonImageLoader.get(context).execute(request) !is SuccessResult)
 }
 
 /** Loads the poster at [url] into the image cache; false when it cannot be shown. */

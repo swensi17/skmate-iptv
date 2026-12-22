@@ -1811,6 +1811,7 @@
     <string name="settings_short_watching">Multivista &amp; registrazione</string>
     <string name="settings_programme_posters">Locandine dei film</string>
     <string name="settings_programme_posters_description">Se va in onda un film o una serie, la locandina di TMDB sostituisce il logo del canale</string>
+    <string name="settings_programme_posters_closed">TMDB non è raggiungibile dalla tua rete (come in Russia), al posto della locandina resta il logo del canale</string>
     <string name="more_backup_save_here">Salva una copia su questo televisore</string>
     <string name="more_backup_restore_here">Ripristina da un file su questo televisore</string>
     <string name="more_backup_send_other">Invia una copia a un altro dispositivo</string>

@@ -1777,6 +1777,7 @@
     <string name="settings_tg_remote">Telegram-távirányító</string>
     <string name="settings_programme_posters">Filmplakátok</string>
     <string name="settings_programme_posters_description">Az adásban lévő film vagy sorozat a csatornalogó helyett a TMDB-ből származó plakátját mutatja</string>
+    <string name="settings_programme_posters_closed">A TMDB nem érhető el a hálózatán (például Oroszországban), a plakát helyett a csatornalogó marad</string>
     <string name="settings_sources_enable">Bekapcsolás</string>
     <string name="help_d1">A lejátszási lista a szolgáltatótól kapott csatornalistája: M3U-hivatkozás, Xtream Codes adatok vagy Stalker-portál. Nélküle nincs mit nézni.</string>
     <string name="help_d2">A lejátszó az a képernyő, ahol a csatorna megy. A távirányító nyilai és az OK vezérlik, minden gombja az alsó sorban van.</string>

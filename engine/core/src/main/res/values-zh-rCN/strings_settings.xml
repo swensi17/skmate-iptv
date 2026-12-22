@@ -1736,6 +1736,7 @@
     <string name="settings_sources_disable">停用并保留</string>
     <string name="settings_programme_posters">电影海报</string>
     <string name="settings_programme_posters_description">正在播放电影或剧集时，用 TMDB 的海报取代频道图标显示</string>
+    <string name="settings_programme_posters_closed">您的网络无法访问 TMDB（例如在俄罗斯），将显示频道图标而不是海报</string>
     <string name="settings_tg_remote">Telegram 遥控</string>
     <string name="settings_short_sound">音频</string>
     <string name="settings_sources_enable">启用</string>
