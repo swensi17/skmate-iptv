@@ -1,0 +1,124 @@
+/*
+ * Waking a channel before it is opened. Some providers start a channel's stream only when somebody asks for it: the
+ * first request for its playlist waited 4 s on average and up to 9.6 s (1003 channels of one source, December 2026),
+ * the next one 0.24 s. So the playlist of the channel the cursor rests on, or of the next one for CH+, is asked for
+ * ahead: one small text, never a segment.
+ *
+ * A provider must not notice it: one request at a time, a pause between them, no channel twice in a row; an account with
+ * a login in its address (Xtream, which counts connections) is never asked, nor a server that refused once, nor one
+ * that answers at once anyway.
+ */
+
+/** The cursor has to rest this long on a channel. */
+export const WARM_REST_MS = 350;
+/** The channel on screen plays this long before the next one is woken. */
+export const WARM_NEXT_MS = 2_500;
+/** Between the starts of two requests. */
+export const WARM_GAP_MS = 1_000;
+/** A channel woken this recently is still awake. */
+export const WARM_FRESH_MS = 30_000;
+/** An answer quicker than this needs no waking... */
+export const WARM_FAST_MS = 600;
+/** ...and so many in a row say it of the whole server, */
+export const WARM_FAST_RUN = 5;
+/** for this long. */
+export const WARM_FAST_REST_MS = 10 * 60_000;
+/** A server that refused is left alone this long. */
+export const WARM_REFUSED_MS = 30 * 60_000;
+const WARM_TIMEOUT_MS = 12_000;
+const REFUSED = [401, 403, 429, 458, 503];
+
+const hostOf = (url: string): string => (/^https?:\/\/([^/?#]+)/i.exec(url)?.[1] ?? "").toLowerCase();
+
+/** A playlist (`.m3u8`) with no login in its address and no headers of its own (a page cannot send them all). */
+export function canWarm(url: string, headers?: Record<string, string>): boolean {
+  if (headers && Object.keys(headers).length > 0) return false;
+  const m = /^https?:\/\/([^/?#]+)(\/[^?#]*)(\?[^#]*)?/i.exec(url);
+  if (!m) return false;
+  const [, host = "", path = "", query = ""] = m;
+  if (host.indexOf("@") >= 0 || !/\.m3u8$/i.test(path)) return false;
+  // Xtream: /live/user/pass/1.m3u8 or /user/pass/1.m3u8.
+  if (/^\/(live|movie|series|timeshift)\//i.test(path) || /^\/[^/]+\/[^/]+\/\d+\.m3u8$/i.test(path)) return false;
+  return !/[?&](username|password|mac)=/i.test(query);
+}
+
+/** Asks for [url] and gives the status, 0 where the page may not know it. */
+export type WarmAsk = (url: string, signal: AbortSignal) => Promise<number>;
+
+/** Servers that send no CORS headers: asked blind from the start (such an answer is enough to wake a channel). */
+const blind = new Set<string>();
+export const askPlaylist: WarmAsk = async (url, signal) => {
+  const host = hostOf(url);
+  if (!blind.has(host)) {
+    try {
+      const r = await fetch(url, { signal, cache: "no-store", credentials: "omit" });
+      await r.text();
+      return r.status;
+    } catch (e) {
+      if (signal.aborted) throw e;
+      blind.add(host);
+    }
+  }
+  await fetch(url, { signal, cache: "no-store", credentials: "omit", mode: "no-cors" });
+  return 0;
+};
+
+interface Server { fast: number; quietUntil: number }
+
+export class StreamWarmer {
+  private timer: ReturnType<typeof setTimeout> | undefined;
+  private running: { url: string; ctrl: AbortController } | null = null;
+  private lastAt = -Infinity;
+  private readonly warmed = new Map<string, number>();
+  private readonly servers = new Map<string, Server>();
+
+  constructor(private readonly ask: WarmAsk = askPlaylist, private readonly now: () => number = Date.now) {}
+
+  /** Wakes [url] in [after] ms, unless another channel is named or [cancel] is called first. */
+  soon(url: string, headers: Record<string, string> | undefined, after: number): void {
+    clearTimeout(this.timer);
+    if (typeof AbortController === "undefined" || !canWarm(url, headers) || !this.wants(url)) return;
+    this.timer = setTimeout(() => this.go(url), Math.max(after, this.lastAt + WARM_GAP_MS - this.now()));
+  }
+
+  /** The wait is over with nothing asked; [keep]: the channel being opened, whose request may go on. */
+  cancel(keep?: string): void {
+    clearTimeout(this.timer);
+    if (this.running && this.running.url !== keep) { this.running.ctrl.abort(); this.running = null; }
+  }
+
+  private wants(url: string): boolean {
+    if (this.running?.url === url) return false;
+    const at = this.warmed.get(url);
+    if (at !== undefined && this.now() - at < WARM_FRESH_MS) return false;
+    return (this.servers.get(hostOf(url))?.quietUntil ?? 0) <= this.now();
+  }
+
+  private go(url: string): void {
+    if (!this.wants(url)) return;
+    this.running?.ctrl.abort();
+    const ctrl = new AbortController();
+    const mine = { url, ctrl };
+    this.running = mine;
+    const from = this.lastAt = this.now();
+    const limit = setTimeout(() => ctrl.abort(), WARM_TIMEOUT_MS);
+    this.ask(url, ctrl.signal).then(
+      (status) => { if (!ctrl.signal.aborted) this.learn(url, status, this.now() - from); },
+      () => undefined, // a dead address: the player will say why
+    ).then(() => { clearTimeout(limit); if (this.running === mine) this.running = null; });
+  }
+
+  private learn(url: string, status: number, took: number): void {
+    const now = this.now();
+    this.warmed.set(url, now);
+    if (this.warmed.size > 60) this.warmed.delete(this.warmed.keys().next().value as string);
+    const host = hostOf(url);
+    const s = this.servers.get(host) ?? { fast: 0, quietUntil: 0 };
+    this.servers.set(host, s);
+    if (REFUSED.indexOf(status) >= 0) { s.quietUntil = now + WARM_REFUSED_MS; return; }
+    s.fast = took < WARM_FAST_MS ? s.fast + 1 : 0;
+    if (s.fast >= WARM_FAST_RUN) { s.fast = 0; s.quietUntil = now + WARM_FAST_REST_MS; }
+  }
+}
+
+export const streamWarmer = new StreamWarmer();

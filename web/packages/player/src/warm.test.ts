@@ -1,0 +1,82 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { canWarm, StreamWarmer, WARM_FAST_REST_MS, WARM_FAST_RUN, WARM_FRESH_MS, WARM_GAP_MS, WARM_REFUSED_MS } from "./warm";
+
+const ch = (n: number, host = "a.tv") => `https://${host}/ch${n}/video.m3u8?token=t`;
+
+describe("canWarm", () => {
+  it("takes a playlist with a token", () => {
+    expect(canWarm("http://a.tv/8522/video.m3u8?token=x")).toBe(true);
+    expect(canWarm("https://a.tv/iptv/KEY/301/index.m3u8")).toBe(true);
+  });
+  it("leaves accounts that count connections, raw streams and own headers alone", () => {
+    for (const u of ["http://a.tv/live/u/p/1.m3u8", "http://a.tv:8080/u/p/123.m3u8", "http://a.tv/x.m3u8?username=u&password=p", "http://u:p@a.tv/x.m3u8", "http://a.tv/1.ts", "http://a.tv/play/1", "rtmp://a.tv/x.m3u8"]) expect(canWarm(u), u).toBe(false);
+    expect(canWarm(ch(1), { Referer: "x" })).toBe(false);
+  });
+});
+
+describe("StreamWarmer", () => {
+  beforeEach(() => { vi.useFakeTimers(); });
+  afterEach(() => { vi.useRealTimers(); });
+  const make = (status = 200, took = 2000) => {
+    const asked: string[] = [];
+    const signals: AbortSignal[] = [];
+    const w = new StreamWarmer((u, s) => { asked.push(u); signals.push(s); return new Promise((r) => { setTimeout(() => r(status), took); }); });
+    return { w, asked, signals };
+  };
+
+  it("asks only for the channel the cursor stopped on", async () => {
+    const { w, asked } = make();
+    for (let i = 0; i < 5; i++) { w.soon(ch(i), undefined, 350); await vi.advanceTimersByTimeAsync(100); }
+    await vi.advanceTimersByTimeAsync(400);
+    expect(asked).toEqual([ch(4)]);
+  });
+
+  it("keeps a pause between requests and one request at a time", async () => {
+    const { w, asked, signals } = make();
+    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(1);
+    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(WARM_GAP_MS - 10);
+    expect(asked).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(20);
+    expect(asked).toHaveLength(2);
+    expect(signals[0]!.aborted).toBe(true);
+    expect(signals[1]!.aborted).toBe(false);
+  });
+
+  it("does not ask again for a channel still awake", async () => {
+    const { w, asked } = make();
+    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
+    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
+    expect(asked).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(WARM_FRESH_MS);
+    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
+    expect(asked).toHaveLength(2);
+  });
+
+  it("leaves a server that refused alone", async () => {
+    const { w, asked } = make(403);
+    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
+    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
+    expect(asked).toHaveLength(1);
+    w.soon(ch(2, "b.tv"), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
+    expect(asked).toHaveLength(2);
+    await vi.advanceTimersByTimeAsync(WARM_REFUSED_MS);
+    w.soon(ch(3), undefined, 0); await vi.advanceTimersByTimeAsync(5000);
+    expect(asked).toHaveLength(3);
+  });
+
+  it("stops asking a server that answers at once", async () => {
+    const { w, asked } = make(200, 100);
+    for (let i = 0; i < WARM_FAST_RUN + 3; i++) { w.soon(ch(i), undefined, 0); await vi.advanceTimersByTimeAsync(2000); }
+    expect(asked).toHaveLength(WARM_FAST_RUN);
+    await vi.advanceTimersByTimeAsync(WARM_FAST_REST_MS);
+    w.soon(ch(99), undefined, 0); await vi.advanceTimersByTimeAsync(2000);
+    expect(asked).toHaveLength(WARM_FAST_RUN + 1);
+  });
+
+  it("lets the opened channel's request go on and drops another's", async () => {
+    const { w, signals } = make();
+    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(10);
+    w.cancel(ch(1)); expect(signals[0]!.aborted).toBe(false);
+    w.cancel(ch(2)); expect(signals[0]!.aborted).toBe(true);
+  });
+});

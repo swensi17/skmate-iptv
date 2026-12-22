@@ -9,6 +9,7 @@ import type { ArtSettings } from "../state/tmdb";
 import { Fragment } from "preact";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { groupsOf, type Channel } from "@skmate/core";
+import { streamWarmer, WARM_REST_MS } from "@skmate/player";
 import type { Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
 import { comparer } from "../state/collate";
@@ -681,7 +682,9 @@ export function LiveView(p: Props) {
     if (!compact && (cols || guideCh)) { clearTimeout(guideFollow.current); guideFollow.current = setTimeout(() => runGate.wait(() => { if (focusedRef.current === c) setGuideCh(c); }), 150); }
     setAway(!manual && !!preview && c.id !== preview.id);
     clearTimeout(timer.current);
-    if (!manual) timer.current = setTimeout(() => setDwelled(c), DWELL_MS);
+    // Not opened by resting: its stream is woken, so OK shows the picture at once (warm.ts).
+    if (manual) { if (c.id !== preview?.id) streamWarmer.soon(c.url, c.headers, WARM_REST_MS); }
+    else timer.current = setTimeout(() => setDwelled(c), DWELL_MS);
   };
 
   // 2.6.9 (#651): the list beside follows the category the cursor rests on, after a short pause (not on every step),

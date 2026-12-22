@@ -9,7 +9,7 @@ import type { Channel } from "@skmate/core";
 import {
   agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
-  probeStream,
+  probeStream, streamWarmer, falseStart, putLast,
 } from "@skmate/player";
 
 export type PlayState = "loading" | "playing" | "failed";
@@ -142,6 +142,8 @@ export function usePlayback(
   const hop = hopped.url === channel.url ? hopped.n : 0;
   const source0 = hop > 0 ? mirrors[hop - 1] ?? channel : channel;
   const restarts = useRef(0);
+  /** The player that only said it plays this address (falseStart): the others open it first. */
+  const refusedBy = useRef<{ url: string; id: string } | null>(null);
   /** Paused by the viewer: the check for a stream opened but left standing must not play it on. */
   const held = useRef(false);
   /** The channel that has shown a picture since it was chosen, and how often it was brought back after giving up. */
@@ -174,12 +176,14 @@ export function usePlayback(
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const asked = Date.now();
     const tries: Array<{ id: string; at: number }> = [];
+    const inTurn = auto ? engineMemory.order(engines, source0.url) : engines;
     const ladder = new PlayerLadder(
-      auto ? engineMemory.order(engines, source0.url) : engines,
+      refusedBy.current?.url === source0.url ? putLast(inTurn, refusedBy.current.id) : inTurn,
       { onFail: (f) => { if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => { tries.push({ id, at: Date.now() }); log(`'${source0.name}' trying ${id}`); } },
       { openTimeoutMs: o.openTimeoutMs, probe: probeStream },
     );
     let alive = true;
+    streamWarmer.cancel(source0.url);
     setState("loading");
     setEngine(null);
     setPaused(false);
@@ -274,7 +278,8 @@ export function usePlayback(
     };
     // The stream itself is over or broke while it played: a live channel whose provider closed the connection stood on
     // its last picture for good (nothing "waits" then), and so did any stream the TV's decoder gave up on.
-    const broke = (why: string) => {
+    let openedAt = 0;
+    const broke = (why: string, wait = brokeWait(restarts.current)) => {
       if (!alive || broken || !playingEngine.current) return;
       clearTimeout(steady);
       clearTimeout(stall);
@@ -287,13 +292,16 @@ export function usePlayback(
         restarts.current++;
         log(`'${channel.name}' ${why} — opening it again`);
         setAttempt((n) => n + 1);
-      }, brokeWait(restarts.current));
+      }, wait);
     };
     const onEnded = () => { if (o.live === true) broke("ended"); };
     const onError = () => {
       if (!el.error || !playingEngine.current) return;
       // hls.js and mpegts.js put a decoder's failure right themselves; if they do not, the freeze is noticed.
-      if (playingEngine.current.id === "native") broke(`failed (error ${el.error.code})`); else onWaiting();
+      if (playingEngine.current.id !== "native") { onWaiting(); return; }
+      const never = refusedBy.current?.url !== source0.url && falseStart(Date.now() - openedAt, el.error.code);
+      if (never) refusedBy.current = { url: source0.url, id: "native" };
+      broke(`failed (error ${el.error.code})`, never ? 0 : undefined);
     };
     const onPlaying = () => {
       broken = false;
@@ -369,7 +377,7 @@ export function usePlayback(
         (e) => {
           if (!alive) return;
           log(`'${source0.name}' opened on ${e.id}`);
-          const opened = Date.now();
+          const opened = openedAt = Date.now();
           if (opened - asked >= SLOW_OPEN_MS) note("player", `${source0.url} opened in ${openTimes(asked, tries, opened)}`);
           if (auto) engineMemory.remember(source.url, e.id);
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();

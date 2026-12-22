@@ -25,6 +25,18 @@ function serverOf(url: string): string | null {
   return m ? `${m[0].toLowerCase()} ${/\.m3u8$/i.test(streamKey(url)) ? "hls" : ""}` : null;
 }
 
+/** So soon after "playing" a decoder's error says it never played the stream. */
+const FALSE_START_MS = 1_500;
+/**
+ * The TV's own decoder said it plays and failed at once: a refusal of the stream (decode or format), not a break in the
+ * middle of watching. Opened again on the same player it only does the same, for good.
+ */
+export const falseStart = (sinceOpenMs: number, errorCode: number): boolean => sinceOpenMs < FALSE_START_MS && errorCode >= 3;
+
+/** The players with [id] left for last. */
+export const putLast = <T extends { id: string }>(engines: readonly T[], id: string): T[] =>
+  [...engines.filter((e) => e.id !== id), ...engines.filter((e) => e.id === id)];
+
 export class EngineMemory {
   constructor(private readonly storage: () => StorageLike | null) {}
 

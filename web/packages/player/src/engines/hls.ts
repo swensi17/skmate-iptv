@@ -53,6 +53,17 @@ export function capLevelFor(heights: readonly number[], maxHeight: number): numb
  * on the level it will stay on.
  */
 let lastBandwidth = 0;
+/** Kept between runs as well, so the first channel after the app starts opens on its level too; a little less is trusted. */
+const BANDWIDTH_KEY = "skmate.bandwidth.v1";
+const KEPT_SHARE = 0.7;
+function knownBandwidth(): number {
+  if (lastBandwidth > 0) return lastBandwidth;
+  try { const v = Number(localStorage.getItem(BANDWIDTH_KEY)); return Number.isFinite(v) && v > 0 ? v * KEPT_SHARE : 0; } catch { return 0; }
+}
+function keepBandwidth(bw: number): void {
+  lastBandwidth = bw;
+  try { localStorage.setItem(BANDWIDTH_KEY, String(Math.round(bw))); } catch { /* full or none: this run only */ }
+}
 /** Load hls.js ahead (it is the larger part of the player), so the first channel does not wait for it. */
 export function preloadHls(): void { void import("hls.js").catch(() => undefined); }
 /** Played live picture kept behind the playhead: a TV's memory is small and an evening of live TV is long. */
@@ -107,6 +118,7 @@ export class HlsJsEngine implements PlayerEngine {
   }
 
   private once(HlsLib: typeof Hls, video: HTMLVideoElement, source: Source): Promise<void> {
+    const bandwidth = knownBandwidth();
     return new Promise<void>((resolve, reject) => {
       const hls = new HlsLib({
         debug: debugOn(),
@@ -114,7 +126,7 @@ export class HlsJsEngine implements PlayerEngine {
         ...(this.options.liveBehindSeconds ? { liveSyncDuration: this.options.liveBehindSeconds, backBufferLength: TIMESHIFT_BACK_BUFFER_S } : { backBufferLength: LIVE_BACK_BUFFER_S }),
         // Known already: the first fragment is not spent on measuring it either (hls.js loads one of the lowest level,
         // throws it away and only then asks for the picture it will show).
-        ...(lastBandwidth > 0 ? { abrEwmaDefaultEstimate: lastBandwidth, testBandwidth: false } : {}),
+        ...(bandwidth > 0 ? { abrEwmaDefaultEstimate: bandwidth, testBandwidth: false } : {}),
         // The first fragment is asked for while the playlist is still being read, not after.
         startFragPrefetch: true,
         ...(source.fromStart ? { startPosition: 0 } : {}),
@@ -223,7 +235,7 @@ export class HlsJsEngine implements PlayerEngine {
 
   private destroy(): void {
     const bw = this.hls?.bandwidthEstimate;
-    if (bw && Number.isFinite(bw) && bw > 0) lastBandwidth = bw;
+    if (bw && Number.isFinite(bw) && bw > 0) keepBandwidth(bw);
     this.hls?.destroy();
     this.hls = null;
   }

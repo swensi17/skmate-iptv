@@ -4,6 +4,7 @@ import { rowNeed, textScale } from "./rowFit";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
+import { streamWarmer, WARM_REST_MS } from "@skmate/player";
 import { loadCategories, withoutHidden } from "../state/categories";
 import { followList } from "../state/followList";
 import type { Programme } from "@skmate/epg";
@@ -272,6 +273,10 @@ export function PlayerPanel(p: {
   const perGroup = loadSettings().numberPerGroup === true;
   const dwell = useDwell(focused?.id ?? null, !history && p.preview && p.dwell === true && listActive && !!focused && focused.id !== p.playing.id,
     CHANNEL_QUIET_MS, () => { if (focused) p.onPreview(focused, list); });
+  // Not opened by resting: the channel under the cursor is woken for the OK to come.
+  useEffect(() => {
+    if (focused && listActive && !(p.preview && p.dwell === true) && focused.id !== p.playing.id) streamWarmer.soon(focused.url, focused.headers, WARM_REST_MS);
+  }, [focused?.id, listActive]);
 
   // ---- Under the picture (2.5.3): the focused channel once it rests (120 ms the name, 250 ms its day), the poster
   // and story of a film or series on it (TMDB), and its guide with the archive's aired programmes above what is on.

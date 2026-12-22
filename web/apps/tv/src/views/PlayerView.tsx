@@ -13,7 +13,7 @@ import {
 } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { useLogoTint } from "./logoTint";
-import { fetchRenditions, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, type ZoomMode } from "@skmate/player";
+import { fetchRenditions, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { detectPlatform, remoteKey, type RemoteKey } from "../platform";
@@ -587,10 +587,19 @@ export function PlayerView(p: Props) {
   useEffect(() => { if (inert) { clearTimeout(tuneTimer.current); setDigits(""); } }, [inert]);
   useEffect(() => () => clearTimeout(tuneTimer.current), []);
 
+  /** The way the viewer goes through the channels: the next one that way is woken while this one plays. */
+  const zapWay = useRef<1 | -1>(1);
+  useEffect(() => {
+    if (state !== "playing" || archive || panel || channels.length < 2) return;
+    const at = channels.findIndex((c) => c.id === channel.id);
+    const next = at < 0 ? undefined : channels[(at + zapWay.current + channels.length) % channels.length];
+    if (next) streamWarmer.soon(next.url, next.headers, WARM_NEXT_MS);
+  }, [state === "playing", channel.id, !archive, !panel]);
   const zap = (d: number) => {
     clearTimeout(tuneTimer.current);
     setDigits("");
     putRun(null);
+    zapWay.current = d < 0 ? -1 : 1;
     p.onStep(d);
     show("info");
   };

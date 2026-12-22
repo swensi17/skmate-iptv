@@ -7,6 +7,7 @@ export * from "./facts";
 export * from "./diagnose";
 export * from "./engineMemory";
 export * from "./probe";
+export * from "./warm";
 export { NativeEngine } from "./engines/native";
 export { HlsJsEngine, preloadHls, type HlsOptions } from "./engines/hls";
 export { MpegTsEngine } from "./engines/mpegts";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { EngineMemory, streamKey } from "./engineMemory";
+import { EngineMemory, streamKey, falseStart, putLast } from "./engineMemory";
 import type { PlayerEngine } from "./engine";
 
 const store = () => { const m = new Map<string, string>(); return { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); } }; };
@@ -34,5 +34,16 @@ describe("the engine that opened a stream", () => {
     expect(first("http://other/9.m3u8")).toBe("native");
     mem.remember("http://h:80/4.m3u8", "native");
     expect(first("http://h:80/9.m3u8")).toBe("native");
+  });
+});
+
+describe("a player that only said it plays", () => {
+  it("is told from a break in the middle of watching", () => {
+    expect(falseStart(20, 4)).toBe(true);
+    expect(falseStart(20, 2)).toBe(false); // the network
+    expect(falseStart(60_000, 4)).toBe(false);
+  });
+  it("goes last, the others keep their turn", () => {
+    expect(putLast([{ id: "native" }, { id: "hls.js" }, { id: "mpegts.js" }], "native").map((e) => e.id)).toEqual(["hls.js", "mpegts.js", "native"]);
   });
 });
