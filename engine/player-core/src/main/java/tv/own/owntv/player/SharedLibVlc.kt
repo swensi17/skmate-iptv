@@ -11,17 +11,39 @@ import org.videolan.libvlc.LibVLC
 object SharedLibVlc {
     @Volatile private var instance: LibVLC? = null
 
-    fun get(context: Context): LibVLC = instance ?: synchronized(this) {
+    /** The background build in progress, so a channel that cannot wait for it can hurry it. */
+    @Volatile private var warming: Thread? = null
+
+    fun get(context: Context): LibVLC {
+        instance?.let { return it }
+        // The first channel waits here for the background build. At the lowest priority it got the processor last
+        // of all in the busiest seconds of the start, and the channel with it.
+        warming?.let { runCatching { it.priority = Thread.MAX_PRIORITY } }
+        return build(context)
+    }
+
+    private fun build(context: Context): LibVLC = instance ?: synchronized(this) {
         instance ?: LibVLC(context.applicationContext, options(context)).also { instance = it }
     }
 
-    /** Builds the instance on a background thread; a failure is left for the first real use to report. */
+    /**
+     * Builds the instance on a background thread; a failure is left for the first real use to report. A weak box
+     * waits until its first screen is drawn: at start-up the build competed with the interface for what little
+     * there is, and left to the first channel it held the interface thread.
+     */
     fun warmUp(context: Context) {
         val app = context.applicationContext
-        // A weak box loads it at the first channel instead: at start-up it competed with the interface for
-        // the little memory there is.
-        if (tv.own.owntv.core.player.PlayerBudget.of(app).lowSpec) return
-        Thread({ runCatching { get(app) } }, THREAD_NAME).apply { priority = Thread.MIN_PRIORITY }.start()
+        val waitMs = if (tv.own.owntv.core.player.PlayerBudget.of(app).lowSpec) WEAK_BOX_WAIT_MS else 0L
+        val thread = Thread({
+            runCatching {
+                if (waitMs > 0) Thread.sleep(waitMs)
+                build(app)
+            }
+            warming = null
+        }, THREAD_NAME)
+        thread.priority = Thread.MIN_PRIORITY
+        warming = thread
+        thread.start()
     }
 
     private fun options(context: Context) = arrayListOf(
@@ -36,4 +58,5 @@ object SharedLibVlc {
     )
 
     private const val THREAD_NAME = "vlc-warmup"
+    private const val WEAK_BOX_WAIT_MS = 4_000L
 }
