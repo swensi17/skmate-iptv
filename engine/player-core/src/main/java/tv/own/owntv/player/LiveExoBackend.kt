@@ -163,22 +163,38 @@ internal class LiveExoBackend(
     ) {
         this.url = url
         startAtZero = fromStart
-        this.userAgent = userAgent
-        this.headers = headers
         this.mime = mimeHint
-        this.bufferMs = bufferMs
-        this.lowSpec = lowSpec
         triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
         decoderName = null
         bytes.set(0L)
-        // The buffer is set when the player is built: one kept for another depth would start the channel with it.
-        val identity = listOf(userAgent, headers, softwareFirst, bufferMs, lowSpec, tunneled)
-        if (builtFor != identity) { player?.release(); player = null }
-        val p = player ?: build(softwareFirst, tunneled).also { player = it; builtFor = identity }
+        warm(userAgent, headers, bufferMs, softwareFirst, lowSpec, tunneled)
+        val p = player ?: return
         this.surface = surface
         if (surface != null) p.setVideoSurface(surface) else p.clearVideoSurface()
         p.volume = volume
         prepare(p, mimeHint)
+    }
+
+    /**
+     * Builds the player [open] will need, unless the one kept already fits. It opens no connection and takes no
+     * surface, so it may run while libVLC still holds both.
+     */
+    fun warm(
+        userAgent: String,
+        headers: Map<String, String>,
+        bufferMs: Int,
+        softwareFirst: Boolean,
+        lowSpec: Boolean,
+        tunneled: Boolean = false,
+    ) {
+        this.userAgent = userAgent
+        this.headers = headers
+        this.bufferMs = bufferMs
+        this.lowSpec = lowSpec
+        // The buffer is set when the player is built: one kept for another depth would start the channel with it.
+        val identity = listOf(userAgent, headers, softwareFirst, bufferMs, lowSpec, tunneled)
+        if (builtFor != identity) { player?.release(); player = null }
+        if (player == null) { player = build(softwareFirst, tunneled); builtFor = identity }
     }
 
     private fun prepare(p: ExoPlayer, mimeHint: String?) {

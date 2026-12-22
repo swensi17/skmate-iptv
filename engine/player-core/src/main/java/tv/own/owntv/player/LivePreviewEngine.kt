@@ -371,9 +371,10 @@ class LivePreviewEngine(
         open(url)
     }
 
-    private fun open(url: String) {
+    /** [samePicture]: the channel on screen only changes its player, so its last picture may stay up meanwhile. */
+    private fun open(url: String, samePicture: Boolean = false) {
         openedTunneled = tunnels(url)
-        if (wantsSystemPlayer(url)) { openSystem(url); return }
+        if (wantsSystemPlayer(url)) { openSystem(url, samePicture && _pictureShown.value); return }
         dropWedgedPlayer()
         leaveSystem()
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun)
@@ -489,7 +490,7 @@ class LivePreviewEngine(
             main.post {
                 if (currentUrl == url && !onExo && url !in SYSTEM_REFUSED) {
                     LiveDiagnosticsLog.event("coded as fields — the channel moves to the system player")
-                    open(url)
+                    open(url, samePicture = true)
                 }
             }
         }, "live-fields").apply { isDaemon = true }.start()
@@ -502,9 +503,10 @@ class LivePreviewEngine(
         manifestType.equals("hls", ignoreCase = true) || url.substringBefore('?').endsWith(".m3u8", ignoreCase = true)
 
     /** What every open starts from, on either player: nothing known yet about the new channel, the watchdog armed. */
-    private fun freshOpen() {
+    private fun freshOpen(keepPicture: Boolean = false) {
         _error.value = null; _errorInfo.value = null
-        _state.value = State.LOADING; _buffering.value = true; _isPlaying.value = false
+        _buffering.value = true; _isPlaying.value = false
+        if (!keepPicture) _state.value = State.LOADING
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
         progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f
         loss.reset(); steadyAt = 0L
@@ -512,9 +514,11 @@ class LivePreviewEngine(
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
         audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
         audioPickedThisOpen = false
-        _videoSize.value = null // nor its picture's size: this channel's is read afresh
         _pictureReady.value = false
-        _pictureShown.value = false; main.removeCallbacks(markShown)
+        if (!keepPicture) {
+            _videoSize.value = null // nor its picture's size: this channel's is read afresh
+            _pictureShown.value = false; main.removeCallbacks(markShown)
+        }
         openedAt = SystemClock.elapsedRealtime()
         decoderNoteAt = openedAt + DECODER_FIRST_NOTE_MS; decoderBase = null
         main.removeCallbacks(watchdog)
@@ -564,9 +568,11 @@ class LivePreviewEngine(
 
     /**
      * Opens [url] on the system player. libVLC stops and lets go of the surface first, on its control thread (two
-     * players cannot draw on one surface), and the system player starts once it has.
+     * players cannot draw on one surface), and the system player starts once it has. That stop can take seconds on a
+     * slow server: a channel only changing its player ([keepPicture]) shows its last picture for that time instead of
+     * black, and the system player is built meanwhile, with no connection and no surface yet.
      */
-    private fun openSystem(url: String) {
+    private fun openSystem(url: String, keepPicture: Boolean = false) {
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun)
         val gen = ++openGen
         ctl.removeCallbacksAndMessages(null)
@@ -587,13 +593,22 @@ class LivePreviewEngine(
         }
         onExo = true
         _softwareDecoding.value = hardwareOff
-        freshOpen()
+        freshOpen(keepPicture)
+        if (keepPicture) {
+            exo().warm(
+                streamAgent(), systemHeaders(), cachingMs(),
+                softwareFirst = hardwareOff, lowSpec = lowSpec, tunneled = openedTunneled,
+            )
+        }
     }
+
+    /** The channel's own request headers, less the agent, which is given to the system player on its own. */
+    private fun systemHeaders(): Map<String, String> =
+        tv.own.owntv.core.network.StreamHeaders.decode(headers).filterKeys { !it.equals("User-Agent", ignoreCase = true) }
 
     private fun startSystem(url: String) {
         if (currentUrl == null) return
         startedGen = openGen
-        val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
         val agent = streamAgent()
         val mime = when (manifestType?.lowercase()) {
             "hls" -> androidx.media3.common.MimeTypes.APPLICATION_M3U8
@@ -602,7 +617,7 @@ class LivePreviewEngine(
         }
         LiveDiagnosticsLog.event("system player: opening")
         exo().open(
-            url, agent, parsed.filterKeys { !it.equals("User-Agent", ignoreCase = true) }, mime, surface,
+            url, agent, systemHeaders(), mime, surface,
             volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs().also { openedCaching = it },
             softwareFirst = hardwareOff, lowSpec = lowSpec, fromStart = fromStart, tunneled = openedTunneled,
         )
@@ -911,6 +926,13 @@ class LivePreviewEngine(
     private val watchdog = object : Runnable {
         override fun run() {
             val url = currentUrl ?: return
+            // libVLC is still stopping the channel before this one: a server that went silent held it for up to half a
+            // minute, with a spinner. A new player takes this channel, as it did on the viewer's next press.
+            val busyFor = ctlBusySince.let { if (it == 0L) 0L else SystemClock.elapsedRealtime() - it }
+            if (!onExo && !backgrounded && stopHangs(busyFor, started = startedGen == openGen)) {
+                open(url)
+                return
+            }
             // Nothing has arrived since the open: an unreachable or silent server raises no event of its own,
             // and without this the picture stayed black for good. Two silent opens is a failure.
             // The same for a reconnect of a channel that had played: a server that takes the connection and sends
@@ -993,7 +1015,7 @@ class LivePreviewEngine(
         if (framesLost(snap, url)) {
             LiveDiagnosticsLog.event("libVLC keeps losing pictures on this box — the channel moves to the system player")
             systemMemory.remember(url)
-            open(url)
+            open(url, samePicture = true)
             return
         }
         // A picture that froze in the middle of watching is given longer than one that never came.
@@ -1435,6 +1457,11 @@ class LivePreviewEngine(
         /** From the video output opening to the decoder's first frame drawn on the direct output. */
         private const val FIRST_FRAME_DRAW_MS = 150L
         private const val WEDGED_STEP_MS = 4_000L
+        /** Longer than a slow stop that still ends (measured: 5.3 and 6.3 s), shorter than the open's own timeout. */
+        private const val HUNG_STOP_MS = 7_000L
+
+        /** The control thread has been on one step for [busyForMs] and the channel wanted has not [started] yet. */
+        internal fun stopHangs(busyForMs: Long, started: Boolean): Boolean = !started && busyForMs >= HUNG_STOP_MS
         private const val HTTP_SERVER_ERROR = 500
         /** The cache behind the picture when the latency setting says nothing: enough for a slow segment. */
         private const val DEFAULT_CACHE_MS = 1_000
