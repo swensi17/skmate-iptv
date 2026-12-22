@@ -79,13 +79,11 @@ import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.util.throttleLatest
 import tv.own.owntv.core.model.SourceType
-import tv.own.owntv.core.network.StreamHeaders
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SourceOverrides
 import tv.own.owntv.core.settings.SettingsRepository
-import tv.own.owntv.player.ChannelWarmer
 import tv.own.owntv.player.LiveExoWatchdog
 import tv.own.owntv.player.LiveProgramme
 import tv.own.owntv.player.OwnTVPlayer
@@ -1831,7 +1829,8 @@ class LiveViewModel(
     init {
         viewModelScope.launch {
             previewEngine.pictureShown.collect { shown ->
-                if (shown && live.liveOnExo.value) zapList.peek(zapWay)?.let { wake(it, ChannelWarmer.NEXT_MS) }
+                val next = if (shown && live.liveOnExo.value) zapList.peek(zapWay) else null
+                if (next != null) wake(next, tv.own.owntv.player.ChannelWarmer.NEXT_MS)
             }
         }
     }
@@ -1839,7 +1838,7 @@ class LiveViewModel(
     /** The cursor rests on [channel] without opening it. */
     fun onChannelHovered(channel: ChannelEntity) {
         if (_previewChannel.value?.id != channel.id || !previewEngine.isPlaying.value) {
-            wake(channel, ChannelWarmer.REST_MS)
+            wake(channel, tv.own.owntv.player.ChannelWarmer.REST_MS)
         }
     }
 
@@ -1848,9 +1847,10 @@ class LiveViewModel(
         val source = sourceById[channel.sourceId]
         if (source?.type != SourceType.M3U || source.maxConnections == 1 || channel.drmConfig != null) return
         if (tv.own.owntv.player.LiveStreamQuirks.isSingleSession(channel.streamUrl)) return
-        val headers = StreamHeaders.decode(SourceOverrides.headersWithReferer(channel.httpHeaders, source))
-        val agent = StreamHeaders.userAgentOf(headers) ?: source.userAgent
-        previewEngine.warmer.soon(ChannelWarmer.Target(channel.streamUrl, agent, headers), afterMs)
+        val own = SourceOverrides.headersWithReferer(channel.httpHeaders, source)
+        val headers = tv.own.owntv.core.network.StreamHeaders.decode(own)
+        val agent = tv.own.owntv.core.network.StreamHeaders.userAgentOf(headers) ?: source.userAgent
+        previewEngine.warmer.soon(tv.own.owntv.player.ChannelWarmer.Target(channel.streamUrl, agent, headers), afterMs)
     }
 
     /** When the last CH+/- press moved the channel (elapsedRealtime); null before the first. */
