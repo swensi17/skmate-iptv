@@ -116,6 +116,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
+import tv.own.owntv.ui.components.nearestRead
+import tv.own.owntv.ui.components.peekRow
 import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.components.rowKey
 import coil3.compose.AsyncImage
