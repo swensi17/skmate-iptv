@@ -25,6 +25,7 @@ import { desktop, startRecording, stopRecording, useFullScreen, useRecording } f
 import { GuideContext } from "../state/GuideContext";
 import type { Settings } from "../state/settings";
 import { UiContext } from "../state/UiContext";
+import { warmNext, warmOnly } from "../state/warmNext";
 import { usePlayback } from "../state/usePlayback";
 import { clock } from "../time";
 import { InfoChannelMark } from "./InfoChannelMark";
@@ -587,7 +588,17 @@ export function PlayerView(p: Props) {
   useEffect(() => { if (inert) { clearTimeout(tuneTimer.current); setDigits(""); } }, [inert]);
   useEffect(() => () => clearTimeout(tuneTimer.current), []);
 
+  // The next channel the way the viewer goes is made ready while this one plays, where the provider allows it (warmNext.ts).
+  const way = useRef(1);
+  useEffect(() => { warmOnly(target.url); }, [target.url]);
+  useEffect(() => () => warmOnly(null), []);
+  useEffect(() => {
+    const n = p.channels.length;
+    const next = n > 1 && !archive && !liveBehind && state === "playing" ? p.channels[(p.index + way.current + n) % n] : undefined;
+    return next ? warmNext(next, channel, settings.engine) : undefined;
+  }, [channel.id, state === "playing", !!archive, liveBehind > 0, p.channels, settings.engine]);
   const zap = (d: number) => {
+    way.current = d < 0 ? -1 : 1;
     clearTimeout(tuneTimer.current);
     setDigits("");
     putRun(null);
