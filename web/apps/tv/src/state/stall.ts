@@ -43,6 +43,8 @@ export class PictureWatch {
   private moved = 0;
   private still = 0;
   private waited = false;
+  /** It was this watch that called the picture frozen, not the player: any movement then says it was wrong. */
+  private mine = false;
 
   /** [at]: the clock now; [waiting]: the player said it waits, and has not said it plays again. */
   look(at: number, waiting: boolean, paused: boolean): "frozen" | "moving" | null {
@@ -51,6 +53,8 @@ export class PictureWatch {
     // Since the last look the clock went on up to the freeze: that says nothing of now.
     const began = waiting && !this.waited;
     this.waited = waiting;
+    if (!waiting) this.mine = false;
+    else if (this.mine && moves && !paused) { this.mine = false; this.still = 0; return "moving"; }
     if (began) { this.moved = 0; this.still = 0; return null; }
     if (paused) { this.still = 0; if (waiting) this.moved = 0; return null; }
     if (moves) {
@@ -64,6 +68,7 @@ export class PictureWatch {
     if (this.moved < MOVED_LOOKS || ++this.still < STILL_LOOKS) return null;
     this.still = 0;
     this.moved = 0;
+    this.mine = this.waited = true;
     return "frozen";
   }
 }

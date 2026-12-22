@@ -4,6 +4,9 @@
  * the next one 0.24 s. So the playlist of the channel the cursor rests on, or of the next one for CH+, is asked for
  * ahead: one small text, never a segment.
  *
+ * Only a server seen to be slow is asked at all ([StreamWarmer.opened]): where channels open quickly there is nothing to
+ * gain, and one that allows a single connection would cut the picture for it.
+ *
  * A provider must not notice it: one request at a time, a pause between them, no channel twice in a row; an account with
  * a login in its address (Xtream, which counts connections) is never asked, nor a server that refused once, nor one
  * that answers at once anyway. A login may also hide in a token, and an account may allow one connection: where the picture
@@ -29,6 +32,11 @@ export const WARM_REFUSED_MS = 30 * 60_000;
 /** A picture broken this soon after another channel was woken: the server took the one for the other. */
 export const WARM_BLAME_MS = 8_000;
 export const WARM_BLAMED_MS = 24 * 3_600_000;
+/** A channel that took this long to open: its server starts streams on demand, */
+export const WARM_SLOW_MS = 2_500;
+/** and is taken for such this long. */
+export const WARM_SLOW_FOR_MS = 7 * 24 * 3_600_000;
+const SLOW_KEY = "skmate.warmSlow.v1";
 const BLAMED_KEY = "skmate.warmBlamed.v1";
 const WARM_TIMEOUT_MS = 12_000;
 const REFUSED = [401, 403, 429, 458, 503];
@@ -68,9 +76,17 @@ export const askPlaylist: WarmAsk = async (url, signal) => {
   return 0;
 };
 
-/** The servers a picture broke on, and until when they are left alone. */
-function blamed(): Record<string, number> {
-  try { const v = JSON.parse(localStorage.getItem(BLAMED_KEY) ?? "null") as unknown; return v && typeof v === "object" ? (v as Record<string, number>) : {}; } catch { return {}; }
+/** Servers, each with the time its mark is good until: the ones a picture broke on, the ones slow to start a channel. */
+function marks(key: string): Record<string, number> {
+  try { const v = JSON.parse(localStorage.getItem(key) ?? "null") as unknown; return v && typeof v === "object" ? (v as Record<string, number>) : {}; } catch { return {}; }
+}
+
+/** Marks [host] until [until] and drops the marks that are over by [now]. */
+function mark(key: string, host: string, until: number, now: number): void {
+  const all = marks(key);
+  all[host] = until;
+  for (const h in all) if ((all[h] as number) <= now) delete all[h];
+  try { localStorage.setItem(key, JSON.stringify(all)); } catch { /* this run only */ }
 }
 
 interface Server { fast: number; quietUntil: number }
@@ -82,6 +98,7 @@ export class StreamWarmer {
   private lastUrl = "";
   private readonly warmed = new Map<string, number>();
   private readonly servers = new Map<string, Server>();
+  private readonly slow = new Map<string, number>();
 
   constructor(private readonly ask: WarmAsk = askPlaylist, private readonly now: () => number = Date.now) {}
 
@@ -101,16 +118,25 @@ export class StreamWarmer {
   /** The screen that asked is left: nothing more is woken, a request already out ends by itself. */
   forget(): void { clearTimeout(this.timer); }
 
+  /** A channel showed its picture [took] ms after it was asked for. */
+  opened(url: string, took: number): void {
+    const host = hostOf(url), now = this.now();
+    // Written once a day at most: a mark still fresh says the same.
+    if (host === "" || took < WARM_SLOW_MS || !canWarm(url) || this.slowUntil(host) > now + WARM_SLOW_FOR_MS - 24 * 3_600_000) return;
+    this.slow.set(host, now + WARM_SLOW_FOR_MS);
+    mark(SLOW_KEY, host, now + WARM_SLOW_FOR_MS, now);
+  }
+
+  private slowUntil(host: string): number { return Math.max(this.slow.get(host) ?? 0, marks(SLOW_KEY)[host] ?? 0); }
+
   /** The picture of [playing] froze or broke: was it the channel woken a moment before? */
   blame(playing: string): void {
     const host = hostOf(playing);
     if (this.lastUrl === "" || this.lastUrl === playing || hostOf(this.lastUrl) !== host || this.now() - this.lastAt > WARM_BLAME_MS) return;
     this.forget();
-    const all = blamed();
-    all[host] = this.now() + WARM_BLAMED_MS;
-    for (const h in all) if ((all[h] as number) <= this.now()) delete all[h];
-    try { localStorage.setItem(BLAMED_KEY, JSON.stringify(all)); } catch { /* this run only */ }
-    this.servers.set(host, { fast: 0, quietUntil: all[host] as number });
+    const until = this.now() + WARM_BLAMED_MS;
+    mark(BLAMED_KEY, host, until, this.now());
+    this.servers.set(host, { fast: 0, quietUntil: until });
   }
 
   private wants(url: string): boolean {
@@ -118,7 +144,8 @@ export class StreamWarmer {
     const at = this.warmed.get(url);
     if (at !== undefined && this.now() - at < WARM_FRESH_MS) return false;
     const host = hostOf(url);
-    return Math.max(this.servers.get(host)?.quietUntil ?? 0, blamed()[host] ?? 0) <= this.now();
+    if (this.slowUntil(host) <= this.now()) return false;
+    return Math.max(this.servers.get(host)?.quietUntil ?? 0, marks(BLAMED_KEY)[host] ?? 0) <= this.now();
   }
 
   private go(url: string): void {

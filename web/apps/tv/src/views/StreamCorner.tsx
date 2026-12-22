@@ -64,15 +64,30 @@ export function StreamFactsLine({ facts }: { facts: StreamFacts }) {
   );
 }
 
+/** The newest facts and the one line that draws them. */
+export interface FactsFeed { facts: StreamFacts | null; draw: ((f: StreamFacts | null) => void) | null }
+
+/** The figures by themselves: they change every two seconds, and only this line is drawn again for it, not the player. */
+export function LiveFacts({ feed }: { feed: FactsFeed }) {
+  const [facts, setFacts] = useState(feed.facts);
+  useEffect(() => {
+    feed.draw = setFacts;
+    setFacts(feed.facts);
+    return () => { if (feed.draw === setFacts) feed.draw = null; };
+  }, [feed]);
+  return facts ? <StreamFactsLine facts={facts} /> : null;
+}
+
 /**
  * The stream's facts, sampled once a second from what the browser already counts (frames and bytes decoded) and
  * what the engine says; they reach the screen every two seconds, and only while [on] (the info is up). A new channel
- * ([key]) starts from nothing: the last channel's facts are not this one's.
+ * ([key]) starts from nothing: the last channel's facts are not this one's. [known]: there is something to show.
  */
-export function useStreamFacts(video: { current: HTMLVideoElement | null }, engine: () => EngineFacts | null, on: boolean, key: string): StreamFacts | null {
-  const [facts, setFacts] = useState<StreamFacts | null>(null);
+export function useStreamFacts(video: { current: HTMLVideoElement | null }, engine: () => EngineFacts | null, on: boolean, key: string): { feed: FactsFeed; known: boolean } {
+  const [known, setKnown] = useState(false);
+  const feed = useRef<FactsFeed>({ facts: null, draw: null }).current;
   const st = useRef<{ facts: StreamFacts | null; last: FactsSample | null; shownAt: number }>({ facts: null, last: null, shownAt: 0 });
-  useEffect(() => { st.current = { facts: null, last: null, shownAt: 0 }; setFacts(null); }, [key]);
+  useEffect(() => { st.current = { facts: null, last: null, shownAt: 0 }; feed.facts = null; setKnown(false); }, [key]);
   useEffect(() => {
     const look = () => {
       const el = video.current;
@@ -83,11 +98,11 @@ export function useStreamFacts(video: { current: HTMLVideoElement | null }, engi
       s.last = cur;
       s.facts = next;
       // Live, but at a steady beat: the figures go on screen every two seconds, the first ones at once.
-      if (on && (s.shownAt === 0 || cur.at - s.shownAt >= FACTS_BEAT_MS)) { s.shownAt = cur.at; setFacts(next); }
+      if (on && (s.shownAt === 0 || cur.at - s.shownAt >= FACTS_BEAT_MS)) { s.shownAt = cur.at; feed.facts = next; feed.draw?.(next); setKnown(true); }
     };
     look();
     const id = setInterval(look, 1000);
     return () => clearInterval(id);
   }, [on, key]);
-  return facts;
+  return { feed, known };
 }

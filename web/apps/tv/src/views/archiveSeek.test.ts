@@ -80,3 +80,12 @@ describe("where a recording really starts", () => {
     expect(openedAt("http://p/ch?utc=1766433645&lutc=1", at)).toBe(at);
   });
 });
+
+describe("a held channel key", () => {
+  it("steps at each press, and at a repeat only once the last channel was drawn", async () => {
+    const { heldZapDue, HELD_ZAP_MS } = await import("./archiveSeek");
+    expect(heldZapDue(0, 0)).toBe(true);
+    expect(heldZapDue(3, HELD_ZAP_MS - 1)).toBe(false);
+    expect(heldZapDue(3, HELD_ZAP_MS)).toBe(true);
+  });
+});

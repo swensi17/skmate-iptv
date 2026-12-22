@@ -1,6 +1,6 @@
 import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
-import { behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { SeekTimeline } from "./SeekTimeline";
 import { Marquee, Title } from "./ChannelRow";
@@ -35,7 +35,7 @@ import {
 } from "./PlayerChrome";
 import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPanel";
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
-import { StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
+import { LiveFacts, StreamCorner, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
 import { arrangeTiles } from "../state/playerTiles";
 import { isVolumeKey } from "../platform/volumeKeys";
@@ -108,6 +108,9 @@ const BUSY_HIDE_MS = 8_000;
 const SEEK_RUN_SHOW_MS = 1_500;
 /** A new archive address is opened once the run of presses rests (a TV re-opens a stream per address). */
 const SCRUB_APPLY_MS = 1_500;
+/** The clock of the controls: each second on the timeline, else as often as its bar moves by a pixel or so. */
+const SEEK_TICK_MS = 1_000;
+const INFO_TICK_MS = 5_000;
 /** A held key repeats every 30-100 ms: the player is drawn again at most this often meanwhile, so a slow TV keeps up. */
 const RUN_PAINT_MS = 70;
 const DIRECT_TUNE_TIMEOUT_MS = 2_000;
@@ -248,6 +251,7 @@ export function PlayerView(p: Props) {
       placeNow.current = ms;
       // Drawn each second only while the controls are on screen, else once a minute (the place kept for the next time).
       if (!hud.current.shown && Math.floor(ms / 60_000) === Math.floor(drawn / 60_000)) return;
+      if (hud.current.step !== "seek" && Math.abs(ms - drawn) < INFO_TICK_MS - 500) return;
       drawn = ms;
       setPosition(ms);
       if (el && Number.isFinite(el.duration)) setDuration(el.duration * 1000);
@@ -258,7 +262,10 @@ export function PlayerView(p: Props) {
   // Live: how far behind the edge the picture is (hls.js knows its window; other engines are timed by the clock).
   const anchor = useRef<LiveAnchor | null>(null);
   const pausedAt = useRef<number | null>(null);
-  const [behind, setBehind] = useState(0);
+  const [, drawBehind] = useState(0);
+  /** The same, the newest: under hidden controls nothing is drawn for it (a channel rewound redrew the whole player each second). */
+  const behindNow = useRef(0);
+  const setBehind = (v: number) => { behindNow.current = v; drawBehind(v); };
   const liveSeen = useRef<{ yes: boolean; duration: number }>({ yes: false, duration: 0 });
   useEffect(() => { liveSeen.current = { yes: false, duration: 0 }; }, [channel.id, archive?.url]);
   const isLive = (el: HTMLVideoElement): boolean => {
@@ -288,7 +295,7 @@ export function PlayerView(p: Props) {
   useEffect(() => {
     setBehind(0);
     if (archive) return;
-    const id = setInterval(() => { const el = video.current; if (el) setBehind(measure(el)); }, 1000);
+    const id = setInterval(() => { const el = video.current; if (!el) return; behindNow.current = measure(el); if (hud.current.shown) drawBehind(behindNow.current); }, 1000);
     return () => clearInterval(id);
   }, [archive?.url, channel.id, liveBehind]);
 
@@ -329,10 +336,10 @@ export function PlayerView(p: Props) {
 
   // The clock of the controls runs only while they are on screen: under the channel list (or a dialog) they are hidden,
   // and a tick each second redrew the whole player with the list over it. Back on screen, it reads the time at once.
-  const tick = freshTick(useTick(1000, shown && !inert), Date.now());
+  const tick = freshTick(useTick(step === "seek" ? SEEK_TICK_MS : INFO_TICK_MS, shown && !inert), Date.now());
   // Seconds behind live and the moment on screen: the clock less that.
   // Behind the live picture, which is itself a few segments behind the clock (state/liveLag.ts).
-  const offsetAt = (now: number) => behindAt(now, scrubFrom !== undefined ? { from: scrubFrom, position: placeNow.current, lag: liveLagKnown(channel.url) } : null, archive ? 0 : behind);
+  const offsetAt = (now: number) => behindAt(now, scrubFrom !== undefined ? { from: scrubFrom, position: placeNow.current, lag: liveLagKnown(channel.url) } : null, archive ? 0 : behindNow.current);
   const offsetSec = offsetAt(tick);
 
   // A run of ◀ ▶ presses: the seconds moved (+ toward live) from where it began; the counter shows it.
@@ -527,7 +534,7 @@ export function PlayerView(p: Props) {
     return false;
   };
   // The controls come up: the clock under them is this second's, not the one last drawn.
-  useEffect(() => { if (shown && archive) setPosition(placeNow.current); }, [shown]);
+  useEffect(() => { if (!shown) return; if (archive) setPosition(placeNow.current); else drawBehind(behindNow.current); }, [shown, step]);
   const seekBy = (s: number) => {
     const el = video.current;
     if (!el) return;
@@ -596,7 +603,12 @@ export function PlayerView(p: Props) {
     if (next) streamWarmer.soon(next.url, next.headers, WARM_NEXT_MS);
     return () => streamWarmer.forget();
   }, [state === "playing", channel.id, !archive, !panel]);
-  const zap = (d: number) => {
+  const zapAt = useRef(0);
+  // The channel is on screen: a held CH+ goes on from here, or the steps a slow TV could not draw went on after the key was up.
+  useEffect(() => { zapAt.current = Date.now(); }, [channel.id]);
+  const zap = (d: number, rep = 0) => {
+    if (!heldZapDue(rep, Date.now() - zapAt.current)) return;
+    zapAt.current = Date.now();
     clearTimeout(tuneTimer.current);
     setDigits("");
     putRun(null);
@@ -651,13 +663,17 @@ export function PlayerView(p: Props) {
   const favorite = isFavorite(p.favorites, channel);
 
   // The TV's own decoder tells no audio tracks (Chromium keeps audioTracks behind a flag): the master playlist does.
+  // Asked for with the buttons on screen, not beside every picture: it is one more connection, and a provider that
+  // allows one cut the picture for it.
+  const soundAsked = shown && step === "tiles";
   useEffect(() => {
+    if (!soundAsked) return;
     // Any address, not only one ending in .m3u8 (#822): the start of the answer tells whether it is a playlist.
     if (state !== "playing" || engine !== "native" || tracks.audio.length > 1) return;
     let live = true;
     fetchRenditions(target.url, target.headers).then((found) => { if (live && found.length > 1) setRenditions(found); }).catch(() => undefined);
     return () => { live = false; };
-  }, [state, engine, target.url]);
+  }, [state, engine, target.url, soundAsked]);
   // On hls.js now: the track picked before is chosen as soon as hls.js lists them.
   useEffect(() => {
     if (!pendingAudio || tracks.audio.length < 2) return;
@@ -750,8 +766,8 @@ export function PlayerView(p: Props) {
       case "info": show("tiles"); return;
       case "list": openPanel("channels"); return;
       case "history": openPanel("history"); return;
-      case "next": zap(1); return; // the next number (#764)
-      case "previous": zap(-1); return;
+      case "next": zap(1, rep); return; // the next number (#764)
+      case "previous": zap(-1, rep); return;
       case "last": goPrevious(); return;
       case "rewind": if (canScrub) scrub(true, rep); return;
       case "forward": if (canScrub) scrub(false, rep); return;
@@ -774,8 +790,8 @@ export function PlayerView(p: Props) {
       info: () => show("tiles"),
       list: () => openPanel("channels"),
       history: () => openPanel("history"),
-      next: () => zap(1),
-      previous: () => zap(-1),
+      next: () => zap(1, rep),
+      previous: () => zap(-1, rep),
       last: goPrevious,
       pause: () => { playPause(); wake(); },
       // 2.7.2 "Description": the programme on air, its whole text.
@@ -822,8 +838,8 @@ export function PlayerView(p: Props) {
       // Digits waiting: OK submits them at once. Back is not handled here (Android): it leaves like any Back.
       if (digits !== "" && k === "ok") { swallow(e); submit(digits); return; }
       // The channel keys belong to the player for its whole life.
-      if (k === "chUp" || k === "next") { swallow(e); zap(1); return; }
-      if (k === "chDown" || k === "prev") { swallow(e); zap(-1); return; }
+      if (k === "chUp" || k === "next") { swallow(e); zap(1, rep); return; }
+      if (k === "chDown" || k === "prev") { swallow(e); zap(-1, rep); return; }
       // The remote's own "last channel" key is a Remote buttons shortcut (RemoteShortcuts factory binding): off with the
       // switch, and it runs when the key comes up (PlayerHud.kt shortcutKeyCode).
       if (k === "lastChannel") { if (settings.chNav) { swallow(e); lastKeyDown.current = true; } return; }
@@ -878,8 +894,8 @@ export function PlayerView(p: Props) {
         const own = k === "ok" || k === "up" || k === "down" || k === "left" || k === "right" ? settings.liveKeys[k] : undefined;
         if (own) { if (!e.repeat || own.endsWith("rewind") || own.endsWith("forward")) runKey(own, rep); return; }
         // ▲ ▼ change channel, a recording included (Android: canZap && isLive, the channel being live content).
-        if (k === "up") { zap(1); return; }
-        if (k === "down") { zap(-1); return; }
+        if (k === "up") { zap(1, rep); return; }
+        if (k === "down") { zap(-1, rep); return; }
         if (k === "left" || k === "right") {
           // Outside the timeline ◀ ▶ open the lists (Android 7eef6e97); the setting "Left and right rewind live TV"
           // makes them scrub a channel that has an archive and a guide, and so does being in its archive already
@@ -1053,12 +1069,14 @@ export function PlayerView(p: Props) {
   // The poster stands from the title to the last line, whatever the text size: its width follows the text's height (2:3).
   const textBox = useRef<HTMLDivElement>(null);
   const [artW, setArtW] = useState(120);
+  // Measured when a line of it comes or goes, not at every draw: reading a height makes the TV lay the page out at once.
   useEffect(() => {
-    const h = textBox.current?.offsetHeight ?? 0;
+    const h = art ? textBox.current?.offsetHeight ?? 0 : 0;
     if (h > 0) setArtW((w) => { const next = Math.round(h / 1.5); return Math.abs(next - w) > 1 ? next : w; });
-  });
+  }, [art, about, !!at.next, !!cur, shown, step, settings.infoStory, settings.infoText]);
   // What the stream is (2.5.3/2.5.4): on the right of the line of what follows, refreshed every two seconds while shown.
-  const allFacts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
+  // They are drawn by LiveFacts alone: here only whether there are any.
+  const facts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
   const progress = cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
   // Seeking through an archive the bar spans a few hours, not one programme: a mark where each programme starts, and
   // over the dot, while it moves, the programme it is on with its poster (the one already looked up for the info).
@@ -1082,7 +1100,7 @@ export function PlayerView(p: Props) {
     </button>
   );
   // Settings › stream details (#4275): off, neither the figures nor the quality marks stand beside the channel.
-  const streamFacts = settings.infoStream ? allFacts : null;
+  const streamFacts = settings.infoStream && facts.known;
   const qualityChips = !settings.infoStream ? [] : chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>);
   const info = (
     <>
@@ -1102,7 +1120,7 @@ export function PlayerView(p: Props) {
               <div class="tb-head">
                 <div class="tb-title">{settings.infoShowFirst && cur ? cur.title : <>{number ? <span class="tb-num">{number}</span> : null}{art ? <InfoChannelMark channel={channel} /> : null}{channel.name}</>}</div>
                 {qualityChips}
-                {streamFacts ? <StreamFactsLine facts={streamFacts} /> : null}
+                {streamFacts ? <LiveFacts feed={facts.feed} /> : null}
               </div>
             )}
           <div class="tb-line">
@@ -1127,7 +1145,7 @@ export function PlayerView(p: Props) {
           ) : null}
         </div>
         {/* A phone keeps what the stream is in a row of its own (on a TV it is beside the channel). */}
-        {streamFacts && compactLayout() ? <div class="tb-side"><StreamFactsLine facts={streamFacts} /></div> : null}
+        {streamFacts && compactLayout() ? <div class="tb-side"><LiveFacts feed={facts.feed} /></div> : null}
       </div>
       <SeekTimeline
         dot={drag ?? bar.dot} marks={bar.marks} seeking={step === "seek"} behind={offsetSec > 1 || (!!run && run.moved < 0)}

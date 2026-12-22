@@ -393,6 +393,7 @@ export function usePlayback(
           if (!alive) return;
           log(`'${source0.name}' opened on ${e.id}`);
           const opened = openedAt = Date.now();
+          if (o.live) streamWarmer.opened(source0.url, opened - (tries[0]?.at ?? asked));
           if (opened - asked >= SLOW_OPEN_MS) note("player", `${source0.url} opened in ${openTimes(asked, tries, opened)}`);
           if (auto) engineMemory.remember(source.url, e.id);
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();

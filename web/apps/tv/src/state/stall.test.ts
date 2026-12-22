@@ -19,6 +19,9 @@ describe("PictureWatch", () => {
   it("tells a picture that stands with no word, once", () => {
     expect(run([[1], [3], [5], [5], [5], [5], [5], [5]])).toEqual([null, null, null, null, null, null, "frozen", null]);
   });
+  it("takes its own word back at the first movement: a clock that goes in big steps", () => {
+    expect(run([[1], [3], [5], [5], [5], [5], [5], [5, true], [15, true], [15]]).slice(6)).toEqual(["frozen", null, "moving", null]);
+  });
   it("keeps quiet about a TV that counts no time, and about a pause", () => {
     expect(run(Array.from({ length: 10 }, () => [0] as [number]))).toEqual(Array(10).fill(null));
     expect(run([[1], [3], [5], ...Array.from({ length: 8 }, () => [5, false, true] as [number, boolean, boolean])]).every((x) => x === null)).toBe(true);

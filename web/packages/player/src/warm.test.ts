@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { canWarm, StreamWarmer, WARM_BLAME_MS, WARM_BLAMED_MS, WARM_FAST_REST_MS, WARM_FAST_RUN, WARM_FRESH_MS, WARM_GAP_MS, WARM_REFUSED_MS } from "./warm";
+import { canWarm, StreamWarmer, WARM_BLAME_MS, WARM_BLAMED_MS, WARM_FAST_REST_MS, WARM_FAST_RUN, WARM_FRESH_MS, WARM_GAP_MS, WARM_REFUSED_MS, WARM_SLOW_FOR_MS, WARM_SLOW_MS } from "./warm";
 
 const ch = (n: number, host = "a.tv") => `https://${host}/ch${n}/video.m3u8?token=t`;
 
@@ -17,12 +17,26 @@ describe("canWarm", () => {
 describe("StreamWarmer", () => {
   beforeEach(() => { vi.useFakeTimers(); });
   afterEach(() => { vi.useRealTimers(); });
-  const make = (status = 200, took = 2000) => {
+  const make = (status = 200, took = 2000, slow = ["a.tv", "b.tv"]) => {
     const asked: string[] = [];
     const signals: AbortSignal[] = [];
     const w = new StreamWarmer((u, s) => { asked.push(u); signals.push(s); return new Promise((r) => { setTimeout(() => r(status), took); }); });
+    for (const h of slow) w.opened(ch(0, h), WARM_SLOW_MS);
     return { w, asked, signals };
   };
+
+  it("asks nothing of a server whose channels open quickly, until one is slow", async () => {
+    const { w, asked } = make(200, 2000, []);
+    w.opened(ch(0), WARM_SLOW_MS - 1);
+    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
+    expect(asked).toHaveLength(0);
+    w.opened(ch(0), WARM_SLOW_MS);
+    w.soon(ch(1), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
+    expect(asked).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(WARM_SLOW_FOR_MS);
+    w.soon(ch(2), undefined, 0); await vi.advanceTimersByTimeAsync(3000);
+    expect(asked).toHaveLength(1);
+  });
 
   it("asks only for the channel the cursor stopped on", async () => {
     const { w, asked } = make();

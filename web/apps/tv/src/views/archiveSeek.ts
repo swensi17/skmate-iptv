@@ -52,6 +52,11 @@ export const REACH_MARGIN_S = 120;
 /** The clock to draw by: its last tick, or the real time once that is older than a tick (it stops under hidden controls). */
 export const freshTick = (ticked: number, now: number): number => (Math.abs(now - ticked) < 1_500 ? ticked : now);
 
+/** Between two channels of a held CH+: counted from the channel drawn, so no step waits in line behind a slow one. */
+export const HELD_ZAP_MS = 120;
+/** A press always steps; a held key's repeat ([rep] > 0) once the last channel has been on screen for a moment. */
+export const heldZapDue = (rep: number, sinceLastMs: number): boolean => rep === 0 || sinceLastMs >= HELD_ZAP_MS;
+
 /** Presses closer than this are one hold (a TV repeats a held key every 30-100 ms). */
 export const HOLD_GAP_MS = 250;
 
