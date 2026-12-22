@@ -75,7 +75,7 @@ export function UpdateDialog(p: { release: Release; installing: boolean; progres
               <Button small id="update-ok" text={t("sa_update_now")} onClick={p.onInstall} />
             </>
           )}>
-          {p.installing ? <div class="set-update-busy"><Spinner /><span>{t("updateInstalling")}{percent(p.progress)}</span></div> : <Notes release={p.release} />}
+          {p.installing ? <div class="set-update-busy"><Spinner class="on" /><span>{t("updateInstalling")}{percent(p.progress)}</span></div> : <Notes release={p.release} />}
         </Popup>
       </div>
     </OverSheet>
@@ -104,7 +104,7 @@ export function UpdatePopup(p: { state: UpdateState; check: () => void; install:
       <div ref={root}>
         <Popup title={t("sa_update_title")} width={900} onClose={p.onClose} returnFocus buttons={buttons}>
           {busy ? (
-            <div class="set-update-busy"><Spinner /><span>{s.kind === "installing" ? t("updateInstalling") + percent(s.progress) : t("sa_update_checking")}</span></div>
+            <div class="set-update-busy"><Spinner class="on" /><span>{s.kind === "installing" ? t("updateInstalling") + percent(s.progress) : t("sa_update_checking")}</span></div>
           ) : s.kind === "found" ? <Notes release={s.release} />
             : s.kind === "failed" ? <div class="set-update-text error">{t("updFailed", { version: s.release.version })}</div>
               : s.kind === "unreachable" ? <div class="set-update-text">{t("updUnreachable")}</div>

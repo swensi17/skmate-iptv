@@ -231,7 +231,7 @@ img.logo { background: #fff; padding: 4px; }
 .player.closing { animation: fade-out 200ms linear both; }
 @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
 .spinner { opacity: 0; transition: opacity 220ms linear 180ms; pointer-events: none; }
-.spinner.on { opacity: 1; }
+.spinner.on, .spinner.small { opacity: 1; }
 
 /* The end of a scrolling sheet: the last row stops clear of the bottom edge, never cut. */
 .drawer { padding-bottom: 16px; }
@@ -350,12 +350,11 @@ html[data-rtl] #app * { unicode-bidi: plaintext; }
 
 /* A playlist is loading: a spinner in the middle of the screen, twelve ticks fading round as on an iPhone. */
 .loading { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 40; width: 148px; height: 148px; border-radius: 28px; background: var(--control); display: flex; align-items: center; justify-content: center; pointer-events: none; }
-.ticks { width: 100%; height: 100%; display: block; }
-.ticks rect { fill: #f1f2f3; opacity: .15; animation: tick 1200ms linear infinite; }
+.ticks { width: 100%; height: 100%; display: block; animation: spin 1200ms steps(12) infinite; }
+.ticks rect { fill: #f1f2f3; }
 .loading .ticks { width: 72px; height: 72px; }
-@keyframes tick { 0% { opacity: 1; } 100% { opacity: .15; } }
 /* A still spinner reads as a hang, so it keeps turning and fading in even with motion off (that rule is stronger than a plain class). */
-:root[data-motion] .ticks rect { animation-duration: 1200ms !important; }
+:root[data-motion] .ticks { animation-duration: 1200ms !important; }
 :root[data-motion] .spinner { transition-duration: 220ms !important; }
 
 /* The player's channel list as on a set-top box: a see-through panel, the list on its left and the day of the channel under the cursor beside it. */
