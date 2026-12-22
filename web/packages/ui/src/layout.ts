@@ -107,15 +107,17 @@ function applyViewport(doc: Document, layout: Layout): void {
  * Decides the layout now and keeps the attributes on <html> up to date (resize, rotation, last input used).
  * Returns the function that stops it. Call once, before `fitStage`.
  */
-export function installLayout(win: Window = window, doc: Document = win.document): () => void {
+export function installLayout(win: Window = window, doc: Document = win.document, tvOnly = false): () => void {
+  // [tvOnly]: the light build for the oldest TVs has no other layout in its stylesheet.
+  const decide = (env: LayoutEnv): Layout => (tvOnly ? "tv" : decideLayout(env));
   const first = readEnv(win);
-  const layout = decideLayout(first);
+  const layout = decide(first);
   set({ layout, orient: orientOf(first.width, first.height), size: sizeOf(first.width, first.height), input: initialInput(layout, first.coarse) }, doc, true);
   applyViewport(doc, layout);
 
   const update = () => {
     const env = readEnv(win);
-    const l = decideLayout(env);
+    const l = decide(env);
     set({ layout: l, orient: orientOf(env.width, env.height), size: sizeOf(env.width, env.height) }, doc);
     applyViewport(doc, l);
   };

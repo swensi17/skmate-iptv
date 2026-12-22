@@ -139,6 +139,21 @@ export function polyfillKeyName(proto: object): boolean {
   return true;
 }
 
+/**
+ * `style.transform` (Chrome 36, Safari 9): WebKit 538 knows only the prefixed name, and a transform the app sets from a
+ * script (the place of every row, the slide of a list) was dropped without a word. The plain name is handed on to it.
+ * [style] is any element's own style, [proto] where the name is added. True when it was missing.
+ */
+export function polyfillStyleTransform(style: object, proto: object): boolean {
+  if ("transform" in style || !("webkitTransform" in style)) return false;
+  Object.defineProperty(proto, "transform", {
+    configurable: true,
+    get(this: { webkitTransform: string }) { return this.webkitTransform; },
+    set(this: { webkitTransform: string }, v: string) { this.webkitTransform = v; },
+  });
+  return true;
+}
+
 /** The nearest ancestor that scrolls vertically (overflow other than visible, and taller content than its box). */
 function scrollParent(el: Element): HTMLElement | null {
   for (let p = el.parentElement; p; p = p.parentElement) {
@@ -237,6 +252,7 @@ export function installLegacySupport(doc: Document = document): string[] {
     if (polyfillNormalize()) missing.push("normalize");
     if (typeof Element !== "undefined") polyfillElementMethods(Element.prototype, typeof NodeList !== "undefined" ? NodeList.prototype : undefined);
     if (typeof KeyboardEvent !== "undefined") polyfillKeyName(KeyboardEvent.prototype);
+    if (typeof CSSStyleDeclaration !== "undefined" && polyfillStyleTransform(doc.documentElement.style, CSSStyleDeclaration.prototype)) missing.push("style-transform");
     polyfillIsConnected();
     if (!supportsFlexGap(doc)) {
       missing.push("flex-gap");

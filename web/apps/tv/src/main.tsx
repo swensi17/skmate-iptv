@@ -38,7 +38,7 @@ document.documentElement.setAttribute("data-platform", detectPlatform());
 installLegacySupport();
 registerRemoteKeys(detectPlatform());
 installIconMarks(); // every icon in the Solar set, as on Android
-installLayout(); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
+installLayout(window, document, OLD_TV); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
 fitStage();
 installAndroidBack();
 installWebBack();
