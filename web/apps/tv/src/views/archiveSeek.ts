@@ -31,6 +31,18 @@ export function archiveSeekTarget(from: number, step: number, back: boolean, rea
   return to < MIN_OFFSET_SEC ? 0 : to;
 }
 
+/**
+ * Seconds behind live at the moment [now]: a recording's by its own place ([from] + [position], less the live picture's
+ * own lag), the live picture's as measured. [now] must be the real time: the controls' clock stands still while they are
+ * hidden, and a rewind pressed after ten minutes without them counted from ten minutes ago.
+ */
+export function behindAt(now: number, place: { from: number; position: number; lag: number } | null, measured: number): number {
+  return place ? Math.max(0, (now - place.lag - (place.from + place.position)) / 1000) : measured;
+}
+
+/** The clock to draw by: its last tick, or the real time once that is older than a tick (it stops under hidden controls). */
+export const freshTick = (ticked: number, now: number): number => (Math.abs(now - ticked) < 1_500 ? ticked : now);
+
 /** Presses closer than this are one hold (a TV repeats a held key every 30-100 ms). */
 export const HOLD_GAP_MS = 250;
 

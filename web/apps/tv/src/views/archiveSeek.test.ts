@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archiveSeekTarget, archiveStepSec, holdSpeed, holdStepSec, liveRewindStepOf, programmeMarks, seekWindow } from "./archiveSeek";
+import { archiveSeekTarget, archiveStepSec, behindAt, freshTick, holdSpeed, holdStepSec, liveRewindStepOf, programmeMarks, seekWindow } from "./archiveSeek";
 
 describe("the timeline's steps (Android ArchiveSeekStepTest)", () => {
   it("grows the step with the level", () => {
@@ -52,5 +52,20 @@ describe("the seeking timeline", () => {
   });
   it("marks where each programme starts", () => {
     expect(programmeMarks([{ start: 0 }, { start: 50 }, { start: 100 }], 0, 100)).toEqual([0.5]);
+  });
+});
+
+describe("where a rewind counts from after the controls were hidden", () => {
+  const T = 1_700_000_000_000, MIN = 60_000;
+  it("a recording five minutes behind stays five behind however long the controls were away", () => {
+    const place = { from: T - 5 * MIN, position: 10 * MIN, lag: 0 }; // ten minutes watched since
+    expect(behindAt(T + 10 * MIN, place, 0)).toBe(300);
+    // From the clock that stood still it came out as live: ▶ went to live, ◀ to a moment ten minutes earlier.
+    expect(behindAt(T, place, 0)).toBe(0);
+  });
+  it("live keeps what was measured", () => expect(behindAt(T, null, 12)).toBe(12));
+  it("the drawing clock is its last tick, the real time once it has stopped", () => {
+    expect(freshTick(T, T + 900)).toBe(T);
+    expect(freshTick(T, T + 10 * MIN)).toBe(T + 10 * MIN);
   });
 });

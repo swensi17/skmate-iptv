@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
 import { Icon, Option, Popup, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
-import { clock } from "../time";
+import { clock, dayText } from "../time";
 import { MarkShapes } from "./MarkShapes";
 import { SET_ICONS } from "./settingsIcons";
 import { Spinner } from "./Spinner";
@@ -247,20 +247,19 @@ export function CornerClock(p: { size: number; weight: number; bg: number; color
 
 /** PlayerClock.kt: the real time, and while a recording plays the moment being watched first, in the accent. */
 export function HudClock(p: { now: number; watching?: number | null }) {
-  const date = (ms: number) => new Date(ms).toLocaleDateString([], { weekday: "short", day: "numeric", month: "short" });
   return (
     <div class="ch-clock">
       {p.watching ? (
         <div class="ch-clock-col archive">
           <div class="ch-clock-label">{t("tbClockProgramme")}</div>
           <div class="ch-clock-time">{clock(p.watching)}</div>
-          <div class="ch-clock-date">{date(p.watching)}</div>
+          <div class="ch-clock-date">{dayText(p.watching)}</div>
         </div>
       ) : null}
       <div class="ch-clock-col">
         <div class="ch-clock-label">{t("tbClockCurrent")}</div>
         <div class="ch-clock-time">{clock(p.now)}</div>
-        <div class="ch-clock-date">{date(p.now)}</div>
+        <div class="ch-clock-date">{dayText(p.now)}</div>
       </div>
     </div>
   );

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { comparer } from "../state/collate";
 import type { Movie, Show, VodCategory } from "@skmate/core";
 import { StageIcon } from "./GroupIcon";
 import { focusFirst, Icon, Menu, MenuItem, useOwnBack, VirtualList } from "@skmate/ui";
@@ -53,7 +54,7 @@ function ChannelMark({ name, logo }: { name?: string; logo?: string }) {
 export function sorted(items: Item[], sort: Sort): Item[] {
   if (sort === "provider") return items;
   const list = [...items];
-  if (sort === "az") list.sort((a, b) => a.name.localeCompare(b.name));
+  if (sort === "az") { const byName = comparer(); list.sort((a, b) => byName(a.name, b.name)); }
   if (sort === "added") list.sort((a, b) => (b.addedAt ?? 0) - (a.addedAt ?? 0));
   if (sort === "rating") list.sort((a, b) => (b.rating ?? 0) - (a.rating ?? 0));
   // The newest first (2026 on top); the ones with no year last, each year keeping the provider's order.

@@ -16,3 +16,17 @@ export function left(ms: number): { h: number; m: number } | null {
   const total = Math.ceil(ms / 60_000);
   return { h: Math.floor(total / 60), m: total % 60 };
 }
+
+const days = new Map<string, string>();
+/** "ср, 25 нояб." in [lang] (the TV's own when absent), written once per day: old engines make a formatter per call. */
+export function dayText(ms: number, lang?: string): string {
+  const d = new Date(ms);
+  const key = `${lang ?? ""}|${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+  let s = days.get(key);
+  if (s === undefined) {
+    try { s = d.toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" }); } catch { s = d.toDateString(); }
+    if (days.size > 60) days.clear();
+    days.set(key, s);
+  }
+  return s;
+}

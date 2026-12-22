@@ -1,6 +1,6 @@
 import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
-import { archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { behindAt, freshTick, archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, SCRUB_FROM } from "../state/archiveResume";
 import { SeekTimeline } from "./SeekTimeline";
 import { Marquee, Title } from "./ChannelRow";
@@ -313,10 +313,11 @@ export function PlayerView(p: Props) {
 
   // The clock of the controls runs only while they are on screen: under the channel list (or a dialog) they are hidden,
   // and a tick each second redrew the whole player with the list over it. Back on screen, it reads the time at once.
-  const tick = useTick(1000, shown && !inert);
+  const tick = freshTick(useTick(1000, shown && !inert), Date.now());
   // Seconds behind live and the moment on screen: the clock less that.
   // Behind the live picture, which is itself a few segments behind the clock (state/liveLag.ts).
-  const offsetSec = scrubFrom !== undefined ? Math.max(0, (tick - liveLagKnown(channel.url) - (scrubFrom + position)) / 1000) : archive ? 0 : behind;
+  const offsetAt = (now: number) => behindAt(now, scrubFrom !== undefined ? { from: scrubFrom, position, lag: liveLagKnown(channel.url) } : null, archive ? 0 : behind);
+  const offsetSec = offsetAt(tick);
 
   // A run of ◀ ▶ presses: the seconds moved (+ toward live) from where it began; the counter shows it.
   const [run, setRun] = useState<{ moved: number; base: number; from: number } | null>(null);
@@ -424,7 +425,9 @@ export function PlayerView(p: Props) {
     const run = runRef.current;
     const fresh = !run || now - runAt.current > SEEK_RUN_SHOW_MS;
     // On live, forward has nowhere to go: nothing is opened again.
-    if (!back && fresh && offsetSec <= 1 && !archive) { wake(true); return; }
+    // The time and the place of this very press, not of the last draw (nothing is drawn under hidden controls).
+    const offsetNow = offsetAt(now);
+    if (!back && fresh && offsetNow <= 1 && !archive) { wake(true); return; }
     const lv = seekLevel.current;
     // Held: the pace grows with the time the key is down (holdSpeed); pressed again and again: a step per press, larger
     // when the presses come quickly (archiveStepSec).
@@ -436,10 +439,10 @@ export function PlayerView(p: Props) {
     const stepS = fixedStep ?? (held ? holdStepSec(now - lv.since, gap, stepBase) : archiveStepSec(lv.level, stepBase));
     const reach = Math.max(0, (channel.catchupDays ?? 0) * 86_400);
     // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
-    const base = fresh ? tick - offsetSec * 1000 - (scrubFrom !== undefined || !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
-    const startOff = fresh ? offsetSec : (run as { from: number }).from;
+    const base = fresh ? now - offsetNow * 1000 - (scrubFrom !== undefined || !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
+    const startOff = fresh ? offsetNow : (run as { from: number }).from;
     // The target counts from where the run is already heading, so quick presses are not lost.
-    const fromOff = fresh ? offsetSec : startOff - (run as { moved: number }).moved;
+    const fromOff = fresh ? offsetNow : startOff - (run as { moved: number }).moved;
     const toOff = archiveSeekTarget(fromOff, stepS, back, reach);
     const moved = startOff - toOff;
     runAt.current = now;
@@ -448,7 +451,9 @@ export function PlayerView(p: Props) {
     applyTimer.current = setTimeout(() => (toOff === 0 ? toLive() : applyScrub(base + moved * 1000)), SCRUB_APPLY_MS);
     show("seek");
   };
-  useEffect(() => () => clearTimeout(applyTimer.current), []);
+  // Another channel before the presses came to rest: the moment picked was the channel before's, and its archive opened
+  // under the new one's name.
+  useEffect(() => () => { clearTimeout(applyTimer.current); if (runRef.current) putRun(null); }, [channel.id]);
   // A piece of the archive ran out: the next one, from where it ended.
   useEffect(() => {
     const el = video.current;
@@ -823,7 +828,7 @@ export function PlayerView(p: Props) {
           // Outside the timeline ◀ ▶ open the lists (Android 7eef6e97); the setting "Left and right rewind live TV"
           // makes them scrub a channel that has an archive and a guide, and so does being in its archive already
           // (Android 2.8.6: the keys move through it at once, without OK and the bar).
-          if ((settings.liveLeftRightRewinds || offsetSec > 1) && canScrub && programmes.length > 0) scrub(k === "left", rep);
+          if ((settings.liveLeftRightRewinds || offsetAt(Date.now()) > 1) && canScrub && programmes.length > 0) scrub(k === "left", rep);
           else openPanel(k === "left" ? "channels" : "history");
           return;
         }

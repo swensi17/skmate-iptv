@@ -13,7 +13,7 @@ import type { Settings } from "../state/settings";
 import {
   cellsIn, cursorStep, followCursor, gapAround, guideWindow, programmeAt, pxAt, ROW_GAP, ROW_STEP, SLOT_MIN, stepScroll, timeAt,
 } from "../state/guideGrid";
-import { clock } from "../time";
+import { clock, dayText } from "../time";
 import { GuideCompact } from "./GuideCompact";
 import { PreviewVideo } from "./PreviewPane";
 import { Ticks } from "./Spinner";
@@ -512,8 +512,7 @@ function duration(min: number): string {
 
 /** The day at the 3/8 mark: "ср, 25 нояб." (Android `EEEdMMM`, the app's language). */
 function dayLabel(ms: number): string {
-  const lang = (typeof document !== "undefined" && document.documentElement.lang) || undefined;
-  try { return new Date(ms).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" }); } catch { return new Date(ms).toDateString(); }
+  return dayText(ms, (typeof document !== "undefined" && document.documentElement.lang) || undefined);
 }
 
 /** A channel's logo on its plate, or the TV mark (Android `LivePlate`'s placeholder). */

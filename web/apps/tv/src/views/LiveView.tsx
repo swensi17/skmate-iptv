@@ -11,6 +11,7 @@ import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } fro
 import { groupsOf, type Channel } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, createPager, isMenuKey, Menu, MenuItem, pagingDirection, Presence, runGate, useLayout, VirtualList } from "@skmate/ui";
+import { comparer } from "../state/collate";
 import { arrangeCategories, hideCategory, loadCategories, restoreAll, saveCategories, withoutHidden, type CategoryState } from "../state/categories";
 import { CategoryMenu, MoveOrder, RestoreConfirm } from "./CategoryMenu";
 import { editKey } from "../state/channelEdits";
@@ -454,7 +455,8 @@ export function LiveView(p: Props) {
       const order = new Map(p.recents.map((c, i) => [c.id, i]));
       return found.map((c, i) => ({ c, i })).sort((a, b) => (order.get(a.c.id) ?? 1e9) - (order.get(b.c.id) ?? 1e9) || a.i - b.i).map((x) => x.c);
     }
-    const copy = [...found].sort((a, b) => a.name.localeCompare(b.name, "ru"));
+    const byName = comparer("ru");
+    const copy = [...found].sort((a, b) => byName(a.name, b.name));
     return sort === "az" ? copy : copy.reverse();
   }, [found, sort, settled, p.recents]);
   const tileRows = useMemo(() => { const out: Channel[][] = []; for (let i = 0; i < shown.length; i += TILES_PER_ROW) out.push(shown.slice(i, i + TILES_PER_ROW)); return out; }, [shown]);
@@ -479,7 +481,10 @@ export function LiveView(p: Props) {
   const lang = typeof document !== "undefined" ? document.documentElement.lang : "";
   const catMeta = useMemo(() => {
     const m = new Map<string, { at: number; count: string }>();
-    groupItems.forEach((g, at) => m.set(g.key, { at, count: g.count.toLocaleString(lang || undefined) }));
+    // One formatter for them all: on old engines each toLocaleString with a language makes its own.
+    let count: (n: number) => string = String;
+    try { count = new Intl.NumberFormat(lang || undefined).format; } catch { /* plain figures */ }
+    groupItems.forEach((g, at) => m.set(g.key, { at, count: count(g.count) }));
     return m;
   }, [groupItems, lang]);
   const groupLabel = groupItems.find((g) => g.key === group)?.label ?? t("homeAll");
