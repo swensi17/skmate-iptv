@@ -1,4 +1,6 @@
 import { OLD_TV } from "./oldTv";
+import { repaintVideo } from "./repaint";
+
 /**
  * A Samsung Tizen TV draws the picture on its own plane under the page: the page must be see-through where the video is,
  * or the TV shows a flat lilac screen with the sound still playing (found on a UE75RU7100). But the plane is lilac (or
@@ -50,6 +52,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
   let pageColor = "";
   // A weak Tizen box paid a style walk up twelve ancestors for every picture twice a second, over playing video and the
   // list scrolling: a picture that stays where it was keeps its answer, and the walk runs again on an event or every 2 s.
+  // Only a picture that is seen: one still fading in was taken for hidden for those 2 s, its sound playing already.
   const seen = new WeakMap<HTMLVideoElement, { at: string; shown: boolean }>();
   let tick = 0;
   const sync = (fresh: unknown = true) => {
@@ -57,6 +60,7 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
     const deep = fresh !== false || ++tick % DEEP_EVERY === 0;
     const vs = document.getElementsByTagName("video");
     const holes: string[] = [];
+    const open: HTMLVideoElement[] = [];
     let first: { x1: number; y1: number; x2: number; y2: number } | null = null;
     for (let i = 0; i < vs.length; i++) {
       const v = vs[i];
@@ -66,10 +70,11 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
       const x1 = Math.round(r.left), y1 = Math.round(r.top), x2 = Math.round(r.right), y2 = Math.round(r.bottom);
       const at = `${x1},${y1},${x2},${y2}`;
       const known = seen.get(v);
-      const isShown = !deep && known && known.at === at ? known.shown : shown(v, r);
+      const isShown = !deep && known && known.shown && known.at === at ? true : shown(v, r);
       seen.set(v, { at, shown: isShown });
       if (!isShown) continue;
       holes.push(`${x1}px ${y1}px, ${x1}px ${y2}px, ${x2}px ${y2}px, ${x2}px ${y1}px, ${x1}px ${y1}px`);
+      open.push(v);
       if (!first) first = { x1, y1, x2, y2 };
     }
     const key = holes.join("|");
@@ -82,7 +87,11 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
     if (light) strips = frameAround(strips, holes.length ? first : null, pageColor || "#232629");
     if (!holes.length) { root.classList.remove("video-on"); root.style.removeProperty("--video-hole"); return; }
     root.style.setProperty("--video-hole", `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${holes.join(", ")})`);
+    const opened = !root.classList.contains("video-on");
     root.classList.add("video-on");
+    // A Samsung live stream may name its size only after "playing": the hole opens then, later than the redraws that
+    // follow "playing", and the plane stayed blank under it until something else on the page was drawn (#4398).
+    if (opened) open.forEach((v) => repaintVideo(v));
   };
   for (const ev of ["playing", "pause", "ended", "emptied", "error", "abort", "loadeddata", "resize"]) document.addEventListener(ev, sync, true);
   window.addEventListener("resize", sync);
