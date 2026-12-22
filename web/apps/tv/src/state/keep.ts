@@ -10,18 +10,19 @@ const STORE = "keep";
 const KEY = "own";
 const EVERY_MS = 60_000;
 const WAIT_MS = 2000;
-/** What tells that the viewer has set the app up. */
-const MARKS = ["skmate.profiles.v1", "skmate.settings.v1"];
+/** Written at every start: with none of them, localStorage was emptied (or this is the first start). The last is put back last. */
+const MARKS = ["skmate.profiles.v1", "skmate.playlists.v1", "skmate.settings.v1"];
+const LAST = "skmate.settings.v1";
 /** Of this installation or this run, never put back. */
-const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot"];
+const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot", "skmate.diag", "skmate.weather"];
 
 type Items = Record<string, string>;
 type Store = Pick<Storage, "length" | "key" | "getItem" | "setItem">;
 
-/** The viewer's own keys, or null while there is nothing worth keeping (a first start). */
+/** The viewer's own keys, or null while there is nothing worth keeping: no playlist yet, in any profile. */
 export function ownItems(store: Pick<Storage, "length" | "key" | "getItem">): Items | null {
   const all = buildBackup(store, 0).items;
-  if (!all[MARKS[0] as string]) return null;
+  if (!all[LAST] || !Object.keys(all).some((k) => /playlists\.v1/.test(k) && /"url"/.test(all[k] as string))) return null;
   const out: Items = {};
   for (const k of Object.keys(all).sort()) if (!PASSING.some((p) => k.indexOf(p) === 0)) out[k] = all[k] as string;
   return out;
@@ -30,10 +31,9 @@ export function ownItems(store: Pick<Storage, "length" | "key" | "getItem">): It
 /** Puts [items] back into an emptied [store]; false when there was no need or the store does not take them. */
 export function putBack(items: Items | null | undefined, store: Store): boolean {
   if (!items || MARKS.some((k) => store.getItem(k) !== null)) return false;
-  const mark = MARKS[0] as string;
-  if (!items[mark]) return false;
-  try { for (const k of Object.keys(items)) if (k !== mark) store.setItem(k, items[k] as string); store.setItem(mark, items[mark] as string); } catch { /* full */ }
-  return store.getItem(mark) === items[mark];
+  if (!items[LAST]) return false;
+  try { for (const k of Object.keys(items)) if (k !== LAST) store.setItem(k, items[k] as string); store.setItem(LAST, items[LAST] as string); } catch { /* full */ }
+  return store.getItem(LAST) === items[LAST];
 }
 
 function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
