@@ -269,13 +269,10 @@ interface Props {
   onOpen: (c: Channel, list: readonly Channel[]) => void;
   onFav: (c: Channel) => void;
   onAddPlaylist: () => void;
-  greeting: string;
-  playlistName: string | null;
   /** Every added playlist: with two or more, the categories column shows each as a section that opens and folds. */
   playlists?: ReadonlyArray<{ id: string; name: string }>;
   playlistId?: string | null;
   onSelectPlaylist?: (id: string) => void;
-  onPickPlaylist: () => void;
   recents: Channel[];
   /** A stream is playing full screen: the preview must not compete with it. */
   paused: boolean;
@@ -668,15 +665,21 @@ export function LiveView(p: Props) {
 
   // 2.6.9 (#651): the list beside follows the category the cursor rests on, after a short pause (not on every step),
   // the categories staying open; OK or ▶ go into the list. The rest keeps rows passed on the way from loading channels.
-  const [catFocus, setCatFocus] = useState<string | null>(null);
-  const countdown = 0;
-  useEffect(() => {
+  // Not state: a step through the categories need not draw the channels, the preview and the guide again.
+  const catRest = useRef<string | null>(null);
+  const catStop = useRef<(() => void) | null>(null);
+  const followCat = () => {
+    catStop.current?.();
+    catStop.current = null;
+    const catFocus = catRest.current;
     if (!catsOpen || catFocus === null || catFocus === group || menu !== null || catLayer !== null) return;
     // Not under a held ▲ ▼: the pause before a remote's first repeat is as long as this rest.
     let off: (() => void) | undefined;
     const id = setTimeout(() => { off = runGate.wait(() => { memory.channel = null; setGroup(catFocus); }); }, CATEGORY_FOLLOW_MS);
-    return () => { clearTimeout(id); off?.(); };
-  }, [catFocus, catsOpen, group, menu, catLayer]);
+    catStop.current = () => { clearTimeout(id); off?.(); };
+  };
+  const setCatFocus = (key: string | null) => { if (key === catRest.current) return; catRest.current = key; followCat(); };
+  useEffect(() => { followCat(); return () => catStop.current?.(); }, [catsOpen, group, menu, catLayer]);
   const pickCategory = (key: string) => {
     if (key !== group) { memory.channel = preview?.id ?? null; setGroup(key); }
     setCatsOpen(false);
@@ -808,7 +811,7 @@ export function LiveView(p: Props) {
     if (top < box.scrollTop) box.scrollTop = top;
     else if (bottom > box.scrollTop + box.clientHeight) box.scrollTop = bottom - box.clientHeight;
   };
-  const listKey = `${group}|${settled}|${sort}`;
+  const listKey = `${p.playlistId ?? ""}|${group}|${settled}|${sort}`;
   // Compact: the list is as tall as the room it has (the window changes with rotation and the soft keyboard).
   useLayoutEffect(() => {
     if (!compact) return;
@@ -1069,18 +1072,6 @@ function LiveDot() {
   );
 }
 
-/** The countdown before a category opens by itself (ui/components/CountdownRing.kt): a blue ring filling, the number in it. */
-function Countdown({ n }: { n: number }) {
-  return (
-    <span class="home-countdown" aria-hidden="true">
-      <svg viewBox="0 0 30 30" width={30} height={30}>
-        <circle cx="15" cy="15" r="13.75" fill="none" style={{ stroke: "rgba(var(--st-blue-rgb), .2)" }} stroke-width="2.5" />
-        <circle class="home-countdown-arc" cx="15" cy="15" r="13.75" fill="none" style={{ stroke: "var(--st-blue)" }} stroke-width="2.5" stroke-linecap="round" transform="rotate(-90 15 15)" />
-      </svg>
-      <b>{n}</b>
-    </span>
-  );
-}
 
 /** Channel rows standing in while the playlist loads (LiveStage.kt ChannelListSkeleton, still on a weak TV). */
 function ListSkeleton() {

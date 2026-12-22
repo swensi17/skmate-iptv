@@ -55,13 +55,13 @@ describe("the TV package's updates, as the app sees them", () => {
     const s = { getItem: () => "null" };
     let n = 0;
     const seen: number[] = [];
-    const moving = setInterval(() => { n = Math.min(4, n + 1); }, 10);
-    // Files coming in for 40 ms with a stall limit of 25 ms: still waiting past the stall limit, then gives up.
+    const moving = setInterval(() => { n = Math.min(4, n + 1); }, 50);
+    // Files coming in for 200 ms with a stall limit of 150 ms (wide enough for a busy computer's late timers): still waiting past the stall limit, then gives up.
     const t0 = Date.now();
-    const ok = await waitForKept(99, s, false, { files: ["a", "b", "c", "d"], followed: true, stallMs: 25, maxMs: 2000, everyMs: 5, share: () => n / 4, progress: (x) => seen.push(x) });
+    const ok = await waitForKept(99, s, false, { files: ["a", "b", "c", "d"], followed: true, stallMs: 150, maxMs: 4000, everyMs: 5, share: () => n / 4, progress: (x) => seen.push(x) });
     clearInterval(moving);
     expect(ok).toBe(false);
-    expect(Date.now() - t0).toBeGreaterThanOrEqual(40);
+    expect(Date.now() - t0).toBeGreaterThanOrEqual(200);
     expect(seen[seen.length - 1]).toBe(1);
   });
 

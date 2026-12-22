@@ -93,7 +93,8 @@ export function fitStage(root: HTMLElement = document.documentElement, win: Wind
   // An old TV may settle its window only after the page has started, without a resize event: fitted again a few times.
   const settle = [500, 1500, 4000].map((ms) => setTimeout(apply, ms));
   // Leaving a field may come with the keyboard closing and no resize at all: fit again then.
-  const onBlur = () => setTimeout(apply, 0);
+  // Only a field: every step of the remote is a focus leaving something, and fitting again lays the whole page out.
+  const onBlur = (e: Event) => { const n = (e.target as HTMLElement | null)?.tagName; if (n === "INPUT" || n === "TEXTAREA") setTimeout(apply, 0); };
   win.addEventListener("resize", apply);
   win.document.addEventListener("focusout", onBlur);
   return () => {

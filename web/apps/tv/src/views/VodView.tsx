@@ -190,7 +190,7 @@ export function VodView(p: {
             </div>
           ) : (
             <VirtualList
-              key={`${p.kind}|${cat}|${settled}|${sort}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={ROW_H} height={resume.length > 0 ? ROW_H : LIST_H} peek={resume.length === 0} pageSize={1}
+              key={`${p.kind}|${cat}|${settled}|${sort}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={ROW_H} height={resume.length > 0 ? ROW_H : LIST_H} peek={resume.length === 0} columns pageSize={1}
               idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
               renderRow={(r) => (
                 <div class="poster-row">

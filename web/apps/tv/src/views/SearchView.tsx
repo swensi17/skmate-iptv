@@ -483,17 +483,20 @@ function Caption() {
 }
 
 function Plate({ src, icon }: { src?: string | undefined; icon: "live_tv" | "movies" | "series" }) {
-  const [broken, setBroken] = useState(false);
+  const [broken, setBroken] = useState<string | null>(null);
+  /** The picture this plate is loading now: only its own place among the loads is given back. */
+  const loading = useRef<string | null>(null);
   // A picture starts loading only once the list has stood still (see logoGate); until then the plate's glyph holds the place.
   const [armed, setArmed] = useState<string | null>(null);
   useEffect(() => {
     if (!src) return;
-    const cancel = logoGate.request(src, () => setArmed(src));
-    return () => { cancel(); logoGate.done(src, false); };
+    const cancel = logoGate.request(src, () => { loading.current = src; setArmed(src); }, () => { loading.current = null; setBroken(src); });
+    return () => { cancel(); if (loading.current === src) { loading.current = null; logoGate.done(src, false); } };
   }, [src]);
   const ready = !!src && (armed === src || logoGate.isSeen(src));
-  return src && ready && !broken
-    ? <img src={src} alt="" decoding="async" onLoad={() => logoGate.done(src, true)} onError={() => { logoGate.done(src, false); setBroken(true); }} />
+  const finish = (ok: boolean) => { loading.current = null; logoGate.done(src as string, ok); };
+  return src && ready && broken !== src
+    ? <img src={src} alt="" decoding="async" onLoad={() => finish(true)} onError={() => { finish(false); setBroken(src); }} />
     : <Icon name={icon} size={icon === "live_tv" ? 42 : 22} />;
 }
 

@@ -268,11 +268,6 @@ function knownRank(item: GuideSportItem): number {
   return best;
 }
 
-/** Sports present, in their declaration order. */
-export function sportsOf(items: readonly GuideSportItem[]): GuideSport[] {
-  return GUIDE_SPORTS.filter((s) => items.some((it) => it.sport === s));
-}
-
 /**
  * [items] narrowed by the typed [query] (any layout, any case, a typo), the chosen [sports] and [countries] (none
  * chosen = all), and put in [sort] order.

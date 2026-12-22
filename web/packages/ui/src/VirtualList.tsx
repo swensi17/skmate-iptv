@@ -47,11 +47,15 @@ export interface VirtualListProps<T> {
 export function VirtualList<T>(p: VirtualListProps<T>) {
   // Whole rows only: a row cut by the bottom edge (or a sliver of one at the top) never shows, whatever room the screen gives.
   const viewH = p.peek ? Math.max(p.rowHeight, p.height) : Math.max(p.rowHeight, Math.floor(p.height / p.rowHeight + 1e-6) * p.rowHeight);
-  const [top, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
+  const [scrolled, setTop] = useState(() => centerTop(p.initialIndex ?? 0, p.rowHeight, viewH, p.items.length));
+  // A list that got shorter (a search, a favourite taken off) may be scrolled past its new end: an empty box.
+  const top = Math.min(scrolled, Math.max(0, p.items.length * p.rowHeight - viewH));
   const [wanted, setWanted] = useState<number | null>(p.autofocus ? p.initialIndex ?? 0 : null);
   const box = useRef<HTMLDivElement>(null);
   /** The row a page jump is heading to: a second press before the first lands continues from there. */
   const heading = useRef<number | null>(null);
+  /** The row that has the focus. Drawn even when a wheel has slid it away: with it gone, the next key began from the top. */
+  const focused = useRef<number | null>(null);
   /** The column ▲ ▼ keep in a grid. */
   const column = useRef(0);
   const topRef = useRef(top);
@@ -79,7 +83,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   useEffect(() => {
     if (wanted === null) return;
     const item = p.items[wanted];
-    if (item === undefined) { setWanted(null); return; }
+    if (item === undefined) { heading.current = null; setWanted(null); return; }
     if (box.current?.querySelector(`[data-index="${wanted}"]`)) {
       focusRow(wanted);
       setWanted(null); if (heading.current === wanted) heading.current = null;
@@ -93,6 +97,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     logoGate.busy();
     if (heading.current === null) stepped(); // a focus the keys caused was counted with the key
     const index = Number(row.dataset.index);
+    focused.current = index;
     setTop((t) => revealTop(t, index, p.rowHeight, viewH, p.items.length, p.room));
   };
 
@@ -114,7 +119,8 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
     // Up and Down walk this list row by row, however fast they come: the row to land on may not be drawn yet, and the
     // geometry of the screen would then pick something beside the list. Only past the first or last row do they leave it.
     const past = from + step < 0 || from + step > p.items.length - 1;
-    if (past && !(p.wrap && !e.repeat && p.items.length > 1)) return;
+    if (past && p.wrap && e.repeat) { e.preventDefault(); e.stopPropagation(); return; } // a held key stops at the end
+    if (past && !(p.wrap && p.items.length > 1)) return;
     e.preventDefault();
     e.stopPropagation();
     let to = past ? (step > 0 ? 0 : p.items.length - 1) : clampIndex(from, step, p.items.length);
@@ -239,7 +245,11 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   }, [top]);
 
   const rows: ComponentChildren[] = [];
-  for (let i = win.first; i <= win.last; i++) {
+  const drawn: number[] = [];
+  for (let i = win.first; i <= win.last; i++) drawn.push(i);
+  const kept = focused.current;
+  if (kept !== null && kept < p.items.length) { if (kept < win.first) drawn.unshift(kept); else if (kept > win.last) drawn.push(kept); }
+  for (const i of drawn) {
     const item = p.items[i] as T;
     rows.push(
       <div class="vrow" key={p.idOf(item, i)} data-index={i} style={{ height: `${p.rowHeight}px`, transform: `translateY(${i * p.rowHeight}px)` }}>
@@ -249,7 +259,7 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   }
 
   return (
-    <div class="vlist" ref={box} style={{ height: `${viewH}px` }} onFocusIn={onFocusIn} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
+    <div class="vlist" ref={box} style={{ height: `${viewH}px` }} onFocusIn={onFocusIn} onFocusOut={() => { focused.current = null; }} onKeyDown={onKeyDown} onKeyUp={onKeyUp} onWheel={onWheel}
       onTouchStart={onTouchStart} onTouchMove={onTouchMove} onTouchEnd={onTouchEnd} onTouchCancel={onTouchEnd} onClickCapture={onClickCapture}>
       <div class="vinner" style={{ transform: `translateY(${-top}px)`, ...(snap.current ? { transition: "none" } : {}) }}>{rows}</div>
       {p.toTop ? (

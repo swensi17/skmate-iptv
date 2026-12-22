@@ -356,7 +356,6 @@ export function PlayerPanel(p: {
     setFocused(landing(item.channels));
     setCatsOpen(false);
   };
-  const catDwell = { n: 0, startedAt: 0 };
 
   const focusRail = () => setTimeout(() => focusFirst(document, "pr-home"), 30);
   const focusCats = () => setTimeout(() => focusFirst(document, `pg:${catKey}`), 30);
@@ -568,7 +567,7 @@ export function PlayerPanel(p: {
           <div class="tp-cats">
             <div class="tp-cats-title">{t("tbCategories")}</div>
             <VirtualList
-              key="cats" items={cats} rowHeight={CAT_ROW} height={CATS_H} autofocus={!menuOpen}
+              key="cats" items={cats} rowHeight={CAT_ROW} height={CATS_H} autofocus={!menuOpen} wrap
               initialIndex={Math.max(0, cats.findIndex((c) => c.key === catKey))}
               idOf={(c) => `pg:${c.key}`} skip={(c) => !!c.head}
               renderRow={(c) => c.head ? <div class="tp-cats-head">{c.label}</div> : (

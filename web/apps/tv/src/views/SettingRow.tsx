@@ -59,7 +59,3 @@ export function SettingRow<T>(p: Props<T>) {
   );
 }
 
-export const onOff = (): Array<Choice<boolean>> => [
-  { value: false, label: t("off") },
-  { value: true, label: t("on") },
-];

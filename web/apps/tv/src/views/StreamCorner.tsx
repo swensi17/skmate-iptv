@@ -56,19 +56,6 @@ export function factParts(f: StreamFacts): string[] {
   ].filter((x): x is string => !!x);
 }
 
-/** "50 fps · H.264 · Stereo · 4.7 Mbps", leaving out what is not known yet (factsLine). */
-export function factsText(f: StreamFacts): string {
-  const sound = f.channels == null ? null : f.channels === 1 ? t("plMono") : f.channels === 2 ? t("plStereo") : `${f.channels}.0`;
-  const fps = standardFps(f.fps);
-  const parts = [
-    fps != null ? t("plFps", { n: fps }) : null,
-    f.codec,
-    sound ? sound.charAt(0).toLocaleUpperCase() + sound.slice(1) : null,
-    f.kbps != null && f.kbps > 0 ? t("plMbps", { v: (f.kbps / 1000).toFixed(1) }) : null,
-  ];
-  return parts.filter((x): x is string => !!x).join(" · ");
-}
-
 /** Each figure of the stream in the same thin white frame (2.5.9), figures of even width so the tags keep their place. */
 export function StreamFactsLine({ facts }: { facts: StreamFacts }) {
   return (

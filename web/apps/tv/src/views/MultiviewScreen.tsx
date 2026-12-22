@@ -112,7 +112,7 @@ function Picker(p: { channels: readonly Channel[]; favorites: ReadonlySet<string
   const groups = useMemo(() => groupsOf(p.channels), [p.channels]);
   const [group, setGroup] = useState<string | null>(null);
   const list = useMemo(() => (group === null ? [] : groups.find((g) => g.name === group)?.channels ?? []), [group, groups]);
-  useEffect(() => { focusFirst(document, group === null ? "mv-pick-first" : undefined); }, [group]);
+  useEffect(() => { if (group === null) focusFirst(document, "mv-pick-first"); }, [group]); // a category's list takes the focus itself
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (!isBack(e) || e.repeat) return; // a held Back is counted by installDpad

@@ -326,20 +326,5 @@ export function SwitchList(p: { items: Array<{ label: string; on: boolean; toggl
   );
 }
 
-/** Back pressed while [active]: caught before the app's own handler (capture phase). */
-export function useBackKey(active: boolean, onBack: () => void): void {
-  const fn = useRef(onBack);
-  fn.current = onBack;
-  useEffect(() => {
-    if (!active) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (!isBack(e) || ((document.activeElement instanceof HTMLInputElement && e.key === "Backspace") || typingOwnsBack())) return;
-      e.preventDefault(); e.stopImmediatePropagation(); fn.current();
-    };
-    document.addEventListener("keydown", onKey, true);
-    return () => document.removeEventListener("keydown", onKey, true);
-  }, [active]);
-}
-
 /** "Вкл." / "Выкл." */
 export const onOffText = (on: boolean) => t(on ? "sa_common_on" : "sa_common_off");
