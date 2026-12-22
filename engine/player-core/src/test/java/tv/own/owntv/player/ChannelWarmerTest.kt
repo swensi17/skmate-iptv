@@ -76,4 +76,23 @@ class ChannelWarmerTest {
         w.cancel(keep = url(2)); advanceTimeBy(10)
         assertEquals(1, dropped)
     }
+
+    @Test fun `a server whose picture broke after a neighbour was woken is left alone`() = runTest {
+        val w = warmer()
+        w.soon(target(url(2)), 0); advanceTimeBy(3_000)
+        w.blame(url(1, "b.tv"))
+        w.soon(target(url(3)), 0); advanceTimeBy(3_000)
+        assertEquals(2, asked.size)
+        w.blame(url(1))
+        w.soon(target(url(4)), 0); advanceTimeBy(3_000)
+        assertEquals(2, asked.size)
+    }
+
+    @Test fun `a break long after is not the warmer's`() = runTest {
+        val w = warmer()
+        w.soon(target(url(2)), 0); advanceTimeBy(ChannelWarmer.BLAME_MS + 1_000)
+        w.blame(url(1))
+        w.soon(target(url(3)), 0); advanceTimeBy(3_000)
+        assertEquals(2, asked.size)
+    }
 }

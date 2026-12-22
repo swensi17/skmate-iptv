@@ -97,6 +97,7 @@ class LivePreviewEngine(
     val warmer = ChannelWarmer(
         scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main),
         now = SystemClock::elapsedRealtime,
+        blamed = SavedBlamed(context),
         ask = { t -> askPlaylist(streamingHttp.client, t, DEFAULT_UA) },
     )
 
@@ -706,7 +707,7 @@ class LivePreviewEngine(
                 aspectLabel(w * sar / h),
                 "${h}p".uppercase(),
                 fps?.let { "${it.toInt()} FPS" },
-                channels?.let { if (it > 2) "${it}.0" else "STEREO" },
+                channels?.let(::channelsLabel),
             )
         }
         if (video != null) {
@@ -803,7 +804,7 @@ class LivePreviewEngine(
     private val stalledUrls = HashSet<String>()
 
     private fun noteStall() {
-        currentUrl?.let { stalledUrls += it; if (!fromStart) startBuffer.onStall(it) }
+        currentUrl?.let { stalledUrls += it; warmer.blame(it); if (!fromStart) startBuffer.onStall(it) }
         stalls.onStall()
         _networkLevel.value = stalls.level()
     }
@@ -904,7 +905,7 @@ class LivePreviewEngine(
                 aspectLabel(w * sar / h),
                 "${h}p".uppercase(),
                 fps.plausibleFps()?.let { "${it.toInt()} FPS" },
-                stereo?.let { if (it > 2) "${it}.0" else "STEREO" },
+                stereo?.let(::channelsLabel),
             )
         }
         if (video != null) noteFacts(p, video)
@@ -1287,6 +1288,7 @@ class LivePreviewEngine(
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun); main.removeCallbacks(fieldsRun); main.removeCallbacks(markShown)
         currentUrl = null
         fieldProbe.cancel()
+        warmer.cancel()
         exoBackend?.stop()
         player?.let { p -> ctl.removeCallbacksAndMessages(null); snapshotBusy = false; ctlPost { p.stop() } }
         _state.value = State.IDLE; _isPlaying.value = false; _buffering.value = false
@@ -1550,6 +1552,14 @@ class LivePreviewEngine(
         private const val PROBE_TIMEOUT_MS = 4_000
         /** From the video output opening to the decoder's first frame drawn on the direct output. */
         private const val FIRST_FRAME_DRAW_MS = 150L
+        /** "5.1" for six channels: from there on one of them is the subwoofer. */
+        internal fun channelsLabel(channels: Int): String = when {
+            channels == 1 -> "MONO"
+            channels == 2 -> "STEREO"
+            channels >= SURROUND_CHANNELS -> "${channels - 1}.1"
+            else -> "$channels.0"
+        }
+        private const val SURROUND_CHANNELS = 6
         private const val WEDGED_STEP_MS = 4_000L
         /** Longer than a slow stop that still ends (measured: 5.3 and 6.3 s), shorter than the open's own timeout. */
         private const val HUNG_STOP_MS = 7_000L

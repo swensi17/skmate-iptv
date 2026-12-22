@@ -1567,6 +1567,7 @@ class OwnTVPlayer(
     val subCount: StateFlow<Int> = _subCount.asStateFlow()
     private val _zoomMode = MutableStateFlow(ZoomMode.FIT)
     val zoomMode: StateFlow<ZoomMode> = _zoomMode.asStateFlow()
+    /** The item's speed, 1.0 for a new one. The one source of it: each engine is told at every start ([startLoad], [startExo]). */
     private val _speed = MutableStateFlow(1.0)
     val speed: StateFlow<Double> = _speed.asStateFlow()
 
@@ -2108,6 +2109,7 @@ class OwnTVPlayer(
         if (extSelect != null) onActiveSubtitleChanged?.invoke("path:${extSelect.path}")
         else if (sub != null && !sub.image) onActiveSubtitleChanged?.invoke("emb:${sub.typeIndex}:${sub.lang ?: ""}")
         engine.setVolume(_volume.value) // carry the current HUD volume into ExoPlayer
+        engine.setSpeed(_speed.value) // and the speed: the player may be a new one, or still on the last file's
         startExoTick()
     }
 
@@ -2693,7 +2695,6 @@ class OwnTVPlayer(
             observeProperty("pause", MPVLib.MpvFormat.MPV_FORMAT_FLAG)
             observeProperty("paused-for-cache", MPVLib.MpvFormat.MPV_FORMAT_FLAG)
             observeProperty("height", MPVLib.MpvFormat.MPV_FORMAT_INT64)
-            observeProperty("speed", MPVLib.MpvFormat.MPV_FORMAT_DOUBLE)
             observeProperty("container-fps", MPVLib.MpvFormat.MPV_FORMAT_DOUBLE)
             // Whole seconds: as a double it fired on every packet the demuxer took in, each event a JNI
             // crossing and a StateFlow update the HUD collects. The ghost needs no finer step; the stall
@@ -3015,6 +3016,7 @@ class OwnTVPlayer(
             _position.value = startPositionMs
             _duration.value = 0L
             _bufferedMs.value = 0L
+            _speed.value = 1.0
             // A/V-sync starts at the Settings default and unremembered, until applyRememberedPrefs
             // below says otherwise. Inside the new-item branch on purpose: a retry, a software
             // fallback or a reconnect is the SAME stream, and resetting there dropped a remembered
@@ -3541,6 +3543,7 @@ class OwnTVPlayer(
                 setPropertyString("vo", targetVo())
                 _directRender.value = useDirect()
             }
+            setPropertyDouble("speed", _speed.value) // mpv keeps the last file's
             applyProbeProfile(url) // trim the demuxer probe for live (faster zap); full probe for VOD
             // Apply the effective User-Agent for this stream. Per-load so a fallback-UA retry or a
             // newly-configured source UA takes effect without restarting the player. With no user
@@ -4955,7 +4958,6 @@ class OwnTVPlayer(
     }
     override fun eventProperty(property: String, value: Double) {
         if (exoActive) return
-        if (property == "speed") _speed.value = value
         if (property == "container-fps" && value > 0) _videoFps.value = value.toFloat()
     }
 

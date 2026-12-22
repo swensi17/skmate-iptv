@@ -332,7 +332,6 @@
 2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${h}p
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.first}x${it.second}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it.toInt()} FPS
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	${it}.0
 2	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	%.1f
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:avcodec-skiploopfilter=${if (weakCpu) SKIP_LOOP_FILTER_NON_KEY else SKIP_LOOP_FILTER_NON_REF}
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=bob
@@ -342,7 +341,6 @@
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	H.265
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	MPEG-2
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	MPEG-4
-1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	STEREO
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	User-Agent
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VP8
 1	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	VP9

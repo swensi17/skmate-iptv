@@ -24,21 +24,36 @@ import kotlin.coroutines.resume
  *
  * A provider must not notice it: one request at a time, a pause between them, no channel twice in a row. An account
  * that counts connections (Xtream, a portal) is never asked, nor a server that refused once, nor one that answers at
- * once anyway. The same rules as the web app's `warm.ts`. Call it from one thread.
+ * once anyway. An account may allow one connection without saying so: where the picture broke right after a neighbour
+ * was woken, that server is left alone for a day ([blame]). The same rules as the web app's `warm.ts`. Call it from one thread.
  */
 class ChannelWarmer(
     private val scope: CoroutineScope,
     private val now: () -> Long,
+    /** The servers a picture broke on and until when (wall clock) they are left alone; kept between runs. */
+    private val blamed: Blamed = Blamed.None,
     /** Asks for the address and gives the HTTP status, or null when nothing answered. Off the main thread by itself. */
     private val ask: suspend (Target) -> Int?,
 ) {
     data class Target(val url: String, val userAgent: String?, val headers: Map<String, String>)
+
+    /** Where [blame] is kept: true while a server is still left alone. */
+    interface Blamed {
+        fun has(host: String): Boolean
+        fun add(host: String)
+
+        object None : Blamed {
+            override fun has(host: String) = false
+            override fun add(host: String) = Unit
+        }
+    }
 
     private class Server(var fast: Int = 0, var quietUntil: Long = 0L)
 
     private var waiting: Job? = null
     private var running: Pair<String, Job>? = null
     private var lastAt: Long? = null
+    private var lastUrl: String? = null
     private val warmed = LinkedHashMap<String, Long>()
     private val servers = HashMap<String, Server>()
 
@@ -60,10 +75,21 @@ class ChannelWarmer(
         if (url != keep) { job.cancel(); running = null }
     }
 
+    /** The picture of [playing] froze or broke: was it the channel woken a moment before? */
+    fun blame(playing: String) {
+        val woken = lastUrl ?: return
+        val host = hostOf(playing)
+        if (woken == playing || hostOf(woken) != host || now() - (lastAt ?: return) > BLAME_MS) return
+        waiting?.cancel()
+        servers.getOrPut(host) { Server() }.quietUntil = now() + BLAMED_MS
+        blamed.add(host)
+    }
+
     private fun wants(url: String): Boolean {
         if (running?.takeIf { it.second.isActive }?.first == url) return false
         if (warmed[url]?.let { now() - it < FRESH_MS } == true) return false
-        return (servers[hostOf(url)]?.quietUntil ?: 0L) <= now()
+        val host = hostOf(url)
+        return (servers[host]?.quietUntil ?: 0L) <= now() && !blamed.has(host)
     }
 
     private fun go(target: Target) {
@@ -71,6 +97,7 @@ class ChannelWarmer(
         running?.second?.cancel()
         val from = now()
         lastAt = from
+        lastUrl = target.url
         running = target.url to scope.launch {
             val status = withTimeoutOrNull(TIMEOUT_MS) { ask(target) } ?: return@launch
             learn(target.url, status, now() - from)
@@ -102,6 +129,9 @@ class ChannelWarmer(
         const val FAST_REST_MS = 10 * 60_000L
         /** A server that refused is left alone this long. */
         const val REFUSED_MS = 30 * 60_000L
+        /** A picture broken this soon after another channel was woken: the server took the one for the other. */
+        const val BLAME_MS = 8_000L
+        const val BLAMED_MS = 24 * 3_600_000L
         private const val TIMEOUT_MS = 12_000L
         private const val MAX_WARMED = 60
         private val REFUSED = setOf(401, 403, 429, 458, 503)
@@ -119,6 +149,18 @@ class ChannelWarmer(
             return '@' !in host && path.endsWith(".m3u8", ignoreCase = true) &&
                 !XTREAM_KIND.containsMatchIn(path) && !XTREAM_SHORT.matches(path) && !LOGIN.containsMatchIn(query)
         }
+    }
+}
+
+/** [ChannelWarmer.Blamed] in the app's preferences; read once, off the first frame's way. */
+internal class SavedBlamed(context: android.content.Context) : ChannelWarmer.Blamed {
+    private val prefs by lazy { context.applicationContext.getSharedPreferences("channel_warmer", android.content.Context.MODE_PRIVATE) }
+
+    override fun has(host: String): Boolean =
+        prefs.getLong(host, 0L).let { it > System.currentTimeMillis() && it - System.currentTimeMillis() <= ChannelWarmer.BLAMED_MS }
+
+    override fun add(host: String) {
+        prefs.edit().putLong(host, System.currentTimeMillis() + ChannelWarmer.BLAMED_MS).apply()
     }
 }
 
