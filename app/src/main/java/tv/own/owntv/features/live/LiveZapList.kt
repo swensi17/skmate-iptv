@@ -85,6 +85,10 @@ class LiveZapList(
     private class Left(val list: List<ChannelEntity>, val categoryId: Long?, val title: String?, val key: LiveKey?)
     private var left: Left? = null
 
+    /** A copy of a silent channel that plays in its place ([mirrorId]), and the channel the list knows it by. */
+    private class StandIn(val mirrorId: Long, val originalId: Long)
+    private var standIn: StandIn? = null
+
     // ---- Arming the list ---------------------------------------------------------------------------
 
     /** Rebuild from [channel]'s own provider category. A no-op while zapping inside the same category
@@ -154,7 +158,7 @@ class LiveZapList(
      */
     private fun publish(loaded: List<ChannelEntity>, categoryId: Long?, title: String?, key: LiveKey?) {
         cancelPendingRebuild()
-        val playing = playingChannelId()
+        val playing = playingChannelId()?.let(::placeOf)
         if (playing != null && contains(playing) && loaded.none { it.id == playing }) {
             left = Left(list, this.categoryId, _title.value, _key.value)
         }
@@ -180,6 +184,19 @@ class LiveZapList(
 
     fun contains(channelId: Long): Boolean = list.any { it.id == channelId }
 
+    /** CH± can step from this channel: it is in the list, or in the one another category was looked at over. */
+    fun holds(channelId: Long): Boolean = contains(channelId) || left?.list.orEmpty().any { it.id == channelId }
+
+    /** [mirrorId] is about to play for the channel on screen: CH± goes on from that channel's place. */
+    fun standInFor(mirrorId: Long) {
+        val place = playingChannelId()?.let(::placeOf) ?: return
+        if (holds(place)) standIn = StandIn(mirrorId, place)
+    }
+
+    /** The channel whose place in the list [channelId] plays from: itself, unless it stands in for another. */
+    private fun placeOf(channelId: Long): Long =
+        standIn?.takeIf { it.mirrorId == channelId && !holds(channelId) }?.originalId ?: channelId
+
     /** A channel hidden or taken out of this list leaves the panel at once, not on its next opening. */
     fun remove(channelId: Long) {
         left = left?.let { l -> Left(l.list.filterNot { it.id == channelId }, l.categoryId, l.title, l.key) }
@@ -198,7 +215,7 @@ class LiveZapList(
      *     is responsive rather than dead. The anchor moves with the user, so a held key still chains.
      */
     fun next(delta: Int): ChannelEntity? {
-        val currentId = playingChannelId()
+        val currentId = playingChannelId()?.let(::placeOf)
         val i = if (currentId != null) list.indexOfFirst { it.id == currentId } else -1
         if (i >= 0) {
             val nextIdx = wrappedZapIndex(i, delta, list.size) ?: return null
@@ -244,7 +261,7 @@ class LiveZapList(
 
         val inherited = pending?.takeIf { it.targetChannelId == currentChannelId }
         val anchorList = inherited?.previousList ?: list
-        val anchorIndex = inherited?.previousIndex ?: list.indexOfFirst { it.id == currentChannelId }
+        val anchorIndex = inherited?.previousIndex ?: list.indexOfFirst { it.id == placeOf(currentChannelId) }
         val hasValidAnchor = anchorList.size >= 2 && anchorIndex in anchorList.indices
 
         if (alreadyInList) {

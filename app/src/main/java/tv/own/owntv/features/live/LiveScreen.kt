@@ -139,7 +139,6 @@ fun LiveScreen(
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
     val showChannelNumbers by vm.showChannelNumbers.collectAsStateWithLifecycle()
     val perCategoryNumbers = tv.own.owntv.ui.theme.NumberingPrefs.byPlace(selectedKey)
-    val externalPlayerOn by vm.externalPlayerOn.collectAsStateWithLifecycle()
     val catchupPlayer by vm.catchupPlayer.collectAsStateWithLifecycle()
     val previewChannel by vm.previewChannel.collectAsStateWithLifecycle()
     // The channels watched before, for the history mark at each row's corner; read again when a channel is tuned.
@@ -334,13 +333,18 @@ fun LiveScreen(
     var hidingRow by remember { mutableStateOf(-1) }
     var enteringMoveMode by remember { mutableStateOf(false) }
     LaunchedEffect(moveState) { if (moveState != null) enteringMoveMode = false }
+    // The list's item a channel is drawn in: with tiles one item is a whole row of them.
+    fun itemOf(channelIndex: Int): Int = channelIndex / tv.own.owntv.ui.theme.ChannelViewPrefs.perItem
+    fun channelAt(item: Int): Int = item * tv.own.owntv.ui.theme.ChannelViewPrefs.perItem
+
     // Bring row [idx] on screen only when it is not already fully there: returning focus to a row
     // that is visible must not yank the list so that row jumps to the top.
     suspend fun revealRow(idx: Int) {
         val info = effectiveListState.layoutInfo
-        val row = info.visibleItemsInfo.firstOrNull { it.index == idx }
+        val item = itemOf(idx)
+        val row = info.visibleItemsInfo.firstOrNull { it.index == item }
         val fullyVisible = row != null && row.offset >= info.viewportStartOffset && row.offset + row.size <= info.viewportEndOffset
-        if (!fullyVisible) runCatching { effectiveListState.scrollToItem(idx) }
+        if (!fullyVisible) runCatching { effectiveListState.scrollToItem(item) }
     }
     // One requester per row position, for ▲/▼ stepping. Only composed rows are attached.
     val rowRequesters = remember { HashMap<Int, RowFocus>() }
@@ -571,7 +575,8 @@ fun LiveScreen(
                     found = focusedRowId[0] == r.id
                     if (found && attempt >= 8) break
                 } else {
-                    runCatching { effectiveListState.scrollToItem(r.position.coerceAtMost(channels.itemCount - 1)) }
+                    val last = channels.itemCount - 1
+                    runCatching { effectiveListState.scrollToItem(itemOf(r.position.coerceAtMost(last))) }
                 }
             }
             delay(100)
@@ -613,7 +618,7 @@ fun LiveScreen(
                 runCatching { contextFocus.requestFocus() }.getOrDefault(false) ||
                 runCatching { firstItemFocus.requestFocus() }.getOrDefault(false)
         }
-        val landed = effectiveListState.layoutInfo.visibleItemsInfo.any { it.index == idx } &&
+        val landed = effectiveListState.layoutInfo.visibleItemsInfo.any { it.index == itemOf(idx) } &&
             runCatching { rowFocus(idx).requestFocus() }.getOrDefault(false)
         if (!landed) {
             scope.launch {
@@ -941,25 +946,24 @@ fun LiveScreen(
                         longPressEnabled = { selectedKey != LiveKey.All },
                         lastIndex = { channels.itemCount - 1 },
                         currentTargetIndex = {
-                            val pc = previewChannel
-                            if (pc != null) {
-                                val idx = channels.itemSnapshotList.indexOfFirst { it?.id == pc.id }
-                                if (idx >= 0) idx else effectiveListState.firstVisibleItemIndex
-                            } else {
-                                effectiveListState.firstVisibleItemIndex
-                            }
+                            // From the row under the cursor; the channel in the pane may be another one.
+                            val rows = channels.itemSnapshotList
+                            listOfNotNull(focusedRowId[0], previewChannel?.id)
+                                .map { id -> rows.indexOfFirst { it?.id == id } }
+                                .firstOrNull { it >= 0 }
+                                ?: channelAt(effectiveListState.firstVisibleItemIndex)
                         },
                         onJumpToIndex = { idx ->
                             val target = channels.itemSnapshotList.getOrNull(idx)?.id
                             scope.launch {
-                                runCatching { effectiveListState.scrollToItem(idx) }
+                                runCatching { effectiveListState.scrollToItem(itemOf(idx)) }
                                 withFrameNanos { }
                                 if (target != null) {
                                     val item = channels.itemSnapshotList.items.firstOrNull { it.id == target }
                                     if (item != null) {
                                         // The remembered channel is the focus target, so it moves with the jump;
                                         // focus by row number, which holds whatever the row's other requesters are.
-                                        vm.onChannelFocused(item)
+                                        if (tuneOnFocus) vm.onChannelFocused(item)
                                         if (rememberLive) perCategoryChannelIds[selectedKey] = item.id
                                         withFrameNanos { }
                                         runCatching { rowFocus(idx).requestFocus() }
@@ -1094,8 +1098,8 @@ fun LiveScreen(
                         ((maxHeight + rowGap) / listRows - rowGap).coerceAtLeast(MIN_ROW_HEIGHT.mpx)
                     } else null
                     if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.TILES) {
-                        val shown = if (wantedRows > 0) wantedRows else TILES_AUTO
-                        val cols = tv.own.owntv.ui.theme.ChannelViewPrefs.columns(shown)
+                        val shown = tv.own.owntv.ui.theme.ChannelViewPrefs.shownTiles
+                        val cols = tv.own.owntv.ui.theme.ChannelViewPrefs.perItem
                         val tileRows = (shown + cols - 1) / cols
                         LiveTileGrid(
                             state = effectiveListState,
@@ -1131,7 +1135,7 @@ fun LiveScreen(
                                     } else {
                                         guideChannel = null
                                         vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull())
-                                        if (!externalPlayerOn) onFullscreen()
+                                        if (vm.opensHere(channel)) onFullscreen()
                                     }
                                 },
                                 onLongClick = { channel -> contextChannel = channel; contextChannelId = channel.id },
@@ -1277,7 +1281,7 @@ fun LiveScreen(
                                         }
                                         guideChannel = null
                                         vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull())
-                                        if (!externalPlayerOn) onFullscreen()
+                                        if (vm.opensHere(channel)) onFullscreen()
                                     },
                                     onLongClick = { contextChannel = channel; contextChannelId = channel.id },
                                 )
@@ -1321,12 +1325,12 @@ fun LiveScreen(
                 onWatch = { target ->
                     guideChannel = null
                     vm.watchFullscreen(target, channels.itemSnapshotList.items.filterNotNull())
-                    if (!externalPlayerOn) onFullscreen()
+                    if (vm.opensHere(target)) onFullscreen()
                 },
                 onPlayArchive = { target, p ->
                     guideChannel = null
                     vm.playCatchupProgramme(target, p)
-                    if (!externalPlayerOn) onFullscreen()
+                    onFullscreen()
                 },
                 onClose = { if (!threeColumns) guideChannel = null; inGuide = false; focusCurrentRow() },
                 // The usual look: the programme stands in the list's place, so one ◀ puts the list back.
@@ -1481,8 +1485,8 @@ fun LiveScreen(
             ).joinToString(" · "),
             actions = tv.own.owntv.features.epg.guideProgrammeActions(
                 epgVm, ch, p, System.currentTimeMillis(),
-                onWatch = { vm.watchFullscreen(ch, emptyList()); if (!externalPlayerOn) onFullscreen() },
-                onPlayFromStart = { vm.playCatchupProgramme(ch, p); if (!externalPlayerOn) onFullscreen() },
+                onWatch = { vm.watchFullscreen(ch, emptyList()); if (vm.opensHere(ch)) onFullscreen() },
+                onPlayFromStart = { vm.playCatchupProgramme(ch, p); onFullscreen() },
                 onPickEpg = { contextChannelId = ch.id; matchingEpg = ch },
                 onEpgOffset = { contextChannelId = ch.id; offsettingEpg = ch },
                 autoMatch = false,
@@ -1501,7 +1505,7 @@ fun LiveScreen(
             onJump = { offset ->
                 catchupChannel = null
                 vm.playCatchupAt(ch, offset)
-                if (!externalPlayerOn) onFullscreen()
+                onFullscreen()
             },
             onDismiss = { catchupChannel = null },
         )
@@ -1517,7 +1521,11 @@ fun LiveScreen(
             canCatchup = true, // only reachable from the catch-up picker, which already gated on this
             isFavorite = favoriteIds.contains(ch.id),
             onToggleFavorite = { vm.toggleFavorite(ch) },
-            onWatch = { catchupDetail = null; vm.watchFullscreen(ch, emptyList()); if (!externalPlayerOn) onFullscreen() },
+            onWatch = {
+                catchupDetail = null
+                vm.watchFullscreen(ch, emptyList())
+                if (vm.opensHere(ch)) onFullscreen()
+            },
             onPlayCatchup = { catchupDetail = null; vm.playCatchupProgramme(ch, prog); onFullscreen() },
             // External: the archive went to another app, so don't mount the fullscreen player over it.
             onPlayCatchupExternal = { catchupDetail = null; vm.playCatchupExternal(ch, prog) },
@@ -1748,7 +1756,7 @@ fun LiveScreen(
     pickState?.let { ps ->
         LivePickMenu(
             state = ps, x = 560f, top = 190.mpx,
-            onWatch = { ch -> vm.watchFullscreen(ch, emptyList()); if (!externalPlayerOn) onFullscreen() },
+            onWatch = { ch -> vm.watchFullscreen(ch, emptyList()); if (vm.opensHere(ch)) onFullscreen() },
             onDismiss = { vm.closePick(); runCatching { moreToolFocus.requestFocus() } },
         )
     }
@@ -2226,9 +2234,8 @@ private const val SHEET_HIDE_MS = 240
 /** The three-column TV-box list: the programme column and the picture column, in design pixels. */
 private const val GUIDE_COLUMN = 619
 
-/** Channels on screen in the compact view with no number chosen, in tiles with none chosen, and the shortest row. */
+/** Channels on screen in the compact view with no number chosen, and the shortest row. */
 private const val COMPACT_ROWS = 10
-private const val TILES_AUTO = 12
 private const val MIN_ROW_HEIGHT = 30
 
 /** The channel list squeezed to its logos while the programme has the remote. */

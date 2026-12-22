@@ -260,6 +260,7 @@ class LiveViewModel(
             .filterNot(cust::hidesChannel)
         val mirror = tv.own.owntv.core.live.ChannelMirrors.pick(channel, candidates, mirrorsTried).firstOrNull() ?: return
         tv.own.owntv.ui.components.TvNotices.show(appContext.getString(tv.own.owntv.R.string.live_mirror_switched, mirror.name))
+        zapList.standInFor(mirror.id)
         hoppingToMirror = true
         try { playChannel(mirror) } finally { hoppingToMirror = false }
     }
@@ -281,16 +282,16 @@ class LiveViewModel(
 
     // --- "Record what I'm watching" --------------------------------------------------------------
 
-    /**
-     * The row opened for the channel currently being recorded off the player's own stream, or null.
-     *
-     * Held here rather than derived from the table because this recording belongs to *this* playing
-     * stream: it ends when the stream does, and nothing in the database says which stream that was.
-     */
-    private val _playerRecording =
+    /** The recording just asked for from the player, until the recorder has begun writing it. */
+    private val startingRecording =
         MutableStateFlow<tv.own.owntv.core.database.entity.RecordingEntity?>(null)
 
-    val playerRecording: StateFlow<tv.own.owntv.core.database.entity.RecordingEntity?> = _playerRecording
+    /** The channel on screen is being recorded: after a zap the button answers for the new channel. */
+    val recordingOnScreen: StateFlow<Boolean> by lazy {
+        combine(recordings.observeRunning(), startingRecording, _previewChannel) { rows, starting, channel ->
+            channel != null && (starting?.channelId == channel.id || rows.any { it.channelId == channel.id })
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    }
 
     /**
      * Start or stop recording the channel on screen, from its start time of *now*.
@@ -309,20 +310,36 @@ class LiveViewModel(
      */
     fun togglePlayerRecording(channel: ChannelEntity) {
         viewModelScope.launch {
-            val open = _playerRecording.value
-            if (open != null) {
-                recordings.stop(open)
-                _playerRecording.value = null
+            val open = recordings.observeRunning().first() + listOfNotNull(startingRecording.value)
+            val onThis = open.filter { it.channelId == channel.id }.distinctBy { it.id }
+            if (onThis.isNotEmpty()) {
+                onThis.forEach(recordings::stop)
+                startingRecording.value = null
                 return@launch
             }
             val pid = currentProfileId() ?: return@launch
-            _playerRecording.value = startRecordingNow(channel, pid, nowNext.value?.now)
+            val row = startRecordingNow(channel, pid, nowNext.value?.now) ?: return@launch
+            startingRecording.value = row
+            kotlinx.coroutines.withTimeoutOrNull(RECORDING_START_WAIT_MS) {
+                recordings.observeRunning().first { rows -> rows.any { it.id == row.id } }
+            }
+            startingRecording.compareAndSet(row, null)
         }
     }
 
-    /** The archive programme on screen that was sent to Downloads (its start), so the button says so. */
-    private val _archiveSaved = MutableStateFlow<Long?>(null)
-    val archiveSaved: StateFlow<Long?> = _archiveSaved.asStateFlow()
+    /** An archive programme sent to Downloads. */
+    private data class SavedArchive(val channelId: Long, val startMs: Long, val stopMs: Long)
+    private val lastArchiveSaved = MutableStateFlow<SavedArchive?>(null)
+
+    /** The archive programme on screen is the one sent to Downloads, so the button says so. */
+    val archiveSaved: StateFlow<Boolean> by lazy {
+        val onScreen = combine(_catchupActive, replayed, timeshift.watchingWallMs) { replaying, programme, watching ->
+            if (replaying) programme?.startMs else watching
+        }
+        combine(lastArchiveSaved, _previewChannel, onScreen) { saved, channel, at ->
+            saved != null && saved.channelId == channel?.id && at != null && at in saved.startMs until saved.stopMs
+        }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    }
 
     /**
      * Save the archive programme on screen to Downloads: the one replayed from the guide, or the one the
@@ -337,11 +354,12 @@ class LiveViewModel(
             val programme = (if (_catchupActive.value) playingCatchupProgramme else null)
                 ?: watching?.let { at -> catchupProgrammes(ch).firstOrNull { at in it.startMs until it.stopMs } }
                 ?: return@launch
-            if (_archiveSaved.value == programme.startMs) return@launch
+            val asked = SavedArchive(ch.id, programme.startMs, programme.stopMs)
+            if (lastArchiveSaved.value == asked) return@launch
             val source = withContext(Dispatchers.IO) { sourceDao.getById(ch.sourceId) } ?: return@launch
             val tz = settings.resolveCatchupTimeZone(source)
             val saved = recordings.recordFromArchive(pid, ch, programme, source, tz, xtreamClient)
-            if (saved == null) _catchupUnavailable.tryEmit(Unit) else _archiveSaved.value = programme.startMs
+            if (saved == null) _catchupUnavailable.tryEmit(Unit) else lastArchiveSaved.value = asked
         }
     }
 
@@ -373,7 +391,7 @@ class LiveViewModel(
         viewModelScope.launch {
             recordings.observeRunning().first().filter { it.channelId == channel.id }.forEach { row ->
                 recordings.stop(row)
-                if (_playerRecording.value?.id == row.id) _playerRecording.value = null
+                if (startingRecording.value?.id == row.id) startingRecording.value = null
             }
         }
     }
@@ -1349,18 +1367,25 @@ class LiveViewModel(
             val savedId = settings.lastLiveChannelId.first()
             if (savedId <= 0) return@launch
             val c = ctx.first { it.profileId >= 0 }
-            val channel = channelDao.getById(savedId) ?: return@launch
-            _previewChannel.value = channel
+            val channel = channelDao.getById(savedId)?.takeIf { isVisibleToActiveProfile(it) } ?: return@launch
+            // A channel opened meanwhile (a launcher tile, the start setting) stays the one on screen.
+            if (playedChannelId < 0) _previewChannel.value = channel
             // In the remembered category, scroll to the channel and focus it the way search's "Go to
             // channel" does: the list opens at its top, where the channel's row is often not loaded yet.
             val watched = watchedKeyFor(savedId)
             categoryRestore.join()
             // The list it was played from comes first, when it still holds the channel.
             val sort = settings.sortLive.first()
-            val found = listOfNotNull(watched, _selected.value).distinct().firstNotNullOfOrNull { k ->
+            val opened = _selected.value
+            val (cust, hiddenCats) = settledRules()
+            val lists = listOfNotNull(watched, opened).distinct()
+                .filter { isChannelVisible(channel, cust, hiddenCats, it) }
+            val found = lists.firstNotNullOfOrNull { k ->
                 pagingSource(k, c, "", sort).positionOf(channel.id, { it.id })?.let { k to it }
             } ?: return@launch
             val (key, position) = found
+            // A category picked while this was read is the viewer's own choice.
+            if (lockedKey != null || _selected.value != opened) return@launch
             select(key)
             if (_reveal.value == null) _reveal.value = tv.own.owntv.features.search.Reveal(key, channel.id, position)
         }
@@ -1656,6 +1681,7 @@ class LiveViewModel(
      *  pane may re-take the engine (and re-apply the preview mute) on the next focus. Keeps the stream
      *  playing (no stop) — just clears the flag so [playPreview] works again. */
     fun onFullscreenExited() {
+        dropPendingZap()
         live.detach() // the stream stays; its watchers and the give-up alarm stand down
         // Leaving full-screen ends the rewind: the archive stream is torn down with the player, and the
         // 1 Hz "behind live" ticker would otherwise keep running against nothing for the rest of the session.
@@ -1669,6 +1695,7 @@ class LiveViewModel(
 
     fun clearLiveOnExo() {
         // A live tune still in flight would otherwise start over whatever takes mpv now.
+        dropPendingZap()
         live.cancelTune()
         live.releaseForArchive()
     }
@@ -1849,6 +1876,12 @@ class LiveViewModel(
     }
 
     private var pendingZapTuneJob: Job? = null
+
+    /** Something else takes the screen: the CH± step still waiting out its delay must not tune over it. */
+    private fun dropPendingZap() {
+        pendingZapTuneJob?.cancel()
+        pendingZapTuneJob = null
+    }
 
     /**
      * Direct-tune: resolve a provider channel number to a channel and tune it.
@@ -2082,6 +2115,15 @@ class LiveViewModel(
         startTune(channel)
     }
 
+    /**
+     * [ensurePlaying] for a channel picked outside the player's list (history, the recents row, a match, a
+     * multiview tile): a list that does not hold it gives way to the channel's own category, or CH± goes dead.
+     */
+    fun playPicked(channel: ChannelEntity) {
+        if (!zapList.holds(channel.id)) zapList.armFor(channel)
+        ensurePlaying(channel)
+    }
+
     /** Keeps the list [channel] plays from (Favourites, a custom category), so the next start returns to it. */
     private fun rememberWatched(channel: ChannelEntity) {
         val key = zapList.key.value?.takeIf { zapList.contains(channel.id) }
@@ -2097,8 +2139,7 @@ class LiveViewModel(
         rememberWatched(channel)
         // A deliberate pick supersedes a CH+/- step still waiting out its delay — otherwise the deferred
         // tune would land half a second later and drag the user off the channel they just chose.
-        pendingZapTuneJob?.cancel()
-        pendingZapTuneJob = null
+        dropPendingZap()
         // Before the full-screen player is first drawn: a channel ExoPlayer is already previewing opens on
         // ExoPlayer's surface straight away, instead of on mpv's until the tune below gets there.
         live.expectPromotion(channel)
@@ -2170,7 +2211,7 @@ class LiveViewModel(
         viewModelScope.launch {
             val channel = withContext(Dispatchers.IO) { channelDao.getById(previous.id) } ?: return@launch
             if (channel.sourceId !in ctx.value.sourceIds) return@launch
-            zapList.armFor(channel)
+            if (!zapList.holds(channel.id)) zapList.armFor(channel)
             ensurePlaying(custom.value.itemNames[CustomizeKeys.channel(channel)]?.let { channel.copy(name = it) } ?: channel)
         }
     }
@@ -2192,12 +2233,15 @@ class LiveViewModel(
             zapList.armFromBrowse(zapChannels, title = null, key = null, categoryId = null)
         }
         ensurePlaying(channel)
-        return !playsExternally(channel)
+        return opensHere(channel)
     }
 
     /** [playChannel]'s rule: Live TV set to an external player, except a protected channel, which no
      *  external player can open. */
     private fun playsExternally(channel: ChannelEntity): Boolean = externalPlayerOn.value && channel.drmConfig == null
+
+    /** The channel plays in the built-in player, so a screen opening it brings the full-screen player up. */
+    fun opensHere(channel: ChannelEntity): Boolean = !playsExternally(channel)
 
     private var historyJob: Job? = null
 
@@ -2288,10 +2332,12 @@ class LiveViewModel(
 
     /** The archive programme on screen, for [continueAfterCatchup] to find the one after it. Null
      *  whenever the picture is not a fixed catch-up programme. */
-    private var playingCatchupProgramme: tv.own.owntv.core.database.entity.EpgProgrammeEntity? = null
+    private val replayed = MutableStateFlow<tv.own.owntv.core.database.entity.EpgProgrammeEntity?>(null)
+    private var playingCatchupProgramme by replayed::value
 
     /** Replay a past programme from the channel's archive (seekable, like the Guide's "Watch from start"). */
     fun playCatchupProgramme(ch: ChannelEntity, programme: tv.own.owntv.core.database.entity.EpgProgrammeEntity) {
+        dropPendingZap()
         // TV-box look: one player for everything. A programme from the guide is the channel rewound to the
         // programme's start, in the live player with its own timeline, not a separate film-style player.
         // The archive then simply carries on into the programmes after it.
@@ -2468,6 +2514,7 @@ class LiveViewModel(
         if (hiddenHere(ch, zapList.key.value?.takeIf { inZap } ?: _selected.value)) return
         // A list already holding the channel (one's own group) stays; the provider's folder is not put in its place.
         if (!inZap) zapList.armFor(ch)
+        dropPendingZap()
         _previewChannel.value = ch
         _catchupActive.value = false
         timeshift.beginAt(ch, offsetSec)
@@ -2580,6 +2627,7 @@ class LiveViewModel(
     }
 
     fun stopPreview() {
+        dropPendingZap()
         live.stop() // both engines, every watcher and the give-up alarm, and the reconnect link
         _previewChannel.value = null
     }
@@ -2865,6 +2913,9 @@ class LiveViewModel(
 
         /** How long a hidden category's fallback waits for the groups and the favourites count to load. */
         private const val HIDDEN_FALLBACK_WAIT_MS = 5_000L
+
+        /** How long the button answers for a recording that has been asked for and not begun yet. */
+        private const val RECORDING_START_WAIT_MS = 10_000L
         const val ZAP_WINDOW_HALF = 50 // channels loaded on each side of the tuned channel for CH+/-
         /*
          * How long a channel that HAS played may stay stalled before it goes to mpv — see

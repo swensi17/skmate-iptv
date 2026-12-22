@@ -92,6 +92,35 @@ class LiveZapListTest {
     }
 
     @Test
+    fun `a copy playing for a silent channel keeps that channel's place`() {
+        val h = Harness()
+        h.zap.armFromBrowse(list, title = "Favorites", key = LiveKey.Favorites, categoryId = null)
+        h.playing = 2
+        h.zap.standInFor(90)
+        h.playing = 90
+        h.zap.standInFor(91) // the copy is silent too, and the next one takes over
+        h.playing = 91
+        assertEquals(3L, h.zap.next(1)?.id)
+        assertEquals(1L, h.zap.next(-1)?.id)
+        assertEquals(LiveKey.Favorites, h.zap.key.value)
+        h.stop()
+    }
+
+    @Test
+    fun `another category looked at from a copy still leads back to its channel`() {
+        val h = Harness()
+        h.zap.armFromBrowse(list, title = "Favorites", key = LiveKey.Favorites, categoryId = null)
+        h.playing = 2
+        h.zap.standInFor(90)
+        h.playing = 90
+        h.zap.armFromBrowse((100L..102L).map(::channel), title = "Sports", key = null, categoryId = 20)
+        assertTrue(h.zap.holds(2))
+        assertFalse(h.zap.contains(2))
+        assertEquals(3L, h.zap.next(1)?.id)
+        h.stop()
+    }
+
+    @Test
     fun `a channel hidden meanwhile does not come back with the list left behind`() {
         val h = Harness()
         h.zap.armFromBrowse(list, title = "Favorites", key = LiveKey.Favorites, categoryId = null)

@@ -60,6 +60,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
@@ -392,7 +393,7 @@ fun OwnTVShell(
     val browserRailItems by liveVm.railItems.collectAsStateWithLifecycle()
     val browserRailCounts by liveVm.railCounts.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
-    val playerRecording by liveVm.playerRecording.collectAsStateWithLifecycle()
+    val recordingOnScreen by liveVm.recordingOnScreen.collectAsStateWithLifecycle()
     val overlayProgrammes by liveVm.nowProgrammes.collectAsStateWithLifecycle()
     val overlayFavoriteIds by liveVm.favoriteIds.collectAsStateWithLifecycle()
     val overlayPlaylistMarks by liveVm.playlistMarks.collectAsStateWithLifecycle()
@@ -453,6 +454,8 @@ fun OwnTVShell(
     val historyEntries by produceState(emptyList<tv.own.owntv.core.database.dao.ChannelWithWatchedAt>(), showHistoryList, previewChannel?.id) {
         if (!showHistoryList) { value = emptyList(); return@produceState }
         value = runCatching { liveVm.historyChannels() }.getOrDefault(emptyList())
+        // Nothing to show: an open panel with no rows would only take the remote away from the player.
+        if (isActive && value.isEmpty()) showHistoryList = false
     }
     val historyChannels = remember(historyEntries) { historyEntries.map { it.channel } }
     // The channels watched before this one, for the row under the player's tiles: read again after each zap.
@@ -478,12 +481,12 @@ fun OwnTVShell(
         when (resumeSettings.startupMode(pid).first()) {
             tv.own.owntv.core.settings.StartupMode.LAST_CHANNEL -> {
                 val ch = liveVm.lastWatchedLiveChannel()
-                if (ch != null && playerMode == PlayerMode.NONE) {
+                if (ch != null && liveVm.isVisibleToActiveProfile(ch) && playerMode == PlayerMode.NONE) {
                     zapSource = MainSection.LIVE_TV
                     // There is no caller-owned browse rail here. Let LiveViewModel build the channel's
                     // provider context instead of permanently arming a one-item list that disables CH+/CH-.
                     liveVm.resumeFullscreen(ch)
-                    playerMode = PlayerMode.FULLSCREEN
+                    if (liveVm.opensHere(ch)) playerMode = PlayerMode.FULLSCREEN
                 }
             }
             // Open straight to Live TV on the Favorites folder, with focus landing inside the channel list
@@ -520,7 +523,7 @@ fun OwnTVShell(
                 if (channel != null && liveVm.isVisibleToActiveProfile(channel) && playerMode == PlayerMode.NONE) {
                     zapSource = MainSection.LIVE_TV
                     liveVm.watchFullscreen(channel, emptyList())
-                    playerMode = PlayerMode.FULLSCREEN
+                    if (liveVm.opensHere(channel)) playerMode = PlayerMode.FULLSCREEN
                 } else {
                     onSelectSection(MainSection.HOME)
                     localSubToast.show(startupChannelUnavailable)
@@ -711,7 +714,7 @@ fun OwnTVShell(
      */
     val openMultiview = { first: tv.own.owntv.core.database.entity.ChannelEntity?,
                           extra: List<tv.own.owntv.core.database.entity.ChannelEntity> ->
-        liveVm.previewEngine.stop()
+        liveVm.clearLiveOnExo()
         player.stop()
         val state = tv.own.owntv.features.multiview.MultiviewState(
             pool = enginePool,
@@ -960,8 +963,9 @@ fun OwnTVShell(
     LaunchedEffect(Unit) {
         tv.own.owntv.features.remote.RemoteShellRequests.play.collect { channel ->
             onSelectSection(MainSection.LIVE_TV)
+            if (!liveVm.isVisibleToActiveProfile(channel)) return@collect
             liveVm.watchFullscreen(channel, emptyList())
-            openFullscreen(MainSection.LIVE_TV)
+            if (liveVm.opensHere(channel)) openFullscreen(MainSection.LIVE_TV)
         }
     }
     LaunchedEffect(Unit) {
@@ -1011,7 +1015,7 @@ fun OwnTVShell(
                         // A launcher tile has no browse rail, so arm the channel's provider context before
                         // opening the player. A bare ensurePlaying() leaves CH+/CH- with no list to step through.
                         liveVm.watchFullscreen(launch.channel, emptyList())
-                        openFullscreen(MainSection.LIVE_TV)
+                        if (liveVm.opensHere(launch.channel)) openFullscreen(MainSection.LIVE_TV)
                     }
                     onDeepLinkConsumed()
                 }
@@ -1410,7 +1414,7 @@ fun OwnTVShell(
                     homeVm.stopPreview()
                     // Live TV set to play externally → the channel went to another app;
                     // don't mount the fullscreen player over it.
-                    if (playerMode != PlayerMode.MINI && !liveVm.externalPlayerOn.value) playerMode = PlayerMode.FULLSCREEN
+                    if (playerMode != PlayerMode.MINI && liveVm.opensHere(ch)) playerMode = PlayerMode.FULLSCREEN
                 }
                 val guidePlayCatchup: (ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -> Unit = { ch, prog ->
                     restoreFocus = false
@@ -1881,7 +1885,7 @@ fun OwnTVShell(
                   grid.releaseAll()
                   multiview = null
                   multiviewPickFor = null
-                  liveVm.ensurePlaying(channel)
+                  liveVm.playPicked(channel)
                   playerMode = PlayerMode.FULLSCREEN
               },
               // Leaving the grid leaves *playback*, by design.
@@ -2187,7 +2191,7 @@ fun OwnTVShell(
                               val on = overlayProgrammes[ch.id]
                               tv.own.owntv.player.TvBoxRecent(
                                   ch.id, ch.name, ch.displayLogoUrl, on?.title, on?.startMs ?: 0L, on?.stopMs ?: 0L,
-                              ) { liveVm.ensurePlaying(ch) }
+                              ) { liveVm.playPicked(ch) }
                           }
                       },
                   ) {
@@ -2237,7 +2241,7 @@ fun OwnTVShell(
                                 ?.takeIf { recordWatchingEnabled && isTunedLive }
                                 ?.let { channel -> { liveVm.togglePlayerRecording(channel) } }
                         },
-                        recordingThis = if (onArchive) archiveSaved != null else playerRecording != null,
+                        recordingThis = if (onArchive) archiveSaved else recordingOnScreen,
                         onOpenHistoryList = if (isTunedLive) { { showHistoryList = true } } else null,
                         onRewindLive = if (isTunedLive && canRewindLive) liveVm::rewindLive else null,
                         onForwardLive = if (isTunedLive) liveVm::forwardLive else null,
@@ -2373,7 +2377,10 @@ fun OwnTVShell(
                     else tv.own.owntv.features.sports.OtherChannelsPanel(
                         session = s,
                         playingId = previewChannel?.id,
-                        onSwitch = { session, i -> liveVm.ensurePlaying(session.options[i].channel); showOtherChannels = false },
+                        onSwitch = { session, i ->
+                            liveVm.playPicked(session.options[i].channel)
+                            showOtherChannels = false
+                        },
                         onDismiss = { showOtherChannels = false },
                     )
                 }
@@ -2512,7 +2519,7 @@ fun OwnTVShell(
                         scheduleFor = liveVm::scheduleFor,
                         playingGuide = playingGuide,
                         watchedAt = historyWatchedAt,
-                        onSelect = { liveVm.ensurePlaying(it); showHistoryList = false },
+                        onSelect = { liveVm.playPicked(it); showHistoryList = false },
                         onDismiss = { showHistoryList = false },
                         modifier = Modifier.fillMaxSize(),
                     )
@@ -2529,7 +2536,7 @@ fun OwnTVShell(
                         title = stringResource(R.string.content_category_recently_watched),
                         showNumbers = directTuneEnabled,
                         alignEnd = true,
-                        onSelect = { liveVm.ensurePlaying(it); showHistoryList = false },
+                        onSelect = { liveVm.playPicked(it); showHistoryList = false },
                         onDismiss = { showHistoryList = false },
                         modifier = Modifier.fillMaxSize(),
                     )

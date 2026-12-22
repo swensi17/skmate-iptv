@@ -47,6 +47,13 @@ object ChannelViewPrefs {
         else -> 5
     }
 
+    /** Channels in one item of the list: a row of tiles holds several, a row of the list is one channel. */
+    val perItem: Int get() = if (mode == TILES) columns(shownTiles) else 1
+
+    /** Channels on screen as tiles, with the usual number when none is chosen. */
+    val shownTiles: Int get() = if (rows > 0) rows else TILES_AUTO
+
+    private const val TILES_AUTO = 12
     private const val MODES = 3
     private const val FILE = "channel_view"
     private const val KEY_MODE = "mode"
