@@ -153,7 +153,7 @@ export const tr: Record<keyof typeof en, string> = {
   setEngineHint: "Kanalları hangi kod çözücü açar",
   engAuto: "Otomatik",
   engNative: "Yerel",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Görüntü biçimi",
   setAspectHint: "Görüntü ekrana nasıl yerleşir",
   aspFit: "Sığdır",

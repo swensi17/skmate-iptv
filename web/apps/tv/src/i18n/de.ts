@@ -153,7 +153,7 @@ export const de: Record<keyof typeof en, string> = {
   setEngineHint: "Welcher Decoder die Sender öffnet",
   engAuto: "Auto",
   engNative: "Nativ",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Bildformat",
   setAspectHint: "Wie das Bild auf dem Schirm sitzt",
   aspFit: "Einpassen",

@@ -153,7 +153,7 @@ export const ja: Record<keyof typeof en, string> = {
   setEngineHint: "チャンネルを開くデコーダー",
   engAuto: "自動",
   engNative: "ネイティブ",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "画面サイズ",
   setAspectHint: "映像を画面にどう収めるか",
   aspFit: "フィット",

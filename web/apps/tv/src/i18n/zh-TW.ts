@@ -153,7 +153,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   setEngineHint: "用哪種解碼器開啟頻道",
   engAuto: "自動",
   engNative: "原生",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "畫面比例",
   setAspectHint: "畫面在螢幕上的顯示方式",
   aspFit: "符合畫面",

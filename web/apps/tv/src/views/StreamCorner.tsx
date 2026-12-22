@@ -55,11 +55,16 @@ export function factParts(f: StreamFacts): string[] {
   ].filter((x): x is string => !!x);
 }
 
+/** The player's name on its tag: what it plays, not the library's name. */
+export function engineLabel(id: string): string {
+  return id === "hlsjs" ? "HLS" : id === "mpegts" ? "MPEG-TS" : id === "avplay" ? "AVPlay" : id.toUpperCase();
+}
+
 /** Each figure of the stream in the same thin white frame (2.5.9), figures of even width so the tags keep their place. */
-export function StreamFactsLine({ facts }: { facts: StreamFacts }) {
+export function StreamFactsLine({ facts, more = [] }: { facts: StreamFacts | null; more?: readonly string[] }) {
   return (
     <span class="tb-facts">
-      {factParts(facts).map((x) => <span class="tb-tag" key={x}>{x}</span>)}
+      {(facts ? factParts(facts) : []).concat(more).map((x) => <span class="tb-tag" key={x}>{x}</span>)}
     </span>
   );
 }
@@ -67,15 +72,15 @@ export function StreamFactsLine({ facts }: { facts: StreamFacts }) {
 /** The newest facts and the one line that draws them. */
 export interface FactsFeed { facts: StreamFacts | null; draw: ((f: StreamFacts | null) => void) | null }
 
-/** The figures by themselves: they change every two seconds, and only this line is drawn again for it, not the player. */
-export function LiveFacts({ feed }: { feed: FactsFeed }) {
+/** The figures by themselves, [more] tags after them: they change every two seconds, and only this line is drawn again for it, not the player. */
+export function LiveFacts({ feed, more = [] }: { feed: FactsFeed; more?: readonly string[] }) {
   const [facts, setFacts] = useState(feed.facts);
   useEffect(() => {
     feed.draw = setFacts;
     setFacts(feed.facts);
     return () => { if (feed.draw === setFacts) feed.draw = null; };
   }, [feed]);
-  return facts ? <StreamFactsLine facts={facts} /> : null;
+  return facts || more.length > 0 ? <StreamFactsLine facts={facts} more={more} /> : null;
 }
 
 /**
@@ -87,7 +92,7 @@ export function useStreamFacts(video: { current: HTMLVideoElement | null }, engi
   const [known, setKnown] = useState(false);
   const feed = useRef<FactsFeed>({ facts: null, draw: null }).current;
   const st = useRef<{ facts: StreamFacts | null; last: FactsSample | null; shownAt: number }>({ facts: null, last: null, shownAt: 0 });
-  useEffect(() => { st.current = { facts: null, last: null, shownAt: 0 }; feed.facts = null; setKnown(false); }, [key]);
+  useEffect(() => { st.current = { facts: null, last: null, shownAt: 0 }; feed.facts = null; feed.draw?.(null); setKnown(false); }, [key]);
   useEffect(() => {
     const look = () => {
       const el = video.current;

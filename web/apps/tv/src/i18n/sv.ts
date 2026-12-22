@@ -153,7 +153,7 @@ export const sv: Record<keyof typeof en, string> = {
   setEngineHint: "Vilken avkodare som öppnar kanalerna",
   engAuto: "Auto",
   engNative: "Inbyggd",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Bildformat",
   setAspectHint: "Hur bilden ligger på skärmen",
   aspFit: "Anpassa",

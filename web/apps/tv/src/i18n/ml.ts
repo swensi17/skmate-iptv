@@ -153,7 +153,7 @@ export const ml: Record<keyof typeof en, string> = {
   setEngineHint: "ഏത് ഡീകോഡർ ചാനലുകൾ തുറക്കും",
   engAuto: "ഓട്ടോ",
   engNative: "നേറ്റീവ്",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "ചിത്ര ഫോർമാറ്റ്",
   setAspectHint: "ചിത്രം സ്ക്രീനിൽ എങ്ങനെ നിൽക്കും",
   aspFit: "ഫിറ്റ്",

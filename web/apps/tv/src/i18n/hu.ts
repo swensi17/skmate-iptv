@@ -153,7 +153,7 @@ export const hu: Record<keyof typeof en, string> = {
   setEngineHint: "Melyik dekóder nyitja meg a csatornákat",
   engAuto: "Auto",
   engNative: "Natív",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Képformátum",
   setAspectHint: "Hogyan illeszkedik a kép a képernyőre",
   aspFit: "Igazítás",

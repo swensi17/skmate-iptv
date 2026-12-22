@@ -153,7 +153,7 @@ export const da: Record<keyof typeof en, string> = {
   setEngineHint: "Hvilken dekoder der åbner kanalerne",
   engAuto: "Auto",
   engNative: "Indbygget",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Billedformat",
   setAspectHint: "Hvordan billedet sidder på skærmen",
   aspFit: "Tilpas",
