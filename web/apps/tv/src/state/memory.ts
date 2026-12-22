@@ -92,7 +92,7 @@ export async function pruneStaleGuides(kv: GuideKv, keepPid: string, now = Date.
     if (typeof at === "number" && now - at > STALE_MS && key !== `m|${keepPid.replace(/\|/g, "_")}`) doomed.push(key.slice(2));
   }).catch(() => undefined);
   for (const pid of doomed) {
-    await kv.write([], [prefixRange(`m|${pid}`), prefixRange(`b|${pid}|`), prefixRange(`x|${pid}|`)]).catch(() => undefined);
+    await kv.write([], [[`m|${pid}`, `m|${pid}\u0000`], prefixRange(`b|${pid}|`), prefixRange(`x|${pid}|`)]).catch(() => undefined);
   }
   return doomed.length;
 }

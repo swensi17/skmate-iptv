@@ -67,8 +67,11 @@ export function patchEdit(edits: ChannelEdits, key: string, patch: ChannelEdit):
 /**
  * [edits] with every entry whose address is gone from the playlist moved to the channel of the same name, when there
  * is exactly one such channel and it has no edit of its own: a provider that changes a token in its addresses no longer
- * brings hidden channels back or renamed ones to their old names. The same object when nothing moved.
+ * brings hidden channels back or renamed ones to their old names. Only at the same provider: another playlist's channel
+ * of that name is another channel. The same object when nothing moved.
  */
+const hostOf = (url: string): string => { try { return new URL(url).host; } catch { return ""; } };
+
 export function followEdits(edits: ChannelEdits, channels: readonly Pick<Channel, "url" | "id" | "name">[]): ChannelEdits {
   if (channels.length === 0) return edits;
   let any = false;
@@ -84,7 +87,8 @@ export function followEdits(edits: ChannelEdits, channels: readonly Pick<Channel
   let out: ChannelEdits | null = null;
   for (const [k, e] of Object.entries(edits)) {
     if (keys.has(k) || !e.was) continue;
-    const same = byName.get(e.was);
+    const host = hostOf(k);
+    const same = byName.get(e.was)?.filter((x) => hostOf(x) === host);
     if (!same || same.length !== 1) continue;
     const to = same[0] as string;
     if ((out ?? edits)[to]) continue;
@@ -103,7 +107,7 @@ export function applyEdits(channels: readonly Channel[], edits: ChannelEdits): {
   for (const c of channels) {
     const e = edits[editKey(c)];
     if (!e) { shown.push(c); continue; }
-    const out = e.name || e.logo ? { ...c, ...(e.name ? { name: e.name } : {}), ...(e.logo ? { logo: e.logo } : {}) } : c;
+    const out = e.name || e.logo ? { ...c, ...(e.name && e.name !== c.name ? { name: e.name, ownName: c.name } : {}), ...(e.logo ? { logo: e.logo } : {}) } : c;
     (e.hidden ? hidden : shown).push(out);
   }
   return { shown, hidden };
@@ -134,6 +138,19 @@ export function editGuide(data: GuideData, channels: readonly Channel[], edits: 
   redirects.forEach((epg, id) => links.set(id, epg));
   Object.defineProperty(view, "links", { value: links });
   if (shifts.size > 0) {
+    // The hours asked for are the viewer's; what is stored for them lies as far off as the channel is moved.
+    let later = 0, sooner = 0;
+    shifts.forEach((s) => { later = Math.max(later, s); sooner = Math.min(sooner, s); });
+    Object.defineProperty(view, "need", { value(from: number, to: number) { data.need(from - later * 60_000, to - sooner * 60_000); } });
+    Object.defineProperty(view, "findStored", {
+      async value(query: string, limit?: number) {
+        const found = await GuideData.prototype.findStored.call(view, query, limit);
+        return found.map((f) => {
+          const d = (shifts.get(f.channelId) ?? 0) * 60_000;
+          return d ? { ...f, programme: { ...f.programme, start: f.programme.start + d, stop: f.programme.stop + d } } : f;
+        });
+      },
+    });
     const moved = new Map<string, { from: Programme[]; to: Programme[] }>();
     Object.defineProperty(view, "of", {
       value(channelId: string): Programme[] {
@@ -156,6 +173,13 @@ export function editGuide(data: GuideData, channels: readonly Channel[], edits: 
     });
   }
   return view;
+}
+
+/** The furthest a channel's guide is moved later, in minutes: what is on there now is that much further back in the guide kept. */
+export function laterShift(edits: ChannelEdits): number {
+  let most = 0;
+  for (const k in edits) most = Math.max(most, edits[k]?.shiftMin ?? 0);
+  return most;
 }
 
 /** Whether a channel is for adults: as set by hand from its menu, else by the words of its group and its name (parental.ts). */

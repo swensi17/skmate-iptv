@@ -76,10 +76,17 @@ export function xtreamGuide(url: string): string | null {
   }
 }
 
+/**
+ * The highest id a playlist ever had here. Hidden categories, film progress and other settings are kept by the id: given
+ * again after a removal, it handed them to the next playlist.
+ */
+const SEQ_KEY = "skmate.playlistSeq.v1";
+function lastId(): number { try { return Number(localStorage.getItem(scoped(SEQ_KEY))) || 0; } catch { return 0; } }
+
 /** Adds a playlist; the same link twice is one playlist. */
 export function addPlaylist(list: readonly PlaylistEntry[], url: string, name?: string): PlaylistEntry[] {
   if (list.some((p) => p.url === url)) return [...list];
-  const id = String(Math.max(0, ...list.map((p) => Number(p.id) || 0)) + 1);
+  const id = String(Math.max(lastId(), ...list.map((p) => Number(p.id) || 0)) + 1);
   return [...list, { id, name: name?.trim() || nameFromUrl(url), url }];
 }
 
@@ -90,6 +97,8 @@ export function updatePlaylist(list: readonly PlaylistEntry[], id: string, name:
 }
 
 export function removePlaylist(list: readonly PlaylistEntry[], id: string): PlaylistEntry[] {
+  const n = Number(id) || 0;
+  try { if (n > lastId()) localStorage.setItem(scoped(SEQ_KEY), String(n)); } catch { /* the ids left still count */ }
   return list.filter((p) => p.id !== id);
 }
 

@@ -63,5 +63,45 @@ export function guideOpener(proxy: string, follow = true): (url: string, init?: 
   };
 }
 
+/** A guide's server that sends nothing for this long is given up: the next source is read. */
+export const GUIDE_STALL_MS = 45_000;
+/** An engine that hands a file over whole says nothing on the way. */
+const WHOLE_MS = 5 * 60_000;
+
+/**
+ * [open] whose answer and every piece of its body come within [stallMs], or the download fails: a connection that hung
+ * kept the guide busy for good, for every playlist, until the app was started again. [cancelled] (another playlist was
+ * chosen) ends the wait at once too.
+ */
+export function guardedOpener(open: (url: string, init?: RequestInit) => Promise<Response>, cancelled: () => boolean, stallMs = GUIDE_STALL_MS, lookMs = 1000): (url: string) => Promise<Response> {
+  return async (url) => {
+    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
+    const within = <T,>(job: Promise<T>, ms: number): Promise<T> => new Promise<T>((ok, no) => {
+      const since = Date.now();
+      const timer = setInterval(() => {
+        const late = Date.now() - since >= ms;
+        if (!late && !cancelled()) return;
+        clearInterval(timer);
+        try { ctl?.abort(); } catch { /* ended already */ }
+        no(new Error(late ? "no answer" : "cancelled"));
+      }, lookMs);
+      job.then((v) => { clearInterval(timer); ok(v); }, (e) => { clearInterval(timer); no(e); });
+    });
+    const res = await within(open(url, ctl ? { signal: ctl.signal } : undefined), stallMs);
+    const body = res.body;
+    // Only what the guide's reader asks of a response (stream.ts, offthread.ts).
+    return {
+      ok: res.ok, status: res.status, headers: res.headers,
+      body: body ? {
+        getReader: () => {
+          const reader = body.getReader();
+          return { read: () => within(reader.read(), stallMs), cancel: (why?: unknown) => reader.cancel(why) };
+        },
+      } : null,
+      arrayBuffer: () => within(res.arrayBuffer(), WHOLE_MS),
+    } as unknown as Response;
+  };
+}
+
 /** Playlists go the same way as guides: straight to the server, or through the proxy when the browser refuses. */
 export const playlistOpener = (proxy = "") => guideOpener(proxy, false) as typeof fetch; // a playlist address often carries the viewer's token: it is never sent to a server of ours

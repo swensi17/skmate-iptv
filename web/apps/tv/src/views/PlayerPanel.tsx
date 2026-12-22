@@ -5,6 +5,7 @@ import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { createPortal } from "@skmate/ui";
 import { groupsOf, type Channel } from "@skmate/core";
 import { loadCategories, withoutHidden } from "../state/categories";
+import { followList } from "../state/followList";
 import type { Programme } from "@skmate/epg";
 import { focusFirst, Icon, isBack, memoRow, runGate, useSettled, VirtualList, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
@@ -141,6 +142,8 @@ export function PlayerPanel(p: {
   onArchive: (c: Channel, p: Programme, list: readonly Channel[]) => void;
   /** Favourite on or off from the channel's menu (long OK). */
   onFav: (c: Channel) => void;
+  /** OK on a programme still to come: the app asks about a reminder over the picture. */
+  onUpcoming?: (c: Channel, p: Programme, list: readonly Channel[]) => void;
   /** Settings › interests: the groups the viewer likes first, as on the channels screen. */
   interests?: string[];
   /** Settings › player › "Programme beside the channel list" (2.7.1): three columns. */
@@ -191,6 +194,13 @@ export function PlayerPanel(p: {
   }, []);
   const [catKey, setCatKey] = useState<string>(initialKey);
   const [list, setList] = useState<readonly Channel[]>(history ? p.recents : p.channels);
+  // A channel hidden, renamed or given a logo from its menu here: the list on screen follows the playlist.
+  const catalogWas = useRef(p.catalog);
+  useEffect(() => {
+    if (catalogWas.current === p.catalog) return;
+    catalogWas.current = p.catalog;
+    setList((cur) => followList(cur, p.catalog, p.playing));
+  }, [p.catalog]);
   const title = history ? t("tbRecent") : cats.find((c) => c.key === catKey)?.label ?? t("tbChannels");
 
   const [catsOpen, setCatsOpen] = useState(false);
@@ -483,7 +493,8 @@ export function PlayerPanel(p: {
         <div class="tp-guide">
           <GuideSide channel={guideCh} art={p.art} active onClose={closeGuide} onLeave={closeGuide} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
             onWatch={(c) => { setGuideCh(null); pick(c); }}
-            onArchive={(c, prog) => { setGuideCh(null); p.onArchive(c, prog, list); }} />
+            onArchive={(c, prog) => { setGuideCh(null); p.onArchive(c, prog, list); }}
+            onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, list)} />
         </div>
       ) : null}
       {menuCh ? (
@@ -539,7 +550,8 @@ export function PlayerPanel(p: {
             <div class="tp-mid tp-shift" style={{ transform: `translateX(${inset}px)` }}>
               <GuideSide channel={head} art={p.art} compact active={colActive} onClose={leaveCol} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
                 onWatch={(c) => { setColActive(false); pick(c); }}
-                onArchive={(c, prog) => { setColActive(false); p.onArchive(c, prog, list); }} />
+                onArchive={(c, prog) => { setColActive(false); p.onArchive(c, prog, list); }}
+                onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, list)} />
             </div>
           ) : null}
           <div class="tp-under" style={underBox}>

@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { relinkLegacy, descSpan, ranOut, keptSpan } from "./useGuide";
+import { relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint } from "./useGuide";
+
+describe("a refresh with a failed source", () => {
+  it("does not take a fuller guide's place, unless that one is over", () => {
+    expect(keepOld(1000, 300, false)).toBe(true);
+    expect(keepOld(1000, 950, false)).toBe(false);
+    expect(keepOld(1000, 300, true)).toBe(false);
+  });
+  it("another choice of sources is told apart", () => {
+    expect(sourcesPrint(true, true, ["http://a"])).toBe(sourcesPrint(true, true, ["http://a"]));
+    expect(sourcesPrint(true, true, ["http://a"])).not.toBe(sourcesPrint(true, true, ["http://b"]));
+    expect(sourcesPrint(true, true, [])).not.toBe(sourcesPrint(true, false, []));
+  });
+});
 
 describe("a guide linked by place in the list (before 2.7.0)", () => {
   const meta = { v: 3, gen: 1, at: 1, days: 7, links: [["0", "perviy"], ["1", "ntv"]], logos: [], ids: [], blocks: [], until: 0 } as never;

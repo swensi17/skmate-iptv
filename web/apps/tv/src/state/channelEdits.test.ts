@@ -72,7 +72,26 @@ describe("edits follow a new address", () => {
     const moved = followEdits(edits, [{ id: "1", name: "Первый", url: "http://a.tv/1?t=new" }, { id: "2", name: "Второй", url: "http://a.tv/2" }]);
     expect(moved).toEqual({ "http://a.tv/1?t=new": { hidden: true, was: "Первый" } });
     const two = [{ id: "1", name: "Первый", url: "http://a.tv/1?t=new" }, { id: "3", name: "Первый", url: "http://b.tv/1" }];
-    expect(followEdits(edits, two)).toBe(edits);
+    expect(followEdits(edits, two)).toEqual(moved); // the other one is another provider's
+    expect(followEdits(edits, [...two, { id: "4", name: "Первый", url: "http://a.tv/4" }])).toBe(edits); // two at the same provider: which is not known
     expect(patchEdit(edits, "http://a.tv/1?t=old", { hidden: false })).toEqual({});
+  });
+  it("another provider's channel of the same name does not take the edit", async () => {
+    const { followEdits, patchEdit } = await import("./channelEdits");
+    const edits = patchEdit({}, "http://a.tv/1", { hidden: true, was: "Первый" });
+    expect(followEdits(edits, [{ id: "3", name: "Первый", url: "http://b.tv/1" }])).toBe(edits);
+  });
+  it("a renamed channel keeps its own name beside the new one, so its heart and history stay", async () => {
+    const { applyEdits } = await import("./channelEdits");
+    const { favKey, migrateFavorites } = await import("./favorites");
+    const { historyKey, historyResolver } = await import("./history");
+    const c = { id: "1", name: "Первый", url: "http://a.tv/1", group: "" };
+    const mine = applyEdits([c], { [c.url]: { name: "Мой" } }).shown[0];
+    expect(mine).toMatchObject({ name: "Мой", ownName: "Первый" });
+    expect(favKey(mine!)).toBe(favKey(c));
+    expect(historyKey(mine!)).toBe(historyKey(c));
+    // Set while the channel already had the viewer's name (up to 2.9.16).
+    expect(historyResolver([mine!])("Мой|http://a.tv/1")?.id).toBe("1");
+    expect(migrateFavorites(new Set(["f3|Мой|http://a.tv/1"]), [mine!])).toEqual(new Set([favKey(c)]));
   });
 });

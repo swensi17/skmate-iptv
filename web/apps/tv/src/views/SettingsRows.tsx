@@ -15,6 +15,7 @@ import { festiveSeason } from "./Festive";
 import { t, type Key } from "../i18n";
 import { LANGUAGES } from "../i18n/languages";
 import { SearchIndex, type Channel } from "@skmate/core";
+import { itemPrefs } from "@skmate/player";
 import { historyKey } from "../state/history";
 import { FOCUS_PRESETS } from "../state/look";
 import type { PlaylistEntry } from "../state/playlists";
@@ -132,6 +133,7 @@ function PerPlaylist<V>(p: {
 }) {
   const [at, setAt] = useState<string | null>(null);
   const sheet = useSheet();
+  useSheetBack(at !== null, () => setAt(null)); // Back from a playlist's values: to the playlists first
   if (at === null) {
     return (
       <ChoiceList key="pick" idPrefix="ppl" value={null as string | null}
@@ -388,9 +390,10 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_hw", icon: "VIDEO", title: t("sa_settings_hardware_decoding"), line: t("sa_web_not_here_title"), disabled: true, pin: false });
   add({ key: "vp_zoom", icon: "ASPECT", title: t("sa_settings_default_zoom"), line: t(ZOOMS.find((z) => z.v === s.zoomMode)?.k ?? "sa_player_zoom_fit_screen"),
     editor: choice(ZOOMS.map((z) => ({ value: z.v, label: t(z.k), recommended: z.v === "fit" })), s.zoomMode, pickZoom) });
+  const zooms = itemPrefs.zoomCount();
   add({
-    key: "vp_reset_zoom", icon: "ASPECT", title: t("sa_settings_title_saved_zoom"), line: t("sa_settings_reset_player_choices_none"),
-    ok: () => c.ask({ title: t("sa_settings_reset_saved_zoom_confirm"), body: t("sa_settings_reset_saved_zoom_confirm_description"), confirm: t("sa_common_reset"), onConfirm: () => undefined }),
+    key: "vp_reset_zoom", icon: "ASPECT", title: t("sa_settings_title_saved_zoom"), line: zooms > 0 ? String(zooms) : t("sa_settings_reset_player_choices_none"),
+    ok: () => c.ask({ title: t("sa_settings_reset_saved_zoom_confirm"), body: t("sa_settings_reset_saved_zoom_confirm_description"), confirm: t("sa_common_reset"), onConfirm: () => { itemPrefs.clearZoom(); set({}); } }),
   });
   add({ key: "vp_afr", icon: "VIDEO", title: t("sa_settings_auto_frame_rate"), line: t("sa_settings_vp_cat_frame_rate_summary"), end: sw(s.afr), ok: () => set({ afr: !s.afr }) });
   add({ key: "vp_afr_pause", icon: "PAUSE", title: t("sa_settings_afr_pause"), line: s.afrPause === 0 ? t("sa_common_off") : secs(s.afrPause),

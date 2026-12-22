@@ -14,7 +14,8 @@ import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, tog
 import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "./state/settings";
 import { GuideContext } from "./state/GuideContext";
 import { EditsContext, type EditsApi } from "./state/EditsContext";
-import { applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, followEdits, saveEdits, type ChannelEdits } from "./state/channelEdits";
+import { applyEdits, laterShift, editGuide, editKey, isAdultFor, loadEdits, patchEdit, followEdits, saveEdits, type ChannelEdits } from "./state/channelEdits";
+import { followList } from "./state/followList";
 import { historyKey, historyResolver, loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
@@ -35,7 +36,7 @@ import { TelegramWelcome } from "./views/TelegramWelcome";
 import { PlaylistPicker } from "./views/PlaylistPicker";
 import { Terms, Wizard, withWizardProfile, type WizardResult } from "./views/Wizard";
 import { GuideView, openGuideAt } from "./views/GuideView";
-import { LiveView, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
+import { LiveView, allListFor, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
 import { detectPlatform, exitApp } from "./platform";
@@ -197,7 +198,7 @@ export function App() {
   const { compact, orient } = useLayout();
   const bottomBar = compact && orient === "portrait";
   // Updates wait for the picture to end: nothing interrupts a channel.
-  const update = useUpdates({ auto: settings.autoUpdate, onStart: settings.updateOnStart, every: settings.updateEvery, window: settings.updateWindow }, playing !== null);
+  const update = useUpdates({ auto: settings.autoUpdate, onStart: settings.updateOnStart, every: settings.updateEvery, window: settings.updateWindow }, playing !== null || vodPlay !== null || multiview !== null);
   const [sheetPage, setSheetPage] = useState<Page | null>(() => (place?.sheet ? (place.sheet as Page) : null));
   useEffect(() => { savePlace({ section, guideAsLive, sheet: sheet ? sheetPage ?? "" : null }); }, [section, guideAsLive, sheet, sheetPage]);
   // Where an open settings section came from, so one step back returns there: the menu, the channel screen, or the
@@ -225,8 +226,11 @@ export function App() {
   const rem = useReminders();
   // The reminder whose moment has come first; asked about only in the "ask" mode, and never over the lock screen.
   const firstDue = rem.due[0] ?? null;
-  const prompt = unlocked && settings.reminderMode === "ask" ? firstDue : null;
-  const guide = useGuide(pl.loaded ? pl.channels : NO_CHANNELS, pl.active, pl.headerGuides, settings);
+  // Not before the playlist is in: Watch could not find the channel yet.
+  const prompt = unlocked && pl.loaded && settings.reminderMode === "ask" ? firstDue : null;
+  // The channel menu's own changes (Android: rename, own logo, hide, guide of another channel, guide shift, 18+).
+  const [edits, setEdits] = useState<ChannelEdits>(loadEdits);
+  const guide = useGuide(pl.loaded ? pl.channels : NO_CHANNELS, pl.active, pl.headerGuides, settings, laterShift(edits));
   // The playlist was read again and changed (or "Update now"): the guide follows it (#668).
   useEffect(() => { if (pl.renewed > 0) void guide.sync(); }, [pl.renewed]);
   applyLanguage(settings.language); // before anything is drawn: the whole screen speaks one language
@@ -452,8 +456,6 @@ export function App() {
     const left = settings.adultResetLeft;
     if (left) setFlash({ icon: "warning", text: t("adultResetPending", { hours: Math.max(1, Math.ceil(left / 3_600_000)) }) });
   }, []);
-  // The channel menu's own changes (Android: rename, own logo, hide, guide of another channel, guide shift, 18+).
-  const [edits, setEdits] = useState<ChannelEdits>(loadEdits);
   // A kids profile, or any while the adult lock is closed, sees no adult group or channel anywhere: one filter here, every
   // screen gets the same list. Films and series are not channels: they leave Live TV for their own sections, as on Android.
   const allChannels = useMemo(() => pl.channels.filter((c) => !c.media && !(hideAdult && isAdultFor(c, edits))), [pl.channels, hideAdult, edits]);
@@ -491,12 +493,28 @@ export function App() {
     const hit = cinema.channelOf(item);
     // The player gets the whole list, as from the channels screen: its categories are all the playlist's groups (the
     // section's list alone gave only the four or five cinema groups).
-    if (hit) open(hit.channel, channels); else setDetails({ item, kind });
+    if (hit) open(hit.channel, allListFor(hit.channel, channels)); else setDetails({ item, kind });
   };
   const playlistId = pl.active?.id ?? "";
   const [progressTick, setProgressTick] = useState(0);
   const progressOf = (kind: "movie" | "series") => (id: string): Progress | undefined => loadProgress()[progressKey(playlistId, kind, id)];
-  const continueRow = useMemo(() => continueWatching(playlistId), [playlistId, progressTick]);
+  // With adult things hidden, "Continue watching" keeps only what the sections themselves would show: a film's category
+  // must be one of those left. Not known yet (or not to be had): nothing is shown rather than too much.
+  const [safeCats, setSafeCats] = useState<{ of: typeof vodOwn; ids: Set<string> } | null>(null);
+  useEffect(() => {
+    if (!hideAdult || !vodOwn) return;
+    let live = true;
+    Promise.all([vodOwn.categories("movie"), vodOwn.categories("series")]).then(([m, s]) => {
+      if (live) setSafeCats({ of: vodOwn, ids: new Set(m.map((c) => `movie|${c.id}`).concat(s.map((c) => `series|${c.id}`))) });
+    }, () => undefined);
+    return () => { live = false; };
+  }, [vodOwn, hideAdult]);
+  const continueRow = useMemo(() => {
+    const all = continueWatching(playlistId);
+    if (!hideAdult) return all;
+    const ids = safeCats && safeCats.of === vodOwn ? safeCats.ids : null;
+    return ids ? all.filter((r) => !r.item.category || ids.has(`${r.kind}|${r.item.category}`)) : [];
+  }, [playlistId, progressTick, hideAdult, safeCats, vodOwn]);
   const playMovie = (m: Movie, startMs: number) => {
     setDetails(null);
     setVodPlay({
@@ -568,8 +586,10 @@ export function App() {
     if (c) {
       if (!mayStartPlaying()) { journalNote("app", "startup channel skipped: the last start was cut off"); return; }
       setTimeout(startStood, START_SAFE_MS);
-      const list = mode === "last" ? startupList(c, channels, favorites, recents) : channels;
-      if (list === channels && startsOnAll()) startAll.current = channels;
+      const own = mode === "last" ? startupList(c, channels, favorites, recents) : channels;
+      // "All channels" as the channels screen shows it, without the hidden categories.
+      const list = own === channels ? allListFor(c, channels) : own;
+      if (own === channels && startsOnAll()) startAll.current = list;
       else if (mode === "last") resumePlace(c);
       setPlaying({ list, index: list.indexOf(c) });
       return;
@@ -584,11 +604,25 @@ export function App() {
     const was = startAll.current;
     if (!was || was === channels) return;
     // The copy may still come in further parts: followed until the whole playlist is in or another list is picked.
-    startAll.current = pl.loaded ? null : channels;
     setPlaying((cur) => {
       if (!cur || cur.list !== was) { startAll.current = null; return cur; }
-      const at = channels.findIndex((x) => x.id === cur.list[cur.index]?.id);
-      return at < 0 ? cur : { ...cur, list: channels, index: at };
+      const list = allListFor(cur.list[cur.index] ?? null, channels);
+      startAll.current = pl.loaded ? null : list;
+      const at = list.findIndex((x) => x.id === cur.list[cur.index]?.id);
+      return at < 0 ? cur : { ...cur, list, index: at };
+    });
+  }, [channels]);
+  // A channel hidden, renamed or given a logo while one plays: the list CH+/CH- walk follows, the picture stays.
+  const listFrom = useRef(channels);
+  useEffect(() => {
+    if (listFrom.current === channels) return;
+    listFrom.current = channels;
+    if (!pl.loaded) return;
+    setPlaying((cur) => {
+      const on = cur?.list[cur.index];
+      if (!cur || !on || cur.list === channels) return cur;
+      const list = followList(cur.list, channels, on);
+      return list === cur.list ? cur : { ...cur, list, index: Math.max(0, list.findIndex((x) => x.id === on.id)) };
     });
   }, [channels]);
   // The TV's own autostart: webOS often keeps the app alive behind the screen and only brings it back on power-on
@@ -604,7 +638,8 @@ export function App() {
       const mode = s.settings.startup;
       const c = mode === "last" ? s.recents[0] : mode === "channel" ? historyResolver(s.channels)(s.settings.startupChannel) : undefined;
       if (!c) return;
-      const list = mode === "last" ? startupList(c, s.channels, s.favorites, s.recents) : s.channels;
+      const own = mode === "last" ? startupList(c, s.channels, s.favorites, s.recents) : s.channels;
+      const list = own === s.channels ? allListFor(c, s.channels) : own;
       setPlaying({ list, index: list.indexOf(c) });
     };
     const onVisible = () => { if (!document.hidden) resume(); };
@@ -623,18 +658,26 @@ export function App() {
   useEffect(() => (detectPlatform() === "browser" ? undefined : watchWake(() => { try { forgetPlace(); window.location.reload(); } catch { /* stays */ } }, TV_OFF_MS)), []);
   // Reminders, as on Android: the guide's "Remind me" sets one; when its moment comes the app asks to switch,
   // switches, or only says so (Settings, Guide). Watch or Close both end it.
-  const reminded = (c: Channel, p: Programme) => rem.has(channelKey(c), p.start);
+  // Kept by this very channel (historyKey): a tvg-id is shared by the SD, HD and +2 copies, and the first of them opened.
+  // One set before 2.9.17 is still under the tvg-id.
+  const remKey = (c: Channel, start: number): string => (!rem.has(historyKey(c), start) && rem.has(channelKey(c), start) ? channelKey(c) : historyKey(c));
+  const reminded = (c: Channel, p: Programme) => rem.has(remKey(c, p.start), p.start);
   const openUpcoming = (c: Channel, p: Programme, list: readonly Channel[]) => setUpcoming({ channel: c, programme: p, list });
   const watchReminder = (r: Reminder) => {
     rem.remove(r);
-    const c = channels.find((x) => channelKey(x) === r.channel);
-    if (c) setPlaying({ list: channels, index: channels.indexOf(c) });
+    const c = historyResolver(channels)(r.channel);
+    if (!c) { setNote(r); return; } // not in this playlist: said at least
+    setVodPlay(null);
+    setMultiview(null);
+    const list = allListFor(c, channels);
+    setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) });
   };
   useEffect(() => {
-    if (!firstDue || !unlocked) return;
+    // The playlist first: at a start the channel is not there yet, and the reminder was used up for nothing.
+    if (!firstDue || !unlocked || !pl.loaded) return;
     if (settings.reminderMode === "switch") watchReminder(firstDue);
-    else if (settings.reminderMode === "notify") { rem.remove(firstDue); setNote(firstDue); }
-  }, [firstDue?.channel, firstDue?.start, settings.reminderMode, unlocked]);
+    else if (settings.reminderMode === "notify" && !note) { rem.remove(firstDue); setNote(firstDue); } // one after the other
+  }, [firstDue?.channel, firstDue?.start, settings.reminderMode, unlocked, pl.loaded, note === null]);
   useEffect(() => { if (!note) return; const id = setTimeout(() => setNote(null), 8000); return () => clearTimeout(id); }, [note]);
 
   const watching = playing ? playing.list[playing.index] : null;
@@ -680,13 +723,16 @@ export function App() {
     if (!target.pinHash) { goToProfile(id, false); return; }
     setPinAsk({ title: t("pinEnterFor", { name: target.name }), check: (pin) => verifyPin(pin, target.pinHash), onDone: () => goToProfile(id, true) });
   };
-  const updateBook = (b: ProfileBook) => { saveBook(b); setBook(b); };
+  // The latest book: a new name and kids mode saved together each start from what the other just wrote.
+  const bookNow = useRef(book);
+  bookNow.current = book;
+  const updateBook = (b: ProfileBook) => { bookNow.current = b; saveBook(b); setBook(b); };
   /** The active profile's lock: a new PIN typed twice; removing it, or making it no longer a kids profile, takes the PIN. */
   const askNewPin = () => {
     if (!book) return;
     setPinAsk({ title: t("pinNew"), check: validPin, onDone: (first) => setPinAsk({
       title: t("pinRepeat"), check: (again) => again === first,
-      onDone: () => { updateBook(setPinHash(book, book.activeId, hashPin(first))); setPinAsk(null); },
+      onDone: () => { const b = bookNow.current ?? book; updateBook(setPinHash(b, b.activeId, hashPin(first))); setPinAsk(null); },
     }) });
   };
   const withOwnPin = (then: () => void) => {
@@ -694,12 +740,13 @@ export function App() {
     if (!own?.pinHash) { then(); return; }
     setPinAsk({ title: t("pinEnterFor", { name: own.name }), check: (pin) => verifyPin(pin, own.pinHash), onDone: () => { setPinAsk(null); then(); } });
   };
-  const removePin = () => withOwnPin(() => { if (book) updateBook(setPinHash(book, book.activeId, null)); });
+  const removePin = () => withOwnPin(() => { const b = bookNow.current; if (b) updateBook(setPinHash(b, b.activeId, null)); });
   const toggleKids = () => {
     const own = book?.profiles.find((p) => p.id === book.activeId);
     if (!book || !own) return;
-    if (!own.kids) updateBook(setKids(book, book.activeId, true));
-    else withOwnPin(() => updateBook(setKids(book, book.activeId, false)));
+    const put = (on: boolean) => { const b = bookNow.current ?? book; updateBook(setKids(b, b.activeId, on)); };
+    if (!own.kids) put(true);
+    else withOwnPin(() => put(false));
   };
   const askDeleteProfile = (id: string) => {
     const target = book?.profiles.find((p) => p.id === id);
@@ -766,10 +813,10 @@ export function App() {
         onWatch={() => { open(upcoming.channel, upcoming.list); setUpcoming(null); }}
         onRemind={() => {
           const { channel: c, programme: p } = upcoming;
-          if (canRemind(p.start, Date.now())) rem.add({ channel: channelKey(c), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead });
+          if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead });
           setUpcoming(null);
         }}
-        onCancelRemind={() => { rem.remove({ channel: channelKey(upcoming.channel), start: upcoming.programme.start }); setUpcoming(null); }}
+        onCancelRemind={() => { rem.remove({ channel: remKey(upcoming.channel, upcoming.programme.start), start: upcoming.programme.start }); setUpcoming(null); }}
         onClose={() => setUpcoming(null)}
       />
   ) : null;
@@ -803,14 +850,60 @@ export function App() {
           guide={{ data: guide.data, status: guide.status, outcomes: guide.outcomes, linked: guide.linkedHere, onRefresh: () => void guide.sync(), onClear: guide.clear }}
           channelCount={pl.channels.length} active={pl.active} headerGuides={pl.headerGuides}
           book={book ?? firstBook("", true)} onSwitchProfile={switchTo} onAddProfile={addOne}
-          onRenameProfile={(name) => { if (book) updateBook(renameProfile(book, book.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
-          onSetPin={askNewPin} onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock} onChangeAdultPin={changeAdultPin} onCancelAdultReset={cancelAdultReset}
+          onRenameProfile={(name) => { const b = bookNow.current; if (b) updateBook(renameProfile(b, b.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
+          onSetPin={() => withOwnPin(askNewPin)} /* a set PIN is asked for first: a child could put another in its place */ onRemovePin={removePin} onToggleKids={toggleKids} onToggleAdultLock={toggleAdultLock} onChangeAdultPin={changeAdultPin} onCancelAdultReset={cancelAdultReset}
           onQr={(name, address) => setQr({ name, address })}
-          update={update} onRedoWizard={() => { setSheet(false); setRedo(true); }} channels={channels}
+          update={update} onRedoWizard={() => { setSheet(false); setPlaying(null); setRedo(true); }} channels={channels}
         />
         </Guard>
       )}
     </Presence>
+  );
+
+  // Over any picture (a channel, a film, the multiview) and over the screens alike: a reminder and the short notes.
+  const overPicture = (
+    <>
+      {prompt ? <ReminderPrompt reminder={prompt} now={Date.now()} onWatch={() => watchReminder(prompt)} onClose={() => rem.remove(prompt)} /> : null}
+      {note ? <ReminderNote reminder={note} now={Date.now()} /> : null}
+      {flash ? <div class="toast" role="status"><Icon name={flash.icon} size={28} /><span>{flash.text}</span></div> : null}
+    </>
+  );
+  // What Settings asks: its sheet opens over a playing channel too, so its questions must be drawn there as well.
+  const asking = !!(pinAsk || adultForgot || doomedProfile || doomed || resetting || qr);
+  const questions = (
+    <>
+      {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
+      {doomedProfile ? (
+        <Confirm
+          title={t("profileDeleteTitle")} body={doomedProfile.name} confirm={t("playlistDelete")}
+          onCancel={() => setDeletingProfile(null)}
+          onConfirm={() => {
+            if (book) { purgeProfile(doomedProfile.id); updateBook(removeProfile(book, doomedProfile.id)); }
+            setDeletingProfile(null);
+          }}
+        />
+      ) : null}
+      {/* A fresh dialog for every question: the digits of "New PIN" must not carry over into "Repeat the PIN". */}
+      {pinAsk ? <PinDialog key={pinAsk.title} title={pinAsk.title} hint={pinAsk.hint} check={pinAsk.check} onDone={pinAsk.onDone} onCancel={() => setPinAsk(null)} onForgot={pinAsk.forgot} /> : null}
+      {adultForgot ? (
+        <Confirm title={t("adultResetTitle")} body={t("adultResetBody")} confirm={t("adultResetStart")}
+          onConfirm={startAdultReset} onCancel={() => setAdultForgot(false)} />
+      ) : null}
+      {resetting ? (
+        <Confirm
+          title={t("setResetTitle")} body={t("setResetHint")} confirm={t("setResetDo")}
+          onCancel={() => setResetting(false)}
+          onConfirm={() => { setSettings(DEFAULTS); setResetting(false); }}
+        />
+      ) : null}
+      {doomed ? (
+        <Confirm
+          title={t("confirmDeleteTitle")} body={doomed.name} confirm={t("playlistDelete")}
+          onCancel={() => setDeleting(null)}
+          onConfirm={() => { pl.remove(doomed.id); setDeleting(null); }}
+        />
+      ) : null}
+    </>
   );
 
   if (multiview) {
@@ -819,9 +912,10 @@ export function App() {
         <MultiviewScreen
           initial={multiview.grid} catalog={channels} favorites={favorites} settings={settings}
           maxTiles={clampTiles(settings.multiviewTiles)} maxConnections={multiview.limit}
-          onFullscreen={(c) => { setMultiview(null); open(c, channels); }}
+          suspended={prompt !== null} onFullscreen={(c) => { setMultiview(null); open(c, allListFor(c, channels)); }}
           onExit={() => setMultiview(null)}
         />
+        {overPicture}
       </UiContext.Provider>
     );
   }
@@ -835,8 +929,9 @@ export function App() {
           // player functions (Android): zoom and audio/subtitle choice are remembered per film or whole series
           trackKey={`${playlistId}:${vodPlay.meta.kind}:${vodPlay.meta.itemId}`}
           onProgress={(positionMs, durationMs) => saveProgress(vodPlay.key, { ...vodPlay.meta, positionMs, durationMs, at: Date.now() })}
-          onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }}
+          onExit={() => { setVodPlay(null); setProgressTick((n) => n + 1); }} suspended={prompt !== null}
         />
+        {overPicture}
       </UiContext.Provider>
     );
   }
@@ -857,7 +952,7 @@ export function App() {
         onArchive={(programme, url) => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index, archive: { programme, url } } : cur))}
         onGo={(to) => { const on = playing.list[playing.index]; if (to === "guide" && on) openGuideAt(on.id); setSection(to); exitPlayer(); }}
         settings={liveSettings} onChangeSettings={changeFromPlayer}
-        suspended={prompt !== null || upcoming !== null}
+        suspended={prompt !== null || upcoming !== null || asking}
         settingsOpen={sheet} onOpenSettings={() => openSheet(null, "menu")}
         // player functions (Android): the playlist's own "Stop retrying after"
         playlistId={playlistId}
@@ -866,9 +961,8 @@ export function App() {
       </Guard>
       {settingsLayer}
       {programmeDialog}
-      {prompt ? <ReminderPrompt reminder={prompt} now={Date.now()} onWatch={() => watchReminder(prompt)} onClose={() => rem.remove(prompt)} /> : null}
-      {note ? <ReminderNote reminder={note} now={Date.now()} /> : null}
-      {flash ? <div class="toast" role="status"><Icon name={flash.icon} size={28} /><span>{flash.text}</span></div> : null}
+      {overPicture}
+      {questions}
       </EditsContext.Provider></GuideContext.Provider>
       </UiContext.Provider>
     );
@@ -893,7 +987,7 @@ export function App() {
         {/* guide-sport-search: the programme menu sets or cancels a reminder and (un)favours the channel in place (Android GuideProgrammeMenu). */}
         {section === "guide" ? <GuideView onNoGuide={() => { setGuideAsLive(false); setSection("live"); }} onList={guideAsLive ? () => showLiveAs("list") : undefined} settings={settings} channels={channels} favorites={favorites} status={guide.status} onRefresh={() => void guide.sync()} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded}
           onFav={toggleFavorite}
-          onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: channelKey(c), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: channelKey(c), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
+          onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: remKey(c, p.start), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
         {section === "sport" ? <SportView channels={channels} favorites={favorites} onOpen={open} onFav={toggleFavorite} /> : null}
         {section === "movies" || section === "series" ? (
           <VodView kind={section === "movies" ? "movie" : "series"} source={vod}
@@ -997,7 +1091,6 @@ export function App() {
         <UpdateDialog release={update.dialog} installing={update.state.kind === "installing"} progress={update.state.kind === "installing" ? update.state.progress : undefined} onInstall={update.install} onLater={update.later} />
       ) : null}
       <TelegramWelcome quiet={book !== null && !redo && !sheet && !multiview && !qr && !pinAsk && !update.dialog && section === "live"} />
-      {qr ? <QrDialog name={qr.name} address={qr.address} onClose={() => setQr(null)} /> : null}
       <Presence show={pickingAvatar && !!me}>
         {(out) => (
           <AvatarPicker selected={me?.avatar} initial={(((me?.guest ? t("guestName") : me?.name) ?? "").trim().slice(0, 1) || "?").toUpperCase()} closing={out}
@@ -1009,31 +1102,14 @@ export function App() {
             onClose={() => { setPickingAvatar(false); setTimeout(() => document.querySelector<HTMLElement>('.tb-rail [data-focus="nav-profile"]')?.focus(), 0); }} />
         )}
       </Presence>
-      {doomedProfile ? (
-        <Confirm
-          title={t("profileDeleteTitle")} body={doomedProfile.name} confirm={t("playlistDelete")}
-          onCancel={() => setDeletingProfile(null)}
-          onConfirm={() => {
-            if (book) { purgeProfile(doomedProfile.id); const b = removeProfile(book, doomedProfile.id); saveBook(b); setBook(b); }
-            setDeletingProfile(null);
-          }}
-        />
-      ) : null}
       {programmeDialog}
-      {prompt ? <ReminderPrompt reminder={prompt} now={Date.now()} onWatch={() => watchReminder(prompt)} onClose={() => rem.remove(prompt)} /> : null}
-      {note ? <ReminderNote reminder={note} now={Date.now()} /> : null}
-      {flash ? <div class="toast" role="status"><Icon name={flash.icon} size={28} /><span>{flash.text}</span></div> : null}
+      {overPicture}
       {pl.status.kind === "loading" ? (
         <div class="loading" role="status" aria-label={t("playlistLoading")}>
           <Ticks />
         </div>
       ) : null}
-      {/* A fresh dialog for every question: the digits of "New PIN" must not carry over into "Repeat the PIN". */}
-      {pinAsk ? <PinDialog key={pinAsk.title} title={pinAsk.title} hint={pinAsk.hint} check={pinAsk.check} onDone={pinAsk.onDone} onCancel={() => setPinAsk(null)} onForgot={pinAsk.forgot} /> : null}
-      {adultForgot ? (
-        <Confirm title={t("adultResetTitle")} body={t("adultResetBody")} confirm={t("adultResetStart")}
-          onConfirm={startAdultReset} onCancel={() => setAdultForgot(false)} />
-      ) : null}
+      {questions}
       {book === null || redo ? (
         // Wizard port (Android SetupWizard): it adds the playlist and watches the import itself (`playlists`), shows the
         // guide's state on its last step and can open Settings › TV guide; the new profile gets the kids mark and PIN.
@@ -1045,20 +1121,6 @@ export function App() {
       ) : null}
       {/* The terms of use (Android TermsOfUseScreen), once per TERMS_VERSION, over the wizard; it keeps its own state. */}
       <Terms />
-      {resetting ? (
-        <Confirm
-          title={t("setResetTitle")} body={t("setResetHint")} confirm={t("setResetDo")}
-          onCancel={() => setResetting(false)}
-          onConfirm={() => { setSettings(DEFAULTS); setResetting(false); }}
-        />
-      ) : null}
-      {doomed ? (
-        <Confirm
-          title={t("confirmDeleteTitle")} body={doomed.name} confirm={t("playlistDelete")}
-          onCancel={() => setDeleting(null)}
-          onConfirm={() => { pl.remove(doomed.id); setDeleting(null); }}
-        />
-      ) : null}
     </EditsContext.Provider></GuideContext.Provider>
     </UiContext.Provider>
   );

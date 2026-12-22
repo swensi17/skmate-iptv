@@ -1235,6 +1235,7 @@ export function PlayerView(p: Props) {
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
             onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels }; p.onPick(c, list); }}
             onDismiss={closePanel}
+            onUpcoming={p.onUpcoming}
             onGo={(to) => { hud.current.panel = null; setPanel(null); p.onGo(to); }}
             onSettings={() => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onOpenSettings?.(); }}
             onDock={setDock}

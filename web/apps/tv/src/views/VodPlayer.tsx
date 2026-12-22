@@ -35,6 +35,8 @@ interface Props {
   prev?: { label: string; play: () => void } | null;
   /** The film, or the whole series, whose zoom and audio / subtitle choice are remembered (Android trackKey). */
   trackKey?: string;
+  /** A reminder asks over the film: the keys are its. */
+  suspended?: boolean;
 }
 
 /**
@@ -126,6 +128,7 @@ export function VodPlayer(p: Props) {
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (p.suspended) return; // a reminder asks over the film
       const swallow = () => { e.stopPropagation(); e.preventDefault(); };
       const k = remoteKey(e);
       if (dialog) { if (isBack(e)) { swallow(); setDialog(null); } return; }
@@ -152,7 +155,7 @@ export function VodPlayer(p: Props) {
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, [state, card, shown, dialog, p.url, p.next, p.prev, paused, stepS]);
+  }, [state, card, shown, dialog, p.url, p.next, p.prev, paused, stepS, p.suspended]);
   useEffect(() => { if (state === "failed") { const id = setTimeout(() => focusFirst(document, "vod-retry"), 150); return () => clearTimeout(id); } return undefined; }, [state]);
   useEffect(() => () => { clearTimeout(hide.current); report(); }, []);
 

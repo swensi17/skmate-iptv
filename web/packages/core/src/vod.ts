@@ -174,6 +174,8 @@ export const xtreamEpisodeUrl = (a: XtreamAccount, id: string, ext?: string): st
 type Json = Record<string, unknown>;
 const str = (v: unknown): string | undefined => (typeof v === "string" ? (v.trim() || undefined) : typeof v === "number" ? String(v) : undefined);
 const num = (v: unknown): number | undefined => { const n = Number(str(v)); return Number.isFinite(n) && n > 0 ? n : undefined; };
+/** A season's number; 0 is a real one (the specials). */
+const seasonOf = (v: unknown): number | undefined => { const s = str(v); return s !== undefined && /^\d+$/.test(s) ? Number(s) : undefined; };
 /** Seconds or milliseconds since 1970 as milliseconds: below 1e10 it is seconds. */
 const time = (v: unknown): number | undefined => { const n = num(v); return n === undefined ? undefined : n < 1e10 ? n * 1000 : n; };
 const yearOf = (v: unknown): number | undefined => { const m = /\d{4}/.exec(str(v) ?? ""); const y = m ? Number(m[0]) : 0; return y >= 1900 && y <= 2100 ? y : undefined; };
@@ -222,7 +224,7 @@ export function parseXtreamEpisodes(json: unknown, a: XtreamAccount): Episode[] 
   const raw = (json as Json | null)?.episodes;
   const out: Array<{ e: Json; season: number }> = [];
   const take = (list: unknown, season: number | null) => {
-    for (const e of rows(list)) out.push({ e, season: (num(e.season) ?? season ?? 1) });
+    for (const e of rows(list)) out.push({ e, season: seasonOf(e.season) ?? season ?? 1 });
   };
   if (Array.isArray(raw)) {
     if (raw.every((x) => Array.isArray(x))) raw.forEach((list, i) => take(list, i + 1));

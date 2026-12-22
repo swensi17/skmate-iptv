@@ -99,7 +99,15 @@ export function VodView(p: {
 
   useEffect(() => {
     setCatNow(place[p.kind].cat); setCats([]);
-    p.source?.categories(p.kind).then(setCats, () => setCats([]));
+    let live = true;
+    p.source?.categories(p.kind).then((list) => {
+      if (!live) return;
+      setCats(list);
+      // Another playlist: the category chosen in the one before is not here, and its list was empty under "All films".
+      const chosen = place[p.kind].cat;
+      if (chosen !== null && list.length > 0 && !list.some((c) => c.id === chosen)) { place[p.kind].focus = null; setCat(null); }
+    }, () => { if (live) setCats([]); });
+    return () => { live = false; };
   }, [p.source, p.kind]);
   useEffect(() => {
     if (!p.source) { setItems([]); return; }

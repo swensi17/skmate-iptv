@@ -89,7 +89,7 @@ export function GuideSide(p: {
   // The days: back as far as the archive reaches, on to the last day the guide has.
   // Not only what is in memory (a day or so round the one shown): the whole stored guide, up to the days kept (Settings).
   const lastDay = Math.max(today, items.length > 0 ? dayOf((items[items.length - 1] as Programme).start) : today, data.horizon > 0 ? dayOf(data.horizon - 1) : today);
-  const firstDay = today - depth * DAY;
+  const firstDay = dayOf(today - depth * DAY + DAY / 2); // by the middle of the day: one of 23 or 25 hours must not shift the rest
   const [day, setDay] = useState(today);
   // One list across the days: the day before, the day and the one after. Scrolling over a day's edge moves `day` on
   // (the date column follows) and the window with it, so the list never ends at midnight.
@@ -100,7 +100,8 @@ export function GuideSide(p: {
     .map((x) => ({ p: x, archive: x.stop <= Date.now() && archiveUrl(ch, x.start, x.stop) !== null })),
   [ch.id, items, winFrom, winTo, Math.floor(now / 60_000)]);
   // Days not in memory yet are read in from the stored guide.
-  useEffect(() => { data.need(winFrom - 3_600_000, winTo + 3_600_000); }, [winFrom, winTo, ch.id]);
+  // Also of a guide that came meanwhile: a new one starts with only the hours around now.
+  useEffect(() => { data.need(winFrom - 3_600_000, winTo + 3_600_000); }, [winFrom, winTo, ch.id, data]);
 
   // Where focus starts: what is on today; a channel with only its archive, the last aired programme (2.6.1).
   const startAt = (ls: Line[]) => {
@@ -130,6 +131,13 @@ export function GuideSide(p: {
     const first = lines.findIndex((l) => l.p.start >= day);
     setCursor(cursorAt(lines, first >= 0 ? first : 0));
   }, [ch.id, day, lines]);
+  // Midnight passed with the column open: while the viewer has not moved, it goes on with today, on what is on.
+  const wasToday = useRef(today);
+  useEffect(() => {
+    const was = wasToday.current;
+    wasToday.current = today;
+    if (was !== today && day === was && !moved.current) setDay(today);
+  }, [today]);
   /** Focus to line [i]; over a day's edge the date column goes with it. */
   const moveTo = (i: number) => {
     moved.current = true;
@@ -168,8 +176,8 @@ export function GuideSide(p: {
     else if (l.p.start > n) p.onUpcoming?.(ch, l.p);
     else setNote(t("gsNoArchive")); // over, and no recording: said, not silently ignored (#1685)
   };
-  const days = useMemo(() => { const out: number[] = []; for (let d = firstDay; d <= lastDay; d += DAY) out.push(dayOf(d + 3_600_000)); return out; }, [firstDay, lastDay]);
-  const go = (d: number) => setDay((x) => Math.max(firstDay, Math.min(lastDay, x + d * DAY)));
+  const days = useMemo(() => { const out: number[] = []; for (let d = firstDay; d <= lastDay; d = dayOf(d + DAY * 1.5)) out.push(d); return out; }, [firstDay, lastDay]);
+  const go = (d: number) => setDay((x) => Math.max(firstDay, Math.min(lastDay, dayOf(x + d * DAY + DAY / 2))));
 
   const onKey = (e: KeyboardEvent) => {
     const stop = () => { e.preventDefault(); e.stopPropagation(); };

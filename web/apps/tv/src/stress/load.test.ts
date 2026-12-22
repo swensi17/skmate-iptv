@@ -79,7 +79,10 @@ describe("several playlists", () => {
     const back = parseBackup(JSON.stringify(b));
     expect(back).not.toBeNull();
     const fresh = new Map<string, string>();
-    expect(restoreBackup(back as never, { setItem: (k, v) => void fresh.set(k, v) })).toBe(3);
+    expect(restoreBackup(back as never, {
+      get length() { return fresh.size; }, key: (i) => Array.from(fresh.keys())[i] ?? null, getItem: (k) => fresh.get(k) ?? null,
+      setItem: (k, v) => void fresh.set(k, v), removeItem: (k) => void fresh.delete(k),
+    })).toBe(3);
     expect(JSON.parse(fresh.get("skmate.playlists.v1") as string).list).toHaveLength(10);
   });
 

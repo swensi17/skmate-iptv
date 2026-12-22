@@ -12,7 +12,7 @@ import {
   isQuotaError, openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, syncGuidesOn, WorkerLost, type WorkerLike, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
 } from "@skmate/epg";
 import { t } from "../i18n";
-import { guideOpener } from "./guideTransport";
+import { guardedOpener, guideOpener } from "./guideTransport";
 import { scoped } from "./scope";
 import type { PlaylistEntry } from "./playlists";
 import { lightSources, type Settings } from "./settings";
@@ -89,7 +89,7 @@ function mark(name: string): void {
  * day, plus the hours the grid asks for. Settings › guide time shift moves every programme, Settings › archive time
  * zone sets the zone archive addresses are written in.
  */
-export function useGuide(channels: Channel[], active: PlaylistEntry | null, headerGuides: string[], settings: Settings) {
+export function useGuide(channels: Channel[], active: PlaylistEntry | null, headerGuides: string[], settings: Settings, laterMin = 0) {
   const [data, setData] = useState<GuideData>(() => loadLegacy(active?.id ?? null).withShift(settings.epgOffsetMin));
   const [status, setStatus] = useState<GuideStatus>({ kind: "restoring" });
   const [outcomes, setOutcomes] = useState<SourceOutcome[]>([]);
@@ -99,6 +99,10 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   const [hourTick, setHourTick] = useState(0);
   useEffect(() => { const id = setInterval(() => { if (!document.hidden) setHourTick((n) => n + 1); }, 10 * 60_000); return () => clearInterval(id); }, []);
   const running = useRef(false);
+  /** Asked for while a download ran (a source added in the middle of it): looked at again when that one ends. */
+  const asked = useRef(false);
+  /** Downloads in a row that brought nothing for this playlist and these sources, and when the next may start by itself. */
+  const misses = useRef({ of: "", n: 0, until: 0 });
   const cache = useRef<GuideCache | null>(null);
   const meta = useRef<GuideMeta | null>(null);
   const kvRef = useRef<GuideKv | null>(null);
@@ -106,11 +110,15 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   activeId.current = active?.id ?? null;
   const view = useRef<[number, number] | null>(null);
   const nearAt = useRef(0);
-  const opts = useRef({ shift: settings.epgOffsetMin, days: settings.guideDays });
+  const opts = useRef({ shift: settings.epgOffsetMin, days: settings.guideDays, later: laterMin });
   /** How many channels the guide on screen links: none means a first guide is what downloads (2.5.2). */
   const linkedNow = useRef(0);
   linkedNow.current = data.linked;
-  opts.current = { shift: settings.epgOffsetMin, days: settings.guideDays };
+  const dataNow = useRef(data);
+  dataNow.current = data;
+  opts.current = { shift: settings.epgOffsetMin, days: settings.guideDays, later: laterMin };
+  /** How far back every channel's programmes are stored: what is on now of a guide moved later aired that much earlier there. */
+  const reach = STORED_PAST_MS + (Math.max(0, settings.epgOffsetMin) + laterMin) * 60_000;
 
   // An old TV reads one of the playlist's guides; one that failed in this run gives way to the next it names.
   const [skipped, setSkipped] = useState<readonly string[]>([]);
@@ -121,6 +129,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     return distinctGuides([...own, ...settings.epgSources], (g) => g.url);
   }, [settings.epgAuto, settings.epgShared, settings.epgSources, active?.id, active?.url, headerGuides.join(","), skipped]);
 
+  /** The viewer's own choice of sources, not what a playlist or a failure made of it: another choice is another guide. */
+  const chosen = useMemo(() => sourcesPrint(settings.epgAuto, settings.epgShared, settings.epgSources.map((s) => s.url)), [settings.epgAuto, settings.epgShared, settings.epgSources]);
+
   // --- Reading the stored guide: what is on and the day after, plus what the grid asked for ---
   const publish = (c: GuideCache) => {
     if (cache.current !== c) return;
@@ -129,7 +140,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   const reloading = useRef(false);
   const reload = useRef(async (c: GuideCache, first = false): Promise<void> => {
     const at = Date.now();
-    const ranges: Array<[number, number]> = [first ? [at - FIRST_AHEAD_MS, at + FIRST_AHEAD_MS] : [at - MEMORY_PAST_MS, at + BASE_AHEAD_MS]];
+    const ranges: Array<[number, number]> = [first ? [at - FIRST_AHEAD_MS - opts.current.later * 60_000, at + FIRST_AHEAD_MS] : [at - MEMORY_PAST_MS - opts.current.later * 60_000, at + BASE_AHEAD_MS]];
     if (view.current && !first) ranges.push(view.current);
     let changed = await c.ensure(ranges, at);
     const nearBucket = Math.floor(at / NEAR_EVERY_MS);
@@ -251,13 +262,20 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     setArchiveZone(resolveArchiveZone(settings.catchupTz, settings.catchupOffsetMin, own));
   }, [settings.catchupTz, settings.catchupOffsetMin, own]);
 
+  const missKey = `${active?.id ?? ""}|${chosen}`;
   /** Counts the downloads given up for another playlist (see the end of [sync]). */
   const [freed, setFreed] = useState(0);
   const sync = useCallback(async () => {
-    if (running.current || !active || channels.length === 0 || sources.length === 0) return;
+    if (running.current) { asked.current = true; return; }
+    if (!active || channels.length === 0 || sources.length === 0) return;
     running.current = true;
+    asked.current = false;
     syncedThisRun = true;
     const pid = active.id;
+    const missed = () => {
+      const n = (misses.current.of === missKey ? misses.current.n : 0) + 1;
+      misses.current = { of: missKey, n, until: Date.now() + (MISS_WAITS[Math.min(n, MISS_WAITS.length) - 1] as number) };
+    };
     // Nothing stored yet (a new playlist): the guide fills in on screen as it downloads (2.5.2).
     const first = meta.current === null && cache.current === null && linkedNow.current === 0;
     setStatus({ kind: "syncing", text: t("guideLoading"), first });
@@ -272,25 +290,28 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       const days = kept.days;
       const at = Date.now();
       writer = new GuideWriter(kv, legacyKey(pid), at);
-      writer.past = kept.past;
+      writer.past = Math.max(kept.past, reach);
       writer.chans = channelsPrint(channels);
+      writer.srcs = chosen;
       const span = descSpan(at, settings.epgEvery);
       writer.descFrom = span.from;
       writer.descUntil = OLD_TV ? span.from : Math.min(span.until, at + kept.desc); // the old TVs store no descriptions at all
       if (kv.small) writer.descFrom = kept.desc > 0 ? at - 3_600_000 : Infinity;
       const worker = await guideWorker();
       const order: Parameters<typeof syncGuidesOn>[1] = {
-        sources, channels, now: at, open: guideOpener(settings.proxy), isCancelled: () => activeId.current !== pid,
+        sources, channels, now: at, open: guardedOpener(guideOpener(settings.proxy), () => activeId.current !== pid), isCancelled: () => activeId.current !== pid,
         aheadMs: days * DAY_MS, pastMs: writer.past, sink: writer,
-        pastFor: (c) => (OLD_TV ? STORED_PAST_MS : Math.min(kept.past, Math.min(7, c.catchupDays ?? 0) * DAY_MS + 3_600_000)), shortPastMs: STORED_PAST_MS,
+        pastFor: (c) => (OLD_TV ? reach : Math.max(reach, Math.min(kept.past, Math.min(7, c.catchupDays ?? 0) * DAY_MS + 3_600_000))), shortPastMs: reach,
         // Nothing to show yet (a first start): the first source's channels appear while the others still download.
         onSource: async (sofar) => {
           const w = writer;
           if (!w || meta.current !== null || activeId.current !== pid) return;
           await w.flush();
           await w.keepDraft(sofar.links, sofar.logos, at, days);
-          await adopt(kv, pid, w.draft(sofar.links, sofar.logos, at, days));
-          meta.current = null; // a draft: the stored guide is still missing until the commit
+          if (activeId.current !== pid) return; // chosen while it was written: the other playlist's guide is on screen
+          const draft = w.draft(sofar.links, sofar.logos, at, days);
+          await adopt(kv, pid, draft);
+          if (meta.current === draft) meta.current = null; // a draft: the stored guide is still missing until the commit
         },
         onProgress: (source, stage) => {
           if (stage !== "done") setStatus({ kind: "syncing", first, text: t(stage === "download" ? "guideStageDownload" : "guideStageMatch", { source: source.name }) });
@@ -307,8 +328,10 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
             try {
               await w.flush();
               await w.keepDraft(sofar.links, sofar.logos, at, days);
-              await adopt(kv, pid, w.draft(sofar.links, sofar.logos, at, days), true);
-              meta.current = null; // a draft: the stored guide is still missing until the commit
+              if (activeId.current !== pid) return;
+              const draft = w.draft(sofar.links, sofar.logos, at, days);
+              await adopt(kv, pid, draft, true);
+              if (meta.current === draft) meta.current = null; // a draft: the stored guide is still missing until the commit
             } catch { /* the next look, or the commit, shows it */ } finally { busy = false; }
           };
           progress = setInterval(() => { inflight = show(); }, GUIDE_PROGRESS_MS);
@@ -325,12 +348,27 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       setOutcomes(result.outcomes);
       for (const o of result.outcomes) if (!o.ok) note("guide", `${o.source.url} ${o.error ?? "failed"}`);
       if (result.data.linked === 0) note("guide", `nothing linked from ${result.outcomes.length} source(s), ${channels.length} channels`);
+      let nextSource = false; // an old TV goes on to the playlist's next guide at once
       if (OLD_TV && result.data.linked === 0) {
         const gone = result.outcomes.filter((o) => !o.ok && o.source.id.startsWith("auto:")).map((o) => o.source.url);
-        if (gone.length > 0) setSkipped((cur) => [...cur, ...gone]);
+        nextSource = gone.length > 0;
+        if (nextSource) setSkipped((cur) => [...cur, ...gone]);
       }
       // A refresh that found nothing must not wipe a guide that worked: the old one stays then.
-      if (result.data.linked === 0) { await writer.abort(); return; }
+      if (result.data.linked === 0) { if (!nextSource) missed(); await writer.abort(); return; }
+      // Nor may one whose source failed or broke off halfway, when it knows clearly fewer channels than the guide kept,
+      // as long as that one still has something to show.
+      const kept0 = meta.current;
+      if (kept0 && !kept0.partial && result.outcomes.some((o) => !o.ok)) {
+        const here = (links: ReadonlyMap<string, string>) => { let n = 0; for (const c of channels) if (links.has(c.id)) n++; return n; };
+        if (keepOld(here(dataNow.current.links), here(result.data.links), ranOut(dataNow.current, channels, Date.now()))) {
+          note("guide", "a source failed: the guide kept stays");
+          missed();
+          await writer.abort();
+          return;
+        }
+      }
+      misses.current = NO_MISSES;
       const m = await writer.commit(result.data.links, result.data.logos, at, days);
       writer = null;
       if (activeId.current !== pid) return;
@@ -358,6 +396,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         setFreed((n) => n + 1);
         return;
       }
+      missed();
       note("guide", `sync failed: ${why} (store ${kvRef.current?.persistent ? "disk" : "memory"})`);
       const first = sources[0];
       if (first) setOutcomes([{ source: first, ok: false, error: why, guideChannels: 0, linked: 0, programmes: 0 }]);
@@ -367,6 +406,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       if (small?.small && small.reset && isQuotaError(e) && smallStep() === 0) {
         try { localStorage.setItem(SMALL_KEY, "1"); } catch { /* asked again next time */ }
         await small.reset().catch(() => undefined);
+        misses.current = NO_MISSES;
         setFreed((n) => n + 1);
         return;
       }
@@ -374,6 +414,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         const memory = new MemoryKv();
         kvOnce = Promise.resolve(memory);
         kvRef.current = memory;
+        misses.current = NO_MISSES; // tried at once
         setFreed((n) => n + 1);
       }
     } finally {
@@ -381,9 +422,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       running.current = false;
       setStatus({ kind: "idle" });
       // The playlist chosen while this one ran found the guide busy: it is looked at again now, not in ten minutes.
-      if (activeId.current !== pid) setFreed((n) => n + 1);
+      if (activeId.current !== pid || asked.current) setFreed((n) => n + 1);
     }
-  }, [active?.id, channels, sources, settings.proxy, settings.guideDays, settings.epgEvery]);
+  }, [active?.id, channels, sources, missKey, reach, settings.proxy, settings.guideDays, settings.epgEvery]);
 
   /**
    * How many of this playlist's channels the guide is linked to: a guide linked for another list (another playlist's
@@ -405,7 +446,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       || (settings.epgEvery === -1 && !syncedThisRun)
       || (m !== null && m.days < kept.days && persistent)
       // A guide kept from before 2.6.3 (or for a playlist with a shallower archive) lacks the archive's days.
-      || (m !== null && persistent && !OLD_TV && (m.past ?? STORED_PAST_MS) < kept.past)
+      || (m !== null && persistent && !OLD_TV && (m.past ?? STORED_PAST_MS) < Math.max(kept.past, reach))
       // What is kept has run out (a week's guide on the next Monday): the sources have the new one, and it came only by
       // "Update now" (#4006). Whatever the interval, but not more often than RAN_OUT_GAP.
       || (settings.epgEvery !== 0 && Date.now() - data.updatedAt > RAN_OUT_GAP && ranOut(data, channels, Date.now()))
@@ -413,9 +454,12 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       // linked before channels had lasting ids (by place in the list) is linked again too.
       // Channels added or removed since: linked again, but never more often than RELINK_GAP (an Xtream list may differ a
       // little at every start) and never for a guide that did not keep which channels it was linked for.
+      // The sources were changed since it was downloaded (a new one was not read until the interval passed).
+      || (m !== null && persistent && !!m.srcs && m.srcs !== chosen)
       || (m !== null && persistent && m.chans !== undefined && m.chans !== channelsPrint(channels) && Date.now() - data.updatedAt > RELINK_GAP);
-    if (stale) void sync();
-  }, [restored, active?.id, channels, sources.length, settings.guideDays, settings.epgEvery, hourTick, freed, linkedHere === 0, skipped.length]);
+    // A playlist no guide knows was downloaded for again every ten minutes: each miss in a row waits longer. "Update now" does not wait.
+    if (stale && (misses.current.of !== missKey || Date.now() >= misses.current.until)) void sync();
+  }, [restored, active?.id, channels, sources.length, chosen, reach, settings.guideDays, settings.epgEvery, hourTick, freed, linkedHere === 0, skipped.length]);
 
   const clear = useCallback(() => {
     if (active) {
@@ -432,6 +476,21 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
 
   return { data, status, outcomes, now, sync, clear, linkedHere };
 }
+
+/** The wait before the next download by itself, after one, two, three and more in a row that brought nothing. */
+const NO_MISSES = { of: "", n: 0, until: 0 };
+const MISS_WAITS = [30 * 60_000, 3_600_000, 3 * 3_600_000] as const;
+
+/** The viewer's sources as one short text. */
+export const sourcesPrint = (auto: boolean, shared: boolean, urls: readonly string[]): string => {
+  const text = [auto ? "a" : "-", shared ? "s" : "-"].concat(urls).join("\n");
+  let h = 5381;
+  for (let i = 0; i < text.length; i++) h = ((h * 33) ^ text.charCodeAt(i)) | 0;
+  return `${urls.length}.${(h >>> 0).toString(36)}`;
+};
+
+/** Whether the guide kept ([had] of the playlist's channels) stays over one read with a failed source ([got] of them). */
+export const keepOld = (had: number, got: number, over: boolean): boolean => !over && got < had * 0.9;
 
 /** A guide that has run out is read again at most this often: its source may simply have nothing newer yet. */
 const RAN_OUT_GAP = 3 * 3_600_000;

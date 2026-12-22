@@ -18,7 +18,7 @@ const pathOf = (url: string): string => { try { const u = new URL(url); return u
  * channel key (a tvg-id when there is one) is shared by the HD, SD and +2 copies and, at some providers, by whole
  * groups: "Last channel" then started the first channel of that tvg-id, another one than was watched (webOS 6.6).
  */
-export const historyKey = (c: Channel): string => `${c.name}|${c.url}`;
+export const historyKey = (c: Channel): string => `${c.ownName ?? c.name}|${c.url}`;
 
 /**
  * Finds the channels the history's keys stand for in this playlist. A key without a tvg-id holds the stream address,
@@ -51,10 +51,15 @@ function makeResolver(channels: readonly Channel[]): (key: string) => Channel | 
     if (exact) return exact;
     const cut = key.lastIndexOf("|http");
     if (cut <= 0) return undefined; // a tvg-id key: only as it is
-    if (!byName) { byName = new Map(); for (const c of channels) { const l = byName.get(c.name); if (l) l.push(c); else byName.set(c.name, [c]); } }
+    if (!byName) { byName = new Map(); for (const c of channels) { const n = c.ownName ?? c.name, l = byName.get(n); if (l) l.push(c); else byName.set(n, [c]); } }
     const url = key.slice(cut + 1);
     const host = hostOf(url);
-    const same = byName.get(key.slice(0, cut))?.filter((c) => hostOf(c.url) === host) ?? [];
+    const named = byName.get(key.slice(0, cut));
+    if (!named) { // kept under the name the viewer gave the channel (up to 2.9.16): the one channel at that very address
+      const here = channels.filter((c) => c.url === url);
+      return here.length === 1 ? here[0] : undefined;
+    }
+    const same = named.filter((c) => hostOf(c.url) === host);
     if (same.length === 1) return same[0];
     // Several of that name there: the one at the same address, only its token changed.
     const path = pathOf(url);

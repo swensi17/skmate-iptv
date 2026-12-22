@@ -6,7 +6,7 @@
  */
 const KEY = "skmate.diag";
 const PREV = "skmate.diag.prev";
-const EVERY_MS = 10_000;
+const EVERY_MS = 60_000; // each beat writes localStorage and counts the page's nodes, beside a playing picture
 
 interface Record_ { at: number; up: number; heapMB: number | null; nodes: number; videos: number; hash: string; errors: string[] }
 

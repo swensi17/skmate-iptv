@@ -127,6 +127,10 @@ describe("Xtream films and series", () => {
     expect(nested.map((e) => e.season)).toEqual([1, 2]);
     expect(parseXtreamEpisodes({ episodes: null }, a)).toEqual([]);
   });
+  it("season 0 (the specials) stays apart from season 1", () => {
+    const eps = parseXtreamEpisodes({ episodes: { 0: [{ id: "s", season: 0, episode_num: 1 }], 1: [{ id: "a", season: 1, episode_num: 1 }] } }, xtreamAccount("http://panel.example:8080/get.php?username=alice&password=s3cret")!);
+    expect(eps.map((e) => [e.id, e.season])).toEqual([["a", 1], ["s", 0]]); // watched last
+  });
 });
 
 describe("previousEpisode", () => {

@@ -36,9 +36,11 @@ function Coming({ backup }: { backup: Backup }) {
   return names.length > 0 ? <div class="ts-coming">{t("syComing", { names: names.slice(0, 6).join(", ") + (names.length > 6 ? "…" : "") })}</div> : null;
 }
 
-function apply(b: Backup): void {
-  restoreBackup(b, localStorage);
+/** False when this TV's storage does not take it: everything stays as it was. */
+function apply(b: Backup): boolean {
+  if (restoreBackup(b, localStorage) === 0) return false;
   setTimeout(() => location.reload(), 900); // the profile, playlists and settings that came take effect from a clean start
+  return true;
 }
 
 /** One step's window: the title, a line under it, its content and its buttons; Back closes it. */
@@ -101,7 +103,7 @@ function Host({ onClose }: { onClose: () => void }) {
   if (asked?.kind === "backup") {
     return (
       <StepWindow title={t("syncConfirmTitle")} body={t("syApplyBody")} onClose={again}
-        buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={again} /><Button small id="ts-yes" text={t("syncApply")} onClick={() => { setNote({ text: t("syncDone") }); apply(asked.backup); }} /></>}>
+        buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={again} /><Button small id="ts-yes" text={t("syncApply")} onClick={() => { setNote(apply(asked.backup) ? { text: t("syncDone") } : { text: t("syncFailed"), error: true }); }} /></>}>
         <Coming backup={asked.backup} />
         {note ? <Note {...note} /> : null}
       </StepWindow>
@@ -181,7 +183,7 @@ export function TvSyncConnect({ onClose }: { onClose: () => void }) {
   if (came) {
     return (
       <StepWindow title={t("syncConfirmTitle")} body={t("syApplyBody")} onClose={onClose}
-        buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={onClose} /><Button small id="ts-yes" text={t("syncApply")} onClick={() => { setNote({ text: t("syncDone") }); apply(came); }} /></>}>
+        buttons={<><Button small id="ts-no" text={t("sa_common_cancel")} onClick={onClose} /><Button small id="ts-yes" text={t("syncApply")} onClick={() => { setNote(apply(came) ? { text: t("syncDone") } : { text: t("syncFailed"), error: true }); }} /></>}>
         <Coming backup={came} />
         {note ? <Note {...note} /> : null}
       </StepWindow>

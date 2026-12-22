@@ -11,7 +11,7 @@ export const channelKey = (c: Channel): string => c.tvgId ?? `${c.name}|${c.url}
  * is shared by the HD, SD and +2 copies and, at some Xtream providers, by whole groups: keyed by it, one heart lit
  * a dozen channels (LG webOS 6, MusicBox 80s brought 11 more).
  */
-export const favKey = (c: Channel): string => `f3|${c.name}|${c.url}`;
+export const favKey = (c: Channel): string => `f3|${c.ownName ?? c.name}|${c.url}`;
 
 export const isFavorite = (favs: ReadonlySet<string>, c: Channel): boolean => favs.has(favKey(c));
 
@@ -55,6 +55,12 @@ export function migrateFavorites(favs: ReadonlySet<string>, channels: readonly C
       // Only within the same provider: another playlist's favourite stays where it is.
       const same = byName.get(name)?.filter((c) => hostOf(c.url) === host);
       if (same && same.length === 1) to = same[0];
+      // Kept under the name the viewer gave the channel (up to 2.9.16): the one channel at that very address.
+      else if (!byName.has(name)) {
+        const url = k.slice((cut > 3 ? cut : k.lastIndexOf("|")) + 1);
+        const at = channels.filter((c) => c.url === url);
+        if (at.length === 1) to = at[0];
+      }
     } else {
       to = byTvg.get(k) ?? byTvgName.get(k);
       if (!to) {

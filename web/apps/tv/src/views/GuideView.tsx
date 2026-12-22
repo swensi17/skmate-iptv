@@ -160,6 +160,9 @@ function GuideGrid(p: Props) {
   const holdTimer = useRef(0);
   const holdGuard = useRef(false);
   const pager = useRef(createPager());
+  /** ◀ ▶ moved the cursor off "now": until then a row shows what is on, also when that programme ends (the cursor stood at the minute it came). */
+  const stepped = useRef(false);
+  useEffect(() => { if (!cellMode && !stepped.current) setCursor(0); }, [cellMode]);
 
   // The time a programme is shown 3/8 of the way across, as the Android guide opens: room on both sides of "now".
   // Set before the frame is painted (2.5.2): the grid never shows the start of its window, and that date, first.
@@ -244,6 +247,7 @@ function GuideGrid(p: Props) {
   };
   const enterCell = (i: number) => {
     const c = rows[i];
+    stepped.current = false;
     showCursor(Date.now());
     setCellMode(true);
     if (c && previewNeeds(c)) setPreview(c);
@@ -291,13 +295,14 @@ function GuideGrid(p: Props) {
     if (k === "ArrowLeft" || code === 37) {
       if (!s.cellMode) return; // row stage: the side menu, through the app's own arrows
       consume();
+      stepped.current = true;
       showCursor(cursorStep(listOf(s.row), cursorOr(s.cursor), -1, win.start, win.end));
       return;
     }
     if (k === "ArrowRight" || code === 39) {
       consume();
       if (!s.cellMode) enterCell(s.row);
-      else showCursor(cursorStep(listOf(s.row), cursorOr(s.cursor), +1, win.start, win.end));
+      else { stepped.current = true; showCursor(cursorStep(listOf(s.row), cursorOr(s.cursor), +1, win.start, win.end)); }
       return;
     }
     if (k === "ArrowUp" || code === 38) {
@@ -355,6 +360,7 @@ function GuideGrid(p: Props) {
     const t0 = prog ? Math.max(prog.start, win.start) : at;
     if (sameRow && prog && programmeAt(listOf(i), st.current.cursor) === prog) { ok(i); return; }
     stepRow(i);
+    stepped.current = true;
     setCellMode(true);
     showCursor(t0);
   };
@@ -456,7 +462,7 @@ function GuideGrid(p: Props) {
             onKeyDown={onKeyDown} onKeyUp={onKeyUp}
             onFocus={() => {
               setGridFocused(true);
-              if (st.current.cursor < win.start || st.current.cursor >= win.end) setCursor(Date.now());
+              if (st.current.cursor < win.start || st.current.cursor >= win.end) { stepped.current = false; setCursor(0); }
             }}
             onBlur={() => { setGridFocused(false); okDown.current = false; if (!menu) setCellMode(false); }}
           >

@@ -46,6 +46,7 @@ export function BackupPanel({ playlists }: { playlists: number }) {
     const backup = parseBackup(text);
     if (!backup) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return t("sa_settings_backup_read_error"); }
     const n = restoreBackup(backup, localStorage);
+    if (n === 0) { setStatus({ text: t("sa_settings_backup_read_error"), error: true }); return t("sa_settings_backup_read_error"); }
     setStatus({ text: pl("sa_settings_backup_restored", n), ok: true });
     setTimeout(() => location.reload(), 900); // the restored profile, playlists and settings take effect from a clean start
     return null;

@@ -32,7 +32,7 @@ export async function readGuide(res: Response, onText: (text: string) => void | 
   let first = true;
 
   const body = res.body;
-  const Native = (globalThis as { DecompressionStream?: new (format: string) => TransformStream<Uint8Array, Uint8Array> }).DecompressionStream;
+  const Native = ((typeof self !== "undefined" ? self : globalThis) as { DecompressionStream?: new (format: string) => TransformStream<Uint8Array, Uint8Array> }).DecompressionStream;
   if (body && Native) {
     // The engine's own gzip (Chromium 80+: webOS 6+, Tizen 7+): several times faster than unpacking in script, which
     // was most of the time a weak TV spent on a guide. The first piece tells a packed file from a plain one.

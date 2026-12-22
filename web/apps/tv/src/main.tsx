@@ -44,7 +44,7 @@ installAndroidBack();
 installWebBack();
 installPointer();
 // Phone: a light buzz under the finger on taps (Android vibrate, the iPhone switch tick); Settings › vibration turns it off.
-setHaptics(load().haptics !== false);
+// (read in [start]: load() writes the settings on some TVs, and a lost localStorage is only put back while it is empty)
 installHaptics();
 installVideoPlane();
 installDiag();
@@ -53,6 +53,7 @@ installJournal();
 const start = () => {
   // The theme, the sizes and the colours before the first frame, not after it: the whole page was styled twice.
   try { applyAll(load(), false); } catch { /* the app applies them once drawn */ }
+  setHaptics(load().haptics !== false);
   render(<App />, document.getElementById("app") as HTMLElement);
 };
 const language = () => loadLanguage(load().language);

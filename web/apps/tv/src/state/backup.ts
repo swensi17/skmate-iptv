@@ -7,14 +7,20 @@ export interface Backup { app: "skmate-web"; version: 1; at: number; items: Reco
 const PREFIX = "skmate.";
 const CACHES = ["skmate.cache.", "skmate.epg."];
 
-const wanted = (key: string) => key.startsWith(PREFIX) && !CACHES.some((c) => key.startsWith(c)) && !key.startsWith("skmate.hlsdebug");
+/** Of this installation or this run (the update shell's builds, the journal, a pairing): never moved to another TV, never put back. */
+const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot", "skmate.diag", "skmate.weather", "skmate.hlsdebug"];
+/** Set by how the app was opened here. */
+const HERE = ["skmate.msx", "skmate.startplay"];
+
+const wanted = (key: string) => key.startsWith(PREFIX) && !CACHES.some((c) => key.startsWith(c)) && !PASSING.some((p) => key.startsWith(p)) && HERE.indexOf(key) < 0;
 
 export function buildBackup(store: Pick<Storage, "length" | "key" | "getItem">, at = Date.now()): Backup {
   const items: Record<string, string> = {};
   for (let i = 0; i < store.length; i++) {
     const k = store.key(i);
-    const v = k ? store.getItem(k) : null;
-    if (k && v !== null && wanted(k)) items[k] = v;
+    if (!k || !wanted(k)) continue; // before the value is read: a playlist's copy is megabytes, and this runs every minute
+    const v = store.getItem(k);
+    if (v !== null) items[k] = v;
   }
   return { app: "skmate-web", version: 1, at, items };
 }
@@ -32,10 +38,23 @@ export function parseBackup(text: string): Backup | null {
   }
 }
 
-export function restoreBackup(b: Backup, store: Pick<Storage, "setItem">): number {
-  let n = 0;
-  for (const [k, v] of Object.entries(b.items)) { store.setItem(k, v); n++; }
-  return n;
+/**
+ * What [b] holds in place of what is here: the downloads go first (playlists are kept by a number, and this TV's "1" is
+ * another list than the one that came), then the viewer's own keys. A store too full for it: all as it was, and 0.
+ */
+export function restoreBackup(b: Backup, store: Pick<Storage, "length" | "key" | "getItem" | "setItem" | "removeItem">): number {
+  const keys = Object.keys(b.items);
+  if (keys.length === 0) return 0;
+  const before = buildBackup(store).items;
+  clearDownloads(store);
+  const put = (items: Record<string, string>, old: Record<string, string>) => {
+    for (const k of Object.keys(old)) if (!(k in items)) store.removeItem(k);
+    for (const k of Object.keys(items)) store.setItem(k, items[k] as string);
+  };
+  try { put(b.items, before); return keys.length; } catch {
+    try { put(before, b.items); } catch { /* as much as fits */ }
+    return 0;
+  }
 }
 
 /** Removes the downloaded playlists and guides (the viewer's own choices stay). */

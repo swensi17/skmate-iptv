@@ -76,12 +76,16 @@ export interface GuideMeta {
   chans?: string;
   /** A first guide still downloading when it was kept (#perf): shown at the next start, and downloaded again. */
   partial?: boolean;
+  /** Which sources it was asked of (a fingerprint of the viewer's choice): another choice downloads again. */
+  srcs?: string;
   /** Whether descriptions were written (dropped when the disk was full). */
   desc: boolean;
 }
 
 const safe = (pid: string) => pid.replace(/\|/g, "_");
 const metaKey = (pid: string) => `m|${safe(pid)}`;
+/** The playlist's meta alone: as a prefix, "1" also took the metas of "10" and "1@p2". */
+const metaOnly = (pid: string): KeyRange => [metaKey(pid), `${metaKey(pid)}\u0000`];
 const rowsPrefix = (pid: string) => `b|${safe(pid)}|`;
 const descPrefix = (pid: string) => `x|${safe(pid)}|`;
 
@@ -126,6 +130,8 @@ export class GuideWriter implements GuideSink {
   past = STORED_PAST_MS;
   /** See [GuideMeta.chans]. */
   chans = "";
+  /** See [GuideMeta.srcs]. */
+  srcs = "";
   /**
    * Descriptions are stored only for programmes touching this span: they are most of what a guide weighs on a TV's
    * disk. Titles and times are stored for every day. All of them by default.
@@ -232,7 +238,7 @@ export class GuideWriter implements GuideSink {
     return {
       v: 3, gen: this.gen, at, days, links: Array.from(links), logos: usedLogos,
       ids: Array.from(this.ids), blocks: Array.from(this.blockSet).sort((a, b) => a - b), until: this.until, desc: this.withDesc,
-      past: this.past, chans: this.chans,
+      past: this.past, chans: this.chans, srcs: this.srcs,
     };
   }
 
@@ -263,7 +269,7 @@ export class GuideWriter implements GuideSink {
   async abort(): Promise<void> {
     const pid = safe(this.pid);
     const current = await readGuideMeta(this.kv, this.pid).catch(() => null);
-    const drop = current?.partial && current.gen === this.gen ? [prefixRange(metaKey(this.pid))] : [];
+    const drop = current?.partial && current.gen === this.gen ? [metaOnly(this.pid)] : [];
     return this.kv.write([], [prefixRange(`b|${pid}|${this.gen}|`), prefixRange(`x|${pid}|${this.gen}|`), ...drop]);
   }
 }
@@ -276,7 +282,7 @@ export async function readGuideMeta(kv: GuideKv, pid: string): Promise<GuideMeta
 
 /** Forgets the stored guide of [pid] entirely. */
 export function clearStoredGuide(kv: GuideKv, pid: string): Promise<void> {
-  return kv.write([], [prefixRange(metaKey(pid)), prefixRange(rowsPrefix(pid)), prefixRange(descPrefix(pid))]);
+  return kv.write([], [metaOnly(pid), prefixRange(rowsPrefix(pid)), prefixRange(descPrefix(pid))]);
 }
 
 /** Sorts a channel's programmes by start where pieces met out of order, and drops the same programme twice. */
@@ -374,9 +380,10 @@ export class GuideCache {
    * Programmes of the whole stored guide whose title holds [query] in any of its spellings (the typed one, the other
    * keyboard layout, transliterated: `QueryVariants`, as the channel search), read straight from storage and never
    * kept: a search finds a series later in the week or in the archive without a week in memory (#752). A title met
-   * again (a series repeats all week) is normalised once.
+   * again (a series repeats all week) is normalised once. What is on and to come is looked through first, then the
+   * archive from the latest day back, each up to [limit]: a common word used it all up on last week's programmes.
    */
-  async findTitles(query: string, limit = 300): Promise<Array<{ epg: string; programme: Programme }>> {
+  async findTitles(query: string, limit = 300, now = Date.now()): Promise<Array<{ epg: string; programme: Programme }>> {
     const variants = QueryVariants.of(query).all.filter((v) => v.length >= 2);
     const out: Array<{ epg: string; programme: Programme }> = [];
     if (variants.length === 0) return out;
@@ -387,18 +394,23 @@ export class GuideCache {
       return hit;
     };
     const shift = this.shiftMin * 60_000;
-    await this.kv.scan(`b|${safe(this.pid)}|${this.meta.gen}|`, (_k, v) => {
-      if (!isRec(v) || out.length >= limit) return;
-      for (let i = 0; i < v.ids.length && out.length < limit; i++) {
+    const look = (block: number, most: number) => this.kv.scan(`b|${safe(this.pid)}|${this.meta.gen}|${block}|`, (_k, v) => {
+      if (!isRec(v) || out.length >= most) return;
+      for (let i = 0; i < v.ids.length && out.length < most; i++) {
         const flat = v.rows[i] ?? [];
         for (let j = 0; j + 2 < flat.length; j += 3) {
           const title = String(flat[j + 2]);
           if (!holds(title)) continue;
           out.push({ epg: v.ids[i] as string, programme: { start: (flat[j] as number) + shift, stop: (flat[j + 1] as number) + shift, title } });
-          if (out.length >= limit) break;
+          if (out.length >= most) break;
         }
       }
     });
+    const blocks = Array.from(this.blocks).sort((a, b) => a - b);
+    const current = blockOf(now - shift + 1);
+    for (const b of blocks) if (b >= current && out.length < limit && !this.closed) await look(b, limit);
+    const most = out.length + limit;
+    for (const b of blocks.reverse()) if (b < current && out.length < most && !this.closed) await look(b, most);
     return out;
   }
 

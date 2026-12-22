@@ -49,11 +49,13 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
   const [dismissed, setDismissed] = useState(false);
   const running = useRef(false);
   const hidden = useRef(false);
+  const busyNow = useRef(busy);
+  busyNow.current = busy;
   useEffect(() => { if (underShell()) watchShellFetches(); }, []);
 
   /**
    * The shell is fetching [release]: wait while its files keep coming (each one moves the percent), then reload into
-   * it. Hidden by Back, the wait goes on and the build starts at the next start instead of cutting into the picture.
+   * it. Hidden by Back, or with a picture on by then, the wait goes on and the build starts at the next start instead of cutting into the picture.
    */
   const follow = useCallback((release: ShellRelease) => {
     setState({ kind: "installing", release });
@@ -62,7 +64,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       progress: (share) => setState((s) => (s.kind === "installing" && s.release.build === release.build ? { ...s, progress: share } : s)),
     }).then((kept) => {
       try { session()?.removeItem(SHELL_WAIT); } catch { /* storage off */ }
-      if (kept) { if (!hidden.current) { try { localStorage.setItem("skmate.update.at", String(Date.now())); } catch { /* storage off */ } location.reload(); } else setState({ kind: "idle" }); } else setState({ kind: "failed", release });
+      if (kept) { if (!hidden.current && !busyNow.current) { try { localStorage.setItem("skmate.update.at", String(Date.now())); } catch { /* storage off */ } location.reload(); } else setState({ kind: "idle" }); } else setState({ kind: "failed", release });
     });
   }, []);
 

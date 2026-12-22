@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
-import { BLOCK_MS, DAY_MS, GuideCache, GuideWriter, MEMORY_PAST_MS, readGuideMeta, type GuideMeta } from "./cache";
+import { BLOCK_MS, DAY_MS, GuideCache, GuideWriter, MEMORY_PAST_MS, clearStoredGuide, readGuideMeta, type GuideMeta } from "./cache";
 import { MemoryKv, type GuideKv, type KeyRange } from "./kv";
 import { GuideData } from "./store";
 import { syncGuides } from "./sync";
@@ -226,6 +226,24 @@ describe("searching the stored guide by title", () => {
     const swapped = await cache.findTitles("g 3 10", 50);
     expect(swapped.map((f) => f.programme.start)).toEqual(typed.map((f) => f.programme.start));
     expect(await cache.findTitles("ж", 50)).toEqual([]); // one letter is not searched
+  });
+  it("looks ahead before the archive, so a common title is not used up by last week", async () => {
+    const kv = new MemoryKv();
+    const w = new GuideWriter(kv, "p", 1000);
+    for (let i = -40; i < 10; i++) w.add("a", { start: now + i * 3 * H, stop: now + (i * 3 + 1) * H, title: "Новости" });
+    const cache = new GuideCache(kv, "p", await w.commit(new Map([["1", "a"]]), new Map(), now, 7));
+    const found = (await cache.findTitles("новости", 5, now)).map((f) => f.programme.start);
+    expect(found.slice(0, 5).every((s) => s >= now - 6 * H)).toBe(true);
+    expect(found).toHaveLength(10);
+    expect(Math.max(...found)).toBeGreaterThan(now);
+  });
+  it("clearing one playlist's guide leaves the others whose id begins the same", async () => {
+    const kv = new MemoryKv();
+    for (const pid of ["1", "10", "1@p2"]) { const w = new GuideWriter(kv, pid, 1000); w.add("a", { start: now, stop: now + H, title: "А" }); await w.commit(new Map([["1", "a"]]), new Map(), now, 7); }
+    await clearStoredGuide(kv, "1");
+    expect(await readGuideMeta(kv, "1")).toBeNull();
+    expect(await readGuideMeta(kv, "10")).not.toBeNull();
+    expect(await readGuideMeta(kv, "1@p2")).not.toBeNull();
   });
 });
 

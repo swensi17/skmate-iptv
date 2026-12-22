@@ -42,8 +42,9 @@ export function SyncDialog({ onClose }: { onClose: () => void }) {
     setIncoming(b);
   };
   const apply = (b: Backup) => {
-    restoreBackup(b, localStorage);
+    const ok = restoreBackup(b, localStorage) > 0;
     setIncoming(null);
+    if (!ok) { setNote({ text: t("syncFailed"), error: true }); return; } // no room: everything stays as it was
     setNote({ text: t("syncDone"), error: false });
     setTimeout(() => location.reload(), 900); // the profile, playlists and settings that came take effect from a clean start
   };

@@ -28,8 +28,9 @@ export class ProgrammeSearch {
       if (epg !== undefined && !firstOf.has(epg)) firstOf.set(epg, c);
     }
     const entries: Entry[] = [];
-    firstOf.forEach((channel, epg) => {
-      for (const programme of this.data.programmes.get(epg) ?? []) entries.push({ channel, programme });
+    // Through [of]: a channel whose guide the viewer moved is found at its own times.
+    firstOf.forEach((channel) => {
+      for (const programme of this.data.of(channel.id)) entries.push({ channel, programme });
     });
     return entries;
   }

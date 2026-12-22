@@ -111,7 +111,9 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
   const [listFocused, setListFocused] = useState(false);
   const [limit, setLimit] = useState(PAGE);
-  const [library, setLibrary] = useState<{ movies: Movie[]; shows: Show[] } | null>(null);
+  const [found, setFound] = useState<{ of: VodSource; movies: Movie[]; shows: Show[] } | null>(null);
+  // Only this playlist's own (and as the 18+ lock has it now): another source is another library.
+  const library = found && found.of === vod ? found : null;
   const [vodBusy, setVodBusy] = useState(false);
   useEffect(() => { const id = setTimeout(() => setSettled(query), DEBOUNCE_MS); return () => clearTimeout(id); }, [query]);
   useEffect(() => { saved = { ...saved, query: settled, kinds: [...kinds] }; }, [settled, kinds]);
@@ -125,15 +127,36 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
     let live = true;
     let job = vodCache.get(vod);
     if (!job) {
-      job = Promise.all([vod.movies(null).catch(() => [] as Movie[]), vod.shows(null).catch(() => [] as Show[])]).then(([movies, shows]) => ({ movies, shows }));
+      // What did not come this time is asked for again the next time Search opens.
+      const lost = () => { vodCache.delete(vod); return []; };
+      job = Promise.all([vod.movies(null).catch(lost as () => Movie[]), vod.shows(null).catch(lost as () => Show[])]).then(([movies, shows]) => ({ movies, shows }));
       vodCache.set(vod, job);
     }
     setVodBusy(true);
-    job.then((lib) => { if (live) { setLibrary(lib); setVodBusy(false); } }, () => { if (live) setVodBusy(false); });
+    job.then((lib) => { if (live) { setFound({ of: vod, ...lib }); setVodBusy(false); } }, () => { if (live) setVodBusy(false); });
     return () => { live = false; };
   }, [searching, vod]);
 
   const channelIndex = useMemo(() => nameIndex(channels), [channels]);
+  // The logos beside the recent searches, found a slice at a time: a search per term inside the drawing froze the opening
+  // of Search on a long playlist, and did it again at every redraw.
+  const [recentHits, setRecentHits] = useState<ReadonlyMap<string, Channel>>(new Map());
+  useEffect(() => {
+    if (searching || compact || recent.length === 0) return;
+    let live = true;
+    const pause = () => new Promise<void>((r) => { setTimeout(r, 16); });
+    void (async () => {
+      const out = new Map<string, Channel>();
+      for (const term of recent.slice(0, RECENT_SHOWN)) {
+        await pause();
+        const hits = await channelIndex.searchSliced(term, pause, { cancelled: () => !live, limit: 1 });
+        if (!hits || !live) return;
+        if (hits[0]) out.set(term, hits[0].item);
+      }
+      if (live && out.size > 0) setRecentHits(out);
+    })();
+    return () => { live = false; };
+  }, [channelIndex, recent, searching, compact]);
   const globalNumbers = useMemo(() => { const m = new Map<string, number>(); channels.forEach((c, i) => m.set(c.id, i + 1)); return m; }, [channels]);
   const perGroup = settings?.numberPerGroup === true;
   const programmes = useMemo(() => new ProgrammeSearch(data, channels), [data, channels]);
@@ -218,7 +241,19 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
     if (shown.series.length > 0) { head("series", shown.series.length); shown.series.forEach((s) => out.push({ k: "se", key: `s${s.id}`, show: s })); }
     return out;
   }, [results, kinds, searching]);
-  useEffect(() => { setLimit(PAGE); }, [entries]);
+  // The row left from (back from a channel or a film): the answer is worked out anew, so the cursor waits for it on the field.
+  const target = useRef<string | null>(saved.lastKey);
+  useEffect(() => {
+    const want = target.current;
+    const at = want ? entries.findIndex((e) => e.key === want) : -1;
+    setLimit(at >= PAGE ? at + PAGE : PAGE);
+    if (at < 0) return;
+    target.current = null;
+    setTimeout(() => {
+      const on = document.activeElement as HTMLElement | null;
+      if (!on || on === document.body || on.dataset.focus === "sr-field") focusFirst(document, `sr-${want}`);
+    }, 0);
+  }, [entries]);
 
   const isResult = (e: Entry) => e.k === "ch" || e.k === "pr" || e.k === "mv" || e.k === "se";
   const active = entries.find((e) => e.key === focusedKey && isResult(e)) ?? entries.find(isResult) ?? null;
@@ -245,13 +280,11 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
     else if (e.k === "se") onOpenVod?.(e.show, "series");
   };
 
-  // On open: the row left from (back from a channel or a film), else the field.
+  // On open: the field (the row left from takes the cursor once the answer is there, see [target]).
   useEffect(() => {
-    const back = saved.lastKey;
     saved.lastKey = null;
-    const el = back ? Array.from(document.querySelectorAll<HTMLElement>("[data-focus]")).find((x) => x.dataset.focus === `sr-${back}`) : undefined;
     // A phone's field is a real text box: focusing it by itself would raise the keyboard.
-    if (el) el.focus(); else if (!compact) focusFirst(document, "sr-field");
+    if (!compact) focusFirst(document, "sr-field");
   }, []);
 
   // Back clears an active search (and goes back to the field) before it leaves the screen.
@@ -305,7 +338,6 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
   goRef.current = goTo;
   allRef.current = () => { setKinds(new Set<Kind>(["live"])); const c = shown.live[0]; if (c) setTimeout(() => focusFirst(document, `sr-c${c.id}`), 0); };
   const shownEntries = entries.slice(0, limit);
-  const recentLogo = (term: string) => { const c = channelIndex.search(term, 1)[0]?.item; return c ? c.logo ?? data.logoOf(c.id) : undefined; };
 
   return (
     <div class={`screen sr${searching ? " results" : ""}`}>
@@ -367,7 +399,8 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
           <div class="sr-recent">
             <div class="sr-group">{t("gssRecent").toLocaleUpperCase()}</div>
             {recent.slice(0, RECENT_SHOWN).map((term, i) => {
-              const logo = recentLogo(term);
+              const hit = recentHits.get(term);
+              const logo = hit ? hit.logo ?? data.logoOf(hit.id) : undefined;
               return (
                 <button key={term} class="st-focusable sr-rq" data-focus={`sr-recent-${i}`} onClick={() => { setQuery(term); setSettled(term); }}>
                   <span class="sr-rq-plate">{logo ? <img src={logo} alt="" decoding="async" /> : <Icon name="history" size={20} />}</span>

@@ -37,6 +37,28 @@ describe("backup", () => {
     const sneaky = parseBackup('{"app":"skmate-web","version":1,"items":{"evil.key":"x","skmate.settings.v1":"{}"}}');
     expect(Object.keys(sneaky!.items)).toEqual(["skmate.settings.v1"]);
   });
+  it("puts nothing of another TV's own run over this one's", () => {
+    const b = parseBackup('{"app":"skmate-web","version":1,"items":{"skmate.ota.v1":"x","skmate.pair.a":"x","skmate.msx":"1","skmate.msx.preview":"1","skmate.settings.v1":"{}"}}');
+    expect(Object.keys(b!.items).sort()).toEqual(["skmate.msx.preview", "skmate.settings.v1"]);
+  });
+  it("replaces what was here: no downloads of the old playlists, no keys the copy does not have", () => {
+    const here = fakeStore({ ...data, "skmate.ota.v1": "mine", "skmate.reminders.v1": "[]" });
+    restoreBackup({ app: "skmate-web", version: 1, at: 0, items: { "skmate.playlists.v1": "[2]", "skmate.settings.v1": "{}" } }, here);
+    expect(here.getItem("skmate.playlists.v1")).toBe("[2]");
+    expect(here.getItem("skmate.cache.1")).toBeNull();
+    expect(here.getItem("skmate.reminders.v1")).toBeNull();
+    expect(here.getItem("skmate.ota.v1")).toBe("mine");
+    expect(here.getItem("other.app")).toBe("x");
+  });
+  it("a store too full for it keeps what it had", () => {
+    const here = fakeStore({ "skmate.settings.v1": "{}", "skmate.playlists.v1": "[1]" });
+    const set = here.setItem;
+    here.setItem = (k, v) => { if (v === "HUGE") throw new Error("quota"); set(k, v); };
+    const b = { app: "skmate-web" as const, version: 1 as const, at: 0, items: { "skmate.settings.v1": "{2}", "skmate.favorites.v1": "HUGE" } };
+    expect(restoreBackup(b, here)).toBe(0);
+    expect(here.getItem("skmate.settings.v1")).toBe("{}");
+    expect(here.getItem("skmate.playlists.v1")).toBe("[1]");
+  });
   it("clears only the caches", () => {
     const s = fakeStore(data);
     expect(clearCaches(s)).toBe(2);

@@ -7,6 +7,8 @@ export interface Channel {
   /** Stable within one playlist: the position of the entry, so reloads keep favourites in place. */
   id: string;
   name: string;
+  /** The playlist's own name while the viewer gave the channel another one: what is kept by name goes by this. */
+  ownName?: string;
   url: string;
   group: string;
   logo?: string;

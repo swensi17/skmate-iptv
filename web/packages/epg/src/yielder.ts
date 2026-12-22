@@ -47,7 +47,7 @@ export async function yieldNow(): Promise<void> {
 }
 
 /** In a worker there is no remote and no screen to give the thread back to: the work goes straight on. */
-const ALONE = typeof document === "undefined" && typeof (globalThis as { importScripts?: unknown }).importScripts === "function";
+const ALONE = typeof document === "undefined" && typeof self !== "undefined" && typeof (self as unknown as { importScripts?: unknown }).importScripts === "function"; // self: globalThis is Chromium 71+, older TVs lost the worker to it
 
 /** Gives the thread back when the current slice of work has run long enough; otherwise goes straight on. */
 export function breathe(): Promise<void> | void {

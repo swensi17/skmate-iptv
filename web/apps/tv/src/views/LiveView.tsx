@@ -171,11 +171,15 @@ if (typeof window !== "undefined") {
 export function startupList(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] {
   const g = playGroup ?? memory.group;
   const list = channelsOf(g, channels, favorites, recents);
-  if (list && list.includes(c)) return list;
-  // "All channels" as the screen shows it: CH+ after a start does not walk through the hidden categories.
+  return list && list.includes(c) ? list : channels;
+}
+
+/** "All channels" for [c] as the channels screen shows it, so CH+ does not walk through the hidden categories; every channel when [c] is in a hidden one. */
+export function allListFor(c: Channel | null, channels: readonly Channel[]): readonly Channel[] {
   const cats = loadCategories();
-  const all = cats.hidden.length > 0 ? withoutHidden(channels, groupsOf(channels as Channel[]), cats) : channels;
-  return all.includes(c) ? all : channels;
+  if (cats.hidden.length === 0) return channels;
+  const all = withoutHidden(channels, groupsOf(channels as Channel[]), cats);
+  return !c || all.some((x) => x.id === c.id) ? all : channels;
 }
 
 /** What a category holds; null for "All channels" and a category that is not there. */
@@ -202,7 +206,8 @@ const groupList = (channels: readonly Channel[], g: string): readonly Channel[] 
 
 /** The category a list on screen is, by what it holds; null for a list that is none of them (a search). */
 function listKey(list: readonly Channel[], channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): string | null {
-  const same = (other: readonly Channel[] | null) => !!other && other.length === list.length && list.every((x) => other.includes(x));
+  const held = new Set(list);
+  const same = (other: readonly Channel[] | null) => !!other && other.length === list.length && other.every((x) => held.has(x));
   if (list === recents) return RECENT;
   if (list.length === channels.length) return ALL;
   if (same(channels.filter((x) => isFavorite(favorites, x)))) return FAV;
@@ -533,6 +538,14 @@ export function LiveView(p: Props) {
     const id = back >= 0 ? memory.channel : shown[0]?.id;
     focusFirst(document, id ? `ch-${id}` : "live-search");
   }, [group, p.channels.length === 0]);
+  // Back from a channel into a typed filter: the rows come once the search has run again, the cursor with them.
+  useEffect(() => {
+    if (searching || settled.trim() === "" || catsRef.current) return;
+    const on = document.activeElement;
+    if (on && on !== document.body) return;
+    const id = back >= 0 ? memory.channel : shown[0]?.id;
+    focusFirst(document, id ? `ch-${id}` : "live-search");
+  }, [searching]);
   useEffect(() => { const id = setTimeout(() => setSettled(query), TYPING_PAUSE_MS); return () => clearTimeout(id); }, [query]);
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -1026,7 +1039,7 @@ export function LiveView(p: Props) {
             <Menu title={t("homePickNow", { what: pick ? t(pick.label) : "" })} subtitle={t("homePickHint")} width={760} onClose={closeMenu} closing={out} className="home-menu">
               {picks.length === 0 ? <MenuItem id="pick-none" text={t("homeNoChannelsHere")} disabled /> : picks.map((x) => (
                 <MenuItem key={x.c.id} id={`pickc-${x.c.id}`} lead={<LiveDot />} text={x.c.name} value={x.title}
-                  onClick={() => { setMenu(null); p.onOpen(x.c, p.channels); }} />
+                  onClick={() => { setMenu(null); p.onOpen(x.c, allListFor(x.c, p.channels)); }} />
               ))}
               <FocusOnOpen />
             </Menu>

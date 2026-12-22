@@ -159,6 +159,8 @@ export function MultiviewScreen(p: {
   maxConnections: number;
   onFullscreen: (c: Channel) => void;
   onExit: () => void;
+  /** A reminder asks over the tiles: Back is its. */
+  suspended?: boolean;
 }) {
   const [grid, setGrid] = useState<Grid>(p.initial);
   const [failed, setFailed] = useState<ReadonlySet<number>>(new Set());
@@ -201,13 +203,13 @@ export function MultiviewScreen(p: {
   // Back closes what is open, then leaves: the grid is thrown away and nothing keeps playing (Android's releaseAll).
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (!isBack(e) || picking !== null || e.repeat) return; // a held Back is counted by installDpad
+      if (!isBack(e) || picking !== null || e.repeat || p.suspended) return; // a held Back is counted by installDpad
       e.stopPropagation(); e.preventDefault();
       if (menu !== null) { const m = menu; setMenu(null); setTimeout(() => focusFirst(document, tileId(m)), 30); } else p.onExit();
     };
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
-  }, [menu, picking]);
+  }, [menu, picking, p.suspended]);
 
   const channel = menu !== null ? grid.tiles[menu] ?? null : null;
   const items: Array<[string, IconName, () => void]> = [];

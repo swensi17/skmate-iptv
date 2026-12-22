@@ -13,8 +13,6 @@ const WAIT_MS = 2000;
 /** Written at every start: with none of them, localStorage was emptied (or this is the first start). The last is put back last. */
 const MARKS = ["skmate.profiles.v1", "skmate.playlists.v1", "skmate.settings.v1"];
 const LAST = "skmate.settings.v1";
-/** Of this installation or this run, never put back. */
-const PASSING = ["skmate.ota.", "skmate.update.", "skmate.journal", "skmate.pair.", "skmate.shell.", "skmate.clearGuide", "skmate.boot", "skmate.diag", "skmate.weather"];
 
 type Items = Record<string, string>;
 type Store = Pick<Storage, "length" | "key" | "getItem" | "setItem">;
@@ -24,7 +22,7 @@ export function ownItems(store: Pick<Storage, "length" | "key" | "getItem">): It
   const all = buildBackup(store, 0).items;
   if (!all[LAST] || !Object.keys(all).some((k) => /playlists\.v1/.test(k) && /"url"/.test(all[k] as string))) return null;
   const out: Items = {};
-  for (const k of Object.keys(all).sort()) if (!PASSING.some((p) => k.indexOf(p) === 0)) out[k] = all[k] as string;
+  for (const k of Object.keys(all).sort()) out[k] = all[k] as string;
   return out;
 }
 

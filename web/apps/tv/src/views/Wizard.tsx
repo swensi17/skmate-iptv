@@ -66,7 +66,7 @@ const STEP_OF: Record<Page, number> = { welcome: 0, display: 1, choice: 2, profi
 
 /** Below this Android asks once before zooming out (UiZoom.LOW_RAM_WARN). */
 const LOW_RAM_WARN = 85;
-const THEMES: Array<Settings["theme"]> = ["system", "dark", "light"];
+const THEMES: Array<Settings["theme"]> = ["system", "dark", "light", "black"];
 
 /** The language a first run starts in while it still follows the TV: the TV's own when the app has it, else Russian. */
 export function firstRunLanguage(tag: string = typeof navigator !== "undefined" ? navigator.language : ""): Settings["language"] {
@@ -487,7 +487,7 @@ export function Wizard(p: Props) {
   const pickBackup = async (_name: string, text: string): Promise<string | null> => {
     const backup = parseBackup(text);
     if (!backup) { setFailure(t("bkBad")); go("restoreFailed"); return null; }
-    restoreBackup(backup, localStorage);
+    if (restoreBackup(backup, localStorage) === 0) { setFailure(t("bkBad")); go("restoreFailed"); return null; }
     location.reload();
     return null;
   };
@@ -512,7 +512,7 @@ export function Wizard(p: Props) {
         <Row id="sw-zoom" icon="zoom" title={t("wizZoom")} line={t("wizZoomLine")} end={<Stepper value={t("wizPercent", { n: clampZoom(s.uiScale) })} onStep={stepZoom} />}
           onClick={() => stepZoom(1)} onStep={stepZoom} />
         <Row id="sw-theme" icon="theme" title={t("wizTheme")} line={t("wizThemeLine")}
-          end={<Segmented options={[t("wizThemeSystem"), t("wizThemeDark"), t("wizThemeLight")]} selected={themeAt} onPick={setTheme} />}
+          end={<Segmented options={[t("wizThemeSystem"), t("wizThemeDark"), t("wizThemeLight"), t("themeBlack")]} selected={themeAt} onPick={setTheme} />}
           onClick={() => setTheme((themeAt + 1) % THEMES.length)} onStep={(d) => setTheme(Math.max(0, Math.min(THEMES.length - 1, themeAt + d)))} />
         <Row id="sw-sample" icon="play_circle" title={t("wizSampleTitle")} line={t("wizSampleLine")} end={<Toggle on={sample} />} onClick={() => setSample((v) => !v)} />
       </>
