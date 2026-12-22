@@ -7029,7 +7029,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	^/(live|movie|series|timeshift)/
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	^/[^/]+/[^/]+/\\d+\\.m3u8$
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	^https?://([^/?#]+)(/[^?#]*)(\\?[^#]*)?
-1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	channel_warmer
 1	log	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	ContentFds
 1	log	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	cannot open a descriptor for a document — letting mpv fail it
 1	uri	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	content://
@@ -7219,6 +7218,8 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	abandon: $reason
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	av01
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	avc1
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	channel_warmer
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	channel_warmer_slow
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	coded as fields — the channel moves to the system player
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	control thread stuck, a new player takes the channel
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	end of stream
