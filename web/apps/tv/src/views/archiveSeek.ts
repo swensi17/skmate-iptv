@@ -40,6 +40,15 @@ export function behindAt(now: number, place: { from: number; position: number; l
   return place ? Math.max(0, (now - place.lag - (place.from + place.position)) / 1000) : measured;
 }
 
+/**
+ * The moment a recording really starts at when asked for [target]: an Xtream panel's address carries the minute only
+ * (`start=2021-01-01:00-00`), so what is on screen is the start of that minute, up to 59 s before the moment asked for.
+ */
+export const openedAt = (url: string, target: number): number => (/\d{4}-\d\d-\d\d:\d\d-\d\d(?!-?\d)/.test(url) ? Math.floor(target / 60_000) * 60_000 : target);
+
+/** Kept off the very end of the archive: the piece is opened a moment after the key, and by then its start had fallen out. */
+export const REACH_MARGIN_S = 120;
+
 /** The clock to draw by: its last tick, or the real time once that is older than a tick (it stops under hidden controls). */
 export const freshTick = (ticked: number, now: number): number => (Math.abs(now - ticked) < 1_500 ? ticked : now);
 

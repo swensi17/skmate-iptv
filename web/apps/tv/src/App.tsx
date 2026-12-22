@@ -1,5 +1,6 @@
 import { ALL_PLAYLISTS } from "./state/playlists";
 import { resumeMoment, SCRUB_FROM } from "./state/archiveResume";
+import { openedAt } from "./views/archiveSeek";
 import { Ticks } from "./views/Spinner";
 import { lazyView, preloadViews } from "./views/lazyView";
 import { Guard } from "./views/Guard";
@@ -387,7 +388,7 @@ export function App() {
     // The same programme left part way: it carries on from that minute (state/archiveResume.ts).
     const from = resumeMoment(c.id, p);
     const resumed = from > p.start ? archiveUrl(c, from, p.stop) : null;
-    if (resumed !== null) SCRUB_FROM.set(resumed, from);
+    if (resumed !== null) SCRUB_FROM.set(resumed, openedAt(resumed, from));
     const url = resumed ?? archiveUrl(c, p.start, p.stop);
     if (url === null) { open(c, list); return; }
     setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)), archive: { programme: p, url } });
@@ -755,7 +756,6 @@ export function App() {
   };
   const addOne = (name: string) => { if (!book) return; const b = addProfile(book, name); saveBook(b); setBook(b); };
   const doomedProfile = book && deletingProfile ? book.profiles.find((x) => x.id === deletingProfile) : undefined;
-  const greeting = !me ? "" : me.guest ? t("greetingGuest") : t("greeting", { name: me.name });
   // The control last focused on the page, so Right from the menu (or its icon of the open place) returns exactly there.
   const lastContent = useRef<string | null>(null);
   const backToContent = () => {
@@ -977,7 +977,6 @@ export function App() {
             channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings}
             onOpen={open} onFav={toggleFavorite}
             onAddPlaylist={() => openSheet("playlists", "screen")}
-            greeting={greeting} playlistName={pl.active?.name ?? null} onPickPlaylist={() => setPicking(true)}
             playlists={pl.store.list.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.store.list] : pl.store.list} playlistId={pl.active?.id ?? null} onSelectPlaylist={pl.select}
             recents={recents} paused={book === null || redo || (sheet && OLD_TV && detectPlatform() === "tizen") /* Tizen 2.4 draws the picture through the settings (#3394) */} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */
             onGuideView={() => showLiveAs("guide")} onUpcoming={openUpcoming} onArchive={openArchive} entry={liveEntry}

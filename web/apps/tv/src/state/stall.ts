@@ -12,6 +12,9 @@ export function stallWait(done: number): number {
   return done <= 0 ? STALL_RESTART_MS : done === 1 ? 30_000 : 60_000;
 }
 
+/** A live stream that said it ended (the provider closed the line) has nothing left to wait for: opened again this soon. */
+export const ENDED_RESTART_MS = 2_000;
+
 /** A live channel that was playing and then gave up is tried again after this long, this many times (about ten minutes). */
 export const REVIVE_MS = 20_000;
 export const REVIVES = 15;

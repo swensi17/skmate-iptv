@@ -1,6 +1,6 @@
 import { liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
-import { behindAt, freshTick, archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, SCRUB_FROM } from "../state/archiveResume";
 import { SeekTimeline } from "./SeekTimeline";
 import { Marquee, Title } from "./ChannelRow";
@@ -151,8 +151,8 @@ function scrubUrl(channel: Channel, list: readonly Programme[], at: number, now:
 
 type Step = "info" | "seek" | "tiles";
 /** The key last pressed in the row under the timeline: opening the archive or going live must not move the cursor off it. */
-let keptKey: { id: string; at: number } | null = null;
-const keepKey = (): string | null => keptKey && Date.now() - keptKey.at < 6000 ? keptKey.id : null;
+let keptKey: { id: string; at: number; of: string } | null = null;
+const keepKey = (channelId: string): string | null => keptKey && keptKey.of === channelId && Date.now() - keptKey.at < 6000 ? keptKey.id : null;
 interface RowCard { id: string; label: string; run: () => void; icon?: IconName; channel?: Channel }
 const RECENT_MAX = 10;
 /** Into a programme by more than this, |◀ goes back to its start; within it, to the programme before. */
@@ -214,6 +214,8 @@ export function PlayerView(p: Props) {
     trackKey: itemKey,
     explain: true,
     live: !archive,
+    // A recording that cannot be wound (a raw stream): its address from that moment.
+    onLostPlace: (s) => { if (scrubFrom !== undefined && canArchive) applyScrub(scrubFrom + s * 1000); },
   }, mirrors);
   // A stream hls.js could not open behind its edge plays live again rather than end on an error screen.
   useEffect(() => { if (state === "failed" && liveBehind > 0) setLiveBehind(0); }, [state, liveBehind]);
@@ -227,13 +229,25 @@ export function PlayerView(p: Props) {
 
   // Position in a recording, read once a second.
   const [position, setPosition] = useState(0);
+  /** The same, the newest: the drawn one stands still under hidden controls. */
+  const placeNow = useRef(0);
+  const stateNow = useRef(state);
+  stateNow.current = state;
   const [duration, setDuration] = useState(0);
   useEffect(() => {
     if (!archive) return;
+    placeNow.current = 0;
     setPosition(0);
+    let drawn = 0;
     const id = setInterval(() => {
       const el = video.current;
-      setPosition((el?.currentTime ?? 0) * 1000);
+      if (!el || stateNow.current !== "playing") return; // opening again counts from the start: the place reached is kept
+      const ms = el.currentTime * 1000;
+      placeNow.current = ms;
+      // Drawn each second only while the controls are on screen, else once a minute (the place kept for the next time).
+      if (!hud.current.shown && Math.floor(ms / 60_000) === Math.floor(drawn / 60_000)) return;
+      drawn = ms;
+      setPosition(ms);
       if (el && Number.isFinite(el.duration)) setDuration(el.duration * 1000);
     }, 1000);
     return () => clearInterval(id);
@@ -316,7 +330,7 @@ export function PlayerView(p: Props) {
   const tick = freshTick(useTick(1000, shown && !inert), Date.now());
   // Seconds behind live and the moment on screen: the clock less that.
   // Behind the live picture, which is itself a few segments behind the clock (state/liveLag.ts).
-  const offsetAt = (now: number) => behindAt(now, scrubFrom !== undefined ? { from: scrubFrom, position, lag: liveLagKnown(channel.url) } : null, archive ? 0 : behind);
+  const offsetAt = (now: number) => behindAt(now, scrubFrom !== undefined ? { from: scrubFrom, position: placeNow.current, lag: liveLagKnown(channel.url) } : null, archive ? 0 : behind);
   const offsetSec = offsetAt(tick);
 
   // A run of ◀ ▶ presses: the seconds moved (+ toward live) from where it began; the counter shows it.
@@ -359,11 +373,12 @@ export function PlayerView(p: Props) {
   };
   const hide = () => { lastTile.current = null; clearTimeout(hideTimer.current); hud.current.shown = false; setShown(false); };
   // Every channel opened shows the info, which then goes by itself; a paused picture (TV-box) keeps it.
-  useEffect(() => { const kept = keepKey(); show(kept ? "seek" : "info"); if (kept) setTimeout(() => focusFirst(document, kept), 60); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
+  useEffect(() => { const kept = keepKey(channel.id); show(kept ? "seek" : "info"); if (kept) setTimeout(() => focusFirst(document, kept), 60); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
   useEffect(() => { if (paused && tvLive) { clearTimeout(hideTimer.current); hud.current.shown = true; setShown(true); } else if (shown) wake(); }, [paused]);
   useEffect(() => { if (inert) clearTimeout(hideTimer.current); else if (shown) wake(); }, [inert]);
 
   const toLive = () => {
+    clearTimeout(applyTimer.current); // a rewind still waiting must not open over it
     putRun(null);
     if (archive) { p.onLive(); return; }
     setBehind(0);
@@ -395,19 +410,33 @@ export function PlayerView(p: Props) {
     const f = fracOf(e);
     setDrag(null);
     const sp = spanRef.current;
-    applyScrub(Math.min(Date.now(), sp ? sp.from + f * (sp.to - sp.from) : cur.start + f * (cur.stop - cur.start)));
+    jumpTo(Math.min(Date.now(), sp ? sp.from + f * (sp.to - sp.from) : cur.start + f * (cur.stop - cur.start)));
     haptic("select");
     wake(true);
   };
+  /** A place picked outright (a programme's start, a finger on the bar): the run of presses before it is over. */
+  const jumpTo = (target: number) => { putRun(null); applyScrub(target); };
   const applyScrub = (target: number) => {
+    clearTimeout(applyTimer.current);
     const now = Date.now();
     if (target >= now - LIVE_EDGE_S * 1000) { toLive(); return; }
     const back = `${Math.round((now - target) / 60_000)} min back`;
     if (canArchive) {
-      const found = scrubUrl(channel, programmes, target, now);
+      let found = scrubUrl(channel, programmes, target, now);
+      // The same minute of an address that knows no seconds: wound inside what plays, or where that cannot be, the next
+      // minute the way the viewer goes. Nothing was opened, and the clock moved on by itself.
+      if (found && archive && found.url === archive.url && scrubFrom !== undefined) {
+        const el = video.current;
+        const to = (target - scrubFrom) / 1000;
+        const s = el?.seekable;
+        if (el && !el.ended && s && s.length > 0 && to >= s.start(0) && to <= s.end(s.length - 1)) { el.currentTime = to; placeNow.current = to * 1000; return; }
+        const ahead = target >= scrubFrom + placeNow.current;
+        target += ahead ? 60_000 : -60_000;
+        found = scrubUrl(channel, programmes, target, now);
+      }
       // How the moment was opened, for a report: the programme on air from its start, or a past one; the address's form only.
       note("seek", `${back}: ${found ? (found.programme.stop > now ? "programme on air" : "archive") : "no archive address"}, catchup ${channel.catchupType ?? "auto"}${found ? `, ${addressForm(found.url)}` : ""}`);
-      if (found) { SCRUB_FROM.set(found.url, target); p.onArchive(found.programme, found.url); }
+      if (found) { SCRUB_FROM.set(found.url, openedAt(found.url, target)); p.onArchive(found.programme, found.url); }
       return;
     }
     const el = video.current;
@@ -421,6 +450,7 @@ export function PlayerView(p: Props) {
   /** How fast the presses come: held (the key's repeats) or quick presses raise the step (archiveSeek.ts). */
   const seekLevel = useRef({ at: 0, level: 0, since: 0 });
   const scrub = (back: boolean, rep: number, fixedStep?: number) => {
+    if (!canScrub) { wake(true); return; }
     const now = Date.now();
     const run = runRef.current;
     const fresh = !run || now - runAt.current > SEEK_RUN_SHOW_MS;
@@ -437,7 +467,7 @@ export function PlayerView(p: Props) {
     lv.at = now;
     const stepBase = liveRewindStepOf(settings);
     const stepS = fixedStep ?? (held ? holdStepSec(now - lv.since, gap, stepBase) : archiveStepSec(lv.level, stepBase));
-    const reach = Math.max(0, (channel.catchupDays ?? 0) * 86_400);
+    const reach = Math.max(0, (channel.catchupDays ?? 0) * 86_400 - REACH_MARGIN_S);
     // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
     const base = fresh ? now - offsetNow * 1000 - (scrubFrom !== undefined || !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
     const startOff = fresh ? offsetNow : (run as { from: number }).from;
@@ -487,6 +517,8 @@ export function PlayerView(p: Props) {
     for (let i = 0; i < el.seekable.length; i++) if (t >= el.seekable.start(i) && t <= el.seekable.end(i)) return true;
     return false;
   };
+  // The controls come up: the clock under them is this second's, not the one last drawn.
+  useEffect(() => { if (shown && archive) setPosition(placeNow.current); }, [shown]);
   const seekBy = (s: number) => {
     const el = video.current;
     if (!el) return;
@@ -498,6 +530,7 @@ export function PlayerView(p: Props) {
     // presses stop; an HLS archive that knows its whole length still seeks in place.
     if (archive && scrubFrom !== undefined && canArchive && !seekable(el, goal)) {
       seekGoal.current = goal;
+      placeNow.current = goal * 1000;
       setPosition(goal * 1000);
       clearTimeout(seekTimer.current);
       seekTimer.current = setTimeout(() => { seekGoal.current = null; applyScrub(scrubFrom + goal * 1000); }, SCRUB_APPLY_MS);
@@ -505,7 +538,8 @@ export function PlayerView(p: Props) {
     }
     seekGoal.current = null;
     el.currentTime = Math.max(0, Math.min(goal, Math.max(0, end - 1)));
-    setPosition(el.currentTime * 1000);
+    placeNow.current = el.currentTime * 1000;
+    setPosition(placeNow.current);
   };
 
   // ---- Direct tune: the digits pick a channel by its number in the list (PlayerHud.kt:390-490) ----
@@ -656,14 +690,14 @@ export function PlayerView(p: Props) {
   ];
   // The keys under the timeline (Android TvBoxTransport): |◀ ◀◀ ⏸ ▶▶ ▶| in the middle, "С начала" and ЭФИР on the
   // right, record after them. Only a channel with an archive has the row (canScrub).
-  const startOver = () => { if (at.now) applyScrub(at.now.start); wake(true); };
+  const startOver = () => { if (at.now) jumpTo(at.now.start); wake(true); };
   const transport: Array<{ id: string; icon: string; label: string; run: (rep: number) => void; active?: boolean }> = [
     { id: "tp-prev", icon: "prev", label: t("tbPrevChannel"), run: () => {
       // Some way in: back to this programme's start; at its start, the one before.
       const into = at.now ? (watching - at.now.start) / 1000 : null;
       const before = programmes.filter((x) => x.stop <= (at.now?.start ?? watching)).pop();
       const to = into !== null && into > PROGRAMME_START_GRACE_S ? (at.now as { start: number }).start : before?.start;
-      if (to !== undefined) applyScrub(to);
+      if (to !== undefined) jumpTo(to);
       wake(true);
     } },
     { id: "tp-back", icon: "back", label: "◀◀", run: (r) => scrub(true, r) },
@@ -671,11 +705,11 @@ export function PlayerView(p: Props) {
     { id: "tp-fwd", icon: "fwd", label: "▶▶", run: (r) => scrub(false, r) },
     { id: "tp-next", icon: "next", label: t("tbGoLive"), run: () => {
       const next = programmes.find((x) => x.start > watching);
-      if (next && next.start < Date.now()) applyScrub(next.start); else toLive();
+      if (next && next.start < Date.now()) jumpTo(next.start); else toLive();
       wake(true);
     } },
     { id: "tp-start", icon: "restart", label: t("playerStartOver"), run: startOver },
-    { id: "tp-live", icon: "live", label: t("tbLive"), run: () => { if (archive || offsetSec > 1) toLive(); wake(true); } },
+    { id: "tp-live", icon: "live", label: t("tbLive"), run: () => { if (archive || offsetSec > 1) toLive(); else if (runRef.current) { clearTimeout(applyTimer.current); putRun(null); } wake(true); } },
     ...(canRecord ? [{ id: "tp-rec", icon: "record", label: t(recording ? "tbRecordStop" : "tbRecord"), run: () => { toggleRecord(); wake(true); }, active: recording }] : []),
   ];
   // The row opens on its first tile; back from a tile's dialog, the focus returns to that tile.
@@ -688,7 +722,7 @@ export function PlayerView(p: Props) {
   }, [shown, step, inert, toolsOpen]);
   // The timeline step lands on pause (2.6.0).
   // The timeline step lands on the bar itself (#674): ◀ ▶ there wind; ▼ goes down to the keys under it.
-  useEffect(() => { if (shown && step === "seek" && !inert) setTimeout(() => focusFirst(document, keepKey() ?? "tp-bar"), 16); }, [shown, step, inert]);
+  useEffect(() => { if (shown && step === "seek" && !inert) setTimeout(() => focusFirst(document, keepKey(channel.id) ?? "tp-bar"), 16); }, [shown, step, inert]);
   const runTile = (x: TileDef) => { lastTile.current = x.id; x.run(); };
 
   /** A job from Settings › remote keys (SettingsPages KEY_ACTIONS). */
@@ -787,6 +821,9 @@ export function PlayerView(p: Props) {
       // Samsung; the same screen as the "Programme archive" job of Remote buttons).
       if (k === "green") { swallow(e); if (!e.repeat) { setPanelArchive(true); openPanel("channels"); } return; }
 
+      // The remote's own rewind and fast-forward move through the archive, whatever is on screen (they did nothing here).
+      if ((k === "rewind" || k === "forward") && canScrub) { swallow(e); scrub(k === "rewind", rep); return; }
+
       // The info that came up by itself (2.6.0): OK opens the tiles, any arrow does what it does with nothing on screen.
       if (shown && step === "info" && hud.current.passive && k === "ok" && !liveKeyIsCustom(settings.liveKeys, "ok")) {
         swallow(e);
@@ -847,7 +884,7 @@ export function PlayerView(p: Props) {
         const ids = (onRow ? rowCards : tiles).map((x) => x.id);
         const at = ids.indexOf(focused);
         if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, tiles[0]?.id), 16); wake(true); return; }
-        if (onRow && k === "up") { swallow(e); if (canScrub) { keptKey = { id: "tp-pause", at: Date.now() }; show("seek"); } else wake(true); return; }
+        if (onRow && k === "up") { swallow(e); if (canScrub) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
         if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
         if (k === "left" || k === "right") {
           swallow(e);
@@ -856,7 +893,7 @@ export function PlayerView(p: Props) {
           wake(true);
           return;
         }
-        if (k === "up") { swallow(e); if (canScrub) { keptKey = { id: "tp-pause", at: Date.now() }; show("seek"); } else show("info"); return; }
+        if (k === "up") { swallow(e); if (canScrub) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else show("info"); return; }
         if (k === "ok") { swallow(e); if (!e.repeat) okDownOn.current = at >= 0 ? (ids[at] as string) : null; wake(true); return; }
         swallow(e);
         wake(true);
@@ -889,7 +926,7 @@ export function PlayerView(p: Props) {
         }
         if (k === "ok") {
           const key = transport[at];
-          if (key && (!e.repeat || key.id === "tp-back" || key.id === "tp-fwd")) { keptKey = { id: key.id, at: Date.now() }; key.run(rep); }
+          if (key && (!e.repeat || key.id === "tp-back" || key.id === "tp-fwd")) { keptKey = { id: key.id, at: Date.now(), of: channel.id }; key.run(rep); }
           return;
         }
         if (k === "down") { show("tiles"); return; }
@@ -982,7 +1019,7 @@ export function PlayerView(p: Props) {
     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
     : look;
   const chips = [resolutionChip(video.current?.videoHeight ?? 0), engine && settings.showEngine ? engine : null].filter((x): x is string => !!x);
-  const place = ownNumbers ? index : catalog.findIndex((c) => c.id === channel.id);
+  const place = useMemo(() => (ownNumbers ? index : catalog.findIndex((c) => c.id === channel.id)), [ownNumbers, index, catalog, channel.id]);
   const number = ui.numbers ? String((place >= 0 ? place : index) + 1) : null;
   const failed = state === "failed";
 
@@ -1020,7 +1057,7 @@ export function PlayerView(p: Props) {
     : null;
   const transportKey = (x: (typeof transport)[number]) => (
     <button key={x.id} class={`tp-key${x.active ? " active" : ""}${x.id === "tp-live" ? " live" : ""}${x.id === "tp-start" ? " named" : ""}`} data-focus={x.id} aria-label={x.label}
-      onClick={(ev) => { if ((ev as MouseEvent).detail > 0) { keptKey = { id: x.id, at: Date.now() }; x.run(0); } }}>
+      onClick={(ev) => { if ((ev as MouseEvent).detail > 0) { keptKey = { id: x.id, at: Date.now(), of: channel.id }; x.run(0); } }}>
       {x.id === "tp-live" ? <><i class="tp-dot" />{x.label}</> : x.id === "tp-rec" ? <Icon name="record" size={30} /> : <TransportIcon name={x.icon} />}
       {x.id === "tp-start" ? <span class="tp-key-name">{x.label}</span> : null}
     </button>

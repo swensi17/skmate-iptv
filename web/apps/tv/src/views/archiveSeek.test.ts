@@ -69,3 +69,14 @@ describe("where a rewind counts from after the controls were hidden", () => {
     expect(freshTick(T, T + 10 * MIN)).toBe(T + 10 * MIN);
   });
 });
+
+describe("where a recording really starts", () => {
+  it("an Xtream address knows the minute only, the others the second", async () => {
+    const { openedAt } = await import("./archiveSeek");
+    const at = Date.UTC(2026, 11, 22, 20, 0, 45);
+    expect(openedAt("http://p/streaming/timeshift.php?username=u&stream=5&start=2026-12-22:20-00&duration=60", at)).toBe(at - 45_000);
+    expect(openedAt("http://p/timeshift/u/p/60/2026-12-22:20-00/5.ts", at)).toBe(at - 45_000);
+    expect(openedAt("http://p/ch/index-1766433645-3600.m3u8", at)).toBe(at);
+    expect(openedAt("http://p/ch?utc=1766433645&lutc=1", at)).toBe(at);
+  });
+});

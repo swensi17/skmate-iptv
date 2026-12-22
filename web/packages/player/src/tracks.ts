@@ -263,10 +263,32 @@ export function surelyNotHls(url: string): boolean {
  * The audio renditions of the stream at [url], read from its start only (64 KB at most, then the download stops):
  * a provider's address often has no ".m3u8" in it, or is a raw MPEG-TS stream that never ends (#822).
  */
-export async function fetchRenditions(url: string, headers?: Record<string, string>): Promise<TrackOption[]> {
+export function fetchRenditions(url: string, headers?: Record<string, string>): Promise<TrackOption[]> {
+  const had = asked.get(url);
+  if (had) return had;
+  // A refusal is not an answer: the same address is asked again the next time.
+  const answer = readRenditions(url, headers);
+  if (asked.size >= 100) asked.clear();
+  asked.set(url, answer);
+  return answer.catch((e: unknown) => {
+    if (asked.get(url) === answer) asked.delete(url);
+    if (e === REFUSED) return [];
+    throw e;
+  });
+}
+/**
+ * The addresses looked at in this run. After every short freeze the stream was opened once more beside the picture, and
+ * a provider that allows one connection cut the picture for it, which was the next freeze.
+ */
+const asked = new Map<string, Promise<TrackOption[]>>();
+const REFUSED = new Error("refused");
+
+async function readRenditions(url: string, headers?: Record<string, string>): Promise<TrackOption[]> {
   if (surelyNotHls(url)) return [];
+  // An engine that hands an answer over only whole would read an endless stream into memory: only a sure playlist there.
+  if (!(typeof Response !== "undefined" && "body" in Response.prototype) && !/\.m3u8(\?|$)/i.test(url)) return [];
   const r = await fetch(url, { headers });
-  if (!r.ok) return [];
+  if (!r.ok) throw REFUSED;
   const type = r.headers.get("content-type") ?? "";
   const reader = r.body && typeof r.body.getReader === "function" ? r.body.getReader() : null;
   if (!reader) return /mpegurl/i.test(type) || /\.m3u8(\?|$)/i.test(url) ? audioRenditions(await r.text()) : [];

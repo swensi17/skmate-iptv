@@ -2,7 +2,7 @@ import { note } from "./journal";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform } from "../platform";
-import { REVIVE_MS, REVIVES, stallWait, STEADY_MS } from "./stall";
+import { ENDED_RESTART_MS, REVIVE_MS, REVIVES, stallWait, STEADY_MS } from "./stall";
 import { watchWake } from "./wake";
 import { repaintVideo } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
@@ -38,6 +38,13 @@ export function openTimes(asked: number, tries: ReadonlyArray<{ id: string; at: 
 }
 /** An engine said it plays, the element still stands paused this long after: it is told to play. */
 const OPENED_PAUSED_MS = 1500;
+/** [at] seconds lies in one of the ranges the element can seek to. */
+export function reaches(ranges: Pick<TimeRanges, "length" | "start" | "end">, at: number): boolean {
+  for (let i = 0; i < ranges.length; i++) if (at >= ranges.start(i) && at <= ranges.end(i)) return true;
+  return false;
+}
+/** A recording that played less than this simply starts again. */
+const RESUME_FROM_S = 15;
 
 /**
  * Plays [channel] on [video]: the engines in turn, a settle delay for zapping, an automatic restart
@@ -73,6 +80,8 @@ export interface PlaybackOptions {
    * or a film, which go on from where they stood.
    */
   live?: boolean;
+  /** A recording opened again could not be wound to where it stood ([seconds] into it): the screen opens it from there. */
+  onLostPlace?: (seconds: number) => void;
   /** Settings › User-Agent: sent where the playlist names none (only Samsung's own player can send it). */
   userAgent?: string;
 }
@@ -135,6 +144,10 @@ export function usePlayback(
   const played = useRef<{ url: string; back: number } | null>(null);
   /** The running tune's deadline: set when a channel (or Retry) starts one, null once a picture came or with no budget. */
   const tune = useRef<{ url: string; deadline: number | null } | null>(null);
+  /** How far a recording has played: opened again (a freeze, Retry, another player), it goes on from there. */
+  const place = useRef<{ url: string; at: number } | null>(null);
+  const lostPlace = useRef(o.onLostPlace);
+  lostPlace.current = o.onLostPlace;
   const trackSource = useRef<TrackSource | null>(null);
   /** The engine that plays now: what it knows of the stream goes to the info (Android StreamFacts). */
   const playingEngine = useRef<PlayerEngine | null>(null);
@@ -264,6 +277,35 @@ export function usePlayback(
       repaintVideo(el);
       setTimeout(() => { if (alive) repaintVideo(el); }, 400);
     };
+    // A live stream that ended, or that the TV's decoder dropped in the middle: neither is a freeze ("waiting" never
+    // comes), so the last frame stood there until the viewer left the channel.
+    const onOver = (e: Event) => {
+      if (!alive || !o.live || !o.autoRestart || !playingEngine.current || (e.type === "error" && !el.error)) return;
+      clearTimeout(steady);
+      clearTimeout(stall);
+      setState("loading");
+      const wait = restarts.current === 0 ? ENDED_RESTART_MS : stallWait(restarts.current - 1);
+      note("player", `${source0.url} ${e.type === "error" ? `error ${el.error?.code}` : "ended"} on ${playingEngine.current.id}: opening it again`);
+      stall = setTimeout(() => { if (!alive) return; restarts.current++; setAttempt((n) => n + 1); }, wait);
+    };
+    // The place in a recording. Not while it is being opened again: the time counts from its start until it is wound.
+    const resumeAt = o.live === false && place.current?.url === channel.url && place.current.at >= RESUME_FROM_S ? place.current.at : 0;
+    let wound = resumeAt === 0;
+    const onTime = () => { if (alive && wound && playingEngine.current && el.currentTime > 0) place.current = { url: channel.url, at: el.currentTime }; };
+    const wind = () => {
+      if (wound) return;
+      const lost = () => { if (!alive) return; wound = true; lostPlace.current?.(resumeAt); };
+      // A raw stream seeks only inside what has come. Told to go further, the element says it is there and stands
+      // frozen, and each freeze opened the recording again. Samsung's own player leaves the element's ranges empty.
+      const own = playingEngine.current?.id === "avplay";
+      if (!own && !reaches(el.seekable, resumeAt)) { setTimeout(lost, 0); return; }
+      try { el.currentTime = resumeAt; } catch { /* looked at below */ }
+      setTimeout(() => {
+        if (Math.abs(el.currentTime - resumeAt) > 30) lost(); else wound = true;
+      }, 3000);
+    };
+    if (o.live) { el.addEventListener("ended", onOver); el.addEventListener("error", onOver); }
+    if (o.live === false) el.addEventListener("timeupdate", onTime);
     el.addEventListener("waiting", onWaiting);
     el.addEventListener("playing", onPlaying);
 
@@ -309,6 +351,7 @@ export function usePlayback(
           if (auto) engineMemory.remember(source.url, e.id);
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
           playingEngine.current = e;
+          wind();
           if (played.current?.url !== channel.url) played.current = { url: channel.url, back: 0 };
           // Opened but left standing (a Tizen archive of the programme on air, #2283): nobody paused it, so it plays.
           // What the element was doing goes in the journal, so a report shows it.
@@ -342,6 +385,9 @@ export function usePlayback(
       trackSource.current = null;
       playingEngine.current = null;
       gaveUpOn = null;
+      el.removeEventListener("ended", onOver);
+      el.removeEventListener("error", onOver);
+      el.removeEventListener("timeupdate", onTime);
       el.removeEventListener("waiting", onWaiting);
       el.removeEventListener("playing", onPlaying);
       ladder.stop();

@@ -167,4 +167,16 @@ describe("fetchRenditions (#822)", () => {
     expect(await fetchRenditions("http://x/live/1.ts")).toEqual([]);
     expect(f).not.toHaveBeenCalled();
   });
+  it("opens an address once, however often it is asked; one that was refused is asked again", async () => {
+    const f = serve(master);
+    vi.stubGlobal("fetch", f);
+    await fetchRenditions("http://x/live/77");
+    expect((await fetchRenditions("http://x/live/77")).length).toBe(2);
+    expect(f).toHaveBeenCalledTimes(1);
+    const no = vi.fn(async () => new Response("", { status: 403 }));
+    vi.stubGlobal("fetch", no);
+    expect(await fetchRenditions("http://x/live/78")).toEqual([]);
+    expect(await fetchRenditions("http://x/live/78")).toEqual([]);
+    expect(no).toHaveBeenCalledTimes(2);
+  });
 });

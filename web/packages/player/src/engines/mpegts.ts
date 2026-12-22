@@ -28,7 +28,9 @@ export class MpegTsEngine implements PlayerEngine {
       const player = lib.createPlayer(
         { type: "mpegts", isLive: true, url: source.url, ...(source.headers ? { headers: source.headers } : {}) },
         {
-          enableWorker: true, liveBufferLatencyChasing: true, lazyLoad: false,
+          enableWorker: true, lazyLoad: false,
+          // A recording has no edge to chase: sent faster than it plays, it jumped to the end of what had come, minutes on.
+          liveBufferLatencyChasing: !source.fromStart,
           // Chasing the live edge with mpegts.js' defaults (1.5 s behind, 0.5 s kept) made a TV's picture jump and
           // stall; a little more room keeps it smooth, still close to live.
           liveBufferLatencyMaxLatency: 3.0, liveBufferLatencyMinRemain: 1.0,

@@ -151,7 +151,10 @@ export class HlsJsEngine implements PlayerEngine {
           hls.recoverMediaError();
           return;
         }
-        if (data.type === HlsLib.ErrorTypes.NETWORK_ERROR && network < NETWORK_RETRIES) {
+        // The playlist itself is not to be had, and hls.js has retried it already: startLoad() asks for nothing before there
+        // is one, so a dead channel (404) stood out the whole opening time here instead of going on to the next player.
+        const noManifest = /^manifest(Load|Parsing)/.test(data.details);
+        if (data.type === HlsLib.ErrorTypes.NETWORK_ERROR && !noManifest && network < NETWORK_RETRIES) {
           network++;
           hls.startLoad();
           return;

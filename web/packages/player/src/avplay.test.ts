@@ -74,7 +74,7 @@ describe("the hidden video speaks for Samsung's player (#2711)", () => {
       expect(state).toBe("PLAYING");
       video.currentTime = 30;
       expect(seeks).toContain(30_000);
-      expect(events).toEqual(["pause", "play"]);
+      expect(events).toEqual(["loadedmetadata", "playing", "pause", "play"]);
       e.stop();
       expect(Object.prototype.hasOwnProperty.call(video, "currentTime")).toBe(false);
       expect(Object.prototype.hasOwnProperty.call(video, "pause")).toBe(false);

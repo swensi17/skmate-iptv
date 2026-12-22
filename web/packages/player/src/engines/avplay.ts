@@ -121,7 +121,9 @@ export class AvPlayEngine implements PlayerEngine {
         if (agent) { try { av.setStreamingProperty?.("USER_AGENT", agent); } catch { /* an older model: its own agent */ } }
         av.setListener({
           onerror: (e: unknown) => this.fail(String(e)),
-          onstreamcompleted: () => undefined,
+          onstreamcompleted: () => this.tell("ended"),
+          // About twice a second; the page's own element says it four times, once is enough for a clock.
+          oncurrentplaytime: () => { const at = Date.now(); if (at - this.toldAt >= 1000) { this.toldAt = at; this.tell("timeupdate"); } },
         });
         this.place();
         try { av.setDisplayMethod?.("PLAYER_DISPLAY_MODE_LETTER_BOX"); } catch { /* older models */ }
@@ -134,6 +136,10 @@ export class AvPlayEngine implements PlayerEngine {
             this.mirror(video, av);
             this.timer = setInterval(() => this.place(), 400); // the box moves (the panel's corner, full screen)
             resolve();
+            // What the page's element would say by itself: a film goes on from its saved place at the first, the spinner
+            // goes at the second, its clock follows the time, the next episode or piece of an archive starts at the end.
+            this.tell("loadedmetadata");
+            this.tell("playing");
           } catch (e) { reject(new PlayFailure(this.id, "error", String(e))); }
         }, (e) => reject(new PlayFailure(this.id, "error", String(e))));
       } catch (e) {
@@ -168,6 +174,9 @@ export class AvPlayEngine implements PlayerEngine {
     for (const k of ["currentTime", "duration", "paused", "pause", "play"]) { try { delete (v as unknown as Record<string, unknown>)[k]; } catch { /* kept */ } }
     this.mirrored = null;
   }
+
+  private toldAt = 0;
+  private tell(name: string): void { if (!this.stopped) this.video?.dispatchEvent(new Event(name)); }
 
   private fail(detail: string): void {
     const v = this.video;
