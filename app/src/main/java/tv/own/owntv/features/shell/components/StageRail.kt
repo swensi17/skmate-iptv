@@ -180,7 +180,7 @@ fun StageRail(
         selected == MainSection.SEARCH || selected in visibleSections -> selected
         else -> StageRailOrder.firstOrNull { it in visibleSections } ?: MainSection.MORE
     }
-    // TV-box style: no Downloads, and the channels are Home (the Live TV screen). Films and series are always
+    // TV-box style: the channels are Home (the Live TV screen). Films and series are always
     // there, right after Sport: with no library in the playlist their screen says where one comes from.
     val items = if (tvBox) {
         val shown = TvBoxRailOrder.filter {
@@ -559,12 +559,12 @@ internal fun RailAvatar(initial: String, size: Int = 46, textSize: Int = 20, ava
 internal val TvBoxMenuFill get() = tv.own.owntv.ui.theme.OledTheme.fill(androidx.compose.ui.graphics.Color(0xFF232629))
 
 /** Sections the TV-box menu leaves out: Home is the channels themselves. */
-internal val TvBoxHiddenSections = setOf(MainSection.HOME, MainSection.DOWNLOADS)
+internal val TvBoxHiddenSections = setOf(MainSection.HOME)
 
-/** The TV-box menu's order: the channels, Sport, films and series, the guide, Search. */
+/** The TV-box menu's order: the channels, Sport, films and series, the guide, downloads and recordings, Search. */
 private val TvBoxRailOrder = listOf(
     MainSection.LIVE_TV, MainSection.SPORTS, MainSection.MOVIES, MainSection.SERIES,
-    MainSection.EPG, MainSection.SEARCH,
+    MainSection.EPG, MainSection.DOWNLOADS, MainSection.SEARCH,
 )
 
 /** Shown in the TV-box menu whatever the playlist holds (an empty one says how to get a library). */

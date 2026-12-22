@@ -1053,7 +1053,7 @@ fun OwnTVShell(
     // too (but never while fullscreen/mini plays).
     // The preview runs on the ExoPlayer live engine, not mpv: stopping only mpv here (as when the preview
     // was mpv) left it decoding and holding a provider connection after a shortcut or deep link out.
-    // TV-box style there is no Home, Movies, Series or Downloads screen: the channels are the home.
+    // TV-box style there is no Home screen: the channels are the home.
     LaunchedEffect(selectedSection) {
         if (TvBoxNav && selectedSection in tv.own.owntv.features.shell.components.TvBoxHiddenSections) onSelectSection(MainSection.LIVE_TV)
     }

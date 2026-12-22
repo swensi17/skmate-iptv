@@ -65,7 +65,9 @@ internal fun LazyListScope.recordingItems(
     recordingGroups(recordings).forEachIndexed { g, (labelRes, rows) ->
         item(key = "rhdr_$labelRes") { StageListLabel(stringResource(labelRes), first = g == 0) }
         items(rows, key = { "r_${it.id}" }) { r ->
-            val delete = StageAction(stringResource(R.string.common_delete), OwnTVIcon.TRASH) { onDelete(r) }
+            val delete = StageAction(stringResource(R.string.common_delete), OwnTVIcon.TRASH, removes = true) {
+                onDelete(r)
+            }
             val gone = r.status == RecordingStatus.COMPLETED && r.filePath in missing
             StageDownloadRow(
                 title = r.title,

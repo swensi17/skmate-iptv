@@ -136,11 +136,18 @@ fun DownloadsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
 
-    var tab by rememberSaveable { mutableStateOf(DownloadsTab.MOVIES) }
+    // The tab the user is on; until they pick one, the first that holds anything.
+    var chosenTab by rememberSaveable { mutableStateOf<DownloadsTab?>(null) }
     // Which tab holds which kind is core's rule: an episode download is EPISODE, which files under Series.
     val movies = remember(downloads) { downloads.filter { MediaFolders.folderFor(it.mediaType) == MediaFolders.MOVIES } }
     val series = remember(downloads) { downloads.filter { MediaFolders.folderFor(it.mediaType) == MediaFolders.SERIES } }
     val recorded = recordings.count { it.status == RecordingStatus.COMPLETED || it.status == RecordingStatus.RECORDING }
+    val tab = chosenTab ?: when {
+        movies.isNotEmpty() -> DownloadsTab.MOVIES
+        series.isNotEmpty() -> DownloadsTab.SERIES
+        recordings.isNotEmpty() -> DownloadsTab.RECORDINGS
+        else -> DownloadsTab.MOVIES
+    }
     val shown = if (tab == DownloadsTab.SERIES) series else movies
     // DOWNLOADING in queue order (the running one first, so "starts after" reads downwards), then ON THIS TV.
     val downloading = remember(shown) {
@@ -179,7 +186,8 @@ fun DownloadsScreen(
     // Returning from the player: back on the download that was played.
     LaunchedEffect(restoreFocus, listIds.size) {
         if (!restoreFocus || listIds.isEmpty()) return@LaunchedEffect
-        val id = lastPlayedId ?: recVm.lastPlayedId.value
+        // Each tab's own: downloads and recordings are numbered apart, so one's id can be another's row.
+        val id = if (tab == DownloadsTab.RECORDINGS) recVm.lastPlayedId.value else lastPlayedId
         withFrameNanos { }
         if (id != null && id in listIds) focusRow(id) else entry()
         onRestored()
@@ -213,7 +221,7 @@ fun DownloadsScreen(
         withFrameNanos { }
         if (!listFocused && System.currentTimeMillis() - listFocusLostAt < 1_000 && id in listIds) focusRow(id)
     }
-    val rowFocused: (Long) -> Unit = { lastFocusedId = it }
+    val rowFocused: (Long) -> Unit = { lastFocusedId = it; chosenTab = tab }
 
     // Back from an external player the window regains focus on the rail; return it to the row that was played.
     var externalPending by remember { mutableStateOf(false) }
@@ -277,7 +285,11 @@ fun DownloadsScreen(
             listOf(DownloadsTab.MOVIES to movies.size, DownloadsTab.SERIES to series.size, DownloadsTab.RECORDINGS to recorded).forEach { (t, n) ->
                 StageTab(
                     label = stringResource(t.labelRes), count = n.toString(), selected = t == tab,
-                    onClick = { tab = t; scope.launch { runCatching { listState.scrollToItem(0) } } },
+                    onClick = {
+                        chosenTab = t
+                        lastFocusedId = null
+                        scope.launch { runCatching { listState.scrollToItem(0) } }
+                    },
                     modifier = if (t == tab) Modifier.focusRequester(tabFocus) else Modifier,
                 )
             }
@@ -447,7 +459,10 @@ private fun DownloadItem(
     /** Its file (finished or partial) is no longer on the drive. Finished: only Delete; stopped: Resume/Retry start over. */
     gone: Boolean = false,
 ) {
-    val delete = StageAction(stringResource(R.string.common_delete), OwnTVIcon.TRASH) { acted(d.id); vm.delete(d) }
+    val delete = StageAction(stringResource(R.string.common_delete), OwnTVIcon.TRASH, removes = true) {
+        acted(d.id)
+        vm.delete(d)
+    }
     val actions = if (gone && d.status == DownloadStatus.COMPLETED) listOf(delete) else when (d.status) {
         DownloadStatus.COMPLETED -> listOf(StageAction(stringResource(R.string.content_downloads_external), OwnTVIcon.EXTERNAL) { wentExternal(); vm.playExternal(d) }, delete)
         DownloadStatus.FAILED -> listOf(StageAction(stringResource(R.string.common_retry), OwnTVIcon.REFRESH) { vm.retry(d) }, delete)
@@ -545,7 +560,13 @@ internal fun StageReady() {
 }
 
 /** A button on the focused row (`.tool.box`, 40 high, 16 px, full text colour). */
-internal data class StageAction(val text: String, val icon: OwnTVIcon, val onClick: () -> Unit)
+internal data class StageAction(
+    val text: String,
+    val icon: OwnTVIcon,
+    /** Deletes the file: never drawn in place of another action, see [StageDownloadRow]. */
+    val removes: Boolean = false,
+    val onClick: () -> Unit,
+)
 
 /**
  * A `.dl` row, 1110 × 124 (radius 24, padding 22, gap 24): the 190 × 107 picture, title 24/700 over a
@@ -603,16 +624,20 @@ internal fun StageDownloadRow(
                 status()
                 if (hasFocus && actions.isNotEmpty()) {
                     Row(Modifier.padding(top = 12.mpx), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
+                        // Delete is a button of its own: when a recording ended, it took the place of Stop with the
+                        // remote still on it, and a second OK deleted the file.
                         actions.forEachIndexed { i, a ->
-                            StageSurface(
-                                onClick = a.onClick, radius = 15.mpx,
-                                modifier = Modifier.height(40.mpx).then(if (i == 0) Modifier.focusRequester(firstAction) else Modifier),
-                                idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
-                            ) { focused ->
-                                val c = if (focused) stageAccent.onAccent else StageColors.Text
-                                Row(Modifier.padding(horizontal = 16.mpx), horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {
-                                    tv.own.owntv.ui.components.OwnTVIcon(a.icon, c, Modifier.size(18.mpx))
-                                    Text(a.text, style = stageText(16, 700), color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            androidx.compose.runtime.key(if (a.removes) -1 else i) {
+                                StageSurface(
+                                    onClick = a.onClick, radius = 15.mpx,
+                                    modifier = Modifier.height(40.mpx).then(if (i == 0) Modifier.focusRequester(firstAction) else Modifier),
+                                    idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
+                                ) { focused ->
+                                    val c = if (focused) stageAccent.onAccent else StageColors.Text
+                                    Row(Modifier.padding(horizontal = 16.mpx), horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {
+                                        tv.own.owntv.ui.components.OwnTVIcon(a.icon, c, Modifier.size(18.mpx))
+                                        Text(a.text, style = stageText(16, 700), color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
                                 }
                             }
                         }

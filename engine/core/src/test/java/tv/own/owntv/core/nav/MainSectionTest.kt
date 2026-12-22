@@ -24,6 +24,12 @@ class MainSectionTest {
     }
 
     @Test
+    fun `downloads show with channels alone, for their recordings`() {
+        assertTrue(MainSection.DOWNLOADS in MainSection.dynamicVisible(true, false, false))
+        assertTrue(MainSection.DOWNLOADS in MainSection.dynamicVisible(false, true, false))
+    }
+
+    @Test
     fun `static mode hides sports only when the user hid it`() {
         // An existing user's hidden set never names SPORTS, so the update shows it.
         assertTrue(MainSection.SPORTS in MainSection.staticVisible(setOf("MOVIES", "DOWNLOADS", "GONE")))

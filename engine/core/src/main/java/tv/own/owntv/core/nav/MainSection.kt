@@ -53,7 +53,7 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
         /**
          * DYNAMIC-mode rule: which browse items show, given the active playlist's content caps.
          * Home and Sports always; Live and Guide when there are channels; Movies/Series when their
-         * tables have rows; Downloads when Movies OR Series exist, because Live has no download.
+         * tables have rows; Downloads with any of them, because it holds the recordings of Live too.
          */
         fun dynamicVisible(hasLive: Boolean, hasMovies: Boolean, hasSeries: Boolean): Set<MainSection> = buildSet {
             add(HOME)
@@ -61,7 +61,7 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
             if (hasLive) { add(LIVE_TV); add(EPG) }
             if (hasMovies) add(MOVIES)
             if (hasSeries) add(SERIES)
-            if (hasMovies || hasSeries) add(DOWNLOADS)
+            if (hasLive || hasMovies || hasSeries) add(DOWNLOADS)
         }
     }
 }
