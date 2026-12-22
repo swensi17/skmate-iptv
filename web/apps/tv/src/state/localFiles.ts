@@ -26,6 +26,7 @@ const STORE = "files";
 
 function open(): Promise<IDBDatabase> {
   return new Promise((resolve, reject) => {
+    if (typeof indexedDB === "undefined") { reject(new Error("no IndexedDB")); return; }
     const req = indexedDB.open(DB, 1);
     req.onupgradeneeded = () => { if (!req.result.objectStoreNames.contains(STORE)) req.result.createObjectStore(STORE); };
     req.onsuccess = () => resolve(req.result);
@@ -49,6 +50,13 @@ export function fileGet(url: string): Promise<string | null> {
 
 export function filePut(url: string, text: string): Promise<void> {
   return run("readwrite", (s) => s.put(text, keyOf(url))).then(() => undefined);
+}
+
+/** Drops every kept text whose address begins with [prefix], in every profile; the viewer's own files stay. */
+export function filesDrop(prefix: string): Promise<void> {
+  return run<IDBValidKey[]>("readonly", (s) => s.getAllKeys())
+    .then((all) => Promise.all(all.filter((k) => String(k).indexOf(`skmate.file.${prefix}`) === 0).map((k) => run("readwrite", (s) => s.delete(k)))))
+    .then(() => undefined, () => undefined);
 }
 
 export function fileDrop(url: string): Promise<void> {

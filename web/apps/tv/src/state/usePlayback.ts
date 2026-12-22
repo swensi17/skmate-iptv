@@ -2,6 +2,7 @@ import { note } from "./journal";
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform } from "../platform";
+import { REVIVE_MS, REVIVES, stallWait, STEADY_MS } from "./stall";
 import { watchWake } from "./wake";
 import { repaintVideo } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
@@ -37,13 +38,9 @@ export function openTimes(asked: number, tries: ReadonlyArray<{ id: string; at: 
 }
 /** An engine said it plays, the element still stands paused this long after: it is told to play. */
 const OPENED_PAUSED_MS = 1500;
-/** Picture frozen for this long: the stream is opened again from the first engine. */
-export const STALL_RESTART_MS = 15_000;
-/** Playing this long without a freeze, a channel earns its automatic restart again. */
-export const STEADY_MS = 60_000;
 
 /**
- * Plays [channel] on [video]: the engines in turn, a settle delay for zapping, one automatic restart
+ * Plays [channel] on [video]: the engines in turn, a settle delay for zapping, an automatic restart
  * when the picture freezes. Everything about *how* it plays; the screen only shows the state.
  */
 export interface PlaybackOptions {
@@ -129,9 +126,13 @@ export function usePlayback(
   const [attempt, setAttempt] = useState(0);
   const [tracks, setTracks] = useState<Tracks>(NO_TRACKS);
   // 0 = the channel itself, n = the n-th copy.
-  const [hop, setHop] = useState(0);
+  // Kept with the channel it belongs to: the next channel must not open its own n-th copy first.
+  const [hopped, setHopped] = useState({ url: channel.url, n: 0 });
+  const hop = hopped.url === channel.url ? hopped.n : 0;
   const source0 = hop > 0 ? mirrors[hop - 1] ?? channel : channel;
   const restarts = useRef(0);
+  /** The channel that has shown a picture since it was chosen, and how often it was brought back after giving up. */
+  const played = useRef<{ url: string; back: number } | null>(null);
   /** The running tune's deadline: set when a channel (or Retry) starts one, null once a picture came or with no budget. */
   const tune = useRef<{ url: string; deadline: number | null } | null>(null);
   const trackSource = useRef<TrackSource | null>(null);
@@ -189,6 +190,20 @@ export function usePlayback(
     }
     const outOfTime = () => tune.current?.deadline != null && Date.now() >= tune.current.deadline;
     let alarm: ReturnType<typeof setTimeout> | undefined;
+    // The line went away for longer than the players wait, in the middle of watching: the channel comes back by itself
+    // once the line does, instead of standing on the error until someone takes the remote.
+    let revive: ReturnType<typeof setTimeout> | undefined;
+    const comeBack = () => {
+      const p = played.current;
+      if (!o.live || !o.autoRestart || !p || p.url !== channel.url || p.back >= REVIVES) return;
+      revive = setTimeout(() => {
+        p.back++;
+        log(`'${channel.name}' played before: trying again (${p.back} of ${REVIVES})`);
+        tune.current = null;
+        setHopped({ url: channel.url, n: 0 });
+        setAttempt((n) => n + 1);
+      }, REVIVE_MS);
+    };
     const giveUp = (why: string) => {
       if (!alive) return;
       log(`'${channel.name}' — giving up: ${why}`);
@@ -201,6 +216,7 @@ export function usePlayback(
       setState("failed");
       gaveUpOn = source0.url;
       explain();
+      comeBack();
     };
     const armAlarm = () => {
       const at = tune.current?.deadline;
@@ -210,17 +226,19 @@ export function usePlayback(
     const standDown = () => { clearTimeout(alarm); if (tune.current) tune.current.deadline = null; };
 
     let stall: ReturnType<typeof setTimeout> | undefined;
-    // A channel that has since played well for a while may be opened again at its next freeze: with one restart for the
-    // whole sitting, the second freeze stayed on the spinner until the viewer left the channel.
+    // Only a picture that was playing can freeze. While the channel is still opening, each player has its own time to
+    // answer: counted from the start of opening, this began again from the first player before the second had its turn.
     let steady: ReturnType<typeof setTimeout> | undefined;
     const armStall = () => {
       clearTimeout(stall);
+      if (!playingEngine.current) return;
+      const wait = stallWait(restarts.current);
       stall = setTimeout(() => {
-        if (!alive || !o.autoRestart || restarts.current >= 1) return;
+        if (!alive || !o.autoRestart || el.paused) return; // paused by the viewer meanwhile: it stays so
         restarts.current++;
-        log(`'${channel.name}' picture frozen ${STALL_RESTART_MS / 1000}s — opening it again`);
+        log(`'${channel.name}' picture frozen ${wait / 1000}s — opening it again`);
         setAttempt((n) => n + 1);
-      }, STALL_RESTART_MS);
+      }, wait);
     };
     // A freeze in the middle of watching goes into the report with how long and on which player: "it lags on my TV"
     // (#3449) said nothing to go on.
@@ -241,7 +259,7 @@ export function usePlayback(
       standDown();
       setState("playing");
       clearTimeout(steady);
-      steady = setTimeout(() => { restarts.current = 0; }, STEADY_MS);
+      steady = setTimeout(() => { restarts.current = 0; if (played.current) played.current.back = 0; }, STEADY_MS);
       // Samsung: the picture's plane is drawn again once it plays, now and a moment later (sound with no picture, #1730).
       repaintVideo(el);
       setTimeout(() => { if (alive) repaintVideo(el); }, 400);
@@ -281,7 +299,6 @@ export function usePlayback(
     lastTuneAt = Date.now();
     const settle = zapSettle(sinceLast, detectPlatform() === "tizen");
     const start = setTimeout(() => {
-      armStall();
       armAlarm();
       ladder.play(el, source).then(
         (e) => {
@@ -292,6 +309,7 @@ export function usePlayback(
           if (auto) engineMemory.remember(source.url, e.id);
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
           playingEngine.current = e;
+          if (played.current?.url !== channel.url) played.current = { url: channel.url, back: 0 };
           // Opened but left standing (a Tizen archive of the programme on air, #2283): nobody paused it, so it plays.
           // What the element was doing goes in the journal, so a report shows it.
           setTimeout(() => {
@@ -307,8 +325,8 @@ export function usePlayback(
           if (!alive) return;
           clearTimeout(stall);
           if (outOfTime()) { giveUp(`no picture within ${Math.round((o.tuneBudgetMs ?? 0) / 1000)}s of tuning`); return; }
-          if (hop < mirrors.length) { log(`'${channel.name}' trying copy ${hop + 1} of ${mirrors.length}`); setHop(hop + 1); } // the next copy, not an error screen yet
-          else { log(`'${channel.name}' — no engine left`); note("player", `${source0.url} no engine left (${said.slice(-2).join(" | ")})`); alive = false; gaveUpOn = source0.url; setState("failed"); explain(); }
+          if (hop < mirrors.length) { log(`'${channel.name}' trying copy ${hop + 1} of ${mirrors.length}`); setHopped({ url: channel.url, n: hop + 1 }); } // the next copy, not an error screen yet
+          else { log(`'${channel.name}' — no engine left`); note("player", `${source0.url} no engine left (${said.slice(-2).join(" | ")})`); alive = false; gaveUpOn = source0.url; setState("failed"); explain(); comeBack(); }
         },
       );
     }, settle);
@@ -319,6 +337,7 @@ export function usePlayback(
       clearTimeout(stall);
       clearTimeout(steady);
       clearTimeout(alarm);
+      clearTimeout(revive);
       unwatch?.();
       trackSource.current = null;
       playingEngine.current = null;
@@ -331,9 +350,9 @@ export function usePlayback(
   }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.maxHeight, o.tuneBudgetMs, o.userAgent]);
 
   // A new channel starts with a fresh allowance of restarts.
-  useEffect(() => { restarts.current = 0; setHop(0); }, [channel.url]);
+  useEffect(() => { restarts.current = 0; }, [channel.url]);
 
-  const retry = useCallback(() => { restarts.current = 0; tune.current = null; setHop(0); setAttempt((n) => n + 1); }, []);
+  const retry = useCallback(() => { restarts.current = 0; tune.current = null; setHopped((h) => ({ ...h, n: 0 })); setAttempt((n) => n + 1); }, []);
   useEffect(() => (o.live ? watchWake(retry, WAKE_SLEEP_MS) : undefined), [o.live, retry]);
   const togglePause = useCallback(() => {
     const el = video.current;

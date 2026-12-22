@@ -14,7 +14,7 @@ export function maxConnections(url: string): Promise<number> {
     p = fetch(`${account.base}/player_api.php?username=${encodeURIComponent(account.user)}&password=${encodeURIComponent(account.pass)}`)
       .then((r) => r.json() as Promise<{ user_info?: { max_connections?: string | number } }>)
       .then((j) => { const n = Number(j.user_info?.max_connections); return Number.isFinite(n) && n > 0 ? n : 0; })
-      .catch(() => 0);
+      .catch(() => { known.delete(url); return 0; }); // no answer now: asked again the next time
     known.set(url, p);
   }
   return p;

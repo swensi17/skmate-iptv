@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { guidesInHeader, parseM3UChunked, type Channel } from "@skmate/core";
 import { t, type Key } from "../i18n";
-import { cacheAt, cacheDrop, cacheGet, cachePut, fetchPlaylist, PlaylistError } from "./fetchPlaylist";
+import { bigGet, cacheAt, cacheDrop, cacheGet, cacheOld, cachePut, fetchPlaylist, playlistDue, PlaylistError } from "./fetchPlaylist";
 import { playlistOpener } from "./guideTransport";
 import { fileDrop, fileGet, filePut, isLocal, localUrl, readPlaylistFile } from "./localFiles";
 import { desktop } from "./desktop";
@@ -16,18 +16,19 @@ const ERRORS: Record<PlaylistError["kind"], Key> = {
 };
 
 
-/** One playlist's text for "All playlists": the kept copy (unless [fresh]), its file, or its link; the copy if the link fails. */
-async function textOf(p: PlaylistEntry, fresh: boolean): Promise<string | null> {
+/** One playlist's text for "All playlists": the kept copy (unless [fresh]), its file, or its link ([read]); the copy if the link fails. */
+async function textOf(p: PlaylistEntry, fresh: boolean): Promise<{ text: string | null; read: boolean }> {
   const cached = cacheGet(p.id);
-  if (cached && !fresh) return cached;
+  if (cached && !fresh && !cacheOld(p.id)) return { text: cached, read: false };
+  const kept = async () => ({ text: (await bigGet(p.id)) ?? cached, read: true });
   try {
-    if (isLocal(p.url)) return await fileGet(p.url);
+    if (isLocal(p.url)) return { text: await fileGet(p.url), read: true };
     const address = isStalker(p.url) ? await (desktop()?.stalkerPlaylist(p.url) ?? Promise.resolve(null)) : p.url;
-    if (!address) return cached;
+    if (!address) return await kept();
     const text = await fetchPlaylist(address, playlistOpener());
-    cachePut(p.id, text);
-    return text;
-  } catch { return cached; }
+    cachePut(p.id, text, text === cached && !cacheOld(p.id));
+    return { text, read: true };
+  } catch { return await kept(); }
 }
 
 /** The playlists, the one in use and its channels: everything the screens need, nothing about how they look. */
@@ -59,6 +60,9 @@ export function usePlaylists(every = -1) {
   const [loaded, setLoaded] = useState(() => { const a = store.list.find((x) => x.id === store.activeId); return !(a && cacheGet(a.id)); });
   /** The text the channels on screen were read from: the same text again is not read again. */
   const shownText = useRef<string | null>(null);
+  /** Which playlist is on screen, and whether the whole of it: the same one read again must not start over from its first channels. */
+  const shownKey = useRef("");
+  const whole = useRef(false);
   /** The text being read now, and a count of readings: see [show]. */
   const reading = useRef<{ text: string; live: () => boolean; done: Promise<boolean>; progressive: boolean } | null>(null);
   const readings = useRef(0);
@@ -96,6 +100,7 @@ export function usePlaylists(every = -1) {
       });
       if (!all || !current()) return false;
       shownText.current = text;
+      whole.current = true;
       setChannels(all);
       setLoaded(true);
       return true;
@@ -107,45 +112,92 @@ export function usePlaylists(every = -1) {
 
   // Load the active playlist: the cached copy shows at once, the network copy replaces it.
   useEffect(() => {
-    if (!active) { setChannels([]); setLoaded(true); shownText.current = null; setStatus({ kind: "idle" }); return; }
+    if (!active) { setChannels([]); setLoaded(true); shownText.current = null; shownKey.current = ""; setStatus({ kind: "idle" }); return; }
     let live = true;
     const isLive = () => live;
-    shownText.current = null;
+    // The same playlist once more (its time to update came, "Update now"): what is on screen stays whole until the new
+    // list is ready. It used to shrink to the first channels under the viewer's hands and fill up again.
+    const key = `${active.id}\n${active.url}\n${members}`;
+    const again = shownKey.current === key && whole.current;
+    shownKey.current = key;
+    if (!again) { whole.current = false; shownText.current = null; }
     // All playlists: read one after another and put on screen as each arrives; read only while this is chosen, so one
     // playlist alone costs no more memory than before.
     if (active.id === ALL_PLAYLISTS) {
       const fresh = forced.current;
       forced.current = false;
       setStatus({ kind: "loading" });
-      setLoaded(false);
+      if (!again) setLoaded(false);
       void (async () => {
         const parts: Array<{ playlist: string; channels: Channel[] }> = [];
-        const guides: string[] = [];
-        for (const p of store.list) {
-          const text = await textOf(p, fresh);
-          if (!live) return;
-          if (text === null) continue;
+        const guides = new Map<string, string[]>();
+        const read = new Set<string>();
+        /** One playlist's channels put in its place among the others; false when another choice was made meanwhile. */
+        const take = async (p: PlaylistEntry, text: string): Promise<boolean> => {
           const channels = await parseM3UChunked(text, { cancelled: () => !live });
-          if (!channels || !live) return;
+          if (!channels || !live) return false;
           const own = xtreamGuide(p.url);
-          for (const g of own ? [...guidesInHeader(text), own] : guidesInHeader(text)) if (!guides.includes(g)) guides.push(g);
-          parts.push({ playlist: p.id, channels });
-          setChannels(joinPlaylists(parts));
+          guides.set(p.id, own ? [...guidesInHeader(text), own] : guidesInHeader(text));
+          const old = parts.find((x) => x.playlist === p.id);
+          if (old) old.channels = channels; else parts.push({ playlist: p.id, channels });
+          return true;
+        };
+        const named = () => {
+          const all: string[] = [];
+          for (const p of store.list) for (const g of guides.get(p.id) ?? []) if (!all.includes(g)) all.push(g);
+          setHeaderGuides(all);
+        };
+        for (const p of store.list) {
+          const got = await textOf(p, fresh);
+          if (!live) return;
+          if (got.read) read.add(p.id);
+          if (got.text === null) continue;
+          if (!(await take(p, got.text))) return;
+          if (!again) setChannels(joinPlaylists(parts));
         }
         if (!live) return;
-        setHeaderGuides(guides);
+        named();
+        if (again && parts.length > 0) setChannels(joinPlaylists(parts));
+        whole.current = parts.length > 0;
         setLoaded(true);
         if (parts.length === 0) { setChannels([]); setStatus({ kind: "error", message: t(ERRORS.network) }); return; }
         if (fresh) setRenewed((n) => n + 1);
         setStatus({ kind: "idle" });
+        // The kept copies are on screen; the ones whose time has come are read from their links behind them. Together,
+        // the playlists were never read again by themselves: only by "Update now", or each chosen alone.
+        let changed = false;
+        for (const p of store.list) {
+          if (read.has(p.id) || isLocal(p.url) || !playlistDue(every, cacheAt(p.id), Date.now(), !again)) continue;
+          const old = cacheGet(p.id);
+          const got = await textOf(p, true);
+          if (!live) return;
+          if (got.text === null || got.text === old) continue;
+          if (!(await take(p, got.text))) return;
+          changed = true;
+        }
+        if (changed) { named(); setChannels(joinPlaylists(parts)); }
       })();
       return () => { live = false; };
     }
     const cached = cacheGet(active.id);
-    if (cached) {
+    const old = cacheOld(active.id);
+    const guidesOf = (text: string) => {
       const own = xtreamGuide(active.url);
-      const named = guidesInHeader(cached);
+      const named = guidesInHeader(text);
       setHeaderGuides(own && !named.includes(own) ? [...named, own] : named);
+    };
+    // A long list's copy is in IndexedDB: it comes a moment later, and only if the network was not there first.
+    let fromLink = false;
+    let long: string | null = null;
+    const longCopy: Promise<boolean> = again || isLocal(active.url) || (cached && !old) ? Promise.resolve(false) : bigGet(active.id).then((text) => {
+      long = text;
+      const first = text ?? cached;
+      if (!first || !live || fromLink) return false;
+      guidesOf(first);
+      return show(first, isLive, true).then((ok) => { if (ok && live && !fromLink) setStatus({ kind: "idle" }); return ok; });
+    });
+    if (cached && !old && !again) {
+      guidesOf(cached);
       void show(cached, isLive, true);
     }
     // A playlist from a file is read from this device: there is nothing to fetch.
@@ -161,31 +213,31 @@ export function usePlaylists(every = -1) {
     // Never by itself: the kept copy stays until "Update now" (a first start still reads the link).
     const force = forced.current;
     forced.current = false;
-    if (cached && !force && (every === 0 || (every > 0 && Date.now() - cacheAt(active.id) < every * 3_600_000))) {
+    if (cached && !old && !force && !playlistDue(every, cacheAt(active.id), Date.now(), true)) {
       setStatus({ kind: "idle" });
       return () => { live = false; };
     }
-    setStatus(cached && !force ? { kind: "idle" } : { kind: "loading" });
+    setStatus((cached || again) && !force ? { kind: "idle" } : { kind: "loading" });
     // A Stalker portal is read by the Windows app, which hands back an ordinary M3U on this computer.
     const stalker = isStalker(active.url);
     const address = stalker ? (desktop()?.stalkerPlaylist(active.url) ?? Promise.resolve(null)) : Promise.resolve(active.url);
     address.then((u) => (u ? fetchPlaylist(u, playlistOpener()) : Promise.reject(new PlaylistError("network")))).then(
       (text) => {
         if (!live) return;
+        fromLink = true;
         // "Update now" brings the guide too. A list that only differs a little at a start (tokens in Xtream links) does
         // not: the guide links again by itself when its channels really changed (useGuide, at most every few hours).
         if (force) setRenewed((n) => n + 1);
-        cachePut(active.id, text, text === cached);
+        cachePut(active.id, text, text === (long ?? (old ? null : cached)));
         // An Xtream login brings its own guide for the same account, even when the list does not name it.
-        const own = xtreamGuide(active.url);
-        const named = guidesInHeader(text);
-        setHeaderGuides(own && !named.includes(own) ? [...named, own] : named);
+        guidesOf(text);
         // The status turns idle only when every channel is in: the screens that wait for the list wait for all of it.
         void show(text, isLive, false).then(() => { if (live) setStatus({ kind: "idle" }); });
       },
-      (e: unknown) => {
+      async (e: unknown) => {
+        const kept = await longCopy;
         if (!live) return;
-        if (cached) { setStatus({ kind: "idle" }); return; } // a stale list beats an error screen
+        if (cached || kept || again) { setStatus({ kind: "idle" }); return; } // a stale list beats an error screen
         // A portal says 401 when it refuses the MAC (desktop/stalker.cjs), anything else when it cannot be reached.
         if (stalker) { setStatus({ kind: "error", message: t(e instanceof PlaylistError && e.message === "http: 401" ? "stkMacRefused" : "stkPortalFailed") }); return; }
         setStatus({ kind: "error", message: t(ERRORS[e instanceof PlaylistError ? e.kind : "network"]) });
@@ -196,14 +248,14 @@ export function usePlaylists(every = -1) {
 
   // Every [every] hours while the app is open: read again (asked every 10 minutes, nothing while the screen is off).
   useEffect(() => {
-    if (!active || active.id === ALL_PLAYLISTS || every <= 0) return;
-    const id = active.id;
+    if (!active || every <= 0) return;
+    const ids = (active.id === ALL_PLAYLISTS ? store.list : [active]).filter((p) => !isLocal(p.url)).map((p) => p.id);
     const timer = setInterval(() => {
       if (typeof document !== "undefined" && document.hidden) return;
-      if (Date.now() - cacheAt(id) >= every * 3_600_000) setTick((n) => n + 1);
+      if (ids.some((id) => playlistDue(every, cacheAt(id), Date.now(), false))) setTick((n) => n + 1);
     }, 10 * 60_000);
     return () => clearInterval(timer);
-  }, [active?.id, every]);
+  }, [active?.id, members, every]);
 
   /** Returns an error text when the link is not usable, null when the playlist was added. */
   const add = useCallback((input: string, name?: string): string | null => {

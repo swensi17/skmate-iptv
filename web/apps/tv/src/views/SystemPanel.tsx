@@ -2,6 +2,7 @@ import { useState } from "preact/hooks";
 import { LANGUAGES } from "../i18n/languages";
 import { t } from "../i18n";
 import { clearCaches } from "../state/backup";
+import { bigDropAll } from "../state/fetchPlaylist";
 import { desktop } from "../state/desktop";
 import { detectPlatform } from "../platform";
 import type { Settings } from "../state/settings";
@@ -75,7 +76,7 @@ export function SystemPanel({ settings, onChange, onQr, onReset, onRedo, update 
       <Info id="i-storage" title={t("sysStorage")} value={`${storageKb()} KB`} />
 
       <div class="caption">{t("sysCapHelp")}</div>
-      <button class="srow" data-focus="s-clear" onClick={() => setCleared(clearCaches(localStorage))}>
+      <button class="srow" data-focus="s-clear" onClick={() => { void bigDropAll(); setCleared(clearCaches(localStorage)); }}>
         <span class="srow-text">
           <span class="srow-title">{t("sysClear")}</span>
           <span class="srow-hint">{cleared === null ? t("sysClearHint") : t("sysCleared", { n: cleared })}</span>

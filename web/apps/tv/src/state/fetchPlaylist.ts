@@ -79,13 +79,15 @@ async function viaProxy(url: string, proxy: string, fetchFn: typeof fetch, timeo
   }
 }
 
+import { OLD_TV } from "../platform/oldTv";
 import { note } from "./journal";
+import { fileDrop, fileGet, filePut, filesDrop } from "./localFiles";
 import { scoped } from "./scope";
 
 const CACHE = "skmate.cache.";
 const MAX_CACHE_CHARS = 2_000_000;
 
-/** The last good copy, so the TV opens the list at once and without the network. Big playlists are not cached. */
+/** The last good copy, so the TV opens the list at once and without the network. A big playlist's is in [bigGet]. */
 export function cacheGet(id: string): string | null {
   try { return localStorage.getItem(scoped(CACHE + id)); } catch { return null; }
 }
@@ -97,14 +99,58 @@ export function cacheAt(id: string): number {
 
 /** [unchanged]: the kept copy is this very text; only the time is written (megabytes are not written again at each start). */
 export function cachePut(id: string, text: string, unchanged = false): void {
+  try { localStorage.setItem(scoped(CACHE + id + ".at"), String(Date.now())); } catch { /* storage full */ }
+  if (unchanged) return;
+  let kept = false;
   try {
-    localStorage.setItem(scoped(CACHE + id + ".at"), String(Date.now()));
-    if (!unchanged && text.length <= MAX_CACHE_CHARS) localStorage.setItem(scoped(CACHE + id), text);
-  } catch { /* storage full: next time the playlist is fetched again */ }
+    if (text.length <= MAX_CACHE_CHARS) { localStorage.setItem(scoped(CACHE + id), text); kept = true; }
+  } catch { /* storage full */ }
+  try {
+    if (kept) { localStorage.removeItem(scoped(CACHE + id + ".old")); void fileDrop(BIG + id); return; }
+    // The copy before this one is still there. It does for a start without the network, but it must not pass for the
+    // list read just now: with an update "every 12 hours" it stood instead of the new one.
+    if (localStorage.getItem(scoped(CACHE + id)) !== null) localStorage.setItem(scoped(CACHE + id + ".old"), "1");
+  } catch { /* storage off */ }
+  void bigPut(id, text);
 }
 
+/** The kept copy is older than the last list read: the newer one did not fit. */
+export function cacheOld(id: string): boolean {
+  try { return localStorage.getItem(scoped(CACHE + id + ".old")) !== null; } catch { return false; }
+}
+
+const BIG = "cache:";
+const MAX_BIG_CHARS = 16_000_000;
+/** Free room a big copy asks for: a TV that gives the app little keeps it for the guide. */
+const BIG_FREE_BYTES = 100_000_000;
+
+/** A playlist too long for localStorage, kept in IndexedDB: it opened from the network at every start (10 000 channels and more). */
+async function bigPut(id: string, text: string): Promise<void> {
+  try {
+    const e = await navigator.storage?.estimate?.();
+    const room = e && typeof e.quota === "number" ? e.quota - (e.usage ?? 0) : 0;
+    if (OLD_TV || text.length > MAX_BIG_CHARS || room < BIG_FREE_BYTES) { await fileDrop(BIG + id); return; }
+    await filePut(BIG + id, text);
+  } catch { await fileDrop(BIG + id).catch(() => undefined); }
+}
+
+/** The copy [bigPut] kept, or null. */
+export function bigGet(id: string): Promise<string | null> {
+  if (OLD_TV) return Promise.resolve(null);
+  return fileGet(BIG + id).catch(() => null);
+}
+
+/** Settings › clear cache: the long lists go too. */
+export function bigDropAll(): Promise<void> { return filesDrop(BIG); }
+
 export function cacheDrop(id: string): void {
-  try { localStorage.removeItem(scoped(CACHE + id)); } catch { /* nothing to drop */ }
+  try { for (const end of ["", ".at", ".old"]) localStorage.removeItem(scoped(CACHE + id + end)); } catch { /* nothing to drop */ }
+  void fileDrop(BIG + id).catch(() => undefined);
+}
+
+/** True when a list read at [at] is to be read again: [every] -1 at each start ([start]), 0 never by itself, else hours. */
+export function playlistDue(every: number, at: number, now: number, start: boolean): boolean {
+  return every === -1 ? start : every > 0 && now - at >= every * 3_600_000;
 }
 
 /** The playlist from its address; a failure is noted in the journal (the address cut to its host) and thrown on. */
