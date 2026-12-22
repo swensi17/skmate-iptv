@@ -146,7 +146,11 @@ class MultiviewState(
         val source = live.sourceOf(channel)
         when (val grant = connectionBudget(source, registry.openOn(channel.sourceId), StreamPurpose.WATCHING)) {
             is StreamGrant.Refused -> {
+                // What the tile showed before goes too: left running, it kept its sound and its connection unseen.
+                pool.release(tile)
+                soundOnly.remove(tile)
                 tiles[tile] = MultiviewTile(refusal = grant)
+                if (audible == tile) passSoundOn()
                 return
             }
             StreamGrant.Allowed -> Unit
@@ -179,9 +183,17 @@ class MultiviewState(
         soundOnly.remove(tile)
         tiles[tile] = MultiviewTile(deviceLimit = true)
         // The sound cannot stay on a tile that has none. Hand it to a tile that still plays.
-        if (audible == tile) {
-            val next = tiles.indexOfFirst { it.channel != null }
-            if (next >= 0) giveSoundTo(next) else pool.giveSoundTo(null)
+        if (audible == tile) passSoundOn()
+    }
+
+    /** The tile with the sound is gone: the first one still playing gets it, really and not only on its badge. */
+    private fun passSoundOn() {
+        val next = tiles.indices.firstOrNull { tiles[it].channel != null && !failed(it) }
+        if (next != null) {
+            giveSoundTo(next)
+        } else {
+            audible = 0
+            pool.giveSoundTo(null)
         }
     }
 
@@ -203,7 +215,7 @@ class MultiviewState(
             tiles.removeAt(tiles.lastIndex)
         }
         if (focused > tiles.lastIndex) focused = tiles.lastIndex
-        if (audible == tile) audible = tiles.indexOfFirst { it.channel != null }.coerceAtLeast(0)
+        if (audible == tile) passSoundOn()
     }
 
     /** Leaving the grid. Every engine and every claim goes, or the next tile is refused for a ghost. */

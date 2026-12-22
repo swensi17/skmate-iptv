@@ -215,9 +215,10 @@ class TimeshiftDownloader(
             } else if (mapKey == null) {
                 session.setContainer(TimeshiftSession.Container.TS)
             }
-            // The window has scrolled past us (a slow cycle): rejoin where it is now.
-            if (lastSequence >= 0 && playlist.mediaSequence > lastSequence + 1) {
-                lastSequence = playlist.mediaSequence - 1
+            // The window has scrolled past us (a slow cycle), or its numbers began again: rejoin where it is now.
+            val from = playlist.continueAfter(lastSequence)
+            if (from != lastSequence) {
+                lastSequence = from
                 session.markGap()
             }
             // First cycle: the newest few segments, as a player starts — not the provider's whole window.

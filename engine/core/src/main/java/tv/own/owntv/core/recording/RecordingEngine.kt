@@ -30,6 +30,7 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.storage.MediaTarget
 import tv.own.owntv.core.stalker.StalkerClient
 import tv.own.owntv.core.stalker.StreamUrlResolver
+import tv.own.owntv.core.timeshift.resolveSegmentUrl
 import java.io.File
 import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
@@ -776,9 +777,11 @@ class RecordingEngine(
             }
         }.getOrNull()
 
-    /** A segment URI resolved against the playlist it came from; null when it is not a URL at all. */
-    private fun absoluteUrl(base: String, uri: String): String? =
-        runCatching { java.net.URI(base).resolve(uri).toString() }.getOrNull()
+    /**
+     * A segment URI resolved against the playlist it came from; null when it is not a URL at all. The rewind buffer's
+     * resolver: `java.net.URI` alone refuses signed addresses with `|` or `^`, and such a channel recorded nothing.
+     */
+    private fun absoluteUrl(base: String, uri: String): String? = resolveSegmentUrl(base, uri)
 
     /** Write the byte count down and tell the pill, at most twice a second. */
     private suspend fun report(row: RecordingEntity, target: MediaTarget, onProgress: (RecordingProgress) -> Unit) {
