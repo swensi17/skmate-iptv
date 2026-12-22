@@ -1067,20 +1067,13 @@ fun PlayerHud(
                     LocalTvBoxPaused provides (!player.isPlaying.collectAsState().value && !player.buffering.collectAsState().value),
                     LocalTvBoxTransport provides if (tvSeek && onScrubLive != null) {
                         val watching = System.currentTimeMillis() - (timeshiftOffset() ?: 0) * MS_PER_SECOND
-                        val on = liveProgrammes.firstOrNull { watching in it.startMs until it.stopMs }
                         TvBoxTransport(
                             pauseFocus = transportPause,
                             barFocus = seekBarFocus,
                             onBar = seekOnBar,
                             onPrevious = {
-                                // A few seconds in: back to this programme's start; at its start, the one before.
-                                val into = on?.let { ((watching - it.startMs) / MS_PER_SECOND).toInt() }
-                                val before = liveProgrammes.lastOrNull { it.stopMs <= (on?.startMs ?: watching) }
-                                val back = when {
-                                    into != null && into > PROGRAMME_START_GRACE_SEC -> into
-                                    before != null -> ((watching - before.startMs) / MS_PER_SECOND).toInt()
-                                    else -> null
-                                }
+                                val back = previousStart(liveProgrammes, watching)
+                                    ?.let { ((watching - it) / MS_PER_SECOND).toInt() }
                                 // Not past the archive's oldest moment.
                                 val room = (rewindReachSec?.invoke() ?: Int.MAX_VALUE) - (timeshiftOffset() ?: 0)
                                 back?.coerceAtMost(room)?.takeIf { it > 0 }?.let { onScrubLive(it) }
@@ -1090,9 +1083,10 @@ fun PlayerHud(
                             onPause = { player.togglePlayPause(); wakeTick++ },
                             onForward = { r -> scrubArchive(false, r); wakeTick++ },
                             onNext = {
-                                val next = liveProgrammes.firstOrNull { it.startMs > watching }
-                                if (next != null && next.startMs < System.currentTimeMillis()) {
-                                    onScrubLive(-((next.startMs - watching) / MS_PER_SECOND).toInt())
+                                val next = nextStart(liveProgrammes, watching)
+                                if (next != null && next < System.currentTimeMillis()) {
+                                    // Up to the whole second: rounded down it stopped just short of the programme.
+                                    onScrubLive(-((next - watching + MS_PER_SECOND - 1) / MS_PER_SECOND).toInt())
                                 } else {
                                     onGoToLive?.invoke()
                                 }
@@ -1682,9 +1676,6 @@ private const val SEEK_RUN_SHOW_MS = 1_500L
 /** TV-box live: how long the timeline or the tiles stay up after the last key. */
 private const val TV_BOX_BUSY_HIDE_MS = 8_000L
 private const val MS_PER_SECOND = 1_000L
-
-/** Into a programme by more than this, |◀ goes back to its start; within it, to the programme before. */
-private const val PROGRAMME_START_GRACE_SEC = 10
 
 private val LIVE_KEY_REPEATS = setOf(
     LiveKeyAction.NEXT_CHANNEL,
