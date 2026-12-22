@@ -105,6 +105,21 @@ class CatchupJumpsTest {
         assertEquals(p, CatchupJumps.pointAt(CatchupJumps.instantOf(p, now, zone), now, zone))
     }
 
+    @Test fun `pointAt counts calendar days over a clock change`() {
+        val riga = TimeZone.getTimeZone("Europe/Riga")
+        // The clocks went forward on 29 March 2026 and back on 25 October 2026.
+        for ((month, dayOfMonth) in listOf(Calendar.MARCH to 30, Calendar.OCTOBER to 26)) {
+            val now = Calendar.getInstance(riga).apply {
+                set(2026, month, dayOfMonth, 12, 0, 0)
+                set(Calendar.MILLISECOND, 0)
+            }.timeInMillis
+            for (daysAgo in 0..3) {
+                val p = CatchupJumps.Point(daysAgo, hour = 10, minute = 31)
+                assertEquals(p, CatchupJumps.pointAt(CatchupJumps.instantOf(p, now, riga), now, riga))
+            }
+        }
+    }
+
     @Test fun `crossesDay is true only once the jump lands on an earlier date`() {
         val zone = TimeZone.getTimeZone("UTC")
         // Fix "now" at 12:00 UTC so the arithmetic is unambiguous.

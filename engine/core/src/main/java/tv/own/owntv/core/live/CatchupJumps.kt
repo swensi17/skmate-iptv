@@ -115,7 +115,8 @@ object CatchupJumps {
         val target = startOfDay(cal)
         cal.timeInMillis = nowMs
         val today = startOfDay(cal)
-        val daysAgo = ((today - target) / (24L * 3600 * 1000)).toInt().coerceAtLeast(0)
+        // Rounded: the day the clocks go forward has 23 hours, and dropping the rest lost a whole day there.
+        val daysAgo = Math.round((today - target) / (24.0 * 3600 * 1000)).toInt().coerceAtLeast(0)
         return Point(daysAgo, hour, minute)
     }
 

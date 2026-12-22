@@ -670,7 +670,8 @@ internal fun GuideDayMenu(days: List<Long>, currentDay: Long, onPick: (Long) -> 
 internal fun guideDayLabel(day: Long): String {
     val today = localMidnight(System.currentTimeMillis())
     val formatDay = tv.own.owntv.ui.format.rememberBestDateFormatter("EEEdMMM")
-    return when ((day - today) / DAY_MS_APPROX) {
+    // Rounded: a day the clocks change on is 23 or 25 hours long.
+    return when (Math.round((day - today) / DAY_MS_APPROX)) {
         0L -> stringResource(R.string.content_epg_today)
         1L -> stringResource(R.string.content_epg_tomorrow)
         -1L -> stringResource(R.string.content_epg_yesterday)
@@ -678,7 +679,7 @@ internal fun guideDayLabel(day: Long): String {
     }
 }
 
-private const val DAY_MS_APPROX = 24L * 60 * 60 * 1000
+private const val DAY_MS_APPROX = 24.0 * 60 * 60 * 1000
 
 /** Local midnight of [ms], so days are counted as the viewer lives them (DST included). */
 internal fun localMidnight(ms: Long): Long = java.util.Calendar.getInstance().apply {
