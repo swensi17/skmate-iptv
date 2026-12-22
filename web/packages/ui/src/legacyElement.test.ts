@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { polyfillElementMethods, polyfillKeyName } from "./legacy";
+import { polyfillElementMethods, polyfillKeyName, polyfillPrefixedStyles } from "./legacy";
 
 type El = { nodeType: number; name: string; parentNode: El | null; matches?: (s: string) => boolean; closest?: (s: string) => El | null };
 
@@ -33,5 +33,20 @@ describe("KeyboardEvent.key where the engine sends only the code", () => {
 
   it("leaves an engine that has it alone", () => {
     expect(polyfillKeyName({ key: "x" })).toBe(false);
+  });
+});
+
+describe("polyfillPrefixedStyles", () => {
+  it("an engine with only the -webkit- names gets the plain ones; one that has them is left alone", () => {
+    class Old { webkitTransform = ""; webkitTransition = ""; }
+    const old = new Old() as unknown as Record<string, string>;
+    expect(polyfillPrefixedStyles(old, Old.prototype)).toEqual(["transform", "transition"]);
+    old.transform = "translateY(92px)";
+    expect(old.webkitTransform).toBe("translateY(92px)");
+    expect(old.transform).toBe("translateY(92px)");
+    old.transform = "";
+    expect(old.webkitTransform).toBe("");
+    class Now { transform = ""; webkitTransform = ""; }
+    expect(polyfillPrefixedStyles(new Now(), Now.prototype)).toEqual([]);
   });
 });

@@ -139,6 +139,26 @@ export function polyfillKeyName(proto: object): boolean {
   return true;
 }
 
+/**
+ * Styles set from code (a list's rows are placed by `style.transform`): WebKit 538 (LG webOS 1-2) knows them only with
+ * the -webkit- prefix and ignores the plain names, so every row lay on the first one. The stylesheets get their
+ * prefixes at build time (webkit-prefix.cjs); this is the same for what the code sets. Returns the names it took over.
+ */
+export function polyfillPrefixedStyles(style: object, proto: object): string[] {
+  const done: string[] = [];
+  for (const name of ["transform", "transition", "animationDelay", "flexGrow"]) {
+    const own = `webkit${name.charAt(0).toUpperCase()}${name.slice(1)}`;
+    if (name in style || !(own in style)) continue;
+    Object.defineProperty(proto, name, {
+      configurable: true,
+      get(this: Record<string, string>) { return this[own]; },
+      set(this: Record<string, string>, v: string) { this[own] = v; },
+    });
+    done.push(name);
+  }
+  return done;
+}
+
 /** The nearest ancestor that scrolls vertically (overflow other than visible, and taller content than its box). */
 function scrollParent(el: Element): HTMLElement | null {
   for (let p = el.parentElement; p; p = p.parentElement) {
@@ -237,6 +257,7 @@ export function installLegacySupport(doc: Document = document): string[] {
     if (polyfillNormalize()) missing.push("normalize");
     if (typeof Element !== "undefined") polyfillElementMethods(Element.prototype, typeof NodeList !== "undefined" ? NodeList.prototype : undefined);
     if (typeof KeyboardEvent !== "undefined") polyfillKeyName(KeyboardEvent.prototype);
+    if (typeof CSSStyleDeclaration !== "undefined" && polyfillPrefixedStyles(doc.documentElement.style, CSSStyleDeclaration.prototype).length > 0) missing.push("plain-styles");
     polyfillIsConnected();
     if (!supportsFlexGap(doc)) {
       missing.push("flex-gap");

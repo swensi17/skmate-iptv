@@ -411,7 +411,7 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
               const logo = hit ? hit.logo ?? data.logoOf(hit.id) : undefined;
               return (
                 <button key={term} class="st-focusable sr-rq" data-focus={`sr-recent-${i}`} onClick={() => { setQuery(term); setSettled(term); }}>
-                  <span class="sr-rq-plate">{logo ? <img src={logo} alt="" decoding="async" /> : <Icon name="history" size={20} />}</span>
+                  <span class="sr-rq-plate">{logo ? <img key={logo} src={logo} alt="" decoding="async" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : <Icon name="history" size={20} />}</span>
                   <span class="sr-rq-t">{term}</span>
                 </button>
               );
@@ -599,7 +599,7 @@ function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings
     return (
       <aside class="sr-panel">
         <div class="sr-frame vod">
-          {item.poster ? <img class="sr-poster-big" src={item.poster} alt="" decoding="async" /> : null}
+          {item.poster ? <img key={item.poster} class="sr-poster-big" src={item.poster} alt="" decoding="async" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : null}
           <span class="sr-shade" />
           <div class="sr-vod-title">{item.name}</div>
         </div>
