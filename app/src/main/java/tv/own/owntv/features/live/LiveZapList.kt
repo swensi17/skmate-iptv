@@ -243,6 +243,13 @@ class LiveZapList(
         return prev[nextIdx]
     }
 
+    /** The channel a CH± step would land on, with nothing moved: the one worth waking ahead. */
+    fun peek(delta: Int): ChannelEntity? {
+        val currentId = playingChannelId()?.let(::placeOf) ?: return null
+        val i = list.indexOfFirst { it.id == currentId }
+        return if (i < 0) null else wrappedZapIndex(i, delta, list.size)?.let(list::get)
+    }
+
     // ---- Direct tune -------------------------------------------------------------------------------
 
     /**

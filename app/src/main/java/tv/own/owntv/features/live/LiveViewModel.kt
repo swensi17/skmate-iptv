@@ -1819,7 +1819,36 @@ class LiveViewModel(
     /** Zap to the neighbouring channel ([delta] = +1 down / -1 up) — see [LiveZapList.next] for how
      *  the target is chosen. [ensurePlaying], reached through [zapTo], cancels any pending rebuild. */
     fun zap(delta: Int) {
+        zapWay = if (delta < 0) -1 else 1
         zapList.next(delta)?.let { zapTo(it) }
+    }
+
+    /** The way the viewer goes through the channels: the next one that way is woken while this one plays. */
+    private var zapWay = 1
+
+    init {
+        viewModelScope.launch {
+            previewEngine.pictureShown.collect { shown ->
+                if (shown && live.liveOnExo.value) zapList.peek(zapWay)?.let { wake(it, tv.own.owntv.player.ChannelWarmer.NEXT_MS) }
+            }
+        }
+    }
+
+    /** The cursor rests on [channel] without opening it. */
+    fun onChannelHovered(channel: ChannelEntity) {
+        if (_previewChannel.value?.id != channel.id || !previewEngine.isPlaying.value) {
+            wake(channel, tv.own.owntv.player.ChannelWarmer.REST_MS)
+        }
+    }
+
+    /** Asks for [channel]'s playlist ahead (see ChannelWarmer): only a plain playlist's, never an account's. */
+    private fun wake(channel: ChannelEntity, afterMs: Long) {
+        val source = sourceById[channel.sourceId]
+        if (source?.type != SourceType.M3U || source.maxConnections == 1 || channel.drmConfig != null) return
+        if (tv.own.owntv.player.LiveStreamQuirks.isSingleSession(channel.streamUrl)) return
+        val headers = tv.own.owntv.core.network.StreamHeaders.decode(SourceOverrides.headersWithReferer(channel.httpHeaders, source))
+        val agent = tv.own.owntv.core.network.StreamHeaders.userAgentOf(headers) ?: source.userAgent
+        previewEngine.warmer.soon(tv.own.owntv.player.ChannelWarmer.Target(channel.streamUrl, agent, headers), afterMs)
     }
 
     /** When the last CH+/- press moved the channel (elapsedRealtime); null before the first. */

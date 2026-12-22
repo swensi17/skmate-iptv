@@ -93,6 +93,13 @@ class LivePreviewEngine(
     private val fieldProbe by lazy { FieldProbe(streamingHttp.client) }
     private val probing = java.util.Collections.synchronizedSet(HashSet<String>())
 
+    /** Wakes the channel the viewer is about to open ([ChannelWarmer]); the one playing is not touched. */
+    val warmer = ChannelWarmer(
+        scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main),
+        now = SystemClock::elapsedRealtime,
+        ask = { t -> askPlaylist(streamingHttp.client, t, DEFAULT_UA) },
+    )
+
     /** The system player, built the first time a channel needs it. */
     private var exoBackend: LiveExoBackend? = null
     private fun exo(): LiveExoBackend = exoBackend ?: LiveExoBackend(context, streamingHttp, exoEvents).also { exoBackend = it }
@@ -356,6 +363,7 @@ class LivePreviewEngine(
         LiveDiagnosticsLog.event("play() engine=$engineId url=${HttpClient.redactUrl(url)} muted=$muted")
         // The probe of the channel being left is a second connection; many providers allow one.
         if (url != currentUrl) fieldProbe.cancel()
+        warmer.cancel(keep = url)
         currentUrl = url
         this.fromStart = fromStart
         this.muted = muted
