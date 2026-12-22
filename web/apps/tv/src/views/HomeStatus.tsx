@@ -18,6 +18,7 @@ export interface Weather { temperatureC: number; city: string; code: number; isD
 
 const CACHE_KEY = "skmate.weather";
 const CACHE_MS = 30 * 60_000;
+const CHECK_MS = 10 * 60_000;
 /** In order of trust: a tie between cities goes to the one named by the service higher in this list. */
 const IP_LOCATORS: Array<[string, string, string]> = [
   ["https://ipwho.is/", "latitude", "longitude"],
@@ -153,7 +154,7 @@ export function useWeather(on = true, place = ""): Weather | null {
     setW(readCache(place)?.w ?? null);
     const run = () => {
       const c = readCache(place);
-      if (c && Date.now() - c.at < CACHE_MS) { if (alive) setW(c.w); return; }
+      if (c && Date.now() - c.at < CACHE_MS - 60_000) { if (alive) setW(c.w); return; }
       fetchWeather(place).then((fresh) => {
         if (!alive) return;
         setW(fresh);
@@ -162,7 +163,9 @@ export function useWeather(on = true, place = ""): Weather | null {
     };
     // Without a kept answer the lookup waits a few seconds: the playlist and the guide come first on a slow TV.
     const first = setTimeout(run, readCache(place) ? 0 : 5000);
-    const id = setInterval(run, CACHE_MS);
+    // Looked at more often than it is asked: at every half hour the answer kept was a few seconds too young, and the
+    // weather was an hour old; a start without the network left the clock without it for half an hour.
+    const id = setInterval(run, CHECK_MS);
     return () => { alive = false; clearTimeout(first); clearInterval(id); };
   }, [on, place]);
   return w;

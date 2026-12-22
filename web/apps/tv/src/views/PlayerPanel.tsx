@@ -325,6 +325,7 @@ export function PlayerPanel(p: {
     if (!l || !head) return;
     if (l.archive) p.onArchive(head, l.archive, list);
     else if (l.start <= Date.now() && Date.now() < l.stop) pick(head);
+    else if (l.start > Date.now()) { const x = dayItems?.find((y) => y.start === l.start); if (x) p.onUpcoming?.(head, x, list); } // a reminder, as in the guide beside
   };
 
   // Categories: the playing list's category focused first. 2.6.9 (#667): resting ~300 ms on another shows its channels

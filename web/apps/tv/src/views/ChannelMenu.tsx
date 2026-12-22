@@ -63,7 +63,8 @@ function useLayerKeys(root: { current: HTMLElement | null }, onBack: () => void)
 
 /** How far a channel's guide may be moved, in hours (Android: the channel menu's "EPG time shift"). */
 const SHIFT_HOURS = [-12, -10, -8, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10, 12];
-const hoursLabel = (min: number) => `${min > 0 ? "+" : "−"}${Math.abs(min) / 60} ч`;
+/** "+3 ч" in the app's language: the hours of its own "3 ч 05 мин". */
+export const hoursLabel = (min: number) => `${min > 0 ? "+" : "−"}${(t("gssHoursMinutes", { h: Math.abs(min) / 60, m: "|" }).split("|")[0] ?? "").trim()}`;
 
 /**
  * The menu of one channel, opened by a long OK on its row (Android live/LiveScreen.kt ChannelContextMenu): a menu card

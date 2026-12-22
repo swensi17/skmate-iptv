@@ -92,9 +92,10 @@ interface Props {
 // The search outlives the screen while the app runs (Android keeps it in its view model): back from a channel, the
 // results and the row are still there.
 let saved = { query: "", kinds: [] as Kind[], lastKey: null as string | null };
-const vodCache = new WeakMap<VodSource, Promise<{ movies: Movie[]; shows: Show[] }>>();
+interface Library { movies: SearchIndex<Movie>; shows: SearchIndex<Show> }
+const vodCache = new WeakMap<VodSource, Promise<Library>>();
 
-export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settings, recents = [], onGroup, marks = NO_MARKS }: Props) {
+export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpenVod, settings, recents = [], onGroup, marks = NO_MARKS }: Props) {
   const { data, now } = useContext(GuideContext);
   const { compact } = useLayout();
   const tags = useMemo(() => {
@@ -111,10 +112,12 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
   const [focusedKey, setFocusedKey] = useState<string | null>(null);
   const [listFocused, setListFocused] = useState(false);
   const [limit, setLimit] = useState(PAGE);
-  const [found, setFound] = useState<{ of: VodSource; movies: Movie[]; shows: Show[] } | null>(null);
+  const [found, setFound] = useState<({ of: VodSource } & Library) | null>(null);
   // Only this playlist's own (and as the 18+ lock has it now): another source is another library.
   const library = found && found.of === vod ? found : null;
-  const [vodBusy, setVodBusy] = useState(false);
+  // The library being read: named by its source, so one that went away meanwhile does not leave the spinner on.
+  const [reading, setReading] = useState<VodSource | null>(null);
+  const vodBusy = !!vod && reading === vod;
   useEffect(() => { const id = setTimeout(() => setSettled(query), DEBOUNCE_MS); return () => clearTimeout(id); }, [query]);
   useEffect(() => { saved = { ...saved, query: settled, kinds: [...kinds] }; }, [settled, kinds]);
 
@@ -129,11 +132,17 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
     if (!job) {
       // What did not come this time is asked for again the next time Search opens.
       const lost = () => { vodCache.delete(vod); return []; };
-      job = Promise.all([vod.movies(null).catch(lost as () => Movie[]), vod.shows(null).catch(lost as () => Show[])]).then(([movies, shows]) => ({ movies, shows }));
+      job = Promise.all([vod.movies(null).catch(lost as () => Movie[]), vod.shows(null).catch(lost as () => Show[])]).then(async ([movies, shows]) => {
+        // The names of tens of thousands of films are read in slices, once per playlist: in one go the screen stood still.
+        const rest = () => new Promise<void>((r) => { setTimeout(r, 2); });
+        const m = await SearchIndex.build(movies, (x) => x.name, rest);
+        const s = await SearchIndex.build(shows, (x) => x.name, rest);
+        return { movies: m as SearchIndex<Movie>, shows: s as SearchIndex<Show> }; // null only when cancelled, which this never is
+      });
       vodCache.set(vod, job);
     }
-    setVodBusy(true);
-    job.then((lib) => { if (live) { setFound({ of: vod, ...lib }); setVodBusy(false); } }, () => { if (live) setVodBusy(false); });
+    setReading(vod);
+    job.then((lib) => { if (live) { setFound({ of: vod, ...lib }); setReading(null); } }, () => { if (live) setReading(null); });
     return () => { live = false; };
   }, [searching, vod]);
 
@@ -183,8 +192,8 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
     }, 350);
     return () => { live = false; clearTimeout(id); };
   }, [q, searching, data, channels]);
-  const movieIndex = useMemo(() => (library ? new SearchIndex(library.movies, (m) => m.name) : null), [library]);
-  const showIndex = useMemo(() => (library ? new SearchIndex(library.shows, (s) => s.name) : null), [library]);
+  const movieIndex = library?.movies ?? null;
+  const showIndex = library?.shows ?? null;
 
   // The answer is worked out in short slices after the spinner has been drawn (a TV needs seconds for one pass over thousands
   // of names): the screen shows the spinner while it runs, then the whole result at once.
@@ -275,7 +284,8 @@ export function SearchView({ channels, favorites, onOpen, vod, onOpenVod, settin
     saved.lastKey = e.key;
     remember();
     if (e.k === "ch") onOpen(e.channel, playable);
-    else if (e.k === "pr") onOpen(e.hit.channel, playable);
+    // Marked "Archive": the recording itself, not whatever the channel shows now.
+    else if (e.k === "pr") { const { channel: c, programme: x } = e.hit; if (hasArchive(c, x.start, x.stop)) onArchive(c, x, playable); else onOpen(c, playable); }
     else if (e.k === "mv") onOpenVod?.(e.movie, "movie");
     else if (e.k === "se") onOpenVod?.(e.show, "series");
   };

@@ -142,6 +142,18 @@ function cyrillicSport(words: string[], lower: string): GuideSport | null {
   return null;
 }
 
+const known = new Map<string, GuideSport | null>();
+/** [sportOf] a title, remembered: the same titles come on many channels, and again at every look. */
+function sportOfTitle(title: string): GuideSport | null {
+  let s = known.get(title);
+  if (s === undefined) {
+    s = sportOf(title);
+    if (known.size >= 4000) known.clear();
+    known.set(title, s);
+  }
+  return s;
+}
+
 /** The sport a programme is, from its categories and title; null when neither names one. */
 export function sportOf(title: string, categories?: string | null): GuideSport | null {
   const text = [categories, title].filter((x): x is string => !!x).join(" ");
@@ -181,20 +193,21 @@ export function sportOnChannels(channels: readonly Channel[], data: GuideData, n
     let lo = 0;
     let hi = list.length;
     while (lo < hi) { const mid = (lo + hi) >> 1; if ((list[mid] as Programme).stop <= now) lo = mid + 1; else hi = mid; }
+    let sporty: boolean | null = null;
+    const sportsChannel = () => (sporty ??= isSportsChannel(c.name) || isSportsChannel(data.links.get(c.id) ?? ""));
     for (let i = lo; i < list.length; i++) {
       const p = list[i] as Programme;
       if (p.start > now + SOON_MS) break;
       if (p.stop <= now || p.start < now - LOOKBACK_MS) continue;
-      let sport = sportOf(p.title);
       // A Russian title names a sport in everyday words ("Маша и Медведь (Вот такой хоккей)"): it counts on a
-      // sports channel only. A bare fixture counts only on a sports channel too.
-      let needsSportsChannel = sport !== null && HAS_CYRILLIC.test(p.title);
+      // sports channel only. A bare fixture counts only on a sports channel too. The channel is asked first: reading
+      // every title of a long playlist stopped a TV for seconds.
+      if (HAS_CYRILLIC.test(p.title) && !sportsChannel()) continue;
+      let sport = sportOfTitle(p.title);
       if (sport === null) {
-        if (!isFixture(p.title)) continue;
+        if (!sportsChannel() || !isFixture(p.title)) continue;
         sport = "OTHER";
-        needsSportsChannel = true;
       }
-      if (needsSportsChannel && !isSportsChannel(c.name) && !isSportsChannel(data.links.get(c.id) ?? "")) continue;
       const title = p.title.trim();
       const key = `${title.toLowerCase()}|${p.start}`;
       const had = groups.get(key);

@@ -26,8 +26,9 @@ export function keepArchivePlace(channelId: string, ms: number, store: Store | n
   const all = read(store);
   delete all[channelId];
   all[channelId] = Math.floor(ms / 60_000) * 60_000;
-  const ids = Object.keys(all);
-  for (let i = 0; i < ids.length - KEEP; i++) delete all[ids[i] as string];
+  // Numeric ids come first in an object whatever their age: the one just kept must not be the one dropped.
+  const ids = Object.keys(all).filter((id) => id !== channelId);
+  for (let i = 0; i < ids.length + 1 - KEEP; i++) delete all[ids[i] as string];
   try { store.setItem(KEY, JSON.stringify(all)); } catch { /* storage full: it starts from the beginning next time */ }
 }
 

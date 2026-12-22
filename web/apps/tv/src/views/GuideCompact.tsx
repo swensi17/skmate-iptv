@@ -6,6 +6,7 @@ import { t } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import type { GuideStatus } from "../state/useGuide";
 import { guideWindow, programmeAt } from "../state/guideGrid";
+import { nameIndex } from "../state/nameIndex";
 import { clock } from "../time";
 import { ChannelLogo } from "./ChannelLogo";
 import { InlineSearch } from "./InlineSearch";
@@ -50,10 +51,10 @@ export function GuideCompact(p: Props) {
   const list = useRef<HTMLDivElement>(null);
   const syncing = p.status.kind === "syncing";
   const rows = useMemo(() => p.channels.filter((c) => data.stored(c.id)), [p.channels, data]);
+  const index = useMemo(() => nameIndex(rows), [rows]); // as the channels screen finds them: any layout, a typo
   const shown = useMemo(() => {
-    const q = query.trim().toLowerCase();
-    return q === "" ? rows : rows.filter((c) => c.name.toLowerCase().indexOf(q) >= 0);
-  }, [rows, query]);
+    return query.trim() === "" ? rows : index.search(query).map((r) => r.item);
+  }, [rows, query, index]);
   const open = openId ? rows.find((c) => c.id === openId) ?? null : null;
   useEffect(() => { saved = { ...saved, channel: openId, query }; }, [openId, query]);
   useEffect(() => { if (!open && list.current) list.current.scrollTop = saved.scroll; }, [open === null]);

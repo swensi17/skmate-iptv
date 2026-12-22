@@ -65,6 +65,13 @@ export function epgSourceCount(s: Settings, active: PlaylistEntry | null, header
 
 const bare = (url: string) => url.replace(/^https?:\/\//, "");
 
+/** [list] with [made] in the place of the guide [id] (null: a new one, last): the order is which guide a channel is filled from first. */
+export function withGuide<G extends { id: string; url: string }>(list: readonly G[], id: string | null, made: G): G[] {
+  const at = id === null ? -1 : list.findIndex((x) => x.id === id);
+  const out = at < 0 ? [...list, made] : list.map((x, i) => (i === at ? made : x));
+  return out.filter((x) => x === made || x.url !== made.url);
+}
+
 /** `RowActionsPopup`: the guide's name and its actions. */
 function Actions(p: { title: string; actions: Array<{ icon: string; text: string; danger?: boolean; run: () => void }>; onClose: () => void }) {
   const root = useRef<HTMLDivElement>(null);
@@ -115,14 +122,15 @@ export function EpgPanel(p: Props) {
     const clean = normalizeUrl(url);
     if (!clean) { setError(t("epgBadUrl")); return; }
     setError(null);
-    const rest = s.epgSources.filter((x) => x.id !== id && x.url !== clean);
-    p.onChange({ ...s, epgSources: [...rest, { id: `own:${clean}`, name: bare(clean).split("/")[0] ?? clean, url: clean }] });
+    p.onChange({ ...s, epgSources: withGuide(s.epgSources, id, { id: `own:${clean}`, name: bare(clean).split("/")[0] ?? clean, url: clean }) });
     setTimeout(() => sheet.focus(`epg-own:${clean}`), 0);
   };
   const remove = (id: string) => {
+    const at = s.epgSources.findIndex((x) => x.id === id);
     const rest = s.epgSources.filter((x) => x.id !== id);
+    const next = rest[Math.min(at, rest.length - 1)]; // the one now in its place
     p.onChange({ ...s, epgSources: rest });
-    setTimeout(() => sheet.focus(rest[0] ? `epg-${rest[0].id}` : "epg-add"), 0);
+    setTimeout(() => sheet.focus(next ? `epg-${next.id}` : "epg-add"), 0);
   };
   const isShared = (url: string) => SHARED_GUIDES.some((g) => g.url === url);
   /** A catalog guide is on when added by hand, or when it is a shared guide still left on (one switch, one truth). */
@@ -171,9 +179,9 @@ export function EpgPanel(p: Props) {
       ) : null}
       <Presence show={typing !== null}>
         {(out) => (
-          <TextEntry icon="epg" title={t("sa_content_epg_add")} hint={t("epgLinkHint")} value={typing?.url ?? ""} closing={out}
+          <TextEntry icon="epg" title={t(typing?.id ? "epgLinkTitle" : "sa_content_epg_add")} hint={t("epgLinkHint")} value={typing?.url ?? ""} closing={out}
             onCancel={() => { const back = typing?.id ? `epg-${typing.id}` : "epg-add"; setTyping(null); setTimeout(() => sheet.focus(back), 0); }}
-            onDone={(v) => { const id = typing?.id ?? null; setTyping(null); if (v.trim()) save(id, v); else setTimeout(() => sheet.focus("epg-add"), 0); }} />
+            onDone={(v) => { const id = typing?.id ?? null; setTyping(null); if (v.trim()) save(id, v); else setTimeout(() => sheet.focus(id ? `epg-${id}` : "epg-add"), 0); }} />
         )}
       </Presence>
       {doomed ? <Confirm title={t("epgDeleteTitle")} body={doomed.url} confirm={t("sa_common_delete")} onConfirm={() => { setAsking(null); remove(doomed.id); }} onCancel={() => setAsking(null)} /> : null}

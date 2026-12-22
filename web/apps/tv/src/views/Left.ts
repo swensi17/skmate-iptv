@@ -8,14 +8,6 @@ export function leftLabel(stop: number, now: number): string {
   return l.h > 0 ? t("leftHour", { h: l.h, m: String(l.m).padStart(2, "0") }) : t("leftMin", { m: l.m });
 }
 
-/** "через 25 мин" / "через 2 ч 10 мин" for something that starts at [start], seen at [now]. */
-export function startsInLabel(start: number, now: number): string {
-  const total = Math.max(1, Math.ceil((start - now) / 60_000));
-  const h = Math.floor(total / 60);
-  const m = total % 60;
-  return h > 0 ? t("inHour", { h, m: String(m).padStart(2, "0") }) : t("inMin", { m });
-}
-
 /**
  * Android's time left (features/home/HomeRowText.kt timeLeftText, LiveStage.kt minutesLeft): the minutes rounded up,
  * "осталось 51 мин" under an hour, "осталось 1 ч 05 мин" from an hour on; "" once it is over.

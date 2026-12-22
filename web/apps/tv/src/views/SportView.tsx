@@ -1,5 +1,5 @@
 import type { ComponentChildren } from "preact";
-import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
 import { focusFirst, Icon, Menu, MenuItem, Progress, useOwnBack, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
@@ -39,6 +39,9 @@ const SORT_LABEL: Record<BoardSort, Key> = { RELEVANCE: "gssSortRelevance", TIME
 // The query and the order outlive the screen (Android `rememberSaveable`); the sport and country filters do not.
 let savedQuery = "";
 let savedSort: BoardSort = "RELEVANCE";
+/** The sports and countries chosen: back from a channel the board is as it was left. */
+let savedSports: ReadonlySet<GuideSport> = new Set();
+let savedCountries: ReadonlySet<string> = new Set();
 /** The card a channel was opened from: focus returns to it when the player closes. */
 let lastKey: string | null = null;
 
@@ -47,6 +50,12 @@ interface Props {
   favorites: ReadonlySet<string>;
   onOpen: (c: Channel, list: readonly Channel[]) => void;
   onFav: (c: Channel) => void;
+}
+
+/** [set] without what [has] no longer finds; the very same set when all of it is there. */
+export function present<T>(set: ReadonlySet<T>, has: (v: T) => boolean): ReadonlySet<T> {
+  const kept = Array.from(set).filter(has);
+  return kept.length === set.size ? set : new Set(kept);
 }
 
 const cardKey = (it: GuideSportItem) => `${it.sport}|${it.title}|${it.start}`;
@@ -65,12 +74,16 @@ export function SportView({ channels, onOpen }: Props) {
   const items = useMemo(() => sportOnChannels(channels, data, Date.now()), [channels, data, bucket]);
   const [query, setQuery] = useState(savedQuery);
   const [sort, setSort] = useState<BoardSort>(savedSort);
-  const [sports, setSports] = useState<ReadonlySet<GuideSport>>(new Set());
-  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set());
+  const [pickedSports, setSports] = useState<ReadonlySet<GuideSport>>(savedSports);
+  const [pickedCountries, setChosen] = useState<ReadonlySet<string>>(savedCountries);
+  // A sport or a country whose last programme is over has no button left to switch it off with: it no longer filters.
+  const sports = useMemo(() => present(pickedSports, (s) => items.some((it) => it.sport === s)), [pickedSports, items]);
+  const chosen = useMemo(() => { const here = pickedCountries.size > 0 ? countriesOf(items) : []; return present(pickedCountries, (c) => here.indexOf(c) >= 0); }, [pickedCountries, items]);
   const [menu, setMenu] = useState<"countries" | "sort" | "more" | null>(null);
   const [settled, setSettled] = useState(false);
   useEffect(() => { savedQuery = query; }, [query]);
   useEffect(() => { savedSort = sort; }, [sort]);
+  useEffect(() => { savedSports = pickedSports; savedCountries = pickedCountries; }, [pickedSports, pickedCountries]);
   useEffect(() => { const id = setTimeout(() => setSettled(true), SETTLE_MS); return () => clearTimeout(id); }, []);
 
   const preferred = useMemo(() => {
@@ -92,6 +105,16 @@ export function SportView({ channels, onOpen }: Props) {
     if (back) { lastKey = null; const el = document.querySelector<HTMLElement>(`[data-focus="${cssId(`sp-${back}`)}"]`); if (el) { el.focus(); return; } }
     if (document.documentElement.dataset.layout !== "compact") focusFirst(document, "sp-search"); // a phone would raise its keyboard
   }, []);
+
+  // The programme under the cursor is over and its card gone: the cursor goes to the card now in its place, not off the screen.
+  const at = useRef(-1);
+  useLayoutEffect(() => {
+    const on = document.activeElement;
+    if (at.current < 0 || (on && on !== document.body)) return;
+    const cards = document.querySelectorAll<HTMLElement>(".sp-grid .sp-card");
+    const next = cards[Math.min(at.current, cards.length - 1)];
+    if (next) next.focus(); else focusFirst(document, "sp-search");
+  }, [shown]);
 
   const shownCount = useCountUp(shown.length);
   const play = (it: GuideSportItem) => { lastKey = cardKey(it); onOpen(it.channels[0] as Channel, it.channels); };
@@ -123,7 +146,8 @@ export function SportView({ channels, onOpen }: Props) {
           </div>
         ) : null}
       </div>
-      <div class="sp-grid">
+      <div class="sp-grid" onFocusIn={(e) => { at.current = Array.prototype.indexOf.call(e.currentTarget.querySelectorAll(".sp-card"), e.target); }}
+        onFocusOut={(e) => { if (e.relatedTarget) at.current = -1; }}>
         {shown.length === 0 ? (
           <div class="sp-empty">{t(!settled ? "gssLooking" : filtered ? "gssNothingFiltered" : "gssSportsEmpty")}</div>
         ) : shown.map((it) => <Card key={cardKey(it)} item={it} now={now} onClick={() => play(it)} />)}

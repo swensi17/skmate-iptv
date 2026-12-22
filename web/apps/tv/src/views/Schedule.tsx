@@ -8,10 +8,10 @@ import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { t } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
 import { capitalize } from "../text";
+import { clock } from "../time";
 import { leftLabel } from "./Left";
 import { ChannelLogo } from "./ChannelLogo";
 
-const clock = (ms: number) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false });
 
 /**
  * The column beside the player's channel list: what is on the channel the cursor is on, and the day ahead of it. Right
