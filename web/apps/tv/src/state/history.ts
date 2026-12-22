@@ -37,12 +37,17 @@ export function historyResolver(channels: readonly Channel[]): (key: string) => 
 }
 
 function makeResolver(channels: readonly Channel[]): (key: string) => Channel | undefined {
-  const byKey = new Map<string, Channel>();
+  // Each table is made when a key first needs it: with nothing watched yet there is nothing to look up.
+  let byKey: Map<string, Channel> | null = null;
+  let byOld: Map<string, Channel> | null = null;
   let byName: Map<string, Channel[]> | null = null;
-  for (const c of channels) if (!byKey.has(historyKey(c))) byKey.set(historyKey(c), c);
-  for (const c of channels) if (!byKey.has(channelKey(c))) byKey.set(channelKey(c), c); // entries kept before 2.8.2
+  const table = (keyOf: (c: Channel) => string) => {
+    const m = new Map<string, Channel>();
+    for (const c of channels) { const k = keyOf(c); if (!m.has(k)) m.set(k, c); }
+    return m;
+  };
   return (key) => {
-    const exact = byKey.get(key);
+    const exact = (byKey ??= table(historyKey)).get(key) ?? (byOld ??= table(channelKey)).get(key); // the second: entries kept before 2.8.2
     if (exact) return exact;
     const cut = key.lastIndexOf("|http");
     if (cut <= 0) return undefined; // a tvg-id key: only as it is

@@ -1,8 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { degrees, parseLatLon, statusColor } from "../views/HomeStatus";
-import { FOCUS_PRESETS, fontStack, MOTION_FACTOR, scalableFont, scalableSize, scaleTimes } from "./look";
+import { FOCUS_PRESETS, fontStack, MOTION_FACTOR, scaleTimes } from "./look";
+import scaleFonts from "../../postcss/scale-fonts.cjs";
 import { DEFAULTS, liveSettingsFor } from "./settings";
 import { mayInstallNow, updateEveryMs } from "./updates";
+
+const { scalableFont, scalableSize } = scaleFonts;
 
 describe("text size (Android fontScale)", () => {
   it("makes a px size scalable and leaves the rest", () => {
@@ -16,6 +19,7 @@ describe("text size (Android fontScale)", () => {
     expect(scalableFont("700 18px/1.4 var(--st-font)")).toBe("700 calc(18px * var(--fs, 1))/1.4 var(--st-font)");
     expect(scalableFont("600 calc(20px * var(--fs, 1)) var(--st-font)")).toBeNull();
     expect(scalableFont("inherit")).toBeNull();
+    expect(scalableFont("700 14px/1 inherit")).toBeNull();
   });
 });
 

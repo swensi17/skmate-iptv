@@ -35,13 +35,15 @@ function codeOf(choice: string): LanguageCode {
   return hasLanguage(choice) ? (choice as LanguageCode) : resolveLanguage(choice);
 }
 
-/** Fetches the table of [choice] if it is not in the app yet, then shows it (see [applyLanguage]). */
-export async function loadLanguage(choice: string): Promise<void> {
+/** Fetches the table of [choice] if it is not in the app yet, then shows it (see [applyLanguage]). True when the words changed. */
+export async function loadLanguage(choice: string): Promise<boolean> {
+  const before = table;
   const code = codeOf(choice);
   if (!loaded[code]) {
     try { loaded[code] = await loaders[code as keyof typeof loaders](); } catch { /* not reachable: English meanwhile */ }
   }
   applyLanguage(choice);
+  return table !== before;
 }
 
 /** For tests and the language switch: [lang] is a code of ours or a TV's tag; English when we have none. */

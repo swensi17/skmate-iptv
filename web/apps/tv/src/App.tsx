@@ -236,7 +236,7 @@ export function App() {
   useEffect(() => { setHaptics(settings.haptics !== false); }, [settings.haptics]);
   // The rarely opened screens are separate chunks; fetch them quietly once the start has settled.
   useEffect(() => { preloadViews([SettingsSheet, SearchView, VodView, VodDetails, VodPlayer, SportView, MultiviewScreen]); }, []);
-  useEffect(() => { void loadLanguage(settings.language).then(() => setLangReady((n) => n + 1)); }, [settings.language]);
+  useEffect(() => { void loadLanguage(settings.language).then((other) => { if (other) setLangReady((n) => n + 1); }); }, [settings.language]);
 
   useEffect(() => { applyAll(settings, throttled); save(settings); }, [settings, throttled]);
   useEffect(() => watchFrames(() => setThrottled(true)), []);

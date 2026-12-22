@@ -71,6 +71,9 @@ export function patchEdit(edits: ChannelEdits, key: string, patch: ChannelEdit):
  */
 export function followEdits(edits: ChannelEdits, channels: readonly Pick<Channel, "url" | "id" | "name">[]): ChannelEdits {
   if (channels.length === 0) return edits;
+  let any = false;
+  for (const k in edits) if (edits[k]?.was) { any = true; break; }
+  if (!any) return edits; // nothing that could follow: a playlist of thousands is not read for it at every start
   const keys = new Set<string>();
   const byName = new Map<string, string[]>();
   for (const c of channels) {

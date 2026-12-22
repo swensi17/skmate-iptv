@@ -3,9 +3,9 @@
  *  - Font size 60–140 % scales every text (Android: root Density.fontScale), popup font size 50–120 % replaces it
  *    inside popups (OwnTVPopup.kt), popup size 50–120 % scales the whole popup card (OwnTVPopup density).
  *  - Animation speed: fast 0.6, normal 1.0, slow 1.5 times every duration (ui/theme/MotionPrefs.kt Speed).
- * The stylesheets are written in fixed px and ms, so they are taken once as they load: every font size becomes
- * `calc(Npx * var(--fs, 1))` (a var, so a popup can set its own), and every duration is kept and rewritten for the
- * speed. Nothing changes layout boxes (dp in Android): only text and time.
+ * The stylesheets are written in fixed px and ms. Every font size becomes `calc(Npx * var(--fs, 1))` as the app is built
+ * (postcss/scale-fonts.cjs); every duration is kept and rewritten here, once a speed other than the usual is chosen: at
+ * the usual one the stylesheets are not read at all. Nothing changes layout boxes (dp in Android): only text and time.
  */
 
 import { OLD_TV } from "../platform/oldTv";
@@ -16,30 +16,14 @@ export const TEXT_BASE = 1.08;
 
 export const MOTION_FACTOR = { fast: 0.6, normal: 1, slow: 1.5 } as const;
 
-const FS = "var(--fs, 1)";
-const PX = /^(-?\d*\.?\d+)px$/;
-
-/** A font-size value made scalable: "20px" → "calc(20px * var(--fs, 1))"; anything else (em, %, keywords, done) as it is. */
-export function scalableSize(v: string): string | null {
-  const m = PX.exec(v.trim());
-  return m ? `calc(${m[1]}px * ${FS})` : null;
-}
-
-/** The size inside a `font` shorthand made scalable: "600 20px var(--st-font)" → "600 calc(20px * var(--fs, 1)) var(--st-font)". */
-export function scalableFont(v: string): string | null {
-  if (v.indexOf("--fs") >= 0) return null;
-  const m = /(^|\s)(\d*\.?\d+)px(?=\s|\/|$)/.exec(v);
-  if (!m) return null;
-  const at = m.index + m[1]!.length;
-  return `${v.slice(0, at)}calc(${m[2]}px * ${FS})${v.slice(at + m[2]!.length + 2)}`;
-}
-
 /** Every time in a duration list scaled: "300ms, 0.2s" × 1.5 → "450ms, 300ms". */
 export function scaleTimes(v: string, k: number): string {
   // A time stands alone (at the start, after a space, a comma or a bracket): "spin2s" is a name, not a time.
   return v.replace(/(^|[\s,(])(\d*\.?\d+)(ms|s)(?![\w-])/g,
     (_, pre: string, n: string, unit: string) => `${pre}${Math.round(parseFloat(n) * (unit === "s" ? 1000 : 1) * k)}ms`);
 }
+
+const PX = /^(-?\d*\.?\d+)px$/;
 
 interface Times { rule: CSSStyleRule; props: Array<[string, string, string]> }
 
@@ -62,8 +46,7 @@ function rulesOf(list: CSSRuleList, out: CSSStyleRule[]): void {
 
 function prepare(rule: CSSStyleRule): void {
   const st = rule.style;
-  if (!OLD_TV) prepareFont(st);
-  else prepareOldFont(rule, st);
+  if (OLD_TV) prepareOldFont(rule, st);
   prepareTimes(rule, st);
 }
 
@@ -96,19 +79,6 @@ export function timesPx(v: string, k: number): string {
 
 function resizeOld(o: OldSize): void {
   o.rule.style.setProperty(o.prop, oldScale === 1 ? o.value : timesPx(o.value, oldScale), o.prio);
-}
-
-/** Font sizes made scalable. Not in the light build: its engines refuse var(), the rewritten size would be dropped. */
-function prepareFont(st: CSSStyleDeclaration): void {
-  const size = st.getPropertyValue("font-size");
-  const fixed = size ? scalableSize(size) : null;
-  if (fixed) st.setProperty("font-size", fixed, st.getPropertyPriority("font-size"));
-  else if (!size) {
-    // A `font` shorthand with a var() in it keeps its longhands empty until it is drawn: rewrite the shorthand.
-    const font = st.getPropertyValue("font");
-    const next = font ? scalableFont(font) : null;
-    if (next) st.setProperty("font", next, st.getPropertyPriority("font"));
-  }
 }
 
 function prepareTimes(rule: CSSStyleRule, st: CSSStyleDeclaration): void {
@@ -184,10 +154,9 @@ export interface Look {
 /** Applies the text sizes, the popup size and the animation speed; cheap when nothing changed. */
 export function applyLook(l: Look, root: HTMLElement = document.documentElement): void {
   const k = MOTION_FACTOR[l.motionSpeed] ?? 1;
-  // The light build has only the times to change: at the usual speed its stylesheets are not read at all (thousands
-  // of rules read and written at every start of an old TV, for nothing).
+  // Thousands of rules are read here: only when there is a time (or, in the light build, a size) to change in them.
   const oldK = OLD_TV ? Math.max(60, Math.min(140, l.fontSize)) / 100 : 1;
-  if (!OLD_TV || k !== 1 || timed.length > 0 || oldK !== 1 || oldSized.length > 0) { scan(); watch(); }
+  if (k !== 1 || timed.length > 0 || oldK !== 1 || oldSized.length > 0) { scan(); watch(); }
   if (oldK !== oldScale) { oldScale = oldK; oldSized.forEach(resizeOld); }
   const pctOf = (n: number, a: number, b: number) => String(Math.max(a, Math.min(b, n)) / 100);
   // 100 % is a little larger than the design sizes (2.7.1): easier to read from the sofa.

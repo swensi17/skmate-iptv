@@ -18,7 +18,7 @@ import { loadLanguage } from "./i18n";
 import { finishClearing } from "./state/backup";
 import { installKeep, restoreKept } from "./state/keep";
 import { installJournal, note } from "./state/journal";
-import { load } from "./state/settings";
+import { applyAll, load } from "./state/settings";
 import { preloadHls } from "@skmate/player";
 
 // First of all: an engine without Intl (webOS 1-2).
@@ -50,7 +50,11 @@ installVideoPlane();
 installDiag();
 installJournal();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
-const start = () => render(<App />, document.getElementById("app") as HTMLElement);
+const start = () => {
+  // The theme, the sizes and the colours before the first frame, not after it: the whole page was styled twice.
+  try { applyAll(load(), false); } catch { /* the app applies them once drawn */ }
+  render(<App />, document.getElementById("app") as HTMLElement);
+};
 const language = () => loadLanguage(load().language);
 /** The linked stylesheet is in (the legacy build carries no second copy of it): the first frame is never drawn bare. */
 const stylesheetReady = () => Promise.all(Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]')).map((l) => (l.sheet ? undefined
