@@ -433,7 +433,6 @@
 .tb-facts > * + * { margin-left: 10px; }
 /* 2.5.9: every figure in the same thin white frame, as the preview's LIVE mark. */
 .tb-tag { padding: 1px 9px; border: 2px solid rgba(255, 255, 255, .85); border-radius: 6px; font-size: 20px; font-weight: 700; line-height: 1.3; color: #fff; font-feature-settings: "tnum"; }
-.tb-line .tb-grow { flex: 1 1 auto; }
 /* TvBoxStreamCorner: top 32 dp, end 44 dp (58, 79 here); the clock 44/700 and the date 18/500, shadowed. */
 .tb-corner { position: absolute; top: 58px; right: 79px; text-align: right; white-space: nowrap; text-shadow: 0 0 8px rgba(0, 0, 0, .6); }
 .tb-corner-time { font-size: 44px; font-weight: 700; line-height: 1.2; color: #fff; font-feature-settings: "tnum"; }

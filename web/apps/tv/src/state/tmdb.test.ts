@@ -13,6 +13,12 @@ describe("parseProgrammeTitle (ProgrammeTitleTest.kt)", () => {
   });
   it("news, sport and talk shows are never looked up", () => {
     for (const t of ["Новости", "Вести. Местное время", "60 минут", "Футбол. Лига чемпионов", "Д/ф «Тайны века»"]) expect(parseProgrammeTitle(t)).toBeNull();
+    for (const t of ["Ток-шоу", "Телешоу", "Автоспорт", "Live"]) expect(parseProgrammeTitle(t)).toBeNull();
+  });
+  it("a film whose name only holds such a word inside is a film", () => {
+    for (const t of ["Жестокий романс", "Паспорт", "Оливер Твист", "Oliver Twist"]) expect(parseProgrammeTitle(t)).toEqual({ title: t, kind: null });
+    expect(parseProgrammeTitle("Big Party")?.title).toBe("Big Party");
+    expect(parseProgrammeTitle("Наш выпускной")?.title).toBe("Наш выпускной");
   });
 });
 

@@ -16,13 +16,25 @@ export interface Ranked<T> { item: T; rank: number }
 export class SearchIndex<T> {
   private readonly names: string[];
   private readonly parts: string[][];
+  /** Many items share a name (a week of programmes): a name is held against the query once, not once per item. */
+  private readonly repeats: boolean;
 
-  constructor(private readonly items: readonly T[], nameOf: (item: T) => string, ready?: { names: string[]; parts: string[][] }) {
-    if (ready) { this.names = ready.names; this.parts = ready.parts; return; }
+  constructor(private readonly items: readonly T[], nameOf: (item: T) => string, ready?: { names: string[]; parts: string[][]; distinct: number }) {
+    if (ready) { this.names = ready.names; this.parts = ready.parts; this.repeats = ready.distinct < items.length * 0.8; return; }
     this.names = new Array<string>(items.length);
     this.parts = new Array<string[]>(items.length);
     const known = new Map<string, { name: string; parts: string[] }>();
     for (let i = 0; i < items.length; i++) SearchIndex.prepare(items[i] as T, i, nameOf, known, this.names, this.parts);
+    this.repeats = known.size < items.length * 0.8;
+  }
+
+  /** How well the item at [at] answers; [seen] keeps the answers of names met before in this search. */
+  private rankAt(at: number, variants: readonly string[], seen: Map<string, number | null> | null): number | null {
+    const name = this.names[at] as string;
+    if (!seen) return score(name, variants, this.parts[at] as string[]);
+    let rank = seen.get(name);
+    if (rank === undefined) { rank = score(name, variants, this.parts[at] as string[]); seen.set(name, rank); }
+    return rank;
   }
 
   /** A name met again (a programme title repeats all week) is normalised once, and shares its words. */
@@ -51,7 +63,7 @@ export class SearchIndex<T> {
       do { SearchIndex.prepare(items[i] as T, i, nameOf, known, names, parts); i++; } while (i < items.length && clock() - t0 < budget);
       if (i < items.length) await pause();
     }
-    return new SearchIndex(items, nameOf, { names, parts });
+    return new SearchIndex(items, nameOf, { names, parts, distinct: known.size });
   }
 
   /**
@@ -65,12 +77,13 @@ export class SearchIndex<T> {
     const clock = (): number => (typeof performance !== "undefined" ? performance.now() : Date.now());
     const budget = opts.sliceMs ?? 8;
     const hits: Array<{ at: number; rank: number }> = [];
+    const seen = this.repeats ? new Map<string, number | null>() : null;
     let at = 0;
     while (at < this.names.length) {
       if (opts.cancelled?.()) return null;
       const t0 = clock();
       do {
-        const rank = score(this.names[at] as string, variants.all, this.parts[at] as string[]);
+        const rank = this.rankAt(at, variants.all, seen);
         if (rank !== null) hits.push({ at, rank });
         at++;
       } while (at < this.names.length && clock() - t0 < budget); // at least one name per turn, so a zero budget still ends
@@ -86,8 +99,9 @@ export class SearchIndex<T> {
     const variants = QueryVariants.of(query);
     if (variants.all.length === 0) return [];
     const hits: Array<{ at: number; rank: number }> = [];
+    const seen = this.repeats ? new Map<string, number | null>() : null;
     for (let at = 0; at < this.names.length; at++) {
-      const rank = score(this.names[at] as string, variants.all, this.parts[at] as string[]);
+      const rank = this.rankAt(at, variants.all, seen);
       if (rank !== null) hits.push({ at, rank });
     }
     hits.sort((a, b) => a.rank - b.rank || a.at - b.at);

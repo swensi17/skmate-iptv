@@ -35,7 +35,7 @@ interface Props {
 }
 
 /** The channel and day left open: back from the player, the guide is where it was. */
-let saved: { channel: string | null; query: string; scroll: number } = { channel: null, query: "", scroll: 0 };
+let saved: { channel: string | null; query: string; scroll: number; limit: number } = { channel: null, query: "", scroll: 0, limit: PAGE };
 
 const startOfDay = (ms: number) => { const d = new Date(ms); d.setHours(0, 0, 0, 0); return d.getTime(); };
 function dayName(ms: number): string {
@@ -47,7 +47,7 @@ export function GuideCompact(p: Props) {
   const { data, now } = useContext(GuideContext);
   const [query, setQuery] = useState(saved.query);
   const [openId, setOpenId] = useState<string | null>(saved.channel);
-  const [limit, setLimit] = useState(PAGE);
+  const [limit, setLimit] = useState(saved.limit); // as many rows as there were: else the place far down the list is not there yet
   const list = useRef<HTMLDivElement>(null);
   const syncing = p.status.kind === "syncing";
   const rows = useMemo(() => p.channels.filter((c) => data.stored(c.id)), [p.channels, data]);
@@ -91,6 +91,7 @@ export function GuideCompact(p: Props) {
         onScroll={(e) => {
           const el = e.currentTarget as HTMLDivElement;
           saved.scroll = el.scrollTop;
+          saved.limit = limit;
           if (el.scrollTop + el.clientHeight * 2 > el.scrollHeight && limit < shown.length) setLimit((l) => l + PAGE);
         }}
       >

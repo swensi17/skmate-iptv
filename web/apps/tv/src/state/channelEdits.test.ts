@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GuideData } from "@skmate/epg";
 import type { Channel } from "@skmate/core";
-import { applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits } from "./channelEdits";
+import { followEdits, applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits } from "./channelEdits";
 
 const ch = (id: string, name: string): Channel => ({ id, name, url: `http://x/${id}`, group: "" });
 const a = ch("a", "Первый"), b = ch("b", "Первый +2"), c = ch("c", "Россия");
@@ -93,5 +93,14 @@ describe("edits follow a new address", () => {
     // Set while the channel already had the viewer's name (up to 2.9.16).
     expect(historyResolver([mine!])("Мой|http://a.tv/1")?.id).toBe("1");
     expect(migrateFavorites(new Set(["f3|Мой|http://a.tv/1"]), [mine!])).toEqual(new Set([favKey(c)]));
+  });
+});
+
+describe("the guide of another channel", () => {
+  it("is found again when that channel's address changes", () => {
+    const edits = patchEdit({}, "http://a.tv/1", { epgFrom: "http://a.tv/2?t=old", epgWas: "Второй", was: "Первый" });
+    const list = [{ url: "http://a.tv/1", id: "1", name: "Первый" }, { url: "http://a.tv/2?t=new", id: "2", name: "Второй" }];
+    expect(followEdits(edits, list)["http://a.tv/1"]?.epgFrom).toBe("http://a.tv/2?t=new");
+    expect(patchEdit(edits, "http://a.tv/1", { epgFrom: undefined, epgWas: undefined })).toEqual({});
   });
 });

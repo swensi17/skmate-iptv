@@ -8,15 +8,18 @@ export function allowedEdits(len: number): number {
   return len >= 8 ? 2 : len >= FUZZY_MIN_WORD ? 1 : 0;
 }
 
+// The three rows of the distance table, kept between calls: a search asks for it tens of thousands of times in a row, and
+// three new arrays each time kept a TV busy clearing them away.
+let rowA: number[] = [], rowB: number[] = [], rowC: number[] = [];
+
 /** Edit distance counting a swap of two neighbours as one edit, cut off at max + 1. */
 export function damerauLevenshtein(a: string, b: string, max = Number.MAX_SAFE_INTEGER): number {
   if (a === b) return 0;
   if (Math.abs(a.length - b.length) > max) return max + 1;
   if (a.length === 0) return b.length;
   if (b.length === 0) return a.length;
-  let prevPrev = new Array<number>(b.length + 1).fill(0);
-  let prev = Array.from({ length: b.length + 1 }, (_, i) => i);
-  let cur = new Array<number>(b.length + 1).fill(0);
+  let prevPrev = rowA, prev = rowB, cur = rowC;
+  for (let j = 0; j <= b.length; j++) prev[j] = j;
   for (let i = 1; i <= a.length; i++) {
     cur[0] = i;
     let rowMin = i;
@@ -43,8 +46,7 @@ function prefixDistance(q: string, w: string, max: number): number {
   return damerauLevenshtein(q, w.slice(0, Math.min(w.length, q.length + max)), max);
 }
 
-function allWordsPrefix(nameWords: string[], v: string): boolean {
-  const qs = words(v);
+function allWordsPrefix(nameWords: string[], qs: readonly string[]): boolean {
   return qs.length > 1 && qs.every((q) => nameWords.some((w) => w.startsWith(q)));
 }
 
@@ -70,12 +72,11 @@ export function stem(w: string): string {
   return w;
 }
 
-function allWordsFuzzy(nameWords: string[], v: string): boolean {
-  const qs = words(v);
-  if (qs.length === 0) return false;
-  return qs.every((q) => {
+function allWordsFuzzy(nameWords: string[], v: Asked): boolean {
+  if (v.words.length === 0) return false;
+  return v.words.every((q, i) => {
     const max = allowedEdits(q.length);
-    const base = stem(q);
+    const base = v.stems[i] as string;
     return nameWords.some(
       (w) => w.startsWith(q) || (base !== q && w.startsWith(base))
         || (max > 0 && (damerauLevenshtein(q, w, max) <= max || prefixDistance(q, w, max) <= max)),
@@ -83,17 +84,30 @@ function allWordsFuzzy(nameWords: string[], v: string): boolean {
   });
 }
 
+/** A spelling of the query with its words and their stems, worked out once for the thousands of names it is held against. */
+interface Asked { text: string; words: string[]; stems: string[] }
+let askedOf: readonly string[] | null = null;
+let asked: Asked[] = [];
+function askedFor(variants: readonly string[]): Asked[] {
+  if (variants !== askedOf || variants.length !== asked.length) {
+    asked = variants.map((text) => { const ws = words(text); return { text, words: ws, stems: ws.map(stem) }; });
+    askedOf = variants;
+  }
+  return asked;
+}
+
 /** How well a name answers the typed text: the smaller the better, null when it does not at all. */
 export function score(normalizedName: string, variants: readonly string[], nameWords: string[] = words(normalizedName)): number | null {
   let best: number | null = null;
-  for (const v of variants) {
+  for (const a of askedFor(variants)) {
+    const v = a.text;
     let s: number | null;
     if (normalizedName === v) s = Rank.EXACT;
     else if (normalizedName.startsWith(v)) s = Rank.PREFIX;
     else if (nameWords.some((w) => w.startsWith(v))) s = Rank.WORD_PREFIX;
     else if (normalizedName.includes(v)) s = Rank.SUBSTRING;
-    else if (allWordsPrefix(nameWords, v)) s = Rank.WORD_PREFIX;
-    else if (allWordsFuzzy(nameWords, v)) s = Rank.FUZZY;
+    else if (allWordsPrefix(nameWords, a.words)) s = Rank.WORD_PREFIX;
+    else if (allWordsFuzzy(nameWords, a)) s = Rank.FUZZY;
     else s = null;
     if (s !== null && (best === null || s < best)) best = s;
     if (best === Rank.EXACT) break;

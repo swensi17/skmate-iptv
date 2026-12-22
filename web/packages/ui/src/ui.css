@@ -101,10 +101,6 @@
   color: var(--st-text);
 }
 :root[data-theme="light"] { --st-accent-on-plate: #121212; }
-.st-lift { transition: transform var(--st-lift-ms) var(--st-ease); }
-.st-lift:focus { transform: scale(1.04); }
-.st-lift.poster { transform-origin: 50% 40%; }
-.st-lift.poster:focus { transform: scale(1.08); }
 
 /* Every Stage control is a plain button underneath: reset what the browser adds. */
 button.st-focusable { border: 0; font-family: var(--st-font); text-align: left; cursor: pointer; -webkit-appearance: none; }
@@ -306,15 +302,6 @@ label.st-field { cursor: text; }
 .st-option > .st-check { width: 24px; height: 24px; margin-left: 18px; color: var(--st-accent); }
 :root[data-theme="light"] .st-option > .st-check, .st-option:focus > .st-check { color: var(--st-blue); }
 
-/* A side-panel row (StageSidePanelOption). */
-.st-panel-option { display: flex; align-items: center; width: 100%; min-height: 76px; padding: 12px 30px; background: none; color: var(--st-text); }
-.st-panel-option > svg { flex: none; width: 30px; height: 30px; margin-right: 18px; }
-.st-panel-option-body { flex: 1 1 0%; min-width: 0; }
-.st-panel-option-title { display: block; font-size: 22px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st-panel-option-sub { display: block; font-size: 18px; font-weight: 500; color: var(--st-muted);
-  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.st-panel-option.danger { color: var(--st-danger); }
-
 /* A category row (StageSheetItem, TV-box: no dot, the chosen one in accent, a hairline under each row). */
 .st-sheet-item { position: relative; display: flex; align-items: center; width: 100%; height: 56px; padding: 0 16px; background: none;
   font-size: 20px; font-weight: 600; color: var(--st-item); }
@@ -327,14 +314,7 @@ label.st-field { cursor: text; }
 /* ===== Text ===== */
 .st-section { padding: 26px 30px 10px; font-size: 24px; font-weight: 800; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-section.first { padding-top: 6px; }
-.st-caps { padding: 14px 16px 6px; font-size: 19px; font-weight: 700; color: var(--st-dim); }
-.st-value { font-size: 18px; font-weight: 700; color: var(--st-accent); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.st-value.plain { color: var(--st-text); }
-.st-chevron { flex: none; width: 20px; height: 20px; margin-left: 10px; color: var(--st-muted); }
 .st-muted { color: var(--st-muted); }
-.st-dim { color: var(--st-dim); }
-.st-body { color: var(--st-body); }
-.st-sep { height: 1px; margin: 10px 24px; background: var(--st-separator); }
 
 /* ===== Controls ===== */
 /* StageSwitch: 56×32; the knob slides and the track's colour fades (a layer's opacity, not a colour transition). */
@@ -417,14 +397,6 @@ label.st-field { cursor: text; }
 .st-archive { display: inline-block; padding: 4px 12px; border-radius: 0 4px 0 10px; background: var(--st-blue); color: #ffffff;
   font-size: 16px; font-weight: 600; line-height: normal; white-space: nowrap; }
 .st-archive.corner { position: absolute; top: 0; right: 0; }
-.st-live-badge { display: inline-flex; align-items: center; padding: 6px 12px; border-radius: 10px; background: rgba(0, 0, 0, 0.55);
-  font-size: 18px; font-weight: 800; letter-spacing: 0.08em; color: #ffffff; white-space: nowrap; }
-.st-live-badge::before { content: ""; flex: none; width: 9px; height: 9px; margin-right: 8px; border-radius: 50%; background: #ff4d4d; }
-.st-spec { display: inline-block; padding: 5px 9px; border-radius: 8px; background: rgba(0, 0, 0, 0.5);
-  font-size: 16px; font-weight: 800; letter-spacing: 0.05em; color: #e7efec; white-space: nowrap; }
-.st-rating { display: inline-flex; align-items: center; height: 32px; min-width: 76px; padding: 0 10px; border-radius: 10px;
-  background: rgba(8, 12, 14, 0.92); color: #ffffff; font-size: 18px; font-weight: 800; }
-.st-rating > svg { flex: none; width: 15px; height: 15px; margin-right: 6px; color: var(--st-rating); }
 .st-progress { position: relative; display: block; height: 6px; border-radius: 3px; overflow: hidden; background: rgba(var(--st-ink-rgb), 0.12); }
 .st-progress > i { display: block; height: 100%; border-radius: inherit; background: var(--st-accent); }
 .st-progress.flat { height: 4px; border-radius: 2px; background: rgba(var(--st-ink-rgb), 0.16); }
@@ -435,10 +407,8 @@ label.st-field { cursor: text; }
  * their screens to the st-* classes above; these stay until nothing uses them.
  * =================================================================================================================== */
 .rail { position: absolute; left: 0; top: 0; bottom: 0; width: 120px; background: var(--panel); display: flex; flex-direction: column; align-items: center; gap: 12px; padding-top: 48px; }
-.rail-item { width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; border-radius: var(--radius); color: var(--muted); outline: none; border: 0; background: none; }
-.rail-item[aria-current="true"] { color: var(--text); background: var(--selected); }
-.rail-item:focus, .row:focus, .btn:focus, .seg-item:focus { background: var(--focus-fill); color: var(--focus-text); outline: none; }
-.rail-item, .row, .btn, .seg-item { transition: background-color 120ms linear, color 120ms linear; }
+.row:focus, .btn:focus { background: var(--focus-fill); color: var(--focus-text); outline: none; }
+.row, .btn { transition: background-color 120ms linear, color 120ms linear; }
 
 .row { display: flex; align-items: center; gap: 24px; height: 84px; padding: 0 28px; border-radius: var(--radius); color: var(--text); font-size: 28px; font-weight: 600; outline: none; border: 0; background: none; width: 100%; text-align: left; cursor: pointer; }
 .row .sub { color: var(--muted); font-size: 22px; font-weight: 500; }
@@ -449,9 +419,6 @@ label.st-field { cursor: text; }
 .btn { height: 64px; padding: 0 30px; min-width: 200px; border-radius: var(--radius); background: var(--control); color: var(--text); font-size: 22px; font-weight: 700; border: 0; outline: none; font-family: inherit; cursor: pointer; }
 
 .seg { display: inline-flex; gap: 8px; padding: 8px; background: var(--control); border-radius: var(--radius); }
-.seg-item { height: 56px; padding: 0 28px; border: 0; border-radius: var(--radius); background: none; color: var(--muted); font: 600 22px var(--font); outline: none; cursor: pointer; }
-.seg-item[aria-pressed="true"] { background: var(--page); color: var(--text); }
-.seg-item[aria-pressed="true"]:focus { background: var(--focus-fill); color: var(--focus-text); }
 
 /* Virtual list: only the drawn rows exist, each slides to its place under a fixed window. */
 .vlist { position: relative; overflow: hidden; }
@@ -512,8 +479,7 @@ html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
   --st-danger: inherit; --st-accent: inherit; --st-on-accent: inherit;
   color: var(--st-text);
 }
-:root[data-input="touch"] .st-lift:focus, :root[data-input="touch"] .st-button:focus, :root[data-input="touch"] .st-lift.poster:focus,
-:root[data-input="touch"] .st-pbutton:focus > .st-pbutton-in, :root[data-input="touch"] .strip-card:focus .strip-logo { transform: none; }
+:root[data-input="touch"] .st-button:focus, :root[data-input="touch"] .st-pbutton:focus > .st-pbutton-in { transform: none; }
 /* The few controls that have a slab at rest keep it. */
 :root[data-input="touch"] .st-button:focus:not(.st-lit) { background-color: var(--st-control); }
 :root[data-input="touch"] .st-tool.boxed:focus:not(.st-lit) { background-color: var(--st-control-solid); }
@@ -549,9 +515,7 @@ html { -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none; }
 .home-3col.guide-on .lrow:focus .mini-bar i, .tp-guide-on .tp-row:focus .mini-bar i { background: #121212; }
 .home-3col.guide-on .lrow:focus .mini-num, .tp-guide-on .tp-row:focus .mini-num { color: rgba(18, 18, 18, .62); }
 /* A coloured accent: the grey or white focus plate gets a 3px ring in it, so the choice shows everywhere. */
-:root[data-hue] .st-row:focus, :root[data-hue] .st-tool:focus, :root[data-hue] .st-setting:focus, :root[data-hue] .st-sheet-item:focus,
-:root[data-hue] .st-menu-item:focus, :root[data-hue] .rail-item:focus, :root[data-hue] .row:focus, :root[data-hue] .btn:focus,
-:root[data-hue] .gd-cell:focus, :root[data-hue] .gs-row:focus { outline: 3px solid var(--st-blue); outline-offset: -3px; }
+:root[data-hue] .st-row:focus, :root[data-hue] .st-tool:focus, :root[data-hue] .st-setting:focus, :root[data-hue] .st-sheet-item:focus, :root[data-hue] .st-menu-item:focus, :root[data-hue] .row:focus, :root[data-hue] .btn:focus, :root[data-hue] .gd-cell:focus, :root[data-hue] .gs-row:focus { outline: 3px solid var(--st-blue); outline-offset: -3px; }
 /* AroundPoster: the description flows round the poster, then under it (all places with a poster). */
 .around { font-size: 20px; line-height: 1.45; color: rgba(255, 255, 255, .78); text-align: left; -webkit-hyphens: manual; hyphens: manual; overflow-wrap: break-word; word-wrap: break-word; }
 .around::after { content: ""; display: block; clear: both; }

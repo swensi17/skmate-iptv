@@ -17,4 +17,8 @@ describe("ChannelSearch", () => {
     expect(s.search("кино").map((c) => c.id)).toEqual(["3"]);
     expect(s.search("ъъъъъ")).toEqual([]);
   });
+  it("gives the same answer in slices", async () => {
+    const got = await new ChannelSearch(channels, data, now).searchSliced("футбол", () => Promise.resolve());
+    expect(got?.map((c) => c.id)).toEqual(["1", "2"]);
+  });
 });

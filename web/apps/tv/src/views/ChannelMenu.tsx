@@ -144,8 +144,8 @@ export function ChannelMenu(p: {
         {step === "epg" ? (
           <div class="st-menu-list ch-menu-list">
             <div class="st-menu-group">{t("cmMatchEpgHint")}</div>
-            {item("cme-auto", "EPG", t("cmAuto"), () => done({ epgFrom: undefined }), undefined, !own.epgFrom)}
-            {candidates.map((c) => item(`cme-${c.id}`, "LIVE_TV", c.name, () => done({ epgFrom: editKey(c) }), undefined, own.epgFrom === editKey(c)))}
+            {item("cme-auto", "EPG", t("cmAuto"), () => done({ epgFrom: undefined, epgWas: undefined }), undefined, !own.epgFrom)}
+            {candidates.map((c) => item(`cme-${c.id}`, "LIVE_TV", c.name, () => done({ epgFrom: editKey(c), epgWas: c.name }), undefined, own.epgFrom === editKey(c)))}
           </div>
         ) : step === "shift" ? (
           <div class="st-menu-list ch-menu-list">

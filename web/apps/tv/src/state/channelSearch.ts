@@ -1,6 +1,6 @@
 import { SearchIndex, type Channel } from "@skmate/core";
 import type { GuideData } from "@skmate/epg";
-import { nameIndex } from "./nameIndex";
+import { nameIndex, nameIndexSliced } from "./nameIndex";
 
 /**
  * Channels for a search box on a channel list: those whose name answers the query first, then those whose
@@ -11,6 +11,7 @@ export class ChannelSearch {
   // air for each) on every category switch or minute tick was seconds of work on a TV for a search nobody asked for.
   private byName: SearchIndex<Channel> | null = null;
   private byNow: SearchIndex<Channel> | null = null;
+  private making: Promise<void> | null = null;
 
   constructor(private readonly channels: readonly Channel[], private readonly data: GuideData, private readonly now: number) {}
 
@@ -18,10 +19,16 @@ export class ChannelSearch {
     if (!this.byName || !this.byNow) {
       const { channels, data, now } = this;
       this.byName = nameIndex(channels);
-      const onAir = channels.filter((c) => data.nowNext(c.id, now).now !== null);
-      this.byNow = new SearchIndex(onAir, (c) => data.nowNext(c.id, now).now?.title ?? "");
+      this.byNow = new SearchIndex(channels, (c) => data.nowNext(c.id, now).now?.title ?? "");
     }
     return { byName: this.byName, byNow: this.byNow };
+  }
+
+  /** The two indexes made in slices, once: on a TV making them in one go froze the field being typed into. */
+  private async make(pause: () => Promise<void>): Promise<void> {
+    const { channels, data, now } = this;
+    this.byName = await nameIndexSliced(channels, pause);
+    this.byNow = await SearchIndex.build(channels, (c) => data.nowNext(c.id, now).now?.title ?? "", pause);
   }
 
   search(query: string): Channel[] {
@@ -34,6 +41,8 @@ export class ChannelSearch {
 
   /** [search] in slices (see SearchIndex.searchSliced); null when [cancelled] turned true. */
   async searchSliced(query: string, pause: () => Promise<void>, cancelled?: () => boolean): Promise<Channel[] | null> {
+    if (!this.byName || !this.byNow) await (this.making ??= this.make(pause));
+    if (cancelled?.()) return null;
     const { byName, byNow } = this.indexes();
     const opts = cancelled ? { cancelled } : {};
     const a = await byName.searchSliced(query, pause, opts);

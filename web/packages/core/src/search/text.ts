@@ -38,9 +38,18 @@ function isMark(ch: string): boolean {
     || c === 0x3099 || c === 0x309a; // Japanese voicing marks (が and か are one search)
 }
 
+/**
+ * Text of plain ASCII and Russian letters (nearly every channel name and programme title), with the quotes and dashes a
+ * guide writes: nothing in it is an accent or needs taking apart, so two replacements do what the loop below does.
+ */
+const PLAIN = /^[\u0000-\u007f\u0430-\u044f\u00a0\u00ab\u00bb\u2013\u2014\u201c-\u201e\u2026]*$/;
+const PLAIN_APOSTROPHES = /['`]/g;
+const PLAIN_GAPS = /[^0-9a-z\u0430-\u044f]+/g;
+
 /** Lower case, ё as е, no accents, no apostrophes, digits of every script as 0-9, one space between words; any alphabet. */
 export function normalize(s: string): string {
   const lower = s.toLowerCase().replace(/ё/g, "е");
+  if (PLAIN.test(lower)) return lower.replace(PLAIN_APOSTROPHES, "").replace(PLAIN_GAPS, " ").trim();
   // NFKD: full-width Latin and digits, ligatures and circled numbers are read as their plain letters too.
   const decomposed = lower.normalize("NFKD");
   let out = "";

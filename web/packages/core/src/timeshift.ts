@@ -8,9 +8,6 @@ import { forM3u, guessedArchive, type ArchiveChannel } from "./catchup";
 /** Closer to the live edge than this counts as live: a live player always runs a few seconds behind. */
 export const LIVE_EDGE_S = 12;
 
-/** One press of Left or Right, as on the Android player. */
-export const SEEK_STEP_S = 30;
-
 /** What can be sought in now: the first and last second, or null when nothing yet. */
 export interface SeekWindow { start: number; end: number }
 

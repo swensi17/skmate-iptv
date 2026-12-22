@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "preact/hooks";
 import { FACTS_BEAT_MS, nextFacts, readCounters, standardFps, type EngineFacts, type FactsSample, type StreamFacts } from "@skmate/player";
 import { t } from "../i18n";
-import { clock } from "../time";
+import { clock, dayText } from "../time";
 
 /*
  * The TV-box info's stream pieces (Android TvBoxStreamCorner.kt, 2.5.3 + 2.5.4): the clock and the date at the top
@@ -11,8 +11,7 @@ import { clock } from "../time";
 /** "EEE, d MMM" in the app's language, first letter capital: "Чт, 26 нояб.". */
 function dateLabel(ms: number): string {
   const lang = (typeof document !== "undefined" && document.documentElement.lang) || undefined;
-  let s: string;
-  try { s = new Date(ms).toLocaleDateString(lang, { weekday: "short", day: "numeric", month: "short" }); } catch { s = new Date(ms).toDateString(); }
+  const s = dayText(ms, lang);
   return s.charAt(0).toLocaleUpperCase() + s.slice(1);
 }
 

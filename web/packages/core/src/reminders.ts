@@ -12,15 +12,6 @@ export interface Reminder {
   lead: number;
 }
 
-/** "Remind me (5 min before)". */
-export const DEFAULT_LEAD_MINUTES = 5;
-
-/** The *Reminder time* setting's choices: at the start, 1 or 5 minutes before. */
-export const LEAD_CHOICES = [0, 1, 5] as const;
-
-/** What happens when a reminder comes: ask to switch, switch at once, or only say so. */
-export type ReminderMode = "ask" | "switch" | "notify";
-
 /** The moment [r] comes up. */
 export function remindAt(r: Reminder): number {
   return r.start - r.lead * 60_000;

@@ -81,8 +81,6 @@ export interface LayoutState { layout: Layout; orient: Orient; size: Size; input
 let state: LayoutState = { layout: "tv", orient: "landscape", size: "tablet", input: "key", compact: false };
 const listeners = new Set<(s: LayoutState) => void>();
 
-/** The current layout (before `installLayout` runs: a TV). */
-export function getLayout(): LayoutState { return state; }
 export function isCompact(): boolean { return state.compact; }
 
 function set(next: Partial<LayoutState>, doc: Document, force = false): void {

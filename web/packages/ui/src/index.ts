@@ -14,7 +14,7 @@ export { VirtualList, type VirtualListProps } from "./VirtualList";
 export { memo, memoRow } from "./memo";
 export { createPortal } from "./portal";
 export { Drawer, PanelHeader, SidePanelHeader } from "./Drawer";
-export { GroupLine, SettingItem, SectionTitle, Toggle, Stepper, Segmented, Badge, ArchiveTag, ToolbarButton, Button, PopupButton, MenuItem, Option, PanelOption, Progress, Popup, Menu } from "./Controls";
+export { GroupLine, Toggle, Stepper, Segmented, ToolbarButton, Button, PopupButton, MenuItem, Option, Progress, Popup, Menu } from "./Controls";
 export { Presence, EXIT_MS } from "./Presence";
 export { useReturnFocus } from "./returnFocus";
 export { useOwnBack } from "./ownBack";

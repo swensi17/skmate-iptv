@@ -15,6 +15,8 @@ export interface ChannelEdit {
   hidden?: boolean;
   /** The stream address of the channel whose guide this one shows. */
   epgFrom?: string;
+  /** That channel's name in the playlist: found again by it when its address changes. */
+  epgWas?: string;
   /** Minutes this channel's guide is moved by, on top of the general shift. */
   shiftMin?: number;
   /** 18+ set by hand from the channel menu: "yes" always adult, "no" never (a name the words took wrongly). */
@@ -40,6 +42,7 @@ export function loadEdits(store: Pick<Storage, "getItem"> = localStorage): Chann
       if (e.hidden === true) clean.hidden = true;
       if (typeof e.was === "string" && e.was) clean.was = e.was.slice(0, 200);
       if (typeof e.epgFrom === "string" && e.epgFrom) clean.epgFrom = e.epgFrom;
+      if (clean.epgFrom && typeof e.epgWas === "string" && e.epgWas) clean.epgWas = e.epgWas.slice(0, 200);
       if (e.adult === "yes" || e.adult === "no") clean.adult = e.adult;
       if (typeof e.shiftMin === "number" && Number.isFinite(e.shiftMin) && e.shiftMin !== 0) clean.shiftMin = Math.max(-1440, Math.min(1440, Math.round(e.shiftMin)));
       if (Object.keys(clean).length > 0) out[k] = clean;
@@ -59,7 +62,7 @@ export function patchEdit(edits: ChannelEdits, key: string, patch: ChannelEdit):
     if (v === undefined || v === "" || v === false || v === 0) delete next[f]; else (next as Record<string, unknown>)[f] = v;
   }
   const out = { ...edits };
-  const kept = Object.keys(next).filter((f) => f !== "was");
+  const kept = Object.keys(next).filter((f) => f !== "was" && f !== "epgWas");
   if (kept.length === 0) delete out[key]; else out[key] = next;
   return out;
 }
@@ -75,7 +78,7 @@ const hostOf = (url: string): string => { try { return new URL(url).host; } catc
 export function followEdits(edits: ChannelEdits, channels: readonly Pick<Channel, "url" | "id" | "name">[]): ChannelEdits {
   if (channels.length === 0) return edits;
   let any = false;
-  for (const k in edits) if (edits[k]?.was) { any = true; break; }
+  for (const k in edits) if (edits[k]?.was || edits[k]?.epgWas) { any = true; break; }
   if (!any) return edits; // nothing that could follow: a playlist of thousands is not read for it at every start
   const keys = new Set<string>();
   const byName = new Map<string, string[]>();
@@ -84,14 +87,21 @@ export function followEdits(edits: ChannelEdits, channels: readonly Pick<Channel
     keys.add(k);
     const l = byName.get(c.name); if (l) l.push(k); else byName.set(c.name, [k]);
   }
+  /** Where the channel [name] that was at [key] is now; undefined when it is still there, or not to be told for sure. */
+  const movedTo = (key: string, name: string | undefined): string | undefined => {
+    if (keys.has(key) || !name) return undefined;
+    const host = hostOf(key);
+    const same = byName.get(name)?.filter((x) => hostOf(x) === host);
+    return same && same.length === 1 ? same[0] : undefined;
+  };
   let out: ChannelEdits | null = null;
-  for (const [k, e] of Object.entries(edits)) {
-    if (keys.has(k) || !e.was) continue;
-    const host = hostOf(k);
-    const same = byName.get(e.was)?.filter((x) => hostOf(x) === host);
-    if (!same || same.length !== 1) continue;
-    const to = same[0] as string;
-    if ((out ?? edits)[to]) continue;
+  for (const [k, was] of Object.entries(edits)) {
+    // The channel whose guide is shown here may have moved as well.
+    const from = was.epgFrom ? movedTo(was.epgFrom, was.epgWas) : undefined;
+    const e = from ? { ...was, epgFrom: from } : was;
+    if (from) { if (!out) out = { ...edits }; out[k] = e; }
+    const to = movedTo(k, e.was);
+    if (!to || (out ?? edits)[to]) continue;
     if (!out) out = { ...edits };
     out[to] = e;
     delete out[k];

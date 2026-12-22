@@ -18,6 +18,15 @@ export function nameIndex(channels: readonly Channel[]): SearchIndex<Channel> {
   return ix;
 }
 
+/** [nameIndex] without a pause on the screen: a list met for the first time is read in slices, [pause] between them. */
+export async function nameIndexSliced(channels: readonly Channel[], pause: () => Promise<void>): Promise<SearchIndex<Channel>> {
+  if (!made.has(channels)) {
+    const ix = await SearchIndex.build(channels, byName, pause);
+    if (ix && !made.has(channels)) made.set(channels, ix);
+  }
+  return nameIndex(channels);
+}
+
 /** Makes the index of [channels] in the background, a few milliseconds at a time; a list already made is left alone. */
 export function warmNameIndex(channels: readonly Channel[], pause: () => Promise<void> = () => new Promise((r) => { setTimeout(r, 16); })): void {
   if (channels.length === 0 || made.has(channels) || making.has(channels)) return;
