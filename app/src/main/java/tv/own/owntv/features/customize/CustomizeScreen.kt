@@ -198,6 +198,18 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         }
     }
 
+    // Hidden (or shown again) under a filter that no longer lists it, a category leaves with the remote on it: the
+    // one that takes its place gets it.
+    var toggled by remember { mutableStateOf<Pair<String, Int>?>(null) }
+    LaunchedEffect(rows) {
+        val (key, at) = toggled ?: return@LaunchedEffect
+        if (rows.any { it.key == key }) return@LaunchedEffect
+        toggled = null
+        val next = rows.getOrNull(at.coerceAtMost(rows.lastIndex))
+        androidx.compose.runtime.withFrameNanos { }
+        runCatching { (next?.let { rowFocusers[it.key] } ?: firstFocus).requestFocus() }
+    }
+
     // While a span selection is in progress, Back cancels the selection instead of leaving the screen.
     BackHandler { if (rangeAnchorKey != null) vm.cancelRange() else if (selectedCategory != null) vm.closeItems() else onBack() }
 
@@ -366,7 +378,11 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                                     if (vm.finishRenameRange(row) == null) renaming = row
                                 }
                             },
-                            onToggleHidden = { vm.setCategoryHidden(row, !row.hidden) },
+                            onToggleHidden = {
+                                val filtered = visibilityFilter != CustomizeVisibilityFilter.ALL
+                                toggled = (row.key to index).takeIf { filtered }
+                                vm.setCategoryHidden(row, !row.hidden)
+                            },
                             onHideLongPress = { dialogReturn = rowFocusers[row.key]; vm.beginRange(row) },
                             onPickRangeEnd = {
                                 if (row.key == rangeAnchorKey) vm.cancelRange()
@@ -641,7 +657,7 @@ private fun CategoryRow(
     val meta = listOfNotNull(
         row.hidden.takeIf { it }?.let { stringResource(R.string.settings_customize_hidden) },
         row.renamed.takeIf { it }?.let { stringResource(R.string.settings_customize_was, row.originalName) },
-        row.providerName,
+        if (row.categoryId == null) stringResource(R.string.settings_customize_custom_category) else row.providerName,
     ).joinToString(stringResource(R.string.settings_customize_metadata_separator))
     // A held OK on a Move, Rename or Hide action anchors a span; a normal press on a second row picks its end.
     val actions = listOf(

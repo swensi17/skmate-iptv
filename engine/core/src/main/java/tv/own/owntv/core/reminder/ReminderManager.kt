@@ -42,11 +42,11 @@ class ReminderManager(
         scope.launch { reminderDao.observeAll().collectLatest(::tickAtNext) }
     }
 
-    /** Bumps [tick] at each coming moment of [reminders]. In short steps, as the box's clock can be corrected. */
+    /** Bumps [tick] at each coming moment of [reminders], and at the end of their programmes. In short steps, as the box's clock can be corrected. */
     private suspend fun tickAtNext(reminders: List<ReminderEntity>) {
         while (true) {
             val now = clock()
-            val next = reminders.map { it.remindAtMs }.filter { it > now }.minOrNull() ?: return
+            val next = ReminderSchedule.nextChange(reminders, now) ?: return
             delay(minOf(next - now, CLOCK_STEP_MS))
             if (clock() >= next) tick.value = clock()
         }

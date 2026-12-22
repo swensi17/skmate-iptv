@@ -2245,6 +2245,8 @@
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $it ${byKey[it]}
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $it ${matches[it]}
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $key $id
+1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|${(cust.epgMatches + matches).size}
+1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|${cust.epgMatches.size}
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${outdated.size} links by name dropped: the channel's own guide id has programmes now
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${over.size} old guide links over the playlist's own id removed
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	GuideAutoLink

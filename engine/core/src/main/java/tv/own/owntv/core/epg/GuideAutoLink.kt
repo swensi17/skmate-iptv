@@ -2,6 +2,8 @@ package tv.own.owntv.core.epg
 
 import android.util.Log
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.EpgDao
@@ -34,8 +36,13 @@ class GuideAutoLink(
 ) {
     private fun guideCandidates() = GuideCandidates(epgDao) { epgSources.priority() }
 
+    /** One at a time: a playlist and a guide finishing together each scanned everything, and lost one another's notes. */
+    private val running = Mutex()
+
     /** Links what it can and returns how many channels it linked. Never throws. */
-    suspend fun run(force: Boolean = true): Int = runCatching {
+    suspend fun run(force: Boolean = true): Int = running.withLock { link(force) }
+
+    private suspend fun link(force: Boolean): Int = runCatching {
         // Right after onboarding the first guide finishes before the new profile is marked active; the
         // only profile on the device is that one, so its channels are linked now rather than on the next
         // launch (which is when the guide used to appear on a fresh install).
@@ -53,22 +60,22 @@ class GuideAutoLink(
         val cust = customize.observe(pid, MediaType.LIVE).first()
         // At start-up it only runs when something changed since the last scan: channels that never match
         // were scored against the whole guide on every launch, minutes of every core on a weak TV.
-        val key = listOf(
+        val scanned = listOf(
             pid,
             playlistIds.sorted(),
             channelDao.countAll(playlistIds).first(),
             guideCandidates().all().size,
-            cust.epgMatches.size,
         ).joinToString("|")
-        if (!force && settings.guideAutoLinkKey() == key) return 0
+        if (!force && settings.guideAutoLinkKey() == "$scanned|${cust.epgMatches.size}") return 0
         val outcome = EpgAutoMatcher(channelDao, guideCandidates())
             .run(cust, playlistIds, applyWithoutProgrammes = true)
-        settings.setGuideAutoLinkKey(key)
         val matches = outcome.applied.mapNotNull { (key, epgId) ->
             epgId.trim().lowercase().takeIf { it.isNotEmpty() }?.let { key to it }
         }.toMap()
+        if (matches.isNotEmpty()) customize.update(pid, MediaType.LIVE) { it.copy(epgMatches = it.epgMatches + matches) }
+        // Counted with the links just made: without them the next launch saw a change and scanned it all again.
+        settings.setGuideAutoLinkKey("$scanned|${(cust.epgMatches + matches).size}")
         if (matches.isEmpty()) return 0
-        customize.update(pid, MediaType.LIVE) { it.copy(epgMatches = it.epgMatches + matches) }
         remember(pid, matches)
         // The download kept only programmes of channels linked at that moment; fill the new links from
         // the guide file it left in the cache (no network).

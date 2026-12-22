@@ -1364,7 +1364,9 @@ class SettingsViewModel(
      * always really answered.
      */
     fun testSource(source: SourceEntity) {
-        viewModelScope.launch {
+        // One popup, one test: a late answer about the playlist before took the place of this one's.
+        testJob?.cancel()
+        testJob = viewModelScope.launch {
             _sourceTest.value = SourceTestUi.Running(source.name)
             val result = sourceTester.test(source)
             // Back may have closed the popup while the request was still running; don't re-open it.
@@ -1411,6 +1413,7 @@ class SettingsViewModel(
     }
 
     private var measureJob: kotlinx.coroutines.Job? = null
+    private var testJob: kotlinx.coroutines.Job? = null
 
     /** Every engine that could be holding one of this provider's connections. */
     private fun stopAllPlayback() {
@@ -1419,7 +1422,10 @@ class SettingsViewModel(
         runCatching { enginePool.releaseAll() }
     }
 
+    /** Closes the popup. A measurement goes with it: it holds the provider's connections, one of them the viewer's. */
     fun dismissSourceTest() {
+        testJob?.cancel()
+        if (_sourceTest.value is SourceTestUi.Measuring) skipConnectionMeasurement()
         _sourceTest.value = null
     }
 
@@ -1719,7 +1725,7 @@ class SettingsViewModel(
         val msg = e.message.orEmpty()
         return when {
             e is DnsNoAddressesException -> DnsTestFailure.NoAddresses(e.host)
-            msg.contains("UnknownHostException", ignoreCase = true) || msg.contains("unknown host", ignoreCase = true) ->
+            e is java.net.UnknownHostException || msg.contains("unknown host", ignoreCase = true) ->
                 DnsTestFailure.ServerNotReachable
             msg.contains("timeout", ignoreCase = true) || msg.contains("timed out", ignoreCase = true) ->
                 DnsTestFailure.TimedOut

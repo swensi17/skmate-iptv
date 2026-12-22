@@ -22,6 +22,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -45,6 +46,8 @@ import androidx.compose.ui.unit.dp
 import androidx.media3.common.util.UnstableApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
@@ -75,6 +78,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
  * channel list, the guide, Customize — and because most TV remotes have no MENU key at all, which
  * left the menu unreachable on a real television.
  */
+@Suppress("FunctionNaming", "LongParameterList")
 @UnstableApi
 @Composable
 fun MultiviewScreen(
@@ -84,11 +88,18 @@ fun MultiviewScreen(
     /** Back. Takes no channel: leaving the grid now stops playback rather than promoting a tile. */
     onExit: () -> Unit,
     modifier: Modifier = Modifier,
+    /** The channel list is open over the grid and has the remote; closed, the tile it was opened for takes it back. */
+    picking: Boolean = false,
 ) {
     var menuFor by remember { mutableStateOf<Int?>(null) }
     val focusRequesters = remember(state.tiles.size) { List(state.tiles.size) { FocusRequester() } }
 
-    LaunchedEffect(Unit) { runCatching { focusRequesters[state.focused].requestFocus() } }
+    // The remote follows the lit tile: a tile added from the menu, or one left after its neighbour was removed.
+    LaunchedEffect(state.focused, state.tiles.size, picking, menuFor == null) {
+        if (picking || menuFor != null) return@LaunchedEffect
+        withFrameNanos { }
+        runCatching { focusRequesters[state.focused].requestFocus() }
+    }
     BackHandler(enabled = menuFor == null) { onExit() }
 
     Box(modifier.fillMaxSize().background(Color.Black)) {
@@ -202,8 +213,10 @@ private fun Tile(
                 // and the tile says that, rather than the eighty seconds of silent black the engine's
                 // own reconnect ladder would spend before admitting anything.
                 LaunchedEffect(index, channel.id) {
-                    engine.isPlaying.collectLatest { playing ->
-                        if (playing) return@collectLatest
+                    // In another app the stream is let go on purpose: the wait starts once the grid is back on screen.
+                    val fine = combine(engine.isPlaying, engine.offScreen) { playing, away -> playing || away }
+                    fine.distinctUntilChanged().collectLatest { ok ->
+                        if (ok) return@collectLatest
                         delay(StreamLostGraceMs)
                         // An engine that has diagnosed itself is left alone: the ERROR branch below
                         // prints its own words, which are more specific than anything guessed here.

@@ -15,7 +15,6 @@
 1	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	ALPHA
 1	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	PLAYLIST
 1	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	hid:${entry.key}
-1	app/src/main/java/tv/own/owntv/features/customize/CustomizeViewModel.kt	Custom
 1	app/src/main/java/tv/own/owntv/features/customize/MoveToCategoryDialog.kt	new
 1	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	liveListSqueeze
 1	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	Mbps
@@ -157,10 +156,10 @@
 1	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	image_cache
 1	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	probe
 1	app/src/main/java/tv/own/owntv/features/settings/AppStorage.kt	tv-live-logo-art
-8	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	\0
+6	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	\0
 1	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	${cfg.host}$p
 1	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	:${cfg.port}
-2	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	https://
+1	app/src/main/java/tv/own/owntv/features/settings/DnsSettingsScreen.kt	https://
 1	app/src/main/java/tv/own/owntv/features/settings/LanguageSettingsScreen.kt	ktlint:standard:property-naming
 6	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesAccountScreen.kt	\0
 1	app/src/main/java/tv/own/owntv/features/settings/OpenSubtitlesViewModel.kt	OpenSubtitles
@@ -170,7 +169,6 @@
 1	app/src/main/java/tv/own/owntv/features/settings/ProblemReport.kt	(\\s*[=:]\\s*)("[^"]*"|'[^']*'|[^\\s&,;]+)
 3	app/src/main/java/tv/own/owntv/features/settings/SettingsHelpTable.kt	vp_vout
 1	app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt	UnusedParameter
-1	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	UnknownHostException
 1	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	dns.google
 1	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	refused
 1	app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt	timeout

@@ -473,7 +473,9 @@ fun SettingsScreen(
 
     // Only at the root: every sub-screen registers its own handler, which is nested deeper and
     // therefore wins while one is open.
-    if (onBack != null) BackHandler { onBack() }
+    // A page reached through a Quick pin has its own Back above; registered later, this one would win over it.
+    val backToPin = tab == SettingsTab.ROOT && deepReturnKey != null && selectedGroup != 0 && searchQuery.isBlank()
+    if (onBack != null) BackHandler(enabled = !backToPin) { onBack() }
 
     // The root rows, as data (see [RootItem]). Building 40 small objects is a fraction of the cost of
     // composing 40 rows, and it is what lets the list below stay lazy while both focus restores can

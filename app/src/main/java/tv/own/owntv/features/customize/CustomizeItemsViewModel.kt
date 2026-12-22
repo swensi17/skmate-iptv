@@ -134,20 +134,26 @@ class CustomizeItemsViewModel(
         else cust.categoryNames[ci.contextKey] ?: "" // will be set from outside (the row's displayName)
     }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
 
+    /** A channel, film or series as it is stored. */
+    private class StoredItem(val entity: Any)
+
+    /**
+     * The category's items without the user's changes. Those are laid over the pages already read ([allItems]): read
+     * anew on every hide or rename, a long list came back from its start and lost the row under the cursor.
+     */
+    private val storedItems: Flow<PagingData<StoredItem>> = combine(_catInfo, hasOrder) { ci, ordered -> ci to ordered }
+        .flatMapLatest { (ci, ordered) ->
+            if (ci == null) flowOf(PagingData.empty())
+            else {
+                Pager(PagingConfig(pageSize = 60)) { pagingSource(ci.categoryId, ci, ordered) }
+                    .flow
+                    .map { pagingData -> pagingData.map { StoredItem(it) } }
+            }
+        }.cachedIn(viewModelScope)
+
     /** Paged items in this category, with customizations applied (display names, hidden state). */
-    private val allItems: Flow<PagingData<CustomizeItemRow>> = combine(_catInfo, hasOrder, customizeForItems) { ci, ordered, cust ->
-        Triple(ci, ordered, cust)
-    }.flatMapLatest { (ci, ordered, cust) ->
-        if (ci == null) flowOf(PagingData.empty())
-        else {
-            Pager(PagingConfig(pageSize = 60)) { pagingSource(ci.categoryId, ci, ordered) }
-                .flow
-                .map { pagingData ->
-                    pagingData.map { entity ->
-                        mapToRow(entity, ci.mediaType, cust)
-                    }
-                }
-        }
+    private val allItems: Flow<PagingData<CustomizeItemRow>> = combine(storedItems, customizeForItems) { data, cust ->
+        data.map { mapToRow(it.entity, cust) }
     }.cachedIn(viewModelScope)
 
     val items: Flow<PagingData<CustomizeItemRow>> = combine(allItems, _visibilityFilter) { pagingData, filter ->
@@ -335,32 +341,28 @@ class CustomizeItemsViewModel(
     /** Maps one entity (any media type) to [CustomizeItemRow] with customizations applied. */
     private fun mapToRow(
         entity: Any,
-        mediaType: MediaType,
         cust: tv.own.owntv.core.customize.SectionCustomizations,
     ): CustomizeItemRow {
         val name: String
         val itemId: Long
         val key: String
-        when (mediaType) {
-            MediaType.LIVE -> {
-                val ch = entity as tv.own.owntv.core.database.entity.ChannelEntity
-                name = ch.name
-                itemId = ch.id
-                key = CustomizeKeys.channel(ch)
+        when (entity) {
+            is tv.own.owntv.core.database.entity.ChannelEntity -> {
+                name = entity.name
+                itemId = entity.id
+                key = CustomizeKeys.channel(entity)
             }
-            MediaType.MOVIE -> {
-                val m = entity as tv.own.owntv.core.database.entity.MovieEntity
-                name = m.name
-                itemId = m.id
-                key = CustomizeKeys.movie(m)
+            is tv.own.owntv.core.database.entity.MovieEntity -> {
+                name = entity.name
+                itemId = entity.id
+                key = CustomizeKeys.movie(entity)
             }
-            MediaType.SERIES -> {
-                val s = entity as tv.own.owntv.core.database.entity.SeriesEntity
-                name = s.name
-                itemId = s.id
-                key = CustomizeKeys.series(s)
+            is tv.own.owntv.core.database.entity.SeriesEntity -> {
+                name = entity.name
+                itemId = entity.id
+                key = CustomizeKeys.series(entity)
             }
-            MediaType.EPISODE -> error("EPISODE not applicable")
+            else -> error("not a channel, a film or a series")
         }
         return CustomizeItemRow(
             key = key,

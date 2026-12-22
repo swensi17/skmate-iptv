@@ -174,13 +174,14 @@ fun SportsHubScreen(
 
     val featuredFocus = remember { FocusRequester() }
     val chipFocus = remember { FocusRequester() }
-    val entry by rememberUpdatedState(if (live.isNotEmpty()) featuredFocus else chipFocus)
+    // TV-box style: just the sport on the user's channels now, one line each — no chips, leagues or cards.
+    val simple = tv.own.owntv.features.shell.TvBoxNav
+    // There the featured card is not drawn, so a live match must not send the remote to it.
+    val entry by rememberUpdatedState(if (!simple && live.isNotEmpty()) featuredFocus else chipFocus)
     DisposableEffect(onEntryHook) {
         onEntryHook?.invoke { runCatching { entry.requestFocus() }.getOrDefault(false) }
         onDispose { onEntryHook?.invoke(null) }
     }
-    // TV-box style: just the sport on the user's channels now, one line each — no chips, leagues or cards.
-    val simple = tv.own.owntv.features.shell.TvBoxNav
     // The search through the guide takes a moment; until then (or a rebuild) the rows show as skeletons.
     val looking = state.searching || state.rebuilding
     Box(modifier.fillMaxSize().onFocusChanged { if (it.hasFocus) onChildFocused() }) {

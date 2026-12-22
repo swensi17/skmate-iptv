@@ -34,6 +34,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
@@ -448,6 +449,8 @@ fun AddSourceScreen(
         for (attempt in 0 until CheckAttempts) {
             if (attempt > 0) kotlinx.coroutines.delay(CheckRetryMs)
             r = runCatching { sourceTester.test(formSource()) }.getOrNull()
+            // Typed over meanwhile: this answer is about the old address and must not land on the new check.
+            ensureActive()
             if (r != null && r !is tv.own.owntv.core.repository.SourceTestResult.Unreachable) break
         }
         check = when (r) {
@@ -881,7 +884,11 @@ fun AddSourceScreen(
       sourceTest?.let { state ->
           SourceTestDialog(
               state = state,
-              onDismiss = { sourceTest = null },
+              // Closed, a measurement stops too: it holds the provider's connections.
+              onDismiss = {
+                  if (sourceTest is SourceTestUi.Measuring) measureJob?.cancel()
+                  sourceTest = null
+              },
               // Editing only: an unsaved playlist has nowhere to keep the answer.
               onRetest = if (initial != null) { { confirmMeasure = true } } else null,
               onSkip = { measureJob?.cancel(); measureJob = null; sourceTest = null },

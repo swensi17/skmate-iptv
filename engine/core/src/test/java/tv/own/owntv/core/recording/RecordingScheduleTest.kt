@@ -5,6 +5,9 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.text.SimpleDateFormat
+import java.util.Locale
+import java.util.TimeZone
 import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.model.RecordingStatus
 
@@ -21,6 +24,20 @@ class RecordingScheduleTest {
     @Test
     fun `a manual window ending after it starts is taken as it is`() {
         assertEquals(nine..ten, RecordingSchedule.manualWindow(nine, ten, now = nine - 30 * minute))
+    }
+
+    @Test
+    fun `picked times are the clock's own on the days it changes`() {
+        val berlin = TimeZone.getTimeZone("Europe/Berlin")
+        fun at(text: String) = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.ROOT).run { timeZone = berlin; parse(text)!!.time }
+        // Clocks go forward on 28 March 2027 and back on 31 October 2027.
+        val spring = RecordingSchedule.pickedTimes(at("2027-03-27 12:00"), 1, 20 * 60, 21 * 60, berlin)
+        assertEquals(at("2027-03-28 20:00")..at("2027-03-28 21:00"), spring)
+        val autumn = RecordingSchedule.pickedTimes(at("2027-10-30 12:00"), 0, 23 * 60, 9 * 60, berlin)
+        assertEquals(at("2027-10-30 23:00")..at("2027-10-31 09:00"), autumn)
+        // The same time twice is a whole day, and still one that can be recorded on the longer day.
+        val whole = RecordingSchedule.pickedTimes(at("2027-10-30 12:00"), 0, 23 * 60, 23 * 60, berlin)
+        assertEquals(24 * 60 * minute, whole.last - whole.first)
     }
 
     @Test

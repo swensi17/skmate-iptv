@@ -1329,8 +1329,10 @@ fun PlayerHud(
                 }
             }
             error != null -> Box(Modifier.fillMaxSize().background(Color(0xFF0B0F14))) {
-              // The button is composed in the same frame as this screen: ask for focus once it exists.
-              LaunchedEffect(Unit) { delay(150); runCatching { retryFocus.requestFocus() } }
+              val recordingConflict = rememberRecordingConflict(error, player::retry)
+              // The button is composed in the same frame as this screen: ask for focus once it exists. Stopping the
+              // recording puts Retry in its place, and that one asks anew.
+              LaunchedEffect(recordingConflict == null) { delay(150); runCatching { retryFocus.requestFocus() } }
               Column(Modifier.align(Alignment.Center).fillMaxWidth(0.7f), horizontalAlignment = Alignment.CenterHorizontally) {
                 val failure = error
                 val art = failure?.let { errorArtOf(it) } ?: tv.own.owntv.ui.stage.ErrorArt.SIGNAL
@@ -1368,7 +1370,6 @@ fun PlayerHud(
                 // The default protects the recording — a live programme is gone forever, a rewatch
                 // is not — and the user can overrule it in one press. The parenthetical on the first
                 // button is the whole point: nobody should stop a recording without being told.
-                val recordingConflict = rememberRecordingConflict(error)
                 Spacer(Modifier.height(18.dp))
                 if (recordingConflict != null) {
                     Text(

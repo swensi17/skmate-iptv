@@ -25,6 +25,13 @@ object ReminderSchedule {
     fun due(reminders: List<ReminderEntity>, now: Long): List<ReminderEntity> =
         reminders.filter { it.remindAtMs <= now && it.stopMs > now }.sortedBy { it.startMs }
 
+    /**
+     * When [due] next changes by the clock alone: a reminder's moment comes, or a programme ends and its prompt
+     * has nothing left to switch to. Null when nothing is ahead.
+     */
+    fun nextChange(reminders: List<ReminderEntity>, now: Long): Long? =
+        reminders.flatMap { listOf(it.remindAtMs, it.stopMs) }.filter { it > now }.minOrNull()
+
     /** Whether a reminder can still be set for a programme — not once it has started. */
     fun canRemind(startMs: Long, now: Long): Boolean = startMs > now
 }

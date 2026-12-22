@@ -329,6 +329,7 @@ private fun LeaguePicker(vm: SportsSettingsViewModel, c: SportsConfig, rowsFocus
                         onLongClick = {
                             if (on && chosenHere.size > 1) {
                                 startMove(MoveList(name, chosenHere.map { it.key }, chosenHere.map { leagueName(it) }, chosenHere.indexOf(l)) { keys ->
+                                    reorderPending = keys != chosenHere.map { it.key }
                                     vm.setLeagueOrder(keys)
                                 })
                             }
@@ -340,7 +341,7 @@ private fun LeaguePicker(vm: SportsSettingsViewModel, c: SportsConfig, rowsFocus
         }
     }
 
-    moving?.let { list -> MovePopup(list, move, onDone = { moving = null; reorderPending = true }, onCancel = { moving = null }) }
+    moving?.let { list -> MovePopup(list, move, onDone = { moving = null }, onCancel = { moving = null }) }
 }
 
 /**

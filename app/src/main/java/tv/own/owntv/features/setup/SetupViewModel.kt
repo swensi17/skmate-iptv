@@ -44,15 +44,17 @@ class SetupViewModel(
 
     init {
         // A wizard left half way last time (Back out of the app, the TV switched off) leaves no profile.
-        dropPendingProfile()
+        dropPendingProfile(earlierRun = true)
     }
 
-    private fun dropPendingProfile() {
+    private fun dropPendingProfile(earlierRun: Boolean = false) {
         val id = pending.getLong(PENDING_ID, -1L)
         if (id < 0L) return
         pending.edit().remove(PENDING_ID).apply()
         appScope.launch {
-            profileDao.getById(id)?.let { runCatching { profiles.delete(it) } }
+            // One left by an earlier run of the app may have been used since, from the list of profiles.
+            if (earlierRun) runCatching { profiles.deleteIfUnused(id) }
+            else profileDao.getById(id)?.let { runCatching { profiles.delete(it) } }
             // The only profile cannot be deleted: it goes when the wizard makes another, if still empty by then.
             if (profileDao.getById(id) != null) pending.edit().putLong(LEFT_ID, id).apply()
         }
@@ -100,10 +102,16 @@ class SetupViewModel(
 
     private var importJob: Job? = null
 
+    /** The guide download whose progress the wizard shows; one gone on in the background is no longer it. */
+    private var shownGuideRun = 0
+
     fun syncPendingEpg() {
         val src = pendingEpgSource ?: return
+        val run = ++shownGuideRun
         viewModelScope.launch {
-            tv.own.owntv.features.settings.runSemiAutoEpgSync(src, epgRepository, epgSourceStore) { _epgSync.value = it }
+            tv.own.owntv.features.settings.runSemiAutoEpgSync(src, epgRepository, epgSourceStore) {
+                if (run == shownGuideRun) _epgSync.value = it
+            }
         }
     }
 
@@ -116,17 +124,24 @@ class SetupViewModel(
      * finish onboarding; the in-flight job is deliberately not cancelled.
      */
     fun syncEpgInBackground(onDone: (Long?) -> Unit = {}) {
-        pendingEpgSource = null
+        // Its window goes with the wizard: the next one ("Add a profile") opened under this download's progress.
+        shownGuideRun++
+        dismissPendingEpg()
         finish(onDone)
     }
+
+    private var creatingProfile = false
 
     /**
      * Creates the profile (not active yet); the rest of onboarding attaches content to it. [picture],
      * when one was chosen, is stored once the profile has an id to store it under.
      */
     fun createProfile(name: String, avatarId: Int, isKids: Boolean, pin: String?, picture: File?, onCreated: (Long) -> Unit = {}) {
+        // A second OK while the first profile is being made would make another.
+        if (creatingProfile) return
+        creatingProfile = true
         viewModelScope.launch {
-            val id = importer.createProfile(name, avatarId, isKids, pin)
+            val id = try { importer.createProfile(name, avatarId, isKids, pin) } finally { creatingProfile = false }
             // One left from a wizard that was cut short could not go while it was the only profile.
             val left = pending.getLong(LEFT_ID, -1L)
             pending.edit().putLong(PENDING_ID, id).remove(LEFT_ID).apply()

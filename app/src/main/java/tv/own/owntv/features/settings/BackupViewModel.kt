@@ -178,7 +178,11 @@ class BackupViewModel(
     fun import(file: File, sections: Set<BackupManager.Section>, backupPassword: String?, deviceSettings: Boolean = false) {
         viewModelScope.launch {
             _state.value = State.Working
-            backup.import(file, sections, backupPassword, deviceSettings = deviceSettings).fold(
+            // Not cut off when the app is closed: half a restore is playlists without their favourites.
+            val restored = kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                backup.import(file, sections, backupPassword, deviceSettings = deviceSettings)
+            }
+            restored.fold(
                 onSuccess = { summary ->
                     _restoredIcon.value = settings.appIcon.first()
                     _state.value = State.Done(

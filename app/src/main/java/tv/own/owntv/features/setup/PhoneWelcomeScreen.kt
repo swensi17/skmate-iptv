@@ -76,7 +76,6 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
-import tv.own.owntv.features.settings.firstRunLanguage
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalMainFontFamily
 import tv.own.owntv.ui.theme.MotionPrefs
@@ -147,9 +146,8 @@ internal fun PhoneWelcomeScreen(onAddPlaylist: () -> Unit, onSettings: () -> Uni
 @Composable
 private fun LanguageButton(onClick: () -> Unit) {
     val viewModel: LanguageSettingsViewModel = koinViewModel()
-    val currentTag by viewModel.currentTag.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
-        if (currentTag == SupportedLocales.SYSTEM_DEFAULT_TAG) viewModel.setLocale(firstRunLanguage())
+        viewModel.startInFirstRunLanguage()
     }
     Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
         OwnTVIcon(OwnTVIcon.LANGUAGE, StageColors.Text, Modifier.size(26.dp))

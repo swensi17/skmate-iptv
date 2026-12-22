@@ -112,12 +112,28 @@ internal fun LiveGuideSide(
 ) {
     val formatTime = tv.own.owntv.ui.format.rememberSystemTimeFormatter()
     val formatDay = tv.own.owntv.ui.format.rememberBestDateFormatter("EEEEdMMMM")
-    val now = remember(channel.id) { System.currentTimeMillis() }
+    // The clock goes on while the guide stays open: a programme that has begun is watched, not reminded of.
+    val now by produceState(System.currentTimeMillis(), channel.id) {
+        while (true) {
+            value = System.currentTimeMillis()
+            kotlinx.coroutines.delay(CLOCK_STEP_MS)
+        }
+    }
     // Kept with the channel it was read for: OK on a line of the channel before opened this one's archive at its time.
     val read by produceState<Pair<Long, List<SideItem>>?>(null, channel.id) {
-        val guide = runCatching { scheduleFor(channel) }.getOrNull()
-        val aired = if (channel.catchup) runCatching { archiveFor(channel) }.getOrDefault(emptyList()) else emptyList()
-        value = channel.id to sideItems(guide, aired, now)
+        while (true) {
+            val at = System.currentTimeMillis()
+            val guide = runCatching { scheduleFor(channel) }.getOrNull()
+            val archive = if (channel.catchup) runCatching { archiveFor(channel) }.getOrNull() else null
+            val aired = archive.orEmpty()
+            val items = sideItems(guide, aired, at)
+            // Read again with no answer: what is shown stays.
+            if (items.isNotEmpty() || value?.first != channel.id) value = channel.id to items
+            // Once what is on has ended its line is the archive's, so the guide is read again then.
+            val onAir = items.firstOrNull { it is SideItem.Line && at in it.line.startMs until it.line.stopMs }
+            val ends = (onAir as? SideItem.Line)?.line?.stopMs
+            kotlinx.coroutines.delay((ends ?: return@produceState) - at + CLOCK_STEP_MS)
+        }
     }
     val c = tv.own.owntv.features.shell.components.tvBoxPanelColors()
     // Reminders for what has not started yet: OK on a coming programme sets one or takes it away.
@@ -284,6 +300,7 @@ internal fun LiveGuideSide(
                             },
                             onPick = { l ->
                                 val aired = l.archive
+                                val now = System.currentTimeMillis()
                                 when {
                                     aired != null -> onPlayArchive(aired)
                                     now in l.startMs until l.stopMs -> onWatch()
@@ -636,6 +653,7 @@ private fun dayName(day: Long, now: Long, formatDay: (Long) -> String): String {
     }
 }
 
+private const val CLOCK_STEP_MS = 30_000L
 private const val REMINDER_NOTICE_MS = 2_500L
 private const val DAY_MS = 86_400_000L
 private const val HALF_DAY_MS = DAY_MS / 2

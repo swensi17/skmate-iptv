@@ -193,7 +193,8 @@ fun Onboarding(firstRun: Boolean, onDone: (Long?) -> Unit, onCancel: () -> Unit,
                 onBack = { step = Step.SETUP_CHOICE },
             )
             Step.CREATE_PROFILE -> ProfileStep(
-                existing = vm.profileList.collectAsStateWithLifecycle().value,
+                // On the first run the only other one is left from a wizard cut short, and goes once this one is made.
+                existing = if (firstRun) emptyList() else vm.profileList.collectAsStateWithLifecycle().value,
                 onCreate = { name, avatar, kids, pin, picture -> vm.createProfile(name.ifBlank { defaultProfileName }, avatar, kids, pin, picture) { step = Step.ADD_CONTENT } },
                 onBack = { if (firstRun) step = Step.SETUP_CHOICE else onCancel() },
             )
@@ -541,7 +542,17 @@ private fun ProfileStep(
     var picture by remember { mutableStateOf<java.io.File?>(null) }
     var choosingPicture by remember { mutableStateOf(false) }
     val nameFocus = rememberFirstFocus()
-    val valid = name.isNotBlank() && (pin.isEmpty() || pin.length >= 4)
+    // Names stay unique, as in the profile editor: a restored backup finds its profile by name.
+    // Made, it is on the list itself while the next step opens.
+    var sent by remember { mutableStateOf(false) }
+    val nameTaken = !sent && name.trim().lowercase() in taken
+    val valid = name.isNotBlank() && !nameTaken && (pin.isEmpty() || pin.length >= 4)
+    val create = {
+        if (valid) {
+            sent = true
+            onCreate(name, avatarId, isKids, pin.takeIf { it.isNotBlank() }, picture)
+        }
+    }
     val nameLabel = stringResource(R.string.profiles_name)
     val pinLabel = stringResource(R.string.profiles_optional_pin)
     val fieldHelp = stringResource(R.string.settings_form_field_help)
@@ -550,12 +561,13 @@ private fun ProfileStep(
         title = stringResource(R.string.profiles_gate_title),
         sub = stringResource(R.string.setup_profile_sub),
         back = WizardAction(stringResource(R.string.common_back), onBack),
-        next = WizardAction(stringResource(R.string.setup_create_profile), { if (valid) onCreate(name, avatarId, isKids, pin.takeIf { it.isNotBlank() }, picture) }, enabled = valid),
+        next = WizardAction(stringResource(R.string.setup_create_profile), create, enabled = valid),
     ) {
         StageFieldRow(
             OwnTVIcon.PENCIL, nameLabel, name, { name = it; nameTouched = true }, SettingHelp(nameLabel, fieldHelp),
             placeholder = stringResource(R.string.profiles_name_hint), modifier = Modifier.focusRequester(nameFocus),
         )
+        nameTakenNote(nameTaken && nameTouched)
         val ids = (0 until OwnTVAvatars.COUNT).toList()
         val at = ids.indexOf(avatarId).coerceAtLeast(0)
         StageSettingRow(
@@ -594,6 +606,21 @@ private fun ProfileStep(
         )
     }
 }
+
+/** Why the button is off, under the name. */
+@Composable
+private fun nameTakenNote(visible: Boolean) {
+    if (!visible) return
+    Text(
+        stringResource(R.string.profiles_name_taken),
+        style = stageText(ERROR_TEXT, ERROR_WEIGHT), color = StageColors.Danger,
+        maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        modifier = Modifier.padding(start = 22.mpx),
+    )
+}
+
+private const val ERROR_TEXT = 16
+private const val ERROR_WEIGHT = 600
 
 /** The avatar row's value: six pictures from the chosen one on, the chosen ringed, then "+N". */
 @Composable

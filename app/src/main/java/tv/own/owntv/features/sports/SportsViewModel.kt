@@ -146,7 +146,10 @@ class SportsViewModel(
             if (!has) {
                 flowOf(emptyMap())
             } else {
-                onChannels.observe { repository.board.value.matches.filter { it.isLive } }
+                // Matches with a card of their own are left out of the list below them; the TV-box board has no such
+                // cards, so there they would be missing altogether.
+                val simple = tv.own.owntv.features.shell.TvBoxNav
+                onChannels.observe { if (simple) emptyList() else repository.board.value.matches.filter { it.isLive } }
                     .onEach { lastFound = liveSources.value to it }
             }
         }

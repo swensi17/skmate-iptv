@@ -220,7 +220,10 @@ class LocalSyncViewModel(
     fun confirm(deviceSettings: Boolean = false) {
         val current = step as? Step.Confirm ?: return
         work {
-            sync.apply(current.file, current.sections, current.password, deviceSettings)
+            // Not cut off when the app is closed, as a restored backup is not.
+            kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
+                sync.apply(current.file, current.sections, current.password, deviceSettings)
+            }
                 .onSuccess { summary ->
                     val back = current.device?.takeIf { current.direction == SyncDirection.MERGE }
                         ?.let { sync.send(it, current.sections) }

@@ -158,6 +158,9 @@ internal fun ProfileSettingsRows() {
             onConfirm = {
                 // Only an active-profile deletion changes the identity this Activity authenticated.
                 gateSession.invalidateIfDeletingActiveProfile(p.id, activeProfileId)
+                // The row is still there when this window closes: the remote goes to its neighbour, not with it.
+                val at = profiles.indexOfFirst { it.id == p.id }
+                returnTo = (profiles.getOrNull(at + 1) ?: profiles.getOrNull(at - 1))?.id ?: ADD_ROW
                 vm.delete(p)
                 confirmDelete = null
             },
@@ -284,14 +287,13 @@ private fun AdultPinWindow(step: AdultAsk, ownPin: String?, profilePin: String?,
         val right = tv.own.owntv.core.content.AdultLock.matches(pin, ownPin, profilePin)
         when (step) {
             AdultAsk.OFF -> if (right) {
-                scope.launch { settings.setAdultLock(false) }
-                onStep(null)
+                // The window goes after the write: its scope goes with it, and took an unfinished write along.
+                scope.launch { settings.setAdultLock(false); onStep(null) }
             } else wrong = true
             AdultAsk.CURRENT -> if (right) onStep(AdultAsk.NEW) else wrong = true
             AdultAsk.NEW -> { first = pin; onStep(AdultAsk.REPEAT) }
             AdultAsk.REPEAT -> if (pin == first) {
-                scope.launch { settings.setAdultPin(pin); settings.setAdultLock(true) }
-                onStep(null)
+                scope.launch { settings.setAdultPin(pin); settings.setAdultLock(true); onStep(null) }
             } else {
                 wrong = true
                 onStep(AdultAsk.NEW)

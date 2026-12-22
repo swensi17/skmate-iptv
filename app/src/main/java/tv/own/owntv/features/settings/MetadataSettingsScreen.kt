@@ -131,8 +131,9 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var langPickerWasOpen by remember { mutableStateOf(false) }
     val langRowFocus = remember { FocusRequester() }
 
-    // Seed the editable fields once; local edit → Save persists (same pattern as NetworkSettingsScreen).
-    var seeded by remember { mutableStateOf(false) }
+    // The fields follow what is saved until they are edited; local edit → Save persists. Seeded only once they took
+    // the empty value from before the settings were read, and Save then erased the user's key and address.
+    var edited by remember { mutableStateOf(false) }
     var key by remember { mutableStateOf("") }
     var url by remember { mutableStateOf("") }
     val defaultTestTitle = stringResource(R.string.settings_metadata_test_title)
@@ -146,10 +147,7 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     var showModePicker by remember { mutableStateOf(false) }
     var showRemoteHandover by remember { mutableStateOf(false) }
     LaunchedEffect(storedKey, storedUrl) {
-        if (!seeded) {
-            key = storedKey; url = storedUrl
-            seeded = true
-        }
+        if (!edited) { key = storedKey; url = storedUrl }
     }
 
     // A key handed over from the remote device lands straight in the field. Saving stays a deliberate act:
@@ -161,6 +159,7 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         vm.remoteTmdbConfigs.collect { received ->
             key = received.apiKey
             url = received.serverUrl
+            edited = true
             showAdvanced = true
             showRemoteHandover = false
             toast.show(keyReceivedMessage)
@@ -259,13 +258,11 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 value = testTitle,
                 onValueChange = { testTitle = it },
                 placeholder = stringResource(R.string.settings_metadata_test_title),
-                help = SettingHelp(
-                    testLabel,
-                    stringResource(R.string.settings_lookup_movie),
-                    extra = { Box(Modifier.padding(top = 12.mpx)) { MetadataTestLabel(testState) } },
-                ),
+                help = SettingHelp(testLabel, stringResource(R.string.settings_lookup_movie)),
                 onDone = { vm.testMetadataLookup(testTitle) },
             )
+            // Under the field: the settings sheet has no panel beside it to say it in.
+            Box(Modifier.padding(start = 22.mpx, top = 8.mpx)) { MetadataTestLabel(testState) }
         }
 
         // TMDB attribution — logo + line, required by TMDB's API terms.
@@ -288,7 +285,7 @@ fun MetadataSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     if (showAdvanced) {
         AdvancedMetadataPopup(
             key = key, url = url,
-            onKeyChange = { key = it }, onUrlChange = { url = it },
+            onKeyChange = { key = it; edited = true }, onUrlChange = { url = it; edited = true },
             onRemote = { showAdvanced = false; showRemoteHandover = true },
             onRemove = {
                 showAdvanced = false

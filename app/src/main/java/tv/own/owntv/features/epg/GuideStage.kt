@@ -30,10 +30,12 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
@@ -50,6 +52,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.res.pluralStringResource
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
@@ -232,14 +235,25 @@ internal fun GuideRuler(
     val chipText = if (tv.own.owntv.features.shell.TvBoxNav) Color.White else a.onAccent
     val slotMs = GuideGridDefaults.SlotMin * 60_000L
     val first = windowStart + (slotMs - windowStart % slotMs) % slotMs
-    val times = generateSequence(first) { it + slotMs }.takeWhile { it < windowEnd }
-        .filter { kotlin.math.abs(it - now) > 12 * 60_000L }.toList()
+    // Only the hours on screen are laid out: the guide holds up to two weeks of them, and every step of the
+    // timeline measured them all.
+    val pxPerMs = with(LocalDensity.current) { GuideGridDefaults.PxPerMin.toPx() } / 60_000f
+    val firstShown by remember(windowStart, pxPerMs) {
+        derivedStateOf { rulerFirstSlot(scrollPx(), pxPerMs, first - windowStart, slotMs) }
+    }
+    val times = (firstShown until firstShown + RULER_SLOTS).map { first + it * slotMs }
+        .filter { it < windowEnd && kotlin.math.abs(it - now) > 12 * 60_000L }
     val nowIn = now in windowStart..windowEnd
     Layout(
         modifier = modifier,
         content = {
             times.forEach { t ->
-                Text(formatTime(t), style = stageText(17, 700).copy(fontFeatureSettings = Tabular), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                androidx.compose.runtime.key(t) {
+                    Text(
+                        formatTime(t), style = stageText(17, 700).copy(fontFeatureSettings = Tabular),
+                        color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
             }
             if (nowIn) {
                 Text(
@@ -249,15 +263,15 @@ internal fun GuideRuler(
             }
         },
     ) { measurables, constraints ->
-        val scrollPx = scrollPx()
-        val ppm = GuideGridDefaults.PxPerMin.toPx()
         val chipShift = 34.mpx.toPx()
         val placeables = measurables.map { it.measure(Constraints()) }
         layout(constraints.maxWidth, constraints.maxHeight) {
+            // Read here, so a step of the timeline only moves the labels.
+            val scroll = scrollPx()
             placeables.forEachIndexed { i, pl ->
                 val isChip = nowIn && i == placeables.lastIndex
                 val t = if (isChip) now else times[i]
-                val x = ((t - windowStart) / 60_000f * ppm - scrollPx - if (isChip) chipShift else 0f).toInt()
+                val x = ((t - windowStart) * pxPerMs - scroll - if (isChip) chipShift else 0f).toInt()
                 if (x + pl.width < 0 || x > constraints.maxWidth) return@forEachIndexed
                 // The chip sits 4 higher than the labels (top 518 against 522).
                 pl.place(IntOffset(x, if (isChip) 0 else 4.mpx.roundToPx()))
@@ -265,6 +279,13 @@ internal fun GuideRuler(
         }
     }
 }
+
+/** Labels laid out at once: a screen's width of half hours and one to slide in. */
+private const val RULER_SLOTS = 12
+
+/** The first half hour still (partly) on screen at [scrollPx]; [leadMs] is how far into the window hour marks start. */
+internal fun rulerFirstSlot(scrollPx: Int, pxPerMs: Float, leadMs: Long, slotMs: Long): Int =
+    kotlin.math.floor((scrollPx / pxPerMs - leadMs) / slotMs).toInt().coerceAtLeast(0)
 
 /**
  * A channel's label column: the playlist's 7 px dot, the number (38 wide, 17/700 dim), the
@@ -724,14 +745,26 @@ internal fun GuideReviewPopup(
 ) {
     val a = stageAccent
     BackHandler { onDone() }
-    val rowFocus = remember { HashMap<Int, FocusRequester>() }
-    fun acceptFocus(i: Int) = rowFocus.getOrPut(i) { FocusRequester() }
+    val rowFocus = remember { HashMap<Int, ReviewRowFocus>() }
+    fun focusOf(i: Int) = rowFocus.getOrPut(i) { ReviewRowFocus() }
     val bulkFocus = remember { FocusRequester() }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var focusedRow by remember { mutableStateOf(0) }
     var listFocused by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { acceptFocus(0).requestFocus() } }
+    LaunchedEffect(Unit) { kotlinx.coroutines.delay(60); runCatching { focusOf(0).accept.requestFocus() } }
+    // Accept and Skip take their row away, and the remote with it: it goes on to the row that moved up, on the
+    // same button, so a long list is answered press after press.
+    var answered by remember { mutableStateOf<Pair<Int, Boolean>?>(null) }
+    LaunchedEffect(suggestions.size) {
+        val (row, skipped) = answered ?: return@LaunchedEffect
+        answered = null
+        val i = row.coerceAtMost(suggestions.lastIndex)
+        if (i < 0) return@LaunchedEffect
+        withFrameNanos { }
+        if (listState.layoutInfo.visibleItemsInfo.none { it.index == i }) runCatching { listState.scrollToItem(i) }
+        runCatching { focusOf(i).let { if (skipped) it.skip else it.accept }.requestFocus() }
+    }
     OwnTVPopup(onDismissRequest = onDone, stageLayout = true) {
         BoxWithConstraints(Modifier.fillMaxSize().background(StageColors.Scrim)) {
             Column(
@@ -777,14 +810,18 @@ internal fun GuideReviewPopup(
                                 isFocused = { listFocused },
                                 lastIndex = { suggestions.lastIndex },
                                 currentTargetIndex = { focusedRow },
-                                onJumpToIndex = { i -> scope.jumpLazyListTo(listState, i) { acceptFocus(i).requestFocus() } },
+                                onJumpToIndex = { i ->
+                                    scope.jumpLazyListTo(listState, i) { focusOf(i).accept.requestFocus() }
+                                },
                             ),
                         ),
                 ) {
                     itemsIndexed(suggestions, key = { _, s -> s.channel.id }) { index, s ->
                         GuideReviewRow(
-                            s, onAccept = { onAccept(s) }, onSkip = { onSkip(s) },
-                            acceptFocus = acceptFocus(index), bulkFocus = bulkFocus,
+                            s,
+                            onAccept = { answered = index to false; onAccept(s) },
+                            onSkip = { answered = index to true; onSkip(s) },
+                            buttons = focusOf(index), bulkFocus = bulkFocus,
                             onFocused = { focusedRow = index },
                         )
                     }
@@ -820,13 +857,17 @@ internal fun GuideReviewPopup(
     }
 }
 
+/** The two buttons of a review row. */
+private class ReviewRowFocus(val accept: FocusRequester = FocusRequester(), val skip: FocusRequester = FocusRequester())
+
 /** `.rv`: 78 high, radius 18, the whole row drawn FX while its Accept or Skip has focus. */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
 private fun GuideReviewRow(
     s: EpgViewModel.EpgMatchSuggestion,
     onAccept: () -> Unit,
     onSkip: () -> Unit,
-    acceptFocus: FocusRequester,
+    buttons: ReviewRowFocus,
     bulkFocus: FocusRequester,
     onFocused: () -> Unit,
 ) {
@@ -853,11 +894,14 @@ private fun GuideReviewRow(
 .padding(horizontal = 9.mpx, vertical = 4.mpx),
             )
         }
-        StageTool(text = stringResource(R.string.content_epg_accept), icon = OwnTVIcon.CHECK, onClick = onAccept, modifier = Modifier.focusRequester(acceptFocus))
+        StageTool(
+            text = stringResource(R.string.content_epg_accept), icon = OwnTVIcon.CHECK, onClick = onAccept,
+            modifier = Modifier.focusRequester(buttons.accept),
+        )
         // ▶ from any row's Skip reaches Accept all (Done for a single match): no scrolling past thousands of rows.
         StageTool(
             text = stringResource(R.string.content_epg_skip), icon = OwnTVIcon.CLOSE, onClick = onSkip,
-            modifier = Modifier.focusProperties { right = bulkFocus },
+            modifier = Modifier.focusRequester(buttons.skip).focusProperties { right = bulkFocus },
         )
     }
 }

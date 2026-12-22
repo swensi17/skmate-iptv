@@ -57,8 +57,8 @@
 1	uri	app/src/main/java/tv/own/owntv/autostart/AutoStart.kt	package:${context.packageName}
 3	empty	app/src/main/java/tv/own/owntv/core/i18n/LocalizedContent.kt	\0
 1	empty	app/src/main/java/tv/own/owntv/features/customize/CustomizeItemsScreen.kt	\0
-1	assertion	app/src/main/java/tv/own/owntv/features/customize/CustomizeItemsViewModel.kt	EPISODE not applicable
 2	assertion	app/src/main/java/tv/own/owntv/features/customize/CustomizeItemsViewModel.kt	EPISODE not applicable to category items
+1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeItemsViewModel.kt	not a channel, a film or a series
 4	empty	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	\0
 2	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	BULK
 2	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	BULK_CLEANUP
@@ -106,6 +106,8 @@
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideCore.kt	tnum
 1	empty	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	EEEdMMM
+1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	LongParameterList
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	tnum
 4	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt	· $nowTitle
@@ -325,6 +327,8 @@
 2	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	tmdb_details
 1	url	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	w1280
 1	technical	app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt	·
+1	technical	app/src/main/java/tv/own/owntv/features/multiview/MultiviewScreen.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/multiview/MultiviewScreen.kt	LongParameterList
 5	empty	app/src/main/java/tv/own/owntv/features/profiles/ProfileComponents.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	bmp
 1	technical	app/src/main/java/tv/own/owntv/features/profiles/ProfilePictureChooser.kt	jpeg

@@ -31,6 +31,17 @@ class ReminderScheduleTest {
         assertNull(ReminderSchedule.wakeAtFor(r, now = 200 * min))
     }
 
+    @Test fun `the queue changes when a reminder comes up and when its programme ends`() {
+        val early = reminder(1, start = 100 * min, stop = 200 * min, lead = 10) // due at 90
+        val later = reminder(2, start = 120 * min, stop = 180 * min, lead = 0)
+        val both = listOf(early, later)
+        assertEquals(90 * min, ReminderSchedule.nextChange(both, now = 10 * min))
+        assertEquals(120 * min, ReminderSchedule.nextChange(both, now = 90 * min))
+        assertEquals(180 * min, ReminderSchedule.nextChange(both, now = 120 * min))
+        assertEquals(200 * min, ReminderSchedule.nextChange(both, now = 180 * min))
+        assertNull(ReminderSchedule.nextChange(both, now = 200 * min))
+    }
+
     @Test fun `due keeps only reminders whose moment has come and whose programme is on`() {
         val early = reminder(1, start = 100 * min, stop = 200 * min, lead = 10) // due at 90
         val later = reminder(2, start = 120 * min, stop = 180 * min, lead = 0) // due at 120

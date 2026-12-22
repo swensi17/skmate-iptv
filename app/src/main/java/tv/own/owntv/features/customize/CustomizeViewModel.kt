@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.content.AdultCategoryClassifier
 import tv.own.owntv.core.customize.BulkRenameSession
 import tv.own.owntv.core.customize.MoveKind
@@ -160,7 +161,6 @@ class CustomizeViewModel(
                             displayName = cust.categoryNames[cc.id] ?: cc.name,
                             hidden = cc.id in cust.hiddenCategories,
                             renamed = cc.id in cust.categoryNames,
-                            providerName = "Custom",
                         )
                     } + visibleProviderCategories.map { cat ->
                         val key = CustomizeKeys.category(cat)
@@ -360,9 +360,18 @@ class CustomizeViewModel(
                 val index = current.indexOfFirst { it.key == row.key }
                 if (index < 0) return@withLock
                 val reordered = moveBlock(current, index, index, kind) ?: return@withLock
-                customize.setCategoryOrder(ctx.value.profileId, _section.value, reordered.map { it.key })
+                saveOrder(reordered.map { it.key })
             }
         }
+    }
+
+    /**
+     * Saves the order [shown] on screen and waits for the list to show it: the next press counts from the list, and
+     * two quick ones moved the row only once.
+     */
+    private suspend fun saveOrder(shown: List<String>) {
+        customize.setCategoryOrder(ctx.value.profileId, _section.value, shown)
+        withTimeoutOrNull(ORDER_WAIT_MS) { rows.first { list -> list.map { it.key } == shown } }
     }
 
 
@@ -404,7 +413,7 @@ class CustomizeViewModel(
                 if (anchorIndex < 0 || endIndex < 0) return@withLock
                 span.setEndKey(endKey)
                 val reordered = moveBlock(current, minOf(anchorIndex, endIndex), maxOf(anchorIndex, endIndex), kind) ?: return@withLock
-                customize.setCategoryOrder(ctx.value.profileId, _section.value, reordered.map { it.key })
+                saveOrder(reordered.map { it.key })
             }
         }
     }
@@ -461,3 +470,6 @@ class CustomizeViewModel(
         if (autocleanup) bulk.autoCleanup()
     }
 }
+
+/** How long a saved order may take to reach the list. */
+private const val ORDER_WAIT_MS = 1_000L

@@ -68,9 +68,7 @@ fun termsOfUseScreen(onAccept: () -> Unit, onDecline: () -> Unit) {
     val language: tv.own.owntv.features.settings.LanguageSettingsViewModel = org.koin.androidx.compose.koinViewModel()
     val tag by language.currentTag.collectAsStateWithLifecycle()
     LaunchedEffect(tag) {
-        if (tag == tv.own.owntv.core.i18n.SupportedLocales.SYSTEM_DEFAULT_TAG) {
-            language.setLocale(tv.own.owntv.features.settings.firstRunLanguage())
-        }
+        language.startInFirstRunLanguage()
     }
     // Focus once the buttons are placed: asked in the first frame it was lost and landed on Decline.
     LaunchedEffect(Unit) {

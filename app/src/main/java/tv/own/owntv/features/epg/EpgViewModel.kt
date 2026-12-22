@@ -731,10 +731,14 @@ class EpgViewModel(
         if (_includeGuideLogos.value) tv.own.owntv.core.epg.EpgLogoStore.includeLogosFor(settings, epgDao, runApplied + epgIds)
     }
 
-    private suspend fun openReview(suggestions: List<EpgMatchSuggestion>) {
+    private suspend fun openReview(profileId: Long, suggestions: List<EpgMatchSuggestion>) {
+        reviewProfile = profileId
         if (suggestions.isNotEmpty()) _includeGuideLogos.value = settings.epgUseLogos.first().isNotEmpty()
         _review.value = suggestions
     }
+
+    /** Whose channels are reviewed: a run outlives a change of profile, and its matches are not the next one's. */
+    private var reviewProfile = -1L
 
     /** One-line outcome of the last auto-match run, shown as a transient banner. */
     private val _matchSummary = MutableStateFlow<EpgMatchSummary?>(null)
@@ -777,9 +781,10 @@ class EpgViewModel(
                 saveEpgMatches(pid, outcome.applied)
 
                 runApplied = outcome.applied.map { it.second }
-                openReview(outcome.review.map {
+                val unsure = outcome.review.map {
                     EpgMatchSuggestion(it.channel, it.epgChannelId, it.displayName, it.score)
-                })
+                }
+                openReview(pid, unsure)
                 val applied = outcome.applied.size
                 finishRun(when {
                     applied == 0 && outcome.review.isEmpty() -> EpgMatchSummary.AllMatched
@@ -813,7 +818,8 @@ class EpgViewModel(
                     // Show it in the review dialog (accept/skip) instead of applying silently. acceptSuggestion
                     // persists the match + fills the guide; dismissSuggestion just drops it.
                     runApplied = emptyList()
-                    openReview(listOf(EpgMatchSuggestion(channel, best.epgChannelId, best.displayName, best.score)))
+                    val suggestion = EpgMatchSuggestion(channel, best.epgChannelId, best.displayName, best.score)
+                    openReview(settings.activeProfileId.first(), listOf(suggestion))
                     // Say so up front when the winner's guide channel is empty, instead of letting the
                     // user accept it and find a blank row.
                     if (!best.hasProgrammes) _matchSummary.value = EpgMatchSummary.MatchedNoProgrammes
@@ -827,8 +833,7 @@ class EpgViewModel(
     /** Accept a reviewed suggestion → persist the match and drop it from the review list. */
     fun acceptSuggestion(s: EpgMatchSuggestion) {
         viewModelScope.launch {
-            val pid = settings.activeProfileId.first()
-            customize.setEpgMatch(pid, MediaType.LIVE, CustomizeKeys.channel(s.channel), s.epgChannelId)
+            customize.setEpgMatch(reviewProfile, MediaType.LIVE, CustomizeKeys.channel(s.channel), s.epgChannelId)
             _review.value = _review.value.filterNot { it.channel.id == s.channel.id }
             includeLogosIfTicked(listOf(s.epgChannelId))
             fillMatchedInBackground(listOf(s.epgChannelId))
@@ -845,8 +850,7 @@ class EpgViewModel(
         val all = _review.value
         if (all.isEmpty()) return
         viewModelScope.launch {
-            val pid = settings.activeProfileId.first()
-            saveEpgMatches(pid, all.map { CustomizeKeys.channel(it.channel) to it.epgChannelId })
+            saveEpgMatches(reviewProfile, all.map { CustomizeKeys.channel(it.channel) to it.epgChannelId })
             _review.value = emptyList()
             includeLogosIfTicked(all.map { it.epgChannelId })
             fillMatchedInBackground(all.map { it.epgChannelId })

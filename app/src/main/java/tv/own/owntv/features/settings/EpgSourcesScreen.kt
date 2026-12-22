@@ -11,6 +11,7 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
@@ -150,6 +151,8 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
                 desc = null,
                 value = SettingValue.Switch(on),
                 onClick = { vm.setCatalogGuide(guide, !on, sources) },
+                // Here a guide leaving the list above no longer calls the remote back to it.
+                modifier = Modifier.onFocusChanged { if (it.hasFocus) contextId = null },
             )
         }
         // The add row closes the list, full width like every row above it.

@@ -119,6 +119,9 @@ internal fun epgMatchSummaryText(summary: EpgMatchSummary): String = when (summa
 private fun programmeAt(progs: List<EpgProgrammeEntity>?, time: Long): EpgProgrammeEntity? =
     progs?.firstOrNull { time in it.startMs until it.stopMs }
 
+/** How far the clock runs ahead of a resting cursor before it follows: every tick would restart the tile's title. */
+private const val CURSOR_LAG_MS = 5L * 60 * 1000
+
 /** Across a gap the cursor moves by half an hour, rather than leaping hours to the next programme. */
 private const val GAP_STEP_MS = 30L * 60 * 1000
 
@@ -285,22 +288,55 @@ fun EpgScreen(
     // The grid is drawn only once it stands on now: its first frame, before this runs, showed the start of the
     // archive (a week back) and its date for a moment.
     var positioned by remember { mutableStateOf(false) }
-    LaunchedEffect(state.windowStart, timelinePx, state.channels.isNotEmpty()) {
-        if (timelinePx > 0 && state.channels.isNotEmpty()) {
-            showTime(System.currentTimeMillis())
-            positioned = true
-        }
-    }
+    // The window the scroll was last counted from: a reload an hour later moves it on.
+    var shownFrom by remember { mutableStateOf(0L) }
 
     // --- Rows, focus and the cursor ------------------------------------------------------------------
     val rowRequesters = remember { HashMap<Int, FocusRequester>() }
     fun rowFocus(i: Int): FocusRequester = rowRequesters.getOrPut(i) { FocusRequester() }
     var focusedRow by remember { mutableIntStateOf(0) }
+    // Rows are keyed by channel, the cursor by number: when the list grows or changes order behind the grid, the
+    // cursor stays on its channel. A category just picked starts from its first row instead.
+    var focusedId by remember { mutableStateOf<Long?>(null) }
+    var toFirstRow by remember { mutableStateOf(false) }
     var gridHasFocus by remember { mutableStateOf(false) }
+    LaunchedEffect(state.channels) {
+        if (toFirstRow) {
+            toFirstRow = false
+            focusedRow = 0
+            runCatching { rowListState.scrollToItem(0) }
+            withFrameNanos { }
+            if (gridHasFocus) runCatching { rowFocus(0).requestFocus() }
+        } else {
+            val at = state.channels.indexOfFirst { it.id == focusedId }
+            if (at >= 0) focusedRow = at
+        }
+    }
     var cursorTime by remember { mutableStateOf(0L) }
     // Row stage (false): ▲ ▼ move between channels, ◀ leaves for the menu. Cell stage (true): ◀ ▶ go
     // through the programmes. Without it, reaching the channel list meant ◀ past every programme.
     var inCellMode by remember { mutableStateOf(false) }
+    // The cursor stands on what is on now, and goes along with the clock; false on a time the viewer chose.
+    var cursorAtNow by remember { mutableStateOf(true) }
+    fun cursorToNow() { cursorTime = System.currentTimeMillis(); cursorAtNow = true }
+    // The time a day picked in the menu was opened at: ▶ goes into the programmes there, not back on today.
+    var pickedDayAt by remember { mutableStateOf(0L) }
+    LaunchedEffect(liveNow, inCellMode) {
+        val behind = cursorTime > 0L && liveNow - cursorTime > CURSOR_LAG_MS
+        if (behind && cursorAtNow && !inCellMode) cursorTime = liveNow
+    }
+    LaunchedEffect(state.windowStart, timelinePx, state.channels.isNotEmpty()) {
+        if (timelinePx <= 0 || state.channels.isEmpty()) return@LaunchedEffect
+        val now = System.currentTimeMillis()
+        val moved = positioned && shownFrom != state.windowStart
+        val from = shownFrom + (scrollPx / ppm * 60_000f).toLong()
+        val nowShown = now in from..from + (timelinePx / ppm * 60_000f).toLong()
+        // A reload while another evening is being read keeps that evening on screen.
+        val keepTime = moved && (inCellMode || !nowShown)
+        if (keepTime) scrollPx = pxAt(from).toInt().coerceIn(0, maxScroll()) else showTime(now)
+        shownFrom = state.windowStart
+        positioned = true
+    }
     // TV-box look: Live TV's guide is a view of the channel list, so Back from the rows goes back to the list.
     // Wherever focus is inside the guide (the grid, a button above it), Back goes back to the list it was opened from.
     BackHandler(enabled = tv.own.owntv.features.shell.TvBoxNav && liveMode && !inCellMode) { onListView() }
@@ -560,7 +596,10 @@ fun EpgScreen(
                 onClick = { returnTo = { runCatching { dayTool.requestFocus() } }; dayOpen = true },
                 modifier = Modifier.focusRequester(dayTool),
             )
-            StageTool(text = stringResource(R.string.content_epg_now_short), icon = OwnTVIcon.NOW, onClick = { showTime(System.currentTimeMillis()); cursorTime = System.currentTimeMillis() })
+            StageTool(
+                text = stringResource(R.string.content_epg_now_short), icon = OwnTVIcon.NOW,
+                onClick = { showTime(System.currentTimeMillis()); cursorToNow() },
+            )
             StageTool(
                 text = null, icon = OwnTVIcon.LIST, value = categoryLabel, valueAccent = true, trailingIcon = OwnTVIcon.CHEVRON_DOWN,
                 onClick = { sheetOpen = true },
@@ -690,16 +729,17 @@ fun EpgScreen(
                                     cursorTime = focus.cursorTime,
                                     cellMode = focus.cellMode,
                                     onEnterCell = {
-                                        cursorTime = System.currentTimeMillis()
+                                        if (cursorTime != pickedDayAt) cursorToNow()
                                         inCellMode = true
                                     },
                                     recordingStarts = recordingsByChannel[channel.id].orEmpty(),
                                     reminderStarts = remindersByChannel[channel.id].orEmpty(),
                                     onFocused = {
                                         focusedRow = index
-                                        if (cursorTime !in state.windowStart until state.windowEnd) cursorTime = System.currentTimeMillis()
+                                        focusedId = channel.id
+                                        if (cursorTime !in state.windowStart until state.windowEnd) cursorToNow()
                                     },
-                                    onCursor = { cursorTime = it },
+                                    onCursor = { cursorTime = it; cursorAtNow = false },
                                     onShow = { p -> selected = channel to p },
                                     onStep = { delta ->
                                         val from = stepTarget ?: index
@@ -763,6 +803,7 @@ fun EpgScreen(
                 listState = catListState,
                 onSelect = { idx ->
                     railItems.getOrNull(idx)?.key?.let { key ->
+                        toFirstRow = key != (categoryKey ?: LiveKey.All)
                         if (overlay) overlayPick = key
                         if (liveMode) liveVm.select(key) else vm.setCategoryFilter(key)
                     }
@@ -841,7 +882,11 @@ fun EpgScreen(
             currentDay = currentDay,
             onPick = { day ->
                 val now = System.currentTimeMillis()
-                showTime(day + (now - localMidnight(now)))
+                val at = (day + (now - localMidnight(now))).coerceIn(state.windowStart, state.windowEnd - 1)
+                showTime(at)
+                cursorTime = at
+                cursorAtNow = false
+                pickedDayAt = at
             },
             onDismiss = { dayOpen = false },
         )

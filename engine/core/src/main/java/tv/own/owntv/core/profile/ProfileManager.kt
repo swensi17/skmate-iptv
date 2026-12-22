@@ -92,14 +92,15 @@ class ProfileManager(
 
     private suspend fun apply(profile: ProfileEntity, savedPath: String?): Boolean {
         val path = savedPath ?: return false
-        profileDao.update(profile.copy(avatarPath = path))
+        // Saving a picture takes a while: the name or the PIN may have been changed meanwhile, so it goes on the row as it is.
+        profileDao.update((profileDao.getById(profile.id) ?: return false).copy(avatarPath = path))
         return true
     }
 
     /** Drop [profile]'s own picture, returning it to the drawn tile named by its `avatarId`. */
     suspend fun clearCustomAvatar(profile: ProfileEntity) {
         avatars.clear(profile.id)
-        profileDao.update(profile.copy(avatarPath = null))
+        profileDao.update((profileDao.getById(profile.id) ?: return).copy(avatarPath = null))
     }
 
     /**

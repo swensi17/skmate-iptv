@@ -2,6 +2,8 @@ package tv.own.owntv.core.recording
 
 import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.model.RecordingStatus
+import java.util.Calendar
+import java.util.TimeZone
 
 /**
  * When a recording should actually run, and which ones get in each other's way.
@@ -60,6 +62,35 @@ object RecordingSchedule {
         val stop = maxOf(programmeStopMs + tail * MINUTE_MS, start + MINUTE_MS)
         return start..stop
     }
+
+    /**
+     * Two clock times picked for the day [dayOffset] days from [now], as instants. Read off the calendar, not
+     * counted in minutes from midnight: on the days the clocks change that recorded an hour early or late. An end
+     * at or before the start is the next day's; never longer than a day, which [manualWindow] would refuse.
+     */
+    fun pickedTimes(
+        now: Long,
+        dayOffset: Int,
+        startMinute: Int,
+        endMinute: Int,
+        zone: TimeZone = TimeZone.getDefault(),
+    ): LongRange {
+        val start = clockTime(now, dayOffset, startMinute, zone)
+        val stop = clockTime(now, if (endMinute <= startMinute) dayOffset + 1 else dayOffset, endMinute, zone)
+        return start..stop.coerceIn(start + MINUTE_MS, start + DAY_MS)
+    }
+
+    /** [minuteOfDay] on the clock, [dayOffset] days from the day [now] falls in. */
+    fun clockTime(now: Long, dayOffset: Int, minuteOfDay: Int, zone: TimeZone = TimeZone.getDefault()): Long =
+        Calendar.getInstance(zone).run {
+            timeInMillis = now
+            add(Calendar.DAY_OF_YEAR, dayOffset)
+            set(Calendar.HOUR_OF_DAY, minuteOfDay / 60)
+            set(Calendar.MINUTE, minuteOfDay % 60)
+            set(Calendar.SECOND, 0)
+            set(Calendar.MILLISECOND, 0)
+            timeInMillis
+        }
 
     /**
      * The window for a **manual** recording — a channel and two clock times the user picked, with no

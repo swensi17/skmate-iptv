@@ -264,6 +264,8 @@ fun SetupLocalSyncScreen(onRestored: () -> Unit, onBack: () -> Unit, modifier: M
         vm.beginPairing()
         started = true
     }
+    // The answer is this screen's: kept, Settings › Local sync opened on it later.
+    DisposableEffect(Unit) { onDispose { if (vm.step is LocalSyncViewModel.Step.Result) vm.cancel() } }
 
     val step = vm.step
     LaunchedEffect(step, started) {

@@ -3,6 +3,8 @@ package tv.own.owntv.player
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import tv.own.owntv.core.recording.RecordingActivityTracker
@@ -11,7 +13,9 @@ import tv.own.owntv.core.database.dao.RecordingDao
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * What the player's failure screen should offer when a **recording** is why the picture stopped.
@@ -35,13 +39,15 @@ class RecordingConflict internal constructor(
  * really is a session limit.
  */
 @Composable
-fun rememberRecordingConflict(error: PlaybackFailure?): RecordingConflict? {
+fun rememberRecordingConflict(error: PlaybackFailure?, retry: () -> Unit): RecordingConflict? {
     val tracker: RecordingActivityTracker = koinInject()
     val manager: RecordingManager = koinInject()
     val recordingDao: RecordingDao = koinInject()
     val active by tracker.active.collectAsStateWithLifecycle()
-    if (active.isEmpty() || error == null) return null
-    if (!isSessionLimitFailure(error)) return null
+    // The screen's own: left while the recording closes, the channel must not start again behind the viewer.
+    val onScreen = rememberCoroutineScope()
+    val again by rememberUpdatedState(retry)
+    if (active.isEmpty() || error == null || !isSessionLimitFailure(error)) return null
 
     val scope = remember { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
     val ids = active.keys.toList()
@@ -49,8 +55,14 @@ fun rememberRecordingConflict(error: PlaybackFailure?): RecordingConflict? {
         RecordingConflict {
             // Stop every running recording, not merely the first: the user asked to watch, and
             // leaving a second one holding the connection would fail again for the same reason.
-            scope.launch {
+            val stopping = scope.launch {
                 ids.forEach { id -> recordingDao.getById(id)?.let { manager.stop(it) } }
+            }
+            // Then the channel, once the recorder has let the connection go: asked sooner it is refused again.
+            onScreen.launch {
+                stopping.join()
+                withTimeoutOrNull(STOP_WAIT_MS) { tracker.active.first { running -> ids.none { it in running } } }
+                again()
             }
         }
     }
@@ -79,3 +91,6 @@ private fun isSessionLimitFailure(error: PlaybackFailure): Boolean = when (error
 }
 
 private const val SESSION_LIMIT_CODE = 458
+
+/** How long the recorder gets to close its file and its connection before the channel is asked for anyway. */
+private const val STOP_WAIT_MS = 5_000L

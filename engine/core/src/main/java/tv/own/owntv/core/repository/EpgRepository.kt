@@ -1006,6 +1006,8 @@ class EpgRepository(
                 // Once after the description window came in: the text it dropped left half-empty pages, not free ones.
                 val marker = java.io.File(context.noBackupFilesDir, COMPACT_MARKER)
                 val bloated = freeBytes >= COMPACT_MIN_FREE && free * COMPACT_SHARE >= pages
+                // A new install never held that text: its first guide needs no rewriting of the whole database.
+                if (!marker.exists() && neverUpdated()) runCatching { marker.createNewFile() }
                 if ((bloated || !marker.exists()) && room > usedBytes * 2) {
                     val startedAt = SystemClock.elapsedRealtime()
                     connection.execSQL("VACUUM")
@@ -1017,6 +1019,12 @@ class EpgRepository(
             }
         }.onFailure { Log.w("EpgRepository", "Unable to compact the database", it) }
     }
+
+    /** Installed and not updated since. */
+    private fun neverUpdated(): Boolean = runCatching {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        info.firstInstallTime == info.lastUpdateTime
+    }.getOrDefault(false)
 
     /** At app start: a downloaded guide is let go an hour after its sync, not a day later at the next one. */
     suspend fun sweepCaches() = withContext(Dispatchers.IO) {

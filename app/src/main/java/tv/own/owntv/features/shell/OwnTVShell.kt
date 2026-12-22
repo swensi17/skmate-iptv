@@ -735,6 +735,17 @@ fun OwnTVShell(
         liveVm.clearMultiviewSelection()
         state
     }
+
+    // Something else asks for the picture (a reminder, the bot, a launcher tile): the grid goes first. It is drawn
+    // over the player and holds the connections, so the channel would have opened unseen under it, or not at all.
+    fun leaveMultiview() {
+        val grid = multiview ?: return
+        grid.releaseAll()
+        multiview = null
+        multiviewPickFor = null
+        exitPlayerNow()
+    }
+
     // The sleep timer's "stop" on a television. Closing the player alone is not a stop here: a
     // live channel carries on in the preview pane, and a Multiview grid is not the player at all. So
     // all three go, in the order Multiview's own Back uses, and the preview last.
@@ -966,12 +977,16 @@ fun OwnTVShell(
         tv.own.owntv.features.remote.RemoteShellRequests.play.collect { channel ->
             onSelectSection(MainSection.LIVE_TV)
             if (!liveVm.isVisibleToActiveProfile(channel)) return@collect
+            leaveMultiview()
             liveVm.watchFullscreen(channel, emptyList())
             if (liveVm.opensHere(channel)) openFullscreen(MainSection.LIVE_TV)
         }
     }
     LaunchedEffect(Unit) {
-        tv.own.owntv.features.remote.RemoteShellRequests.shortcut.collect { latestRemoteShortcutDispatch(it) }
+        tv.own.owntv.features.remote.RemoteShellRequests.shortcut.collect { action ->
+            leaveMultiview()
+            latestRemoteShortcutDispatch(action)
+        }
     }
     val remoteShortcutEnvironment = remember(remoteShortcutsEnabled, remoteShortcutBindings) {
         RemoteShortcutEnvironment(
@@ -991,6 +1006,7 @@ fun OwnTVShell(
         val deepLink = pendingDeepLink ?: return@LaunchedEffect
         val pid = activeProfileId ?: return@LaunchedEffect
         if (pid < 0) return@LaunchedEffect
+        leaveMultiview()
         when (deepLink) {
             LauncherDeepLink.OpenLiveSection -> {
                 onSelectSection(MainSection.LIVE_TV)
@@ -1904,6 +1920,7 @@ fun OwnTVShell(
                   exitPlayer()
               },
               modifier = Modifier.fillMaxSize(),
+              picking = multiviewPickFor != null,
           )
           // Filling a tile reuses the very list the Live screen and the in-player overlay use, so the
           // categories, ordering and hidden channels can never disagree between them.
@@ -2573,12 +2590,15 @@ fun OwnTVShell(
         scope.launch {
             reminderManager.dismiss(r.id)
             homeVm.stopPreview()
+            leaveMultiview()
             if (liveVm.ensurePlayingByIdAsync(r.channelId)) openFullscreen(MainSection.LIVE_TV)
         }
     }
     val reminderText = dueReminder?.let { listOf(it.title, tv.own.owntv.features.epg.reminderEyebrow(it)).joinToString(" · ") }
     LaunchedEffect(dueReminder?.id, reminderMode) {
         val r = dueReminder ?: return@LaunchedEffect
+        // Woken from standby the list can still be the one from before: a programme that is over is not switched to.
+        if (r.stopMs <= System.currentTimeMillis()) { reminderManager.dismiss(r.id); return@LaunchedEffect }
         when (reminderMode) {
             tv.own.owntv.core.settings.SettingsRepository.ReminderMode.SWITCH -> watchReminder(r)
             tv.own.owntv.core.settings.SettingsRepository.ReminderMode.NOTIFY -> {

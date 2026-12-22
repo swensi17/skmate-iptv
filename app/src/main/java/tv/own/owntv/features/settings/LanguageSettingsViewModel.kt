@@ -23,7 +23,18 @@ class LanguageSettingsViewModel(
     val pickerRows: List<SupportedLocale> =
         SupportedLocales.pickerRows.sortedBy { it.englishName.lowercase(Locale.ROOT) }
 
+    /** The first screens open in the TV's language, or Russian — once: then "as the TV has it" is a choice too. */
+    fun startInFirstRunLanguage() {
+        if (!languageChosen && currentTag.value == SupportedLocales.SYSTEM_DEFAULT_TAG) setLocale(firstRunLanguage())
+    }
+
     fun setLocale(tag: String) {
+        languageChosen = true
         viewModelScope.launch { localeStore.set(tag) }
+    }
+
+    private companion object {
+        /** For this run of the app; every first screen has a view model of its own. */
+        var languageChosen = false
     }
 }

@@ -2163,7 +2163,9 @@ internal fun VideoPlayerGroupRows(
         )
         Dialog.LIVE_LATENCY_CUSTOM_SOURCE -> StepperDialog(
             title = stringResource(R.string.settings_custom_live_buffer),
-            value = latencySource?.let { sourceCustomSecs(it) } ?: tv.own.owntv.core.settings.LiveBuffer.CUSTOM_DEFAULT,
+            // From the live list: the playlist picked is a copy from before the first step, and the number stood still.
+            value = latencySource?.let { picked -> sourceCustomSecs(sources.firstOrNull { it.id == picked.id } ?: picked) }
+                ?: tv.own.owntv.core.settings.LiveBuffer.CUSTOM_DEFAULT,
             step = 1,
             min = tv.own.owntv.core.settings.LiveBuffer.CUSTOM_MIN,
             max = tv.own.owntv.core.settings.LiveBuffer.CUSTOM_MAX,

@@ -138,7 +138,8 @@ internal fun SportsBoard(
                         placeholder = stringResource(R.string.sports_board_search),
                         modifier = Modifier.weight(1f).focusRequester(searchFocus),
                     )
-                    if (countryList.size > 1) {
+                    // With a filter on, its row stays even with one choice left: nothing else takes it off.
+                    if (countryList.size > 1 || countries.isNotEmpty()) {
                         StageTool(
                             text = null, icon = OwnTVIcon.LANGUAGE,
                             value = if (countries.isEmpty()) stringResource(R.string.sports_board_all_countries) else countries.sortedBy { countryName(it, locale) }.joinToString(", ") { countryName(it, locale) },
@@ -152,7 +153,7 @@ internal fun SportsBoard(
                     )
                 }
             }
-            if (sportList.size > 1) run {
+            if (sportList.size > 1 || sports.isNotEmpty()) run {
                 // One even line: every button the same width, the whole width of the board.
                 Row(Modifier.fillMaxWidth().padding(top = 14.mpx).focusGroup(), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
                     StageTab(stringResource(R.string.content_epg_all), localizedInteger(items.size), sports.isEmpty(), { sports = emptySet() }, Modifier.weight(1f), centered = true)

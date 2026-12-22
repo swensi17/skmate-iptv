@@ -319,25 +319,38 @@ class LiveViewModel(
      * [RecordingManager.canRecordOn] is asked first — a refusal is a sentence, not a failed recording.
      */
     fun togglePlayerRecording(channel: ChannelEntity) {
+        // The programme is looked up first: a second press meanwhile found nothing running and started a second copy.
+        if (!recordingAsks.add(channel.id)) return
         viewModelScope.launch {
-            val open = recordings.observeRunning().first() + listOfNotNull(startingRecording.value)
-            val onThis = open.filter { it.channelId == channel.id }.distinctBy { it.id }
-            if (onThis.isNotEmpty()) {
-                onThis.forEach(recordings::stop)
-                startingRecording.value = null
-                return@launch
-            }
-            val pid = currentProfileId() ?: return@launch
-            // Asked for this very channel: with no panel open nothing keeps [zapGuide] fresh, and it may be another's.
-            val guide = kotlinx.coroutines.withTimeoutOrNull(RECORDING_GUIDE_WAIT_MS) {
-                epgReader.nowNext(channel, custom.value, epgOffset.value)
-            }
-            val row = startRecordingNow(channel, pid, guide?.now) ?: return@launch
-            startingRecording.value = row
+            val row = try { startOrStopRecording(channel) } finally { recordingAsks -= channel.id }
+            if (row == null) return@launch
             kotlinx.coroutines.withTimeoutOrNull(RECORDING_START_WAIT_MS) {
                 recordings.observeRunning().first { rows -> rows.any { it.id == row.id } }
             }
             startingRecording.compareAndSet(row, null)
+        }
+    }
+
+    /** Channels whose Record press is still being answered. */
+    private val recordingAsks = HashSet<Long>()
+
+    /** Stops what records [channel], or starts it: the new recording, or null when there is none. */
+    private suspend fun startOrStopRecording(
+        channel: ChannelEntity,
+    ): tv.own.owntv.core.database.entity.RecordingEntity? {
+        val open = recordings.observeRunning().first() + listOfNotNull(startingRecording.value)
+        val onThis = open.filter { it.channelId == channel.id }.distinctBy { it.id }
+        if (onThis.isNotEmpty()) {
+            onThis.forEach(recordings::stop)
+            startingRecording.value = null
+            return null
+        }
+        return currentProfileId()?.let { pid ->
+            // Asked for this very channel: with no panel open nothing keeps [zapGuide] fresh, and it may be another's.
+            val guide = kotlinx.coroutines.withTimeoutOrNull(RECORDING_GUIDE_WAIT_MS) {
+                epgReader.nowNext(channel, custom.value, epgOffset.value)
+            }
+            startRecordingNow(channel, pid, guide?.now)?.also { startingRecording.value = it }
         }
     }
 

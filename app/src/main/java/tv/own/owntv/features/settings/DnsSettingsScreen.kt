@@ -66,18 +66,7 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     // Save: persist the server URL. DNS is enabled only when a server is configured.
     fun applySave() {
         val s = server.trim()
-        val (host, port, doh) = if (s.startsWith("https://", ignoreCase = true)) {
-            Triple("", 53, s)
-        } else {
-            val colon = s.lastIndexOf(':')
-            if (colon > 0 && s.indexOf(':') == colon) {
-                val h = s.substring(0, colon).trim()
-                val p = s.substring(colon + 1).trim().toIntOrNull() ?: 53
-                Triple(h, p, "")
-            } else {
-                Triple(s, 53, "")
-            }
-        }
+        val (host, port, doh) = dnsServerOf(s)
         vm.saveDns(enabled = s.isNotBlank(), host, port, doh)
         vm.resetDnsTest()
     }
@@ -155,15 +144,26 @@ fun DnsSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 desc = dnsTestText(dnsTestState),
                 value = null,
                 onClick = {
-                    val s = server.trim()
-                    val doh = if (s.startsWith("https://", ignoreCase = true)) s else ""
-                    vm.testDns(toggleOn, s, 53, doh)
+                    val (host, port, doh) = dnsServerOf(server.trim())
+                    vm.testDns(toggleOn, host, port, doh)
                 },
                 help = SettingHelp(testTitle, explanation, hints = settingHints(null, pinnable = false), extra = notes),
             )
         }
     }
 }
+
+/** The typed server as host, port and DNS-over-HTTPS address: an IP or name, with a port or not, or https://…. */
+internal fun dnsServerOf(text: String): Triple<String, Int, String> {
+    if (text.startsWith("https://", ignoreCase = true)) return Triple("", DNS_PORT, text)
+    val colon = text.lastIndexOf(':')
+    val hasPort = colon > 0 && text.indexOf(':') == colon
+    val host = if (hasPort) text.substring(0, colon).trim() else text
+    val port = if (hasPort) text.substring(colon + 1).trim().toIntOrNull() else null
+    return Triple(host, port ?: DNS_PORT, "")
+}
+
+private const val DNS_PORT = 53
 
 @Composable
 private fun dnsTestText(state: SettingsViewModel.DnsTestState): String? = when (state) {

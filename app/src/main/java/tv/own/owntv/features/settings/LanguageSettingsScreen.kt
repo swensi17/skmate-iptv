@@ -83,7 +83,7 @@ fun FirstRunLanguageGlobe(modifier: Modifier = Modifier) {
     val viewModel: LanguageSettingsViewModel = koinViewModel()
     val currentTag by viewModel.currentTag.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) {
-        if (currentTag == SupportedLocales.SYSTEM_DEFAULT_TAG) viewModel.setLocale(firstRunLanguage())
+        viewModel.startInFirstRunLanguage()
     }
     var showPicker by remember { mutableStateOf(false) }
     tv.own.owntv.ui.stage.StageSurface(
