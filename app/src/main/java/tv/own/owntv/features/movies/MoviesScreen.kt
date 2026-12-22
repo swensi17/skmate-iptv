@@ -326,7 +326,7 @@ fun MoviesScreen(
     LaunchedEffect(restoreFocus, movies.itemCount) {
         if (!restoreFocus || movies.itemCount == 0) return@LaunchedEffect
         val sel = selectedMovie
-        val idx = if (sel != null) movies.itemSnapshotList.items.indexOfFirst { it.id == sel.id } else -1
+        val idx = if (sel != null) movies.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
         if (idx >= 0) {
             // Scroll whichever layout is on screen: scrolling only the grid state left LIST view
             // unscrolled, so a movie further down was never composed and focus fell to the category rail
@@ -382,8 +382,7 @@ fun MoviesScreen(
 
         val targetId = contextMovieId
         if (targetId == null) { contextMovieIndex = -1; return@LaunchedEffect }
-        val items = movies.itemSnapshotList.items
-        val idx = items.indexOfFirst { it.id == targetId }
+        val idx = movies.itemSnapshotList.indexOfFirst { it?.id == targetId }
         if (idx >= 0) {
             // Item survived — re-focus it directly.
             scrollToIndex(idx)
@@ -392,12 +391,11 @@ fun MoviesScreen(
         } else {
             // Item was removed. Wait for the paged list to settle, then land on the nearest survivor.
             withFrameNanos { }
-            val settled = movies.itemSnapshotList.items.filterNotNull()
-            if (settled.isEmpty()) {
+            val neighborIdx = movies.nearestRead(contextMovieIndex)
+            val neighbor = neighborIdx?.let { movies.peekRow(it) }
+            if (neighborIdx == null || neighbor == null) {
                 runCatching { firstItemFocus.requestFocus() } // nothing left; firstItemFocus attaches to the next item that loads
             } else {
-                val neighbor = settled.getOrNull(contextMovieIndex.coerceAtLeast(0)) ?: settled.last()
-                val neighborIdx = items.indexOfFirst { it.id == neighbor.id }.coerceAtLeast(0)
                 scrollToIndex(neighborIdx)
                 // selFocus is bound to selectedMovie; reuse the generic firstItemFocus path only if that
                 // fails. Here we re-purpose contextFocus by re-binding it: re-request after a frame so the
@@ -421,7 +419,8 @@ fun MoviesScreen(
         val targetId = if (rememberMovies) perCategoryMovieIds[selectedKey] ?: selectedMovie?.id else selectedMovie?.id
         scope.launch {
             if (movies.itemCount > 0) {
-                val targetIdx = targetId?.let { id -> movies.itemSnapshotList.items.indexOfFirst { it.id == id }.takeIf { it >= 0 } } ?: 0
+                val rows = movies.itemSnapshotList
+                val targetIdx = targetId?.let { id -> rows.indexOfFirst { it?.id == id }.takeIf { it >= 0 } } ?: 0
                 scrollToIndex(targetIdx)
                 withFrameNanos { }
                 // A category just picked is still loading: the first attempt can land on a title of the
@@ -524,7 +523,7 @@ fun MoviesScreen(
             lastIndex = { movies.itemCount - 1 },
             currentTargetIndex = {
                 val sel = selectedMovie
-                val idx = if (sel != null) movies.itemSnapshotList.items.indexOfFirst { it.id == sel.id } else -1
+                val idx = if (sel != null) movies.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
                 if (idx >= 0) idx
                 else if (usesList) effectiveListState.firstVisibleItemIndex
                 else effectiveGridState.firstVisibleItemIndex
@@ -533,7 +532,7 @@ fun MoviesScreen(
                 // Scroll the target into view, then set it as the selected movie so selFocus binds to it
                 // (gridFocusTarget keys on selectedMovie.id), and request focus after one frame.
                 scope.launch {
-                    val item = movies.itemSnapshotList.items.getOrNull(idx)
+                    val item = movies.peekRow(idx)
                     scrollToIndex(idx)
                     withFrameNanos { }
                     if (item != null) {

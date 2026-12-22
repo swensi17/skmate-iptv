@@ -3,6 +3,8 @@ package tv.own.owntv.core.launcher
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.content.isWatchedToEnd
+import tv.own.owntv.core.content.resumePointMs
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.MovieDao
 import tv.own.owntv.core.database.dao.ProgressDao
@@ -51,7 +53,7 @@ class LauncherLaunchResolver(
         if (sourceId != null && movie.sourceId != sourceId) return null
         if (movie.sourceId !in sourceIds) return null
         if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(profileId, movie.categoryId, profileDao, categoryDao)) return null
-        return LauncherLaunch.Movie(movie, progressDao.get(profileId, MediaType.MOVIE, movie.id)?.positionMs ?: 0L)
+        return LauncherLaunch.Movie(movie, progressDao.get(profileId, MediaType.MOVIE, movie.id).resumePointMs())
     }
 
     private suspend fun resolveLiveChannel(profileId: Long, deepLink: LauncherDeepLink.Live, sourceIds: Set<Long>): LauncherLaunch.Live? {
@@ -82,7 +84,7 @@ class LauncherLaunchResolver(
 
         val target = resolveEpisodeTarget(profileId, show.id, deepLink, episodes) ?: return LauncherLaunch.Series(show)
         val queue = episodes.filter { it.seasonNumber == target.seasonNumber }.sortedBy { it.episodeNumber }
-        val startPosition = progressDao.get(profileId, MediaType.EPISODE, target.id)?.positionMs ?: 0L
+        val startPosition = progressDao.get(profileId, MediaType.EPISODE, target.id).resumePointMs()
         return LauncherLaunch.Episode(show, target, queue.ifEmpty { listOf(target) }, startPosition)
     }
 
@@ -129,16 +131,13 @@ class LauncherLaunchResolver(
         val candidates = if (fallbackStartIndex == 0) episodes else episodes.drop(fallbackStartIndex)
         return candidates.firstOrNull { episode ->
             val progress = progressDao.get(profileId, MediaType.EPISODE, episode.id)
-            progress == null || !isCompleted(progress.positionMs, progress.durationMs)
+            progress == null || !progress.isWatchedToEnd()
         } ?: if (fallbackStartIndex == 0) null else episodes.firstOrNull { episode ->
             val progress = progressDao.get(profileId, MediaType.EPISODE, episode.id)
-            progress == null || !isCompleted(progress.positionMs, progress.durationMs)
+            progress == null || !progress.isWatchedToEnd()
         }
     }
 
     private suspend fun orderedEpisodes(seriesId: Long): List<EpisodeEntity> =
         seriesDao.episodesBySeries(seriesId).first().sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
-
-    private fun isCompleted(positionMs: Long, durationMs: Long): Boolean =
-        durationMs > 0 && positionMs >= (durationMs * 0.95f).toLong()
 }

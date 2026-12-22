@@ -389,7 +389,7 @@ fun LiveScreen(
         val targetId = contextChannelId
         if (targetId == null) { runCatching { selFocus.requestFocus() }; return }
 
-        val idx = channels.itemSnapshotList.items.indexOfFirst { it.id == targetId }
+        val idx = channels.itemSnapshotList.indexOfFirst { it?.id == targetId }
         if (idx >= 0) {
             revealRow(idx)
             withFrameNanos { } // wait one frame so the row is laid out and contextFocus is attached
@@ -421,9 +421,9 @@ fun LiveScreen(
         }
         withFrameNanos { }
         hidingId = null
-        val rows = channels.itemSnapshotList.items
-        if (contextChannel != null || rows.isEmpty() || rows.any { it.id == focusedRowId[0] }) return@LaunchedEffect
-        val idx = rows.indexOfFirst { it.id == contextChannelId }.takeIf { it >= 0 }
+        val rows = channels.itemSnapshotList
+        if (contextChannel != null || rows.isEmpty() || rows.any { it?.id == focusedRowId[0] }) return@LaunchedEffect
+        val idx = rows.indexOfFirst { it?.id == contextChannelId }.takeIf { it >= 0 }
             ?: hidingRow.coerceIn(0, rows.lastIndex)
         revealRow(idx)
         withFrameNanos { }
@@ -538,7 +538,7 @@ fun LiveScreen(
         // The screen stays composed under full screen, so the row it remembers is the one the player was opened
         // from: the channel zapped to since is the one to land on.
         if (ch != null) perCategoryChannelIds[selectedKey] = ch.id
-        val idx = if (ch != null) channels.itemSnapshotList.items.indexOfFirst { it.id == ch.id } else -1
+        val idx = if (ch != null) channels.itemSnapshotList.indexOfFirst { it?.id == ch.id } else -1
         if (idx >= 0) {
             revealRow(idx)
             delay(60)
@@ -674,8 +674,8 @@ fun LiveScreen(
         }
         scope.launch {
             if (channels.itemCount > 0) {
-                val rows = channels.itemSnapshotList.items
-                val foundIdx = if (targetId != null) rows.indexOfFirst { it.id == targetId } else -1
+                val rows = channels.itemSnapshotList
+                val foundIdx = if (targetId != null) rows.indexOfFirst { it?.id == targetId } else -1
                 val targetIdx = foundIdx.coerceAtLeast(0)
                 revealRow(targetIdx)
                 withFrameNanos { }
@@ -943,14 +943,14 @@ fun LiveScreen(
                         currentTargetIndex = {
                             val pc = previewChannel
                             if (pc != null) {
-                                val idx = channels.itemSnapshotList.items.indexOfFirst { it.id == pc.id }
+                                val idx = channels.itemSnapshotList.indexOfFirst { it?.id == pc.id }
                                 if (idx >= 0) idx else effectiveListState.firstVisibleItemIndex
                             } else {
                                 effectiveListState.firstVisibleItemIndex
                             }
                         },
                         onJumpToIndex = { idx ->
-                            val target = channels.itemSnapshotList.items.getOrNull(idx)?.id
+                            val target = channels.itemSnapshotList.getOrNull(idx)?.id
                             scope.launch {
                                 runCatching { effectiveListState.scrollToItem(idx) }
                                 withFrameNanos { }
@@ -1591,7 +1591,7 @@ fun LiveScreen(
                 val rows = channels.itemSnapshotList.items
                 val at = rows.indexOfFirst { it.id == ch.id }
                 hiddenNeighbour(rows, at, ch.name)?.let { contextChannelId = it.id }
-                hidingRow = at
+                hidingRow = channels.itemSnapshotList.indexOfFirst { it?.id == ch.id }
                 hidingId = ch.id
                 vm.hideChannel(ch)
                 contextChannel = null

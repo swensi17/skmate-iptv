@@ -147,12 +147,12 @@ class TvHomeRepository(
 
     private suspend fun refreshWatchNextLocked(profileId: Long) {
         val desired = launcherPlanner.buildContinuationItems(profileId)
-        val desiredKeys = desired.map { it.stableKey }.toSet()
+        val desiredRows = desired.map { launcherPlanner.rowOf(it) }.toSet()
         val existing = tvProviderProgramDao.getAllForProfile(profileId)
         logD("refreshWatchNext profile=$profileId desired=${desired.size} existing=${existing.size}")
         for (row in existing) {
             if (row.surface != TvProviderSurface.WATCH_NEXT) continue
-            if (row.key() !in desiredKeys) {
+            if ((row.mediaType to row.groupId) !in desiredRows) {
                 logD("refreshWatchNext deleting stale ${row.describe()}")
                 deletePlatformRow(row)
                 tvProviderProgramDao.delete(profileId, row.surface, row.mediaType, row.groupId)
@@ -165,10 +165,11 @@ class TvHomeRepository(
 
     private suspend fun syncContinuationItem(profileId: Long, item: LauncherContinuationItem, force: Boolean = true) {
         when (item.kind) {
-            LauncherContinuationKind.MOVIE -> syncMovie(profileId, item.sourceItemId, item.positionMs, item.durationMs, force)
+            LauncherContinuationKind.MOVIE ->
+                syncMovie(profileId, item.sourceItemId, item.positionMs, item.durationMs, force, item.lastEngagementAt)
             LauncherContinuationKind.EPISODE -> {
                 val progress = progressDao.get(profileId, MediaType.EPISODE, item.sourceItemId) ?: return
-                syncEpisode(profileId, item.sourceItemId, progress.positionMs, progress.durationMs, force)
+                syncEpisode(profileId, item.sourceItemId, progress.positionMs, progress.durationMs, force, item.lastEngagementAt)
             }
             LauncherContinuationKind.LIVE -> Unit
         }
@@ -233,7 +234,15 @@ class TvHomeRepository(
         }
     }
 
-    private suspend fun syncMovie(profileId: Long, movieId: Long, positionMs: Long, durationMs: Long, force: Boolean = false) {
+    /** [watchedAt]: when it was last watched, which is what the launcher sorts its row by. */
+    private suspend fun syncMovie(
+        profileId: Long,
+        movieId: Long,
+        positionMs: Long,
+        durationMs: Long,
+        force: Boolean = false,
+        watchedAt: Long = System.currentTimeMillis(),
+    ) {
         val movie = movieDao.getById(movieId) ?: return
         if (!launcherPlanner.isVisibleToProfile(profileId, movie.sourceId, MediaType.MOVIE)) {
             logD("syncMovie skip hidden profile=$profileId movieId=$movieId sourceId=${movie.sourceId}")
@@ -271,12 +280,20 @@ class TvHomeRepository(
             targetItemId = movie.id,
             positionMs = positionMs,
             durationMs = durationMs,
+            watchedAt = watchedAt,
         )
         if (!force && !shouldPublish(existing, row.targetItemId, positionMs, durationMs)) return
         upsertWatchNext(movie, row)
     }
 
-    private suspend fun syncEpisode(profileId: Long, episodeId: Long, positionMs: Long, durationMs: Long, force: Boolean = false) {
+    private suspend fun syncEpisode(
+        profileId: Long,
+        episodeId: Long,
+        positionMs: Long,
+        durationMs: Long,
+        force: Boolean = false,
+        watchedAt: Long = System.currentTimeMillis(),
+    ) {
         val episode = seriesDao.getEpisodeById(episodeId) ?: return
         val show = seriesDao.getSeriesById(episode.seriesId) ?: return
         if (!launcherPlanner.isVisibleToProfile(profileId, show.sourceId, MediaType.SERIES)) {
@@ -308,6 +325,7 @@ class TvHomeRepository(
             deleteExisting(profileId, existingCurrent, MediaType.EPISODE, currentGroupId)
             return
         }
+        deleteOtherEpisodes(profileId, episodes, currentGroupId)
         if (isComplete && currentIndex == episodes.lastIndex) {
             logD("syncEpisode delete profile=$profileId episodeId=$episodeId groupId=$currentGroupId reason=show-complete-last-episode")
             deleteExisting(profileId, existingCurrent, MediaType.EPISODE, currentGroupId)
@@ -331,6 +349,7 @@ class TvHomeRepository(
             targetItemId = target.id,
             positionMs = if (isComplete) 0L else positionMs,
             durationMs = if (isComplete) (target.durationSecs?.times(1000L) ?: durationMs) else durationMs,
+            watchedAt = watchedAt,
         )
         if (!force && !shouldPublish(existingCurrent, row.targetItemId, positionMs, durationMs)) return
         val watchNextType = if (isComplete && target.id != episode.id) {
@@ -358,7 +377,7 @@ class TvHomeRepository(
             .setDurationMillis(safeMillisToInt(row.durationMs))
             .setInternalProviderId(platformInternalId(TvProviderSurface.WATCH_NEXT, row.profileId, MediaType.MOVIE, stableKey))
             .setIntent(Intent(Intent.ACTION_VIEW, LauncherDeepLink.Movie(movie.sourceId, movie.remoteId, movie.name).toUri()))
-            .setLastEngagementTimeUtcMillis(System.currentTimeMillis())
+            .setLastEngagementTimeUtcMillis(row.lastEngagementAt)
             .build()
         logD("persistWatchNext movie profile=${row.profileId} stableKey=$stableKey row=${row.describe()}")
         persistProgram(row, program)
@@ -399,7 +418,7 @@ class TvHomeRepository(
                     ).toUri(),
                 ),
             )
-            .setLastEngagementTimeUtcMillis(System.currentTimeMillis())
+            .setLastEngagementTimeUtcMillis(row.lastEngagementAt)
             .build()
         logD("persistWatchNext episode profile=${row.profileId} row=${row.describe()} watchNextType=$watchNextType")
         persistProgram(row, program)
@@ -417,7 +436,7 @@ class TvHomeRepository(
             if (updated == 0) {
                 insertProgram(row, program)
             } else {
-                tvProviderProgramDao.upsert(row.copy(lastPublishedAt = System.currentTimeMillis(), lastEngagementAt = System.currentTimeMillis()))
+                tvProviderProgramDao.upsert(row.copy(lastPublishedAt = System.currentTimeMillis()))
             }
         } else {
             insertProgram(row, program)
@@ -440,9 +459,16 @@ class TvHomeRepository(
             row.copy(
                 providerProgramId = providerId,
                 lastPublishedAt = System.currentTimeMillis(),
-                lastEngagementAt = System.currentTimeMillis(),
             ),
         )
+    }
+
+    /** One card per show: the episode watched before this one leaves the row when the next takes its place. */
+    private suspend fun deleteOtherEpisodes(profileId: Long, episodes: List<EpisodeEntity>, keepGroupId: Long) {
+        val ids = episodes.mapTo(HashSet()) { it.id }
+        tvProviderProgramDao.getForSurface(profileId, TvProviderSurface.WATCH_NEXT)
+            .filter { it.mediaType == MediaType.EPISODE && it.groupId != keepGroupId && it.targetItemId in ids }
+            .forEach { deleteExisting(profileId, it, MediaType.EPISODE, it.groupId) }
     }
 
     private suspend fun deleteExisting(profileId: Long, existing: TvProviderProgramEntity?, mediaType: MediaType, groupId: Long) {
@@ -671,6 +697,7 @@ class TvHomeRepository(
         targetItemId: Long,
         positionMs: Long,
         durationMs: Long,
+        watchedAt: Long,
     ): TvProviderProgramEntity = (existing ?: TvProviderProgramEntity(
         profileId = profileId,
         surface = TvProviderSurface.WATCH_NEXT,
@@ -685,9 +712,7 @@ class TvHomeRepository(
         targetItemId = targetItemId,
         lastPositionMs = positionMs,
         durationMs = durationMs,
-        lastEngagementAt = System.currentTimeMillis(),
+        lastEngagementAt = watchedAt,
         lastPublishedAt = System.currentTimeMillis(),
     )
-
-    private fun TvProviderProgramEntity.key(): String = "${surface.name}:${mediaType.name}:$groupId"
 }

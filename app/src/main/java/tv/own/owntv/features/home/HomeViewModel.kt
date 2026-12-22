@@ -23,6 +23,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import tv.own.owntv.core.content.isWatchedToEnd
+import tv.own.owntv.core.content.resumePointMs
 import tv.own.owntv.core.database.dao.CategoryDao
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.MovieDao
@@ -32,6 +34,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.TrendingDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.database.entity.MetadataCacheEntity
@@ -191,27 +194,54 @@ class HomeViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
+    /** What Continue plays when pressed: read again, since the chip only follows the history, not the position. */
+    suspend fun continueNow(): ContinueTarget? {
+        val pid = currentProfileId() ?: return null
+        return historyDao.observeMostRecent(pid).first()?.let { resolveContinue(pid, it) }
+    }
+
+    /** [episode] where it was left, or the one after it once it was watched to its end. */
+    private suspend fun episodeTarget(pid: Long, episode: EpisodeEntity): ContinueTarget? {
+        val show = seriesDao.getSeriesById(episode.seriesId)?.takeIf {
+            tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, it.categoryId, profileDao, categoryDao)
+        } ?: return null
+        val watched = progressDao.get(pid, MediaType.EPISODE, episode.id)
+        val next = if (watched?.isWatchedToEnd() == true) {
+            val all = seriesDao.episodesBySeriesOnce(show.id)
+                .sortedWith(tv.own.owntv.core.content.EpisodeOrder.episodes)
+            all.getOrNull(all.indexOfFirst { it.id == episode.id } + 1)
+        } else {
+            null
+        }
+        val pos = (if (next == null) watched else progressDao.get(pid, MediaType.EPISODE, next.id)).resumePointMs()
+        return ContinueTarget(
+            kind = ContinueKind.EPISODE,
+            name = show.name,
+            action = if (pos > 0) ContinueAction.RESUME else ContinueAction.NEXT_UP,
+            seriesId = show.id,
+            episodeId = (next ?: episode).id,
+            positionMs = pos,
+        )
+    }
+
     private suspend fun resolveContinue(
         pid: Long,
         h: tv.own.owntv.core.database.entity.WatchHistoryEntity,
     ): ContinueTarget? = when (h.mediaType) {
         MediaType.MOVIE -> movieDao.getById(h.itemId)?.let { m ->
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, m.categoryId, profileDao, categoryDao)) return@let null
-            val pos = progressDao.get(pid, MediaType.MOVIE, m.id)?.positionMs ?: 0L
+            val pos = progressDao.get(pid, MediaType.MOVIE, m.id).resumePointMs()
             ContinueTarget(ContinueKind.MOVIE, m.name, if (pos > 0) ContinueAction.RESUME else ContinueAction.PLAY, movieId = m.id, positionMs = pos)
         }
-        MediaType.EPISODE -> seriesDao.getEpisodeById(h.itemId)?.let { ep ->
-            seriesDao.getSeriesById(ep.seriesId)?.let { s ->
-                if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, s.categoryId, profileDao, categoryDao)) return@let null
-                val pos = progressDao.get(pid, MediaType.EPISODE, ep.id)?.positionMs ?: 0L
-                ContinueTarget(ContinueKind.EPISODE, s.name, if (pos > 0) ContinueAction.RESUME else ContinueAction.NEXT_UP, seriesId = ep.seriesId, episodeId = ep.id, positionMs = pos)
-            }
-        }
+        MediaType.EPISODE -> seriesDao.getEpisodeById(h.itemId)?.let { episodeTarget(pid, it) }
+        // Written right after its episode, so after an evening of a series this is the newest row.
+        MediaType.SERIES -> progressDao.lastWatchedEpisodeId(pid, h.itemId)
+            ?.let { seriesDao.getEpisodeById(it) }
+            ?.let { episodeTarget(pid, it) }
         MediaType.LIVE -> channelDao.getById(h.itemId)?.let { c ->
             if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, c.categoryId, profileDao, categoryDao)) return@let null
             ContinueTarget(ContinueKind.LIVE, c.name, ContinueAction.LAST_CHANNEL, channelId = c.id)
         }
-        else -> null
     }
 
     private val _heroFocused = MutableStateFlow(false)

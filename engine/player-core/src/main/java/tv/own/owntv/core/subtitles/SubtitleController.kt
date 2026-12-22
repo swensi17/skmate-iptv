@@ -126,6 +126,18 @@ class SubtitleController(
         )
     }
 
+    /** The TMDB id of [movie], which is asked for once it plays. Nothing changes if something else is on by then. */
+    fun nameMovie(movie: MovieEntity, tmdbId: Long) = name(movieKey(movie), tmdbId)
+
+    /** The TMDB id of [show], the parent of [episode]; as [nameMovie]. */
+    fun nameEpisode(show: SeriesEntity, episode: EpisodeEntity, parentTmdbId: Long) =
+        name(episodeKey(show, episode), parentTmdbId)
+
+    private fun name(contentKey: String, tmdbId: Long) {
+        val now = _current.value ?: return
+        if (now.contentKey == contentKey) _current.compareAndSet(now, now.copy(tmdbId = tmdbId))
+    }
+
     fun clear() { _current.value = null }
 
     /** True when the active profile can search/download (signed in to OpenSubtitles). */

@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.launch
+import tv.own.owntv.core.content.resumePointMs
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.SectionCustomizations
 import tv.own.owntv.core.customize.applyCustomizations
@@ -59,6 +60,7 @@ import tv.own.owntv.core.database.entity.FavoriteEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.core.database.entity.SeriesEntity
+import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.model.MediaType
@@ -404,6 +406,7 @@ class SeriesViewModel(
             player.queueItemChanged.collect { index ->
                 val q = playingQueue ?: return@collect
                 val ep = q.episodes.getOrNull(index) ?: return@collect
+                val before = playingEpisodeRef?.episode
                 // The auto-advanced episode is now the one progress is saved against. No flush of the
                 // outgoing one here: the player already loaded the new item, so its position has been
                 // reset and saving now would overwrite a finished episode with ~0.
@@ -411,8 +414,26 @@ class SeriesViewModel(
                     ep, q.profileId, tv.own.owntv.core.player.enginePinKey(q.show.sourceId, "EPISODE", ep.remoteId),
                 )
                 subtitleController.setEpisode(q.profileId, q.show, ep, q.parentTmdbId)
+                pointPageAt(q.show, ep, before)
+                recordWatched(q.profileId, ep)
             }
         }
+    }
+
+    /** The open page of [show] follows the player, so Back lands on the episode on screen. A season the viewer
+     *  has turned to meanwhile stays. */
+    private fun pointPageAt(show: SeriesEntity, episode: EpisodeEntity, before: EpisodeEntity?) {
+        if (_openedSeries.value?.id != show.id) return
+        _lastPlayedEpisodeId.value = episode.id
+        if (before == null || _selectedSeason.value == before.seasonNumber) _selectedSeason.value = episode.seasonNumber
+    }
+
+    private suspend fun recordWatched(profileId: Long, episode: EpisodeEntity) {
+        runCatching {
+            listOf(MediaType.EPISODE to episode.id, MediaType.SERIES to episode.seriesId).forEach { (type, id) ->
+                historyDao.record(WatchHistoryEntity(profileId = profileId, mediaType = type, itemId = id))
+            }
+        }.onFailure { t -> Log.w(TAG, "episode history record failed episodeId=${episode.id} profile=$profileId", t) }
     }
 
     /** The episode queue currently loaded into the player, for mapping its index signals back to
@@ -427,19 +448,25 @@ class SeriesViewModel(
     private var playingQueue: PlayingQueue? = null
 
     /** A season's last episode finished with auto-play on — start the next season's first episode, if any.
-     *  Matches the just-finished episode by its stream URL (robust to in-season auto-advance). The next
+     *  Asked of the queue that was playing, not of the page that is open: a Stalker address is minted per play
+     *  and matches nothing, and another show may have been opened meanwhile. The next
      *  season is the next in watching order: a gap in the numbering no longer ends the show, and the
      *  Specials follow the finale rather than leading into Season 1. */
-    private fun continueToNextSeason() {
-        val url = player.currentMediaUrl ?: return
-        val all = episodes.value
-        val finished = all.firstOrNull { it.streamUrl == url } ?: return // not one of this series' episodes
-        val nextSeason = tv.own.owntv.core.content.EpisodeOrder.seasonAfter(all.map { it.seasonNumber }, finished.seasonNumber)
-            ?: return // no next season — series finished
-        val nextEpisode = all
-            .filter { it.seasonNumber == nextSeason }
-            .minByOrNull { it.episodeNumber } ?: return
-        playEpisode(nextEpisode)
+    private suspend fun continueToNextSeason() {
+        val show = playingQueue?.show
+        val ref = playingEpisodeRef?.takeIf { playerIsOn(it) }
+        if (show == null || ref == null) return // the queue that ended is not this one
+        val season = seasonAfter(show, ref.episode)
+        // Empty: the series is finished. Another ref: something else was started meanwhile.
+        if (season.isEmpty() || playingEpisodeRef !== ref || !playerIsOn(ref)) return
+        startQueue(show, season, season.first(), startPositionMs = 0)
+        pointPageAt(show, season.first(), ref.episode)
+    }
+
+    private suspend fun seasonAfter(show: SeriesEntity, episode: EpisodeEntity): List<EpisodeEntity> {
+        val all = seriesDao.episodesBySeriesOnce(show.id)
+        val next = tv.own.owntv.core.content.EpisodeOrder.seasonAfter(all.map { it.seasonNumber }, episode.seasonNumber)
+        return all.filter { it.seasonNumber == next }.sortedBy { it.episodeNumber }
     }
 
     /**
@@ -885,12 +912,16 @@ class SeriesViewModel(
         viewModelScope.launch {
             _episodesLoading.value = true
             _episodesFailure.value = null
-            _episodesFailure.value = (seriesRepository.loadEpisodes(s) as? EpisodeLoad.Failed)?.reason
+            val failure = (seriesRepository.loadEpisodes(s) as? EpisodeLoad.Failed)?.reason
+            // Another show was opened while this one loaded: its page is not this answer's to change.
+            if (_openedSeries.value?.id != s.id) return@launch
+            _episodesFailure.value = failure
             // Jump to where you left off: seed the last-watched episode (and its season) from saved progress
             // BEFORE clearing loading, so the screen's focus effect lands on it instead of episode 1.
             val eps = seriesDao.episodesBySeries(s.id).first()
             val lastEp = progressDao.lastWatchedEpisodeId(ctx.value.profileId, s.id)
                 ?.let { id -> eps.firstOrNull { it.id == id } }
+            if (_openedSeries.value?.id != s.id) return@launch
             if (lastEp != null) {
                 _selectedSeason.value = lastEp.seasonNumber
                 _lastPlayedEpisodeId.value = lastEp.id
@@ -922,6 +953,7 @@ class SeriesViewModel(
 
     fun closeSeries() {
         _openedSeries.value = null
+        _episodesLoading.value = false // the show being loaded answers to nobody now
     }
 
     /** The user's resume preference (Always / Ask / Never) — the screen drives the prompt. */
@@ -930,7 +962,7 @@ class SeriesViewModel(
 
     /** Saved resume position for [episode] (0 when none) — used by the screen to decide the prompt. */
     suspend fun savedPositionMs(episode: EpisodeEntity): Long =
-        currentProfileId()?.let { progressDao.get(it, MediaType.EPISODE, episode.id)?.positionMs ?: 0 } ?: 0
+        currentProfileId()?.let { progressDao.get(it, MediaType.EPISODE, episode.id).resumePointMs() } ?: 0
 
     /** Global "External player" toggle — screens must NOT open the fullscreen in-app player when on
      *  (mounting it spins up an mpv instance even though playback branched to the external app). */
@@ -989,102 +1021,108 @@ class SeriesViewModel(
     }
 
     fun playEpisodeQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long = 0) {
+        if (_openedSeries.value?.id != show.id) _episodesLoading.value = false
         _openedSeries.value = show
-        _playingSeries.value = show
         _lastPlayedEpisodeId.value = episode.id
+        _selectedSeason.value = episode.seasonNumber
+        startQueue(show, queue, episode, startPositionMs)
+    }
+
+    /** Plays [queue] from [episode] without touching the page that is open. */
+    private fun startQueue(show: SeriesEntity, queue: List<EpisodeEntity>, episode: EpisodeEntity, startPositionMs: Long) {
+        _playingSeries.value = show
         viewModelScope.launch {
             val pid = currentProfileId()
             if (pid != null && !tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, show.categoryId, profileDao, categoryDao)) return@launch
-            // External player (global toggle): launch only the selected episode (external players are
-            // single-item — no prev/next queue). History is still recorded; resume position and the
-            // in-app HUD/progress tick are not, since OwnTV can't observe the external app.
-            // A protected item cannot go to an external player: no standard intent extra
-            // carries a licence URL, so the other app would open it and fail on the first segment.
-            // Play it here instead, where the licence request can actually be made.
             if (settings.externalPlayerSeries.first() && episode.drmConfig == null) {
-                Log.d(TAG, "playEpisodeQueue seriesId=${show.id} episodeId=${episode.id} -> external player")
-                val url = resolvedEpisodeUrlOrNull(episode) ?: return@launch
-                val source = sourceDao.getById(show.sourceId)
-                externalPlayerLauncher.launch(
-                    url = url,
-                    title = episode.name.takeIf { it.isNotBlank() },
-                    subtitle = show.name,
-                    userAgent = source?.userAgent,
-                    httpHeaders = tv.own.owntv.core.settings.SourceOverrides.headersWithReferer(episode.httpHeaders, source),
-                    startPositionMs = startPositionMs, // the screen's Resume / Start over answer
-                )
-                if (pid != null) {
-                    runCatching {
-                        historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = episode.id))
-                    }.onFailure { t -> Log.w(TAG, "external play episode history record failed episodeId=${episode.id} profile=$pid", t) }
-                    runCatching {
-                        historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.SERIES, itemId = episode.seriesId))
-                    }.onFailure { t -> Log.w(TAG, "external play series history record failed seriesId=${episode.seriesId} profile=$pid", t) }
-                }
+                playOutside(show, episode, startPositionMs, pid)
                 return@launch
             }
             val startIndex = queue.indexOfFirst { it.id == episode.id }.coerceAtLeast(0)
             Log.d(TAG, "playEpisodeQueue seriesId=${show.id} episodeId=${episode.id} profile=$pid queue=${queue.size} startIndex=$startIndex startPositionMs=$startPositionMs")
             val source = sourceDao.getById(show.sourceId)
             val sourceUa = source?.userAgent
-            // Stalker (D-2): every queue item resolves its playable URL right before IT loads — the
-            // stored streamUrl is the season cmd (shared by the whole season), and the per-episode
-            // create_link URL is short-lived, so next/prev/autoplay must each mint a fresh one.
-            val needsResolve = streamUrlResolver.needsResolve(source)
             playingEpisodeRef = pid?.let {
                 PlayingEpisodeRef(
                     episode, it, tv.own.owntv.core.player.enginePinKey(show.sourceId, "EPISODE", episode.remoteId),
                 )
             }
+            // Before the player starts: its next/previous answers are read against this queue.
+            val started = pid?.let { PlayingQueue(show, queue, it, parentTmdbId = null) }
+            playingQueue = started
+            if (pid != null) subtitleController.setEpisode(pid, show, episode, null)
             player.playEpisodes(
-                items = queue.map { ep ->
-                    PlaylistItem(
-                        url = ep.streamUrl,
-                        meta = MediaMeta(
-                            title = ep.name.takeIf { it.isNotBlank() },
-                            subtitle = show.name,
-                            seasonNumber = ep.seasonNumber,
-                            episodeNumber = ep.episodeNumber,
-                            // Engine pins key on this, not on the URL: for Stalker the queue's
-                            // stored URL is the shared season cmd and the played URL is minted per item.
-                            contentKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "EPISODE", ep.remoteId),
-                            // v44 — audio/subtitle choices are remembered per series.
-                            trackKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "SERIES", show.remoteId),
-                        ),
-                        resolveUrl = if (needsResolve && source != null) {
-                            { streamUrlResolver.resolve(source, ep.streamUrl, vod = true, episode = ep.episodeNumber) }
-                        } else null,
-                        httpHeaders = tv.own.owntv.core.settings.SourceOverrides.headersWithReferer(ep.httpHeaders, source),
-                        drmConfig = ep.drmConfig,
-                        manifestType = ep.manifestType,
-                    )
-                },
+                items = queueItems(show, queue, source),
                 startIndex = startIndex,
                 startPositionMs = startPositionMs,
                 userAgent = sourceUa,
                 vodEngineOverride = tv.own.owntv.core.settings.SourceOverrides.vodEngineOf(source),
             )
-            // Enable the player's OpenSubtitles search for this episode. The parent
-            // series' TMDB id gives the strongest episode match when metadata is available.
-            if (pid != null) {
-                val parentTmdbId = runCatching { metadata.resolveSeries(show)?.tmdbId?.toLong() }.getOrNull()
-                subtitleController.setEpisode(pid, show, episode, parentTmdbId)
-                // Remember the queue so player-driven advances re-point the context.
-                playingQueue = PlayingQueue(show, queue, pid, parentTmdbId)
-            }
-            if (pid != null) {
-                runCatching {
-                    historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.EPISODE, itemId = episode.id))
-                }.onFailure { t ->
-                    Log.w(TAG, "playEpisodeQueue episode history record failed episodeId=${episode.id} profile=$pid", t)
-                }
-                runCatching {
-                    historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.SERIES, itemId = episode.seriesId))
-                }.onFailure { t ->
-                    Log.w(TAG, "playEpisodeQueue series history record failed seriesId=${episode.seriesId} profile=$pid", t)
-                }
-            }
+            if (pid != null) recordWatched(pid, episode)
+            if (started != null) nameParentShow(started)
         }
+    }
+
+    /**
+     * External player (global toggle): launch only the selected episode (external players are
+     * single-item — no prev/next queue). History is still recorded; resume position and the
+     * in-app HUD/progress tick are not, since OwnTV can't observe the external app.
+     * A protected item cannot go there: no standard intent extra carries a licence URL, so the other app
+     * would open it and fail on the first segment. The caller plays that one here.
+     */
+    private suspend fun playOutside(show: SeriesEntity, episode: EpisodeEntity, startPositionMs: Long, pid: Long?) {
+        Log.d(TAG, "playEpisodeQueue seriesId=${show.id} episodeId=${episode.id} -> external player")
+        val url = resolvedEpisodeUrlOrNull(episode) ?: return
+        val source = sourceDao.getById(show.sourceId)
+        externalPlayerLauncher.launch(
+            url = url,
+            title = episode.name.takeIf { it.isNotBlank() },
+            subtitle = show.name,
+            userAgent = source?.userAgent,
+            httpHeaders = tv.own.owntv.core.settings.SourceOverrides.headersWithReferer(episode.httpHeaders, source),
+            startPositionMs = startPositionMs, // the screen's Resume / Start over answer
+        )
+        if (pid != null) recordWatched(pid, episode)
+    }
+
+    /**
+     * [queue] as the player takes it. Stalker (D-2): every item resolves its playable URL right before IT loads —
+     * the stored streamUrl is the season cmd (shared by the whole season), and the per-episode create_link URL is
+     * short-lived, so next/prev/autoplay must each mint a fresh one.
+     */
+    private fun queueItems(show: SeriesEntity, queue: List<EpisodeEntity>, source: SourceEntity?): List<PlaylistItem> {
+        val portal = source?.takeIf { streamUrlResolver.needsResolve(it) }
+        return queue.map { ep ->
+            PlaylistItem(
+                url = ep.streamUrl,
+                meta = MediaMeta(
+                    title = ep.name.takeIf { it.isNotBlank() },
+                    subtitle = show.name,
+                    seasonNumber = ep.seasonNumber,
+                    episodeNumber = ep.episodeNumber,
+                    // Engine pins key on this, not on the URL: for Stalker the queue's
+                    // stored URL is the shared season cmd and the played URL is minted per item.
+                    contentKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "EPISODE", ep.remoteId),
+                    // v44 — audio/subtitle choices are remembered per series.
+                    trackKey = tv.own.owntv.core.player.enginePinKey(show.sourceId, "SERIES", show.remoteId),
+                ),
+                resolveUrl = portal?.let { p ->
+                    { streamUrlResolver.resolve(p, ep.streamUrl, vod = true, episode = ep.episodeNumber) }
+                },
+                httpHeaders = tv.own.owntv.core.settings.SourceOverrides.headersWithReferer(ep.httpHeaders, source),
+                drmConfig = ep.drmConfig,
+                manifestType = ep.manifestType,
+            )
+        }
+    }
+
+    /** The parent show's TMDB id gives the strongest match in the player's OpenSubtitles search. It can take a while
+     *  to answer, so nothing waits for it, and by then another episode, or something else, may be on. */
+    private suspend fun nameParentShow(started: PlayingQueue) {
+        val tmdbId = runCatching { metadata.resolveSeries(started.show)?.tmdbId?.toLong() }.getOrNull()
+        if (tmdbId == null || playingQueue !== started) return
+        playingQueue = started.copy(parentTmdbId = tmdbId)
+        playingEpisodeRef?.let { subtitleController.nameEpisode(started.show, it.episode, tmdbId) }
     }
 
     /** Downloaded OpenSubtitles subtitles for an episode (long-press "Delete subtitles" popup).

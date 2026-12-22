@@ -11,6 +11,19 @@ internal fun <T : Any> LazyPagingItems<T>.rowAt(index: Int): T? = if (index in 0
 /** The row at [index] without loading anything; null while it is not read yet or is past the end. */
 internal fun <T : Any> LazyPagingItems<T>.peekRow(index: Int): T? = itemSnapshotList.getOrNull(index)
 
+/** The row nearest to [index] that is read, for a cursor whose own row has just gone; null in an empty list. */
+internal fun <T : Any> LazyPagingItems<T>.nearestRead(index: Int): Int? =
+    nearestTo(index, itemCount) { peekRow(it) != null }
+
+/** The place nearest to [index] among [count] that is [ready]: itself, then the one before it, then the one after. */
+internal fun nearestTo(index: Int, count: Int, ready: (Int) -> Boolean): Int? {
+    if (count <= 0) return null
+    val from = index.coerceIn(0, count - 1)
+    return (0 until count).firstNotNullOfOrNull { d ->
+        (from - d).takeIf { it >= 0 && ready(it) } ?: (from + d).takeIf { it < count && ready(it) }
+    }
+}
+
 /** Keys for a lazy list's rows; a row with nothing in it gets a negative number, which no id is. */
 internal fun <T : Any> LazyPagingItems<T>.rowKey(key: (T) -> Any): (Int) -> Any =
     { index -> peekRow(index)?.let(key) ?: -(index + 1L) }

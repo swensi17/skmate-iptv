@@ -157,6 +157,12 @@ class LauncherRecommendationPlanner(
     fun liveStableKeyString(channel: ChannelEntity): String =
         "live:${channel.sourceId}:${channel.remoteId ?: channel.name}"
 
+    /** The launcher row an item goes to: the same number the row is stored under. */
+    fun rowOf(item: LauncherContinuationItem): Pair<MediaType, Long> {
+        val type = if (item.kind == LauncherContinuationKind.EPISODE) MediaType.EPISODE else MediaType.MOVIE
+        return type to stableHash64(item.stableKey)
+    }
+
     fun movieStableKeyHash(movie: MovieEntity): Long = stableHash64(movieStableKey(movie))
 
     fun episodeStableKeyHash(show: SeriesEntity, episode: EpisodeEntity): Long =

@@ -886,8 +886,9 @@ fun OwnTVShell(
     }
 
     val continueLastWatched = {
-        continueTarget?.let { target ->
+        if (continueTarget != null) {
             scope.launch {
+                val target = homeVm.continueNow() ?: return@launch
                 homeVm.stopPreview()
                 when (target.kind) {
                     tv.own.owntv.features.home.ContinueKind.LIVE ->

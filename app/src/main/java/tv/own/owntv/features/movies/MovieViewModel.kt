@@ -35,6 +35,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import tv.own.owntv.core.content.resumePointMs
 import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.SectionCustomizations
@@ -615,7 +616,7 @@ class MovieViewModel(
 
     /** Saved resume position for [movie] (0 when none) — used by the screen to decide the prompt. */
     suspend fun savedPositionMs(movie: MovieEntity): Long =
-        currentProfileId()?.let { progressDao.get(it, MediaType.MOVIE, movie.id)?.positionMs ?: 0 } ?: 0
+        currentProfileId()?.let { progressDao.get(it, MediaType.MOVIE, movie.id).resumePointMs() } ?: 0
 
     /** Global "External player" toggle — screens must NOT open the fullscreen in-app player when on
      *  (mounting it spins up an mpv instance even though play() branched to the external app). */
@@ -689,58 +690,67 @@ class MovieViewModel(
             }
             val source = sourceDao.getById(movie.sourceId)
             val sourceUa = source?.userAgent
-            // Stalker: mint the playable URL right before playback (create_link, type=vod). The stored
+            // Stalker: the playable URL is minted right before playback (create_link, type=vod) and dies before a long
+            // film ends, so the player gets the way to mint it, as it does for episodes: an answer that comes after
+            // something else was opened is dropped, and a refused one is shown instead of an empty picture. The stored
             // streamUrl stays the cmd — it's the item's identity (engine pins, downloads, history).
-            val playUrl = if (streamUrlResolver.needsResolve(source)) {
-                try {
-                    streamUrlResolver.resolve(source!!, movie.streamUrl, vod = true)
-                } catch (e: Exception) {
-                    Log.w(TAG, "stalker resolve failed movieId=${movie.id}", e)
-                    return@launch
-                }
-            } else {
-                movie.streamUrl
+            val mint: (suspend () -> String)? = source?.takeIf { streamUrlResolver.needsResolve(it) }?.let { portal ->
+                { streamUrlResolver.resolve(portal, movie.streamUrl, vod = true) }
             }
             Log.d(TAG, "play movieId=${movie.id} profile=$pid startPositionMs=$startPositionMs")
             val pinKey = tv.own.owntv.core.player.enginePinKey(movie.sourceId, "MOVIE", movie.remoteId)
-            player.play(
-                playUrl,
-                title = movie.name,
-                year = movie.year?.toString(),
-                isLive = false,
-                startPositionMs = startPositionMs,
-                userAgent = sourceUa,
-                httpHeaders = SourceOverrides.headersWithReferer(movie.httpHeaders, source),
-                vodEngineOverride = SourceOverrides.vodEngineOf(source),
-                drmConfig = movie.drmConfig,
-                manifestType = movie.manifestType,
-                // Engine pins key on this, not on playUrl (a Stalker playUrl is minted per play).
-                contentKey = pinKey,
-                // A Stalker create_link URL dies before a long film ends; give the player a way to
-                // mint a fresh one instead of retrying the expired link. Null for M3U/Xtream, which also
-                // clears any provider the previous item left on the player.
-                reconnectProvider = if (streamUrlResolver.needsResolve(source)) {
-                    tv.own.owntv.core.stalker.ReconnectUrlProvider {
-                        runCatching { streamUrlResolver.resolve(source!!, movie.streamUrl, vod = true) }
-                            .onFailure { Log.w(TAG, "stalker VOD reconnect resolve failed movieId=${movie.id}", it) }
-                            .getOrNull()
-                    }
-                } else null,
-            )
+            val headers = SourceOverrides.headersWithReferer(movie.httpHeaders, source)
+            if (mint != null) {
+                player.playEpisodes(
+                    items = listOf(
+                        tv.own.owntv.player.PlaylistItem(
+                            url = movie.streamUrl,
+                            meta = tv.own.owntv.player.MediaMeta(
+                                title = movie.name,
+                                year = movie.year?.toString(),
+                                contentKey = pinKey,
+                            ),
+                            resolveUrl = mint,
+                            httpHeaders = headers,
+                            drmConfig = movie.drmConfig,
+                            manifestType = movie.manifestType,
+                        ),
+                    ),
+                    startIndex = 0,
+                    startPositionMs = startPositionMs,
+                    userAgent = sourceUa,
+                    vodEngineOverride = SourceOverrides.vodEngineOf(source),
+                )
+            } else {
+                player.play(
+                    movie.streamUrl,
+                    title = movie.name,
+                    year = movie.year?.toString(),
+                    isLive = false,
+                    startPositionMs = startPositionMs,
+                    userAgent = sourceUa,
+                    httpHeaders = headers,
+                    vodEngineOverride = SourceOverrides.vodEngineOf(source),
+                    drmConfig = movie.drmConfig,
+                    manifestType = movie.manifestType,
+                    // Engine pins key on this, not on the URL.
+                    contentKey = pinKey,
+                )
+            }
             _playingMovie.value = movie
             playingRef = pid?.let { PlayingRef(movie, it, pinKey) }
             // Enable the player's OpenSubtitles search for this movie. tmdbId is
             // resolved from the metadata cache when available for a stronger match.
             if (pid != null) {
-                val tmdbId = runCatching { metadata.resolveMovie(movie)?.tmdbId?.toLong() }.getOrNull()
-                subtitleController.setMovie(pid, movie, tmdbId)
-            }
-            if (pid != null) {
+                subtitleController.setMovie(pid, movie, null)
                 runCatching {
                     historyDao.record(WatchHistoryEntity(profileId = pid, mediaType = MediaType.MOVIE, itemId = movie.id))
                 }.onFailure { t ->
                     Log.w(TAG, "play history record failed movieId=${movie.id} profile=$pid", t)
                 }
+                // Last: the answer can take many seconds, and something else may be on by then.
+                val tmdbId = runCatching { metadata.resolveMovie(movie)?.tmdbId?.toLong() }.getOrNull()
+                if (tmdbId != null) subtitleController.nameMovie(movie, tmdbId)
             }
         }
     }

@@ -667,6 +667,9 @@ class OwnTVPlayer(
     @Volatile private var backgroundRestore: BackgroundRestore? = null
     private var playlist: List<PlaylistItem> = emptyList()
     private var playlistIndex = 0
+
+    /** Where the queue item whose address was refused should start: Retry asks for it again. */
+    private var refusedItemStartMs: Long? = null
     // mpv's android video output needs a surface at loadfile time, or it deselects video (audio-only).
     // So when no surface is attached yet we defer the load until attachSurface().
     private var surfaceAttached = false
@@ -2820,6 +2823,7 @@ class OwnTVPlayer(
      *  load/stop supersedes it meanwhile (same generation guard as the live reconnect resolve). */
     private fun loadItem(item: PlaylistItem, startPositionMs: Long, startPaused: Boolean = false) {
         val resolve = item.resolveUrl
+        refusedItemStartMs = null
         // Per-item headers replace (never merge with) the previous item's, so a queue that mixes
         // header-carrying and plain episodes can't leak one item's Referer onto the next.
         currentHeaders = StreamHeaders.decode(item.httpHeaders)
@@ -2837,7 +2841,9 @@ class OwnTVPlayer(
             loadUrl(item.url, item.meta, isLive = false, startPositionMs, startPaused = startPaused)
             return
         }
-        val gen = loadGeneration
+        // Its own generation: two quick picks used to share one, so the slower answer of the first replaced the second.
+        val gen = ++loadGeneration
+        _error.value = null // the item before this one failed, not this one
         _buffering.value = true // resolving counts as loading — keep the spinner up instead of a dead frame
         scope.launch {
             val url = try {
@@ -2846,6 +2852,7 @@ class OwnTVPlayer(
                 android.util.Log.w(TAG, "queue item resolve failed: ${e.message}")
                 if (gen == loadGeneration) {
                     _buffering.value = false
+                    refusedItemStartMs = startPositionMs
                     _error.value = PlaybackFailure.StreamLink
                 }
                 return@launch
@@ -3853,6 +3860,13 @@ class OwnTVPlayer(
      * from a previous channel — could even mint and play a live URL instead of the movie.
      */
     fun retry() {
+        // The item on the error screen never got an address: [currentUrl] is still the one before it, or none.
+        val refusedAt = refusedItemStartMs
+        val refused = playlist.getOrNull(playlistIndex)
+        if (refusedAt != null && refused != null) {
+            loadItem(refused, refusedAt)
+            return
+        }
         // After a live give-up [abandonLive] has stopped the stream, so the URL is the one it gave up on —
         // Retry used to return here and do nothing on that error screen, on both apps.
         val url = currentUrl ?: abandonedLiveUrl?.also { currentUrl = it } ?: return

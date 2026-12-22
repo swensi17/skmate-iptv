@@ -447,20 +447,18 @@ private fun SeriesGrid(
 
         val targetId = contextSeriesId
         if (targetId == null) { contextSeriesIndex = -1; return@LaunchedEffect }
-        val items = series.itemSnapshotList.items
-        val idx = items.indexOfFirst { it.id == targetId }
+        val idx = series.itemSnapshotList.indexOfFirst { it?.id == targetId }
         if (idx >= 0) {
             scrollToIndex(idx)
             withFrameNanos { }
             runCatching { contextFocus.requestFocus() }
         } else {
             withFrameNanos { }
-            val settled = series.itemSnapshotList.items.filterNotNull()
-            if (settled.isEmpty()) {
+            val neighborIdx = series.nearestRead(contextSeriesIndex)
+            val neighbor = neighborIdx?.let { series.peekRow(it) }
+            if (neighborIdx == null || neighbor == null) {
                 runCatching { firstItemFocus.requestFocus() }
             } else {
-                val neighbor = settled.getOrNull(contextSeriesIndex.coerceAtLeast(0)) ?: settled.last()
-                val neighborIdx = items.indexOfFirst { it.id == neighbor.id }.coerceAtLeast(0)
                 scrollToIndex(neighborIdx)
                 contextSeriesId = neighbor.id
                 withFrameNanos { }
@@ -481,7 +479,8 @@ private fun SeriesGrid(
         val targetId = if (rememberSeries) perCategorySeriesIds[selectedKey] ?: selectedSeries?.id else selectedSeries?.id
         scope.launch {
             if (series.itemCount > 0) {
-                val targetIdx = targetId?.let { id -> series.itemSnapshotList.items.indexOfFirst { it.id == id }.takeIf { it >= 0 } } ?: 0
+                val rows = series.itemSnapshotList
+                val targetIdx = targetId?.let { id -> rows.indexOfFirst { it?.id == id }.takeIf { it >= 0 } } ?: 0
                 scrollToIndex(targetIdx)
                 withFrameNanos { }
                 // A category just picked is still loading: the first attempt can land on a title of the
@@ -584,7 +583,7 @@ private fun SeriesGrid(
             lastIndex = { series.itemCount - 1 },
             currentTargetIndex = {
                 val sel = selectedSeries
-                val idx = if (sel != null) series.itemSnapshotList.items.indexOfFirst { it.id == sel.id } else -1
+                val idx = if (sel != null) series.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
                 if (idx >= 0) idx
                 else if (usesList) effectiveListState.firstVisibleItemIndex
                 else effectiveGridState.firstVisibleItemIndex
@@ -593,7 +592,7 @@ private fun SeriesGrid(
                 // Scroll the target into view, then set it as the selected show so selFocus binds to it
                 // (gridFocusTarget keys on selectedSeries.id), and request focus after one frame.
                 scope.launch {
-                    val item = series.itemSnapshotList.items.getOrNull(idx)
+                    val item = series.peekRow(idx)
                     scrollToIndex(idx)
                     withFrameNanos { }
                     if (item != null) {
