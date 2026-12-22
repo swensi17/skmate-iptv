@@ -4,7 +4,7 @@ import { UiContext } from "../state/UiContext";
 import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { hasArchive, type Channel } from "@skmate/core";
 import type { GuideData, Programme } from "@skmate/epg";
-import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
+import { Button, createPager, focusFirst, memo, focusWithoutScroll, Icon, isBack, isMenuKey, logoGate, Menu, MenuItem, useLayout, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { channelKey } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
@@ -15,6 +15,7 @@ import {
 } from "../state/guideGrid";
 import { clock, dayText } from "../time";
 import { GuideCompact } from "./GuideCompact";
+import { pickLogo } from "./logoPick";
 import { PreviewVideo } from "./PreviewPane";
 import { Ticks } from "./Spinner";
 import "./guide.css";
@@ -239,6 +240,7 @@ function GuideGrid(p: Props) {
     setScrollX(followCursor(pxAt(c, win.start), st.current.scrollX, TIMELINE_W, maxX));
   };
   const stepRow = (to: number) => {
+    logoGate.busy();
     st.current.row = to;
     setRow(to);
     const y = stepScroll(to, st.current.scrollY, VIEW_H, maxY);
@@ -521,12 +523,26 @@ function dayLabel(ms: number): string {
   return dayText(ms, (typeof document !== "undefined" && document.documentElement.lang) || undefined);
 }
 
-/** A channel's logo on its plate, or the TV mark (Android `LivePlate`'s placeholder). */
+/**
+ * A channel's logo on its plate, or the TV mark (Android `LivePlate`'s placeholder). As in the channel list: the guide's
+ * logo after the playlist's own that did not load, and none starts loading while the rows are being walked (logoGate).
+ */
 function Logo({ channel, data, size }: { channel: Channel; data: GuideData; size: number }) {
-  const [broken, setBroken] = useState<string | null>(null);
-  const src = channel.logo ?? data.logoOf(channel.id);
-  if (src && broken !== src) return <img src={src} alt="" decoding="async" onError={() => setBroken(src)} />;
-  return <Icon name="live_tv" size={size} />;
+  const [broken, setBroken] = useState<readonly string[]>([]);
+  const [armed, setArmed] = useState<string | null>(null);
+  const loading = useRef<string | null>(null);
+  const src = pickLogo(channel.logo, data.logoOf(channel.id), broken);
+  const lost = !src || broken.includes(src);
+  const lose = (u: string) => setBroken((l) => (l.includes(u) ? l : [...l, u]));
+  const finish = (u: string, ok: boolean) => { if (loading.current === u) loading.current = null; logoGate.done(u, ok); };
+  useEffect(() => {
+    if (!src || lost) return;
+    const cancel = logoGate.request(src, () => { loading.current = src; setArmed(src); }, () => { if (loading.current === src) { loading.current = null; lose(src); } });
+    return () => { cancel(); if (loading.current === src) finish(src, false); };
+  }, [src, lost]);
+  if (!src || lost) return <Icon name="live_tv" size={size} />;
+  if (armed !== src && !logoGate.isSeen(src)) return null;
+  return <img key={src} src={src} alt="" decoding="async" onLoad={() => finish(src, true)} onError={() => { finish(src, false); lose(src); }} />;
 }
 
 /** The ruler: a time every half hour (none within 12 minutes of now) and the blue chip on the now-line. */

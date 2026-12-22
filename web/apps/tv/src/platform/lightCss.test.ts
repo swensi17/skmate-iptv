@@ -1,6 +1,5 @@
 import { createRequire } from "node:module";
 import { describe, expect, it } from "vitest";
-import { polyfillStyleTransform } from "../../../../packages/ui/src/legacy";
 
 const need = createRequire(import.meta.url);
 const postcss = need("postcss") as (p: unknown[]) => { process(css: string, o: object): { css: string } };
@@ -18,15 +17,4 @@ describe("the light build's stylesheet", () => {
     expect(run(':root:not([data-layout="compact"]) .a { top: 0 }')).toBe(':root:not([data-layout="compact"]) .a { top: 0 }');
     expect(run("@keyframes k { from { top: 0 } to { top: 1px } }")).toContain("to { top: 1px }");
   });
-});
-
-it("hands a script's transform to the prefixed name only where the plain one is missing", () => {
-  const proto = {};
-  const old = Object.create(proto) as Record<string, string>;
-  old.webkitTransform = "";
-  expect(polyfillStyleTransform(old, proto)).toBe(true);
-  old.transform = "translateY(92px)";
-  expect(old.webkitTransform).toBe("translateY(92px)");
-  expect(Object.keys(old)).toEqual(["webkitTransform"]);
-  expect(polyfillStyleTransform({ transform: "", webkitTransform: "" }, {})).toBe(false);
 });

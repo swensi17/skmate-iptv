@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { note } from "./journal";
 
 /*
  * The poster and the "what it is about" of a film or a series on air, from TMDB (Android 2.5.3 ProgrammeArtLookup.kt,
@@ -280,6 +281,37 @@ export async function lookupCinema(title: string, year: number | null, s: Pick<A
 }
 const CINEMA_ONE_WORD_POPULARITY = 4;
 
+/* ---------- The picture itself ---------- */
+
+/** Posters whose picture is here, and those that did not come with the time they failed. */
+const ready = new Set<string>();
+const failed = new Map<string, number>();
+const RETRY_MS = 10 * 60_000;
+/** So many failures in a row are the picture server itself: some providers' DNS answers 127.0.0.1 for it (#4269). */
+const DOWN_AFTER = 3;
+let misses = 0;
+let downUntil = 0;
+
+/**
+ * Fetches a poster's picture before anything makes room for it: the channel's logo gives way only to a picture that is
+ * there, never to an empty plate. False when it does not come; that server is then left alone for ten minutes.
+ */
+export function loadPoster(url: string, now: number = Date.now()): Promise<boolean> {
+  if (ready.has(url)) return Promise.resolve(true);
+  if (now < downUntil || now - (failed.get(url) ?? -RETRY_MS) < RETRY_MS) return Promise.resolve(false);
+  return new Promise((done) => {
+    const img = new Image();
+    img.onload = () => { misses = 0; failed.delete(url); if (ready.size >= CACHE_SIZE) ready.clear(); ready.add(url); done(true); };
+    img.onerror = () => {
+      if (failed.size >= CACHE_SIZE) failed.clear();
+      failed.set(url, now);
+      if (++misses >= DOWN_AFTER) { misses = 0; downUntil = now + RETRY_MS; note("poster", "image.tmdb.org did not load"); }
+      done(false);
+    };
+    img.src = url;
+  });
+}
+
 /** Focus rests this long on a programme before it is looked up: a held key passing channels asks nothing. */
 const ART_SETTLE_MS = 450;
 
@@ -289,18 +321,23 @@ const ART_SETTLE_MS = 450;
  * screen, not even for a frame. Null with the posters switched off (Settings › Film posters) or TMDB off.
  */
 export function useProgrammeArt(title: string | null | undefined, s: ArtSettings): ProgrammeArt | null {
-  const known = peekArt(title, s);
+  const on = s.programmePosters && s.metadataOn;
+  const kept = on ? peekArt(title, s) : null;
+  const known = kept && ready.has(kept.posterUrl) ? kept : null;
   const [found, setFound] = useState<{ title: string | null | undefined; art: ProgrammeArt | null }>({ title, art: known });
   const lang = langFor(s);
   useEffect(() => {
     setFound({ title, art: known });
-    if (!title || !s.metadataOn) return;
+    if (!title || !on || known) return;
     let live = true;
     const id = setTimeout(() => {
-      void lookupArt(title, s).then((art) => { if (live && art !== undefined) setFound({ title, art }); });
-    }, known ? 0 : ART_SETTLE_MS);
+      if (Date.now() < downUntil) return; // no picture would come: TMDB is not asked for nothing
+      void lookupArt(title, s).then(async (art) => {
+        if (live && art && await loadPoster(art.posterUrl) && live) setFound({ title, art });
+      });
+    }, ART_SETTLE_MS);
     return () => { live = false; clearTimeout(id); };
-  }, [title, lang, s.metadataOn, s.tmdbKey]);
-  if (!s.programmePosters || !s.metadataOn) return null;
+  }, [title, lang, on, s.tmdbKey]);
+  if (!on) return null;
   return found.title === title ? found.art : known;
 }

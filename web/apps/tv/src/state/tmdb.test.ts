@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { bestMatch, keyFor, parseProgrammeTitle, parseResults, spend } from "./tmdb";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { bestMatch, keyFor, loadPoster, parseProgrammeTitle, parseResults, spend } from "./tmdb";
 
 describe("parseProgrammeTitle (ProgrammeTitleTest.kt)", () => {
   it("film and series marks give the kind and leave the bare title", () => {
@@ -19,6 +19,36 @@ describe("parseProgrammeTitle (ProgrammeTitleTest.kt)", () => {
     for (const t of ["Жестокий романс", "Паспорт", "Оливер Твист", "Oliver Twist"]) expect(parseProgrammeTitle(t)).toEqual({ title: t, kind: null });
     expect(parseProgrammeTitle("Big Party")?.title).toBe("Big Party");
     expect(parseProgrammeTitle("Наш выпускной")?.title).toBe("Наш выпускной");
+  });
+});
+
+describe("loadPoster", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  let asked: string[] = [];
+  const server = (ok: (url: string) => boolean) => {
+    asked = [];
+    vi.stubGlobal("Image", class {
+      onload = () => {}; onerror = () => {};
+      set src(u: string) { asked.push(u); setTimeout(() => (ok(u) ? this.onload() : this.onerror()), 0); }
+    });
+  };
+  it("a picture that came is not fetched again; one that did not is left alone, then asked again", async () => {
+    server((u) => u !== "/gone");
+    expect(await loadPoster("/here", 0)).toBe(true);
+    expect(await loadPoster("/here", 0)).toBe(true);
+    expect(await loadPoster("/gone", 0)).toBe(false);
+    expect(await loadPoster("/gone", 60_000)).toBe(false);
+    expect(asked).toEqual(["/here", "/gone"]);
+    await loadPoster("/gone", 600_000);
+    expect(asked.length).toBe(3);
+    expect(await loadPoster("/other", 0)).toBe(true); // one lost picture is not a lost server
+  });
+  it("a server that gives no picture at all rests for ten minutes", async () => {
+    server(() => false);
+    for (const u of ["/1", "/2", "/3", "/4"]) expect(await loadPoster(u, 1_000_000)).toBe(false);
+    expect(asked).toEqual(["/1", "/2", "/3"]);
+    server(() => true);
+    expect(await loadPoster("/4", 1_000_000 + 600_000)).toBe(true);
   });
 });
 
