@@ -4,6 +4,7 @@ import android.content.Context
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
@@ -210,11 +211,13 @@ class RecordingEngine(
 
         var failure = RecordingFailure.NONE
         var attempt = 0
+        val hls = HlsPosition()
         try {
             while (currentCoroutineContext().isActive && !RecordingRules.shouldStop(clock(), row.stopMs)) {
                 attempt++
+                val began = clock()
                 val reason = try {
-                    attemptRecord(row, target, onProgress)
+                    attemptRecord(row, target, hls, onProgress)
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Exception) {
@@ -236,6 +239,7 @@ class RecordingEngine(
                 if (reason == RecordingFailure.NONE) break
                 failure = reason
                 if (RecordingRules.shouldStop(clock(), row.stopMs)) break
+                attempt = RecordingRules.attemptAfter(attempt, ranMs = clock() - began)
                 delay(RecordingRules.retryDelayMs(attempt))
             }
         } finally {
@@ -243,8 +247,20 @@ class RecordingEngine(
             // loop's overrun backstop, still has its bytes written down and its file kept. A DASH
             // recording's two halves are put together here, before the size is read, so the row
             // records the finished file rather than an empty one.
-            val finished = finishDashSession(id, target) ?: target
-            finish(row, finished.length(), failure, startedAt, finished.stored)
+            //
+            // NonCancellable, or none of it happens: in a cancelled job every suspending call here only throws, so a
+            // DASH recording stopped by hand lost both its halves and one cut off for overrunning stayed "recording".
+            val cancelled = !currentCoroutineContext().isActive
+            if (!cancelled || RecordingRules.endsWhenCancelled(clock(), row.stopMs, stoppedByHand = id in suppressed)) {
+                withContext(NonCancellable) {
+                    val finished = finishDashSession(id, target) ?: target
+                    finish(row, finished.length(), failure, startedAt, finished.stored)
+                }
+            } else {
+                // The system took the worker away (the network went, say): the row stays "recording" and the next
+                // run picks it up again.
+                dashSessions.remove(id)
+            }
         }
     }
 
@@ -255,6 +271,7 @@ class RecordingEngine(
     private suspend fun attemptRecord(
         row: RecordingEntity,
         target: MediaTarget,
+        hls: HlsPosition,
         onProgress: (RecordingProgress) -> Unit,
     ): RecordingFailure {
         // A channel whose playlist declares a licence can never be written down: the CDM
@@ -290,7 +307,7 @@ class RecordingEngine(
             if (HlsMediaPlaylist.looksLikePlaylist(contentType, peek)) {
                 // The playlist's *final* URL, so relative segment URIs resolve against wherever the
                 // redirects actually landed rather than where we asked.
-                return recordHls(row, target, response.request.url.toString(), agent, headers, onProgress)
+                return recordHls(row, target, hls, response.request.url.toString(), agent, headers, onProgress)
             }
             // A DASH manifest is a document too, and a few kilobytes of it. Before this existed it
             // fell through to the byte pump below, which wrote the XML into the recording, read
@@ -366,15 +383,12 @@ class RecordingEngine(
     private suspend fun recordHls(
         row: RecordingEntity,
         target: MediaTarget,
+        hls: HlsPosition,
         playlistUrl: String,
         userAgent: String,
         headers: Map<String, String>,
         onProgress: (RecordingProgress) -> Unit,
     ): RecordingFailure {
-        // The sequence number of the last segment written. Survives reconnects within this attempt;
-        // a fresh attempt re-reads it as "whatever the playlist offers now", which is correct — a
-        // live window has moved on and there is nothing to catch up to.
-        var lastSequence = -1L
         // AES-128 keys by their resolved URL. A signed key URL changes with every poll, so this mostly
         // saves refetching the same key for each segment of one cycle.
         val keys = HashMap<String, ByteArray>()
@@ -408,13 +422,11 @@ class RecordingEngine(
                 android.util.Log.w(TAG, "recording refused, encrypted playlist id=${row.id}")
                 return RecordingFailure.ENCRYPTED
             }
-            // A window that has scrolled past us entirely: take it from where it is now rather than
-            // asking for segments the provider no longer serves.
-            if (lastSequence >= 0 && playlist.mediaSequence > lastSequence + 1) lastSequence = playlist.mediaSequence - 1
+            hls.lastSequence = playlist.continueAfter(hls.lastSequence)
 
             for (segment in playlist.segments) {
                 if (!currentCoroutineContext().isActive) return RecordingFailure.NONE
-                if (lastSequence >= 0 && segment.sequence <= lastSequence) continue
+                if (hls.lastSequence >= 0 && segment.sequence <= hls.lastSequence) continue
                 if (RecordingRules.shouldStop(clock(), row.stopMs)) return RecordingFailure.NONE
                 if (!RecordingRules.hasSpace(target.usableSpace())) return RecordingFailure.NO_SPACE
                 val segmentUrl = absoluteUrl(mediaUrl, segment.uri) ?: continue
@@ -454,7 +466,7 @@ class RecordingEngine(
                 // One segment the provider would not serve is a gap, not a failure: the next poll
                 // carries on. Giving up here would end a two-hour recording over one bad six seconds.
                 if (!ok) android.util.Log.w(TAG, "segment refused id=${row.id} seq=${segment.sequence}")
-                lastSequence = segment.sequence
+                hls.lastSequence = segment.sequence
                 report(row, target, onProgress)
             }
             // A playlist that says it has ended is a finite stream — a catch-up window, usually. The
@@ -785,6 +797,14 @@ class RecordingEngine(
             timestamp = now,
         )
         onProgress(RecordingProgress(row.id, row.title, row.channelName, bytes, row.stopMs))
+    }
+
+    /**
+     * The last HLS segment written to one recording, kept across its reconnects: a fresh connection is offered the whole
+     * window again, and without this every drop put the last half minute into the recording twice.
+     */
+    private class HlsPosition {
+        var lastSequence = -1L
     }
 
     @Volatile

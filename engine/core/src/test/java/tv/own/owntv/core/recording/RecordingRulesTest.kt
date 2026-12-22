@@ -206,6 +206,19 @@ class RecordingRulesTest {
         assertTrue(RecordingRules.retryDelayMs(10_000) <= 30_000L)
     }
 
+    @Test
+    fun `a connection that worked for a while starts the waits again`() {
+        assertEquals(1, RecordingRules.attemptAfter(attempt = 12, ranMs = 20 * 60_000L))
+        assertEquals(12, RecordingRules.attemptAfter(attempt = 12, ranMs = 2_000L))
+    }
+
+    @Test
+    fun `a cancelled recording is over when stopped by hand or out of time, and goes on otherwise`() {
+        assertTrue(RecordingRules.endsWhenCancelled(now = 1_000, stopMs = 9_000, stoppedByHand = true))
+        assertTrue(RecordingRules.endsWhenCancelled(now = 9_000, stopMs = 9_000, stoppedByHand = false))
+        assertFalse(RecordingRules.endsWhenCancelled(now = 1_000, stopMs = 9_000, stoppedByHand = false))
+    }
+
     // --- File naming ---
 
     @Test

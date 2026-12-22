@@ -178,10 +178,10 @@ class DownloadEngine(
         // with an HTTP Range from the bytes already written; a server that ignores Range restarts the
         // file from 0. M3U/Xtream pass through the resolver unchanged, so for them the loop is just a
         // plain transient-error retry with the same URL.
-        var attempt = 0
+        val attempts = DownloadAttempts(MAX_ATTEMPTS, bytesSoFar(target))
         var last: DownloadFailure? = null
         while (currentCoroutineContext().isActive) {
-            attempt++
+            val attempt = attempts.count + 1
             val done = try {
                 attemptDownload(id, d, target, onProgress)
             } catch (e: CancellationException) {
@@ -199,14 +199,14 @@ class DownloadEngine(
             if (!currentCoroutineContext().isActive) return // paused/deleted — status already set by caller
             // The drive, not the network: another attempt would stop at the same byte.
             val driveFull = last?.reason == DownloadReason.NO_SPACE || last?.reason == DownloadReason.FILE_TOO_LARGE
-            if (attempt >= MAX_ATTEMPTS || driveFull) {
+            if (attempts.failed(bytesSoFar(target)) || driveFull) {
                 markFailed(id, bytesSoFar(target), d.totalBytes, last)
                 return
             }
             // A busy account frees its slot on the provider's clock, not ours — often only some
             // seconds after the other stream stopped. Short retries just collect three refusals.
             val wait = if (last?.reason == DownloadReason.ACCOUNT_BUSY) BUSY_RETRY_DELAY_MS else RETRY_DELAY_MS
-            delay(wait * attempt)
+            delay(wait * attempts.count)
             // Playback may have opened on a one-stream playlist while this waited: then the next
             // attempt would take the picture's only stream. Wait for the watching to stop instead.
             if (waitsForWatching(d)) {
@@ -309,7 +309,7 @@ class DownloadEngine(
      * multi-connection downloads slower there than one connection (5 MB/s against 14). Written in
      * order, the file on disk is always a clean prefix, so a resume is just "Range from its length".
      *
-     * At most one block per connection plus [AHEAD_BLOCKS] wait in memory. A block whose connection
+     * At most one block per connection plus [BlockQueue.AHEAD_BLOCKS] wait in memory. A block whose connection
      * failed goes back to the front of the queue; the attempt fails only when no connection is left.
      */
     private suspend fun runBlocks(
@@ -322,8 +322,7 @@ class DownloadEngine(
         onProgress: (DownloadProgress) -> Unit,
     ): Boolean = coroutineScope {
         val ready = ConcurrentHashMap<Long, ByteArray>()
-        val retry = java.util.concurrent.ConcurrentLinkedDeque<Long>()
-        val next = java.util.concurrent.atomic.AtomicLong(existing)
+        val blocks = BlockQueue(existing, total, BLOCK_BYTES)
         val workers = ArrayList<Job>()
         var written = existing
         var lastError: DownloadFailure? = null
@@ -332,30 +331,25 @@ class DownloadEngine(
         // How many connections the ramp has earned so far. Starts at one.
         var wanted = 1
 
-        fun moreToFetch() = retry.isNotEmpty() || next.get() < total
-
-        /** The next block to fetch, or null when every block is taken. */
-        fun takeBlock(): Long? = retry.pollFirst() ?: next.getAndAdd(BLOCK_BYTES).takeIf { it < total }
-
         fun startWorker() {
             workers += launch(Dispatchers.IO) {
                 while (isActive) {
                     // Never run far ahead of what is written: memory, not the network, is the limit there.
-                    while (isActive && ready.size >= workers.size + AHEAD_BLOCKS) delay(20)
-                    val start = takeBlock() ?: return@launch
+                    while (isActive && blocks.mustWait(ready.size, workers.size)) delay(20)
+                    val start = blocks.take() ?: return@launch
                     try {
                         ready[start] = fetchBlock(resolved, start, minOf(start + BLOCK_BYTES, total))
                     } catch (e: CancellationException) {
-                        retry.addFirst(start)
+                        blocks.giveBack(start)
                         throw e
                     } catch (e: DownloadFailure) {
-                        retry.addFirst(start)
+                        blocks.giveBack(start)
                         lastError = e
                         // The provider said no to this connection: hold at what is left, ask for no more.
                         if (e.reason == DownloadReason.ACCOUNT_BUSY || e.reason == DownloadReason.REFUSED) ramp.stop()
                         return@launch
                     } catch (e: Exception) {
-                        retry.addFirst(start)
+                        blocks.giveBack(start)
                         lastError = DownloadFailure(DownloadReasons.ofError(e))
                         return@launch
                     }
@@ -380,7 +374,7 @@ class DownloadEngine(
                     delay(WRITE_POLL_MS)
                     val ended = workers.filter { !it.isActive }
                     workers.removeAll(ended)
-                    if (ended.isNotEmpty() && moreToFetch()) {
+                    if (ended.isNotEmpty() && blocks.hasMore) {
                         // A connection failed. With none left the attempt has failed (the attempt loop
                         // retries it with its back-off); otherwise hold at what is still running.
                         if (workers.isEmpty()) throw lastError ?: DownloadFailure(DownloadReason.CONNECTION_LOST)
@@ -401,7 +395,7 @@ class DownloadEngine(
                         lastRampAt = now
                         if (ramp.shouldAdd(workers.size, cap, speed)) wanted = workers.size + 1
                     }
-                    while (workers.count { it.isActive && !it.isCancelled } < wanted && moreToFetch()) startWorker()
+                    while (workers.count { it.isActive && !it.isCancelled } < wanted && blocks.hasMore) startWorker()
                 }
             }
         } finally {
@@ -496,7 +490,7 @@ class DownloadEngine(
     private companion object {
         const val TAG = "DownloadManager"
 
-        /** Attempts per download — attempt 2/3 re-resolve the URL and resume via Range (D-3). */
+        /** Attempts in a row that got no further ([DownloadAttempts]) — attempt 2/3 re-resolve the URL and resume via Range (D-3). */
         const val MAX_ATTEMPTS = 3
         const val RETRY_DELAY_MS = 2_000L
 
@@ -516,9 +510,6 @@ class DownloadEngine(
 
         /** What one connection fetches at a time; also the step in which the file grows. */
         const val BLOCK_BYTES = 4L * 1024 * 1024
-
-        /** Blocks that may wait in memory beyond one per connection, for a slow block ahead of them. */
-        const val AHEAD_BLOCKS = 2
 
         /** Below this much left, a file is fetched over one connection. */
         const val MIN_SPLIT_BYTES = 16L * 1024 * 1024

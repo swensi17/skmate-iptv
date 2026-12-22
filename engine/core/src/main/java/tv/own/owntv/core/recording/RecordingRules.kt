@@ -93,6 +93,19 @@ object RecordingRules {
         (RETRY_BASE_MS * attempt).coerceAtMost(RETRY_MAX_MS)
 
     /**
+     * Which attempt this counts as for [retryDelayMs], once the connection has run for [ranMs]. A channel that recorded
+     * well for a while and dropped is back at the first one: counted from the start of the programme, the tenth drop of
+     * the evening cost half a minute of it, and so did every one after.
+     */
+    fun attemptAfter(attempt: Int, ranMs: Long): Int = if (ranMs >= STEADY_MS) 1 else attempt
+
+    /**
+     * Whether a recording whose job was cancelled is over. It is when the viewer stopped it or its window has closed;
+     * otherwise the system took the worker away and will run it again, and the recording goes on then.
+     */
+    fun endsWhenCancelled(now: Long, stopMs: Long, stoppedByHand: Boolean): Boolean = stoppedByHand || shouldStop(now, stopMs)
+
+    /**
      * The file one recording is written to, relative to the `TV/` folder:
      * `BBC One - The Nine O'Clock News - 2026-09-12 21-00.ts`.
      *
@@ -144,6 +157,9 @@ object RecordingRules {
 
     private const val RETRY_BASE_MS = 3_000L
     private const val RETRY_MAX_MS = 30_000L
+
+    /** A connection that lasted this long was a working one. */
+    private const val STEADY_MS = 60_000L
     private const val STAMP_PATTERN = "yyyy-MM-dd HH-mm"
 
     /** How far past its stop time a recording may run before it is cancelled outright. */

@@ -282,5 +282,34 @@ class HlsMediaPlaylistTest {
         assertTrue(playlist.isEncrypted)
     }
 
+    private fun window(first: Long, count: Int) = HlsMediaPlaylist(
+        segments = List(count) { HlsMediaPlaylist.Segment("$it.ts", 6.0, first + it) },
+        mediaSequence = first, targetDurationSecs = 6.0, endList = false, encryptionMethod = null,
+    )
+
+    @Test
+    fun `recording goes on after the last segment written`() {
+        assertEquals(-1L, window(100, 5).continueAfter(-1))
+        assertEquals(102L, window(100, 5).continueAfter(102))
+        assertEquals(104L, window(100, 5).continueAfter(104))
+    }
+
+    @Test
+    fun `a window that has moved past the recording is taken from its start`() {
+        assertEquals(199L, window(200, 5).continueAfter(104))
+    }
+
+    @Test
+    fun `an encoder that started counting again is followed`() {
+        assertEquals(-1L, window(0, 5).continueAfter(5_000))
+        assertEquals(9L, window(10, 5).continueAfter(5_000))
+    }
+
+    @Test
+    fun `a server slightly behind, or an empty window, changes nothing`() {
+        assertEquals(107L, window(100, 5).continueAfter(107))
+        assertEquals(5_000L, window(0, 0).continueAfter(5_000))
+    }
+
     private fun ByteArray.toHex() = joinToString("") { "%02x".format(it) }
 }

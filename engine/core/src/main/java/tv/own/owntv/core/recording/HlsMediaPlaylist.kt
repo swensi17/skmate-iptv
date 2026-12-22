@@ -46,6 +46,19 @@ data class HlsMediaPlaylist(
     val pollIntervalMs: Long
         get() = ((targetDurationSecs * 1000).toLong() / 2).coerceIn(1_000L, 10_000L)
 
+    /**
+     * The number of the segment to go on after, when [last] was the last one written (-1: none yet).
+     *
+     * A window that has scrolled past it entirely is taken from where it is now. So is one that ends far *before* it:
+     * the provider's encoder started again and counts from the beginning, and every segment it served looked long
+     * since recorded, to the end of the programme. A server only a little behind another one is left to catch up.
+     */
+    fun continueAfter(last: Long): Long {
+        if (last < 0 || segments.isEmpty()) return last
+        val renumbered = segments.last().sequence + segments.size < last
+        return if (mediaSequence > last + 1 || renumbered) mediaSequence - 1 else last
+    }
+
     companion object {
         private const val NO_ENCRYPTION = "NONE"
         private const val AES_128 = "AES-128"

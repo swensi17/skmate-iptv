@@ -418,7 +418,9 @@ class RecordingManager(
             scheduler.cancel(recording.id)
             engine.stop(recording.id)
             try {
-                MediaTarget.of(context, recording.filePath)?.delete()
+                // Stopping it may have moved it: a DASH recording is an .mp4 once its halves are put together.
+                val now = recordingDao.getById(recording.id)?.filePath
+                setOfNotNull(recording.filePath, now).forEach { MediaTarget.of(context, it)?.delete() }
                 recordingDao.delete(recording)
             } finally {
                 engine.release(recording.id)
