@@ -36,7 +36,7 @@ import {
 } from "./PlayerChrome";
 import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPanel";
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
-import { StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
+import { engineLabel, StreamCorner, StreamFactsLine, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
 import { arrangeTiles } from "../state/playerTiles";
 import { isVolumeKey } from "../platform/volumeKeys";
@@ -1038,7 +1038,7 @@ export function PlayerView(p: Props) {
   const videoStyle = dock
     ? { ...look, left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }
     : look;
-  const chips = [resolutionChip(video.current?.videoHeight ?? 0), engine && settings.showEngine ? engine : null].filter((x): x is string => !!x);
+  const chips = [resolutionChip(video.current?.videoHeight ?? 0), engine && settings.showEngine ? engineLabel(engine) : null].filter((x): x is string => !!x);
   const place = useMemo(() => (ownNumbers ? index : catalog.findIndex((c) => c.id === channel.id)), [ownNumbers, index, catalog, channel.id]);
   const number = ui.numbers ? String((place >= 0 ? place : index) + 1) : null;
   const failed = state === "failed";
@@ -1084,7 +1084,8 @@ export function PlayerView(p: Props) {
   );
   // Settings › stream details (#4275): off, neither the figures nor the quality marks stand beside the channel.
   const streamFacts = settings.infoStream ? allFacts : null;
-  const qualityChips = !settings.infoStream ? [] : chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4).map((c) => <span class="tb-chip" key={c}>{c}</span>);
+  const qualityChips = !settings.infoStream ? [] : chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4);
+  const tags = streamFacts || qualityChips.length > 0 ? <StreamFactsLine facts={streamFacts} more={qualityChips} /> : null;
   const info = (
     <>
       <div class={`tb-row${art ? " art" : ""}`}>
@@ -1102,8 +1103,7 @@ export function PlayerView(p: Props) {
               // The small logo after the number only while a poster stands in the big logo's place.
               <div class="tb-head">
                 <div class="tb-title">{settings.infoShowFirst && cur ? cur.title : <>{number ? <span class="tb-num">{number}</span> : null}{art ? <InfoChannelMark channel={channel} /> : null}{channel.name}</>}</div>
-                {qualityChips}
-                {streamFacts ? <StreamFactsLine facts={streamFacts} /> : null}
+                {tags}
               </div>
             )}
           <div class="tb-line">
@@ -1126,7 +1126,7 @@ export function PlayerView(p: Props) {
           ) : null}
         </div>
         {/* Phone and narrow window: all of the stream's tags together, under the text or on its right (on a TV they are beside the channel). */}
-        {compactLayout() && (streamFacts || qualityChips.length > 0) ? <div class="tb-side">{streamFacts ? <StreamFactsLine facts={streamFacts} /> : null}{qualityChips}</div> : null}
+        {compactLayout() && tags ? <div class="tb-side">{tags}</div> : null}
       </div>
       <SeekTimeline
         dot={drag ?? bar.dot} marks={bar.marks} seeking={step === "seek"} behind={offsetSec > 1 || (!!run && run.moved < 0)}

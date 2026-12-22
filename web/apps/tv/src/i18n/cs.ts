@@ -153,7 +153,7 @@ export const cs: Record<keyof typeof en, string> = {
   setEngineHint: "Který dekodér otevírá kanály",
   engAuto: "Auto",
   engNative: "Nativní",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Formát obrazu",
   setAspectHint: "Jak obraz sedí na obrazovce",
   aspFit: "Přizpůsobit",

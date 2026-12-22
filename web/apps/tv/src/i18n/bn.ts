@@ -153,7 +153,7 @@ export const bn: Record<keyof typeof en, string> = {
   setEngineHint: "কোন ডিকোডার চ্যানেল খোলে",
   engAuto: "অটো",
   engNative: "নেটিভ",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "ছবির ফরম্যাট",
   setAspectHint: "ছবি স্ক্রিনে কীভাবে বসবে",
   aspFit: "ফিট",

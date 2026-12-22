@@ -153,7 +153,7 @@ export const nl: Record<keyof typeof en, string> = {
   setEngineHint: "Welke decoder de zenders opent",
   engAuto: "Auto",
   engNative: "Systeem",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Beeldformaat",
   setAspectHint: "Hoe het beeld op het scherm staat",
   aspFit: "Passend",

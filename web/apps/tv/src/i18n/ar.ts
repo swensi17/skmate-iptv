@@ -153,7 +153,7 @@ export const ar: Record<keyof typeof en, string> = {
   setEngineHint: "أي مفكّك ترميز يفتح القنوات",
   engAuto: "تلقائي",
   engNative: "أصلي",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "أبعاد الصورة",
   setAspectHint: "كيف تظهر الصورة على الشاشة",
   aspFit: "ملاءمة",

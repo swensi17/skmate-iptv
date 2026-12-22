@@ -151,7 +151,7 @@ export const ru = {
   setEngineHint: "Чем воспроизводить каналы. Если канал не идёт, попробуйте другой",
   engAuto: "Авто",
   engNative: "Встроенный в ТВ",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Формат картинки",
   setAspectHint: "Как картинка ложится на экран",
   aspFit: "Вписать",

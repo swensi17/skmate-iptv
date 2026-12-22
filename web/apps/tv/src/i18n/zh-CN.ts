@@ -153,7 +153,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   setEngineHint: "用哪个解码器打开频道",
   engAuto: "自动",
   engNative: "原生",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "画面比例",
   setAspectHint: "画面在屏幕上的显示方式",
   aspFit: "适应",

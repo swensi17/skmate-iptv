@@ -153,7 +153,7 @@ export const eu: Record<keyof typeof en, string> = {
   setEngineHint: "Zein deskodetzailek irekitzen dituen kanalak",
   engAuto: "Auto",
   engNative: "Natiboa",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Irudiaren formatua",
   setAspectHint: "Nola kokatzen den irudia pantailan",
   aspFit: "Doitu",

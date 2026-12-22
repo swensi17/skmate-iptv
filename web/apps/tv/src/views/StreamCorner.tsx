@@ -55,11 +55,16 @@ export function factParts(f: StreamFacts): string[] {
   ].filter((x): x is string => !!x);
 }
 
+/** The player's name on its tag: what it plays, not the library's name. */
+export function engineLabel(id: string): string {
+  return id === "hlsjs" ? "HLS" : id === "mpegts" ? "MPEG-TS" : id === "avplay" ? "AVPlay" : id.toUpperCase();
+}
+
 /** Each figure of the stream in the same thin white frame (2.5.9), figures of even width so the tags keep their place. */
-export function StreamFactsLine({ facts }: { facts: StreamFacts }) {
+export function StreamFactsLine({ facts, more = [] }: { facts: StreamFacts | null; more?: readonly string[] }) {
   return (
     <span class="tb-facts">
-      {factParts(facts).map((x) => <span class="tb-tag" key={x}>{x}</span>)}
+      {(facts ? factParts(facts) : []).concat(more).map((x) => <span class="tb-tag" key={x}>{x}</span>)}
     </span>
   );
 }

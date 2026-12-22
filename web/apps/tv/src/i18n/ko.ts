@@ -153,7 +153,7 @@ export const ko: Record<keyof typeof en, string> = {
   setEngineHint: "채널을 여는 디코더",
   engAuto: "자동",
   engNative: "기본",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "화면 비율",
   setAspectHint: "화면에 영상을 맞추는 방식",
   aspFit: "맞춤",

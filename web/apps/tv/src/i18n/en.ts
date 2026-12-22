@@ -153,7 +153,7 @@ export const en: Record<keyof typeof ru, string> = {
   setEngineHint: "What plays the channels. If a channel does not play, try another",
   engAuto: "Auto",
   engNative: "Built into the TV",
-  engHls: "hls.js",
+  engHls: "HLS",
   setAspect: "Picture format",
   setAspectHint: "How the picture sits on the screen",
   aspFit: "Fit",
