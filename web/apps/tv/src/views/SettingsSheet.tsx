@@ -7,6 +7,8 @@ import { desktop, usePlayers } from "../state/desktop";
 import type { PlaylistEntry, PlaylistStore } from "../state/playlists";
 import type { ProfileBook } from "../state/scope";
 import type { Settings } from "../state/settings";
+import { checkPosters } from "../state/tmdb";
+import { usePostersClosed } from "../state/tmdbVia";
 import type { GuideStatus } from "../state/useGuide";
 import type { Status } from "../state/usePlaylists";
 import type { UpdateState } from "../state/useUpdates";
@@ -154,7 +156,10 @@ export function SettingsSheet(p: Props) {
   const closeSub = () => { const k = sub; setSub(null); setEditor(null); if (k) focus(`row-${k}`); };
 
   const throttled = typeof document !== "undefined" && document.documentElement.getAttribute("data-motion") === "off" && s.motion === "auto";
+  // Whether film posters can come at all here (TMDB closed and our server silent): the row then says so.
+  const noPosters = usePostersClosed(() => { if (s.programmePosters && s.metadataOn) void checkPosters(); });
   const rows = buildRows({
+    postersClosed: noPosters,
     s, set, playlists: p.store.list, epgCount: epgSourceCount(s, p.active, p.headerGuides), players, throttled, channels: p.channels ?? [],
     ask: setAsk, openUpdate: () => setUpdating(true),
   }, closeEditor);

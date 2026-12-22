@@ -1,5 +1,6 @@
 import { useEffect, useState } from "preact/hooks";
 import { note } from "./journal";
+import { pictureCame, pictureWays, searchTmdb, setPostersClosed, WAIT_MS } from "./tmdbVia";
 
 /*
  * The poster and the "what it is about" of a film or a series on air, from TMDB (Android 2.5.3 ProgrammeArtLookup.kt,
@@ -35,7 +36,6 @@ export interface ArtSettings {
 }
 
 export const IMAGE_BASE = "https://image.tmdb.org/t/p";
-const API_BASE = "https://api.themoviedb.org";
 /** Smaller than Android's w342: the posters are drawn 96 and 120 wide, and a TV decodes every pixel of a JPEG. */
 const POSTER_SIZE = "w185";
 /** The whole-screen look (Android w780): w500 still fills the 86 % high viewer of a 1080p TV, at a third of the bytes. */
@@ -209,10 +209,10 @@ export function peekArt(title: string | null | undefined, s: ArtSettings): Progr
 }
 
 async function search(type: ArtKind, q: string, lang: string, key: string): Promise<Result[] | null> {
-  const url = `${API_BASE}/3/search/${type}?query=${encodeURIComponent(q)}&include_adult=false&language=${encodeURIComponent(lang)}&api_key=${encodeURIComponent(key)}`;
+  const tail = `${type}?query=${encodeURIComponent(q)}&include_adult=false&language=${encodeURIComponent(lang)}&api_key=${encodeURIComponent(key)}`;
   try {
-    const res = await fetch(url);
-    if (!res.ok) return null; // a limit or a server error says nothing: asked again later, never kept as a miss
+    const res = await searchTmdb(tail);
+    if (!res || !res.ok) return null; // a limit or a server error says nothing: asked again later, never kept as a miss
     return parseResults(type, await res.json());
   } catch {
     return null;
@@ -263,8 +263,8 @@ export async function lookupCinema(title: string, year: number | null, s: Pick<A
   const extra = year !== null ? `&primary_release_year=${year}` : "";
   let body: unknown;
   try {
-    const res = await fetch(`${API_BASE}/3/search/${type}?query=${encodeURIComponent(title)}&include_adult=false&language=${encodeURIComponent(lang)}${extra}&api_key=${encodeURIComponent(key.key)}`);
-    if (!res.ok) return undefined;
+    const res = await searchTmdb(`${type}?query=${encodeURIComponent(title)}&include_adult=false&language=${encodeURIComponent(lang)}${extra}&api_key=${encodeURIComponent(key.key)}`);
+    if (!res || !res.ok) return undefined;
     body = await res.json();
   } catch {
     return undefined;
@@ -292,24 +292,50 @@ const DOWN_AFTER = 3;
 let misses = 0;
 let downUntil = 0;
 
-/**
- * Fetches a poster's picture before anything makes room for it: the channel's logo gives way only to a picture that is
- * there, never to an empty plate. False when it does not come; that server is then left alone for ten minutes.
- */
-export function loadPoster(url: string, now: number = Date.now()): Promise<boolean> {
-  if (ready.has(url)) return Promise.resolve(true);
-  if (now < downUntil || now - (failed.get(url) ?? -RETRY_MS) < RETRY_MS) return Promise.resolve(false);
+/** One try for the picture at [url]; an address that only hangs is given up after a while. */
+function fetchPicture(url: string): Promise<boolean> {
   return new Promise((done) => {
     const img = new Image();
-    img.onload = () => { misses = 0; failed.delete(url); if (ready.size >= CACHE_SIZE) ready.clear(); ready.add(url); done(true); };
-    img.onerror = () => {
-      if (failed.size >= CACHE_SIZE) failed.clear();
-      failed.set(url, now);
-      if (++misses >= DOWN_AFTER) { misses = 0; downUntil = now + RETRY_MS; note("poster", "image.tmdb.org did not load"); }
-      done(false);
-    };
+    const id = setTimeout(() => done(false), WAIT_MS);
+    img.onload = () => { clearTimeout(id); done(true); };
+    img.onerror = () => { clearTimeout(id); done(false); };
     img.src = url;
   });
+}
+
+/**
+ * Fetches a poster's picture before anything makes room for it: the channel's logo gives way only to a picture that is
+ * there, never to an empty plate. The address it came by (TMDB's, or SkMate's server where TMDB is closed), or null
+ * when it does not come; TMDB is then left alone for ten minutes.
+ */
+export async function loadPoster(url: string, now: number = Date.now()): Promise<string | null> {
+  if (ready.has(url)) return url;
+  if (now < downUntil || now - (failed.get(url) ?? -RETRY_MS) < RETRY_MS) return null;
+  for (const way of pictureWays(url, now)) {
+    if (!ready.has(way) && !await fetchPicture(way)) continue;
+    misses = 0;
+    failed.delete(url);
+    if (ready.size >= CACHE_SIZE) ready.clear();
+    ready.add(way);
+    pictureCame(way, now);
+    setPostersClosed(false);
+    return way;
+  }
+  if (failed.size >= CACHE_SIZE) failed.clear();
+  failed.set(url, now);
+  if (++misses >= DOWN_AFTER) { misses = 0; downUntil = now + RETRY_MS; setPostersClosed(true); note("poster", "no picture from TMDB, nor through skmate"); }
+  return null;
+}
+
+/** A film everyone knows: whether its poster comes tells whether any does ("Settings" asks when it opens). */
+const SAMPLE = "/y6QnREbCTPmI4TvkqIsfydDjrns.jpg";
+/** Looks whether posters can be shown at all here, and tells the settings screen. Without internet it says nothing. */
+export async function checkPosters(): Promise<void> {
+  if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+  for (const way of pictureWays(`${IMAGE_BASE}/w92${SAMPLE}`)) {
+    if (await fetchPicture(way)) { pictureCame(way); downUntil = 0; setPostersClosed(false); return; }
+  }
+  setPostersClosed(true);
 }
 
 /** Focus rests this long on a programme before it is looked up: a held key passing channels asks nothing. */
@@ -333,7 +359,11 @@ export function useProgrammeArt(title: string | null | undefined, s: ArtSettings
     const id = setTimeout(() => {
       if (Date.now() < downUntil) return; // no picture would come: TMDB is not asked for nothing
       void lookupArt(title, s).then(async (art) => {
-        if (live && art && await loadPoster(art.posterUrl) && live) setFound({ title, art });
+        if (!live || !art) return;
+        const from = await loadPoster(art.posterUrl);
+        if (!from) return;
+        art.posterUrl = from; // the way it came by, for the small one, the large one and the next time
+        if (live) setFound({ title, art });
       });
     }, ART_SETTLE_MS);
     return () => { live = false; clearTimeout(id); };

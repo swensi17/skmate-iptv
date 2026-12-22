@@ -824,6 +824,7 @@ export const es: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "Abrir el canal al instante",
   openNowDesc: "Con la primera pulsación de OK, sin ventana pequeña",
+  postersClosed: "TMDB no está disponible en su red (como ocurre en Rusia), se mantiene el logo del canal en lugar del póster",
   ptTitle: "Botones del reproductor",
   ptDesc: "Qué botones se muestran bajo la imagen y en qué orden",
   ptShow: "Mostrar",

@@ -824,6 +824,7 @@ export const tr: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "Kanalı hemen aç",
   openNowDesc: "İlk OK basışında, küçük pencere olmadan",
+  postersClosed: "TMDB ağınızda açılmıyor (Rusya’da olduğu gibi), afiş yerine kanal logosu kalır",
   ptTitle: "Oynatıcı düğmeleri",
   ptDesc: "Görüntünün altında hangi düğmelerin hangi sırayla görüneceği",
   ptShow: "Göster",

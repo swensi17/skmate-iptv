@@ -47,8 +47,8 @@
 .tb-head > .tb-title { flex: 0 1 auto; min-width: 0; }
 .tb-head > * + * { flex: none; margin-left: 16px; }
 /* The channel's name comes first: the figures take what it leaves, and the ones that do not fit go whole (#4275). */
-/* One line of tags high, whatever the font size is set to (Settings, 60-140 %): a fixed 34 cut the frames off below (#4366). */
-.tb-head > .tb-facts { flex: 1 1 0%; min-width: 0; font-size: 20px; height: 34px; height: calc(1.3em + 8px); flex-wrap: wrap; overflow: hidden; }
+/* One line of tags high, whatever the font size is set to (Settings, 60-140 %): a fixed height cut the frames off below (#4366). */
+.tb-head > .tb-facts { flex: 1 1 0%; min-width: 0; font-size: 15px; height: 25px; height: calc(1.3em + 8px); flex-wrap: wrap; overflow: hidden; }
 .tb-head > .tb-facts > * { flex: none; margin-top: 1px; margin-bottom: 3px; }
 /* An empty first line item: the first tag, too, goes whole to the hidden line when a long name leaves it no room. */
 .tb-head > .tb-facts::before { content: ""; flex: none; width: 0; height: 100%; }
@@ -431,9 +431,9 @@
 .tb-next .tb-next-title { flex: 1 1 0%; }
 .tb-side { flex: none; align-self: center; margin-left: 24px; }
 .tb-facts { flex: none; display: flex; align-items: center; }
-.tb-facts > * + * { margin-left: 10px; }
+.tb-facts > * + * { margin-left: 7px; }
 /* 2.5.9: every figure in the same thin white frame, as the preview's LIVE mark. */
-.tb-tag { padding: 1px 9px; border: 2px solid rgba(255, 255, 255, .85); border-radius: 6px; font-size: 20px; font-weight: 700; line-height: 1.3; color: #fff; font-feature-settings: "tnum"; }
+.tb-tag { padding: 1px 7px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 5px; font-size: 15px; font-weight: 600; line-height: 1.3; color: rgba(255, 255, 255, .85); font-feature-settings: "tnum"; }
 /* TvBoxStreamCorner: top 32 dp, end 44 dp (58, 79 here); the clock 44/700 and the date 18/500, shadowed. */
 .tb-corner { position: absolute; top: 58px; right: 79px; text-align: right; white-space: nowrap; text-shadow: 0 0 8px rgba(0, 0, 0, .6); }
 .tb-corner-time { font-size: 44px; font-weight: 700; line-height: 1.2; color: #fff; font-feature-settings: "tnum"; }

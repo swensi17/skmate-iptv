@@ -52,6 +52,8 @@ export interface Confirmation { title: string; body: string; confirm: string; ca
 
 export interface RowsCtx {
   s: Settings;
+  /** No film poster comes here: TMDB is closed on this network and SkMate's server does not answer. */
+  postersClosed?: boolean;
   set: (patch: Partial<Settings>) => void;
   playlists: PlaylistEntry[];
   epgCount: number;
@@ -464,7 +466,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_panel_dwell", icon: "LIVE_TV", title: t("sa_settings_panel_dwell"), line: t("sa_settings_panel_dwell_desc"), end: sw(s.panelDwell === true), ok: () => set({ panelDwell: s.panelDwell !== true }), hidden: !s.preview });
   add({ key: "vp_preview_audio", icon: "AUDIO", title: t("sa_settings_preview_audio"), line: t("sa_settings_line_preview_sound"), end: sw(s.previewAudio), ok: previewSound, hidden: !s.preview });
   // screens 2.5.4 (Android VideoPlayerSettingsScreen vp_programme_posters): a film's poster from TMDB in the logo's place.
-  add({ key: "vp_programme_posters", icon: "IMAGE", title: t("sa_settings_programme_posters"), line: t("sa_settings_programme_posters_description"),
+  add({ key: "vp_programme_posters", icon: "IMAGE", title: t("sa_settings_programme_posters"),
+    line: c.postersClosed && s.programmePosters && s.metadataOn ? t("postersClosed") : t("sa_settings_programme_posters_description"),
     end: sw(s.programmePosters), ok: () => set({ programmePosters: !s.programmePosters }) });
   add({ key: "vp_seek_posters", icon: "IMAGE", title: t("sa_settings_seek_posters"), line: t("sa_settings_seek_posters_description"),
     end: sw(s.seekPosters), ok: () => set({ seekPosters: !s.seekPosters }) });

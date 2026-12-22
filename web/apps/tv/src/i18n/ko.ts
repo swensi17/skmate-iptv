@@ -824,6 +824,7 @@ export const ko: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "채널 바로 열기",
   openNowDesc: "작은 창 없이 첫 번째 OK에서 바로 엽니다",
+  postersClosed: "사용 중인 네트워크에서 TMDB에 연결할 수 없습니다(러시아 등). 포스터 대신 채널 로고가 표시됩니다",
   ptTitle: "플레이어 버튼",
   ptDesc: "화면 아래에 표시할 버튼과 순서",
   ptShow: "표시",

@@ -824,6 +824,7 @@ export const ar: Record<keyof typeof en, string> = {
   memB: "ب",
   openNowTitle: "فتح القناة فورًا",
   openNowDesc: "من أول ضغطة على OK دون نافذة صغيرة",
+  postersClosed: "لا يمكن الوصول إلى TMDB من شبكتك (كما في روسيا)، فيبقى شعار القناة بدل الملصق",
   ptTitle: "أزرار المشغّل",
   ptDesc: "أي الأزرار تظهر تحت الصورة وبأي ترتيب",
   ptShow: "إظهار",

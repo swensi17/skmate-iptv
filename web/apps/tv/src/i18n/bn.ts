@@ -824,6 +824,7 @@ export const bn: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "চ্যানেল সঙ্গে সঙ্গে খুলুন",
   openNowDesc: "প্রথম OK-তেই, ছোট উইন্ডো ছাড়া",
+  postersClosed: "আপনার নেটওয়ার্কে TMDB খোলা যাচ্ছে না (যেমন রাশিয়ায়), পোস্টারের জায়গায় চ্যানেলের লোগো থাকবে",
   ptTitle: "প্লেয়ারের বোতাম",
   ptDesc: "ছবির নিচে কোন বোতাম কোন ক্রমে দেখাবে",
   ptShow: "দেখান",

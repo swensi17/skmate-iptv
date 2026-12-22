@@ -824,6 +824,7 @@ export const nl: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "Zender direct openen",
   openNowDesc: "Bij de eerste OK, zonder klein venster",
+  postersClosed: "TMDB is niet bereikbaar op uw netwerk (zoals in Rusland), het zenderlogo blijft staan in plaats van de poster",
   ptTitle: "Spelerknoppen",
   ptDesc: "Welke knoppen onder het beeld staan en in welke volgorde",
   ptShow: "Tonen",

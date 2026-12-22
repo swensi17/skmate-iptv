@@ -16,6 +16,7 @@ import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
 import { finishClearing } from "./state/backup";
+import { installPictureFallback } from "./state/tmdbVia";
 import { installKeep, restoreKept } from "./state/keep";
 import { installJournal, note } from "./state/journal";
 import { applyAll, load } from "./state/settings";
@@ -49,6 +50,7 @@ installHaptics();
 installVideoPlane();
 installDiag();
 installJournal();
+installPictureFallback();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
 const start = () => {
   // The theme, the sizes and the colours before the first frame, not after it: the whole page was styled twice.

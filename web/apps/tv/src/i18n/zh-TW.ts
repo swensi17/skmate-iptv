@@ -824,6 +824,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "立即開啟頻道",
   openNowDesc: "第一次按 OK 就開啟，不經過小視窗",
+  postersClosed: "您的網路無法連線 TMDB（例如在俄羅斯），將顯示頻道標誌而不是海報",
   ptTitle: "播放器按鈕",
   ptDesc: "畫面下方顯示哪些按鈕以及順序",
   ptShow: "顯示",

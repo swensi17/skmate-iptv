@@ -824,6 +824,7 @@ export const de: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "Sender sofort öffnen",
   openNowDesc: "Schon beim ersten OK, ohne kleines Fenster",
+  postersClosed: "TMDB ist in Ihrem Netz nicht erreichbar (etwa in Russland), statt des Posters bleibt das Senderlogo",
   ptTitle: "Player-Tasten",
   ptDesc: "Welche Tasten unter dem Bild erscheinen und in welcher Reihenfolge",
   ptShow: "Anzeigen",

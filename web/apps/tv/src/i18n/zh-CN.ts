@@ -824,6 +824,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "立即打开频道",
   openNowDesc: "第一次按 OK 就打开，不经过小窗口",
+  postersClosed: "您的网络无法访问 TMDB（例如在俄罗斯），将显示频道图标而不是海报",
   ptTitle: "播放器按钮",
   ptDesc: "画面下方显示哪些按钮以及顺序",
   ptShow: "显示",

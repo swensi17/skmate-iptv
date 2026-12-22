@@ -824,6 +824,7 @@ export const en: Record<keyof typeof ru, string> = {
   memB: "B",
   openNowTitle: "Open a channel at once",
   openNowDesc: "On the first OK press, without the small window",
+  postersClosed: "TMDB cannot be reached on your network (as in Russia), the channel logo stays instead of the poster",
   ptTitle: "Player buttons",
   ptDesc: "Which buttons show under the picture, and in what order",
   ptShow: "Show",

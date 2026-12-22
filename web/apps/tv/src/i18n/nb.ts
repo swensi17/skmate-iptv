@@ -824,6 +824,7 @@ export const nb: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "Åpne kanalen med en gang",
   openNowDesc: "Ved første OK, uten lite vindu",
+  postersClosed: "TMDB er ikke tilgjengelig på nettverket ditt (som i Russland), kanallogoen vises i stedet for plakaten",
   ptTitle: "Spillerknapper",
   ptDesc: "Hvilke knapper som vises under bildet, og i hvilken rekkefølge",
   ptShow: "Vis",

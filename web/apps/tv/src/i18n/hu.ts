@@ -824,6 +824,7 @@ export const hu: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "Csatorna azonnali megnyitása",
   openNowDesc: "Az első OK-ra, kis ablak nélkül",
+  postersClosed: "A TMDB nem érhető el a hálózatán (például Oroszországban), a plakát helyett a csatornalogó marad",
   ptTitle: "Lejátszó gombjai",
   ptDesc: "Mely gombok jelenjenek meg a kép alatt, és milyen sorrendben",
   ptShow: "Megjelenítés",

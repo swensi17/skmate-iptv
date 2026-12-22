@@ -824,6 +824,7 @@ export const cs: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "Otevřít kanál hned",
   openNowDesc: "Prvním stiskem OK, bez malého okna",
+  postersClosed: "TMDB není ve vaší síti dostupná (například v Rusku), místo plakátu zůstane logo kanálu",
   ptTitle: "Tlačítka přehrávače",
   ptDesc: "Která tlačítka se zobrazí pod obrazem a v jakém pořadí",
   ptShow: "Zobrazit",

@@ -1,0 +1,84 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+const TMDB = "https://image.tmdb.org/t/p/w185/aaaaaaaa1.jpg";
+const OURS = "https://nutrokstore.xyz/skmate/tmdb/w185/aaaaaaaa1.jpg";
+const shop = () => ({ ok: true, status: 200, headers: { get: () => "text/html" } });
+const json = (status: number, body: unknown = { results: [] }) => ({ ok: status < 300, status, headers: { get: () => "application/json" }, json: () => Promise.resolve(body) });
+
+describe("the way to TMDB", () => {
+  let asked: string[] = [];
+  const pictures = (ok: (u: string) => boolean) => {
+    asked = [];
+    vi.stubGlobal("Image", class {
+      onload = () => {}; onerror = () => {};
+      set src(u: string) { asked.push(u); setTimeout(() => (ok(u) ? this.onload() : this.onerror()), 0); }
+    });
+  };
+  beforeEach(() => {
+    vi.resetModules();
+    const kept = new Map<string, string>();
+    vi.stubGlobal("localStorage", { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, v); }, removeItem: (k: string) => { kept.delete(k); } });
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  it("goes straight while TMDB answers and never asks the server", async () => {
+    const { loadPoster } = await import("./tmdb");
+    pictures(() => true);
+    expect(await loadPoster(TMDB, 1000)).toBe(TMDB);
+    expect(asked).toEqual([TMDB]);
+  });
+
+  it("takes a closed picture from the server, the next ones at once, and tries straight again in a day", async () => {
+    const { loadPoster } = await import("./tmdb");
+    pictures((u) => u.indexOf("nutrokstore") > 0);
+    expect(await loadPoster(TMDB, 1000)).toBe(OURS);
+    expect(asked).toEqual([TMDB, OURS]);
+    await loadPoster(TMDB.replace("aaaaaaaa1", "aaaaaaaa2"), 2000);
+    expect(asked.length).toBe(3);
+    await loadPoster(TMDB.replace("aaaaaaaa1", "aaaaaaaa3"), 1000 + 25 * 3_600_000);
+    expect(asked[3]).toBe(TMDB.replace("aaaaaaaa1", "aaaaaaaa3"));
+  });
+
+  it("goes straight again when the server is silent, and says it is closed only when both are", async () => {
+    const { checkPosters, loadPoster } = await import("./tmdb");
+    const { postersClosed, viaServer } = await import("./tmdbVia");
+    pictures((u) => u.indexOf("nutrokstore") > 0);
+    await loadPoster(TMDB, 1000);
+    expect(viaServer("pictures", 1000)).toBe(true);
+    pictures((u) => u.indexOf("tmdb.org") > 0);
+    const next = TMDB.replace("aaaaaaaa1", "aaaaaaaa4");
+    expect(await loadPoster(next, 2000)).toBe(next);
+    expect(viaServer("pictures", 2000)).toBe(false);
+    expect(postersClosed()).toBe(false);
+    pictures(() => false);
+    await checkPosters();
+    expect(postersClosed()).toBe(true);
+    pictures(() => true);
+    await checkPosters();
+    expect(postersClosed()).toBe(false);
+  });
+
+  it("knows the server's sizes, and leaves other pictures alone", async () => {
+    const { pictureWays, serverPicture } = await import("./tmdbVia");
+    expect(serverPicture("https://image.tmdb.org/t/p/w600_and_h900_bestv2/aaaaaaaa1.jpg")).toBe("https://nutrokstore.xyz/skmate/tmdb/w500/aaaaaaaa1.jpg");
+    expect(serverPicture("http://provider.tv/image.tmdb.org/t/p/w185/aaaaaaaa1.jpg")).toBe(null);
+    expect(pictureWays("http://provider.tv/logo.png")).toEqual(["http://provider.tv/logo.png"]);
+    expect(pictureWays(OURS)).toEqual([TMDB, OURS]);
+  });
+
+  it("searches through the server where the search is closed, and never takes the shop's page for an answer", async () => {
+    const { searchTmdb, viaServer } = await import("./tmdbVia");
+    const calls: string[] = [];
+    let ours = shop() as unknown;
+    vi.stubGlobal("fetch", (u: string) => { calls.push(u); return u.indexOf("nutrokstore") > 0 ? Promise.resolve(ours) : Promise.reject(new TypeError("closed")); });
+    expect(await searchTmdb("movie?query=x")).toBe(null);
+    expect(viaServer("search")).toBe(false);
+    ours = json(200);
+    expect((await searchTmdb("movie?query=x"))?.status).toBe(200);
+    calls.length = 0;
+    await searchTmdb("movie?query=y");
+    expect(calls).toEqual(["https://nutrokstore.xyz/skmate/tmdb/3/search/movie?query=y"]);
+    vi.stubGlobal("fetch", () => Promise.resolve(json(401)));
+    expect((await searchTmdb("movie?query=z"))?.status).toBe(401); // a wrong key is TMDB's own word
+  });
+});

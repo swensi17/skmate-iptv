@@ -824,6 +824,7 @@ export const eu: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "Ireki kanala berehala",
   openNowDesc: "Lehen OK sakatzean, leiho txikirik gabe",
+  postersClosed: "TMDB ez dago eskuragarri zure sarean (Errusian bezala), posterraren ordez kanalaren logotipoa geratzen da",
   ptTitle: "Erreproduzitzailearen botoiak",
   ptDesc: "Zein botoi erakutsi irudiaren azpian eta zein ordenatan",
   ptShow: "Erakutsi",

@@ -824,6 +824,7 @@ export const ja: Record<keyof typeof en, string> = {
   memB: "B",
   openNowTitle: "チャンネルをすぐ開く",
   openNowDesc: "小さな画面なしで、最初のOKで開きます",
+  postersClosed: "お使いのネットワークでは TMDB に接続できません（ロシアなど）。ポスターの代わりにチャンネルロゴを表示します",
   ptTitle: "プレーヤーのボタン",
   ptDesc: "映像の下に表示するボタンと並び順",
   ptShow: "表示",
