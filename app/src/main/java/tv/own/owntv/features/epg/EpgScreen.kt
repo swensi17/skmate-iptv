@@ -300,7 +300,7 @@ fun EpgScreen(
     var focusedId by remember { mutableStateOf<Long?>(null) }
     var toFirstRow by remember { mutableStateOf(false) }
     var gridHasFocus by remember { mutableStateOf(false) }
-    LaunchedEffect(state.channels) {
+    LaunchedEffect(state.channels, state.filter) {
         if (toFirstRow) {
             toFirstRow = false
             focusedRow = 0

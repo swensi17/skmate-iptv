@@ -160,8 +160,12 @@ internal fun LiveGuideSide(
             .takeIf { it >= 0 } ?: items.indexOfLast { it is SideItem.Line }
     }?.coerceAtLeast(0) ?: 0
     // The line that takes focus when the guide or a day asks for it: what is on at first, a day's first line after.
-    var wantLine by remember(channel.id) { mutableIntStateOf(-1) }
-    val target = if (wantLine >= 0) wantLine else onAirIndex
+    // Kept by its time: read again when a programme ends, the list may lose its oldest line and every number moves.
+    var wantLine by remember(channel.id) { mutableStateOf<Long?>(null) }
+    val wanted = remember(loaded, wantLine) {
+        loaded?.indexOfFirst { it is SideItem.Line && it.line.startMs == wantLine } ?: -1
+    }
+    val target = if (wanted >= 0) wanted else onAirIndex
     var focusLineAsk by remember { mutableIntStateOf(0) }
     var wantDay by remember(channel.id) { mutableStateOf<Long?>(null) }
     var focusDayAsk by remember { mutableIntStateOf(0) }
@@ -188,7 +192,8 @@ internal fun LiveGuideSide(
     val days = remember(loaded) { loaded.orEmpty().filterIsInstance<SideItem.Day>().map { it.startMs } }
     // Focus comes over from the list: asked again for a moment, since the list can still hold it while the panel
     // slides in. With no guide it rests on the channel's name, so ◀ and Back still answer.
-    LaunchedEffect(loaded, takeFocus) {
+    // Once for a channel: when a programme ended and the guide was read again, it pulled the remote from the card.
+    LaunchedEffect(channel.id, loaded != null, takeFocus) {
         if (loaded == null) return@LaunchedEffect
         if (loaded.isNotEmpty() && !hasFocus) runCatching { list.scrollToItem((onAirIndex - LINES_ABOVE).coerceAtLeast(0)) }
         if (!takeFocus) return@LaunchedEffect
@@ -198,6 +203,12 @@ internal fun LiveGuideSide(
             runCatching { (if (loaded.isEmpty()) headFocus else lineFocus).requestFocus() }
             kotlinx.coroutines.delay(FOCUS_RETRY_MS)
         }
+    }
+    // Read again, the list can come without the line the remote is on: it goes to what is on now.
+    LaunchedEffect(loaded) {
+        if (loaded == null || !hasFocus) return@LaunchedEffect
+        repeat(2) { androidx.compose.runtime.withFrameNanos { } }
+        if (!hasFocus) focusLineAsk++
     }
     // A line far off is not laid out: the list is brought to it first, the focus asked on the next frame.
     LaunchedEffect(focusLineAsk) {
@@ -292,7 +303,7 @@ internal fun LiveGuideSide(
                             onShowPoster = onShowPoster,
                             onMenu = onMenu,
                             reminded = item.line.startMs in reminded,
-                            onFocused = { focusedLine = item.line; wantLine = i },
+                            onFocused = { focusedLine = item.line; wantLine = item.line.startMs },
                             onRight = if (days.size > 1) {
                                 { wantDay = dayOf(item.line.startMs); focusDayAsk++; Unit }
                             } else {
@@ -332,8 +343,8 @@ internal fun LiveGuideSide(
         var dayUnderCursor by remember { mutableStateOf<Long?>(null) }
         val lit = dayUnderCursor ?: focusedLine?.let { dayOf(it.startMs) }
         val goInto: (Long) -> Unit = { day ->
-            val at = loaded.orEmpty().indexOfFirst { it is SideItem.Line && dayOf(it.line.startMs) == day }
-            if (at >= 0) { wantLine = at; focusLineAsk++ }
+            val first = loaded.orEmpty().firstOrNull { it is SideItem.Line && dayOf(it.line.startMs) == day }
+            (first as? SideItem.Line)?.let { wantLine = it.line.startMs; focusLineAsk++ }
         }
         val daysList = rememberLazyListState()
         Column(
