@@ -14,6 +14,13 @@ function collect(root, defs) {
   });
 }
 
+/** "calc(26px * 1 * 1)" → "26px": the light build resizes plain px only (state/look.ts), so the channel names kept their size. */
+function product(v) {
+  const m = /^calc\((\d*\.?\d+)px((?: \* \d*\.?\d+)+)\)$/.exec(v.trim());
+  if (!m) return v;
+  return `${Math.round(m[2].split("*").slice(1).reduce((n, f) => n * parseFloat(f), parseFloat(m[1])) * 100) / 100}px`;
+}
+
 /** [files]: the stylesheets whose :root values every other stylesheet uses (each file is transformed alone). */
 module.exports = function inlineVars(opts = {}) {
   const shared = new Map();
@@ -50,7 +57,7 @@ module.exports = function inlineVars(opts = {}) {
       root.walkDecls((d) => {
         if (d.prop.startsWith("--") || d.value.indexOf("var(") < 0) return;
         const plain = resolve(d.value, 0);
-        if (plain !== null && plain !== d.value) d.cloneBefore({ value: plain });
+        if (plain !== null && plain !== d.value) d.cloneBefore({ value: product(plain) });
       });
     },
   };
