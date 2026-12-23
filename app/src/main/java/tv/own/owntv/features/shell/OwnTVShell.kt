@@ -195,6 +195,7 @@ fun OwnTVShell(
     }
     // One-shot: set when leaving the player so the returning browse screen re-focuses the item you played.
     var restoreFocus by remember { mutableStateOf(false) }
+    val pictureReturn = remember { PictureReturn<ChannelEntity>() }
     var searchReturn by remember { mutableStateOf<MainSection?>(null) }
     var restoreTrendingSearchFocus by remember { mutableStateOf(false) }
     var trendingSearchActive by remember { mutableStateOf(false) }
@@ -551,6 +552,7 @@ fun OwnTVShell(
     // already started it), so picking a channel updates the PiP window in place (#6).
     fun openFullscreen(source: MainSection = selectedSection) {
         restoreFocus = false
+        pictureReturn.forget()
         zapSource = source
         // Every caller has already stopped it before tuning (see stopPreview's note in HomeViewModel); this
         // one is for the paths that open the player without a new tune.
@@ -650,7 +652,7 @@ fun OwnTVShell(
     }
     // The mini-player's own expand button always maximizes.
     val expandPlayer = { resumeVideo(); restoreFocus = false; playerMode = PlayerMode.FULLSCREEN }
-    SettingsReturnEffect(selectedSection, playerMode == PlayerMode.MINI, expandPlayer)
+    PictureReturnEffect(pictureReturn, selectedSection, playerMode == PlayerMode.MINI, expandPlayer)
     // TV-box look: Back from full screen first shrinks the picture back into the preview, then leaves.
     var collapsingFull by remember { mutableStateOf(false) }
     // The picture has finished growing out of the preview to full screen. Until then the channels stay drawn
@@ -783,6 +785,28 @@ fun OwnTVShell(
         restoreFocus = true
         focusRail()
         Unit
+    }
+    // Settings (or More) over the picture: it waits in its corner and Back brings it to full screen again.
+    val dockForSettings = { section: MainSection ->
+        dockPlayer()
+        pictureReturn.dockedFor(section)
+    }
+    // Back out of a section opened over the picture. False when nothing waits there.
+    fun returnToPicture(): Boolean {
+        if (!pictureReturn.leadsBack(selectedSection)) return false
+        // Nothing to open again when the picture waits in its corner: the channels bring it back.
+        val channel = pictureReturn.takeClosed()
+        restoreFocus = true
+        onSelectSection(MainSection.LIVE_TV)
+        if (channel != null) {
+            liveVm.playPicked(channel)
+            if (liveVm.opensHere(channel)) openFullscreen(MainSection.LIVE_TV)
+        }
+        return true
+    }
+    // Settings are reached through More, so Back goes there; opened from the picture, it goes back to the picture.
+    val leaveSettings = {
+        if (!returnToPicture()) { restoreFocus = true; onSelectSection(MainSection.MORE) }
     }
     // Switch the current stream to audio-only and surface the now-playing bar in the top bar. Stop the
     // video decoder FIRST, then drop the video surface by leaving FULLSCREEN/MINI.
@@ -919,7 +943,11 @@ fun OwnTVShell(
         Unit
     }
     val openShortcutSection: (MainSection) -> Unit = { section ->
-        if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
+        if (playerMode == PlayerMode.FULLSCREEN) {
+            dockPlayer()
+            val live = zapSource == MainSection.LIVE_TV || section == MainSection.SETTINGS
+            if (live && section != selectedSection && section != MainSection.LIVE_TV) pictureReturn.dockedFor(section)
+        }
         if (section == MainSection.SEARCH) {
             searchVm.setQuery("")
             trendingSearchActive = false
@@ -1132,11 +1160,13 @@ fun OwnTVShell(
             // the first press: the fallback below simply moved focus to the rail and nothing else
             // happened. Handled here as well so the answer is the same whichever handler fires; a
             // sub-screen of Settings still wins, because its handler is composed deeper than this.
-            selectedSection == MainSection.SETTINGS -> { restoreFocus = true; onSelectSection(MainSection.MORE) }
+            selectedSection == MainSection.SETTINGS -> leaveSettings()
             // Reached from a Search result: Back returns to Search once, its query, tab and row kept.
             searchReturn == selectedSection && focusedLayer != ShellLayer.SIDEBAR -> returnToSearch()
             // TV-box style: Back on the open menu closes it (focus back to the screen); on the screen it asks to exit.
             TvBoxNav && focusedLayer == ShellLayer.SIDEBAR -> closeMenuToContent()
+            // Opened over the picture: Back returns to the channel that was on.
+            TvBoxNav && pictureReturn.leadsBack(selectedSection) -> returnToPicture()
             // TV-box style: Back from anything but the channels goes to the channels; there, a second
             // Back within two seconds leaves the app (no question asked).
             // The guide opened from the side menu: Back returns to the menu it came from, always.
@@ -1550,7 +1580,7 @@ fun OwnTVShell(
                                                         onOpenPlaylist = {},
                                                         // Settings is reached through More now, so Back out of its root goes
                                                         // back there rather than to the rail — one level out, not two.
-                                                        onBack = { restoreFocus = true; onSelectSection(MainSection.MORE) },
+                                                        onBack = leaveSettings,
                                                         openEpgAdd = openEpgAdd,
                                                         onEpgAddConsumed = { openEpgAdd = false },
                                                         start = settingsStart,
@@ -1971,7 +2001,23 @@ fun OwnTVShell(
       if (multiview == null && playerMode == PlayerMode.FULLSCREEN && playerMenuShown) {
           railMenu(
               { section ->
-                  if (section == selectedSection) { runCatching { playerFocus.requestFocus() } } else { exitPlayer(); onSelectSection(section) }
+                  val settings = section == MainSection.MORE || section == MainSection.SETTINGS
+                  if (section == selectedSection) {
+                      runCatching { playerFocus.requestFocus() }
+                  } else if (TvBoxNav && settings) {
+                      playerMenuOpen = false
+                      showChannelList = false
+                      showHistoryList = false
+                      liveVm.hideCategoryBrowser()
+                      dockForSettings(section)
+                      contentFocusPending = true
+                      onSelectSection(section)
+                  } else {
+                      val watched = previewChannel.takeIf { zapSource == MainSection.LIVE_TV && !catchupActive }
+                      pictureReturn.closedFor(section, watched)
+                      exitPlayer()
+                      onSelectSection(section)
+                  }
               },
               { runCatching { playerFocus.requestFocus() }.isSuccess },
           )
@@ -2233,7 +2279,7 @@ fun OwnTVShell(
                         onBack = exitPlayer,
                         onPip = dockPlayer, // PiP/dock works for live on either engine now
                         onOpenSettings = if (TvBoxNav) {
-                            { settingsFromPlayer(dockPlayer) { onSelectSection(MainSection.SETTINGS) } }
+                            { dockForSettings(MainSection.SETTINGS); onSelectSection(MainSection.SETTINGS) }
                         } else null,
                         onAudioMode = toAudioMode,
                         // The channel-list overlay draws ABOVE the HUD; while it's open the HUD goes inert so
