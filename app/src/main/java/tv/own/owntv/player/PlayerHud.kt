@@ -564,10 +564,14 @@ fun PlayerHud(
             controlsVisible = false
         }
     }
+    // A sheet opened from a film's tile leaves focus on that tile when it closes, as the channels' tiles do.
+    var sheetFromTile by remember { mutableStateOf(false) }
     LaunchedEffect(controlsVisible, error, dialog, inert, showNextCard) {
         // Never steal focus while a dialog is open (its rows own it) or while a shell overlay is up
         // (inert — the overlay owns the D-pad); when either closes this re-runs and hands focus back.
         if (dialog != HudDialog.NONE || inert) return@LaunchedEffect
+        val keepTile = sheetFromTile
+        sheetFromTile = false
         // The next-episode countdown card owns focus while it's up so Play now / Cancel are reachable.
         if (showNextCard) { runCatching { nextFocus.requestFocus() }; return@LaunchedEffect }
         if (controlsVisible) {
@@ -577,7 +581,7 @@ fun PlayerHud(
                 error != null -> runCatching { retryFocus.requestFocus() }
                 // Falls back to Play when no timeline is drawn after all (no duration yet, say).
                 toSeek -> runCatching { seekFocus.requestFocus() }.onFailure { runCatching { playFocus.requestFocus() } }
-                else -> runCatching { playFocus.requestFocus() }
+                !keepTile -> runCatching { playFocus.requestFocus() }
             }
         } else runCatching { catchFocus.requestFocus() }
     }
@@ -1189,7 +1193,7 @@ fun PlayerHud(
                 tools = filmTools(
                     player,
                     FilmDoors(
-                        openDialog = { dialog = it },
+                        openDialog = { sheetFromTile = true; dialog = it },
                         favorite = onToggleFavorite?.let { FilmSwitch(favorite, it) },
                         record = onRecordThis?.let { FilmSwitch(recordingThis, it) },
                         info = FilmSwitch(showInfo) { showInfo = !showInfo },
