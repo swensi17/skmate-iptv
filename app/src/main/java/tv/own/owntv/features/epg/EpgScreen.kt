@@ -84,6 +84,7 @@ import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
@@ -561,7 +562,10 @@ fun EpgScreen(
                     title = shown?.title ?: chName,
                     details = if (shown == null) stringResource(R.string.content_epg_no_programme) else programmeDetailsLine(shown),
                     synopsis = shown?.description,
-                    modifier = Modifier.padding(start = if (overlay) 0.mpx else 46.mpx, top = 76.mpx).widthIn(max = 1080.mpx),
+                    // A larger font takes its room from the gap above, not from the last line of the text.
+                    modifier = Modifier.padding(
+                        start = if (overlay) 0.mpx else 46.mpx, top = (76f / tv.own.owntv.ui.theme.fontGrowth()).mpx,
+                    ).widthIn(max = 1080.mpx),
                 )
             }
             // The key hints at the bottom right of the top area, level with the video's bottom edge.
@@ -669,7 +673,7 @@ fun EpgScreen(
                     // The number column fits the longest channel number (38 = three digits).
                     val numberWidth = remember(state.channels) {
                         maxOf(38f, (state.channels.maxOfOrNull { it.number?.toString()?.length ?: 0 } ?: 0) * 11f)
-                    }.mpx
+                    }.textColumn()
                     if (tv.own.owntv.features.shell.TvBoxNav) {
                         Text(
                             formatViewDay(viewDay),

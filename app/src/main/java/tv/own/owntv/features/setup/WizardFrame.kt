@@ -68,6 +68,7 @@ import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.stageText
 
 /** One footer button of a wizard step: its label and what OK on it does. */
@@ -119,10 +120,11 @@ internal fun WizardFrame(
     BoxWithConstraints(Modifier.fillMaxSize().then(if (header == null) Modifier.background(SetupBackdrop) else Modifier)) {
         if (header == null) WizardHeader(step)
 
+        val frameW = width.coerceAtMost(maxWidth - 128.mpx)
         Column(
             Modifier
                 .align(Alignment.Center)
-                .width(width.coerceAtMost(maxWidth - 128.mpx))
+                .width(frameW)
                 .heightIn(max = maxHeight - 210.mpx)
                 .focusGroup()
                 .verticalScroll(rememberScrollState()),
@@ -153,8 +155,10 @@ internal fun WizardFrame(
                 val buttons = (listOfNotNull(back) + extraLeft).map { it to false } + listOfNotNull(next).map { it to true }
                 val backButton = back
                 // One size and one line for every button; alone it is singleWidth wide.
-                val baseEach = if (buttons.size == 1) singleWidth else 260.mpx
                 val gap = 14.mpx
+                // Wider with a larger font, and never more than the frame holds.
+                val fair = (frameW - gap * (buttons.size - 1)) / buttons.size
+                val baseEach = (if (buttons.size == 1) singleWidth else 260.textColumn()).coerceAtMost(fair)
                 var focusedIndex by remember { mutableStateOf(0) }
                 var rowFocused by remember { mutableStateOf(false) }
                 // A trailing extra (the globe) is balanced by an empty slot of its width on the left, so

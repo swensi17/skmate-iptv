@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import tv.own.owntv.ui.stage.drawInnerRing
 import androidx.compose.runtime.Composable
@@ -312,41 +313,51 @@ fun StageRail(
                     modifier = Modifier.align(Alignment.CenterHorizontally).height(30.mpx)
                         .pointerInput(Unit) { detectTapGestures { onSelect(MainSection.HOME) } },
                 )
-                Spacer(Modifier.weight(1f))
             } else RailBrand(open, onHome = { onSelect(MainSection.HOME) })
-            if (nowPlaying != null) {
-                RailItem(
-                    icon = if (nowPlaying.audioMode) OwnTVIcon.EQ else OwnTVIcon.PLAY,
-                    label = stringResource(R.string.shell_now_playing),
-                    trailing = if (nowPlaying.audioMode && counts) stringResource(R.string.shell_now_playing_audio) else null,
-                    detail = null,
-                    open = open,
-                    active = false,
-                    accentIcon = true,
-                    onClick = onNowPlaying,
-                )
-                RailSeparator(open)
+            val sections = @Composable {
+                if (nowPlaying != null) {
+                    RailItem(
+                        icon = if (nowPlaying.audioMode) OwnTVIcon.EQ else OwnTVIcon.PLAY,
+                        label = stringResource(R.string.shell_now_playing),
+                        trailing = if (nowPlaying.audioMode && counts) stringResource(R.string.shell_now_playing_audio) else null,
+                        detail = null,
+                        open = open,
+                        active = false,
+                        accentIcon = true,
+                        onClick = onNowPlaying,
+                    )
+                    RailSeparator(open)
+                }
+                items.forEach { section ->
+                    RailItem(
+                        icon = when {
+                            tvBox && section == MainSection.LIVE_TV -> OwnTVIcon.HOME
+                            // TV-box look: Settings is a gear, as everywhere else on a TV.
+                            tvBox && section == MainSection.MORE -> OwnTVIcon.GEAR
+                            else -> section.stageIcon
+                        },
+                        label = stringResource((if (tvBox && section == MainSection.LIVE_TV) MainSection.HOME else section).labelRes),
+                        trailing = if (counts) count(section)?.let { NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(it) } else null,
+                        detail = if (details) detail(section) else null,
+                        open = open,
+                        active = section == selected ||
+                            (section == MainSection.MORE && selected == MainSection.SETTINGS),
+                        onClick = { onSelect(section) },
+                        modifier = if (section == focusSection) Modifier.focusRequester(selectedItemFocusRequester) else Modifier,
+                    )
+                }
             }
-            items.forEach { section ->
-                RailItem(
-                    icon = when {
-                        tvBox && section == MainSection.LIVE_TV -> OwnTVIcon.HOME
-                        // TV-box look: Settings is a gear, as everywhere else on a TV.
-                        tvBox && section == MainSection.MORE -> OwnTVIcon.GEAR
-                        else -> section.stageIcon
-                    },
-                    label = stringResource((if (tvBox && section == MainSection.LIVE_TV) MainSection.HOME else section).labelRes),
-                    trailing = if (counts) count(section)?.let { NumberFormat.getIntegerInstance(LocalConfiguration.current.locales[0]).format(it) } else null,
-                    detail = if (details) detail(section) else null,
-                    open = open,
-                    active = section == selected ||
-                        (section == MainSection.MORE && selected == MainSection.SETTINGS),
-                    onClick = { onSelect(section) },
-                    modifier = if (section == focusSection) Modifier.focusRequester(selectedItemFocusRequester) else Modifier,
-                )
-            }
+            // In the middle between the logo and the profile; on a low screen the sections scroll, so neither the
+            // last of them nor the profile is squeezed out.
+            if (tvBox) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                Column(
+                    Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                    horizontalAlignment = if (open) Alignment.Start else Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.spacedBy(6.mpx),
+                ) { sections() }
+            } else sections()
             // Full height: the profile sits at the bottom, after the last separator.
-            if (full || tvBox) Spacer(Modifier.weight(1f))
+            if (full && !tvBox) Spacer(Modifier.weight(1f))
             if (!tvBox) RailSeparator(open)
             RailProfile(open, profileName, profileLine.takeIf { counts }, avatarId, avatarPath, onSwitchProfile, onPickAvatar)
         }

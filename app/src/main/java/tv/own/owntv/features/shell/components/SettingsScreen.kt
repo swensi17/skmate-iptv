@@ -5,6 +5,7 @@ import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.labelRes
 import tv.own.owntv.features.settings.AccentSwatches
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.features.settings.StageSettingRow
 import tv.own.owntv.features.settings.StageSettingsPage
 import tv.own.owntv.features.settings.StageSettingsHeading
@@ -1778,7 +1779,8 @@ private fun androidx.compose.foundation.layout.ColumnScope.StartupChannelList(
                 ) {
                     Text(
                         channel.number?.toString().orEmpty(), style = tv.own.owntv.ui.theme.stageText(16, 700),
-                        color = tv.own.owntv.ui.theme.StageColors.Dim, modifier = Modifier.width(54.mpx), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = tv.own.owntv.ui.theme.StageColors.Dim, modifier = Modifier.width(54.textColumn()),
+                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         channel.name, style = tv.own.owntv.ui.theme.stageText(18, 600),
