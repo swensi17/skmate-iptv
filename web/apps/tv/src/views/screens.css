@@ -16,7 +16,7 @@
 .screen.sp { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; display: flex; flex-direction: column;
   font-family: var(--st-font); color: var(--st-text); }
 .sp-head { flex: none; padding: 36px 162px 0; }
-.sp-title { font-size: 46px; font-weight: 800; letter-spacing: -1px; line-height: 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-title { font-size: calc(46px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -1px; line-height: calc(58px * var(--tl-h, 1)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-count { color: var(--st-accent); font-variant-numeric: tabular-nums; }
 .sp-search { display: flex; align-items: center; margin-top: 10px; }
 .sp-search > * + * { margin-left: 12px; }
@@ -157,7 +157,7 @@
 .screen.sr { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; font-family: var(--st-font); color: var(--st-text); }
 /* Before anything is typed: the rolling caption over the field, both in the middle of the screen. */
 .sr-caption { position: absolute; left: 483.3px; top: 322px; width: 761.4px; height: 64px; overflow: hidden; }
-.sr-cap { position: absolute; left: 0; right: 0; top: 0; height: 64px; line-height: 64px; text-align: center; font-size: 40px; font-weight: 800;
+.sr-cap { position: absolute; left: 0; right: 0; top: 0; height: 64px; line-height: calc(64px * 1); text-align: center; font-size: calc(40px * var(--fs-h, 1)); font-weight: 800;
   letter-spacing: -1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-cap.in { animation: sr-cap-in 420ms var(--st-ease) both; }
 .sr-cap.out { animation: sr-cap-out 420ms var(--st-ease) both; }
@@ -168,10 +168,10 @@
   transition: transform 360ms var(--st-ease); }
 .screen.sr.results .sr-field { transform: none; }
 .sr-field .ss-field { width: 100%; height: 60px; padding: 0 22px; }
-.sr-field .ss-field > svg { width: 24px; height: 24px; margin-right: 14px; }
+.sr-field .ss-field > svg { width: calc(24px * var(--ic, 1)); height: calc(24px * var(--ic, 1)); margin-right: 14px; }
 .sr-field .ss-field > span { font-size: 21px; }
-.sr-head { position: absolute; left: 75.6px; top: 52px; width: 743.4px; display: flex; align-items: flex-end; font-size: 46px; font-weight: 800;
-  letter-spacing: -1px; line-height: 58px; white-space: nowrap; overflow: hidden; }
+.sr-head { position: absolute; left: 75.6px; top: 52px; width: 743.4px; display: flex; align-items: flex-end; font-size: calc(46px * var(--fs-h, 1)); font-weight: 800;
+  letter-spacing: -1px; line-height: calc(58px * var(--tl-h, 1)); white-space: nowrap; overflow: hidden; }
 .sr-count { margin-left: 20px; color: var(--st-accent); font-variant-numeric: tabular-nums; }
 .sr-recent { position: absolute; left: 483.3px; top: 476px; width: 761.4px; }
 .sr-group { padding: 8px 0 6px 20px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.13em; color: var(--st-dim);
@@ -235,7 +235,7 @@
 .sr-vod-title { position: absolute; left: 26px; right: 26px; bottom: 20px; font-size: 44px; font-weight: 800; letter-spacing: -1px; color: #ffffff;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-info { padding: 34px 4px 0; }
-.sr-info-t { font-size: 42px; font-weight: 800; letter-spacing: -0.5px; line-height: 52px; max-height: 104px; overflow: hidden;
+.sr-info-t { font-size: calc(42px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -0.5px; line-height: calc(52px * var(--tl-h, 1)); max-height: calc(104px * var(--tl-h, 1)); overflow: hidden;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sr-info-d { padding: 8px 0 16px; font-size: 19px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-info-p { display: flex; align-items: center; }
@@ -243,7 +243,8 @@
 .sr-info-p > span:last-child { flex: none; margin-left: 16px; font-size: 18px; color: var(--st-muted); font-variant-numeric: tabular-nums; }
 .sr-info-s { padding-top: 18px; font-size: 19px; line-height: 29.45px; max-height: 136px; overflow: hidden; color: #ccd6d2;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
-.sr-info-s.vod { max-height: 106px; -webkit-line-clamp: 3; }
+.sr-info-s.vod { line-height: 29.45px; max-height: 106px; -webkit-line-clamp: 3; }
+:root[data-big-text] .sr-info-s, :root[data-big-text] .sr-info-s.vod { line-height: 29.45px; max-height: 77px; -webkit-line-clamp: 2; }
 :root[data-theme="light"] .sr-info-s { color: var(--st-body); }
 
 /* The entry popup of a search: how many the query finds, live, under the field (inset as the field's text). */
@@ -348,7 +349,7 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 
 /* Which playlist a row comes from, with every playlist shown at once (Android StagePlaylistCorner, 2.8.3): the whole
    name in the playlist's colour and outline in the bottom-right corner, 140 wide on every row, a long name scrolls. */
-.pl-corner { position: absolute; right: 10px; bottom: 10px; width: 140px; height: 22px; padding: 0 7px; box-sizing: border-box;
+.pl-corner { position: absolute; right: 10px; bottom: 10px; width: 140px; height: 22px; height: calc(22px * var(--tl, 1)); padding: 0 7px; box-sizing: border-box;
   border: 1.5px solid currentColor; border-radius: 7px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 /* A channel row with the corner keeps its text clear of it. */
 .pl-marked .lrow-text, .pl-marked .tp-row-text { padding-right: 150px; }

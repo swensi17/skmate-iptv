@@ -277,7 +277,7 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 /* The 3-2-1 before a category opens by itself (CountdownRing.kt): 30, a blue arc filling clockwise over 3 s. */
 
 /* The toolbar menus (GuideMenuHost): the shared StageMenu card, centred. */
-.home-menu .st-menu-item > .st-icon { flex: none; width: 28px; height: 28px; margin-right: 14px; color: var(--st-muted); }
+.home-menu .st-menu-item > .st-icon { flex: none; width: calc(28px * var(--ic, 1)); height: calc(28px * var(--ic, 1)); margin-right: 14px; color: var(--st-muted); }
 .home-menu .st-menu-item:focus > .st-icon { color: #121212; }
 /* No hairline between the rows: Android leaves it out on a weak TV (DevicePerf.lite), as the reference screenshots show. */
 .home-rows .vrow::after { display: none; }

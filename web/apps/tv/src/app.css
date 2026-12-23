@@ -477,7 +477,7 @@ nav.rail { background: var(--control); }
 
 /* settings functions (Android): popups get their own text size and their own scale (OwnTVPopup.kt: the popup font
    size replaces the main one inside, the popup size scales the whole card). --fs is read by every font size (state/look.ts). */
-.st-popup { --fs: var(--fs-popup, 1); zoom: var(--popup-zoom, 1); }
+.st-popup { --fs: var(--fs-popup, 1); --tl: var(--tl-popup, 1); --ic: var(--ic-popup, 1); zoom: var(--popup-zoom, 1); }
 
 /* The oldest TVs (the light build): shadows, blurs and filters are left out of its stylesheet (postcss/light-tv.cjs), they cost drawing time; the light motion stays
    (fades, slides, the waiting wheel: opacity and transform only). The page around a playing picture is framed by four

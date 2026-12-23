@@ -186,7 +186,7 @@
 @keyframes hlp-fade { from { opacity: 0; } to { opacity: 1; } }
 /* 1240 wide, radius 30, 40 inside, never closer than 40 to the screen's edge; grows from 0.94 as it fades in. Popup size and popup text size apply. */
 /* 2.5.7: the answer's window in the middle of the screen: the question with ✕, then the text, 26 px, scrolled by ▲ ▼. */
-.hlp-card { --fs: var(--fs-popup, 1); zoom: var(--popup-zoom, 1); display: flex; flex-direction: column; width: 1180px; max-width: calc(100% - 80px);
+.hlp-card { --fs: var(--fs-popup, 1); --tl: var(--tl-popup, 1); --ic: var(--ic-popup, 1); zoom: var(--popup-zoom, 1); display: flex; flex-direction: column; width: 1180px; max-width: calc(100% - 80px);
   max-height: calc(100% - 120px); padding: 40px 44px 44px; border-radius: 28px; background: var(--st-page);
   box-shadow: var(--st-card-shadow); font-family: var(--st-font); animation: hlp-grow 220ms var(--st-ease) both; }
 @keyframes hlp-grow { from { transform: scale(0.94); } to { transform: none; } }
