@@ -1305,7 +1305,7 @@ fun SettingsScreen(
                 stringResource(R.string.settings_search_keywords_startup), OwnTVIcon.POWER, TileTone.SECONDARY,
                 chip = stringResource(if (autoStart) R.string.common_on else R.string.common_off), showChevron = false,
             ) { tv.own.owntv.autostart.AutoStart.toggle(appContext) },
-            closeOnSleepSearchEntry(settingsVm),
+            closeOnSleepSearchEntry(settingsVm, stringResource(R.string.settings_close_on_sleep)),
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_app), stringResource(R.string.settings_check_updates), stringResource(R.string.settings_search_keywords_updates), OwnTVIcon.REFRESH, TileTone.PRIMARY,
                 chip = "v${tv.own.owntv.BuildConfig.VERSION_NAME}"
@@ -2905,9 +2905,10 @@ private fun closeOnSleepRow(vm: SettingsViewModel): RootRow? {
 }
 
 @Composable
-private fun closeOnSleepSearchEntry(vm: SettingsViewModel): SettingsSearchEntry? = closeOnSleepRow(vm)?.let { row ->
-    SettingsSearchEntry(
-        stringResource(R.string.settings_group_app), row.title, stringResource(R.string.settings_search_keywords_startup),
+private fun closeOnSleepSearchEntry(vm: SettingsViewModel, title: String): SettingsSearchEntry? {
+    val row = closeOnSleepRow(vm) ?: return null
+    return SettingsSearchEntry(
+        stringResource(R.string.settings_group_app), title, stringResource(R.string.settings_search_keywords_startup),
         row.icon, row.tone, chip = row.chip, showChevron = false, onClick = row.onClick,
     )
 }
