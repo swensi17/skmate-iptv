@@ -1257,7 +1257,7 @@ fun PlayerHud(
                         tv.own.owntv.ui.stage.ErrorIllustration(art, size = QUIET_ERROR_SIZE.dp)
                         Spacer(Modifier.height(QUIET_ERROR_GAP.dp))
                         Text(
-                            error?.let { errorHeadline(it, errorInfo?.reason) }.orEmpty(),
+                            error?.let { errorHeadline(it, errorInfo?.reason, isLive) }.orEmpty(),
                             style = tv.own.owntv.ui.theme.stageText(QUIET_ERROR_TEXT, 700), color = Color.White,
                             textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
                         )
@@ -1277,7 +1277,7 @@ fun PlayerHud(
                 // While a recording holds the provider's only stream, that is the reason, and the line says it.
                 Text(
                     if (recordingConflict != null) stringResource(R.string.player_recording_conflict)
-                    else failure?.let { errorHeadline(it, errorInfo?.reason) }.orEmpty(),
+                    else failure?.let { errorHeadline(it, errorInfo?.reason, isLive) }.orEmpty(),
                     style = tv.own.owntv.ui.theme.stageText(40, 700), color = Color.White, textAlign = TextAlign.Center,
                     maxLines = 3, overflow = TextOverflow.Ellipsis,
                 )
