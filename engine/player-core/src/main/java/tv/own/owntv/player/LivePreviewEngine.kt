@@ -90,6 +90,9 @@ class LivePreviewEngine(
     private var steadyAt = 0L
     /** The buffer the channel on screen was opened with. */
     private var openedCaching = 0
+    /** The [StartBuffer] step it was opened on, and when its buffer was full, which is when the sound starts. */
+    private var openedStep = 0
+    private var bufferedAt = 0L
     private val fieldProbe by lazy { FieldProbe(streamingHttp.client) }
     private val probing = java.util.Collections.synchronizedSet(HashSet<String>())
 
@@ -202,6 +205,9 @@ class LivePreviewEngine(
     private var userAgent: String? = null
     private var headers: String? = null
     @Volatile private var liveBufferSecs: Int? = null
+    /** "Pre-buffer live streams": the global choice, and the playlist's own when it has one. */
+    @Volatile private var prerollSecs = LiveBuffer.PREROLL_OFF
+    private var prerollOverride: Int? = null
     /** The viewer turned the TV's decoder off in the player settings: live decodes in software too. */
     @Volatile private var hardwareOff = false
     private var liveBufferOverride: LiveBuffer.Override? = null
@@ -236,6 +242,7 @@ class LivePreviewEngine(
                 )
             }.collect { liveBufferSecs = it }
         }
+        settingsScope.launch { settings.livePrerollSecs.collect { prerollSecs = it } }
         // Some boxes paint a hardware-decoded stream as green noise. Frames still arrive, so the stuck-picture
         // fallback never fires: the setting is the viewer's way out and must reach live, not only films.
         settingsScope.launch { settings.hwDecoding.collect { hardwareOff = !it } }
@@ -372,6 +379,7 @@ class LivePreviewEngine(
         this.userAgent = userAgent
         this.headers = httpHeaders
         this.liveBufferOverride = liveBufferOverride
+        prerollOverride = prerollSecsOverride
         this.manifestType = manifestType
         _currentMeta.value = meta
         recallAudio(meta.trackKey ?: meta.contentKey)
@@ -452,7 +460,8 @@ class LivePreviewEngine(
                 // A weak box: a shorter HLS read-ahead (30 s by default) and, on the software decoder, the
                 // in-loop deblocking skipped, which is most of its cost on a 2-core chip.
                 if (lowSpec) {
-                    addOption(":adaptive-maxbuffer=$LOW_SPEC_HLS_BUFFER_MS")
+                    // Never below the start buffer: one the viewer made deeper could not fill.
+                    addOption(":adaptive-maxbuffer=${maxOf(LOW_SPEC_HLS_BUFFER_MS, caching)}")
                 }
                 // Software decoding as VLC for Android sets it up (VLCOptions.getLibOptions): the in-loop deblocking
                 // skipped on non-key pictures on a weak chip and on non-reference ones otherwise, and the rest left at
@@ -531,6 +540,7 @@ class LivePreviewEngine(
         _buffering.value = true; _isPlaying.value = false
         if (!keepPicture) _state.value = State.LOADING
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
+        bufferedAt = 0L
         progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f
         vlcPositionMs = 0L; heldPositionMs = null
         loss.reset(); steadyAt = 0L
@@ -777,18 +787,20 @@ class LivePreviewEngine(
     }
 
     private fun cachingMs(): Int {
-        val secs = liveBufferOverride?.secs ?: liveBufferSecs
+        val secs = LiveBuffer.chosenSeconds(liveBufferOverride, liveBufferSecs)
+        val preroll = activePrerollSecs
         // A connection that keeps stalling gets a deeper buffer on the next open (see [StallMeter]).
         // libVLC holds the first picture until this much is buffered, so it is most of the zap time: 1 s
         // (libVLC's own default), 1.5 s on a weak box. A channel that has stalled once, where a short buffer
         // stuttered on a slow provider, reads 3 s ahead there from then on.
         val stalled = reconnects > 0 || currentUrl?.let { it in stalledUrls } == true
         val weak = if (stalled) LOW_SPEC_STALLED_CACHE_MS else LOW_SPEC_CACHE_MS
-        val base = secs?.let { it * MS_PER_SEC } ?: if (lowSpec) weak else DEFAULT_CACHE_MS
+        val base = LiveBuffer.startMs(secs, preroll, autoMs = if (lowSpec) weak else DEFAULT_CACHE_MS)
         val heavy = if (currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
         // The viewer said nothing, and the channel is neither weak nor 4K: a server that has long played without a
         // stall starts on less ([StartBuffer]).
-        if (secs == null && !stalled && heavy == 0) return StartBuffer.of(base, startStep()).coerceAtLeast(MIN_CACHE_MS)
+        openedStep = if (secs == null && preroll == 0 && !stalled && heavy == 0) startStep() else 0
+        if (openedStep > 0) return StartBuffer.of(base, openedStep).coerceAtLeast(MIN_CACHE_MS)
         // A new channel opens at once; the deeper buffer is for the one that stalled and its reconnects.
         // Coming back to it later costs a couple of seconds at most, not the whole depth a bad minute built up.
         val deeper = stalls.extraSecs() * MS_PER_SEC
@@ -808,6 +820,16 @@ class LivePreviewEngine(
         val playing = hasPlayed && bufferedOnce && _isPlaying.value && !_buffering.value && !fromStart
         if (playing && steadyAt > 0L) startBuffer.onPlaying(url, minOf(at - steadyAt, 2 * watchMs))
         steadyAt = if (playing) at else 0L
+    }
+
+    /**
+     * The first picture came [lateMs] after the sound. On a start shortened for this server the stream's next key
+     * picture had not arrived yet when the sound began: the server goes back to the longer start, as after a stall.
+     */
+    private fun notePictureLate(lateMs: Long) {
+        if (onExo || !StartBuffer.pictureLate(lateMs)) return
+        LiveDiagnosticsLog.event("the sound came ${lateMs}ms before the picture, start step $openedStep")
+        if (openedStep > 0 && !fromStart) currentUrl?.let { startBuffer.onStall(it) }
     }
 
     private val stalls = StallMeter(SystemClock::elapsedRealtime)
@@ -840,8 +862,9 @@ class LivePreviewEngine(
                 // The honest zap time: the buffer is full and the picture really moves (Vout comes earlier).
                 if (!bufferedOnce) {
                     bufferedOnce = true
+                    bufferedAt = SystemClock.elapsedRealtime()
                     _pictureReady.value = true
-                    LiveDiagnosticsLog.event("picture ready after ${SystemClock.elapsedRealtime() - openedAt}ms")
+                    LiveDiagnosticsLog.event("picture ready after ${bufferedAt - openedAt}ms")
                 }
                 _buffering.value = false; _stalledSinceMs.value = null
             }
@@ -869,6 +892,7 @@ class LivePreviewEngine(
             val press = ZapTiming.pressSuffix(ZapTiming.sincePress(zapPressAt, now))
             LiveDiagnosticsLog.event("first frame after ${now - openedAt}ms$press")
             currentUrl?.let { warmer.opened(it, openingFor()) }
+            if (bufferedOnce && bufferedAt > 0L) notePictureLate(now - bufferedAt)
         }
         hasPlayed = true
         shownThisOpen = true
@@ -1380,7 +1404,8 @@ class LivePreviewEngine(
     val receivingData: Boolean get() = receivingNow
     val isHlsStream: Boolean get() = currentUrl?.contains(".m3u8", ignoreCase = true) == true
     val providerBackOffsSpent: Int get() = 0
-    val activePrerollSecs: Int get() = 0
+    /** The pre-buffer this channel opens with: the playlist's own, or the global one. */
+    val activePrerollSecs: Int get() = prerollOverride ?: prerollSecs
     /**
      * How far the live picture on screen trails the present, in ms: a rewind from live counts back from the frame
      * the viewer saw, not from the clock. ExoPlayer measures it; libVLC joins HLS [VLC_HLS_LIVE_DELAY_MS] before the

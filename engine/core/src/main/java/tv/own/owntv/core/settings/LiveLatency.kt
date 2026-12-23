@@ -47,6 +47,17 @@ object LiveBuffer {
     @JvmInline
     value class Override(val secs: Int?)
 
+    /** The depth to open with: a playlist's own choice, Balanced included, comes before the [global] one. */
+    fun chosenSeconds(override: Override?, global: Int?): Int? = if (override != null) override.secs else global
+
+    /**
+     * What a player with a single start buffer (libVLC, the system player on live) holds before the picture, in ms:
+     * the deeper of the latency choice [chosenSecs] and the pre-buffer [prerollSecs]. With neither set it is [autoMs],
+     * which a pre-buffer alone never makes shorter.
+     */
+    fun startMs(chosenSecs: Int?, prerollSecs: Int, autoMs: Int): Int =
+        maxOf(chosenSecs?.let { it * 1000 } ?: autoMs, prerollSecs.coerceAtLeast(0) * 1000)
+
     /** Effective live buffer in seconds for [mode]; null for [LiveLatency.BALANCED] (no override). */
     fun effectiveSeconds(mode: LiveLatency, customSecs: Int): Int? = when (mode) {
         LiveLatency.LOW -> LOW_SECS

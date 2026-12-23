@@ -99,6 +99,11 @@ internal class StartBuffer(
         private const val PREFS = "live_start_buffer"
         private const val KEY = "servers"
 
+        /** Sound with no picture for longer than this is seen; under it the two arrive as one. */
+        private const val LATE_PICTURE_MS = 700L
+
+        fun pictureLate(afterSoundMs: Long): Boolean = afterSoundMs >= LATE_PICTURE_MS
+
         /** The buffer for [step], of [full]: three quarters, then half. */
         fun of(full: Int, step: Int): Int = when (step) {
             0 -> full

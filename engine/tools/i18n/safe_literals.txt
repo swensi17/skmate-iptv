@@ -7229,7 +7229,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	16:9
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	4:3
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-livedelay=$ARCHIVE_LIVE_DELAY_MS
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-maxbuffer=$LOW_SPEC_HLS_BUFFER_MS
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-maxbuffer=${maxOf(LOW_SPEC_HLS_BUFFER_MS, caching)}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:adaptive-maxheight=$it
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace-mode=yadif2x
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:deinterlace=-1
@@ -7283,7 +7283,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	open timing: queue ${startedAt - queuedAt}ms, stop+set ${mediaSetAt - startedAt}ms,
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture froze while data arrives — reopening the channel
-1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture ready after ${SystemClock.elapsedRealtime() - openedAt}ms
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture ready after ${bufferedAt - openedAt}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	picture stuck while data arrives — reopening on the software decoder
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	play ${SystemClock.elapsedRealtime() - mediaSetAt}ms
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	play() engine=$engineId url=${HttpClient.redactUrl(url)} muted=$muted
@@ -7293,6 +7293,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stalled
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the sound came ${lateMs}ms before the picture, start step $openedStep
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	tunneled playback failed ($why) — switched off
 2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	unused
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	vlc-control

@@ -139,4 +139,23 @@ class LiveBufferTest {
             LiveBuffer.targetBufferBytes(justDeeper, 0, lowRam, lowSpec = true),
         )
     }
+
+    @Test
+    fun `a playlist set to Balanced does not take the global buffer`() {
+        assertEquals(null, LiveBuffer.chosenSeconds(LiveBuffer.Override(null), LiveBuffer.STABLE_SECS))
+        assertEquals(LiveBuffer.LOW_SECS, LiveBuffer.chosenSeconds(LiveBuffer.Override(LiveBuffer.LOW_SECS), LiveBuffer.STABLE_SECS))
+        assertEquals(LiveBuffer.STABLE_SECS, LiveBuffer.chosenSeconds(null, LiveBuffer.STABLE_SECS))
+    }
+
+    @Test
+    fun `the pre-buffer reaches a player with one start buffer`() {
+        assertEquals(1_000, LiveBuffer.startMs(null, LiveBuffer.PREROLL_OFF, autoMs = 1_000))
+        assertEquals(5_000, LiveBuffer.startMs(null, 5, autoMs = 1_000))
+        assertEquals(10_000, LiveBuffer.startMs(LiveBuffer.LOW_SECS, 10, autoMs = 1_000))
+        assertEquals(15_000, LiveBuffer.startMs(LiveBuffer.STABLE_SECS, 2, autoMs = 1_000))
+        // A weak box that has stalled reads 3 s by itself: a 2 s pre-buffer does not cut that down.
+        assertEquals(3_000, LiveBuffer.startMs(null, 2, autoMs = 3_000))
+        // A chosen depth stands even below the automatic one.
+        assertEquals(2_000, LiveBuffer.startMs(LiveBuffer.LOW_SECS, 0, autoMs = 3_000))
+    }
 }

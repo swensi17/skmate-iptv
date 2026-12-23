@@ -954,7 +954,7 @@ class OwnTVPlayer(
     /** This playlist's Live latency override, or null to follow the global setting. Wrapped because the
      *  override's own value may be null (Balanced) — see [LiveBuffer.Override]. */
     @Volatile private var liveBufferOverride: LiveBuffer.Override? = null
-    private fun effectiveLiveBufferSecs(): Int? = liveBufferOverride?.secs ?: liveBufferSecs
+    private fun effectiveLiveBufferSecs(): Int? = LiveBuffer.chosenSeconds(liveBufferOverride, liveBufferSecs)
     // The global "Movies & Series player" setting: which engine an item starts on and whether the other
     // may rescue it. Default mpv-first — see SettingsRepository.vodEnginePreference.
     @Volatile private var vodEngine = tv.own.owntv.core.player.EnginePreference.MPV_FIRST

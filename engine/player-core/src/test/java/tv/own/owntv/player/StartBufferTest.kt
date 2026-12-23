@@ -2,6 +2,7 @@ package tv.own.owntv.player
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StartBufferTest {
@@ -41,6 +42,11 @@ class StartBufferTest {
         assertEquals(0, b.step(one))
         t += StartBuffer.CAP_MS
         assertEquals(2, b.step(one))
+    }
+
+    @Test fun aPictureWellAfterTheSoundIsLate() {
+        assertFalse(StartBuffer.pictureLate(200))
+        assertTrue(StartBuffer.pictureLate(1_000))
     }
 
     @Test fun itIsKeptAcrossLaunchesWithoutAddresses() {
