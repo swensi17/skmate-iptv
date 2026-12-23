@@ -23,10 +23,10 @@
 .gd-cap > span { color: #a9adb2; font-weight: 600; }
 
 .gd-block { position: absolute; left: 743.6px; top: 120px; width: 926.8px; contain: layout; }
-.gd-eyebrow { display: flex; align-items: center; height: 23px; font-size: 18px; font-weight: 700; letter-spacing: 0.02em; color: var(--st-accent); white-space: nowrap; }
-.gd-eyebrow > svg { flex: none; width: 18px; height: 18px; margin-right: 10px; }
+.gd-eyebrow { display: flex; align-items: center; height: 23px; height: calc(23px * var(--tl, 1)); font-size: 18px; font-weight: 700; letter-spacing: 0.02em; color: var(--st-accent); white-space: nowrap; }
+.gd-eyebrow > svg { flex: none; width: calc(18px * var(--ic, 1)); height: calc(18px * var(--ic, 1)); margin-right: 10px; }
 .gd-eyebrow > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.gd-title { margin: 10px 0 6px; font-size: 60px; font-weight: 800; letter-spacing: -1.5px; line-height: 1.27; color: var(--st-text);
+.gd-title { margin: 10px 0 6px; font-size: calc(60px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -1.5px; line-height: 1.27; color: var(--st-text);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-details { font-size: 19px; line-height: 1.27; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 /* Exactly two lines are kept for it, empty or not (minLines = 2). */
@@ -85,7 +85,7 @@
 .gd-in { position: absolute; left: 0; top: 0; bottom: 0; right: 16px; padding-left: 16px; display: flex; align-items: center; }
 .gd-t { display: flex; align-items: center; min-width: 0; font-size: 22px; font-weight: 700; line-height: 1.28; color: var(--st-text); white-space: nowrap; }
 .gd-t > span { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.gd-t > svg { flex: none; width: 18px; height: 18px; margin-right: 10px; color: var(--st-accent); }
+.gd-t > svg { flex: none; width: calc(18px * var(--ic, 1)); height: calc(18px * var(--ic, 1)); margin-right: 10px; color: var(--st-accent); }
 .gd-cell.past .gd-in { opacity: 0.5; }
 .gd-dot { position: absolute; left: 50%; top: 50%; width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: var(--st-dim); opacity: 0.7; }
 .gd-cell.past .gd-dot { opacity: 0.35; }
@@ -104,7 +104,7 @@
 /* A new guide downloading while the stored one is shown: one quiet line above the programme, not a spinner over it. */
 .gd-sync { position: absolute; left: 743.6px; top: 66px; max-width: 926.8px; height: 28px; display: flex; align-items: center;
   font-size: 18px; line-height: 1.55; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gd-sync-spin { flex: none; display: block; width: 22px; height: 22px; margin-right: 10px; }
+.gd-sync-spin { flex: none; display: block; width: calc(22px * var(--ic, 1)); height: calc(22px * var(--ic, 1)); margin-right: 10px; }
 .gd-sync-spin .ticks rect { fill: var(--st-muted); }
 
 /* 2.5.2: a row whose programmes are still read: a bar 6 in from its top and foot, the text colour at 5 %, rounded 10. */

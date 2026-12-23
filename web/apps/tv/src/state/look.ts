@@ -25,6 +25,14 @@ export function scaleTimes(v: string, k: number): string {
 
 const PX = /^(-?\d*\.?\d+)px$/;
 
+/** How much a px line height grows for a text of [k] times its size (1 = 100 %): with it, but never below the design's. */
+export const lineScale = (k: number): number => Math.max(1, k);
+/** The big headings of the screens drawn to a fixed grid (guide, search, sport) grow by half: they are large already, and the place under them is taken. */
+export const headScale = (k: number): number => (k > 1 ? 1 + (k - 1) / 2 : k);
+
+/** The icons beside a text follow it by three quarters, so a row keeps room for its words. */
+export const iconScale = (k: number): number => 1 + (k - 1) * 0.75;
+
 interface Times { rule: CSSStyleRule; props: Array<[string, string, string]> }
 
 // The sheets already taken. An engine without WeakSet keeps them in a list: taking a sheet twice would scale its sizes twice.
@@ -55,7 +63,7 @@ function prepare(rule: CSSStyleRule): void {
  * times the chosen scale. Settings › font size did nothing there before ("the text stays small from the sofa"). The
  * stylesheets are read only once the size is not 100 %, so an old TV at the usual size starts as fast as before.
  */
-interface OldSize { rule: CSSStyleRule; prop: "font-size" | "font"; value: string; prio: string }
+interface OldSize { rule: CSSStyleRule; prop: string; value: string; prio: string; /** A line height, or a height counted in lines: grows with the text, never shrinks. */ line?: boolean }
 const oldSized: OldSize[] = [];
 let oldScale = 1;
 
@@ -67,7 +75,16 @@ function prepareOldFont(rule: CSSStyleRule, st: CSSStyleDeclaration): void {
     const font = st.getPropertyValue("font");
     if (font && /(^|\s)\d*\.?\d+px(?=\s|\/|$)/.test(font)) o = { rule, prop: "font", value: font, prio: st.getPropertyPriority("font") };
   }
-  if (!o) return;
+  if (o) keepOld(o);
+  const line = st.getPropertyValue("line-height");
+  if (!line || !PX.test(line.trim())) return;
+  for (const prop of ["line-height", "height", "max-height", "min-height"]) {
+    const v = st.getPropertyValue(prop).trim();
+    if (PX.test(v)) keepOld({ rule, prop, value: v, prio: st.getPropertyPriority(prop), line: true });
+  }
+}
+
+function keepOld(o: OldSize): void {
   oldSized.push(o);
   if (oldScale !== 1) resizeOld(o);
 }
@@ -78,7 +95,8 @@ export function timesPx(v: string, k: number): string {
 }
 
 function resizeOld(o: OldSize): void {
-  o.rule.style.setProperty(o.prop, oldScale === 1 ? o.value : timesPx(o.value, oldScale), o.prio);
+  const k = o.line ? lineScale(oldScale) : oldScale;
+  o.rule.style.setProperty(o.prop, k === 1 ? o.value : timesPx(o.value, k), o.prio);
 }
 
 function prepareTimes(rule: CSSStyleRule, st: CSSStyleDeclaration): void {
@@ -161,7 +179,18 @@ export function applyLook(l: Look, root: HTMLElement = document.documentElement)
   const pctOf = (n: number, a: number, b: number) => String(Math.max(a, Math.min(b, n)) / 100);
   // 100 % is a little larger than the design sizes (2.7.1): easier to read from the sofa.
   setVar(root, "--fs", String(Math.round(Number(pctOf(l.fontSize, 60, 140)) * TEXT_BASE * 1000) / 1000));
+  const text = Number(pctOf(l.fontSize, 60, 140));
+  const three = (n: number) => String(Math.round(n * 1000) / 1000);
+  setVar(root, "--fs-l", three(text));
+  setVar(root, "--tl", three(lineScale(text)));
+  setVar(root, "--ic", three(iconScale(text)));
+  setVar(root, "--ic-popup", three(iconScale(Number(pctOf(l.popupFontSize, 50, 120)))));
+  setVar(root, "--fs-h", three(headScale(text) * TEXT_BASE));
+  setVar(root, "--tl-h", three(lineScale(headScale(text))));
   setVar(root, "--fs-popup", pctOf(l.popupFontSize, 50, 120));
+  setVar(root, "--tl-popup", three(lineScale(Number(pctOf(l.popupFontSize, 50, 120)))));
+  // Long texts under a fixed picture give up a line instead of running off the screen.
+  if (text >= 1.15) root.setAttribute("data-big-text", ""); else root.removeAttribute("data-big-text");
   setVar(root, "--popup-zoom", pctOf(l.popupSize, 50, 120));
   if (k !== factor) {
     factor = k;

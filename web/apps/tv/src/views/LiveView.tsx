@@ -33,7 +33,7 @@ import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
 import { holdProps, holdSpent } from "./longPress";
 import "./home.css";
-import { rowNeed, textFit, textScale } from "./rowFit";
+import { markScale, rowNeed, textFit, textScale, tileText } from "./rowFit";
 
 /*
  * The channels screen ("Ваши каналы"), Android's Live TV in the TV-box look: features/live/LiveScreen.kt (state, keys,
@@ -893,7 +893,7 @@ export function LiveView(p: Props) {
               ))}
             </div>
           ) : null}
-          <div class={`home-rows${rowScale < 0.7 && !tiles ? " lrow-short" : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tc": String(TILES_PER_ROW) } : rowPitch !== ROW_PITCH || lineScale !== 1 ? { "--lh": `${rowPitch}px`, "--ls": String(rowScale), "--lt": String(lineScale) } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
+          <div class={`home-rows${rowScale < 0.7 && !tiles ? " lrow-short" : ""}`} style={tiles ? { "--th": `${tilePitch - 12}px`, "--ts": String(tileScale), "--tt": String(tileText(tilePitch - 12, tileScale, p.settings.fontSize)), "--tc": String(TILES_PER_ROW) } : rowPitch !== ROW_PITCH || lineScale !== 1 ? { "--lh": `${rowPitch}px`, "--ls": String(rowScale), "--lt": String(lineScale), ...(counted && !OLD_TV ? { "--fs": String(markScale(textK, lineScale, rowScale)) } : null) } : undefined} key={listKey} ref={rowsBox} onKeyDown={onListKey as unknown as (e: Event) => void}>
             {p.channels.length === 0 ? <ListSkeleton /> : searching ? <LoadingState title={t("gssSearching")} /> : empty ? (
               <div class="home-empty">
                 <StageIcon name="tv" size={72} />

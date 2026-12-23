@@ -14,7 +14,7 @@ function fitName(el: HTMLElement | null): void {
   if (!el || !row || !row.classList.contains("has-days") || row.closest(".guide-on, .tp-guide-on, .pushed")) return;
   const list = row.classList.contains("tp-row") ? "--days-room-tp" : row.classList.contains("sr-row") ? "--days-room-sr" : "--days-room";
   const root = document.documentElement;
-  const of = [root.lang, root.style.getPropertyValue("--fs"), root.dataset.daysLook, root.dataset.layout, !!row.closest(".lrow-short"), el.textContent].join("|");
+  const of = [root.lang, root.style.getPropertyValue("--fs"), row.closest<HTMLElement>(".home-rows")?.style.getPropertyValue("--fs"), root.dataset.daysLook, root.dataset.layout, !!row.closest(".lrow-short"), el.textContent].join("|");
   if (measured[list] === of) return;
   const width = el.offsetWidth;
   const inset = parseFloat(getComputedStyle(row).paddingRight) || 0;

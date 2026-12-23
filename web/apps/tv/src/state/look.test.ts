@@ -1,11 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { degrees, parseLatLon, statusColor } from "../views/HomeStatus";
-import { FOCUS_PRESETS, fontStack, MOTION_FACTOR, scaleTimes } from "./look";
+import postcss from "postcss";
+import { FOCUS_PRESETS, fontStack, headScale, lineScale, MOTION_FACTOR, scaleTimes } from "./look";
 import scaleFonts from "../../postcss/scale-fonts.cjs";
 import { DEFAULTS, liveSettingsFor } from "./settings";
 import { mayInstallNow, updateEveryMs } from "./updates";
 
-const { scalableFont, scalableSize } = scaleFonts;
+const { scalableFont, scalableSize, scaleLines } = scaleFonts;
 
 describe("text size (Android fontScale)", () => {
   it("makes a px size scalable and leaves the rest", () => {
@@ -20,6 +21,22 @@ describe("text size (Android fontScale)", () => {
     expect(scalableFont("600 calc(20px * var(--fs, 1)) var(--st-font)")).toBeNull();
     expect(scalableFont("inherit")).toBeNull();
     expect(scalableFont("700 14px/1 inherit")).toBeNull();
+  });
+});
+
+describe("lines in px grow with the text", () => {
+  const scaled = (css: string) => { const root = postcss.parse(css); root.walkRules(scaleLines); return root.toString(); };
+  it("scales a px line and the heights counted in it", () => {
+    expect(scaled(".a{height:57px;line-height:28.5px}")).toBe(".a{height:calc(57px * var(--tl, 1));line-height:calc(28.5px * var(--tl, 1))}");
+    expect(scalableFont("600 12px/14px var(--st-font)")).toBe("600 calc(12px * var(--fs, 1))/calc(14px * var(--tl, 1)) var(--st-font)");
+  });
+  it("leaves boxes without one, free line heights and the phone's bars", () => {
+    for (const css of [".a{height:57px}", ".a{height:57px;line-height:1.3}", ':root[data-layout="compact"] .a{height:56px;line-height:56px}']) expect(scaled(css)).toBe(css);
+    expect(scaled(':root:not([data-layout="compact"]) .a{height:5px;line-height:5px}')).toContain("calc(");
+  });
+  it("never shrinks a line, and lets the big headings grow by half", () => {
+    expect([lineScale(0.6), lineScale(1), lineScale(1.4)]).toEqual([1, 1, 1.4]);
+    expect([headScale(0.6), headScale(1), headScale(1.4)]).toEqual([0.6, 1, 1.2]);
   });
 });
 
