@@ -30,8 +30,8 @@ private const val NUMBER_COLUMN = 51
 internal fun StandingsHeader() {
     Row(Modifier.fillMaxWidth().padding(horizontal = 12.mpx, vertical = 6.mpx), verticalAlignment = Alignment.CenterVertically) {
         Text(
-            "#", style = stageText(16.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(42.textColumn()),
+            "#", style = stageText(16.5f, 700), color = StageColors.Dim,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(42.textColumn()),
         )
         Text(stringResource(R.string.sports_table_team), style = stageText(16.5f, 700), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         listOf(
@@ -40,7 +40,8 @@ internal fun StandingsHeader() {
         ).forEach {
             Text(
                 stringResource(it), style = stageText(16.5f, 700), color = StageColors.Dim,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(NUMBER_COLUMN.textColumn()),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End, modifier = Modifier.width(NUMBER_COLUMN.textColumn()),
             )
         }
     }
@@ -56,8 +57,8 @@ internal fun StandingsLine(row: StandingsRow, highlight: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            row.rank.toString(), style = stageText(19, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(42.textColumn()),
+            row.rank.toString(), style = stageText(19, 700), color = StageColors.Muted,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(42.textColumn()),
         )
         Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
             Crest(row.team, 30)
@@ -65,8 +66,10 @@ internal fun StandingsLine(row: StandingsRow, highlight: Boolean) {
         }
         listOf(row.played.toString(), row.won.toString(), row.drawn.toString(), row.lost.toString(), row.difference, row.points.toString()).forEachIndexed { i, v ->
             Text(
-                v, style = stageText(19, if (i == 5) 800 else 500), color = if (i == 5) StageColors.Text else StageColors.Body,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(NUMBER_COLUMN.textColumn()),
+                v, style = stageText(19, if (i == 5) 800 else 500),
+                color = if (i == 5) StageColors.Text else StageColors.Body,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End, modifier = Modifier.width(NUMBER_COLUMN.textColumn()),
             )
         }
     }

@@ -95,21 +95,16 @@ fun RemoteSetupScreen(
     val relay = rememberPhoneRelay(relayRound, companion::deliver)
     DisposableEffect(Unit) { onDispose { onStopListener() } }
 
-    // The heading is drawn above the QR by [RemotePanel], so the help itself carries none.
-    val help = SettingHelp(
-        title = "",
-        text = stringResource(R.string.settings_remote_details_note),
-        hints = listOf(stringResource(R.string.common_back) to stringResource(R.string.settings_key_stop_back)),
-    )
+    val help = remoteHelp()
     val panel: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { RemotePanel(state) }
     val restart = { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) }
     if (windowed) {
         // Without the service the TV's own server is the way in: one that failed is started again too.
-        RemoteWindow(
-            state, relay, onBack,
-            onNewCode = { if (relay == null && state.stuck) restart(); relayRound++ },
-            modifier,
-        )
+        val renew: () -> Unit = {
+            if (relay == null && state.stuck) restart()
+            relayRound++
+        }
+        RemoteWindow(state, relay, onBack, onNewCode = renew, modifier)
         return
     }
     StageFullPage(
@@ -177,6 +172,14 @@ private fun RemotePanel(state: CompanionServerState) {
         }
     }
 }
+
+/** The heading is drawn above the QR by [RemotePanel], so the help itself carries none. */
+@Composable
+private fun remoteHelp() = SettingHelp(
+    title = "",
+    text = stringResource(R.string.settings_remote_details_note),
+    hints = listOf(stringResource(R.string.common_back) to stringResource(R.string.settings_key_stop_back)),
+)
 
 /** The TV's own server is not coming up by itself. */
 private val CompanionServerState.stuck: Boolean

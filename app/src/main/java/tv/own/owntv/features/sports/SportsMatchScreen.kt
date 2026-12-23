@@ -467,8 +467,8 @@ private fun TimelineRow(e: MatchEvent, m: Match) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
-            e.minute, style = stageText(20, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.width(78.textColumn()),
+            e.minute, style = stageText(20, 700), color = StageColors.Muted,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(78.textColumn()),
         )
         Box(Modifier.size(24.mpx), contentAlignment = Alignment.Center) {
             when (e.kind) {
@@ -497,12 +497,13 @@ private fun StatRow(label: String, home: String, away: String) {
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.mpx, vertical = 10.mpx)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                home, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.width(90.textColumn()),
+                home, style = stageText(20, 700), color = StageColors.Text,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(90.textColumn()),
             )
             Text(label, style = stageText(18, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
             Text(
-                away, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                away, style = stageText(20, 700), color = StageColors.Text,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
                 textAlign = TextAlign.End, modifier = Modifier.width(90.textColumn()),
             )
         }

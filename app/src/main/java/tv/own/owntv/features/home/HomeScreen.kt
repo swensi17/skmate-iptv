@@ -908,7 +908,7 @@ private fun TrendingHero(
             }
             snapshot.overview?.takeIf { it.isNotBlank() }?.let { overview ->
                 Spacer(Modifier.height(20.mpx))
-                val drawnLines = if (titleLines > 1) 1 else if (showLogo) 2 else 4
+                val drawnLines = if (titleLines > 1) 1 else if (showLogo) 2 else OVERVIEW_LINES
                 Text(
                     overview,
                     style = stageText(22, 400).copy(lineHeight = (22 * 1.55f).mpxSp),
@@ -1487,3 +1487,5 @@ private fun AllRowsHiddenState(
     }
 }
 
+/** Lines of the trending text under a title of one line. */
+private const val OVERVIEW_LINES = 4

@@ -111,12 +111,14 @@ fun ContentMenuSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier)
                                 Row(Modifier.height(36.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         (i + 1).toString(), style = tv.own.owntv.ui.theme.stageText(17, 700),
-                                        color = tv.own.owntv.ui.theme.StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        color = tv.own.owntv.ui.theme.StageColors.Dim,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                                         modifier = Modifier.width(22.textColumn()),
                                     )
                                     Text(
                                         stringResource(res), style = tv.own.owntv.ui.theme.stageText(17, 500),
-                                        color = tv.own.owntv.ui.theme.StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                        color = tv.own.owntv.ui.theme.StageColors.Text,
+                                        maxLines = 1, overflow = TextOverflow.Ellipsis,
                                     )
                                 }
                             }
@@ -261,7 +263,8 @@ private fun ArrangeMenuRow(
         ) {
             Text(
                 if (picked) stringResource(R.string.setup_move_indicator) else number.toString(),
-                style = tv.own.owntv.ui.theme.stageText(17, 700), color = if (picked) a.accent else tv.own.owntv.ui.theme.StageColors.Dim,
+                style = tv.own.owntv.ui.theme.stageText(17, 700),
+                color = if (picked) a.accent else tv.own.owntv.ui.theme.StageColors.Dim,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(26.textColumn()),
             )
             Column(verticalArrangement = Arrangement.spacedBy(2.mpx)) {
