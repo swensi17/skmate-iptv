@@ -125,12 +125,13 @@ fun StagePopup(
                     }
                 }
                 if (buttons != null) {
-                    Row(
+                    // Long labels or a large font: the buttons go on to a second line instead of being cut off.
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    androidx.compose.foundation.layout.FlowRow(
                         Modifier.fillMaxWidth().padding(top = 24.mpx, start = 18.mpx, end = 18.mpx),
                         horizontalArrangement = Arrangement.spacedBy(14.mpx, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = buttons,
-                    )
+                        verticalArrangement = Arrangement.spacedBy(10.mpx),
+                    ) { buttons() }
                 }
             }
         }
