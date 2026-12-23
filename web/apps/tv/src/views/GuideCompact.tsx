@@ -8,6 +8,7 @@ import type { GuideStatus } from "../state/useGuide";
 import { guideWindow, programmeAt } from "../state/guideGrid";
 import { nameIndex } from "../state/nameIndex";
 import { clock } from "../time";
+import { archiveDays, archiveLines } from "./dayLines";
 import { ChannelLogo } from "./ChannelLogo";
 import { InlineSearch } from "./InlineSearch";
 import { leftLabel } from "./Left";
@@ -130,14 +131,16 @@ function Day(p: Props & { channel: Channel; rows: readonly Channel[]; onBack: ()
     const last = all.length ? (all[all.length - 1] as Programme).stop : 0;
     const win = guideWindow(Date.now(), Math.max(last, data.horizon));
     const out: number[] = [];
-    // Noon steps over a clock change: every step lands in the next day.
-    for (let d = startOfDay(win.start); d < win.end; d = startOfDay(d + DAY * 1.5)) out.push(d);
+    // Back as far as the channel's archive reaches. Noon steps over a clock change: every step lands in the next day.
+    for (let d = Math.min(startOfDay(win.start), startOfDay(today - archiveDays(c) * DAY + DAY / 2)); d < win.end; d = startOfDay(d + DAY * 1.5)) out.push(d);
     return out;
   }, [c.id, data, today]);
+  const recorded = t("gsRecorded");
   const [day, setDay] = useState(today);
   const end = startOfDay(day + DAY * 1.5);
   useEffect(() => { data.need(day, end); }, [day, data]);
-  const items = all.filter((x) => x.stop > day && x.start < end);
+  const read = data.loaded(day, Math.min(end, now));
+  const items = useMemo(() => archiveLines(c, all, day, end, now, read, recorded), [c.id, all, day, end, now, read, recorded]);
   const list = useRef<HTMLDivElement>(null);
   // Today opens on what is on now; another day at its start.
   useEffect(() => {

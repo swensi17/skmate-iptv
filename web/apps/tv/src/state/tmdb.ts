@@ -1,4 +1,5 @@
 import { useEffect, useState } from "preact/hooks";
+import { t } from "../i18n";
 import { note } from "./journal";
 import { pictureCame, pictureWays, searchTmdb, setPostersClosed, WAIT_MS } from "./tmdbVia";
 
@@ -346,7 +347,8 @@ const ART_SETTLE_MS = 450;
  * comes straight from memory. Kept with the title it was found for, so another programme's poster never stays on
  * screen, not even for a frame. Null with the posters switched off (Settings › Film posters) or TMDB off.
  */
-export function useProgrammeArt(title: string | null | undefined, s: ArtSettings): ProgrammeArt | null {
+export function useProgrammeArt(shown: string | null | undefined, s: ArtSettings): ProgrammeArt | null {
+  const title = shown === t("gsRecorded") ? null : shown; // an hour of the archive with no guide is no film
   const on = s.programmePosters && s.metadataOn;
   const kept = on ? peekArt(title, s) : null;
   const known = kept && ready.has(kept.posterUrl) ? kept : null;

@@ -13,6 +13,7 @@ import { PosterViewer } from "./ProgrammeArt";
 import { LiveTag } from "./LiveTag";
 import { Marquee } from "./ChannelRow";
 import { cursorRow, type GuideCursor } from "./guideCursor";
+import { archiveDays, archiveLines } from "./dayLines";
 
 const DAY = 86_400_000;
 /** Local midnight of the day [ms] falls in. */
@@ -41,7 +42,7 @@ function dayTitle(day: number, today: number): { name: string; date: string } {
 /** A press of OK held this long is a hold: the poster, never the programme (2.6.1). */
 const HOLD_MS = 600;
 
-interface Line { p: Programme; archive: boolean; /** The first of its day (a line over it). */ newDay: boolean }
+interface Line { p: Programme; archive: boolean; /** An hour of the archive the guide says nothing about. */ made: boolean; /** The first of its day (a line over it). */ newDay: boolean }
 
 /**
  * One programme of the column. Drawn again only when it changed: a step of the cursor redraws the two rows it moved
@@ -110,7 +111,7 @@ export function GuideSide(p: {
 }) {
   const { data, now } = useContext(GuideContext);
   const ch = p.channel;
-  const depth = Math.min(7, ch.catchupDays ?? 0);
+  const depth = archiveDays(ch);
   const today = dayOf(now);
   const items = data.of(ch.id);
   // The days: back as far as the archive reaches, on to the last day the guide has.
@@ -122,13 +123,18 @@ export function GuideSide(p: {
   // (the date column follows) and the window with it, so the list never ends at midnight.
   const winFrom = Math.max(firstDay, day - DAY);
   const winTo = Math.min(lastDay + DAY, day + 2 * DAY);
-  const lines = useMemo<Line[]>(() => items
-    .filter((x) => x.stop > winFrom && x.start < winTo)
-    .map((x, i, all) => ({
-      p: x, archive: x.stop <= Date.now() && archiveUrl(ch, x.start, x.stop) !== null,
+  // The hours the archive has and the guide does not are listed by the hour, once the guide has been read for them.
+  const read = data.loaded(winFrom, Math.min(winTo, now));
+  const recorded = t("gsRecorded");
+  const lines = useMemo<Line[]>(() => {
+    const n = Date.now();
+    const known = new Set(items);
+    const all = archiveLines(ch, items, winFrom, winTo, n, read, recorded);
+    return all.map((x, i) => ({
+      p: x, archive: x.stop <= n && archiveUrl(ch, x.start, x.stop) !== null, made: !known.has(x),
       newDay: i > 0 && dayOf(x.start) !== dayOf((all[i - 1] as Programme).start),
-    })),
-  [ch.id, items, winFrom, winTo, Math.floor(now / 60_000)]);
+    }));
+  }, [ch.id, items, read, recorded, winFrom, winTo, Math.floor(now / 60_000)]);
   // Days not in memory yet are read in from the stored guide.
   // Also of a guide that came meanwhile: a new one starts with only the hours around now.
   useEffect(() => { data.need(winFrom - 3_600_000, winTo + 3_600_000); }, [winFrom, winTo, ch.id, data]);
@@ -257,7 +263,7 @@ export function GuideSide(p: {
         {/* Compact: a finger has no Back key; the column is closed with this. */}
         {isCompact() ? <button class="st-focusable gs-close" data-focus="gs-close" aria-label={t("sa_settings_close")} onClick={() => p.onClose()}><Icon name="close" size={24} /></button> : null}
       </div>
-      {depth > 0 ? <div class="gs-depth">{t("groupArchive")} · {daysText(depth)}</div> : null}
+      {depth > 0 ? <div class="gs-depth">{t("groupArchive")} · {daysText(depth)}{line?.made ? ` · ${t("tbNoGuideShort")}` : ""}</div> : null}
       <div class="gs-body">
       {lines.length === 0 ? (
         // No guide for the day: a picture and one line in the middle (2.6.0).

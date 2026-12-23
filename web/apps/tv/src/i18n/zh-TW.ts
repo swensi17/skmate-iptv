@@ -354,6 +354,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   groupRecent: "最近觀看",
   groupArchive: "回看",
   gsNoArchive: "此頻道沒有回看",
+  gsRecorded: "節目錄影",
   archiveHint: "供應商提供回看的頻道。回看播放尚未接上。",
   archiveDays: "回看 {n} 天",
   setRowSize: "列高",

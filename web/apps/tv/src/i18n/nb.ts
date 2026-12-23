@@ -354,6 +354,7 @@ export const nb: Record<keyof typeof en, string> = {
   groupRecent: "Nylig sett",
   groupArchive: "Arkiv",
   gsNoArchive: "Denne kanalen har ikke arkiv",
+  gsRecorded: "Opptak av sendingen",
   archiveHint: "Kanaler der leverandøren lagrer et arkiv. Avspilling fra arkivet er ikke koblet til ennå.",
   archiveDays: "arkiv {n} d",
   setRowSize: "Radstørrelse",

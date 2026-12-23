@@ -152,6 +152,7 @@ export function editGuide(data: GuideData, channels: readonly Channel[], edits: 
     let later = 0, sooner = 0;
     shifts.forEach((s) => { later = Math.max(later, s); sooner = Math.min(sooner, s); });
     Object.defineProperty(view, "need", { value(from: number, to: number) { data.need(from - later * 60_000, to - sooner * 60_000); } });
+    Object.defineProperty(view, "loaded", { value: (from: number, to: number) => data.loaded(from - later * 60_000, to - sooner * 60_000) });
     Object.defineProperty(view, "findStored", {
       async value(query: string, limit?: number) {
         const found = await GuideData.prototype.findStored.call(view, query, limit);

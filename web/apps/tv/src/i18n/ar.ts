@@ -354,6 +354,7 @@ export const ar: Record<keyof typeof en, string> = {
   groupRecent: "شوهدت مؤخرًا",
   groupArchive: "الأرشيف",
   gsNoArchive: "لا يوجد أرشيف لهذه القناة",
+  gsRecorded: "بث مسجّل",
   archiveHint: "قنوات يحتفظ مزوّدها بأرشيف. مشاهدة الأرشيف غير متاحة بعد.",
   archiveDays: "أرشيف {n} يوم",
   setRowSize: "حجم الصف",

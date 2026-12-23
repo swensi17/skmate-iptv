@@ -354,6 +354,7 @@ export const de: Record<keyof typeof en, string> = {
   groupRecent: "Zuletzt gesehen",
   groupArchive: "Catch-up",
   gsNoArchive: "Dieser Sender hat kein Archiv",
+  gsRecorded: "Aufgezeichnete Sendung",
   archiveHint: "Sender, deren Anbieter Catch-up speichert. Catch-up ansehen ist noch nicht verfügbar.",
   archiveDays: "Catch-up {n} T.",
   setRowSize: "Zeilenhöhe",

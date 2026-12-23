@@ -354,6 +354,7 @@ export const sv: Record<keyof typeof en, string> = {
   groupRecent: "Nyligen sedda",
   groupArchive: "Tv-arkiv",
   gsNoArchive: "Den här kanalen har inget arkiv",
+  gsRecorded: "Inspelad sändning",
   archiveHint: "Kanaler vars leverantör sparar ett arkiv. Uppspelning från arkivet är inte ansluten än.",
   archiveDays: "arkiv {n} d",
   setRowSize: "Radstorlek",

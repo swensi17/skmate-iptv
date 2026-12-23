@@ -354,6 +354,7 @@ export const fr: Record<keyof typeof en, string> = {
   groupRecent: "Regardées récemment",
   groupArchive: "Replay",
   gsNoArchive: "Cette chaîne n’a pas d’archive",
+  gsRecorded: "Diffusion enregistrée",
   archiveHint: "Chaînes dont le fournisseur garde un replay. La lecture du replay n'est pas encore disponible.",
   archiveDays: "replay {n} j",
   setRowSize: "Taille des lignes",

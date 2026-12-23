@@ -354,6 +354,7 @@ export const it: Record<keyof typeof en, string> = {
   groupRecent: "Visti di recente",
   groupArchive: "Differita",
   gsNoArchive: "Questo canale non ha archivio",
+  gsRecorded: "Trasmissione registrata",
   archiveHint: "Canali il cui provider conserva la differita. La visione in differita non è ancora disponibile.",
   archiveDays: "differita {n} g",
   setRowSize: "Dimensione righe",

@@ -354,6 +354,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   groupRecent: "最近观看",
   groupArchive: "回看",
   gsNoArchive: "此频道没有回看",
+  gsRecorded: "节目录像",
   archiveHint: "服务商提供回看的频道。回看播放暂未接入。",
   archiveDays: "回看 {n} 天",
   setRowSize: "行高",

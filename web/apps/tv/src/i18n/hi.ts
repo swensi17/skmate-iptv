@@ -354,6 +354,7 @@ export const hi: Record<keyof typeof en, string> = {
   groupRecent: "हाल ही में देखे गए",
   groupArchive: "कैच-अप",
   gsNoArchive: "इस चैनल का कोई आर्काइव नहीं है",
+  gsRecorded: "रिकॉर्ड किया गया प्रसारण",
   archiveHint: "वे चैनल जिनका प्रोवाइडर कैच-अप देता है। कैच-अप देखना अभी जुड़ा नहीं है।",
   archiveDays: "कैच-अप {n} दिन",
   setRowSize: "पंक्ति का आकार",

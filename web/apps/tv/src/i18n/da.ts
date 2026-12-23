@@ -354,6 +354,7 @@ export const da: Record<keyof typeof en, string> = {
   groupRecent: "Set for nylig",
   groupArchive: "Arkiv",
   gsNoArchive: "Denne kanal har intet arkiv",
+  gsRecorded: "Optaget udsendelse",
   archiveHint: "Kanaler, hvis udbyder gemmer et arkiv. Afspilning fra arkivet er ikke koblet til endnu.",
   archiveDays: "arkiv {n} d",
   setRowSize: "Rækkestørrelse",

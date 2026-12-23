@@ -27,6 +27,8 @@ export interface GuideExtent {
   /** Minutes every programme is moved by (Settings › guide time shift); already applied to the programmes. */
   shiftMin?: number;
   backing?: GuideBacking;
+  /** Whether the hours [from]..[to] have been read in from storage; absent: all there is is in memory. */
+  loaded?: (from: number, to: number) => boolean;
 }
 
 /** Descriptions are kept only for what is on the screen soon, and short: the stored guide must fit a browser's 5 MB. */
@@ -59,6 +61,9 @@ export class GuideData {
 
   /** Asks for the programmes of [from]..[to] (a guide kept in IndexedDB reads them in; otherwise nothing to do). */
   need(from: number, to: number): void { this.extent.backing?.need(from, to); }
+
+  /** Whether an empty stretch of [from]..[to] is a hole in the guide itself, not hours still to be read in. */
+  loaded(from: number, to: number): boolean { return this.extent.loaded?.(from, to) ?? true; }
 
   /** The programme's description: at hand for what is on soon, read from storage for the rest. */
   describe(channelId: string, p: Programme): Promise<string | undefined> {

@@ -354,6 +354,7 @@ export const pl: Record<keyof typeof en, string> = {
   groupRecent: "Ostatnio oglądane",
   groupArchive: "Oglądanie wstecz",
   gsNoArchive: "Ten kanał nie ma archiwum",
+  gsRecorded: "Nagranie emisji",
   archiveHint: "Kanały, których dostawca przechowuje archiwum. Oglądanie archiwum nie jest jeszcze podłączone.",
   archiveDays: "archiwum {n} dni",
   setRowSize: "Rozmiar wiersza",

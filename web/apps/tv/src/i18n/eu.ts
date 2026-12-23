@@ -354,6 +354,7 @@ export const eu: Record<keyof typeof en, string> = {
   groupRecent: "Duela gutxi ikusiak",
   groupArchive: "Artxiboa",
   gsNoArchive: "Kate honek ez du artxiborik",
+  gsRecorded: "Grabatutako emisioa",
   archiveHint: "Hornitzaileak artxiboa gordetzen duen kanalak. Artxiboa ikustea ez dago oraindik konektatuta.",
   archiveDays: "artxiboa {n} egun",
   setRowSize: "Errenkadaren tamaina",

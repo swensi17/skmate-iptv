@@ -354,6 +354,7 @@ export const en: Record<keyof typeof ru, string> = {
   groupRecent: "Recently watched",
   groupArchive: "Archive",
   gsNoArchive: "This channel has no archive",
+  gsRecorded: "Recorded broadcast",
   archiveHint: "Channels whose provider keeps an archive. Watching the archive is not connected yet.",
   archiveDays: "archive {n} d",
   setRowSize: "Row size",
