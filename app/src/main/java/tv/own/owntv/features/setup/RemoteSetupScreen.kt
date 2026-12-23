@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.graphics.Bitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -101,7 +103,16 @@ fun RemoteSetupScreen(
     )
     val panel: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { RemotePanel(state) }
     if (windowed) {
-        RemoteWindow(state, relay, onBack, onNewCode = { relayRound++ }, modifier)
+        RemoteWindow(
+            state, relay, onBack,
+            onNewCode = {
+                // Without the service the TV's own server is the way in: one that failed is started again too.
+                val stuck = state is CompanionServerState.Failed || state == CompanionServerState.Locked
+                if (relay == null && stuck) { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) }
+                relayRound++
+            },
+            modifier,
+        )
         return
     }
     StageFullPage(
@@ -185,7 +196,9 @@ private fun RemoteWindow(
     androidx.activity.compose.BackHandler { onBack() }
     val listening = state as? CompanionServerState.Listening
     Column(
-        modifier.fillMaxSize().background(Color.Black.copy(alpha = REMOTE_SCRIM)),
+        // Scrolls when a large font or a phone on its side leaves too little height.
+        modifier.fillMaxSize().background(Color.Black.copy(alpha = REMOTE_SCRIM))
+            .verticalScroll(rememberScrollState()).padding(24.mpx),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -195,9 +208,17 @@ private fun RemoteWindow(
             untilMs = relay?.code?.untilMs,
             modifier = Modifier.focusRequester(cardFocus).focusable(),
         )
+        val line = when {
+            relay != null -> R.string.remote_setup_point_camera
+            listening != null -> R.string.remote_setup_same_wifi
+            state is CompanionServerState.Failed || state == CompanionServerState.Locked -> R.string.remote_setup_offline
+            else -> R.string.setup_opening
+        }
         Text(
-            stringResource(R.string.remote_setup_point_camera), style = stageText(LINE_TEXT, LINE_WEIGHT),
-            color = StageColors.Text, maxLines = 2, overflow = Ellipsis, modifier = Modifier.padding(top = 24.mpx),
+            stringResource(line), style = stageText(LINE_TEXT, LINE_WEIGHT),
+            color = StageColors.Text, maxLines = 4, overflow = Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.widthIn(max = LINE_MAX_W.mpx).padding(top = 24.mpx),
         )
         relay?.code?.typed?.let { key ->
             Text(
@@ -218,13 +239,12 @@ private fun RemoteWindow(
             )
         }
         // ▼ from the card: a fresh code when the one on screen was seen by someone it should not have been.
-        if (relay != null) {
-            tv.own.owntv.ui.stage.StageButton(
-                stringResource(R.string.remote_new_code), onClick = onNewCode, icon = OwnTVIcon.REFRESH,
-                height = NEW_CODE_H.mpx, textSize = LINE_TEXT,
-                modifier = Modifier.padding(top = 22.mpx).widthIn(min = NEW_CODE_W.mpx),
-            )
-        }
+        // Without the service the same button asks it again.
+        tv.own.owntv.ui.stage.StageButton(
+            stringResource(if (relay != null) R.string.remote_new_code else R.string.settings_try_again),
+            onClick = onNewCode, icon = OwnTVIcon.REFRESH, height = NEW_CODE_H.mpx, textSize = LINE_TEXT,
+            modifier = Modifier.padding(top = 22.mpx).widthIn(min = NEW_CODE_W.mpx),
+        )
     }
 }
 
@@ -337,6 +357,7 @@ private const val NEW_CODE_W = 260
 private const val FOCUS_WAIT_MS = 120L
 private const val LINE_TEXT = 22
 private const val LINE_WEIGHT = 600
+private const val LINE_MAX_W = 900
 private const val TYPED_GROUP = 4
 private const val PROBLEM_TEXT = 18
 private const val PROBLEM_WEIGHT = 500
