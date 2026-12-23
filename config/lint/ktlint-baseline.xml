@@ -100,7 +100,6 @@
         <error line="330" column="1" source="standard:spacing-between-declarations-with-annotations" />
         <error line="331" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="688" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="790" column="28" source="standard:wrapping" />
         <error line="795" column="27" source="standard:wrapping" />
         <error line="802" column="17" source="standard:wrapping" />
         <error line="1014" column="1" source="standard:no-consecutive-blank-lines" />
@@ -127,7 +126,6 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/home/HomeScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="1492" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/home/HomeViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -147,22 +145,9 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="153" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="378" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="381" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="502" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="599" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2218" column="19" source="standard:property-naming" />
-        <error line="2221" column="19" source="standard:property-naming" />
-        <error line="2222" column="19" source="standard:property-naming" />
-        <error line="2225" column="19" source="standard:property-naming" />
-        <error line="2256" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="1297" column="19" source="standard:property-naming" />
-        <error line="1300" column="19" source="standard:property-naming" />
-        <error line="1303" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -171,24 +156,6 @@
         <error line="576" column="17" source="standard:backing-property-naming" />
         <error line="582" column="5" source="standard:kdoc" />
         <error line="635" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="736" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1036" column="30" source="standard:wrapping" />
-        <error line="1038" column="37" source="standard:wrapping" />
-        <error line="1430" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1459" column="5" source="standard:kdoc" />
-        <error line="1460" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1539" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1693" column="5" source="standard:kdoc" />
-        <error line="1696" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2159" column="5" source="standard:kdoc" />
-        <error line="2164" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2334" column="30" source="standard:no-multi-spaces" />
-        <error line="2335" column="41" source="standard:no-multi-spaces" />
-        <error line="2761" column="5" source="standard:kdoc" />
-        <error line="2762" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2846" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2850" column="9" source="standard:spacing-between-declarations-with-comments" />
-        <error line="2876" column="9" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -220,7 +187,6 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="114" column="1" source="standard:import-ordering" />
         <error line="420" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="954" column="17" source="standard:wrapping" />
         <error line="956" column="13" source="standard:wrapping" />
@@ -292,7 +258,6 @@
         <error line="5" column="1" source="standard:import-ordering" />
         <error line="78" column="1" source="standard:import-ordering" />
         <error line="126" column="1" source="standard:import-ordering" />
-        <error line="141" column="1" source="standard:import-ordering" />
         <error line="481" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="989" column="17" source="standard:wrapping" />
         <error line="991" column="13" source="standard:wrapping" />
@@ -466,59 +431,9 @@
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
         <error line="105" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="611" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="938" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="950" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1058" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="1104" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="141" column="1" source="standard:kdoc" />
-        <error line="249" column="19" source="standard:wrapping" />
-        <error line="926" column="44" source="standard:wrapping" />
-        <error line="929" column="21" source="standard:wrapping" />
-        <error line="939" column="40" source="standard:wrapping" />
-        <error line="940" column="110" source="standard:wrapping" />
-        <error line="940" column="122" source="standard:wrapping" />
-        <error line="964" column="44" source="standard:wrapping" />
-        <error line="967" column="21" source="standard:wrapping" />
-        <error line="977" column="40" source="standard:wrapping" />
-        <error line="978" column="114" source="standard:wrapping" />
-        <error line="978" column="128" source="standard:wrapping" />
-        <error line="1104" column="40" source="standard:wrapping" />
-        <error line="1105" column="112" source="standard:wrapping" />
-        <error line="1105" column="125" source="standard:wrapping" />
-        <error line="1232" column="44" source="standard:wrapping" />
-        <error line="1235" column="21" source="standard:wrapping" />
-        <error line="1248" column="41" source="standard:wrapping" />
-        <error line="1252" column="17" source="standard:wrapping" />
-        <error line="1262" column="44" source="standard:wrapping" />
-        <error line="1265" column="21" source="standard:wrapping" />
-        <error line="1278" column="41" source="standard:wrapping" />
-        <error line="1282" column="17" source="standard:wrapping" />
-        <error line="1292" column="44" source="standard:wrapping" />
-        <error line="1295" column="21" source="standard:wrapping" />
-        <error line="1435" column="40" source="standard:wrapping" />
-        <error line="1436" column="116" source="standard:wrapping" />
-        <error line="1436" column="131" source="standard:wrapping" />
-        <error line="1514" column="40" source="standard:wrapping" />
-        <error line="1515" column="124" source="standard:wrapping" />
-        <error line="1515" column="143" source="standard:wrapping" />
-        <error line="2661" column="1" source="standard:kdoc" />
-        <error line="2710" column="25" source="standard:wrapping" />
-        <error line="2711" column="144" source="standard:wrapping" />
-        <error line="2712" column="25" source="standard:wrapping" />
-        <error line="2713" column="144" source="standard:wrapping" />
-        <error line="2715" column="25" source="standard:wrapping" />
-        <error line="2716" column="157" source="standard:wrapping" />
-        <error line="2717" column="25" source="standard:wrapping" />
-        <error line="2718" column="69" source="standard:wrapping" />
-        <error line="2720" column="25" source="standard:wrapping" />
-        <error line="2721" column="111" source="standard:wrapping" />
-        <error line="2722" column="25" source="standard:wrapping" />
-        <error line="2723" column="150" source="standard:wrapping" />
-        <error line="2882" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/WeatherSettingsScreen.kt">
         <error line="222" column="37" source="standard:annotation" />
@@ -562,11 +477,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2313" column="35" source="standard:wrapping" />
-        <error line="2913" column="19" source="standard:property-naming" />
-        <error line="2925" column="1" source="standard:kdoc" />
-        <error line="2931" column="19" source="standard:property-naming" />
-        <error line="2932" column="19" source="standard:property-naming" />
+        <error line="2311" column="35" source="standard:wrapping" />
+        <error line="2855" column="19" source="standard:property-naming" />
+        <error line="2867" column="1" source="standard:kdoc" />
+        <error line="2873" column="19" source="standard:property-naming" />
+        <error line="2874" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -632,7 +547,6 @@
         <error line="5" column="1" source="standard:import-ordering" />
         <error line="163" column="9" source="standard:property-naming" />
         <error line="164" column="9" source="standard:property-naming" />
-        <error line="1291" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -738,26 +652,11 @@
     <file name="app/src/main/java/tv/own/owntv/player/MiniPlayer.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
-    <file name="app/src/main/java/tv/own/owntv/player/PlayerClock.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHud.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="455" column="69" source="standard:wrapping" />
-        <error line="457" column="6" source="standard:wrapping" />
-        <error line="458" column="65" source="standard:wrapping" />
-        <error line="460" column="6" source="standard:wrapping" />
-        <error line="506" column="9" source="standard:keyword-spacing" />
-        <error line="1189" column="17" source="standard:wrapping" />
-        <error line="1195" column="17" source="standard:wrapping" />
-        <error line="1196" column="17" source="standard:wrapping" />
-        <error line="1202" column="17" source="standard:wrapping" />
-        <error line="1517" column="19" source="standard:property-naming" />
+        <error line="472" column="9" source="standard:keyword-spacing" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudChrome.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
-    </file>
-    <file name="app/src/main/java/tv/own/owntv/player/PlayerHudControls.kt">
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudDialogs.kt">

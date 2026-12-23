@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.player.pointerPress
 import tv.own.owntv.player.pointerSeek
 import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -427,7 +428,7 @@ private fun transportEnds() {
  * it in focus. The row's ends are walls, so ◀ on the first and ▶ on the last stay put.
  */
 @Composable
-private fun transportKey(
+internal fun transportKey(
     icon: tv.own.owntv.ui.components.OwnTVIcon,
     label: String?,
     lit: Boolean = false,
@@ -484,6 +485,7 @@ private fun transportKey(
                     }
                 }
                 .focusable(interactionSource = interaction)
+                .pointerPress { onKey?.invoke(); onPress?.invoke(0) }
                 .background(
                     if (on) Color.White else Color.Transparent,
                     // Round, as on every TV player: a circle behind a glyph, a capsule behind a word.
@@ -538,7 +540,7 @@ private const val TRANSPORT_LABEL = 15
  * (thicker, a larger ringed dot) while ▼ has put the viewer on it, which is where ◀ ▶ rewind.
  */
 @Composable
-private fun Timeline(progress: Float, behind: Boolean, seeking: Boolean, marks: List<Float> = emptyList()) {
+internal fun Timeline(progress: Float, behind: Boolean, seeking: Boolean, marks: List<Float> = emptyList()) {
     val liveC = tv.own.owntv.ui.theme.liveAccent
     Box(
         Modifier.fillMaxWidth().height(24.mpx).drawBehind {

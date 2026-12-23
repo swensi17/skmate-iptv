@@ -285,7 +285,6 @@ fun OwnTVShell(
     // rather than the live stream — the HUD swaps live-only controls for the VOD ones.
     val catchupActive by liveVm.catchupActive.collectAsStateWithLifecycle()
     val archiveSaved by liveVm.archiveSaved.collectAsStateWithLifecycle()
-    val vodExoActive by player.exoActiveState.collectAsStateWithLifecycle()
     // Auto frame rate: only ever applied to the FULL-SCREEN surface (never the mini-player or the
     // in-pane Live preview) — see FrameRateController.
     val autoFrameRate by settingsRepo.autoFrameRate.collectAsStateWithLifecycle(initialValue = false)
@@ -316,7 +315,6 @@ fun OwnTVShell(
     // just the on/off fact, which changes when the user enters or leaves the rewind and no oftener.
     val timeshiftOffsetState = liveVm.timeshiftOffsetSec.collectAsStateWithLifecycle()
     val watchingWallState = liveVm.watchingWallMs.collectAsStateWithLifecycle()
-    val onLocalCopy by liveVm.onLocalCopy.collectAsStateWithLifecycle()
     val timeshifted by remember(liveVm) {
         liveVm.timeshiftOffsetSec.map { it != null }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(false)
@@ -2316,8 +2314,6 @@ fun OwnTVShell(
                         },
                         recordingThis = if (onArchive) archiveSaved else recordingOnScreen,
                         onOpenHistoryList = if (isTunedLive) { { showHistoryList = true } } else null,
-                        onRewindLive = if (isTunedLive && canRewindLive) liveVm::rewindLive else null,
-                        onForwardLive = if (isTunedLive) liveVm::forwardLive else null,
                         onGoToLive = if (isTunedLive && clip == null) liveVm::goToLive else null,
                         onScrubLive = clip?.let { it::scrub }
                             ?: if (isTunedLive && canRewindLive) liveVm::scrubLive else null,
@@ -2326,13 +2322,7 @@ fun OwnTVShell(
                         // Only collected where there is a timeline to draw them on.
                         liveProgrammes =
                             timelineProgrammes.takeIf { isTunedLive && canRewindLive && clip == null }.orEmpty(),
-                        liveGaps = liveVm::timeshiftGaps,
-                        // "Go back to…" is the provider archive's: a copy saved on this device rewinds with the
-                        // bar and the buttons, and must not show a catch-up control on a channel without catch-up.
-                        jumpBackOptions = if (isTunedLive && previewChannel?.catchup == true) liveVm::currentJumpOptions else null,
-                        onJumpBack = if (isTunedLive && previewChannel?.catchup == true) liveVm::jumpBackTo else null,
                         onPreviousChannel = if (isTunedLive && previousLiveChannel != null) liveVm::previousChannel else null,
-                        jumpBackWindowSec = if (isTunedLive && previewChannel?.catchup == true) liveVm::currentCatchupWindowSec else null,
                         // Non-null only while an archive is on screen, so movies, episodes and live TV get
                         // the single real clock and catch-up gets the pair.
                         watchingWallMs = { watchingWallState.value },
@@ -2347,27 +2337,6 @@ fun OwnTVShell(
                             ?: if (isTunedLive) { { timeshiftOffsetState.value } } else null,
                         onTuneToNumber = if (directTuneEnabled && isTunedLive && isLiveStream && !timeshifted && previewChannel != null) liveVm::tuneByNumber else null,
                         directTuneContextKey = previewChannel?.id ?: 0L,
-                        // Show the ACTUAL running engine (mpv when pinned OR auto-fallen-back), not just the pin —
-                        // otherwise an auto-fallback to mpv still read "EXO". true = on mpv (pill shows MPV, teal).
-                        compatMode = if (isTunedLive) !liveOnExo else null,
-                        // Hidden while rewound into the archive (same `!timeshifted` rule direct
-                        // tune follows above): switching engine restarts the channel at the live edge, which
-                        // threw the user out of the rewind with the HUD still counting "behind live".
-                        // Also hidden for a protected channel: only ExoPlayer can license it, so the
-                        // toggle's other position is not a compatibility choice but a guaranteed failure.
-                        // A copy saved on this device is the exception: the other engine re-opens the same copy
-                        // at the same moment, so the rewind survives the switch.
-                        onToggleCompatMode = if (isTunedLive && (!timeshifted || onLocalCopy) && previewChannel?.drmConfig == null) liveVm::toggleForceMpv else null,
-                        // VOD engine toggle (movies/series only — live and catch-up channels keep their own
-                        // engine handling above): flip the current item between mpv and ExoPlayer.
-                        vodOnExo = if (!isLiveStream && !isTunedLive) vodExoActive else null,
-                        onToggleVodEngine = if (
-                            !isLiveStream && !isTunedLive && tv.own.owntv.player.MpvSupport.available
-                        ) {
-                            player::toggleVodEngine
-                        } else {
-                            null
-                        },
                         // ADD SUBTITLES entry: movies/episodes only, and only when the play path set an
                         // item context. Opens the OpenSubtitles search overlay below.
                         onSearchSubtitles = if (!isLiveStream && !isLiveChannel && subtitleContext != null) {
@@ -2408,33 +2377,6 @@ fun OwnTVShell(
                             {
                                 val guide by liveVm.zapGuide.collectAsStateWithLifecycle()
                                 tv.own.owntv.features.shell.components.ZapGuideLines(guide)
-                            }
-                        } else null,
-                        // Guide card for the playing channel (nowNext follows previewChannel = what's playing).
-                        liveEpgCard = if (isLiveChannel) {
-                            {
-                                val epg by liveVm.zapGuide.collectAsStateWithLifecycle()
-                                val archiveEpg by liveVm.archiveNowNext.collectAsStateWithLifecycle()
-                                val watching by liveVm.watchingWallMs.collectAsStateWithLifecycle()
-                                // Stacked: what was on air at the replayed moment, then what is on air now.
-                                // The live row is dimmed while an archive plays — it is context, not the
-                                // thing being watched — and returns to full strength back at the live edge.
-                                androidx.compose.foundation.layout.Column(
-                                    horizontalAlignment = androidx.compose.ui.Alignment.End,
-                                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(7.dp),
-                                ) {
-                                    if (watching != null) {
-                                        tv.own.owntv.features.shell.components.LiveEpgCard(
-                                            epg = archiveEpg,
-                                            variant = tv.own.owntv.features.shell.components.EpgCardVariant.ARCHIVE,
-                                            atMs = watching,
-                                        )
-                                    }
-                                    tv.own.owntv.features.shell.components.LiveEpgCard(
-                                        epg = epg,
-                                        modifier = if (watching == null) Modifier else Modifier.alpha(0.55f),
-                                    )
-                                }
                             }
                         } else null,
                         matchLine = matchSession?.takeIf { sportsConfig.scoreInInfoBar }?.let { s ->

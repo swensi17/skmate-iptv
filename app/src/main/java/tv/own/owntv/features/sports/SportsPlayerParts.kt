@@ -64,7 +64,7 @@ fun MatchScoreLine(playback: SportsPlayback, match: Match, spoilerFree: Boolean)
         val today = stringResource(R.string.content_epg_today)
         Text(
             if (spoilerFree || pre) MatchNotifications.pair(context, m) else MatchNotifications.scoreLine(context, m),
-            style = stageText(19, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = stageText(19, 700), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         val status = when {
             m.isLive -> clockText(m)
@@ -73,7 +73,8 @@ fun MatchScoreLine(playback: SportsPlayback, match: Match, spoilerFree: Boolean)
         }
         Text(
             listOfNotNull(status, ESPN).joinToString(sep, prefix = sep),
-            style = stageText(19, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+            style = stageText(19, 400), color = Color.White.copy(alpha = 0.8f),
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }

@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
+import tv.own.owntv.core.uispec.ControlLook
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -58,13 +59,20 @@ internal data class TvBoxAction(
  * and a bolder caption, the way a TV's own menus show it.
  */
 @Composable
-internal fun TvBoxActionRow(standard: List<TvBoxAction>, firstFocus: FocusRequester, modifier: Modifier = Modifier) {
+internal fun TvBoxActionRow(
+    standard: List<TvBoxAction>,
+    firstFocus: FocusRequester,
+    modifier: Modifier = Modifier,
+    /** A film's tiles, already in their order: the look the spec gives the film's bar instead of the channels'. */
+    film: tv.own.owntv.core.uispec.FilmBarSpec? = null,
+) {
     // An assistant's UI spec may reorder, hide and restyle the tiles; with none the row is exactly as it always was.
     val spec by org.koin.compose.koinInject<tv.own.owntv.core.uispec.UiSpecStore>().spec.collectAsStateWithLifecycle()
     val live = spec.player.live
-    val bar = live.look
+    val bar = film?.look ?: live.look
     val byId = standard.associateBy { it.id }
-    val actions = if (standard.any { it.id.isEmpty() }) standard else live.arrange(standard.map { it.id }).mapNotNull { byId[it] }
+    val asGiven = film != null || standard.any { it.id.isEmpty() }
+    val actions = if (asGiven) standard else live.arrange(standard.map { it.id }).mapNotNull { byId[it] }
     val ink = bar.ink.asColor() ?: Color.White
     val accent = bar.accent.asColor() ?: Color.White
     val onAccent = if (bar.accent == null) Color(0xFF16181D) else accent.readableInk()
@@ -82,7 +90,7 @@ internal fun TvBoxActionRow(standard: List<TvBoxAction>, firstFocus: FocusReques
             // OK acts on release, and only for a press that also went down here: the release of the OK
             // that opened the controls, or of one held on the row above, must not toggle a tile.
             var okDown by remember { mutableStateOf(false) }
-            val look = live.lookOf(action.id)
+            val look = if (film == null) live.lookOf(action.id) else film.controls[action.id] ?: ControlLook()
             val scale = (look.scalePercent ?: FULL) / FULL.toFloat()
             val own = look.tint.asColor()
             val tint = when {
@@ -116,7 +124,8 @@ internal fun TvBoxActionRow(standard: List<TvBoxAction>, firstFocus: FocusReques
                                 leavesRow(e.key, first = i == 0, last = i == actions.lastIndex, direction)
                         }
                     }
-                    .focusable(interactionSource = interaction),
+                    .focusable(interactionSource = interaction)
+                    .pointerPress(action.onClick),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(18.mpx),
             ) {

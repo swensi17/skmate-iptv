@@ -3,6 +3,7 @@ package tv.own.owntv.player
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.ui.components.displayText
+import tv.own.owntv.ui.stage.ErrorArt
 
 /** Which words the error screen's one line takes. */
 internal enum class ErrorWords { TITLE, REASON, FAILURE }
@@ -24,11 +25,14 @@ internal fun errorWordsOf(failure: PlaybackFailure?, reason: PlayerFailureReason
     else -> ErrorWords.FAILURE
 }
 
-/** The error screen's one line, see [errorWordsOf]. */
+/** The error screen's one line, see [errorWordsOf]. A film is not [live]: its title does not speak of a channel. */
 @Composable
-internal fun errorHeadline(failure: PlaybackFailure, reason: PlayerFailureReason?): String =
+internal fun errorHeadline(failure: PlaybackFailure, reason: PlayerFailureReason?, live: Boolean): String =
     when (errorWordsOf(failure, reason)) {
-        ErrorWords.TITLE -> stringResource(errorTitleOf(errorArtOf(failure)))
+        ErrorWords.TITLE -> {
+            val art = errorArtOf(failure)
+            stringResource(errorTitleOf(if (!live && art == ErrorArt.SIGNAL) ErrorArt.DEVICE else art))
+        }
         ErrorWords.REASON -> reason?.displayText().orEmpty()
         ErrorWords.FAILURE -> failure.displayText()
     }

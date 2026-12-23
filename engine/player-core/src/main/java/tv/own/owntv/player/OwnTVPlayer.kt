@@ -1287,8 +1287,8 @@ class OwnTVPlayer(
 
     // Title of the next queued item (in-season next episode), for the HUD's "Next episode in Ns" card.
     // Null when there's no next item (single movie, or the season's last episode).
-    private val _nextUpTitle = MutableStateFlow<String?>(null)
-    val nextUpTitle: StateFlow<String?> = _nextUpTitle.asStateFlow()
+    private val _nextUpMeta = MutableStateFlow<MediaMeta?>(null)
+    val nextUpMeta: StateFlow<MediaMeta?> = _nextUpMeta.asStateFlow()
 
 
     /** HUD "Cancel" on the next-episode countdown: skip the automatic advance for the current item. */
@@ -2896,7 +2896,7 @@ class OwnTVPlayer(
 
     private fun updateNav() {
         _nav.value = NavState(playlistIndex > 0, playlistIndex < playlist.size - 1)
-        _nextUpTitle.value = playlist.getOrNull(playlistIndex + 1)?.meta?.title
+        _nextUpMeta.value = playlist.getOrNull(playlistIndex + 1)?.meta
     }
 
     /** The metadata of the item currently loaded — every reload (retry, reconnect, engine switch,
