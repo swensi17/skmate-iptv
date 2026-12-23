@@ -16,7 +16,7 @@
 .screen.sp { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; display: flex; flex-direction: column;
   font-family: var(--st-font); color: var(--st-text); }
 .sp-head { flex: none; padding: 36px 162px 0; }
-.sp-title { font-size: 46px; font-weight: 800; letter-spacing: -1px; line-height: 58px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-title { font-size: 46px; font-weight: 800; letter-spacing: -1px; line-height: 1.261; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-count { color: var(--st-accent); font-variant-numeric: tabular-nums; }
 .sp-search { display: flex; align-items: center; margin-top: 10px; }
 .sp-search > * + * { margin-left: 12px; }
@@ -32,7 +32,7 @@
   background: none; box-shadow: inset 0 0 0 1.5px rgba(110, 115, 120, 0.45); white-space: nowrap; }
 .sp-tab.on { box-shadow: inset 0 0 0 1.5px var(--st-accent); }
 .sp-tab:focus { box-shadow: none; }
-.sp-tab-l { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 20px; font-weight: 700; line-height: 25px; color: var(--st-muted); }
+.sp-tab-l { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--st-muted); }
 .sp-tab.on .sp-tab-l { color: var(--st-text); }
 .sp-tab-n { flex: 0 1000 auto; min-width: 0; overflow: hidden; margin-left: 8px; font-size: 19px; font-weight: 700; color: var(--st-text); opacity: 0.9; font-variant-numeric: tabular-nums; }
 .sp-tab:focus .sp-tab-l, .sp-tab:focus .sp-tab-n { color: #121212; opacity: 1; }
@@ -47,8 +47,8 @@
   display: flex; align-items: center; justify-content: center; color: var(--st-muted); }
 .sp-logo img { width: 100%; height: 100%; object-fit: contain; }
 .sp-body { flex: 1 1 0%; min-width: 0; display: block; }
-.sp-l1 { display: block; font-size: 20px; font-weight: 700; line-height: 25px; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sp-l2 { display: block; font-size: 18px; line-height: 23px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-l1 { display: block; font-size: 20px; font-weight: 700; line-height: 1.25; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-l2 { display: block; font-size: 18px; line-height: 1.278; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-body > .st-progress { margin-top: 7px; }
 .sp-empty { width: 100%; padding-top: 90px; text-align: center; font-size: 22px; font-weight: 600; color: var(--st-muted); }
 
@@ -104,8 +104,8 @@
 .vod-state.empty-idle { height: auto; flex: 1; min-height: 0; padding: 0 60px 120px; box-sizing: border-box; }
 /* The empty films and series: a large mark on its own, no circle behind it, the title and the hint under it. */
 .vod-empty-mark { display: flex; align-items: center; justify-content: center; margin-bottom: 18px; color: var(--st-muted); opacity: 0.85; }
-.vod-state .empty-title { font-size: 30px; font-weight: 600; line-height: 38px; }
-.vod-state .empty-hint { max-width: 900px; margin-top: -2px; font-size: 20px; font-weight: 400; line-height: 28px; color: var(--st-muted); }
+.vod-state .empty-title { font-size: 30px; font-weight: 600; line-height: 1.267; }
+.vod-state .empty-hint { max-width: 900px; margin-top: -2px; font-size: 20px; font-weight: 400; line-height: 1.4; color: var(--st-muted); }
 /* The order in use, as one button beside the search (OK opens the choice in a small window). */
 .screen.vod .vod-main .toolbar { display: flex; align-items: center; }
 .vod-sort { display: flex; align-items: center; height: 56px; padding: 0 20px; border: 0; border-radius: var(--st-r-focus, 10px);
@@ -170,8 +170,8 @@
 .sr-field .ss-field { width: 100%; height: 60px; padding: 0 22px; }
 .sr-field .ss-field > svg { width: 24px; height: 24px; margin-right: 14px; }
 .sr-field .ss-field > span { font-size: 21px; }
-.sr-head { position: absolute; left: 75.6px; top: 52px; width: 743.4px; display: flex; align-items: flex-end; font-size: 46px; font-weight: 800;
-  letter-spacing: -1px; line-height: 58px; white-space: nowrap; overflow: hidden; }
+.sr-head { position: absolute; left: 75.6px; top: calc(114px - 1.261em); width: 743.4px; display: flex; align-items: flex-end; font-size: 46px; font-weight: 800;
+  letter-spacing: -1px; line-height: 1.261; white-space: nowrap; overflow: hidden; }
 .sr-count { margin-left: 20px; color: var(--st-accent); font-variant-numeric: tabular-nums; }
 .sr-recent { position: absolute; left: 483.3px; top: 476px; width: 761.4px; }
 .sr-group { padding: 8px 0 6px 20px; font-size: 12.5px; font-weight: 800; letter-spacing: 0.13em; color: var(--st-dim);
@@ -188,7 +188,7 @@
 /* The kinds read as plainly as the rows: the words in the text colour, not dimmed. */
 .sr-kinds .sp-tab { padding: 13px 14px; }
 .sr-kinds .sp-tab-l { font-size: 21px; color: var(--st-text); }
-.sr-kinds .sp-tab-n { font-size: 21px; color: var(--st-accent); opacity: 1; }
+.sr-kinds .sp-tab-n { flex: none; font-size: 21px; color: var(--st-accent); opacity: 1; }
 .sr-kinds > * + * { margin-left: 8px; }
 .sr-list { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; overflow-x: hidden; overflow-y: auto; scrollbar-width: none; }
 .sr-list::-webkit-scrollbar { display: none; }
@@ -203,20 +203,25 @@
   display: flex; align-items: center; justify-content: center; color: var(--st-dim); }
 .sr-poster img { width: 100%; height: 100%; object-fit: cover; }
 .sr-row-b { flex: 1 1 0%; min-width: 0; }
-.sr-row-t { display: block; font-size: 21px; font-weight: 700; line-height: 26px; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 23px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sr-row-t { display: block; font-size: 21px; font-weight: 700; line-height: 1.238; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* The name ends before the archive days in the corner (DaysTag). */
+.sr-row.has-days .sr-row-t { padding-right: var(--days-room-sr, 70px); box-sizing: border-box; }
+.sr-row-l { display: block; margin-top: 4px; font-size: 18px; line-height: 1.278; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-all { margin: 2px 0 8px; }
 /* Nothing found and the spinner stand in the middle of the space the results would fill (under the kinds, above the bottom). */
 .sr-none { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding: 0 40px 60px;
   display: flex; flex-direction: column; justify-content: center; text-align: center; }
-.sr-none-t { font-size: 30px; font-weight: 800; line-height: 38px; max-height: 76px; overflow: hidden; overflow-wrap: break-word; }
-.sr-none-b { margin-top: 10px; font-size: 19px; line-height: 29.45px; color: var(--st-muted); }
+.sr-none-t { font-size: 30px; font-weight: 800; line-height: 1.267; max-height: 2.533em; overflow: hidden; overflow-wrap: break-word; }
+.sr-none-b { margin-top: 10px; font-size: 19px; line-height: 1.55; color: var(--st-muted); }
 .sr-busy { position: absolute; left: 57.6px; top: 270px; width: 761.4px; text-align: center; font-size: 22px; font-weight: 600; color: var(--st-muted); }
 .sr-sweep { position: relative; display: block; width: 320px; height: 4px; margin: 18px auto 0; border-radius: 2px; overflow: hidden; background: var(--st-dim); }
 .sr-sweep > i { position: absolute; left: 0; top: 0; width: 30%; height: 100%; border-radius: 2px; background: var(--st-muted); animation: sr-sweep 1100ms linear infinite; }
 @keyframes sr-sweep { from { transform: translateX(-100%); } to { transform: translateX(334%); } }
 /* The panel: Live TV's preview pane (LiveStagePane) or the poster panel, in one frame 16:9, radius 28. */
-.sr-panel { position: absolute; left: 849.6px; top: 120px; width: 820.8px; }
+.sr-panel { position: absolute; left: 849.6px; top: 120px; bottom: 12px; width: 820.8px; display: flex; flex-direction: column; }
+/* With large text the schedule under the programme gets shorter instead of leaving the screen. */
+.sr-panel > * { flex: none; }
+.sr-panel > .sr-sched { flex: 0 1 auto; min-height: 0; margin: 10px 0 0 -8px; }
 .sr-frame { position: relative; width: 820.8px; height: 461.7px; border-radius: 28px; overflow: hidden; background: #000; box-shadow: 0 14px 40px rgba(0, 0, 0, 0.45); }
 .sr-frame-logo { position: absolute; left: 50%; top: 50%; width: 288px; height: 288px; margin: -144px 0 0 -144px; display: flex; align-items: center;
   justify-content: center; color: var(--st-dim); }
@@ -235,13 +240,13 @@
 .sr-vod-title { position: absolute; left: 26px; right: 26px; bottom: 20px; font-size: 44px; font-weight: 800; letter-spacing: -1px; color: #ffffff;
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-info { padding: 34px 4px 0; }
-.sr-info-t { font-size: 42px; font-weight: 800; letter-spacing: -0.5px; line-height: 52px; max-height: 104px; overflow: hidden;
+.sr-info-t { font-size: 42px; font-weight: 800; letter-spacing: -0.5px; line-height: 1.238; max-height: 2.476em; overflow: hidden;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 .sr-info-d { padding: 8px 0 16px; font-size: 19px; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sr-info-p { display: flex; align-items: center; }
 .sr-info-p > .st-progress { flex: 1 1 0%; }
 .sr-info-p > span:last-child { flex: none; margin-left: 16px; font-size: 18px; color: var(--st-muted); font-variant-numeric: tabular-nums; }
-.sr-info-s { padding-top: 18px; font-size: 19px; line-height: 29.45px; max-height: 136px; overflow: hidden; color: #ccd6d2;
+.sr-info-s { padding-top: 18px; font-size: 19px; line-height: 1.55; max-height: calc(18px + 6.2em); overflow: hidden; color: #ccd6d2;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; }
 .sr-info-s.vod { max-height: 106px; -webkit-line-clamp: 3; }
 :root[data-theme="light"] .sr-info-s { color: var(--st-body); }
@@ -255,7 +260,7 @@
 
 /* The search results are on their way: the round spinner and one line, in the free space under the tabs (was a sweeping line). */
 .sr-loading.empty-idle { position: absolute; left: 57.6px; top: 268px; width: 761.4px; height: 624px; box-sizing: border-box; padding-bottom: 60px; }
-.sr-loading .empty-title { max-width: 560px; font-size: 24px; line-height: 32px; font-weight: 700; color: var(--st-muted); }
+.sr-loading .empty-title { max-width: 560px; font-size: 24px; line-height: 1.333; font-weight: 700; color: var(--st-muted); }
 .sr-loading .state-spin { transform: scale(0.8); }
 
 /* The phone and the tablet: Search is a column — the heading, the field, the tags under it, "Recently watched" as a
@@ -300,8 +305,8 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 :root[data-layout="compact"] .sr-row { height: 60px; margin-bottom: 0; padding: 0 12px; }
 :root[data-layout="compact"] .sr-plate { width: 52px; height: 38px; margin-right: 12px; border-radius: 8px; }
 :root[data-layout="compact"] .sr-poster { width: 34px; height: 50px; margin-right: 12px; }
-:root[data-layout="compact"] .sr-row-t { font-size: var(--fs-body); line-height: 20px; }
-:root[data-layout="compact"] .sr-row-l { margin-top: 2px; font-size: 13px; line-height: 17px; }
+:root[data-layout="compact"] .sr-row-t { font-size: var(--fs-body); line-height: 1.333; }
+:root[data-layout="compact"] .sr-row-l { margin-top: 2px; font-size: 13px; line-height: 1.308; }
 :root[data-layout="compact"] .sr-kinds { flex: none; display: flex; padding: 0 var(--pad-r) 8px var(--pad-x); overflow-x: auto; scrollbar-width: none; }
 :root[data-layout="compact"] .sr-kinds::-webkit-scrollbar { display: none; }
 :root[data-layout="compact"] .sr-kinds > .sp-tab { flex: 1 0 auto; height: 38px; padding: 0 14px; align-items: center; border: 0; border-radius: 19px;
@@ -309,16 +314,16 @@ a.sr-tg:focus .sr-row-t, a.sr-tg:focus .sr-row-l { color: #121212; }
 :root[data-layout="compact"] .sr-kinds > .sp-tab.on { background: var(--st-focus-fill); }
 :root[data-layout="compact"] .sr-kinds > .sp-tab.on .sp-tab-l, :root[data-layout="compact"] .sr-kinds > .sp-tab.on .sp-tab-n { color: #121212; }
 :root[data-layout="compact"][data-input="touch"] .sr-kinds > .sp-tab:focus:not(.on) .sp-tab-l, :root[data-layout="compact"][data-input="touch"] .sr-kinds > .sp-tab:focus:not(.on) .sp-tab-n { color: var(--st-text); }
-:root[data-layout="compact"] .sr-kinds .sp-tab-l, :root[data-layout="compact"] .sr-kinds .sp-tab-n { font-size: var(--fs-body); line-height: 20px; }
+:root[data-layout="compact"] .sr-kinds .sp-tab-l, :root[data-layout="compact"] .sr-kinds .sp-tab-n { font-size: var(--fs-body); line-height: 1.333; }
 :root[data-layout="compact"] .sr-list { flex: 1 1 0%; min-height: 0; padding: 0 0 12px; overscroll-behavior: contain; touch-action: pan-y; }
 :root[data-layout="compact"] .sr-list .sr-group { padding-left: var(--pad-x); }
 :root[data-layout="compact"] .sr-list .sr-row { padding: 0 var(--pad-r) 0 var(--pad-x); }
 :root[data-layout="compact"] .sr-all { margin-left: var(--pad-x); height: 40px; padding: 0 12px; font-size: var(--fs-body); }
 :root[data-layout="compact"] .sr-none, :root[data-layout="compact"] .screen.sr .sr-loading { flex: 1 1 0%; min-height: 0; display: flex; flex-direction: column;
   justify-content: center; align-items: center; text-align: center; padding: 0 var(--pad-r) 48px var(--pad-x); }
-:root[data-layout="compact"] .sr-none-t { font-size: var(--fs-title); line-height: 24px; max-height: none; }
-:root[data-layout="compact"] .sr-loading .empty-title { max-width: none; font-size: var(--fs-title); line-height: 24px; }
-:root[data-layout="compact"] .sr-none-b { font-size: var(--fs-body); line-height: 22px; }
+:root[data-layout="compact"] .sr-none-t { font-size: var(--fs-title); line-height: 1.333; max-height: none; }
+:root[data-layout="compact"] .sr-loading .empty-title { max-width: none; font-size: var(--fs-title); line-height: 1.333; }
+:root[data-layout="compact"] .sr-none-b { font-size: var(--fs-body); line-height: 1.467; }
 
 /* One search field everywhere (SearchField / SearchEntry: channels, categories, films, series, sport, Search): the
    same slab, 56 high, a 22 magnifier and 20 px text; OK types into it in place. Lit (focused or typing) = the light

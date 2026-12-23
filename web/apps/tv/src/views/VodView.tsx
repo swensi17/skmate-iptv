@@ -1,8 +1,8 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "preact/hooks";
 import { comparer } from "../state/collate";
 import type { Movie, Show, VodCategory } from "@skmate/core";
 import { StageIcon } from "./GroupIcon";
-import { focusFirst, Icon, Menu, MenuItem, useOwnBack, VirtualList } from "@skmate/ui";
+import { focusFirst, Icon, Menu, MenuItem, useLayout, useOwnBack, VirtualList } from "@skmate/ui";
 import { t } from "../i18n";
 import type { VodKind, VodSource } from "../state/library";
 import type { Progress } from "../state/progress";
@@ -10,6 +10,7 @@ import { hueOf, monogram } from "../text";
 import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import { useGatedImage } from "./gatedImage";
+import { posterGrid } from "./posterGrid";
 import "./screens.css";
 
 /**
@@ -140,11 +141,32 @@ export function VodView(p: {
     const list = q ? (items ?? []).filter((i) => plainTitle(i.name).includes(q)) : items ?? [];
     return sorted(list, sort);
   }, [items, settled, sort]);
+  // A phone or tablet: as many posters to a row as fit, the list as tall as the room it has (rotation changes both).
+  const { compact, orient } = useLayout();
+  const room = useRef<HTMLDivElement>(null);
+  const [size, setSize] = useState({ w: 0, h: 0, fs: 1 });
+  useLayoutEffect(() => {
+    if (!compact) return;
+    let late: ReturnType<typeof setTimeout> | undefined;
+    const measure = () => {
+      const el = room.current;
+      if (!el || el.clientWidth === 0) return;
+      const next = { w: el.clientWidth, h: el.clientHeight, fs: parseFloat(document.documentElement.style.getPropertyValue("--fs")) || 1 };
+      setSize((s) => (s.w === next.w && s.h === next.h && s.fs === next.fs ? s : next));
+    };
+    const onSize = () => { measure(); clearTimeout(late); late = setTimeout(measure, 150); };
+    onSize();
+    window.addEventListener("resize", onSize);
+    return () => { window.removeEventListener("resize", onSize); clearTimeout(late); };
+  }, [compact, orient]);
+  const grid = compact && size.w > 0 ? posterGrid(size.w, size.fs) : null;
+  const perRow = grid?.perRow ?? PER_ROW;
+  const rowH = grid?.rowH ?? ROW_H;
   const rows = useMemo(() => {
     const out: Item[][] = [];
-    for (let i = 0; i < shown.length; i += PER_ROW) out.push(shown.slice(i, i + PER_ROW));
+    for (let i = 0; i < shown.length; i += perRow) out.push(shown.slice(i, i + perRow));
     return out;
-  }, [shown]);
+  }, [shown, perRow]);
   // The row of the poster opened before: the list starts there and the poster takes the focus.
   const backRow = back.current ? rows.findIndex((r) => r.some((i) => `vod-${i.id}` === back.current)) : -1;
   useEffect(() => {
@@ -176,7 +198,7 @@ export function VodView(p: {
         </button>
       </div>
       <div class="vod-columns">
-        <div class="vod-main">
+        <div class="vod-main" ref={room} style={grid ? { "--poster-h": `${grid.posterH}px`, "--poster-row-h": `${grid.rowH}px` } : undefined}>
           {resume.length > 0 ? (
             <div class="vod-continue">
               <div class="setting-title">{t("vodContinue")}</div>
@@ -202,7 +224,7 @@ export function VodView(p: {
             </div>
           ) : (
             <VirtualList
-              key={`${p.kind}|${cat}|${settled}|${sort}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={ROW_H} height={resume.length > 0 ? ROW_H : LIST_H} peek={resume.length === 0} columns pageSize={1}
+              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} peek={resume.length === 0} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
               idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
               renderRow={(r) => (
                 <div class="poster-row">
