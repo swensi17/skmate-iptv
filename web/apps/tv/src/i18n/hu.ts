@@ -686,10 +686,10 @@ export const hu: Record<keyof typeof en, string> = {
   gssSeries: "Sorozatok",
   gssAllChannels: "Mind a {n} csatorna",
   // player (Android)
-  tbNoGuide: "No TV guide for this channel",
+  tbNoGuide: "Ehhez a csatornához nincs műsorújság",
   homeArchiveDays: "▶ Műsor és archívum naponként",
   otaUpdated: "Frissítve: {v}",
-  tbNoGuideShort: "No TV guide",
+  tbNoGuideShort: "Nincs műsorújság",
   tbRange: "{a} – {b}",
   tbMinutes: "{n} p",
   tbTimeLeft: "még {t}",

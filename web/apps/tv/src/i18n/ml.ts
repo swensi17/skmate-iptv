@@ -686,10 +686,10 @@ export const ml: Record<keyof typeof en, string> = {
   gssSeries: "സീരീസ്",
   gssAllChannels: "എല്ലാ {n} ചാനലുകളും",
   // player (Android)
-  tbNoGuide: "No TV guide for this channel",
+  tbNoGuide: "ഈ ചാനലിന് ടിവി ഗൈഡ് ഇല്ല",
   homeArchiveDays: "▶ ദിവസം അനുസരിച്ച് പരിപാടിയും ആർക്കൈവും",
   otaUpdated: "{v} പതിപ്പിലേക്ക് പുതുക്കി",
-  tbNoGuideShort: "No TV guide",
+  tbNoGuideShort: "ടിവി ഗൈഡ് ഇല്ല",
   tbRange: "{a} – {b}",
   tbMinutes: "{n} മിനിറ്റ്",
   tbTimeLeft: "{t} ശേഷിക്കുന്നു",

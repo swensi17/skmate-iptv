@@ -72,9 +72,13 @@ export class EngineMemory {
     return ids.length === SERVER_SAMPLE && ids.every((x) => x === ids[0]) ? ids[0] as string : null;
   }
 
-  /** [engines] with the one that opened [url] (else its server's last streams) first; the others keep their order. */
-  order<T extends PlayerEngine>(engines: readonly T[], url: string): T[] {
-    const id = this.get(url) ?? this.ofServer(url);
+  /**
+   * [engines] with the one that opened [url] (else its server's last streams) first; the others keep their order.
+   * A recording takes no hint from the server's channels: it is cut and packed its own way, and a player that opens
+   * it may still lose its place, which no refusal tells.
+   */
+  order<T extends PlayerEngine>(engines: readonly T[], url: string, recording = false): T[] {
+    const id = this.get(url) ?? (recording ? null : this.ofServer(url));
     const at = id ? engines.findIndex((e) => e.id === id) : -1;
     return at <= 0 ? [...engines] : [engines[at] as T, ...engines.filter((_, i) => i !== at)];
   }

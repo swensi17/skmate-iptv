@@ -686,10 +686,10 @@ export const eu: Record<keyof typeof en, string> = {
   gssSeries: "Telesailak",
   gssAllChannels: "{n} kanal guztiak",
   // player (Android)
-  tbNoGuide: "No TV guide for this channel",
+  tbNoGuide: "Kanal honek ez du TB gidarik",
   homeArchiveDays: "▶ Programazioa eta artxiboa egunka",
   otaUpdated: "{v} bertsiora eguneratua",
-  tbNoGuideShort: "No TV guide",
+  tbNoGuideShort: "TB gidarik ez",
   tbRange: "{a} – {b}",
   tbMinutes: "{n} min",
   tbTimeLeft: "{t} falta dira",

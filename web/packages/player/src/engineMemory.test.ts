@@ -46,4 +46,15 @@ describe("a player that only said it plays", () => {
   it("goes last, the others keep their turn", () => {
     expect(putLast([{ id: "native" }, { id: "hls.js" }, { id: "mpegts.js" }], "native").map((e) => e.id)).toEqual(["hls.js", "mpegts.js", "native"]);
   });
+  it("takes no hint from the server's channels for a recording, only its own last player", () => {
+    const kept: Record<string, string> = {};
+    const m2 = new EngineMemory(() => ({ getItem: (k) => kept[k] ?? null, setItem: (k, v) => { kept[k] = v; } }));
+    for (const n of [1, 2, 3]) m2.remember(`http://h/ch${n}/index.m3u8`, "hlsjs");
+    const engines = ["native", "hlsjs"].map((id) => ({ id })) as unknown as Parameters<typeof m2.order>[0];
+    const archive = "http://h/ch1/archive-1797610000-3600.m3u8?token=a";
+    expect(m2.order(engines, archive, true)[0]?.id).toBe("native");
+    expect(m2.order(engines, archive)[0]?.id).toBe("hlsjs");
+    m2.remember(archive, "hlsjs");
+    expect(m2.order(engines, archive, true)[0]?.id).toBe("hlsjs");
+  });
 });

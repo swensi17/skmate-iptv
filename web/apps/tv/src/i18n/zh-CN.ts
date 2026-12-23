@@ -686,10 +686,10 @@ export const zhCN: Record<keyof typeof en, string> = {
   gssSeries: "剧集",
   gssAllChannels: "全部 {n} 个频道",
   // player (Android)
-  tbNoGuide: "No TV guide for this channel",
+  tbNoGuide: "此频道没有节目指南",
   homeArchiveDays: "▶ 按日查看节目单和回看",
   otaUpdated: "已更新到 {v}",
-  tbNoGuideShort: "No TV guide",
+  tbNoGuideShort: "无节目指南",
   tbRange: "{a} – {b}",
   tbMinutes: "{n} 分钟",
   tbTimeLeft: "剩余 {t}",

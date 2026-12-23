@@ -179,7 +179,7 @@ export function usePlayback(
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const asked = Date.now();
     const tries: Array<{ id: string; at: number }> = [];
-    const inTurn = auto ? engineMemory.order(engines, source0.url) : engines;
+    const inTurn = auto ? engineMemory.order(engines, source0.url, o.live === false) : engines;
     const ladder = new PlayerLadder(
       refusedBy.current?.url === source0.url ? putLast(inTurn, refusedBy.current.id) : inTurn,
       { onFail: (f) => { if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => { tries.push({ id, at: Date.now() }); log(`'${source0.name}' trying ${id}`); } },

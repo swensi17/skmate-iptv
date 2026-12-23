@@ -490,6 +490,15 @@ html.old-tv .tp-hole { box-shadow: 0 0 0 3000px rgba(35, 38, 41, .95) !important
    old engine does not have: its copies are the page's light defaults, white on the white plate. Dark ink, said plainly. */
 html.old-tv .st-focusable:focus, html.old-tv .st-focusable.st-lit,
 html.old-tv .st-focusable:focus *:not(.lrow-num):not(.st-on-accent), html.old-tv .st-focusable.st-lit *:not(.lrow-num):not(.st-on-accent) { color: #121212 !important; }
+/* the archive tag keeps its own ground in a lit row, so its words stay white; without a ground (colour 2) they go dark with the row */
+html.old-tv:not([data-days-color="2"]) .st-focusable:focus .st-archive.days,
+html.old-tv:not([data-days-color="2"]) .st-focusable:focus .st-archive.days *,
+html.old-tv .st-focusable:focus .st-archive.corner:not(.days),
+html.old-tv .st-focusable:focus .st-archive.corner:not(.days) *,
+html.old-tv:not([data-days-color="2"]) .st-focusable.st-lit .st-archive.days,
+html.old-tv:not([data-days-color="2"]) .st-focusable.st-lit .st-archive.days *,
+html.old-tv .st-focusable.st-lit .st-archive.corner:not(.days),
+html.old-tv .st-focusable.st-lit .st-archive.corner:not(.days) * { color: #fff !important; }
 
 /* CodeCard (Android HostingCard): the QR on a white plate rounded 18 with 14 of padding, the code 48/700 in the accent
    with wide spacing right under it, the address and one quiet line; all centred. */

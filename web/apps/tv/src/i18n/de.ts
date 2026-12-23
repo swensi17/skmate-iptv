@@ -686,10 +686,10 @@ export const de: Record<keyof typeof en, string> = {
   gssSeries: "Serien",
   gssAllChannels: "Alle {n} Sender",
   // player (Android)
-  tbNoGuide: "No TV guide for this channel",
+  tbNoGuide: "Kein TV-Programm für diesen Sender",
   homeArchiveDays: "▶ Programm und Archiv nach Tagen",
   otaUpdated: "Aktualisiert auf {v}",
-  tbNoGuideShort: "No TV guide",
+  tbNoGuideShort: "Kein TV-Programm",
   tbRange: "{a} – {b}",
   tbMinutes: "{n} Min.",
   tbTimeLeft: "noch {t}",

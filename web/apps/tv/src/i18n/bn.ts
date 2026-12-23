@@ -686,10 +686,10 @@ export const bn: Record<keyof typeof en, string> = {
   gssSeries: "সিরিজ",
   gssAllChannels: "সব {n}টি চ্যানেল",
   // player (Android)
-  tbNoGuide: "No TV guide for this channel",
+  tbNoGuide: "এই চ্যানেলের টিভি গাইড নেই",
   homeArchiveDays: "▶ দিন অনুযায়ী অনুষ্ঠানসূচি ও আর্কাইভ",
   otaUpdated: "{v} সংস্করণে হালনাগাদ হয়েছে",
-  tbNoGuideShort: "No TV guide",
+  tbNoGuideShort: "টিভি গাইড নেই",
   tbRange: "{a} – {b}",
   tbMinutes: "{n} মিনিট",
   tbTimeLeft: "{t} বাকি",

@@ -686,10 +686,10 @@ export const zhTW: Record<keyof typeof en, string> = {
   gssSeries: "影集",
   gssAllChannels: "全部 {n} 個頻道",
   // player (Android)
-  tbNoGuide: "No TV guide for this channel",
+  tbNoGuide: "此頻道沒有節目表",
   homeArchiveDays: "▶ 按日查看節目表和回看",
   otaUpdated: "已更新至 {v}",
-  tbNoGuideShort: "No TV guide",
+  tbNoGuideShort: "無節目表",
   tbRange: "{a} – {b}",
   tbMinutes: "{n} 分鐘",
   tbTimeLeft: "剩餘 {t}",

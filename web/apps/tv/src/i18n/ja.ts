@@ -686,10 +686,10 @@ export const ja: Record<keyof typeof en, string> = {
   gssSeries: "シリーズ",
   gssAllChannels: "{n}チャンネルすべて",
   // player (Android)
-  tbNoGuide: "No TV guide for this channel",
+  tbNoGuide: "このチャンネルの番組表はありません",
   homeArchiveDays: "▶ 日別の番組表とアーカイブ",
   otaUpdated: "{v} に更新しました",
-  tbNoGuideShort: "No TV guide",
+  tbNoGuideShort: "番組表なし",
   tbRange: "{a} – {b}",
   tbMinutes: "{n}分",
   tbTimeLeft: "残り{t}",

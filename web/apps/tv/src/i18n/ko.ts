@@ -686,10 +686,10 @@ export const ko: Record<keyof typeof en, string> = {
   gssSeries: "시리즈",
   gssAllChannels: "채널 {n}개 모두",
   // player (Android)
-  tbNoGuide: "No TV guide for this channel",
+  tbNoGuide: "이 채널의 TV 가이드가 없습니다",
   homeArchiveDays: "▶ 날짜별 편성표와 다시보기",
   otaUpdated: "{v}(으)로 업데이트됨",
-  tbNoGuideShort: "No TV guide",
+  tbNoGuideShort: "TV 가이드 없음",
   tbRange: "{a} – {b}",
   tbMinutes: "{n}분",
   tbTimeLeft: "{t} 남음",
