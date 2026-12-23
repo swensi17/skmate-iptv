@@ -19,9 +19,11 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -121,13 +123,17 @@ internal fun LiveGuideSide(
     }
     // Kept with the channel it was read for: OK on a line of the channel before opened this one's archive at its time.
     val guideComing = tv.own.owntv.ui.components.rememberGuideComing()
+    val archiveTitle = stringResource(R.string.content_catchup)
     val read by produceState<Pair<Long, List<SideItem>>?>(null, channel.id) {
         val arrival = GuideArrival(guideComing)
         while (true) {
             val at = System.currentTimeMillis()
             val guide = runCatching { scheduleFor(channel) }.getOrNull()
             val archive = if (channel.catchup) runCatching { archiveFor(channel) }.getOrNull() else null
-            val aired = archive.orEmpty()
+            // Archive the guide says nothing about: an hour a line, so every day of it can be watched.
+            val known = archive?.let { a -> a + guideRows(guide, channel, at) }
+            val gaps = known?.let { tv.own.owntv.core.live.ArchiveGaps.fill(channel, it, at, archiveTitle) }
+            val aired = archive.orEmpty() + gaps.orEmpty()
             val items = sideItems(guide, aired, at)
             // Read again with no answer: what is shown stays.
             if (items.isNotEmpty() || value?.first != channel.id) value = channel.id to items
@@ -500,7 +506,7 @@ private fun dayCell(
         else -> c.soft
     }
     Column(
-        modifier.fillMaxWidth().height(DAY_CELL_H.mpx)
+        modifier.fillMaxWidth().heightIn(min = DAY_CELL_H.mpx)
             .background(
                 when {
                     focused -> c.focus
@@ -599,13 +605,15 @@ private fun sideLine(
             .then(if (tv.own.owntv.ui.theme.MotionPrefs.smooth) Modifier.animateContentSize() else Modifier),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(LINE_H.mpx),
+            Modifier.fillMaxWidth().heightIn(min = LINE_H.mpx),
             horizontalArrangement = Arrangement.spacedBy(18.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 formatTime(line.startMs), style = stageText(LINE_TEXT, 600).copy(fontFeatureSettings = "tnum"), color = ink,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(TIME_W.mpx),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                // As wide as the time is at this font: "10:30 PM" at a large one was cut.
+                modifier = Modifier.widthIn(min = TIME_W.mpx),
             )
             Text(
                 line.title, style = stageText(LINE_TEXT, if (onAir) 700 else 500), color = ink,
@@ -632,6 +640,14 @@ private fun sideLine(
         }
     }
 }
+
+/** What the guide has on now and later, as programmes: the archive's hours end where it begins. */
+private fun guideRows(guide: EpgNowNext?, ch: ChannelEntity, now: Long): List<EpgProgrammeEntity> =
+    guide?.let { g -> listOfNotNull(g.now, g.next) + g.upcoming }.orEmpty().filter { it.stopMs > now }.map {
+        EpgProgrammeEntity(
+            sourceId = ch.sourceId, epgChannelId = "", startMs = it.startMs, stopMs = it.stopMs, title = it.title,
+        )
+    }
 
 /** The archive's aired programmes and the guide's coming ones, in time order, a heading at each new day. */
 private fun sideItems(guide: EpgNowNext?, aired: List<EpgProgrammeEntity>, now: Long): List<SideItem> {
