@@ -511,4 +511,6 @@
     <string name="live_recent_clear_body">频道将从此用户的列表中移除，收藏和播放列表保留</string>
     <string name="live_recent_hint">显示数量、清空</string>
     <string name="live_return_hint">OK：返回“<xliff:g id="channel">%1$s</xliff:g>”</string>
+    <string name="settings_close_on_sleep">设备休眠时关闭应用</string>
+    <string name="settings_close_on_sleep_description">设备进入休眠时，SkMate 会完全关闭。录制和下载会继续</string>
 </resources>

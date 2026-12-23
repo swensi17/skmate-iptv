@@ -75,6 +75,7 @@ import kotlinx.coroutines.withContext
 import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
+import tv.own.owntv.autostart.sleepsLikeTv
 import tv.own.owntv.features.customize.CustomizeScreen
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.core.player.SurroundMode
@@ -864,6 +865,7 @@ fun SettingsScreen(
             chipTone = if (autoStart) TileTone.PRIMARY else TileTone.SECONDARY,
             onClick = { tv.own.owntv.autostart.AutoStart.toggle(appContext) },
         ),
+        closeOnSleepRow(settingsVm),
         RootRow(
             tabRowKey(SettingsTab.STORAGE), TileTone.SECONDARY, OwnTVIcon.FOLDER,
             title = stringResource(R.string.storage_title), desc = stringResource(R.string.storage_desc),
@@ -1303,6 +1305,7 @@ fun SettingsScreen(
                 stringResource(R.string.settings_search_keywords_startup), OwnTVIcon.POWER, TileTone.SECONDARY,
                 chip = stringResource(if (autoStart) R.string.common_on else R.string.common_off), showChevron = false,
             ) { tv.own.owntv.autostart.AutoStart.toggle(appContext) },
+            closeOnSleepSearchEntry(settingsVm),
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_app), stringResource(R.string.settings_check_updates), stringResource(R.string.settings_search_keywords_updates), OwnTVIcon.REFRESH, TileTone.PRIMARY,
                 chip = "v${tv.own.owntv.BuildConfig.VERSION_NAME}"
@@ -2883,6 +2886,30 @@ private data class RootRow(
      * in [chevron]: the ones that toggle in place must not promise a screen they never open.
      */
     val showChevron: Boolean get() = chevron ?: key.startsWith("tab_")
+}
+
+/** Settings › App: closing with the box's sleep. Not offered on a phone or a tablet. */
+@Composable
+private fun closeOnSleepRow(vm: SettingsViewModel): RootRow? {
+    val context = LocalContext.current
+    if (!remember(context) { context.sleepsLikeTv() }) return null
+    val on by vm.closeOnSleep.collectAsStateWithLifecycle()
+    return RootRow(
+        "close_on_sleep", TileTone.SECONDARY, OwnTVIcon.BEDTIME,
+        title = stringResource(R.string.settings_close_on_sleep),
+        desc = stringResource(R.string.settings_close_on_sleep_description),
+        chip = stringResource(if (on) R.string.common_on else R.string.common_off),
+        chipTone = if (on) TileTone.PRIMARY else TileTone.SECONDARY,
+        onClick = { vm.setCloseOnSleep(!on) },
+    )
+}
+
+@Composable
+private fun closeOnSleepSearchEntry(vm: SettingsViewModel): SettingsSearchEntry? = closeOnSleepRow(vm)?.let { row ->
+    SettingsSearchEntry(
+        stringResource(R.string.settings_group_app), row.title, stringResource(R.string.settings_search_keywords_startup),
+        row.icon, row.tone, chip = row.chip, showChevron = false, onClick = row.onClick,
+    )
 }
 
 /** The settings that live inside a sub-screen, findable by their own names; each opens its screen. */

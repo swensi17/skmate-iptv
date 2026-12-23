@@ -694,6 +694,10 @@ class SettingsViewModel(
         settings.updateCheckOnStart.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
     fun setUpdateCheckOnStart(enabled: Boolean) { viewModelScope.launch { settings.setUpdateCheckOnStart(enabled) } }
 
+    val closeOnSleep: StateFlow<Boolean> =
+        settings.closeOnSleep.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+    fun setCloseOnSleep(enabled: Boolean) { viewModelScope.launch { settings.setCloseOnSleep(enabled) } }
+
     /** The Settings rows pinned to the Quick group, in display order. */
     val quickPinnedKeys: StateFlow<List<String>> =
         settings.quickPinnedKeys.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())

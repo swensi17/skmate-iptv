@@ -534,4 +534,6 @@
     <string name="live_recent_clear_body">De zenders verdwijnen uit de lijst van dit profiel. Favorieten en afspeellijsten blijven</string>
     <string name="live_recent_hint">Hoeveel tonen, wissen</string>
     <string name="live_return_hint">OK: terug naar ‘<xliff:g id="channel">%1$s</xliff:g>’</string>
+    <string name="settings_close_on_sleep">Sluiten als de box slaapt</string>
+    <string name="settings_close_on_sleep_description">Als de box in slaapstand gaat, sluit SkMate volledig. Opnames en downloads gaan door</string>
 </resources>

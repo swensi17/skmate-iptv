@@ -534,4 +534,6 @@
     <string name="live_recent_clear_body">Kanalene forsvinner fra listen til denne profilen. Favoritter og spillelister blir</string>
     <string name="live_recent_hint">Hvor mange som vises, tøm</string>
     <string name="live_return_hint">OK: tilbake til «<xliff:g id="channel">%1$s</xliff:g>»</string>
+    <string name="settings_close_on_sleep">Lukk når boksen sover</string>
+    <string name="settings_close_on_sleep_description">Når boksen går i dvale, lukkes SkMate helt. Opptak og nedlastinger fortsetter</string>
 </resources>

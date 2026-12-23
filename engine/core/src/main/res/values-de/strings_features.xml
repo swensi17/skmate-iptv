@@ -533,4 +533,6 @@
     <string name="live_recent_clear_body">Die Sender verschwinden aus der Liste dieses Profils. Favoriten und Playlists bleiben</string>
     <string name="live_recent_hint">Anzahl, leeren</string>
     <string name="live_return_hint">OK: zurück zu „<xliff:g id="channel">%1$s</xliff:g>“</string>
+    <string name="settings_close_on_sleep">Beim Schlafen der Box schließen</string>
+    <string name="settings_close_on_sleep_description">Geht die Box schlafen, wird SkMate ganz beendet. Aufnahmen und Downloads laufen weiter</string>
 </resources>

@@ -1050,4 +1050,6 @@
     <string name="live_recent_clear_body">The channels leave the list of this profile. Favorites and playlists stay</string>
     <string name="live_recent_hint">How many to show, clear</string>
     <string name="live_return_hint">OK: back to “<xliff:g id="channel">%1$s</xliff:g>”</string>
+    <string name="settings_close_on_sleep">Close when the box sleeps</string>
+    <string name="settings_close_on_sleep_description">When the box goes to sleep, SkMate closes completely. Recordings and downloads go on</string>
 </resources>

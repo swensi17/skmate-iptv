@@ -556,4 +556,6 @@
     <string name="live_recent_clear_body">Les chaînes quitteront la liste de ce profil. Les favoris et les playlists restent</string>
     <string name="live_recent_hint">Nombre à afficher, vider</string>
     <string name="live_return_hint">OK : revenir à « <xliff:g id="channel">%1$s</xliff:g> »</string>
+    <string name="settings_close_on_sleep">Fermer à la mise en veille</string>
+    <string name="settings_close_on_sleep_description">Quand le boîtier se met en veille, SkMate se ferme complètement. Les enregistrements et téléchargements continuent</string>
 </resources>

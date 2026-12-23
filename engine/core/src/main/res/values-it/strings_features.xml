@@ -556,4 +556,6 @@
     <string name="live_recent_clear_body">I canali usciranno dall\'elenco di questo profilo. Preferiti e playlist restano</string>
     <string name="live_recent_hint">Quanti mostrarne, svuota</string>
     <string name="live_return_hint">OK: torna a «<xliff:g id="channel">%1$s</xliff:g>»</string>
+    <string name="settings_close_on_sleep">Chiudi quando il box va in standby</string>
+    <string name="settings_close_on_sleep_description">Quando il box va in standby, SkMate si chiude del tutto. Registrazioni e download continuano</string>
 </resources>

@@ -555,4 +555,6 @@
     <string name="live_recent_clear_body">Os canais saem da lista deste perfil. Os favoritos e as listas ficam</string>
     <string name="live_recent_hint">Quantos mostrar, limpar</string>
     <string name="live_return_hint">OK: voltar a “<xliff:g id="channel">%1$s</xliff:g>”</string>
+    <string name="settings_close_on_sleep">Fechar quando a box adormece</string>
+    <string name="settings_close_on_sleep_description">Quando a box entra em suspensão, o SkMate fecha por completo. As gravações e transferências continuam</string>
 </resources>

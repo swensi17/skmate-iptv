@@ -580,4 +580,6 @@
     <string name="live_recent_clear_body">Kanały znikną z listy tego profilu. Ulubione i playlisty zostaną</string>
     <string name="live_recent_hint">Ile pokazywać, wyczyść</string>
     <string name="live_return_hint">OK: wróć do „<xliff:g id="channel">%1$s</xliff:g>”</string>
+    <string name="settings_close_on_sleep">Zamykaj przy uśpieniu urządzenia</string>
+    <string name="settings_close_on_sleep_description">Gdy urządzenie przechodzi w stan uśpienia, SkMate zamyka się całkowicie. Nagrania i pobierania trwają dalej</string>
 </resources>

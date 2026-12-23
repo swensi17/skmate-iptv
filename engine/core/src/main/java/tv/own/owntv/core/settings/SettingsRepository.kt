@@ -535,6 +535,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val SORT_SERIES = stringPreferencesKey("sort_series")
         val RESUME_MODE = stringPreferencesKey("resume_mode")
         val UPDATE_CHECK_ON_START = booleanPreferencesKey("update_check_on_start")
+        val CLOSE_ON_SLEEP = booleanPreferencesKey("close_on_sleep")
         val CATCHUP_TZ = stringPreferencesKey("catchup_timezone")
         val CATCHUP_PLAYER = stringPreferencesKey("catchup_player")
         val CATCHUP_OFFSET_MIN = intPreferencesKey("catchup_offset_minutes")
@@ -1215,6 +1216,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setUpdateCheckOnStart(enabled: Boolean) {
         context.dataStore.edit { it[Keys.UPDATE_CHECK_ON_START] = enabled }
+    }
+
+    /** A TV box going to sleep closes the app, so waking lands on the box's own home screen. Off by default. */
+    val closeOnSleep: Flow<Boolean> = prefsFlow { it[Keys.CLOSE_ON_SLEEP] ?: false }
+
+    suspend fun setCloseOnSleep(enabled: Boolean) {
+        context.dataStore.edit { it[Keys.CLOSE_ON_SLEEP] = enabled }
     }
 
     // --- Resume behavior for movies/episodes with a saved position ---
@@ -3529,7 +3537,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.GUIDE_SHOW_EMPTY, Keys.GUIDE_PREVIEW, Keys.ADULT_LOCK,
             Keys.LIVE_PREVIEW, Keys.LIVE_PREVIEW_AUDIO, Keys.LIVE_PREVIEW_AUDIO_SET, Keys.PROGRAMME_POSTERS, Keys.SEEK_POSTER, Keys.CAT_ALL, Keys.CAT_RECENT, Keys.CAT_ARCHIVE, Keys.HERO_PREVIEW, Keys.PREFER_SDR, Keys.AUTO_FRAME_RATE, Keys.AFR_MATCH_RESOLUTION, Keys.AUTO_FRAME_RATE_PROMPTED, Keys.PLAYER_CLOCK, Keys.PLAYER_RECENTS, Keys.PLAYER_CORNER_CLOCK, Keys.PLAYER_GLASS_PANEL, Keys.PLAYER_ABOUT, Keys.PLAYER_STREAM_FACTS, Keys.PLAYER_PROGRAMME_FIRST, Keys.PLAYER_PANEL_COLUMNS, Keys.PLAYER_PANEL_DWELL, Keys.FESTIVE, Keys.ANDROID_TV_HOME, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P,
             Keys.VOD_PREFER_EXO, Keys.MEASURED_STREAM_STATS, Keys.DETAILED_DIAGNOSTICS, Keys.DIRECT_TUNE, Keys.CYCLIC_SCROLL, Keys.LIVE_LEFT_RIGHT_REWINDS, Keys.EXTERNAL_PLAYER,
-            Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
+            Keys.EXTERNAL_PLAYER_LIVE, Keys.EXTERNAL_PLAYER_MOVIES, Keys.EXTERNAL_PLAYER_SERIES, Keys.UPDATE_CHECK_ON_START, Keys.CLOSE_ON_SLEEP, Keys.SURROUND_SOUND, Keys.AUTO_PLAY_NEXT, Keys.PROXY_ENABLED,
             Keys.WEATHER_ENABLED, Keys.WEATHER_FAHRENHEIT, Keys.RESUME_LAST_CHANNEL, Keys.METADATA_ENABLED, Keys.CH_NAV_ENABLED,
             Keys.DNS_ENABLED,
             Keys.REMEMBER_LAST_LIVE, Keys.REMEMBER_LAST_MOVIES, Keys.REMEMBER_LAST_SERIES,

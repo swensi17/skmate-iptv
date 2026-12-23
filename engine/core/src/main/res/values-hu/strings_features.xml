@@ -534,4 +534,6 @@
     <string name="live_recent_clear_body">A csatornák kikerülnek ennek a profilnak a listájából. A kedvencek és a lejátszási listák maradnak</string>
     <string name="live_recent_hint">Hány jelenjen meg, törlés</string>
     <string name="live_return_hint">OK: vissza ide: „<xliff:g id="channel">%1$s</xliff:g>”</string>
+    <string name="settings_close_on_sleep">Bezárás a doboz alvásakor</string>
+    <string name="settings_close_on_sleep_description">Amikor a doboz elalszik, a SkMate teljesen bezárul. A felvételek és letöltések folytatódnak</string>
 </resources>

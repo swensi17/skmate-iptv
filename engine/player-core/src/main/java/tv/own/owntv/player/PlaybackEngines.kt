@@ -9,9 +9,12 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 
 /**
@@ -37,9 +40,21 @@ class PlaybackEngines(
     /** How hard the OS is squeezing, from an `onTrimMemory` level. */
     enum class Pressure { NONE, LOW, CRITICAL }
 
+    /** Where the app is, for a television: in front, off screen, on a sleeping box, or closed. */
+    private enum class Place { FRONT, AWAY, ASLEEP, CLOSED }
+
+    private val place = MutableStateFlow(Place.FRONT)
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
 
     init {
+        // A stream whose link was still being fetched when the app left the screen starts after everything was
+        // stopped, and played on in the dark. Posted, never inside the engine's own play().
+        scope.launch(Dispatchers.Main) {
+            val hero = heroPreview?.state?.map { it == HeroPreviewEngine.State.PLAYING } ?: flowOf(false)
+            combine(player.isPlaying, livePreview.isPlaying, hero, place) { a, b, c, _ -> a || b || c }
+                .collect { playing -> if (playing) letGo() }
+        }
         // From Android 14 the RUNNING_* trim levels are no longer delivered, so the only pressure
         // signal left is asking. Polled only while something plays; older Android keeps the callback.
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
@@ -87,14 +102,55 @@ class PlaybackEngines(
 
     /** Television: Home / screensaver / another app. Every engine remembers what it had and frees it. */
     fun onAppBackgrounded() {
-        player.onAppBackgrounded()
-        livePreview.onAppBackgrounded()
-        pool.onAppBackgrounded()
+        // A box going to sleep stops the activity too: that must not turn "asleep" back into "in the background".
+        if (place.value == Place.FRONT) place.value = Place.AWAY
+        letGo()
+    }
+
+    /**
+     * Television: the box went to sleep. As [onAppBackgrounded], and what that one keeps for a quick return (an
+     * archive, a copy being saved) is let go as well: a night is not a quick return. Waking opens it where it was.
+     */
+    fun onAppAsleep() {
+        if (place.value != Place.CLOSED) place.value = Place.ASLEEP
+        letGo()
+    }
+
+    /** Television: the viewer left the app. Nothing is kept to come back to; the process may live on. */
+    fun onAppClosed() {
+        place.value = Place.CLOSED
+        letGo()
+    }
+
+    /** Stops every engine the way the current [place] asks for; nothing to do while the app is in front. */
+    private fun letGo() {
+        when (place.value) {
+            Place.FRONT -> return
+            Place.AWAY -> {
+                player.onAppBackgrounded()
+                livePreview.onAppBackgrounded()
+                pool.onAppBackgrounded()
+            }
+            Place.ASLEEP -> {
+                player.onAppBackgrounded()
+                livePreview.onAppAsleep()
+                pool.onAppAsleep()
+            }
+            Place.CLOSED -> {
+                if (player.hasActiveStream) player.stop()
+                player.discardBackgroundRestore()
+                livePreview.onAppBackgrounded()
+                livePreview.stop()
+                pool.onAppAsleep() // the Multiview screen frees its engines itself as it goes
+            }
+        }
         heroPreview?.stop()
     }
 
-    /** Television: back in front. Paired with [onAppBackgrounded]; a no-op on a fresh launch. */
+    /** Television: back in front. Paired with the three above; a no-op on a fresh launch. */
     fun onAppForegrounded() {
+        if (place.value == Place.FRONT) return
+        place.value = Place.FRONT
         player.onAppForegrounded()
         livePreview.onAppForegrounded()
         pool.onAppForegrounded()

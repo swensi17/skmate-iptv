@@ -648,4 +648,6 @@
     <string name="live_recent_clear_body">Каналы уйдут из списка этого профиля. Избранное и плейлисты останутся</string>
     <string name="live_recent_hint">Сколько показывать, очистить</string>
     <string name="live_return_hint">OK: вернуться к «<xliff:g id="channel">%1$s</xliff:g>»</string>
+    <string name="settings_close_on_sleep">Закрывать при сне приставки</string>
+    <string name="settings_close_on_sleep_description">Когда приставка засыпает, SkMate закрывается полностью. Записи и загрузки продолжаются</string>
 </resources>

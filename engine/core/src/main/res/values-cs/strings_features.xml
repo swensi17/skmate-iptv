@@ -580,4 +580,6 @@
     <string name="live_recent_clear_body">Kanály zmizí ze seznamu tohoto profilu. Oblíbené a playlisty zůstanou</string>
     <string name="live_recent_hint">Kolik zobrazit, vymazat</string>
     <string name="live_return_hint">OK: zpět na „<xliff:g id="channel">%1$s</xliff:g>“</string>
+    <string name="settings_close_on_sleep">Zavřít při uspání boxu</string>
+    <string name="settings_close_on_sleep_description">Když box přejde do spánku, SkMate se úplně zavře. Nahrávání a stahování pokračují</string>
 </resources>

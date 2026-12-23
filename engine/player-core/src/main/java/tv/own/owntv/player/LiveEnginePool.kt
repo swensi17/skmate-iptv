@@ -100,6 +100,9 @@ class LiveEnginePool(private val newEngine: () -> LivePreviewEngine) {
      *  playing, sound included, behind the launcher. Paired with [onAppForegrounded]. */
     fun onAppBackgrounded() = engines.values.forEach { it.onAppBackgrounded() }
 
+    /** The box sleeps: every tile lets go at once, an archive too. */
+    fun onAppAsleep() = engines.values.forEach { it.onAppAsleep() }
+
     /** Back in front: every tile re-tunes the channel it had, at the live edge. */
     fun onAppForegrounded() = engines.values.forEach { it.onAppForegrounded() }
 

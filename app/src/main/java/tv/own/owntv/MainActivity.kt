@@ -9,6 +9,10 @@ import android.util.Log
 import androidx.room.useWriterConnection
 import android.view.WindowManager
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -37,10 +41,13 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.lifecycleScope
 import org.koin.android.ext.android.get
 import org.koin.android.ext.android.inject
 import org.koin.androidx.compose.koinViewModel
 import org.koin.androidx.viewmodel.ext.android.viewModel
+import tv.own.owntv.autostart.closesOnSleep
+import tv.own.owntv.autostart.sleepsLikeTv
 import tv.own.owntv.core.util.Perf
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.features.profiles.ProfileGate
@@ -69,6 +76,7 @@ open class MainActivity : ComponentActivity() {
     /** Esc on a keyboard (or the emulator's) is Back, as on the remote. */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.action == android.view.KeyEvent.ACTION_DOWN) sleepReceiver.onKey()
         // Back held down (about a second of key repeats) closes the app outright, in every layout; onStop then
         // stops every engine, so nothing plays on behind the launcher.
         val backDown = event.keyCode == android.view.KeyEvent.KEYCODE_BACK &&
@@ -238,6 +246,9 @@ open class MainActivity : ComponentActivity() {
     private val previewEngine: tv.own.owntv.player.LivePreviewEngine by inject()
     private val heroPreviewEngine: tv.own.owntv.player.HeroPreviewEngine by inject()
     private val engines: tv.own.owntv.player.PlaybackEngines by inject()
+    private val playbackSession: tv.own.owntv.player.PlaybackSession by inject()
+    private val settings: tv.own.owntv.core.settings.SettingsRepository by inject()
+    private val syncs: tv.own.owntv.core.sync.SyncActivityTracker by inject()
 
     // Activity-scoped: the same instance Compose retrieves via koinViewModel() inside setContent.
     private val shellViewModel: ShellViewModel by viewModel()
@@ -304,20 +315,62 @@ open class MainActivity : ComponentActivity() {
      */
     private val sleepReceiver = object : android.content.BroadcastReceiver() {
         private var slept = false
+        private val visible get() = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
 
         override fun onReceive(context: android.content.Context, intent: android.content.Intent) {
-            val visible = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.STARTED)
             when (intent.action) {
-                android.content.Intent.ACTION_SCREEN_OFF -> if (visible) {
-                    slept = true
-                    engines.onAppBackgrounded()
+                android.content.Intent.ACTION_SCREEN_OFF -> {
+                    slept = visible
+                    // Also when the app is already off screen: an archive or a saved copy waits there for the viewer.
+                    engines.onAppAsleep()
+                    closeIfAsked()
                 }
-                android.content.Intent.ACTION_SCREEN_ON -> if (slept) {
-                    slept = false
-                    if (visible) engines.onAppForegrounded()
-                }
+                android.content.Intent.ACTION_SCREEN_ON -> wake()
             }
         }
+
+        /** A box that never says its screen is back: a key pressed in the app says it as well. */
+        fun onKey() {
+            if (slept && screenOn()) wake()
+        }
+
+        private fun wake() {
+            if (!slept) return
+            slept = false
+            if (visible) engines.onAppForegrounded()
+        }
+    }
+
+    private fun screenOn(): Boolean = getSystemService(android.os.PowerManager::class.java)?.isInteractive != false
+
+    /** The first-run or new-profile wizard is on screen. */
+    private var wizardOpen = false
+    private var sleepClose: Job? = null
+
+    /**
+     * Settings › Close when the box sleeps: the app goes away with its task, and waking shows the box's own home.
+     * Recordings, downloads and reminders belong to the system's schedulers and services and go on. A playlist being
+     * loaded or a copy being restored is let finish first.
+     */
+    private fun closeIfAsked() {
+        sleepClose?.cancel()
+        sleepClose = lifecycleScope.launch {
+            val enabled = settings.closeOnSleep.first()
+            if (!enabled) return@launch
+            combine(syncs.active, settings.restoreInProgress) { running, restore ->
+                running.isEmpty() && restore == null
+            }.first { idle -> idle }
+            if (!closesOnSleep(enabled, sleepsLikeTv(), screenOn(), wizardOpen)) return@launch
+            Log.i(TAG, "the box sleeps: closing the app")
+            closePlayback()
+            finishAndRemoveTask()
+        }
+    }
+
+    /** Leaving the app for good: nothing is kept to come back to, and the box's media keys are no longer ours. */
+    private fun closePlayback() {
+        engines.onAppClosed()
+        playbackSession.attach(null)
     }
 
     override fun onDestroy() {
@@ -333,7 +386,10 @@ open class MainActivity : ComponentActivity() {
         // Backgrounded (Home / another app), exited, or logged out: stop playback and free the demuxer
         // cache + decoder buffers — holding them while invisible got the process LMK-killed on real TVs.
         // Every engine: mpv, the Live engine (its audio must stop too), each Multiview tile and the hero.
-        if (!isChangingConfigurations) engines.onAppBackgrounded()
+        // Another window of the app already in front (a new one opened over this) keeps what it plays.
+        if (!isChangingConfigurations && resumed == null) {
+            if (isFinishing) closePlayback() else engines.onAppBackgrounded()
+        }
         window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
     }
 
@@ -649,6 +705,7 @@ open class MainActivity : ComponentActivity() {
                             shellReady -> 5
                             else -> 6
                         }
+                        androidx.compose.runtime.SideEffect { wizardOpen = screen in 1..3 }
                         androidx.compose.animation.Crossfade(
                             screen,
                             animationSpec = androidx.compose.animation.core.tween(

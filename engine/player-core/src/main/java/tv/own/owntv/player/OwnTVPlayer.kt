@@ -4071,9 +4071,11 @@ class OwnTVPlayer(
      * Holding them got the process LMK-killed at 490–620 MB PSS while invisible ("empty" state).
      */
     fun onAppBackgrounded() {
+        // Nothing playing: what an earlier call remembered stays. Sleep comes here twice (the screen goes off, then
+        // the activity stops), and the second call forgot the channel, so waking showed a black screen.
         val url = currentUrl ?: pendingUrl
-        liveLetGo = url != null && isLiveContent
         if (url != null) {
+            liveLetGo = isLiveContent
             // Remember a non-live item so the screensaver/Home → return can restore it paused at its
             // position. (Live just re-tunes; the archive/VOD stream is freed for memory while invisible.)
             backgroundRestore = if (!isLiveContent) {

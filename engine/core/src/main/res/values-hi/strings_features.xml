@@ -535,4 +535,6 @@
     <string name="live_recent_clear_body">चैनल इस प्रोफ़ाइल की सूची से हट जाएँगे। पसंदीदा और प्लेलिस्ट बने रहेंगे</string>
     <string name="live_recent_hint">कितने दिखाएँ, साफ़ करें</string>
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>” पर लौटें</string>
+    <string name="settings_close_on_sleep">बॉक्स के स्लीप होने पर बंद करें</string>
+    <string name="settings_close_on_sleep_description">बॉक्स स्लीप में जाते ही SkMate पूरी तरह बंद हो जाता है। रिकॉर्डिंग और डाउनलोड चलते रहते हैं</string>
 </resources>

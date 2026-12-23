@@ -534,4 +534,6 @@
     <string name="live_recent_clear_body">Kanalak profil honen zerrendatik kenduko dira. Gogokoak eta zerrendak geratuko dira</string>
     <string name="live_recent_hint">Zenbat erakutsi, garbitu</string>
     <string name="live_return_hint">OK: itzuli “<xliff:g id="channel">%1$s</xliff:g>” kanalera</string>
+    <string name="settings_close_on_sleep">Itxi gailua lokartzean</string>
+    <string name="settings_close_on_sleep_description">Gailua lokartzen denean, SkMate guztiz ixten da. Grabazioek eta deskargek aurrera jarraitzen dute</string>
 </resources>

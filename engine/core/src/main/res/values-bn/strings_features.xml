@@ -535,4 +535,6 @@
     <string name="live_recent_clear_body">চ্যানেলগুলো এই প্রোফাইলের তালিকা থেকে সরে যাবে। প্রিয় ও প্লেলিস্ট থাকবে</string>
     <string name="live_recent_hint">কতগুলো দেখানো হবে, মুছুন</string>
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>”-এ ফিরুন</string>
+    <string name="settings_close_on_sleep">বক্স স্লিপে গেলে বন্ধ করুন</string>
+    <string name="settings_close_on_sleep_description">বক্স স্লিপে গেলে SkMate পুরোপুরি বন্ধ হয়ে যায়। রেকর্ডিং ও ডাউনলোড চলতে থাকে</string>
 </resources>

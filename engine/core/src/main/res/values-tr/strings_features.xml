@@ -596,4 +596,6 @@
     <string name="live_recent_clear_body">Kanallar bu profilin listesinden çıkar. Favoriler ve oynatma listeleri kalır</string>
     <string name="live_recent_hint">Kaç tane gösterilsin, temizle</string>
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>” kanalına dön</string>
+    <string name="settings_close_on_sleep">Kutu uyuyunca kapat</string>
+    <string name="settings_close_on_sleep_description">Kutu uykuya geçince SkMate tamamen kapanır. Kayıtlar ve indirmeler sürer</string>
 </resources>

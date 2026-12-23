@@ -4075,6 +4075,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	clock_date_color
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	clock_time_color
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	clock_weather_color
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	close_on_sleep
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	customize_pin_
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	customize_pin_$pid
 2	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	customize_pin_$profileId

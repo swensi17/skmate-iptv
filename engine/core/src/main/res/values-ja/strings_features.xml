@@ -511,4 +511,6 @@
     <string name="live_recent_clear_body">このプロフィールのリストからチャンネルが消えます。お気に入りとプレイリストは残ります</string>
     <string name="live_recent_hint">表示する数、消去</string>
     <string name="live_return_hint">OK：「<xliff:g id="channel">%1$s</xliff:g>」に戻る</string>
+    <string name="settings_close_on_sleep">スリープ時にアプリを終了</string>
+    <string name="settings_close_on_sleep_description">端末がスリープすると SkMate を完全に終了します。録画とダウンロードは続きます</string>
 </resources>

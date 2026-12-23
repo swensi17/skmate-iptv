@@ -511,4 +511,6 @@
     <string name="live_recent_clear_body">이 프로필의 목록에서 채널이 사라집니다. 즐겨찾기와 재생목록은 그대로입니다</string>
     <string name="live_recent_hint">표시할 개수, 지우기</string>
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>”(으)로 돌아가기</string>
+    <string name="settings_close_on_sleep">절전 시 앱 종료</string>
+    <string name="settings_close_on_sleep_description">기기가 절전 모드로 들어가면 SkMate가 완전히 종료됩니다. 녹화와 다운로드는 계속됩니다</string>
 </resources>

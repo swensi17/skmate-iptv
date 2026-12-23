@@ -535,4 +535,6 @@
     <string name="live_recent_clear_body">ചാനലുകൾ ഈ പ്രൊഫൈലിന്റെ പട്ടികയിൽ നിന്ന് മാറും. പ്രിയപ്പെട്ടവയും പ്ലേലിസ്റ്റുകളും നിലനിൽക്കും</string>
     <string name="live_recent_hint">എത്രയെണ്ണം കാണിക്കണം, മായ്ക്കുക</string>
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>”-ലേക്ക് മടങ്ങുക</string>
+    <string name="settings_close_on_sleep">ബോക്സ് സ്ലീപ്പിലാകുമ്പോൾ അടയ്ക്കുക</string>
+    <string name="settings_close_on_sleep_description">ബോക്സ് സ്ലീപ്പിലാകുമ്പോൾ SkMate പൂർണ്ണമായി അടയും. റെക്കോർഡിംഗും ഡൗൺലോഡും തുടരും</string>
 </resources>

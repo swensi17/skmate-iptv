@@ -397,6 +397,8 @@ class LivePreviewEngine(
         backgrounded = false; lostWhileAway = false; main.removeCallbacks(letGoRun)
         zapPressAt = ZapTiming.shared.claim(SystemClock.elapsedRealtime())
         softwareTried = softwareTried || url in SOFTWARE_URLS || url in softwareMemory
+        // Its link arrived after the app had left the screen: the channel is only remembered, and opens on return.
+        if (_offScreen.value) { backgrounded = true; lostWhileAway = true; return }
         open(url)
     }
 
@@ -1551,8 +1553,17 @@ class LivePreviewEngine(
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun)
         val url = currentUrl ?: return
         if (!hasClock(url)) { letGoRun.run(); return }
-        if (onExo) exoBackend?.pause() else player?.let { p -> ctlPost { p.pause() } }
+        // libVLC's pause() is a toggle: asked a second time, or of a paused picture, it would play on in the dark.
+        if (onExo) exoBackend?.pause() else player?.let { p -> ctlPost { if (p.isPlaying) p.pause() } }
+        main.removeCallbacks(letGoRun)
         if (fromStart) main.postDelayed(letGoRun, ARCHIVE_KEEP_MS)
+    }
+
+    /** The box sleeps: as [onAppBackgrounded], but an archive or a saved copy lets its connection go at once too. */
+    fun onAppAsleep() {
+        onAppBackgrounded()
+        main.removeCallbacks(letGoRun)
+        letGoRun.run()
     }
 
     private val letGoRun = Runnable {

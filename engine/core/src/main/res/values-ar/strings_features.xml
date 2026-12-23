@@ -626,4 +626,6 @@
     <string name="live_recent_clear_body">ستُزال القنوات من قائمة هذا الملف الشخصي. تبقى المفضلة وقوائم التشغيل</string>
     <string name="live_recent_hint">العدد المعروض، المسح</string>
     <string name="live_return_hint">OK: العودة إلى «<xliff:g id="channel">%1$s</xliff:g>»</string>
+    <string name="settings_close_on_sleep">الإغلاق عند سكون الجهاز</string>
+    <string name="settings_close_on_sleep_description">عندما يدخل الجهاز في وضع السكون، يُغلق SkMate تمامًا. تستمر التسجيلات والتنزيلات</string>
 </resources>
