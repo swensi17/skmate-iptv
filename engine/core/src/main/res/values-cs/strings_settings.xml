@@ -769,6 +769,7 @@
         <item quantity="other">TV archiv je k dispozici na <xliff:g id="count">%1$d</xliff:g> kanálech.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Server programu žádá o vyčkání. Další pokus po <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Automatická aktualizace</string>
     <string name="settings_epg_sources_auto_refresh_description">Vypnuto, při spuštění nebo při zastaralých datech</string>
     <string name="settings_epg_sources_not_synced">Zatím nesynchronizováno</string>
@@ -1858,6 +1859,7 @@
     <string name="settings_short_watching">Multiview a nahrávání</string>
     <string name="settings_short_content">Kategorie</string>
     <string name="settings_programme_posters_description">Film nebo seriál ve vysílání zobrazí plakát z TMDB místo loga kanálu</string>
+    <string name="settings_programme_posters_closed">TMDB není ve vaší síti dostupná (například v Rusku), místo plakátu zůstane logo kanálu</string>
     <string name="settings_sources_enable">Zapnout</string>
     <string name="help_d1">Playlist je váš seznam kanálů od poskytovatele: odkaz M3U, údaje Xtream Codes nebo portál Stalker. Bez něj není co sledovat.</string>
     <string name="help_d2">Přehrávač je obrazovka, na které kanál běží. Ovládají ho šipky a OK na ovladači a všechna tlačítka jsou ve spodní řadě.</string>
@@ -1898,4 +1900,6 @@
     <string name="help_d37">Synchronizace přenáší data mezi dvěma televizemi ve stejné síti Wi-Fi, bez souborů a USB disků.</string>
     <string name="settings_info_hide">Doba zobrazení informací</string>
     <string name="settings_info_hide_description">Kolik sekund zůstanou informace o kanálu na obrazovce po OK nebo přepnutí kanálu</string>
+    <string name="remote_setup_offline">Kód zatím není: chybí spojení se skmate.uz. Zkontrolujte internet a zkuste to znovu, nebo se vraťte a přidejte playlist ručně</string>
+    <string name="remote_setup_same_wifi">Připojte telefon ke stejné Wi-Fi jako toto zařízení, naskenujte kód a zadejte číslice pod ním</string>
 </resources>

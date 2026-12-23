@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.series
 
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.features.shell.components.VOD_SEARCH_W
 import tv.own.owntv.features.shell.components.VOD_TOOL_H
 import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
@@ -16,6 +17,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.layout
 import tv.own.owntv.features.live.LiveCategories
 import tv.own.owntv.core.live.ProviderTags
@@ -1476,6 +1478,10 @@ private fun EpisodeView(
         // Horizontal geometry is a fraction of the 1920 design width, so every zoom reflows.
         val screenW = maxWidth
         fun fx(px: Int) = screenW * (px / 1920f)
+        // The tabs stand where they are drawn, or lower when a large font or long names make the header taller.
+        val density = androidx.compose.ui.platform.LocalDensity.current
+        var headerPx by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+        val tabsTop = maxOf(504.mpx, 104.mpx + with(density) { headerPx.toDp() } + 16.mpx)
         EpisodesBackdrop(info.backdropUrl ?: info.posterUrl, Modifier.align(Alignment.TopEnd))
         // The crumb: "‹ Series · Crunchyroll".
         Row(
@@ -1492,7 +1498,10 @@ private fun EpisodeView(
                 Text(it, style = stageText(21, 700), color = tv.own.owntv.ui.theme.stageAccent.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
-        Column(Modifier.padding(start = fx(84), top = 104.mpx).width(fx(980))) {
+        Column(
+            Modifier.padding(start = fx(84), top = 104.mpx).width(fx(980))
+                .onSizeChanged { headerPx = it.height },
+        ) {
             // At most 170 high, the room the films' hero gives its title, so two lines shrink rather than
             // push the episodes down.
             tv.own.owntv.features.shell.components.VodHeroTitle(series.name, Modifier.heightIn(max = 170.mpx))
@@ -1512,10 +1521,11 @@ private fun EpisodeView(
                     maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 860.mpx),
                 )
             }
-            Row(
+            @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+            androidx.compose.foundation.layout.FlowRow(
                 Modifier.padding(top = 26.mpx).focusGroup(),
                 horizontalArrangement = Arrangement.spacedBy(14.mpx),
-                verticalAlignment = Alignment.CenterVertically,
+                verticalArrangement = Arrangement.spacedBy(10.mpx),
             ) {
                 if (target != null) {
                     val code = stringResource(R.string.content_season_episode, target.seasonNumber, target.episodeNumber)
@@ -1548,7 +1558,7 @@ private fun EpisodeView(
 
         // Season tabs, Grid | List and the order tool, bottom-aligned; the tab underline ends at 564.
         Row(
-            Modifier.padding(top = 504.mpx).fillMaxWidth().height(60.mpx).focusGroup(),
+            Modifier.padding(top = tabsTop).fillMaxWidth().heightIn(min = 60.mpx).focusGroup(),
             verticalAlignment = Alignment.Bottom,
         ) {
             androidx.compose.foundation.lazy.LazyRow(
@@ -1600,7 +1610,7 @@ private fun EpisodeView(
                 }
         }
         val epArea = Modifier
-            .padding(top = 586.mpx)
+            .padding(top = tabsTop + 82.mpx)
             .fillMaxSize()
             .onFocusChanged { epPaneFocused = it.hasFocus }
             .chNavPaging(
@@ -1689,7 +1699,8 @@ private fun EpisodeView(
                             StageRow(
                                 onClick = { startEpisode(ep) },
                                 onLongClick = { openMenu(ep) },
-                                height = 138.mpx, horizontalPadding = 22.mpx, gap = 24.mpx, radius = 24.mpx,
+                                height = roomFor(138.mpx, 24.mpxSp, 17.mpxSp, 16.mpxSp),
+                                horizontalPadding = 22.mpx, gap = 24.mpx, radius = 24.mpx,
                                 modifier = epModifierFor(index, ep).fillMaxWidth(),
                             ) { focused ->
                                 Box(Modifier.size(224.mpx, 126.mpx).clip(RoundedCornerShape(14.mpx))) {

@@ -665,7 +665,7 @@ private fun SettingPanelBody(help: SettingHelp) {
         help.choices.forEachIndexed { i, label ->
             val on = i == help.chosen
             Row(
-                Modifier.fillMaxWidth().height(roomFor(44, 18)),
+                Modifier.fillMaxWidth().height(roomFor(44.mpx, 18.mpxSp)),
                 horizontalArrangement = Arrangement.spacedBy(12.mpx),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
@@ -727,7 +727,10 @@ private fun androidx.compose.foundation.layout.ColumnScope.SettingPanelEditor(ed
     }
     // The sheet shows only the setting's name over its choices; the wide panel also explains it.
     if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) {
-        if (help != null) Text(help.text, style = stageText(17, 500).copy(lineHeight = 27.mpxSp), color = PanelText, maxLines = 3, overflow = TextOverflow.Ellipsis)
+        if (help != null) Text(
+            help.text, style = stageText(17, 500).copy(lineHeight = 27.mpxSp), color = PanelText, maxLines = 3,
+            overflow = TextOverflow.Ellipsis,
+        )
         Box(Modifier.padding(top = 22.mpx, bottom = 16.mpx).fillMaxWidth().height(1.mpx).background(StageColors.Ink.copy(alpha = 0.1f)))
     } else Box(Modifier.height(12.mpx))
     editor.content(this, help)
@@ -837,15 +840,19 @@ fun PanelStepper(
             onClick = onDone,
             radius = 18.mpx,
             focusStyle = StageFocus.FX,
-            modifier = Modifier.fillMaxWidth().height(roomFor(84, 36)).focusRequester(first).onPreviewKeyEvent { e ->
-                val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
-                if (d != 0 && e.type == KeyEventType.KeyDown) onStep(d)
-                d != 0
-            },
+            modifier = Modifier.fillMaxWidth()
+                .height(roomFor(84.mpx, 36.mpxSp)).focusRequester(first).onPreviewKeyEvent { e ->
+                    val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
+                    if (d != 0 && e.type == KeyEventType.KeyDown) onStep(d)
+                    d != 0
+                },
             contentAlignment = Alignment.Center,
         ) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 22.mpx), verticalAlignment = Alignment.CenterVertically) {
-                OwnTVIcon(OwnTVIcon.CHEVRON, StageColors.Muted, Modifier.size(textIcon(26.mpx)).graphicsLayer { rotationZ = 180f })
+                OwnTVIcon(
+                    OwnTVIcon.CHEVRON, StageColors.Muted,
+                    Modifier.size(textIcon(26.mpx)).graphicsLayer { rotationZ = 180f },
+                )
                 Text(value, style = stageText(36, 800), color = a.accent, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center, modifier = Modifier.weight(1f))
                 OwnTVIcon(OwnTVIcon.CHEVRON, StageColors.Muted, Modifier.size(textIcon(26.mpx)))
             }
@@ -901,10 +908,10 @@ fun PopupSizeSample(sizePercent: Int) {
             Text(stringResource(R.string.content_exit_owntv), style = stageText(38, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(R.string.content_exit_confirmation), style = stageText(18, 400), color = StageColors.Muted, modifier = Modifier.padding(top = 10.mpx))
             Row(Modifier.fillMaxWidth().padding(top = 46.mpx), horizontalArrangement = Arrangement.spacedBy(14.mpx, Alignment.End)) {
-                Box(Modifier.height(roomFor(56, 19)).background(a.accent, RoundedCornerShape(StageRadii.Button)).padding(horizontal = 26.mpx), contentAlignment = Alignment.Center) {
+                Box(Modifier.height(roomFor(56.mpx, 19.mpxSp)).background(a.accent, RoundedCornerShape(StageRadii.Button)).padding(horizontal = 26.mpx), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.common_cancel), style = stageText(19, 700), color = a.onAccent, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
-                Box(Modifier.height(roomFor(56, 19)).background(a.accent.copy(alpha = 0.2f), RoundedCornerShape(StageRadii.Button)).padding(horizontal = 26.mpx), contentAlignment = Alignment.Center) {
+                Box(Modifier.height(roomFor(56.mpx, 19.mpxSp)).background(a.accent.copy(alpha = 0.2f), RoundedCornerShape(StageRadii.Button)).padding(horizontal = 26.mpx), contentAlignment = Alignment.Center) {
                     Text(stringResource(R.string.common_exit), style = stageText(19, 700), color = a.accent, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }
@@ -1010,7 +1017,7 @@ fun StageSettingRow(
         modifier = modifier
             .focusRequester(self)
             .fillMaxWidth()
-            .then(if (side) Modifier.heightIn(min = 92.mpx) else Modifier.height(roomFor(84, 21, 15.5f)))
+            .then(if (side) Modifier.heightIn(min = 92.mpx) else Modifier.height(roomFor(84.mpx, 21.mpxSp, 15.5f.mpxSp)))
             .then(
                 if (onStep != null) {
                     Modifier.onPreviewKeyEvent { e ->
@@ -1131,7 +1138,7 @@ private fun SegmentedDisplay(options: List<String>, selected: Int, onPick: ((Int
     val target = spots.getOrNull(selected) ?: (0.mpx to 0.mpx)
     val pillX by androidx.compose.animation.core.animateDpAsState(target.first, androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(160)), label = "segmentX")
     val pillW by androidx.compose.animation.core.animateDpAsState(target.second, androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(160)), label = "segmentW")
-    val optionH = roomFor(40, 17)
+    val optionH = roomFor(40.mpx, 17.mpxSp)
     Box(Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)).padding(4.mpx)) {
         if (pillW > 0.mpx) {
             Box(
@@ -1209,7 +1216,7 @@ fun StageSearchResultRow(icon: OwnTVIcon, path: String, title: String, value: St
         onClick = onClick,
         radius = StageRadii.Row,
         focusStyle = StageFocus.FX,
-        modifier = Modifier.fillMaxWidth().height(roomFor(84, 15.5f, 21)),
+        modifier = Modifier.fillMaxWidth().height(roomFor(84.mpx, 15.5f.mpxSp, 21.mpxSp)),
     ) { _ ->
         Row(
             Modifier.fillMaxWidth().padding(horizontal = 22.mpx),
@@ -1452,7 +1459,10 @@ fun RowActionsPopup(title: String, actions: List<StageAction>, onDismiss: () -> 
                 danger = a.danger,
                 modifier = if (i == 0) Modifier.focusRequester(first) else Modifier,
                 leading = { _ ->
-                    OwnTVIcon(a.icon, if (a.danger) StageColors.Danger else StageColors.Text, Modifier.size(textIcon(28.mpx)))
+                    OwnTVIcon(
+                        a.icon, if (a.danger) StageColors.Danger else StageColors.Text,
+                        Modifier.size(textIcon(28.mpx)),
+                    )
                 },
             )
         }
@@ -1523,7 +1533,7 @@ fun StageFieldRow(
         highlighted = editing,
         modifier = modifier
             .fillMaxWidth()
-            .then(if (LocalSettingsSide.current) Modifier.heightIn(min = 92.mpx) else Modifier.height(roomFor(90, 21, 18)))
+            .then(if (LocalSettingsSide.current) Modifier.heightIn(min = 92.mpx) else Modifier.height(roomFor(90.mpx, 21.mpxSp, 18.mpxSp)))
             .focusRequester(rowFocus)
             .then(
                 if (password) Modifier.onPreviewKeyEvent { e ->
@@ -1658,7 +1668,7 @@ fun StageActionColumn(actions: List<StageAction>, back: FocusRequester?, first: 
                 onLongClick = act.onLongClick?.let { l -> { longAt = android.os.SystemClock.uptimeMillis(); l() } },
                 modifier = Modifier
                     .fillMaxWidth()
-                    .height(roomFor(50, 18))
+                    .height(roomFor(50.mpx, 18.mpxSp))
                     .then(if (i == 0 && first != null) Modifier.focusRequester(first) else Modifier)
                     .focusProperties { if (back != null) left = back }
                     .onPreviewKeyEvent { e ->
@@ -1678,7 +1688,12 @@ fun StageActionColumn(actions: List<StageAction>, back: FocusRequester?, first: 
                         act.danger -> StageColors.Danger
                         else -> StageColors.Text
                     }
-                    OwnTVIcon(act.icon, if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else if (act.danger) StageColors.Danger else a.accent, Modifier.size(textIcon(20.mpx)))
+                    OwnTVIcon(
+                        act.icon,
+                        if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent
+                        else if (act.danger) StageColors.Danger else a.accent,
+                        Modifier.size(textIcon(20.mpx)),
+                    )
                     Text(act.label, style = stageText(18, 700), color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }

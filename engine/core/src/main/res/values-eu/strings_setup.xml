@@ -272,4 +272,5 @@
     </plurals>
     <string name="setup_display_sub">Interfazea eta bere testua zein handiak diren telebista honetan. Beheko errenkada aldatzen doa aurrera egin ahala.</string>
     <string name="storage_allow_files">Baimendu fitxategietara sartzea</string>
+    <string name="sync_error_rate_limited">Eskaera gehiegi zerbitzari honi. Geroago saiatzeko eskatzen du.</string>
 </resources>

@@ -17,6 +17,7 @@ import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.ui.theme.mpx
 import androidx.compose.ui.focus.onFocusChanged
+import tv.own.owntv.core.epg.EpgBackoff
 import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.core.settings.EpgAutoRefresh
 import tv.own.owntv.core.settings.EpgRefresh
@@ -24,6 +25,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.sync.work.EpgSyncState
 import tv.own.owntv.core.util.classifySyncFailure
 import tv.own.owntv.ui.components.displayText
+import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 
 /** One guide on the EPG Sources list: its status line, its badge and the panel with its actions. */
 @Composable
@@ -81,12 +83,12 @@ internal fun EpgRow(
         desc = if (failed) subtitle else status,
         value = when {
             failed -> SettingValue.Custom {
-                // The whole error, wrapped: a cut "…" hides exactly the part that says what to do.
+                // Two lines: a cut "…" hides exactly the part that says what to do. The panel has it whole.
                 Text(
                     status,
                     style = tv.own.owntv.ui.theme.stageText(ERROR_TEXT_SIZE, ERROR_TEXT_WEIGHT),
                     color = tv.own.owntv.ui.theme.StageColors.Muted,
-                    maxLines = 1,
+                    maxLines = 2,
                     overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = ERROR_MAX_WIDTH.mpx),
                 )
@@ -144,10 +146,7 @@ private fun epgSourceStatus(
             )
             else -> stringResource(R.string.settings_epg_sources_connecting)
         }
-        source.lastError != null -> stringResource(
-            R.string.settings_epg_sources_error,
-            classifySyncFailure(source.lastError, online = true).displayText(),
-        )
+        source.lastError != null -> epgSourceTrouble(source)
         count != null && count.second > 0 -> {
             val counts = stringResource(
                 R.string.settings_epg_sources_status_count,
@@ -163,6 +162,18 @@ private fun epgSourceStatus(
         else -> stringResource(R.string.settings_epg_sources_not_synced)
     }
 }
+
+/** What the last download ran into; while its server asked to wait, the time of the next try. */
+@Composable
+private fun epgSourceTrouble(source: EpgSource): String =
+    if (EpgBackoff.isHeld(source.retryAt, System.currentTimeMillis())) {
+        stringResource(R.string.settings_epg_sources_wait_until, rememberSystemTimeFormatter()(source.retryAt ?: 0L))
+    } else {
+        stringResource(
+            R.string.settings_epg_sources_error,
+            classifySyncFailure(source.lastError, online = true).displayText(),
+        )
+    }
 
 /** Re-sync (Cancel while syncing), Edit, the [orderActions] and Delete for one guide's panel. */
 @Composable

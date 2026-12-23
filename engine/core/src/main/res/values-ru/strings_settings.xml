@@ -770,6 +770,7 @@
         <item quantity="other">Архив доступен на <xliff:g id="count">%1$d</xliff:g> каналах.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Сервер телегида просит подождать. Следующая попытка после <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Автоматическое обновление</string>
     <string name="settings_epg_sources_auto_refresh_description">Отключено, при запуске или при устаревании данных</string>
     <string name="settings_epg_sources_not_synced">Ещё не синхронизировано</string>
@@ -1933,6 +1934,8 @@
     <string name="more_backup_restore_other">Восстановить с другого устройства</string>
     <string name="remote_setup_hint">Наведите камеру телефона на код или откройте адрес в браузере. Телефон и телевизор должны быть в одной сети Wi-Fi.</string>
     <string name="remote_setup_point_camera">Наведите камеру телефона на QR-код</string>
+    <string name="remote_setup_same_wifi">Подключите телефон к тому же Wi-Fi, что и это устройство, наведите камеру на код и введите цифры под ним</string>
+    <string name="remote_setup_offline">Кода пока нет: нет связи с skmate.uz. Проверьте интернет и повторите или вернитесь назад и добавьте плейлист вручную</string>
     <string name="remote_setup_from_computer">С компьютера: skmate.uz/add, код и ключ <xliff:g id="key">%1$s</xliff:g></string>
     <string name="remote_new_code">Новый код</string>
     <string name="setup_from_clipboard">Из буфера обмена</string>
@@ -1993,6 +1996,7 @@
     <string name="help_a15">Что поддерживается:\n• Пульты с курсором: аэромышь, гиропульт.\n• Обычная мышь.\n\nВ плеере:\n• Клик у левого края открывает список каналов.\n• Клик у правого края открывает недавно просмотренные.\n• Клик посередине показывает информацию о передаче.\n\nВ списках и настройках:\n• Клик открывает то, на что наведён курсор.\n\n✓ После клика кнопки пульта продолжают работать с того же места.</string>
     <string name="settings_programme_posters">Постеры фильмов</string>
     <string name="settings_programme_posters_description">Когда идёт фильм или сериал, вместо значка канала его постер из TMDB</string>
+    <string name="settings_programme_posters_closed">TMDB в вашей сети не открывается (так бывает в РФ), вместо постера остаётся значок канала</string>
     <string name="settings_seek_poster">Постер при перемотке</string>
     <string name="settings_seek_poster_description">Над ползунком архива показывается постер передачи, выключите, и при перемотке будут только название и время</string>
     <string name="help_section_start">Начало работы</string>

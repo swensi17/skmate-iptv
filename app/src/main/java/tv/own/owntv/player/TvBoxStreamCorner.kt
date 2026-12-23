@@ -77,7 +77,7 @@ internal fun tvBoxStreamCorner(modifier: Modifier = Modifier) {
 fun tvBoxStreamFacts(facts: StreamFacts) {
     val locale = androidx.compose.ui.platform.LocalConfiguration.current.locales[0]
     androidx.compose.ui.layout.Layout(content = { factParts(facts, locale).forEach { factTag(it) } }) { tags, limits ->
-        val gap = 8.mpx.roundToPx()
+        val gap = 7.mpx.roundToPx()
         var end = 0
         val fitting = tags.map { it.measure(androidx.compose.ui.unit.Constraints()) }.takeWhile { tag ->
             val from = if (end == 0) 0 else end + gap
@@ -94,15 +94,15 @@ fun tvBoxStreamFacts(facts: StreamFacts) {
     }
 }
 
-/** One figure of the stream: white text in a thin white frame. */
+/** One figure of the stream: small soft text in a thin frame, quieter than the channel's name beside it. */
 @Composable
 private fun factTag(text: String) {
     Text(
-        text, style = stageText(FACT_TEXT, BOLD).copy(fontFeatureSettings = TABULAR), color = Color.White,
+        text, style = stageText(FACT_TEXT, SEMI_BOLD).copy(fontFeatureSettings = TABULAR), color = Soft,
         maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = Modifier
             .border(FACT_FRAME.mpx, Color.White.copy(alpha = FACT_FRAME_ALPHA), RoundedCornerShape(FACT_CORNER.mpx))
-            .padding(horizontal = 9.mpx, vertical = 2.mpx),
+            .padding(horizontal = 7.mpx, vertical = 2.mpx),
     )
 }
 
@@ -167,9 +167,9 @@ private const val HD_LINES = 720
 @Suppress("MagicNumber")
 private val STANDARD_FPS = listOf(24, 25, 30, 50, 60)
 private const val FPS_SNAP = 0.06f
-private const val FACT_FRAME = 2
-private const val FACT_FRAME_ALPHA = 0.85f
-private const val FACT_CORNER = 6
+private const val FACT_FRAME = 1
+private const val FACT_FRAME_ALPHA = 0.5f
+private const val FACT_CORNER = 5
 private const val TABULAR = "tnum"
 private val Soft = Color.White.copy(alpha = 0.8f)
 private const val MINUTE_MS = 60_000L
@@ -178,7 +178,8 @@ private const val SHADOW_ALPHA = 0.6f
 private const val SHADOW_BLUR = 8f
 private const val CLOCK_TEXT = 44
 private const val DATE_TEXT = 18
-private const val FACT_TEXT = 20
+private const val FACT_TEXT = 15
 private const val BOLD = 700
+private const val SEMI_BOLD = 600
 private const val MEDIUM = 500
 private const val KBPS_PER_MBPS = 1000f

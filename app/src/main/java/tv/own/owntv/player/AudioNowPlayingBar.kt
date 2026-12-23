@@ -1,5 +1,7 @@
 package tv.own.owntv.player
 
+import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.LocalStagePalette
 import androidx.activity.compose.BackHandler
@@ -218,7 +220,7 @@ fun AudioNowPlayingBar(
             val r = 22.mpx
             Row(
                 Modifier
-                    .height(76.mpx)
+                    .height(roomFor(76.mpx, 19.mpxSp, 15.mpxSp))
                     .then(
                         if (active) {
                             Modifier.stageGlass(r, overContent = true).drawBehind { drawInnerRing(accent.accent, 2.mpx.toPx(), r.toPx()) }
@@ -245,7 +247,7 @@ fun AudioNowPlayingBar(
                         Equalizer(playing = isPlaying, color = accent.accent, modifier = Modifier.size(22.mpx, 18.mpx))
                     }
                 }
-                Column(Modifier.width(260.mpx)) {
+                Column(Modifier.weight(1f, fill = false).width(260.mpx)) {
                     Text(
                         meta.title ?: "",
                         style = stageText(19, 700),

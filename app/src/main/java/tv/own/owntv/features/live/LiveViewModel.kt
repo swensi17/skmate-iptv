@@ -1225,7 +1225,8 @@ class LiveViewModel(
         tv.own.owntv.core.epg.EpgShift.overrideFor(custom.value, channel)
 
     /** The global guide shift, shown as the per-channel dialog's "follow global" default. */
-    fun globalEpgShift(): Int = epgOffset.value
+    fun globalEpgShift(channel: ChannelEntity): Int =
+        tv.own.owntv.core.epg.EpgShift.defaultFor(channel, epgOffset.value)
 
     /** The playlist's name, for the channel menu's "category · playlist" line. */
     fun sourceNameOf(sourceId: Long): String? = sourceById[sourceId]?.name
@@ -2258,18 +2259,6 @@ class LiveViewModel(
         recordLiveHistory(channel)
     }
 
-    /** HUD "compatibility mode" toggle: flip the current channel's engine and pin the choice. */
-    fun toggleForceMpv() {
-        // A catch-up archive is loaded, not the live stream: re-tuning here would replace the programme
-        // the user is watching with the channel's CURRENT one. The HUD hides the toggle then too. And on
-        // Android 7 there is no mpv to switch to.
-        if (_catchupActive.value || !tv.own.owntv.player.MpvSupport.available) return
-        // Same while rewound into the live archive: swapping engines re-opens the channel at the edge.
-        // Not for a copy saved on this device: the other engine continues it at the same moment.
-        if (timeshift.isRewound && live.localTimeshift.value == null) return
-        live.toggleEngine()
-    }
-
     /*
      * Tune the channel watched before this one (the remote's "last channel" key). Re-read by id, so
      * a channel removed by a sync is skipped, and only from a playlist this profile has active;
@@ -2543,24 +2532,6 @@ class LiveViewModel(
 
     fun dismissTimeshiftResume() = live.dismissResumeOffer()
 
-    /** The wall-clock holes in the saved copy on screen, for the rewind bar. */
-    fun timeshiftGaps(): List<LongRange> = live.localGaps()
-
-    /** The channel on screen plays from its saved copy. */
-    val onLocalCopy: StateFlow<Boolean> = live.localTimeshift.map { it != null }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
-
-    /** Settings → Live rewind step (default 30 s), read live so a change applies without a restart. */
-    private val rewindStepSec: StateFlow<Int> = settings.liveRewindStepSec
-        .stateIn(
-            viewModelScope, SharingStarted.Eagerly,
-            tv.own.owntv.core.settings.SeekSteps.DEFAULT_LIVE_REWIND_STEP_SEC,
-        )
-
-    /** One press of the archive rewind/forward buttons. */
-    fun rewindLive() = scrubLive(rewindStepSec.value)
-    fun forwardLive() = scrubLive(-rewindStepSec.value)
-
     // ---- "Go back to…" — aim at a point in the archive instead of nudging toward it ----------------
     // The rewind button moves 30 s a press, so three hours back is a held key and a crawling counter.
     // These jump straight there. Same archive machinery, just a bigger offset, so nothing about how a
@@ -2569,25 +2540,13 @@ class LiveViewModel(
     /** Offsets offered for [ch], nearest first. Empty when the channel has no archive. */
     fun catchupJumpOptions(ch: ChannelEntity): List<Int> = timeshift.jumpOptions(ch)
 
-    /** Offsets for the channel on screen — the player HUD's "Go back to…" list. */
-    fun currentJumpOptions(): List<Int> = _previewChannel.value?.let { catchupJumpOptions(it) } ?: emptyList()
-
-    /** Archive depth of [ch] / of the channel on screen, in seconds — the bound the exact-time picker
+    /** Archive depth of [ch], in seconds — the bound the exact-time picker
      *  clamps its day and HH:MM wheels to. */
     fun catchupWindowOf(ch: ChannelEntity): Int = if (!timeshift.canRewind(ch)) 0 else timeshift.windowSec(ch)
-    fun currentCatchupWindowSec(): Int = _previewChannel.value?.let { catchupWindowOf(it) } ?: 0
 
     /** How far back the channel on screen can be rewound now: the archive's depth, or what the saved copy holds. */
     fun currentRewindReachSec(): Int =
         _previewChannel.value?.takeIf { timeshift.canRewind(it) }?.let { timeshift.reachSec(it) } ?: 0
-
-    /** Jump the channel already on screen to [offsetSec] behind live. */
-    fun jumpBackTo(offsetSec: Int) {
-        val ch = _previewChannel.value ?: return
-        if (!timeshift.canRewind(ch)) return
-        _catchupActive.value = false // a live rewind, not a fixed programme: the HUD keeps its live chrome
-        timeshift.beginAt(ch, offsetSec)
-    }
 
     /** Open [ch] straight into its archive at [offsetSec] behind live, from the browse list — the
      *  channel is not playing yet, so this also arms CH+/CH− and records the watch, exactly as tuning
@@ -2650,7 +2609,10 @@ class LiveViewModel(
         _previewChannel.value?.let { ensurePlaying(it) }
     }
 
-    private val revival = tv.own.owntv.core.live.LiveRevival { if (!timeshift.isRewound) goToLive() }
+    // A broken archive comes back where it broke off, not at the live edge.
+    private val revival = tv.own.owntv.core.live.LiveRevival {
+        if (!timeshift.isRewound && !resumeArchive(false)) goToLive()
+    }
 
     /** Runs while a live channel is full-screen (see [tv.own.owntv.core.live.LiveRevival]). */
     suspend fun reviveLostChannel(online: Flow<Boolean>) {

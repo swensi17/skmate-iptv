@@ -745,6 +745,7 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g>개 채널에서 다시보기를 이용할 수 있습니다.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">편성표 서버가 기다려 달라고 합니다. 다음 시도: <xliff:g id="time">%1$s</xliff:g> 이후</string>
     <string name="settings_epg_sources_auto_refresh_title">자동 새로 고침</string>
     <string name="settings_epg_sources_auto_refresh_description">꺼짐, 앱 시작 시 또는 데이터가 오래되었을 때</string>
     <string name="settings_epg_sources_not_synced">아직 동기화되지 않음</string>
@@ -1736,6 +1737,7 @@
     <string name="settings_sources_disable">끄고 유지</string>
     <string name="settings_programme_posters">영화 포스터</string>
     <string name="settings_programme_posters_description">영화나 시리즈를 방송 중일 때 채널 로고 대신 TMDB 포스터를 표시합니다</string>
+    <string name="settings_programme_posters_closed">사용 중인 네트워크에서 TMDB에 연결할 수 없습니다(러시아 등). 포스터 대신 채널 로고가 표시됩니다</string>
     <string name="settings_tg_remote">Telegram 리모컨</string>
     <string name="settings_short_sound">오디오</string>
     <string name="settings_sources_enable">켜기</string>
@@ -1778,4 +1780,6 @@
     <string name="help_d37">동기화는 같은 Wi-Fi에 있는 두 TV 사이에서 파일이나 USB 메모리 없이 데이터를 옮깁니다.</string>
     <string name="settings_info_hide">정보 표시 시간</string>
     <string name="settings_info_hide_description">OK를 누르거나 채널을 바꾼 뒤 채널 정보가 화면에 남아 있는 시간(초)</string>
+    <string name="remote_setup_offline">아직 코드가 없습니다. skmate.uz에 연결되지 않습니다. 인터넷을 확인하고 다시 시도하거나, 뒤로 가서 재생목록을 직접 추가하세요</string>
+    <string name="remote_setup_same_wifi">휴대폰을 이 기기와 같은 Wi-Fi에 연결하고 코드를 스캔한 뒤 아래 숫자를 입력하세요</string>
 </resources>

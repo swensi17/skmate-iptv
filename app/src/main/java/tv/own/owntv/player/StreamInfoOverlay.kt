@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -48,7 +47,7 @@ fun StreamInfoOverlay(player: PlaybackEngine, modifier: Modifier = Modifier) {
 
     Column(
         modifier = modifier
-            .widthIn(min = 300.dp, max = 460.dp)
+            .widthForText(min = 300.dp, max = 460.dp)
             .clip(RoundedCornerShape(12.dp))
             .background(hudShade(0.78f))
             .padding(horizontal = 16.dp, vertical = 12.dp),

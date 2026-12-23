@@ -761,6 +761,7 @@
         <item quantity="other">A programação retroativa está disponível em <xliff:g id="count">%1$d</xliff:g> canais.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">O servidor do guia pede para aguardar. Próxima tentativa após <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Atualização automática</string>
     <string name="settings_epg_sources_auto_refresh_description">Desativada, na inicialização ou quando os dados estiverem desatualizados</string>
     <string name="settings_epg_sources_not_synced">Ainda não sincronizado</string>
@@ -1818,6 +1819,7 @@
     <string name="settings_short_watching">Multivisão e gravação</string>
     <string name="settings_short_content">Categorias</string>
     <string name="settings_programme_posters_description">Um filme ou série no ar mostra o pôster do TMDB no lugar do logotipo do canal</string>
+    <string name="settings_programme_posters_closed">O TMDB não está acessível na sua rede (como na Rússia), o logotipo do canal fica no lugar do pôster</string>
     <string name="settings_sources_enable">Ativar</string>
     <string name="help_d1">Uma lista de reprodução é a sua lista de canais do provedor: um link M3U, os dados de Xtream Codes ou um portal Stalker. Sem ela não há o que assistir.</string>
     <string name="help_d2">O player é a tela em que um canal é reproduzido. As setas e o OK do controle o comandam, e todos os botões ficam na linha de baixo.</string>
@@ -1858,4 +1860,6 @@
     <string name="help_d37">A sincronização leva dados entre duas TVs no mesmo Wi-Fi, sem arquivos nem pen drives.</string>
     <string name="settings_info_hide">Tempo das informações</string>
     <string name="settings_info_hide_description">Quantos segundos as informações do canal ficam na tela depois de OK ou de trocar de canal</string>
+    <string name="remote_setup_offline">Ainda sem código: não há conexão com skmate.uz. Verifique a internet e tente de novo, ou volte e adicione a lista manualmente</string>
+    <string name="remote_setup_same_wifi">Conecte o celular à mesma rede Wi-Fi deste aparelho, escaneie o código e digite os números abaixo dele</string>
 </resources>

@@ -38,6 +38,7 @@ import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.epg.CatchupUrl
 import tv.own.owntv.core.epg.EpgAutoMatcher
+import tv.own.owntv.core.epg.EpgBackoff
 import tv.own.owntv.core.epg.GuideCandidate
 import tv.own.owntv.core.epg.GuideCandidates
 import tv.own.owntv.core.model.SourceType
@@ -614,7 +615,8 @@ class EpgViewModel(
         tv.own.owntv.core.epg.EpgShift.overrideFor(custom.value, channel)
 
     /** The global guide shift — the per-channel dialog's "follow global" default. */
-    fun globalEpgShift(): Int = epgOffset.value
+    fun globalEpgShift(channel: ChannelEntity): Int =
+        tv.own.owntv.core.epg.EpgShift.defaultFor(channel, epgOffset.value)
 
     /** Shift this channel's guide by [minutes] (null → follow the global offset), then refresh. */
     fun setEpgShift(channel: ChannelEntity, minutes: Int?) {
@@ -692,7 +694,11 @@ class EpgViewModel(
         val playlists = if (pid >= 0) sourceRepository.observeSources(pid).first() else emptyList()
         playlists.filter { source -> epgRepository.guideUrls(source).none { it in listed } }
             .forEach { runCatching { epgRepository.refresh(it) } }
-        feeds.forEach { runCatching { epgRepository.refreshUrl(it.id, it.url, it.userAgent) } }
+        val now = System.currentTimeMillis()
+        feeds.filterNot { EpgBackoff.isHeld(it.retryAt, now) }.forEach { feed ->
+            runCatching { epgRepository.refreshUrl(feed.id, feed.url, feed.userAgent) }
+                .onFailure { epgSourceStore.markIfPause(feed.id, it, now) }
+        }
     }
 
     // ---- Smart EPG matching: scan channels with no working guide and match them by name ----

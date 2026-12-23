@@ -2,10 +2,12 @@
 
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.runtime.derivedStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.animateScrollBy
@@ -1053,8 +1055,15 @@ private fun scheduleLine(
     }
     val rested = tv.own.owntv.ui.components.rememberFocusRested(focused)
     val about = line.description?.trim()?.takeIf { rested && it.isNotEmpty() }
+    // The text opens under the line after the list has scrolled to it: at the bottom it fell below the edge.
+    val inView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    LaunchedEffect(about != null) {
+        if (about == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(OPEN_MS)
+        runCatching { inView.bringIntoView() }
+    }
     Column(
-        modifier.fillMaxWidth()
+        modifier.fillMaxWidth().bringIntoViewRequester(inView)
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
             .onFocusChanged { if (it.isFocused) onFocused() }
             .onPreviewKeyEvent { e ->
@@ -1071,7 +1080,7 @@ private fun scheduleLine(
             .then(if (tv.own.owntv.ui.theme.MotionPrefs.smooth) Modifier.animateContentSize() else Modifier),
     ) {
     Row(
-        Modifier.fillMaxWidth().height(roomFor(SCHEDULE_LINE, SCHEDULE_TEXT)),
+        Modifier.fillMaxWidth().height(roomFor(SCHEDULE_LINE.mpx, SCHEDULE_TEXT.mpxSp)),
         horizontalArrangement = Arrangement.spacedBy(20.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1104,6 +1113,8 @@ private fun scheduleLine(
     }
 }
 
+/** The focused line has opened by then (its size runs for about this long). */
+private const val OPEN_MS = 350L
 private const val ABOUT_TEXT = 18
 private const val ABOUT_ALPHA = 0.78f
 private const val ABOUT_LINES = 4

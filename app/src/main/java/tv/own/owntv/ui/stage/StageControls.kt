@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.stage
 
+import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.graphics.drawscope.Stroke
@@ -128,7 +129,7 @@ fun StageSearchField(
     }
     Box(
         modifier
-            .height(roomFor(height, textSize))
+            .height(roomFor(height, textSize.mpxSp))
             .then(if (lit && white) Modifier.shadow(3.mpx, RoundedCornerShape(r), clip = false, ambientColor = WhiteFocusShadow, spotColor = WhiteFocusShadow) else Modifier)
             .background(if (lit && white) Color.White else if (tvBox && lit) SearchLitFill else StageColors.ControlFill, RoundedCornerShape(r))
             .then(if (lit && !tvBox) Modifier.drawBehind { drawOuterRing(focus, 2.mpx.toPx(), r.toPx()) } else Modifier)
@@ -143,7 +144,11 @@ fun StageSearchField(
             horizontalArrangement = Arrangement.spacedBy(12.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OwnTVIcon(OwnTVIcon.SEARCH, if (tvBox && lit) SearchLitText else if (lit) StageColors.Text else StageColors.Dim, Modifier.size(textIcon(iconSize)))
+            OwnTVIcon(
+                OwnTVIcon.SEARCH,
+                if (tvBox && lit) SearchLitText else if (lit) StageColors.Text else StageColors.Dim,
+                Modifier.size(textIcon(iconSize)),
+            )
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
                     Text(placeholder, style = stageText(textSize, 400), color = if (tvBox && lit) SearchLitText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)

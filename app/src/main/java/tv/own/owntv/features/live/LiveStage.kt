@@ -270,7 +270,9 @@ internal fun LiveStageRow(
             ) {
                 name.tags.forEach { StageTag(it) }
                 // TV-box look: the archive is the blue corner tag, and no coloured playlist marks.
-                if (channel.catchup && !tvBox) OwnTVIcon(OwnTVIcon.REWIND, StageColors.Dim, Modifier.size(textIcon(22.mpx)))
+                if (channel.catchup && !tvBox) OwnTVIcon(
+                    OwnTVIcon.REWIND, StageColors.Dim, Modifier.size(textIcon(22.mpx)),
+                )
                 // The channel on air shows only its playing mark: a heart beside it says nothing new.
                 if (isFavorite && !(playing && tvBox)) {
                     OwnTVIcon(OwnTVIcon.FAVORITE, stageAccent.accent, Modifier.size(textIcon(22.mpx)), filled = true)
@@ -393,7 +395,10 @@ internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: B
         horizontalArrangement = Arrangement.spacedBy((if (small) 4 else 6).mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (look != prefs.WORD) OwnTVIcon(OwnTVIcon.HISTORY, tint = ink, modifier = Modifier.size(textIcon((size + ARCHIVE_TAG_CLOCK_EXTRA).mpx)))
+        if (look != prefs.WORD) OwnTVIcon(
+            OwnTVIcon.HISTORY, tint = ink,
+            modifier = Modifier.size(textIcon((size + ARCHIVE_TAG_CLOCK_EXTRA).mpx)),
+        )
         if (label != null) Text(label, style = stageText(size, 600), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

@@ -128,12 +128,14 @@ fun StageSidePanel(
 private fun sidePanelHeader(title: String, subtitle: String?) {
     Text(
         title, style = stageText(34, 800), color = StageColors.Text,
+        maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
         modifier = Modifier.padding(horizontal = SIDE_PANEL_INSET.mpx)
             .padding(bottom = if (subtitle == null) 24.mpx else 8.mpx),
     )
     if (subtitle != null) {
         Text(
             subtitle, style = stageText(17, 500), color = StageColors.Muted,
+            maxLines = 3, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = SIDE_PANEL_INSET.mpx).padding(bottom = 28.mpx),
         )
     }

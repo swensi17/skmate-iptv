@@ -210,6 +210,7 @@ internal class M3uSyncer(
                         catchupSource = entry.catchupSource,
                         catchupType = entry.catchup,
                         catchupCorrectionMin = entry.catchupCorrectionMin,
+                        guideShiftMin = entry.guideShiftMin,
                         httpHeaders = StreamHeaders.encode(entry.headers),
                         drmConfig = DrmConfig.encode(entry.drm),
                         manifestType = ManifestType.encode(entry.manifestType),

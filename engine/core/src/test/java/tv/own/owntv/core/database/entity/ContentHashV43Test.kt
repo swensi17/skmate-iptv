@@ -133,6 +133,12 @@ class ContentHashV43Test {
         )
     }
 
+    /** v54: a `tvg-shift` likewise. */
+    @Test
+    fun `a guide shift changes a channel hash`() {
+        assertNotEquals(channel().computeContentHash(), channel().copy(guideShiftMin = 60).computeContentHash())
+    }
+
     @Test
     fun `declaring a manifest type changes a movie hash`() {
         assertNotEquals(movie().computeContentHash(), movie(manifestType = "mpd").computeContentHash())

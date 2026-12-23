@@ -1,5 +1,6 @@
 package tv.own.owntv.features.epg
 
+import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -203,7 +204,7 @@ internal fun GuideProgrammeBlock(
         }
         if (title != null) {
             Text(
-                title, style = stageText(60, 800, (-1.5).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                title, style = tv.own.owntv.ui.theme.headlineText(60, 800, (-1.5).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(top = 10.mpx, bottom = 6.mpx),
             )
         }
@@ -320,7 +321,8 @@ internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?
             Text(
                 name, style = stageText(21, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1,
                 overflow = tv.own.owntv.ui.components.marqueeOverflow(selected),
-                modifier = Modifier.weight(1f).padding(end = if (channel.catchup) GUIDE_TAG_ROOM.mpx else 0.mpx).focusMarquee(selected),
+                modifier = Modifier.weight(1f)
+                    .padding(end = if (channel.catchup) GUIDE_TAG_ROOM.textColumn() else 0.mpx).focusMarquee(selected),
             )
         } else {
             LivePlate(channel.displayLogoUrl, 58.mpx, 40.mpx, radius = 10.mpx)

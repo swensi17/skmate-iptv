@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.sdui.sduiZone
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import tv.own.owntv.core.epg.displayLogoUrl
@@ -1096,8 +1097,13 @@ fun LiveScreen(
                     // A set number of channels on screen sets the row's height; "auto" keeps the usual row.
                     val listRows = if (wantedRows > 0) wantedRows else if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.COMPACT) COMPACT_ROWS else 0
                     val listRowH = if (listRows > 0 && viewMode != tv.own.owntv.ui.theme.ChannelViewPrefs.TILES) {
-                        ((maxHeight + rowGap) / listRows - rowGap).coerceAtLeast(MIN_ROW_HEIGHT.mpx)
+                        with(androidx.compose.ui.platform.LocalDensity.current) {
+                            val room = maxHeight.toPx().toInt()
+                            tv.own.owntv.ui.stage.rowHeightFor(listRows, room, rowGap.roundToPx()).toDp()
+                        }.coerceAtLeast(MIN_ROW_HEIGHT.mpx)
                     } else null
+                    // Logos alone keep the usual row: the list is cut to whole rows by the height they really have.
+                    val shownRowH = listRowH.takeUnless { threeColumnsNow && inGuide }
                     if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.TILES) {
                         val shown = tv.own.owntv.ui.theme.ChannelViewPrefs.shownTiles
                         val cols = tv.own.owntv.ui.theme.ChannelViewPrefs.perItem
@@ -1169,7 +1175,7 @@ fun LiveScreen(
                     LazyColumn(
                         state = effectiveListState,
                         verticalArrangement = Arrangement.spacedBy(8.mpx),
-                        modifier = Modifier.fillMaxSize().let { tv.own.owntv.ui.stage.wholeRows(it, listRowH ?: baseRow, rowGap) }
+                        modifier = Modifier.fillMaxSize().let { tv.own.owntv.ui.stage.wholeRows(it, shownRowH ?: baseRow, rowGap) }
                             .graphicsLayer { alpha = listFade.value; translationY = (1f - listFade.value) * LIST_RISE_PX * density }
                             .layout { measurable, constraints ->
                             val extra = glowRoom.roundToPx()
@@ -1210,7 +1216,7 @@ fun LiveScreen(
                                     watched = channel.id in watchedIds,
                                     logosOnly = threeColumnsNow && inGuide,
                                     lit = channel.id == guideChannel?.id,
-                                    rowHeight = listRowH.takeUnless { threeColumnsNow && inGuide },
+                                    rowHeight = shownRowH,
                                     modifier = Modifier.gridFocusTarget(
                                         itemId = channel.id, index = index,
                                         contextId = contextChannelId, contextFocus = contextFocus,
@@ -1582,7 +1588,7 @@ fun LiveScreen(
         EpgOffsetDialog(
             channelName = ch.name,
             currentMinutes = vm.currentEpgShift(ch),
-            globalMinutes = vm.globalEpgShift(),
+            globalMinutes = vm.globalEpgShift(ch),
             onSet = { vm.setEpgShift(ch, it) },
             onDismiss = { offsettingEpg = null },
         )
@@ -2035,6 +2041,8 @@ private fun CatchupDialog(
                 }
             } else {
                 LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+                    // The guide often covers fewer days than the archive: any moment of it by day and time.
+                    if (jumpWindowSec > 0) item(key = "exact") { ExactTimeOption { manualTime = true } }
                     items(progs, key = { it.id }) { p ->
                         tv.own.owntv.ui.stage.StagePopupOption(
                             title = p.title, subtitle = formatCatchupTime(p.startMs, p.stopMs, formatTime), onClick = { onPick(p) },
@@ -2179,7 +2187,7 @@ internal fun EpgOffsetDialog(
             onClick = { onSet(minutes); onDismiss() },
             radius = 18.mpx,
             focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-            modifier = Modifier.fillMaxWidth().height(tv.own.owntv.ui.stage.roomFor(84, 36)).focusRequester(valueFocus).onPreviewKeyEvent { e ->
+            modifier = Modifier.fillMaxWidth().height(tv.own.owntv.ui.stage.roomFor(84.mpx, 36.mpxSp)).focusRequester(valueFocus).onPreviewKeyEvent { e ->
                 val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
                 if (d != 0 && e.type == KeyEventType.KeyDown) minutes = (minutes + d * 30).coerceIn(-12 * 60, 14 * 60)
                 d != 0
@@ -2378,7 +2386,7 @@ internal fun PlayerChannelMenu(
         PlayerMenuStep.OFFSET -> EpgOffsetDialog(
             channelName = channel.name,
             currentMinutes = vm.currentEpgShift(channel),
-            globalMinutes = vm.globalEpgShift(),
+            globalMinutes = vm.globalEpgShift(channel),
             onSet = { vm.setEpgShift(channel, it) },
             onDismiss = onDone,
         )

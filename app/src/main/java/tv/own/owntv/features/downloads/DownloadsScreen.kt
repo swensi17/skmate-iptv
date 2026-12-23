@@ -1,5 +1,6 @@
 package tv.own.owntv.features.downloads
 
+import tv.own.owntv.ui.stage.textIcon
 import android.content.Context
 import android.os.storage.StorageManager
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -11,9 +12,9 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -31,6 +32,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -46,7 +48,9 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.layout
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.SpanStyle
@@ -243,7 +247,11 @@ fun DownloadsScreen(
         fun fx(px: Int) = screenW * (px / 1920f)
 
         // "Downloads" 46/800, then "USB drive · **57.6 GB free of 57.7 GB**".
-        Column(Modifier.padding(start = contentStart + 20.mpx, top = 52.mpx).width(fx(1300) - contentStart)) {
+        var headerPx by remember { mutableIntStateOf(0) }
+        Column(
+            Modifier.padding(start = contentStart + 20.mpx, top = 52.mpx).width(fx(1300) - contentStart)
+                .onSizeChanged { headerPx = it.height },
+        ) {
             Row(horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.Bottom) {
                 Text(stringResource(R.string.content_downloads_title), style = stageText(46, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 storage?.let { info ->
@@ -273,8 +281,9 @@ fun DownloadsScreen(
         }
 
         // The fallback warning takes a line under the title; everything below moves down by it, so a focused
-        // tab's glow never sits on the warning.
-        val warnShift = if (storage?.usingFallback == true) 24.mpx else 0.mpx
+        // tab's glow never sits on the warning. A larger font makes the title taller: they move by that too.
+        val headerEnd = 52.mpx + with(LocalDensity.current) { headerPx.toDp() } + 12.mpx
+        val warnShift = maxOf(if (storage?.usingFallback == true) 24.mpx else 0.mpx, headerEnd - 124.mpx)
 
         // Tabs, 46 apart (each carries 12 of padding a side), and the Download folder tool at the list's right edge.
         Row(
@@ -293,20 +302,23 @@ fun DownloadsScreen(
                     modifier = if (t == tab) Modifier.focusRequester(tabFocus) else Modifier,
                 )
             }
-            Spacer(Modifier.weight(1f))
-            // What playing does to a download on a one-stream playlist; OK steps through the three answers.
-            StageTool(
-                text = stringResource(R.string.content_download_watch_setting) + stringResource(R.string.content_epg_bits_separator) +
-                    stringResource(watchChoiceLabel(watchChoice)),
-                icon = OwnTVIcon.PLAY,
-                onClick = { vm.setDownloadWatchChoice(nextWatchChoice(watchChoice)) },
-                modifier = Modifier.padding(bottom = 4.mpx),
-            )
-            StageTool(
-                text = stringResource(R.string.settings_download_folder), icon = OwnTVIcon.FOLDER,
-                onClick = { showFolderPicker = true },
-                modifier = Modifier.padding(bottom = 4.mpx).focusRequester(folderFocus),
-            )
+            // Short of room, the first tool shortens its text; the folder one always stays whole.
+            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(22.mpx, Alignment.End)) {
+                // What playing does to a download on a one-stream playlist; OK steps through the three answers.
+                StageTool(
+                    text = stringResource(R.string.content_download_watch_setting) +
+                        stringResource(R.string.content_epg_bits_separator) +
+                        stringResource(watchChoiceLabel(watchChoice)),
+                    icon = OwnTVIcon.PLAY,
+                    onClick = { vm.setDownloadWatchChoice(nextWatchChoice(watchChoice)) },
+                    modifier = Modifier.weight(1f, fill = false).padding(bottom = 4.mpx),
+                )
+                StageTool(
+                    text = stringResource(R.string.settings_download_folder), icon = OwnTVIcon.FOLDER,
+                    onClick = { showFolderPicker = true },
+                    modifier = Modifier.padding(bottom = 4.mpx).focusRequester(folderFocus),
+                )
+            }
         }
 
         // Where this tab's files go: the folder in use plus core's fixed subfolder, right under
@@ -439,7 +451,7 @@ internal fun StageListLabel(text: String, first: Boolean) {
     Text(
         text.uppercase(),
         style = stageText(12.5f, 800, 0.13.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = 20.mpx, top = if (first) 0.mpx else 8.mpx).height(26.mpx),
+        modifier = Modifier.padding(start = 20.mpx, top = if (first) 0.mpx else 8.mpx).heightIn(min = 26.mpx),
     )
 }
 
@@ -623,28 +635,39 @@ internal fun StageDownloadRow(
             Column(Modifier.width(380.mpx), horizontalAlignment = Alignment.End) {
                 status()
                 if (hasFocus && actions.isNotEmpty()) {
-                    Row(Modifier.padding(top = 12.mpx), horizontalArrangement = Arrangement.spacedBy(8.mpx)) {
+                    FlowRow(
+                        Modifier.padding(top = 12.mpx),
+                        horizontalArrangement = Arrangement.spacedBy(8.mpx, Alignment.End),
+                        verticalArrangement = Arrangement.spacedBy(8.mpx),
+                    ) {
                         // Delete is a button of its own: when a recording ended, it took the place of Stop with the
                         // remote still on it, and a second OK deleted the file.
                         actions.forEachIndexed { i, a ->
                             androidx.compose.runtime.key(if (a.removes) -1 else i) {
-                                StageSurface(
-                                    onClick = a.onClick, radius = 15.mpx,
-                                    modifier = Modifier.height(40.mpx).then(if (i == 0) Modifier.focusRequester(firstAction) else Modifier),
-                                    idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
-                                ) { focused ->
-                                    val c = if (focused) stageAccent.onAccent else StageColors.Text
-                                    Row(Modifier.padding(horizontal = 16.mpx), horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {
-                                        tv.own.owntv.ui.components.OwnTVIcon(a.icon, c, Modifier.size(18.mpx))
-                                        Text(a.text, style = stageText(16, 700), color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                    }
-                                }
+                                RowAction(a, if (i == 0) Modifier.focusRequester(firstAction) else Modifier)
                             }
                         }
                     }
                 }
             }
         }
+    }
+}
+
+/** One button of a focused row: Watch, Stop, Delete. */
+@Suppress("FunctionNaming")
+@Composable
+private fun RowAction(action: StageAction, modifier: Modifier) = StageSurface(
+    onClick = action.onClick, radius = 15.mpx, modifier = modifier.height(40.mpx),
+    idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
+) { focused ->
+    val color = if (focused) stageAccent.onAccent else StageColors.Text
+    Row(
+        Modifier.padding(horizontal = 16.mpx),
+        horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically,
+    ) {
+        tv.own.owntv.ui.components.OwnTVIcon(action.icon, color, Modifier.size(textIcon(18.mpx)))
+        Text(action.text, style = stageText(16, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 

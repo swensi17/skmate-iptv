@@ -1,5 +1,7 @@
 package tv.own.owntv.ui.stage
 
+import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.theme.textColumn
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.ui.graphics.luminance
 import tv.own.owntv.ui.theme.isGrey
@@ -359,7 +361,7 @@ fun StageButton(
     // TV-box: every button is the same square grey slab, whatever it does; "tinted" (blue) is not a look it has.
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     val tint = tinted && !tvBox
-    val tall = roomFor(height, textSize)
+    val tall = roomFor(height, textSize.mpxSp)
     StageSurface(
         onClick = onClick,
         radius = r,
@@ -416,7 +418,7 @@ fun StagePill(
     StageSurface(
         onClick = onClick,
         radius = r,
-        modifier = modifier.height(roomFor(50, 18)).widthIn(max = textWide(470.mpx)),
+        modifier = modifier.height(roomFor(50.mpx, 18.mpxSp)).widthIn(max = 470.textColumn()),
         idle = Modifier.stageGlass(r),
         enabled = enabled,
         highlighted = highlighted,
@@ -472,7 +474,7 @@ fun StageTool(
         onClick = onClick,
         radius = r,
         pill = !tvBox,
-        modifier = modifier.height(roomFor(height, textSize)),
+        modifier = modifier.height(roomFor(height, textSize.mpxSp)),
         idle = if (boxed) Modifier.background(StageColors.ControlFill, if (tvBox) FocusBarShape else RoundedCornerShape(r)) else Modifier,
     ) { focused ->
         // TV-box look: a boxed tool already sits on grey, so focus adds a clear ring to tell it apart —
@@ -586,7 +588,7 @@ fun StageSegmented(
             StageSurface(
                 onClick = { onSelect(i) },
                 radius = if (tv.own.owntv.features.shell.TvBoxNav) 4.mpx else 11.mpx,
-                modifier = Modifier.height(roomFor(40, 17)).focusRequester(optionFocus[i]),
+                modifier = Modifier.height(roomFor(40.mpx, 17.mpxSp)).focusRequester(optionFocus[i]),
                 idle = if (on) Modifier.background(LocalStagePalette.current.segmentOn, segShape(11)) else Modifier,
             ) { focused ->
                 val color = when {
@@ -646,7 +648,7 @@ fun StagePlaylistMark(mark: PlaylistMark) {
     val color = mark.shownColor
     Box(
         Modifier
-            .height(roomFor(22, 12))
+            .height(roomFor(22.mpx, 12.mpxSp))
             .defaultMinSize(minWidth = 30.mpx)
             .drawBehind { drawInnerRing(color, 1.5f * 1.mpx.toPx(), 7.mpx.toPx()) }
             .clip(shape)
@@ -667,7 +669,7 @@ fun StagePlaylistName(mark: PlaylistMark, modifier: Modifier = Modifier, width: 
     Box(
         modifier
             .width(width)
-            .height(roomFor(22, 12))
+            .height(roomFor(22.mpx, 12.mpxSp))
             .drawBehind { drawInnerRing(color, 1.5f * 1.mpx.toPx(), 7.mpx.toPx()) }
             .clip(RoundedCornerShape(7.mpx))
             .padding(horizontal = 7.mpx),
@@ -874,7 +876,7 @@ fun StageMenuItem(
     StageSurface(
         onClick = onClick,
         radius = StageRadii.MenuItem,
-        modifier = modifier.sheetBleed().fillMaxWidth().height(if (tvBox) roomFor(MENU_ROW_TV_BOX, MENU_TEXT_TV_BOX) else roomFor(50, 19))
+        modifier = modifier.sheetBleed().fillMaxWidth().height(if (tvBox) roomFor(MENU_ROW_TV_BOX.mpx, MENU_TEXT_TV_BOX.mpxSp) else roomFor(50.mpx, 19.mpxSp))
             .alpha(if (enabled) 1f else 0.45f)
             .then(
                 if (tvBox) Modifier.drawBehind {
@@ -941,7 +943,7 @@ fun StageSheetItem(
         radius = StageRadii.SheetItem,
         // Category rows: softly rounded corners, not a pill.
         pill = false,
-        modifier = modifier.sheetBleed().fillMaxWidth().then(if (maxLines > 1) Modifier.heightIn(min = 56.mpx) else Modifier.height(roomFor(56, 20)))
+        modifier = modifier.sheetBleed().fillMaxWidth().then(if (maxLines > 1) Modifier.heightIn(min = 56.mpx) else Modifier.height(roomFor(56.mpx, 20.mpxSp)))
             // TV-box look: a hairline under each row.
             .then(if (tv.own.owntv.features.shell.TvBoxNav) Modifier.drawBehind {
                 val h = 1.mpx.toPx()
@@ -1012,7 +1014,7 @@ fun StageGroupItem(
     StageSurface(
         onClick = onClick,
         radius = 18.mpx,
-        modifier = modifier.fillMaxWidth().height(roomFor(64, 20)),
+        modifier = modifier.fillMaxWidth().height(roomFor(64.mpx, 20.mpxSp)),
         idle = if (selected) Modifier.stageSelectedBar(a.accent, 18.mpx) else Modifier,
     ) { focused ->
         Row(
@@ -1275,7 +1277,7 @@ fun StageEpisode(
                 textAlign = androidx.compose.ui.text.style.TextAlign.Center,
                 modifier = Modifier
                     .padding(10.mpx)
-                    .height(roomFor(30, 15))
+                    .height(roomFor(30.mpx, 15.mpxSp))
                     .defaultMinSize(minWidth = 30.mpx)
                     .background(badge.copy(alpha = 0.92f), RoundedCornerShape(9.mpx))
                     .padding(horizontal = 9.mpx)
@@ -1283,7 +1285,8 @@ fun StageEpisode(
             )
             if (watched) {
                 Box(
-                    Modifier.align(Alignment.TopEnd).padding(10.mpx).size(textIcon(30.mpx)).background(badge.copy(alpha = 0.9f), RoundedCornerShape(8.mpx)),
+                    Modifier.align(Alignment.TopEnd).padding(10.mpx)
+                        .size(textIcon(30.mpx)).background(badge.copy(alpha = 0.9f), RoundedCornerShape(8.mpx)),
                     contentAlignment = Alignment.Center,
                 ) { StageIcon(OwnTVIcon.CHECK, accent.accent, 18.mpx) }
             }
@@ -1330,7 +1333,8 @@ fun StageMenuChoice(
             StageSurface(
                 onClick = { onSelect(i) },
                 radius = r,
-                modifier = Modifier.weight(1f).height(roomFor(46, 17)).then(if (on && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
+                modifier = Modifier.weight(1f)
+                    .height(roomFor(46.mpx, 17.mpxSp)).then(if (on && focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier),
                 idle = if (on) {
                     Modifier
                         .background(a.accent.copy(alpha = 0.18f), RoundedCornerShape(r))
@@ -1356,7 +1360,7 @@ fun StageMenuChoice(
 fun StageRatingChip(rating: String, modifier: Modifier = Modifier, small: Boolean = false) {
     Row(
         modifier
-            .height(if (small) roomFor(28, 14) else roomFor(32, 15))
+            .height(if (small) roomFor(28.mpx, 14.mpxSp) else roomFor(32.mpx, 15.mpxSp))
             .defaultMinSize(minWidth = if (small) 66.mpx else 76.mpx)
             .background(Color(8, 12, 14).copy(alpha = 0.92f), RoundedCornerShape(10.mpx))
             .padding(horizontal = 10.mpx),
@@ -1383,7 +1387,7 @@ fun StageStepper(value: String, onStep: ((Int) -> Unit)? = null) {
     ) {
         // − and + take a mouse click or a tap themselves (the row's own click is "next value", which
         // made a click on − go up). Not focusable: on the remote ◀ ▶ on the row stay the way to step.
-        Box(Modifier.size(roomFor(34, 20)).stepTap(onStep, -1), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(roomFor(34.mpx, 20.mpxSp)).stepTap(onStep, -1), contentAlignment = Alignment.Center) {
             Text("−", style = stageText(20, 700), color = StageColors.Muted)
         }
         Text(
@@ -1394,7 +1398,7 @@ fun StageStepper(value: String, onStep: ((Int) -> Unit)? = null) {
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.widthIn(min = 64.mpx),
         )
-        Box(Modifier.size(roomFor(34, 20)).stepTap(onStep, 1), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(roomFor(34.mpx, 20.mpxSp)).stepTap(onStep, 1), contentAlignment = Alignment.Center) {
             Text("+", style = stageText(20, 700), color = StageColors.Muted)
         }
     }

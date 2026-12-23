@@ -851,6 +851,7 @@
         <item quantity="other">Berrikustea <xliff:g id="count">%1$d</xliff:g> kanaletan dago erabilgarri.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Gidaren zerbitzariak itxaroteko eskatzen du. Hurrengo saiakera ordu honen ondoren: <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Freskatze automatikoa</string>
     <string name="settings_epg_sources_auto_refresh_description">Desaktibatuta, abiatzean, edo datuak zaharkituta daudenean</string>
     <string name="settings_epg_sources_not_synced">Oraindik ez da sinkronizatu</string>
@@ -1777,6 +1778,7 @@
     <string name="settings_sources_disable">Desaktibatu, baina mantendu</string>
     <string name="settings_programme_posters">Filmen posterrak</string>
     <string name="settings_programme_posters_description">Emititzen ari den film edo telesail batek TMDBko bere posterra erakusten du kanalaren logotipoaren ordez</string>
+    <string name="settings_programme_posters_closed">TMDB ez dago eskuragarri zure sarean (Errusian bezala), posterraren ordez kanalaren logotipoa geratzen da</string>
     <string name="settings_sources_enable">Aktibatu</string>
     <string name="help_d1">Erreprodukzio-zerrenda hornitzailearen kanalen zure zerrenda da: M3U esteka bat, Xtream Codes datuak edo Stalker ataria. Hau gabe ez dago ezer ikusterik.</string>
     <string name="help_d2">Erreproduzigailua kanal bat erreproduzitzen den pantaila da. Aginteko geziek eta OK botoiak kontrolatzen dute, eta botoi guztiak beheko lerroan daude.</string>
@@ -1817,4 +1819,6 @@
     <string name="help_d37">Sinkronizazioak datuak mugitzen ditu Wi-Fi berean dauden bi telebisten artean, fitxategirik edo USB memoriarik gabe.</string>
     <string name="settings_info_hide">Informazioaren iraupena</string>
     <string name="settings_info_hide_description">Kanalaren informazioa zenbat segundoz geratzen den pantailan OK sakatu edo kanalez aldatu ondoren</string>
+    <string name="remote_setup_offline">Oraindik ez dago koderik: ez dago konexiorik skmate.uz gunearekin. Egiaztatu internet eta saiatu berriro, edo itzuli eta gehitu zerrenda eskuz</string>
+    <string name="remote_setup_same_wifi">Konektatu telefonoa gailu honen Wi-Fi sare berera, eskaneatu kodea eta idatzi azpiko zifrak</string>
 </resources>

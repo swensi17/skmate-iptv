@@ -25,6 +25,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -35,6 +37,7 @@ import org.koin.androidx.compose.koinViewModel
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.backup.BackupManager
+import tv.own.owntv.core.backup.SavedCopies
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
@@ -170,10 +173,17 @@ fun BackupScreen(
                     runCatching { target.requestFocus() }
                 }
             }
-            .focusGroup(),
+            .focusGroup()
+            // The cards and the saved copies are taller than the sheet at a large font.
+            .verticalScroll(rememberScrollState()),
     ) {
         if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Text(stringResource(R.string.settings_backup_title), style = stageText(42, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val last = lastBackup
+        val copies by androidx.compose.runtime.produceState(emptyList<File>(), last) {
+            value = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                runCatching { SavedCopies.beside(last?.path.orEmpty(), context.cacheDir) }.getOrDefault(emptyList())
+            }
+        }
         val cardShape = RoundedCornerShape(26.mpx)
         Row(
             Modifier
@@ -240,6 +250,19 @@ fun BackupScreen(
                 modifier = Modifier.focusRequester(phoneFocus),
                 onClick = { startExport(true, phoneFocus) },
             )
+            // The copies already saved here, one press from being restored.
+            copies.forEach { copy ->
+                val copyFocus = remember(copy) { FocusRequester() }
+                StageInfoCard(
+                    title = copy.name,
+                    label = stringResource(R.string.settings_backup_restore_action) + sep +
+                        tv.own.owntv.ui.format.formatBestDateTime(context, "dMMMyyyy", copy.lastModified()) + sep +
+                        android.text.format.Formatter.formatShortFileSize(context, copy.length()),
+                    icon = OwnTVIcon.BACKUP,
+                    modifier = Modifier.focusRequester(copyFocus),
+                    onClick = { if (!working) { dialogReturn = copyFocus; vm.inspect(copy) } },
+                )
+            }
             StageInfoCard(
                 title = stringResource(R.string.more_backup_restore_here),
                 label = stringResource(R.string.settings_backup_restore_action),
@@ -681,7 +704,7 @@ private fun CheckRow(
 @Composable
 private fun BackupTool(text: String, icon: OwnTVIcon, modifier: Modifier = Modifier, onClick: () -> Unit) {
     StageSurface(
-        onClick = onClick, radius = 15.mpx, modifier = modifier.height(roomFor(42, 16)),
+        onClick = onClick, radius = 15.mpx, modifier = modifier.height(roomFor(42.mpx, 16.mpxSp)),
         idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
     ) { focused ->
         val c = if (focused) stageAccent.onAccent else StageColors.Text

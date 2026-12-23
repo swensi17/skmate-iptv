@@ -1,5 +1,6 @@
 package tv.own.owntv.features.more
 
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.theme.stageTone
 import androidx.activity.compose.BackHandler
@@ -179,7 +180,7 @@ internal fun StageActionRow(
                 ) { focused ->
                     val c = if (focused) stageAccent.onAccent else StageColors.Text
                     Row(Modifier.padding(horizontal = 16.mpx), horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {
-                        OwnTVIcon(a.icon, c, Modifier.size(18.mpx), filled = a.icon == OwnTVIcon.PLAY)
+                        OwnTVIcon(a.icon, c, Modifier.size(textIcon(18.mpx)), filled = a.icon == OwnTVIcon.PLAY)
                         Text(a.text, style = stageText(16, 700), color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -337,7 +338,7 @@ internal fun GroupLine(icon: OwnTVIcon, title: String, modifier: Modifier = Modi
     StageSurface(onClick = onClick, radius = 0.mpx, focusStyle = StageFocus.FX, modifier = modifier.fillMaxWidth().height(80.mpx).tableRule()) { focused ->
         Row(Modifier.padding(horizontal = 30.mpx), horizontalArrangement = Arrangement.spacedBy(22.mpx), verticalAlignment = Alignment.CenterVertically) {
             val ink = StageColors.Text.copy(alpha = if (focused) 1f else 0.85f)
-            tv.own.owntv.ui.components.SettingsGroupMark(mark, icon, ink, Modifier.size(32.mpx))
+            tv.own.owntv.ui.components.SettingsGroupMark(mark, icon, ink, Modifier.size(textIcon(32.mpx)))
             Text(title, style = stageText(25, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

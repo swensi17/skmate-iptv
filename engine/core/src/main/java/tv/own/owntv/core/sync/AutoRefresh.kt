@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
+import tv.own.owntv.core.epg.EpgBackoff
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.settings.EpgAutoRefresh
@@ -81,10 +82,12 @@ class AutoRefresh(
         }
         // --- EPG sources ---
         val epgModes = settings.epgAutoRefresh.first()
-        if (epgModes.isNotEmpty()) {
-            epgSourceStore.getAll().forEach { src ->
+        val guides = epgSourceStore.getAll()
+        if (epgModes.isNotEmpty() || guides.any { it.retryAt != null }) {
+            guides.filterNot { EpgBackoff.isHeld(it.retryAt, nowMs) }.forEach { src ->
                 val mode = epgModes[src.id] ?: EpgRefresh.OFF
-                if (shouldRefreshEpg(mode, src.lastSyncAt, nowMs, includeStartup)) {
+                // A download the server put off is finished once its pause is over, whatever the mode.
+                if (src.retryAt != null || shouldRefreshEpg(mode, src.lastSyncAt, nowMs, includeStartup)) {
                     val base = epgDao.countForSources(listOf(src.id))
                     Log.d(TAG, "checkAutoRefresh epg sourceId=${src.id} mode=$mode — enqueuing")
                     epgSyncScheduler.enqueueSync(
@@ -127,7 +130,7 @@ class AutoRefresh(
      */
     /**
      * Re-read every M3U playlist once when the parser learned something the stored rows lack
-     * ([M3U_PARSER_REVISION]; 1 = `#EXTGRP` groups and `tvg-rec`). Without it a playlist added before
+     * ([M3U_PARSER_REVISION]; 1 = `#EXTGRP` groups and `tvg-rec`, 2 = `tvg-shift`). Without it a playlist added before
      * the update keeps every channel in "All channels" until the user refreshes it by hand.
      */
     private suspend fun rereadPlaylistsForNewParser(pid: Long) {
@@ -204,7 +207,7 @@ class AutoRefresh(
 
     companion object {
         /** Bump when the M3U parser starts reading something stored playlists do not have yet. */
-        const val M3U_PARSER_REVISION = 1
+        const val M3U_PARSER_REVISION = 2
 
         private const val TAG = "OwnTVHome"
         /** The work reason the sync workers recognise as automatic, and hold back during playback. */

@@ -34,9 +34,11 @@ import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageRow
 import tv.own.owntv.ui.stage.StageSwitch
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
 
 /**
@@ -171,7 +173,10 @@ private fun FilterChip(text: String, on: Boolean, onClick: () -> Unit, onOnly: (
 /** `.srow` with a switch: the title, its description, and the switch on the right. */
 @Composable
 private fun SwitchRow(title: String, description: String, on: Boolean, onClick: () -> Unit) {
-    StageRow(onClick = onClick, height = 84.mpx, modifier = Modifier.fillMaxWidth(), horizontalPadding = 18.mpx) { _ ->
+    StageRow(
+        onClick = onClick, height = roomFor(84.mpx, 21.mpxSp, 18.mpxSp), modifier = Modifier.fillMaxWidth(),
+        horizontalPadding = 18.mpx,
+    ) { _ ->
         Column(Modifier.weight(1f)) {
             Text(title, style = stageText(21, 600), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(description, style = stageText(18, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)

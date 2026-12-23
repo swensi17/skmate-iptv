@@ -195,6 +195,7 @@ fun OwnTVShell(
     }
     // One-shot: set when leaving the player so the returning browse screen re-focuses the item you played.
     var restoreFocus by remember { mutableStateOf(false) }
+    val pictureReturn = remember { PictureReturn<ChannelEntity>() }
     var searchReturn by remember { mutableStateOf<MainSection?>(null) }
     var restoreTrendingSearchFocus by remember { mutableStateOf(false) }
     var trendingSearchActive by remember { mutableStateOf(false) }
@@ -284,7 +285,6 @@ fun OwnTVShell(
     // rather than the live stream — the HUD swaps live-only controls for the VOD ones.
     val catchupActive by liveVm.catchupActive.collectAsStateWithLifecycle()
     val archiveSaved by liveVm.archiveSaved.collectAsStateWithLifecycle()
-    val vodExoActive by player.exoActiveState.collectAsStateWithLifecycle()
     // Auto frame rate: only ever applied to the FULL-SCREEN surface (never the mini-player or the
     // in-pane Live preview) — see FrameRateController.
     val autoFrameRate by settingsRepo.autoFrameRate.collectAsStateWithLifecycle(initialValue = false)
@@ -315,7 +315,6 @@ fun OwnTVShell(
     // just the on/off fact, which changes when the user enters or leaves the rewind and no oftener.
     val timeshiftOffsetState = liveVm.timeshiftOffsetSec.collectAsStateWithLifecycle()
     val watchingWallState = liveVm.watchingWallMs.collectAsStateWithLifecycle()
-    val onLocalCopy by liveVm.onLocalCopy.collectAsStateWithLifecycle()
     val timeshifted by remember(liveVm) {
         liveVm.timeshiftOffsetSec.map { it != null }.distinctUntilChanged()
     }.collectAsStateWithLifecycle(false)
@@ -551,6 +550,7 @@ fun OwnTVShell(
     // already started it), so picking a channel updates the PiP window in place (#6).
     fun openFullscreen(source: MainSection = selectedSection) {
         restoreFocus = false
+        pictureReturn.forget()
         zapSource = source
         // Every caller has already stopped it before tuning (see stopPreview's note in HomeViewModel); this
         // one is for the paths that open the player without a new tune.
@@ -650,7 +650,7 @@ fun OwnTVShell(
     }
     // The mini-player's own expand button always maximizes.
     val expandPlayer = { resumeVideo(); restoreFocus = false; playerMode = PlayerMode.FULLSCREEN }
-    SettingsReturnEffect(selectedSection, playerMode == PlayerMode.MINI, expandPlayer)
+    PictureReturnEffect(pictureReturn, selectedSection, playerMode == PlayerMode.MINI, expandPlayer)
     // TV-box look: Back from full screen first shrinks the picture back into the preview, then leaves.
     var collapsingFull by remember { mutableStateOf(false) }
     // The picture has finished growing out of the preview to full screen. Until then the channels stay drawn
@@ -784,6 +784,32 @@ fun OwnTVShell(
         focusRail()
         Unit
     }
+
+    // Settings (or More) over the picture: it waits in its corner and Back brings it to full screen again.
+    val dockForSettings = { section: MainSection ->
+        dockPlayer()
+        pictureReturn.dockedFor(section)
+    }
+
+    // Back out of a section opened over the picture. False when nothing waits there.
+    fun returnToPicture(): Boolean {
+        if (!pictureReturn.leadsBack(selectedSection)) return false
+        // Nothing to open again when the picture waits in its corner: the channels bring it back.
+        val channel = pictureReturn.takeClosed()
+        restoreFocus = true
+        onSelectSection(MainSection.LIVE_TV)
+        if (channel != null) {
+            liveVm.playPicked(channel)
+            if (liveVm.opensHere(channel)) openFullscreen(MainSection.LIVE_TV)
+        }
+        return true
+    }
+
+    // Settings are reached through More, so Back goes there; opened from the picture, it goes back to the picture.
+    val leaveSettings = {
+        if (!returnToPicture()) { restoreFocus = true; onSelectSection(MainSection.MORE) }
+    }
+
     // Switch the current stream to audio-only and surface the now-playing bar in the top bar. Stop the
     // video decoder FIRST, then drop the video surface by leaving FULLSCREEN/MINI.
     val toAudioMode = {
@@ -919,7 +945,11 @@ fun OwnTVShell(
         Unit
     }
     val openShortcutSection: (MainSection) -> Unit = { section ->
-        if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
+        if (playerMode == PlayerMode.FULLSCREEN) {
+            dockPlayer()
+            val live = zapSource == MainSection.LIVE_TV || section == MainSection.SETTINGS
+            if (live && section != selectedSection && section != MainSection.LIVE_TV) pictureReturn.dockedFor(section)
+        }
         if (section == MainSection.SEARCH) {
             searchVm.setQuery("")
             trendingSearchActive = false
@@ -1132,11 +1162,13 @@ fun OwnTVShell(
             // the first press: the fallback below simply moved focus to the rail and nothing else
             // happened. Handled here as well so the answer is the same whichever handler fires; a
             // sub-screen of Settings still wins, because its handler is composed deeper than this.
-            selectedSection == MainSection.SETTINGS -> { restoreFocus = true; onSelectSection(MainSection.MORE) }
+            selectedSection == MainSection.SETTINGS -> leaveSettings()
             // Reached from a Search result: Back returns to Search once, its query, tab and row kept.
             searchReturn == selectedSection && focusedLayer != ShellLayer.SIDEBAR -> returnToSearch()
             // TV-box style: Back on the open menu closes it (focus back to the screen); on the screen it asks to exit.
             TvBoxNav && focusedLayer == ShellLayer.SIDEBAR -> closeMenuToContent()
+            // Opened over the picture: Back returns to the channel that was on.
+            TvBoxNav && pictureReturn.leadsBack(selectedSection) -> returnToPicture()
             // TV-box style: Back from anything but the channels goes to the channels; there, a second
             // Back within two seconds leaves the app (no question asked).
             // The guide opened from the side menu: Back returns to the menu it came from, always.
@@ -1550,7 +1582,7 @@ fun OwnTVShell(
                                                         onOpenPlaylist = {},
                                                         // Settings is reached through More now, so Back out of its root goes
                                                         // back there rather than to the rail — one level out, not two.
-                                                        onBack = { restoreFocus = true; onSelectSection(MainSection.MORE) },
+                                                        onBack = leaveSettings,
                                                         openEpgAdd = openEpgAdd,
                                                         onEpgAddConsumed = { openEpgAdd = false },
                                                         start = settingsStart,
@@ -1971,7 +2003,23 @@ fun OwnTVShell(
       if (multiview == null && playerMode == PlayerMode.FULLSCREEN && playerMenuShown) {
           railMenu(
               { section ->
-                  if (section == selectedSection) { runCatching { playerFocus.requestFocus() } } else { exitPlayer(); onSelectSection(section) }
+                  val settings = section == MainSection.MORE || section == MainSection.SETTINGS
+                  if (section == selectedSection) {
+                      runCatching { playerFocus.requestFocus() }
+                  } else if (TvBoxNav && settings) {
+                      playerMenuOpen = false
+                      showChannelList = false
+                      showHistoryList = false
+                      liveVm.hideCategoryBrowser()
+                      dockForSettings(section)
+                      contentFocusPending = true
+                      onSelectSection(section)
+                  } else {
+                      val watched = previewChannel.takeIf { zapSource == MainSection.LIVE_TV && !catchupActive }
+                      pictureReturn.closedFor(section, watched)
+                      exitPlayer()
+                      onSelectSection(section)
+                  }
               },
               { runCatching { playerFocus.requestFocus() }.isSuccess },
           )
@@ -2197,8 +2245,12 @@ fun OwnTVShell(
                   val glassPanel by repository.playerGlassPanel.collectAsStateWithLifecycle(false)
                   val infoTextBase = tv.own.owntv.core.settings.INFO_TEXT_MIN
                   val infoText by repository.playerInfoText.collectAsStateWithLifecycle(infoTextBase)
+                  val hudEngine = if (liveOnExo) liveVm.previewEngine else mpvEngine
+                  // A finished video in a channel's place is wound as a channel's archive is, over its own length.
+                  val clip = tv.own.owntv.player.rememberFinishedVideo(hudEngine, channel = isTunedLive)
                   // With the channel panel open the picture is in its window, and so is its error.
                   androidx.compose.runtime.CompositionLocalProvider(
+                      tv.own.owntv.player.LocalFinishedVideo provides clip,
                       tv.own.owntv.player.LocalHudErrorFrame provides (if (docked) videoDock else null),
                       tv.own.owntv.player.LocalTvBoxCornerClock provides cornerClock,
                       tv.own.owntv.player.LocalTvBoxGlass provides glassPanel,
@@ -2225,11 +2277,11 @@ fun OwnTVShell(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                     PlayerHud(
-                        player = if (liveOnExo) liveVm.previewEngine else mpvEngine, // HUD drives the active engine
+                        player = hudEngine, // HUD drives the active engine
                         onBack = exitPlayer,
                         onPip = dockPlayer, // PiP/dock works for live on either engine now
                         onOpenSettings = if (TvBoxNav) {
-                            { settingsFromPlayer(dockPlayer) { onSelectSection(MainSection.SETTINGS) } }
+                            { dockForSettings(MainSection.SETTINGS); onSelectSection(MainSection.SETTINGS) }
                         } else null,
                         onAudioMode = toAudioMode,
                         // The channel-list overlay draws ABOVE the HUD; while it's open the HUD goes inert so
@@ -2262,20 +2314,15 @@ fun OwnTVShell(
                         },
                         recordingThis = if (onArchive) archiveSaved else recordingOnScreen,
                         onOpenHistoryList = if (isTunedLive) { { showHistoryList = true } } else null,
-                        onRewindLive = if (isTunedLive && canRewindLive) liveVm::rewindLive else null,
-                        onForwardLive = if (isTunedLive) liveVm::forwardLive else null,
-                        onGoToLive = if (isTunedLive) liveVm::goToLive else null,
-                        onScrubLive = if (isTunedLive && canRewindLive) liveVm::scrubLive else null,
-                        rewindReachSec = if (isTunedLive && canRewindLive) liveVm::currentRewindReachSec else null,
+                        onGoToLive = if (isTunedLive && clip == null) liveVm::goToLive else null,
+                        onScrubLive = clip?.let { it::scrub }
+                            ?: if (isTunedLive && canRewindLive) liveVm::scrubLive else null,
+                        rewindReachSec = clip?.let { it::reachSec }
+                            ?: if (isTunedLive && canRewindLive) liveVm::currentRewindReachSec else null,
                         // Only collected where there is a timeline to draw them on.
-                        liveProgrammes = if (isTunedLive && canRewindLive) timelineProgrammes else emptyList(),
-                        liveGaps = liveVm::timeshiftGaps,
-                        // "Go back to…" is the provider archive's: a copy saved on this device rewinds with the
-                        // bar and the buttons, and must not show a catch-up control on a channel without catch-up.
-                        jumpBackOptions = if (isTunedLive && previewChannel?.catchup == true) liveVm::currentJumpOptions else null,
-                        onJumpBack = if (isTunedLive && previewChannel?.catchup == true) liveVm::jumpBackTo else null,
+                        liveProgrammes =
+                            timelineProgrammes.takeIf { isTunedLive && canRewindLive && clip == null }.orEmpty(),
                         onPreviousChannel = if (isTunedLive && previousLiveChannel != null) liveVm::previousChannel else null,
-                        jumpBackWindowSec = if (isTunedLive && previewChannel?.catchup == true) liveVm::currentCatchupWindowSec else null,
                         // Non-null only while an archive is on screen, so movies, episodes and live TV get
                         // the single real clock and catch-up gets the pair.
                         watchingWallMs = { watchingWallState.value },
@@ -2286,30 +2333,10 @@ fun OwnTVShell(
                         liveLeftRightRewinds = liveLeftRightRewinds,
                         liveKeys = liveKeys,
                         playerTiles = playerTiles,
-                        timeshiftOffsetSec = if (isTunedLive) { { timeshiftOffsetState.value } } else null,
+                        timeshiftOffsetSec = clip?.let { it::leftSec }
+                            ?: if (isTunedLive) { { timeshiftOffsetState.value } } else null,
                         onTuneToNumber = if (directTuneEnabled && isTunedLive && isLiveStream && !timeshifted && previewChannel != null) liveVm::tuneByNumber else null,
                         directTuneContextKey = previewChannel?.id ?: 0L,
-                        // Show the ACTUAL running engine (mpv when pinned OR auto-fallen-back), not just the pin —
-                        // otherwise an auto-fallback to mpv still read "EXO". true = on mpv (pill shows MPV, teal).
-                        compatMode = if (isTunedLive) !liveOnExo else null,
-                        // Hidden while rewound into the archive (same `!timeshifted` rule direct
-                        // tune follows above): switching engine restarts the channel at the live edge, which
-                        // threw the user out of the rewind with the HUD still counting "behind live".
-                        // Also hidden for a protected channel: only ExoPlayer can license it, so the
-                        // toggle's other position is not a compatibility choice but a guaranteed failure.
-                        // A copy saved on this device is the exception: the other engine re-opens the same copy
-                        // at the same moment, so the rewind survives the switch.
-                        onToggleCompatMode = if (isTunedLive && (!timeshifted || onLocalCopy) && previewChannel?.drmConfig == null) liveVm::toggleForceMpv else null,
-                        // VOD engine toggle (movies/series only — live and catch-up channels keep their own
-                        // engine handling above): flip the current item between mpv and ExoPlayer.
-                        vodOnExo = if (!isLiveStream && !isTunedLive) vodExoActive else null,
-                        onToggleVodEngine = if (
-                            !isLiveStream && !isTunedLive && tv.own.owntv.player.MpvSupport.available
-                        ) {
-                            player::toggleVodEngine
-                        } else {
-                            null
-                        },
                         // ADD SUBTITLES entry: movies/episodes only, and only when the play path set an
                         // item context. Opens the OpenSubtitles search overlay below.
                         onSearchSubtitles = if (!isLiveStream && !isLiveChannel && subtitleContext != null) {
@@ -2327,7 +2354,8 @@ fun OwnTVShell(
                         // the old full control bar must never show there.
                         liveChannel = isTunedLive,
                         // Empty right after CH± until the answer is this channel's, never the previous one's programme.
-                        tvBoxInfo = if (TvBoxNav && !catchupActive) { _, offset ->
+                        tvBoxInfo = if (TvBoxNav && !catchupActive) { _, behind ->
+                            val offset = behind.takeIf { clip == null } // of a finished video it is the time left
                             val epg by liveVm.zapGuide.collectAsStateWithLifecycle()
                             val archiveEpg by liveVm.archiveNowNext.collectAsStateWithLifecycle()
                             val clock by tv.own.owntv.features.shell.components.rememberInfoClock()
@@ -2349,33 +2377,6 @@ fun OwnTVShell(
                             {
                                 val guide by liveVm.zapGuide.collectAsStateWithLifecycle()
                                 tv.own.owntv.features.shell.components.ZapGuideLines(guide)
-                            }
-                        } else null,
-                        // Guide card for the playing channel (nowNext follows previewChannel = what's playing).
-                        liveEpgCard = if (isLiveChannel) {
-                            {
-                                val epg by liveVm.zapGuide.collectAsStateWithLifecycle()
-                                val archiveEpg by liveVm.archiveNowNext.collectAsStateWithLifecycle()
-                                val watching by liveVm.watchingWallMs.collectAsStateWithLifecycle()
-                                // Stacked: what was on air at the replayed moment, then what is on air now.
-                                // The live row is dimmed while an archive plays — it is context, not the
-                                // thing being watched — and returns to full strength back at the live edge.
-                                androidx.compose.foundation.layout.Column(
-                                    horizontalAlignment = androidx.compose.ui.Alignment.End,
-                                    verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(7.dp),
-                                ) {
-                                    if (watching != null) {
-                                        tv.own.owntv.features.shell.components.LiveEpgCard(
-                                            epg = archiveEpg,
-                                            variant = tv.own.owntv.features.shell.components.EpgCardVariant.ARCHIVE,
-                                            atMs = watching,
-                                        )
-                                    }
-                                    tv.own.owntv.features.shell.components.LiveEpgCard(
-                                        epg = epg,
-                                        modifier = if (watching == null) Modifier else Modifier.alpha(0.55f),
-                                    )
-                                }
                             }
                         } else null,
                         matchLine = matchSession?.takeIf { sportsConfig.scoreInInfoBar }?.let { s ->

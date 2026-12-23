@@ -106,7 +106,7 @@ fun AccentPopup(
             val a = stageAccent
             Row(
                 Modifier
-                    .height(roomFor(54, 19))
+                    .height(roomFor(54.mpx, 19.mpxSp))
                     .drawBehind { drawOuterRing(a.focus, 3.mpx.toPx(), 22.mpx.toPx()) }
                     .background(a.accent, RoundedCornerShape(22.mpx))
                     .padding(horizontal = 26.mpx),
@@ -243,7 +243,7 @@ fun StageColorPopup(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
                     StageFieldRow(
                         // The height of the buttons beside it, outlined like them: one row of three controls.
-                        modifier = Modifier.width(520.mpx).height(roomFor(BOTTOM_ROW_H, 26, 20))
+                        modifier = Modifier.width(520.mpx).height(roomFor(BOTTOM_ROW_H.mpx, 26.mpxSp, 20.mpxSp))
                             .border(1.5.mpx, StageColors.Text.copy(alpha = 0.25f), RoundedCornerShape(12.mpx)),
                         icon = OwnTVIcon.PENCIL,
                         label = stringResource(R.string.settings_hex_code),

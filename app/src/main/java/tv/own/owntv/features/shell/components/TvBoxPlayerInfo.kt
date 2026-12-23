@@ -1,5 +1,7 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.player.pointerPress
 import tv.own.owntv.player.pointerSeek
 import kotlinx.coroutines.launch
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -95,6 +97,9 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
     val promoted = upNext?.takeIf { it.startMs <= watching && watching < it.stopMs }
     val current = nowNext?.now?.takeIf { watching < it.stopMs } ?: promoted
     val next = upNext.takeIf { promoted == null }
+    // A finished video in a channel's place: the line and the times are the video's own.
+    val video = tv.own.owntv.player.LocalFinishedVideo.current
+    val videoTime = video?.let { clockOf(it.positionMs) + " / " + clockOf(it.durationMs) }
     // A film or a series on air: its poster in the logo's place and what it is about under the times (TMDB).
     val art = tv.own.owntv.ui.components.rememberProgrammeArt(current?.title)
     val about = tv.own.owntv.player.TvBoxAbout.open
@@ -119,11 +124,11 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             ) {
                 // The channel comes first, as on any television, unless the viewer put the programme there.
                 if (programmeFirst()) {
-                    programmeLine(current, watching, formatTime, CHANNEL_HEAD)
+                    programmeLine(current, watching, formatTime, CHANNEL_HEAD, videoTime)
                     channelLine(channel, CHANNEL_SMALL)
                 } else {
                     channelLine(channel, CHANNEL_HEAD)
-                    programmeLine(current, watching, formatTime, CHANNEL_NAME)
+                    programmeLine(current, watching, formatTime, CHANNEL_NAME, videoTime)
                 }
                 val running = art?.takeIf { runningAbout() }
                 if (about) fullAbout(current?.description, art) else running?.let { programmeAbout(it) }
@@ -131,7 +136,7 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
             }
             infoPoster(art?.posterUrl, posterWidth)
         }
-        val progress = current?.let {
+        val progress = video?.fraction() ?: current?.let {
             ((watching - it.startMs).toFloat() / (it.stopMs - it.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
         } ?: 1f
         // With the transport up the slider is a focus stop of its own, above the keys: ◀ ▶ there move the archive.
@@ -158,7 +163,7 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                 if (transport != null) Modifier.focusRequester(transport.barFocus).focusable() else Modifier,
             ).then(
                 // A pointer (air mouse, gyro remote) clicks a point on the line: the archive goes there.
-                seekTo?.let { go ->
+                video?.let { Modifier.pointerSeek(it::seekTo) } ?: seekTo?.let { go ->
                     val from = span?.from ?: current?.startMs
                     val to = span?.to ?: current?.stopMs
                     if (from != null && to != null && to > from) {
@@ -180,6 +185,9 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
                     // The poster already looked up for the info, when the dot is on the same programme: no new lookups.
                     val poster = art?.posterUrl?.takeIf { under.title == current?.title && seekPoster }
                     seekPeek(dot, under, poster, seekLabel(moved, watching), formatTime)
+                } else if (video != null) {
+                    val at = clockOf(video.positionMs)
+                    seekCounter(dot, stringResource(R.string.player_seek_counter, signedDuration(moved), at))
                 } else {
                     seekCounter(dot, seekLabel(moved, watching))
                 }
@@ -189,8 +197,13 @@ fun TvBoxPlayerInfo(channel: ChannelEntity?, nowNext: EpgNowNext?, offsetSec: In
         // Only a channel with an archive has a timeline and these keys: with nothing to go back to there is no row.
         if (tv.own.owntv.player.LocalTvBoxSeeking.current && tv.own.owntv.player.LocalTvBoxTransport.current != null) {
             transportRow(
-                elapsedMs = current?.let { (watching - it.startMs).coerceAtLeast(0) },
-                totalMs = current?.let { it.stopMs - it.startMs },
+                // With no programme the video's time stands under the channel's name already.
+                time = when {
+                    video != null -> videoTime.takeIf { current != null }
+                    current == null -> null
+                    else -> clockOf((watching - current.startMs).coerceAtLeast(0)) + " / " +
+                        clockOf(current.stopMs - current.startMs)
+                },
                 paused = tv.own.owntv.player.LocalTvBoxPaused.current,
                 moved = tv.own.owntv.player.LocalTvBoxSeekRun.current,
             )
@@ -239,13 +252,16 @@ private fun channelLine(channel: ChannelEntity?, size: Int) {
 
 /** What is on: its times, a short bar, the minutes left and the title. */
 @Composable
-private fun programmeLine(current: XtEpgEntry?, watching: Long, formatTime: (Long) -> String, size: Int) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.mpx),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (current != null) {
+private fun programmeLine(
+    current: XtEpgEntry?,
+    watching: Long,
+    formatTime: (Long) -> String,
+    size: Int,
+    videoTime: String?,
+) {
+    tv.own.owntv.player.timesAndTitle(Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalAlignment = Alignment.CenterVertically) {
+            if (current == null) return@Row
             val times = infoText(20, 500)
             Text(
                 range(formatTime, current),
@@ -258,10 +274,15 @@ private fun programmeLine(current: XtEpgEntry?, watching: Long, formatTime: (Lon
                 style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (current != null) {
                 Text(
                     current.title, style = infoText(size, 700), color = Color.White,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            } else if (videoTime != null) {
+                Text(
+                    videoTime, style = infoText(size, 700).copy(fontFeatureSettings = "tnum"), color = Color.White,
                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                 )
             } else {
@@ -275,18 +296,14 @@ private fun programmeLine(current: XtEpgEntry?, watching: Long, formatTime: (Lon
 @Composable
 private fun nextLine(next: XtEpgEntry?, formatTime: (Long) -> String) {
     if (next == null) return
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.mpx),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    tv.own.owntv.player.timesAndTitle(Modifier.fillMaxWidth()) {
         Text(
             range(formatTime, next), style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Text(
             next.title, style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -313,57 +330,97 @@ private fun MiniBar(progress: Float) {
  * one a run of presses is moving lights up.
  */
 @Composable
-private fun transportRow(elapsedMs: Long?, totalMs: Long?, paused: Boolean, moved: Int?) {
+private fun transportRow(time: String?, paused: Boolean, moved: Int?) {
+    // The line above runs from left to right in every language: the keys that move along it do too.
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) { transportParts(time, paused, moved) }
+}
+
+@Composable
+private fun transportParts(time: String?, paused: Boolean, moved: Int?) {
+    tv.own.owntv.player.threePartRow(TRANSPORT_H.mpx, Modifier.fillMaxWidth()) {
+        Box {
+            if (time != null) {
+                Text(
+                    time,
+                    style = stageText(TRANSPORT_TIME, 600).copy(fontFeatureSettings = "tnum"), color = Color.White,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        transportKeys(paused, moved)
+        transportEnds()
+    }
+}
+
+/** |◀ ◀◀ ⏸ ▶▶ ▶|: a finished video has no programmes to step through. */
+@Composable
+private fun transportKeys(paused: Boolean, moved: Int?) {
     val t = tv.own.owntv.player.LocalTvBoxTransport.current
-    Box(Modifier.fillMaxWidth().height(TRANSPORT_H.mpx + textExtra(TRANSPORT_LABEL) * 2)) {
-        if (elapsedMs != null && totalMs != null) {
-            Text(
-                clockOf(elapsedMs) + " / " + clockOf(totalMs),
-                style = stageText(TRANSPORT_TIME, 600).copy(fontFeatureSettings = "tnum"), color = Color.White,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.CenterStart),
+    val video = tv.own.owntv.player.LocalFinishedVideo.current
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(TRANSPORT_GAP.mpx),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (video == null) {
+            transportKey(
+                tv.own.owntv.ui.components.OwnTVIcon.SKIP_PREVIOUS, null, first = true,
+                onPress = t?.let { { _: Int -> it.onPrevious() } }, onKey = t?.onKey,
             )
         }
-        Row(
-            Modifier.align(Alignment.Center),
-            horizontalArrangement = Arrangement.spacedBy(TRANSPORT_GAP.mpx),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            transportKey(tv.own.owntv.ui.components.OwnTVIcon.SKIP_PREVIOUS, null, first = true, onPress = t?.let { { _: Int -> it.onPrevious() } }, onKey = t?.onKey)
-            transportKey(tv.own.owntv.ui.components.OwnTVIcon.REWIND, null, lit = moved != null && moved < 0, repeats = true, onPress = t?.onBack, onKey = t?.onKey)
-            transportKey(
-                if (paused) tv.own.owntv.ui.components.OwnTVIcon.PLAY else tv.own.owntv.ui.components.OwnTVIcon.PAUSE, null,
-                big = true, focus = t?.pauseFocus, onPress = t?.let { { _: Int -> it.onPause() } }, onKey = t?.onKey,
-            )
-            transportKey(tv.own.owntv.ui.components.OwnTVIcon.FORWARD, null, lit = moved != null && moved > 0, repeats = true, onPress = t?.onForward, onKey = t?.onKey)
+        transportKey(
+            tv.own.owntv.ui.components.OwnTVIcon.REWIND, null, lit = moved != null && moved < 0,
+            first = video != null, repeats = true, onPress = t?.onBack, onKey = t?.onKey,
+        )
+        transportKey(
+            if (paused) tv.own.owntv.ui.components.OwnTVIcon.PLAY else tv.own.owntv.ui.components.OwnTVIcon.PAUSE, null,
+            big = true, focus = t?.pauseFocus, onPress = t?.let { { _: Int -> it.onPause() } }, onKey = t?.onKey,
+        )
+        transportKey(
+            tv.own.owntv.ui.components.OwnTVIcon.FORWARD, null, lit = moved != null && moved > 0,
+            repeats = true, onPress = t?.onForward, onKey = t?.onKey,
+        )
+        if (video == null) {
             transportKey(
                 tv.own.owntv.ui.components.OwnTVIcon.SKIP_PREVIOUS, null, mirrored = true,
                 last = t == null, onPress = t?.let { { _: Int -> it.onNext() } }, onKey = t?.onKey,
             )
         }
-        Row(
-            Modifier.align(Alignment.CenterEnd),
-            horizontalArrangement = Arrangement.spacedBy(TRANSPORT_PAIR_GAP.mpx),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Watch the programme from its start, then back to live: both always here, as on every TV box.
-            // At the live edge LIVE stays (quietly does nothing) so the row never shifts under the remote.
-            if (t != null) {
+    }
+}
+
+/** From the start, live and record; a finished video has no live to go back to. */
+@Composable
+private fun transportEnds() {
+    val t = tv.own.owntv.player.LocalTvBoxTransport.current
+    val video = tv.own.owntv.player.LocalFinishedVideo.current
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(TRANSPORT_PAIR_GAP.mpx),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Watch the programme from its start, then back to live: both always here, as on every TV box.
+        // At the live edge LIVE stays (quietly does nothing) so the row never shifts under the remote.
+        if (t != null) {
+            transportKey(
+                tv.own.owntv.ui.components.OwnTVIcon.CATCHUP, stringResource(R.string.player_from_start),
+                last = video != null && t.onRecord == null,
+                onPress = { _ -> if (video != null) video.toStart() else t.onPrevious() }, onKey = t.onKey,
+            )
+            if (video == null) {
                 transportKey(
-                    tv.own.owntv.ui.components.OwnTVIcon.CATCHUP, stringResource(R.string.player_from_start),
-                    onPress = { _ -> t.onPrevious() }, onKey = t.onKey,
-                )
-                transportKey(
-                    tv.own.owntv.ui.components.OwnTVIcon.LIVE_DOT, null, badge = stringResource(R.string.player_live),
-                    last = t.onRecord == null, onPress = { _ -> t.onLive?.invoke() }, onKey = t.onKey,
+                    tv.own.owntv.ui.components.OwnTVIcon.LIVE_DOT, null,
+                    badge = stringResource(R.string.player_live), last = t.onRecord == null,
+                    onPress = { _ -> t.onLive?.invoke() }, onKey = t.onKey,
                 )
             }
-            t?.onRecord?.let { rec ->
-                transportKey(
-                    tv.own.owntv.ui.components.OwnTVIcon.REC,
-                    stringResource(if (t.recording) R.string.recording_stop else R.string.recording_record),
-                    lit = t.recording, last = true, onPress = { _ -> rec() }, onKey = t.onKey,
-                )
-            }
+        }
+        t?.onRecord?.let { rec ->
+            transportKey(
+                tv.own.owntv.ui.components.OwnTVIcon.REC,
+                stringResource(if (t.recording) R.string.recording_stop else R.string.recording_record),
+                lit = t.recording, last = true, onPress = { _ -> rec() }, onKey = t.onKey,
+            )
         }
     }
 }
@@ -373,7 +430,7 @@ private fun transportRow(elapsedMs: Long?, totalMs: Long?, paused: Boolean, move
  * it in focus. The row's ends are walls, so ◀ on the first and ▶ on the last stay put.
  */
 @Composable
-private fun transportKey(
+internal fun transportKey(
     icon: tv.own.owntv.ui.components.OwnTVIcon,
     label: String?,
     lit: Boolean = false,
@@ -430,6 +487,7 @@ private fun transportKey(
                     }
                 }
                 .focusable(interactionSource = interaction)
+                .pointerPress { onKey?.invoke(); onPress?.invoke(0) }
                 .background(
                     if (on) Color.White else Color.Transparent,
                     // Round, as on every TV player: a circle behind a glyph, a capsule behind a word.
@@ -455,7 +513,9 @@ private fun transportKey(
         if (label != null && focused) {
             Text(
                 label, style = stageText(TRANSPORT_LABEL, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.BottomCenter).offset(y = (TRANSPORT_LABEL + 10).mpx + textExtra(TRANSPORT_LABEL)),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = (TRANSPORT_LABEL + 10).mpx + textExtra(TRANSPORT_LABEL.mpxSp)),
             )
         }
     }
@@ -484,7 +544,7 @@ private const val TRANSPORT_LABEL = 15
  * (thicker, a larger ringed dot) while ▼ has put the viewer on it, which is where ◀ ▶ rewind.
  */
 @Composable
-private fun Timeline(progress: Float, behind: Boolean, seeking: Boolean, marks: List<Float> = emptyList()) {
+internal fun Timeline(progress: Float, behind: Boolean, seeking: Boolean, marks: List<Float> = emptyList()) {
     val liveC = tv.own.owntv.ui.theme.liveAccent
     Box(
         Modifier.fillMaxWidth().height(24.mpx).drawBehind {

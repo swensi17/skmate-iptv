@@ -1,5 +1,7 @@
 package tv.own.owntv.features.epg
 
+import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.stage.roomFor
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.focusable
@@ -84,6 +86,7 @@ import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 
@@ -561,7 +564,10 @@ fun EpgScreen(
                     title = shown?.title ?: chName,
                     details = if (shown == null) stringResource(R.string.content_epg_no_programme) else programmeDetailsLine(shown),
                     synopsis = shown?.description,
-                    modifier = Modifier.padding(start = if (overlay) 0.mpx else 46.mpx, top = 76.mpx).widthIn(max = 1080.mpx),
+                    // A larger font takes its room from the gap above, not from the last line of the text.
+                    modifier = Modifier.padding(
+                        start = if (overlay) 0.mpx else 46.mpx, top = (76f / tv.own.owntv.ui.theme.fontGrowth()).mpx,
+                    ).widthIn(max = 1080.mpx),
                 )
             }
             // The key hints at the bottom right of the top area, level with the video's bottom edge.
@@ -666,10 +672,11 @@ fun EpgScreen(
                 state.channels.isEmpty() -> GuideEmpty(title = state.message?.let { epgMessageText(it) } ?: stringResource(R.string.content_epg_no_guide))
                 else -> {
                     val gx = fx(48) + labelW
+                    val rulerH = roomFor(40.mpx, 17.mpxSp)
                     // The number column fits the longest channel number (38 = three digits).
                     val numberWidth = remember(state.channels) {
                         maxOf(38f, (state.channels.maxOfOrNull { it.number?.toString()?.length ?: 0 } ?: 0) * 11f)
-                    }.mpx
+                    }.textColumn()
                     if (tv.own.owntv.features.shell.TvBoxNav) {
                         Text(
                             formatViewDay(viewDay),
@@ -693,13 +700,13 @@ fun EpgScreen(
                     }
                     GuideRuler(
                         windowStart = state.windowStart, windowEnd = state.windowEnd, now = liveNow, scrollPx = readScrollPx,
-                        modifier = Modifier.padding(start = gx).width(timelineW).height(40.mpx),
+                        modifier = Modifier.padding(start = gx).width(timelineW).height(rulerH),
                     )
                     CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec) {
                         LazyColumn(
                             state = rowListState,
                             modifier = Modifier
-                                .padding(start = fx(48), end = fx(64), top = 48.mpx)
+                                .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx)
                                 .fillMaxSize()
                                 .onFocusChanged { gridHasFocus = it.hasFocus }
                                 .guidePaging({ gridHasFocus }, { state.channels.lastIndex }, { focusedRow }) {
@@ -761,7 +768,7 @@ fun EpgScreen(
                         val page = tv.own.owntv.ui.theme.LocalStagePalette.current.page
                         Box(
                             Modifier
-                                .padding(start = gx, top = 48.mpx)
+                                .padding(start = gx, top = rulerH + 8.mpx)
                                 .width(GUIDE_FADE_W.mpx)
                                 .fillMaxHeight()
                                 .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(page, page.copy(alpha = 0f)))),
@@ -772,7 +779,7 @@ fun EpgScreen(
                         val timelinePxWidth = with(density) { timelineW.toPx() }
                         Box(
                             Modifier
-                                .padding(start = gx - 1.5.mpx, top = 38.mpx)
+                                .padding(start = gx - 1.5.mpx, top = rulerH - 2.mpx)
                                 .offset { IntOffset((pxAt(liveNow) - scrollPx).roundToInt(), 0) }
                                 .graphicsLayer {
                                     val x = pxAt(liveNow) - scrollPx
@@ -895,7 +902,7 @@ fun EpgScreen(
         tv.own.owntv.features.live.EpgOffsetDialog(
             channelName = channel.name,
             currentMinutes = vm.currentEpgShift(channel),
-            globalMinutes = vm.globalEpgShift(),
+            globalMinutes = vm.globalEpgShift(channel),
             onSet = { vm.setEpgShift(channel, it) },
             onDismiss = { offsetChannel = null },
         )
@@ -997,7 +1004,7 @@ private fun GuideRow(
             withFrameMillis { marqueeClock.longValue = it - start }
         }
     }
-    Row(Modifier.fillMaxWidth().height(GuideGridDefaults.RowHeight), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(roomFor(GuideGridDefaults.RowHeight, 22.mpxSp)), verticalAlignment = Alignment.CenterVertically) {
         GuideChannelLabel(channel, name, dot, selected = selectedRow, numberWidth = numberWidth, modifier = Modifier.width(labelWidth))
         Box(
             Modifier

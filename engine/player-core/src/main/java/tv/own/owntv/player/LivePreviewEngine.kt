@@ -15,6 +15,7 @@ import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
 import tv.own.owntv.core.network.HttpClient
+import tv.own.owntv.core.player.PlaybackPrefsStore
 import tv.own.owntv.core.settings.LiveBuffer
 
 /**
@@ -90,6 +91,9 @@ class LivePreviewEngine(
     private var steadyAt = 0L
     /** The buffer the channel on screen was opened with. */
     private var openedCaching = 0
+    /** The [StartBuffer] step it was opened on, and when its buffer was full, which is when the sound starts. */
+    private var openedStep = 0
+    private var bufferedAt = 0L
     private val fieldProbe by lazy { FieldProbe(streamingHttp.client) }
     private val probing = java.util.Collections.synchronizedSet(HashSet<String>())
 
@@ -202,6 +206,9 @@ class LivePreviewEngine(
     private var userAgent: String? = null
     private var headers: String? = null
     @Volatile private var liveBufferSecs: Int? = null
+    /** "Pre-buffer live streams": the global choice, and the playlist's own when it has one. */
+    @Volatile private var prerollSecs = LiveBuffer.PREROLL_OFF
+    private var prerollOverride: Int? = null
     /** The viewer turned the TV's decoder off in the player settings: live decodes in software too. */
     @Volatile private var hardwareOff = false
     private var liveBufferOverride: LiveBuffer.Override? = null
@@ -236,6 +243,7 @@ class LivePreviewEngine(
                 )
             }.collect { liveBufferSecs = it }
         }
+        settingsScope.launch { settings.livePrerollSecs.collect { prerollSecs = it } }
         // Some boxes paint a hardware-decoded stream as green noise. Frames still arrive, so the stuck-picture
         // fallback never fires: the setting is the viewer's way out and must reach live, not only films.
         settingsScope.launch { settings.hwDecoding.collect { hardwareOff = !it } }
@@ -372,6 +380,7 @@ class LivePreviewEngine(
         this.userAgent = userAgent
         this.headers = httpHeaders
         this.liveBufferOverride = liveBufferOverride
+        prerollOverride = prerollSecsOverride
         this.manifestType = manifestType
         _currentMeta.value = meta
         recallAudio(meta.trackKey ?: meta.contentKey)
@@ -382,6 +391,7 @@ class LivePreviewEngine(
             // The channel before it: its stall, its "sound only" mark and its picture's shape are not this one's.
             _stalledSinceMs.value = null; _audioOnlyMedia.value = false
             _videoAspect.value = null; _videoRes.value = null; _streamChips.value = emptyList()
+            forgetFinished()
         }
         gaveUp = false
         backgrounded = false; lostWhileAway = false; main.removeCallbacks(letGoRun)
@@ -409,6 +419,7 @@ class LivePreviewEngine(
             else -> null
         }
         val caching = cachingMs().also { openedCaching = it }
+        val resumeAt = videoClock.resumeAt()
         val agent = streamAgent()
         val referer = headerValue("Referer")
         val vol = if (muted) 0 else _volume.value
@@ -449,10 +460,12 @@ class LivePreviewEngine(
                 // for live and joins 15 s from its end, most of a minute after the moment asked for. A delay longer
                 // than the playlist joins it at its start (libVLC still steps two segments in, a few seconds).
                 if (fromStart) addOption(":adaptive-livedelay=$ARCHIVE_LIVE_DELAY_MS")
+                if (resumeAt > 0L) addOption(":start-time=${resumeAt / MS_PER_SEC}")
                 // A weak box: a shorter HLS read-ahead (30 s by default) and, on the software decoder, the
                 // in-loop deblocking skipped, which is most of its cost on a 2-core chip.
                 if (lowSpec) {
-                    addOption(":adaptive-maxbuffer=$LOW_SPEC_HLS_BUFFER_MS")
+                    // Never below the start buffer: one the viewer made deeper could not fill.
+                    addOption(":adaptive-maxbuffer=${maxOf(LOW_SPEC_HLS_BUFFER_MS, caching)}")
                 }
                 // Software decoding as VLC for Android sets it up (VLCOptions.getLibOptions): the in-loop deblocking
                 // skipped on non-key pictures on a weak chip and on non-reference ones otherwise, and the rest left at
@@ -531,14 +544,17 @@ class LivePreviewEngine(
         _buffering.value = true; _isPlaying.value = false
         if (!keepPicture) _state.value = State.LOADING
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
+        bufferedAt = 0L
         progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f
         vlcPositionMs = 0L; heldPositionMs = null
+        vlcLengthMs = 0L; vlcSeekable = false; main.removeCallbacks(seekRun)
         loss.reset(); steadyAt = 0L
         _streamFacts.value = null // the last channel's facts are not this one's
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
         audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
         audioPickedThisOpen = false
         if (rememberedAudio != null) audioRecalled = false
+        subtitleRecalled = false
         _pictureReady.value = false
         if (!keepPicture) {
             _videoSize.value = null // nor its picture's size: this channel's is read afresh
@@ -644,7 +660,8 @@ class LivePreviewEngine(
         exo().open(
             url, agent, systemHeaders(), mime, surface,
             volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs().also { openedCaching = it },
-            softwareFirst = hardwareOff, lowSpec = lowSpec, fromStart = fromStart, tunneled = openedTunneled,
+            softwareFirst = hardwareOff, lowSpec = lowSpec,
+            startAtMs = if (fromStart) 0L else videoClock.resumeAt().takeIf { it > 0L }, tunneled = openedTunneled,
         )
     }
 
@@ -683,6 +700,7 @@ class LivePreviewEngine(
                     LiveDiagnosticsLog.event("picture ready after ${SystemClock.elapsedRealtime() - openedAt}ms")
                 }
                 _buffering.value = false; _stalledSinceMs.value = null
+                exoBackend?.finishedLengthMs()?.let { if (it >= FinishedVideoClock.MIN_LENGTH_MS) noteFinished(it) }
             }
         }
 
@@ -693,7 +711,7 @@ class LivePreviewEngine(
         }
         override fun onExoFirstFrame() { if (onExo) onFirstPicture() }
         override fun onExoTracks() { if (onExo) readTracks() }
-        override fun onExoEnded() { if (onExo) lost("end of stream") }
+        override fun onExoEnded() { if (onExo) ended() }
 
         override fun onExoError(why: String, network: Boolean) {
             if (!onExo) return
@@ -777,18 +795,20 @@ class LivePreviewEngine(
     }
 
     private fun cachingMs(): Int {
-        val secs = liveBufferOverride?.secs ?: liveBufferSecs
+        val secs = LiveBuffer.chosenSeconds(liveBufferOverride, liveBufferSecs)
+        val preroll = activePrerollSecs
         // A connection that keeps stalling gets a deeper buffer on the next open (see [StallMeter]).
         // libVLC holds the first picture until this much is buffered, so it is most of the zap time: 1 s
         // (libVLC's own default), 1.5 s on a weak box. A channel that has stalled once, where a short buffer
         // stuttered on a slow provider, reads 3 s ahead there from then on.
         val stalled = reconnects > 0 || currentUrl?.let { it in stalledUrls } == true
         val weak = if (stalled) LOW_SPEC_STALLED_CACHE_MS else LOW_SPEC_CACHE_MS
-        val base = secs?.let { it * MS_PER_SEC } ?: if (lowSpec) weak else DEFAULT_CACHE_MS
+        val base = LiveBuffer.startMs(secs, preroll, autoMs = if (lowSpec) weak else DEFAULT_CACHE_MS)
         val heavy = if (currentUrl?.let { it in heavyMemory } == true) HEAVY_EXTRA_MS else 0
         // The viewer said nothing, and the channel is neither weak nor 4K: a server that has long played without a
         // stall starts on less ([StartBuffer]).
-        if (secs == null && !stalled && heavy == 0) return StartBuffer.of(base, startStep()).coerceAtLeast(MIN_CACHE_MS)
+        openedStep = if (secs == null && preroll == 0 && !stalled && heavy == 0) startStep() else 0
+        if (openedStep > 0) return StartBuffer.of(base, openedStep).coerceAtLeast(MIN_CACHE_MS)
         // A new channel opens at once; the deeper buffer is for the one that stalled and its reconnects.
         // Coming back to it later costs a couple of seconds at most, not the whole depth a bad minute built up.
         val deeper = stalls.extraSecs() * MS_PER_SEC
@@ -808,6 +828,16 @@ class LivePreviewEngine(
         val playing = hasPlayed && bufferedOnce && _isPlaying.value && !_buffering.value && !fromStart
         if (playing && steadyAt > 0L) startBuffer.onPlaying(url, minOf(at - steadyAt, 2 * watchMs))
         steadyAt = if (playing) at else 0L
+    }
+
+    /**
+     * The first picture came [lateMs] after the sound. On a start shortened for this server the stream's next key
+     * picture had not arrived yet when the sound began: the server goes back to the longer start, as after a stall.
+     */
+    private fun notePictureLate(lateMs: Long) {
+        if (onExo || !StartBuffer.pictureLate(lateMs)) return
+        LiveDiagnosticsLog.event("the sound came ${lateMs}ms before the picture, start step $openedStep")
+        if (openedStep > 0 && !fromStart) currentUrl?.let { startBuffer.onStall(it) }
     }
 
     private val stalls = StallMeter(SystemClock::elapsedRealtime)
@@ -840,8 +870,9 @@ class LivePreviewEngine(
                 // The honest zap time: the buffer is full and the picture really moves (Vout comes earlier).
                 if (!bufferedOnce) {
                     bufferedOnce = true
+                    bufferedAt = SystemClock.elapsedRealtime()
                     _pictureReady.value = true
-                    LiveDiagnosticsLog.event("picture ready after ${SystemClock.elapsedRealtime() - openedAt}ms")
+                    LiveDiagnosticsLog.event("picture ready after ${bufferedAt - openedAt}ms")
                 }
                 _buffering.value = false; _stalledSinceMs.value = null
             }
@@ -850,17 +881,99 @@ class LivePreviewEngine(
                 if (!_isPlaying.value) progressAt = SystemClock.elapsedRealtime()
                 _isPlaying.value = true
             }
-            MediaPlayer.Event.TimeChanged -> vlcPositionMs = e.timeChanged
+            MediaPlayer.Event.TimeChanged -> { vlcPositionMs = e.timeChanged; showVideoTime(e.timeChanged) }
+            MediaPlayer.Event.LengthChanged -> { vlcLengthMs = e.lengthChanged; checkFinished() }
+            MediaPlayer.Event.SeekableChanged -> { vlcSeekable = e.seekable; checkFinished() }
             // The tracks are read again with the first picture: when they were added the size was still 0×0.
             MediaPlayer.Event.Vout -> if (e.voutCount > 0) { player?.let { applyWindow(it) }; onFirstPicture(); readTracks() }
             MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESSelected -> readTracks()
             MediaPlayer.Event.EncounteredError -> lost("error")
-            MediaPlayer.Event.EndReached -> lost("end of stream")
+            MediaPlayer.Event.EndReached -> ended()
             MediaPlayer.Event.Stopped -> { _isPlaying.value = false }
             // A pause is said by its own event; without it the player's pause key kept showing "playing".
             MediaPlayer.Event.Paused -> { _isPlaying.value = false }
             else -> Unit
         }
+    }
+
+    // ---- a finished video in a channel's place ------------------------------------------------------------
+
+    private val videoClock = FinishedVideoClock(SystemClock::elapsedRealtime)
+    private val _finishedVideo = MutableStateFlow(false)
+    override val finishedVideo: StateFlow<Boolean> = _finishedVideo.asStateFlow()
+    private val _position = MutableStateFlow(0L)
+    override val position: StateFlow<Long> = _position.asStateFlow()
+    private val _duration = MutableStateFlow(0L)
+    override val duration: StateFlow<Long> = _duration.asStateFlow()
+
+    private var vlcLengthMs = 0L
+    private var vlcSeekable = false
+
+    /** The address already asked about since the channel was opened: once is enough. */
+    private var askedFinished: String? = null
+
+    private fun forgetFinished() {
+        videoClock.reset()
+        askedFinished = null
+        main.removeCallbacks(seekRun)
+        _finishedVideo.value = false; _position.value = 0L; _duration.value = 0L
+    }
+
+    /**
+     * libVLC gives a length to a finished video, and to a live playlist with a long window as well: the playlist
+     * itself says which it is. An archive and a saved copy have a timeline of their own and are left alone.
+     */
+    private fun checkFinished() {
+        val url = currentUrl ?: return
+        if (!vlcSeekable || vlcLengthMs < FinishedVideoClock.MIN_LENGTH_MS || hasClock(url)) return
+        if (videoClock.known) { noteFinished(vlcLengthMs); return }
+        if (askedFinished == url) return
+        askedFinished = url
+        val agent = streamAgent()
+        val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
+        Thread({
+            val finished = runCatching { FinishedVideo.ask(streamingHttp.client, url, agent, parsed) }.getOrNull()
+            LiveDiagnosticsLog.event("the stream has a length, finished: ${finished ?: "?"}")
+            if (finished == true) main.post { if (currentUrl == url && vlcLengthMs > 0L) noteFinished(vlcLengthMs) }
+        }, "live-finished").apply { isDaemon = true }.start()
+    }
+
+    private fun noteFinished(lengthMs: Long) {
+        if (currentUrl?.let(::hasClock) != false) return
+        videoClock.learn(lengthMs)
+        _finishedVideo.value = true
+        _duration.value = lengthMs
+        livePositionMs().let { if (it > 0L) showVideoTime(it) }
+    }
+
+    /** To the whole second: that is what the screen shows, and every change redraws it. */
+    private fun showVideoTime(ms: Long) {
+        if (videoClock.known) _position.value = videoClock.onTime(ms) / MS_PER_SEC * MS_PER_SEC
+    }
+
+    override fun seekBy(deltaMs: Long) {
+        if (!videoClock.known) return
+        _position.value = videoClock.seekBy(deltaMs)
+        main.removeCallbacks(seekRun)
+        main.postDelayed(seekRun, SEEK_REST_MS)
+    }
+
+    /** A row of presses is one seek, made when it rests. */
+    private val seekRun = Runnable {
+        val to = videoClock.positionMs
+        // Loading at the new place is a start, not the provider's stall.
+        bufferedOnce = false
+        progressAt = SystemClock.elapsedRealtime()
+        if (onExo) exoBackend?.seekTo(to) else player?.let { p -> ctlPost { p.time = to } }
+    }
+
+    /** The end of a finished video is no lost connection: it starts over, as a channel goes on. */
+    private fun ended() {
+        val url = currentUrl
+        if (url == null || !videoClock.atEnd()) { lost("end of stream"); return }
+        LiveDiagnosticsLog.event("the video ended, from its start again")
+        videoClock.restart()
+        open(url)
     }
 
     private fun onFirstPicture() {
@@ -869,6 +982,7 @@ class LivePreviewEngine(
             val press = ZapTiming.pressSuffix(ZapTiming.sincePress(zapPressAt, now))
             LiveDiagnosticsLog.event("first frame after ${now - openedAt}ms$press")
             currentUrl?.let { warmer.opened(it, openingFor()) }
+            if (bufferedOnce && bufferedAt > 0L) notePictureLate(now - bufferedAt)
         }
         hasPlayed = true
         shownThisOpen = true
@@ -931,6 +1045,7 @@ class LivePreviewEngine(
         applyAudioFromSystem(p)
         applyRememberedAudio(p)
         _subCount.value = textTracks.size
+        applyRememberedSubtitles(p)
     }
 
     /** What libVLC reports about the stream, read off the main thread (see [watchdog]). */
@@ -1000,6 +1115,7 @@ class LivePreviewEngine(
             }
             // The system player's counters are plain fields on this thread: read at once.
             if (onExo) {
+                exoBackend?.let { showVideoTime(it.positionMs) }
                 val c = exoBackend?.counters()
                 judge(c?.let { Snapshot(it.rendered + it.dropped, it.bytes, it.videoTracks, it.audioTracks, it.rendered + it.dropped, it.dropped) }, url)
                 main.postDelayed(this, watchMs)
@@ -1323,6 +1439,7 @@ class LivePreviewEngine(
         _error.value = null; _errorInfo.value = null; _stalledSinceMs.value = null
         _videoRes.value = null; _videoSize.value = null; _videoAspect.value = null; _videoFps.value = null
         _streamChips.value = emptyList(); _audioOnlyMedia.value = false; _streamFacts.value = null
+        forgetFinished()
     }
 
     fun release() {
@@ -1380,7 +1497,8 @@ class LivePreviewEngine(
     val receivingData: Boolean get() = receivingNow
     val isHlsStream: Boolean get() = currentUrl?.contains(".m3u8", ignoreCase = true) == true
     val providerBackOffsSpent: Int get() = 0
-    val activePrerollSecs: Int get() = 0
+    /** The pre-buffer this channel opens with: the playlist's own, or the global one. */
+    val activePrerollSecs: Int get() = prerollOverride ?: prerollSecs
     /**
      * How far the live picture on screen trails the present, in ms: a rewind from live counts back from the frame
      * the viewer saw, not from the clock. ExoPlayer measures it; libVLC joins HLS [VLC_HLS_LIVE_DELAY_MS] before the
@@ -1542,10 +1660,16 @@ class LivePreviewEngine(
 
     private fun recallAudio(key: String?) {
         audioKey = key; rememberedAudio = null; audioRecalled = key == null; audioOnVlc = -1
+        subtitleChoice = null; subtitleRecalled = false
         if (key == null) return
         settingsScope.launch {
-            val name = playbackPrefs.tracksFor(key)?.first
+            val saved = playbackPrefs.tracksFor(key)
+            val name = saved?.first
             main.post {
+                if (audioKey == key && subtitleChoice == null && saved?.second != null) {
+                    subtitleChoice = saved.second
+                    player?.let { readTracks() }
+                }
                 if (audioKey != key || rememberedAudio != null) return@post // picked by the viewer meanwhile
                 rememberedAudio = name
                 if (name == null) audioRecalled = true else player?.let { readTracks() }
@@ -1582,8 +1706,47 @@ class LivePreviewEngine(
         val track = audioTracks.firstOrNull { it.label == name } ?: audioTracks.firstOrNull { it.label.equals(name, true) }
         return track?.takeIf { !it.selected }
     }
-    override fun selectSubtitle(id: Int) { if (!onExo) player?.let { p -> ctlPost { p.spuTrack = id; readTracksNow(p) } } }
-    override fun disableSubtitles() { if (!onExo) player?.let { p -> ctlPost { p.spuTrack = -1; readTracksNow(p) } } }
+
+    /** The subtitles last chosen on this channel: a track's name, "off", or null when nothing was. */
+    @Volatile private var subtitleChoice: String? = null
+    @Volatile private var subtitleRecalled = false
+
+    override fun selectSubtitle(id: Int) {
+        rememberSubtitles(textTracks.firstOrNull { it.mpvId == id }?.label)
+        if (!onExo) player?.let { p -> ctlPost { p.spuTrack = id; readTracksNow(p) } }
+    }
+
+    override fun disableSubtitles() {
+        rememberSubtitles(PlaybackPrefsStore.SUBTITLES_OFF)
+        if (!onExo) player?.let { p -> ctlPost { p.spuTrack = -1; readTracksNow(p) } }
+    }
+
+    private fun rememberSubtitles(choice: String?) {
+        subtitleRecalled = true
+        if (choice.isNullOrBlank()) return
+        subtitleChoice = choice // a reconnect of this channel starts with it as well
+        val key = audioKey ?: return
+        settingsScope.launch { playbackPrefs.rememberSubtitleLang(key, choice) }
+    }
+
+    /**
+     * On the control thread, with the tracks just read. "Off" holds for as long as the channel plays: libVLC turns
+     * a stream's default subtitles on by itself at every open, and again when the stream brings a new track.
+     */
+    private fun applyRememberedSubtitles(p: MediaPlayer) {
+        when (val action = TrackMemory.liveSubtitleAction(textTracks, subtitleChoice, subtitleRecalled)) {
+            TrackMemory.SubtitleAction.None -> Unit
+            TrackMemory.SubtitleAction.Off -> {
+                p.spuTrack = -1
+                textTracks = textTracks.map { it.copy(selected = false) }
+            }
+            is TrackMemory.SubtitleAction.Select -> {
+                subtitleRecalled = true
+                p.spuTrack = action.track.mpvId
+                textTracks = textTracks.map { it.copy(selected = it.mpvId == action.track.mpvId) }
+            }
+        }
+    }
     override fun audioTracks(): List<TrackOption> = audioTracks
     override fun textTracks(): List<TrackOption> = textTracks
     override fun enterAudioOnly() { _audioOnly.value = true }
@@ -1687,6 +1850,7 @@ class LivePreviewEngine(
             if (played && fatalAfter == MAX_RECONNECTS) droppedForMs >= DROP_PATIENCE_MS else tries >= fatalAfter
         private const val RECONNECT_BASE_MS = 1_000L
         private const val STALL_QUIET_MS = 20_000L
+        private const val SEEK_REST_MS = 250L
 
         /** How long a paused archive keeps its connection with the app off screen: a look at another app, not an evening. */
         private const val ARCHIVE_KEEP_MS = 60_000L

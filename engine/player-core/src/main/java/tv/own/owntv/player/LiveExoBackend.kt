@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
@@ -145,8 +146,8 @@ internal class LiveExoBackend(
      * Plays [url] on [surface]. The player is kept across channels and rebuilt only when what it was built with
      * changes: the request's agent and headers, and the decoder order.
      */
-    /** The next prepare starts at the stream's first second rather than its live edge (an archive). */
-    private var startAtZero = false
+    /** Where the next prepare starts, not at the live edge: 0 for an archive, the last place for a finished video. */
+    private var startAtMs: Long? = null
 
     fun open(
         url: String,
@@ -158,11 +159,11 @@ internal class LiveExoBackend(
         bufferMs: Int,
         softwareFirst: Boolean,
         lowSpec: Boolean,
-        fromStart: Boolean = false,
+        startAtMs: Long? = null,
         tunneled: Boolean = false,
     ) {
         this.url = url
-        startAtZero = fromStart
+        this.startAtMs = startAtMs
         this.mime = mimeHint
         triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
         decoderName = null
@@ -201,8 +202,9 @@ internal class LiveExoBackend(
         val u = url ?: return
         // An archive of a programme still on air is a playlist that keeps growing, with no end mark: taken for
         // live it started at its end, minutes after the moment asked for. It starts at its first second, once.
-        if (startAtZero) p.setMediaSource(mediaSource(u, mimeHint), 0L) else p.setMediaSource(mediaSource(u, mimeHint))
-        startAtZero = false
+        val at = startAtMs
+        if (at != null) p.setMediaSource(mediaSource(u, mimeHint), at) else p.setMediaSource(mediaSource(u, mimeHint))
+        startAtMs = null
         p.prepare()
         p.playWhenReady = true
     }
@@ -277,7 +279,25 @@ internal class LiveExoBackend(
     fun pause() { player?.playWhenReady = false }
     fun resume() { if (url != null) player?.playWhenReady = true }
     fun togglePause() { player?.let { it.playWhenReady = !it.playWhenReady } }
-    val positionMs: Long get() = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+    fun seekTo(ms: Long) { player?.seekTo(ms) }
+
+    /** The length of a stream that has its end (a finished playlist, a file); 0 for a live one. */
+    fun finishedLengthMs(): Long {
+        val p = player ?: return 0L
+        val whole = !p.isCurrentMediaItemLive && !p.isCurrentMediaItemDynamic && p.isCurrentMediaItemSeekable
+        return if (whole) p.duration.takeIf { it != C.TIME_UNSET } ?: 0L else 0L
+    }
+
+    /**
+     * From where the stream was opened. A provider's archive may come as a playlist whose start moves on: there
+     * ExoPlayer counts from the moving start, so what has already gone out of the window is added.
+     */
+    val positionMs: Long get() {
+        val p = player ?: return 0L
+        val timeline = p.currentTimeline
+        val gone = if (timeline.isEmpty) 0L else timeline.getWindow(p.currentMediaItemIndex, Timeline.Window()).positionInFirstPeriodMs
+        return (p.currentPosition + gone.coerceAtLeast(0L)).coerceAtLeast(0L)
+    }
 
     fun stop() {
         url = null

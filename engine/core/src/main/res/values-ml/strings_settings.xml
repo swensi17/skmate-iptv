@@ -753,6 +753,7 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ചാനലുകളിൽ ക്യാച്ച്-അപ്പ് ലഭ്യമാണ്.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">ഗൈഡ് സെർവർ കാത്തിരിക്കാൻ ആവശ്യപ്പെടുന്നു. അടുത്ത ശ്രമം <xliff:g id="time">%1$s</xliff:g> ന് ശേഷം</string>
     <string name="settings_epg_sources_auto_refresh_title">സ്വയമേവ പുതുക്കൽ</string>
     <string name="settings_epg_sources_auto_refresh_description">ഓഫ്, ആരംഭിക്കുമ്പോൾ, അല്ലെങ്കിൽ ഡാറ്റ പഴകുമ്പോൾ</string>
     <string name="settings_epg_sources_not_synced">ഇതുവരെ സമന്വയിപ്പിച്ചിട്ടില്ല</string>
@@ -1777,6 +1778,7 @@
     <string name="settings_sources_disable">ഓഫാക്കുക, പക്ഷേ സൂക്ഷിക്കുക</string>
     <string name="settings_programme_posters">സിനിമ പോസ്റ്ററുകൾ</string>
     <string name="settings_programme_posters_description">സംപ്രേഷണം ചെയ്യുന്ന സിനിമയോ സീരീസോ ചാനൽ ലോഗോയുടെ സ്ഥാനത്ത് TMDB-യിൽ നിന്നുള്ള പോസ്റ്റർ കാണിക്കുന്നു</string>
+    <string name="settings_programme_posters_closed">നിങ്ങളുടെ നെറ്റ്‌വർക്കിൽ TMDB ലഭ്യമല്ല (റഷ്യയിലെ പോലെ), പോസ്റ്ററിന് പകരം ചാനൽ ലോഗോ തുടരും</string>
     <string name="settings_sources_enable">ഓണാക്കുക</string>
     <string name="help_d1">പ്ലേലിസ്റ്റ് എന്നത് ദാതാവിൽ നിന്ന് ലഭിക്കുന്ന നിങ്ങളുടെ ചാനലുകളുടെ പട്ടികയാണ്: ഒരു M3U ലിങ്ക്, Xtream Codes വിവരങ്ങൾ അല്ലെങ്കിൽ ഒരു Stalker പോർട്ടൽ. ഇതില്ലാതെ കാണാൻ ഒന്നുമില്ല.</string>
     <string name="help_d2">ചാനൽ പ്ലേ ചെയ്യുന്ന സ്ക്രീനാണ് പ്ലെയർ. റിമോട്ടിലെ ആരോകളും OK-ഉം ഇതിനെ നിയന്ത്രിക്കുന്നു, എല്ലാ ബട്ടണുകളും ഇതിന്റെ താഴത്തെ നിരയിലാണ്.</string>
@@ -1817,4 +1819,6 @@
     <string name="help_d37">ഫയലുകളോ USB സ്റ്റിക്കുകളോ ഇല്ലാതെ, ഒരേ Wi-Fi-യിലെ രണ്ട് ടിവികൾക്കിടയിൽ ടിവി സമന്വയം ഡാറ്റ നീക്കുന്നു.</string>
     <string name="settings_info_hide">വിവരം കാണിക്കുന്ന സമയം</string>
     <string name="settings_info_hide_description">OK അമർത്തിയ ശേഷമോ ചാനൽ മാറ്റിയ ശേഷമോ ചാനൽ വിവരം എത്ര സെക്കൻഡ് സ്ക്രീനിൽ നിൽക്കും</string>
+    <string name="remote_setup_offline">കോഡ് ഇതുവരെ ഇല്ല: skmate.uz-ലേക്ക് കണക്ഷനില്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക, അല്ലെങ്കിൽ തിരികെ പോയി പ്ലേലിസ്റ്റ് കൈകൊണ്ട് ചേർക്കുക</string>
+    <string name="remote_setup_same_wifi">ഫോൺ ഈ ഉപകരണത്തിന്റെ അതേ Wi-Fi-യിൽ ബന്ധിപ്പിക്കുക, കോഡ് സ്കാൻ ചെയ്ത് താഴെയുള്ള അക്കങ്ങൾ നൽകുക</string>
 </resources>

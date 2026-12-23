@@ -306,6 +306,8 @@ internal fun VodMeta(parts: List<String>, rating: Double?, tags: List<String>, s
     }
 }
 
+private const val LARGE_FONT = 1.2f
+
 /** `.cast`: photos 64 round with a 2 px white-14% ring, the initials on the mint→blue gradient when there is no photo. */
 @Composable
 internal fun VodCast(cast: List<CastMember>, count: Int, modifier: Modifier = Modifier) {
@@ -338,7 +340,9 @@ internal fun VodCast(cast: List<CastMember>, count: Int, modifier: Modifier = Mo
                 Spacer(Modifier.height(8.mpx))
                 Text(
                     member.name, style = stageText(14.5f, 600).copy(lineHeight = (14.5f * 1.25f).mpxSp), color = StageColors.Muted,
-                    maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
+                    // One line at a large font: the second fell under the hero's bottom edge.
+                    maxLines = if (tv.own.owntv.ui.theme.fontGrowth() > LARGE_FONT) 1 else 2,
+                    overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth(),
                 )
             }
         }

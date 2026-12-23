@@ -125,12 +125,13 @@ fun StagePopup(
                     }
                 }
                 if (buttons != null) {
-                    Row(
+                    // Long labels or a large font: the buttons go on to a second line instead of being cut off.
+                    @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
+                    androidx.compose.foundation.layout.FlowRow(
                         Modifier.fillMaxWidth().padding(top = 24.mpx, start = 18.mpx, end = 18.mpx),
                         horizontalArrangement = Arrangement.spacedBy(14.mpx, Alignment.End),
-                        verticalAlignment = Alignment.CenterVertically,
-                        content = buttons,
-                    )
+                        verticalArrangement = Arrangement.spacedBy(10.mpx),
+                    ) { buttons() }
                 }
             }
         }
@@ -188,7 +189,9 @@ private fun StagePopupHeading(title: String?, eyebrow: String?, accent: Boolean,
     val a = stageAccent
     if (eyebrow != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) OwnTVIcon(icon, if (accent) a.accent else StageColors.Dim, Modifier.size(textIcon(20.mpx)))
+            if (icon != null) OwnTVIcon(
+                icon, if (accent) a.accent else StageColors.Dim, Modifier.size(textIcon(20.mpx)),
+            )
             Text(
                 eyebrow,
                 style = if (accent) stageText(19, 700) else stageText(15, 800, 0.12.em),
@@ -332,7 +335,9 @@ fun StagePopupRadio(on: Boolean, focused: Boolean) {
             focused -> Color.White
             else -> a.accent
         }
-        if (on) tv.own.owntv.ui.components.OwnTVIcon(tv.own.owntv.ui.components.OwnTVIcon.CHECK, tint, Modifier.size(textIcon(24.mpx)))
+        if (on) tv.own.owntv.ui.components.OwnTVIcon(
+            tv.own.owntv.ui.components.OwnTVIcon.CHECK, tint, Modifier.size(textIcon(24.mpx)),
+        )
     }
 }
 
@@ -417,7 +422,10 @@ fun StagePopupButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
         ) {
-            if (icon != null) OwnTVIcon(icon = icon, tint = content, filled = true, modifier = Modifier.size(textIcon(if (compact) 14.dp else 20.dp)))
+            if (icon != null) OwnTVIcon(
+                icon = icon, tint = content, filled = true,
+                modifier = Modifier.size(textIcon(if (compact) 14.dp else 20.dp)),
+            )
             Text(
                 text = label,
                 style = (if (compact) tv.own.owntv.ui.theme.stageText(16, 700) else tv.own.owntv.ui.theme.stageText(19, 700))

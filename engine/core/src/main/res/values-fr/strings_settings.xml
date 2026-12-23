@@ -761,6 +761,7 @@
         <item quantity="other">Le rattrapage est disponible sur <xliff:g id="count">%1$d</xliff:g> chaînes.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Le serveur du guide demande de patienter. Prochain essai après <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Actualisation automatique</string>
     <string name="settings_epg_sources_auto_refresh_description">Désactivée, au démarrage ou lorsque les données sont obsolètes</string>
     <string name="settings_epg_sources_not_synced">Pas encore synchronisée</string>
@@ -1811,6 +1812,7 @@
     <string name="settings_short_watching">Multivue &amp; enregistrement</string>
     <string name="settings_programme_posters">Affiches de films</string>
     <string name="settings_programme_posters_description">Quand un film ou une série est à l’antenne, son affiche TMDB remplace le logo de la chaîne</string>
+    <string name="settings_programme_posters_closed">TMDB est inaccessible sur votre réseau (comme en Russie), le logo de la chaîne reste à la place de l’affiche</string>
     <string name="more_backup_save_here">Enregistrer une copie sur ce téléviseur</string>
     <string name="more_backup_restore_here">Restaurer depuis un fichier sur ce téléviseur</string>
     <string name="more_backup_send_other">Envoyer une copie vers un autre appareil</string>
@@ -1857,4 +1859,6 @@
     <string name="help_d37">La synchro transfère des données entre deux téléviseurs sur le même Wi-Fi, sans fichiers ni clés USB.</string>
     <string name="settings_info_hide">Durée des infos</string>
     <string name="settings_info_hide_description">Combien de secondes les infos de la chaîne restent à l’écran après OK ou un changement de chaîne</string>
+    <string name="remote_setup_offline">Pas encore de code : aucune connexion à skmate.uz. Vérifiez internet et réessayez, ou revenez en arrière et ajoutez la playlist à la main</string>
+    <string name="remote_setup_same_wifi">Connectez le téléphone au même Wi-Fi que cet appareil, scannez le code et saisissez les chiffres affichés dessous</string>
 </resources>

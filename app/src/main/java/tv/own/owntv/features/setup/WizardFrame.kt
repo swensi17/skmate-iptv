@@ -71,6 +71,7 @@ import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.stageText
 
 /** One footer button of a wizard step: its label and what OK on it does. */
@@ -122,10 +123,11 @@ internal fun WizardFrame(
     BoxWithConstraints(Modifier.fillMaxSize().then(if (header == null) Modifier.background(SetupBackdrop) else Modifier)) {
         if (header == null) WizardHeader(step)
 
+        val frameW = width.coerceAtMost(maxWidth - 128.mpx)
         Column(
             Modifier
                 .align(Alignment.Center)
-                .width(width.coerceAtMost(maxWidth - 128.mpx))
+                .width(frameW)
                 .heightIn(max = maxHeight - 210.mpx)
                 .focusGroup()
                 .verticalScroll(rememberScrollState()),
@@ -156,8 +158,10 @@ internal fun WizardFrame(
                 val buttons = (listOfNotNull(back) + extraLeft).map { it to false } + listOfNotNull(next).map { it to true }
                 val backButton = back
                 // One size and one line for every button; alone it is singleWidth wide.
-                val baseEach = if (buttons.size == 1) singleWidth else 260.mpx
                 val gap = 14.mpx
+                // Wider with a larger font, and never more than the frame holds.
+                val fair = (frameW - gap * (buttons.size - 1)) / buttons.size
+                val baseEach = (if (buttons.size == 1) singleWidth else 260.textColumn()).coerceAtMost(fair)
                 var focusedIndex by remember { mutableStateOf(0) }
                 var rowFocused by remember { mutableStateOf(false) }
                 // A trailing extra (the globe) is balanced by an empty slot of its width on the left, so
@@ -186,7 +190,7 @@ internal fun WizardFrame(
                     Box(
                         Modifier
                             .offset(x = highlightX)
-                            .size(width = each, height = roomFor(76, 24))
+                            .size(width = each, height = roomFor(76.mpx, 24.mpxSp))
                             .graphicsLayer { alpha = highlightAlpha }
                             .background(WizardFocusFill, WizardButtonShape),
                     )
@@ -231,7 +235,8 @@ private fun WizardButton(action: WizardAction, width: Dp, primary: Boolean, modi
         enabled = action.enabled,
         idle = Modifier.background(fill, WizardButtonShape),
         contentAlignment = Alignment.Center,
-        modifier = modifier.width(width).height(roomFor(76, 24)).then(action.focus?.let { Modifier.focusRequester(it) } ?: Modifier),
+        modifier = modifier.width(width)
+            .height(roomFor(76.mpx, 24.mpxSp)).then(action.focus?.let { Modifier.focusRequester(it) } ?: Modifier),
     ) { focused ->
         // Focused: transparent, so the row's sliding white highlight shows through behind the text.
         // The highlight is light grey in both themes, so the focused label is dark to stay readable.
@@ -281,7 +286,7 @@ private fun StepNumbers(current: WizardStep, modifier: Modifier) {
             val digit by animateColorAsState(if (reached) Color.White else StageColors.Muted, tween(tv.own.owntv.ui.theme.MotionPrefs.dur(StepAnimMs)), label = "stepDigit")
             if (i > 0) Box(Modifier.size(width = 22.mpx, height = 2.mpx).background(ring))
             Box(
-                Modifier.size(roomFor(34, 16)).background(fill, CircleShape).border(2.mpx, ring, CircleShape),
+                Modifier.size(roomFor(34.mpx, 16.mpxSp)).background(fill, CircleShape).border(2.mpx, ring, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text((i + 1).toString(), style = stageText(16, 800), color = digit)
@@ -352,13 +357,20 @@ internal fun WizardCards(cards: List<WizardCard>, firstFocus: FocusRequester? = 
                 // Every card the same: icon, title, two lines at most, so the titles start on one line across.
                 // A long title takes a second line rather than losing its end.
                 Column(Modifier.fillMaxWidth().padding(24.mpx)) {
-                    OwnTVIcon(card.icon, if (focused) StageColors.Text else StageColors.Muted, Modifier.size(textIcon(38.mpx)))
+                    OwnTVIcon(
+                        card.icon, if (focused) StageColors.Text else StageColors.Muted,
+                        Modifier.size(textIcon(38.mpx)),
+                    )
                     Text(
                         card.title, style = stageText(23, 800).copy(lineHeight = 29.mpxSp),
                         color = StageColors.Text,
                         maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 18.mpx),
                     )
-                    Text(card.line, style = stageText(16, 500).copy(lineHeight = 23.mpxSp), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.mpx))
+                    Text(
+                        card.line, style = stageText(16, 500).copy(lineHeight = 23.mpxSp),
+                        color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 6.mpx),
+                    )
                 }
             }
         }

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.settings
 
+import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -44,8 +45,8 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.res.pluralStringResource
 import tv.own.owntv.ui.stage.roomFor
-import tv.own.owntv.ui.stage.textWide
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.core.settings.PanelSection
 import tv.own.owntv.core.settings.PanelShares
 import tv.own.owntv.core.settings.PanelWidthLimits
@@ -499,7 +500,7 @@ internal fun StepRow(
         onClick = {},
         radius = 16.mpx,
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-        modifier = Modifier.fillMaxWidth().height(roomFor(64, 20)).onPreviewKeyEvent { e ->
+        modifier = Modifier.fillMaxWidth().height(roomFor(64.mpx, 20.mpxSp)).onPreviewKeyEvent { e ->
             val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
             if (d != 0 && e.type == KeyEventType.KeyDown) onSet((value + d * step).coerceIn(minimum, maximum))
             d != 0
@@ -510,7 +511,9 @@ internal fun StepRow(
             OwnTVIcon(OwnTVIcon.CHEVRON, if (value > minimum) tv.own.owntv.ui.theme.StageColors.Muted else tv.own.owntv.ui.theme.StageColors.Dim, Modifier.size(20.mpx).graphicsLayer { rotationZ = 180f })
             Text(
                 stringResource(R.string.common_percent, value), style = tv.own.owntv.ui.theme.stageText(20, 800),
-                color = tv.own.owntv.ui.theme.stageAccent.accent, textAlign = TextAlign.Center, modifier = Modifier.width(textWide(84.mpx)),
+                color = tv.own.owntv.ui.theme.stageAccent.accent, textAlign = TextAlign.Center,
+                maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                modifier = Modifier.width(84.textColumn()),
             )
             OwnTVIcon(OwnTVIcon.CHEVRON, if (value < maximum) tv.own.owntv.ui.theme.StageColors.Muted else tv.own.owntv.ui.theme.StageColors.Dim, Modifier.size(20.mpx))
         }

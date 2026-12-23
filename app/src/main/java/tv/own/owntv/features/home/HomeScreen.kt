@@ -879,8 +879,8 @@ private fun TrendingHero(
             } else {
                 Text(
                     snapshot.localizedTitle,
-                    style = stageText(112, 800, (-3).mpxSp).copy(
-                        lineHeight = 112.mpxSp,
+                    style = tv.own.owntv.ui.theme.headlineText(112, 800, (-3).mpxSp).copy(
+                        lineHeight = (112f / tv.own.owntv.ui.theme.fontGrowth()).mpxSp,
                         lineHeightStyle = LineHeightStyle(LineHeightStyle.Alignment.Center, LineHeightStyle.Trim.Both),
                     ),
                     color = StageColors.Text,
@@ -908,6 +908,7 @@ private fun TrendingHero(
             }
             snapshot.overview?.takeIf { it.isNotBlank() }?.let { overview ->
                 Spacer(Modifier.height(20.mpx))
+                val drawnLines = if (titleLines > 1) 1 else if (showLogo) 2 else OVERVIEW_LINES
                 Text(
                     overview,
                     style = stageText(22, 400).copy(lineHeight = (22 * 1.55f).mpxSp),
@@ -915,7 +916,8 @@ private fun TrendingHero(
                     // Four lines as drawn; a title that needs a second line (112 high) takes three of
                     // them, so the pager still ends above the Keep watching heading.
                     // The title art is 170 high, 58 more than one title line, so it costs two of them.
-                    maxLines = if (titleLines > 1) 1 else if (showLogo) 2 else 4,
+                    // A larger font has room for fewer lines.
+                    maxLines = (drawnLines / tv.own.owntv.ui.theme.fontGrowth()).toInt().coerceAtLeast(1),
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.widthIn(max = 760.mpx),
                 )
@@ -996,7 +998,7 @@ private fun FoldedHeroLine(item: TrendingHomeItem, start: Dp, height: Dp = Compa
             Spacer(Modifier.height(21.mpx))
             Text(
                 item.snapshot.localizedTitle,
-                style = stageText(60, 800, (-1.5).mpxSp), color = StageColors.Text,
+                style = tv.own.owntv.ui.theme.headlineText(60, 800, (-1.5).mpxSp), color = StageColors.Text,
                 maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.widthIn(max = 1100.mpx),
             )
         }
@@ -1485,3 +1487,5 @@ private fun AllRowsHiddenState(
     }
 }
 
+/** Lines of the trending text under a title of one line. */
+private const val OVERVIEW_LINES = 4

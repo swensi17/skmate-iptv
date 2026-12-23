@@ -1,16 +1,10 @@
 package tv.own.owntv.features.live
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
@@ -28,8 +22,7 @@ import tv.own.owntv.ui.format.rememberBestDateFormatter
  * pickers on other TV players show. A row that lands on an earlier day carries its weekday, because
  * "19:00" alone cannot distinguish today from yesterday.
  *
- * Shared by both entry points — the Live TV long-press Catch-up dialog (when the channel has no
- * guide, so there are no programmes to list) and the fullscreen player's own button.
+ * Used by the Live TV long-press Catch-up dialog, when the channel has no guide and so no programmes to list.
  */
 @Composable
 internal fun CatchupJumpRows(
@@ -62,44 +55,5 @@ internal fun CatchupJumpRows(
                 leading = { tv.own.owntv.ui.stage.StagePopupIcon(tv.own.owntv.ui.components.OwnTVIcon.CLOCK) },
             )
         }
-    }
-}
-
-/** The standalone popup form, used by the player's "Go back to…" button. */
-@Composable
-internal fun CatchupJumpDialog(
-    title: String,
-    offsetsSec: List<Int>,
-    windowSec: Int,
-    onPick: (Int) -> Unit,
-    onDismiss: () -> Unit,
-) {
-    val firstFocus = remember { FocusRequester() }
-    var manual by remember { mutableStateOf(false) }
-    if (manual) {
-        CatchupManualTimeDialog(
-            windowSec = windowSec,
-            onPick = { manual = false; onPick(it) },
-            onDismiss = { manual = false },
-        )
-    }
-    LaunchedEffect(Unit) {
-        kotlinx.coroutines.delay(60); runCatching { firstFocus.requestFocus() }
-    }
-    tv.own.owntv.ui.stage.StagePopup(
-        onDismiss = onDismiss,
-        title = title,
-        body = stringResource(R.string.content_catchup_jump_prompt),
-        eyebrow = null,
-        scroll = false,
-        buttons = { tv.own.owntv.ui.stage.StageButton(stringResource(R.string.content_close), onClick = onDismiss, height = 56.mpx, textSize = 19) },
-    ) {
-        CatchupJumpRows(
-            offsetsSec = offsetsSec,
-            firstFocus = firstFocus,
-            onPick = onPick,
-            modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
-            onChooseExact = { manual = true },
-        )
     }
 }

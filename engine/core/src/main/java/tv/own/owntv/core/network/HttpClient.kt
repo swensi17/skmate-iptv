@@ -12,6 +12,7 @@ import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import java.io.FilterInputStream
+import tv.own.owntv.core.epg.EpgBackoff
 import java.io.IOException
 import java.io.InputStream
 
@@ -23,7 +24,7 @@ import java.io.InputStream
 class HttpClient(private val client: OkHttpClient) {
 
     /** Non-2xx response. Thrown before the body block runs, so retrying it never re-emits parsed items. */
-    class HttpStatusException(val code: Int, message: String) : IOException(message)
+    class HttpStatusException(val code: Int, message: String, val retryAfterMs: Long? = null) : IOException(message)
 
     suspend fun <T> get(
         url: String,
@@ -59,7 +60,10 @@ class HttpClient(private val client: OkHttpClient) {
                 call.execute().use { response ->
                     responseReceived = true
                     val headersAt = SystemClock.elapsedRealtime()
-                    if (!response.isSuccessful) throw HttpStatusException(response.code, "HTTP ${response.code} for ${redactUrl(url)}")
+                    if (!response.isSuccessful) {
+                        val wait = EpgBackoff.parseRetryAfter(response.header("Retry-After"), System.currentTimeMillis())
+                        throw HttpStatusException(response.code, "HTTP ${response.code} for ${redactUrl(url)}", wait)
+                    }
                     val body = response.body
                     val totalBytes = body.contentLength().takeIf { it >= 0 }
                     // Info, not debug, and deliberately so: release builds strip Log.d, and this one
@@ -91,7 +95,9 @@ class HttpClient(private val client: OkHttpClient) {
                 // Retry only when the body block never ran: no response at all, or a 5xx/429 status
                 // (thrown before the block). Mid-body failures are NOT retried — the block may already
                 // have consumed items, and the truncation fallback handles those.
-                val retryableStatus = e is HttpStatusException && (e.code in 500..599 || e.code == 429)
+                // A server that names its own pause (Retry-After) is not asked again seconds later.
+                val retryableStatus = e is HttpStatusException && e.retryAfterMs == null &&
+                    (e.code in 500..599 || e.code == 429)
                 val retrying = (!responseReceived || retryableStatus) && attempt < attempts
                 Log.w(
                     TAG,

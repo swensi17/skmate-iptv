@@ -4,7 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.TextUnit
+import androidx.compose.ui.unit.isSpecified
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.mpxSp
 
 /**
  * Room for type that follows the font size (the app's own and Android's). A box measured in design pixels keeps its
@@ -15,7 +18,7 @@ object TextRoom {
     /** The height, in design pixels, of a box drawn [base] high around [lines] of type of these sizes. */
     fun height(base: Float, lines: List<Float>, fontScale: Float): Float {
         if (fontScale <= 1f) return base
-        val needed = lines.sumOf { (maxOf(it, SMALLEST) * LINE).toDouble() }.toFloat()
+        val needed = needed(lines)
         // What the design leaves around the type: the padding and the gaps between the lines.
         val around = (base - needed).coerceIn(0f, AROUND)
         return maxOf(base, needed * fontScale + around)
@@ -23,13 +26,13 @@ object TextRoom {
 
     /** What [lines] of type need over their height at 100 %, in design pixels. */
     fun extra(lines: List<Float>, fontScale: Float): Float =
-        if (fontScale <= 1f) 0f else lines.sumOf { (maxOf(it, SMALLEST) * LINE).toDouble() }.toFloat() * (fontScale - 1f)
-
-    /** How much wider a column of figures gets: it grows with the type, and is never narrower than designed. */
-    fun wide(fontScale: Float): Float = maxOf(1f, fontScale)
+        if (fontScale <= 1f) 0f else needed(lines) * (fontScale - 1f)
 
     /** How an icon beside type follows it, both ways, within what still reads as an icon. */
     fun icon(fontScale: Float): Float = fontScale.coerceIn(ICON_MIN, ICON_MAX)
+
+    private fun needed(lines: List<Float>): Float =
+        lines.sumOf { (maxOf(it, SMALLEST) * LINE).toDouble() }.toFloat()
 
     /** No Stage type is drawn smaller than this. */
     private const val SMALLEST = 16f
@@ -39,32 +42,32 @@ object TextRoom {
     private const val ICON_MAX = 2f
 }
 
-/** [base] design pixels high, or as much more as [lines] of type of these sizes need. */
+/** [base] high, or as much more as [line] and the lines under it need at this font size. */
 @Composable
 @ReadOnlyComposable
-fun roomFor(base: Number, vararg lines: Number): Dp =
-    TextRoom.height(base.toFloat(), lines.map { it.toFloat() }, LocalDensity.current.fontScale).mpx
-
-/** [roomFor] for a height that is already a [Dp]. */
-@Composable
-@ReadOnlyComposable
-fun roomFor(base: Dp, vararg lines: Number): Dp {
+fun roomFor(
+    base: Dp,
+    line: TextUnit,
+    second: TextUnit = TextUnit.Unspecified,
+    third: TextUnit = TextUnit.Unspecified,
+): Dp {
     val scale = LocalDensity.current.fontScale
-    return if (scale <= 1f) base else TextRoom.height(base / 1.mpx, lines.map { it.toFloat() }, scale).mpx
+    return if (scale <= 1f) base else TextRoom.height(base / 1.mpx, designSizes(line, second, third), scale).mpx
 }
-
-/** A fixed column of figures ("12:45", "100 %") as wide as its type needs. */
-@Composable
-@ReadOnlyComposable
-fun textWide(base: Dp): Dp = base * TextRoom.wide(LocalDensity.current.fontScale)
 
 /** An icon beside type, growing and shrinking with it. */
 @Composable
 @ReadOnlyComposable
 fun textIcon(size: Dp): Dp = size * TextRoom.icon(LocalDensity.current.fontScale)
 
-/** What a box holding more than type (a logo, a bar) grows by, so its [lines] of these sizes keep their place. */
+/** What a box holding more than type (a logo, a bar) grows by, so its lines of these sizes keep their place. */
 @Composable
 @ReadOnlyComposable
-fun textExtra(vararg lines: Number): Dp =
-    TextRoom.extra(lines.map { it.toFloat() }, LocalDensity.current.fontScale).mpx
+fun textExtra(
+    line: TextUnit,
+    second: TextUnit = TextUnit.Unspecified,
+    third: TextUnit = TextUnit.Unspecified,
+): Dp = TextRoom.extra(designSizes(line, second, third), LocalDensity.current.fontScale).mpx
+
+private fun designSizes(line: TextUnit, second: TextUnit, third: TextUnit): List<Float> =
+    listOf(line, second, third).filter { it.isSpecified }.map { it.value / 1.mpxSp.value }

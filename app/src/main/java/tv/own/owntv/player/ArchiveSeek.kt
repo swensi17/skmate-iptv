@@ -19,6 +19,24 @@ internal fun holdSpeed(heldMs: Long): Int = when {
 internal fun holdStepSec(heldMs: Long, sinceLastMs: Long): Double =
     holdSpeed(heldMs) * sinceLastMs.coerceIn(0L, HOLD_GAP_MS) / MS_IN_SEC
 
+/**
+ * Forward, a step slows down as live comes near: at half an hour a second today's last programmes flew by and the
+ * archive ended on live. [baseSec] is the least it moves; [spanSec] is the time the step stands for: a held key's
+ * repeat, or 1 for a press.
+ */
+internal fun approachStep(stepSec: Double, fromSec: Int, baseSec: Int, spanSec: Double = 1.0): Double =
+    minOf(stepSec, maxOf(baseSec * spanSec, fromSec * APPROACH * spanSec))
+
+/** One repeat of a held key, [fromSec] behind live: [holdStepSec], slowing down on the way forward. */
+internal fun heldStepSec(heldMs: Long, sinceLastMs: Long, fromSec: Int, back: Boolean): Double {
+    val step = holdStepSec(heldMs, sinceLastMs)
+    return if (back) step else approachStep(step, fromSec, HOLD_SPEED_1, sinceLastMs / MS_IN_SEC)
+}
+
+/** One press of [stepSec], [fromSec] behind live: slowing down on the way forward, never below [tapSec]. */
+internal fun pressStepSec(stepSec: Int, fromSec: Int, tapSec: Int, back: Boolean): Int =
+    if (back) stepSec else approachStep(stepSec.toDouble(), fromSec, tapSec).toInt()
+
 /** How much of the archive the timeline shows while seeking: a few programmes either side, not a whole week. */
 internal const val SEEK_WINDOW_MS = 3 * 3_600_000L
 
@@ -69,6 +87,9 @@ internal fun nextStart(programmes: List<LiveProgramme>, watching: Long): Long? =
 /** Closer to a programme's start than this, |◀ goes to the one before. */
 private const val PROGRAMME_START_GRACE_MS = 10_000L
 private const val MS_IN_SEC = 1000.0
+
+/** Share of what is left to live that one press forward, or one second of a held key, may cover. */
+private const val APPROACH = 0.5
 private const val SPAN_LEAD_PARTS = 10
 private const val HOLD_STAGE_1_MS = 1_000L
 private const val HOLD_STAGE_2_MS = 2_500L

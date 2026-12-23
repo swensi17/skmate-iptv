@@ -21,6 +21,19 @@ class ArchiveSeekHoldTest {
         assertEquals(0.0, holdStepSec(0, -5), 1e-9)
     }
 
+    @Test fun `forward slows down near live and a held key stops a minute from it`() {
+        var from = 2 * 3_600
+        repeat(600) {
+            val step = heldStepSec(60_000, 100, from, back = false).toInt()
+            from = archiveSeekTarget(from, step, back = false, reachSec = 86_400, held = true)
+        }
+        assertEquals(60, from)
+        assertEquals(0, archiveSeekTarget(from, 30, back = false, reachSec = 86_400))
+        assertEquals(600.0, approachStep(600.0, 7_200, 30), 1e-9)
+        assertEquals(300.0, approachStep(600.0, 600, 30), 1e-9)
+        assertEquals(120.0, approachStep(120.0, 100, 120), 1e-9)
+    }
+
     @Test fun `the window ends at live until the dot goes deep, then turns a page and stays still`() {
         val now = 100 * hour
         val week = 7 * 24 * hour

@@ -761,6 +761,7 @@
         <item quantity="other">La reproducción en diferido está disponible en <xliff:g id="count">%1$d</xliff:g> canales.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">El servidor de la guía pide esperar. Próximo intento después de las <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Actualización automática</string>
     <string name="settings_epg_sources_auto_refresh_description">Desactivada, al iniciar o cuando los datos estén obsoletos</string>
     <string name="settings_epg_sources_not_synced">Aún no se ha sincronizado</string>
@@ -1811,6 +1812,7 @@
     <string name="settings_short_watching">Multivista &amp; grabación</string>
     <string name="settings_programme_posters">Pósteres de películas</string>
     <string name="settings_programme_posters_description">Si emiten una película o una serie, se muestra su póster de TMDB en lugar del logo del canal</string>
+    <string name="settings_programme_posters_closed">TMDB no está disponible en su red (como ocurre en Rusia), se mantiene el logo del canal en lugar del póster</string>
     <string name="more_backup_save_here">Guardar una copia en este televisor</string>
     <string name="more_backup_restore_here">Restaurar desde un archivo de este televisor</string>
     <string name="more_backup_send_other">Enviar una copia a otro dispositivo</string>
@@ -1857,4 +1859,6 @@
     <string name="help_d37">La sincronización pasa datos entre dos televisores en el mismo Wi-Fi, sin archivos ni memorias USB.</string>
     <string name="settings_info_hide">Duración de la información</string>
     <string name="settings_info_hide_description">Cuántos segundos queda en pantalla la información del canal tras OK o un cambio de canal</string>
+    <string name="remote_setup_offline">Aún no hay código: no hay conexión con skmate.uz. Comprueba internet e inténtalo de nuevo, o vuelve atrás y añade la lista a mano</string>
+    <string name="remote_setup_same_wifi">Conecta el teléfono a la misma red Wi-Fi que este dispositivo, escanea el código e introduce los dígitos de debajo</string>
 </resources>
