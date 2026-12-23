@@ -1503,14 +1503,26 @@ function AboutProgramme({ channel, at, onClose }: { channel: Channel; at: number
     return () => { live = false; };
   }, [cur?.start, channel.id]);
   useEffect(() => { const id = setTimeout(() => focusFirst(document, "about-close"), 16); return () => clearTimeout(id); }, []);
+  // A text longer than the card runs under ▲ ▼ (large text, a small window); the focus stays on the close button.
+  const text = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      const k = remoteKey(e), el = text.current;
+      if (!el || (k !== "up" && k !== "down") || el.scrollHeight <= el.clientHeight + 1) return;
+      e.stopPropagation(); e.preventDefault();
+      el.scrollTop += (k === "down" ? 1 : -1) * Math.round(el.clientHeight * 0.6);
+    };
+    document.addEventListener("keydown", onKey, true);
+    return () => document.removeEventListener("keydown", onKey, true);
+  }, []);
   const left = cur ? Math.max(0, Math.round((cur.stop - Date.now()) / 60_000)) : 0;
   return (
     <div class="pv-about" data-modal role="dialog" aria-label={cur?.title ?? channel.name}>
       <div class="pv-about-card">
-        <div class="pv-about-ch"><span class="pv-about-logo"><ChannelLogo channel={channel} /></span>{channel.name}</div>
+        <div class="pv-about-ch"><span class="pv-about-logo"><ChannelLogo channel={channel} /></span><span class="pv-about-name">{channel.name}</span></div>
         <div class="pv-about-title">{cur ? cur.title : t("tbNoGuide")}</div>
         {cur ? <div class="pv-about-time">{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })} · {t("tbMinutes", { n: left })}</div> : null}
-        {desc ? <div class="pv-about-desc">{desc}</div> : null}
+        {desc ? <div class="pv-about-desc" ref={text}>{desc}</div> : null}
         {next ? <div class="pv-about-next">{t("tbRange", { a: clock(next.start), b: clock(next.stop) })} {next.title}</div> : null}
         <button class="st-focusable pv-about-close" data-focus="about-close" onClick={onClose}><Icon name="close" size={22} /></button>
       </div>
