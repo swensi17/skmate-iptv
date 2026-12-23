@@ -552,6 +552,7 @@ export function LiveView(p: Props) {
   };
   useEffect(() => {
     if (catsRef.current) return; // the list follows the category the cursor is on (2.6.9): the cursor stays there
+    if (document.querySelector(".st-sheet-layer")) return; // settings are open over the list: a cursor put here would close them
     const id = back >= 0 ? memory.channel : shown[0]?.id;
     focusFirst(document, id ? `ch-${id}` : "live-search");
   }, [group, p.channels.length === 0]);

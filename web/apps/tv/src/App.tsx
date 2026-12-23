@@ -188,6 +188,7 @@ export function App() {
       const el = e.target as HTMLElement | null;
       if (!el || !el.dataset || !el.dataset.focus) return;
       if (el.closest(".st-sheet-layer, [data-modal], .tb-rail")) return;
+      if (!document.querySelector(".st-sheet-layer")) return; // the settings are still loading: the list under them took its first focus
       sheetRef.current = false;
       setSheet(false);
     };
