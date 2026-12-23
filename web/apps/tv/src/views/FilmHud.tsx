@@ -1,0 +1,93 @@
+import { useState } from "preact/hooks";
+import { Icon } from "@skmate/ui";
+import { t } from "../i18n";
+import { compactLayout, hms, TrackGlyph } from "./PlayerChrome";
+import { SeekTimeline } from "./SeekTimeline";
+import { StreamCorner } from "./StreamCorner";
+import { TransportIcon } from "./TransportIcon";
+
+export interface FilmTile { id: string; icon: "aspect" | "clock" | "audio" | "subtitle"; label: string; active?: boolean; run: () => void }
+
+/**
+ * A film's controls, in the channels' look: the title and the line under it, the timeline, the keys, the tiles. Every
+ * part of it is in reach at once: the arrows walk them, ◀ ▶ on the timeline wind.
+ */
+export function FilmHud(p: {
+  title: string;
+  subtitle: string | null;
+  position: number;
+  duration: number;
+  paused: boolean;
+  clock: boolean;
+  textSize: number;
+  tiles: readonly FilmTile[];
+  onBack: () => void;
+  onPlayPause: () => void;
+  onWind: (forward: boolean) => void;
+  /** A place picked on the timeline with a pointer, in ms. */
+  onPick: (ms: number) => void;
+  prev: { label: string; run: () => void } | null;
+  next: { label: string; run: () => void } | null;
+  /** Fading out. */
+  out: boolean;
+}) {
+  const [drag, setDrag] = useState<number | null>(null);
+  const known = p.duration > 0;
+  const at = drag !== null ? drag * p.duration : p.position;
+  const fracOf = (e: PointerEvent) => {
+    const b = (e.currentTarget as HTMLElement).getBoundingClientRect();
+    return Math.max(0, Math.min(1, (e.clientX - b.left) / Math.max(1, b.width)));
+  };
+  const key = (id: string, icon: string, label: string, run: () => void) => (
+    <button class="tp-key" data-focus={id} aria-label={label} onClick={run}><TransportIcon name={icon} /></button>
+  );
+  const place = known ? `${hms(at)} / ${hms(p.duration)}` : null;
+  // A phone has no room beside the keys: there the place reached stands in the line under the title.
+  const phone = compactLayout();
+  const beside = phone ? place : known ? t("tbMinutes", { n: Math.round(p.duration / 60_000) }) : null;
+  return (
+    <div class={`tb-hud tiles${p.out ? " out" : ""}`}>
+      <div class="tb-shade" />
+      <div class="tb-top">
+        <button class="tb-back" aria-label={t("wzBack")} onClick={p.onBack}><Icon name="back" size={24} /></button>
+        {p.clock ? <StreamCorner /> : null}
+      </div>
+      <div class="tb-col" data-text={String(p.textSize)}>
+        <div class="tb-title">{p.title}</div>
+        {p.subtitle || beside ? (
+          <div class="tb-line">
+            {p.subtitle ? <span class="tb-ch"><span class="tb-ch-name">{p.subtitle}</span></span> : null}
+            {beside ? <span>{beside}</span> : null}
+          </div>
+        ) : null}
+        {known ? (
+          <SeekTimeline dot={Math.max(0, Math.min(1, at / p.duration))} marks={[]} seeking behind={false} touchable dragging={drag !== null} peek={null}
+            counter={drag !== null ? hms(at) : null}
+            onPointerDown={(e) => { try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* old engines */ } setDrag(fracOf(e)); }}
+            onPointerMove={(e) => { if (drag !== null) setDrag(fracOf(e)); }}
+            onPointerUp={(e) => { if (drag !== null) { setDrag(null); p.onPick(fracOf(e) * p.duration); } }}
+            onPointerCancel={() => setDrag(null)} />
+        ) : null}
+        <div class="tp-row tp-row3" role="toolbar">
+          <span class="tpk-side">{place && !phone ? <span class="tp-time">{place}</span> : null}</span>
+          <span class="tpk-mid">
+            {p.prev ? key("vod-prev", "prev", p.prev.label, p.prev.run) : null}
+            {key("vod-back", "back", "◀◀", () => p.onWind(false))}
+            {key("vod-play", p.paused ? "play" : "pause", t(p.paused ? "playerPlay" : "playerPause"), p.onPlayPause)}
+            {key("vod-fwd", "fwd", "▶▶", () => p.onWind(true))}
+            {p.next ? key("vod-next", "next", p.next.label, p.next.run) : null}
+          </span>
+          <span class="tpk-side end" />
+        </div>
+        <div class="tb-tiles film" role="toolbar">
+          {p.tiles.map((x) => (
+            <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={x.run}>
+              <span class="tb-disc">{x.icon === "audio" || x.icon === "subtitle" ? <TrackGlyph kind={x.icon} size={32} /> : <Icon name={x.icon} size={32} />}</span>
+              <span class="tb-tile-label">{x.label}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

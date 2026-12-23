@@ -1,10 +1,9 @@
-import type { ComponentChildren } from "preact";
 import { offlineNow } from "../platform/oldTv";
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { ZOOM_MODES, zoomLook, zoomTransform, type FailureReason, type TrackOption, type ZoomMode } from "@skmate/player";
-import { Icon, Option, Popup, type IconName } from "@skmate/ui";
+import { Icon, Option, Popup } from "@skmate/ui";
 import { t, type Key } from "../i18n";
-import { clock, dayText } from "../time";
+import { clock } from "../time";
 import { MarkShapes } from "./MarkShapes";
 import { SET_ICONS } from "./settingsIcons";
 import { Spinner } from "./Spinner";
@@ -12,9 +11,7 @@ import "./player.css";
 
 /*
  * Pieces shared by the live player and the film player, ported from the Android TV app:
- * the classic HUD (PlayerHudChrome.kt / PlayerHudControls.kt: top bar, clock, transport, dock with the seek bar and
- * the tools), the error screen (PlayerHud.kt:1041-1121 + ErrorIllustration.kt), the spinner and pause mark, the
- * 3-2-1 ring, and the Aspect / Sleep timer dialogs (PlayerHudDialogs.kt). Classes are in player.css.
+ * the error screen (PlayerHud.kt:1041-1121 + ErrorIllustration.kt), the spinner and pause mark, the 3-2-1 ring, and the Aspect / Sleep timer dialogs (PlayerHudDialogs.kt). Classes are in player.css.
  */
 
 /** 1:05:09 or 5:09 (Android formatTimestamp). */
@@ -58,11 +55,14 @@ export function resolutionChip(height: number): string | null {
   return null;
 }
 
-/** Opening: the quiet white spinner (TV-box) or the classic one, and after 10 s of a stall the reconnect line. */
-export function Loading(p: { on: boolean; classic?: boolean; stalled?: boolean }) {
+/** The phone and narrow-window layout (packages/ui layout.ts sets it on the root). */
+export const compactLayout = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
+
+/** Opening: the quiet white spinner, and after 10 s of a stall the reconnect line. */
+export function Loading(p: { on: boolean; stalled?: boolean }) {
   if (!p.on) return null;
   return (
-    <div class={`pv-loading${p.classic ? " classic" : ""}`}>
+    <div class="pv-loading">
       <Spinner class="on" label={t("playerLoading")} />
       {p.stalled ? <div class="pv-reconnect">{t("tbReconnecting")}</div> : null}
     </div>
@@ -190,26 +190,6 @@ export function useDwell(key: string | null, armed: boolean, quietMs: number, on
   return { n, startedAt };
 }
 
-/* ---------- Classic HUD ---------- */
-
-export function Circle(p: { id: string; icon: IconName; size: 40 | 44 | 64; primary?: boolean; onClick: () => void; label: string }) {
-  return (
-    <button class={`ch-circle s${p.size}${p.primary ? " primary" : ""}`} data-focus={p.id} onClick={p.onClick} aria-label={p.label}>
-      <Icon name={p.icon} size={Math.round(p.size * 1.8 * 0.42)} />
-    </button>
-  );
-}
-
-/** A dock tool. [glyph] stands in for the icon (the track glyphs); [badge]: the count circle at its top-end (ToolTile). */
-export function Tool(p: { id: string; icon: IconName; label: string; active?: boolean; onClick: () => void; glyph?: ComponentChildren; badge?: number | null }) {
-  return (
-    <button class={`ch-tool${p.active ? " active" : ""}`} data-focus={p.id} onClick={p.onClick} aria-pressed={p.active}>
-      <span class="ch-tool-glyph">{p.glyph ?? <Icon name={p.icon} size={47} />}{p.badge ? <span class="ch-tool-badge">{p.badge}</span> : null}</span>
-      <span class="ch-tool-label">{p.label}</span>
-    </button>
-  );
-}
-
 /** The audio and subtitle marks the settings rows draw too: not in the shared icon set. */
 export function TrackGlyph(p: { kind: "audio" | "subtitle"; size: number }) {
   return (
@@ -241,108 +221,6 @@ export function CornerClock(p: { size: number; weight: number; bg: number; color
     ...(fill ? { background: fill } : { textShadow: "0 0 8px rgba(0, 0, 0, .45)" }),
   };
   return <div class={`pv-clock${fill ? " plate" : ""}${p.corner === 1 || p.corner === 3 ? " left" : ""}${(p.corner ?? 0) >= 2 ? " bottom" : ""}`} style={style} aria-hidden="true">{clock(now)}</div>;
-}
-
-/** PlayerClock.kt: the real time, and while a recording plays the moment being watched first, in the accent. */
-export function HudClock(p: { now: number; watching?: number | null }) {
-  return (
-    <div class="ch-clock">
-      {p.watching ? (
-        <div class="ch-clock-col archive">
-          <div class="ch-clock-label">{t("tbClockProgramme")}</div>
-          <div class="ch-clock-time">{clock(p.watching)}</div>
-          <div class="ch-clock-date">{dayText(p.watching)}</div>
-        </div>
-      ) : null}
-      <div class="ch-clock-col">
-        <div class="ch-clock-label">{t("tbClockCurrent")}</div>
-        <div class="ch-clock-time">{clock(p.now)}</div>
-        <div class="ch-clock-date">{dayText(p.now)}</div>
-      </div>
-    </div>
-  );
-}
-
-/** The film / recording seek bar with its time caps (VodTimeline + SeekBar): ◀ ▶ on it move by [stepS]. */
-export function SeekBar(p: { position: number; duration: number }) {
-  const f = p.duration > 0 ? Math.max(0, Math.min(1, p.position / p.duration)) : 0;
-  const pct = `${(f * 100).toFixed(2)}%`;
-  return (
-    <div class="ch-band-a">
-      <span class="ch-cap">{hms(p.position)}</span>
-      <button class="ch-seek" data-focus="ch-seek" aria-label={hms(p.position)}>
-        <span class="ch-seek-track"><i style={{ width: pct }} /></span>
-        <span class="ch-head" style={{ left: pct }}><i /></span>
-        <span class="ch-bubble" style={{ left: pct, transform: "translateX(-50%)" }}>{t("tbTimeRemaining", { t: hms(p.duration - p.position) })}</span>
-      </button>
-      <span class="ch-cap end">{t("tbTimeRemaining", { t: hms(Math.max(0, p.duration - p.position)) })}</span>
-    </div>
-  );
-}
-
-/**
- * The classic HUD over a recording or a film: both scrims, the top bar (back, logo, chips, title; the clock in the
- * middle; [epg] at the right), the transport capsule and the dock ([media] tools at the left edge, [tools] at the
- * right). [closing] fades it out.
- */
-export function ClassicHud(p: {
-  closing: boolean;
-  logo?: ComponentChildren;
-  chips: string[];
-  number?: string | null;
-  title: string;
-  subtitle?: string | null;
-  live: boolean;
-  now: number;
-  watching?: number | null;
-  epg?: ComponentChildren;
-  paused: boolean;
-  onBack: () => void;
-  onPlayPause: () => void;
-  onRewind: () => void;
-  onForward: () => void;
-  position: number;
-  duration: number;
-  media?: ComponentChildren;
-  tools?: ComponentChildren;
-}) {
-  const chips = p.chips.length > 0 ? (
-    <div class="ch-chips">{p.chips.map((c, i) => <span key={c}>{i > 0 ? <i /> : null}{c}</span>)}</div>
-  ) : null;
-  return (
-    <div class={`ch-hud${p.closing ? " out" : ""}`}>
-      <div class="ch-top-shade" />
-      <div class="ch-bottom-shade" />
-      <div class="ch-top">
-        <div class="ch-half">
-          <Circle id="ch-back" icon="back" size={40} onClick={p.onBack} label={t("playerBack")} />
-          {p.logo ? <div class="ch-logo">{p.logo}</div> : null}
-          <div class="ch-titles">
-            {p.live ? chips : p.subtitle ? <div class="ch-sub">{p.subtitle}</div> : null}
-            <div class="ch-title">{p.number ? <span class="ch-num">{p.number}</span> : null}{p.title}</div>
-            {p.live ? null : chips}
-          </div>
-        </div>
-        <HudClock now={p.now} watching={p.watching ?? null} />
-        <div class="ch-half end">{p.epg}</div>
-      </div>
-      <div class="ch-transport">
-        <div class="ch-capsule">
-          <Circle id="ch-rew" icon="rewind" size={44} onClick={p.onRewind} label={t("playerBack30")} />
-          <Circle id="ch-play" icon={p.paused ? "play" : "pause"} size={64} primary onClick={p.onPlayPause} label={t(p.paused ? "playerPlay" : "playerPause")} />
-          <Circle id="ch-fwd" icon="fast_forward" size={44} onClick={p.onForward} label={t("playerFwd30")} />
-        </div>
-      </div>
-      <div class="ch-dock">
-        {p.duration > 0 ? <SeekBar position={p.position} duration={p.duration} /> : null}
-        <div class="ch-band-b">
-          <div class="ch-cluster">{p.media}</div>
-          <div class="ch-spacer" />
-          <div class="ch-cluster">{p.tools}</div>
-        </div>
-      </div>
-    </div>
-  );
 }
 
 /* ---------- Dialogs (PlayerHudDialogs.kt): a 640-wide StagePopup list, a check on the chosen row ---------- */

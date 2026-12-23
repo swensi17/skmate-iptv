@@ -1,10 +1,10 @@
 import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
-import { behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { SeekTimeline } from "./SeekTimeline";
 import { FiniteWatch } from "../state/finite";
-import { Marquee, Title } from "./ChannelRow";
+import { Marquee } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
@@ -32,7 +32,7 @@ import { clock } from "../time";
 import { InfoChannelMark } from "./InfoChannelMark";
 import { ChannelLogo } from "./ChannelLogo";
 import {
-  AspectDialog, ClassicHud, clockSec, CornerClock, hms, Loading, PauseMark, PlayerError, RecBadge, resolutionChip, signed, SleepDialog, Tool,
+  AspectDialog, clockSec, compactLayout, CornerClock, hms, Loading, PauseMark, PlayerError, RecBadge, resolutionChip, signed, SleepDialog,
   TrackDialog, TrackGlyph, useTick, useZoomStyle,
 } from "./PlayerChrome";
 import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPanel";
@@ -122,8 +122,6 @@ const DIRECT_TUNE_FEEDBACK_MS = 1_500;
 const MAX_DIRECT_TUNE_DIGITS = 5;
 /** The share of the screen's width at each side where a pointer click opens the channel lists (POINTER_EDGE). */
 const POINTER_EDGE = 0.22;
-/** The phone and narrow-window layout (packages/ui layout.ts sets it on the root). */
-const compactLayout = (): boolean => typeof document !== "undefined" && document.documentElement.dataset.layout === "compact";
 /** A stall longer than this gets the "reconnecting" line under the spinner. */
 const RECONNECT_NOTICE_MS = 10_000;
 
@@ -235,20 +233,16 @@ export function PlayerView(p: Props) {
   // A stream hls.js could not open behind its edge plays live again rather than end on an error screen.
   useEffect(() => { if (state === "failed" && liveBehind > 0) setLiveBehind(0); }, [state, liveBehind]);
 
-  // The archive opened by the timeline keeps the TV-box look; one opened from the guide gets the classic HUD.
-  // A recording from the guide plays in the same TV-box player as live, from the programme's start (as Android):
-  // the classic HUD is no longer shown.
+  // A recording from the guide plays in the same TV-box player as live, from the programme's start (as Android).
   const scrubFrom = archive ? SCRUB_FROM.get(archive.url) ?? archive.programme.start : undefined;
-  const tvLive = true;
   const programmes = guide.data.of(channel.id);
 
   // Position in a recording, read once a second.
-  const [position, setPosition] = useState(0);
+  const [, setPosition] = useState(0);
   /** The same, the newest: the drawn one stands still under hidden controls. */
   const placeNow = useRef(0);
   const stateNow = useRef(state);
   stateNow.current = state;
-  const [duration, setDuration] = useState(0);
   useEffect(() => {
     if (!archive) return;
     placeNow.current = 0;
@@ -264,7 +258,6 @@ export function PlayerView(p: Props) {
       if (hud.current.step !== "seek" && Math.abs(ms - drawn) < INFO_TICK_MS - 500) return;
       drawn = ms;
       setPosition(ms);
-      if (el && Number.isFinite(el.duration)) setDuration(el.duration * 1000);
     }, 1000);
     return () => clearInterval(id);
   }, [archive?.url]);
@@ -347,7 +340,7 @@ export function PlayerView(p: Props) {
   const canShift = typeof MediaSource !== "undefined" && /\.m3u8(\?|$)/i.test(channel.url);
   const nowAtOpen = guide.data.nowNext(channel.id, Date.now()).now;
   /** Android: the timeline steps exist only with something to rewind and a guide to draw them on. */
-  const canScrub = tvLive && canArchive && (nowAtOpen !== null || scrubFrom !== undefined);
+  const canScrub = canArchive && (nowAtOpen !== null || scrubFrom !== undefined);
   filmFacts.current = { engine, guided: nowAtOpen !== null };
   /** The timeline is there: an archive to rewind, or a film with an end. */
   const canWind = canScrub || film !== null;
@@ -428,7 +421,7 @@ export function PlayerView(p: Props) {
   const hide = () => { lastTile.current = null; clearTimeout(hideTimer.current); hud.current.shown = false; setShown(false); };
   // Every channel opened shows the info, which then goes by itself; a paused picture (TV-box) keeps it.
   useEffect(() => { const kept = keepKey(channel.id); show(kept ? "seek" : "info"); if (kept) setTimeout(() => focusFirst(document, kept), 60); return () => clearTimeout(hideTimer.current); }, [channel.id, archive?.url]);
-  useEffect(() => { if (paused && tvLive) { clearTimeout(hideTimer.current); hud.current.shown = true; setShown(true); } else if (shown) wake(); }, [paused]);
+  useEffect(() => { if (paused) { clearTimeout(hideTimer.current); hud.current.shown = true; setShown(true); } else if (shown) wake(); }, [paused]);
   useEffect(() => { if (inert) clearTimeout(hideTimer.current); else if (shown) wake(); }, [inert]);
 
   const toLive = () => {
@@ -515,6 +508,8 @@ export function PlayerView(p: Props) {
   const [filmRun, setFilmRunState] = useState<{ from: number; to: number } | null>(null);
   const filmRunNow = useRef<{ from: number; to: number } | null>(null);
   const setFilmRun = (r: { from: number; to: number } | null) => { filmRunNow.current = r; setFilmRunState(r); };
+  /** Settings > seek step, as a film of the library (VodPlayer). */
+  const seekStepS = Math.max(1, settings.seekStep || 10);
   const windTo = (s: number) => {
     clearTimeout(applyTimer.current);
     setFilmRun(null);
@@ -557,7 +552,7 @@ export function PlayerView(p: Props) {
     if (!held) { lv.since = now; lv.level = gap <= QUICK_PRESS_MS ? lv.level + 1 : 0; }
     lv.at = now;
     const stepBase = liveRewindStepOf(settings);
-    const stepS = fixedStep ?? (held ? holdStepSec(now - lv.since, gap, stepBase) : archiveStepSec(lv.level, stepBase));
+    const wide = fixedStep ?? (held ? holdStepSec(now - lv.since, gap, stepBase) : archiveStepSec(lv.level, stepBase));
     const reach = Math.max(0, (channel.catchupDays ?? 0) * 86_400 - REACH_MARGIN_S);
     // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
     const base = fresh ? now - offsetNow * 1000 - (scrubFrom !== undefined || !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
@@ -568,7 +563,8 @@ export function PlayerView(p: Props) {
     }
     // The target counts from where the run is already heading, so quick presses are not lost.
     const fromOff = fresh ? offsetNow : startOff - (run as { moved: number }).moved;
-    const toOff = archiveSeekTarget(fromOff, stepS, back, reach);
+    const stepS = back || fixedStep !== undefined ? wide : approachStep(wide, fromOff, stepBase, held ? gap / 1000 : 1);
+    const toOff = archiveSeekTarget(fromOff, stepS, back, reach, held);
     const moved = startOff - toOff;
     runAt.current = now;
     putRun({ moved, base, from: startOff });
@@ -603,13 +599,6 @@ export function PlayerView(p: Props) {
     }
     togglePause();
   };
-  /** Settings > seek step (PlayerHud: player.seekStepMs); a film winds by it on the arrows and on the media keys. */
-  const seekStepS = Math.max(1, settings.seekStep || 10);
-  /** Where a run of seeks in an archive is going (seconds into the piece playing), while the presses still come. */
-  const seekGoal = useRef<number | null>(null);
-  const seekTimer = useRef<ReturnType<typeof setTimeout>>();
-  useEffect(() => () => clearTimeout(seekTimer.current), []);
-  useEffect(() => { seekGoal.current = null; clearTimeout(seekTimer.current); }, [archive?.url]);
   /** True when [t] seconds is in what the element can seek to now (a VOD-like HLS archive: all of it; raw TS: what came). */
   const seekable = (el: HTMLVideoElement, t: number) => {
     for (let i = 0; i < el.seekable.length; i++) if (t >= el.seekable.start(i) && t <= el.seekable.end(i)) return true;
@@ -617,28 +606,6 @@ export function PlayerView(p: Props) {
   };
   // The controls come up: the clock under them is this second's, not the one last drawn.
   useEffect(() => { if (!shown) return; if (archive) setPosition(placeNow.current); else drawBehind(behindNow.current); }, [shown, step]);
-  const seekBy = (s: number) => {
-    const el = video.current;
-    if (!el) return;
-    const end = Number.isFinite(el.duration) ? el.duration : duration / 1000;
-    const from = seekGoal.current ?? el.currentTime;
-    const goal = Math.max(0, from + s);
-    // An archive played as one raw stream (KHL, `?utc=` addresses) can only seek inside what has come: a jump past it
-    // stalled until a pause. There, as on Android, the archive is opened again from the moment asked for, once the
-    // presses stop; an HLS archive that knows its whole length still seeks in place.
-    if (archive && scrubFrom !== undefined && canArchive && !seekable(el, goal)) {
-      seekGoal.current = goal;
-      placeNow.current = goal * 1000;
-      setPosition(goal * 1000);
-      clearTimeout(seekTimer.current);
-      seekTimer.current = setTimeout(() => { seekGoal.current = null; applyScrub(scrubFrom + goal * 1000); }, SCRUB_APPLY_MS);
-      return;
-    }
-    seekGoal.current = null;
-    el.currentTime = Math.max(0, Math.min(goal, Math.max(0, end - 1)));
-    placeNow.current = el.currentTime * 1000;
-    setPosition(placeNow.current);
-  };
 
   // ---- Direct tune: the digits pick a channel by its number in the list (PlayerHud.kt:390-490) ----
   const [digits, setDigits] = useState("");
@@ -952,7 +919,6 @@ export function PlayerView(p: Props) {
         if (k === "up" || k === "down" || k === "left" || k === "right") swallow(e);
         return;
       }
-      if (!tvLive) { classicKey(e, k, back); return; }
 
       // The green button: the whole programme of the channel being watched, its days with the archive (asked for on
       // Samsung; the same screen as the "Programme archive" job of Remote buttons).
@@ -1078,29 +1044,6 @@ export function PlayerView(p: Props) {
       if (k === "left" || k === "right") { openPanel(k === "left" ? "channels" : "history"); return; }
       wake();
     };
-    // The classic HUD over a recording from the guide: the arrows walk its buttons, ◀ ▶ on the bar wind it.
-    const classicKey = (e: KeyboardEvent, k: RemoteKey | null, back: boolean) => {
-      const shown = hud.current.shown;
-      if (back) { swallow(e); if (shown) hide(); else p.onExit(); return; }
-      if (k === "rewind" || k === "forward") { swallow(e); seekBy(k === "rewind" ? -seekStepS : seekStepS); show(); return; }
-      if (!shown) {
-        swallow(e);
-        if (k === "left" || k === "right") {
-          seekBy(k === "left" ? -seekStepS : seekStepS);
-          show();
-          setTimeout(() => focusFirst(document, "ch-seek"), 16);
-          return;
-        }
-        if (e.repeat) return;
-        show();
-        setTimeout(() => focusFirst(document, "ch-play"), 16);
-        return;
-      }
-      if (k === "playPause" || k === "play" || k === "pause") { swallow(e); playPause(); wake(); return; }
-      const onBar = (document.activeElement as HTMLElement | null)?.dataset.focus === "ch-seek";
-      if (onBar && (k === "left" || k === "right")) { swallow(e); seekBy(k === "left" ? -seekStepS : seekStepS); wake(); return; }
-      wake(); // the rest (arrows between the buttons, OK on one) is the page's own
-    };
     // OK on a tile acts on its release, and only for a press that also went down there (TvBoxLiveHud.kt:55-74).
     const onKeyUp = (e: KeyboardEvent) => {
       const upKey = remoteKey(e);
@@ -1130,8 +1073,7 @@ export function PlayerView(p: Props) {
     };
   });
 
-  // The classic HUD comes with the focus on Play; the error screen with it on Retry (150 ms after it opens).
-  useEffect(() => { if (!tvLive && shown && !inert && !(document.activeElement as HTMLElement | null)?.closest(".ch-hud")) setTimeout(() => focusFirst(document, "ch-play"), 16); }, [shown, tvLive]);
+  // The error screen comes with the focus on Retry (150 ms after it opens).
   useEffect(() => { if (state === "failed" && !inert) { const id = setTimeout(() => focusFirst(document, "pl-retry"), 150); return () => clearTimeout(id); } return undefined; }, [state, inert]);
 
   // The first picture fades in from black (250 ms after it plays, over 320 ms), only when the player opens.
@@ -1167,7 +1109,7 @@ export function PlayerView(p: Props) {
   const artSettings = useMemo<ArtSettings>(() => ({
     metadataOn: settings.metadataOn, tmdbKey: settings.tmdbKey, tmdbLanguage: settings.tmdbLanguage, programmePosters: settings.programmePosters,
   }), [settings.metadataOn, settings.tmdbKey, settings.tmdbLanguage, settings.programmePosters]);
-  const art = useProgrammeArt(tvLive && cur && watching < cur.stop ? cur.title : null, artSettings);
+  const art = useProgrammeArt(cur && watching < cur.stop ? cur.title : null, artSettings);
   const about = art ? aboutText(art) : "";
   // The poster stands from the title to the last line, whatever the text size: its width follows the text's height (2:3).
   const textBox = useRef<HTMLDivElement>(null);
@@ -1179,14 +1121,14 @@ export function PlayerView(p: Props) {
   }, [art, about, !!at.next, !!cur, shown, step, settings.infoStory, settings.infoText]);
   // What the stream is (2.5.3/2.5.4): on the right of the line of what follows, refreshed every two seconds while shown.
   // They are drawn by LiveFacts alone: here only whether there are any.
-  const facts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
+  const facts = useStreamFacts(video, engineFacts, shown && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
   const filmPos = film !== null ? (filmRun ? filmRun.to : drag !== null ? drag * film : Math.min(film, video.current?.currentTime ?? 0)) : 0;
   const filmTime = film !== null ? `${hms(filmPos * 1000)} / ${hms(film * 1000)}` : null;
   const progress = film !== null ? filmPos / film : cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
   // Seeking through an archive the bar spans a few hours, not one programme: a mark where each programme starts, and
   // over the dot, while it moves, the programme it is on with its poster (the one already looked up for the info).
   const reachMs = Math.max(0, (channel.catchupDays ?? 0) * 86_400_000);
-  const windowed = step === "seek" && canScrub && tvLive && programmes.length > 0;
+  const windowed = step === "seek" && canScrub && programmes.length > 0;
   const span = windowed ? seekSpan(watching, tick, reachMs) : null;
   const spanKey = span ? Math.round(span.from / 30_000) : 0;
   const marks = useMemo(() => (span ? programmeMarks(programmes, span.from, span.to) : []), [programmes, spanKey, !!span]);
@@ -1266,37 +1208,20 @@ export function PlayerView(p: Props) {
     </>
   );
 
-  // ---- The classic HUD's guide card (LiveEpgCard.kt): what plays, then what is on air now, dimmed ----
+  /** What is on air now: the sleep timer can wait for its end. */
   const liveNow = guide.data.nowNext(channel.id, tick).now;
-  const epgCard = archive ? (
-    <div class="ch-epg">
-      <div class="ch-epg-card archive">
-        <div class="ch-epg-label">{t("tbArchivePlaying")}</div>
-        <div class="ch-epg-title"><Title text={archive.programme.title} /></div>
-        <div class="ch-epg-time">{t("tbRange", { a: clock(archive.programme.start), b: clock(archive.programme.stop) })}</div>
-      </div>
-      {liveNow ? (
-        <div class="ch-epg-card dim">
-          <div class="ch-epg-label">{t("tbLiveNow")}</div>
-          <div class="ch-epg-title"><Title text={liveNow.title} /></div>
-          <div class="ch-epg-time">{t("tbLiveRemaining", { t: clock(liveNow.start), n: Math.max(0, Math.floor((liveNow.stop - tick) / 60_000)) })}</div>
-        </div>
-      ) : null}
-    </div>
-  ) : null;
-  const archiveLength = archive ? Math.max(duration, archive.programme.stop - archive.programme.start) : 0;
 
   // A mouse or an air remote's pointer (af69acf): a click on the left edge opens the channel list as ◀ does, on the
   // right edge the recently watched as ▶, anywhere else shows or hides the info. Controls on screen take their own clicks.
   const onPointer = (e: MouseEvent) => {
     if (inert || panel !== null) return;
     const target = e.target as HTMLElement | null;
-    if (target?.closest("button, a, input, .tp, .tb-tiles, .tb-time.touchable, .tb-side, .ch-hud, [data-modal]")) return;
+    if (target?.closest("button, a, input, .tp, .tb-tiles, .tb-time.touchable, .tb-side, [data-modal]")) return;
     const box = (e.currentTarget as HTMLElement).getBoundingClientRect();
     const x = e.clientX - box.left;
     const edge = box.width * POINTER_EDGE;
-    if (tvLive && !failed && x < edge) { hide(); openPanel("channels"); return; }
-    if (tvLive && !failed && x > box.width - edge && p.recents.length > 0) { hide(); openPanel("history"); return; }
+    if (!failed && x < edge) { hide(); openPanel("channels"); return; }
+    if (!failed && x > box.width - edge && p.recents.length > 0) { hide(); openPanel("history"); return; }
     if (failed) return;
     // A phone has no remote to step down to the tiles: a touch brings the info and the tiles together.
     // On a phone the info that came up by itself (a new channel) turns into the controls instead of going away.
@@ -1309,17 +1234,17 @@ export function PlayerView(p: Props) {
       <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="video pv-video" style={videoStyle} autoplay playsInline />
       {coverGone ? null : <div class={`pv-cover${revealed ? " off" : ""}`} />}
 
-      <Loading on={state === "loading" && panel === null} classic={!tvLive} stalled={stalled} />
+      <Loading on={state === "loading" && panel === null} stalled={stalled} />
       {/* Settings › player clock: over the whole picture only, never beside the panel (OwnTVShell.kt:1950-1954). */}
       {settings.playerClock && !dock && panel === null ? (
         <CornerClock size={settings.clockSize} weight={settings.clockWeight} bg={settings.clockBg} color={settings.clockColor} alpha={settings.clockAlpha} corner={settings.clockCorner} />
       ) : null}
       {recording ? <RecBadge /> : null}
-      {paused && tvLive && !failed && !inert ? <PauseMark /> : null}
+      {paused && !failed && !inert ? <PauseMark /> : null}
 
       {/* Top-start: the digits being typed, or what they found. */}
       {digits !== "" || tuneNote ? (
-        <div class={`pv-osd${shown && !tvLive ? " raised" : ""}`}>
+        <div class="pv-osd">
           {tuneNote && "channel" in tuneNote ? (
             <div class="pv-tuned">
               <div class="pv-tuned-logo"><ChannelLogo channel={tuneNote.channel} /></div>
@@ -1339,68 +1264,37 @@ export function PlayerView(p: Props) {
         </div>
       ) : null}
 
-      {tvLive ? (
-        <Presence show={shown && !failed && !inert}>
-          {(out) => (
-            <div class={`tb-hud${out ? " out" : ""}${step === "tiles" ? " tiles" : ""}`}>
-              <div class="tb-shade" />
-              {/* Top right, as on other TV players: the clock and the date (TvBoxStreamCorner.kt). */}
-              {/* Phone: a top shutter with the way back and the clock (on a TV the corner stands alone; the button is hidden). */}
-              {/* Phone: pause and play in the middle of the picture, with the shutters (hidden on a TV, where OK does it). */}
-              {state === "loading" ? null : <button class="tb-play" aria-label={paused ? t("tbPlay") : t("playerPause")} onClick={(ev) => { ev.stopPropagation(); playPause(); wake(true); }}>
-                <Icon name={paused ? "play" : "pause"} size={34} />
-              </button>}
-              <div class="tb-top">
-                <button class="tb-back" aria-label={t("wzBack")} onClick={(ev) => { ev.stopPropagation(); hide(); p.onExit(); }}><Icon name="back" size={24} /></button>
-                {settings.infoClock ? <StreamCorner /> : null}
-              </div>
-              <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
-                {info}
-                {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
-                {step === "tiles" && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
-                  <div class="tb-tiles" role="toolbar">
-                    {tiles.map((x) => (
-                      <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
-                        <span class="tb-disc">{x.glyph ? <TrackGlyph kind={x.glyph} size={32} /> : <Icon name={x.icon} size={32} />}</span>
-                        <span class="tb-tile-label">{x.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                ) : null}
-              </div>
+      <Presence show={shown && !failed && !inert}>
+        {(out) => (
+          <div class={`tb-hud${out ? " out" : ""}${step === "tiles" ? " tiles" : ""}`}>
+            <div class="tb-shade" />
+            {/* Top right, as on other TV players: the clock and the date (TvBoxStreamCorner.kt). */}
+            {/* Phone: a top shutter with the way back and the clock (on a TV the corner stands alone; the button is hidden). */}
+            {/* Phone: pause and play in the middle of the picture, with the shutters (hidden on a TV, where OK does it). */}
+            {state === "loading" ? null : <button class="tb-play" aria-label={paused ? t("tbPlay") : t("playerPause")} onClick={(ev) => { ev.stopPropagation(); playPause(); wake(true); }}>
+              <Icon name={paused ? "play" : "pause"} size={34} />
+            </button>}
+            <div class="tb-top">
+              <button class="tb-back" aria-label={t("wzBack")} onClick={(ev) => { ev.stopPropagation(); hide(); p.onExit(); }}><Icon name="back" size={24} /></button>
+              {settings.infoClock ? <StreamCorner /> : null}
             </div>
-          )}
-        </Presence>
-      ) : (
-        <Presence show={shown && !failed && !inert}>
-          {(out) => (
-            <ClassicHud
-              closing={out} logo={<ChannelLogo channel={channel} />} chips={chips} number={number} title={channel.name} live
-              now={tick} watching={archive ? archive.programme.start + position : null} epg={epgCard} paused={paused}
-              onBack={() => { hide(); p.onExit(); }} onPlayPause={playPause}
-              onRewind={() => { seekBy(-seekStepS); wake(); }} onForward={() => { seekBy(seekStepS); wake(); }}
-              position={position} duration={archiveLength}
-              media={(
-                <>
-                  <button class="ch-golive" data-focus="ch-live" onClick={toLive}><i />{t("tbGoLive")}</button>
-                  {/* The classic dock always has both, with a count badge (PlayerHudChrome.kt:404-407). */}
-                  <Tool id="ch-subs" icon="info" glyph={<TrackGlyph kind="subtitle" size={47} />} label={t("pfSubtitles")} badge={tracks.subs.length || null} onClick={() => setDialog("subs")} />
-                  <Tool id="ch-audio" icon="volume_high" glyph={<TrackGlyph kind="audio" size={47} />} label={t("pfAudio")} badge={tracks.audio.length > 1 ? tracks.audio.length : null} onClick={() => setDialog("audio")} />
-                  <Tool id="ch-fav" icon={favorite ? "favorite" : "star"} label={t("tbFavorite")} active={favorite} onClick={() => p.onFav(channel)} />
-                </>
-              )}
-              tools={(
-                <>
-                  <Tool id="ch-settings" icon="settings" label={t("navSettings")} onClick={() => { hide(); p.onOpenSettings?.(); }} />
-                  <Tool id="ch-aspect" icon="aspect" label={t("tbAspect")} active={aspect !== "fit"} onClick={() => setDialog("aspect")} />
-                  {canPip ? <Tool id="ch-mini" icon="pip" label={t("tbMini")} onClick={pip} /> : null}
-                  <Tool id="ch-sleep" icon="clock" label={t("tbSleep")} active={sleepAt !== null} onClick={() => setDialog("sleep")} />
-                </>
-              )}
-            />
-          )}
-        </Presence>
-      )}
+            <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
+              {info}
+              {step === "tiles" && rowCards.length > 0 ? <RecentRow cards={rowCards} now={tick} /> : null}
+              {step === "tiles" && (toolsOpen || rowCards.length === 0 || compactLayout()) ? (
+                <div class="tb-tiles" role="toolbar">
+                  {tiles.map((x) => (
+                    <button key={x.id} class={`tb-tile${x.active ? " active" : ""}`} data-focus={x.id} aria-pressed={x.active} onClick={(ev) => { if ((ev as MouseEvent).detail > 0) runTile(x); }}>
+                      <span class="tb-disc">{x.glyph ? <TrackGlyph kind={x.glyph} size={32} /> : <Icon name={x.icon} size={32} />}</span>
+                      <span class="tb-tile-label">{x.label}</span>
+                    </button>
+                  ))}
+                </div>
+              ) : null}
+            </div>
+          </div>
+        )}
+      </Presence>
 
       {failed ? <PlayerError quiet={panel !== null} frame={dock} onRetry={retry} retryId="pl-retry" reason={reason} /> : null}
 

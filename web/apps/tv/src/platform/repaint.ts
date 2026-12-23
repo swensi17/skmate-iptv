@@ -12,9 +12,8 @@ const NUDGE = "0.999";
 export function repaintVideo(el: HTMLVideoElement, platform = detectPlatform()): void {
   if (platform !== "tizen") return;
   const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn: () => void) => setTimeout(fn, 16);
-  // A nudge still under way is not the element's own look: taken for it, the opacity stayed at 0.999 for good and every
-  // later nudge changed nothing (two "playing" events within two frames were enough).
-  const before = el.style.opacity === NUDGE ? "" : el.style.opacity;
+  if (el.style.opacity === NUDGE) return; // being drawn already: taken for its own opacity, the nudge would stay on
+  const before = el.style.opacity;
   el.style.opacity = NUDGE;
   raf(() => raf(() => { el.style.opacity = before; }));
 }

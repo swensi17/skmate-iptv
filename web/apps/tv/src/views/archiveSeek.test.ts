@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { archiveSeekTarget, archiveStepSec, behindAt, freshTick, holdSpeed, holdStepSec, liveRewindStepOf, programmeMarks, seekWindow } from "./archiveSeek";
+import { approachStep, archiveSeekTarget, archiveStepSec, behindAt, freshTick, holdSpeed, holdStepSec, liveRewindStepOf, programmeMarks, seekWindow } from "./archiveSeek";
 
 describe("the timeline's steps (Android ArchiveSeekStepTest)", () => {
   it("grows the step with the level", () => {
@@ -31,6 +31,22 @@ describe("holding ◀ ▶ (slow first, then faster)", () => {
     // A TV that repeats slowly moves as far per second as a fast one; a pause is not counted as held time.
     expect(holdStepSec(5_000, 100) * 10).toBe(holdStepSec(5_000, 50) * 20);
     expect(holdStepSec(0, 5_000)).toBe(holdStepSec(0, 250));
+  });
+  it("slows down as live comes near, and stops a minute from it until pressed again", () => {
+    let from = 2 * 3_600;
+    let last = Infinity;
+    for (let ms = 7_000; ms < 60_000; ms += 100) {
+      const to = archiveSeekTarget(from, approachStep(holdStepSec(ms, 100, 30), from, 30, 0.1), false, 86_400, true);
+      expect(from - to).toBeLessThanOrEqual(last + 1e-6);
+      last = from - to;
+      from = to;
+    }
+    expect(from).toBe(60);
+    expect(archiveSeekTarget(from, approachStep(30, from, 30), false, 86_400)).toBe(0);
+    // Far from live nothing changes, and the viewer's own step always holds.
+    expect(approachStep(600, 7_200, 30)).toBe(600);
+    expect(approachStep(600, 600, 30)).toBe(300);
+    expect(approachStep(120, 100, 120)).toBe(120);
   });
 });
 

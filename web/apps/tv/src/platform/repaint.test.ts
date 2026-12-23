@@ -13,13 +13,7 @@ describe("repaintVideo", () => {
     expect(el.style.opacity).toBe("");
     vi.unstubAllGlobals();
   });
-  it("does nothing elsewhere", () => {
-    const el = { style: { opacity: "" } } as unknown as HTMLVideoElement;
-    repaintVideo(el, "webos");
-    repaintVideo(el, "browser");
-    expect(el.style.opacity).toBe("");
-  });
-  it("is not stuck by a second nudge while the first is under way", () => {
+  it("asked again while it is drawing, still puts the opacity back", () => {
     const frames: Array<() => void> = [];
     vi.stubGlobal("requestAnimationFrame", (fn: () => void) => { frames.push(fn); return frames.length; });
     const el = { style: { opacity: "" } } as unknown as HTMLVideoElement;
@@ -28,6 +22,12 @@ describe("repaintVideo", () => {
     while (frames.length) frames.shift()?.();
     expect(el.style.opacity).toBe("");
     vi.unstubAllGlobals();
+  });
+  it("does nothing elsewhere", () => {
+    const el = { style: { opacity: "" } } as unknown as HTMLVideoElement;
+    repaintVideo(el, "webos");
+    repaintVideo(el, "browser");
+    expect(el.style.opacity).toBe("");
   });
   it("goes on over the first seconds and stops when the channel is left", () => {
     vi.useFakeTimers();

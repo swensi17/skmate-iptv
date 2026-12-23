@@ -23,12 +23,14 @@ export function archiveStepSec(level: number, base = 10): number {
 
 /**
  * Where a press goes from [from]: back, no deeper than the archive keeps ([reach]) and at least a minute from live;
- * forward, live itself (0) once less than a minute would be left.
+ * forward, live itself (0) once less than a minute would be left. A held key ([held]) stops at that last minute: going
+ * live is a press of its own, not where a wind that ran on a moment too long ends up.
  */
-export function archiveSeekTarget(from: number, step: number, back: boolean, reach: number): number {
+export function archiveSeekTarget(from: number, step: number, back: boolean, reach: number, held = false): number {
   if (back) return from >= reach ? from : Math.min(reach, Math.max(MIN_OFFSET_SEC, from + step));
   const to = from - step;
-  return to < MIN_OFFSET_SEC ? 0 : to;
+  if (to >= MIN_OFFSET_SEC) return to;
+  return held ? Math.min(from, MIN_OFFSET_SEC) : 0;
 }
 
 /**
@@ -71,6 +73,16 @@ export function holdSpeed(heldMs: number): number {
 /** The seconds one repeat of a held key moves: the speed for how long it is held, over the time since the last one. */
 export function holdStepSec(heldMs: number, sinceLastMs: number, base = 0): number {
   return (Math.max(base, holdSpeed(heldMs)) * Math.min(HOLD_GAP_MS, Math.max(0, sinceLastMs))) / 1000;
+}
+
+/** Share of what is left to live that one press forward, or one second of a held key, may cover. */
+const APPROACH = 0.5;
+/**
+ * Forward, a step slows down as live comes near: at half an hour a second today's last programmes flew by and the
+ * archive ended on live (#4405). [spanS] is the time the step stands for: a held key's repeat, or 1 for a press.
+ */
+export function approachStep(step: number, from: number, base: number, spanS = 1): number {
+  return Math.min(step, Math.max(base * spanS, from * APPROACH * spanS));
 }
 
 /** How much of the archive the timeline shows while seeking: a few programmes either side, not a whole week. */
