@@ -353,6 +353,8 @@ export const sv: Record<keyof typeof en, string> = {
   recentEmpty: "Du har inte tittat på något än",
   favoritesEmpty: "Inga favoriter än",
   groupRecent: "Nyligen sedda",
+  recentRemove: "Ta bort från listan",
+  recentClear: "Rensa listan",
   groupArchive: "Tv-arkiv",
   gsNoArchive: "Den här kanalen har inget arkiv",
   gsRecorded: "Inspelad sändning",

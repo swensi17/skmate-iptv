@@ -68,6 +68,12 @@ function makeResolver(channels: readonly Channel[]): (key: string) => Channel | 
   };
 }
 
+/** [keys] without every entry that stands for [c] (its older addresses too). */
+export function withoutRecent(channels: readonly Channel[], keys: readonly string[], c: Channel): string[] {
+  const find = historyResolver(channels);
+  return keys.filter((k) => find(k)?.id !== c.id);
+}
+
 /** The recently watched channels that are still in the playlist, the latest first. */
 export function recentChannels(channels: readonly Channel[], keys: readonly string[]): Channel[] {
   const find = historyResolver(channels);

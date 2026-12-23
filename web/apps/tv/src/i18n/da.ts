@@ -353,6 +353,8 @@ export const da: Record<keyof typeof en, string> = {
   recentEmpty: "Du har ikke set noget endnu",
   favoritesEmpty: "Ingen favoritter endnu",
   groupRecent: "Set for nylig",
+  recentRemove: "Fjern fra listen",
+  recentClear: "Ryd listen",
   groupArchive: "Arkiv",
   gsNoArchive: "Denne kanal har intet arkiv",
   gsRecorded: "Optaget udsendelse",

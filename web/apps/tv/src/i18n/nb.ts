@@ -353,6 +353,8 @@ export const nb: Record<keyof typeof en, string> = {
   recentEmpty: "Du har ikke sett noe ennå",
   favoritesEmpty: "Ingen favoritter ennå",
   groupRecent: "Nylig sett",
+  recentRemove: "Fjern fra listen",
+  recentClear: "Tøm listen",
   groupArchive: "Arkiv",
   gsNoArchive: "Denne kanalen har ikke arkiv",
   gsRecorded: "Opptak av sendingen",

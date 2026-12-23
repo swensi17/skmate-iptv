@@ -353,6 +353,8 @@ export const eu: Record<keyof typeof en, string> = {
   recentEmpty: "Oraindik ez duzu ezer ikusi",
   favoritesEmpty: "Oraindik ez dago gogokorik",
   groupRecent: "Duela gutxi ikusiak",
+  recentRemove: "Kendu zerrendatik",
+  recentClear: "Garbitu zerrenda",
   groupArchive: "Artxiboa",
   gsNoArchive: "Kate honek ez du artxiborik",
   gsRecorded: "Grabatutako emisioa",

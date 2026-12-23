@@ -353,6 +353,8 @@ export const ar: Record<keyof typeof en, string> = {
   recentEmpty: "لم تشاهد شيئًا بعد",
   favoritesEmpty: "لا توجد مفضّلة بعد",
   groupRecent: "شوهدت مؤخرًا",
+  recentRemove: "إزالة من هذه القائمة",
+  recentClear: "مسح القائمة",
   groupArchive: "الأرشيف",
   gsNoArchive: "لا يوجد أرشيف لهذه القناة",
   gsRecorded: "بث مسجّل",

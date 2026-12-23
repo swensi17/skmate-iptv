@@ -353,6 +353,8 @@ export const cs: Record<keyof typeof en, string> = {
   recentEmpty: "Zatím jste nic nesledovali",
   favoritesEmpty: "Zatím žádné oblíbené",
   groupRecent: "Nedávno sledované",
+  recentRemove: "Odebrat ze seznamu",
+  recentClear: "Vymazat seznam",
   groupArchive: "TV archiv",
   gsNoArchive: "Tento kanál nemá archiv",
   gsRecorded: "Záznam vysílání",

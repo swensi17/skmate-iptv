@@ -6,6 +6,8 @@ import { t } from "../i18n";
 import { ChannelLogo } from "./ChannelLogo";
 import { jaroWinkler, normalizeForEpg } from "@skmate/epg";
 import { EditsContext } from "../state/EditsContext";
+import { RecentContext } from "../state/RecentContext";
+import { focusSurvivor, rowsAround } from "../state/hideFocus";
 import { GuideContext } from "../state/GuideContext";
 import { editKey } from "../state/channelEdits";
 import { TextEntry } from "./TextEntry";
@@ -83,15 +85,24 @@ export function ChannelMenu(p: {
   const root = useRef<HTMLDivElement>(null);
   const { edits, edit, all } = useContext(EditsContext);
   const { data } = useContext(GuideContext);
-  const [step, setStep] = useState<"menu" | "rename" | "logo" | "epg" | "shift">("menu");
+  const [step, setStep] = useState<"menu" | "rename" | "logo" | "epg" | "shift" | "clear">("menu");
+  const recent = useContext(RecentContext);
   const own = edits[editKey(p.channel)] ?? {};
   const back = () => { if (step === "menu") p.onClose(); else setStep("menu"); };
   useLayerKeys(root, back);
   useEffect(() => {
     if (step === "menu") focusFirst(root.current ?? document, "cm-fav");
+    else if (step === "clear") focusFirst(root.current ?? document, "cmr-no");
     else if (step === "epg" || step === "shift") setTimeout(() => (root.current?.querySelector<HTMLElement>(".on[data-focus]") ?? root.current?.querySelector<HTMLElement>("[data-focus]"))?.focus(), 0);
   }, [step]);
   const done = (patch: Parameters<typeof edit>[1]) => { edit(p.channel, patch); p.onClose(); };
+  /** Off the recently watched: inside that list the row goes, and the cursor with it, so the next row takes it. */
+  const forget = (work: () => void) => {
+    const ids = ["ch-", "pc-"].reduce<string[]>((l, x) => l.concat(rowsAround(x, p.channel.id)), []);
+    work();
+    p.onClose();
+    setTimeout(() => { const on = document.activeElement; if ((!on || on === document.body) && !focusSurvivor(ids)) focusFirst(document, "live-search"); }, 60);
+  };
   const original = all.find((c) => editKey(c) === editKey(p.channel));
   // 18+ by hand: the words of its group and name decide unless the viewer said otherwise here (both ways).
   const autoAdult = isAdultCategory(original?.group ?? p.channel.group) || isAdultChannel(original?.name ?? p.channel.name);
@@ -139,7 +150,7 @@ export function ChannelMenu(p: {
       <div class="st-menu ch-menu-panel" role="dialog" aria-label={p.channel.name} onClick={(e) => e.stopPropagation()}>
         <div class="st-menu-head ch-menu-head">
           <span class="st-menu-lead"><ChannelLogo channel={p.channel} /></span>
-          <span class="st-menu-title ch-menu-name">{step === "epg" ? t("cmMatchEpg") : step === "shift" ? t("cmEpgShift") : p.channel.name}</span>
+          <span class="st-menu-title ch-menu-name">{step === "epg" ? t("cmMatchEpg") : step === "shift" ? t("cmEpgShift") : step === "clear" ? t("groupRecent") : p.channel.name}</span>
         </div>
         {step === "epg" ? (
           <div class="st-menu-list ch-menu-list">
@@ -151,6 +162,11 @@ export function ChannelMenu(p: {
           <div class="st-menu-list ch-menu-list">
             {item("cms-0", "CLOCK", t("cmCommon"), () => done({ shiftMin: undefined }), undefined, !own.shiftMin)}
             {SHIFT_HOURS.map((h) => item(`cms-${h}`, "CLOCK", hoursLabel(h * 60), () => done({ shiftMin: h * 60 }), undefined, own.shiftMin === h * 60))}
+          </div>
+        ) : step === "clear" ? (
+          <div class="st-menu-list ch-menu-list">
+            {item("cmr-yes", "HISTORY", t("recentClear"), () => forget(recent.clear))}
+            {item("cmr-no", "CLOSE", t("confirmCancel"), () => setStep("menu"))}
           </div>
         ) : (
           <div class="st-menu-list ch-menu-list">
@@ -174,6 +190,13 @@ export function ChannelMenu(p: {
             <div class="st-menu-group">{t("cmGuideData")}</div>
             {item("cm-match", "EPG", t("cmMatchEpg"), () => setStep("epg"), epgFromName ?? t("cmAuto"))}
             {item("cm-shift", "CLOCK", t("cmEpgShift"), () => setStep("shift"), own.shiftMin ? hoursLabel(own.shiftMin) : t("cmCommon"))}
+            {recent.has(p.channel) ? (
+              <>
+                <div class="st-menu-group">{t("groupRecent")}</div>
+                {item("cm-forget", "HISTORY", t("recentRemove"), () => forget(() => recent.remove(p.channel)))}
+                {item("cm-forget-all", "HISTORY", t("recentClear"), () => setStep("clear"))}
+              </>
+            ) : null}
           </div>
         )}
       </div>

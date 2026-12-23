@@ -353,6 +353,8 @@ export const hu: Record<keyof typeof en, string> = {
   recentEmpty: "Még nem néztél semmit",
   favoritesEmpty: "Még nincsenek kedvencek",
   groupRecent: "Nemrég nézett",
+  recentRemove: "Eltávolítás a listáról",
+  recentClear: "Lista törlése",
   groupArchive: "Archívum",
   gsNoArchive: "Ennek a csatornának nincs archívuma",
   gsRecorded: "Rögzített adás",

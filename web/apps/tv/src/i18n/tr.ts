@@ -353,6 +353,8 @@ export const tr: Record<keyof typeof en, string> = {
   recentEmpty: "Henüz bir şey izlemediniz",
   favoritesEmpty: "Henüz favori yok",
   groupRecent: "Son izlenenler",
+  recentRemove: "Listeden kaldır",
+  recentClear: "Listeyi temizle",
   groupArchive: "Arşiv",
   gsNoArchive: "Bu kanalın arşivi yok",
   gsRecorded: "Yayın kaydı",

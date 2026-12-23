@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
-import { historyKey, historyResolver, MAX_RECENT, pushRecent, recentChannels } from "./history";
+import { historyKey, historyResolver, MAX_RECENT, pushRecent, recentChannels, withoutRecent } from "./history";
 import { channelKey } from "./favorites";
 
 const ch = (id: string, name: string): Channel => ({ id, name, url: `u${id}`, group: "" });
@@ -19,6 +19,10 @@ describe("history", () => {
   it("skips channels that left the playlist", () => {
     const all = [ch("1", "A"), ch("2", "B")];
     expect(recentChannels(all, ["B|u2", "gone", "A|u1"]).map((c) => c.id)).toEqual(["2", "1"]);
+  });
+  it("takes one channel off, whatever key it was kept by, and leaves the rest", () => {
+    const all = [ch("1", "A"), ch("2", "B")];
+    expect(withoutRecent(all, ["B|u2", "gone", "A|u1", channelKey(all[1] as Channel)], all[1] as Channel)).toEqual(["gone", "A|u1"]);
   });
 });
 

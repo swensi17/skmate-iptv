@@ -351,6 +351,8 @@ export const ru = {
   recentEmpty: "Вы пока ничего не смотрели",
   favoritesEmpty: "В избранном пока пусто",
   groupRecent: "Недавно просмотренные",
+  recentRemove: "Убрать из списка",
+  recentClear: "Очистить список",
   groupArchive: "Архив",
   gsNoArchive: "У этого канала нет архива",
   gsRecorded: "Запись эфира",

@@ -353,6 +353,8 @@ export const ml: Record<keyof typeof en, string> = {
   recentEmpty: "നിങ്ങൾ ഇതുവരെ ഒന്നും കണ്ടിട്ടില്ല",
   favoritesEmpty: "ഇതുവരെ പ്രിയപ്പെട്ടവയില്ല",
   groupRecent: "അടുത്തിടെ കണ്ടത്",
+  recentRemove: "പട്ടികയിൽ നിന്ന് നീക്കുക",
+  recentClear: "പട്ടിക മായ്ക്കുക",
   groupArchive: "ക്യാച്ച്-അപ്പ്",
   gsNoArchive: "ഈ ചാനലിന് ആർക്കൈവ് ഇല്ല",
   gsRecorded: "റെക്കോർഡ് ചെയ്ത സംപ്രേഷണം",

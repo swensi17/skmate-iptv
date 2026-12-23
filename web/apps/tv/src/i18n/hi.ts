@@ -353,6 +353,8 @@ export const hi: Record<keyof typeof en, string> = {
   recentEmpty: "आपने अभी कुछ नहीं देखा",
   favoritesEmpty: "अभी कोई पसंदीदा नहीं",
   groupRecent: "हाल ही में देखे गए",
+  recentRemove: "सूची से हटाएँ",
+  recentClear: "सूची साफ़ करें",
   groupArchive: "कैच-अप",
   gsNoArchive: "इस चैनल का कोई आर्काइव नहीं है",
   gsRecorded: "रिकॉर्ड किया गया प्रसारण",

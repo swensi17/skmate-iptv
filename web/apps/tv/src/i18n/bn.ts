@@ -353,6 +353,8 @@ export const bn: Record<keyof typeof en, string> = {
   recentEmpty: "আপনি এখনও কিছু দেখেননি",
   favoritesEmpty: "এখনও পছন্দের কিছু নেই",
   groupRecent: "সম্প্রতি দেখা",
+  recentRemove: "এই তালিকা থেকে সরান",
+  recentClear: "তালিকা মুছুন",
   groupArchive: "ক্যাচ-আপ",
   gsNoArchive: "এই চ্যানেলের কোনো আর্কাইভ নেই",
   gsRecorded: "রেকর্ড করা সম্প্রচার",

@@ -353,6 +353,8 @@ export const pt: Record<keyof typeof en, string> = {
   recentEmpty: "Você ainda não assistiu a nada",
   favoritesEmpty: "Ainda sem favoritos",
   groupRecent: "Assistidos recentemente",
+  recentRemove: "Remover da lista",
+  recentClear: "Limpar a lista",
   groupArchive: "Retroativo",
   gsNoArchive: "Este canal não tem arquivo",
   gsRecorded: "Transmissão gravada",

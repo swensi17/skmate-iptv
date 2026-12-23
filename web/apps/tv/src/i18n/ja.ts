@@ -353,6 +353,8 @@ export const ja: Record<keyof typeof en, string> = {
   recentEmpty: "まだ何も視聴していません",
   favoritesEmpty: "お気に入りはまだありません",
   groupRecent: "最近視聴",
+  recentRemove: "一覧から削除",
+  recentClear: "一覧を消去",
   groupArchive: "見逃し配信",
   gsNoArchive: "このチャンネルにはアーカイブがありません",
   gsRecorded: "録画された放送",

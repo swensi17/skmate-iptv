@@ -353,6 +353,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   recentEmpty: "你還沒有看過任何內容",
   favoritesEmpty: "我的最愛還是空的",
   groupRecent: "最近觀看",
+  recentRemove: "從清單中移除",
+  recentClear: "清空清單",
   groupArchive: "回看",
   gsNoArchive: "此頻道沒有回看",
   gsRecorded: "節目錄影",

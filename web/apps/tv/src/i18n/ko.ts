@@ -353,6 +353,8 @@ export const ko: Record<keyof typeof en, string> = {
   recentEmpty: "아직 시청한 항목이 없습니다",
   favoritesEmpty: "아직 즐겨찾기가 없습니다",
   groupRecent: "최근 시청",
+  recentRemove: "목록에서 삭제",
+  recentClear: "목록 지우기",
   groupArchive: "다시보기",
   gsNoArchive: "이 채널에는 아카이브가 없습니다",
   gsRecorded: "녹화된 방송",

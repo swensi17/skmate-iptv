@@ -353,6 +353,8 @@ export const nl: Record<keyof typeof en, string> = {
   recentEmpty: "Je hebt nog niets bekeken",
   favoritesEmpty: "Nog geen favorieten",
   groupRecent: "Onlangs bekeken",
+  recentRemove: "Uit de lijst verwijderen",
+  recentClear: "Lijst wissen",
   groupArchive: "Terugkijken",
   gsNoArchive: "Deze zender heeft geen archief",
   gsRecorded: "Opgenomen uitzending",

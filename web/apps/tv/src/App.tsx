@@ -15,9 +15,10 @@ import { channelKey, favKey, loadFavorites, migrateFavorites, saveFavorites, tog
 import { applyAll, DEFAULTS, liveSettingsFor, load, save, type Settings } from "./state/settings";
 import { GuideContext } from "./state/GuideContext";
 import { EditsContext, type EditsApi } from "./state/EditsContext";
+import { RecentContext, type RecentApi } from "./state/RecentContext";
 import { applyEdits, laterShift, editGuide, editKey, isAdultFor, loadEdits, patchEdit, followEdits, saveEdits, type ChannelEdits } from "./state/channelEdits";
 import { followList } from "./state/followList";
-import { historyKey, historyResolver, loadHistory, pushRecent, recentChannels, saveHistory } from "./state/history";
+import { historyKey, historyResolver, loadHistory, pushRecent, recentChannels, saveHistory, withoutRecent } from "./state/history";
 import { UiContext } from "./state/UiContext";
 import { useGuide } from "./state/useGuide";
 import { useUpdates } from "./state/useUpdates";
@@ -540,6 +541,11 @@ export function App() {
     });
   };
   const recents = useMemo(() => recentChannels(channels, history), [channels, history]);
+  const recentApi = useMemo<RecentApi>(() => {
+    const ids = new Set(recents.map((c) => c.id));
+    const keep = (of: (h: string[]) => string[]) => setHistory((h) => { const next = of(h); saveHistory(next); return next; });
+    return { has: (c) => ids.has(c.id), remove: (c) => keep((h) => withoutRecent(channels, h, c)), clear: () => keep(() => []) };
+  }, [recents]);
   // settings functions (Android): the live delay of the playing playlist (Эфир и буфер › per playlist) for the player
   // and the preview. What the player changes goes back into the general settings, never the playlist's own value.
   const liveSettings = useMemo(() => liveSettingsFor(settings, pl.active?.id), [settings, pl.active?.id]);
@@ -914,14 +920,14 @@ export function App() {
   if (multiview) {
     return (
       <UiContext.Provider value={ui}>
-        <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}>
+        <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
         <MultiviewScreen
           initial={multiview.grid} catalog={channels} favorites={favorites} settings={settings}
           maxTiles={clampTiles(settings.multiviewTiles)} maxConnections={multiview.limit}
           suspended={prompt !== null} onFullscreen={(c) => { setMultiview(null); open(c, allListFor(c, channels)); }}
           onExit={() => setMultiview(null)}
         />
-        </EditsContext.Provider></GuideContext.Provider>
+        </RecentContext.Provider></EditsContext.Provider></GuideContext.Provider>
         {overPicture}
       </UiContext.Provider>
     );
@@ -947,7 +953,7 @@ export function App() {
     const current = playing.list[playing.index] as Channel;
     return (
       <UiContext.Provider value={ui}>
-      <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}>
+      <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
       <Guard area="player" onFail={(m) => { setPlaying(null); setFlash({ icon: "warning", text: m }); }}>
       <PlayerView
         channels={playing.list} catalog={channels} index={playing.index} favorites={favorites} recents={recents} closing={leaving}
@@ -970,14 +976,14 @@ export function App() {
       {programmeDialog}
       {overPicture}
       {questions}
-      </EditsContext.Provider></GuideContext.Provider>
+      </RecentContext.Provider></EditsContext.Provider></GuideContext.Provider>
       </UiContext.Provider>
     );
   }
 
   return (
     <UiContext.Provider value={ui}>
-    <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}>
+    <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
       <main class={`content${section === "live" ? " home-on" : ""}${railOpen ? " menu-pushed" : ""}${sheet ? " sheet-open" : ""}`} onFocusIn={(e) => { const id = (e.target as HTMLElement).dataset?.focus; if (id) lastContent.current = id; }}>
         {section === "live" ? (
           <LiveView
@@ -1127,7 +1133,7 @@ export function App() {
       ) : null}
       {/* The terms of use (Android TermsOfUseScreen), once per TERMS_VERSION, over the wizard; it keeps its own state. */}
       <Terms />
-    </EditsContext.Provider></GuideContext.Provider>
+    </RecentContext.Provider></EditsContext.Provider></GuideContext.Provider>
     </UiContext.Provider>
   );
 }

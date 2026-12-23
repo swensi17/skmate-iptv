@@ -353,6 +353,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   recentEmpty: "你还没有看过任何内容",
   favoritesEmpty: "还没有收藏",
   groupRecent: "最近观看",
+  recentRemove: "从列表中移除",
+  recentClear: "清空列表",
   groupArchive: "回看",
   gsNoArchive: "此频道没有回看",
   gsRecorded: "节目录像",
