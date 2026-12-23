@@ -7157,6 +7157,12 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	%20
 1	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	METHOD=NONE
 2	technical	player-core/src/main/java/tv/own/owntv/player/FieldProbe.kt	User-Agent
+1	technical	player-core/src/main/java/tv/own/owntv/player/FinishedVideo.kt	#EXT-X-ENDLIST
+1	technical	player-core/src/main/java/tv/own/owntv/player/FinishedVideo.kt	#EXT-X-PLAYLIST-TYPE:VOD
+1	technical	player-core/src/main/java/tv/own/owntv/player/FinishedVideo.kt	#EXTM3U
+1	technical	player-core/src/main/java/tv/own/owntv/player/FinishedVideo.kt	<MPD
+2	technical	player-core/src/main/java/tv/own/owntv/player/FinishedVideo.kt	User-Agent
+1	technical	player-core/src/main/java/tv/own/owntv/player/FinishedVideo.kt	type\\s*=\\s*["']dynamic
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview error: ${error.errorCodeName}
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview play failed for ${HttpClient.redactUrl(url)}
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview produced no frame in ${NO_FRAME_TIMEOUT_MS}ms — falling back to the poster
@@ -7237,6 +7243,8 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:http-referrer=$it
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:http-user-agent=$agent
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:network-caching=$caching
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	:start-time=${resumeAt / MS_PER_SEC}
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	?
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	AV1
 3	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	H.264
 4	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	H.265
@@ -7257,7 +7265,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	channel_warmer_slow
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	coded as fields — the channel moves to the system player
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	control thread stuck, a new player takes the channel
-1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	end of stream
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	error
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	fields (1080i)
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	first frame after ${now - openedAt}ms$press
@@ -7272,6 +7279,7 @@
 1	protocol	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	http error ${c.responseCode}
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	hvc1
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	live-fields
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	live-finished
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mNativeTracks
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	memory pressure: the preview lets go
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	mp2v
@@ -7294,6 +7302,8 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the sound came ${lateMs}ms before the picture, start step $openedStep
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the stream has a length, finished: ${finished ?: "?"}
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the video ended, from its start again
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	tunneled playback failed ($why) — switched off
 2	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	unused
 2	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	vlc-control
@@ -7668,6 +7678,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	owntv-mpv-destroy
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	panel answered HTTP 458; this panel is now opened one stream at a time
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	panscan
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	partially-seekable
 3	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	path:$path
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	path:${extSelect.path}
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	path:${it.path}
@@ -7697,6 +7708,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sans-serif
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	sdk
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	seek
+1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	seekable
 2	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	seeking
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	select
 1	technical	player-core/src/main/java/tv/own/owntv/player/OwnTVPlayer.kt	setSurfaceSize

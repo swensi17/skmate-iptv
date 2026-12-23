@@ -141,7 +141,7 @@ class PlaybackSession(
             engine.currentMeta,
             engine.position,
             engine.duration,
-        ) { playing, meta, position, duration -> State(playing, meta, position, duration, engine.isLiveContent) }
+        ) { playing, meta, position, duration -> State(playing, meta, position, duration, live = !engine.seekable) }
             .onEach(::publish)
             .launchIn(scope)
     }
@@ -274,15 +274,15 @@ class PlaybackSession(
             // system control therefore means "silence it", which is a pause the user can undo.
             override fun onStop() = withEngine { if (it.isPlaying.value) it.togglePlayPause() }
             override fun onSeekTo(pos: Long) = withEngine {
-                if (!it.isLiveContent) it.seekBy(pos - it.position.value)
+                if (it.seekable) it.seekBy(pos - it.position.value)
             }
             // Settings → Seek step, the same value the on-screen buttons use: a Bluetooth remote or the
             // system media notification must not move by a different amount than the HUD does.
             override fun onFastForward() = withEngine {
-                if (!it.isLiveContent) it.seekBy(it.seekStepMs.value)
+                if (it.seekable) it.seekBy(it.seekStepMs.value)
             }
             override fun onRewind() = withEngine {
-                if (!it.isLiveContent) it.seekBy(-it.seekStepMs.value)
+                if (it.seekable) it.seekBy(-it.seekStepMs.value)
             }
             override fun onSkipToNext() = withEngine { it.next() }
             override fun onSkipToPrevious() = withEngine { if (it.isLiveContent) livePrevious?.invoke() else it.previous() }

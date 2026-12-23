@@ -2197,8 +2197,12 @@ fun OwnTVShell(
                   val glassPanel by repository.playerGlassPanel.collectAsStateWithLifecycle(false)
                   val infoTextBase = tv.own.owntv.core.settings.INFO_TEXT_MIN
                   val infoText by repository.playerInfoText.collectAsStateWithLifecycle(infoTextBase)
+                  val hudEngine = if (liveOnExo) liveVm.previewEngine else mpvEngine
+                  // A finished video in a channel's place is wound as a channel's archive is, over its own length.
+                  val clip = tv.own.owntv.player.rememberFinishedVideo(hudEngine, channel = isTunedLive)
                   // With the channel panel open the picture is in its window, and so is its error.
                   androidx.compose.runtime.CompositionLocalProvider(
+                      tv.own.owntv.player.LocalFinishedVideo provides clip,
                       tv.own.owntv.player.LocalHudErrorFrame provides (if (docked) videoDock else null),
                       tv.own.owntv.player.LocalTvBoxCornerClock provides cornerClock,
                       tv.own.owntv.player.LocalTvBoxGlass provides glassPanel,
@@ -2225,7 +2229,7 @@ fun OwnTVShell(
                         modifier = Modifier.fillMaxSize(),
                     ) {
                     PlayerHud(
-                        player = if (liveOnExo) liveVm.previewEngine else mpvEngine, // HUD drives the active engine
+                        player = hudEngine, // HUD drives the active engine
                         onBack = exitPlayer,
                         onPip = dockPlayer, // PiP/dock works for live on either engine now
                         onOpenSettings = if (TvBoxNav) {
@@ -2264,11 +2268,14 @@ fun OwnTVShell(
                         onOpenHistoryList = if (isTunedLive) { { showHistoryList = true } } else null,
                         onRewindLive = if (isTunedLive && canRewindLive) liveVm::rewindLive else null,
                         onForwardLive = if (isTunedLive) liveVm::forwardLive else null,
-                        onGoToLive = if (isTunedLive) liveVm::goToLive else null,
-                        onScrubLive = if (isTunedLive && canRewindLive) liveVm::scrubLive else null,
-                        rewindReachSec = if (isTunedLive && canRewindLive) liveVm::currentRewindReachSec else null,
+                        onGoToLive = if (isTunedLive && clip == null) liveVm::goToLive else null,
+                        onScrubLive = clip?.let { it::scrub }
+                            ?: if (isTunedLive && canRewindLive) liveVm::scrubLive else null,
+                        rewindReachSec = clip?.let { it::reachSec }
+                            ?: if (isTunedLive && canRewindLive) liveVm::currentRewindReachSec else null,
                         // Only collected where there is a timeline to draw them on.
-                        liveProgrammes = if (isTunedLive && canRewindLive) timelineProgrammes else emptyList(),
+                        liveProgrammes =
+                            timelineProgrammes.takeIf { isTunedLive && canRewindLive && clip == null }.orEmpty(),
                         liveGaps = liveVm::timeshiftGaps,
                         // "Go back to…" is the provider archive's: a copy saved on this device rewinds with the
                         // bar and the buttons, and must not show a catch-up control on a channel without catch-up.
@@ -2286,7 +2293,8 @@ fun OwnTVShell(
                         liveLeftRightRewinds = liveLeftRightRewinds,
                         liveKeys = liveKeys,
                         playerTiles = playerTiles,
-                        timeshiftOffsetSec = if (isTunedLive) { { timeshiftOffsetState.value } } else null,
+                        timeshiftOffsetSec = clip?.let { it::leftSec }
+                            ?: if (isTunedLive) { { timeshiftOffsetState.value } } else null,
                         onTuneToNumber = if (directTuneEnabled && isTunedLive && isLiveStream && !timeshifted && previewChannel != null) liveVm::tuneByNumber else null,
                         directTuneContextKey = previewChannel?.id ?: 0L,
                         // Show the ACTUAL running engine (mpv when pinned OR auto-fallen-back), not just the pin —
@@ -2327,7 +2335,8 @@ fun OwnTVShell(
                         // the old full control bar must never show there.
                         liveChannel = isTunedLive,
                         // Empty right after CH± until the answer is this channel's, never the previous one's programme.
-                        tvBoxInfo = if (TvBoxNav && !catchupActive) { _, offset ->
+                        tvBoxInfo = if (TvBoxNav && !catchupActive) { _, behind ->
+                            val offset = behind.takeIf { clip == null } // of a finished video it is the time left
                             val epg by liveVm.zapGuide.collectAsStateWithLifecycle()
                             val archiveEpg by liveVm.archiveNowNext.collectAsStateWithLifecycle()
                             val clock by tv.own.owntv.features.shell.components.rememberInfoClock()

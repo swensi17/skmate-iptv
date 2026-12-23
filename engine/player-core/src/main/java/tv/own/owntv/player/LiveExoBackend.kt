@@ -145,8 +145,8 @@ internal class LiveExoBackend(
      * Plays [url] on [surface]. The player is kept across channels and rebuilt only when what it was built with
      * changes: the request's agent and headers, and the decoder order.
      */
-    /** The next prepare starts at the stream's first second rather than its live edge (an archive). */
-    private var startAtZero = false
+    /** Where the next prepare starts, not at the live edge: 0 for an archive, the last place for a finished video. */
+    private var startAtMs: Long? = null
 
     fun open(
         url: String,
@@ -158,11 +158,11 @@ internal class LiveExoBackend(
         bufferMs: Int,
         softwareFirst: Boolean,
         lowSpec: Boolean,
-        fromStart: Boolean = false,
+        startAtMs: Long? = null,
         tunneled: Boolean = false,
     ) {
         this.url = url
-        startAtZero = fromStart
+        this.startAtMs = startAtMs
         this.mime = mimeHint
         triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
         decoderName = null
@@ -201,8 +201,9 @@ internal class LiveExoBackend(
         val u = url ?: return
         // An archive of a programme still on air is a playlist that keeps growing, with no end mark: taken for
         // live it started at its end, minutes after the moment asked for. It starts at its first second, once.
-        if (startAtZero) p.setMediaSource(mediaSource(u, mimeHint), 0L) else p.setMediaSource(mediaSource(u, mimeHint))
-        startAtZero = false
+        val at = startAtMs
+        if (at != null) p.setMediaSource(mediaSource(u, mimeHint), at) else p.setMediaSource(mediaSource(u, mimeHint))
+        startAtMs = null
         p.prepare()
         p.playWhenReady = true
     }
@@ -277,6 +278,15 @@ internal class LiveExoBackend(
     fun pause() { player?.playWhenReady = false }
     fun resume() { if (url != null) player?.playWhenReady = true }
     fun togglePause() { player?.let { it.playWhenReady = !it.playWhenReady } }
+    fun seekTo(ms: Long) { player?.seekTo(ms) }
+
+    /** The length of a stream that has its end (a finished playlist, a file); 0 for a live one. */
+    fun finishedLengthMs(): Long {
+        val p = player ?: return 0L
+        val whole = !p.isCurrentMediaItemLive && !p.isCurrentMediaItemDynamic && p.isCurrentMediaItemSeekable
+        return if (whole) p.duration.takeIf { it != C.TIME_UNSET } ?: 0L else 0L
+    }
+
     val positionMs: Long get() = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
 
     fun stop() {

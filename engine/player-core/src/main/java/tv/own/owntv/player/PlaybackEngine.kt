@@ -48,6 +48,15 @@ interface PlaybackEngine {
     val isLiveContent: Boolean
 
     /**
+     * What plays as a channel is a finished video (an HLS playlist with its end mark, a plain file): it has a
+     * [duration] and can be wound with [seekBy], though it is still a channel everywhere else.
+     */
+    val finishedVideo: StateFlow<Boolean> get() = FALSE_FLOW
+
+    /** A film, or a channel that turned out to be a finished video. */
+    val seekable: Boolean get() = !isLiveContent || finishedVideo.value
+
+    /**
      * Whether the sound comes out of THIS device.
      *
      * True for every decoder that runs here, which is why it defaults to true. False only for an
@@ -194,6 +203,7 @@ class MpvPlaybackEngine(private val p: OwnTVPlayer) : PlaybackEngine {
     override val subCount get() = p.subCount
     override val currentMeta get() = p.currentMeta
     override val isLiveContent get() = p.isLiveContent
+    override val finishedVideo get() = p.finishedVideo
     override val audioOnly get() = p.audioOnly
     override val audioOnlyMedia get() = p.audioOnlyMedia
     override fun enterAudioOnly() = p.enterAudioOnly()

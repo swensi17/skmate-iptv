@@ -1368,6 +1368,10 @@ class OwnTVPlayer(
     val position: StateFlow<Long> = _position.asStateFlow()
     private val _duration = MutableStateFlow(0L)
     val duration: StateFlow<Long> = _duration.asStateFlow()
+    private val _finishedVideo = MutableStateFlow(false)
+
+    /** See [PlaybackEngine.finishedVideo]. */
+    val finishedVideo: StateFlow<Boolean> = _finishedVideo.asStateFlow()
     // How far ahead of the playhead the engine holds data, for the HUD's buffer ghost. mpv reports a
     // cache DURATION (seconds ahead of the playhead), Exo an absolute buffered position; both are
     // normalised to an absolute media time here so the bar has one thing to draw.
@@ -3015,6 +3019,7 @@ class OwnTVPlayer(
             // switch, reconnect) keep their live values — they pass resetRetries=false.
             _position.value = startPositionMs
             _duration.value = 0L
+            _finishedVideo.value = false
             _bufferedMs.value = 0L
             _speed.value = 1.0
             // A/V-sync starts at the Settings default and unremembered, until applyRememberedPrefs
@@ -4813,6 +4818,15 @@ class OwnTVPlayer(
         if (property == "sub-text") _subText.value = null
     }
 
+    /** A live stream is wound only inside mpv's own cache ("partially"); a finished one from end to end. */
+    private fun noteFinishedVideo() {
+        val gen = loadGeneration
+        mpvAsync {
+            val whole = getPropertyBoolean("seekable") == true && getPropertyBoolean("partially-seekable") != true
+            if (gen == loadGeneration && isLiveContent) _finishedVideo.value = whole
+        }
+    }
+
     override fun eventProperty(property: String, value: Long) {
         // mpv's stop() during a handoff to Exo fires stale events afterward that would overwrite state Exo already set.
         if (exoActive) return
@@ -4825,7 +4839,10 @@ class OwnTVPlayer(
                 logLiveFirstPosition()
                 maybeRefineFilmCache()
             }
-            "duration" -> _duration.value = value * 1000
+            "duration" -> {
+                _duration.value = value * 1000
+                if (isLiveContent && !item.archiveThisItem && value > 0 && !_finishedVideo.value) noteFinishedVideo()
+            }
             // Seconds of demuxed data ahead of the playhead → an absolute media time, so the HUD's ghost
             // means the same thing on both engines.
             "demuxer-cache-duration" -> _bufferedMs.value = _position.value + value * 1000

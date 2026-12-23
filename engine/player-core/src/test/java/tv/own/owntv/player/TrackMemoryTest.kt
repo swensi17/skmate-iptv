@@ -43,22 +43,26 @@ class TrackMemoryTest {
         assertEquals(TrackMemory.SubtitleAction.None, TrackMemory.subtitleAction(listOf(tracks[0]), "ger", allowImage = false))
     }
 
-    private fun named(id: Int, name: String, selected: Boolean = false) = TrackOption(label = name, mpvId = id, selected = selected)
+    private fun named(id: Int, name: String, selected: Boolean = false) =
+        TrackOption(label = name, mpvId = id, selected = selected)
+
+    private fun live(tracks: List<TrackOption>, choice: String?, done: Boolean) =
+        TrackMemory.liveSubtitleAction(tracks, choice, done)
 
     /** A stream turns its subtitles on by itself at every open and reconnect: "off" is applied each time. */
     @Test fun liveSubtitlesStayOffAcrossReopens() {
         val shown = listOf(named(3, "Track 1 - [English]", selected = true))
         val off = PlaybackPrefsStore.SUBTITLES_OFF
-        assertEquals(TrackMemory.SubtitleAction.Off, TrackMemory.liveSubtitleAction(shown, off, done = false))
-        assertEquals(TrackMemory.SubtitleAction.Off, TrackMemory.liveSubtitleAction(shown, off, done = true))
-        assertEquals(TrackMemory.SubtitleAction.None, TrackMemory.liveSubtitleAction(listOf(named(3, "Track 1")), off, done = false))
-        assertEquals(TrackMemory.SubtitleAction.None, TrackMemory.liveSubtitleAction(shown, null, done = false))
+        assertEquals(TrackMemory.SubtitleAction.Off, live(shown, off, done = false))
+        assertEquals(TrackMemory.SubtitleAction.Off, live(shown, off, done = true))
+        assertEquals(TrackMemory.SubtitleAction.None, live(listOf(named(3, "Track 1")), off, done = false))
+        assertEquals(TrackMemory.SubtitleAction.None, live(shown, null, done = false))
     }
 
     @Test fun liveSubtitlesComeBackByNameOnceAnOpen() {
         val tracks = listOf(named(3, "English"), named(4, "Deutsch"))
-        assertEquals(TrackMemory.SubtitleAction.Select(tracks[1]), TrackMemory.liveSubtitleAction(tracks, "deutsch", done = false))
-        assertEquals(TrackMemory.SubtitleAction.None, TrackMemory.liveSubtitleAction(tracks, "deutsch", done = true))
-        assertEquals(TrackMemory.SubtitleAction.None, TrackMemory.liveSubtitleAction(tracks, "Polski", done = false))
+        assertEquals(TrackMemory.SubtitleAction.Select(tracks[1]), live(tracks, "deutsch", done = false))
+        assertEquals(TrackMemory.SubtitleAction.None, live(tracks, "deutsch", done = true))
+        assertEquals(TrackMemory.SubtitleAction.None, live(tracks, "Polski", done = false))
     }
 }

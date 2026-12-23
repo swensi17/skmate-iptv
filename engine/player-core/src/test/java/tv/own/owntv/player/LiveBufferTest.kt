@@ -142,8 +142,9 @@ class LiveBufferTest {
 
     @Test
     fun `a playlist set to Balanced does not take the global buffer`() {
+        val low = LiveBuffer.Override(LiveBuffer.LOW_SECS)
         assertEquals(null, LiveBuffer.chosenSeconds(LiveBuffer.Override(null), LiveBuffer.STABLE_SECS))
-        assertEquals(LiveBuffer.LOW_SECS, LiveBuffer.chosenSeconds(LiveBuffer.Override(LiveBuffer.LOW_SECS), LiveBuffer.STABLE_SECS))
+        assertEquals(LiveBuffer.LOW_SECS, LiveBuffer.chosenSeconds(low, LiveBuffer.STABLE_SECS))
         assertEquals(LiveBuffer.STABLE_SECS, LiveBuffer.chosenSeconds(null, LiveBuffer.STABLE_SECS))
     }
 

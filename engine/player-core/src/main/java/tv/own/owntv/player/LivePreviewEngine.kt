@@ -391,6 +391,7 @@ class LivePreviewEngine(
             // The channel before it: its stall, its "sound only" mark and its picture's shape are not this one's.
             _stalledSinceMs.value = null; _audioOnlyMedia.value = false
             _videoAspect.value = null; _videoRes.value = null; _streamChips.value = emptyList()
+            forgetFinished()
         }
         gaveUp = false
         backgrounded = false; lostWhileAway = false; main.removeCallbacks(letGoRun)
@@ -418,6 +419,7 @@ class LivePreviewEngine(
             else -> null
         }
         val caching = cachingMs().also { openedCaching = it }
+        val resumeAt = videoClock.resumeAt()
         val agent = streamAgent()
         val referer = headerValue("Referer")
         val vol = if (muted) 0 else _volume.value
@@ -458,6 +460,7 @@ class LivePreviewEngine(
                 // for live and joins 15 s from its end, most of a minute after the moment asked for. A delay longer
                 // than the playlist joins it at its start (libVLC still steps two segments in, a few seconds).
                 if (fromStart) addOption(":adaptive-livedelay=$ARCHIVE_LIVE_DELAY_MS")
+                if (resumeAt > 0L) addOption(":start-time=${resumeAt / MS_PER_SEC}")
                 // A weak box: a shorter HLS read-ahead (30 s by default) and, on the software decoder, the
                 // in-loop deblocking skipped, which is most of its cost on a 2-core chip.
                 if (lowSpec) {
@@ -544,6 +547,7 @@ class LivePreviewEngine(
         bufferedAt = 0L
         progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f
         vlcPositionMs = 0L; heldPositionMs = null
+        vlcLengthMs = 0L; vlcSeekable = false; main.removeCallbacks(seekRun)
         loss.reset(); steadyAt = 0L
         _streamFacts.value = null // the last channel's facts are not this one's
         // Nor its sound and subtitle tracks: the engine that opens this one lists its own.
@@ -656,7 +660,8 @@ class LivePreviewEngine(
         exo().open(
             url, agent, systemHeaders(), mime, surface,
             volume = if (muted) 0f else _volume.value / PERCENT, bufferMs = cachingMs().also { openedCaching = it },
-            softwareFirst = hardwareOff, lowSpec = lowSpec, fromStart = fromStart, tunneled = openedTunneled,
+            softwareFirst = hardwareOff, lowSpec = lowSpec,
+            startAtMs = if (fromStart) 0L else videoClock.resumeAt().takeIf { it > 0L }, tunneled = openedTunneled,
         )
     }
 
@@ -695,6 +700,7 @@ class LivePreviewEngine(
                     LiveDiagnosticsLog.event("picture ready after ${SystemClock.elapsedRealtime() - openedAt}ms")
                 }
                 _buffering.value = false; _stalledSinceMs.value = null
+                exoBackend?.finishedLengthMs()?.let { if (it >= FinishedVideoClock.MIN_LENGTH_MS) noteFinished(it) }
             }
         }
 
@@ -705,7 +711,7 @@ class LivePreviewEngine(
         }
         override fun onExoFirstFrame() { if (onExo) onFirstPicture() }
         override fun onExoTracks() { if (onExo) readTracks() }
-        override fun onExoEnded() { if (onExo) lost("end of stream") }
+        override fun onExoEnded() { if (onExo) ended() }
 
         override fun onExoError(why: String, network: Boolean) {
             if (!onExo) return
@@ -875,17 +881,99 @@ class LivePreviewEngine(
                 if (!_isPlaying.value) progressAt = SystemClock.elapsedRealtime()
                 _isPlaying.value = true
             }
-            MediaPlayer.Event.TimeChanged -> vlcPositionMs = e.timeChanged
+            MediaPlayer.Event.TimeChanged -> { vlcPositionMs = e.timeChanged; showVideoTime(e.timeChanged) }
+            MediaPlayer.Event.LengthChanged -> { vlcLengthMs = e.lengthChanged; checkFinished() }
+            MediaPlayer.Event.SeekableChanged -> { vlcSeekable = e.seekable; checkFinished() }
             // The tracks are read again with the first picture: when they were added the size was still 0×0.
             MediaPlayer.Event.Vout -> if (e.voutCount > 0) { player?.let { applyWindow(it) }; onFirstPicture(); readTracks() }
             MediaPlayer.Event.ESAdded, MediaPlayer.Event.ESSelected -> readTracks()
             MediaPlayer.Event.EncounteredError -> lost("error")
-            MediaPlayer.Event.EndReached -> lost("end of stream")
+            MediaPlayer.Event.EndReached -> ended()
             MediaPlayer.Event.Stopped -> { _isPlaying.value = false }
             // A pause is said by its own event; without it the player's pause key kept showing "playing".
             MediaPlayer.Event.Paused -> { _isPlaying.value = false }
             else -> Unit
         }
+    }
+
+    // ---- a finished video in a channel's place ------------------------------------------------------------
+
+    private val videoClock = FinishedVideoClock(SystemClock::elapsedRealtime)
+    private val _finishedVideo = MutableStateFlow(false)
+    override val finishedVideo: StateFlow<Boolean> = _finishedVideo.asStateFlow()
+    private val _position = MutableStateFlow(0L)
+    override val position: StateFlow<Long> = _position.asStateFlow()
+    private val _duration = MutableStateFlow(0L)
+    override val duration: StateFlow<Long> = _duration.asStateFlow()
+
+    private var vlcLengthMs = 0L
+    private var vlcSeekable = false
+
+    /** The address already asked about since the channel was opened: once is enough. */
+    private var askedFinished: String? = null
+
+    private fun forgetFinished() {
+        videoClock.reset()
+        askedFinished = null
+        main.removeCallbacks(seekRun)
+        _finishedVideo.value = false; _position.value = 0L; _duration.value = 0L
+    }
+
+    /**
+     * libVLC gives a length to a finished video, and to a live playlist with a long window as well: the playlist
+     * itself says which it is. An archive and a saved copy have a timeline of their own and are left alone.
+     */
+    private fun checkFinished() {
+        val url = currentUrl ?: return
+        if (!vlcSeekable || vlcLengthMs < FinishedVideoClock.MIN_LENGTH_MS || hasClock(url)) return
+        if (videoClock.known) { noteFinished(vlcLengthMs); return }
+        if (askedFinished == url) return
+        askedFinished = url
+        val agent = streamAgent()
+        val parsed = tv.own.owntv.core.network.StreamHeaders.decode(headers)
+        Thread({
+            val finished = runCatching { FinishedVideo.ask(streamingHttp.client, url, agent, parsed) }.getOrNull()
+            LiveDiagnosticsLog.event("the stream has a length, finished: ${finished ?: "?"}")
+            if (finished == true) main.post { if (currentUrl == url && vlcLengthMs > 0L) noteFinished(vlcLengthMs) }
+        }, "live-finished").apply { isDaemon = true }.start()
+    }
+
+    private fun noteFinished(lengthMs: Long) {
+        if (currentUrl?.let(::hasClock) != false) return
+        videoClock.learn(lengthMs)
+        _finishedVideo.value = true
+        _duration.value = lengthMs
+        livePositionMs().let { if (it > 0L) showVideoTime(it) }
+    }
+
+    /** To the whole second: that is what the screen shows, and every change redraws it. */
+    private fun showVideoTime(ms: Long) {
+        if (videoClock.known) _position.value = videoClock.onTime(ms) / MS_PER_SEC * MS_PER_SEC
+    }
+
+    override fun seekBy(deltaMs: Long) {
+        if (!videoClock.known) return
+        _position.value = videoClock.seekBy(deltaMs)
+        main.removeCallbacks(seekRun)
+        main.postDelayed(seekRun, SEEK_REST_MS)
+    }
+
+    /** A row of presses is one seek, made when it rests. */
+    private val seekRun = Runnable {
+        val to = videoClock.positionMs
+        // Loading at the new place is a start, not the provider's stall.
+        bufferedOnce = false
+        progressAt = SystemClock.elapsedRealtime()
+        if (onExo) exoBackend?.seekTo(to) else player?.let { p -> ctlPost { p.time = to } }
+    }
+
+    /** The end of a finished video is no lost connection: it starts over, as a channel goes on. */
+    private fun ended() {
+        val url = currentUrl
+        if (url == null || !videoClock.atEnd()) { lost("end of stream"); return }
+        LiveDiagnosticsLog.event("the video ended, from its start again")
+        videoClock.restart()
+        open(url)
     }
 
     private fun onFirstPicture() {
@@ -1027,6 +1115,7 @@ class LivePreviewEngine(
             }
             // The system player's counters are plain fields on this thread: read at once.
             if (onExo) {
+                exoBackend?.let { showVideoTime(it.positionMs) }
                 val c = exoBackend?.counters()
                 judge(c?.let { Snapshot(it.rendered + it.dropped, it.bytes, it.videoTracks, it.audioTracks, it.rendered + it.dropped, it.dropped) }, url)
                 main.postDelayed(this, watchMs)
@@ -1350,6 +1439,7 @@ class LivePreviewEngine(
         _error.value = null; _errorInfo.value = null; _stalledSinceMs.value = null
         _videoRes.value = null; _videoSize.value = null; _videoAspect.value = null; _videoFps.value = null
         _streamChips.value = emptyList(); _audioOnlyMedia.value = false; _streamFacts.value = null
+        forgetFinished()
     }
 
     fun release() {
@@ -1760,6 +1850,7 @@ class LivePreviewEngine(
             if (played && fatalAfter == MAX_RECONNECTS) droppedForMs >= DROP_PATIENCE_MS else tries >= fatalAfter
         private const val RECONNECT_BASE_MS = 1_000L
         private const val STALL_QUIET_MS = 20_000L
+        private const val SEEK_REST_MS = 250L
 
         /** How long a paused archive keeps its connection with the app off screen: a look at another app, not an evening. */
         private const val ARCHIVE_KEEP_MS = 60_000L
