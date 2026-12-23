@@ -2036,15 +2036,7 @@ private fun CatchupDialog(
             } else {
                 LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
                     // The guide often covers fewer days than the archive: any moment of it by day and time.
-                    if (jumpWindowSec > 0) item(key = "exact") {
-                        tv.own.owntv.ui.stage.StagePopupOption(
-                            title = stringResource(R.string.content_catchup_jump_exact),
-                            onClick = { manualTime = true },
-                            leading = {
-                                tv.own.owntv.ui.stage.StagePopupIcon(tv.own.owntv.ui.components.OwnTVIcon.EPG)
-                            },
-                        )
-                    }
+                    if (jumpWindowSec > 0) item(key = "exact") { ExactTimeOption { manualTime = true } }
                     items(progs, key = { it.id }) { p ->
                         tv.own.owntv.ui.stage.StagePopupOption(
                             title = p.title, subtitle = formatCatchupTime(p.startMs, p.stopMs, formatTime), onClick = { onPick(p) },

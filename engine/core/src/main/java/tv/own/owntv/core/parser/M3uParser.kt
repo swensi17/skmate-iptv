@@ -319,8 +319,6 @@ class M3uParser {
     /** `tvg-shift`, written as [correctionMinutes] is; more than a day either way is a mistake in the list. */
     private fun shiftMinutes(hours: String?): Int? = correctionMinutes(hours)?.takeIf { it in -MAX_SHIFT_MIN..MAX_SHIFT_MIN }
 
-    private const val MAX_SHIFT_MIN = 24 * 60
-
     private data class ParseMetrics(
         var parseOrReadMs: Long = 0L,
         var callbackMs: Long = 0L,
@@ -537,6 +535,9 @@ internal fun decodedReader(input: InputStream): BufferedReader {
     // The mark itself decodes to U+FEFF in both widths; the caller drops it from the first line.
     return reader
 }
+
+/** More than a day of `tvg-shift` either way is a mistake in the list. */
+private const val MAX_SHIFT_MIN = 24 * 60
 
 private const val SNIFF_BYTES = 4
 

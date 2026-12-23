@@ -102,15 +102,12 @@ fun RemoteSetupScreen(
         hints = listOf(stringResource(R.string.common_back) to stringResource(R.string.settings_key_stop_back)),
     )
     val panel: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { RemotePanel(state) }
+    val restart = { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) }
     if (windowed) {
+        // Without the service the TV's own server is the way in: one that failed is started again too.
         RemoteWindow(
             state, relay, onBack,
-            onNewCode = {
-                // Without the service the TV's own server is the way in: one that failed is started again too.
-                val stuck = state is CompanionServerState.Failed || state == CompanionServerState.Locked
-                if (relay == null && stuck) { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) }
-                relayRound++
-            },
+            onNewCode = { if (relay == null && state.stuck) restart(); relayRound++ },
             modifier,
         )
         return
@@ -147,7 +144,7 @@ fun RemoteSetupScreen(
             desc = stringResource(R.string.settings_line_remote_new_pin),
             value = null,
             // Restarting mints a fresh PIN — also the way out of a failed or locked server.
-            onClick = { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) },
+            onClick = restart,
             help = help,
         )
     }
@@ -181,6 +178,18 @@ private fun RemotePanel(state: CompanionServerState) {
     }
 }
 
+/** The TV's own server is not coming up by itself. */
+private val CompanionServerState.stuck: Boolean
+    get() = this is CompanionServerState.Failed || this == CompanionServerState.Locked
+
+/** What to do with the card: scan it, scan it on the same Wi-Fi, or how to go on without the internet. */
+private fun remoteLine(state: CompanionServerState, viaService: Boolean): Int = when {
+    viaService -> R.string.remote_setup_point_camera
+    state is CompanionServerState.Listening -> R.string.remote_setup_same_wifi
+    state.stuck -> R.string.remote_setup_offline
+    else -> R.string.setup_opening
+}
+
 /** One white card: the QR, the six digits and how long they still live; under it one line. Back closes it. */
 @Suppress("FunctionNaming")
 @Composable
@@ -208,14 +217,8 @@ private fun RemoteWindow(
             untilMs = relay?.code?.untilMs,
             modifier = Modifier.focusRequester(cardFocus).focusable(),
         )
-        val line = when {
-            relay != null -> R.string.remote_setup_point_camera
-            listening != null -> R.string.remote_setup_same_wifi
-            state is CompanionServerState.Failed || state == CompanionServerState.Locked -> R.string.remote_setup_offline
-            else -> R.string.setup_opening
-        }
         Text(
-            stringResource(line), style = stageText(LINE_TEXT, LINE_WEIGHT),
+            stringResource(remoteLine(state, viaService = relay != null)), style = stageText(LINE_TEXT, LINE_WEIGHT),
             color = StageColors.Text, maxLines = 4, overflow = Ellipsis,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
             modifier = Modifier.widthIn(max = LINE_MAX_W.mpx).padding(top = 24.mpx),

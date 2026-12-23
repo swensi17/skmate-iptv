@@ -146,14 +146,7 @@ private fun epgSourceStatus(
             )
             else -> stringResource(R.string.settings_epg_sources_connecting)
         }
-        source.lastError != null && EpgBackoff.isHeld(source.retryAt, System.currentTimeMillis()) -> stringResource(
-            R.string.settings_epg_sources_wait_until,
-            rememberSystemTimeFormatter()(source.retryAt ?: 0L),
-        )
-        source.lastError != null -> stringResource(
-            R.string.settings_epg_sources_error,
-            classifySyncFailure(source.lastError, online = true).displayText(),
-        )
+        source.lastError != null -> epgSourceTrouble(source)
         count != null && count.second > 0 -> {
             val counts = stringResource(
                 R.string.settings_epg_sources_status_count,
@@ -169,6 +162,18 @@ private fun epgSourceStatus(
         else -> stringResource(R.string.settings_epg_sources_not_synced)
     }
 }
+
+/** What the last download ran into; while its server asked to wait, the time of the next try. */
+@Composable
+private fun epgSourceTrouble(source: EpgSource): String =
+    if (EpgBackoff.isHeld(source.retryAt, System.currentTimeMillis())) {
+        stringResource(R.string.settings_epg_sources_wait_until, rememberSystemTimeFormatter()(source.retryAt ?: 0L))
+    } else {
+        stringResource(
+            R.string.settings_epg_sources_error,
+            classifySyncFailure(source.lastError, online = true).displayText(),
+        )
+    }
 
 /** Re-sync (Cancel while syncing), Edit, the [orderActions] and Delete for one guide's panel. */
 @Composable
