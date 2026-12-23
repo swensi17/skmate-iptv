@@ -8,24 +8,68 @@ import { canSeal, newKey, newTyped, openSealed, typedKey } from "./pairCrypto";
  * The playlist is sealed end to end with a key that only this TV and the scanning phone know (pairCrypto.ts): the service
  * relays bytes it cannot read. A code lives ten minutes and takes one playlist; a handed-over playlist stays two minutes for the next wait (a wait whose TV had gone must not swallow it); the service keeps nothing on disk (skmate_pair.py on nutrok).
  */
-const BASE = "https://nutrokstore.xyz/skmate/tv/pair";
+const BASE = "nutrokstore.xyz/skmate/tv/pair";
 /** The page the phone opens (web/apps/tv/public/add, served with the site). */
 export const PHONE_PAGE = "https://skmate.uz/add/";
 
 /** [key]: the code's own key for sealing the playlist end to end (pairCrypto.ts); only a TV that can seal has one. [typed]: the short one for a computer. */
-export interface RelayCode { code: string; secret: string; until: number; key?: string; typed?: string }
-
-async function post<T>(path: string, body: unknown, signal?: AbortSignal): Promise<{ status: number; json: T | null }> {
-  const r = await fetch(`${BASE}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal });
-  let json: T | null = null;
-  try { json = (await r.json()) as T; } catch { /* not JSON */ }
-  return { status: r.status, json };
+export interface RelayCode {
+  code: string; secret: string; until: number; key?: string; typed?: string;
+  /** Taken over plain HTTP, since HTTPS gave no answer here: only for what is sealed with [key], and never with the short key. */
+  plain?: boolean;
 }
 
-export async function relayCode(): Promise<RelayCode> {
-  const r = await post<RelayCode>("new", {});
-  if (r.status !== 200 || !r.json?.code || !r.json.secret) throw new Error(`pair ${r.status}`);
-  return { ...r.json, until: lifeEnd(r.json.until, Date.now() / 1000) };
+/** The service answers a new code at once and holds a wait for 25 s: a network that drops the request says nothing at all (#4419). */
+const ANSWER_MS = 7_000;
+const HOLD_MS = 45_000;
+
+/** One request; no whole answer within [ms] is a failure, also where the engine has no AbortController (webOS 3-5). */
+function post<T>(path: string, body: unknown, ms: number, signal?: AbortSignal, plain = false): Promise<{ status: number; json: T | null }> {
+  const ctl = typeof AbortController === "function" ? new AbortController() : null;
+  return new Promise((ok, no) => {
+    const end = () => { clearTimeout(timer); signal?.removeEventListener("abort", stop); };
+    const stop = () => { end(); ctl?.abort(); no(new Error("no answer")); };
+    const timer = setTimeout(stop, ms);
+    if (signal?.aborted) { stop(); return; }
+    signal?.addEventListener("abort", stop);
+    void (async () => {
+      const r = await fetch(`${plain ? "http" : "https"}://${BASE}/${path}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: ctl?.signal });
+      let json: T | null = null;
+      try { json = (await r.json()) as T; } catch { /* not JSON */ }
+      return { status: r.status, json };
+    })().then((r) => { end(); ok(r); }, (e) => { end(); no(e); });
+  });
+}
+
+const pause = (ms: number) => new Promise<void>((done) => { setTimeout(done, ms); });
+
+/** A new code. [mayPlain]: each try that HTTPS leaves without an answer goes over plain HTTP too (see [RelayCode.plain]). */
+export async function relayCode(mayPlain = false, signal?: AbortSignal): Promise<RelayCode> {
+  const ways = mayPlain && !(typeof location !== "undefined" && location.protocol === "https:") ? [false, true] : [false];
+  let why: unknown;
+  for (let round = 0; round < 2; round++) {
+    if (round > 0) await pause(1500);
+    for (const plain of ways) {
+      if (signal?.aborted) throw new Error("closed");
+      try {
+        const r = await post<RelayCode>("new", {}, ANSWER_MS, signal, plain);
+        if (r.status !== 200 || !r.json?.code || !r.json.secret) throw new Error(`pair ${r.status}`);
+        return { code: r.json.code, secret: r.json.secret, until: lifeEnd(r.json.until, Date.now() / 1000), ...(plain ? { plain } : {}) };
+      } catch (e) { why = e; }
+    }
+  }
+  throw why;
+}
+
+/** [ask] until it answers: a network that came and went does not take the code off the screen, only [tries] misses in a row do. */
+export async function patiently<T>(ask: () => Promise<T>, live: () => boolean, tries = 4): Promise<T> {
+  for (let n = 1; ; n++) {
+    try { return await ask(); } catch (e) {
+      if (!live() || n >= tries) throw e;
+      await pause(n * 2000);
+      if (!live()) throw e;
+    }
+  }
 }
 
 /** A code lives ten minutes at most: on a TV whose clock is off, the end is counted by the TV's own clock from now. */
@@ -45,18 +89,19 @@ export function cachedCode(now = Date.now()): RelayCode | null {
   try {
     const c = JSON.parse(localStorage.getItem(CACHE_KEY) ?? "null") as RelayCode | null;
     // A TV that can seal takes no kept code without a key (one from an older build): it would be sent in the clear.
-    return c && /^\d{6}$/.test(c.code) && typeof c.secret === "string" && c.until - now / 1000 > LIVE_MIN_S && (!canSeal() || (typeof c.key === "string" && typeof c.typed === "string")) ? c : null;
+    return c && /^\d{6}$/.test(c.code) && typeof c.secret === "string" && c.until - now / 1000 > LIVE_MIN_S && (!canSeal() || (typeof c.key === "string" && (typeof c.typed === "string" || c.plain === true))) ? c : null;
   } catch {
     return null;
   }
 }
 
 /** The code to show: the kept one while it lives, else a new one (kept in its turn). */
-export async function phoneCode(fresh = false): Promise<RelayCode> {
+export async function phoneCode(fresh = false, signal?: AbortSignal): Promise<RelayCode> {
   const kept = fresh ? null : cachedCode();
   if (kept) return kept;
-  const c = await relayCode();
-  if (canSeal()) { c.key = newKey(); c.typed = newTyped(); }
+  // Plain HTTP only for a sealed playlist, and without the short key: that one is not for a line others can listen to.
+  const c = await relayCode(canSeal(), signal);
+  if (canSeal()) { c.key = newKey(); if (!c.plain) c.typed = newTyped(); }
   try { localStorage.setItem(CACHE_KEY, JSON.stringify(c)); } catch { /* this session only */ }
   return c;
 }
@@ -68,7 +113,7 @@ export function dropPhoneCode(): void {
 
 /** What came to the code as the service keeps it ({kind, ...}); null when nothing came this time; "gone" when the code is over. */
 export async function relayWaitRaw(c: RelayCode, signal?: AbortSignal): Promise<Record<string, string> | null | "gone"> {
-  const r = await post<{ payload?: Record<string, string> | null }>("wait", { code: c.code, secret: c.secret }, signal);
+  const r = await post<{ payload?: Record<string, string> | null }>("wait", { code: c.code, secret: c.secret }, HOLD_MS, signal, c.plain === true && !!c.key);
   if (r.status === 403) return "gone";
   if (r.status !== 200) throw new Error(`pair ${r.status}`);
   const p = r.json?.payload;
@@ -125,7 +170,7 @@ export async function relayWait(c: RelayCode, signal?: AbortSignal): Promise<Com
  * many wrong codes lately, try later) or "bad".
  */
 export async function relaySend(code: string, payload: Record<string, string>): Promise<"ok" | "unknown" | "busy" | "bad"> {
-  const r = await post<{ ok?: boolean; error?: string }>("send", { code, payload });
+  const r = await post<{ ok?: boolean; error?: string }>("send", { code, payload }, 30_000);
   if (r.status === 200 && r.json?.ok) return "ok";
   return r.status === 404 ? "unknown" : r.status === 429 ? "busy" : "bad";
 }

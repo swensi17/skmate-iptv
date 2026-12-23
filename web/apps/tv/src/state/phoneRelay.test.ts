@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cachedCode, dropPhoneCode, relayWait, sanePayload } from "./phoneRelay";
+import { cachedCode, dropPhoneCode, patiently, phoneCode, relayCode, relayWait, sanePayload } from "./phoneRelay";
 import { newKey, seal, typedKey } from "./pairCrypto";
 
 const store = new Map<string, string>();
@@ -79,5 +79,56 @@ describe("a code with a key takes only what is sealed with it", () => {
     expect(await relayWait(code)).toMatchObject({ type: "m3u" });
     answer({ kind: "enc", n: "AAAAAAAAAAAAAAAA", b: "A".repeat(40) });
     expect(await relayWait(code)).toBe("gone");
+  });
+});
+
+describe("a network that swallows the request (#4419)", () => {
+  afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); store.clear(); });
+  const fresh = { status: 200, json: async () => ({ code: "654321", secret: "s", until: 0 }) };
+  /** fetch that never answers the addresses [dead] says. */
+  const net = (dead: (u: string) => boolean) => {
+    const asked: string[] = [];
+    vi.stubGlobal("fetch", (u: string) => { asked.push(u); return dead(u) ? new Promise(() => undefined) : Promise.resolve(fresh); });
+    return asked;
+  };
+
+  it("ends in a failure instead of waiting for ever, also without AbortController", async () => {
+    vi.useFakeTimers();
+    vi.stubGlobal("AbortController", undefined);
+    const asked = net(() => true);
+    const got = phoneCode(true).then(() => "code", () => "failed");
+    await vi.advanceTimersByTimeAsync(40_000);
+    expect(await got).toBe("failed");
+    expect(asked.length).toBe(4);
+  });
+  it("takes the code over plain HTTP, sealed and without the short key", async () => {
+    vi.useFakeTimers();
+    const asked = net((u) => u.startsWith("https:"));
+    const got = phoneCode(true);
+    await vi.advanceTimersByTimeAsync(8000);
+    const c = await got;
+    expect(c).toMatchObject({ code: "654321", plain: true });
+    expect(c.key).toHaveLength(43);
+    expect(c.typed).toBeUndefined();
+    expect(asked).toEqual(["https://nutrokstore.xyz/skmate/tv/pair/new", "http://nutrokstore.xyz/skmate/tv/pair/new"]);
+    expect(cachedCode()?.code).toBe("654321"); // kept like any other
+  });
+  it("keeps the sync of two TVs, whose data is not sealed, on HTTPS", async () => {
+    vi.useFakeTimers();
+    const asked = net(() => true);
+    const got = relayCode().catch(() => null);
+    await vi.advanceTimersByTimeAsync(40_000);
+    await got;
+    expect(asked.every((u) => u.startsWith("https:"))).toBe(true);
+  });
+  it("asks again after a short drop, and gives up after four in a row", async () => {
+    vi.useFakeTimers();
+    let n = 0;
+    const ok = patiently(async () => { if (++n < 3) throw new Error("net"); return n; }, () => true);
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await ok).toBe(3);
+    const bad = patiently(async () => { throw new Error("net"); }, () => true).catch(() => "over");
+    await vi.advanceTimersByTimeAsync(20_000);
+    expect(await bad).toBe("over");
   });
 });

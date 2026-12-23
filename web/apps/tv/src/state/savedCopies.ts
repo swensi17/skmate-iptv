@@ -1,0 +1,63 @@
+import type { Backup } from "./backup";
+
+/*
+ * Backups kept on this device. A TV has no folder a web page could save a file to: the "download" said "Saved" and left
+ * nothing to restore from (#4468). So each copy is kept here, in a database of its own (clearing the cache leaves it),
+ * the newest five; a browser gets the file as well.
+ */
+const DB = "skmate-copies";
+const STORE = "copies";
+export const KEEP_COPIES = 5;
+
+export interface SavedCopy { at: number; text: string }
+/** Where the copies lie: the database, or a stand-in for the tests. */
+export interface CopyStore { all(): Promise<SavedCopy[]>; put(c: SavedCopy): Promise<void>; drop(at: number): Promise<void> }
+
+function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
+  return new Promise((ok, no) => {
+    if (typeof indexedDB === "undefined") { no(new Error("no IndexedDB")); return; }
+    const open = indexedDB.open(DB, 1);
+    open.onupgradeneeded = () => { open.result.createObjectStore(STORE); };
+    open.onerror = () => no(open.error);
+    open.onsuccess = () => {
+      const db = open.result;
+      const tx = db.transaction(STORE, mode);
+      const req = work(tx.objectStore(STORE));
+      // Only a finished transaction is on the disk: a full one still answers the request itself with success.
+      tx.oncomplete = () => { ok(req.result); db.close(); };
+      tx.onabort = tx.onerror = () => { no(tx.error); db.close(); };
+    };
+  });
+}
+
+const device: CopyStore = {
+  all: () => run<SavedCopy[]>("readonly", (s) => s.getAll() as IDBRequest<SavedCopy[]>),
+  put: (c) => run("readwrite", (s) => s.put(c, c.at)).then(() => undefined),
+  drop: (at) => run("readwrite", (s) => s.delete(at)).then(() => undefined),
+};
+
+/** The copies kept here, the newest first; none where the storage cannot be read. */
+export function savedCopies(store: CopyStore = device): Promise<SavedCopy[]> {
+  return store.all().then((list) => list.filter((c) => c && typeof c.at === "number" && typeof c.text === "string").sort((a, b) => b.at - a.at), () => []);
+}
+
+/** Keeps [b] and lets the ones beyond the newest five go; with no room, the oldest go first, one by one. Rejects when it still does not fit. */
+export async function saveCopy(b: Backup, store: CopyStore = device): Promise<void> {
+  const copy: SavedCopy = { at: b.at, text: JSON.stringify(b) };
+  const old = await savedCopies(store);
+  for (;;) {
+    try { await store.put(copy); break; } catch (e) {
+      // The last good copy is never given up for one that may not fit either.
+      if (old.length <= 1) throw e;
+      await store.drop((old.pop() as SavedCopy).at);
+    }
+  }
+  for (const c of old.slice(KEEP_COPIES - 1)) await store.drop(c.at).catch(() => undefined);
+}
+
+/** "22.12.2026, 21:19", in the viewer's own time zone. */
+export function copyTime(at: number): string {
+  const d = new Date(at);
+  const two = (n: number) => (n < 10 ? `0${n}` : String(n));
+  return `${two(d.getDate())}.${two(d.getMonth() + 1)}.${d.getFullYear()}, ${two(d.getHours())}:${two(d.getMinutes())}`;
+}

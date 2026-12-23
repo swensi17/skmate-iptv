@@ -130,7 +130,7 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 
 /* The channel's menu and the windows (move, confirm, reminders) are sheets from the foot too on an upright phone.
    A window with a field stays in the middle: the keyboard would cover it down there. */
-:root[data-layout="compact"]:has(.ch-menu:not(.out), .st-popup-layer:not(.closing):not(.top)) main.content { z-index: 30; transition: none; }
+:root[data-layout="compact"]:has(main.content .ch-menu:not(.out), main.content .st-popup-layer:not(.closing):not(.top)) main.content { z-index: 30; transition: none; }
 :root[data-layout="compact"][data-orient="portrait"]:has(.ch-menu:not(.out), .st-popup-layer:not(.closing):not(.top)) nav.tb-rail { transform: translateY(100%); }
 :root[data-layout="compact"][data-orient="portrait"] .ch-menu,
 :root[data-layout="compact"][data-orient="portrait"] .st-popup-layer:not(.top) { position: fixed; padding: 0; align-items: flex-end; justify-content: center; }
@@ -177,16 +177,19 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .st-sheet .st-line-icon, :root[data-layout="compact"] .st-sheet .st-setting-icon { width: 24px; height: 24px; margin-right: 12px; }
 :root[data-layout="compact"] .st-sheet .st-line-icon svg, :root[data-layout="compact"] .st-sheet .st-setting-icon svg { width: 24px; height: 24px; }
 :root[data-layout="compact"] .st-sheet .st-line-text { font-size: 15px; font-weight: 600; white-space: normal; }
-:root[data-layout="compact"] .st-sheet .st-setting-title { font-size: 15px; line-height: 20px; white-space: normal; }
-:root[data-layout="compact"] .st-sheet .st-setting-value { margin-top: 2px; font-size: 13px; line-height: 17px; white-space: normal; }
+:root[data-layout="compact"] .st-sheet .st-setting-title { font-size: 15px; line-height: 1.33; white-space: normal; }
+:root[data-layout="compact"] .st-sheet .st-setting-value { margin-top: 2px; font-size: 13px; line-height: 1.31; white-space: normal; }
 :root[data-layout="compact"] .st-sheet .set-mq { white-space: normal; overflow-wrap: anywhere; }
 :root[data-layout="compact"] .st-sheet .set-mq > .set-mq-in { display: inline; transform: none !important; animation: none; }
 :root[data-layout="compact"] .st-sheet .st-setting-end { margin-left: 10px; max-width: 45%; }
 :root[data-layout="compact"] .st-sheet .set-hex { font-size: 13px; }
-:root[data-layout="compact"] .st-sheet .set-note, :root[data-layout="compact"] .st-sheet .set-intro { margin: 0 20px 10px; font-size: 13px; line-height: 18px; }
+:root[data-layout="compact"] .st-sheet .set-tags { max-width: 100%; }
+:root[data-layout="compact"] .st-sheet .set-tags .st-tag { min-width: 0; max-width: 100%; white-space: normal; text-align: center; overflow-wrap: anywhere; }
+:root[data-layout="compact"] .st-sheet .set-card-body { white-space: normal; overflow-wrap: anywhere; }
+:root[data-layout="compact"] .st-sheet .set-note, :root[data-layout="compact"] .st-sheet .set-intro { margin: 0 20px 10px; font-size: 13px; line-height: 1.38; }
 :root[data-layout="compact"] .st-sheet .set-note-box { margin: 0 12px 6px; padding: 12px; }
 :root[data-layout="compact"] .st-sheet .set-note-title { font-size: 15px; }
-:root[data-layout="compact"] .st-sheet .set-note-body { font-size: 13px; line-height: 18px; }
+:root[data-layout="compact"] .st-sheet .set-note-body { font-size: 13px; line-height: 1.38; }
 .gc-list-view { display: flex; align-items: center; height: 36px; margin-left: auto; padding: 0 12px; border: 0; border-radius: 18px; background: var(--st-control-solid); color: var(--st-text); font: 600 14px var(--st-font); letter-spacing: 0; cursor: pointer; }
 .gc-list-view > svg { margin-right: 6px; }
 

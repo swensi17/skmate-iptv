@@ -16,6 +16,7 @@ import { installVideoPlane } from "./platform/videoPlane";
 import { installDiag } from "./platform/diag";
 import { loadLanguage } from "./i18n";
 import { finishClearing } from "./state/backup";
+import { keepSpare } from "./state/fetchPlaylist";
 import { installPictureFallback } from "./state/tmdbVia";
 import { installKeep, restoreKept } from "./state/keep";
 import { installJournal, note } from "./state/journal";
@@ -67,6 +68,7 @@ const stylesheetReady = () => Promise.all(Array.from(document.querySelectorAll<H
 void restoreKept().then((back) => {
   if (back) { location.reload(); return; }
   installKeep();
+  try { keepSpare(); } catch { /* storage off */ }
   void finishClearing().then(language, language).then(stylesheetReady, stylesheetReady).then(start, start);
 });
 // The stream library while the list draws, not when OK is pressed on the first channel.

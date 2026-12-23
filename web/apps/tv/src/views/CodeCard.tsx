@@ -43,7 +43,7 @@ export function CodeCard(p: { qr?: string; code: string; address?: string; hint?
     <div class={`code-card${p.qr ? " with-qr" : ""}`}>
       {p.qr ? (
         <div class="code-qr" tabIndex={0} data-focus="link-code">
-          <Qr text={p.qr} size={p.big ? 340 : 220} logo={skMark} />
+          <Qr text={p.qr} size={p.big ? 340 : 220} logo={skMark} fallback={<div class="code-qr-text">{(p.qr.split("?")[0] ?? "").replace(/^https?:\/\/|\/$/g, "")}</div>} />
           {digits}
           {life}
         </div>

@@ -80,6 +80,7 @@ async function viaProxy(url: string, proxy: string, fetchFn: typeof fetch, timeo
 }
 
 import { OLD_TV } from "../platform/oldTv";
+import { clearCaches } from "./backup";
 import { note } from "./journal";
 import { fileDrop, fileGet, filePut, filesDrop } from "./localFiles";
 import { scoped } from "./scope";
@@ -90,6 +91,22 @@ const MAX_CACHE_CHARS = 2_000_000;
 /** The last good copy, so the TV opens the list at once and without the network. A big playlist's is in [bigGet]. */
 export function cacheGet(id: string): string | null {
   try { return localStorage.getItem(scoped(CACHE + id)); } catch { return null; }
+}
+
+const SPARE = "skmate.spare";
+const SPARE_CHARS = 32_000;
+/** Whether the small records still fit: the settings, and the update shell's note of the new build. */
+export function hasSpare(store: Pick<Storage, "setItem" | "removeItem"> = localStorage): boolean {
+  try { store.setItem(SPARE, new Array(SPARE_CHARS + 1).join("x")); store.removeItem(SPARE); return true; } catch { return false; }
+}
+/**
+ * At start: copies of playlists that leave no room for them go. The shell of a package installed earlier could not write
+ * down the build it had fetched, and the TV stayed on the old one for good.
+ */
+export function keepSpare(store: Pick<Storage, "length" | "key" | "removeItem" | "setItem"> = localStorage): void {
+  if (hasSpare(store)) return;
+  const n = clearCaches(store);
+  if (n > 0) note("storage", `full, ${n} playlist copies let go`);
 }
 
 /** When the playlist was last read from its link (ms), 0 when never. */
@@ -103,7 +120,11 @@ export function cachePut(id: string, text: string, unchanged = false): void {
   if (unchanged) return;
   let kept = false;
   try {
-    if (text.length <= MAX_CACHE_CHARS) { localStorage.setItem(scoped(CACHE + id), text); kept = true; }
+    if (text.length <= MAX_CACHE_CHARS) {
+      localStorage.setItem(scoped(CACHE + id), text);
+      kept = hasSpare();
+      if (!kept) localStorage.removeItem(scoped(CACHE + id));
+    }
   } catch { /* storage full */ }
   try {
     if (kept) { localStorage.removeItem(scoped(CACHE + id + ".old")); void fileDrop(BIG + id); return; }

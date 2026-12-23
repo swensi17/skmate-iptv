@@ -1,0 +1,48 @@
+import { describe, expect, it } from "vitest";
+import { buildBackup, parseBackup } from "./backup";
+import { copyTime, KEEP_COPIES, saveCopy, savedCopies, type CopyStore, type SavedCopy } from "./savedCopies";
+
+const disk = (room = Infinity) => {
+  const kept = new Map<number, SavedCopy>();
+  const store: CopyStore = {
+    all: async () => [...kept.values()],
+    put: async (c) => { if (kept.size >= room) throw new Error("QuotaExceededError"); kept.set(c.at, c); },
+    drop: async (at) => { kept.delete(at); },
+  };
+  return { kept, store };
+};
+const backup = (at: number) => {
+  const items = new Map([["skmate.settings.v1", `{"n":${at}}`]]);
+  return buildBackup({ length: items.size, key: (i) => [...items.keys()][i] ?? null, getItem: (k) => items.get(k) ?? null }, at);
+};
+
+describe("backups kept on the TV (#4468)", () => {
+  it("a saved copy is listed with its date and reads back as the same backup", async () => {
+    const { store } = disk();
+    await saveCopy(backup(1000), store);
+    const [c] = await savedCopies(store);
+    expect(c?.at).toBe(1000);
+    expect(parseBackup(c!.text)).toEqual(backup(1000));
+  });
+  it("keeps the newest five, newest first", async () => {
+    const { store } = disk();
+    for (let i = 1; i <= 8; i++) await saveCopy(backup(i), store);
+    expect((await savedCopies(store)).map((c) => c.at)).toEqual([8, 7, 6, 5, 4]);
+    expect(KEEP_COPIES).toBe(5);
+  });
+  it("with no room the oldest goes, but never the last good one", async () => {
+    const two = disk(2);
+    for (const i of [1, 2, 3]) await saveCopy(backup(i), two.store);
+    expect((await savedCopies(two.store)).map((c) => c.at)).toEqual([3, 2]);
+    const one = disk(1);
+    await saveCopy(backup(1), one.store);
+    await expect(saveCopy(backup(2), one.store)).rejects.toThrow("Quota");
+    expect((await savedCopies(one.store)).map((c) => c.at)).toEqual([1]);
+  });
+  it("storage that cannot be read shows no copies", async () => {
+    expect(await savedCopies({ all: () => Promise.reject(new Error("off")), put: async () => undefined, drop: async () => undefined })).toEqual([]);
+  });
+  it("writes the date the same on every engine", () => {
+    expect(copyTime(new Date(2026, 11, 2, 9, 5).getTime())).toBe("02.12.2026, 09:05");
+  });
+});

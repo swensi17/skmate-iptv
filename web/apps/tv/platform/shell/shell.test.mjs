@@ -27,6 +27,34 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
     expect(s.bad).toEqual([2]);
     expect(sh.pick(s)?.build).toEqual({ build: 1 });
   });
+  it("a build that ran for weeks is not given up for one failed start", () => {
+    let s = sh.strike({ ...blank, current: { build: 2 }, previous: { build: 1 } }, 2);
+    expect(s).toMatchObject({ current: { build: 2 }, previous: { build: 1 }, bad: [] });
+    expect(sh.pick(s)?.build).toEqual({ build: 2 });
+    s = sh.strike(s, 2);
+    expect(s).toMatchObject({ current: { build: 1 }, bad: [2] });
+  });
+  it("a new build whose first start failed has one more, and is given up after it", () => {
+    let s = sh.strike({ ...blank, candidate: { build: 2 }, tries: 1 }, 2);
+    expect(sh.pick(s)).toEqual({ build: { build: 2 }, trial: true });
+    s = sh.strike({ ...s, tries: 2 }, 2);
+    expect(s).toMatchObject({ candidate: null, bad: [2] });
+    expect(sh.wanted({ build: 3, files: { a: {} }, entry: "a", polyfills: "a" }, s, 1)).toBe(true); // the next release still comes
+  });
+  it("records the new build also when copies of playlists fill the storage", () => {
+    const kept = new Map([["skmate.cache.1", "x".repeat(900)], ["skmate.settings.v1", "own"]]);
+    const store = {
+      get length() { return kept.size; }, key: (i) => [...kept.keys()][i] ?? null, getItem: (k) => kept.get(k) ?? null,
+      removeItem: (k) => { kept.delete(k); },
+      setItem: (k, v) => { let n = v.length; kept.forEach((x, y) => { if (y !== k) n += x.length; }); if (n > 1000) throw new Error("QuotaExceededError"); kept.set(k, v); },
+    };
+    sh.writeState(store, { ...blank, candidate: { build: 7, version: "2.9.17" } });
+    expect(sh.readState(store).candidate).toEqual({ build: 7, version: "2.9.17" });
+    expect(kept.get("skmate.settings.v1")).toBe("own");
+  });
+  it("writes only the files not kept yet at the end", () => {
+    expect(sh.unkept({ "a.js": 1, "b.js": 2, "@manifest": 3 }, { "a.js": 1 })).toEqual({ "b.js": 2, "@manifest": 3 });
+  });
   it("a kept copy that could not be read is fetched again, and given up only after three starts", () => {
     let s = { ...blank, current: { build: 1 }, candidate: { build: 2 } };
     s = sh.miss(s, 2);

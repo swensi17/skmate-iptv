@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { decideLayout, initialInput, orientOf, sizeOf, type LayoutEnv } from "./layout";
+import { decideLayout, initialInput, installLayout, orientOf, sizeOf, type LayoutEnv } from "./layout";
 import { fitStage } from "./stage";
 
 const env = (o: Partial<LayoutEnv> = {}): LayoutEnv => ({ ua: "Mozilla/5.0 (Windows NT 10.0) Chrome/120", search: "", width: 1920, height: 1080, coarse: false, fine: true, capacitor: false, ...o });
@@ -68,5 +68,23 @@ describe("fitStage in the compact layout", () => {
     const t = fake("tv");
     t.run();
     expect(Number(t.props["--stage-scale"])).toBeCloseTo(960 / 1728, 5);
+  });
+});
+
+describe("installLayout", () => {
+  it("a phone measured on the 1920 px page becomes a phone once the page has its width, without a resize event", () => {
+    vi.useFakeTimers();
+    const attrs: Record<string, string> = {};
+    let content = "width=1920";
+    const win = { innerWidth: 1920, innerHeight: 4155, navigator: { userAgent: "Mozilla/5.0 (Linux; Android 14) Mobile" }, location: { search: "" },
+      matchMedia: (q: string) => ({ matches: /coarse/.test(q) }), addEventListener: () => {}, removeEventListener: () => {} };
+    const meta = { getAttribute: () => content, setAttribute: (_: string, v: string) => { content = v; win.innerWidth = 390; win.innerHeight = 844; } };
+    const doc = { documentElement: { setAttribute: (k: string, v: string) => { attrs[k] = v; } }, querySelector: () => meta, addEventListener: () => {}, removeEventListener: () => {} };
+    const stop = installLayout(win as unknown as Window, doc as unknown as Document);
+    expect(attrs["data-size"]).toBe("tablet");
+    vi.advanceTimersByTime(500);
+    expect(attrs["data-size"]).toBe("phone");
+    stop();
+    vi.useRealTimers();
   });
 });
