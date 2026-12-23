@@ -14,9 +14,10 @@ class ExtraTrustAnchorsTest {
 
     @Test
     fun `bundled roots are exactly the published Let's Encrypt ones`() {
-        // Fingerprints of https://letsencrypt.org/certs/{isrg-root-x2,gen-y/root-ye,gen-y/root-yr}.pem
+        // Fingerprints of https://letsencrypt.org/certs/{isrgrootx1,isrg-root-x2,gen-y/root-ye,gen-y/root-yr}.pem
         assertEquals(
             listOf(
+                "96BCEC06264976F37460779ACF28C5A7CFE8A3C0AAE11A8FFCEE05C0BDDF08C6",
                 "69729B8E15A86EFC177A57AFB7171DFC64ADD28C2FCA8CF1507E34453CCB1470",
                 "E14FFCAD5B0025731006CAA43A121A22D8E9700F4FB9CF852F02A708AA5D5666",
                 "E57B7E6F150C419102E8D5C055729FF967B9D1A829BF00CEC89CA604EBF4A86F",

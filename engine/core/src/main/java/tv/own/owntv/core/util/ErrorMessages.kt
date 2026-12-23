@@ -43,18 +43,31 @@ sealed interface FriendlySyncFailure {
 /**
  * Classifies a raw exception / sync message without producing user-facing language. [online] lets
  * callers turn the common "everything failed" case into a semantic offline state instead of a
- * stack-trace-ish string.
+ * stack-trace-ish string. It is the system's guess, and wrong where its own check is blocked: a
+ * failure the server's answer explains (a code, a certificate, a web page) keeps that reason.
  *
  * The English needles below are stable comparison keys emitted by OwnTV's own networking code;
  * translating either the throw sites or these needles would silently break classification.
  */
-fun classifySyncFailure(raw: String?, online: Boolean): FriendlySyncFailure = when {
-    !online -> FriendlySyncFailure.Offline
+fun classifySyncFailure(raw: String?, online: Boolean): FriendlySyncFailure {
+    val reason = reasonOf(raw)
+    return if (!online && reason.fitsNoInternet) FriendlySyncFailure.Offline else reason
+}
+
+private val FriendlySyncFailure.fitsNoInternet: Boolean
+    get() = when (this) {
+        FriendlySyncFailure.Generic, FriendlySyncFailure.Timeout, FriendlySyncFailure.Unreachable,
+        FriendlySyncFailure.ConnectionFailed, FriendlySyncFailure.StreamInterrupted, is FriendlySyncFailure.Unknown,
+        -> true
+        else -> false
+    }
+
+private fun reasonOf(raw: String?): FriendlySyncFailure = when {
     raw.isNullOrBlank() -> FriendlySyncFailure.Generic
     raw.containsAny("timeout", "timed out") -> FriendlySyncFailure.Timeout
     raw.containsAny("Unable to resolve host", "UnknownHost", "No address associated") -> FriendlySyncFailure.Unreachable
     raw.containsAny("Failed to connect", "ECONNREFUSED", "Connection refused", "Connection reset") -> FriendlySyncFailure.ConnectionFailed
-    raw.containsAny("stream was reset", "PROTOCOL_ERROR", "StreamReset") -> FriendlySyncFailure.StreamInterrupted
+    raw.containsAny("stream was reset", "PROTOCOL_ERROR", "StreamReset", "unexpected end of stream") -> FriendlySyncFailure.StreamInterrupted
     raw.containsAny("MAC may not be authorized", "MAC not authorized", "Portal rejected", "no valid MAC") -> FriendlySyncFailure.MacNotAuthorised
     raw.containsAny("Portal handshake", "portal API endpoint") -> FriendlySyncFailure.PortalHandshakeFailed
     raw.containsAny("token may have expired", "returned no cmd") -> FriendlySyncFailure.PortalSessionExpired
@@ -62,7 +75,7 @@ fun classifySyncFailure(raw: String?, online: Boolean): FriendlySyncFailure = wh
     raw.contains("HTTP 404", ignoreCase = true) -> FriendlySyncFailure.NotFound
     raw.contains("HTTP 429", ignoreCase = true) -> FriendlySyncFailure.RateLimited
     raw.containsAny("HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504") -> FriendlySyncFailure.ServerError
-    raw.containsAny("CertPath", "SSLHandshake", "trust anchor", "CertificateException") -> FriendlySyncFailure.SecureConnectionFailed
+    raw.containsAny(*SECURE_NEEDLES) -> FriendlySyncFailure.SecureConnectionFailed
     raw.containsAny("END_TAG", "START_TAG", "XmlPull", "PullParser", "ParserException") -> FriendlySyncFailure.MalformedGuide
     raw.contains("Guide channels match no playlist channel") -> FriendlySyncFailure.GuideMatchesNoChannel
     raw.containsAny("Portal returned no guide", "no programmes in the guide window") -> FriendlySyncFailure.GuideEmpty
@@ -89,6 +102,12 @@ fun isTransientSyncError(raw: String?, online: Boolean): Boolean = when {
         "HTTP 429", "HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504",
     )
 }
+
+/** A certificate or a TLS handshake that failed, in the words of OkHttp, Conscrypt and the older OpenSSL. */
+private val SECURE_NEEDLES = arrayOf(
+    "CertPath", "SSLHandshake", "trust anchor", "CertificateException",
+    "Chain validation failed", "Unacceptable certificate", "not verified", "SSL handshake", "Handshake failed", "ssl=0x",
+)
 
 private fun String.containsAny(vararg needles: String): Boolean =
     needles.any { contains(it, ignoreCase = true) }

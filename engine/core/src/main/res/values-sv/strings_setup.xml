@@ -273,4 +273,5 @@
     <string name="setup_add_guide_line">En ny installation har ingen guide ännu</string>
     <string name="storage_allow_files">Tillåt åtkomst till filer</string>
     <string name="sync_error_rate_limited">För många förfrågningar till servern. Den ber om ett nytt försök senare.</string>
+    <string name="setup_error_secure">Den säkra anslutningen till servern misslyckades. Kontrollera datum och tid på den här enheten</string>
 </resources>

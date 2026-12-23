@@ -273,4 +273,5 @@
     <string name="setup_add_guide_line">En ny installation har endnu ingen guide</string>
     <string name="storage_allow_files">Tillad adgang til filer</string>
     <string name="sync_error_rate_limited">For mange forespørgsler til serveren. Den beder om at prøve igen senere.</string>
+    <string name="setup_error_secure">Den sikre forbindelse til serveren mislykkedes. Tjek dato og klokkeslæt på denne enhed</string>
 </resources>

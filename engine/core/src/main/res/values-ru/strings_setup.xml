@@ -342,4 +342,5 @@
     <string name="setup_card_type">Вручную</string>
     <string name="setup_card_type_line">Xtream, M3U</string>
     <string name="sync_error_rate_limited">К серверу слишком много запросов. Он просит зайти позже.</string>
+    <string name="setup_error_secure">Защищённое соединение с сервером не установлено. Проверьте дату и время на этом устройстве</string>
 </resources>

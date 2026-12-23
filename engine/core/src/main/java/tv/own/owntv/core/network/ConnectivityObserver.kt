@@ -37,6 +37,12 @@ class ConnectivityObserver(private val context: Context) {
     }
 
     /**
+     * Whether there is a network to try at all. The system's own internet check ([isOnlineNow]) is blocked by some
+     * providers and VPNs while the internet works, so what the viewer asked for is refused beforehand only without one.
+     */
+    fun hasNetworkNow(): Boolean = cm.let { it == null || it.activeNetwork != null }
+
+    /**
      * Whether the network carrying traffic right now costs the user money — what the data saver acts
      * on. Unknown counts as unmetered: a wrong "yes" blocks playback on a connection that was working
      * a moment ago, which is the one outcome a saver setting must never produce by accident.

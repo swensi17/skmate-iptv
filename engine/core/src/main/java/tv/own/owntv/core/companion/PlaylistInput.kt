@@ -9,6 +9,10 @@ object PlaylistInput {
     private const val MAX_LOGIN = 128
     private const val MAX_NAME = 60
     private val BAD_CHARS = setOf(' ', '<', '>', '"', '\\')
+    private const val SCHEME_END = 3
+
+    /** Marks that a copied link brings along and no one sees. */
+    private val INVISIBLE = setOf('\u200B', '\u200E', '\u200F', '\uFEFF')
     private val HOST_PORT = Regex("^[A-Za-z0-9.-]+:\\d{1,5}(/.*)?$")
 
     /**
@@ -34,6 +38,18 @@ object PlaylistInput {
         }
         val host = full.substringAfter("://").substringBefore('/').substringBefore('|').substringAfterLast('@').substringBefore(':')
         return full.takeIf { host.isNotEmpty() }
+    }
+
+    /**
+     * An address typed with the remote, as it was meant: spaces around it and inside the host (a TV keyboard puts one
+     * after a dot) go away, and a host without a scheme gets http. What this does not understand comes back trimmed.
+     */
+    fun typed(raw: String): String {
+        val s = raw.trim { it.isWhitespace() || it in INVISIBLE }
+        val start = s.indexOf("://").let { if (it < 0) 0 else it + SCHEME_END }
+        val end = s.indexOfAny(charArrayOf('/', '?', '|'), start).let { if (it < 0) s.length else it }
+        val host = s.substring(0, end).filterNot(Char::isWhitespace)
+        return (url(host) ?: host) + s.substring(end)
     }
 
     /** An Xtream login or password: not empty, at most 128, no control characters. */

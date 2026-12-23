@@ -513,6 +513,7 @@ class M3uParser {
  * The list as text, whatever it was saved as: UTF-16 with a byte-order mark (what Windows Notepad writes),
  * UTF-16 without one (told by the zero byte beside every Latin letter), or UTF-8 with or without a mark.
  * Read as UTF-8 a UTF-16 list is a string of letters with holes in it, and not one channel came out.
+ * A gzipped file served as it is (`list.m3u.gz`, no Content-Encoding) is unpacked first.
  */
 internal fun decodedReader(input: InputStream): BufferedReader {
     val stream = java.io.PushbackInputStream(input, SNIFF_BYTES)
@@ -524,6 +525,7 @@ internal fun decodedReader(input: InputStream): BufferedReader {
         n += r
     }
     if (n > 0) stream.unread(head, 0, n)
+    if (n >= 2 && head[0] == 0x1f.toByte() && head[1] == 0x8b.toByte()) return decodedReader(java.util.zip.GZIPInputStream(stream))
     val charset = when {
         n >= 2 && head[0] == 0xFF.toByte() && head[1] == 0xFE.toByte() -> Charsets.UTF_16LE
         n >= 2 && head[0] == 0xFE.toByte() && head[1] == 0xFF.toByte() -> Charsets.UTF_16BE
@@ -536,10 +538,26 @@ internal fun decodedReader(input: InputStream): BufferedReader {
     return reader
 }
 
+/** Whether [input] starts as a list the parser takes; reads no more of it than that needs. */
+internal suspend fun startsAsPlaylist(input: InputStream): Boolean {
+    val reader = decodedReader(input)
+    val head = CharArray(PROBE_CHARS)
+    var n = 0
+    while (n < head.size) {
+        val read = reader.read(head, n, head.size - n)
+        if (read < 0) break
+        n += read
+        val text = String(head, 0, n).trimStart('\uFEFF', ' ', '\n', '\r', '\t')
+        if (text.startsWith("#EXTM3U", ignoreCase = true)) return true
+    }
+    return M3uParser().parse(String(head, 0, n).byteInputStream()) {}.isPlaylist
+}
+
 /** More than a day of `tvg-shift` either way is a mistake in the list. */
 private const val MAX_SHIFT_MIN = 24 * 60
 
 private const val SNIFF_BYTES = 4
+private const val PROBE_CHARS = 1024
 
 private suspend inline fun BufferedReader.forEachLineSafe(action: suspend (String) -> Unit) {
     val ctx = currentCoroutineContext()

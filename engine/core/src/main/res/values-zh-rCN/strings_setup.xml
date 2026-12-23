@@ -269,4 +269,5 @@
     <string name="setup_add_guide_line">全新安装还没有节目指南</string>
     <string name="storage_allow_files">允许访问文件</string>
     <string name="sync_error_rate_limited">对该服务器的请求过多，请稍后再试。</string>
+    <string name="setup_error_secure">无法与服务器建立安全连接。请检查本设备的日期和时间</string>
 </resources>

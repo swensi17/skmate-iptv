@@ -269,6 +269,8 @@ private fun rememberPhoneRelay(round: Int, onPayload: (CompanionPayload) -> Unit
     var shown by remember { mutableStateOf<RelayShown?>(RelayShown(null, null)) }
     val context = androidx.compose.ui.platform.LocalContext.current
     val prefs = remember { context.getSharedPreferences(RELAY_PREFS, android.content.Context.MODE_PRIVATE) }
+    val shared: okhttp3.OkHttpClient = org.koin.compose.koinInject()
+    val client = remember(shared) { PhoneRelay.client(shared) }
     var asked by remember { mutableIntStateOf(0) }
     LaunchedEffect(round) {
         // The code on screen stays while it lives (a reopened window shows the same QR); the button asks for a new one.
@@ -279,7 +281,8 @@ private fun rememberPhoneRelay(round: Int, onPayload: (CompanionPayload) -> Unit
         }
         while (true) {
             val code = PhoneRelay.restore(prefs, RELAY_MIN_LEFT_MS)
-                ?: PhoneRelay.newCode()?.also { PhoneRelay.save(prefs, it) }
+                // The TV's own server is offered while the service is asked once more.
+                ?: PhoneRelay.newCode(client, onMiss = { shown = null })?.also { PhoneRelay.save(prefs, it) }
             if (code == null) {
                 shown = null
                 delay(RELAY_RETRY_MS)
@@ -288,7 +291,7 @@ private fun rememberPhoneRelay(round: Int, onPayload: (CompanionPayload) -> Unit
             val qr = withContext(Dispatchers.Default) { CompanionLink.renderQr(code.pageUrl) }
             shown = RelayShown(code, qr)
             while (System.currentTimeMillis() < code.untilMs) {
-                val got = runCatching { PhoneRelay.wait(code) }
+                val got = runCatching { PhoneRelay.wait(client, code) }
                     .getOrElse {
                         delay(RELAY_RETRY_SHORT_MS)
                         PhoneRelay.Wait.Nothing

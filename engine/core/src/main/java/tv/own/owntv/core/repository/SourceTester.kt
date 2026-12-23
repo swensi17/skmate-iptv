@@ -8,6 +8,7 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.parser.XtreamClient
 import tv.own.owntv.core.parser.XtreamM3uLink
+import tv.own.owntv.core.parser.startsAsPlaylist
 import tv.own.owntv.core.stalker.StalkerAuthManager
 import tv.own.owntv.core.stalker.StalkerClient
 import tv.own.owntv.core.stalker.stalkerCredentials
@@ -106,7 +107,7 @@ class SourceTester(
 
     /**
      * A plain M3U has no account API, so the test is "does the link still serve a playlist": fetch the
-     * first bytes and check for the `#EXTM3U` header. Reading the whole file would download hundreds of
+     * first bytes and check that the parser would take them ([startsAsPlaylist]). Reading the whole file would download hundreds of
      * megabytes to answer a yes/no question.
      */
     private suspend fun testM3u(source: SourceEntity): SourceTestResult {
@@ -122,19 +123,9 @@ class SourceTester(
             if (xtreamClient.isXtreamAccount(asXtream)) return testXtream(asXtream)
         }
         return try {
-            val head = http.get(XtreamM3uLink.clean(source.url), source.userAgent) { input ->
-                val buf = ByteArray(PLAYLIST_PROBE_BYTES)
-                val read = input.read(buf).coerceAtLeast(0)
-                String(buf, 0, read, Charsets.UTF_8)
-            }
             // Some providers answer an expired line with an HTML error page instead of a status code.
-            // U+FEFF is the byte-order mark, written as an escape: a literal one in the source is
-            // both invisible to read and a lint error (ByteOrderMark).
-            if (head.trimStart('\uFEFF', ' ', '\n', '\r', '\t').startsWith("#EXTM3U", ignoreCase = true)) {
-                SourceTestResult.Ok()
-            } else {
-                SourceTestResult.NotPlaylist
-            }
+            val playlist = http.get(XtreamM3uLink.clean(source.url), source.userAgent) { startsAsPlaylist(it) }
+            if (playlist) SourceTestResult.Ok() else SourceTestResult.NotPlaylist
         } catch (e: Exception) {
             if (e is HttpClient.HttpStatusException && (e.code == 401 || e.code == 403)) SourceTestResult.Denied(e.code) else classify(e)
         }
@@ -172,7 +163,7 @@ class SourceTester(
         // `StalkerClient.httpFailure`), but the one request this test makes cannot be throttling
         // anybody — here it means the portal refused this MAC, which is what the user needs told.
         e is StalkerClient.StalkerHttpException && (e.code == 401 || e.code == 403) -> SourceTestResult.AuthFailed
-        else -> SourceTestResult.Unreachable(e.message)
+        else -> SourceTestResult.Unreachable(e.message ?: e.javaClass.simpleName)
     }
 
     private fun Map<String, String>.firstIntOf(vararg keys: String): Int =
@@ -180,6 +171,5 @@ class SourceTester(
 
     private companion object {
         const val TAG = "SourceTester"
-        const val PLAYLIST_PROBE_BYTES = 1024
     }
 }

@@ -54,6 +54,25 @@ class ErrorMessagesTest {
     }
 
     @Test
+    fun `a refused certificate is said as one, whatever the system calls it`() {
+        listOf(
+            "java.security.cert.CertPathValidatorException: Trust anchor for certification path not found.",
+            "Chain validation failed",
+            "Unacceptable certificate: CN=Root YR",
+            "Hostname h.tv not verified:",
+            "SSL handshake aborted: ssl=0x7f: I/O error during system call",
+        ).forEach { assertEquals(it, FriendlySyncFailure.SecureConnectionFailed, classifySyncFailure(it, online = true)) }
+    }
+
+    @Test
+    fun `the system's no internet does not hide what the server answered`() {
+        assertEquals(FriendlySyncFailure.NotFound, classifySyncFailure("HTTP 404 for http://h", online = false))
+        assertEquals(FriendlySyncFailure.SecureConnectionFailed, classifySyncFailure("Chain validation failed", online = false))
+        assertEquals(FriendlySyncFailure.Offline, classifySyncFailure("Unable to resolve host h.tv", online = false))
+        assertEquals(FriendlySyncFailure.Offline, classifySyncFailure(null, online = false))
+    }
+
+    @Test
     fun `unmapped external failure preserves its raw text`() {
         val raw = "Provider-specific failure code X17"
 

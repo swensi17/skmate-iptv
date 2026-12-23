@@ -3,6 +3,7 @@ package tv.own.owntv.core.companion
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
@@ -23,10 +24,21 @@ import java.net.HttpURLConnection
 object PhoneRelay {
     /** The page the phone opens. */
     const val PAGE = "https://skmate.uz/add/"
-    private const val BASE = "https://nutrokstore.xyz/skmate/tv/pair"
+    private const val BASE = "nutrokstore.xyz/skmate/tv/pair"
 
-    /** [key] null: a code of an older engine, which takes the open way; with a key only a sealed playlist is taken. */
-    class Code(val code: String, val secret: String, val untilMs: Long, val key: ByteArray? = null, val typed: String? = null) {
+    /**
+     * [key] null: a code of an older engine, which takes the open way; with a key only a sealed playlist is taken.
+     * [plain]: taken over plain HTTP, since HTTPS gave no answer here (an old box without today's roots, a network that
+     * drops it): only for what is sealed with [key], and never with the short [typed] key.
+     */
+    class Code(
+        val code: String,
+        val secret: String,
+        val untilMs: Long,
+        val key: ByteArray? = null,
+        val typed: String? = null,
+        val plain: Boolean = false,
+    ) {
         val pageUrl: String get() = "$PAGE?c=$code" + (key?.let { "#k=${b64(it)}" } ?: "")
     }
 
@@ -39,35 +51,61 @@ object PhoneRelay {
         data class Got(val payload: CompanionPayload) : Wait
     }
 
+    /** The app's client with the waits of a held request: it carries the app's own roots, proxy and DNS. */
+    fun client(shared: okhttp3.OkHttpClient): okhttp3.OkHttpClient = shared.newBuilder()
+        .connectTimeout(CONNECT_TIMEOUT_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+        .readTimeout(HOLD_MS, java.util.concurrent.TimeUnit.MILLISECONDS)
+        .retryOnConnectionFailure(true)
+        .build()
+
     /**
-     * A new code, or null when the service cannot be reached. A blocked or silent service answers nothing for a
-     * minute and more, so the answer has [NEW_CODE_TIMEOUT_MS]: the screen then offers the other way.
+     * A new code, or null when the service cannot be reached: [ROUNDS] rounds, each over HTTPS and then over plain HTTP
+     * (see [Code.plain]). A silent service has [ANSWER_MS] a try; a refused one, as a certificate an old box does not
+     * know, goes on at once. [onMiss]: the first round brought nothing, so the screen can offer the other way meanwhile.
      */
-    suspend fun newCode(): Code? = withContext(Dispatchers.IO) {
-        runCatching {
-            val (status, json) = withTimeoutOrNull(NEW_CODE_TIMEOUT_MS) { postCancellable("new", JSONObject()) }
-                ?: return@runCatching null
-            if (status != HttpURLConnection.HTTP_OK || json == null) return@runCatching null
-            val code = json.optString("code")
-            val secret = json.optString("secret")
-            if (code.isEmpty() || secret.isEmpty()) {
-                null
-            } else {
-                val random = java.security.SecureRandom()
-                val key = ByteArray(KEY_BYTES).also { random.nextBytes(it) }
-                val typed = String(CharArray(TYPED_LENGTH) { TYPED_SIGNS[random.nextInt(TYPED_SIGNS.length)] })
-                Code(code, secret, json.optLong("until") * MS_PER_SEC, key, typed)
-            }
-        }.getOrNull()
+    suspend fun newCode(client: okhttp3.OkHttpClient, onMiss: () -> Unit = {}): Code? = withContext(Dispatchers.IO) {
+        newCode(onMiss) { plain -> post(client, plain, "new", JSONObject()) }
     }
+
+    internal suspend fun newCode(onMiss: () -> Unit = {}, ask: suspend (plain: Boolean) -> Pair<Int, JSONObject?>): Code? {
+        repeat(ROUNDS) { round ->
+            if (round > 0) {
+                onMiss()
+                delay(ROUND_PAUSE_MS)
+            }
+            for (plain in listOf(false, true)) {
+                val answer = try {
+                    withTimeoutOrNull(ANSWER_MS) { ask(plain) }
+                } catch (_: java.io.IOException) {
+                    null
+                }
+                answer?.let { codeOf(it, plain, System.currentTimeMillis()) }?.let { return it }
+            }
+        }
+        return null
+    }
+
+    private fun codeOf(answer: Pair<Int, JSONObject?>, plain: Boolean, now: Long): Code? {
+        val json = answer.second?.takeIf { answer.first == HttpURLConnection.HTTP_OK } ?: return null
+        val code = json.optString("code").ifEmpty { return null }
+        val secret = json.optString("secret").ifEmpty { return null }
+        val random = java.security.SecureRandom()
+        val key = ByteArray(KEY_BYTES).also { random.nextBytes(it) }
+        // The short key is not for a line others can listen to: it could be guessed from what was heard.
+        val typed = if (plain) null else String(CharArray(TYPED_LENGTH) { TYPED_SIGNS[random.nextInt(TYPED_SIGNS.length)] })
+        return Code(code, secret, lifeEnd(json.optLong("until") * MS_PER_SEC, now), key, typed, plain)
+    }
+
+    /** When the code ends by this device's clock: on a TV whose clock is off, ten minutes from [now]. */
+    internal fun lifeEnd(until: Long, now: Long): Long = if (until - now in MIN_LIFE_MS..2 * LIFE_MS) until else now + LIFE_MS
 
     /**
      * One held wait for what the phone sends to [c]. Throws when the service cannot be reached. Cancelled (the window
      * closed), the request is dropped at once: a playlist the phone sends later then waits for the next one, instead of
      * going to a request nobody reads.
      */
-    suspend fun wait(c: Code): Wait {
-        val (status, json) = postCancellable("wait", JSONObject().put("code", c.code).put("secret", c.secret))
+    suspend fun wait(client: okhttp3.OkHttpClient, c: Code): Wait {
+        val (status, json) = post(client, c.plain && c.key != null, "wait", JSONObject().put("code", c.code).put("secret", c.secret))
         return when {
             status == HttpURLConnection.HTTP_FORBIDDEN -> Wait.Gone
             status != HttpURLConnection.HTTP_OK -> error("pair $status")
@@ -138,6 +176,7 @@ object PhoneRelay {
                 putString(KEY_CODE, c.code).putString(KEY_SECRET, c.secret).putLong(KEY_UNTIL, c.untilMs)
                 c.key?.let { putString(KEY_KEY, b64(it)) }
                 putString(KEY_TYPED, c.typed)
+                putBoolean(KEY_PLAIN, c.plain)
             }
         }.apply()
     }
@@ -149,8 +188,10 @@ object PhoneRelay {
         val until = prefs.getLong(KEY_UNTIL, 0L)
         // A kept code without its key is not shown: its QR could not seal anything.
         val key = prefs.getString(KEY_KEY, null)?.let { runCatching { unb64(it) }.getOrNull() } ?: return null
-        val typed = prefs.getString(KEY_TYPED, null) ?: return null
-        return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until, key, typed)
+        val plain = prefs.getBoolean(KEY_PLAIN, false)
+        val typed = prefs.getString(KEY_TYPED, null)
+        if (typed == null && !plain) return null
+        return if (until - System.currentTimeMillis() < minLeftMs) null else Code(code, secret, until, key, typed, plain)
     }
 
     /** The service's `{kind: m3u, url, name}` or `{kind: xtream, server, user, password, name}`; anything else is not a playlist. */
@@ -170,11 +211,11 @@ object PhoneRelay {
         else -> null
     }
 
-    /** [post] that a cancelled caller stops at once: the call is cancelled, its socket closed under the held read. */
-    private suspend fun postCancellable(path: String, body: JSONObject): Pair<Int, JSONObject?> =
+    /** One request that a cancelled caller stops at once: the call is cancelled, its socket closed under the held read. */
+    private suspend fun post(client: okhttp3.OkHttpClient, plain: Boolean, path: String, body: JSONObject): Pair<Int, JSONObject?> =
         kotlinx.coroutines.suspendCancellableCoroutine { cont ->
-            val call = waitClient.newCall(
-                okhttp3.Request.Builder().url("$BASE/$path")
+            val call = client.newCall(
+                okhttp3.Request.Builder().url("${if (plain) "http" else "https"}://$BASE/$path")
                     .post(body.toString().toRequestBody("application/json".toMediaType())).build(),
             )
             cont.invokeOnCancellation { call.cancel() }
@@ -190,19 +231,13 @@ object PhoneRelay {
             })
         }
 
-    private val waitClient by lazy {
-        okhttp3.OkHttpClient.Builder()
-            .connectTimeout(CONNECT_TIMEOUT_MS.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
-            .readTimeout(READ_TIMEOUT_MS.toLong(), java.util.concurrent.TimeUnit.MILLISECONDS)
-            .build()
-    }
-
     private const val MS_PER_SEC = 1000L
     private const val KEY_CODE = "code"
     private const val KEY_SECRET = "secret"
     private const val KEY_UNTIL = "until"
     private const val KEY_KEY = "key"
     private const val KEY_TYPED = "typed"
+    private const val KEY_PLAIN = "plain"
     private const val KEY_BYTES = 32
 
     /** Letters and digits nobody mixes up when typing them (no I, O, 0, 1). */
@@ -211,9 +246,17 @@ object PhoneRelay {
     private const val TYPED_ROUNDS = 200_000
     private const val GCM_TAG_BITS = 128
     private const val AAD_PREFIX = "skmate-pair-v1:"
-    private const val CONNECT_TIMEOUT_MS = 10_000
-    private const val NEW_CODE_TIMEOUT_MS = 8_000L
+    private const val CONNECT_TIMEOUT_MS = 10_000L
 
-    /** Longer than the service holds a wait. */
-    private const val READ_TIMEOUT_MS = 70_000
+    /** The service answers a new code at once: a network that drops the request says nothing at all. */
+    private const val ANSWER_MS = 7_000L
+    private const val ROUNDS = 2
+    private const val ROUND_PAUSE_MS = 1_500L
+
+    /** Longer than the service holds a wait (25 s). */
+    private const val HOLD_MS = 45_000L
+
+    /** How long the service keeps a code. */
+    private const val LIFE_MS = 600_000L
+    private const val MIN_LIFE_MS = 60_000L
 }

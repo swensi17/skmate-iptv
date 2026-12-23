@@ -273,4 +273,5 @@
     <string name="setup_add_guide_line">Egy friss telepítésnek még nincs műsorújsága</string>
     <string name="storage_allow_files">Hozzáférés engedélyezése a fájlokhoz</string>
     <string name="sync_error_rate_limited">Túl sok kérés érkezik ehhez a kiszolgálóhoz. Későbbi próbálkozást kér.</string>
+    <string name="setup_error_secure">A biztonságos kapcsolat a kiszolgálóval nem jött létre. Ellenőrizd a dátumot és az időt ezen az eszközön</string>
 </resources>

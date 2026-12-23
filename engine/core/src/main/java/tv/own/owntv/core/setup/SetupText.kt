@@ -50,8 +50,12 @@ fun SourceImporter.SetupFailure.displayText(res: Resources): String = when (this
     SourceImporter.SetupFailure.InvalidMac -> res.getString(R.string.setup_invalid_mac)
     SourceImporter.SetupFailure.BackupRead -> res.getString(R.string.setup_backup_read_failed)
     SourceImporter.SetupFailure.Restore -> res.getString(R.string.setup_restore_failed)
-    is SourceImporter.SetupFailure.Sync -> failure.displayText(res)
+    is SourceImporter.SetupFailure.Sync -> failure.addingText(res)
 }
+
+/** Why a new source was not added: as [displayText], with what to do about a certificate the device refuses. */
+fun FriendlySyncFailure.addingText(res: Resources): String =
+    if (this == FriendlySyncFailure.SecureConnectionFailed) res.getString(R.string.setup_error_secure) else displayText(res)
 
 /** Words the "Test HLS support" probe: what was asked for, what came back, and what the panel claims. */
 fun HlsTest.displayText(res: Resources): String {

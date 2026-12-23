@@ -15,6 +15,7 @@ import javax.net.ssl.X509TrustManager
  *
  * ISRG Root YE / YR (2025) are in no platform trust store at all, and ISRG Root X2 only from Android 14,
  * so a panel whose chain ends at one of them failed import with "Unacceptable certificate: CN=Root YR".
+ * ISRG Root X1, which every Let's Encrypt chain leads to, came with Android 7.1.1: a box on 7.0 has none of them.
  * The platform decides first; these roots are consulted only when it rejects the chain, so nothing that
  * worked before changes. Source: https://letsencrypt.org/certificates/ — each Y root was checked
  * against its cross-sign by X1 / X2 (same key, valid signature) before it was added.

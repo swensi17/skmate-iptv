@@ -42,6 +42,7 @@ import kotlinx.coroutines.launch
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.companion.CompanionPayload
+import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.database.dao.ChannelDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
@@ -52,7 +53,10 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.parser.HlsProbe
 import tv.own.owntv.core.parser.HlsTest
 import tv.own.owntv.core.parser.XtreamClient
+import tv.own.owntv.core.setup.addingText
 import tv.own.owntv.core.sync.SyncScopeChoice
+import tv.own.owntv.core.util.FriendlySyncFailure
+import tv.own.owntv.core.util.classifySyncFailure
 import tv.own.owntv.features.settings.PickerDialog
 import tv.own.owntv.features.settings.SettingHelp
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -252,11 +256,12 @@ fun AddSourceScreen(
         return when (kind) {
             SourceKind.XTREAM -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.XTREAM,
-                url = server.trim(), username = username.trim(), password = password, userAgent = ua, httpReferer = ref,
+                url = PlaylistInput.typed(server), username = username.trim(), password = password,
+                userAgent = ua, httpReferer = ref,
             )
             SourceKind.M3U -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.M3U,
-                url = m3uUrl.trim(), userAgent = ua, httpReferer = ref,
+                url = PlaylistInput.typed(m3uUrl), userAgent = ua, httpReferer = ref,
             )
             SourceKind.STALKER -> SourceEntity(
                 id = initial?.id ?: 0L, name = name, type = SourceType.STALKER,
@@ -419,8 +424,14 @@ fun AddSourceScreen(
     val errorPortal = stringResource(R.string.setup_error_portal_address)
     val errorMac = stringResource(R.string.setup_error_mac, stringResource(R.string.setup_mac_invalid))
     val errors = when (kind) {
-        SourceKind.XTREAM -> listOfNotNull(errorScheme.takeIf { server.isNotBlank() && !hasScheme(server.trim()) })
-        SourceKind.M3U -> listOfNotNull(errorScheme.takeIf { m3uUrl.isNotBlank() && !m3uUrl.startsWith("/") && !hasScheme(m3uUrl.trim()) })
+        SourceKind.XTREAM -> listOfNotNull(
+            errorScheme.takeIf { server.isNotBlank() && !hasScheme(PlaylistInput.typed(server)) },
+        )
+        SourceKind.M3U -> listOfNotNull(
+            errorScheme.takeIf {
+                m3uUrl.isNotBlank() && !m3uUrl.startsWith("/") && !hasScheme(PlaylistInput.typed(m3uUrl))
+            },
+        )
         SourceKind.STALKER -> listOfNotNull(
             errorPortal.takeIf { portalUrl.isNotBlank() && !tv.own.owntv.core.stalker.StalkerClient.isValidPortalUrl(portalUrl) },
             errorMac.takeIf { mac.isNotBlank() && !macValid },
@@ -438,6 +449,7 @@ fun AddSourceScreen(
         SourceKind.M3U -> m3uUrl.isNotBlank()
         SourceKind.STALKER -> portalUrl.isNotBlank() && mac.isNotBlank()
     }
+    val connectivity: tv.own.owntv.core.network.ConnectivityObserver = koinInject()
     var check by remember { mutableStateOf<SourceCheck>(SourceCheck.Idle) }
     LaunchedEffect(kind, m3uUrl, server, username, password, portalUrl, mac, checkReady) {
         check = SourceCheck.Idle
@@ -462,10 +474,15 @@ fun AddSourceScreen(
             tv.own.owntv.core.repository.SourceTestResult.NotPlaylist ->
                 SourceCheck.Failed(R.string.setup_error_not_playlist)
             is tv.own.owntv.core.repository.SourceTestResult.Denied -> SourceCheck.Failed(R.string.setup_error_denied)
-            else -> if (r == null || r is tv.own.owntv.core.repository.SourceTestResult.Unreachable) SourceCheck.Failed(R.string.setup_error_unreachable) else SourceCheck.Ok
+            is tv.own.owntv.core.repository.SourceTestResult.Unreachable -> SourceCheck.Failed(
+                R.string.setup_error_unreachable, classifySyncFailure(r.detail, connectivity.isOnlineNow()),
+            )
+            null -> SourceCheck.Failed(R.string.setup_error_unreachable)
         }
     }
-    val checkError = (check as? SourceCheck.Failed)?.let { stringResource(it.message) }
+    val checkError = (check as? SourceCheck.Failed)?.let {
+        it.cause?.addingText(LocalContext.current.resources) ?: stringResource(it.message)
+    }
     val checkMark: @Composable () -> Unit = {
         when (check) {
             SourceCheck.Ok -> OwnTVIcon(OwnTVIcon.CHECK, CheckGreen, Modifier.size(28.mpx))
@@ -498,8 +515,12 @@ fun AddSourceScreen(
             AddSourceDraft.last = AddSourceDraft(kind, name, server, username, password, m3uUrl, portalUrl, mac)
         }
         when (kind) {
-            SourceKind.XTREAM -> onStartXtream(name, server, username, password, userAgent, referer, epgUrl, autoRefresh, syncLive, syncMovies, syncSeries, isDefault, preferHls)
-            SourceKind.M3U -> onStartM3u(name, m3uUrl, userAgent, referer, epgUrl, autoRefresh, isDefault)
+            SourceKind.XTREAM -> onStartXtream(
+                name, PlaylistInput.typed(server), username, password, userAgent, referer, epgUrl, autoRefresh,
+                syncLive, syncMovies, syncSeries, isDefault, preferHls,
+            )
+            SourceKind.M3U ->
+                onStartM3u(name, PlaylistInput.typed(m3uUrl), userAgent, referer, epgUrl, autoRefresh, isDefault)
             SourceKind.STALKER -> onStartStalker?.invoke(
                 name, portalUrl, mac, stalkerSerialNumber, stalkerDeviceId, stalkerDeviceId2,
                 stalkerSignature, username, password, userAgent, referer, autoRefresh, isDefault,
@@ -977,7 +998,9 @@ private sealed interface SourceCheck {
     data object Idle : SourceCheck
     data object Checking : SourceCheck
     data object Ok : SourceCheck
-    data class Failed(val message: Int) : SourceCheck
+
+    /** [cause]: what kept the server from answering, said in its own words instead of [message]. */
+    data class Failed(val message: Int, val cause: FriendlySyncFailure? = null) : SourceCheck
 }
 
 /** How long typing must pause before the source is checked. */

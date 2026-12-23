@@ -276,4 +276,5 @@
     <string name="setup_add_guide">Agregar una guía de TV</string>
     <string name="setup_add_guide_line">Una instalación nueva todavía no tiene guía</string>
     <string name="sync_error_rate_limited">Demasiadas solicitudes a este servidor. Pide volver a intentarlo más tarde.</string>
+    <string name="setup_error_secure">No se pudo establecer la conexión segura con el servidor. Revisa la fecha y la hora de este dispositivo</string>
 </resources>

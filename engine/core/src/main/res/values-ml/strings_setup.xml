@@ -273,4 +273,5 @@
     <string name="setup_add_guide_line">പുതിയ ഇൻസ്റ്റാളിൽ ഇതുവരെ ഗൈഡ് ഇല്ല</string>
     <string name="storage_allow_files">ഫയലുകളിലേക്കുള്ള ആക്സസ് അനുവദിക്കുക</string>
     <string name="sync_error_rate_limited">ഈ സെർവറിലേക്ക് അഭ്യർത്ഥനകൾ വളരെ കൂടുതലാണ്. പിന്നീട് ശ്രമിക്കാൻ അത് ആവശ്യപ്പെടുന്നു.</string>
+    <string name="setup_error_secure">സെർവറുമായി സുരക്ഷിത കണക്ഷൻ സാധിച്ചില്ല. ഈ ഉപകരണത്തിലെ തീയതിയും സമയവും പരിശോധിക്കുക</string>
 </resources>

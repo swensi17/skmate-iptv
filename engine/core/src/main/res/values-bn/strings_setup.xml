@@ -273,4 +273,5 @@
     <string name="setup_add_guide_line">নতুন ইনস্টলে এখনও কোনো গাইড নেই</string>
     <string name="storage_allow_files">ফাইলে অ্যাক্সেস দিন</string>
     <string name="sync_error_rate_limited">এই সার্ভারে খুব বেশি অনুরোধ। পরে আবার চেষ্টা করতে বলছে।</string>
+    <string name="setup_error_secure">সার্ভারের সঙ্গে নিরাপদ সংযোগ হয়নি। এই ডিভাইসের তারিখ ও সময় দেখুন</string>
 </resources>

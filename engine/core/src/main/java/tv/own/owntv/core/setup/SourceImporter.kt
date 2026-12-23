@@ -291,7 +291,7 @@ class SourceImporter(
         _progress.value = null
         var source: SourceEntity? = null
         try {
-            if (requiresNetwork && !connectivity.isOnlineNow()) {
+            if (requiresNetwork && !connectivity.hasNetworkNow()) {
                 _state.value = ImportState.Failed(SetupFailure.Sync(classifySyncFailure(null, online = false)))
                 return
             }

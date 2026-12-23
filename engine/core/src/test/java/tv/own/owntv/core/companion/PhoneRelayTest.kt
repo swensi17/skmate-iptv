@@ -1,11 +1,19 @@
 package tv.own.owntv.core.companion
 
+import android.content.SharedPreferences
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.currentTime
+import kotlinx.coroutines.test.runTest
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.model.SourceType
+import java.lang.reflect.Proxy
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class PhoneRelayTest {
 
     @Test
@@ -79,6 +87,83 @@ class PhoneRelayTest {
         changed.put("b", (if (b[3] == 'A') "B" else "A").let { b.substring(0, 3) + it + b.substring(4) })
         assertNull(PhoneRelay.received(code, changed)) // a byte changed
         assertNull(PhoneRelay.received(code, seal("111111", """{"kind":"m3u","url":"hello"}"""))) // not a playlist
+    }
+
+    private val answer = 200 to JSONObject("""{"code":"123456","secret":"s","until":0}""")
+
+    @Test
+    fun aRefusedCertificateGoesToPlainHttpAtOnceAndWithoutTheShortKey() = runTest {
+        val tries = mutableListOf<Boolean>()
+        val code = PhoneRelay.newCode { plain ->
+            tries += plain
+            if (plain) answer else throw javax.net.ssl.SSLHandshakeException("Trust anchor not found")
+        }!!
+        assertEquals(listOf(false, true), tries)
+        assertEquals(0L, currentTime)
+        assertTrue(code.plain)
+        assertEquals(32, code.key?.size)
+        assertNull(code.typed)
+    }
+
+    @Test
+    fun httpsThatAnswersKeepsTheShortKey() = runTest {
+        val code = PhoneRelay.newCode { plain -> if (plain) error("not asked") else answer }!!
+        assertFalse(code.plain)
+        assertEquals(8, code.typed?.length)
+    }
+
+    @Test
+    fun aSilentServiceIsAskedTwoRoundsAndTheOtherWayIsOfferedAfterTheFirst() = runTest {
+        val tries = mutableListOf<Boolean>()
+        var missedAt = -1L
+        val code = PhoneRelay.newCode(onMiss = { missedAt = currentTime }) { plain ->
+            tries += plain
+            kotlinx.coroutines.awaitCancellation()
+        }
+        assertNull(code)
+        assertEquals(listOf(false, true, false, true), tries)
+        assertEquals(14_000L, missedAt)
+        assertEquals(29_500L, currentTime)
+    }
+
+    @Test
+    fun aClockThatIsOffDoesNotEndTheCode() {
+        val now = 1_700_000_000_000L
+        assertEquals(now + 500_000, PhoneRelay.lifeEnd(now + 500_000, now))
+        assertEquals(now + 600_000, PhoneRelay.lifeEnd(now - 86_400_000, now))
+        assertEquals(now + 600_000, PhoneRelay.lifeEnd(now + 86_400_000, now))
+    }
+
+    @Test
+    fun aKeptCodeRemembersItsWay() {
+        val until = System.currentTimeMillis() + 500_000
+        val prefs = memoryPrefs()
+        PhoneRelay.save(prefs, PhoneRelay.Code("123456", "s", until, key, plain = true))
+        val plain = PhoneRelay.restore(prefs, 45_000)!!
+        assertTrue(plain.plain)
+        assertNull(plain.typed)
+        PhoneRelay.save(prefs, PhoneRelay.Code("123456", "s", until, key, "ABCD2345"))
+        assertFalse(PhoneRelay.restore(prefs, 45_000)!!.plain)
+        PhoneRelay.save(prefs, PhoneRelay.Code("123456", "s", until, key))
+        assertNull(PhoneRelay.restore(prefs, 45_000)) // an older build's code: no short key to show
+        PhoneRelay.save(prefs, null)
+        assertNull(PhoneRelay.restore(prefs, 45_000))
+    }
+
+    /** Preferences in memory: only the calls the kept code makes. */
+    private fun memoryPrefs(): SharedPreferences {
+        val kept = mutableMapOf<Any?, Any?>()
+        fun <T> fake(type: Class<T>, call: (self: Any, name: String, args: List<Any?>) -> Any?): T = type.cast(
+            Proxy.newProxyInstance(type.classLoader, arrayOf(type)) { self, m, args -> call(self, m.name, args.orEmpty().toList()) },
+        )!!
+        val editor = fake(SharedPreferences.Editor::class.java) { self, name, args ->
+            when {
+                name == "clear" -> kept.clear()
+                name.startsWith("put") -> kept[args[0]] = args[1]
+            }
+            if (name == "apply") null else self
+        }
+        return fake(SharedPreferences::class.java) { _, name, args -> if (name == "edit") editor else kept[args[0]] ?: args[1] }
     }
 
     @Test
