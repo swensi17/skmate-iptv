@@ -48,6 +48,8 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTile
+import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
@@ -679,12 +681,12 @@ private fun CheckRow(
 @Composable
 private fun BackupTool(text: String, icon: OwnTVIcon, modifier: Modifier = Modifier, onClick: () -> Unit) {
     StageSurface(
-        onClick = onClick, radius = 15.mpx, modifier = modifier.height(42.mpx),
+        onClick = onClick, radius = 15.mpx, modifier = modifier.height(roomFor(42, 16)),
         idle = Modifier.background(StageColors.ControlFill, RoundedCornerShape(15.mpx)),
     ) { focused ->
         val c = if (focused) stageAccent.onAccent else StageColors.Text
         Row(Modifier.padding(horizontal = 16.mpx), horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically) {
-            OwnTVIcon(icon, c, Modifier.size(18.mpx))
+            OwnTVIcon(icon, c, Modifier.size(textIcon(18.mpx)))
             Text(text, style = stageText(16, 700), color = c, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }

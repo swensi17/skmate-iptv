@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import androidx.compose.foundation.background
@@ -269,10 +270,10 @@ internal fun LiveStageRow(
             ) {
                 name.tags.forEach { StageTag(it) }
                 // TV-box look: the archive is the blue corner tag, and no coloured playlist marks.
-                if (channel.catchup && !tvBox) OwnTVIcon(OwnTVIcon.REWIND, StageColors.Dim, Modifier.size(22.mpx))
+                if (channel.catchup && !tvBox) OwnTVIcon(OwnTVIcon.REWIND, StageColors.Dim, Modifier.size(textIcon(22.mpx)))
                 // The channel on air shows only its playing mark: a heart beside it says nothing new.
                 if (isFavorite && !(playing && tvBox)) {
-                    OwnTVIcon(OwnTVIcon.FAVORITE, stageAccent.accent, Modifier.size(22.mpx), filled = true)
+                    OwnTVIcon(OwnTVIcon.FAVORITE, stageAccent.accent, Modifier.size(textIcon(22.mpx)), filled = true)
                 }
                 // Room for the playlist's name in the corner below: the lines stop short of it.
                 if (!tvBox && mark != null) Spacer(Modifier.width(PLAYLIST_NAME_WIDTH.mpx))
@@ -392,7 +393,7 @@ internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: B
         horizontalArrangement = Arrangement.spacedBy((if (small) 4 else 6).mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (look != prefs.WORD) OwnTVIcon(OwnTVIcon.HISTORY, tint = ink, modifier = Modifier.size((size + ARCHIVE_TAG_CLOCK_EXTRA).mpx))
+        if (look != prefs.WORD) OwnTVIcon(OwnTVIcon.HISTORY, tint = ink, modifier = Modifier.size(textIcon((size + ARCHIVE_TAG_CLOCK_EXTRA).mpx)))
         if (label != null) Text(label, style = stageText(size, 600), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
@@ -1210,7 +1211,7 @@ private fun LiveColumnItem(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val on = if (focused) tv.own.owntv.ui.theme.stageAccent.onAccent else null
-            entry.icon?.let { OwnTVIcon(it, on ?: StageColors.Muted, Modifier.size(20.mpx)) }
+            entry.icon?.let { OwnTVIcon(it, on ?: StageColors.Muted, Modifier.size(textIcon(20.mpx))) }
             Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
                 Text(
                     entry.label, style = stageText(18.5f, 600),

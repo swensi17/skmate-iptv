@@ -111,7 +111,7 @@ internal fun PhoneWelcomeScreen(onAddPlaylist: () -> Unit, onSettings: () -> Uni
             Modifier.fillMaxSize().padding(horizontal = side, vertical = 16.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
-            Row(Modifier.fillMaxWidth().height(48.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.fillMaxWidth().heightIn(min = 48.dp), verticalAlignment = Alignment.CenterVertically) {
                 Image(painterResource(R.drawable.skmate_logo), stringResource(R.string.app_name), Modifier.height(logo))
                 Spacer(Modifier.weight(1f))
                 LanguageButton(onClick = { choosingLanguage = true })

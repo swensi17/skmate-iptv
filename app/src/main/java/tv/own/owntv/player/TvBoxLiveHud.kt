@@ -39,6 +39,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.textExtra
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -234,7 +236,7 @@ internal fun TvBoxRecentRow(
                 // The card takes the logo's own colour; the frame alone while it is not known yet.
                 val tint = tv.own.owntv.ui.components.rememberLogoTint(r.logoUrl)
                 Box(
-                    Modifier.size(RECENT_CARD_W.mpx, RECENT_CARD_H.mpx)
+                    Modifier.size(RECENT_CARD_W.mpx, RECENT_CARD_H.mpx + textExtra(RECENT_NAME))
                         .graphicsLayer { scaleX = grow; scaleY = grow }
                         .then(if (i == 0 && lead.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier)
                         .clip(shape)
@@ -306,7 +308,7 @@ private fun recentLeadCard(action: TvBoxAction, first: Boolean, firstFocus: Focu
     )
     val shape = RoundedCornerShape(RECENT_RADIUS.mpx)
     Column(
-        Modifier.size(RECENT_CARD_W.mpx, RECENT_CARD_H.mpx)
+        Modifier.size(RECENT_CARD_W.mpx, RECENT_CARD_H.mpx + textExtra(RECENT_NAME))
             .graphicsLayer { scaleX = grow; scaleY = grow }
             .then(if (first) Modifier.focusRequester(firstFocus) else Modifier)
             .clip(shape)
@@ -325,7 +327,7 @@ private fun recentLeadCard(action: TvBoxAction, first: Boolean, firstFocus: Focu
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.mpx, Alignment.CenterVertically),
     ) {
-        tv.own.owntv.ui.components.OwnTVIcon(action.icon, Color.White, Modifier.size(RECENT_LEAD_ICON.mpx))
+        tv.own.owntv.ui.components.OwnTVIcon(action.icon, Color.White, Modifier.size(textIcon(RECENT_LEAD_ICON.mpx)))
         Text(
             action.label, style = stageText(RECENT_NAME, if (focused) 600 else 500), color = Color.White,
             maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center,

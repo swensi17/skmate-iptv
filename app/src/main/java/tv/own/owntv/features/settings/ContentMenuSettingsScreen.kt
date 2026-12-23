@@ -39,6 +39,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.res.pluralStringResource
+import tv.own.owntv.ui.stage.textWide
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.menu.applyMenuOrder
 import tv.own.owntv.core.menu.catalogue
@@ -107,7 +108,7 @@ fun ContentMenuSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier)
                     extra = {
                         Column(Modifier.padding(top = 16.mpx), verticalArrangement = Arrangement.spacedBy(4.mpx)) {
                             labels.forEachIndexed { i, res ->
-                                Row(Modifier.height(36.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.heightIn(min = 36.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
                                     Text((i + 1).toString(), style = tv.own.owntv.ui.theme.stageText(17, 700), color = tv.own.owntv.ui.theme.StageColors.Dim, modifier = Modifier.width(22.mpx))
                                     Text(stringResource(res), style = tv.own.owntv.ui.theme.stageText(17, 500), color = tv.own.owntv.ui.theme.StageColors.Text)
                                 }
@@ -251,7 +252,7 @@ private fun ArrangeMenuRow(
             Modifier.padding(horizontal = sheetRowInset(14.mpx), vertical = 6.mpx),
             horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically,
         ) {
-            Text(if (picked) stringResource(R.string.setup_move_indicator) else number.toString(), style = tv.own.owntv.ui.theme.stageText(17, 700), color = if (picked) a.accent else tv.own.owntv.ui.theme.StageColors.Dim, modifier = Modifier.width(26.mpx))
+            Text(if (picked) stringResource(R.string.setup_move_indicator) else number.toString(), style = tv.own.owntv.ui.theme.stageText(17, 700), color = if (picked) a.accent else tv.own.owntv.ui.theme.StageColors.Dim, modifier = Modifier.width(textWide(26.mpx)))
             Column(verticalArrangement = Arrangement.spacedBy(2.mpx)) {
                 Text(label, style = tv.own.owntv.ui.theme.stageText(18, 600), color = if (picked || focused) tv.own.owntv.ui.theme.StageColors.Text else tv.own.owntv.ui.theme.StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (line != null) {

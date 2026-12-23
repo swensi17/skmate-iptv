@@ -42,7 +42,7 @@ internal object ChannelRowFit {
      */
     fun archiveRoom(label: String, clock: Boolean, taken: Int, fontScale: Float): Int {
         val letters = label.sumOf { if (it.code >= WIDE_LETTERS) TAG_WIDE_LETTER else TAG_LETTER } * fontScale
-        val tag = TAG_SIDES + (if (clock) TAG_CLOCK else 0) + letters.toInt()
+        val tag = TAG_SIDES + (if (clock) (TAG_CLOCK * maxOf(1f, fontScale)).toInt() else 0) + letters.toInt()
         return (tag.coerceAtMost(TAG_LONGEST) - taken).coerceAtLeast(0)
     }
 

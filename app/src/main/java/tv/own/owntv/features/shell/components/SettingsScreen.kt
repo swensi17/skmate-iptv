@@ -1,5 +1,7 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.textWide
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.labelRes
@@ -1769,7 +1771,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StartupChannelList(
                 onClick = { onSelect(channel) },
                 radius = 14.mpx,
                 focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-                modifier = Modifier.fillMaxWidth().height(52.mpx),
+                modifier = Modifier.fillMaxWidth().height(roomFor(52, 18)),
             ) { focused ->
                 Row(
                     Modifier.fillMaxWidth().padding(horizontal = 14.mpx),
@@ -1778,7 +1780,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StartupChannelList(
                 ) {
                     Text(
                         channel.number?.toString().orEmpty(), style = tv.own.owntv.ui.theme.stageText(16, 700),
-                        color = tv.own.owntv.ui.theme.StageColors.Dim, modifier = Modifier.width(54.mpx), maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        color = tv.own.owntv.ui.theme.StageColors.Dim, modifier = Modifier.width(textWide(54.mpx)), maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                     Text(
                         channel.name, style = tv.own.owntv.ui.theme.stageText(18, 600),
@@ -2322,7 +2324,7 @@ private fun FocusHighlightDialog(
     ) {
         Column {
             Box(
-                Modifier.fillMaxWidth().height(64.mpx)
+                Modifier.fillMaxWidth().height(roomFor(64, 19))
                     .background(StageColors.Ink.copy(alpha = 0.04f), RoundedCornerShape(18.mpx))
                     .border(widthDp.dp, ring, RoundedCornerShape(18.mpx)),
                 contentAlignment = Alignment.Center,
@@ -2753,7 +2755,7 @@ private fun CatchupTimeDialog(
                     onClick = {},
                     radius = 18.mpx,
                     focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-                    modifier = Modifier.fillMaxWidth().padding(top = 8.mpx).height(72.mpx).onPreviewKeyEvent { e ->
+                    modifier = Modifier.fillMaxWidth().padding(top = 8.mpx).height(roomFor(72, 30)).onPreviewKeyEvent { e ->
                         val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
                         if (d != 0 && e.type == KeyEventType.KeyDown) onAdjustOffset(d * offsetStep)
                         d != 0

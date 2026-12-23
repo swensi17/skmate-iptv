@@ -51,6 +51,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
+import tv.own.owntv.ui.stage.textExtra
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -314,7 +315,7 @@ private fun MiniBar(progress: Float) {
 @Composable
 private fun transportRow(elapsedMs: Long?, totalMs: Long?, paused: Boolean, moved: Int?) {
     val t = tv.own.owntv.player.LocalTvBoxTransport.current
-    Box(Modifier.fillMaxWidth().height(TRANSPORT_H.mpx)) {
+    Box(Modifier.fillMaxWidth().height(TRANSPORT_H.mpx + textExtra(TRANSPORT_LABEL) * 2)) {
         if (elapsedMs != null && totalMs != null) {
             Text(
                 clockOf(elapsedMs) + " / " + clockOf(totalMs),
@@ -454,7 +455,7 @@ private fun transportKey(
         if (label != null && focused) {
             Text(
                 label, style = stageText(TRANSPORT_LABEL, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.BottomCenter).offset(y = (TRANSPORT_LABEL + 10).mpx),
+                modifier = Modifier.align(Alignment.BottomCenter).offset(y = (TRANSPORT_LABEL + 10).mpx + textExtra(TRANSPORT_LABEL)),
             )
         }
     }

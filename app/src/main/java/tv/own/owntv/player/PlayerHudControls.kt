@@ -1,5 +1,7 @@
 package tv.own.owntv.player
 
+import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.stage.textWide
 import tv.own.owntv.ui.theme.hudOnAccent
 import tv.own.owntv.ui.theme.hudAccent
 import tv.own.owntv.ui.theme.hudShade
@@ -155,7 +157,7 @@ internal fun Dock(modifier: Modifier = Modifier, content: @Composable ColumnScop
 /** An end cap of band A: the elapsed or remaining time, in a fixed column so the bar never shifts. */
 @Composable
 internal fun TimeCap(text: String, alignment: Alignment.Horizontal) {
-    Column(Modifier.width(64.dp), horizontalAlignment = alignment) {
+    Column(Modifier.width(textWide(64.dp)), horizontalAlignment = alignment) {
         Text(
             text,
             style = tv.own.owntv.ui.theme.stageText(22, 700).copy(textDirection = TextDirection.Content),
@@ -202,7 +204,7 @@ internal fun LiveStateBadge(offsetSec: Int?) {
             OwnTVIcon.LIVE_DOT,
             tint = Color.White,
             filled = true,
-            modifier = Modifier.size(10.dp).graphicsLayer { alpha = pulse?.value ?: 1f },
+            modifier = Modifier.size(textIcon(10.dp)).graphicsLayer { alpha = pulse?.value ?: 1f },
         )
         Text(
             if (behind) stringResource(R.string.player_live_offset, mmss(offsetSec)) else stringResource(R.string.player_live),
@@ -223,7 +225,7 @@ internal fun GoLivePill(behind: Boolean, onClick: () -> Unit) {
     StageSurface(
         onClick = onClick,
         radius = 12.dp,
-        modifier = Modifier.width(GO_LIVE_SLOT_DP.dp).heightIn(min = 44.dp),
+        modifier = Modifier.width(textWide(GO_LIVE_SLOT_DP.dp)).heightIn(min = 44.dp),
         focusStyle = StageFocus.FILLED,
         // Red while the picture is behind live; at the live edge the same button, quiet.
         idle = Modifier.background(if (behind) Color(0xFFDC3232).copy(alpha = 0.85f) else Color.White.copy(alpha = 0.12f), RoundedCornerShape(12.dp)),
@@ -232,7 +234,7 @@ internal fun GoLivePill(behind: Boolean, onClick: () -> Unit) {
     ) { focused ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             val tint = if (focused) hudOnAccent else Color.White
-            OwnTVIcon(OwnTVIcon.LIVE_DOT, tint = tint, filled = true, modifier = Modifier.size(16.dp))
+            OwnTVIcon(OwnTVIcon.LIVE_DOT, tint = tint, filled = true, modifier = Modifier.size(textIcon(16.dp)))
             Text(stringResource(R.string.player_go_live), style = tv.own.owntv.ui.theme.stageText(25, 600), color = tint, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -252,7 +254,7 @@ internal fun FromStartPill(onClick: () -> Unit) {
     ) { focused ->
         Row(Modifier.padding(horizontal = 14.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
             val tint = if (focused) hudOnAccent else Color.White
-            OwnTVIcon(OwnTVIcon.SKIP_PREVIOUS, tint = tint, modifier = Modifier.size(18.dp))
+            OwnTVIcon(OwnTVIcon.SKIP_PREVIOUS, tint = tint, modifier = Modifier.size(textIcon(18.dp)))
             Text(stringResource(R.string.player_from_start), style = tv.own.owntv.ui.theme.stageText(25, 600), color = tint, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -333,7 +335,7 @@ internal fun EngineToggle(label: String, active: Boolean, toolLabel: String, onC
             horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
             val tint = if (active) hudAccent else if (focused) hudInk else hudInk.copy(alpha = 0.78f)
-            OwnTVIcon(OwnTVIcon.SWAP, tint = tint, filled = true, modifier = Modifier.size(16.dp))
+            OwnTVIcon(OwnTVIcon.SWAP, tint = tint, filled = true, modifier = Modifier.size(textIcon(16.dp)))
             // The engine name stays the value; focus adds the word for the thing it switches, so the
             // pill reads "EXO Player" rather than leaving MPV/EXO to be guessed at.
             Text(label, style = tv.own.owntv.ui.theme.stageText(25, 600), color = tint, fontWeight = FontWeight.SemiBold)
@@ -355,7 +357,7 @@ internal fun CtrlButton(
 ) {
     val look = LocalControlLook.current
     val bar = LocalBarLook.current
-    val iconDp = (CTRL_ICON_DP * (bar.iconSizePercent ?: FULL_PERCENT) / FULL_PERCENT.toFloat()).dp
+    val iconDp = textIcon((CTRL_ICON_DP * (bar.iconSizePercent ?: FULL_PERCENT) / FULL_PERCENT.toFloat()).dp)
     ToolTile(label = label, active = active, activeTint = activeTint, onClick = onClick) { tint ->
         val glyph = look.glyph
         when {
@@ -380,7 +382,7 @@ internal fun CtrlButton(
         }
         if (badge != null) {
             Box(
-                Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-4).dp).size(16.dp).clip(CircleShape).background(hudAccent),
+                Modifier.align(Alignment.TopEnd).offset(x = 8.dp, y = (-4).dp).size(textWide(16.dp)).clip(CircleShape).background(hudAccent),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(stringResource(R.string.common_number_grouped, badge), style = tv.own.owntv.ui.theme.stageText(20, 500), color = hudOnAccent, fontWeight = FontWeight.Bold)
@@ -432,7 +434,7 @@ internal fun ToolTile(
     ) { focused ->
         val tint = if (active) (ownTint ?: activeTint.takeUnless { bar.accent != null } ?: accent) else if (focused) ink else (ownTint ?: ink.copy(alpha = 0.8f))
         Column(Modifier.padding(horizontal = 6.dp, vertical = 8.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Box(Modifier.height((GLYPH_BOX_DP * scale).dp), contentAlignment = Alignment.Center) { glyph(tint) }
+            Box(Modifier.heightIn(min = (GLYPH_BOX_DP * scale).dp), contentAlignment = Alignment.Center) { glyph(tint) }
             if (bar.captions != false) {
                 Spacer(Modifier.height(6.dp))
                 Text(

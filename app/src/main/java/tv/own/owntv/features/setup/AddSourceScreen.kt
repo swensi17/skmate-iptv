@@ -5,6 +5,9 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.focus.focusRequester
+import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.stage.textWide
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.stageText
@@ -608,7 +611,7 @@ fun AddSourceScreen(
                     submitShape,
                 ),
                 contentAlignment = Alignment.Center,
-                modifier = Modifier.width(440.mpx).height(76.mpx).focusRequester(startImportFocus),
+                modifier = Modifier.width(textWide(440.mpx)).height(roomFor(76, 22)).focusRequester(startImportFocus),
             ) { focused ->
                 if (focused) Box(Modifier.matchParentSize().background(tv.own.owntv.ui.theme.liveAccent, submitShape))
                 // Over the text-coloured fill the label takes the page colour, so it reads in both themes.
@@ -618,7 +621,7 @@ fun AddSourceScreen(
                     else -> StageColors.Dim
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    OwnTVIcon(OwnTVIcon.DOWNLOADS, tint, Modifier.size(26.mpx))
+                    OwnTVIcon(OwnTVIcon.DOWNLOADS, tint, Modifier.size(textIcon(26.mpx)))
                     Text(submitLabel, style = stageText(22, 800), color = tint, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }

@@ -55,6 +55,9 @@ import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.withPoster
+import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.stage.textWide
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -500,7 +503,7 @@ private fun dayCell(
         else -> c.soft
     }
     Column(
-        modifier.fillMaxWidth().height(DAY_CELL_H.mpx)
+        modifier.fillMaxWidth().height(roomFor(DAY_CELL_H, DAY_NAME_TEXT, DAY_DATE_TEXT))
             .background(
                 when {
                     focused -> c.focus
@@ -599,21 +602,21 @@ private fun sideLine(
             .then(if (tv.own.owntv.ui.theme.MotionPrefs.smooth) Modifier.animateContentSize() else Modifier),
     ) {
         Row(
-            Modifier.fillMaxWidth().height(LINE_H.mpx),
+            Modifier.fillMaxWidth().height(roomFor(LINE_H, LINE_TEXT)),
             horizontalArrangement = Arrangement.spacedBy(18.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Text(
                 formatTime(line.startMs), style = stageText(LINE_TEXT, 600).copy(fontFeatureSettings = "tnum"), color = ink,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(TIME_W.mpx),
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(textWide(TIME_W.mpx)),
             )
             Text(
                 line.title, style = stageText(LINE_TEXT, if (onAir) 700 else 500), color = ink,
                 maxLines = 1, overflow = tv.own.owntv.ui.components.marqueeOverflow(focused),
                 modifier = Modifier.weight(1f).focusMarquee(focused),
             )
-            if (line.archive != null) OwnTVIcon(OwnTVIcon.REWIND, ink, Modifier.size(20.mpx))
-            if (reminded) OwnTVIcon(OwnTVIcon.BELL, ink, Modifier.size(20.mpx))
+            if (line.archive != null) OwnTVIcon(OwnTVIcon.REWIND, ink, Modifier.size(textIcon(20.mpx)))
+            if (reminded) OwnTVIcon(OwnTVIcon.BELL, ink, Modifier.size(textIcon(20.mpx)))
             if (onAir) {
                 tv.own.owntv.ui.stage.StageLiveTag(stringResource(R.string.player_live), LIVE_TEXT)
             }

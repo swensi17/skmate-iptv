@@ -128,7 +128,7 @@ fun StageSearchField(
     }
     Box(
         modifier
-            .height(height)
+            .height(roomFor(height, textSize))
             .then(if (lit && white) Modifier.shadow(3.mpx, RoundedCornerShape(r), clip = false, ambientColor = WhiteFocusShadow, spotColor = WhiteFocusShadow) else Modifier)
             .background(if (lit && white) Color.White else if (tvBox && lit) SearchLitFill else StageColors.ControlFill, RoundedCornerShape(r))
             .then(if (lit && !tvBox) Modifier.drawBehind { drawOuterRing(focus, 2.mpx.toPx(), r.toPx()) } else Modifier)
@@ -143,7 +143,7 @@ fun StageSearchField(
             horizontalArrangement = Arrangement.spacedBy(12.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            OwnTVIcon(OwnTVIcon.SEARCH, if (tvBox && lit) SearchLitText else if (lit) StageColors.Text else StageColors.Dim, Modifier.size(iconSize))
+            OwnTVIcon(OwnTVIcon.SEARCH, if (tvBox && lit) SearchLitText else if (lit) StageColors.Text else StageColors.Dim, Modifier.size(textIcon(iconSize)))
             Box(Modifier.weight(1f)) {
                 if (query.isEmpty()) {
                     Text(placeholder, style = stageText(textSize, 400), color = if (tvBox && lit) SearchLitText.copy(alpha = 0.6f) else StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -256,7 +256,7 @@ fun StageLiveBadge(text: String, mark: Boolean = false) {
 @Composable
 fun OnAirMark(label: String, color: Color = Color.White) {
     Box(
-        Modifier.size(22.mpx).clearAndSetSemantics { contentDescription = label }.drawBehind {
+        Modifier.size(textIcon(22.mpx)).clearAndSetSemantics { contentDescription = label }.drawBehind {
             val u = size.minDimension / 24f
             drawCircle(color, 2.5f * u)
             val line = Stroke(width = 1.8f * u, cap = StrokeCap.Round)
@@ -291,7 +291,7 @@ fun StageLiveTag(text: String, size: Int = 15) {
         horizontalArrangement = Arrangement.spacedBy(6.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(Modifier.size(7.mpx).background(Color.White, CircleShape))
+        Box(Modifier.size(textIcon(7.mpx)).background(Color.White, CircleShape))
         Text(text, style = stageText(size, 800, 0.08.em), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

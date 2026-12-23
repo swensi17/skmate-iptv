@@ -188,7 +188,7 @@ private fun StagePopupHeading(title: String?, eyebrow: String?, accent: Boolean,
     val a = stageAccent
     if (eyebrow != null) {
         Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-            if (icon != null) OwnTVIcon(icon, if (accent) a.accent else StageColors.Dim, Modifier.size(20.mpx))
+            if (icon != null) OwnTVIcon(icon, if (accent) a.accent else StageColors.Dim, Modifier.size(textIcon(20.mpx)))
             Text(
                 eyebrow,
                 style = if (accent) stageText(19, 700) else stageText(15, 800, 0.12.em),
@@ -324,7 +324,7 @@ fun StagePopupOption(
 @Composable
 fun StagePopupRadio(on: Boolean, focused: Boolean) {
     val a = stageAccent
-    Box(Modifier.size(24.mpx), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(textIcon(24.mpx)), contentAlignment = Alignment.Center) {
         // Blue (SkMate's link blue) on a light page; white only over a dark focused row.
         val light = tv.own.owntv.ui.theme.LocalStagePalette.current.isLight
         val tint = when {
@@ -332,7 +332,7 @@ fun StagePopupRadio(on: Boolean, focused: Boolean) {
             focused -> Color.White
             else -> a.accent
         }
-        if (on) tv.own.owntv.ui.components.OwnTVIcon(tv.own.owntv.ui.components.OwnTVIcon.CHECK, tint, Modifier.size(24.mpx))
+        if (on) tv.own.owntv.ui.components.OwnTVIcon(tv.own.owntv.ui.components.OwnTVIcon.CHECK, tint, Modifier.size(textIcon(24.mpx)))
     }
 }
 
@@ -343,21 +343,21 @@ fun StagePopupCheck(on: Boolean, focused: Boolean) {
     val fill = if (focused) Color.White else a.accent
     val dim = StageColors.Dim
     Box(
-        Modifier.size(24.mpx).drawBehind {
+        Modifier.size(textIcon(24.mpx)).drawBehind {
             val r = 7.mpx.toPx()
             if (on) drawRoundRect(fill, cornerRadius = androidx.compose.ui.geometry.CornerRadius(r))
             else drawRoundRect(dim, cornerRadius = androidx.compose.ui.geometry.CornerRadius(r), style = androidx.compose.ui.graphics.drawscope.Stroke(2.mpx.toPx()))
         },
         contentAlignment = Alignment.Center,
     ) {
-        if (on) OwnTVIcon(OwnTVIcon.CHECK, if (focused) a.accent else a.onAccent, Modifier.size(17.mpx))
+        if (on) OwnTVIcon(OwnTVIcon.CHECK, if (focused) a.accent else a.onAccent, Modifier.size(textIcon(17.mpx)))
     }
 }
 
 /** A popup row's icon, 21 px in text colour, as the Navigation popup draws them. */
 @Composable
 fun StagePopupIcon(icon: OwnTVIcon, tint: Color = StageColors.Text) {
-    OwnTVIcon(icon, tint, Modifier.size(21.mpx))
+    OwnTVIcon(icon, tint, Modifier.size(textIcon(21.mpx)))
 }
 
 /** The 1 px line between a popup's parts. */
@@ -417,7 +417,7 @@ fun StagePopupButton(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 10.dp),
         ) {
-            if (icon != null) OwnTVIcon(icon = icon, tint = content, filled = true, modifier = Modifier.size(if (compact) 14.dp else 20.dp))
+            if (icon != null) OwnTVIcon(icon = icon, tint = content, filled = true, modifier = Modifier.size(textIcon(if (compact) 14.dp else 20.dp)))
             Text(
                 text = label,
                 style = (if (compact) tv.own.owntv.ui.theme.stageText(16, 700) else tv.own.owntv.ui.theme.stageText(19, 700))
