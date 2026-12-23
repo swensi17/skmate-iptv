@@ -41,7 +41,8 @@ import { GuideView, openGuideAt } from "./views/GuideView";
 import { LiveView, allListFor, keepPlayList, leavePlace, primeLive, rememberLivePlace, resumePlace, startsOnAll, startupList, type LiveEntry } from "./views/LiveView";
 import { StageIcon, type StageIconName } from "./views/GroupIcon";
 import { HomeStatus } from "./views/HomeStatus";
-import { detectPlatform, exitApp } from "./platform";
+import { canExit, detectPlatform, exitApp } from "./platform";
+import { SIcon } from "./views/SettingsKit";
 import { watchWake } from "./state/wake";
 import { setCategoriesPlaylist } from "./state/categories";
 import { PlayerView } from "./views/PlayerView";
@@ -1067,6 +1068,12 @@ export function App() {
           {full && !compact ? (
             <button class="st-focusable tb-rail-item" data-focus="nav-full" aria-label={t(full.on ? "fullScreenExit" : "fullScreen")} onClick={full.toggle}>
               <Icon name={full.on ? "fullscreen_exit" : "fullscreen"} size={32} />
+            </button>
+          ) : null}
+          {/* A TV only: the bar of a phone has its places labelled and is full. The same way out as the Settings' last line. */}
+          {canExit() && !compact ? (
+            <button class="st-focusable tb-rail-item" data-focus="nav-exit" aria-label={t("sa_common_exit")} onClick={() => exitApp()}>
+              <SIcon name="POWER" size={32} />
             </button>
           ) : null}
         </div>
