@@ -21,6 +21,8 @@ import { detectPlatform, remoteKey, type RemoteKey } from "../platform";
 import { liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
 
 const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen";
+/** A TV whose own player opens recordings: Samsung or LG. */
+const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() === "webos");
 import { channelKey } from "../state/favorites";
 import { desktop, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
 import { GuideContext } from "../state/GuideContext";
@@ -134,7 +136,8 @@ function addressForm(url: string): string {
   try {
     const u = new URL(url);
     const file = u.pathname.split("/").pop() ?? "";
-    const kind = /\.m3u8?$/i.test(file) ? "m3u8" : /\.ts$/i.test(file) ? "ts" : /(^|[-_])(timeshift|archive)/i.test(u.pathname) ? "archive path" : "no extension";
+    const cut = /^(timeshift_abs|timeshift_rel|archive|index|video|mono)-\d/i.exec(file)?.[1];
+    const kind = cut ? `${cut.toLowerCase()}-… ${/\.(\w+)$/.exec(file)?.[1] ?? ""}` : /\.m3u8?$/i.test(file) ? "m3u8" : /\.ts$/i.test(file) ? "ts" : /(^|[-_])(timeshift|archive)/i.test(u.pathname) ? "archive path" : "no extension";
     const names = Array.from(new Set(Array.from(u.searchParams.keys()))).slice(0, 6).join(",");
     return `${kind}${names ? ` ?${names}` : ""}`;
   } catch { return "not an address"; }
@@ -180,8 +183,9 @@ export function PlayerView(p: Props) {
   const ui = useContext(UiContext);
   const guide = useContext(GuideContext);
   // A recording plays from its own address; its only fallback is the PHP form some Xtream panels need instead.
-  // Samsung gets a finished Flussonic programme as a closed recording (see flussonicRecordingUrl), the usual address next.
-  const closedRec = useMemo(() => (onTizen && archive ? flussonicRecordingUrl(archive.url, channel.url, archive.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000) : null), [channel, archive?.url]);
+  // A TV gets a finished Flussonic programme as a closed recording (see flussonicRecordingUrl), the usual address next. LG
+  // too: its player takes the growing playlist for a live stream just the same (#4500, webOS 6).
+  const closedRec = useMemo(() => (onTv && archive ? flussonicRecordingUrl(archive.url, channel.url, archive.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000) : null), [channel, archive?.url]);
   const target = useMemo(() => (archive ? { ...channel, url: closedRec ?? archive.url } : channel), [channel, archive?.url, closedRec]);
   const mirrors = useMemo(() => {
     if (!archive) return pickMirrors(channel, catalog);
@@ -217,7 +221,7 @@ export function PlayerView(p: Props) {
   useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : hlsSubsRemembered() ? "hls" : null); setPendingAudio(null); setRenditions([]); setPendingSub(null); setSubRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
   const lostRef = useRef<(s: number) => void>(() => undefined);
-  const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, facts: engineFacts } = usePlayback(video, target, {
+  const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, opening, facts: engineFacts } = usePlayback(video, target, {
     userAgent: settings.userAgent, engine: engineOverride ?? settings.engine, openTimeoutMs: settings.openTimeout * 1000, autoRestart: settings.autoRestart,
     // A recording is played like a film: Settings › films and archive buffer (0 = Auto, hls.js' own); live keeps the live delay.
     bufferSeconds: archive ? settings.vodBuffer : settings.buffer,
@@ -230,6 +234,13 @@ export function PlayerView(p: Props) {
     // A recording that cannot be wound (a raw stream): its address from that moment.
     onLostPlace: (s) => lostRef.current(s),
   }, mirrors);
+  // How a recording opened goes into the report: "the archive does not work" said nothing of what the player was given.
+  useEffect(() => {
+    if (!archive || (state !== "playing" && state !== "failed")) return;
+    if (state === "playing" && !engine) return;
+    const el = video.current;
+    note("archive", `${state === "failed" ? "not opened" : `opened on ${engine}`}, ${addressForm(opening.url)}, length ${el && Number.isFinite(el.duration) ? `${Math.round(el.duration)}s` : "open"}, catchup ${channel.catchupType ?? "auto"}`);
+  }, [archive?.url, engine, state === "failed"]);
   // A stream hls.js could not open behind its edge plays live again rather than end on an error screen.
   useEffect(() => { if (state === "failed" && liveBehind > 0) setLiveBehind(0); }, [state, liveBehind]);
 

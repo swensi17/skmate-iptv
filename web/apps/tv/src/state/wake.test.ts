@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { TICK_MS, watchWake, type WakeEnv } from "./wake";
+import { describe, expect, it, vi } from "vitest";
+import { TICK_MS, watchAway, watchWake, type WakeEnv } from "./wake";
 
 /** A clock, a page that hides and shows, and a timer that fires only when told. */
 function fakeEnv() {
@@ -41,5 +41,19 @@ describe("waking up after a sleep", () => {
     const stop = watchWake(() => { n++; }, 30_000, f.env);
     stop(); f.hide(); f.pass(3_600_000); f.show(); f.tick();
     expect(n).toBe(0);
+  });
+});
+
+describe("put away behind another screen", () => {
+  it("lets go after a while, comes back once, and a short look at the TV's menu changes nothing", () => {
+    vi.useFakeTimers();
+    try {
+      const f = fakeEnv(); const said: string[] = [];
+      const stop = watchAway(() => said.push("away"), () => said.push("back"), 4_000, f.env);
+      f.hide(); vi.advanceTimersByTime(2_000); f.show(); vi.advanceTimersByTime(10_000); expect(said).toEqual([]);
+      f.hide(); vi.advanceTimersByTime(4_000); expect(said).toEqual(["away"]);
+      f.show(); f.show(); expect(said).toEqual(["away", "back"]);
+      f.hide(); stop(); vi.advanceTimersByTime(10_000); expect(said).toEqual(["away", "back"]);
+    } finally { vi.useRealTimers(); }
   });
 });

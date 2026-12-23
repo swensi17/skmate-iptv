@@ -57,4 +57,10 @@ describe("a player that only said it plays", () => {
     m2.remember(archive, "hlsjs");
     expect(m2.order(engines, archive, true)[0]?.id).toBe("hlsjs");
   });
+  it("gives a recording's first seconds longer: one lost there goes to the next player", () => {
+    expect(falseStart(4_000, 3)).toBe(false);
+    expect(falseStart(4_000, 3, true)).toBe(true);
+    expect(falseStart(60_000, 3, true)).toBe(false);
+    expect(falseStart(4_000, 2, true)).toBe(false);
+  });
 });

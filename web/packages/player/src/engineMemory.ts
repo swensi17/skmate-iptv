@@ -27,11 +27,13 @@ function serverOf(url: string): string | null {
 
 /** So soon after "playing" a decoder's error says it never played the stream. */
 const FALSE_START_MS = 1_500;
+/** The same for a recording: it is closed and starts at once, so one lost in its first seconds is not a line that broke. */
+const FALSE_START_RECORDING_MS = 10_000;
 /**
  * The TV's own decoder said it plays and failed at once: a refusal of the stream (decode or format), not a break in the
  * middle of watching. Opened again on the same player it only does the same, for good.
  */
-export const falseStart = (sinceOpenMs: number, errorCode: number): boolean => sinceOpenMs < FALSE_START_MS && errorCode >= 3;
+export const falseStart = (sinceOpenMs: number, errorCode: number, recording = false): boolean => sinceOpenMs < (recording ? FALSE_START_RECORDING_MS : FALSE_START_MS) && errorCode >= 3;
 
 /** The players with [id] left for last. */
 export const putLast = <T extends { id: string }>(engines: readonly T[], id: string): T[] =>

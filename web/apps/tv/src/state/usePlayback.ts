@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform } from "../platform";
 import { BROKE_TRIES, brokeWait, PictureWatch, QUICK_REVIVES, REVIVES, reviveWait, stallWait, STEADY_MS, WATCH_MS } from "./stall";
-import { watchWake } from "./wake";
+import { watchAway, watchWake } from "./wake";
 import { repaintOpening } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
 import {
@@ -90,6 +90,8 @@ export interface PlaybackOptions {
 
 /** A sleep shorter than this (a look at the TV's own menu) leaves the picture as it is. */
 const WAKE_SLEEP_MS = 30_000;
+/** Behind the TV's own screen (Exit, Home, another app) longer than this, the stream is let go. */
+const AWAY_MS = 4_000;
 
 export interface Tracks { audio: TrackOption[]; subs: TrackOption[] }
 const NO_TRACKS: Tracks = { audio: [], subs: [] };
@@ -137,6 +139,8 @@ export function usePlayback(
   const about = useRef(channel.url);
   const [paused, setPaused] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  /** The app is behind another screen: nothing is held open (see [watchAway] below). */
+  const [away, setAway] = useState(false);
   const [tracks, setTracks] = useState<Tracks>(NO_TRACKS);
   // 0 = the channel itself, n = the n-th copy.
   // Kept with the channel it belongs to: the next channel must not open its own n-th copy first.
@@ -169,7 +173,7 @@ export function usePlayback(
   useEffect(() => {
     about.current = channel.url;
     const el = video.current;
-    if (!el) return;
+    if (!el || away) return;
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
@@ -310,7 +314,7 @@ export function usePlayback(
       if (!el.error || !playingEngine.current) return;
       // hls.js and mpegts.js put a decoder's failure right themselves; if they do not, the freeze is noticed.
       if (playingEngine.current.id !== "native") { onWaiting(); return; }
-      const never = refusedBy.current?.url !== source0.url && falseStart(Date.now() - openedAt, el.error.code);
+      const never = refusedBy.current?.url !== source0.url && falseStart(Date.now() - openedAt, el.error.code, o.live === false);
       if (never) refusedBy.current = { url: source0.url, id: "native" };
       broke(`failed (error ${el.error.code})`, never ? 0 : undefined);
     };
@@ -448,7 +452,17 @@ export function usePlayback(
       ladder.stop();
       releaseVideo(el);
     };
-  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent]);
+  }, [source0.url, attempt, o.engine, o.bufferSeconds, o.openTimeoutMs, o.autoRestart, o.liveBehindSeconds, o.tuneBudgetMs, o.userAgent, o.silent, away]);
+
+  // "Exit" on a TV only puts the app away: the channel went on taking the provider's one connection, and the viewer
+  // who turned it on elsewhere was refused, or banned (#4588). A recording paused by the viewer stays as it is: it
+  // loads nothing. In a browser a hidden tab is still listened to.
+  const isLive = o.live;
+  useEffect(() => {
+    const tv = detectPlatform();
+    if (isLive === undefined || (tv !== "tizen" && tv !== "webos")) return;
+    return watchAway(() => { if (isLive || !held.current) setAway(true); }, () => setAway(false), AWAY_MS);
+  }, [isLive]);
 
   // The sound went to another tile: the picture's limit moves with it, the streams stay as they are.
   useEffect(() => { playingEngine.current?.limitHeight?.(o.maxHeight); }, [o.maxHeight]);
@@ -480,5 +494,5 @@ export function usePlayback(
 
   // "Playing" said of a channel only now being opened sent its playlist's second request out beside the first.
   const own = about.current === channel.url;
-  return { state: own ? state : "loading" as PlayState, engine: own ? engine : null, paused, retry, togglePause, via: hop > 0 ? source0 : null, tracks, selectAudio, selectSubtitle, reason, facts };
+  return { state: own ? state : "loading" as PlayState, engine: own ? engine : null, paused, retry, togglePause, via: hop > 0 ? source0 : null, opening: source0, tracks, selectAudio, selectSubtitle, reason, facts };
 }
