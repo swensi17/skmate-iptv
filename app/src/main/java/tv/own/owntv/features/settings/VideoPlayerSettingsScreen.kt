@@ -3108,6 +3108,10 @@ private fun programmePostersLine(on: Boolean): String {
     LaunchedEffect(on) { if (on) tv.own.owntv.ui.components.checkTmdbPictures(context) }
     val closed by tv.own.owntv.core.metadata.TmdbPictureFallback.closed.collectAsStateWithLifecycle()
     return stringResource(
-        if (on && closed) R.string.settings_programme_posters_closed else R.string.settings_programme_posters_description,
+        if (on && closed) {
+            R.string.settings_programme_posters_closed
+        } else {
+            R.string.settings_programme_posters_description
+        },
     )
 }
