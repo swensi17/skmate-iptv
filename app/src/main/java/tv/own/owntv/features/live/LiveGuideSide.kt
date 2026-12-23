@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -570,10 +571,17 @@ private fun sideLine(
     val rested = tv.own.owntv.ui.components.rememberFocusRested(focused)
     val about = line.description?.trim()?.takeIf { expand && rested && it.isNotEmpty() }
     val posterUrl = poster?.posterUrl
+    // The text opens under the line after the list has scrolled to it: at the bottom it fell below the edge.
+    val inView = remember { androidx.compose.foundation.relocation.BringIntoViewRequester() }
+    LaunchedEffect(about != null, posterUrl) {
+        if (about == null) return@LaunchedEffect
+        kotlinx.coroutines.delay(OPEN_MS)
+        runCatching { inView.bringIntoView() }
+    }
     // Held OK opened the poster: its release must not also play the programme.
     var heldOk by remember { mutableStateOf(false) }
     Column(
-        modifier.fillMaxWidth()
+        modifier.fillMaxWidth().bringIntoViewRequester(inView)
             // A hairline under each programme, as between the channels: the guide reads as a table.
             .tableRule(!lastLine)
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
@@ -695,6 +703,10 @@ private const val AIRED_MAX = 3000
 private const val LINES_ABOVE = 3
 private const val SIDE_INSET = 28
 private const val DAY_TEXT = 20
+
+/** The focused line has opened by then (its size runs for about this long). */
+private const val OPEN_MS = 350L
+
 private const val LINE_H = 56
 private const val LINE_TEXT = 22
 private const val TIME_W = 96
