@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { Button, focusFirst, Popup, Toggle, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
 import { buildBackup, parseBackup, restoreBackup, type Backup } from "../state/backup";
-import { relayCode, relaySend, relayWaitRaw, type RelayCode } from "../state/phoneRelay";
+import { patiently, relayCode, relaySend, relayWaitRaw, type RelayCode } from "../state/phoneRelay";
 import { FormRow } from "./AddSource";
 import { CodeCard } from "./CodeCard";
 import { InlineField } from "./InlineField";
@@ -79,7 +79,7 @@ function Host({ onClose }: { onClose: () => void }) {
           if (!live) return;
           setCode(c);
           for (;;) {
-            const got = await relayWaitRaw(c);
+            const got = await patiently(() => relayWaitRaw(c), () => live);
             if (!live) return;
             if (got === "gone") break;
             if (!got) continue;
@@ -164,7 +164,7 @@ export function TvSyncConnect({ onClose }: { onClose: () => void }) {
       if (r !== "ok") { setStep("code"); setNote(failOf(r)); return; }
       setStep("waiting");
       for (;;) {
-        const got = await relayWaitRaw(own);
+        const got = await patiently(() => relayWaitRaw(own), () => live.current);
         if (!live.current) return;
         if (got === "gone") { setStep("code"); setNote({ text: t("syncFailed"), error: true }); return; }
         if (got?.kind !== "backup") continue;

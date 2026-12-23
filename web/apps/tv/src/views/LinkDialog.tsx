@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
-import { dropPhoneCode, PHONE_PAGE, phoneCode, relayWait } from "../state/phoneRelay";
+import { dropPhoneCode, patiently, PHONE_PAGE, phoneCode, relayWait } from "../state/phoneRelay";
 import { SheetHead } from "./SheetHead";
 import { CodeCard } from "./CodeCard";
 
@@ -52,13 +52,13 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
     void (async () => {
       try {
         for (;;) {
-          const c = await phoneCode(fresh);
+          const c = await phoneCode(fresh, stop?.signal);
           fresh = false;
           if (!live) return;
           // The key goes after the "#": a browser never sends that part to a server, so only the phone that scans this gets it.
           setLink({ urls: [`${PHONE_PAGE}?c=${c.code}${c.key ? `#k=${c.key}` : ""}`], pin: c.code, until: c.until, typed: c.typed });
           for (;;) {
-            const got = await relayWait(c, stop?.signal);
+            const got = await patiently(() => relayWait(c, stop?.signal), () => live);
             if (!live) return;
             if (got === "gone") { dropPhoneCode(); fresh = true; break; }
             if (got) { dropPhoneCode(); setIncoming(got); return; } // used: the viewer decides; a new code if they cancel
@@ -99,10 +99,10 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
             {incoming.name ? <div class="link-confirm-name">{incoming.name}</div> : null}
           </div>
         ) : failed ? (
-          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("sa_settings_tg_remote_failed")}</div>
+          <div class="dialog-body" style={{ textAlign: "center" }}>{desktop() ? t("cpUnauthorized") : t("phoneNoLink", { add: t("sa_settings_sources_add") })}</div>
         ) : relay && !url ? (
           <>
-            <CodeCard big loading code="" hint={t("phoneScanHint")} />
+            <CodeCard big loading code="" hint={t("phoneGetting")} />
             <button class="st-focusable code-new" data-focus="link-new" onClick={newCode}>
               <Icon name="refresh" size={26} /><span>{t("sa_settings_tg_remote_new_code")}</span>
             </button>
