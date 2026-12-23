@@ -1,6 +1,6 @@
 import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
-import { behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
+import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { SeekTimeline } from "./SeekTimeline";
 import { Marquee, Title } from "./ChannelRow";
@@ -489,7 +489,7 @@ export function PlayerView(p: Props) {
     if (!held) { lv.since = now; lv.level = gap <= QUICK_PRESS_MS ? lv.level + 1 : 0; }
     lv.at = now;
     const stepBase = liveRewindStepOf(settings);
-    const stepS = fixedStep ?? (held ? holdStepSec(now - lv.since, gap, stepBase) : archiveStepSec(lv.level, stepBase));
+    const wide = fixedStep ?? (held ? holdStepSec(now - lv.since, gap, stepBase) : archiveStepSec(lv.level, stepBase));
     const reach = Math.max(0, (channel.catchupDays ?? 0) * 86_400 - REACH_MARGIN_S);
     // From the live picture, not the clock: it is a few segments behind (state/liveLag.ts).
     const base = fresh ? now - offsetNow * 1000 - (scrubFrom !== undefined || !archive ? liveLagKnown(channel.url) : 0) : (run as { base: number }).base;
@@ -500,7 +500,8 @@ export function PlayerView(p: Props) {
     }
     // The target counts from where the run is already heading, so quick presses are not lost.
     const fromOff = fresh ? offsetNow : startOff - (run as { moved: number }).moved;
-    const toOff = archiveSeekTarget(fromOff, stepS, back, reach);
+    const stepS = back || fixedStep !== undefined ? wide : approachStep(wide, fromOff, stepBase, held ? gap / 1000 : 1);
+    const toOff = archiveSeekTarget(fromOff, stepS, back, reach, held);
     const moved = startOff - toOff;
     runAt.current = now;
     putRun({ moved, base, from: startOff });
