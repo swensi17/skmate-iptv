@@ -17,7 +17,12 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -629,7 +634,10 @@ open class MainActivity : ComponentActivity() {
                         tv.own.owntv.ui.theme.DropWindowFill()
                         if (background.showsPicture) BackgroundLayer(background, blurred)
 
-                        Box(modifier = Modifier.fillMaxSize()) {
+                        // A phone on Android 15 draws the app under its bars and the camera hole: the menu and the
+                        // clock stood there. Nothing to keep clear on a TV, nor on older phones.
+                        val kept = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                        Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(kept)) {
                         val profile = activeProfileId
                         // Which screen is up, so moving between them (the gate → the app) fades instead of cutting.
                         val screen = when {

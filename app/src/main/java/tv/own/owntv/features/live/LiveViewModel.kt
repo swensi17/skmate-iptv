@@ -1225,7 +1225,8 @@ class LiveViewModel(
         tv.own.owntv.core.epg.EpgShift.overrideFor(custom.value, channel)
 
     /** The global guide shift, shown as the per-channel dialog's "follow global" default. */
-    fun globalEpgShift(): Int = epgOffset.value
+    fun globalEpgShift(channel: ChannelEntity): Int =
+        tv.own.owntv.core.epg.EpgShift.defaultFor(channel, epgOffset.value)
 
     /** The playlist's name, for the channel menu's "category · playlist" line. */
     fun sourceNameOf(sourceId: Long): String? = sourceById[sourceId]?.name
@@ -2650,7 +2651,10 @@ class LiveViewModel(
         _previewChannel.value?.let { ensurePlaying(it) }
     }
 
-    private val revival = tv.own.owntv.core.live.LiveRevival { if (!timeshift.isRewound) goToLive() }
+    // A broken archive comes back where it broke off, not at the live edge.
+    private val revival = tv.own.owntv.core.live.LiveRevival {
+        if (!timeshift.isRewound && !resumeArchive(false)) goToLive()
+    }
 
     /** Runs while a live channel is full-screen (see [tv.own.owntv.core.live.LiveRevival]). */
     suspend fun reviveLostChannel(online: Flow<Boolean>) {

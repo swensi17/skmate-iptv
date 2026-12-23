@@ -10,6 +10,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Timeline
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
 import androidx.media3.common.VideoSize
@@ -287,7 +288,16 @@ internal class LiveExoBackend(
         return if (whole) p.duration.takeIf { it != C.TIME_UNSET } ?: 0L else 0L
     }
 
-    val positionMs: Long get() = player?.currentPosition?.coerceAtLeast(0L) ?: 0L
+    /**
+     * From where the stream was opened. A provider's archive may come as a playlist whose start moves on: there
+     * ExoPlayer counts from the moving start, so what has already gone out of the window is added.
+     */
+    val positionMs: Long get() {
+        val p = player ?: return 0L
+        val timeline = p.currentTimeline
+        val gone = if (timeline.isEmpty) 0L else timeline.getWindow(p.currentMediaItemIndex, Timeline.Window()).positionInFirstPeriodMs
+        return (p.currentPosition + gone.coerceAtLeast(0L)).coerceAtLeast(0L)
+    }
 
     fun stop() {
         url = null

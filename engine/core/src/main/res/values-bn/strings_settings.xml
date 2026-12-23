@@ -753,6 +753,7 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g>টি চ্যানেলে ক্যাচ-আপ পাওয়া যায়।</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">গাইড সার্ভার অপেক্ষা করতে বলছে। পরের চেষ্টা <xliff:g id="time">%1$s</xliff:g>-এর পরে</string>
     <string name="settings_epg_sources_auto_refresh_title">স্বয়ংক্রিয় রিফ্রেশ</string>
     <string name="settings_epg_sources_auto_refresh_description">বন্ধ, অ্যাপ চালুর সময় অথবা ডেটা পুরোনো হলে</string>
     <string name="settings_epg_sources_not_synced">এখনো সিঙ্ক করা হয়নি</string>
@@ -1818,4 +1819,6 @@
     <string name="help_d37">টিভি সিঙ্ক একই Wi-Fi-তে থাকা দুটি টিভির মধ্যে ডেটা সরায়, ফাইল বা USB স্টিক ছাড়াই।</string>
     <string name="settings_info_hide">তথ্য দেখানোর সময়</string>
     <string name="settings_info_hide_description">OK চাপার বা চ্যানেল বদলানোর পরে চ্যানেলের তথ্য কত সেকেন্ড স্ক্রিনে থাকবে</string>
+    <string name="remote_setup_offline">এখনও কোড নেই: skmate.uz-এর সঙ্গে সংযোগ নেই। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ফিরে গিয়ে প্লেলিস্ট হাতে যোগ করুন</string>
+    <string name="remote_setup_same_wifi">ফোনটি এই ডিভাইসের একই Wi-Fi-তে যুক্ত করুন, কোড স্ক্যান করুন এবং নিচের সংখ্যাগুলো লিখুন</string>
 </resources>

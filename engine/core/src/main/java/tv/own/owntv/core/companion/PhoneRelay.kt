@@ -4,10 +4,10 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.RequestBody.Companion.toRequestBody
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import org.json.JSONObject
 import tv.own.owntv.core.model.SourceType
 import java.net.HttpURLConnection
-import java.net.URL
 
 /**
  * A playlist from a phone through the SkMate service, so the phone needs no Wi-Fi of the TV's: the TV takes a
@@ -39,10 +39,14 @@ object PhoneRelay {
         data class Got(val payload: CompanionPayload) : Wait
     }
 
-    /** A new code, or null when the service cannot be reached. */
+    /**
+     * A new code, or null when the service cannot be reached. A blocked or silent service answers nothing for a
+     * minute and more, so the answer has [NEW_CODE_TIMEOUT_MS]: the screen then offers the other way.
+     */
     suspend fun newCode(): Code? = withContext(Dispatchers.IO) {
         runCatching {
-            val (status, json) = post("new", JSONObject())
+            val (status, json) = withTimeoutOrNull(NEW_CODE_TIMEOUT_MS) { postCancellable("new", JSONObject()) }
+                ?: return@runCatching null
             if (status != HttpURLConnection.HTTP_OK || json == null) return@runCatching null
             val code = json.optString("code")
             val secret = json.optString("secret")
@@ -193,23 +197,6 @@ object PhoneRelay {
             .build()
     }
 
-    private fun post(path: String, body: JSONObject): Pair<Int, JSONObject?> {
-        val conn = URL("$BASE/$path").openConnection() as HttpURLConnection
-        try {
-            conn.requestMethod = "POST"
-            conn.connectTimeout = CONNECT_TIMEOUT_MS
-            conn.readTimeout = READ_TIMEOUT_MS
-            conn.doOutput = true
-            conn.setRequestProperty("Content-Type", "application/json")
-            conn.outputStream.use { it.write(body.toString().toByteArray()) }
-            val status = conn.responseCode
-            val text = runCatching { (if (status < HttpURLConnection.HTTP_BAD_REQUEST) conn.inputStream else conn.errorStream)?.bufferedReader()?.use { it.readText() } }.getOrNull()
-            return status to text?.let { runCatching { JSONObject(it) }.getOrNull() }
-        } finally {
-            conn.disconnect()
-        }
-    }
-
     private const val MS_PER_SEC = 1000L
     private const val KEY_CODE = "code"
     private const val KEY_SECRET = "secret"
@@ -225,6 +212,7 @@ object PhoneRelay {
     private const val GCM_TAG_BITS = 128
     private const val AAD_PREFIX = "skmate-pair-v1:"
     private const val CONNECT_TIMEOUT_MS = 10_000
+    private const val NEW_CODE_TIMEOUT_MS = 8_000L
 
     /** Longer than the service holds a wait. */
     private const val READ_TIMEOUT_MS = 70_000

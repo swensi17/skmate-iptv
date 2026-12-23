@@ -266,6 +266,25 @@ fun stageText(size: Number, weight: Int, letterSpacing: TextUnit = TextUnit.Unsp
 
 private const val SMALLEST_TEXT = 16f
 
+/** The app's and the system's font size together, never under 1: what fixed places for text grow by. */
+@Composable
+@ReadOnlyComposable
+internal fun fontGrowth(): Float = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+
+/** The width of a column of numbers or short marks: it grows with the font, so "100%" never wraps or is cut. */
+@Composable
+@ReadOnlyComposable
+internal fun Number.textColumn(): Dp = (toFloat() * fontGrowth()).mpx
+
+/**
+ * A page's headline: big as drawn, so a larger font leaves it as it is. Growing too, it pushed the text and
+ * the buttons under it out of their place.
+ */
+@Composable
+@ReadOnlyComposable
+internal fun headlineText(size: Number, weight: Int, letterSpacing: TextUnit = TextUnit.Unspecified) =
+    stageText(size.toFloat() / fontGrowth(), weight, letterSpacing)
+
 /**
  * The app's live colour (on-air tags, progress, the playing channel, focus rings): the user's chosen accent,
  * or the brand blue while the accent is the default near-black ink, which would vanish on the dark page.

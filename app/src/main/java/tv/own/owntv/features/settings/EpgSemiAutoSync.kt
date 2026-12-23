@@ -43,6 +43,7 @@ suspend fun runSemiAutoEpgSync(
         } catch (e: Exception) {
             // One dead feed must not cost the user the ones that do work — remember it and carry on.
             store.setSynced(epgSource.id, now, e.message)
+            store.markIfPause(epgSource.id, e, now)
             failure = e
         }
     }

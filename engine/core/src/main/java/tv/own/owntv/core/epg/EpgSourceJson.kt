@@ -22,6 +22,8 @@ internal object EpgSourceJson {
                     userAgent = o.optString("ua").takeIf { it.isNotEmpty() },
                     lastSyncAt = if (o.has("at")) o.getLong("at") else null,
                     lastError = o.optString("err").takeIf { it.isNotEmpty() },
+                    retryAt = if (o.has("wait")) o.getLong("wait") else null,
+                    refusals = o.optInt("refused"),
                 )
             }
         }.getOrDefault(emptyList())
@@ -37,6 +39,8 @@ internal object EpgSourceJson {
                         s.userAgent?.let { put("ua", it) }
                         s.lastSyncAt?.let { put("at", it) }
                         s.lastError?.let { put("err", it) }
+                        s.retryAt?.let { put("wait", it) }
+                        if (s.refusals > 0) put("refused", s.refusals)
                     },
             )
         }

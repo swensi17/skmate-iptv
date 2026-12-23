@@ -15,6 +15,9 @@ sealed interface FriendlySyncFailure {
     data object AuthenticationRejected : FriendlySyncFailure
     data object NotFound : FriendlySyncFailure
     data object ServerError : FriendlySyncFailure
+
+    /** HTTP 429: the server is there and asks for fewer requests. */
+    data object RateLimited : FriendlySyncFailure
     data object SecureConnectionFailed : FriendlySyncFailure
     data object MalformedGuide : FriendlySyncFailure
 
@@ -57,6 +60,7 @@ fun classifySyncFailure(raw: String?, online: Boolean): FriendlySyncFailure = wh
     raw.containsAny("token may have expired", "returned no cmd") -> FriendlySyncFailure.PortalSessionExpired
     raw.containsAny("HTTP 401", "HTTP 403") -> FriendlySyncFailure.AuthenticationRejected
     raw.contains("HTTP 404", ignoreCase = true) -> FriendlySyncFailure.NotFound
+    raw.contains("HTTP 429", ignoreCase = true) -> FriendlySyncFailure.RateLimited
     raw.containsAny("HTTP 500", "HTTP 502", "HTTP 503", "HTTP 504") -> FriendlySyncFailure.ServerError
     raw.containsAny("CertPath", "SSLHandshake", "trust anchor", "CertificateException") -> FriendlySyncFailure.SecureConnectionFailed
     raw.containsAny("END_TAG", "START_TAG", "XmlPull", "PullParser", "ParserException") -> FriendlySyncFailure.MalformedGuide

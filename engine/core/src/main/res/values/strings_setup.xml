@@ -593,4 +593,5 @@
     <string name="setup_card_clipboard_line">Link, text</string>
     <string name="setup_card_type">Manual</string>
     <string name="setup_card_type_line">Xtream, M3U</string>
+    <string name="sync_error_rate_limited">Too many requests to this server. It asks to try again later.</string>
 </resources>

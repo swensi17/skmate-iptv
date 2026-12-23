@@ -104,3 +104,12 @@ internal fun CatchupManualTimeDialog(
         }
     }
 }
+
+/** "Choose exact time…" as a row: any moment of the archive, by day, hour and minute. */
+@Suppress("FunctionNaming")
+@Composable
+internal fun ExactTimeOption(onClick: () -> Unit) = tv.own.owntv.ui.stage.StagePopupOption(
+    title = stringResource(R.string.content_catchup_jump_exact),
+    onClick = onClick,
+    leading = { tv.own.owntv.ui.stage.StagePopupIcon(tv.own.owntv.ui.components.OwnTVIcon.EPG) },
+)

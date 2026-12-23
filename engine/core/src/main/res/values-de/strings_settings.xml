@@ -753,6 +753,7 @@
         <item quantity="other">Catch-up ist auf <xliff:g id="count">%1$d</xliff:g> Sendern verfügbar.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Der Programmserver bittet zu warten. Nächster Versuch nach <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Automatische Aktualisierung</string>
     <string name="settings_epg_sources_auto_refresh_description">Aus, beim App-Start oder wenn die Daten veraltet sind</string>
     <string name="settings_epg_sources_not_synced">Noch nicht synchronisiert</string>
@@ -1818,4 +1819,6 @@
     <string name="help_d37">Die Synchronisierung überträgt Daten zwischen zwei Fernsehern im selben Wi-Fi, ohne Dateien oder USB-Sticks.</string>
     <string name="settings_info_hide">Anzeigedauer der Info</string>
     <string name="settings_info_hide_description">Wie viele Sekunden die Senderinfo nach OK oder einem Senderwechsel sichtbar bleibt</string>
+    <string name="remote_setup_offline">Noch kein Code: keine Verbindung zu skmate.uz. Prüfen Sie das Internet und versuchen Sie es erneut, oder gehen Sie zurück und fügen Sie die Playlist manuell hinzu</string>
+    <string name="remote_setup_same_wifi">Verbinden Sie das Telefon mit demselben WLAN wie dieses Gerät, scannen Sie den Code und geben Sie die Ziffern darunter ein</string>
 </resources>

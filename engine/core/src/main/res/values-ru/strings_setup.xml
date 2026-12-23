@@ -341,4 +341,5 @@
     <string name="setup_card_clipboard_line">Ссылка, текст</string>
     <string name="setup_card_type">Вручную</string>
     <string name="setup_card_type_line">Xtream, M3U</string>
+    <string name="sync_error_rate_limited">К серверу слишком много запросов. Он просит зайти позже.</string>
 </resources>

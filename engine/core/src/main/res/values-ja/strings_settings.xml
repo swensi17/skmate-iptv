@@ -745,6 +745,7 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g>チャンネルで見逃し配信を利用できます。</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">番組表サーバーが待機を求めています。次の試行は <xliff:g id="time">%1$s</xliff:g> 以降です</string>
     <string name="settings_epg_sources_auto_refresh_title">自動更新</string>
     <string name="settings_epg_sources_auto_refresh_description">オフ、起動時、またはデータが古い場合</string>
     <string name="settings_epg_sources_not_synced">まだ同期されていません</string>
@@ -1779,4 +1780,6 @@
     <string name="help_d37">同期は、同じ Wi-Fi 上の 2 台のテレビ間で、ファイルや USB メモリを使わずにデータを移します。</string>
     <string name="settings_info_hide">情報の表示時間</string>
     <string name="settings_info_hide_description">OK やチャンネル切り替えの後、チャンネル情報を画面に表示しておく秒数</string>
+    <string name="remote_setup_offline">コードはまだありません。skmate.uz に接続できません。インターネットを確認してもう一度試すか、戻ってプレイリストを手動で追加してください</string>
+    <string name="remote_setup_same_wifi">スマートフォンをこの機器と同じ Wi-Fi に接続し、コードを読み取って下の数字を入力してください</string>
 </resources>

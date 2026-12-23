@@ -67,6 +67,7 @@ import tv.own.owntv.ui.stage.drawInnerRing
 import tv.own.owntv.ui.stage.stageStillBack
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
 import java.util.Locale
@@ -465,7 +466,10 @@ private fun TimelineRow(e: MatchEvent, m: Match) {
         horizontalArrangement = Arrangement.spacedBy(18.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(e.minute, style = stageText(20, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(78.mpx))
+        Text(
+            e.minute, style = stageText(20, 700), color = StageColors.Muted,
+            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(78.textColumn()),
+        )
         Box(Modifier.size(24.mpx), contentAlignment = Alignment.Center) {
             when (e.kind) {
                 MatchEvent.Kind.YELLOW_CARD -> Box(Modifier.size(14.mpx, 21.mpx).background(Color(0xFFFFD23F), RoundedCornerShape(3.mpx)))
@@ -492,9 +496,16 @@ private fun StatRow(label: String, home: String, away: String) {
     val accent = stageAccent.accent
     Column(Modifier.fillMaxWidth().padding(horizontal = 18.mpx, vertical = 10.mpx)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(home, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(90.mpx))
+            Text(
+                home, style = stageText(20, 700), color = StageColors.Text,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(90.textColumn()),
+            )
             Text(label, style = stageText(18, 600), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-            Text(away, style = stageText(20, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.End, modifier = Modifier.width(90.mpx))
+            Text(
+                away, style = stageText(20, 700), color = StageColors.Text,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                textAlign = TextAlign.End, modifier = Modifier.width(90.textColumn()),
+            )
         }
         Row(Modifier.fillMaxWidth().padding(top = 6.mpx).height(6.mpx), horizontalArrangement = Arrangement.spacedBy(6.mpx)) {
             Box(Modifier.weight(share.coerceIn(0.01f, 0.99f)).fillMaxSize().background(accent, RoundedCornerShape(3.mpx)))

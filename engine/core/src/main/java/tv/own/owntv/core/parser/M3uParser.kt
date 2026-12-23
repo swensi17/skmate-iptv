@@ -39,6 +39,8 @@ data class M3uEntry(
     val manifestType: tv.own.owntv.core.player.ManifestType? = null,
     /** `catchup-correction` in minutes — the entry's own, else the `#EXTM3U` line's; 0 when neither. */
     val catchupCorrectionMin: Int = 0,
+    /** `tvg-shift` in minutes — the entry's own, else the `#EXTM3U` line's; 0 when neither. */
+    val guideShiftMin: Int = 0,
 ) {
     /** Tagged as series content — per-episode entries like "Show S01E05" grouped into shows. */
     val isSeries: Boolean get() = type == "series" || tvgType == "series"
@@ -85,6 +87,8 @@ class M3uParser {
         var header = M3uHeader(urlTvg = null)
         // `catchup-correction` on the #EXTM3U line is the default for every entry that has none.
         var headerCorrectionMin = 0
+        // `tvg-shift` on the #EXTM3U line, the same way.
+        var headerShiftMin = 0
         // `user-agent="…"` / `referer="…"` on the #EXTM3U line: defaults for every entry.
         var headerAttrHeaders: Map<String, String> = emptyMap()
         // The archive written once on the #EXTM3U line (Televizo lists): every entry without its own.
@@ -119,6 +123,7 @@ class M3uParser {
                     // Lists glued together carry this line more than once: a later one without a guide keeps the first's.
                     header = M3uHeader(urlTvg = attrs.attr("url-tvg") ?: attrs.attr("x-tvg-url") ?: header.urlTvg)
                     headerCorrectionMin = correctionMinutes(attrs.attr("catchup-correction")) ?: 0
+                    headerShiftMin = shiftMinutes(attrs.attr("tvg-shift")) ?: 0
                     headerAttrHeaders = attrHeaders(attrs)
                     headerArchive = attrs.filterKeys { it in ARCHIVE_ATTRS }
                 }
@@ -157,6 +162,7 @@ class M3uParser {
                         catchupDays = attrs.attr("catchup-days")?.toIntOrNull() ?: timeshiftDays
                             ?: attrs.attr("tvg-rec")?.toIntOrNull()?.takeIf { it > 0 },
                         catchupCorrectionMin = correctionMinutes(attrs.attr("catchup-correction")) ?: headerCorrectionMin,
+                        guideShiftMin = shiftMinutes(attrs.attr("tvg-shift")) ?: headerShiftMin,
                         headers = attrHeaders(attrs),
                     )
                     nextGroup = null
@@ -225,6 +231,7 @@ class M3uParser {
                                         tv.own.owntv.core.player.ManifestType.fromKodiProps(it)
                                     },
                                     catchupCorrectionMin = p.catchupCorrectionMin,
+                                    guideShiftMin = p.guideShiftMin,
                                 ),
                             )
                         } finally {
@@ -277,6 +284,7 @@ class M3uParser {
         val catchupSource: String?,
         val catchupDays: Int?,
         val catchupCorrectionMin: Int,
+        val guideShiftMin: Int,
         val headers: Map<String, String> = emptyMap(),
     )
 
@@ -307,6 +315,9 @@ class M3uParser {
      *  not a number. Rounded to whole minutes, which is all a guide time ever needs. */
     private fun correctionMinutes(hours: String?): Int? =
         hours?.trim()?.toDoubleOrNull()?.takeIf { it.isFinite() }?.let { Math.round(it * 60).toInt() }
+
+    /** `tvg-shift`, written as [correctionMinutes] is; more than a day either way is a mistake in the list. */
+    private fun shiftMinutes(hours: String?): Int? = correctionMinutes(hours)?.takeIf { it in -MAX_SHIFT_MIN..MAX_SHIFT_MIN }
 
     private data class ParseMetrics(
         var parseOrReadMs: Long = 0L,
@@ -524,6 +535,9 @@ internal fun decodedReader(input: InputStream): BufferedReader {
     // The mark itself decodes to U+FEFF in both widths; the caller drops it from the first line.
     return reader
 }
+
+/** More than a day of `tvg-shift` either way is a mistake in the list. */
+private const val MAX_SHIFT_MIN = 24 * 60
 
 private const val SNIFF_BYTES = 4
 

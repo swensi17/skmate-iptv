@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.focusable
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import android.graphics.Bitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -93,15 +95,16 @@ fun RemoteSetupScreen(
     val relay = rememberPhoneRelay(relayRound, companion::deliver)
     DisposableEffect(Unit) { onDispose { onStopListener() } }
 
-    // The heading is drawn above the QR by [RemotePanel], so the help itself carries none.
-    val help = SettingHelp(
-        title = "",
-        text = stringResource(R.string.settings_remote_details_note),
-        hints = listOf(stringResource(R.string.common_back) to stringResource(R.string.settings_key_stop_back)),
-    )
+    val help = remoteHelp()
     val panel: @Composable androidx.compose.foundation.layout.ColumnScope.() -> Unit = { RemotePanel(state) }
+    val restart = { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) }
     if (windowed) {
-        RemoteWindow(state, relay, onBack, onNewCode = { relayRound++ }, modifier)
+        // Without the service the TV's own server is the way in: one that failed is started again too.
+        val renew: () -> Unit = {
+            if (relay == null && state.stuck) restart()
+            relayRound++
+        }
+        RemoteWindow(state, relay, onBack, onNewCode = renew, modifier)
         return
     }
     StageFullPage(
@@ -136,7 +139,7 @@ fun RemoteSetupScreen(
             desc = stringResource(R.string.settings_line_remote_new_pin),
             value = null,
             // Restarting mints a fresh PIN — also the way out of a failed or locked server.
-            onClick = { onStopListener(); onStartListener(CompanionLink.DEFAULT_PORT) },
+            onClick = restart,
             help = help,
         )
     }
@@ -170,6 +173,26 @@ private fun RemotePanel(state: CompanionServerState) {
     }
 }
 
+/** The heading is drawn above the QR by [RemotePanel], so the help itself carries none. */
+@Composable
+private fun remoteHelp() = SettingHelp(
+    title = "",
+    text = stringResource(R.string.settings_remote_details_note),
+    hints = listOf(stringResource(R.string.common_back) to stringResource(R.string.settings_key_stop_back)),
+)
+
+/** The TV's own server is not coming up by itself. */
+private val CompanionServerState.stuck: Boolean
+    get() = this is CompanionServerState.Failed || this == CompanionServerState.Locked
+
+/** What to do with the card: scan it, scan it on the same Wi-Fi, or how to go on without the internet. */
+private fun remoteLine(state: CompanionServerState, viaService: Boolean): Int = when {
+    viaService -> R.string.remote_setup_point_camera
+    state is CompanionServerState.Listening -> R.string.remote_setup_same_wifi
+    state.stuck -> R.string.remote_setup_offline
+    else -> R.string.setup_opening
+}
+
 /** One white card: the QR, the six digits and how long they still live; under it one line. Back closes it. */
 @Suppress("FunctionNaming")
 @Composable
@@ -185,7 +208,9 @@ private fun RemoteWindow(
     androidx.activity.compose.BackHandler { onBack() }
     val listening = state as? CompanionServerState.Listening
     Column(
-        modifier.fillMaxSize().background(Color.Black.copy(alpha = REMOTE_SCRIM)),
+        // Scrolls when a large font or a phone on its side leaves too little height.
+        modifier.fillMaxSize().background(Color.Black.copy(alpha = REMOTE_SCRIM))
+            .verticalScroll(rememberScrollState()).padding(24.mpx),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {
@@ -196,8 +221,10 @@ private fun RemoteWindow(
             modifier = Modifier.focusRequester(cardFocus).focusable(),
         )
         Text(
-            stringResource(R.string.remote_setup_point_camera), style = stageText(LINE_TEXT, LINE_WEIGHT),
-            color = StageColors.Text, maxLines = 2, overflow = Ellipsis, modifier = Modifier.padding(top = 24.mpx),
+            stringResource(remoteLine(state, viaService = relay != null)), style = stageText(LINE_TEXT, LINE_WEIGHT),
+            color = StageColors.Text, maxLines = 4, overflow = Ellipsis,
+            textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+            modifier = Modifier.widthIn(max = LINE_MAX_W.mpx).padding(top = 24.mpx),
         )
         relay?.code?.typed?.let { key ->
             Text(
@@ -218,13 +245,12 @@ private fun RemoteWindow(
             )
         }
         // ▼ from the card: a fresh code when the one on screen was seen by someone it should not have been.
-        if (relay != null) {
-            tv.own.owntv.ui.stage.StageButton(
-                stringResource(R.string.remote_new_code), onClick = onNewCode, icon = OwnTVIcon.REFRESH,
-                height = NEW_CODE_H.mpx, textSize = LINE_TEXT,
-                modifier = Modifier.padding(top = 22.mpx).widthIn(min = NEW_CODE_W.mpx),
-            )
-        }
+        // Without the service the same button asks it again.
+        tv.own.owntv.ui.stage.StageButton(
+            stringResource(if (relay != null) R.string.remote_new_code else R.string.settings_try_again),
+            onClick = onNewCode, icon = OwnTVIcon.REFRESH, height = NEW_CODE_H.mpx, textSize = LINE_TEXT,
+            modifier = Modifier.padding(top = 22.mpx).widthIn(min = NEW_CODE_W.mpx),
+        )
     }
 }
 
@@ -337,6 +363,7 @@ private const val NEW_CODE_W = 260
 private const val FOCUS_WAIT_MS = 120L
 private const val LINE_TEXT = 22
 private const val LINE_WEIGHT = 600
+private const val LINE_MAX_W = 900
 private const val TYPED_GROUP = 4
 private const val PROBLEM_TEXT = 18
 private const val PROBLEM_WEIGHT = 500

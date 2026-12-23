@@ -20,6 +20,8 @@ data class EpgSource(
     val userAgent: String? = null,
     val lastSyncAt: Long? = null,
     val lastError: String? = null,
+    val retryAt: Long? = null, // the server asked for a pause until then (EpgBackoff)
+    val refusals: Int = 0, // pauses asked for in a row
 )
 
 private val Context.epgStore: DataStore<Preferences> by preferencesDataStore(name = "owntv_epg_sources")
@@ -73,7 +75,10 @@ class EpgSourceStore(private val context: Context) {
 
     suspend fun update(source: EpgSource) {
         context.epgStore.edit { prefs ->
-            prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).map { if (it.id == source.id) source else it })
+            prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).map { old ->
+                // A new address is another server: it owes no pause.
+                if (old.id != source.id) old else if (old.url == source.url) source else source.copy(retryAt = null, refusals = 0)
+            })
         }
     }
 
@@ -112,7 +117,7 @@ class EpgSourceStore(private val context: Context) {
     /** Stamp a source after a sync attempt (success → error null; failure → error message). */
     suspend fun setSynced(id: Long, at: Long, error: String?) {
         context.epgStore.edit { prefs ->
-            prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).map { if (it.id == id) it.copy(lastSyncAt = at, lastError = error) else it })
+            prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).map { if (it.id == id) it.copy(lastSyncAt = at, lastError = error, retryAt = null, refusals = 0) else it })
         }
     }
 
@@ -124,7 +129,24 @@ class EpgSourceStore(private val context: Context) {
      */
     suspend fun markError(id: Long, message: String?) {
         context.epgStore.edit { prefs ->
-            prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).map { if (it.id == id) it.copy(lastError = message) else it })
+            prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).map { if (it.id == id) it.copy(lastError = message, retryAt = null) else it })
+        }
+    }
+
+    /** Remembers the pause when [error] is a server asking for one; any other failure is left alone. */
+    suspend fun markIfPause(id: Long, error: Throwable, now: Long) {
+        if (EpgBackoff.isPause(error)) {
+            markPaused(id, error.message, (error as? tv.own.owntv.core.network.HttpClient.HttpStatusException)?.retryAfterMs, now)
+        }
+    }
+
+    /** The server asked for a pause: remembered with the source, so a restart does not ask it again early. */
+    suspend fun markPaused(id: Long, message: String?, retryAfterMs: Long?, now: Long) {
+        context.epgStore.edit { prefs ->
+            prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).map {
+                if (it.id != id) return@map it
+                it.copy(lastError = message, retryAt = EpgBackoff.retryAt(now, retryAfterMs, it.refusals), refusals = it.refusals + 1)
+            })
         }
     }
 

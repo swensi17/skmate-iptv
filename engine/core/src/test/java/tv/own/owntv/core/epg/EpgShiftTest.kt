@@ -38,6 +38,15 @@ class EpgShiftTest {
         assertNull(EpgShift.overrideFor(cust, channel))
     }
 
+    /** A list's `tvg-shift` ("+2" channels sharing one guide) moves its channel on top of the global offset. */
+    @Test
+    fun theListsOwnShiftIsAddedUnlessTheUserSetOne() {
+        val plusTwo = channel.copy(guideShiftMin = 120)
+        assertEquals(120, EpgShift.minutesFor(SectionCustomizations(), plusTwo, globalMinutes = 0))
+        assertEquals(150, EpgShift.minutesFor(SectionCustomizations(), plusTwo, globalMinutes = 30))
+        assertEquals(0, EpgShift.minutesFor(SectionCustomizations(epgShifts = mapOf(key to "0")), plusTwo, globalMinutes = 30))
+    }
+
     /** An explicit 0 pins one channel to the feed's own times while the global offset moves the rest. */
     @Test
     fun anExplicitZeroOverridesTheGlobalOffset() {
