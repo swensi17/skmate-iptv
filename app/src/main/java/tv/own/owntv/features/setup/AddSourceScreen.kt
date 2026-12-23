@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Column
 import androidx.compose.ui.focus.focusRequester
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.StageColors
@@ -619,7 +620,7 @@ fun AddSourceScreen(
                     else -> StageColors.Dim
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    OwnTVIcon(OwnTVIcon.DOWNLOADS, tint, Modifier.size(26.mpx))
+                    OwnTVIcon(OwnTVIcon.DOWNLOADS, tint, Modifier.size(textIcon(26.mpx)))
                     Text(submitLabel, style = stageText(22, 800), color = tint, maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis)
                 }
             }

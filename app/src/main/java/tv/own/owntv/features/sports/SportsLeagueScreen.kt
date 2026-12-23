@@ -37,10 +37,13 @@ import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.StageRow
 import tv.own.owntv.ui.stage.StageTab
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.stageText
+import tv.own.owntv.ui.theme.textColumn
 
 /** The league page's tabs. Top scorers is not offered: the feeds carry none. */
 private enum class LeagueTab { TABLE, FIXTURES, RESULTS }
@@ -120,8 +123,11 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
 private fun LeagueMatchRow(m: Match, spoilerFree: Boolean, onClick: () -> Unit) {
     val locale = LocalConfiguration.current.locales[0]
     val context = LocalContext.current
-    StageRow(onClick = onClick, height = 84.mpx, modifier = Modifier.fillMaxWidth(), horizontalPadding = 18.mpx) { _ ->
-        Box(Modifier.width(72.mpx)) {
+    StageRow(
+        onClick = onClick, height = roomFor(84.mpx, 20.mpxSp, 18.mpxSp), modifier = Modifier.fillMaxWidth(),
+        horizontalPadding = 18.mpx,
+    ) { _ ->
+        Box(Modifier.width(72.textColumn())) {
             if (m.isLive) LiveMark("") else Text(dayOf(m.startMs, locale) ?: stringResource(R.string.content_epg_today), style = stageText(19, 700), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Column(Modifier.weight(1f)) {

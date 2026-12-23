@@ -1,5 +1,8 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.stage.roomFor
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -348,7 +351,7 @@ private fun Form(m: Match, summary: MatchSummary?) {
                             "L" -> stringResource(R.string.sports_table_lost) to SportsLive
                             else -> stringResource(R.string.sports_table_drawn) to StageColors.Muted
                         }
-                        Box(Modifier.size(30.mpx).background(color.copy(alpha = 0.22f), RoundedCornerShape(8.mpx)), contentAlignment = Alignment.Center) {
+                        Box(Modifier.size(roomFor(30.mpx, 16.mpxSp)).background(color.copy(alpha = 0.22f), RoundedCornerShape(8.mpx)), contentAlignment = Alignment.Center) {
                             Text(letter, style = stageText(16, 800), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         if (g.home) OwnTVIcon(OwnTVIcon.HOME, StageColors.Muted, Modifier.size(18.mpx)) else Spacer(Modifier.size(18.mpx))
@@ -470,7 +473,7 @@ private fun TimelineRow(e: MatchEvent, m: Match) {
             e.minute, style = stageText(20, 700), color = StageColors.Muted,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(78.textColumn()),
         )
-        Box(Modifier.size(24.mpx), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(roomFor(24.mpx, 20.mpxSp)), contentAlignment = Alignment.Center) {
             when (e.kind) {
                 MatchEvent.Kind.YELLOW_CARD -> Box(Modifier.size(14.mpx, 21.mpx).background(Color(0xFFFFD23F), RoundedCornerShape(3.mpx)))
                 MatchEvent.Kind.RED_CARD -> Box(Modifier.size(14.mpx, 21.mpx).background(SportsLive, RoundedCornerShape(3.mpx)))
@@ -581,7 +584,7 @@ internal fun qualityTag(rank: Int): String? = when (rank) {
  */
 @Composable
 internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (() -> Unit)?, modifier: Modifier = Modifier, playing: Boolean = false) {
-    StageRow(onClick = onClick, onLongClick = onHold, height = 90.mpx, modifier = modifier.fillMaxWidth(), horizontalPadding = 18.mpx) { _ ->
+    StageRow(onClick = onClick, onLongClick = onHold, height = roomFor(90.mpx, 20.mpxSp, 17.mpxSp), modifier = modifier.fillMaxWidth(), horizontalPadding = 18.mpx) { _ ->
         ChannelLogoTile(
             logoUrl = o.channel.logoUrl,
             modifier = Modifier.size(69.mpx, 42.mpx).background(stageStillBack, RoundedCornerShape(10.mpx)),
@@ -600,7 +603,7 @@ internal fun ChannelRow(o: WatchOption, m: Match, onClick: () -> Unit, onHold: (
                 else -> Triple(StageColors.Muted, null, stringResource(R.string.sports_reason_likely, leagueName(m)))
             }
             Row(horizontalArrangement = Arrangement.spacedBy(7.mpx), verticalAlignment = Alignment.CenterVertically) {
-                if (icon != null) OwnTVIcon(icon, color, Modifier.size(17.mpx))
+                if (icon != null) OwnTVIcon(icon, color, Modifier.size(textIcon(17.mpx)))
                 Text(text, style = stageText(17, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }

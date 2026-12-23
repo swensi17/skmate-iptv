@@ -1,5 +1,6 @@
 package tv.own.owntv.features.downloads
 
+import tv.own.owntv.ui.stage.textIcon
 import android.content.Context
 import android.os.storage.StorageManager
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -450,7 +451,7 @@ internal fun StageListLabel(text: String, first: Boolean) {
     Text(
         text.uppercase(),
         style = stageText(12.5f, 800, 0.13.em), color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.padding(start = 20.mpx, top = if (first) 0.mpx else 8.mpx).height(26.mpx),
+        modifier = Modifier.padding(start = 20.mpx, top = if (first) 0.mpx else 8.mpx).heightIn(min = 26.mpx),
     )
 }
 
@@ -665,7 +666,7 @@ private fun RowAction(action: StageAction, modifier: Modifier) = StageSurface(
         Modifier.padding(horizontal = 16.mpx),
         horizontalArrangement = Arrangement.spacedBy(9.mpx), verticalAlignment = Alignment.CenterVertically,
     ) {
-        tv.own.owntv.ui.components.OwnTVIcon(action.icon, color, Modifier.size(18.mpx))
+        tv.own.owntv.ui.components.OwnTVIcon(action.icon, color, Modifier.size(textIcon(18.mpx)))
         Text(action.text, style = stageText(16, 700), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }

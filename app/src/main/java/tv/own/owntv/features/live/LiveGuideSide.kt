@@ -58,6 +58,7 @@ import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.withPoster
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -628,8 +629,8 @@ private fun sideLine(
                 maxLines = 1, overflow = tv.own.owntv.ui.components.marqueeOverflow(focused),
                 modifier = Modifier.weight(1f).focusMarquee(focused),
             )
-            if (line.archive != null) OwnTVIcon(OwnTVIcon.REWIND, ink, Modifier.size(20.mpx))
-            if (reminded) OwnTVIcon(OwnTVIcon.BELL, ink, Modifier.size(20.mpx))
+            if (line.archive != null) OwnTVIcon(OwnTVIcon.REWIND, ink, Modifier.size(textIcon(20.mpx)))
+            if (reminded) OwnTVIcon(OwnTVIcon.BELL, ink, Modifier.size(textIcon(20.mpx)))
             if (onAir) {
                 tv.own.owntv.ui.stage.StageLiveTag(stringResource(R.string.player_live), LIVE_TEXT)
             }

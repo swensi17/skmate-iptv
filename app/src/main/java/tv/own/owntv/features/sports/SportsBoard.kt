@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.ui.stage.roomFor
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
 import androidx.compose.animation.core.tween
@@ -286,7 +287,10 @@ private fun BoardEmpty(loading: Boolean, filtered: Boolean) {
 @Composable
 private fun BoardCard(item: GuideSportItem, now: Long, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val ch = item.channels.first()
-    StageRow(onClick = onClick, height = 96.mpx, modifier = modifier.fillMaxWidth(), horizontalPadding = 18.mpx) { _ ->
+    StageRow(
+        onClick = onClick, height = roomFor(96.mpx, 20.mpxSp, 18.mpxSp), modifier = modifier.fillMaxWidth(),
+        horizontalPadding = 18.mpx,
+    ) { _ ->
         ChannelLogoTile(
             logoUrl = ch.displayLogoUrl,
             modifier = Modifier.size(78.mpx, 48.mpx).background(stageStillBack, RoundedCornerShape(10.mpx)),

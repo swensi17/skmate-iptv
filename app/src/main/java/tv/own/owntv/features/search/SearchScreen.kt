@@ -1,5 +1,7 @@
 package tv.own.owntv.features.search
 
+import tv.own.owntv.ui.theme.headlineText
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import androidx.activity.compose.BackHandler
@@ -664,7 +666,7 @@ private fun SearchRow(
 ) {
     Box(modifier.fillMaxWidth()) {
         // Hold OK does nothing here: the item's options live where OK takes you.
-        StageRow(onClick = onClick, onLongClick = {}, height = 84.mpx, horizontalPadding = 18.mpx, gap = 18.mpx, modifier = Modifier.fillMaxWidth()) { focused ->
+        StageRow(onClick = onClick, onLongClick = {}, height = roomFor(84.mpx, 21.mpxSp, 16.mpxSp), horizontalPadding = 18.mpx, gap = 18.mpx, modifier = Modifier.fillMaxWidth()) { focused ->
             leading()
             Column(Modifier.weight(1f)) {
                 // The focused row's lines run to their end when they do not fit.
@@ -817,7 +819,7 @@ private fun SearchCaption(modifier: Modifier = Modifier) {
             label = "caption",
         ) { i ->
             Text(
-                captions[i], style = stageText(40, 800, (-1).mpxSp), color = StageColors.Text,
+                captions[i], style = headlineText(40, 800, (-1).mpxSp), color = StageColors.Text,
                 textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.fillMaxWidth(),
             )
         }
@@ -883,9 +885,12 @@ private fun SearchHeader(count: Int, label: String?, modifier: Modifier = Modifi
         label = "resultCount",
     )
     Row(modifier, horizontalArrangement = Arrangement.spacedBy(20.mpx), verticalAlignment = Alignment.Bottom) {
-        Text(stringResource(R.string.search_title), style = stageText(46, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(
-            label ?: localizedInteger(shown), style = stageText(46, 800, (-1).mpxSp), color = stageAccent.accent,
+            stringResource(R.string.search_title), style = headlineText(46, 800, (-1).mpxSp),
+            color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
+        )
+        Text(
+            label ?: localizedInteger(shown), style = headlineText(46, 800, (-1).mpxSp), color = stageAccent.accent,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }

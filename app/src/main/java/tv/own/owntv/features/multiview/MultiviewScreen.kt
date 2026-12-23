@@ -1,5 +1,6 @@
 package tv.own.owntv.features.multiview
 
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler
@@ -349,7 +350,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TileCaption(name: String
                 OwnTVIcon.VOLUME_HIGH,
                 tint = tv.own.owntv.ui.theme.stageAccent.accent,
                 modifier = Modifier
-                    .size(14.dp)
+                    .size(textIcon(14.dp))
                     .semantics { contentDescription = audioTileLabel },
             )
         }

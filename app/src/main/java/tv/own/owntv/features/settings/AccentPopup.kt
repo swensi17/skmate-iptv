@@ -60,10 +60,13 @@ import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageTag
 import tv.own.owntv.ui.stage.drawOuterRing
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.stageGlass
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.labelRes
 import tv.own.owntv.ui.theme.mpx
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.parseAccentHex
 import tv.own.owntv.ui.theme.primary
 import tv.own.owntv.ui.theme.stageAccent
@@ -103,14 +106,14 @@ fun AccentPopup(
             val a = stageAccent
             Row(
                 Modifier
-                    .height(54.mpx)
+                    .height(roomFor(54.mpx, 19.mpxSp))
                     .drawBehind { drawOuterRing(a.focus, 3.mpx.toPx(), 22.mpx.toPx()) }
                     .background(a.accent, RoundedCornerShape(22.mpx))
                     .padding(horizontal = 26.mpx),
                 horizontalArrangement = Arrangement.spacedBy(10.mpx),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                OwnTVIcon(OwnTVIcon.PLAY, a.onAccent, Modifier.size(19.mpx), filled = true)
+                OwnTVIcon(OwnTVIcon.PLAY, a.onAccent, Modifier.size(textIcon(19.mpx)), filled = true)
                 Text(stringResource(R.string.home_trending_play), style = stageText(19, 700), color = a.onAccent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
             StageProgress(0.6f, Modifier.width(190.mpx))
@@ -229,7 +232,7 @@ fun StageColorPopup(
                     )
                     Text(
                         stringResource(R.string.settings_accent_picker_hint),
-                        style = stageText(18, 500).copy(lineHeight = (18f * 1.45f).mpxSpUnit()),
+                        style = stageText(18, 500).copy(lineHeight = (18f * 1.45f).mpxSp),
                         color = StageColors.Muted,
                         modifier = Modifier.padding(top = 16.mpx),
                     )
@@ -240,7 +243,7 @@ fun StageColorPopup(
             Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.mpx)) {
                     StageFieldRow(
                         // The height of the buttons beside it, outlined like them: one row of three controls.
-                        modifier = Modifier.width(520.mpx).height(BOTTOM_ROW_H.mpx)
+                        modifier = Modifier.width(520.mpx).height(roomFor(BOTTOM_ROW_H.mpx, 26.mpxSp, 20.mpxSp))
                             .border(1.5.mpx, StageColors.Text.copy(alpha = 0.25f), RoundedCornerShape(12.mpx)),
                         icon = OwnTVIcon.PENCIL,
                         label = stringResource(R.string.settings_hex_code),
@@ -268,9 +271,6 @@ fun StageColorPopup(
         }
     }
 }
-
-@Composable
-private fun Float.mpxSpUnit() = with(androidx.compose.ui.platform.LocalDensity.current) { this@mpxSpUnit.mpx.toSp() }
 
 /**
  * The keys of a box you enter with OK: OK toggles editing, Back leaves it, and while editing ◀ ▶ go to

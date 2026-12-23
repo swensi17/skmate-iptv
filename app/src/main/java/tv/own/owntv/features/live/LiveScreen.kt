@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.sdui.sduiZone
 import kotlinx.coroutines.flow.distinctUntilChangedBy
 import tv.own.owntv.core.epg.displayLogoUrl
@@ -2186,7 +2187,7 @@ internal fun EpgOffsetDialog(
             onClick = { onSet(minutes); onDismiss() },
             radius = 18.mpx,
             focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-            modifier = Modifier.fillMaxWidth().height(84.mpx).focusRequester(valueFocus).onPreviewKeyEvent { e ->
+            modifier = Modifier.fillMaxWidth().height(tv.own.owntv.ui.stage.roomFor(84.mpx, 36.mpxSp)).focusRequester(valueFocus).onPreviewKeyEvent { e ->
                 val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
                 if (d != 0 && e.type == KeyEventType.KeyDown) minutes = (minutes + d * 30).coerceIn(-12 * 60, 14 * 60)
                 d != 0

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.player.pointerPress
 import tv.own.owntv.player.pointerSeek
 import kotlinx.coroutines.launch
@@ -52,6 +53,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
+import tv.own.owntv.ui.stage.textExtra
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -511,7 +513,9 @@ internal fun transportKey(
         if (label != null && focused) {
             Text(
                 label, style = stageText(TRANSPORT_LABEL, 600), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.align(Alignment.BottomCenter).offset(y = (TRANSPORT_LABEL + 10).mpx),
+                modifier = Modifier
+                    .align(Alignment.BottomCenter)
+                    .offset(y = (TRANSPORT_LABEL + 10).mpx + textExtra(TRANSPORT_LABEL.mpxSp)),
             )
         }
     }

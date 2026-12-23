@@ -1,5 +1,6 @@
 package tv.own.owntv.features.settings
 
+import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -43,6 +44,7 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.res.pluralStringResource
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.core.settings.PanelSection
@@ -498,7 +500,7 @@ internal fun StepRow(
         onClick = {},
         radius = 16.mpx,
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-        modifier = Modifier.fillMaxWidth().height(64.mpx).onPreviewKeyEvent { e ->
+        modifier = Modifier.fillMaxWidth().height(roomFor(64.mpx, 20.mpxSp)).onPreviewKeyEvent { e ->
             val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
             if (d != 0 && e.type == KeyEventType.KeyDown) onSet((value + d * step).coerceIn(minimum, maximum))
             d != 0

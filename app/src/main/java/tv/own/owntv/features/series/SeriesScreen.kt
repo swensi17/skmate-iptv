@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.series
 
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.features.shell.components.VOD_SEARCH_W
 import tv.own.owntv.features.shell.components.VOD_TOOL_H
 import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
@@ -1557,7 +1558,7 @@ private fun EpisodeView(
 
         // Season tabs, Grid | List and the order tool, bottom-aligned; the tab underline ends at 564.
         Row(
-            Modifier.padding(top = tabsTop).fillMaxWidth().height(60.mpx).focusGroup(),
+            Modifier.padding(top = tabsTop).fillMaxWidth().heightIn(min = 60.mpx).focusGroup(),
             verticalAlignment = Alignment.Bottom,
         ) {
             androidx.compose.foundation.lazy.LazyRow(
@@ -1698,7 +1699,8 @@ private fun EpisodeView(
                             StageRow(
                                 onClick = { startEpisode(ep) },
                                 onLongClick = { openMenu(ep) },
-                                height = 138.mpx, horizontalPadding = 22.mpx, gap = 24.mpx, radius = 24.mpx,
+                                height = roomFor(138.mpx, 24.mpxSp, 17.mpxSp, 16.mpxSp),
+                                horizontalPadding = 22.mpx, gap = 24.mpx, radius = 24.mpx,
                                 modifier = epModifierFor(index, ep).fillMaxWidth(),
                             ) { focused ->
                                 Box(Modifier.size(224.mpx, 126.mpx).clip(RoundedCornerShape(14.mpx))) {

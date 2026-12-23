@@ -1,5 +1,9 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.stage.textExtra
+import tv.own.owntv.ui.stage.roomFor
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.foundation.background
 import tv.own.owntv.core.epg.displayLogoUrl
@@ -447,7 +451,7 @@ internal fun SportsChip(
             horizontalArrangement = Arrangement.spacedBy(10.mpx),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (icon != null) tv.own.owntv.ui.components.OwnTVIcon(icon, color, Modifier.size(20.mpx))
+            if (icon != null) tv.own.owntv.ui.components.OwnTVIcon(icon, color, Modifier.size(textIcon(20.mpx)))
             if (text.isNotEmpty()) Text(text, style = stageText(19.5f, 600), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
@@ -480,7 +484,7 @@ internal fun MatchCard(
         contentAlignment = Alignment.TopStart,
         modifier = modifier
             .width((if (featured) 648 else 324).mpx)
-            .height(if (featured) 216.mpx else 204.mpx)
+            .height((if (featured) 216.mpx else 204.mpx) + textExtra(17.mpxSp, 21.mpxSp, 16.mpxSp))
             .onPreviewKeyEvent { e ->
                 val playKey = e.key == Key.MediaPlay || e.key == Key.MediaPlayPause || e.key == Key.MediaFastForward
                 if (playKey && e.type == KeyEventType.KeyUp) onPlay()
@@ -576,7 +580,10 @@ private fun CardFooter(venue: String?, reminded: Boolean, followed: Boolean) {
 private fun OnChannelsRow(item: GuideSportItem, now: Long, modifier: Modifier, onClick: () -> Unit) {
     val ch = item.channels.first()
     val locale = LocalConfiguration.current.locales[0]
-    StageRow(onClick = onClick, height = 96.mpx, modifier = modifier, horizontalPadding = 18.mpx) { _ ->
+    StageRow(
+        onClick = onClick, height = roomFor(96.mpx, 20.mpxSp, 18.mpxSp), modifier = modifier,
+        horizontalPadding = 18.mpx,
+    ) { _ ->
         ChannelLogoTile(
             logoUrl = ch.displayLogoUrl,
             modifier = Modifier.size(78.mpx, 48.mpx).background(stageStillBack, RoundedCornerShape(10.mpx)),

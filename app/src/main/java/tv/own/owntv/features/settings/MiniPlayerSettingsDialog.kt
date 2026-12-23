@@ -1,5 +1,6 @@
 package tv.own.owntv.features.settings
 
+import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -22,6 +23,8 @@ import tv.own.owntv.R
 import androidx.compose.runtime.remember
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.layout.size
+import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.type
@@ -61,17 +64,24 @@ fun MiniPlayerSettingsDialog(onDismiss: () -> Unit) {
                 onClick = {},
                 radius = 18.mpx,
                 focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
-                modifier = Modifier.fillMaxWidth().height(72.mpx).focusRequester(first).onPreviewKeyEvent { e ->
-                    val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
-                    if (d != 0 && e.type == KeyEventType.KeyDown) vm.setMiniPlayerSize((sizePct + d * MiniPlayerSize.STEP).coerceIn(MiniPlayerSize.MIN, MiniPlayerSize.MAX))
-                    d != 0
-                },
+                modifier = Modifier.fillMaxWidth()
+                    .height(roomFor(72.mpx, 30.mpxSp)).focusRequester(first).onPreviewKeyEvent { e ->
+                        val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
+                        if (d != 0 && e.type == KeyEventType.KeyDown) vm.setMiniPlayerSize((sizePct + d * MiniPlayerSize.STEP).coerceIn(MiniPlayerSize.MIN, MiniPlayerSize.MAX))
+                        d != 0
+                    },
                 contentAlignment = Alignment.Center,
             ) {
                 Row(Modifier.fillMaxWidth().padding(horizontal = 22.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    tv.own.owntv.ui.components.OwnTVIcon(tv.own.owntv.ui.components.OwnTVIcon.CHEVRON, tv.own.owntv.ui.theme.StageColors.Muted, Modifier.size(24.mpx).graphicsLayer { rotationZ = 180f })
+                    tv.own.owntv.ui.components.OwnTVIcon(
+                        tv.own.owntv.ui.components.OwnTVIcon.CHEVRON, tv.own.owntv.ui.theme.StageColors.Muted,
+                        Modifier.size(textIcon(24.mpx)).graphicsLayer { rotationZ = 180f },
+                    )
                     Text(stringResource(R.string.common_percent, sizePct), style = tv.own.owntv.ui.theme.stageText(30, 800), color = tv.own.owntv.ui.theme.stageAccent.accent, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-                    tv.own.owntv.ui.components.OwnTVIcon(tv.own.owntv.ui.components.OwnTVIcon.CHEVRON, tv.own.owntv.ui.theme.StageColors.Muted, Modifier.size(24.mpx))
+                    tv.own.owntv.ui.components.OwnTVIcon(
+                        tv.own.owntv.ui.components.OwnTVIcon.CHEVRON, tv.own.owntv.ui.theme.StageColors.Muted,
+                        Modifier.size(textIcon(24.mpx)),
+                    )
                 }
             }
             // The position laid out as the screen it describes: the focused spot is where the player sits.

@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.runtime.derivedStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.activity.compose.BackHandler
@@ -80,6 +81,8 @@ import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
+import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
@@ -1077,7 +1080,7 @@ private fun scheduleLine(
             .then(if (tv.own.owntv.ui.theme.MotionPrefs.smooth) Modifier.animateContentSize() else Modifier),
     ) {
     Row(
-        Modifier.fillMaxWidth().height(SCHEDULE_LINE.mpx),
+        Modifier.fillMaxWidth().height(roomFor(SCHEDULE_LINE.mpx, SCHEDULE_TEXT.mpxSp)),
         horizontalArrangement = Arrangement.spacedBy(20.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1085,7 +1088,7 @@ private fun scheduleLine(
             stringResource(R.string.content_live_time_range_plain, formatTime(line.startMs), formatTime(line.stopMs)),
             style = stageText(SCHEDULE_TEXT, SEMI), color = ink, maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
-        if (line.archive != null) OwnTVIcon(OwnTVIcon.REWIND, ink, Modifier.size(ARCHIVE_MARK.mpx))
+        if (line.archive != null) OwnTVIcon(OwnTVIcon.REWIND, ink, Modifier.size(textIcon(ARCHIVE_MARK.mpx)))
         Text(
             line.title, style = stageText(SCHEDULE_TEXT, if (onAir) BOLD else MEDIUM), color = ink,
             maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),

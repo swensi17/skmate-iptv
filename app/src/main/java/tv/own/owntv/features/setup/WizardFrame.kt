@@ -12,6 +12,9 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import tv.own.owntv.ui.stage.roomFor
+import tv.own.owntv.ui.stage.textIcon
+import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageAccent
 import androidx.compose.runtime.getValue
 import androidx.compose.animation.shrinkHorizontally
@@ -144,7 +147,7 @@ internal fun WizardFrame(
             if (!sub.isNullOrBlank()) {
                 Text(
                     sub,
-                    style = stageText(20, 500).copy(lineHeight = 30f.mpxLine()),
+                    style = stageText(20, 500).copy(lineHeight = 30.mpxSp),
                     color = StageColors.Muted,
                     textAlign = TextAlign.Center,
                     modifier = Modifier.padding(top = 14.mpx),
@@ -187,7 +190,7 @@ internal fun WizardFrame(
                     Box(
                         Modifier
                             .offset(x = highlightX)
-                            .size(width = each, height = 76.mpx)
+                            .size(width = each, height = roomFor(76.mpx, 24.mpxSp))
                             .graphicsLayer { alpha = highlightAlpha }
                             .background(WizardFocusFill, WizardButtonShape),
                     )
@@ -232,7 +235,8 @@ private fun WizardButton(action: WizardAction, width: Dp, primary: Boolean, modi
         enabled = action.enabled,
         idle = Modifier.background(fill, WizardButtonShape),
         contentAlignment = Alignment.Center,
-        modifier = modifier.width(width).height(76.mpx).then(action.focus?.let { Modifier.focusRequester(it) } ?: Modifier),
+        modifier = modifier.width(width)
+            .height(roomFor(76.mpx, 24.mpxSp)).then(action.focus?.let { Modifier.focusRequester(it) } ?: Modifier),
     ) { focused ->
         // Focused: transparent, so the row's sliding white highlight shows through behind the text.
         // The highlight is light grey in both themes, so the focused label is dark to stay readable.
@@ -240,9 +244,9 @@ private fun WizardButton(action: WizardAction, width: Dp, primary: Boolean, modi
         val color = base.copy(alpha = if (action.enabled) 1f else DISABLED_ALPHA)
         Row(horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
             // Back says where it goes: an arrow pointing left before the word.
-            if (isBack) OwnTVIcon(OwnTVIcon.BACK, color, Modifier.size(26.mpx))
+            if (isBack) OwnTVIcon(OwnTVIcon.BACK, color, Modifier.size(textIcon(26.mpx)))
             Text(action.label, style = stageText(24, 800), color = color, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (primary) OwnTVIcon(OwnTVIcon.CHEVRON, color, Modifier.size(20.mpx))
+            if (primary) OwnTVIcon(OwnTVIcon.CHEVRON, color, Modifier.size(textIcon(20.mpx)))
         }
     }
 }
@@ -282,7 +286,7 @@ private fun StepNumbers(current: WizardStep, modifier: Modifier) {
             val digit by animateColorAsState(if (reached) Color.White else StageColors.Muted, tween(tv.own.owntv.ui.theme.MotionPrefs.dur(StepAnimMs)), label = "stepDigit")
             if (i > 0) Box(Modifier.size(width = 22.mpx, height = 2.mpx).background(ring))
             Box(
-                Modifier.size(34.mpx).background(fill, CircleShape).border(2.mpx, ring, CircleShape),
+                Modifier.size(roomFor(34.mpx, 16.mpxSp)).background(fill, CircleShape).border(2.mpx, ring, CircleShape),
                 contentAlignment = Alignment.Center,
             ) {
                 Text((i + 1).toString(), style = stageText(16, 800), color = digit)
@@ -353,22 +357,22 @@ internal fun WizardCards(cards: List<WizardCard>, firstFocus: FocusRequester? = 
                 // Every card the same: icon, title, two lines at most, so the titles start on one line across.
                 // A long title takes a second line rather than losing its end.
                 Column(Modifier.fillMaxWidth().padding(24.mpx)) {
-                    OwnTVIcon(card.icon, if (focused) StageColors.Text else StageColors.Muted, Modifier.size(38.mpx))
+                    OwnTVIcon(
+                        card.icon, if (focused) StageColors.Text else StageColors.Muted,
+                        Modifier.size(textIcon(38.mpx)),
+                    )
                     Text(
-                        card.title, style = stageText(23, 800).copy(lineHeight = 29.mpxLine()),
+                        card.title, style = stageText(23, 800).copy(lineHeight = 29.mpxSp),
                         color = StageColors.Text,
                         maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 18.mpx),
                     )
-                    Text(card.line, style = stageText(16, 500).copy(lineHeight = 23.mpxLine()), color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 6.mpx))
+                    Text(
+                        card.line, style = stageText(16, 500).copy(lineHeight = 23.mpxSp),
+                        color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.padding(top = 6.mpx),
+                    )
                 }
             }
         }
     }
 }
-
-
-@Composable
-private fun Float.mpxLine() = with(androidx.compose.ui.platform.LocalDensity.current) { this@mpxLine.mpx.toSp() }
-
-@Composable
-private fun Int.mpxLine() = toFloat().mpxLine()

@@ -108,7 +108,7 @@ fun ContentMenuSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier)
                     extra = {
                         Column(Modifier.padding(top = 16.mpx), verticalArrangement = Arrangement.spacedBy(4.mpx)) {
                             labels.forEachIndexed { i, res ->
-                                Row(Modifier.height(36.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
+                                Row(Modifier.heightIn(min = 36.mpx), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
                                     Text(
                                         (i + 1).toString(), style = tv.own.owntv.ui.theme.stageText(17, 700),
                                         color = tv.own.owntv.ui.theme.StageColors.Dim,

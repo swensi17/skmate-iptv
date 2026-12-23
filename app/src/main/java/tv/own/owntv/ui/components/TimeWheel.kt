@@ -1,5 +1,7 @@
 package tv.own.owntv.ui.components
 
+import tv.own.owntv.ui.theme.mpxSp
+import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -55,7 +57,7 @@ internal fun TimeWheel(
         focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
         idle = if (editing) Modifier.background(a.accent.copy(alpha = 0.18f), RoundedCornerShape(16.mpx)) else Modifier.background(StageColors.Ink.copy(alpha = 0.06f), RoundedCornerShape(16.mpx)),
         modifier = modifier
-            .height(120.mpx)
+            .height(roomFor(120.mpx, 14.mpxSp, 28.mpxSp, 14.mpxSp))
             .onFocusChanged { if (!it.isFocused) editing = false }
             // Preview, so Back is taken before the dialog's own Back can dismiss everything.
             .onPreviewKeyEvent { e ->
