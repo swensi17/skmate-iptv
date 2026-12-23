@@ -15,6 +15,7 @@ import org.videolan.libvlc.LibVLC
 import org.videolan.libvlc.Media
 import org.videolan.libvlc.MediaPlayer
 import tv.own.owntv.core.network.HttpClient
+import tv.own.owntv.core.player.PlaybackPrefsStore
 import tv.own.owntv.core.settings.LiveBuffer
 
 /**
@@ -549,6 +550,7 @@ class LivePreviewEngine(
         audioTracks = emptyList(); textTracks = emptyList(); _audioCount.value = 0; _subCount.value = 0
         audioPickedThisOpen = false
         if (rememberedAudio != null) audioRecalled = false
+        subtitleRecalled = false
         _pictureReady.value = false
         if (!keepPicture) {
             _videoSize.value = null // nor its picture's size: this channel's is read afresh
@@ -955,6 +957,7 @@ class LivePreviewEngine(
         applyAudioFromSystem(p)
         applyRememberedAudio(p)
         _subCount.value = textTracks.size
+        applyRememberedSubtitles(p)
     }
 
     /** What libVLC reports about the stream, read off the main thread (see [watchdog]). */
@@ -1567,10 +1570,16 @@ class LivePreviewEngine(
 
     private fun recallAudio(key: String?) {
         audioKey = key; rememberedAudio = null; audioRecalled = key == null; audioOnVlc = -1
+        subtitleChoice = null; subtitleRecalled = false
         if (key == null) return
         settingsScope.launch {
-            val name = playbackPrefs.tracksFor(key)?.first
+            val saved = playbackPrefs.tracksFor(key)
+            val name = saved?.first
             main.post {
+                if (audioKey == key && subtitleChoice == null && saved?.second != null) {
+                    subtitleChoice = saved.second
+                    player?.let { readTracks() }
+                }
                 if (audioKey != key || rememberedAudio != null) return@post // picked by the viewer meanwhile
                 rememberedAudio = name
                 if (name == null) audioRecalled = true else player?.let { readTracks() }
@@ -1607,8 +1616,47 @@ class LivePreviewEngine(
         val track = audioTracks.firstOrNull { it.label == name } ?: audioTracks.firstOrNull { it.label.equals(name, true) }
         return track?.takeIf { !it.selected }
     }
-    override fun selectSubtitle(id: Int) { if (!onExo) player?.let { p -> ctlPost { p.spuTrack = id; readTracksNow(p) } } }
-    override fun disableSubtitles() { if (!onExo) player?.let { p -> ctlPost { p.spuTrack = -1; readTracksNow(p) } } }
+
+    /** The subtitles last chosen on this channel: a track's name, "off", or null when nothing was. */
+    @Volatile private var subtitleChoice: String? = null
+    @Volatile private var subtitleRecalled = false
+
+    override fun selectSubtitle(id: Int) {
+        rememberSubtitles(textTracks.firstOrNull { it.mpvId == id }?.label)
+        if (!onExo) player?.let { p -> ctlPost { p.spuTrack = id; readTracksNow(p) } }
+    }
+
+    override fun disableSubtitles() {
+        rememberSubtitles(PlaybackPrefsStore.SUBTITLES_OFF)
+        if (!onExo) player?.let { p -> ctlPost { p.spuTrack = -1; readTracksNow(p) } }
+    }
+
+    private fun rememberSubtitles(choice: String?) {
+        subtitleRecalled = true
+        if (choice.isNullOrBlank()) return
+        subtitleChoice = choice // a reconnect of this channel starts with it as well
+        val key = audioKey ?: return
+        settingsScope.launch { playbackPrefs.rememberSubtitleLang(key, choice) }
+    }
+
+    /**
+     * On the control thread, with the tracks just read. "Off" holds for as long as the channel plays: libVLC turns
+     * a stream's default subtitles on by itself at every open, and again when the stream brings a new track.
+     */
+    private fun applyRememberedSubtitles(p: MediaPlayer) {
+        when (val action = TrackMemory.liveSubtitleAction(textTracks, subtitleChoice, subtitleRecalled)) {
+            TrackMemory.SubtitleAction.None -> Unit
+            TrackMemory.SubtitleAction.Off -> {
+                p.spuTrack = -1
+                textTracks = textTracks.map { it.copy(selected = false) }
+            }
+            is TrackMemory.SubtitleAction.Select -> {
+                subtitleRecalled = true
+                p.spuTrack = action.track.mpvId
+                textTracks = textTracks.map { it.copy(selected = it.mpvId == action.track.mpvId) }
+            }
+        }
+    }
     override fun audioTracks(): List<TrackOption> = audioTracks
     override fun textTracks(): List<TrackOption> = textTracks
     override fun enterAudioOnly() { _audioOnly.value = true }

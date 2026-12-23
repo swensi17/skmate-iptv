@@ -38,4 +38,17 @@ internal object TrackMemory {
         val track = tracks.firstOrNull { subtitleLanguageMatches(choice, it.lang) && (allowImage || !it.image) }
         return track?.let { SubtitleAction.Select(it) } ?: SubtitleAction.None
     }
+
+    /**
+     * The same for live on libVLC, whose tracks have a name and no language: the choice is that name. "Off" stands
+     * against any track turned on without the viewer; a chosen track is put on once an open ([done]).
+     */
+    fun liveSubtitleAction(tracks: List<TrackOption>, choice: String?, done: Boolean): SubtitleAction {
+        if (choice.isNullOrBlank()) return SubtitleAction.None
+        if (choice == PlaybackPrefsStore.SUBTITLES_OFF) {
+            return if (tracks.any { it.selected }) SubtitleAction.Off else SubtitleAction.None
+        }
+        val track = tracks.firstOrNull { it.label.equals(choice, ignoreCase = true) }
+        return if (done || track == null || track.selected) SubtitleAction.None else SubtitleAction.Select(track)
+    }
 }
