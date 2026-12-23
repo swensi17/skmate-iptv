@@ -68,8 +68,11 @@ internal fun TvBoxActionRow(standard: List<TvBoxAction>, firstFocus: FocusReques
     val ink = bar.ink.asColor() ?: Color.White
     val accent = bar.accent.asColor() ?: Color.White
     val onAccent = if (bar.accent == null) Color(0xFF16181D) else accent.readableInk()
+    val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
+    val narrow = tilesOverflow(actions.size, (bar.tileWidth ?: TILE_LEAST).mpx)
+    val tileWidth = bar.tileWidth ?: TILE_NARROW.takeIf { narrow }
     androidx.compose.foundation.layout.Row(
-        modifier.fillMaxWidth(),
+        modifier.fillMaxWidth().runsSideways(narrow),
         horizontalArrangement = if (bar.tileWidth != null) Arrangement.SpaceEvenly else Arrangement.SpaceBetween,
         verticalAlignment = Alignment.Top,
     ) {
@@ -96,7 +99,7 @@ internal fun TvBoxActionRow(standard: List<TvBoxAction>, firstFocus: FocusReques
             val idle = bar.tileFill.asColor()?.copy(alpha = (bar.tileFillAlpha ?: FULL) / FULL.toFloat()) ?: Color.Transparent
             Column(
                 Modifier
-                    .then(if (bar.tileWidth != null) Modifier.width(bar.tileWidth!!.mpx) else Modifier.weight(1f))
+                    .then(if (tileWidth != null) Modifier.width(tileWidth.mpx) else Modifier.weight(1f))
                     .then(if (i == 0) Modifier.focusRequester(firstFocus) else Modifier)
                     .onKeyEvent { e ->
                         val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
@@ -109,9 +112,8 @@ internal fun TvBoxActionRow(standard: List<TvBoxAction>, firstFocus: FocusReques
                         } else {
                             // The row's ends are walls: ◀ on the first tile and ▶ on the last stay put
                             // instead of escaping to the channel list or history behind the player.
-                            val first = i == 0 && e.key == Key.DirectionLeft
-                            val last = i == actions.lastIndex && e.key == Key.DirectionRight
-                            e.type == KeyEventType.KeyDown && (first || last)
+                            e.type == KeyEventType.KeyDown &&
+                                leavesRow(e.key, first = i == 0, last = i == actions.lastIndex, direction)
                         }
                     }
                     .focusable(interactionSource = interaction),
@@ -153,6 +155,10 @@ internal fun TvBoxActionRow(standard: List<TvBoxAction>, firstFocus: FocusReques
 
 private const val FULL = 100
 private const val DISC_DP = 64
+
+/** The least width a tile still reads at, and its width in a row that runs sideways. */
+private const val TILE_LEAST = 84
+private const val TILE_NARROW = 120
 private const val ICON_DP = 32
 private const val ROUNDED_DP = 18
 private const val TEXT_GLYPH_SP = 20
@@ -195,6 +201,7 @@ internal fun TvBoxRecentRow(
     onFocusIn: (Boolean) -> Unit,
     onPick: (TvBoxRecent) -> Unit,
 ) {
+    val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
     Column(
         Modifier.fillMaxWidth().onFocusChanged { onFocusIn(it.hasFocus) },
         verticalArrangement = Arrangement.spacedBy(12.mpx),
@@ -234,7 +241,7 @@ internal fun TvBoxRecentRow(
                 // The card takes the logo's own colour; the frame alone while it is not known yet.
                 val tint = tv.own.owntv.ui.components.rememberLogoTint(r.logoUrl)
                 Box(
-                    Modifier.size(RECENT_CARD_W.mpx, RECENT_CARD_H.mpx)
+                    Modifier.size(RECENT_CARD_W.mpx, recentCardHeight())
                         .graphicsLayer { scaleX = grow; scaleY = grow }
                         .then(if (i == 0 && lead.isEmpty()) Modifier.focusRequester(firstFocus) else Modifier)
                         .clip(shape)
@@ -246,9 +253,9 @@ internal fun TvBoxRecentRow(
                                 ok && e.type == KeyEventType.KeyDown -> { if (e.nativeKeyEvent.repeatCount == 0) okDown = true; true }
                                 ok && e.type == KeyEventType.KeyUp -> { if (okDown) { okDown = false; onPick(r) }; true }
                                 else -> {
-                                    val wallLeft = i == 0 && lead.isEmpty() && e.key == Key.DirectionLeft
-                                    val wallRight = i == recents.lastIndex && e.key == Key.DirectionRight
-                                    e.type == KeyEventType.KeyDown && (wallLeft || wallRight)
+                                    val head = i == 0 && lead.isEmpty()
+                                    e.type == KeyEventType.KeyDown &&
+                                        leavesRow(e.key, first = head, last = i == recents.lastIndex, direction)
                                 }
                             }
                         }
@@ -300,13 +307,14 @@ private const val RECENT_GROW_MS = 170
 private fun recentLeadCard(action: TvBoxAction, first: Boolean, firstFocus: FocusRequester) {
     val interaction = remember { MutableInteractionSource() }
     val focused = interaction.collectIsFocusedAsState().value
+    val direction = androidx.compose.ui.platform.LocalLayoutDirection.current
     var okDown by remember { mutableStateOf(false) }
     val grow by androidx.compose.animation.core.animateFloatAsState(
         if (focused) RECENT_GROW else 1f, recentGrowSpec(), label = "leadGrow",
     )
     val shape = RoundedCornerShape(RECENT_RADIUS.mpx)
     Column(
-        Modifier.size(RECENT_CARD_W.mpx, RECENT_CARD_H.mpx)
+        Modifier.size(RECENT_CARD_W.mpx, recentCardHeight())
             .graphicsLayer { scaleX = grow; scaleY = grow }
             .then(if (first) Modifier.focusRequester(firstFocus) else Modifier)
             .clip(shape)
@@ -317,7 +325,7 @@ private fun recentLeadCard(action: TvBoxAction, first: Boolean, firstFocus: Focu
                 when {
                     ok && e.type == KeyEventType.KeyDown -> { if (e.nativeKeyEvent.repeatCount == 0) okDown = true; true }
                     ok && e.type == KeyEventType.KeyUp -> { if (okDown) { okDown = false; action.onClick() }; true }
-                    else -> e.type == KeyEventType.KeyDown && first && e.key == Key.DirectionLeft
+                    else -> e.type == KeyEventType.KeyDown && leavesRow(e.key, first, last = false, direction)
                 }
             }
             .focusable(interactionSource = interaction)
@@ -333,6 +341,14 @@ private fun recentLeadCard(action: TvBoxAction, first: Boolean, firstFocus: Focu
     }
 }
 
+/** The card grows by what larger text adds to its one line, or the name was cut at the foot. */
+@Composable
+private fun recentCardHeight(): androidx.compose.ui.unit.Dp {
+    val scale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f)
+    return (RECENT_CARD_H + RECENT_LINE * (scale - 1f)).mpx
+}
+
+private const val RECENT_LINE = 22
 private const val RECENT_LEAD_ICON = 40
 
 /** A matte card in the logo's colour (a dark grey for a white or black logo); focus lightens it and adds a white ring. */

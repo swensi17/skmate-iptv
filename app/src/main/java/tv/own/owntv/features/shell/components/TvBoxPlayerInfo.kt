@@ -256,12 +256,9 @@ private fun programmeLine(
     size: Int,
     videoTime: String?,
 ) {
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.mpx),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (current != null) {
+    tv.own.owntv.player.TimesAndTitle(Modifier.fillMaxWidth()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalAlignment = Alignment.CenterVertically) {
+            if (current == null) return@Row
             val times = infoText(20, 500)
             Text(
                 range(formatTime, current),
@@ -274,7 +271,7 @@ private fun programmeLine(
                 style = times, color = Soft, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
         }
-        Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
             if (current != null) {
                 Text(
                     current.title, style = infoText(size, 700), color = Color.White,
@@ -296,18 +293,14 @@ private fun programmeLine(
 @Composable
 private fun nextLine(next: XtEpgEntry?, formatTime: (Long) -> String) {
     if (next == null) return
-    Row(
-        Modifier.fillMaxWidth(),
-        horizontalArrangement = Arrangement.spacedBy(16.mpx),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
+    tv.own.owntv.player.TimesAndTitle(Modifier.fillMaxWidth()) {
         Text(
             range(formatTime, next), style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
         Text(
             next.title, style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
+            maxLines = 1, overflow = TextOverflow.Ellipsis,
         )
     }
 }
@@ -335,72 +328,96 @@ private fun MiniBar(progress: Float) {
  */
 @Composable
 private fun transportRow(time: String?, paused: Boolean, moved: Int?) {
+    // The line above runs from left to right in every language: the keys that move along it do too.
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalLayoutDirection provides androidx.compose.ui.unit.LayoutDirection.Ltr,
+    ) { transportParts(time, paused, moved) }
+}
+
+@Composable
+private fun transportParts(time: String?, paused: Boolean, moved: Int?) {
+    tv.own.owntv.player.ThreePartRow(TRANSPORT_H.mpx, Modifier.fillMaxWidth()) {
+        Box {
+            if (time != null) {
+                Text(
+                    time,
+                    style = stageText(TRANSPORT_TIME, 600).copy(fontFeatureSettings = "tnum"), color = Color.White,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
+            }
+        }
+        transportKeys(paused, moved)
+        transportEnds()
+    }
+}
+
+/** |◀ ◀◀ ⏸ ▶▶ ▶|: a finished video has no programmes to step through. */
+@Composable
+private fun transportKeys(paused: Boolean, moved: Int?) {
     val t = tv.own.owntv.player.LocalTvBoxTransport.current
-    // A finished video has no programmes to step through and no live to go back to.
     val video = tv.own.owntv.player.LocalFinishedVideo.current
-    Box(Modifier.fillMaxWidth().height(TRANSPORT_H.mpx)) {
-        if (time != null) {
-            Text(
-                time,
-                style = stageText(TRANSPORT_TIME, 600).copy(fontFeatureSettings = "tnum"), color = Color.White,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.align(Alignment.CenterStart),
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(TRANSPORT_GAP.mpx),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        if (video == null) {
+            transportKey(
+                tv.own.owntv.ui.components.OwnTVIcon.SKIP_PREVIOUS, null, first = true,
+                onPress = t?.let { { _: Int -> it.onPrevious() } }, onKey = t?.onKey,
             )
         }
-        Row(
-            Modifier.align(Alignment.Center),
-            horizontalArrangement = Arrangement.spacedBy(TRANSPORT_GAP.mpx),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
+        transportKey(
+            tv.own.owntv.ui.components.OwnTVIcon.REWIND, null, lit = moved != null && moved < 0,
+            first = video != null, repeats = true, onPress = t?.onBack, onKey = t?.onKey,
+        )
+        transportKey(
+            if (paused) tv.own.owntv.ui.components.OwnTVIcon.PLAY else tv.own.owntv.ui.components.OwnTVIcon.PAUSE, null,
+            big = true, focus = t?.pauseFocus, onPress = t?.let { { _: Int -> it.onPause() } }, onKey = t?.onKey,
+        )
+        transportKey(
+            tv.own.owntv.ui.components.OwnTVIcon.FORWARD, null, lit = moved != null && moved > 0,
+            repeats = true, onPress = t?.onForward, onKey = t?.onKey,
+        )
+        if (video == null) {
+            transportKey(
+                tv.own.owntv.ui.components.OwnTVIcon.SKIP_PREVIOUS, null, mirrored = true,
+                last = t == null, onPress = t?.let { { _: Int -> it.onNext() } }, onKey = t?.onKey,
+            )
+        }
+    }
+}
+
+/** From the start, live and record; a finished video has no live to go back to. */
+@Composable
+private fun transportEnds() {
+    val t = tv.own.owntv.player.LocalTvBoxTransport.current
+    val video = tv.own.owntv.player.LocalFinishedVideo.current
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(TRANSPORT_PAIR_GAP.mpx),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        // Watch the programme from its start, then back to live: both always here, as on every TV box.
+        // At the live edge LIVE stays (quietly does nothing) so the row never shifts under the remote.
+        if (t != null) {
+            transportKey(
+                tv.own.owntv.ui.components.OwnTVIcon.CATCHUP, stringResource(R.string.player_from_start),
+                last = video != null && t.onRecord == null,
+                onPress = { _ -> if (video != null) video.toStart() else t.onPrevious() }, onKey = t.onKey,
+            )
             if (video == null) {
                 transportKey(
-                    tv.own.owntv.ui.components.OwnTVIcon.SKIP_PREVIOUS, null, first = true,
-                    onPress = t?.let { { _: Int -> it.onPrevious() } }, onKey = t?.onKey,
-                )
-            }
-            transportKey(
-                tv.own.owntv.ui.components.OwnTVIcon.REWIND, null, lit = moved != null && moved < 0,
-                first = video != null, repeats = true, onPress = t?.onBack, onKey = t?.onKey,
-            )
-            transportKey(
-                if (paused) tv.own.owntv.ui.components.OwnTVIcon.PLAY else tv.own.owntv.ui.components.OwnTVIcon.PAUSE, null,
-                big = true, focus = t?.pauseFocus, onPress = t?.let { { _: Int -> it.onPause() } }, onKey = t?.onKey,
-            )
-            transportKey(tv.own.owntv.ui.components.OwnTVIcon.FORWARD, null, lit = moved != null && moved > 0, repeats = true, onPress = t?.onForward, onKey = t?.onKey)
-            if (video == null) {
-                transportKey(
-                    tv.own.owntv.ui.components.OwnTVIcon.SKIP_PREVIOUS, null, mirrored = true,
-                    last = t == null, onPress = t?.let { { _: Int -> it.onNext() } }, onKey = t?.onKey,
+                    tv.own.owntv.ui.components.OwnTVIcon.LIVE_DOT, null,
+                    badge = stringResource(R.string.player_live), last = t.onRecord == null,
+                    onPress = { _ -> t.onLive?.invoke() }, onKey = t.onKey,
                 )
             }
         }
-        Row(
-            Modifier.align(Alignment.CenterEnd),
-            horizontalArrangement = Arrangement.spacedBy(TRANSPORT_PAIR_GAP.mpx),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            // Watch the programme from its start, then back to live: both always here, as on every TV box.
-            // At the live edge LIVE stays (quietly does nothing) so the row never shifts under the remote.
-            if (t != null) {
-                transportKey(
-                    tv.own.owntv.ui.components.OwnTVIcon.CATCHUP, stringResource(R.string.player_from_start),
-                    last = video != null && t.onRecord == null,
-                    onPress = { _ -> if (video != null) video.toStart() else t.onPrevious() }, onKey = t.onKey,
-                )
-                if (video == null) {
-                    transportKey(
-                        tv.own.owntv.ui.components.OwnTVIcon.LIVE_DOT, null,
-                        badge = stringResource(R.string.player_live), last = t.onRecord == null,
-                        onPress = { _ -> t.onLive?.invoke() }, onKey = t.onKey,
-                    )
-                }
-            }
-            t?.onRecord?.let { rec ->
-                transportKey(
-                    tv.own.owntv.ui.components.OwnTVIcon.REC,
-                    stringResource(if (t.recording) R.string.recording_stop else R.string.recording_record),
-                    lit = t.recording, last = true, onPress = { _ -> rec() }, onKey = t.onKey,
-                )
-            }
+        t?.onRecord?.let { rec ->
+            transportKey(
+                tv.own.owntv.ui.components.OwnTVIcon.REC,
+                stringResource(if (t.recording) R.string.recording_stop else R.string.recording_record),
+                lit = t.recording, last = true, onPress = { _ -> rec() }, onKey = t.onKey,
+            )
         }
     }
 }

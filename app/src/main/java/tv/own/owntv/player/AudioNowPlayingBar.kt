@@ -245,7 +245,7 @@ fun AudioNowPlayingBar(
                         Equalizer(playing = isPlaying, color = accent.accent, modifier = Modifier.size(22.mpx, 18.mpx))
                     }
                 }
-                Column(Modifier.width(260.mpx)) {
+                Column(Modifier.weight(1f, fill = false).width(260.mpx)) {
                     Text(
                         meta.title ?: "",
                         style = stageText(19, 700),

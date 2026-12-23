@@ -236,6 +236,8 @@ private fun Tile(
                         style = tv.own.owntv.ui.theme.stageText(25, 400),
                         color = tv.own.owntv.ui.theme.StageColors.Muted,
                         textAlign = TextAlign.Center,
+                        maxLines = TileNoteLines,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.align(Alignment.Center).padding(24.dp),
                     )
                     // A tile whose stream died must say so. It used to draw the surface regardless,
@@ -246,6 +248,8 @@ private fun Tile(
                         style = tv.own.owntv.ui.theme.stageText(25, 400),
                         color = tv.own.owntv.ui.theme.StageColors.Muted,
                         textAlign = TextAlign.Center,
+                        maxLines = TileNoteLines,
+                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.align(Alignment.Center).padding(24.dp),
                     )
                     // Tiles draw through a TextureView, not the hardware video plane a SurfaceView
@@ -267,6 +271,8 @@ private fun Tile(
                 style = tv.own.owntv.ui.theme.stageText(25, 400),
                 color = tv.own.owntv.ui.theme.StageColors.Muted,
                 textAlign = TextAlign.Center,
+                maxLines = TileNoteLines,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.align(Alignment.Center).padding(24.dp),
             )
             refusal != null -> {
@@ -277,6 +283,8 @@ private fun Tile(
                     style = tv.own.owntv.ui.theme.stageText(25, 400),
                     color = tv.own.owntv.ui.theme.StageColors.Muted,
                     textAlign = TextAlign.Center,
+                    maxLines = TileNoteLines,
+                    overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 )
             }
@@ -356,6 +364,9 @@ private fun androidx.compose.foundation.layout.BoxScope.TileCaption(name: String
 }
 
 private val TileGap = 6.dp
+
+/** A provider's own words can be long: what fits a small tile, never past its edges. */
+private const val TileNoteLines = 5
 private val TileShape = RoundedCornerShape(10.dp)
 
 /** How long OK must be held for "open the tile menu" rather than "give it the sound". */

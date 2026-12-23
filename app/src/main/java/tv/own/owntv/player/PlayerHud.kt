@@ -1332,7 +1332,10 @@ fun PlayerHud(
               // The button is composed in the same frame as this screen: ask for focus once it exists. Stopping the
               // recording puts Retry in its place, and that one asks anew.
               LaunchedEffect(recordingConflict == null) { delay(150); runCatching { retryFocus.requestFocus() } }
-              Column(Modifier.align(Alignment.Center).fillMaxWidth(0.7f), horizontalAlignment = Alignment.CenterHorizontally) {
+              Column(
+                  Modifier.align(Alignment.Center).fillMaxWidth(0.7f).failureScroll(),
+                  horizontalAlignment = Alignment.CenterHorizontally,
+              ) {
                 val failure = error
                 val art = failure?.let { errorArtOf(it) } ?: tv.own.owntv.ui.stage.ErrorArt.SIGNAL
                 tv.own.owntv.ui.stage.ErrorIllustration(art, size = 190.dp)
@@ -1365,7 +1368,10 @@ fun PlayerHud(
                 // button is the whole point: nobody should stop a recording without being told.
                 Spacer(Modifier.height(28.dp))
                 if (recordingConflict != null) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    androidx.compose.foundation.layout.FlowRow(
+                        horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
+                        verticalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
                         tv.own.owntv.ui.stage.ErrorButton(
                             stringResource(R.string.player_keep_watching_stop_recording),
                             onClick = { recordingConflict.stopAndRetry() },

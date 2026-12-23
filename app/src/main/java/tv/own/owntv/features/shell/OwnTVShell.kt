@@ -786,11 +786,13 @@ fun OwnTVShell(
         focusRail()
         Unit
     }
+
     // Settings (or More) over the picture: it waits in its corner and Back brings it to full screen again.
     val dockForSettings = { section: MainSection ->
         dockPlayer()
         pictureReturn.dockedFor(section)
     }
+
     // Back out of a section opened over the picture. False when nothing waits there.
     fun returnToPicture(): Boolean {
         if (!pictureReturn.leadsBack(selectedSection)) return false
@@ -804,10 +806,12 @@ fun OwnTVShell(
         }
         return true
     }
+
     // Settings are reached through More, so Back goes there; opened from the picture, it goes back to the picture.
     val leaveSettings = {
         if (!returnToPicture()) { restoreFocus = true; onSelectSection(MainSection.MORE) }
     }
+
     // Switch the current stream to audio-only and surface the now-playing bar in the top bar. Stop the
     // video decoder FIRST, then drop the video surface by leaving FULLSCREEN/MINI.
     val toAudioMode = {
