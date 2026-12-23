@@ -124,17 +124,16 @@ export function GuideSide(p: {
   const winFrom = Math.max(firstDay, day - DAY);
   const winTo = Math.min(lastDay + DAY, day + 2 * DAY);
   // The hours the archive has and the guide does not are listed by the hour, once the guide has been read for them.
-  const read = data.loaded(winFrom, Math.min(winTo, now));
   const recorded = t("gsRecorded");
   const lines = useMemo<Line[]>(() => {
     const n = Date.now();
     const known = new Set(items);
-    const all = archiveLines(ch, items, winFrom, winTo, n, read, recorded);
+    const all = archiveLines(ch, items, winFrom, winTo, n, (a, b) => data.loaded(a, b), recorded);
     return all.map((x, i) => ({
       p: x, archive: x.stop <= n && archiveUrl(ch, x.start, x.stop) !== null, made: !known.has(x),
       newDay: i > 0 && dayOf(x.start) !== dayOf((all[i - 1] as Programme).start),
     }));
-  }, [ch.id, items, read, recorded, winFrom, winTo, Math.floor(now / 60_000)]);
+  }, [ch.id, items, data, recorded, winFrom, winTo, Math.floor(now / 60_000)]);
   // Days not in memory yet are read in from the stored guide.
   // Also of a guide that came meanwhile: a new one starts with only the hours around now.
   useEffect(() => { data.need(winFrom - 3_600_000, winTo + 3_600_000); }, [winFrom, winTo, ch.id, data]);
@@ -197,6 +196,13 @@ export function GuideSide(p: {
     const el = head ? box.current?.querySelector<HTMLElement>(`[data-focus="gs-day-${day}"]`) : line;
     el?.focus();
   }, [at, head, big, day, p.active, lines.length]);
+  // Compact: the days are a strip swept sideways; the one shown stays in view.
+  useEffect(() => {
+    if (!isCompact()) return;
+    const el = box.current?.querySelector<HTMLElement>(`[data-focus="gs-day-${day}"]`);
+    const strip = el?.parentElement;
+    if (el && strip) strip.scrollLeft = el.offsetLeft - (strip.clientWidth - el.offsetWidth) / 2;
+  }, [day, p.active, ch.id]);
 
   const pressAt = useRef(0);
   const held = useRef(false);

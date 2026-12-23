@@ -139,8 +139,7 @@ function Day(p: Props & { channel: Channel; rows: readonly Channel[]; onBack: ()
   const [day, setDay] = useState(today);
   const end = startOfDay(day + DAY * 1.5);
   useEffect(() => { data.need(day, end); }, [day, data]);
-  const read = data.loaded(day, Math.min(end, now));
-  const items = useMemo(() => archiveLines(c, all, day, end, now, read, recorded), [c.id, all, day, end, now, read, recorded]);
+  const items = useMemo(() => archiveLines(c, all, day, end, now, (a, b) => data.loaded(a, b), recorded), [c.id, all, day, end, now, data, recorded]);
   const list = useRef<HTMLDivElement>(null);
   // Today opens on what is on now; another day at its start.
   useEffect(() => {

@@ -29,21 +29,29 @@ describe("withHours", () => {
 describe("archiveLines", () => {
   const now = midnight + 20 * H + 5 * 60_000;
   const ch = { id: "1", name: "One", url: "http://tv.example/one/index.m3u8?token=t", group: "", catchupDays: 7, catchupType: "flussonic" };
+  const yes = () => true;
   const span: [number, number] = [midnight - 72 * H, midnight - 48 * H];
 
   it("a day of the archive the guide has nothing for can be watched by the hour", () => {
-    expect(archiveLines(ch, [p(0, 5)], ...span, now, true, "rec")).toHaveLength(24);
+    expect(archiveLines(ch, [p(0, 5)], ...span, now, yes, "rec")).toHaveLength(24);
   });
 
   it("nothing is made up while the guide is still being read, without an archive, or after now", () => {
-    expect(archiveLines(ch, [], ...span, now, false, "rec")).toEqual([]);
-    expect(archiveLines({ ...ch, catchupDays: 0 }, [], ...span, now, true, "rec")).toEqual([]);
-    const today = archiveLines(ch, [], midnight, midnight + 24 * H, now, true, "rec");
+    expect(archiveLines(ch, [], ...span, now, () => false, "rec")).toEqual([]);
+    expect(archiveLines({ ...ch, catchupDays: 0 }, [], ...span, now, yes, "rec")).toEqual([]);
+    const today = archiveLines(ch, [], midnight, midnight + 24 * H, now, yes, "rec");
     expect(today[today.length - 1]!.stop).toBe(now);
   });
 
+  it("the hours known already stay while the day before is being read", () => {
+    const from = midnight - 48 * H;
+    const l = archiveLines(ch, [], from, midnight, now, (a) => a >= midnight - 24 * H, "rec");
+    expect(l).toHaveLength(24);
+    expect(l[0]!.start).toBe(midnight - 24 * H);
+  });
+
   it("starts at the first full hour the archive still has", () => {
-    const l = archiveLines(ch, [], midnight - 8 * 24 * H, midnight - 6 * 24 * H, now, true, "rec");
+    const l = archiveLines(ch, [], midnight - 8 * 24 * H, midnight - 6 * 24 * H, now, yes, "rec");
     expect(at(l)[0]!.slice(0, 2)).toEqual([-7 * 24 + 21, -7 * 24 + 22]);
   });
 });

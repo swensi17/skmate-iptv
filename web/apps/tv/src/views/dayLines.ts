@@ -29,8 +29,11 @@ export function windowOf(items: readonly Programme[], from: number, to: number):
   return out;
 }
 
-/** [list] (in time order) with every stretch of [from]..[to] of an hour and more it says nothing about cut into hours named [title]. */
-export function withHours(list: readonly Programme[], from: number, to: number, title: string): Programme[] {
+/**
+ * [list] (in time order) with every stretch of [from]..[to] of an hour and more it says nothing about cut into hours
+ * named [title]; an hour [read] does not vouch for is left out.
+ */
+export function withHours(list: readonly Programme[], from: number, to: number, title: string, read: (from: number, to: number) => boolean = () => true): Programme[] {
   const out: Programme[] = [];
   let at = from;
   const fill = (until: number) => {
@@ -39,7 +42,7 @@ export function withHours(list: readonly Programme[], from: number, to: number, 
       let e = nextHour(s);
       if (e - s < CRUMB) e = nextHour(e);
       if (until - e < CRUMB) e = until;
-      out.push({ start: s, stop: e, title });
+      if (read(s, e)) out.push({ start: s, stop: e, title });
       s = e;
     }
   };
@@ -57,12 +60,13 @@ export const archiveDays = (c: Channel): number => Math.max(0, Math.min(7, c.cat
 
 /**
  * What [c]'s list shows for [from]..[to]: its programmes, and for the hours its archive has and the guide does not,
- * an hour each named [title]. [read]: the guide has been read for that span (hours still on their way are no holes).
+ * an hour each named [title]. [read]: the guide has been read for these hours; those still on their way are no holes,
+ * and the others stay meanwhile (all of them gone for a moment, a held ▲ lost its place).
  */
-export function archiveLines(c: Channel, items: readonly Programme[], from: number, to: number, now: number, read: boolean, title: string): Programme[] {
+export function archiveLines(c: Channel, items: readonly Programme[], from: number, to: number, now: number, read: (from: number, to: number) => boolean, title: string): Programme[] {
   const kept = windowOf(items, from, to);
-  if (!read || archiveDays(c) === 0 || archiveUrl(c, now - 2 * HOUR, now - HOUR) === null) return kept;
+  if (archiveDays(c) === 0 || archiveUrl(c, now - 2 * HOUR, now - HOUR) === null) return kept;
   // The oldest hour the archive has is about to go: the list starts at the next full one.
   const oldest = nextHour(now - archiveDays(c) * DAY);
-  return withHours(kept, Math.max(from, oldest), Math.min(to, now), title);
+  return withHours(kept, Math.max(from, oldest), Math.min(to, now), title, read);
 }
