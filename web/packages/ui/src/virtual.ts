@@ -28,6 +28,15 @@ export function revealTop(top: number, index: number, rowHeight: number, viewpor
 export const keepInside = (top: number, rowHeight: number, viewport: number, count: number): number =>
   Math.max(0, Math.min(top, Math.max(0, count * rowHeight - viewport)));
 
+/**
+ * A wheel turned by [delta] px: where it has got to ([at], kept for the next turn, so small ones add up) and the scroll
+ * position to show, on a whole row: turned by 120 px over rows of 92, the list left the focused last row cut (#4499).
+ */
+export function wheelTop(at: number, delta: number, rowHeight: number, viewport: number, count: number): { at: number; top: number } {
+  const next = keepInside(at + delta, rowHeight, viewport, count);
+  return { at: next, top: keepInside(Math.round(next / rowHeight) * rowHeight, rowHeight, viewport, count) };
+}
+
 /** The scroll position that puts row [index] in the middle of the viewport (as near as the ends of the list allow). */
 export function centerTop(index: number, rowHeight: number, viewport: number, count: number): number {
   const mid = index * rowHeight - (viewport - rowHeight) / 2;

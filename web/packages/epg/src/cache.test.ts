@@ -62,6 +62,16 @@ describe("the guide kept in storage", () => {
     expect(cache.inMemory).toBe(first);
   });
 
+  it("tells a hole in the guide from hours not read in yet", async () => {
+    const kv = new MemoryKv();
+    const cache = new GuideCache(kv, "p1", await stored(kv, 2, 2));
+    await cache.ensure([[now - H, now + H]], now);
+    const gone = now - 4 * DAY_MS; // the guide begins a day back
+    expect(cache.snapshot(now).loaded(gone, gone + DAY_MS)).toBe(false);
+    expect(await cache.ensure([[now - H, now + H], [gone, gone + DAY_MS]], now)).toBe(true); // nothing came in, yet it is known now
+    expect(cache.snapshot(now).loaded(gone, gone + DAY_MS)).toBe(true);
+  });
+
   it("is sorted and has no programme twice, also where two downloads' batches meet", async () => {
     const kv = new MemoryKv();
     const w = new GuideWriter(kv, "p", 5);

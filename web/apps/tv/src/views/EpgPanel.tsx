@@ -6,6 +6,7 @@ import { t } from "../i18n";
 import type { PlaylistEntry } from "../state/playlists";
 import { normalizeUrl } from "../state/playlists";
 import type { Settings } from "../state/settings";
+import { guideErrorText } from "../state/guideRest";
 import { autoGuides as lightOnOld } from "../state/useGuide";
 import { EPG_EVERY, RefreshRows } from "./refreshRows";
 import type { GuideStatus } from "../state/useGuide";
@@ -113,10 +114,11 @@ export function EpgPanel(p: Props) {
     if (syncing) return { text: t("sa_settings_epg_sources_syncing_label") };
     const o = p.outcomes.find((x) => x.source.url === url);
     if (!o) return { text: p.data.updatedAt > 0 ? guideLine(p.data, p.channelCount, p.linked) : t("sa_settings_epg_sources_not_synced") };
-    if (!o.ok) return { text: bare(url), error: true };
+    if (!o.ok) return { text: guideErrorText(url, o.error ?? "") ?? bare(url), error: true };
     return { text: o.linked > 0 ? t("epgSrcOk", { linked: o.linked }) : t("epgSrcNone") };
   };
-  const errorOf = (url: string) => p.outcomes.find((x) => x.source.url === url && !x.ok)?.error ?? null;
+  /** An error there are no words for is shown as it is. */
+  const errorOf = (url: string) => { const e = p.outcomes.find((x) => x.source.url === url && !x.ok)?.error; return e && guideErrorText(url, e) === null ? e : null; };
 
   const save = (id: string | null, url: string) => {
     const clean = normalizeUrl(url);

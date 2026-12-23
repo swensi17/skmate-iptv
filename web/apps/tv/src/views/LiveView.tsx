@@ -378,6 +378,8 @@ export function LiveView(p: Props) {
   const wantRows = OLD_TV ? 0 : p.settings.channelRows ?? 0;
   const listRows = wantRows > 0 ? wantRows : viewMode === "compact" ? COMPACT_ROWS : 0;
   const textK = textScale(p.settings.fontSize);
+  /** Compact: a row grows with the text past 120 %, so a name never touches the bar of the row above. */
+  const rowC = ROW_C + Math.max(0, Math.round((p.settings.fontSize - 120) / 2));
   const rowPitch = !tiles && listRows > 0 ? Math.max(38, Math.floor(LIST_HEIGHT / listRows)) : Math.max(ROW_PITCH, rowNeed(textK));
   const counted = !tiles && listRows > 0;
   const rowScale = counted ? Math.min(1.2, Math.max(0.45, rowPitch / ROW_PITCH)) : 1;
@@ -914,7 +916,7 @@ export function LiveView(p: Props) {
               />
             ) : (
               <VirtualList key={`${group}.${compact ? rowsH : 0}.${orderRev}.${landed}`}
-                items={shown} rowHeight={compact ? ROW_C : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
+                items={shown} rowHeight={compact ? rowC : rowPitch} height={compact ? rowsH : LIST_HEIGHT} pageSize={10} room={1} endJump={group !== ALL} wrap={p.settings.listWrap} initialIndex={Math.max(0, back)}
                 toTop={compact ? t("homeToTop") : undefined}
                 idOf={(c) => `ch-${c.id}`}
                 renderRow={(c, i) => (

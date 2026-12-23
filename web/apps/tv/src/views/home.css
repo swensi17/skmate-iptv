@@ -137,6 +137,8 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow-prog { margin-top: 2px; font-size: calc(20px * var(--lt, 1)); font-weight: 400; color: var(--st-muted); }
 .lrow:focus .lrow-prog { color: var(--st-fx-line); }
 .mq-tail { opacity: 0.6; }
+/* Arabic, Persian: the dot stays between the programme and the time left. */
+html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 .mq-run { text-overflow: clip; }
 .mq-in { display: inline-block; white-space: nowrap; }
 /* A layer of its own only while it moves: one per row breaks the painting of the logos on a scaled stage. */
@@ -149,6 +151,8 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow-end { flex: none; display: flex; align-items: center; justify-content: flex-end; min-width: 36px; margin-left: 18px; }
 .lrow-end > *, .lrow-end svg { flex: none; }
 .st-archive.corner { white-space: nowrap; flex: none; }
+/* 1 px down: on a scaled screen the tag of the row below showed as a line along the list's bottom edge. */
+.lrow > .st-archive.corner { top: 1px; }
 .st-archive.days svg { margin-right: 6px; vertical-align: -4px; }
 :root[data-days-look="1"] .st-archive.days svg, :root[data-days-look="2"] .st-archive.days .days-word, :root[data-days-look="3"] .st-archive.days { display: none; }
 :root[data-days-color="1"] .st-archive.days { background: #5c6266; }
@@ -302,6 +306,10 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .lrow-seen { display: flex; opacity: .55; }
 /* A row shorter than 0.7 of the usual one (a set number of channels on screen) drops the programme line and its bar (LiveStage.kt ROW_PROGRAMME_MIN_SCALE). */
 .lrow-short .lrow-prog, .lrow-short .lrow-bar { display: none; }
+/* ... and its number and archive days are small as its name is. */
+.lrow-short .lrow-num:not(.left) { top: -3px; min-width: 28px; height: 22px; padding: 0 6px; font-size: 14px; line-height: 22px; }
+.lrow-short .lrow > .st-archive.corner { padding: 1px 8px; font-size: 13px; line-height: 1.3; }
+.lrow-short .lrow > .st-archive.corner svg { width: 14px; height: 14px; vertical-align: -2px; }
 /* key parity home (Android): category long-OK menu, restore confirmation, move list */
 .home-menu .st-menu-item > svg { flex: none; width: 28px; height: 28px; margin-right: 14px; color: var(--st-muted); }
 .home-menu .st-menu-item:focus > svg { color: #121212; }
@@ -369,7 +377,10 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 .home-3col .gs-day-name, .tp-mid .gs-day-name { font-size: 19px; }
 .home-3col .gs-day-date, .tp-mid .gs-day-date { font-size: 18px; }
 /* The catch-up tag sits in the row's top right corner: the channel's name stops short of it. */
-.lrow.has-days .lrow-name { padding-right: 70px; box-sizing: border-box; }
+.lrow.has-days .lrow-name { padding-right: var(--days-room, 70px); box-sizing: border-box; }
+/* The categories beside the list leave a name little room: the tag is the clock and the number then. */
+:root:not([data-layout="compact"]) .pushed .st-archive.days .days-word { display: none; }
+:root:not([data-layout="compact"]) .pushed .lrow.has-days .lrow-name { padding-right: 62px; }
 /* Three columns off (2.7.2): ▶ puts the programme in the list's place, the preview stays where it is. */
 .home-guide .home-list { visibility: hidden; }
 .home-guide > .gs { left: 25.2px; width: 826.2px; top: 118px; }
@@ -427,7 +438,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
   flex-direction: row; align-items: stretch; padding: 0 var(--safe-right) var(--safe-bottom) var(--safe-left);
   transform: none; opacity: 1; transition: none; will-change: auto; box-shadow: 0 -1px 0 rgba(var(--st-ink-rgb), 0.10);
 }
-:root[data-layout="compact"] .tb-rail-mid { flex: 1 1 0%; flex-direction: row; align-items: stretch; justify-content: space-around; padding: 0; }
+:root[data-layout="compact"] .tb-rail-mid { flex: 1 1 0%; min-width: 0; min-height: 0; flex-direction: row; align-items: stretch; justify-content: space-around; padding: 0; }
 :root[data-layout="compact"] .tb-rail-mid > * + * { margin-top: 0; }
 :root[data-layout="compact"] button.tb-rail-item {
   position: relative; flex: 1 1 0%; width: auto; min-width: var(--touch-min); height: auto; flex-direction: column; border-radius: 0;
@@ -435,7 +446,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 }
 :root[data-layout="compact"] button.tb-rail-item > svg { width: 26px; height: 26px; }
 :root[data-layout="compact"] .tb-rail-label {
-  display: block; max-width: 100%; margin-top: 3px; font: 600 12px/14px var(--st-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  display: block; max-width: 100%; margin-top: 2px; font: 600 12px/1.25 var(--st-font); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 /* The open place: the accent colour and a short bar on the bar's edge. */
 :root[data-layout="compact"] button.tb-rail-item.active { background: none; color: var(--st-accent); }
@@ -451,7 +462,9 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
   flex-direction: column; padding: var(--safe-top) 0 var(--safe-bottom) var(--safe-left); box-shadow: 1px 0 0 rgba(var(--st-ink-rgb), 0.10);
 }
 :root[data-layout="compact"][data-orient="landscape"] .tb-rail-mid { flex-direction: column; justify-content: center; }
-:root[data-layout="compact"][data-orient="landscape"] button.tb-rail-item { flex: none; width: 100%; height: 64px; padding: 8px 2px; }
+:root[data-layout="compact"][data-orient="landscape"] button.tb-rail-item { flex: 0 1 64px; min-height: 44px; width: 100%; height: auto; padding: 2px; justify-content: center; }
+/* A phone on its side is under 7 × 64 px high: the places share the height, all of them in view. */
+:root[data-layout="compact"][data-orient="landscape"][data-size="phone"] button.tb-rail-item > svg { width: 22px; height: 22px; }
 :root[data-layout="compact"][data-orient="landscape"] button.tb-rail-item::before { left: 0; right: auto; top: 20%; bottom: 20%; width: 3px; height: auto; }
 :root[data-layout="compact"][data-orient="portrait"] .home-side, :root[data-layout="compact"][data-orient="portrait"] nav.tb-rail { animation: c-turn-p 260ms var(--st-ease) both; }
 :root[data-layout="compact"][data-orient="landscape"] .home-side, :root[data-layout="compact"][data-orient="landscape"] nav.tb-rail { animation: c-turn-l 260ms var(--st-ease) both; }
@@ -470,6 +483,9 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .toast.home-exit-toast { top: auto; bottom: calc(var(--tab-h) + var(--safe-bottom) + 16px); font-size: var(--fs-body); }
 :root[data-layout="compact"][data-orient="landscape"] .toast.home-exit-toast { bottom: calc(16px + var(--safe-bottom)); }
 /* ===== The channels screen ===== */
+/* The lists' own text follows the font size setting, as the lines under it do. */
+:root[data-layout="compact"] .screen { --fs-body: calc(16px * var(--fs, 1)); }
+:root[data-layout="compact"][data-size="phone"] .screen { --fs-body: calc(15px * var(--fs, 1)); }
 :root[data-layout="compact"] .screen.home { --hx: var(--pad-x); --hr: var(--pad-r); }
 :root[data-layout="compact"] .home-title {
   left: var(--pad-x); top: var(--safe-top); width: auto; max-width: calc(100% - 230px); height: 56px; line-height: 56px;
@@ -511,8 +527,8 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] button.lrow { height: 100%; padding: 0 var(--hr) 0 var(--hx); }
 :root[data-layout="compact"] .lrow > .lrow-logo { margin-right: 12px; }
 :root[data-layout="compact"] .lrow-logo > .logo-tile { width: 64px; height: 44px; }
-:root[data-layout="compact"] .lrow-name { font-size: var(--fs-body); line-height: 20px; }
-:root[data-layout="compact"] .lrow-prog { margin-top: 1px; font-size: 14px; line-height: 18px; }
+:root[data-layout="compact"] .lrow-name { font-size: var(--fs-body); line-height: 1.25; }
+:root[data-layout="compact"] .lrow-prog { margin-top: 1px; font-size: 14px; line-height: 1.25; }
 :root[data-layout="compact"] .lrow-bar { height: 3px; margin-top: 5px; border-radius: 2px; background: rgba(var(--st-ink-rgb), 0.14); }
 :root[data-layout="compact"] .lrow-bar > i { border-radius: 2px; }
 :root[data-layout="compact"] .lrow-end { margin-left: 10px; }
@@ -605,7 +621,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"][data-input="touch"] button.hp-sched-item.next:focus > b { color: var(--st-accent); }
 :root[data-layout="compact"][data-input="touch"] button.hp-guide:focus { background-color: var(--st-control-solid); background-image: none; color: var(--st-muted); }
 /* ===== The channel's guide and archive: beside the list when the preview is, else a page under the heading row. The days become a strip on top. ===== */
-:root[data-layout="compact"] .home-side > .gs { left: 0; right: 0; top: var(--hd); bottom: 0; z-index: 7; border-radius: 0; }
+:root[data-layout="compact"] .home-side > .gs { left: 0; right: 0; width: auto; top: var(--hd); bottom: 0; z-index: 7; border-radius: 0; }
 :root[data-layout="compact"] .gs-head { padding: 4px 8px 4px var(--pad-x); }
 :root[data-layout="compact"] .gs-name { flex: 1 1 0%; min-width: 0; font-size: var(--fs-title); }
 :root[data-layout="compact"] .gs-close {
@@ -615,19 +631,20 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .gs-close:focus { background: #ffffff; color: #16181d; }
 :root[data-layout="compact"][data-input="touch"] .gs-close:focus { background: none; color: #ffffff; }
 :root[data-layout="compact"] .gs-body { flex-direction: column-reverse; }
-:root[data-layout="compact"] .gs-days { flex: none; padding: 0 0 4px; }
-:root[data-layout="compact"] .gs-days-head { display: none; }
-:root[data-layout="compact"] .gs-days-list {
-  flex: none; flex-direction: row; padding: 0 var(--hr) 0 var(--pad-x); overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scrollbar-width: none;
+:root[data-layout="compact"] .gs-depth { padding: 0 var(--pad-r) 6px var(--pad-x); font-size: 14px; }
+:root[data-layout="compact"] .gs-days {
+  position: relative; flex: none; flex-direction: row; gap: 0; padding: 0 var(--pad-r) 6px var(--pad-x); border: 0; overflow-x: auto; overflow-y: hidden; touch-action: pan-x; scrollbar-width: none;
 }
-:root[data-layout="compact"] .gs-days-list::-webkit-scrollbar { display: none; }
-:root[data-layout="compact"] .gs-days-list > * + * { margin-top: 0; margin-left: 6px; }
-:root[data-layout="compact"] button.gs-day { width: 76px; height: 56px; font-size: 14px; }
+:root[data-layout="compact"] .gs-days::-webkit-scrollbar { display: none; }
+:root[data-layout="compact"] button.gs-day { flex: none; width: auto; min-width: 72px; min-height: var(--touch-min); margin: 0 6px 0 0; padding: 6px 12px; }
+:root[data-layout="compact"] .gs-day-name { font-size: 14px; line-height: 1.25; }
+:root[data-layout="compact"] .gs-day-date { font-size: 13px; line-height: 1.25; }
+:root[data-layout="compact"] .gs-left { font-size: 13px; }
 :root[data-layout="compact"] .gs-lines { padding: 4px 8px 24px; overflow-y: auto; overscroll-behavior: contain; touch-action: pan-y; scrollbar-width: none; }
 :root[data-layout="compact"] .gs-lines::-webkit-scrollbar { display: none; }
 :root[data-layout="compact"] .gs-dayhead { padding: 12px 12px 4px; font-size: var(--fs-body); }
 :root[data-layout="compact"] .gs-line { min-height: 52px; padding: 8px 12px; }
-:root[data-layout="compact"] .gs-at { flex: 0 0 52px; font-size: var(--fs-body); }
+:root[data-layout="compact"] .gs-at { flex: none; min-width: 52px; font-size: var(--fs-body); }
 :root[data-layout="compact"] .gs-t { font-size: var(--fs-body); }
 :root[data-layout="compact"] .gs-about { padding: 2px 12px 10px 78px; font-size: 15px; }
 :root[data-layout="compact"] .gs-none { font-size: var(--fs-body); }
@@ -642,8 +659,8 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
    (not the TV's 70 px), the programme line runs to the row's end. */
 :root[data-layout="compact"] .lrow-num { top: -6px; right: -8px; min-width: 26px; height: 22px; padding: 0 6px; border-radius: 11px; font-size: 13px; line-height: 22px; }
 :root[data-layout="compact"] .lrow > .lrow-num.left { width: auto; min-width: 30px; max-width: 48px; margin-right: 8px; font-size: 15px; text-align: right; }
-:root[data-layout="compact"] .lrow.has-days .lrow-name { padding-right: 54px; }
-:root[data-layout="compact"] .lrow > .st-archive.corner { top: 6px; right: var(--hr); }
+:root[data-layout="compact"] .lrow.has-days .lrow-name { padding-right: var(--days-room, 54px); }
+:root[data-layout="compact"] .lrow > .st-archive.corner { top: 4px; right: var(--hr); }
 /* Phone: the row's marks (watched, favourite, playing) always in its bottom-right corner, under the archive days,
    never in the way; the programme line and its bar end short of them. */
 :root[data-layout="compact"] button.lrow { position: relative; }

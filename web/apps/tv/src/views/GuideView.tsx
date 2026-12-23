@@ -549,7 +549,7 @@ function Logo({ channel, data, size }: { channel: Channel; data: GuideData; size
 function Ruler({ start, end, now, scrollX, tw: TIMELINE_W }: { start: number; end: number; now: number; scrollX: number; tw: number }) {
   const slot = SLOT_MIN * MINUTE;
   const from = timeAt(scrollX - 80, start);
-  const to = timeAt(scrollX + TIMELINE_W, start);
+  const to = timeAt(scrollX + TIMELINE_W - 16, start); // the last one whole at the largest text
   const marks: number[] = [];
   for (let m = Math.ceil(Math.max(start, from) / slot) * slot; m < end && m <= to; m += slot) if (Math.abs(m - now) > 12 * MINUTE) marks.push(m);
   const chipX = pxAt(now, start) - scrollX - 34;

@@ -560,7 +560,7 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
     lead = <span class="sr-poster"><Plate src={item.poster} icon={e.k === "mv" ? "movies" : "series"} /></span>;
   }
   return (
-    <button class={`st-focusable sr-row${mark ? " marked" : ""}`} data-focus={`sr-${e.key}`} onClick={p.onOpen}>
+    <button class={`st-focusable sr-row${days > 0 ? " has-days" : ""}${mark ? " marked" : ""}`} data-focus={`sr-${e.key}`} onClick={p.onOpen}>
       {lead}
       {/* The focused row's lines run to their end when they do not fit (the channel list's marquee). */}
       <span class="sr-row-b"><Marquee class="sr-row-t" text={title} on={p.on} /><Marquee class="sr-row-l" text={line} on={p.on} /></span>

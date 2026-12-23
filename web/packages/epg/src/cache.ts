@@ -313,6 +313,8 @@ function tidy(list: Programme[]): Programme[] {
 export class GuideCache {
   private readonly pieces = new Map<number, Map<string, Programme[]>>();
   private readonly blocks: Set<number>;
+  /** Blocks looked for, those the guide has nothing in as well: what tells a hole in it from hours not read yet. */
+  private asked = new Set<number>();
   private readonly stored: Set<string>;
   private readonly links: Map<string, string>;
   private readonly logos: Map<string, string>;
@@ -360,11 +362,13 @@ export class GuideCache {
       const shift = this.shiftMin * 60_000;
       const limit = now + this.days * DAY_MS;
       const wanted = new Set<number>();
+      const asked = new Set<number>();
       for (const [from, to] of ranges) {
         const end = Math.min(to, limit) - shift;
-        for (let b = Math.floor((from - shift) / BLOCK_MS); b <= blockOf(end + BLOCK_MS); b++) if (this.blocks.has(b)) wanted.add(b);
+        for (let b = Math.floor((from - shift) / BLOCK_MS); b <= blockOf(end + BLOCK_MS); b++) { asked.add(b); if (this.blocks.has(b)) wanted.add(b); }
       }
       let changed = false;
+      asked.forEach((b) => { if (!this.blocks.has(b) && !this.asked.has(b)) changed = true; });
       for (const b of Array.from(this.pieces.keys())) if (!wanted.has(b)) { this.pieces.delete(b); changed = true; }
       const missing = Array.from(wanted).filter((b) => !this.pieces.has(b)).sort((a, b) => a - b);
       for (const b of missing) {
@@ -372,6 +376,7 @@ export class GuideCache {
         this.pieces.set(b, await this.readBlock(b, now));
         changed = true;
       }
+      this.asked = asked;
       return changed;
     });
   }
@@ -553,8 +558,13 @@ export class GuideCache {
     owned.forEach((id) => merged.set(id, tidy(merged.get(id) as Programme[])));
     merged.forEach((l) => { count += l.length; });
     this.inMemory = count;
+    const asked = this.asked, shift = this.shiftMin * 60_000;
+    const loaded = (from: number, to: number) => {
+      for (let b = Math.floor((from - shift) / BLOCK_MS); b <= blockOf(to - shift); b++) if (!asked.has(b)) return false;
+      return true;
+    };
     return new GuideData(this.links, merged, this.meta.at, this.logos, {
-      horizon: this.horizon(now), stored: this.stored, shiftMin: this.shiftMin, backing,
+      horizon: this.horizon(now), stored: this.stored, shiftMin: this.shiftMin, backing, loaded,
     });
   }
 }

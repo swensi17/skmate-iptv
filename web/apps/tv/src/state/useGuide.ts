@@ -13,6 +13,7 @@ import {
 } from "@skmate/epg";
 import { t } from "../i18n";
 import { guardedOpener, guideOpener } from "./guideTransport";
+import { restingOpener, restUntil } from "./guideRest";
 import { scoped } from "./scope";
 import type { PlaylistEntry } from "./playlists";
 import { lightSources, type Settings } from "./settings";
@@ -39,10 +40,16 @@ const GUIDE_PROGRESS_MS = 8_000;
  * A TV that gives the app little room (Samsung 2019: 13 MB in all) keeps fewer days, so the guide fits and is read at
  * the next start instead of being downloaded again beside the remote. The second step is for a playlist so large that
  * even the first does not fit; the step that did is remembered.
+ * An engine that does not tell its room (Chrome 53) is taken for such a TV once its store was full ("0").
  */
 const SMALL_STEPS = [{ ahead: 2, past: DAY_MS, desc: 6 * 3_600_000 }, { ahead: 1, past: STORED_PAST_MS, desc: 0 }] as const;
 const SMALL_KEY = "skmate.guideSmall";
-const smallStep = (): number => { try { return localStorage.getItem(SMALL_KEY) === "1" ? 1 : 0; } catch { return 0; } };
+let smallMark: string | null | undefined;
+const smallKept = (): string | null => { if (smallMark === undefined) { try { smallMark = localStorage.getItem(SMALL_KEY); } catch { smallMark = null; } } return smallMark ?? null; };
+const smallStep = (): number => (smallKept() === "1" ? 1 : 0);
+const keepSmall = (v: string | null) => { smallMark = v; try { if (v === null) localStorage.removeItem(SMALL_KEY); else localStorage.setItem(SMALL_KEY, v); } catch { /* this run only */ } };
+/** The step to try after the store was full, given what is kept so far; null when there is none left. */
+export const nextSmall = (small: boolean, kept: string | null): "0" | "1" | null => (kept === "1" ? null : small || kept === "0" ? "1" : "0");
 
 /** The days ahead and the time back this TV stores, out of what the viewer asked for. */
 export function keptSpan(kv: Pick<GuideKv, "persistent" | "small"> | null, days: number, archive: number, step = smallStep()): { days: number; past: number; desc: number } {
@@ -265,7 +272,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   const missKey = `${active?.id ?? ""}|${chosen}`;
   /** Counts the downloads given up for another playlist (see the end of [sync]). */
   const [freed, setFreed] = useState(0);
-  const sync = useCallback(async () => {
+  const sync = useCallback(async (byHand = false) => {
     if (running.current) { asked.current = true; return; }
     if (!active || channels.length === 0 || sources.length === 0) return;
     running.current = true;
@@ -286,7 +293,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       const kv = kvRef.current ?? (await guideKv());
       kvRef.current = kv;
       if (kv.small && (await kv.makeRoom?.())) note("guide", "store was full: made anew");
-      const kept = keptSpan(kv, settings.guideDays, archiveDepthMs(channels));
+      const small = !!kv.small || smallKept() !== null;
+      const kept = keptSpan({ persistent: kv.persistent, small }, settings.guideDays, archiveDepthMs(channels));
       const days = kept.days;
       const at = Date.now();
       writer = new GuideWriter(kv, legacyKey(pid), at);
@@ -296,10 +304,10 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       const span = descSpan(at, settings.epgEvery);
       writer.descFrom = span.from;
       writer.descUntil = OLD_TV ? span.from : Math.min(span.until, at + kept.desc); // the old TVs store no descriptions at all
-      if (kv.small) writer.descFrom = kept.desc > 0 ? at - 3_600_000 : Infinity;
+      if (kv.persistent && small) writer.descFrom = kept.desc > 0 ? at - 3_600_000 : Infinity;
       const worker = await guideWorker();
       const order: Parameters<typeof syncGuidesOn>[1] = {
-        sources, channels, now: at, open: guardedOpener(guideOpener(settings.proxy), () => activeId.current !== pid), isCancelled: () => activeId.current !== pid,
+        sources, channels, now: at, open: restingOpener(guardedOpener(guideOpener(settings.proxy), () => activeId.current !== pid), byHand), isCancelled: () => activeId.current !== pid,
         aheadMs: days * DAY_MS, pastMs: writer.past, sink: writer,
         pastFor: (c) => (OLD_TV ? reach : Math.max(reach, Math.min(kept.past, Math.min(7, c.catchupDays ?? 0) * DAY_MS + 3_600_000))), shortPastMs: reach,
         // Nothing to show yet (a first start): the first source's channels appear while the others still download.
@@ -401,11 +409,12 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       const first = sources[0];
       if (first) setOutcomes([{ source: first, ok: false, error: why, guideChannels: 0, linked: 0, programmes: 0 }]);
       // The disk store refused (an engine that opens IndexedDB but cannot write it): the guide is kept in memory for this run, tried at once.
-      // A small store that this playlist's guide did not fit in: made anew and tried once more with the shorter span.
-      const small = kvRef.current;
-      if (small?.small && small.reset && isQuotaError(e) && smallStep() === 0) {
-        try { localStorage.setItem(SMALL_KEY, "1"); } catch { /* asked again next time */ }
-        await small.reset().catch(() => undefined);
+      // A store that this playlist's guide did not fit in: made anew and tried once more with the shorter span.
+      const full = kvRef.current;
+      const step = full?.reset && isQuotaError(e) ? nextSmall(!!full.small, smallKept()) : null;
+      if (full?.reset && step !== null) {
+        keepSmall(step);
+        await full.reset().catch(() => undefined);
         misses.current = NO_MISSES;
         setFreed((n) => n + 1);
         return;
@@ -439,7 +448,9 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     if (!restored || !active || channels.length === 0 || sources.length === 0) return;
     const m = meta.current;
     const persistent = kvRef.current?.persistent ?? false;
-    const kept = keptSpan(kvRef.current, settings.guideDays, archiveDepthMs(channels));
+    const kept = keptSpan({ persistent, small: !!kvRef.current?.small || smallKept() !== null }, settings.guideDays, archiveDepthMs(channels));
+    // A server asked to be left alone: a guide that still has something to show stays until then.
+    if (m !== null && !m.partial && linkedHere > 0 && (!m.srcs || m.srcs === chosen) && sources.some((s) => restUntil(s.url) > 0) && !ranOut(data, channels, Date.now())) return;
     const stale = data.linked === 0 || linkedHere === 0 || (persistent && m === null) || (m !== null && m.partial === true)
       // Settings › guide update (2.6.9): never by itself (0), once at each start (-1), or every N hours.
       || (settings.epgEvery > 0 && Date.now() - data.updatedAt > settings.epgEvery * 3_600_000)
@@ -465,6 +476,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     if (active) {
       try { localStorage.removeItem(legacyKey(active.id)); } catch { /* nothing stored */ }
       const kv = kvRef.current;
+      keepSmall(null); // the room is measured anew
       if (kv) void clearStoredGuide(kv, legacyKey(active.id)).catch(() => undefined);
     }
     cache.current?.close();
