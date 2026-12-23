@@ -38,7 +38,6 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.input.key.Key
@@ -60,6 +59,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
+import tv.own.owntv.core.player.PlayerControl
 import tv.own.owntv.core.settings.LiveKey
 import tv.own.owntv.core.settings.LiveKeyAction
 import tv.own.owntv.core.settings.RemoteShortcutAction
@@ -72,8 +72,8 @@ import tv.own.owntv.ui.theme.gradientWash
 /**
  * The full-screen player HUD. This file owns the HUD's STATE — visibility, direct tune, the dialog the
  * user has open, the zap/engine flashes — and composes the pieces that draw it. Those pieces live in
- * sibling files: [PlayerHudChrome] (top bar, OSD cards, transport, bottom bar), [PlayerHudControls]
- * (buttons, seek bars, shared formatters) and [PlayerHudDialogs] (every dialog the HUD opens).
+ * sibling files: [filmHud] (a film's controls), [PlayerHudChrome] (OSD cards), [PlayerHudControls]
+ * (shared formatters, the pointer on a bar) and [PlayerHudDialogs] (every dialog the HUD opens).
  */
 
 @Composable
@@ -130,7 +130,7 @@ private const val TRACK_POLL_TRIES = 20
  *  Counted from the stall, which itself only starts once the buffer (~10s) has run dry. */
 private const val RECONNECT_NOTICE_AFTER_MS = 10_000L
 
-internal enum class HudDialog { NONE, AUDIO, SUBS, SPEED, ZOOM, QUALITY, VOLUME, JUMP_BACK, SLEEP_TIMER }
+internal enum class HudDialog { NONE, AUDIO, SUBS, SPEED, ZOOM, QUALITY, VOLUME, SLEEP_TIMER }
 
 /** What the top-left channel OSD shows for direct tune: the digits being typed, the channel a number
  *  resolved to, or a failure message. All three render as the same card as the channel OSD. */
@@ -170,27 +170,16 @@ fun PlayerHud(
     // Live: open the watch-history list (Right while the controls are hidden) — jump straight back to a
     // recent channel without leaving full-screen. Null = not a live channel.
     onOpenHistoryList: (() -> Unit)? = null,
-    // Live rewind / timeshift (catch-up channels). onRewindLive non-null = this live channel can rewind;
+    // Live rewind / timeshift (catch-up channels). onScrubLive non-null = this live channel can rewind;
     // timeshiftOffsetSec non-null = currently watching that many seconds behind the live edge.
-    onRewindLive: (() -> Unit)? = null,
-    onForwardLive: (() -> Unit)? = null,
     onGoToLive: (() -> Unit)? = null,
     onScrubLive: ((Int) -> Unit)? = null, // timeline scrub: +sec = back, −sec = toward live
     // How far back the channel can go now (the archive's depth): the slider and the keys stop there.
     rewindReachSec: (() -> Int)? = null,
     // The playing channel's guide, for the timeline's programme ticks and the scrub bubble's name.
     liveProgrammes: List<LiveProgramme> = emptyList(),
-    /** The saved copy's holes, for the rewind bar. */
-    liveGaps: () -> List<LongRange> = { emptyList() },
-    // "Go back to…": aim at a point in the archive instead of nudging toward it with rewind. Null =
-    // not a catch-up channel. [jumpBackOptions] is read when the list opens so its clock times are
-    // computed against the moment the user asked, not the moment the HUD was composed.
-    jumpBackOptions: (() -> List<Int>)? = null,
-    onJumpBack: ((Int) -> Unit)? = null,
     // Back to the channel watched before this one. Null hides the button (no previous channel yet).
     onPreviousChannel: (() -> Unit)? = null,
-    // Archive depth of the current channel, for the exact-time picker's day/HH:MM bounds.
-    jumpBackWindowSec: (() -> Int)? = null,
     // Read as a lambda, not a value: the offset ticks once a second, and taking it as a plain Int?
     // made the shell (the caller) recompose on every tick just to hand it over. Invoked below, so the
     // per-second read lands in the HUD's own scope, which already recomposes with the position clock.
@@ -199,15 +188,6 @@ fun PlayerHud(
     onTuneToNumber: (suspend (Int) -> DirectTuneResult)? = null,
     // Channel identity key for direct tune: changing this cancels any in-flight submission.
     directTuneContextKey: Long = 0L,
-    // Live "compatibility mode": pin this channel to the mpv engine (fixes UHD artifacts / undecodable
-    // streams ExoPlayer can't handle). null = not a live channel; true = currently pinned to mpv.
-    compatMode: Boolean? = null,
-    onToggleCompatMode: (() -> Unit)? = null,
-    // VOD engine toggle: switch THIS movie/episode between mpv and ExoPlayer (e.g. to reach tracks only
-    // one engine exposes, or to try the other engine on a problem file). null = not a VOD;
-    // true = currently playing on ExoPlayer.
-    vodOnExo: Boolean? = null,
-    onToggleVodEngine: (() -> Unit)? = null,
     // Movie/episode only: open the OpenSubtitles search from the Subtitles dialog.
     // Null for Live TV and when there's no current-item context, which hides the ADD SUBTITLES row.
     onSearchSubtitles: (() -> Unit)? = null,
@@ -217,10 +197,6 @@ fun PlayerHud(
     // (no item context). [favorite] = current state — fills the star teal when true.
     favorite: Boolean = false,
     onToggleFavorite: (() -> Unit)? = null,
-    // Live guide card (Before / Now playing / Next for the playing channel) — supplied by the shell
-    // (the EPG data lives in LiveViewModel, not the player). Rendered on the right edge whenever the
-    // controls are visible, like the top-bar channel card; informational only, never focusable.
-    liveEpgCard: (@Composable () -> Unit)? = null,
     // Now/next lines for the channel-change banner (the playing channel's guide). Null = name only.
     zapGuide: (@Composable () -> Unit)? = null,
     // The archive's own wall-clock instant while catch-up/rewind is playing; null means the picture is
@@ -287,8 +263,6 @@ fun PlayerHud(
     val zoomMode by player.zoomMode.collectAsStateWithLifecycle()
     val speed by player.speed.collectAsStateWithLifecycle()
     val isLive = player.isLiveContent || liveChannel
-    val switchedToExo = stringResource(R.string.player_switch_exo)
-    val switchedToMpv = stringResource(R.string.player_switch_mpv)
     val tuneNotFound = stringResource(R.string.player_channel_not_found)
     val multipleChannels = stringResource(R.string.player_multiple_channels)
     val tuneFailed = stringResource(R.string.player_tune_failed)
@@ -451,14 +425,6 @@ fun PlayerHud(
             if (engineMsg == smoothnessHintText) engineMsg = null
         }
     }
-    // Wrap the engine toggles so a click also surfaces the toast naming the engine we're switching TO.
-    val toggleCompat: (() -> Unit)? = onToggleCompatMode?.let { cb -> {
-        engineMsg = if (compatMode == true) switchedToExo else switchedToMpv; engineFlash++; cb()
-    } }
-    val toggleVod: (() -> Unit)? = onToggleVodEngine?.let { cb -> {
-        engineMsg = if (vodOnExo == true) switchedToMpv else switchedToExo; engineFlash++; cb()
-    } }
-
     // ---- Direct tune (channel-number entry) ----
     var digitBuffer by remember { mutableStateOf("") }
     var submissionRequest by remember { mutableStateOf<Int?>(null) }
@@ -594,7 +560,7 @@ fun PlayerHud(
             val shownMs = infoHideSecs * MS_PER_SECOND
             delay(if (tvSeek || tvActions) maxOf(TV_BOX_BUSY_HIDE_MS, shownMs) else shownMs)
             // Paused, the info stays up with its pause mark until playing again.
-            snapshotFlow { !tvLive || player.isPlaying.value || player.buffering.value }.first { it }
+            snapshotFlow { player.isPlaying.value || player.buffering.value }.first { it }
             controlsVisible = false
         }
     }
@@ -1023,17 +989,15 @@ fun PlayerHud(
         // Paused: one calm mark in the middle.
         val pausedByUser = startedPlaying && !isPlaying && !buffering
         val showPauseMark = pausedByUser && error == null && !inert
-        if (tvLive && showPauseMark) {
+        if (showPauseMark) {
             Box(Modifier.align(Alignment.Center).size(96.dp).background(Color(0x66000000), androidx.compose.foundation.shape.CircleShape), contentAlignment = Alignment.Center) {
                 tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.PAUSE, Color.White, Modifier.size(44.dp))
             }
         }
         androidx.compose.animation.AnimatedVisibility(
             visible = controlsVisible && tvLive && error == null,
-            enter = androidx.compose.animation.fadeIn(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TV_HUD_FADE_MS))) +
-                androidx.compose.animation.slideInVertically(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TV_HUD_FADE_MS))) { it / 6 },
-            exit = androidx.compose.animation.fadeOut(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TV_HUD_FADE_MS))) +
-                androidx.compose.animation.slideOutVertically(androidx.compose.animation.core.tween(tv.own.owntv.ui.theme.MotionPrefs.dur(TV_HUD_FADE_MS))) { it / 6 },
+            enter = hudEnter(),
+            exit = hudExit(),
             modifier = Modifier.fillMaxSize(),
         ) {
           Box(Modifier.fillMaxSize()) {
@@ -1116,8 +1080,9 @@ fun PlayerHud(
                     } else {
                         Modifier
                     }
-                    Box(Modifier.fillMaxWidth().then(card)) {
+                    Column(Modifier.fillMaxWidth().then(card)) {
                         tvBoxInfo!!(streamChips.ifEmpty { listOfNotNull(videoRes) }, timeshiftOffset())
+                        matchLine?.invoke()
                     }
                 }
                 if (tvActions) {
@@ -1170,7 +1135,16 @@ fun PlayerHud(
                     )
                     TvBoxActionRow(
                         // In the viewer's order, without the ones they took away (Settings › Remote buttons).
-                        playerTiles.shown.mapNotNull { t -> tiles[t]?.copy(id = t.name) },
+                        // A channel started from a match also offers the other ones showing it.
+                        playerTiles.shown.mapNotNull { t -> tiles[t]?.copy(id = t.name) } + listOfNotNull(
+                            onOtherChannels?.let {
+                                TvBoxAction(
+                                    stringResource(R.string.sports_other_channels_count, otherChannelsCount),
+                                    OwnTVIcon.LIST,
+                                    { controlsVisible = false; it() }, id = PlayerControl.OTHER_CHANNELS.name,
+                                )
+                            },
+                        ),
                         firstFocus = tvActionFocus,
                     )
                     }
@@ -1180,99 +1154,58 @@ fun PlayerHud(
             }
           }
         }
-        if (controlsVisible && !(tvLive && error == null)) {
-            // Scrims: a FLAT semi-transparent panel behind the controls, feathered to transparent only at
-            // the inner edge. A pure gradient faded out exactly where the chips and the Now/Next text sit,
-            // so those washed out on bright scenes; a hard-edged band would instead draw a visible seam
-            // across the picture. The colour stops give the panel first, then the feather.
-            Box(
-                Modifier.align(Alignment.TopStart).fillMaxWidth().height(210.dp)
-                    .gradientWash(
-                        vertical = true,
-                        0.0f to hudShade(0.72f),
-                        0.5f to hudShade(0.68f),
-                        1.0f to Color.Transparent,
-                    ),
-            )
-            Box(
-                Modifier.align(Alignment.BottomStart).fillMaxWidth().height(260.dp)
-                    .gradientWash(
-                        vertical = true,
-                        0.0f to Color.Transparent,
-                        0.45f to hudShade(0.68f),
-                        1.0f to hudShade(0.78f),
-                    ),
-            )
-
-            // The active engine (MPV/EXO) leads the mini chips so users can always tell which player is on.
-            // One unified strip: back · logo · chips-over-channel-name · Now/Next guide. The channel name
-            // used to be drawn twice (here and in a floating card below), with the guide stranded on the
-            // right edge — that space belongs to the history list now.
-            TopBar(
-                player, isLive, streamChips.ifEmpty { listOfNotNull(videoRes) }, duration, onBack,
-                modifier = Modifier.align(Alignment.TopStart),
-                below = matchLine,
-                trailing = if (error == null) liveEpgCard else null,
-                // Hidden behind an error overlay along with the rest of the chrome: a clock ticking
-                // over a failure message just draws the eye to the wrong thing.
-                centre = if (error == null) {
-                    { PlayerClock(watchingMs = watchingWallMs?.invoke()) }
-                } else null,
-            )
-
-            // Hide the transport (play/seek/prev/next) and bottom bar while an error is up — the error
-            // overlay owns the screen with its own Retry, so the play/rewind/forward must not show behind it.
-            if (error == null) {
-                CenterControls(player, nav, isPlaying, isLive, onRewindLive, onForwardLive, timeshiftOffset, playFocus, modifier = Modifier.align(Alignment.Center))
-
-                val reportDuration = duration.takeIf { it > 0 }?.let { formatTime(it) }
-                val reportSavedMessage = stringResource(R.string.player_report_saved)
-
-                BottomBar(
-                    seekFocus = seekFocus,
-                    player = player, isLive = isLive, position = { position.value }, duration = duration,
-                    volume = volume, audioCount = audioCount, subCount = subCount, zoomMode = zoomMode,
-                    speedLabel = formatSpeed(speed),
-                    onScrubLive = onScrubLive, timeshiftOffset = timeshiftOffset, onGoToLive = onGoToLive,
-                    liveProgrammes = liveProgrammes,
-                    liveGaps = liveGaps,
-                    onOpenJumpBack = if (onJumpBack != null) { { dialog = HudDialog.JUMP_BACK } } else null,
-                    onPreviousChannel = onPreviousChannel,
-                    onOtherChannels = onOtherChannels, otherChannelsCount = otherChannelsCount,
-                    compatMode = compatMode, onToggleCompatMode = toggleCompat,
-                    vodOnExo = vodOnExo, onToggleVodEngine = toggleVod,
-                    onInfo = { showInfo = !showInfo }, infoOn = showInfo,
-                    onReport = {
-                        val meta = player.currentMeta.value
-                        // The readout is gathered on the player's own thread now, so the report is
-                        // written from a coroutine. The confirmation still flashes immediately — the user
-                        // pressed a button and must see it acknowledged.
-                        // Read at the press, not per tick.
-                        val reportPosition = tv.own.owntv.ui.components.formatTimestamp(reportContext.resources, position.value)
-                        hudScope.launch {
-                            val snapshot = buildString {
-                                appendLine(player.streamInfo().joinToString("\n") { (k, v) -> "  $k: $v" })
-                                appendLine("  position: $reportPosition${reportDuration?.let { " / $it" }.orEmpty()}")
-                            }
-                            PlaybackErrorLog.report(
-                                context = reportContext,
-                                engine = engineChip ?: "?",
-                                live = isLive,
-                                title = meta.title,
-                                snapshot = snapshot,
-                            )
-                        }
-                        engineMsg = reportSavedMessage
-                        engineFlash++
-                    },
-                    favorite = favorite, onToggleFavorite = onToggleFavorite,
-                    onOpenDialog = { dialog = it }, onPip = onPip, onAudioMode = onAudioMode,
-                    onMultiview = onMultiview, onRecordThis = onRecordThis, recordingThis = recordingThis, onBack = onBack,
-                    modifier = Modifier.align(Alignment.BottomStart),
+        // A film, an episode or a recording: the same look, with everything in reach at once.
+        val reportSavedMessage = stringResource(R.string.player_report_saved)
+        val sendReport: () -> Unit = {
+            val meta = player.currentMeta.value
+            // The readout is gathered on the player's own thread, so the report is written from a coroutine; the
+            // confirmation shows at once. The position is read at the press, not per tick.
+            val resources = reportContext.resources
+            val at = listOf(position.value, duration).filter { it > 0 }
+                .joinToString(" / ") { tv.own.owntv.ui.components.formatTimestamp(resources, it) }
+            hudScope.launch {
+                val snapshot = player.streamInfo().joinToString("\n") { (k, v) -> "  $k: $v" } + "\n  position: $at\n"
+                PlaybackErrorLog.report(
+                    context = reportContext, engine = engineChip ?: "?", live = isLive, title = meta.title,
+                    snapshot = snapshot,
                 )
             }
+            engineMsg = reportSavedMessage
+            engineFlash++
+        }
+        androidx.compose.animation.AnimatedVisibility(
+            visible = controlsVisible && !tvLive && error == null,
+            enter = hudEnter(),
+            exit = hudExit(),
+            modifier = Modifier.fillMaxSize(),
+        ) {
+            filmHud(
+                player = player,
+                place = remember(position, duration, isLive, watchingWallMs) {
+                    FilmPlace({ position.value }, duration, canSeek = !isLive) { watchingWallMs?.invoke() }
+                },
+                focus = remember { FilmFocus(playFocus, seekFocus) },
+                facts = streamFacts.takeIf { showStreamFacts },
+                tools = filmTools(
+                    player,
+                    FilmDoors(
+                        openDialog = { dialog = it },
+                        favorite = onToggleFavorite?.let { FilmSwitch(favorite, it) },
+                        record = onRecordThis?.let { FilmSwitch(recordingThis, it) },
+                        info = FilmSwitch(showInfo) { showInfo = !showInfo },
+                        onReport = sendReport,
+                        leave = mapOf(
+                            PlayerControl.MINI_PLAYER to onPip,
+                            PlayerControl.AUDIO_ONLY to onAudioMode,
+                            PlayerControl.MULTIVIEW to onMultiview,
+                        ),
+                    ),
+                ),
+            )
         }
 
+        // Above a film's controls while they are up.
+        val overFilm = if (controlsVisible && !tvLive) OVER_FILM_HUD.dp else OVER_PICTURE.dp
         // Next-episode countdown card (VOD queue only) — surfaces the automatic advance with Play now /
         // Cancel. Shown independently of the main controls so it appears even after they auto-hide.
         if (showNextCard) {
@@ -1282,7 +1215,7 @@ fun PlayerHud(
                 playFocus = nextFocus,
                 onPlayNow = { autoNextDismissed = true; player.next() },
                 onCancel = { autoNextDismissed = true; player.cancelAutoNext() },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 28.dp, bottom = 120.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 44.dp, bottom = overFilm),
             )
         }
 
@@ -1290,7 +1223,7 @@ fun PlayerHud(
         // user flips the engine via the HUD's MPV/EXO toggle.
         engineMsg?.let { msg ->
             Box(
-                Modifier.align(Alignment.BottomCenter).padding(bottom = 104.dp),
+                Modifier.align(Alignment.BottomCenter).padding(bottom = overFilm),
                 contentAlignment = Alignment.Center,
             ) {
                 Text(
@@ -1489,29 +1422,13 @@ fun PlayerHud(
             programmeEndMs = remember { sleepProgrammeEndMs?.invoke() },
             onDismiss = { dialog = HudDialog.NONE },
         )
-        // "Go back to…". The options are read here, as the list opens, so the clock times shown are
-        // relative to the moment the user asked rather than to when the HUD was first composed.
-        HudDialog.JUMP_BACK -> {
-            val options = remember { jumpBackOptions?.invoke().orEmpty() }
-            val windowSec = remember { jumpBackWindowSec?.invoke() ?: 0 }
-            if (options.isEmpty()) {
-                dialog = HudDialog.NONE
-            } else {
-                tv.own.owntv.features.live.CatchupJumpDialog(
-                    title = stringResource(R.string.content_catchup_jump),
-                    offsetsSec = options,
-                    windowSec = windowSec,
-                    onPick = { dialog = HudDialog.NONE; onJumpBack?.invoke(it) },
-                    onDismiss = { dialog = HudDialog.NONE },
-                )
-            }
-        }
         HudDialog.NONE -> Unit
     }
 }
 
-/** The TV-box info and tiles fading and sliding in and out. */
-private const val TV_HUD_FADE_MS = 220
+/** How high the next-episode card and a short notice stand: over the picture, and over a film's controls. */
+private const val OVER_PICTURE = 104
+private const val OVER_FILM_HUD = 250
 
 /** Which picture suits a failure: a dead signal, no network, or a device that cannot show the video. */
 internal fun errorArtOf(failure: PlaybackFailure): tv.own.owntv.ui.stage.ErrorArt = when (failure) {
@@ -1677,7 +1594,7 @@ private val LIVE_KEY_REPEATS = setOf(
 private fun wakesPanel(key: Key) = key !in setOf(Key.Back, Key.VolumeUp, Key.VolumeDown, Key.VolumeMute)
 
 /** The TV-box info's glass: a dark see-through fill, a faint light from above and a thin rim. */
-private fun Modifier.tvBoxGlass(): Modifier = drawWithCache {
+internal fun Modifier.tvBoxGlass(): Modifier = drawWithCache {
     val r = androidx.compose.ui.geometry.CornerRadius(TV_GLASS_RADIUS.dp.toPx())
     val light = androidx.compose.ui.graphics.Brush.verticalGradient(
         0f to Color.White.copy(alpha = 0.10f),
