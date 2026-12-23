@@ -153,6 +153,26 @@ class M3uHeaderParsingTest {
         assertEquals(0, parse("#EXTM3U\n#EXTINF:-1,Plain\nhttp://host/d.ts")[0].catchupCorrectionMin)
     }
 
+    /** `tvg-shift` is hours (signed, fractional) too, with the `#EXTM3U` value as the default. */
+    @Test
+    fun guideShiftIsReadPerEntryWithTheHeaderAsDefault() {
+        val entries = parse(
+            """
+            #EXTM3U tvg-shift="3"
+            #EXTINF:-1,Uses the header
+            http://host/a.ts
+            #EXTINF:-1 tvg-shift="-1.5",Own value
+            http://host/b.ts
+            #EXTINF:-1 tvg-shift="0",Own zero
+            http://host/c.ts
+            #EXTINF:-1 tvg-shift="7200",Not a shift
+            http://host/d.ts
+            """.trimIndent(),
+        )
+        assertEquals(listOf(180, -90, 0, 180), entries.map { it.guideShiftMin })
+        assertEquals(120, parse("#EXTM3U\n#EXTINF:-1 tvg-shift=\"+2\",Plus\nhttp://host/d.ts")[0].guideShiftMin)
+    }
+
     /** Legacy SIPTV `timeshift="N"` is `catchup="shift"` with N days; the newer attributes win. */
     @Test
     fun legacyTimeshiftAttributeMeansShiftCatchup() {

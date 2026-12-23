@@ -895,7 +895,7 @@ fun EpgScreen(
         tv.own.owntv.features.live.EpgOffsetDialog(
             channelName = channel.name,
             currentMinutes = vm.currentEpgShift(channel),
-            globalMinutes = vm.globalEpgShift(),
+            globalMinutes = vm.globalEpgShift(channel),
             onSet = { vm.setEpgShift(channel, it) },
             onDismiss = { offsetChannel = null },
         )

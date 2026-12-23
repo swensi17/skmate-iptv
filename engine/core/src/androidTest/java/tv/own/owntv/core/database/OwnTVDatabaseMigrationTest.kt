@@ -803,6 +803,40 @@ class OwnTVDatabaseMigrationTest {
         }
     }
 
+    /** v54: a channel keeps the hours its playlist moves the guide by; none in the lists already stored. */
+    @Test
+    fun migrateVersion53To54_addsGuideShift_keepingChannels() {
+        context.deleteDatabase(DB_NAME)
+        val db53 = context.openOrCreateDatabase(DB_NAME, Context.MODE_PRIVATE, null)
+        try {
+            executeSchemaQueries(db53, "tv.own.owntv.core.database.OwnTVDatabase/53.json")
+            db53.execSQL(
+                "INSERT INTO sources (id, name, type, url, syncLive, syncMovies, syncSeries, hlsSupported, preferHls, " +
+                    "livePrerollSecs, liveLatencyCustomSecs, maxConnections, maxConnectionsProbedAt, createdAt) " +
+                    "VALUES (10, 'Playlist', '${SourceType.M3U.name}', 'https://example.test', 1, 1, 1, 0, 0, -1, -1, 1, 0, 2)",
+            )
+            db53.execSQL(
+                "INSERT INTO channels (id, sourceId, name, streamUrl, remoteId, sortOrder, catchup, catchupDays, " +
+                    "contentHash) VALUES (30, 10, 'News', 'https://example.test/live.ts', 'ch-30', 0, 1, 7, 42)",
+            )
+            db53.version = 53
+        } finally {
+            db53.close()
+        }
+
+        val db = openWithAllMigrations()
+        try {
+            openForAssertions(db).prepare("SELECT name, contentHash, guideShiftMin FROM channels").use {
+                assertTrue(it.step())
+                assertEquals("News", it.getText(0))
+                assertEquals(42L, it.getLong(1))
+                assertEquals(0L, it.getLong(2))
+            }
+        } finally {
+            db.close()
+        }
+    }
+
     /**
      * v50: the guide's (sourceId) and (sourceId, epgChannelId) indexes are dropped. Every programme
      * comes through untouched, hash included (a changed hash would rewrite the guide on the next sync),

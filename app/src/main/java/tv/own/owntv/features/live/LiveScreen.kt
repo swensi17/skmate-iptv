@@ -1582,7 +1582,7 @@ fun LiveScreen(
         EpgOffsetDialog(
             channelName = ch.name,
             currentMinutes = vm.currentEpgShift(ch),
-            globalMinutes = vm.globalEpgShift(),
+            globalMinutes = vm.globalEpgShift(ch),
             onSet = { vm.setEpgShift(ch, it) },
             onDismiss = { offsettingEpg = null },
         )
@@ -2388,7 +2388,7 @@ internal fun PlayerChannelMenu(
         PlayerMenuStep.OFFSET -> EpgOffsetDialog(
             channelName = channel.name,
             currentMinutes = vm.currentEpgShift(channel),
-            globalMinutes = vm.globalEpgShift(),
+            globalMinutes = vm.globalEpgShift(channel),
             onSet = { vm.setEpgShift(channel, it) },
             onDismiss = onDone,
         )

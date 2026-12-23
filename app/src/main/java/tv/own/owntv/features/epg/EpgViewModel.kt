@@ -615,7 +615,8 @@ class EpgViewModel(
         tv.own.owntv.core.epg.EpgShift.overrideFor(custom.value, channel)
 
     /** The global guide shift — the per-channel dialog's "follow global" default. */
-    fun globalEpgShift(): Int = epgOffset.value
+    fun globalEpgShift(channel: ChannelEntity): Int =
+        tv.own.owntv.core.epg.EpgShift.defaultFor(channel, epgOffset.value)
 
     /** Shift this channel's guide by [minutes] (null → follow the global offset), then refresh. */
     fun setEpgShift(channel: ChannelEntity, minutes: Int?) {

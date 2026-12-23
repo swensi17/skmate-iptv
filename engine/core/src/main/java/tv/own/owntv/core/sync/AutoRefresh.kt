@@ -130,7 +130,7 @@ class AutoRefresh(
      */
     /**
      * Re-read every M3U playlist once when the parser learned something the stored rows lack
-     * ([M3U_PARSER_REVISION]; 1 = `#EXTGRP` groups and `tvg-rec`). Without it a playlist added before
+     * ([M3U_PARSER_REVISION]; 1 = `#EXTGRP` groups and `tvg-rec`, 2 = `tvg-shift`). Without it a playlist added before
      * the update keeps every channel in "All channels" until the user refreshes it by hand.
      */
     private suspend fun rereadPlaylistsForNewParser(pid: Long) {
@@ -207,7 +207,7 @@ class AutoRefresh(
 
     companion object {
         /** Bump when the M3U parser starts reading something stored playlists do not have yet. */
-        const val M3U_PARSER_REVISION = 1
+        const val M3U_PARSER_REVISION = 2
 
         private const val TAG = "OwnTVHome"
         /** The work reason the sync workers recognise as automatic, and hold back during playback. */

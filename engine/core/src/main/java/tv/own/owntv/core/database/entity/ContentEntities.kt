@@ -115,6 +115,8 @@ data class ChannelEntity(
     /** The provider's own name when the playlist's "Clean channel names" changed [name] (v51), so
      *  guide matching keeps seeing what the provider wrote. Null when [name] is that name. */
     val providerName: String? = null,
+    /** M3U `tvg-shift` in minutes (v54): the channel is this much behind (+) the one its guide is for. */
+    @ColumnInfo(defaultValue = "0") val guideShiftMin: Int = 0,
 )
 
 /** The name guide matching compares: the provider's own, not the cleaned display name. */
@@ -358,7 +360,8 @@ fun ChannelEntity.computeContentHash(): Int {
         else Objects.hash(withDrm, manifestType, directSource)
     }
     val withV49 = if (catchupCorrectionMin == 0) withV43 else Objects.hash(withV43, catchupCorrectionMin)
-    return if (providerName == null) withV49 else Objects.hash(withV49, providerName)
+    val withV51 = if (providerName == null) withV49 else Objects.hash(withV49, providerName)
+    return if (guideShiftMin == 0) withV51 else Objects.hash(withV51, guideShiftMin)
 }
 
 /** [httpHeaders], [MovieEntity.drmConfig] and [MovieEntity.manifestType] are folded in only when the

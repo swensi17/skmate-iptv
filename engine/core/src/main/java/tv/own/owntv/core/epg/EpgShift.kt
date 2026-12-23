@@ -20,9 +20,12 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
  */
 object EpgShift {
 
-    /** Minutes to move [ch]'s guide by: the per-channel override if set, else [globalMinutes]. */
+    /** Minutes to move [ch]'s guide by: the per-channel override if set, else [defaultFor]. */
     fun minutesFor(cust: SectionCustomizations, ch: ChannelEntity, globalMinutes: Int): Int =
-        forKey(cust, CustomizeKeys.channel(ch), globalMinutes)
+        forKey(cust, CustomizeKeys.channel(ch), defaultFor(ch, globalMinutes))
+
+    /** Without an override: the global offset and the playlist's own `tvg-shift` of the channel together. */
+    fun defaultFor(ch: ChannelEntity, globalMinutes: Int): Int = globalMinutes + ch.guideShiftMin
 
     /** [minutesFor] for a pre-computed customization key. */
     fun forKey(cust: SectionCustomizations, itemKey: String, globalMinutes: Int): Int =
