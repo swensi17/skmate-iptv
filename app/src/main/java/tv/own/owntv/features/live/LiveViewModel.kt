@@ -2650,7 +2650,10 @@ class LiveViewModel(
         _previewChannel.value?.let { ensurePlaying(it) }
     }
 
-    private val revival = tv.own.owntv.core.live.LiveRevival { if (!timeshift.isRewound) goToLive() }
+    // A broken archive comes back where it broke off, not at the live edge.
+    private val revival = tv.own.owntv.core.live.LiveRevival {
+        if (!timeshift.isRewound && !resumeArchive(false)) goToLive()
+    }
 
     /** Runs while a live channel is full-screen (see [tv.own.owntv.core.live.LiveRevival]). */
     suspend fun reviveLostChannel(online: Flow<Boolean>) {

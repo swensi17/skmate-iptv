@@ -223,6 +223,68 @@ class LiveTimeshiftTest {
         h.stop()
     }
 
+    /** Rewinds an hour, watches ten minutes, then the archive fails. Returns the moment it broke off at. */
+    private fun Harness.breakOff(): Long {
+        timeshift.beginAt(channel, 3_600)
+        await("the archive to load") { loads.size == 1 && timeshift.watchingWallMs.value != null }
+        playback.positionMs = 600_000
+        now += 600_000
+        val moment = loads[0].first + 600_000
+        await("the clock to follow") { timeshift.watchingWallMs.value == moment }
+        playback.hasError = true
+        await("the rewind to end") { !timeshift.isRewound }
+        playback.hasError = false
+        playback.positionMs = 0
+        return moment
+    }
+
+    @Test
+    fun `an archive that broke off is opened again where it broke off, not at live`() {
+        val h = Harness()
+        try {
+            val moment = h.breakOff()
+            h.now += 60_000 // the error screen for a minute
+            assertTrue(h.timeshift.resume(channel, played = false))
+            h.await("the second load") { h.loads.size == 2 }
+            assertEquals(moment, h.loads[1].first)
+            assertEquals(0, h.liveEdgeRequests)
+        } finally { h.stop() }
+    }
+
+    @Test
+    fun `a step on the error screen counts from the broken moment`() {
+        val h = Harness()
+        try {
+            val moment = h.breakOff()
+            h.timeshift.scrub(channel, 60)
+            h.await("the second load") { h.loads.size == 2 }
+            assertEquals(moment - 60_000, h.loads[1].first)
+        } finally { h.stop() }
+    }
+
+    @Test
+    fun `an archive that never comes back gives way to live after three tries`() {
+        val h = Harness()
+        try {
+            h.breakOff()
+            h.playback.hasError = true
+            repeat(3) { n ->
+                assertTrue(h.timeshift.resume(channel, played = false))
+                h.await("try ${n + 1}") { h.loads.size == n + 2 && !h.timeshift.isRewound }
+            }
+            assertFalse(h.timeshift.resume(channel, played = false))
+        } finally { h.stop() }
+    }
+
+    @Test
+    fun `another channel does not take the broken moment`() {
+        val h = Harness()
+        try {
+            h.breakOff()
+            assertFalse(h.timeshift.resume(channel.copy(id = 9), played = false))
+        } finally { h.stop() }
+    }
+
     @Test
     fun `a stream that goes away stops the counters but keeps the offset for a reload`() {
         val h = Harness()

@@ -114,6 +114,7 @@ class LiveTimeshift(
         if (!canRewind(ch)) return
         noteLiveLag(ch)
         stoppedAt = null
+        failed = null
         val off = archiveFloor(ch, offsetSec.coerceIn(1, reachSec(ch).coerceAtLeast(1)), towardLive = false)
         _offsetSec.value = off
         scheduleLoad(ch, off)
@@ -127,9 +128,10 @@ class LiveTimeshift(
     fun scrub(ch: ChannelEntity, deltaSec: Int) {
         if (!canRewind(ch)) return
         noteLiveLag(ch)
-        val next = archiveFloor(ch, ((_offsetSec.value ?: 0) + deltaSec).coerceIn(0, reachSec(ch)), towardLive = deltaSec < 0)
+        val next = archiveFloor(ch, ((_offsetSec.value ?: failedOffsetSec(ch) ?: 0) + deltaSec).coerceIn(0, reachSec(ch)), towardLive = deltaSec < 0)
         if (next == 0) { onLiveEdge(); return }
         stoppedAt = null
+        failed = null
         _offsetSec.value = next
         scheduleLoad(ch, next, towardLive = deltaSec < 0)
     }
@@ -145,7 +147,7 @@ class LiveTimeshift(
      */
     fun resume(ch: ChannelEntity, played: Boolean): Boolean {
         val base = archiveBaseWall
-        if (base == null || _offsetSec.value == null || !ch.catchup) return false
+        if (base == null || _offsetSec.value == null || !ch.catchup) return resumeFailed(ch)
         val watching = base + playback.positionMs
         val hole = played && stoppedAt?.let { kotlin.math.abs(watching - it) < SAME_MOMENT_MS } == true
         stoppedAt = watching
@@ -158,6 +160,46 @@ class LiveTimeshift(
         _offsetSec.value = off
         scheduleLoad(ch, off)
         return true
+    }
+
+    /** An archive that was playing and was given up on: whose, the moment it showed, how often it was opened again. */
+    private data class Failed(val channelId: Long, val wallMs: Long, val reopened: Int)
+
+    private var failed: Failed? = null
+    private var rewoundId: Long? = null
+
+    /** How far behind live the archive that broke off was; null when none did on [ch]. */
+    private fun failedOffsetSec(ch: ChannelEntity): Int? = failed?.takeIf { it.channelId == ch.id }
+        ?.let { ((nowMs() - it.wallMs) / 1000).toInt().coerceAtLeast(0) }
+
+    /**
+     * The archive on the error screen, opened again at the moment it broke off, so neither Retry nor the return of
+     * the network throws the viewer to live. False after [MAX_REOPENS] in a row without a picture: live then.
+     */
+    private fun resumeFailed(ch: ChannelEntity): Boolean {
+        val f = failed ?: return false
+        val off = failedOffsetSec(ch) ?: return false
+        if (f.reopened >= MAX_REOPENS || off < CatchupJumps.MIN_OFFSET_SEC) {
+            failed = null
+            return false
+        }
+        failed = f.copy(reopened = f.reopened + 1)
+        _offsetSec.value = off
+        scheduleLoad(ch, off)
+        return true
+    }
+
+    /** The archive failed for good: the rewind ends, its moment is kept when there had been a picture. */
+    private fun giveUp() {
+        val before = failed
+        val base = archiveBaseWall
+        val watched = _watchingWallMs.value
+        val id = rewoundId
+        clear()
+        failed = when {
+            id == null || base == null || watched == null || watched - base < PLAYED_MS -> before
+            else -> Failed(id, watched, reopened = 0)
+        }
     }
 
     /**
@@ -188,6 +230,7 @@ class LiveTimeshift(
         _offsetSec.value = null
         archiveBaseWall = null
         stoppedAt = null
+        failed = null
         startsOnTheMinute = false
         _watchingWallMs.value = null
         lagMs = 0L
@@ -235,6 +278,7 @@ class LiveTimeshift(
     private fun scheduleLoad(ch: ChannelEntity, offsetSec: Int, towardLive: Boolean = false) {
         loadJob?.cancel()
         tickJob?.cancel()
+        rewoundId = ch.id
         if (!ch.catchup && local != null) {
             // The saved copy: re-open it at the aimed instant. The follower below keeps the counters.
             loadJob = scope.launch {
@@ -301,7 +345,7 @@ class LiveTimeshift(
                 // The archive failed. For a rewind that ends the rewind outright: leaving the offset set
                 // kept the rewind UI (and its "behind live" figure) alive over an error screen.
                 if (playback.hasError) {
-                    if (rewinding) clear() else _watchingWallMs.value = null
+                    if (rewinding) giveUp() else _watchingWallMs.value = null
                     break
                 }
                 // The stream is gone entirely (player stopped, another item took over). Stop ticking, but
@@ -379,6 +423,10 @@ class LiveTimeshift(
         /** An archive reopens on the minute, so its second stop at one hole lands within this of the first. */
         const val SAME_MOMENT_MS = 5_000L
         const val HOLE_STEP_MS = 60_000L
+
+        /** This much of an archive seen counts as watched: a failure after it is a break, not a missing recording. */
+        const val PLAYED_MS = 3_000L
+        const val MAX_REOPENS = 3
         const val MINUTE_MS = 60_000L
         /** A live picture further behind than this is a stalled stream, not a delay worth counting from. */
         const val MAX_LIVE_LAG_MS = 60_000L
