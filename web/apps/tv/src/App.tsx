@@ -851,7 +851,7 @@ export function App() {
           settings={settings} onChange={setSettings} store={pl.store} status={pl.status}
           onAddPlaylist={pl.add} onAddPlaylistFile={pl.addFile} onSelectPlaylist={pl.select} onRefreshPlaylist={pl.refresh} onEditPlaylist={pl.update} onAskDeletePlaylist={setDeleting}
           onAskReset={() => setResetting(true)}
-          guide={{ data: guide.data, status: guide.status, outcomes: guide.outcomes, linked: guide.linkedHere, onRefresh: () => void guide.sync(), onClear: guide.clear }}
+          guide={{ data: guide.data, status: guide.status, outcomes: guide.outcomes, linked: guide.linkedHere, onRefresh: () => void guide.sync(true), onClear: guide.clear }}
           channelCount={pl.channels.length} active={pl.active} headerGuides={pl.headerGuides}
           book={book ?? firstBook("", true)} onSwitchProfile={switchTo} onAddProfile={addOne}
           onRenameProfile={(name) => { const b = bookNow.current; if (b) updateBook(renameProfile(b, b.activeId, name)); }} onAskDeleteProfile={askDeleteProfile}
@@ -990,7 +990,7 @@ export function App() {
           />
         ) : null}
         {/* guide-sport-search: the programme menu sets or cancels a reminder and (un)favours the channel in place (Android GuideProgrammeMenu). */}
-        {section === "guide" ? <GuideView onNoGuide={() => { setGuideAsLive(false); setSection("live"); }} onList={guideAsLive ? () => showLiveAs("list") : undefined} settings={settings} channels={channels} favorites={favorites} status={guide.status} onRefresh={() => void guide.sync()} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded}
+        {section === "guide" ? <GuideView onNoGuide={() => { setGuideAsLive(false); setSection("live"); }} onList={guideAsLive ? () => showLiveAs("list") : undefined} settings={settings} channels={channels} favorites={favorites} status={guide.status} onRefresh={() => void guide.sync(true)} onOpen={open} onArchive={openArchive} onUpcoming={openUpcoming} reminded={reminded}
           onFav={toggleFavorite}
           onRemind={(c, p) => { if (reminded(c, p)) rem.remove({ channel: remKey(c, p.start), start: p.start }); else if (canRemind(p.start, Date.now())) rem.add({ channel: historyKey(c), channelName: c.name, title: p.title, start: p.start, stop: p.stop, lead: settings.reminderLead }); }} /> : null}
         {section === "sport" ? <SportView channels={channels} favorites={favorites} onOpen={open} onFav={toggleFavorite} /> : null}

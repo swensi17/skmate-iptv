@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint } from "./useGuide";
+import { nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint } from "./useGuide";
 
 describe("a refresh with a failed source", () => {
   it("does not take a fuller guide's place, unless that one is over", () => {
@@ -52,6 +52,15 @@ describe("a kept guide that has run out (#4006)", () => {
   });
   it("is not claimed for a list with nothing linked", () => {
     expect(ranOut(data([]), [{ id: "unlinked" }], 0)).toBe(false);
+  });
+});
+
+describe("nextSmall", () => {
+  it("a full store keeps fewer days, then fewer still, then gives up; also where the engine does not tell its room", () => {
+    expect(nextSmall(false, null)).toBe("0"); // Chrome 53: no estimate
+    expect(nextSmall(false, "0")).toBe("1");
+    expect(nextSmall(true, null)).toBe("1");
+    expect(nextSmall(true, "1")).toBe(null);
   });
 });
 
