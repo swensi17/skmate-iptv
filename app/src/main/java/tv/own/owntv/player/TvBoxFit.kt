@@ -43,7 +43,7 @@ internal fun sharesLine(width: Int, times: Int, gap: Int, least: Int): Boolean =
 
 /** A start, a middle and an end part on one line, or in a narrow window the middle above the two others. */
 @Composable
-internal fun ThreePartRow(line: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun threePartRow(line: Dp, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(content, modifier) { parts, limits ->
         val gap = PART_GAP.mpx.roundToPx()
         val lineH = line.roundToPx()
@@ -64,7 +64,7 @@ internal fun ThreePartRow(line: Dp, modifier: Modifier = Modifier, content: @Com
 
 /** The times and the title after them on one line; in a narrow window the title goes under the times. */
 @Composable
-internal fun TimesAndTitle(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun timesAndTitle(modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     Layout(content, modifier) { parts, limits ->
         val gap = TITLE_GAP.mpx.roundToPx()
         val width = limits.maxWidth

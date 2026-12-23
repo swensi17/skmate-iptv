@@ -25,7 +25,7 @@ class TvBoxFitTest {
 
     @Test fun theKeysMoveAsideOrAboveInANarrowOne() {
         assertEquals(350, middleAt(width = 1100, start = 330, middle = 452, end = 225, gap = 20))
-        assertEquals(303, middleAt(width = 1000, start = 0, middle = 452, end = 225, gap = 20))
+        assertEquals(203, middleAt(width = 900, start = 0, middle = 452, end = 225, gap = 20))
         assertNull(middleAt(width = 544, start = 330, middle = 452, end = 225, gap = 20))
     }
 

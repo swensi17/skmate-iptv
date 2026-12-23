@@ -256,7 +256,7 @@ private fun programmeLine(
     size: Int,
     videoTime: String?,
 ) {
-    tv.own.owntv.player.TimesAndTitle(Modifier.fillMaxWidth()) {
+    tv.own.owntv.player.timesAndTitle(Modifier.fillMaxWidth()) {
         Row(horizontalArrangement = Arrangement.spacedBy(16.mpx), verticalAlignment = Alignment.CenterVertically) {
             if (current == null) return@Row
             val times = infoText(20, 500)
@@ -293,7 +293,7 @@ private fun programmeLine(
 @Composable
 private fun nextLine(next: XtEpgEntry?, formatTime: (Long) -> String) {
     if (next == null) return
-    tv.own.owntv.player.TimesAndTitle(Modifier.fillMaxWidth()) {
+    tv.own.owntv.player.timesAndTitle(Modifier.fillMaxWidth()) {
         Text(
             range(formatTime, next), style = infoText(NEXT_TEXT, NEXT_WEIGHT), color = Faint,
             maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -336,7 +336,7 @@ private fun transportRow(time: String?, paused: Boolean, moved: Int?) {
 
 @Composable
 private fun transportParts(time: String?, paused: Boolean, moved: Int?) {
-    tv.own.owntv.player.ThreePartRow(TRANSPORT_H.mpx, Modifier.fillMaxWidth()) {
+    tv.own.owntv.player.threePartRow(TRANSPORT_H.mpx, Modifier.fillMaxWidth()) {
         Box {
             if (time != null) {
                 Text(

@@ -236,7 +236,7 @@ private fun Tile(
                         style = tv.own.owntv.ui.theme.stageText(25, 400),
                         color = tv.own.owntv.ui.theme.StageColors.Muted,
                         textAlign = TextAlign.Center,
-                        maxLines = TileNoteLines,
+                        maxLines = TILE_NOTE_LINES,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.align(Alignment.Center).padding(24.dp),
                     )
@@ -248,7 +248,7 @@ private fun Tile(
                         style = tv.own.owntv.ui.theme.stageText(25, 400),
                         color = tv.own.owntv.ui.theme.StageColors.Muted,
                         textAlign = TextAlign.Center,
-                        maxLines = TileNoteLines,
+                        maxLines = TILE_NOTE_LINES,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.align(Alignment.Center).padding(24.dp),
                     )
@@ -271,7 +271,7 @@ private fun Tile(
                 style = tv.own.owntv.ui.theme.stageText(25, 400),
                 color = tv.own.owntv.ui.theme.StageColors.Muted,
                 textAlign = TextAlign.Center,
-                maxLines = TileNoteLines,
+                maxLines = TILE_NOTE_LINES,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.align(Alignment.Center).padding(24.dp),
             )
@@ -283,7 +283,7 @@ private fun Tile(
                     style = tv.own.owntv.ui.theme.stageText(25, 400),
                     color = tv.own.owntv.ui.theme.StageColors.Muted,
                     textAlign = TextAlign.Center,
-                    maxLines = TileNoteLines,
+                    maxLines = TILE_NOTE_LINES,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.align(Alignment.Center).padding(24.dp),
                 )
@@ -366,7 +366,7 @@ private fun androidx.compose.foundation.layout.BoxScope.TileCaption(name: String
 private val TileGap = 6.dp
 
 /** A provider's own words can be long: what fits a small tile, never past its edges. */
-private const val TileNoteLines = 5
+private const val TILE_NOTE_LINES = 5
 private val TileShape = RoundedCornerShape(10.dp)
 
 /** How long OK must be held for "open the tile menu" rather than "give it the sound". */
