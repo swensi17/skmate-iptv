@@ -385,13 +385,13 @@ fun PlayerHud(
         val from = (if (inRun) seekRunAim else null) ?: timeshiftOffset() ?: 0
         seekRunAt = at
         val step = if (held) {
-            val raw = holdCarry + holdStepSec(at - holdSince, gap)
+            val raw = holdCarry + heldStepSec(at - holdSince, gap, from, back)
             raw.toInt().also { holdCarry = raw - it }
         } else {
-            archiveSeekStepSec(maxOf(repeat, seekRunTaps), tapStepSec.value)
+            pressStepSec(archiveSeekStepSec(maxOf(repeat, seekRunTaps), tapStepSec.value), from, tapStepSec.value, back)
         }
         val reach = rewindReachSec?.invoke() ?: Int.MAX_VALUE
-        val to = if (step == 0) from else archiveSeekTarget(from, step, back, reach)
+        val to = if (step == 0) from else archiveSeekTarget(from, step, back, reach, held)
         seekRunAim = to
         seekRunMoved = moved + (from - to)
         if (to != from) onScrubLive?.invoke(to - from)
@@ -1638,14 +1638,15 @@ private const val SEEK_LEVEL_10M = 35
 /**
  * Where one step lands, in seconds behind live: back never past [reachSec] (the archive's oldest moment), forward
  * never past live (0). From live the archive is never asked for less than its minimum, and inside that minute a step
- * forward goes live. An offset that grew past the archive while paused only comes forward.
+ * forward goes live, but not a [held] key: it stops there, and going live is a press of its own.
+ * An offset that grew past the archive while paused only comes forward.
  */
-internal fun archiveSeekTarget(fromSec: Int, stepSec: Int, back: Boolean, reachSec: Int): Int {
+internal fun archiveSeekTarget(fromSec: Int, stepSec: Int, back: Boolean, reachSec: Int, held: Boolean = false): Int {
     val min = tv.own.owntv.core.live.CatchupJumps.MIN_OFFSET_SEC
     return if (back) {
         if (fromSec >= reachSec) fromSec else (fromSec + stepSec).coerceAtLeast(min).coerceAtMost(reachSec)
     } else {
-        (fromSec - stepSec).let { if (it < min) 0 else it }
+        (fromSec - stepSec).let { if (it >= min) it else if (held) minOf(fromSec, min) else 0 }
     }
 }
 
