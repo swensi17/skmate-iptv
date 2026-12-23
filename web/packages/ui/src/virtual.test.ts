@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { centerTop, clampIndex, keepInside, revealTop, visibleWindow } from "./virtual";
+import { centerTop, clampIndex, keepInside, revealTop, visibleWindow, wheelTop } from "./virtual";
 
 describe("visibleWindow", () => {
   it("draws the viewport plus a buffer, never the whole list", () => {
@@ -62,4 +62,23 @@ it("keeps a list that became shorter on its rows", () => {
   expect(keepInside(900, 100, 500, 3)).toBe(0);
   expect(keepInside(900, 100, 500, 10)).toBe(500);
   expect(keepInside(200, 100, 500, 10)).toBe(200);
+});
+
+describe("wheelTop", () => {
+  it("always shows whole rows, whatever the wheel's step", () => {
+    for (const delta of [120, -120, 100, 53, 4, -7]) {
+      let at = 92 * 20, top = at;
+      for (let i = 0; i < 40; i++) { ({ at, top } = wheelTop(at, delta, 92, 828, 60)); expect(top % 92).toBe(0); }
+    }
+  });
+  it("adds small turns up and keeps to the list's ends", () => {
+    let w = { at: 0, top: 0 };
+    for (let i = 0; i < 23; i++) w = wheelTop(w.at, 4, 92, 828, 60);
+    expect(w.top).toBe(92);
+    expect(wheelTop(0, -120, 92, 828, 60)).toEqual({ at: 0, top: 0 });
+    expect(wheelTop(92 * 51, 120, 92, 828, 60).top).toBe(92 * 51);
+  });
+  it("a list cut at the bottom edge still ends on its last row", () => {
+    expect(wheelTop(92 * 50, 500, 92, 850, 60).top).toBe(92 * 60 - 850);
+  });
 });

@@ -5,7 +5,7 @@ import { runGate } from "./runGate";
 import { supportsPreventScroll } from "./legacy";
 import { createPager, getChNavConfig, pagingDirection } from "./chNav";
 import { flingStep } from "./touch";
-import { centerTop, clampIndex, keepInside, revealTop, visibleWindow } from "./virtual";
+import { centerTop, clampIndex, keepInside, revealTop, visibleWindow, wheelTop } from "./virtual";
 
 /** Two steps closer than this are a held key: the list does not slide between them, it follows at once. */
 const SNAP_MS = 170;
@@ -153,10 +153,15 @@ export function VirtualList<T>(p: VirtualListProps<T>) {
   };
 
   // A wheel (or a touchpad) slides the list under the pointer; focus stays where it was until the pointer moves.
+  const wheel = useRef({ at: 0, top: 0 });
   const onWheel = (e: WheelEvent) => {
     e.preventDefault();
     logoGate.busy();
-    setTop((t) => Math.max(0, Math.min(t + e.deltaY, Math.max(0, p.items.length * p.rowHeight - viewH))));
+    const w = wheel.current;
+    const next = wheelTop(w.top === topRef.current ? w.at : topRef.current, e.deltaY, p.rowHeight, viewH, p.items.length);
+    wheel.current = next;
+    topRef.current = next.top;
+    setTop(next.top);
   };
 
 
