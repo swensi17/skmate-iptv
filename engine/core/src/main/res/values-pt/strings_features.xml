@@ -551,4 +551,10 @@
     <string name="sports_move_instructions">▲/▼ para escolher · OK para pegar ou soltar · Salvar ao terminar</string>
     <string name="sports_board_more">Mais</string>
     <string name="live_adult_open">Mostrar canais adultos</string>
+    <string name="live_recent_limit">Quantos mostrar</string>
+    <string name="live_recent_clear">Limpar a lista</string>
+    <string name="live_recent_clear_title">Limpar “Assistidos recentemente”?</string>
+    <string name="live_recent_clear_body">Os canais saem da lista deste perfil. Os favoritos e as listas ficam</string>
+    <string name="live_recent_hint">Quantos mostrar, limpar</string>
+    <string name="live_return_hint">OK: voltar para “<xliff:g id="channel">%1$s</xliff:g>”</string>
 </resources>

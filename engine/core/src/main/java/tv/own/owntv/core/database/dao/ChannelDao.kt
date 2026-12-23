@@ -488,10 +488,13 @@ interface ChannelDao {
     fun searchFavorites(query: String, fts: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
 
     @Query(
-        "SELECT c.* FROM channels c INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +
-            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) AND (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY h.watchedAt DESC",
+        "SELECT c.* FROM channels c INNER JOIN (" +
+            "SELECT w.itemId, w.watchedAt FROM watch_history w INNER JOIN channels k ON k.id = w.itemId " +
+            "WHERE w.profileId = :profileId AND w.mediaType = 'LIVE' AND k.sourceId IN (:sourceIds) " +
+            "ORDER BY w.watchedAt DESC LIMIT :limit) h ON h.itemId = c.id " +
+            "WHERE (c.name LIKE '%' || :query || '%' OR c.id IN (SELECT rowid FROM channels_fts WHERE channels_fts MATCH :fts)) ORDER BY h.watchedAt DESC",
     )
-    fun searchHistory(query: String, fts: String, profileId: Long, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
+    fun searchHistory(query: String, fts: String, profileId: Long, sourceIds: List<Long>, limit: Int): PagingSource<Int, ChannelEntity>
 
     // --- Favorites / History (profile-scoped) ---
     @Query(
@@ -526,9 +529,9 @@ interface ChannelDao {
     @Query(
         "SELECT c.* FROM channels c " +
             "INNER JOIN watch_history h ON h.itemId = c.id AND h.mediaType = 'LIVE' " +
-            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC",
+            "WHERE h.profileId = :profileId AND c.sourceId IN (:sourceIds) ORDER BY h.watchedAt DESC LIMIT :limit",
     )
-    fun pagingHistory(profileId: Long, sourceIds: List<Long>): PagingSource<Int, ChannelEntity>
+    fun pagingHistory(profileId: Long, sourceIds: List<Long>, limit: Int): PagingSource<Int, ChannelEntity>
 
     /** Recently-watched row at the top of Live TV. */
     @Query(

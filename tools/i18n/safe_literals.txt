@@ -134,6 +134,8 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	:
 1	technical	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	EEEMMMd
 1	compiler	app/src/main/java/tv/own/owntv/features/live/CatchupManualTimeDialog.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	$limit
+1	compiler	app/src/main/java/tv/own/owntv/features/live/HistoryMenu.kt	FunctionNaming
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveChannelPlayer.kt	FunctionNaming
 1	empty	app/src/main/java/tv/own/owntv/features/live/LiveGuideSide.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveGuideSide.kt	.
@@ -187,6 +189,8 @@
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	−
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	▶
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	◀
+1	compiler	app/src/main/java/tv/own/owntv/features/live/LiveSortMenu.kt	FunctionNaming
+1	compiler	app/src/main/java/tv/own/owntv/features/live/LiveSortMenu.kt	LongParameterList
 4	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	$word $days
 2	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	FunctionNaming
@@ -219,7 +223,7 @@
 2	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	·
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	· $left
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveTiles.kt	tiles
-6	empty	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	\0
+7	empty	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	\0
 1	regex	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	"$word"*
 1	technical	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	#$it
 1	log	app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt	LiveEngine

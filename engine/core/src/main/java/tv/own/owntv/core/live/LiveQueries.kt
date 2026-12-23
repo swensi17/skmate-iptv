@@ -19,6 +19,9 @@ import tv.own.owntv.core.settings.SettingsRepository
  * order) is now passed in, so there is nothing here to get out of step with a tune.
  */
 
+/** SQLite's own word for a LIMIT that limits nothing. */
+private const val NO_LIMIT = -1
+
 /** The paging query for one rail selection. [contextKey] is the folder's stable customization key and
  *  [hasManualOrder] says whether that folder actually carries manual-order rows — see the fast path. */
 fun livePagingSource(
@@ -33,6 +36,8 @@ fun livePagingSource(
     hasManualOrder: (String) -> Boolean,
     /** Every category id a folder stands for (same-named folders of several playlists); one by default. */
     folderIds: (Long) -> List<Long> = { listOf(it) },
+    /** The most recently watched channels to list, [HistoryLimit.ALL] for every one. */
+    historyLimit: Int = HistoryLimit.ALL,
 ): PagingSource<Int, ChannelEntity> {
     val ids = sourceIds.ifEmpty { listOf(-1L) }
     val playlist = sort.forLive() == SettingsRepository.SortMode.PLAYLIST
@@ -48,7 +53,7 @@ fun livePagingSource(
         when (key) {
             LiveKey.All -> if (playlist) channelDao.pagingAllOriginal(ids) else channelDao.pagingAll(ids)
             LiveKey.Favorites -> channelDao.pagingFavoritesManual(profileId, ContentOrderEntity.FAV_CONTEXT, ids)
-            LiveKey.History -> channelDao.pagingHistory(profileId, ids)
+            LiveKey.History -> channelDao.pagingHistory(profileId, ids, HistoryLimit.rows(historyLimit, NO_LIMIT))
             LiveKey.Catchup -> if (playlist) channelDao.pagingCatchupOriginal(ids) else channelDao.pagingCatchup(ids)
             is LiveKey.Custom -> if (playlist) customCategoryDao.pagingChannels(profileId, key.id, ids) else customCategoryDao.pagingChannelsAlpha(profileId, key.id, ids)
             is LiveKey.Folder -> if (group != null) {
@@ -70,7 +75,7 @@ fun livePagingSource(
             // with the paging count, on each key. Symbols-only text still falls back to it.
             LiveKey.All -> tv.own.owntv.core.content.SearchReader.ftsQuery(query)?.let { channelDao.search(it, ids) } ?: channelDao.searchAll(query, ids)
             LiveKey.Favorites -> channelDao.searchFavorites(query, fts, profileId, ids)
-            LiveKey.History -> channelDao.searchHistory(query, fts, profileId, ids)
+            LiveKey.History -> channelDao.searchHistory(query, fts, profileId, ids, HistoryLimit.rows(historyLimit, NO_LIMIT))
             LiveKey.Catchup -> tv.own.owntv.core.content.SearchReader.ftsQuery(query)?.let { channelDao.searchCatchupFts(it, ids) } ?: channelDao.searchCatchup(query, ids)
             is LiveKey.Custom -> customCategoryDao.searchChannels(query, fts, profileId, key.id, ids)
             is LiveKey.Folder -> group?.let { channelDao.searchInCategories(query, fts, it) } ?: channelDao.searchInCategory(query, fts, key.id)

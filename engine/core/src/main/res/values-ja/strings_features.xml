@@ -505,4 +505,10 @@
     <string name="sports_move_instructions">▲/▼ で選択 · OK で持ち上げ／置く · 終わったら保存</string>
     <string name="live_adult_open">アダルトチャンネルを表示</string>
     <string name="live_more_title">その他</string>
+    <string name="live_recent_limit">表示する数</string>
+    <string name="live_recent_clear">リストを消去</string>
+    <string name="live_recent_clear_title">「最近視聴」を消去しますか？</string>
+    <string name="live_recent_clear_body">このプロフィールのリストからチャンネルが消えます。お気に入りとプレイリストは残ります</string>
+    <string name="live_recent_hint">表示する数、消去</string>
+    <string name="live_return_hint">OK：「<xliff:g id="channel">%1$s</xliff:g>」に戻る</string>
 </resources>

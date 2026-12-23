@@ -151,11 +151,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="473" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="573" column="17" source="standard:backing-property-naming" />
-        <error line="576" column="17" source="standard:backing-property-naming" />
-        <error line="582" column="5" source="standard:kdoc" />
-        <error line="635" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="474" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="583" column="17" source="standard:backing-property-naming" />
+        <error line="586" column="17" source="standard:backing-property-naming" />
+        <error line="592" column="5" source="standard:kdoc" />
+        <error line="645" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -444,14 +444,14 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/setup/AddSourceScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="89" column="1" source="standard:no-consecutive-blank-lines" />
-        <error line="121" column="22" source="standard:wrapping" />
-        <error line="138" column="13" source="standard:wrapping" />
-        <error line="662" column="23" source="standard:wrapping" />
-        <error line="741" column="1" source="standard:no-empty-first-line-in-method-block" />
-        <error line="984" column="19" source="standard:property-naming" />
-        <error line="987" column="19" source="standard:property-naming" />
-        <error line="988" column="19" source="standard:property-naming" />
+        <error line="93" column="1" source="standard:no-consecutive-blank-lines" />
+        <error line="125" column="22" source="standard:wrapping" />
+        <error line="142" column="13" source="standard:wrapping" />
+        <error line="683" column="23" source="standard:wrapping" />
+        <error line="762" column="1" source="standard:no-empty-first-line-in-method-block" />
+        <error line="1007" column="19" source="standard:property-naming" />
+        <error line="1010" column="19" source="standard:property-naming" />
+        <error line="1011" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/setup/DisplaySizeViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -476,11 +476,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2311" column="35" source="standard:wrapping" />
-        <error line="2855" column="19" source="standard:property-naming" />
-        <error line="2867" column="1" source="standard:kdoc" />
-        <error line="2873" column="19" source="standard:property-naming" />
+        <error line="2330" column="35" source="standard:wrapping" />
         <error line="2874" column="19" source="standard:property-naming" />
+        <error line="2886" column="1" source="standard:kdoc" />
+        <error line="2892" column="19" source="standard:property-naming" />
+        <error line="2893" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />

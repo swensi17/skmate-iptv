@@ -552,6 +552,8 @@ fun LiveScreen(
         } else {
             delay(60)
             runCatching { firstItemFocus.requestFocus() }
+            // Watched from another list, or too far down for the rows read so far: the list goes to it.
+            vm.returnChannel()?.takeIf { it.id == ch?.id }?.let { vm.revealChannel(it) }
         }
         onRestored()
     }
@@ -572,10 +574,11 @@ fun LiveScreen(
                     withFrameNanos { }
                     // By row number, as ▲/▼ and the jump do: the selected-row requester said yes and
                     // left focus on the first row when the list opened far from it.
-                    if (focusedRowId[0] != r.id) runCatching { rowFocus(idx).requestFocus() }
+                    // Once: focus may be in the search or the tools, with this row the last one it was on.
+                    if (r.once || focusedRowId[0] != r.id) runCatching { rowFocus(idx).requestFocus() }
                     withFrameNanos { }
                     found = focusedRowId[0] == r.id
-                    if (found && attempt >= 8) break
+                    if (found && (r.once || attempt >= 8)) break
                 } else {
                     val last = channels.itemCount - 1
                     runCatching { effectiveListState.scrollToItem(itemOf(r.position.coerceAtMost(last))) }
@@ -599,6 +602,7 @@ fun LiveScreen(
     var categoriesOpen by remember { mutableStateOf(false) }
     var sortOpen by remember { mutableStateOf(false) }
     var moreOpen by remember { mutableStateOf(false) }
+    var historyOpen by remember { mutableStateOf(false) }
     // Adult categories behind the PIN: the More menu's row opens this, a right PIN opens them for the run.
     var adultPinOpen by remember { mutableStateOf(false) }
     val adultLocked by tv.own.owntv.core.content.AdultLock.locked.collectAsStateWithLifecycle()
@@ -762,7 +766,7 @@ fun LiveScreen(
     }
     val onCategoryLongSelect: (Int) -> Unit = { idx ->
         railItems.getOrNull(idx)?.let { item ->
-            if (item.key is LiveKey.Folder || item.key is LiveKey.Custom) {
+            if (item.key is LiveKey.Folder || item.key is LiveKey.Custom || item.key == LiveKey.History) {
                 contextCategory = item
                 contextCategoryKey = item.key
             }
@@ -1741,6 +1745,20 @@ fun LiveScreen(
             onDismiss = { moreOpen = false; runCatching { moreToolFocus.requestFocus() } },
             adultLocked = adultLocked.takeIf { tv.own.owntv.core.content.AdultLock.isEnabled },
             onAdult = { if (adultLocked) adultPinOpen = true else vm.lockAdult() },
+            onHistory = { historyOpen = true },
+        )
+    }
+    if (historyOpen || contextCategory?.key == LiveKey.History) {
+        val limit by vm.historyLimit.collectAsStateWithLifecycle()
+        HistoryMenu(
+            limit = limit,
+            onLimit = vm::setHistoryLimit,
+            onClear = vm::clearHistory,
+            onDismiss = {
+                if (historyOpen) runCatching { moreToolFocus.requestFocus() }
+                historyOpen = false
+                contextCategory = null
+            },
         )
     }
     if (adultPinOpen) {
@@ -1804,7 +1822,7 @@ fun LiveScreen(
 
     // Gone in the same frame the move list opens, so two popups never hold focus at once.
     LaunchedEffect(categoryMoveState != null) { if (categoryMoveState != null) contextCategory = null }
-    contextCategory?.takeIf { categoryMoveState == null }?.let { item ->
+    contextCategory?.takeIf { categoryMoveState == null && it.key != LiveKey.History }?.let { item ->
         val restorePlan by produceState<CategoryRestorePlan?>(null, item.key) { value = vm.categoryRestorePlan(item.key) }
         CategoryContextMenu(
             categoryName = item.displayLabel(),

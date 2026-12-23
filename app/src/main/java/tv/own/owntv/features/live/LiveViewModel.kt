@@ -94,6 +94,7 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.search.positionOf
 import tv.own.owntv.core.live.forLive
 import tv.own.owntv.core.live.isChannelVisible
+import tv.own.owntv.core.live.HistoryLimit
 import tv.own.owntv.core.live.liveCountFlow
 import tv.own.owntv.core.live.livePagingSource
 import tv.own.owntv.core.live.parseLiveKey
@@ -551,6 +552,15 @@ class LiveViewModel(
             else aps.sources.withIndex().associate { (i, s) -> s.id to tv.own.owntv.ui.stage.PlaylistMark.of(s.name, i) }
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
+
+    /** How many recently watched channels this profile's list shows; 0 for all of them. */
+    val historyLimit: StateFlow<Int> = ctx.map { it.profileId }.distinctUntilChanged()
+        .flatMapLatest { settings.historyLimit(it) }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, HistoryLimit.ALL)
+
+    fun setHistoryLimit(limit: Int) {
+        viewModelScope.launch { currentProfileId()?.let { settings.setHistoryLimit(it, limit) } }
+    }
 
     private val folderContextKeys: StateFlow<Map<Long, String>> = ctx
         .flatMapLatest { c ->
@@ -1041,6 +1051,8 @@ class LiveViewModel(
         .combine(orderedContexts) { args, _ -> args }
         // A folder that starts or stops merging same-named folders of several playlists needs a new query.
         .combine(mergedFolders) { args, _ -> args }
+        // So does another number of recent channels to keep in the list.
+        .combine(historyLimit) { args, _ -> args }
         .flatMapLatest { (key, c, query, sort, cs) ->
             // Customizations are applied to each fresh PagingData inside the pager chain — a PagingData
             // that the UI already collected must never be re-transformed (Paging forbids re-collection,
@@ -1258,7 +1270,8 @@ class LiveViewModel(
     val railCounts: StateFlow<Map<LiveKey, Int>> = combine(ctx, hiddenCategoryIds, railItems) { c, hidden, items -> Triple(c, hidden, items) }
         .flatMapLatest { (c, hidden, items) ->
             val single = items.filter { it.key !is LiveKey.Folder }.map { item ->
-                liveCountFlow(item.key, c.profileId, c.sourceIds, hidden, channelDao, customCategoryDao).map { mapOf(item.key to it) }
+                liveCountFlow(item.key, c.profileId, c.sourceIds, hidden, channelDao, customCategoryDao)
+                    .limited(item.key).map { mapOf(item.key to it) }
             }
             val primaryOf = mergedFolders.value.flatMap { (primary, ids) -> ids.map { it to primary } }.toMap()
             val folders = channelDao.observeCountsByCategory(c.sourceIds.ifEmpty { listOf(-1L) })
@@ -1449,6 +1462,49 @@ class LiveViewModel(
 
     fun revealDone() { _reveal.value = null }
 
+    /** The channel last left full screen; see [returnTarget]. */
+    private var watchedFull: ChannelEntity? = null
+    private val previewFollows: StateFlow<Boolean> = settings.playerPanelDwell
+        .stateIn(viewModelScope, SharingStarted.Eagerly, false)
+
+    /** Full screen closed on a live channel: it is the one to come back to. */
+    fun leftFullscreen() { watchedFull = _previewChannel.value ?: watchedFull }
+
+    /** What was being watched, for the way back from the list; null when nothing was or it is gone. */
+    fun returnChannel(): ChannelEntity? =
+        returnTarget(watchedFull, _previewChannel.value, previewFollows.value)
+            ?.takeIf { it.sourceId in ctx.value.sourceIds && !custResolved.value.cust.hidesChannel(it) }
+
+    /**
+     * Puts the list and the cursor on [channel]: in the list on screen when it is there, else in the one it was
+     * watched from, its own group or all channels. False when none of them holds it.
+     */
+    suspend fun revealChannel(channel: ChannelEntity): Boolean {
+        val opened = _selected.value to _search.value.trim()
+        val group = channel.categoryId?.let { id ->
+            LiveKey.Folder(mergedFolders.value.entries.firstOrNull { id in it.value }?.key ?: id)
+        }
+        val others = if (lockedKey == null) listOfNotNull(zapList.key.value, group, LiveKey.All) else emptyList()
+        val lists = listOf(opened) + (listOf(opened.first) + others).map { it to "" }
+        val rules = settledRules()
+        val found = lists.distinct().filter { isListed(channel, rules, it.first) }.firstNotNullOfOrNull { (key, query) ->
+            val here = opened == (key to query)
+            pagingSource(key, ctx.value, query, sortMode.value).positionOf(channel.id, { it.id })
+                ?.let { tv.own.owntv.features.search.Reveal(key, channel.id, it, once = here) to query }
+        }
+        // A category picked while this was read is the viewer's own choice.
+        if (found != null && _selected.value == opened.first) {
+            val (reveal, query) = found
+            if (query != opened.second) _search.value = query
+            select(reveal.key)
+            _reveal.value = reveal
+        }
+        return found != null
+    }
+
+    /** [revealChannel] for a key press. */
+    fun showInList(channel: ChannelEntity) { viewModelScope.launch { revealChannel(channel) } }
+
     // The in-pane preview only plays once the user has actually focused a channel — so restoring the last
     // focused channel on startup positions focus & the details pane WITHOUT auto-previewing on launch (#6).
     private val _previewArmed = MutableStateFlow(false)
@@ -1602,7 +1658,9 @@ class LiveViewModel(
     private suspend fun channelsInRail(key: LiveKey): List<ChannelEntity> {
         val c = ctx.value
         if (c.profileId < 0) return emptyList()
-        if (key == LiveKey.History) return historyChannels(ZAP_LIST_LIMIT).map { it.channel }
+        if (key == LiveKey.History) {
+            return historyChannels(HistoryLimit.rows(historyLimit.value, ZAP_LIST_LIMIT)).map { it.channel }
+        }
         val sources = c.sourceIds.ifEmpty { listOf(-1L) }
         val raw = withContext(Dispatchers.IO) {
             when (key) {
@@ -1681,7 +1739,9 @@ class LiveViewModel(
 
     /** The profile's recently-watched channels and when each was watched, for the right-hand in-player
      *  history overlay. */
-    suspend fun historyChannels(limit: Int = HISTORY_LIST_LIMIT): List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt> {
+    suspend fun historyChannels(
+        limit: Int = HistoryLimit.rows(historyLimit.value, HISTORY_LIST_LIMIT),
+    ): List<tv.own.owntv.core.database.dao.ChannelWithWatchedAt> {
         val pid = currentProfileId() ?: return emptyList()
         val (cust, hiddenCats) = settledRules()
         return channelDao.recentlyWatchedWithTimestamp(pid, limit).first()
@@ -2838,6 +2898,7 @@ class LiveViewModel(
             contextKey = { folderContextKeys.value[it] },
             hasManualOrder = { it in orderedContexts.value },
             folderIds = ::folderIds,
+            historyLimit = historyLimit.value,
         )
 
     fun enterMoveMode(channel: ChannelEntity, key: LiveKey) {
@@ -2928,8 +2989,23 @@ class LiveViewModel(
         }
     }
 
+    /** Empties this profile's list of recently watched channels; favourites, films and series stay. */
+    fun clearHistory() {
+        viewModelScope.launch {
+            val pid = currentProfileId() ?: return@launch
+            userDataWriter.clearHistory(pid, MediaType.LIVE)
+            runCatching { launcherIntegrationRepository.refreshProfile(pid) }
+        }
+    }
+
     private fun countFlow(key: LiveKey, c: Ctx, hiddenCats: Set<Long>): Flow<Int> =
         liveCountFlow(key, c.profileId, c.sourceIds, hiddenCats, channelDao, customCategoryDao, ::folderIds)
+            .limited(key)
+
+    /** The recent list counts no more than it shows. */
+    private fun Flow<Int>.limited(key: LiveKey): Flow<Int> =
+        if (key != LiveKey.History) this
+        else combine(historyLimit) { n, limit -> minOf(n, HistoryLimit.rows(limit, n)) }
 
     private companion object {
         /** An external player gone sooner than this did not play the channel. */

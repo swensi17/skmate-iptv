@@ -590,4 +590,10 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kanal için yayın akışı bulundu</item>
     </plurals>
     <string name="live_adult_open">Yetişkin kanallarını göster</string>
+    <string name="live_recent_limit">Kaç tane gösterilsin</string>
+    <string name="live_recent_clear">Listeyi temizle</string>
+    <string name="live_recent_clear_title">“Son izlenenler” temizlensin mi?</string>
+    <string name="live_recent_clear_body">Kanallar bu profilin listesinden çıkar. Favoriler ve oynatma listeleri kalır</string>
+    <string name="live_recent_hint">Kaç tane gösterilsin, temizle</string>
+    <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>” kanalına dön</string>
 </resources>

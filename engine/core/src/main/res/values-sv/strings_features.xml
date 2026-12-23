@@ -528,4 +528,10 @@
     <string name="sports_move_instructions">▲/▼ för att välja · OK för att plocka upp eller släppa · Spara när du är klar</string>
     <string name="live_adult_open">Visa vuxenkanaler</string>
     <string name="live_more_title">Mer</string>
+    <string name="live_recent_limit">Hur många som visas</string>
+    <string name="live_recent_clear">Rensa listan</string>
+    <string name="live_recent_clear_title">Rensa ”Nyligen sedda”?</string>
+    <string name="live_recent_clear_body">Kanalerna försvinner från den här profilens lista. Favoriter och spellistor finns kvar</string>
+    <string name="live_recent_hint">Hur många som visas, rensa</string>
+    <string name="live_return_hint">OK: tillbaka till ”<xliff:g id="channel">%1$s</xliff:g>”</string>
 </resources>

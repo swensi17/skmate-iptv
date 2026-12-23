@@ -528,4 +528,10 @@
     <string name="sports_move_instructions">▲/▼ aukeratzeko · OK hartzeko edo uzteko · Amaitzean Gorde</string>
     <string name="live_adult_open">Erakutsi helduentzako kanalak</string>
     <string name="live_more_title">Gehiago</string>
+    <string name="live_recent_limit">Zenbat erakutsi</string>
+    <string name="live_recent_clear">Garbitu zerrenda</string>
+    <string name="live_recent_clear_title">“Duela gutxi ikusiak” garbitu?</string>
+    <string name="live_recent_clear_body">Kanalak profil honen zerrendatik kenduko dira. Gogokoak eta zerrendak geratuko dira</string>
+    <string name="live_recent_hint">Zenbat erakutsi, garbitu</string>
+    <string name="live_return_hint">OK: itzuli “<xliff:g id="channel">%1$s</xliff:g>” kanalera</string>
 </resources>

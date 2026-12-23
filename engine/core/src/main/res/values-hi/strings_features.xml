@@ -529,4 +529,10 @@
     <string name="live_adult_open">वयस्क चैनल दिखाएँ</string>
     <string name="live_more_title">अधिक</string>
     <string name="sports_board_more">अधिक</string>
+    <string name="live_recent_limit">कितने दिखाएँ</string>
+    <string name="live_recent_clear">सूची साफ़ करें</string>
+    <string name="live_recent_clear_title">“हाल ही में देखे गए” साफ़ करें?</string>
+    <string name="live_recent_clear_body">चैनल इस प्रोफ़ाइल की सूची से हट जाएँगे। पसंदीदा और प्लेलिस्ट बने रहेंगे</string>
+    <string name="live_recent_hint">कितने दिखाएँ, साफ़ करें</string>
+    <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>” पर लौटें</string>
 </resources>

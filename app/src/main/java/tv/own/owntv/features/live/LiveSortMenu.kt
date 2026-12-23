@@ -69,7 +69,8 @@ internal fun LiveMoreTool(boxed: Boolean, modifier: Modifier = Modifier, onClick
     StageTool(text = null, icon = OwnTVIcon.MORE, onClick = onClick, boxed = boxed, modifier = modifier)
 }
 
-/** The list's extra actions: today only "Fix the guide", each with a line saying what it does. */
+/** The list's extra actions, each with a line saying what it does. */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
 internal fun LiveMoreMenu(
     x: Float,
@@ -82,6 +83,8 @@ internal fun LiveMoreMenu(
     /** Adult categories: null when the lock is off; true while they are closed (the row opens them). */
     adultLocked: Boolean? = null,
     onAdult: () -> Unit = {},
+    /** "Recently watched": how many to show, and emptying it. */
+    onHistory: () -> Unit,
 ) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
@@ -99,6 +102,12 @@ internal fun LiveMoreMenu(
             icon = OwnTVIcon.PLAYLIST,
             value = stringResource(R.string.live_cleanup_hint),
             onClick = { onCleanup(); onDismiss() },
+        )
+        StageMenuItem(
+            text = stringResource(R.string.content_category_recently_watched),
+            icon = OwnTVIcon.HISTORY,
+            value = stringResource(R.string.live_recent_hint),
+            onClick = { onDismiss(); onHistory() },
         )
         SmartPick.entries.forEach { pick ->
             StageMenuItem(

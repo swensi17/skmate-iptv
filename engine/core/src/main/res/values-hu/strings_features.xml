@@ -528,4 +528,10 @@
     <string name="sports_move_instructions">▲/▼ kiválasztás · OK felvétel vagy letétel · Végül Mentés</string>
     <string name="live_adult_open">Felnőtt csatornák megjelenítése</string>
     <string name="live_more_title">Továbbiak</string>
+    <string name="live_recent_limit">Hány jelenjen meg</string>
+    <string name="live_recent_clear">Lista törlése</string>
+    <string name="live_recent_clear_title">Törlöd a „Nemrég nézett” listát?</string>
+    <string name="live_recent_clear_body">A csatornák kikerülnek ennek a profilnak a listájából. A kedvencek és a lejátszási listák maradnak</string>
+    <string name="live_recent_hint">Hány jelenjen meg, törlés</string>
+    <string name="live_return_hint">OK: vissza ide: „<xliff:g id="channel">%1$s</xliff:g>”</string>
 </resources>

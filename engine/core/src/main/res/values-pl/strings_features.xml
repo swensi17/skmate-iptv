@@ -574,4 +574,10 @@
     <string name="sports_move_instructions">▲/▼ wybór · OK podnieś lub upuść · Na koniec Zapisz</string>
     <string name="sports_board_more">Więcej</string>
     <string name="live_adult_open">Pokaż kanały dla dorosłych</string>
+    <string name="live_recent_limit">Ile pokazywać</string>
+    <string name="live_recent_clear">Wyczyść listę</string>
+    <string name="live_recent_clear_title">Wyczyścić „Ostatnio oglądane”?</string>
+    <string name="live_recent_clear_body">Kanały znikną z listy tego profilu. Ulubione i playlisty zostaną</string>
+    <string name="live_recent_hint">Ile pokazywać, wyczyść</string>
+    <string name="live_return_hint">OK: wróć do „<xliff:g id="channel">%1$s</xliff:g>”</string>
 </resources>

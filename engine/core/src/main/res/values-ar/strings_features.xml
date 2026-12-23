@@ -620,4 +620,10 @@
     <string name="sports_move_instructions">▲/▼ للاختيار · OK للالتقاط أو الوضع · احفظ عند الانتهاء</string>
     <string name="live_adult_open">إظهار قنوات البالغين</string>
     <string name="live_more_title">المزيد</string>
+    <string name="live_recent_limit">عدد القنوات المعروضة</string>
+    <string name="live_recent_clear">مسح القائمة</string>
+    <string name="live_recent_clear_title">مسح «شوهدت مؤخرًا»؟</string>
+    <string name="live_recent_clear_body">ستُزال القنوات من قائمة هذا الملف الشخصي. تبقى المفضلة وقوائم التشغيل</string>
+    <string name="live_recent_hint">العدد المعروض، المسح</string>
+    <string name="live_return_hint">OK: العودة إلى «<xliff:g id="channel">%1$s</xliff:g>»</string>
 </resources>

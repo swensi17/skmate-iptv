@@ -528,4 +528,10 @@
     <string name="sports_move_instructions">▲/▼ for å velge · OK for å plukke opp eller legge ned · Lagre til slutt</string>
     <string name="live_adult_open">Vis kanaler for voksne</string>
     <string name="live_more_title">Mer</string>
+    <string name="live_recent_limit">Hvor mange som vises</string>
+    <string name="live_recent_clear">Tøm listen</string>
+    <string name="live_recent_clear_title">Tømme «Nylig sett»?</string>
+    <string name="live_recent_clear_body">Kanalene forsvinner fra listen til denne profilen. Favoritter og spillelister blir</string>
+    <string name="live_recent_hint">Hvor mange som vises, tøm</string>
+    <string name="live_return_hint">OK: tilbake til «<xliff:g id="channel">%1$s</xliff:g>»</string>
 </resources>

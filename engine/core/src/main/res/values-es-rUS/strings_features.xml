@@ -549,4 +549,10 @@
     <string name="sports_broadcasts_find_first">Usa Buscar canales para ver los canales de tu guía que dan este partido.</string>
     <string name="sports_broadcasts_none">Ninguna</string>
     <string name="sports_move_instructions">▲/▼ para elegir · OK para tomar o soltar · Guardar al terminar</string>
+    <string name="live_recent_limit">Cuántos mostrar</string>
+    <string name="live_recent_clear">Vaciar la lista</string>
+    <string name="live_recent_clear_title">¿Vaciar “Vistos recientemente”?</string>
+    <string name="live_recent_clear_body">Los canales saldrán de la lista de este perfil. Los favoritos y las listas se quedan</string>
+    <string name="live_recent_hint">Cuántos mostrar, vaciar</string>
+    <string name="live_return_hint">OK: volver a “<xliff:g id="channel">%1$s</xliff:g>”</string>
 </resources>

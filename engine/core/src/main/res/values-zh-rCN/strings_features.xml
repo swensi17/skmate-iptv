@@ -505,4 +505,10 @@
     <string name="sports_move_instructions">▲/▼ 选择 · OK 拿起或放下 · 完成后保存</string>
     <string name="live_adult_open">显示成人频道</string>
     <string name="live_more_title">更多</string>
+    <string name="live_recent_limit">显示数量</string>
+    <string name="live_recent_clear">清空列表</string>
+    <string name="live_recent_clear_title">清空“最近观看”？</string>
+    <string name="live_recent_clear_body">频道将从此用户的列表中移除，收藏和播放列表保留</string>
+    <string name="live_recent_hint">显示数量、清空</string>
+    <string name="live_return_hint">OK：返回“<xliff:g id="channel">%1$s</xliff:g>”</string>
 </resources>

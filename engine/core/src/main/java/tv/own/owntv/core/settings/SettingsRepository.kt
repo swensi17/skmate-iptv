@@ -822,6 +822,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[booleanPreferencesKey("hide_new_categories_$profileId")] = hidden }
     }
 
+    /** How many recently watched channels the profile's list shows (HistoryLimit); 0 for all. */
+    fun historyLimit(profileId: Long): Flow<Int> = prefsFlow { it[intPreferencesKey("history_limit_$profileId")] ?: 0 }
+
+    suspend fun setHistoryLimit(profileId: Long, limit: Int) {
+        context.dataStore.edit { it[intPreferencesKey("history_limit_$profileId")] = limit }
+    }
+
     // --- Home: per-profile row order / visibility / hero filters. ---
     private fun homeConfigKey(profileId: Long) = stringPreferencesKey("home_config_$profileId")
 

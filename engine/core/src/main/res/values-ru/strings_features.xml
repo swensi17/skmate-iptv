@@ -642,4 +642,10 @@
     <string name="live_adult_close">Скрыть взрослые каналы</string>
     <string name="live_adult_pin_title">PIN для взрослых каналов</string>
     <string name="live_adult_pin_wrong">Неверный PIN</string>
+    <string name="live_recent_limit">Сколько показывать</string>
+    <string name="live_recent_clear">Очистить список</string>
+    <string name="live_recent_clear_title">Очистить «Недавно просмотренные»?</string>
+    <string name="live_recent_clear_body">Каналы уйдут из списка этого профиля. Избранное и плейлисты останутся</string>
+    <string name="live_recent_hint">Сколько показывать, очистить</string>
+    <string name="live_return_hint">OK: вернуться к «<xliff:g id="channel">%1$s</xliff:g>»</string>
 </resources>

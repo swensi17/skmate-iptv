@@ -550,4 +550,10 @@
     <string name="sports_broadcasts_none">Aucune indiquée</string>
     <string name="sports_move_instructions">▲/▼ pour choisir · OK pour prendre ou poser · Enregistrer à la fin</string>
     <string name="live_adult_open">Afficher les chaînes adultes</string>
+    <string name="live_recent_limit">Nombre à afficher</string>
+    <string name="live_recent_clear">Vider la liste</string>
+    <string name="live_recent_clear_title">Vider « Regardées récemment » ?</string>
+    <string name="live_recent_clear_body">Les chaînes quitteront la liste de ce profil. Les favoris et les playlists restent</string>
+    <string name="live_recent_hint">Nombre à afficher, vider</string>
+    <string name="live_return_hint">OK : revenir à « <xliff:g id="channel">%1$s</xliff:g> »</string>
 </resources>

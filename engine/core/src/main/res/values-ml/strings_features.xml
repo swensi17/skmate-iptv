@@ -529,4 +529,10 @@
     <string name="live_adult_open">മുതിർന്നവർക്കുള്ള ചാനലുകൾ കാണിക്കുക</string>
     <string name="live_more_title">കൂടുതൽ</string>
     <string name="sports_board_more">കൂടുതൽ</string>
+    <string name="live_recent_limit">എത്രയെണ്ണം കാണിക്കണം</string>
+    <string name="live_recent_clear">പട്ടിക മായ്ക്കുക</string>
+    <string name="live_recent_clear_title">“അടുത്തിടെ കണ്ടത്” മായ്ക്കണോ?</string>
+    <string name="live_recent_clear_body">ചാനലുകൾ ഈ പ്രൊഫൈലിന്റെ പട്ടികയിൽ നിന്ന് മാറും. പ്രിയപ്പെട്ടവയും പ്ലേലിസ്റ്റുകളും നിലനിൽക്കും</string>
+    <string name="live_recent_hint">എത്രയെണ്ണം കാണിക്കണം, മായ്ക്കുക</string>
+    <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>”-ലേക്ക് മടങ്ങുക</string>
 </resources>

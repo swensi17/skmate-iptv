@@ -527,4 +527,10 @@
     <string name="sports_broadcasts_none">Keine angegeben</string>
     <string name="sports_move_instructions">▲/▼ zum Auswählen · OK zum Aufnehmen oder Ablegen · Zum Schluss Speichern</string>
     <string name="live_adult_open">Sender ab 18 anzeigen</string>
+    <string name="live_recent_limit">Wie viele anzeigen</string>
+    <string name="live_recent_clear">Liste leeren</string>
+    <string name="live_recent_clear_title">„Zuletzt gesehen“ leeren?</string>
+    <string name="live_recent_clear_body">Die Sender verschwinden aus der Liste dieses Profils. Favoriten und Playlists bleiben</string>
+    <string name="live_recent_hint">Anzahl, leeren</string>
+    <string name="live_return_hint">OK: zurück zu „<xliff:g id="channel">%1$s</xliff:g>“</string>
 </resources>

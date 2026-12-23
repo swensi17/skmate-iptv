@@ -672,6 +672,7 @@ fun OwnTVShell(
         showChannelList = false
         showHistoryList = false
         liveVm.hideCategoryBrowser()
+        if (zapSource == MainSection.LIVE_TV) liveVm.leftFullscreen()
         liveVm.onFullscreenExited() // no longer full-screen on ExoPlayer → let the preview re-take the engine
         player.stop()
         subtitleController.clear() // leaving the player drops the OpenSubtitles item context
@@ -802,6 +803,15 @@ fun OwnTVShell(
             liveVm.playPicked(channel)
             if (liveVm.opensHere(channel)) openFullscreen(MainSection.LIVE_TV)
         }
+        return true
+    }
+
+    // From the list back to the channel that was on, in one press.
+    fun backToWatching(): Boolean {
+        val inList = playerMode == PlayerMode.NONE && selectedSection == MainSection.LIVE_TV
+        val channel = liveVm.returnChannel()?.takeIf { inList } ?: return false
+        liveVm.playPicked(channel)
+        if (liveVm.opensHere(channel)) openFullscreen(MainSection.LIVE_TV)
         return true
     }
 
@@ -984,7 +994,9 @@ fun OwnTVShell(
             }
             RemoteShortcutAction.CONTINUE_LAST_WATCHED -> continueLastWatched()
             RemoteShortcutAction.FOCUS_NOW_PLAYING -> enterNowPlaying()
-            RemoteShortcutAction.EXPAND_NOW_PLAYING -> if (playerMode == PlayerMode.MINI || playerMode == PlayerMode.AUDIO) expandPlayer()
+            RemoteShortcutAction.EXPAND_NOW_PLAYING ->
+                if (playerMode == PlayerMode.MINI || playerMode == PlayerMode.AUDIO) expandPlayer()
+                else backToWatching()
             RemoteShortcutAction.ENTER_MINI_PLAYER -> if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
             RemoteShortcutAction.ENTER_AUDIO_MODE -> if (playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI) toAudioMode()
             RemoteShortcutAction.PLAY_PAUSE -> if (playerMode != PlayerMode.NONE) dockedEngine.togglePlayPause()
@@ -1179,7 +1191,11 @@ fun OwnTVShell(
                 if (now - lastBackAt < ExitBackWindowMs) context.findActivity()?.finish()
                 else {
                     lastBackAt = now
-                    tv.own.owntv.ui.components.TvNotices.show(pressBackAgain, null, 2_000L)
+                    // The cursor goes to the channel that was on, wherever it had wandered: OK opens it again.
+                    val back = liveVm.returnChannel().takeIf { playerMode == PlayerMode.NONE }
+                    back?.let(liveVm::showInList)
+                    val hint = back?.let { context.resources.getString(R.string.live_return_hint, it.name) }
+                    tv.own.owntv.ui.components.TvNotices.show(pressBackAgain, hint, 2_000L)
                 }
             }
             focusedLayer == ShellLayer.SIDEBAR -> showExit = true
@@ -1310,6 +1326,9 @@ fun OwnTVShell(
                     if (e.type == KeyEventType.KeyUp && !e.nativeKeyEvent.isCanceled) backDispatcher?.onBackPressed()
                     return@onKeyEvent backDispatcher != null
                 }
+                // ▶ on the remote, in the channel list: back to the channel that was on.
+                val play = e.key == Key.MediaPlay || e.key == Key.MediaPlayPause
+                if (e.type == KeyEventType.KeyDown && play && backToWatching()) return@onKeyEvent true
                 if (e.type != KeyEventType.KeyDown || playerMode != PlayerMode.MINI) return@onKeyEvent false
                 when (e.key) {
                     Key.MediaPlayPause, Key.MediaPlay, Key.MediaPause -> { dockedEngine.togglePlayPause(); true }

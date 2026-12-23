@@ -549,4 +549,10 @@
     <string name="sports_broadcasts_find_first">Use Encontrar canais para listar os canais do seu guia que transmitem este jogo.</string>
     <string name="sports_broadcasts_none">Nenhuma indicada</string>
     <string name="sports_move_instructions">▲/▼ para escolher · OK para pegar ou largar · Guardar no fim</string>
+    <string name="live_recent_limit">Quantos mostrar</string>
+    <string name="live_recent_clear">Limpar a lista</string>
+    <string name="live_recent_clear_title">Limpar “Vistos recentemente”?</string>
+    <string name="live_recent_clear_body">Os canais saem da lista deste perfil. Os favoritos e as listas ficam</string>
+    <string name="live_recent_hint">Quantos mostrar, limpar</string>
+    <string name="live_return_hint">OK: voltar a “<xliff:g id="channel">%1$s</xliff:g>”</string>
 </resources>

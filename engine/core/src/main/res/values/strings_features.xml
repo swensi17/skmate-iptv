@@ -1044,4 +1044,10 @@
     <string name="live_adult_close">Hide adult channels</string>
     <string name="live_adult_pin_title">PIN for adult channels</string>
     <string name="live_adult_pin_wrong">Wrong PIN</string>
+    <string name="live_recent_limit">How many to show</string>
+    <string name="live_recent_clear">Clear the list</string>
+    <string name="live_recent_clear_title">Clear “Recently watched”?</string>
+    <string name="live_recent_clear_body">The channels leave the list of this profile. Favorites and playlists stay</string>
+    <string name="live_recent_hint">How many to show, clear</string>
+    <string name="live_return_hint">OK: back to “<xliff:g id="channel">%1$s</xliff:g>”</string>
 </resources>

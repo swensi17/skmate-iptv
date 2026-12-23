@@ -505,4 +505,10 @@
     <string name="sports_move_instructions">▲/▼ 선택 · OK 들기/놓기 · 끝나면 저장</string>
     <string name="live_adult_open">성인 채널 표시</string>
     <string name="live_more_title">더보기</string>
+    <string name="live_recent_limit">표시할 개수</string>
+    <string name="live_recent_clear">목록 지우기</string>
+    <string name="live_recent_clear_title">“최근 시청”을 지울까요?</string>
+    <string name="live_recent_clear_body">이 프로필의 목록에서 채널이 사라집니다. 즐겨찾기와 재생목록은 그대로입니다</string>
+    <string name="live_recent_hint">표시할 개수, 지우기</string>
+    <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>”(으)로 돌아가기</string>
 </resources>

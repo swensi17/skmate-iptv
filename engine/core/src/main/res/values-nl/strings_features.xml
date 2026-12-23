@@ -528,4 +528,10 @@
     <string name="sports_move_instructions">▲/▼ om te kiezen · OK om op te pakken of neer te zetten · Opslaan als je klaar bent</string>
     <string name="sports_board_more">Meer</string>
     <string name="live_adult_open">Volwassenenzenders tonen</string>
+    <string name="live_recent_limit">Hoeveel tonen</string>
+    <string name="live_recent_clear">Lijst wissen</string>
+    <string name="live_recent_clear_title">‘Onlangs bekeken’ wissen?</string>
+    <string name="live_recent_clear_body">De zenders verdwijnen uit de lijst van dit profiel. Favorieten en afspeellijsten blijven</string>
+    <string name="live_recent_hint">Hoeveel tonen, wissen</string>
+    <string name="live_return_hint">OK: terug naar ‘<xliff:g id="channel">%1$s</xliff:g>’</string>
 </resources>
