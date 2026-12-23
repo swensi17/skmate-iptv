@@ -212,14 +212,16 @@ Suggested order: 1, 2, 3, 7 (daily use on real remotes), then 4, 8, 12, 11, the 
 | CH+/- / rewind / forward | categories page 10, long = first/last; channel panel not wired | lists page 9, cats 10, no long press | SAME | categories `VirtualList` pages by the setting, long = first / last; the channel / history lists have `paging={false}` (not wired on Android) |
 | Digits with a panel open | ignored | ignored (`:519`) | SAME | none |
 
-## 10. Classic HUD (archive from the guide, films, episodes)
+## 10. Films and episodes
+
+The web draws them in the channels' look (`views/FilmHud.tsx`); an archive from the guide plays in the live player.
 
 | Key | Android | Web | Status | Fix |
 |---|---|---|---|---|
-| Left / Right, hidden | seek by Settings seek step, HUD shows the bar (`PlayerHud.kt:878-896`) | fixed step `VOD_SEEK_STEP_S` (`views/VodPlayer.tsx:131`, `PlayerView.tsx:660`) | SAME | `VodPlayer.tsx` and the classic branch read `Settings.seekStep` (default 10 s) |
+| Left / Right, hidden | seek by Settings seek step, HUD shows the bar (`PlayerHud.kt:878-896`) | fixed step `VOD_SEEK_STEP_S` (`views/VodPlayer.tsx:131`, `PlayerView.tsx:660`) | SAME | `VodPlayer.tsx` reads `Settings.seekStep` (default 10 s) |
 | Left / Right on the seek bar | +/- step (`PlayerHudControls.kt:411-412`) | `VodPlayer.tsx:133` | SAME | none |
 | Left / Right between buttons | focus search | spatial | SAME | none |
-| OK, hidden | shows HUD | `show("ch-play")` | SAME | none |
+| OK, hidden | shows HUD | `show("vod-play")` | SAME | none |
 | OK on a button | action | action | SAME | none |
 | Back | hide HUD, then leave | `VodPlayer.tsx:123-125` | SAME | none |
 | Play / Pause | toggles | `togglePause` | SAME | none |

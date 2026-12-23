@@ -95,6 +95,9 @@
 
 /* The tile row (TvBoxLiveHud.kt): spread evenly, a 64 disc (white on focus) over an 18 px caption. */
 .tb-tiles { display: flex; align-items: flex-start; pointer-events: auto; }
+/* A film has two to four of them: together in the middle, not spread over the screen. */
+.tb-tiles.film { justify-content: center; }
+:root:not([data-layout="compact"]) .tb-tiles.film > .tb-tile { flex: 0 0 200px; }
 .tb-tile { flex: 1 1 0%; min-width: 0; display: flex; flex-direction: column; align-items: center; padding: 0; border: 0; background: none; outline: none; font-family: inherit; cursor: pointer; color: rgba(255, 255, 255, .86); }
 .tb-disc { width: 64px; height: 64px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
 .tb-tile-label { max-width: 100%; margin-top: 18px; padding: 0 4px; box-sizing: border-box; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .78); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -105,17 +108,15 @@
 /* Paused: one calm mark, 96 dp (173) on #66000000, the 44 dp (79) glyph. */
 .pv-paused { position: absolute; left: 50%; top: 50%; z-index: 3; width: 173px; height: 173px; margin: -86px 0 0 -86px; border-radius: 50%; background: rgba(0, 0, 0, .4); display: flex; align-items: center; justify-content: center; color: #fff; animation: st-fade-in 160ms linear both; }
 
-/* Opening: a quiet white spinner, 48 dp (86); the classic HUD's is 56 dp (101). The line after 10 s of a stall. */
+/* Opening: a quiet white spinner, 48 dp (86). The line after 10 s of a stall. */
 .pv-loading { position: absolute; left: 50%; top: 50%; z-index: 3; width: 0; height: 0; pointer-events: none; }
 .pv-loading .spinner { position: absolute; left: -43px; top: -43px; width: 86px; height: 86px; margin: 0; }
 .pv-loading .spinner .ticks rect { fill: rgba(255, 255, 255, .9); }
-.pv-loading.classic .spinner { left: -50px; top: -50px; width: 101px; height: 101px; }
 .pv-reconnect { position: absolute; left: -605px; width: 1210px; top: 64px; text-align: center; font-size: 25px; font-weight: 400; line-height: 1.4; color: rgba(255, 255, 255, .85); }
 
 /* ---------- Direct tune and the channel card (PlayerHudChrome.kt:176-275), top-start ---------- */
 
 .pv-osd { position: absolute; left: 50px; top: 50px; z-index: 6; }
-.pv-osd.raised { top: 166px; }
 .pv-card { position: relative; min-width: 266px; max-width: 612px; box-sizing: border-box; padding: 22px 36px 27px 29px; border-radius: 25px; background: rgba(0, 0, 0, .55); color: #fff; overflow: hidden; }
 .pv-card-label { font-size: 20px; font-weight: 700; letter-spacing: 3.6px; color: #f2f0ed; }
 .pv-card-digits { display: flex; align-items: flex-end; font-size: 43px; font-weight: 700; letter-spacing: 5.4px; line-height: 1.2; }
@@ -154,93 +155,6 @@
 .pv-error-frame.framed { position: absolute; }
 .pv-error-frame.framed { overflow: hidden; padding: 0 16px; box-sizing: border-box; }
 .pv-error-quiet-title { margin-top: 0.55em; max-width: 90%; font-size: var(--err-title, 47px); font-weight: 700; line-height: 1.25; color: #fff; }
-
-/* ---------- Classic HUD: catch-up programmes and films (PlayerHud.kt:919-1006, PlayerHudChrome.kt) ---------- */
-
-.ch-hud { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 4; animation: st-fade-in 220ms linear both; }
-.ch-hud.out { animation: st-fade-out 220ms linear both; }
-.ch-top-shade { position: absolute; left: 0; right: 0; top: 0; height: 378px; pointer-events: none;
-  background: linear-gradient(rgba(0, 0, 0, .72) 0%, rgba(0, 0, 0, .68) 50%, rgba(0, 0, 0, 0) 100%); }
-.ch-bottom-shade { position: absolute; left: 0; right: 0; bottom: 0; height: 468px; pointer-events: none;
-  background: linear-gradient(rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, .68) 45%, rgba(0, 0, 0, .78) 100%); }
-
-/* Top bar: padding 20 dp (36); back 40 dp (72); logo 46 dp (83); chips 22/700 at .5; title 32/600. */
-.ch-top { position: absolute; left: 36px; right: 36px; top: 36px; display: flex; align-items: flex-start; }
-.ch-half { flex: 1 1 0%; min-width: 0; display: flex; align-items: center; }
-.ch-half.end { justify-content: flex-end; align-items: flex-start; }
-.ch-logo { flex: none; width: 83px; height: 83px; margin-left: 25px; border-radius: 18px; background: #004f46; overflow: hidden; display: flex; align-items: center; justify-content: center; }
-.ch-logo .logo { width: 100%; height: 100%; object-fit: contain; border-radius: 0; font-size: 22px; }
-.ch-titles { flex: 1 1 0%; min-width: 0; margin-left: 25px; }
-.ch-chips { display: flex; align-items: center; font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, .5); white-space: nowrap; }
-.ch-chips i { width: 5px; height: 5px; margin: 0 14px; border-radius: 50%; background: rgba(255, 255, 255, .3); }
-.ch-title { margin-top: 4px; font-size: 32px; font-weight: 600; line-height: 1.3; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ch-title .ch-num { margin-right: 18px; color: rgba(255, 255, 255, .45); }
-.ch-sub { font-size: 22px; font-weight: 700; color: rgba(255, 255, 255, .45); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-
-/* Round buttons (CircleButton): ink .10 idle, the primary white .95 with a dark glyph; focus = accent fill + white ring. */
-.ch-circle { flex: none; display: flex; align-items: center; justify-content: center; padding: 0; border: 0; border-radius: 50%; background: rgba(255, 255, 255, .1); color: #fff; outline: none; cursor: pointer; }
-.ch-circle.primary { background: rgba(255, 255, 255, .95); color: #0e1513; }
-.ch-circle:focus { background: #f2f0ed; color: #121212; box-shadow: 0 0 0 3px #fff; }
-.ch-circle.s40 { width: 72px; height: 72px; }
-.ch-circle.s44 { width: 79px; height: 79px; }
-.ch-circle.s64 { width: 115px; height: 115px; }
-
-/* The clock (PlayerClock.kt): radius 10 dp, black .38, 1 dp white .10 rim, padding 14 × 8 dp. */
-.ch-clock { flex: none; display: flex; align-items: stretch; margin: 0 36px; padding: 14px 25px; border-radius: 18px; background: rgba(0, 0, 0, .38); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .1); color: #fff; }
-.ch-clock-col { display: flex; flex-direction: column; align-items: center; }
-.ch-clock-col + .ch-clock-col { margin-left: 25px; padding-left: 25px; border-left: 2px solid rgba(255, 255, 255, .18); }
-.ch-clock-label, .ch-clock-date { font-size: 20px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: rgba(255, 255, 255, .45); }
-.ch-clock-time { font-size: 43px; font-weight: 600; line-height: 1.2; font-feature-settings: "tnum"; }
-.ch-clock-col.archive .ch-clock-label, .ch-clock-col.archive .ch-clock-time { color: #f2f0ed; }
-.ch-clock-col.archive .ch-clock-date { color: rgba(242, 240, 237, .7); }
-
-/* The guide card at the right (LiveEpgCard.kt): the archive variant on a faint accent plate, the live one under it. */
-.ch-epg { display: flex; flex-direction: column; align-items: flex-end; }
-.ch-epg-card { max-width: 540px; padding: 11px 18px; border-radius: 14px; text-align: right; }
-.ch-epg-card.archive { background: rgba(242, 240, 237, .09); box-shadow: inset 0 0 0 2px rgba(242, 240, 237, .45); }
-.ch-epg-card.dim { margin-top: 13px; opacity: .55; }
-.ch-epg-label { font-size: 20px; font-weight: 700; letter-spacing: 2px; text-transform: uppercase; color: #f2f0ed; }
-.ch-epg-title { font-size: 25px; font-weight: 600; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ch-epg-time { font-size: 20px; font-weight: 500; color: rgba(255, 255, 255, .5); }
-
-/* Transport capsule: radius 44 dp, black .55, 1 dp white .10 rim, padding 10 × 8 dp, 10 dp between buttons. */
-.ch-transport { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; }
-.ch-capsule { display: flex; align-items: center; padding: 14px 18px; border-radius: 79px; background: rgba(0, 0, 0, .55); box-shadow: inset 0 0 0 2px rgba(255, 255, 255, .1); }
-.ch-capsule > * + * { margin-left: 18px; }
-.ch-behind { margin-bottom: 22px; font-size: 25px; font-weight: 600; color: #f2f0ed; }
-
-/* The dock: padding 28 dp × 20 dp (50 × 36). Band A the seek bar with its time caps, band B the two tool clusters. */
-.ch-dock { position: absolute; left: 50px; right: 50px; bottom: 36px; padding: 7px 11px; }
-.ch-band-a { display: flex; align-items: center; margin-bottom: 18px; }
-.ch-cap { flex: none; min-width: 115px; white-space: nowrap; font-size: 22px; font-weight: 700; color: #fff; font-feature-settings: "tnum"; }
-.ch-cap.end { text-align: right; }
-.ch-seek { position: relative; flex: 1 1 0%; height: 43px; margin: 0 22px; padding: 0; border: 0; background: none; outline: none; cursor: pointer; }
-.ch-seek-track { position: absolute; left: 0; right: 0; top: 18px; height: 7px; border-radius: 4px; background: rgba(255, 255, 255, .22); }
-.ch-seek-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 4px; background: #f2f0ed; }
-.ch-seek:focus .ch-seek-track { top: 16px; height: 11px; border-radius: 6px; background: rgba(255, 255, 255, .4); }
-.ch-head { position: absolute; top: 21px; width: 47px; height: 47px; margin: -23px 0 0 -23px; border-radius: 50%; background: rgba(242, 240, 237, .22); display: none; }
-.ch-head i { position: absolute; left: 11px; top: 11px; width: 25px; height: 25px; border-radius: 50%; background: #f2f0ed; }
-.ch-seek:focus .ch-head { display: block; }
-.ch-bubble { position: absolute; bottom: 58px; padding: 5px 14px; border-radius: 14px; background: rgba(0, 0, 0, .9); color: #fff; font-size: 22px; font-weight: 700; white-space: nowrap; display: none; }
-.ch-seek:focus .ch-bubble { display: block; }
-.ch-badge { flex: none; display: flex; align-items: center; padding: 5px 16px; border-radius: 13px; background: rgba(220, 50, 50, .85); color: #fff; font-size: 20px; font-weight: 700; }
-.ch-badge.behind { background: rgba(232, 163, 61, .85); }
-.ch-band-b { display: flex; align-items: center; }
-.ch-cluster { display: flex; align-items: center; }
-.ch-cluster > * + * { margin-left: 7px; }
-.ch-spacer { flex: 1 1 0%; }
-/* ToolTile: 104 dp (187) wide, min 74 dp (133), radius 14 dp; glyph 26 dp (47) in a 28 dp box; caption 19. */
-.ch-tool { width: 187px; min-height: 133px; padding: 14px 11px; box-sizing: border-box; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 0; border-radius: 25px; background: none; color: rgba(255, 255, 255, .8); font-family: inherit; outline: none; cursor: pointer; }
-.ch-tool-glyph { height: 50px; display: flex; align-items: center; justify-content: center; }
-.ch-tool-label { max-width: 100%; margin-top: 11px; font-size: 19px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ch-tool.active { color: #f2f0ed; }
-.ch-tool:focus { background: rgba(242, 240, 237, .14); box-shadow: inset 0 0 0 3px #f2f0ed; color: #fff; }
-.ch-tool:focus .ch-tool-label { font-weight: 700; }
-/* Go live (GoLivePill): 108 dp wide, min 44 dp, red .85, 25/600. */
-.ch-golive { flex: none; width: 194px; min-height: 79px; display: flex; align-items: center; justify-content: center; border: 0; border-radius: 22px; background: rgba(220, 50, 50, .85); color: #fff; font-family: inherit; font-size: 25px; font-weight: 600; outline: none; cursor: pointer; }
-.ch-golive i { width: 16px; height: 16px; margin-right: 9px; border-radius: 50%; background: #fff; }
-.ch-golive:focus { background: var(--st-focus-plate, #fff); color: #121212; }
-.ch-golive:focus i { background: #dc3232; }
 
 /* Next episode (NextEpisodeCard): bottom-end 28 dp / 120 dp, max 360 dp, radius 16 dp, padding 18 × 14 dp. */
 .ch-next { position: absolute; right: 50px; bottom: 216px; z-index: 6; max-width: 648px; padding: 25px 32px; border-radius: 29px; background: rgba(0, 0, 0, .55); color: #fff; }
@@ -346,7 +260,6 @@
 /* The first picture comes out of black: 250 ms after it plays, over 320 ms (OwnTVShell.kt:1900-1925). */
 .pv-cover { position: absolute; left: 0; top: 0; right: 0; bottom: 0; z-index: 1; background: #000; pointer-events: none; }
 .pv-cover.off { opacity: 0; transition: opacity 320ms cubic-bezier(.4, 0, .2, 1) 250ms; }
-.ch-chips > span { display: flex; align-items: center; }
 .tp-row-text, .tp-row-prog, .tp-row-bar { display: block; }
 .tp .vrow::after { display: none; }
 .tp .vrow > .tp-row { height: 100%; }
@@ -356,12 +269,8 @@
 .player { left: 0; top: 0; right: 0; bottom: 0; z-index: 0; }
 .player ~ .scrim:not(.sheet-scrim) { background: none; left: 0; top: 0; right: 0; bottom: 0; }
 
-/* ---------- Player functions (Android): track tools, the corner clock, the zoom transform ---------- */
+/* ---------- Player functions (Android): the corner clock, the zoom transform ---------- */
 
-/* ToolTile count badge: a 16 dp (29) accent circle at the glyph's top-end. */
-.ch-tool-glyph { position: relative; }
-.ch-tool-badge { position: absolute; top: -8px; right: -20px; min-width: 29px; height: 29px; padding: 0 6px; box-sizing: border-box; border-radius: 15px;
-  background: #f2f0ed; color: #121212; font-size: 18px; font-weight: 700; line-height: 29px; text-align: center; }
 /* TrackDialog with no track: player_no_tracks, 18/400 muted, 10 above and below. */
 .pv-no-tracks { padding: 10px 18px; font-size: 18px; font-weight: 400; color: var(--st-muted); }
 /* PlayerCornerClock.kt: end 40, top 28 (0 with a plate, which hangs from the top edge, bottom corners 8), padding 16 × 6. */
@@ -547,6 +456,8 @@
 .tp-row3 .tp-key { width: 56px; padding: 0; border-radius: 28px; }
 .tp-row3 .tp-key.live { width: auto; padding: 0 20px; flex-direction: row; align-items: center; }
 .tp-row3 { gap: 0; }
+/* The list rows of the panel share the name: their padding pushed the times off the edge of the timeline. */
+.tb-col .tp-row3 { padding: 0; }
 .tp-row3 > .tpk-side.end > .tp-key + .tp-key { margin-left: 12px; }
 
 /* ===== Phone and narrow window (data-layout="compact"): the live info, its tiles and the corner clock in phone sizes,
@@ -651,7 +562,7 @@
 :root[data-layout="compact"] .tb-time.dragging .tb-dot { width: 22px; height: 22px; margin: -11px 0 0 -11px; }
 /* Phone: the waiting wheel, the pause mark, the reconnect line, the record badge and every error in phone sizes,
    kept inside the screen however narrow it is. */
-:root[data-layout="compact"] .pv-loading .spinner, :root[data-layout="compact"] .pv-loading.classic .spinner { left: -24px; top: -24px; width: 48px; height: 48px; }
+:root[data-layout="compact"] .pv-loading .spinner { left: -24px; top: -24px; width: 48px; height: 48px; }
 :root[data-layout="compact"] .pv-reconnect { left: calc(16px - 50vw); width: calc(100vw - 32px); top: 40px; font-size: 14px; line-height: 1.35; }
 :root[data-layout="compact"] .pv-paused { width: 88px; height: 88px; margin: -44px 0 0 -44px; }
 :root[data-layout="compact"] .pv-paused svg { width: 40px; height: 40px; }

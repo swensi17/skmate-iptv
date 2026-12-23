@@ -1,15 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from "preact/hooks";
 import { NEXT_EPISODE_AT_END_MS, NEXT_EPISODE_CARD_MS, type Channel } from "@skmate/core";
-import { Button, focusFirst, isBack } from "@skmate/ui";
+import { Button, focusFirst, isBack, Presence } from "@skmate/ui";
 import { t } from "../i18n";
 import { remoteKey } from "../platform";
 import type { Settings } from "../state/settings";
-import { defaultZoom, itemPrefs, type ZoomMode } from "@skmate/player";
+import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode } from "@skmate/player";
 import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
 import { usePlayback } from "../state/usePlayback";
 import {
-  AspectDialog, ClassicHud, CornerClock, hms, Loading, PlayerError, SleepDialog, Tool, TrackDialog, TrackGlyph, useTick, useZoomStyle,
+  AspectDialog, compactLayout, CornerClock, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
 } from "./PlayerChrome";
+import { FilmHud, type FilmTile } from "./FilmHud";
 import "./player.css";
 
 /** 1:05:09 or 5:09. */
@@ -41,10 +42,9 @@ interface Props {
 }
 
 /**
- * A film or an episode full screen, with the Android app's classic HUD (PlayerHud.kt:919-1006): the top bar with the
- * clock, the transport capsule, the seek bar and the tools. Hidden: ◀ ▶ wind 10 s and show the bar on the seek line,
- * any other key shows it with Play focused. Shown: the arrows walk the buttons, ◀ ▶ on the seek line wind, Back
- * hides it; Back again leaves. The place is kept, and a restarted stream (a stall) goes back to it.
+ * A film or an episode full screen, with the channels' own controls (FilmHud). Hidden: ◀ ▶ wind by the seek step and
+ * show them on the timeline, any other key shows them with Play focused. Shown: the arrows walk the buttons, ◀ ▶ on the
+ * timeline wind, Back hides them; Back again leaves. The place is kept, and a restarted stream (a stall) goes back to it.
  */
 export function VodPlayer(p: Props) {
   const video = useRef<HTMLVideoElement>(null);
@@ -70,11 +70,13 @@ export function VodPlayer(p: Props) {
   const autoNext = p.settings.autoPlayNext && !!p.next && sleep !== "end";
   const last = useRef(p.startMs);
   const hide = useRef<ReturnType<typeof setTimeout>>();
-  const now = useTick(10_000, shown);
   const report = () => { const el = video.current; if (el && Number.isFinite(el.duration)) p.onProgress(el.currentTime * 1000, el.duration * 1000); };
 
+  const pausedNow = useRef(paused);
+  pausedNow.current = paused;
   const wake = () => {
     clearTimeout(hide.current);
+    if (pausedNow.current) return; // a paused picture keeps its controls, as a channel does
     hide.current = setTimeout(() => setShown(false), p.settings.osdSeconds * 1000);
   };
   const show = (focus?: string) => {
@@ -88,7 +90,7 @@ export function VodPlayer(p: Props) {
     setDialog(null);
     if (!card && state !== "failed") show(from ? `vod-${from}` : undefined);
   };
-  useEffect(() => { setDismissed(false); last.current = p.startMs; setPos(p.startMs); show("ch-play"); }, [p.url]);
+  useEffect(() => { setDismissed(false); last.current = p.startMs; setPos(p.startMs); show("vod-play"); }, [p.url]);
 
   // Each time an engine has the picture (the first time, or after a restart) it goes to the place reached.
   useEffect(() => {
@@ -106,7 +108,7 @@ export function VodPlayer(p: Props) {
       report();
       if (sleep === "end") { setVodSleep(null); p.onExit(); }
       else if (autoNext && !dismissed && p.next) p.next.play(); // "Cancel" on the card holds to the very end
-      else if (p.next) show("ch-play"); else p.onExit();
+      else if (p.next) show("vod-play"); else p.onExit();
     };
     el.addEventListener("loadedmetadata", onMeta);
     el.addEventListener("timeupdate", onTime);
@@ -114,7 +116,7 @@ export function VodPlayer(p: Props) {
     const save = setInterval(report, SAVE_EVERY_MS);
     return () => { el.removeEventListener("loadedmetadata", onMeta); el.removeEventListener("timeupdate", onTime); el.removeEventListener("ended", onEnded); clearInterval(save); };
   }, [p.url, p.next, autoNext, dismissed, sleep]);
-  useEffect(() => { if (paused) report(); }, [paused]);
+  useEffect(() => { if (paused) { report(); setShown(true); } wake(); }, [paused]);
 
   // The next episode: its card in the last 30 s before it starts, which is 8 s before this one ends.
   const left = dur > 0 ? dur - pos : Infinity;
@@ -139,6 +141,9 @@ export function VodPlayer(p: Props) {
     el.currentTime = Math.max(0, Math.min(el.duration - 1, el.currentTime + by));
     setPos(el.currentTime * 1000);
   };
+  /** "Cancel" on the next episode's card: the controls that stood under it take the remote again. */
+  const dismiss = () => { setDismissed(true); if (shown) show("vod-play"); };
+  const pick = (ms: number) => { const el = video.current; if (el) seek(ms / 1000 - el.currentTime); wake(); };
   const leave = () => { setVodSleep(null); report(); p.onExit(); };
 
   useEffect(() => {
@@ -149,7 +154,7 @@ export function VodPlayer(p: Props) {
       if (dialog) { if (isBack(e)) { swallow(); closeDialog(); } return; }
       const onCard = (document.activeElement as HTMLElement | null)?.closest(".ch-next") !== null;
       if (isBack(e) && e.repeat) return; // a held Back is counted by installDpad (about a second closes the app)
-      if (isBack(e)) { swallow(); if (card) setDismissed(true); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
+      if (isBack(e)) { swallow(); if (card) dismiss(); else if (shown) { clearTimeout(hide.current); setShown(false); } else leave(); return; }
       if (state === "failed" || onCard) return; // the error screen and the card have their own buttons
       // With the HUD hidden any key only brings it back (Android catch box); shown, Rewind / Forward wind by the seek step.
       if (shown && (k === "rewind" || k === "forward")) { swallow(); seek(k === "rewind" ? -stepS : stepS); wake(); return; }
@@ -159,13 +164,15 @@ export function VodPlayer(p: Props) {
       if (shown && k === "stop") { swallow(); if (!e.repeat && !paused) togglePause(); wake(); return; }
       if (!shown) {
         swallow();
-        if (k === "left" || k === "right") { seek(k === "left" ? -stepS : stepS); show("ch-seek"); return; }
-        if (!e.repeat) show("ch-play");
+        if (k === "left" || k === "right") { seek(k === "left" ? -stepS : stepS); show("tp-bar"); return; }
+        if (!e.repeat) show("vod-play");
         return;
       }
       if (k === "playPause" || k === "play" || k === "pause") { swallow(); togglePause(); wake(); return; }
-      const onBar = (document.activeElement as HTMLElement | null)?.dataset.focus === "ch-seek";
+      const onBar = (document.activeElement as HTMLElement | null)?.dataset.focus === "tp-bar";
       if (onBar && (k === "left" || k === "right")) { swallow(); seek(k === "left" ? -stepS : stepS); wake(); return; }
+      // The bar is as wide as the screen: down from it is Play, not the key at its left end.
+      if (onBar && k === "down") { swallow(); focusFirst(document, "vod-play"); wake(); return; }
       wake(); // the arrows between the buttons and OK on one are the page's own
     };
     document.addEventListener("keydown", onKey, true);
@@ -176,43 +183,47 @@ export function VodPlayer(p: Props) {
 
   const look = useZoomStyle(video, aspect);
   const failed = state === "failed";
-  const durMin = Math.round(dur / 60_000);
+  // As on a channel: the sound with a choice to make, the subtitles with any.
+  const tiles: FilmTile[] = [
+    ...(showSubtitleTile(tracks.subs) ? [{ id: "vod-subs", icon: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
+    ...(showAudioTile(tracks.audio) ? [{ id: "vod-audio", icon: "audio" as const, label: t("pfAudio"), run: () => setDialog("audio") }] : []),
+    { id: "vod-aspect", icon: "aspect", label: t("tbAspect"), active: aspect !== "fit", run: () => setDialog("aspect") },
+    { id: "vod-sleep", icon: "clock", label: t("tbSleep"), active: sleep !== null, run: () => setDialog("sleep") },
+  ];
+  const go = (to: { label: string; play: () => void } | null | undefined) => (to ? { label: to.label, run: () => { report(); to.play(); } } : null);
+  // A mouse or an air remote: moving it brings the controls, a click on the picture itself shows or hides them.
+  const free = !failed && !card && dialog === null && !p.suspended;
+  const onMove = (e: MouseEvent) => { if (free && document.documentElement.getAttribute("data-input") !== "touch" && (e.movementX !== 0 || e.movementY !== 0)) { if (!shown) show("vod-play"); else wake(); } };
+  const onPicture = (e: MouseEvent) => {
+    if (!free || (e.target as HTMLElement | null)?.closest("button, .tb-time, .ch-next, [data-modal]")) return;
+    if (shown) { clearTimeout(hide.current); setShown(false); } else show("vod-play");
+  };
   return (
-    <div class="player pv vod-player">
+    <div class="player pv vod-player" onClick={onPicture} onMouseMove={onMove}>
       <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="video pv-video" style={look} autoplay playsInline />
       {/* Settings › player clock, over the whole picture (PlayerCornerClock.kt). */}
       {p.settings.playerClock ? (
         <CornerClock size={p.settings.clockSize} weight={p.settings.clockWeight} bg={p.settings.clockBg} color={p.settings.clockColor} alpha={p.settings.clockAlpha} corner={p.settings.clockCorner} />
       ) : null}
-      <Loading on={state === "loading"} classic />
-      {shown && !failed ? (
-        <ClassicHud
-          closing={false} chips={durMin > 0 ? [t("tbMinutes", { n: durMin })] : []} title={p.title} subtitle={p.subtitle ?? null} live={false}
-          now={now} paused={paused} onBack={leave} onPlayPause={() => { togglePause(); wake(); }}
-          onRewind={() => { seek(-stepS); wake(); }} onForward={() => { seek(stepS); wake(); }}
-          position={pos} duration={dur}
-          media={(
-            <>
-              {/* Both always in the classic dock, with a count badge (PlayerHudChrome.kt:404-407). */}
-              <Tool id="vod-subs" icon="info" glyph={<TrackGlyph kind="subtitle" size={47} />} label={t("pfSubtitles")} badge={tracks.subs.length || null} onClick={() => setDialog("subs")} />
-              <Tool id="vod-audio" icon="volume_high" glyph={<TrackGlyph kind="audio" size={47} />} label={t("pfAudio")} badge={tracks.audio.length > 1 ? tracks.audio.length : null} onClick={() => setDialog("audio")} />
-            </>
-          )}
-          tools={(
-            <>
-              <Tool id="vod-aspect" icon="aspect" label={t("tbAspect")} active={aspect !== "fit"} onClick={() => setDialog("aspect")} />
-              <Tool id="vod-sleep" icon="clock" label={t("tbSleep")} active={sleep !== null} onClick={() => setDialog("sleep")} />
-            </>
-          )}
-        />
-      ) : null}
+      <Loading on={state === "loading"} />
+      {/* A phone lying down has no room for the mark over the keys, which show the pause themselves. */}
+      {paused && !failed && dialog === null && !(shown && compactLayout()) ? <PauseMark /> : null}
+      <Presence show={shown && !failed && !card && dialog === null}>
+        {(out) => (
+          <FilmHud out={out}
+            title={p.title} subtitle={p.subtitle ?? null} position={pos} duration={dur} paused={paused}
+            clock={p.settings.infoClock} textSize={Math.min(3, Math.max(0, p.settings.infoText | 0))} tiles={tiles}
+            onBack={leave} onPlayPause={() => { togglePause(); wake(); }} onWind={(f) => { seek(f ? stepS : -stepS); wake(); }} onPick={pick}
+            prev={go(p.prev)} next={go(p.next)} />
+        )}
+      </Presence>
       {card && p.next ? (
         <div class="ch-next" role="dialog" aria-label={t("vodNextIn", { n: Math.ceil((left - NEXT_EPISODE_AT_END_MS) / 1000) })}>
           <div class="ch-next-title">{t("vodNextIn", { n: Math.max(0, Math.ceil((left - NEXT_EPISODE_AT_END_MS) / 1000)) })}</div>
           <div class="ch-next-sub">{p.next.label}</div>
           <div class="ch-next-actions">
             <Button small id="vod-next-now" icon="play" text={t("vodPlayNow")} onClick={() => { report(); p.next?.play(); }} />
-            <Button small id="vod-next-cancel" text={t("confirmCancel")} onClick={() => setDismissed(true)} />
+            <Button small id="vod-next-cancel" text={t("confirmCancel")} onClick={dismiss} />
           </div>
         </div>
       ) : null}
