@@ -1,5 +1,7 @@
 import { detectPlatform } from "./index";
 
+const NUDGE = "0.999";
+
 /**
  * Makes a Samsung TV draw the picture it already plays. On Tizen the video goes to a hardware plane under the page;
  * after a channel starts, the plane sometimes stays blank (sound only) until something above it is drawn again — a
@@ -10,7 +12,23 @@ import { detectPlatform } from "./index";
 export function repaintVideo(el: HTMLVideoElement, platform = detectPlatform()): void {
   if (platform !== "tizen") return;
   const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : (fn: () => void) => setTimeout(fn, 16);
-  const before = el.style.opacity;
-  el.style.opacity = "0.999";
+  // A nudge still under way is not the element's own look: taken for it, the opacity stayed at 0.999 for good and every
+  // later nudge changed nothing (two "playing" events within two frames were enough).
+  const before = el.style.opacity === NUDGE ? "" : el.style.opacity;
+  el.style.opacity = NUDGE;
   raf(() => raf(() => { el.style.opacity = before; }));
+}
+
+/**
+ * When the picture is nudged after it started to play, ms. The plane may be ready a second or more after the sound, and
+ * then waits for the next thing drawn over it: the bar's step each second used to be that, every five seconds since
+ * 2.9.17, and the picture came 1-3 s late (Tizen 4, #4398).
+ */
+export const REPAINT_AT = [0, 200, 400, 700, 1000, 1400, 1800, 2400, 3000, 4000] as const;
+
+/** [repaintVideo] over the first seconds of a picture; the answer calls the rest off. */
+export function repaintOpening(el: HTMLVideoElement, platform = detectPlatform()): () => void {
+  if (platform !== "tizen") return () => undefined;
+  const timers = REPAINT_AT.map((ms) => setTimeout(() => repaintVideo(el, platform), ms));
+  return () => timers.forEach((id) => clearTimeout(id));
 }

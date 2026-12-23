@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { repaintVideo } from "./repaint";
+import { REPAINT_AT, repaintOpening, repaintVideo } from "./repaint";
 
 describe("repaintVideo", () => {
   it("nudges the opacity on Tizen and puts it back two frames later", () => {
@@ -18,5 +18,31 @@ describe("repaintVideo", () => {
     repaintVideo(el, "webos");
     repaintVideo(el, "browser");
     expect(el.style.opacity).toBe("");
+  });
+  it("is not stuck by a second nudge while the first is under way", () => {
+    const frames: Array<() => void> = [];
+    vi.stubGlobal("requestAnimationFrame", (fn: () => void) => { frames.push(fn); return frames.length; });
+    const el = { style: { opacity: "" } } as unknown as HTMLVideoElement;
+    repaintVideo(el, "tizen");
+    repaintVideo(el, "tizen");
+    while (frames.length) frames.shift()?.();
+    expect(el.style.opacity).toBe("");
+    vi.unstubAllGlobals();
+  });
+  it("goes on over the first seconds and stops when the channel is left", () => {
+    vi.useFakeTimers();
+    let nudges = 0;
+    const el = { style: { get opacity() { return ""; }, set opacity(v: string) { if (v === "0.999") nudges++; } } } as unknown as HTMLVideoElement;
+    vi.stubGlobal("requestAnimationFrame", () => 0);
+    repaintOpening(el, "tizen");
+    vi.advanceTimersByTime(5000);
+    expect(nudges).toBe(REPAINT_AT.length);
+    const stop = repaintOpening(el, "tizen");
+    vi.advanceTimersByTime(450);
+    stop();
+    vi.advanceTimersByTime(5000);
+    expect(nudges).toBe(REPAINT_AT.length + 3);
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
   });
 });

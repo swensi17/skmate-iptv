@@ -4,7 +4,7 @@ import { OLD_TV, offlineNow } from "../platform/oldTv";
 import { detectPlatform } from "../platform";
 import { BROKE_TRIES, brokeWait, PictureWatch, QUICK_REVIVES, REVIVES, reviveWait, stallWait, STEADY_MS, WATCH_MS } from "./stall";
 import { watchWake } from "./wake";
-import { repaintVideo } from "../platform/repaint";
+import { repaintOpening } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
 import {
   agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
@@ -314,6 +314,7 @@ export function usePlayback(
       if (never) refusedBy.current = { url: source0.url, id: "native" };
       broke(`failed (error ${el.error.code})`, never ? 0 : undefined);
     };
+    let stopRepaint: () => void = () => undefined;
     const onPlaying = () => {
       broken = false;
       over = false;
@@ -326,9 +327,9 @@ export function usePlayback(
       setState("playing");
       clearTimeout(steady);
       steady = setTimeout(() => { restarts.current = 0; if (played.current) played.current.back = 0; }, STEADY_MS);
-      // Samsung: the picture's plane is drawn again once it plays, now and a moment later (sound with no picture, #1730).
-      repaintVideo(el);
-      setTimeout(() => { if (alive) repaintVideo(el); }, 400);
+      // Samsung: the picture's plane is drawn again once it plays and for a while after (sound with no picture, #1730).
+      stopRepaint();
+      stopRepaint = repaintOpening(el);
     };
     // The place in a recording. Not while it is being opened again: the time counts from its start until it is wound.
     const resumeAt = o.live === false && place.current?.url === channel.url && place.current.at >= RESUME_FROM_S ? place.current.at : 0;
@@ -434,6 +435,7 @@ export function usePlayback(
       clearTimeout(alarm);
       clearTimeout(revive);
       clearInterval(watching);
+      stopRepaint();
       unwatch?.();
       trackSource.current = null;
       playingEngine.current = null;
