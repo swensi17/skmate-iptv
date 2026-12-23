@@ -37,6 +37,47 @@ describe("the engine that opened a stream", () => {
   });
 });
 
+describe("one bad open does not move a channel to another player for good", () => {
+  const chain = ["native", "hlsjs", "mpegts", "avplay"].map(e);
+  const fresh = () => { const s = store(); return { s, mem: new EngineMemory(() => s) }; };
+  const first = (mem: EngineMemory, url: string) => mem.order(chain, url)[0]?.id;
+
+  it("native, one fall to AVPlay on the return, then native goes first again", () => {
+    const { mem } = fresh();
+    mem.remember("http://h/1.ts", "native");
+    mem.remember("http://h/1.ts", "avplay");
+    expect(first(mem, "http://h/1.ts")).toBe("native");
+    mem.remember("http://h/1.ts", "native"); // it opened: the fall is forgotten
+    mem.remember("http://h/1.ts", "avplay");
+    expect(first(mem, "http://h/1.ts")).toBe("native");
+    mem.remember("http://h/1.ts", "avplay"); // twice in a row: that is how it opens
+    expect(first(mem, "http://h/1.ts")).toBe("avplay");
+  });
+  it("AVPlay needs two opens on a new channel too, any other player takes its place at once", () => {
+    const { mem } = fresh();
+    mem.remember("http://h/1.ts", "avplay");
+    expect(first(mem, "http://h/1.ts")).toBe("native");
+    mem.remember("http://h/1.ts", "avplay");
+    expect(first(mem, "http://h/1.ts")).toBe("avplay");
+    mem.remember("http://h/1.ts", "mpegts");
+    expect(first(mem, "http://h/1.ts")).toBe("mpegts");
+  });
+  it("three single falls to AVPlay do not send the whole server there", () => {
+    const { mem } = fresh();
+    for (const n of [1, 2, 3]) mem.remember(`http://h/${n}.ts`, "avplay");
+    expect(first(mem, "http://h/9.ts")).toBe("native");
+    for (const n of [1, 2, 3]) mem.remember(`http://h/${n}.ts`, "avplay");
+    expect(first(mem, "http://h/9.ts")).toBe("avplay");
+  });
+  it("AVPlay kept by an older version, or a week ago, is asked again", () => {
+    const { s, mem } = fresh();
+    s.setItem("skmate.engineFor.v1", JSON.stringify({ "http://h/1.ts": "avplay", "http://h/2.ts": "avplay>avplay>100", "http://h/3.ts": "hlsjs" }));
+    expect(["1", "2", "3"].map((n) => first(mem, `http://h/${n}.ts`))).toEqual(["native", "native", "hlsjs"]);
+    mem.remember("http://h/2.ts", "avplay");
+    expect(first(mem, "http://h/2.ts")).toBe("avplay");
+  });
+});
+
 describe("a player that only said it plays", () => {
   it("is told from a break in the middle of watching", () => {
     expect(falseStart(20, 4)).toBe(true);

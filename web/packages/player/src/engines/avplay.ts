@@ -4,8 +4,8 @@ import type { TrackOption, TrackSource } from "../tracks";
 /*
  * Samsung's own player (webapis.avplay, Tizen): the one way to choose the sound of a raw MPEG-TS stream with several
  * tracks, which the page's <video> neither lists nor switches (#822). It draws on the TV's video plane under the page,
- * in the box of an <object type="application/avplayer"> laid over the <video> (kept empty meanwhile). Used only when
- * asked for (the "Sound" tile on a stream that is not HLS), never as the first engine.
+ * in the box of an <object type="application/avplayer"> laid over the <video> (kept empty meanwhile). Used when asked
+ * for (the "Sound" tile, the settings, a stream with a User-Agent), and on Auto when no other player opened the stream.
  */
 
 interface AvTrack { index: number; type: string; extra_info: string }
@@ -76,6 +76,31 @@ export function avTrackOption(t: AvTrack, n: number, selected: boolean): TrackOp
   return { id: t.index, label: label || lang || `${n + 1}`, lang, selected };
 }
 
+/** The object carries this while its picture stands: the page is see-through over it (platform/videoPlane.ts). */
+export const PLANE_ATTR = "data-plane";
+
+/** How often the picture is looked for after the start, and how many looks with none move on: place it again, give up. */
+const LOOK_MS = 2_000;
+const LOOKS = 3;
+/** Nothing to tell by after so many looks (an old model names no streams): taken as fine. */
+const LOOKS_MAX = 10;
+
+/**
+ * Whether the TV's player shows a picture: "none" only when the stream has a video track and the player, asked what it
+ * plays, names the sound alone or a picture with no size. "unknown": it says nothing to judge by.
+ */
+export function avPicture(total: readonly AvTrack[] | null | undefined, current: readonly AvTrack[] | null | undefined): "yes" | "none" | "unknown" {
+  if (!total?.length || !current?.length) return "unknown";
+  if (!total.some((t) => t.type === "VIDEO")) return "yes"; // radio: nothing is missing
+  const v = current.find((t) => t.type === "VIDEO" && t.index >= 0);
+  if (!v) return current.some((t) => t.type === "AUDIO") ? "none" : "unknown";
+  const size = /"?width"?\s*[:=]\s*"?(\d+)/i.exec(v.extra_info || "");
+  return size && Number(size[1]) === 0 ? "none" : "yes";
+}
+
+/** The engine the TV's one player works for: another one, stopped later, must not close it. */
+let owner: AvPlayEngine | null = null;
+
 export class AvPlayEngine implements PlayerEngine {
   readonly id = "avplay";
   private video: HTMLVideoElement | null = null;
@@ -114,13 +139,16 @@ export class AvPlayEngine implements PlayerEngine {
     this.video = video;
     const host = video.parentElement;
     if (!host) throw new PlayFailure(this.id, "unsupported", "no box");
+    if (owner && owner !== this) owner.stop();
+    owner = this;
     const obj = document.createElement("object");
     obj.setAttribute("type", "application/avplayer");
     obj.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;";
     host.insertBefore(obj, video);
     this.object = obj;
     video.style.visibility = "hidden";
-    try { av.stop(); av.close(); } catch { /* nothing was open */ }
+    try { av.stop(); } catch { /* nothing played */ }
+    try { av.close(); } catch { /* nothing was open */ }
     return new Promise<void>((resolve, reject) => {
       let plays = false;
       try {
@@ -136,8 +164,9 @@ export class AvPlayEngine implements PlayerEngine {
           // About twice a second; the page's own element says it four times, once is enough for a clock.
           oncurrentplaytime: () => { const at = Date.now(); if (at - this.toldAt >= 1000) { this.toldAt = at; this.tell("timeupdate"); } },
         });
-        this.place();
+        // Before the first place(), which stretches the picture where the viewer's zoom asks for it.
         try { av.setDisplayMethod?.("PLAYER_DISPLAY_MODE_LETTER_BOX"); } catch { /* older models */ }
+        this.place();
         av.prepareAsync(() => {
           if (this.stopped) { reject(new PlayFailure(this.id, "error", "replaced by a newer request")); return; }
           try {
@@ -145,6 +174,8 @@ export class AvPlayEngine implements PlayerEngine {
             if (source.fromStart) { try { av.seekTo?.(0, () => undefined, () => undefined); } catch { /* refused */ } }
             av.play();
             plays = true;
+            // The picture lies on the plane under the page: from now on the page is see-through over it.
+            obj.setAttribute(PLANE_ATTR, "on");
             this.mirror(video, av);
             this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
             resolve();
@@ -212,11 +243,58 @@ export class AvPlayEngine implements PlayerEngine {
       try { av.setDisplayMethod?.(fill ? "PLAYER_DISPLAY_MODE_FULL_SCREEN" : "PLAYER_DISPLAY_MODE_LETTER_BOX"); } catch { /* older models */ }
     }
     const k = 1920 / Math.max(1, window.innerWidth || 1920);
-    const box = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * k));
+    const box = [r.left, r.top, r.width, r.height].map((n) => Math.round(n * k)) as [number, number, number, number];
     const key = box.join(",");
-    if (key === this.rect) return;
-    this.rect = key;
-    try { av.setDisplayRect(box[0] as number, box[1] as number, box[2] as number, box[3] as number); } catch { /* not ready */ }
+    if (key === this.rect || box[2] < 1 || box[3] < 1) return; // no box yet: at the next look
+    // The object goes with the picture (Samsung asks for it): the page is opened over the object's box.
+    const host = obj.parentElement;
+    if (v && host) {
+      const h = host.getBoundingClientRect();
+      const s = host.offsetWidth > 0 && h.width > 0 ? h.width / host.offsetWidth : 1;
+      const st = obj.style;
+      st.left = `${(r.left - h.left) / s}px`; st.top = `${(r.top - h.top) / s}px`; st.width = `${r.width / s}px`; st.height = `${r.height / s}px`;
+    }
+    // Kept only once the TV took it: refused (not ready), the same box is asked for again.
+    if (this.show(av, box)) { this.rect = key; return; }
+    // A picture grown past the screen (a crop) is refused for its negative corner: then the part on the screen.
+    const x = Math.max(0, box[0]), y = Math.max(0, box[1]);
+    if (this.show(av, [x, y, Math.min(1920, box[0] + box[2]) - x, Math.min(1080, box[1] + box[3]) - y])) this.rect = key;
+  }
+
+  private show(av: AvPlay, b: readonly [number, number, number, number]): boolean {
+    if (b[2] < 1 || b[3] < 1) return false;
+    try { av.setDisplayRect(b[0], b[1], b[2], b[3]); return true; } catch { return false; }
+  }
+
+  private looking: ReturnType<typeof setInterval> | undefined;
+
+  /**
+   * [done] once: true when the picture stands (or nothing can be told), false when only the sound plays though the
+   * stream has a picture, also after it was placed anew. Counted only while the stream moves, so a slow start is not
+   * taken for it; the first good answer ends the looking.
+   */
+  watchPicture(done: (seen: boolean) => void): void {
+    clearInterval(this.looking);
+    let none = 0, looks = 0, stands = 0, last = -1, again = false;
+    const end = (seen: boolean) => { clearInterval(this.looking); this.looking = undefined; done(seen); };
+    this.looking = setInterval(() => {
+      const av = avplay();
+      if (!av || this.stopped) { clearInterval(this.looking); return; }
+      let at = 0;
+      let sees: ReturnType<typeof avPicture> = "unknown";
+      try { at = av.getCurrentTime?.() ?? 0; sees = avPicture(av.getTotalTrackInfo(), av.getCurrentStreamInfo?.()); } catch { /* asked too early, or not known here */ }
+      if (sees === "yes") { end(true); return; }
+      const moves = at > last && last >= 0;
+      last = at;
+      if (sees === "unknown") { none = 0; if (++looks >= LOOKS_MAX) end(true); return; }
+      if (!moves || this.buffering) { if (++stands > LOOKS_MAX * 3) clearInterval(this.looking); return; } // no clock to go by: no answer
+      if (++none < LOOKS) return;
+      if (again) { end(false); return; }
+      again = true;
+      none = 0;
+      this.rect = "";
+      this.place();
+    }, LOOK_MS);
   }
 
   tracks(): TrackSource | null {
@@ -252,16 +330,25 @@ export class AvPlayEngine implements PlayerEngine {
     this.stopped = true;
     clearInterval(this.timer);
     this.timer = undefined;
+    clearInterval(this.looking);
+    this.looking = undefined;
     this.rect = "";
     this.filled = false;
     this.chosen = null;
     this.listeners = [];
     this.unmirror();
-    const av = avplay();
-    try { av?.stop(); av?.close(); } catch { /* already closed */ }
+    if (owner === this) {
+      owner = null;
+      const av = avplay();
+      try { av?.stop(); } catch { /* not playing */ }
+      try { av?.close(); } catch { /* already closed */ }
+    }
     this.object?.parentElement?.removeChild(this.object);
     this.object = null;
-    if (this.video) this.video.style.visibility = "";
+    const v = this.video;
     this.video = null;
+    if (!v) return;
+    v.style.visibility = "";
+    v.dispatchEvent?.(new Event("emptied")); // the page closes over the plane at once
   }
 }

@@ -12,7 +12,7 @@ export { NativeEngine } from "./engines/native";
 export * from "./warm";
 export { HlsJsEngine, preloadHls, warmUp, type HlsOptions } from "./engines/hls";
 export { MpegTsEngine } from "./engines/mpegts";
-export { AvPlayEngine, agentOf, avTrackOption } from "./engines/avplay";
+export { AvPlayEngine, agentOf, avPicture, avTrackOption, PLANE_ATTR } from "./engines/avplay";
 
 import { HlsJsEngine } from "./engines/hls";
 import { MpegTsEngine } from "./engines/mpegts";

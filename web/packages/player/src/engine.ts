@@ -27,6 +27,8 @@ export interface PlayerEngine {
    * may still play out, nothing comes after it. Set by who plays; unheard, the freeze was only noticed by its length.
    */
   onBroken?: ((why: string) => void) | undefined;
+  /** Answers once whether what plays has its picture: false = the sound alone, though the stream has one. Absent: not known. */
+  watchPicture?(done: (seen: boolean) => void): void;
   /** Releases everything; safe to call twice. */
   stop(): void;
   /** The audio and subtitle tracks of what plays, once [start] resolved; absent where the engine has no say. */

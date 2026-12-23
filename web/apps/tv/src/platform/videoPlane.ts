@@ -1,4 +1,5 @@
 import { OLD_TV } from "./oldTv";
+import { PLANE_ATTR } from "@skmate/player";
 import { repaintVideo } from "./repaint";
 
 /**
@@ -9,9 +10,11 @@ import { repaintVideo } from "./repaint";
  * and paints the page colour on a layer behind it, with a hole cut exactly where each playing <video> is: `--video-hole`).
  * While nothing plays (opening, a switch, an error) the page keeps its own opaque background, so no lilac or black flashes.
  * Short stalls ("waiting") do not end it, they would make the picture flicker.
+ * Samsung's own player (AVPlay) draws on the same plane while the page's <video> stays empty and hidden: its <object>
+ * stands for the picture (PLANE_ATTR). Unseen here, the page stayed opaque over it: sound and a black screen.
  */
 /** True when the element can really be seen: no ancestor is hidden, transparent or off the screen (a screen left behind keeps its <video> playing for a moment). */
-function shown(v: HTMLVideoElement, r: DOMRect): boolean {
+function shown(v: HTMLElement, r: DOMRect): boolean {
   if (r.right <= 0 || r.bottom <= 0 || r.left >= window.innerWidth || r.top >= window.innerHeight) return false;
   for (let el: HTMLElement | null = v, depth = 0; el && depth < 12; el = el.parentElement, depth++) {
     const cs = window.getComputedStyle(el);
@@ -53,18 +56,21 @@ export function installVideoPlane(root: HTMLElement = document.documentElement, 
   // A weak Tizen box paid a style walk up twelve ancestors for every picture twice a second, over playing video and the
   // list scrolling: a picture that stays where it was keeps its answer, and the walk runs again on an event or every 2 s.
   // Only a picture that is seen: one still fading in was taken for hidden for those 2 s, its sound playing already.
-  const seen = new WeakMap<HTMLVideoElement, { at: string; shown: boolean }>();
+  const seen = new WeakMap<HTMLElement, { at: string; shown: boolean }>();
   let tick = 0;
   const sync = (fresh: unknown = true) => {
     if (document.hidden) return;
     const deep = fresh !== false || ++tick % DEEP_EVERY === 0;
-    const vs = document.getElementsByTagName("video");
+    const vs: HTMLElement[] = [];
+    const videos = document.getElementsByTagName("video");
+    for (let i = 0; i < videos.length; i++) { const v = videos[i]; if (v && !v.paused && !v.ended && v.readyState >= 3 && v.videoWidth) vs.push(v); }
+    const objects = document.getElementsByTagName("object");
+    for (let i = 0; i < objects.length; i++) { const x = objects[i]; if (x && x.getAttribute(PLANE_ATTR)) vs.push(x); }
     const holes: string[] = [];
-    const open: HTMLVideoElement[] = [];
+    const open: HTMLElement[] = [];
     let first: { x1: number; y1: number; x2: number; y2: number } | null = null;
     for (let i = 0; i < vs.length; i++) {
-      const v = vs[i];
-      if (!v || v.paused || v.ended || v.readyState < 3 || !v.videoWidth) continue;
+      const v = vs[i] as HTMLElement;
       const r = v.getBoundingClientRect();
       if (r.width < 2 || r.height < 2) continue;
       const x1 = Math.round(r.left), y1 = Math.round(r.top), x2 = Math.round(r.right), y2 = Math.round(r.bottom);

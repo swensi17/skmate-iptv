@@ -9,7 +9,7 @@ import type { Channel } from "@skmate/core";
 import {
   agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
-  probeStream, streamWarmer, falseStart, putLast,
+  probeStream, streamWarmer, falseStart, heldFor, putLast,
 } from "@skmate/player";
 
 export type PlayState = "loading" | "playing" | "failed";
@@ -148,8 +148,8 @@ export function usePlayback(
   const hop = hopped.url === channel.url ? hopped.n : 0;
   const source0 = hop > 0 ? mirrors[hop - 1] ?? channel : channel;
   const restarts = useRef(0);
-  /** The player that only said it plays this address (falseStart): the others open it first. */
-  const refusedBy = useRef<{ url: string; id: string } | null>(null);
+  /** The players that only said they play this address (falseStart, sound with no picture): the others open it first. */
+  const refusedBy = useRef<{ url: string; ids: string[] }>({ url: "", ids: [] });
   /** Paused by the viewer: the check for a stream opened but left standing must not play it on. */
   const held = useRef(false);
   /** The channel that has shown a picture since it was chosen, and how often it was brought back after giving up. */
@@ -183,10 +183,14 @@ export function usePlayback(
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const asked = Date.now();
     const tries: Array<{ id: string; at: number }> = [];
+    // Why the player changed, for the report: what each one before said, a timeout too.
+    const fails: string[] = [];
+    const refused = (): string[] => (refusedBy.current.url === source0.url ? refusedBy.current.ids : []);
+    const refuse = (id: string) => { refusedBy.current = { url: source0.url, ids: [...refused(), id] }; };
     const inTurn = auto ? engineMemory.order(engines, source0.url, o.live === false) : engines;
     const ladder = new PlayerLadder(
-      refusedBy.current?.url === source0.url ? putLast(inTurn, refusedBy.current.id) : inTurn,
-      { onFail: (f) => { if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => { tries.push({ id, at: Date.now() }); log(`'${source0.name}' trying ${id}`); } },
+      refused().reduce((list, id) => putLast(list, id), inTurn),
+      { onFail: (f) => { fails.push(f.message); if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => { tries.push({ id, at: Date.now() }); log(`'${source0.name}' trying ${id}`); } },
       { openTimeoutMs: o.openTimeoutMs, probe: probeStream },
     );
     let alive = true;
@@ -264,6 +268,7 @@ export function usePlayback(
     // answer: counted from the start of opening, this began again from the first player before the second had its turn.
     let steady: ReturnType<typeof setTimeout> | undefined;
     let broken = false;
+    let settled: ReturnType<typeof setTimeout> | undefined;
     const armStall = () => {
       if (broken) return;
       clearTimeout(stall);
@@ -295,6 +300,7 @@ export function usePlayback(
       if (!alive || broken || !playingEngine.current) return;
       clearTimeout(steady);
       clearTimeout(stall);
+      clearTimeout(settled);
       note("player", `${source0.url} ${why} on ${playingEngine.current.id}`);
       streamWarmer.blame(source0.url);
       if (!o.autoRestart || (o.live !== true && restarts.current >= BROKE_TRIES)) { giveUp(why); return; }
@@ -314,8 +320,8 @@ export function usePlayback(
       if (!el.error || !playingEngine.current) return;
       // hls.js and mpegts.js put a decoder's failure right themselves; if they do not, the freeze is noticed.
       if (playingEngine.current.id !== "native") { onWaiting(); return; }
-      const never = refusedBy.current?.url !== source0.url && falseStart(Date.now() - openedAt, el.error.code, o.live === false);
-      if (never) refusedBy.current = { url: source0.url, id: "native" };
+      const never = !refused().includes("native") && falseStart(Date.now() - openedAt, el.error.code, o.live === false);
+      if (never) refuse("native");
       broke(`failed (error ${el.error.code})`, never ? 0 : undefined);
     };
     let stopRepaint: () => void = () => undefined;
@@ -403,7 +409,23 @@ export function usePlayback(
           const opened = openedAt = Date.now();
           if (o.live) streamWarmer.opened(source0.url, opened - (tries[0]?.at ?? asked));
           if (opened - asked >= SLOW_OPEN_MS) note("player", `${source0.url} opened in ${openTimes(asked, tries, opened)}`);
-          if (auto) engineMemory.remember(source.url, e.id);
+          // The player changed, and why; Samsung's own is named each time (a hls.js channel opens on hls.js at every zap).
+          const why = fails.length > 0 ? ` after ${fails.join(", ")}` : refused().length > 0 ? `, refused: ${refused().join(", ")}` : e.id === "avplay" ? ` at once (${auto && engines[0]?.id !== "avplay" ? "remembered" : o.engine})` : "";
+          if (why) note("player", `${source0.url} opened on ${e.id}${why}`);
+          const remember = () => { if (auto) engineMemory.remember(source.url, e.id); };
+          if (e.watchPicture) {
+            // Refused already: every other player has had its turn, so it stays; it is not remembered.
+            if (!refused().includes(e.id)) e.watchPicture((seen) => {
+              if (!alive) return;
+              if (seen) { remember(); return; }
+              note("player", `${source0.url} sound without picture on ${e.id}: the next player`);
+              refuse(e.id);
+              broken = true;
+              setState("loading");
+              setAttempt((n) => n + 1);
+            });
+          } else if (e.id === "native") settled = setTimeout(remember, heldFor(o.live === false)); // it may still take its word back (falseStart)
+          else remember();
           setEngine(e.id); setState("playing"); clearTimeout(stall); standDown();
           playingEngine.current = e;
           e.onBroken = (why) => { if (!alive) return; dead = why; if (frozeAt) broke(why); };
@@ -438,6 +460,7 @@ export function usePlayback(
       clearTimeout(steady);
       clearTimeout(alarm);
       clearTimeout(revive);
+      clearTimeout(settled);
       clearInterval(watching);
       stopRepaint();
       unwatch?.();
