@@ -105,7 +105,8 @@ function textList(video: HTMLVideoElement): ListLike<TextTrack> | null {
   return list && typeof list.length === "number" ? list : null;
 }
 
-const isSubtitle = (t: TextTrack) => t.kind === "subtitles" || t.kind === "captions";
+/** What is drawn over the picture. A TV may name a forced track otherwise ("forced", ""): it needs an Off as well. */
+const isSubtitle = (t: TextTrack) => !/^(metadata|chapters|descriptions)$/.test(t.kind);
 
 /** The text tracks a viewer can pick, with their index in the element's list as the id. */
 function elementSubtitles(video: HTMLVideoElement, base = 0, only?: (t: TextTrack) => boolean): TrackOption[] {
@@ -237,11 +238,20 @@ export function hlsTracks(hls: () => HlsTrackApi | null, video: HTMLVideoElement
  * the player offers them and opens the stream on hls.js, which can switch (#772).
  */
 export function audioRenditions(master: string): TrackOption[] {
+  const out = renditionsOf(master, "AUDIO");
+  if (out.length > 0 && !out.some((t) => t.selected)) (out[0] as TrackOption).selected = true;
+  return out;
+}
+
+/** The subtitles it offers (TYPE=SUBTITLES), for the same TV: it may draw the default ones and tell no text track. */
+export function subtitleRenditions(master: string): TrackOption[] { return renditionsOf(master, "SUBTITLES"); }
+
+function renditionsOf(master: string, type: "AUDIO" | "SUBTITLES"): TrackOption[] {
   if (!/^\s*#EXTM3U/.test(master)) return [];
   const out: TrackOption[] = [];
   const seen = new Set<string>();
   for (const line of master.split(/\r?\n/)) {
-    if (!line.startsWith("#EXT-X-MEDIA:") || !/TYPE=AUDIO/.test(line)) continue;
+    if (!line.startsWith("#EXT-X-MEDIA:") || line.indexOf(`TYPE=${type}`) < 0) continue;
     const attr = (k: string) => (line.match(new RegExp(`${k}="([^"]*)"`)) ?? [])[1] ?? "";
     const label = attr("NAME");
     const lang = attr("LANGUAGE");
@@ -250,7 +260,6 @@ export function audioRenditions(master: string): TrackOption[] {
     seen.add(key);
     out.push({ id: out.length, label, lang, selected: /DEFAULT=YES/.test(line) });
   }
-  if (out.length > 0 && !out.some((t) => t.selected)) (out[0] as TrackOption).selected = true;
   return out;
 }
 
@@ -259,11 +268,15 @@ export function surelyNotHls(url: string): boolean {
   return /\.(ts|mts|mp4|m4v|mkv|avi|mov|webm|mp3|aac|flv)(\?|#|$)/i.test(url);
 }
 
+/** The audio and subtitle renditions of a master playlist. */
+export interface Renditions { audio: TrackOption[]; subs: TrackOption[] }
+const NO_RENDITIONS: Renditions = { audio: [], subs: [] };
+
 /**
- * The audio renditions of the stream at [url], read from its start only (64 KB at most, then the download stops):
+ * The renditions of the stream at [url], read from its start only (64 KB at most, then the download stops):
  * a provider's address often has no ".m3u8" in it, or is a raw MPEG-TS stream that never ends (#822).
  */
-export function fetchRenditions(url: string, headers?: Record<string, string>): Promise<TrackOption[]> {
+export function fetchRenditions(url: string, headers?: Record<string, string>): Promise<Renditions> {
   const had = asked.get(url);
   if (had) return had;
   // A refusal is not an answer: the same address is asked again the next time.
@@ -272,7 +285,7 @@ export function fetchRenditions(url: string, headers?: Record<string, string>): 
   asked.set(url, answer);
   return answer.catch((e: unknown) => {
     if (asked.get(url) === answer) asked.delete(url);
-    if (e === REFUSED) return [];
+    if (e === REFUSED) return NO_RENDITIONS;
     throw e;
   });
 }
@@ -280,18 +293,20 @@ export function fetchRenditions(url: string, headers?: Record<string, string>): 
  * The addresses looked at in this run. After every short freeze the stream was opened once more beside the picture, and
  * a provider that allows one connection cut the picture for it, which was the next freeze.
  */
-const asked = new Map<string, Promise<TrackOption[]>>();
+const asked = new Map<string, Promise<Renditions>>();
 const REFUSED = new Error("refused");
 
-async function readRenditions(url: string, headers?: Record<string, string>): Promise<TrackOption[]> {
-  if (surelyNotHls(url)) return [];
+const renditionsIn = (master: string): Renditions => ({ audio: audioRenditions(master), subs: subtitleRenditions(master) });
+
+async function readRenditions(url: string, headers?: Record<string, string>): Promise<Renditions> {
+  if (surelyNotHls(url)) return NO_RENDITIONS;
   // An engine that hands an answer over only whole would read an endless stream into memory: only a sure playlist there.
-  if (!(typeof Response !== "undefined" && "body" in Response.prototype) && !/\.m3u8(\?|$)/i.test(url)) return [];
+  if (!(typeof Response !== "undefined" && "body" in Response.prototype) && !/\.m3u8(\?|$)/i.test(url)) return NO_RENDITIONS;
   const r = await fetch(url, { headers });
   if (!r.ok) throw REFUSED;
   const type = r.headers.get("content-type") ?? "";
   const reader = r.body && typeof r.body.getReader === "function" ? r.body.getReader() : null;
-  if (!reader) return /mpegurl/i.test(type) || /\.m3u8(\?|$)/i.test(url) ? audioRenditions(await r.text()) : [];
+  if (!reader) return /mpegurl/i.test(type) || /\.m3u8(\?|$)/i.test(url) ? renditionsIn(await r.text()) : NO_RENDITIONS;
   const parts: Uint8Array[] = [];
   let size = 0;
   try {
@@ -306,5 +321,5 @@ async function readRenditions(url: string, headers?: Record<string, string>): Pr
   const all = new Uint8Array(size);
   let at = 0;
   for (const p of parts) { all.set(p, at); at += p.length; }
-  return audioRenditions(new TextDecoder("utf-8").decode(all));
+  return renditionsIn(new TextDecoder("utf-8").decode(all));
 }

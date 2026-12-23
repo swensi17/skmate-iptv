@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
-  audioRenditions, fetchRenditions, audioToSelect, CAPTION_ID_BASE, elementTracks, hlsTracks, languageIdentity, languageMatches, showAudioTile, showSubtitleTile,
+  audioRenditions, subtitleRenditions, fetchRenditions, audioToSelect, CAPTION_ID_BASE, elementTracks, hlsTracks, languageIdentity, languageMatches, showAudioTile, showSubtitleTile,
   subtitleAction, SUBTITLES_OFF, type HlsTrackApi, type TrackOption,
 } from "./tracks";
 
@@ -146,6 +146,7 @@ describe("audio renditions of an HLS master (#772)", () => {
       '#EXT-X-STREAM-INF:BANDWIDTH=1,AUDIO="a1"', "v1.m3u8",
     ].join("\n");
     expect(audioRenditions(m).map((t) => [t.label, t.lang, t.selected])).toEqual([["Русский", "ru", true], ["English", "en", false]]);
+    expect(subtitleRenditions(m).map((t) => [t.label, t.selected])).toEqual([["Русские", false]]); // off unless the stream says so
     expect(audioRenditions("#EXTM3U\n#EXT-X-STREAM-INF:BANDWIDTH=1\nv.m3u8")).toEqual([]);
   });
 });
@@ -157,26 +158,27 @@ describe("fetchRenditions (#822)", () => {
   it("reads a master playlist at an address without .m3u8", async () => {
     vi.stubGlobal("fetch", serve(master, "application/octet-stream"));
     const found = await fetchRenditions("http://x/live/u/p/123");
-    expect(found.map((t) => t.lang)).toEqual(["ru", "en"]);
+    expect(found.audio.map((t) => t.lang)).toEqual(["ru", "en"]);
+    expect(found.subs).toEqual([]);
   });
   it("stops at a raw stream and never looks into a .ts address", async () => {
     vi.stubGlobal("fetch", serve(new Uint8Array([0x47, 1, 2, 3, 4, 5, 6, 7, 8])));
-    expect(await fetchRenditions("http://x/live/1")).toEqual([]);
+    expect(await fetchRenditions("http://x/live/1")).toEqual({ audio: [], subs: [] });
     const f = serve(master);
     vi.stubGlobal("fetch", f);
-    expect(await fetchRenditions("http://x/live/1.ts")).toEqual([]);
+    expect(await fetchRenditions("http://x/live/1.ts")).toEqual({ audio: [], subs: [] });
     expect(f).not.toHaveBeenCalled();
   });
   it("opens an address once, however often it is asked; one that was refused is asked again", async () => {
     const f = serve(master);
     vi.stubGlobal("fetch", f);
     await fetchRenditions("http://x/live/77");
-    expect((await fetchRenditions("http://x/live/77")).length).toBe(2);
+    expect((await fetchRenditions("http://x/live/77")).audio.length).toBe(2);
     expect(f).toHaveBeenCalledTimes(1);
     const no = vi.fn(async () => new Response("", { status: 403 }));
     vi.stubGlobal("fetch", no);
-    expect(await fetchRenditions("http://x/live/78")).toEqual([]);
-    expect(await fetchRenditions("http://x/live/78")).toEqual([]);
+    expect(await fetchRenditions("http://x/live/78")).toEqual({ audio: [], subs: [] });
+    expect(await fetchRenditions("http://x/live/78")).toEqual({ audio: [], subs: [] });
     expect(no).toHaveBeenCalledTimes(2);
   });
 });

@@ -198,7 +198,7 @@ export function PlayerView(p: Props) {
   const itemKey = channelKey(channel);
   // #772: a channel whose own-decoder stream has audio tracks the TV does not tell is reopened on hls.js for a track.
   const [engineOverride, setEngineOverride] = useState<"hls" | "avplay" | null>(() => {
-    try { return onTizen && !archive && localStorage.getItem(`skmate.avplay.${channelKey(channel)}`) === "1" ? "avplay" : null; } catch { return null; }
+    try { return onTizen && !archive && localStorage.getItem(`skmate.avplay.${channelKey(channel)}`) === "1" ? "avplay" : localStorage.getItem(`skmate.hlsSubs.${channelKey(channel)}`) === "1" ? "hls" : null; } catch { return null; }
   });
   /** "Sound" on Samsung for a raw stream: AVPlay is opened, the choice shows once it lists the tracks (#822). */
   const [avAsk, setAvAsk] = useState(false);
@@ -207,7 +207,13 @@ export function PlayerView(p: Props) {
   // A channel whose sound was picked on Samsung's player opens on it again, so the remembered track applies (#935).
   const avKey = `skmate.avplay.${itemKey}`;
   const avRemembered = () => { try { return onTizen && !archive && localStorage.getItem(avKey) === "1"; } catch { return false; } };
-  useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : null); setPendingAudio(null); setRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
+  /** Subtitles the TV's decoder does not tell of, and the one asked for (null = off) while hls.js opens to switch them. */
+  const [subRenditions, setSubRenditions] = useState<TrackOption[]>([]);
+  const [pendingSub, setPendingSub] = useState<{ track: TrackOption | null } | null>(null);
+  // The same for subtitles only hls.js can switch: the choice (off too) holds the next time.
+  const hlsSubsKey = `skmate.hlsSubs.${itemKey}`;
+  const hlsSubsRemembered = () => { try { return localStorage.getItem(hlsSubsKey) === "1"; } catch { return false; } };
+  useEffect(() => { setEngineOverride(avRemembered() ? "avplay" : hlsSubsRemembered() ? "hls" : null); setPendingAudio(null); setRenditions([]); setPendingSub(null); setSubRenditions([]); setAvAsk(false); }, [channel.id, archive?.url]);
   /** A recording opened again that cannot be wound to where it was: the archive from that moment. */
   const lostRef = useRef<(s: number) => void>(() => undefined);
   const { state, engine, paused, retry, togglePause, tracks, selectAudio, selectSubtitle, reason, facts: engineFacts } = usePlayback(video, target, {
@@ -693,7 +699,7 @@ export function PlayerView(p: Props) {
     // Any address, not only one ending in .m3u8 (#822): the start of the answer tells whether it is a playlist.
     if (state !== "playing" || engine !== "native" || tracks.audio.length > 1) return;
     let live = true;
-    fetchRenditions(target.url, target.headers).then((found) => { if (live && found.length > 1) setRenditions(found); }).catch(() => undefined);
+    fetchRenditions(target.url, target.headers).then((found) => { if (!live) return; if (found.audio.length > 1) setRenditions(found.audio); if (found.subs.length > 0) setSubRenditions(found.subs); }).catch(() => undefined);
     return () => { live = false; };
   }, [state, engine, target.url, soundAsked]);
   // On hls.js now: the track picked before is chosen as soon as hls.js lists them.
@@ -727,7 +733,7 @@ export function PlayerView(p: Props) {
     // Audio with a choice to make (more than one track), subtitles with any (PlayerHud.kt:903-904).
     ...(showAudioTile(audioList) ? [{ id: "tb-audio", icon: "volume_high" as IconName, glyph: "audio" as const, label: t("pfAudio"), run: () => setDialog("audio") }]
       : avSound ? [{ id: "tb-audio", icon: "volume_high" as IconName, glyph: "audio" as const, label: t("pfAudio"), run: askSound }] : []),
-    ...(showSubtitleTile(tracks.subs) ? [{ id: "tb-subs", icon: "info" as IconName, glyph: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
+    ...(showSubtitleTile(subList) ? [{ id: "tb-subs", icon: "info" as IconName, glyph: "subtitle" as const, label: t("pfSubtitles"), run: () => setDialog("subs") }] : []),
     ...(at.now ? [{ id: "tb-about", icon: "info" as IconName, label: t("sa_settings_live_key_action_describe"), run: () => setDialog("about") }] : []),
     ...(p.onOpenSettings ? [{ id: "tb-settings", icon: "settings" as IconName, label: t("navSettings"), run: () => { hide(); p.onOpenSettings?.(); } }] : []),
     ...(canPip ? [{ id: "tb-mini", icon: "pip" as IconName, label: t("tbMini"), run: () => { hide(); pip(); } }] : []),
@@ -766,7 +772,15 @@ export function PlayerView(p: Props) {
       wake(true);
     } },
     { id: "tp-start", icon: "restart", label: t("playerStartOver"), run: startOver },
+  useEffect(() => {
+    if (!pendingSub || engine !== "hlsjs" || tracks.subs.length === 0) return;
+    const { track } = pendingSub;
+    const want = track && tracks.subs.find((t) => t.label === track.label && t.lang === track.lang);
+    if (want || !track) selectSubtitle(want ?? null);
+    setPendingSub(null);
+  }, [pendingSub, engine, tracks.subs]);
     { id: "tp-live", icon: "live", label: t("tbLive"), run: () => { if (archive || offsetSec > 1) toLive(); else if (runRef.current) { clearTimeout(applyTimer.current); putRun(null); } wake(true); } },
+  const subList = tracks.subs.length > 0 ? tracks.subs : engine === "native" ? subRenditions : [];
     ...(canRecord ? [{ id: "tp-rec", icon: "record", label: t(recording ? "tbRecordStop" : "tbRecord"), run: () => { toggleRecord(); wake(true); }, active: recording }] : []),
   ];
   // The row opens on its first tile; back from a tile's dialog, the focus returns to that tile.
@@ -1345,10 +1359,16 @@ export function PlayerView(p: Props) {
         <AspectDialog value={aspect} onClose={() => setDialog(null)} onPick={(a) => { setDialog(null); pickZoom(a); }} />
       ) : null}
       {dialog === "audio" || dialog === "subs" ? (
-        <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? audioList : tracks.subs} onClose={() => setDialog(null)}
+        <TrackDialog kind={dialog === "audio" ? "audio" : "subtitle"} tracks={dialog === "audio" ? audioList : subList} onClose={() => setDialog(null)}
           onPick={(x) => {
             setDialog(null);
-            if (dialog !== "audio") { selectSubtitle(x); return; }
+            if (dialog !== "audio") {
+              selectSubtitle(x);
+              if (tracks.subs.length > 0) return;
+              try { localStorage.setItem(hlsSubsKey, "1"); } catch { /* not remembered */ }
+              setPendingSub({ track: x }); setEngineOverride("hls"); // the TV's decoder cannot switch them: hls.js can
+              return;
+            }
             if (!x) return;
             if (engine === "avplay") { try { localStorage.setItem(avKey, "1"); } catch { /* not remembered */ } }
             if (tracks.audio.length > 1) selectAudio(x);
