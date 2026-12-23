@@ -3,6 +3,7 @@ import { note } from "../state/journal";
 import { behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { SeekTimeline } from "./SeekTimeline";
+import { FiniteWatch } from "../state/finite";
 import { Marquee, Title } from "./ChannelRow";
 import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
@@ -31,7 +32,7 @@ import { clock } from "../time";
 import { InfoChannelMark } from "./InfoChannelMark";
 import { ChannelLogo } from "./ChannelLogo";
 import {
-  AspectDialog, ClassicHud, clockSec, CornerClock, Loading, PauseMark, PlayerError, RecBadge, resolutionChip, signed, SleepDialog, Tool,
+  AspectDialog, ClassicHud, clockSec, CornerClock, hms, Loading, PauseMark, PlayerError, RecBadge, resolutionChip, signed, SleepDialog, Tool,
   TrackDialog, TrackGlyph, useTick, useZoomStyle,
 } from "./PlayerChrome";
 import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPanel";
@@ -109,6 +110,8 @@ const BUSY_HIDE_MS = 8_000;
 const SEEK_RUN_SHOW_MS = 1_500;
 /** A new archive address is opened once the run of presses rests (a TV re-opens a stream per address). */
 const SCRUB_APPLY_MS = 1_500;
+/** A film is not opened again for it, only wound: it goes sooner. */
+const FILM_APPLY_MS = 600;
 /** The clock of the controls: each second on the timeline, else as often as its bar moves by a pixel or so. */
 const SEEK_TICK_MS = 1_000;
 const INFO_TICK_MS = 5_000;
@@ -204,12 +207,12 @@ export function PlayerView(p: Props) {
   const [avAsk, setAvAsk] = useState(false);
   const [pendingAudio, setPendingAudio] = useState<TrackOption | null>(null);
   const [renditions, setRenditions] = useState<TrackOption[]>([]);
-  // A channel whose sound was picked on Samsung's player opens on it again, so the remembered track applies (#935).
-  const avKey = `skmate.avplay.${itemKey}`;
-  const avRemembered = () => { try { return onTizen && !archive && localStorage.getItem(avKey) === "1"; } catch { return false; } };
   /** Subtitles the TV's decoder does not tell of, and the one asked for (null = off) while hls.js opens to switch them. */
   const [subRenditions, setSubRenditions] = useState<TrackOption[]>([]);
   const [pendingSub, setPendingSub] = useState<{ track: TrackOption | null } | null>(null);
+  // A channel whose sound was picked on Samsung's player opens on it again, so the remembered track applies (#935).
+  const avKey = `skmate.avplay.${itemKey}`;
+  const avRemembered = () => { try { return onTizen && !archive && localStorage.getItem(avKey) === "1"; } catch { return false; } };
   // The same for subtitles only hls.js can switch: the choice (off too) holds the next time.
   const hlsSubsKey = `skmate.hlsSubs.${itemKey}`;
   const hlsSubsRemembered = () => { try { return localStorage.getItem(hlsSubsKey) === "1"; } catch { return false; } };
@@ -306,6 +309,32 @@ export function PlayerView(p: Props) {
     return () => clearInterval(id);
   }, [archive?.url, channel.id, liveBehind]);
 
+  // A film a playlist gives as a channel (state/finite.ts): its length in seconds, null for a live stream.
+  const [filmLength, setFilmLength] = useState<{ of: string; s: number } | null>(null);
+  const film = !archive && filmLength?.of === channel.url ? filmLength.s : null;
+  /** How far it has played: opened again after a freeze it goes on from there. */
+  const filmAt = useRef(0);
+  const filmOpened = useRef(false);
+  useEffect(() => { if (engine === null) filmOpened.current = true; }, [engine]);
+  const filmFacts = useRef({ engine, guided: false });
+  useEffect(() => {
+    setFilmLength(null);
+    filmAt.current = 0;
+    if (archive || (channel.catchupDays ?? 0) > 0) return;
+    const watch = new FiniteWatch();
+    const id = setInterval(() => {
+      const el = video.current;
+      if (!el || stateNow.current !== "playing" || !filmFacts.current.engine) return;
+      const s = watch.look({ duration: el.duration, at: el.currentTime, url: channel.url, ...filmFacts.current }, Date.now());
+      if (s === null) { setFilmLength(null); return; }
+      if (filmOpened.current && filmAt.current > 30 && filmAt.current < s - 10) el.currentTime = filmAt.current;
+      else filmAt.current = el.currentTime;
+      filmOpened.current = false;
+      setFilmLength((cur) => (cur && cur.of === channel.url && Math.abs(cur.s - s) < 1 ? cur : { of: channel.url, s }));
+    }, 1000);
+    return () => clearInterval(id);
+  }, [archive?.url, channel.url]);
+
   // What can be rewound: a channel with an archive, or an hls.js live stream (its window, or reopened behind).
   const canArchive = (channel.catchupDays ?? 0) > 0;
   // Once the picture is there, never beside the opening (#4331): it reads the same playlist, and a provider that allows
@@ -319,6 +348,9 @@ export function PlayerView(p: Props) {
   const nowAtOpen = guide.data.nowNext(channel.id, Date.now()).now;
   /** Android: the timeline steps exist only with something to rewind and a guide to draw them on. */
   const canScrub = tvLive && canArchive && (nowAtOpen !== null || scrubFrom !== undefined);
+  filmFacts.current = { engine, guided: nowAtOpen !== null };
+  /** The timeline is there: an archive to rewind, or a film with an end. */
+  const canWind = canScrub || film !== null;
 
   // ---- The HUD's state (PlayerHud.kt) ----
   const [shown, setShown] = useState(true);
@@ -420,17 +452,18 @@ export function PlayerView(p: Props) {
     return Math.max(0, Math.min(1, (e.clientX - box.left) / Math.max(1, box.width)));
   };
   const barDown = (e: PointerEvent, cur: Programme | null | undefined) => {
-    if (!canScrub || !cur) return;
+    if (film === null && (!canScrub || !cur)) return;
     e.stopPropagation();
     try { (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); } catch { /* old engines */ }
     setDrag(fracOf(e)); haptic("tap"); wake(true);
   };
   const barMove = (e: PointerEvent) => { if (dragRef.current !== null) { e.stopPropagation(); setDrag(fracOf(e)); wake(true); } };
   const barUp = (e: PointerEvent, cur: Programme | null | undefined) => {
-    if (dragRef.current === null || !cur) { setDrag(null); return; }
+    if (dragRef.current === null || (film === null && !cur)) { setDrag(null); return; }
     e.stopPropagation();
     const f = fracOf(e);
     setDrag(null);
+    if (film !== null || !cur) { windTo(f * (film ?? 0)); haptic("select"); wake(true); return; }
     const sp = spanRef.current;
     jumpTo(Math.min(Date.now(), sp ? sp.from + f * (sp.to - sp.from) : cur.start + f * (cur.stop - cur.start)));
     haptic("select");
@@ -478,7 +511,36 @@ export function PlayerView(p: Props) {
   };
   /** How fast the presses come: held (the key's repeats) or quick presses raise the step (archiveSeek.ts). */
   const seekLevel = useRef({ at: 0, level: 0, since: 0 });
+  // A film is wound inside itself: the bar follows the presses, the picture goes there once they rest.
+  const [filmRun, setFilmRunState] = useState<{ from: number; to: number } | null>(null);
+  const filmRunNow = useRef<{ from: number; to: number } | null>(null);
+  const setFilmRun = (r: { from: number; to: number } | null) => { filmRunNow.current = r; setFilmRunState(r); };
+  const windTo = (s: number) => {
+    clearTimeout(applyTimer.current);
+    setFilmRun(null);
+    const el = video.current;
+    if (!el || film === null) return;
+    const to = Math.max(0, Math.min(s, film - 1));
+    filmAt.current = to;
+    el.currentTime = to;
+  };
+  const windFilm = (length: number, back: boolean, rep: number) => {
+    const now = Date.now();
+    const lv = seekLevel.current;
+    const gap = now - lv.at;
+    const held = rep > 0 && gap < HOLD_GAP_MS;
+    if (!held) { lv.since = now; lv.level = gap <= QUICK_PRESS_MS ? lv.level + 1 : 0; }
+    lv.at = now;
+    const by = held ? holdStepSec(now - lv.since, gap, seekStepS) : archiveStepSec(lv.level, seekStepS);
+    const from = filmRunNow.current ?? { from: video.current?.currentTime ?? 0, to: video.current?.currentTime ?? 0 };
+    const to = Math.max(0, Math.min(length - 1, from.to + (back ? -by : by)));
+    setFilmRun({ from: from.from, to });
+    clearTimeout(applyTimer.current);
+    applyTimer.current = setTimeout(() => windTo(to), FILM_APPLY_MS);
+    show("seek");
+  };
   const scrub = (back: boolean, rep: number, fixedStep?: number) => {
+    if (film !== null) { windFilm(film, back, rep); return; }
     if (!canScrub) { wake(true); return; }
     const now = Date.now();
     const run = runRef.current;
@@ -518,7 +580,7 @@ export function PlayerView(p: Props) {
   };
   // Another channel before the presses came to rest: the moment picked was the channel before's, and its archive opened
   // under the new one's name.
-  useEffect(() => () => { clearTimeout(applyTimer.current); if (runRef.current) putRun(null); }, [channel.id]);
+  useEffect(() => () => { clearTimeout(applyTimer.current); if (runRef.current) putRun(null); if (filmRunNow.current) setFilmRun(null); }, [channel.id]);
   // A piece of the archive ran out: the next one, from where it ended.
   useEffect(() => {
     const el = video.current;
@@ -532,6 +594,7 @@ export function PlayerView(p: Props) {
   // behind as the pause lasted, so nothing of the programme is missed (Android's timeshift).
   const playPause = () => {
     const el = video.current;
+    if (film !== null) { togglePause(); return; } // it waits where it is
     if (!archive && el && !paused) pausedAt.current = Date.now() / 1000;
     if (!archive && el && paused && pausedAt.current !== null && !liveWindow(el) && canShift) {
       const lag = measure(el) + (Date.now() / 1000 - pausedAt.current);
@@ -697,7 +760,7 @@ export function PlayerView(p: Props) {
   useEffect(() => {
     if (!soundAsked) return;
     // Any address, not only one ending in .m3u8 (#822): the start of the answer tells whether it is a playlist.
-    if (state !== "playing" || engine !== "native" || tracks.audio.length > 1) return;
+    if (state !== "playing" || engine !== "native" || (tracks.audio.length > 1 && tracks.subs.length > 0)) return;
     let live = true;
     fetchRenditions(target.url, target.headers).then((found) => { if (!live) return; if (found.audio.length > 1) setRenditions(found.audio); if (found.subs.length > 0) setSubRenditions(found.subs); }).catch(() => undefined);
     return () => { live = false; };
@@ -709,7 +772,15 @@ export function PlayerView(p: Props) {
     if (want) selectAudio(want);
     setPendingAudio(null);
   }, [pendingAudio, tracks.audio]);
+  useEffect(() => {
+    if (!pendingSub || engine !== "hlsjs" || tracks.subs.length === 0) return;
+    const { track } = pendingSub;
+    const want = track && tracks.subs.find((t) => t.label === track.label && t.lang === track.lang);
+    if (want || !track) selectSubtitle(want ?? null);
+    setPendingSub(null);
+  }, [pendingSub, engine, tracks.subs]);
   const audioList = tracks.audio.length > 1 ? tracks.audio : renditions;
+  const subList = tracks.subs.length > 0 ? tracks.subs : engine === "native" ? subRenditions : [];
   // Samsung, a stream the page's decoder plays without telling its sound (no HLS playlist to read): AVPlay can.
   // Any stream, HLS included (#917): a second sound muxed into the picture's own stream is listed by no playlist and
   // switched by neither the page's decoder nor hls.js; Samsung's own player can.
@@ -753,7 +824,7 @@ export function PlayerView(p: Props) {
   ];
   // The keys under the timeline (Android TvBoxTransport): |◀ ◀◀ ⏸ ▶▶ ▶| in the middle, "С начала" and ЭФИР on the
   // right, record after them. Only a channel with an archive has the row (canScrub).
-  const startOver = () => { if (at.now) jumpTo(at.now.start); wake(true); };
+  const startOver = () => { if (film !== null) windTo(0); else if (at.now) jumpTo(at.now.start); wake(true); };
   const transport: Array<{ id: string; icon: string; label: string; run: (rep: number) => void; active?: boolean }> = [
     { id: "tp-prev", icon: "prev", label: t("tbPrevChannel"), run: () => {
       // Some way in: back to this programme's start; at its start, the one before.
@@ -772,17 +843,12 @@ export function PlayerView(p: Props) {
       wake(true);
     } },
     { id: "tp-start", icon: "restart", label: t("playerStartOver"), run: startOver },
-  useEffect(() => {
-    if (!pendingSub || engine !== "hlsjs" || tracks.subs.length === 0) return;
-    const { track } = pendingSub;
-    const want = track && tracks.subs.find((t) => t.label === track.label && t.lang === track.lang);
-    if (want || !track) selectSubtitle(want ?? null);
-    setPendingSub(null);
-  }, [pendingSub, engine, tracks.subs]);
     { id: "tp-live", icon: "live", label: t("tbLive"), run: () => { if (archive || offsetSec > 1) toLive(); else if (runRef.current) { clearTimeout(applyTimer.current); putRun(null); } wake(true); } },
-  const subList = tracks.subs.length > 0 ? tracks.subs : engine === "native" ? subRenditions : [];
     ...(canRecord ? [{ id: "tp-rec", icon: "record", label: t(recording ? "tbRecordStop" : "tbRecord"), run: () => { toggleRecord(); wake(true); }, active: recording }] : []),
   ];
+  // A film has no programmes and no live edge: back, pause, forward, and its start.
+  const keysMid = film !== null ? transport.filter((x) => /^tp-(back|pause|fwd)$/.test(x.id)) : transport.slice(0, 5);
+  const keysEnd = film !== null ? transport.filter((x) => x.id === "tp-start") : transport.slice(5);
   // The row opens on its first tile; back from a tile's dialog, the focus returns to that tile.
   useEffect(() => {
     if (!shown || step !== "tiles" || inert) return;
@@ -805,8 +871,8 @@ export function PlayerView(p: Props) {
       case "next": zap(1, rep); return; // the next number (#764)
       case "previous": zap(-1, rep); return;
       case "last": goPrevious(); return;
-      case "rewind": if (canScrub) scrub(true, rep); return;
-      case "forward": if (canScrub) scrub(false, rep); return;
+      case "rewind": if (canWind) scrub(true, rep); return;
+      case "forward": if (canWind) scrub(false, rep); return;
       case "pause": playPause(); show("info"); return;
       case "describe": setDialog("about"); return;
       case "guide": hide(); p.onGo("guide"); return; // the guide itself, on this channel (#4061)
@@ -839,7 +905,7 @@ export function PlayerView(p: Props) {
       // "TV guide": the guide itself, on the channel being watched, as on Android (the channel's programme is the job above).
       guide: () => { hide(); p.onGo("guide"); },
       nothing: () => undefined,
-      ...(canScrub ? { rewind: () => scrub(true, rep, liveRewindStepOf(settings)), forward: () => scrub(false, rep, liveRewindStepOf(settings)) } : {}),
+      ...(canWind ? { rewind: () => scrub(true, rep, liveRewindStepOf(settings)), forward: () => scrub(false, rep, liveRewindStepOf(settings)) } : {}),
     };
     const run = can[job];
     if (!run) return false;
@@ -893,7 +959,7 @@ export function PlayerView(p: Props) {
       if (k === "green") { swallow(e); if (!e.repeat) { setPanelArchive(true); openPanel("channels"); } return; }
 
       // The remote's own rewind and fast-forward move through the archive, whatever is on screen (they did nothing here).
-      if ((k === "rewind" || k === "forward") && canScrub) { swallow(e); scrub(k === "rewind", rep); return; }
+      if ((k === "rewind" || k === "forward") && canWind) { swallow(e); scrub(k === "rewind", rep); return; }
 
       // The info that came up by itself (2.6.0): OK opens the tiles, any arrow does what it does with nothing on screen.
       if (shown && step === "info" && hud.current.passive && k === "ok" && !liveKeyIsCustom(settings.liveKeys, "ok")) {
@@ -936,7 +1002,7 @@ export function PlayerView(p: Props) {
           // Outside the timeline ◀ ▶ open the lists (Android 7eef6e97); the setting "Left and right rewind live TV"
           // makes them scrub a channel that has an archive and a guide, and so does being in its archive already
           // (Android 2.8.6: the keys move through it at once, without OK and the bar).
-          if ((settings.liveLeftRightRewinds || offsetAt(Date.now()) > 1) && canScrub && programmes.length > 0) scrub(k === "left", rep);
+          if (film !== null || (settings.liveLeftRightRewinds || offsetAt(Date.now()) > 1) && canScrub && programmes.length > 0) scrub(k === "left", rep);
           else openPanel(k === "left" ? "channels" : "history");
           return;
         }
@@ -955,7 +1021,7 @@ export function PlayerView(p: Props) {
         const ids = (onRow ? rowCards : tiles).map((x) => x.id);
         const at = ids.indexOf(focused);
         if (onRow && k === "down") { swallow(e); setToolsOpen(true); setTimeout(() => focusFirst(document, tiles[0]?.id), 16); wake(true); return; }
-        if (onRow && k === "up") { swallow(e); if (canScrub) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
+        if (onRow && k === "up") { swallow(e); if (canWind) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else wake(true); return; }
         if (!onRow && k === "up" && rowCards.length > 0) { swallow(e); setToolsOpen(false); setTimeout(() => focusFirst(document, rowCards[0]?.id), 16); wake(true); return; }
         if (k === "left" || k === "right") {
           swallow(e);
@@ -964,7 +1030,7 @@ export function PlayerView(p: Props) {
           wake(true);
           return;
         }
-        if (k === "up") { swallow(e); if (canScrub) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else show("info"); return; }
+        if (k === "up") { swallow(e); if (canWind) { keptKey = { id: "tp-pause", at: Date.now(), of: channel.id }; show("seek"); } else show("info"); return; }
         if (k === "ok") { swallow(e); if (!e.repeat) okDownOn.current = at >= 0 ? (ids[at] as string) : null; wake(true); return; }
         swallow(e);
         wake(true);
@@ -976,7 +1042,8 @@ export function PlayerView(p: Props) {
       if (k === "ok" && step === "info") { if (!e.repeat) { if (paused) playPause(); else show("tiles"); } return; }
       if (step === "seek") {
         // ◀ ▶ walk the transport's keys, OK presses the one in focus; held, ◀◀ ▶▶ wind faster (2.6.0).
-        const ids = transport.map((x) => x.id);
+        const keys = [...keysMid, ...keysEnd];
+        const ids = keys.map((x) => x.id);
         const focused = (document.activeElement as HTMLElement | null)?.dataset.focus ?? "";
         // On the bar: ◀ ▶ move along it (held, faster), OK pauses and plays, ▼ the keys, ▲ the info.
         if (focused === "tp-bar" || !ids.includes(focused)) {
@@ -996,7 +1063,7 @@ export function PlayerView(p: Props) {
           return;
         }
         if (k === "ok") {
-          const key = transport[at];
+          const key = keys[at];
           if (key && (!e.repeat || key.id === "tp-back" || key.id === "tp-fwd")) { keptKey = { id: key.id, at: Date.now(), of: channel.id }; key.run(rep); }
           return;
         }
@@ -1006,7 +1073,7 @@ export function PlayerView(p: Props) {
       }
       if (k === "ok") { if (!e.repeat) playPause(); wake(); return; }
       // The info step.
-      if (k === "down") { show(canScrub ? "seek" : "tiles"); return; }
+      if (k === "down") { show(canWind ? "seek" : "tiles"); return; }
       if (k === "up") { hide(); return; }
       if (k === "left" || k === "right") { openPanel(k === "left" ? "channels" : "history"); return; }
       wake();
@@ -1113,7 +1180,9 @@ export function PlayerView(p: Props) {
   // What the stream is (2.5.3/2.5.4): on the right of the line of what follows, refreshed every two seconds while shown.
   // They are drawn by LiveFacts alone: here only whether there are any.
   const facts = useStreamFacts(video, engineFacts, shown && tvLive && !inert && state === "playing", `${channel.id}|${archive?.url ?? ""}`);
-  const progress = cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
+  const filmPos = film !== null ? (filmRun ? filmRun.to : drag !== null ? drag * film : Math.min(film, video.current?.currentTime ?? 0)) : 0;
+  const filmTime = film !== null ? `${hms(filmPos * 1000)} / ${hms(film * 1000)}` : null;
+  const progress = film !== null ? filmPos / film : cur ? Math.max(0, Math.min(1, (watching - cur.start) / Math.max(1, cur.stop - cur.start))) : 1;
   // Seeking through an archive the bar spans a few hours, not one programme: a mark where each programme starts, and
   // over the dot, while it moves, the programme it is on with its poster (the one already looked up for the info).
   const reachMs = Math.max(0, (channel.catchupDays ?? 0) * 86_400_000);
@@ -1124,7 +1193,7 @@ export function PlayerView(p: Props) {
   spanRef.current = span;
   const bar = { dot: span ? fracIn(watching, span.from, span.to) : progress, marks };
   const moving = !!run && Date.now() - runAt.current <= SEEK_RUN_SHOW_MS + 100;
-  const counter = moving && run ? t("tbSeekCounter", { d: signed(Math.round(run.moved)), t: clockSec(watching) }) : null;
+  const counter = filmRun ? t("tbSeekCounter", { d: signed(Math.round(filmRun.to - filmRun.from)), t: hms(filmRun.to * 1000) }) : moving && run ? t("tbSeekCounter", { d: signed(Math.round(run.moved)), t: clockSec(watching) }) : null;
   const peek = moving && counter && span && cur
     ? { title: cur.title, range: t("tbRange", { a: clock(cur.start), b: clock(cur.stop) }), counter, posterUrl: settings.seekPosters ? art?.posterUrl ?? null : null }
     : null;
@@ -1163,6 +1232,7 @@ export function PlayerView(p: Props) {
             {cur ? <span>{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}
             {cur ? <span class="tb-mini"><i style={{ width: `${Math.round(progress * 100)}%` }} /></span> : null}
             {cur ? <span>{t("tbMinutes", { n: Math.max(0, Math.floor((cur.stop - watching) / 60_000)) })}</span> : null}
+            {filmTime ? <span>{filmTime}</span> : null}
             {/* The programme on air takes the channel's old place, after the times and the bar. */}
             <span class="tb-ch"><Marquee class="tb-ch-name" text={settings.infoShowFirst && cur && !compactLayout() ? (number ? `${number} ${channel.name}` : channel.name) : cur ? cur.title : t("tbNoGuide")} on={shown} /></span>
             {p.playlistName ? <span class="tb-pl">{p.playlistName}</span> : null}
@@ -1183,14 +1253,14 @@ export function PlayerView(p: Props) {
       </div>
       <SeekTimeline
         dot={drag ?? bar.dot} marks={bar.marks} seeking={step === "seek"} behind={offsetSec > 1 || (!!run && run.moved < 0)}
-        touchable={canScrub && !!cur} dragging={drag !== null} peek={peek} counter={peek ? null : counter}
+        touchable={film !== null || (canScrub && !!cur)} dragging={drag !== null} peek={peek} counter={peek ? null : counter}
         onPointerDown={(e) => barDown(e, cur)} onPointerMove={(e) => barMove(e)} onPointerUp={(e) => barUp(e, cur)} onPointerCancel={() => setDrag(null)} />
       {step === "seek" ? (
         // The programme's time on the left, the transport in the middle, "С начала" and ЭФИР on the right (Android).
         <div class="tp-row tp-row3" role="toolbar">
-          <span class="tpk-side">{cur ? <span class="tp-time">{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}</span>
-          <span class="tpk-mid">{transport.slice(0, 5).map(transportKey)}</span>
-          <span class="tpk-side end">{transport.slice(5).map(transportKey)}</span>
+          <span class="tpk-side">{filmTime ? <span class="tp-time">{filmTime}</span> : cur ? <span class="tp-time">{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })}</span> : null}</span>
+          <span class="tpk-mid">{keysMid.map(transportKey)}</span>
+          <span class="tpk-side end">{keysEnd.map(transportKey)}</span>
         </div>
       ) : null}
     </>
