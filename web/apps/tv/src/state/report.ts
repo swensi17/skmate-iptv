@@ -24,8 +24,8 @@ function otaLine(): string | null {
     for (const k of ["skmate.ota.v1", "skmate.ota.old.v1"]) {
       const raw = localStorage.getItem(k);
       if (!raw) continue;
-      const s = JSON.parse(raw) as { current?: { build?: number; version?: string } | null; candidate?: { build?: number; version?: string } | null; tries?: number; bad?: unknown[] };
-      return `update: ${k.includes("old") ? "old " : ""}current ${s.current?.version ?? "-"}, kept ${s.candidate?.version ?? "-"}, tries ${s.tries ?? 0}, dropped ${Array.isArray(s.bad) ? s.bad.length : 0}${otaError()}`;
+      const s = JSON.parse(raw) as { current?: { build?: number; version?: string } | null; candidate?: { build?: number; version?: string } | null; tries?: number; bad?: unknown[]; failed?: { n?: number }; missed?: { n?: number } };
+      return `update: ${k.includes("old") ? "old " : ""}current ${s.current?.version ?? "-"}, kept ${s.candidate?.version ?? "-"}, tries ${s.tries ?? 0}, dropped ${Array.isArray(s.bad) ? s.bad.length : 0}${s.failed?.n ? `, failed starts ${s.failed.n}` : ""}${s.missed?.n ? `, unread ${s.missed.n}` : ""}${otaError()}`;
     }
   } catch { /* unreadable */ }
   return null;

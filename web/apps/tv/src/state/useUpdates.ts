@@ -8,6 +8,10 @@ const session = (): Storage | null => { try { return sessionStorage; } catch { r
 
 /** Android OwnTVShell: the look at start waits 5 s. */
 const FIRST = 5000;
+/** No site answered the quiet look (a TV just switched on has no network yet): again after these. */
+export const AGAIN = [20_000, 60_000, 180_000];
+/** Back on the screen after the last answered look got this old: looked again (a hidden page's timers stand still). */
+const BACK_MS = 30 * 60_000;
 /** With installs only at night, how often to see whether the night has come. */
 const WINDOW_TICK = 10 * 60_000;
 
@@ -96,6 +100,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
 
   /** The viewer asked while a quiet look was under way: that one answers them. */
   const loud = useRef(false);
+  const answeredAt = useRef(0);
   const check = useCallback(async (quiet = true) => {
     if (!quiet) loud.current = true;
     if (running.current) { if (!quiet) setState((prev) => (prev.kind === "installing" ? prev : { kind: "checking" })); return; }
@@ -109,6 +114,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       // build's line), not the package's version.json, whose number is not the running build's.
       const rel = underShell() ? await fetchShellRelease(OLD_LINE) : await fetchRelease(releaseUrl(location.href));
       if (rel === null) { if (loud.current) settle({ kind: "unreachable" }); return; }
+      answeredAt.current = Date.now();
       if (!isUpdate(rel, { version: __APP_VERSION__ })) { settle(loud.current ? { kind: "current" } : { kind: "idle" }); return; }
       // The same build already tried and still here: a cache holds the old page; do not reload in a loop.
       let tried = false;
@@ -139,8 +145,23 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
   useEffect(() => {
     if (!onStart || started.current) return;
     started.current = true;
-    const first = setTimeout(() => void check(true), FIRST);
-    return () => clearTimeout(first);
+    let timer = 0;
+    const look = (n: number) => {
+      void check(true).then(() => { if (answeredAt.current === 0 && n < AGAIN.length) timer = window.setTimeout(() => look(n + 1), AGAIN[n]); });
+    };
+    timer = window.setTimeout(() => look(0), FIRST);
+    return () => clearTimeout(timer);
+  }, [onStart, check]);
+  // LG keeps the app behind the screen: opened again within minutes it only becomes visible, with no start of its own.
+  useEffect(() => {
+    if (!onStart) return;
+    const back = () => {
+      if (document.hidden || answeredAt.current === 0 || Date.now() - answeredAt.current < BACK_MS) return;
+      setDismissed(false);
+      void check(true);
+    };
+    document.addEventListener("visibilitychange", back);
+    return () => document.removeEventListener("visibilitychange", back);
   }, [onStart, check]);
   // Again every few hours while the app is open; a look that finds the update shows it again after "Later".
   useEffect(() => {
