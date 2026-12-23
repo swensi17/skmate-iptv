@@ -51,7 +51,7 @@ html.sw-open .loading { display: none; }
 /* Title 60 / 600, −0.03 em (the welcome 64); the line under it 20 / 500 on 30, muted, 14 below the title. */
 .sw-title { margin: 0; font-size: 60px; font-weight: 600; letter-spacing: -0.03em; line-height: 1.22; color: var(--st-text); }
 .sw-title.big { font-size: 64px; }
-.sw-sub { margin: 14px 0 0; font-size: 20px; font-weight: 500; line-height: 30px; color: var(--st-muted); white-space: pre-line; }
+.sw-sub { margin: 14px 0 0; font-size: 20px; font-weight: 500; line-height: 1.5; color: var(--st-muted); white-space: pre-line; }
 /* The rows or cards, 36 under the title block, 6 apart. */
 .sw-body { width: 100%; margin-top: 36px; text-align: left; }
 .sw-body > * + * { margin-top: 6px; }
@@ -140,7 +140,7 @@ html.sw-open .loading { display: none; }
 .sw-card:focus .sw-card-icon { color: var(--st-text); }
 .sw-card-title { display: block; max-width: 100%; margin-top: 14px; font-size: 24px; font-weight: 800; line-height: 1.2; color: var(--st-text); white-space: normal; overflow-wrap: anywhere; hyphens: auto; }
 .sw-card-line {
-  display: block; max-width: 100%; margin-top: 8px; font-size: 18px; font-weight: 500; line-height: 23px; color: var(--st-muted);
+  display: block; max-width: 100%; margin-top: 8px; font-size: 18px; font-weight: 500; line-height: 1.28; color: var(--st-muted);
   display: -webkit-box; -webkit-line-clamp: 6; -webkit-box-orient: vertical; overflow: hidden;
 }
 
@@ -225,7 +225,7 @@ html.sw-open .loading { display: none; }
 
 :root[data-layout="compact"] .sw-title { font-size: 34px; letter-spacing: -0.02em; line-height: 1.15; max-width: 100%; overflow-wrap: break-word; word-wrap: break-word; }
 :root[data-layout="compact"] .sw-title.big { font-size: 40px; }
-:root[data-layout="compact"] .sw-sub { margin-top: 10px; font-size: 16px; line-height: 23px; }
+:root[data-layout="compact"] .sw-sub { margin-top: 10px; font-size: 16px; line-height: 1.45; }
 :root[data-layout="compact"] .sw-body { margin-top: 20px; }
 :root[data-layout="compact"] .sw-body > * + * { margin-top: 8px; }
 :root[data-layout="compact"][data-size="phone"] .sw-title { font-size: 28px; }
@@ -241,6 +241,7 @@ html.sw-open .loading { display: none; }
   background: var(--st-page); box-shadow: 0 -1px 0 rgba(var(--st-ink-rgb), 0.08); flex-shrink: 0; align-self: stretch;
 }
 :root[data-layout="compact"] .sw-btn-row { flex: 1 1 0%; min-width: 0; }
+:root[data-layout="compact"][data-size="phone"] .sw-btn-row { flex-wrap: wrap; row-gap: 8px; }
 :root[data-layout="compact"] .sw-btn-bar { display: none; }
 :root[data-layout="compact"] .sw-btn {
   flex: 1 1 0%; width: auto; min-width: 0; height: auto; min-height: 52px; padding: 8px 12px; border-radius: 4px; text-align: center;
@@ -287,7 +288,7 @@ html.sw-open .loading { display: none; }
 :root[data-layout="compact"] .sw-card-icon { flex: none; width: 32px; height: 32px; margin-right: 14px; }
 :root[data-layout="compact"] .sw-card-icon > svg { width: 32px; height: 32px; }
 :root[data-layout="compact"] .sw-card-title { flex: 1 1 0%; min-width: 0; min-height: 0; margin: 0; font-size: 18px; white-space: normal; overflow: visible; }
-:root[data-layout="compact"] .sw-card-line { flex: 0 0 100%; margin: 4px 0 0 46px; max-width: calc(100% - 46px); font-size: 15px; line-height: 20px; }
+:root[data-layout="compact"] .sw-card-line { flex: 0 0 100%; margin: 4px 0 0 46px; max-width: calc(100% - 46px); font-size: 15px; line-height: 1.35; }
 :root[data-layout="compact"] .sw-card:not(:focus), :root[data-layout="compact"][data-input="touch"] .sw-card:focus { background: rgba(var(--st-ink-rgb), 0.07); }
 
 /* ---------- Importing and the form page ---------- */
@@ -350,6 +351,13 @@ html.sw-open .loading { display: none; }
 :root[data-layout="compact"] .pe-actions { position: sticky; bottom: -16px; z-index: 2; margin: 8px -16px -16px; padding: 12px 16px; background: var(--panel); }
 :root[data-layout="compact"] .pe-actions .btn, :root[data-layout="compact"] .link-scrim .dialog-actions .btn { flex: 1 1 0%; min-width: 0; min-height: var(--touch-min); height: auto; padding: 8px 12px; font-size: 16px; justify-content: center; text-align: center; }
 /* Link and sync: the code above the text, the fields one per line, the two actions stacked. */
+/* The code with its QR and what is said instead of it: sizes for a phone (the plate was wider than the window). */
+:root[data-layout="compact"] .link-scrim .dialog.qr.link.code.bare { padding: 20px 16px; }
+:root[data-layout="compact"] .link-scrim .code-qr { padding: 16px; }
+:root[data-layout="compact"] .link-scrim .code-qr svg, :root[data-layout="compact"] .link-scrim .code-qr-wait { width: 240px !important; height: 240px !important; }
+:root[data-layout="compact"] .link-scrim .code-card .code-digits { font-size: 36px; }
+:root[data-layout="compact"] .link-scrim .code-card .code-hint, :root[data-layout="compact"] .link-scrim .dialog-body { font-size: 17px; }
+:root[data-layout="compact"] .link-scrim .dialog-body { margin-bottom: 20px; }
 :root[data-layout="compact"] .link-body { flex-direction: column; align-items: center; min-height: 0; margin-bottom: 12px; }
 :root[data-layout="compact"] .link-body .qr-code svg { width: 220px; height: 220px; max-width: 100%; }
 :root[data-layout="compact"] .link-text { align-items: center; text-align: center; }
@@ -389,11 +397,11 @@ html.sw-open .loading { display: none; }
 :root[data-layout="compact"][data-input="key"] .sw-path-back:focus { box-shadow: 0 0 0 3px var(--st-blue); }
 
 /* A narrow window: the segments share the row's width, the buttons drop their arrows so every label fits. */
-:root[data-layout="compact"] .sw-row .st-seg { display: flex; width: 100%; }
+:root[data-layout="compact"] .sw-row .st-seg { display: flex; flex-wrap: wrap; width: 100%; }
 :root[data-layout="compact"] .sw-row .st-seg-opt { flex: 1 1 auto; justify-content: center; padding: 0 8px; }
 :root[data-layout="compact"] .sw-row .st-seg:only-child, :root[data-layout="compact"] .sw-row-end > .st-seg { min-width: 0; }
 :root[data-layout="compact"] .sw-btn-label { min-width: min-content; }
-:root[data-layout="compact"][data-size="phone"] .sw-btn { padding: 8px 6px; }
+:root[data-layout="compact"][data-size="phone"] .sw-btn { flex: 1 1 auto; min-width: min-content; padding: 8px 6px; } /* long words in large type: the row wraps instead of running over its neighbour */
 :root[data-layout="compact"][data-size="phone"] .sw-btn > svg { display: none; }
 :root[data-layout="compact"][data-size="phone"] .sw-btn-row .sw-btn.primary { flex-grow: 1.3; }
 :root[data-layout="compact"] .link-scrim .drawer-title, :root[data-layout="compact"] .dialog.qr .drawer-title { font-size: var(--fs-title); }
@@ -405,7 +413,7 @@ html.sw-open .loading { display: none; }
    value's place and size; the TV keyboard comes up under it, nothing opens over the screen. */
 .in-field.typing { cursor: text; }
 .in-field-input { display: block; width: 100%; margin: 3px 0 0; padding: 0; border: 0; outline: none; background: transparent;
-  font: inherit; font-size: 19px; font-weight: 600; line-height: 26px; color: inherit; caret-color: var(--st-blue); }
+  font: inherit; font-size: 19px; font-weight: 600; line-height: 1.37; color: inherit; caret-color: var(--st-blue); }
 .in-field-input::placeholder { color: inherit; opacity: 0.45; font-weight: 500; }
 .in-field.typing { box-shadow: inset 0 0 0 3px var(--st-blue); }
 

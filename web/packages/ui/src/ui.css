@@ -323,6 +323,8 @@ label.st-field { cursor: text; }
   opacity: 0; transition: opacity var(--st-switch-ms) var(--st-ease); }
 .st-switch::after { content: ""; position: absolute; left: 4px; top: 4px; width: 24px; height: 24px; border-radius: 50%; background: var(--st-knob-off);
   transition: transform var(--st-switch-ms) var(--st-ease); }
+/* Written out, not only through the accent: the light build has no scoped variables, and the white knob vanishes on the cream. */
+.st-sheet .st-switch::before, .sw-row .st-switch::before { background: var(--st-blue); }
 .st-switch.on::before { opacity: 1; }
 .st-switch.on::after { transform: translateX(24px); background: #ffffff; }
 

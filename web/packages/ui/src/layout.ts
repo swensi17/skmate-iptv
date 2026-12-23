@@ -114,6 +114,9 @@ export function installLayout(win: Window = window, doc: Document = win.document
   const layout = decide(first);
   set({ layout, orient: orientOf(first.width, first.height), size: sizeOf(first.width, first.height), input: initialInput(layout, first.coarse) }, doc, true);
   applyViewport(doc, layout);
+  // The page has just become as wide as the device, and not every browser says so with a "resize": a phone would stay a
+  // "tablet", as measured on the 1920 px page.
+  const again = layout === "compact" ? [50, 400].map((ms) => setTimeout(() => update(), ms)) : [];
 
   const update = () => {
     const env = readEnv(win);
@@ -138,6 +141,7 @@ export function installLayout(win: Window = window, doc: Document = win.document
   doc.addEventListener("mousemove", onMouse, { capture: true, passive: true });
   doc.addEventListener("keydown", onKey, true);
   return () => {
+    again.forEach((id) => clearTimeout(id));
     win.removeEventListener("resize", update);
     win.removeEventListener("orientationchange", update);
     doc.removeEventListener("touchstart", onTouch, true);
