@@ -267,7 +267,7 @@ fun PlayerHud(
     val multipleChannels = stringResource(R.string.player_multiple_channels)
     val tuneFailed = stringResource(R.string.player_tune_failed)
 
-    val nextUpTitle by player.nextUpTitle.collectAsStateWithLifecycle()
+    val nextUp by player.nextUpMeta.collectAsStateWithLifecycle()
     // The sleep timer's "End of episode" stops there, so there is no next to count down to.
     val stopsAtItemEnd by player.stopsAtItemEnd.collectAsStateWithLifecycle()
 
@@ -284,11 +284,11 @@ fun PlayerHud(
     // advance (which fires at duration − 8s), counts down to it, and offers Play now / Cancel.
     var autoNextDismissed by remember { mutableStateOf(false) }
     // Re-arm when the queued next episode changes (i.e. after an advance to a new item).
-    LaunchedEffect(nextUpTitle, nav.hasNext) { autoNextDismissed = false }
+    LaunchedEffect(nextUp, nav.hasNext) { autoNextDismissed = false }
     // Derived, so the root recomposes when the card appears or goes, not on every position tick.
     val msToAdvance: () -> Long = { if (!isLive && duration > 0L) (duration - 8_000L) - position.value else Long.MAX_VALUE }
     val nextCardDue by remember(isLive, duration) { derivedStateOf { msToAdvance() in 0L..30_000L } }
-    val showNextCard = !isLive && error == null && nav.hasNext && nextUpTitle != null && !stopsAtItemEnd &&
+    val showNextCard = !isLive && error == null && nav.hasNext && nextUp != null && !stopsAtItemEnd &&
         nextCardDue && !autoNextDismissed
 
     // Opened under a panel (a channel switched from the channel list): nothing of the player's own shows yet.
@@ -1215,7 +1215,7 @@ fun PlayerHud(
         if (showNextCard) {
             NextEpisodeCard(
                 seconds = { ((msToAdvance() + 999L) / 1000L).toInt().coerceIn(0, 30) },
-                title = nextUpTitle ?: "",
+                title = nextUp?.shownTitle().orEmpty(),
                 playFocus = nextFocus,
                 onPlayNow = { autoNextDismissed = true; player.next() },
                 onCancel = { autoNextDismissed = true; player.cancelAutoNext() },

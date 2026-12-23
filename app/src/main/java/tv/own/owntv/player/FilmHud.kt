@@ -118,14 +118,13 @@ internal fun filmHud(
 @Composable
 private fun filmText(player: PlaybackEngine, place: FilmPlace, facts: StreamFacts?) {
     val meta by player.currentMeta.collectAsStateWithLifecycle()
-    val title = meta.title?.takeIf { it.isNotBlank() }
-        ?: meta.episodeNumber?.let { stringResource(R.string.player_episode_number, it) }.orEmpty()
+    val title = meta.shownTitle().orEmpty()
     val watching = place.watchingMs()
     val time = rememberSystemTimeFormatter()
     val under = listOfNotNull(
         meta.year?.takeIf { it.isNotBlank() },
         meta.localizedSubtitle()?.takeIf { it.isNotBlank() },
-        meta.seasonNumber?.let { stringResource(R.string.player_season_number, it) },
+        meta.shownSeason(),
         (place.duration / MINUTE_MS).toInt().takeIf { it > 0 }
             ?.let { stringResource(R.string.player_duration_minutes, it) },
         watching?.let(time),
