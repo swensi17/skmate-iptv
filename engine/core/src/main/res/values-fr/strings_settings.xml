@@ -1811,6 +1811,7 @@
     <string name="settings_short_watching">Multivue &amp; enregistrement</string>
     <string name="settings_programme_posters">Affiches de films</string>
     <string name="settings_programme_posters_description">Quand un film ou une série est à l’antenne, son affiche TMDB remplace le logo de la chaîne</string>
+    <string name="settings_programme_posters_closed">TMDB est inaccessible sur votre réseau (comme en Russie), le logo de la chaîne reste à la place de l’affiche</string>
     <string name="more_backup_save_here">Enregistrer une copie sur ce téléviseur</string>
     <string name="more_backup_restore_here">Restaurer depuis un fichier sur ce téléviseur</string>
     <string name="more_backup_send_other">Envoyer une copie vers un autre appareil</string>

@@ -1771,6 +1771,7 @@
     <string name="settings_short_watching">Multiview &amp; Aufnahme</string>
     <string name="settings_programme_posters">Film-Poster</string>
     <string name="settings_programme_posters_description">Läuft ein Film oder eine Serie, erscheint das TMDB-Poster statt des Senderlogos</string>
+    <string name="settings_programme_posters_closed">TMDB ist in Ihrem Netz nicht erreichbar (etwa in Russland), statt des Posters bleibt das Senderlogo</string>
     <string name="more_backup_save_here">Kopie auf diesem Fernseher speichern</string>
     <string name="more_backup_restore_here">Aus einer Datei auf diesem Fernseher wiederherstellen</string>
     <string name="more_backup_send_other">Kopie an ein anderes Gerät senden</string>

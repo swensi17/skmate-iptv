@@ -1736,6 +1736,7 @@
     <string name="settings_sources_disable">끄고 유지</string>
     <string name="settings_programme_posters">영화 포스터</string>
     <string name="settings_programme_posters_description">영화나 시리즈를 방송 중일 때 채널 로고 대신 TMDB 포스터를 표시합니다</string>
+    <string name="settings_programme_posters_closed">사용 중인 네트워크에서 TMDB에 연결할 수 없습니다(러시아 등). 포스터 대신 채널 로고가 표시됩니다</string>
     <string name="settings_tg_remote">Telegram 리모컨</string>
     <string name="settings_short_sound">오디오</string>
     <string name="settings_sources_enable">켜기</string>

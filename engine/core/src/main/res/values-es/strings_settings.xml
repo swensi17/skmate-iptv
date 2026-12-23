@@ -1811,6 +1811,7 @@
     <string name="settings_short_watching">Multivista &amp; grabación</string>
     <string name="settings_programme_posters">Pósteres de películas</string>
     <string name="settings_programme_posters_description">Si emiten una película o una serie, se muestra su póster de TMDB en lugar del logo del canal</string>
+    <string name="settings_programme_posters_closed">TMDB no está disponible en su red (como ocurre en Rusia), se mantiene el logo del canal en lugar del póster</string>
     <string name="more_backup_save_here">Guardar una copia en este televisor</string>
     <string name="more_backup_restore_here">Restaurar desde un archivo de este televisor</string>
     <string name="more_backup_send_other">Enviar una copia a otro dispositivo</string>

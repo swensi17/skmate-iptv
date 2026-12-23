@@ -1777,6 +1777,7 @@
     <string name="settings_sources_disable">Slå av, behold den</string>
     <string name="settings_programme_posters">Filmplakater</string>
     <string name="settings_programme_posters_description">En film eller serie som sendes, viser plakaten sin fra TMDB i stedet for kanallogoen</string>
+    <string name="settings_programme_posters_closed">TMDB er ikke tilgjengelig på nettverket ditt (som i Russland), kanallogoen vises i stedet for plakaten</string>
     <string name="settings_sources_enable">Slå på</string>
     <string name="help_d1">En spilleliste er listen din over kanaler fra leverandøren: en M3U-lenke, Xtream Codes-opplysninger eller en Stalker-portal. Uten en er det ingenting å se.</string>
     <string name="help_d2">Avspilleren er skjermen der en kanal spilles av. Pilene og OK på fjernkontrollen styrer den, og alle knappene ligger i nederste rad.</string>

@@ -1777,6 +1777,7 @@
     <string name="settings_sources_disable">বন্ধ করুন, তবে রাখুন</string>
     <string name="settings_programme_posters">সিনেমার পোস্টার</string>
     <string name="settings_programme_posters_description">চলতে থাকা সিনেমা বা সিরিজ চ্যানেলের লোগোর জায়গায় TMDB থেকে নেওয়া পোস্টার দেখায়</string>
+    <string name="settings_programme_posters_closed">আপনার নেটওয়ার্কে TMDB খোলা যাচ্ছে না (যেমন রাশিয়ায়), পোস্টারের জায়গায় চ্যানেলের লোগো থাকবে</string>
     <string name="settings_sources_enable">চালু করুন</string>
     <string name="help_d1">প্লেলিস্ট হলো প্রোভাইডার থেকে পাওয়া আপনার চ্যানেলের তালিকা: একটি M3U লিংক, Xtream Codes-এর তথ্য বা একটি Stalker পোর্টাল। এটি ছাড়া দেখার কিছু থাকে না।</string>
     <string name="help_d2">প্লেয়ার হলো সেই পর্দা যেখানে চ্যানেল চলে। রিমোটের তীর ও OK একে চালায়, আর সব বোতাম এর নিচের সারিতে থাকে।</string>

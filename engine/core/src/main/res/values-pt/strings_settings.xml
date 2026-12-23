@@ -1818,6 +1818,7 @@
     <string name="settings_short_watching">Multivisão e gravação</string>
     <string name="settings_short_content">Categorias</string>
     <string name="settings_programme_posters_description">Um filme ou série no ar mostra o pôster do TMDB no lugar do logotipo do canal</string>
+    <string name="settings_programme_posters_closed">O TMDB não está acessível na sua rede (como na Rússia), o logotipo do canal fica no lugar do pôster</string>
     <string name="settings_sources_enable">Ativar</string>
     <string name="help_d1">Uma lista de reprodução é a sua lista de canais do provedor: um link M3U, os dados de Xtream Codes ou um portal Stalker. Sem ela não há o que assistir.</string>
     <string name="help_d2">O player é a tela em que um canal é reproduzido. As setas e o OK do controle o comandam, e todos os botões ficam na linha de baixo.</string>
