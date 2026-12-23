@@ -761,6 +761,7 @@
         <item quantity="other">La visione in differita è disponibile su <xliff:g id="count">%1$d</xliff:g> canali.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Il server della guida chiede di attendere. Prossimo tentativo dopo le <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Aggiornamento automatico</string>
     <string name="settings_epg_sources_auto_refresh_description">Disattivato, all\'avvio o quando i dati non sono aggiornati</string>
     <string name="settings_epg_sources_not_synced">Non ancora sincronizzata</string>
@@ -1858,4 +1859,6 @@
     <string name="help_d37">La sincronizzazione sposta i dati tra due televisori sullo stesso Wi-Fi, senza file né chiavette USB.</string>
     <string name="settings_info_hide">Durata delle info</string>
     <string name="settings_info_hide_description">Per quanti secondi le info del canale restano sullo schermo dopo OK o un cambio di canale</string>
+    <string name="remote_setup_offline">Ancora nessun codice: nessuna connessione a skmate.uz. Controlla internet e riprova, oppure torna indietro e aggiungi la playlist a mano</string>
+    <string name="remote_setup_same_wifi">Collega il telefono alla stessa rete Wi-Fi di questo dispositivo, scansiona il codice e inserisci le cifre sotto</string>
 </resources>

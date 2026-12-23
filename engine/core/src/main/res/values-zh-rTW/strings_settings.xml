@@ -745,6 +745,7 @@
         <item quantity="other">有 <xliff:g id="count">%1$d</xliff:g> 個頻道可使用回看。</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">節目指南伺服器要求等待。下次嘗試在 <xliff:g id="time">%1$s</xliff:g> 之後</string>
     <string name="settings_epg_sources_auto_refresh_title">自動更新</string>
     <string name="settings_epg_sources_auto_refresh_description">關閉、啟動時更新，或資料過期時更新</string>
     <string name="settings_epg_sources_not_synced">尚未同步</string>
@@ -1779,4 +1780,6 @@
     <string name="help_d37">同步可以在同一個 Wi-Fi 下的兩台電視之間轉移資料，不需要檔案或 USB 隨身碟。</string>
     <string name="settings_info_hide">資訊顯示時間</string>
     <string name="settings_info_hide_description">按 OK 或切換頻道後，頻道資訊在畫面上停留的秒數</string>
+    <string name="remote_setup_offline">尚無代碼：無法連線到 skmate.uz。請檢查網路後重試，或返回並手動新增播放清單</string>
+    <string name="remote_setup_same_wifi">請將手機連線到與本裝置相同的 Wi-Fi，掃描代碼並輸入下方的數字</string>
 </resources>

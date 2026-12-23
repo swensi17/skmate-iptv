@@ -753,6 +753,7 @@
         <item quantity="other">Tv-arkiv är tillgängligt på <xliff:g id="count">%1$d</xliff:g> kanaler.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Guideservern ber om att vänta. Nästa försök efter <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Automatisk uppdatering</string>
     <string name="settings_epg_sources_auto_refresh_description">Av, vid start eller när data är inaktuella</string>
     <string name="settings_epg_sources_not_synced">Inte synkroniserad ännu</string>
@@ -1818,4 +1819,6 @@
     <string name="help_d37">Synk flyttar data mellan två tv-apparater på samma Wi-Fi, utan filer eller USB-minnen.</string>
     <string name="settings_info_hide">Visningstid för info</string>
     <string name="settings_info_hide_description">Hur många sekunder kanalinfon syns efter OK eller ett kanalbyte</string>
+    <string name="remote_setup_offline">Ingen kod än: ingen anslutning till skmate.uz. Kontrollera internet och försök igen, eller gå tillbaka och lägg till spellistan för hand</string>
+    <string name="remote_setup_same_wifi">Anslut telefonen till samma Wi-Fi som den här enheten, skanna koden och ange siffrorna under den</string>
 </resources>

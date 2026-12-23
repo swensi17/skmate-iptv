@@ -752,6 +752,7 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kanalda geri izleme kullanılabilir.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Rehber sunucusu beklenmesini istiyor. Sonraki deneme şu saatten sonra: <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Otomatik yenileme</string>
     <string name="settings_epg_sources_auto_refresh_description">Kapalı, başlangıçta veya veriler eskidiğinde</string>
     <string name="settings_epg_sources_not_synced">Henüz eşitlenmedi</string>
@@ -1842,6 +1843,8 @@
     <string name="more_backup_restore_other">Başka bir cihazdan geri yükle</string>
     <string name="remote_setup_hint">Telefon kameranızı koda tutun veya adresi bir tarayıcıda açın. Telefon ve TV aynı Wi-Fi ağında olmalı.</string>
     <string name="remote_setup_point_camera">Telefonunuzun kamerasını QR koda tutun</string>
+    <string name="remote_setup_same_wifi">Telefonu bu cihazla aynı Wi-Fi ağına bağlayın, kodu tarayın ve altındaki rakamları girin</string>
+    <string name="remote_setup_offline">Henüz kod yok: skmate.uz ile bağlantı yok. İnterneti kontrol edip yeniden deneyin ya da geri dönüp oynatma listesini elle ekleyin</string>
     <string name="remote_setup_from_computer">Bilgisayardan: skmate.uz/add, kod ve anahtar <xliff:g id="key">%1$s</xliff:g></string>
     <string name="remote_new_code">Yeni kod</string>
     <string name="setup_from_clipboard">Panodan</string>

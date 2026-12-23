@@ -34,6 +34,7 @@ fun FriendlySyncFailure.displayText(res: Resources): String = when (this) {
     FriendlySyncFailure.AuthenticationRejected -> res.getString(R.string.sync_error_auth)
     FriendlySyncFailure.NotFound -> res.getString(R.string.sync_error_not_found)
     FriendlySyncFailure.ServerError -> res.getString(R.string.sync_error_server)
+    FriendlySyncFailure.RateLimited -> res.getString(R.string.sync_error_rate_limited)
     FriendlySyncFailure.SecureConnectionFailed -> res.getString(R.string.sync_error_secure)
     FriendlySyncFailure.MalformedGuide -> res.getString(R.string.sync_error_malformed_guide)
     FriendlySyncFailure.GuideEmpty -> res.getString(R.string.sync_error_guide_empty)

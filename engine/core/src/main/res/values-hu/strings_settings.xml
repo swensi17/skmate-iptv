@@ -792,6 +792,7 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> csatornán érhető el visszanézés.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">A műsorújság kiszolgálója várakozást kér. Következő próba ezután: <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Automatikus frissítés</string>
     <string name="settings_epg_sources_auto_refresh_description">Ki, induláskor, vagy ha az adatok elavultak</string>
     <string name="settings_epg_sources_not_synced">Még nincs szinkronizálva</string>
@@ -1818,4 +1819,6 @@
     <string name="help_d37">A szinkron két, ugyanazon a Wi-Fi-n lévő tévé között mozgat adatot, fájlok és USB-meghajtók nélkül.</string>
     <string name="settings_info_hide">Infó megjelenítési ideje</string>
     <string name="settings_info_hide_description">Hány másodpercig marad a képernyőn a csatorna infója OK vagy csatornaváltás után</string>
+    <string name="remote_setup_offline">Még nincs kód: nincs kapcsolat a skmate.uz oldallal. Ellenőrizd az internetet és próbáld újra, vagy lépj vissza és add hozzá kézzel a lejátszási listát</string>
+    <string name="remote_setup_same_wifi">Csatlakoztasd a telefont ugyanahhoz a Wi-Fi-hez, mint ezt az eszközt, olvasd be a kódot, és írd be az alatta lévő számokat</string>
 </resources>

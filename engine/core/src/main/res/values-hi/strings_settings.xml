@@ -753,6 +753,7 @@
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> चैनलों पर कैच-अप उपलब्ध है।</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">गाइड सर्वर प्रतीक्षा करने को कहता है। अगली कोशिश <xliff:g id="time">%1$s</xliff:g> के बाद</string>
     <string name="settings_epg_sources_auto_refresh_title">अपने-आप रीफ़्रेश</string>
     <string name="settings_epg_sources_auto_refresh_description">बंद, स्टार्टअप पर या डेटा पुराना होने पर</string>
     <string name="settings_epg_sources_not_synced">अभी तक सिंक नहीं हुआ</string>
@@ -1818,4 +1819,6 @@
     <string name="help_d37">टीवी सिंक एक ही Wi-Fi पर दो टीवी के बीच डेटा ले जाता है, बिना फ़ाइलों या USB स्टिक के।</string>
     <string name="settings_info_hide">जानकारी दिखने का समय</string>
     <string name="settings_info_hide_description">OK दबाने या चैनल बदलने के बाद चैनल की जानकारी कितने सेकंड स्क्रीन पर रहे</string>
+    <string name="remote_setup_offline">अभी कोड नहीं है: skmate.uz से कनेक्शन नहीं है। इंटरनेट जाँचें और फिर कोशिश करें, या वापस जाकर प्लेलिस्ट हाथ से जोड़ें</string>
+    <string name="remote_setup_same_wifi">फ़ोन को इसी डिवाइस वाले Wi-Fi से जोड़ें, कोड स्कैन करें और उसके नीचे के अंक दर्ज करें</string>
 </resources>

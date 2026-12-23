@@ -753,6 +753,7 @@
         <item quantity="other">Terugkijken is beschikbaar op <xliff:g id="count">%1$d</xliff:g> zenders.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">De gidsserver vraagt om te wachten. Volgende poging na <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Automatisch vernieuwen</string>
     <string name="settings_epg_sources_auto_refresh_description">Uit, bij opstarten of wanneer gegevens verouderd zijn</string>
     <string name="settings_epg_sources_not_synced">Nog niet gesynchroniseerd</string>
@@ -1819,4 +1820,6 @@
     <string name="help_d37">Synchronisatie verplaatst gegevens tussen twee tv’s op hetzelfde Wi-Fi-netwerk, zonder bestanden of USB-sticks.</string>
     <string name="settings_info_hide">Duur van de info</string>
     <string name="settings_info_hide_description">Hoeveel seconden de zenderinfo in beeld blijft na OK of een zenderwissel</string>
+    <string name="remote_setup_offline">Nog geen code: geen verbinding met skmate.uz. Controleer het internet en probeer opnieuw, of ga terug en voeg de afspeellijst handmatig toe</string>
+    <string name="remote_setup_same_wifi">Verbind de telefoon met dezelfde wifi als dit apparaat, scan de code en voer de cijfers eronder in</string>
 </resources>

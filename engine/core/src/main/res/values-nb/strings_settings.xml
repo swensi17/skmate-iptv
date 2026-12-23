@@ -753,6 +753,7 @@
         <item quantity="other">Arkiv er tilgjengelig for <xliff:g id="count">%1$d</xliff:g> kanaler.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Guideserveren ber om å vente. Neste forsøk etter <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Automatisk oppdatering</string>
     <string name="settings_epg_sources_auto_refresh_description">Av, ved oppstart eller når dataene er utdaterte</string>
     <string name="settings_epg_sources_not_synced">Ikke synkronisert ennå</string>
@@ -1818,4 +1819,6 @@
     <string name="help_d37">Synkronisering flytter data mellom to TV-er på samme Wi-Fi, uten filer eller USB-pinner.</string>
     <string name="settings_info_hide">Visningstid for info</string>
     <string name="settings_info_hide_description">Hvor mange sekunder kanalinfoen blir på skjermen etter OK eller kanalbytte</string>
+    <string name="remote_setup_offline">Ingen kode ennå: ingen forbindelse til skmate.uz. Sjekk internett og prøv igjen, eller gå tilbake og legg til spillelisten manuelt</string>
+    <string name="remote_setup_same_wifi">Koble telefonen til samme Wi-Fi som denne enheten, skann koden og skriv inn sifrene under den</string>
 </resources>

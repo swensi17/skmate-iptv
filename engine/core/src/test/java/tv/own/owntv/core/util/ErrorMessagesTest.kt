@@ -14,6 +14,11 @@ class ErrorMessagesTest {
         )
     }
 
+    @Test
+    fun `HTTP 429 is worded, not shown as a code`() {
+        assertEquals(FriendlySyncFailure.RateLimited, classifySyncFailure("HTTP 429 for https://a.example/e.xml", online = true))
+    }
+
     /**
      * Both guide sources that can answer perfectly and carry nothing. Before this, the portal's
      * message fell through to [FriendlySyncFailure.Unknown] and was shown as raw English in every

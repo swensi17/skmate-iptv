@@ -30,7 +30,10 @@ class EpgMigration(
                     val now = System.currentTimeMillis()
                     runCatching { epgRepository.refreshUrl(epg.id, epg.url, epg.userAgent) }
                         .onSuccess { store.setSynced(epg.id, now, null) }
-                        .onFailure { store.setSynced(epg.id, now, it.message) }
+                        .onFailure {
+                            store.setSynced(epg.id, now, it.message)
+                            store.markIfPause(epg.id, it, now)
+                        }
                 }
             }
         }

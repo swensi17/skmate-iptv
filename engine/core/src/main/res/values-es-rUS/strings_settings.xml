@@ -761,6 +761,7 @@
         <item quantity="other">La TV en diferido está disponible en <xliff:g id="count">%1$d</xliff:g> canales.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">El servidor de la guía pide esperar. Próximo intento después de las <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Actualización automática</string>
     <string name="settings_epg_sources_auto_refresh_description">Desactivada, al iniciar o cuando los datos estén desactualizados</string>
     <string name="settings_epg_sources_not_synced">Aún no se ha sincronizado</string>
@@ -1714,4 +1715,6 @@
         <item quantity="many">catch-up en <xliff:g id="count">%1$s</xliff:g></item>
         <item quantity="other">catch-up en <xliff:g id="count">%1$s</xliff:g></item>
     </plurals>
+    <string name="remote_setup_offline">Aún no hay código: no hay conexión con skmate.uz. Revisa internet e inténtalo de nuevo, o vuelve atrás y agrega la lista a mano</string>
+    <string name="remote_setup_same_wifi">Conecta el teléfono a la misma red Wi-Fi que este dispositivo, escanea el código e ingresa los dígitos de abajo</string>
 </resources>

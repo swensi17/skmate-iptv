@@ -7,6 +7,7 @@ import kotlinx.coroutines.flow.first
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
+import tv.own.owntv.core.epg.EpgBackoff
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.repository.SourceRepository
 import tv.own.owntv.core.settings.EpgAutoRefresh
@@ -81,10 +82,12 @@ class AutoRefresh(
         }
         // --- EPG sources ---
         val epgModes = settings.epgAutoRefresh.first()
-        if (epgModes.isNotEmpty()) {
-            epgSourceStore.getAll().forEach { src ->
+        val guides = epgSourceStore.getAll()
+        if (epgModes.isNotEmpty() || guides.any { it.retryAt != null }) {
+            guides.filterNot { EpgBackoff.isHeld(it.retryAt, nowMs) }.forEach { src ->
                 val mode = epgModes[src.id] ?: EpgRefresh.OFF
-                if (shouldRefreshEpg(mode, src.lastSyncAt, nowMs, includeStartup)) {
+                // A download the server put off is finished once its pause is over, whatever the mode.
+                if (src.retryAt != null || shouldRefreshEpg(mode, src.lastSyncAt, nowMs, includeStartup)) {
                     val base = epgDao.countForSources(listOf(src.id))
                     Log.d(TAG, "checkAutoRefresh epg sourceId=${src.id} mode=$mode — enqueuing")
                     epgSyncScheduler.enqueueSync(

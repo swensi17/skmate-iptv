@@ -785,6 +785,7 @@
         <item quantity="other">تتوفر مشاهدة البث الفائت على <xliff:g id="count">%1$d</xliff:g> قناة.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">يطلب خادم الدليل الانتظار. المحاولة التالية بعد <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">التحديث التلقائي</string>
     <string name="settings_epg_sources_auto_refresh_description">متوقف، أو عند بدء التشغيل، أو عندما تصبح البيانات قديمة</string>
     <string name="settings_epg_sources_not_synced">لم تتم المزامنة بعد</string>
@@ -1978,4 +1979,6 @@
     <string name="help_d37">المزامنة تنقل البيانات بين تلفازين على شبكة Wi-Fi نفسها، دون ملفات أو ذاكرات USB.</string>
     <string name="settings_info_hide">مدة عرض المعلومات</string>
     <string name="settings_info_hide_description">عدد الثواني التي تبقى فيها معلومات القناة على الشاشة بعد OK أو تغيير القناة</string>
+    <string name="remote_setup_offline">لا يوجد رمز بعد: لا يوجد اتصال بـ skmate.uz. تحقق من الإنترنت وحاول مرة أخرى، أو ارجع وأضف قائمة التشغيل يدويًا</string>
+    <string name="remote_setup_same_wifi">صِل الهاتف بشبكة Wi-Fi نفسها التي يتصل بها هذا الجهاز، وامسح الرمز وأدخل الأرقام الموجودة تحته</string>
 </resources>

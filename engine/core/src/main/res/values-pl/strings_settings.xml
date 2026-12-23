@@ -769,6 +769,7 @@
         <item quantity="other">Telewizja wstecz jest dostępna na <xliff:g id="count">%1$d</xliff:g> kanałach.</item>
     </plurals>
     <string name="settings_epg_sources_error"><xliff:g id="error">%1$s</xliff:g></string>
+    <string name="settings_epg_sources_wait_until">Serwer przewodnika prosi o zaczekanie. Następna próba po <xliff:g id="time">%1$s</xliff:g></string>
     <string name="settings_epg_sources_auto_refresh_title">Automatyczne odświeżanie</string>
     <string name="settings_epg_sources_auto_refresh_description">Wyłączone, przy uruchomieniu lub gdy dane są nieaktualne</string>
     <string name="settings_epg_sources_not_synced">Jeszcze nie zsynchronizowano</string>
@@ -1899,4 +1900,6 @@
     <string name="help_d37">Synchronizacja przenosi dane między dwoma telewizorami w tej samej sieci Wi-Fi, bez plików i pendrive’ów.</string>
     <string name="settings_info_hide">Czas wyświetlania informacji</string>
     <string name="settings_info_hide_description">Ile sekund informacje o kanale zostają na ekranie po OK lub zmianie kanału</string>
+    <string name="remote_setup_offline">Kodu jeszcze nie ma: brak połączenia ze skmate.uz. Sprawdź internet i spróbuj ponownie albo wróć i dodaj playlistę ręcznie</string>
+    <string name="remote_setup_same_wifi">Połącz telefon z tą samą siecią Wi-Fi co to urządzenie, zeskanuj kod i wpisz cyfry pod nim</string>
 </resources>

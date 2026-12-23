@@ -8,9 +8,11 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import androidx.work.ForegroundInfo
 import kotlinx.coroutines.CancellationException
+import tv.own.owntv.core.epg.EpgBackoff
 import tv.own.owntv.core.epg.EpgSourceStore
 import tv.own.owntv.core.i18n.LocaleStore
 import tv.own.owntv.core.network.ConnectivityObserver
+import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.repository.EpgRepository
 import tv.own.owntv.core.sync.EpgActivityTracker
 import tv.own.owntv.core.util.isTransientSyncError
@@ -50,6 +52,12 @@ class EpgSyncWorker(
         val source = store.getAll().firstOrNull { it.id == sourceId } ?: run {
             Log.i(TAG, "Skipping stale EPG sync sourceId=$sourceId reason=$reason")
             return Result.success()
+        }
+
+        // The server asked for a pause: only the user's own press goes through before it ends.
+        if (reason !in USER_REASONS && EpgBackoff.isHeld(source.retryAt, System.currentTimeMillis())) {
+            Log.i(TAG, "Skipping EPG sync, server asked to wait sourceId=$sourceId reason=$reason")
+            return Result.failure()
         }
 
         // An automatic refresh never runs under a film or channel: it waits until playback stops
@@ -102,6 +110,12 @@ class EpgSyncWorker(
             // Record the failure WITHOUT updating lastSyncAt — staleness-based auto-refresh treats
             // lastSyncAt as the last *successful* sync, so a failed attempt must leave it untouched
             // (otherwise a flaky network would falsely reset the threshold and stop retries).
+            if (EpgBackoff.isPause(e)) {
+                val wait = (e as? HttpClient.HttpStatusException)?.retryAfterMs
+                store.markPaused(source.id, rawMessage, wait, System.currentTimeMillis())
+                Log.w(TAG, "EPG server asked to wait sourceId=${source.id} reason=$reason waitMs=$wait")
+                return Result.failure()
+            }
             store.markError(source.id, rawMessage)
             // Transient network trouble → WorkManager retry with backoff instead of staying stale
             // until the next scheduled window. Permanent errors (bad URL, malformed XML) stay terminal.
@@ -193,6 +207,9 @@ class EpgSyncWorker(
 
     companion object {
         const val TAG = "EpgSyncWorker"
+
+        /** The user asked for this one: a single request even during a pause. */
+        private val USER_REASONS = setOf("manual_resync", "add", "update", "mcp_refresh", "mcp_add", "mcp_update")
         private const val PROGRESS_MIN_INTERVAL_MS = 750L
 
         /** The same cadence [tv.own.owntv.core.download.DownloadWorker] refreshes its own at. */

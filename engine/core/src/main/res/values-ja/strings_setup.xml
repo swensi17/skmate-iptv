@@ -268,4 +268,5 @@
     <string name="setup_add_guide">番組ガイドを追加</string>
     <string name="setup_add_guide_line">新しくインストールした直後はガイドがありません</string>
     <string name="storage_allow_files">ファイルへのアクセスを許可</string>
+    <string name="sync_error_rate_limited">このサーバーへのリクエストが多すぎます。後でもう一度お試しください。</string>
 </resources>
