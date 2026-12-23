@@ -130,7 +130,7 @@ private const val TRACK_POLL_TRIES = 20
  *  Counted from the stall, which itself only starts once the buffer (~10s) has run dry. */
 private const val RECONNECT_NOTICE_AFTER_MS = 10_000L
 
-internal enum class HudDialog { NONE, AUDIO, SUBS, SPEED, ZOOM, QUALITY, VOLUME, SLEEP_TIMER }
+internal enum class HudDialog { NONE, AUDIO, SUBS, SPEED, ZOOM, QUALITY, VOLUME, SLEEP_TIMER, EXIT }
 
 /** What the top-left channel OSD shows for direct tune: the digits being typed, the channel a number
  *  resolved to, or a failure message. All three render as the same card as the channel OSD. */
@@ -1136,18 +1136,26 @@ fun PlayerHud(
                             tv.own.owntv.core.settings.PlayerTile.MULTIVIEW to onMultiview?.let { TvBoxAction(stringResource(R.string.multiview_button), OwnTVIcon.LIST_GRID, { controlsVisible = false; it() }) },
                             tv.own.owntv.core.settings.PlayerTile.AUDIO_ONLY to onAudioMode?.let { TvBoxAction(stringResource(R.string.player_tool_audio_only), OwnTVIcon.HEADPHONES, { controlsVisible = false; it() }) },
                             tv.own.owntv.core.settings.PlayerTile.SLEEP_TIMER to TvBoxAction(stringResource(R.string.player_sleep_timer), OwnTVIcon.BEDTIME, { dialog = HudDialog.SLEEP_TIMER }),
+                            tv.own.owntv.core.settings.PlayerTile.EXIT to
+                                TvBoxAction(
+                                    stringResource(R.string.common_exit), OwnTVIcon.POWER,
+                                    { sheetFromTile = true; dialog = HudDialog.EXIT },
+                                ),
                     )
                     TvBoxActionRow(
                         // In the viewer's order, without the ones they took away (Settings › Remote buttons).
                         // A channel started from a match also offers the other ones showing it.
-                        playerTiles.shown.mapNotNull { t -> tiles[t]?.copy(id = t.name) } + listOfNotNull(
-                            onOtherChannels?.let {
-                                TvBoxAction(
-                                    stringResource(R.string.sports_other_channels_count, otherChannelsCount),
-                                    OwnTVIcon.LIST,
-                                    { controlsVisible = false; it() }, id = PlayerControl.OTHER_CHANNELS.name,
-                                )
-                            },
+                        playerTiles.withExtra(
+                            playerTiles.shown.mapNotNull { t -> tiles[t]?.copy(id = t.name) },
+                            listOfNotNull(
+                                onOtherChannels?.let {
+                                    TvBoxAction(
+                                        stringResource(R.string.sports_other_channels_count, otherChannelsCount),
+                                        OwnTVIcon.LIST,
+                                        { controlsVisible = false; it() }, id = PlayerControl.OTHER_CHANNELS.name,
+                                    )
+                                },
+                            ),
                         ),
                         firstFocus = tvActionFocus,
                     )
@@ -1432,6 +1440,7 @@ fun PlayerHud(
             programmeEndMs = remember { sleepProgrammeEndMs?.invoke() },
             onDismiss = { dialog = HudDialog.NONE },
         )
+        HudDialog.EXIT -> exitFromPlayer { dialog = HudDialog.NONE }
         HudDialog.NONE -> Unit
     }
 }

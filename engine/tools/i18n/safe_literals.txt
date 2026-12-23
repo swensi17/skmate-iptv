@@ -2827,6 +2827,8 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Back to the previous channel.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	CHANNEL_LIST
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Change playback buttons, the seek bar, channel switching or remote-control (D-pad) behaviour: the structure and focus stay.
+2	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Closes the app, after a question.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	EXIT
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Each tile is a glyph in a disc over its caption; focus lights the disc. The viewer's own order and hidden
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Errors name the path (screens.home.children[2].style.padding) and what to change: fix and send again.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	FAVORITE

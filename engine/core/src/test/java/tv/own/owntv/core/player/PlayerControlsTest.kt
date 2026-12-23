@@ -66,9 +66,8 @@ class PlayerControlsTest {
             listOf(PlayerControl.BRIGHTNESS, PlayerControl.CHANNEL_LIST),
             PlayerControl.entries.filter { it.host == ControlHost.MOBILE_ONLY },
         )
-        // Nothing is television-only any more: the phone has a Go Live pill too, and
-        // it was the last entry claiming to be one-sided.
-        assertEquals(emptyList<PlayerControl>(), PlayerControl.entries.filter { it.host == ControlHost.TV_ONLY })
+        // Closing the app from the player is the television's alone: a phone leaves an app its own way.
+        assertEquals(listOf(PlayerControl.EXIT), PlayerControl.entries.filter { it.host == ControlHost.TV_ONLY })
     }
 
     @Test
@@ -107,8 +106,13 @@ class PlayerControlsTest {
     fun `report sits last, because it is shown only while Info is open`() {
         // Pinned: both apps follow the television's rule. If Report ever moves out
         // of last place, the rule it depends on has probably been forgotten.
-        assertEquals(PlayerControl.REPORT, PlayerControl.entries.last())
-        assertEquals(PlayerControl.INFO, PlayerControl.entries[PlayerControl.entries.size - 2])
+        val shared = PlayerControl.orderFor(tv = false)
+        assertEquals(listOf(PlayerControl.INFO, PlayerControl.REPORT), shared.takeLast(2))
+        // Only the television's Exit stands after it: the way out is always the last tile.
+        assertEquals(
+            listOf(PlayerControl.INFO, PlayerControl.REPORT, PlayerControl.EXIT),
+            PlayerControl.orderFor(tv = true).takeLast(3),
+        )
     }
 
     @Test
@@ -139,6 +143,7 @@ class PlayerControlsTest {
                 PlayerControl.SLEEP_TIMER,
                 PlayerControl.INFO,
                 PlayerControl.REPORT,
+                PlayerControl.EXIT,
             ),
             PlayerControl.orderFor(tv = true),
         )

@@ -36,4 +36,23 @@ class PlayerTileLayoutTest {
         val last = PlayerTile.entries.last()
         assertEquals(PlayerTileLayout.DEFAULT, PlayerTileLayout.DEFAULT.moved(last, +1))
     }
+
+    @Test
+    fun exitIsTheLastTileAlsoForAnOrderSavedBeforeItExisted() {
+        assertEquals(PlayerTile.EXIT, PlayerTileLayout.DEFAULT.shown.last())
+        assertEquals(PlayerTile.EXIT, PlayerTileLayout.decode("ASPECT,-GUIDE,SETTINGS").shown.last())
+    }
+
+    @Test
+    fun anExtraTileStandsBeforeAnExitThatIsLast() {
+        val usual = PlayerTileLayout.DEFAULT
+        assertEquals(listOf("a", "extra", "exit"), usual.withExtra(listOf("a", "exit"), listOf("extra")))
+        assertEquals(listOf("a", "exit"), usual.withExtra(listOf("a", "exit"), emptyList()))
+        // Exit taken away or moved elsewhere: the extra one simply goes to the end.
+        assertEquals(listOf("a", "extra"), usual.toggled(PlayerTile.EXIT).withExtra(listOf("a"), listOf("extra")))
+        assertEquals(
+            listOf("exit", "b", "extra"),
+            usual.moved(PlayerTile.EXIT, -PlayerTile.entries.size).withExtra(listOf("exit", "b"), listOf("extra")),
+        )
+    }
 }

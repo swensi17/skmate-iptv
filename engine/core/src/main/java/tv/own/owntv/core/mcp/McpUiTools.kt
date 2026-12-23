@@ -231,6 +231,7 @@ internal class McpUiTools(
             PlayerControl.SLEEP_TIMER to "Stops playback after a chosen time.",
             PlayerControl.INFO to "Shows stream technical information.",
             PlayerControl.REPORT to "Reports the stream (shown only while Info is open).",
+            PlayerControl.EXIT to "Closes the app, after a question.",
         )
 
         val SDUI_RULES = listOf(
@@ -264,6 +265,7 @@ internal class McpUiTools(
             "SUBTITLES" to "Subtitles.", "SETTINGS" to "Opens Settings: always kept, so a layout can be undone from the player.",
             "MINI_PLAYER" to "Floating mini player.", "MULTIVIEW" to "Multi-picture grid.", "AUDIO_ONLY" to "Sound-only mode.",
             "SLEEP_TIMER" to "Sleep timer.", "ASPECT" to "Picture fit / zoom.",
+            "EXIT" to "Closes the app, after a question.",
         )
 
         val FILM_FIELDS: JSONObject = JSONObject(

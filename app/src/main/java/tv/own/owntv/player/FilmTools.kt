@@ -56,6 +56,8 @@ internal fun filmTools(player: PlaybackEngine, doors: FilmDoors): Map<PlayerCont
         PlayerControl.REPORT to
             TvBoxAction(stringResource(R.string.player_tool_report), OwnTVIcon.SHARE, doors.onReport)
                 .takeIf { doors.info.on },
+        PlayerControl.EXIT to
+            TvBoxAction(stringResource(R.string.common_exit), OwnTVIcon.POWER, { doors.openDialog(HudDialog.EXIT) }),
     )
 
 /** The tiles that open a sheet: volume, speed, subtitles, sound, picture, quality and the sleep timer. */

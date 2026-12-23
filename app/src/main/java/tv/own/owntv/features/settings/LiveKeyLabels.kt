@@ -86,6 +86,7 @@ private val TILE_LOOK: Map<Tile, Pair<Int, OwnTVIcon>> = mapOf(
     Tile.MULTIVIEW to (R.string.multiview_button to OwnTVIcon.LIST_GRID),
     Tile.AUDIO_ONLY to (R.string.player_tool_audio_only to OwnTVIcon.HEADPHONES),
     Tile.SLEEP_TIMER to (R.string.player_sleep_timer to OwnTVIcon.BEDTIME),
+    Tile.EXIT to (R.string.common_exit to OwnTVIcon.POWER),
 )
 
 @Composable

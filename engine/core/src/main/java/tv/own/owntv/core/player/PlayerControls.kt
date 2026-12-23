@@ -135,6 +135,9 @@ enum class PlayerControl(
      * out of the bar keeps the bar short. The phone changes to match.
      */
     REPORT(ControlCluster.TOOLS, ControlHost.BOTH, R.string.player_tool_report),
+
+    /** Close the app, after the usual question. Television only: a phone leaves an app its own way. */
+    EXIT(ControlCluster.TOOLS, ControlHost.TV_ONLY, R.string.common_exit),
     ;
 
     /** Does this control appear on a television? */

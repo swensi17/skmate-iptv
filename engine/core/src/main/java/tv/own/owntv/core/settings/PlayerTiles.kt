@@ -17,6 +17,7 @@ enum class PlayerTile {
     AUDIO_ONLY,
     SLEEP_TIMER,
     ASPECT,
+    EXIT,
 }
 
 /**
@@ -44,6 +45,12 @@ data class PlayerTileLayout(val order: List<PlayerTile> = PlayerTile.entries, va
         list.removeAt(from)
         list.add(to, tile)
         return copy(order = list)
+    }
+
+    /** [extra] tiles the layout does not name, after the viewer's own but before an Exit standing last. */
+    fun <T> withExtra(tiles: List<T>, extra: List<T>): List<T> {
+        if (extra.isEmpty() || tiles.isEmpty() || shown.lastOrNull() != PlayerTile.EXIT) return tiles + extra
+        return tiles.dropLast(1) + extra + tiles.last()
     }
 
     /** "GUIDE,-HISTORY,…": the order, a hidden tile with a minus; empty for the usual layout. */

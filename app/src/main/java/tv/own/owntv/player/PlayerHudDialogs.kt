@@ -25,6 +25,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -32,12 +33,14 @@ import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import org.koin.compose.koinInject
 import tv.own.owntv.R
+import tv.own.owntv.features.shell.components.ExitDialog
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 import tv.own.owntv.ui.theme.stageAccent
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.displayLabel
+import tv.own.owntv.ui.components.findActivity
 import tv.own.owntv.ui.format.localizedDecimal
 
 /**
@@ -217,6 +220,13 @@ internal fun SpeedDialog(current: Double, onSelect: (Double) -> Unit, onDismiss:
             )
         }
     }
+}
+
+/** The app's usual exit question over the picture; closing the app stops the stream with it. */
+@Composable
+internal fun exitFromPlayer(onDismiss: () -> Unit) {
+    val context = LocalContext.current
+    ExitDialog(onConfirm = { context.findActivity()?.finish() }, onDismiss = onDismiss)
 }
 
 /**
