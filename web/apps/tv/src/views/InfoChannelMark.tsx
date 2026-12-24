@@ -1,5 +1,6 @@
 import { useContext, useState } from "preact/hooks";
 import type { Channel } from "@skmate/core";
+import { logoOf } from "./logoPick";
 import { GuideContext } from "../state/GuideContext";
 
 /**
@@ -7,8 +8,8 @@ import { GuideContext } from "../state/GuideContext";
  * it (#3218); without a logo, or one that does not load, the name stands alone.
  */
 export function InfoChannelMark({ channel }: { channel: Channel }) {
-  const { data } = useContext(GuideContext);
-  const src = channel.logo ?? data.logoOf(channel.id);
+  const { data, logos } = useContext(GuideContext);
+  const src = logoOf(channel, data, logos);
   const [broken, setBroken] = useState<string | null>(null);
   if (!src || broken === src) return null;
   return (

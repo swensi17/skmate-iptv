@@ -1,7 +1,7 @@
 import { useEffect, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { note } from "./journal";
-import { pictureCame, pictureWays, searchTmdb, setPostersClosed, WAIT_MS } from "./tmdbVia";
+import { FIRST_WAIT_MS, pictureCame, pictureWays, searchTmdb, setPostersClosed, WAIT_MS } from "./tmdbVia";
 
 /*
  * The poster and the "what it is about" of a film or a series on air, from TMDB (Android 2.5.3 ProgrammeArtLookup.kt,
@@ -177,10 +177,17 @@ export function keyFor(s: Pick<ArtSettings, "tmdbKey">, builtIn: string = BUILT_
 const BUDGET_KEY = "skmate.tmdbBudget.v1";
 const LIMITS: Array<[string, number, number]> = [["m", 60_000, 40], ["h", 3_600_000, 150], ["d", 86_400_000, 400]];
 
-/** Android MetadataBudget: fixed windows kept in storage, so a restart does not reset the allowance. */
-export function spend(store: Pick<Storage, "getItem" | "setItem"> | null, now: number = Date.now()): boolean {
+/** The cinema halls of a playlist are looked up in the background, hundreds of titles: an allowance of their own. */
+const CINEMA_BUDGET_KEY = "skmate.tmdbCinemaBudget.v1";
+
+/**
+ * Android MetadataBudget: fixed windows kept in storage, so a restart does not reset the allowance. The programmes on
+ * air and the cinema halls ([kept]) each have theirs: with one for both, the halls spent the whole hour's (and the
+ * day's) minutes after the start, and not one poster of a programme came (#4613).
+ */
+export function spend(store: Pick<Storage, "getItem" | "setItem"> | null, now: number = Date.now(), kept: string = BUDGET_KEY): boolean {
   let b: Record<string, [number, number]> = {};
-  try { b = JSON.parse(store?.getItem(BUDGET_KEY) ?? "{}") as Record<string, [number, number]>; } catch { b = {}; }
+  try { b = JSON.parse(store?.getItem(kept) ?? "{}") as Record<string, [number, number]>; } catch { b = {}; }
   for (const [k, span, limit] of LIMITS) {
     const w = b[k];
     const start = Math.floor(now / span) * span;
@@ -188,9 +195,24 @@ export function spend(store: Pick<Storage, "getItem" | "setItem"> | null, now: n
     if ((b[k] as [number, number])[1] >= limit) return false;
   }
   for (const [k] of LIMITS) (b[k] as [number, number])[1]++;
-  try { store?.setItem(BUDGET_KEY, JSON.stringify(b)); } catch { /* full: the window holds for this run */ }
+  try { store?.setItem(kept, JSON.stringify(b)); } catch { /* full: the window holds for this run */ }
   return true;
 }
+
+/*
+ * Where a poster stopped: the first time in a run each step is written in the journal, and the counts stand in the
+ * report. "No posters" said nothing of whether TMDB was asked at all (#4613).
+ */
+const tally = { asked: 0, found: 0, unknown: 0, shown: 0, lost: 0, held: 0, silent: 0 };
+const told = new Set<string>();
+function stopped(at: string): void {
+  if (told.has(at)) return;
+  told.add(at);
+  note("poster", at);
+}
+/** One line for the report: how far the posters of this run came. */
+export const posterLine = (): string =>
+  `posters: asked ${tally.asked}, found ${tally.found}, not on TMDB ${tally.unknown}, no answer ${tally.silent}, over the allowance ${tally.held}, pictures ${tally.shown}, pictures lost ${tally.lost}`;
 
 const CACHE_SIZE = 300;
 /** Answers and misses for the run of the app, by language, kind and title; the oldest go first. */
@@ -213,9 +235,10 @@ async function search(type: ArtKind, q: string, lang: string, key: string): Prom
   const tail = `${type}?query=${encodeURIComponent(q)}&include_adult=false&language=${encodeURIComponent(lang)}&api_key=${encodeURIComponent(key)}`;
   try {
     const res = await searchTmdb(tail);
-    if (!res || !res.ok) return null; // a limit or a server error says nothing: asked again later, never kept as a miss
+    if (!res || !res.ok) { stopped(res ? `search answered HTTP ${res.status}` : "search: no answer, straight nor through skmate"); return null; } // a limit or a server error says nothing: asked again later, never kept as a miss
     return parseResults(type, await res.json());
   } catch {
+    stopped("search: the answer could not be read");
     return null;
   }
 }
@@ -229,16 +252,18 @@ export async function lookupArt(title: string, s: ArtSettings): Promise<Programm
   const k = keyOf(lang, q);
   if (cache.has(k)) { const v = cache.get(k) ?? null; cache.delete(k); cache.set(k, v); return v; }
   const key = keyFor(s);
-  if (!key) return null;
+  if (!key) { stopped("no key in this build"); return null; }
   const running = pending.get(k);
   if (running) return running;
   const work = (async () => {
     const types: ArtKind[] = q.kind === "movie" ? ["movie"] : q.kind === "tv" ? ["tv"] : ["tv", "movie"];
-    if (key.metered && !types.every(() => spend(typeof localStorage !== "undefined" ? localStorage : null))) return undefined;
+    if (key.metered && !types.every(() => spend(typeof localStorage !== "undefined" ? localStorage : null))) { tally.held++; stopped("search held back: the allowance is spent"); return undefined; }
+    tally.asked++;
     const lists = await Promise.all(types.map((t) => search(t, q.title, lang, key.key)));
     // A call that failed (a dropped connection) says nothing: the title is asked again later.
-    if (lists.some((l) => l === null)) return undefined;
+    if (lists.some((l) => l === null)) { tally.silent++; return undefined; }
     const found = bestMatch(q, lists as Result[][]);
+    if (found) tally.found++; else tally.unknown++;
     cache.set(k, found);
     if (cache.size > CACHE_SIZE) cache.delete(cache.keys().next().value as string);
     return found;
@@ -258,7 +283,7 @@ export async function lookupCinema(title: string, year: number | null, s: Pick<A
   if (!s.metadataOn) return undefined;
   const key = keyFor(s);
   if (!key) return undefined;
-  if (key.metered && !spend(typeof localStorage !== "undefined" ? localStorage : null)) return undefined;
+  if (key.metered && !spend(typeof localStorage !== "undefined" ? localStorage : null, Date.now(), CINEMA_BUDGET_KEY)) return undefined;
   const type: ArtKind = year !== null ? "movie" : "tv";
   const lang = s.tmdbLanguage.trim() || uiLanguage();
   const extra = year !== null ? `&primary_release_year=${year}` : "";
@@ -294,10 +319,10 @@ let misses = 0;
 let downUntil = 0;
 
 /** One try for the picture at [url]; an address that only hangs is given up after a while. */
-function fetchPicture(url: string): Promise<boolean> {
+function fetchPicture(url: string, wait: number = WAIT_MS): Promise<boolean> {
   return new Promise((done) => {
     const img = new Image();
-    const id = setTimeout(() => done(false), WAIT_MS);
+    const id = setTimeout(() => done(false), wait);
     img.onload = () => { clearTimeout(id); done(true); };
     img.onerror = () => { clearTimeout(id); done(false); };
     img.src = url;
@@ -312,8 +337,10 @@ function fetchPicture(url: string): Promise<boolean> {
 export async function loadPoster(url: string, now: number = Date.now()): Promise<string | null> {
   if (ready.has(url)) return url;
   if (now < downUntil || now - (failed.get(url) ?? -RETRY_MS) < RETRY_MS) return null;
-  for (const way of pictureWays(url, now)) {
-    if (!ready.has(way) && !await fetchPicture(way)) continue;
+  const ways = pictureWays(url, now);
+  for (const way of ways) {
+    if (!ready.has(way) && !await fetchPicture(way, way === ways[ways.length - 1] ? WAIT_MS : FIRST_WAIT_MS)) continue;
+    tally.shown++;
     misses = 0;
     failed.delete(url);
     if (ready.size >= CACHE_SIZE) ready.clear();
@@ -324,15 +351,21 @@ export async function loadPoster(url: string, now: number = Date.now()): Promise
   }
   if (failed.size >= CACHE_SIZE) failed.clear();
   failed.set(url, now);
-  if (++misses >= DOWN_AFTER) { misses = 0; downUntil = now + RETRY_MS; setPostersClosed(true); note("poster", "no picture from TMDB, nor through skmate"); }
+  tally.lost++;
+  stopped("found, but its picture did not come, straight nor through skmate");
+  if (++misses >= DOWN_AFTER) { misses = 0; downUntil = now + RETRY_MS; setPostersClosed(true); note("poster", "no picture from TMDB, nor through skmate: left alone for ten minutes"); }
   return null;
 }
 
 /** A film everyone knows: whether its poster comes tells whether any does ("Settings" asks when it opens). */
 const SAMPLE = "/y6QnREbCTPmI4TvkqIsfydDjrns.jpg";
-/** Looks whether posters can be shown at all here, and tells the settings screen. Without internet it says nothing. */
+/**
+ * Looks whether posters can be shown at all here, and tells the settings screen: the search must answer (asked without a
+ * key, "no key" is an answer too) and a picture come. Without internet it says nothing.
+ */
 export async function checkPosters(): Promise<void> {
   if (typeof navigator !== "undefined" && navigator.onLine === false) return;
+  if (!await searchTmdb("movie?query=a")) { stopped("search: no answer, straight nor through skmate"); setPostersClosed(true); return; }
   for (const way of pictureWays(`${IMAGE_BASE}/w92${SAMPLE}`)) {
     if (await fetchPicture(way)) { pictureCame(way); downUntil = 0; setPostersClosed(false); return; }
   }

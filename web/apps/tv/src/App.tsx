@@ -1,5 +1,6 @@
 import { ALL_PLAYLISTS } from "./state/playlists";
 import { resumeMoment, SCRUB_FROM } from "./state/archiveResume";
+import { leftArchive, type LeftArchive } from "./state/leftArchive";
 import { openedAt } from "./views/archiveSeek";
 import { Ticks } from "./views/Spinner";
 import { lazyView, preloadViews } from "./views/lazyView";
@@ -337,7 +338,18 @@ export function App() {
     return true;
   }, () => { exitApp(); /* Back held about a second closes the app (MainActivity.kt:66-75) */ }), [backAt, unlocked, prompt, upcoming, pinAsk, deleting, resetting, qr, deletingProfile, picking, pickingAvatar, details, multiview, sheet, sheetPage, sheetFrom, playing, section, guideAsLive]);
 
+  // The recording left for the channel list: it plays on in the preview there, and OK on its channel goes back into it
+  // (it opened live, the place lost: #4620). Any other channel opened, or this one asked for live, forgets it.
+  const [left, setLeft] = useState<LeftArchive | null>(null);
+  const moment = useRef<(() => number | null) | null>(null);
+  const openLeft = (list: readonly Channel[], at: number) => {
+    const back = left && leftArchive(left.channel, guide.data.of(left.channel.id), at);
+    if (!left || !back) { if (left) open(left.channel, list); return; }
+    setLeft(null);
+    setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === back.channel.id)), archive: { programme: back.programme, url: back.url } });
+  };
   const openHere = (c: Channel, list: readonly Channel[]) => {
+    setLeft(null);
     keepPlayList(c, list, channels, favorites, recents);
     setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) });
   };
@@ -394,11 +406,14 @@ export function App() {
     if (resumed !== null) SCRUB_FROM.set(resumed, openedAt(resumed, from));
     const url = resumed ?? archiveUrl(c, p.start, p.stop);
     if (url === null) { open(c, list); return; }
+    setLeft(null);
     setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)), archive: { programme: p, url } });
   };
   const exitPlayer = () => {
     const on = playing?.list[playing.index];
     if (on) leavePlace(on, channels, favorites, recents);
+    const at = playing?.archive ? moment.current?.() ?? null : null;
+    setLeft(on && at !== null ? leftArchive(on, guide.data.of(on.id), at) : null);
     setLeaving(true);
     setTimeout(() => { setPlaying(null); setLeaving(false); }, 200); // the player fades out before it is gone
   };
@@ -485,7 +500,7 @@ export function App() {
   }), [edits, edited.hidden, allChannels]);
   // The edited guide is made when the guide or the channels change, not with the minute: each minute only the time moves.
   const editedGuide = useMemo(() => editGuide(guide.data, allChannels, edits), [guide.data, allChannels, edits]);
-  const guideValue = useMemo(() => ({ data: editedGuide, now: guide.now }), [editedGuide, guide.now]);
+  const guideValue = useMemo(() => ({ data: editedGuide, now: guide.now, logos: settings.logoSource }), [editedGuide, guide.now, settings.logoSource]);
   // A provider's catalogue does not come from the channels: the list read again must not download it anew ("Update now" does).
   const vodEntries = pl.active && fromEntries(pl.active.url) ? pl.channels : NO_CHANNELS;
   const vodOwn = useMemo(() => (pl.active ? vodSourceOf(pl.active.url, vodEntries, hideAdult) : null), [pl.active?.url, vodEntries, hideAdult, pl.renewed]);
@@ -545,7 +560,7 @@ export function App() {
   const recentApi = useMemo<RecentApi>(() => {
     const ids = new Set(recents.map((c) => c.id));
     const keep = (of: (h: string[]) => string[]) => setHistory((h) => { const next = of(h); saveHistory(next); return next; });
-    return { has: (c) => ids.has(c.id), remove: (c) => keep((h) => withoutRecent(channels, h, c)), clear: () => keep(() => []) };
+    return { has: (c) => ids.has(c.id), remove: (c) => keep((h) => withoutRecent(channels, h, c)), clear: () => keep(() => []), count: recents.length };
   }, [recents]);
   // settings functions (Android): the live delay of the playing playlist (Эфир и буфер › per playlist) for the player
   // and the preview. What the player changes goes back into the general settings, never the playlist's own value.
@@ -962,7 +977,7 @@ export function App() {
         onStep={(d) => setPlaying((cur) => (cur ? { list: cur.list, index: (cur.index + d + cur.list.length) % cur.list.length } : cur))}
         onFav={toggleFavorite} onExit={exitPlayer}
         onMultiview={openMultiview} onArchiveOf={openArchive} onUpcoming={openUpcoming}
-        archive={playing.archive ?? null} onLive={() => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index } : cur))}
+        archive={playing.archive ?? null} moment={moment} onLive={() => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index } : cur))}
         onArchive={(programme, url) => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index, archive: { programme, url } } : cur))}
         onGo={(to) => { const on = playing.list[playing.index]; if (to === "guide" && on) openGuideAt(on.id); setSection(to); exitPlayer(); }}
         settings={liveSettings} onChangeSettings={changeFromPlayer}
@@ -989,7 +1004,7 @@ export function App() {
         {section === "live" ? (
           <LiveView
             channels={channels} favorites={favorites} status={pl.loaded ? pl.status : { kind: "loading" }} settings={liveSettings}
-            onOpen={open} onFav={toggleFavorite}
+            onOpen={open} onFav={toggleFavorite} left={left} onOpenLeft={openLeft} onForgetLeft={() => setLeft(null)}
             onAddPlaylist={() => openSheet("playlists", "screen")}
             playlists={pl.store.list.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.store.list] : pl.store.list} playlistId={pl.active?.id ?? null} onSelectPlaylist={pl.select}
             recents={recents} paused={book === null || redo || (sheet && OLD_TV && detectPlatform() === "tizen") /* Tizen 2.4 draws the picture through the settings (#3394) */} /* the wizard covers the screen: no preview stream may hold the TV's only decoder behind it */

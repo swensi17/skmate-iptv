@@ -12,6 +12,8 @@ export interface Channel {
   url: string;
   group: string;
   logo?: string;
+  /** [logo] is the one the viewer gave the channel, not the playlist's. */
+  ownLogo?: boolean;
   tvgId?: string;
   tvgName?: string;
   /** Days of archive the provider keeps for this channel (`tvg-rec`, `catchup-days`); absent when none. */

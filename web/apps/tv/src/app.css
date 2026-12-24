@@ -95,7 +95,6 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 :root[data-theme="light"] .badge { background: hsl(var(--h) 55% 86%); color: hsl(var(--h) 55% 24%); }
 .row:focus .badge { background: rgba(0,0,0,.14); color: var(--focus-text); }
 .row .logo { width: 64px; height: 56px; }
-img.logo { background: #fff; padding: 4px; }
 
 /* Sport. */
 .sport h2 { margin: 0 0 12px; }
@@ -256,7 +255,8 @@ img.logo { background: #fff; padding: 4px; }
 .field.small { width: 360px; }
 .sorts { padding: 6px; }
 .toolbar { gap: 14px; }
-img.logo { object-fit: contain; background: #fff; padding: 4px; border-radius: var(--radius); }
+/* No plate: a transparent logo stands on the screen as it is (#4639). */
+img.logo { object-fit: contain; padding: 4px; border-radius: var(--radius); }
 
 /* Search: the field with its icon, filters, recent queries, the "nothing found" and idle states. */
 .search { display: flex; flex-direction: column; }

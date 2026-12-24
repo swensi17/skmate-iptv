@@ -50,12 +50,16 @@ describe("the way to TMDB", () => {
     expect(await loadPoster(next, 2000)).toBe(next);
     expect(viaServer("pictures", 2000)).toBe(false);
     expect(postersClosed()).toBe(false);
+    vi.stubGlobal("fetch", () => Promise.resolve(json(401)));
     pictures(() => false);
     await checkPosters();
     expect(postersClosed()).toBe(true);
     pictures(() => true);
     await checkPosters();
     expect(postersClosed()).toBe(false);
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("closed"))); // the pictures come, the search does not
+    await checkPosters();
+    expect(postersClosed()).toBe(true);
   });
 
   it("knows the server's sizes, and leaves other pictures alone", async () => {
@@ -80,5 +84,20 @@ describe("the way to TMDB", () => {
     expect(calls).toEqual(["https://nutrokstore.xyz/skmate/tmdb/3/search/movie?query=y"]);
     vi.stubGlobal("fetch", () => Promise.resolve(json(401)));
     expect((await searchTmdb("movie?query=z"))?.status).toBe(401); // a wrong key is TMDB's own word
+  });
+
+  it("asks the server when a provider answers with its own page instead of TMDB", async () => {
+    const { searchTmdb } = await import("./tmdbVia");
+    vi.stubGlobal("fetch", (u: string) => Promise.resolve(u.indexOf("nutrokstore") > 0 ? json(200, { results: [1] }) : shop()));
+    expect(await (await searchTmdb("movie?query=x"))?.json()).toEqual({ results: [1] });
+  });
+
+  it("writes in the journal where a poster stopped", async () => {
+    const { lookupArt, posterLine } = await import("./tmdb");
+    const { entriesNow } = await import("./journal");
+    vi.stubGlobal("fetch", () => Promise.reject(new TypeError("closed")));
+    expect(await lookupArt("Х/ф «Брат 2»", { metadataOn: true, tmdbKey: "k", tmdbLanguage: "ru", programmePosters: true })).toBe(undefined);
+    expect(entriesNow().map((e) => e.text)).toContain("search: no answer, straight nor through skmate");
+    expect(posterLine()).toContain("asked 1, found 0");
   });
 });

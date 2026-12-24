@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "preact/hooks";
+import type { InfoClockPlace } from "./PlayerChrome";
 import { FACTS_BEAT_MS, nextFacts, readCounters, standardFps, type EngineFacts, type FactsSample, type StreamFacts } from "@skmate/player";
 import { t } from "../i18n";
 import { clock, dayText } from "../time";
@@ -16,7 +17,8 @@ function dateLabel(ms: number): string {
 }
 
 /** The top right of the TV-box info: the clock and the date, redrawn on the minute, not every second. */
-export function StreamCorner() {
+/** [place]: Settings › Clock position (infoClockPlace). Right and left are the screen's in every language. */
+export function StreamCorner({ place }: { place: InfoClockPlace }) {
   const [now, setNow] = useState(() => Date.now());
   useEffect(() => {
     let id: ReturnType<typeof setTimeout>;
@@ -25,7 +27,7 @@ export function StreamCorner() {
     return () => clearTimeout(id);
   }, []);
   return (
-    <div class="tb-corner" aria-hidden="true">
+    <div class={`tb-corner${place === 1 ? " left" : place === 2 ? " above" : ""}`} aria-hidden="true">
       <div class="tb-corner-time">{clock(now)}</div>
       <div class="tb-corner-date">{dateLabel(now)}</div>
     </div>

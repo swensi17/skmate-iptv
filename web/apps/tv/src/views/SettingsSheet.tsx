@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "preact/hooks";
+import { useEffect, useMemo, useRef, useState, useContext } from "preact/hooks";
 import { Drawer, focusFirst, Icon, isBack, useLayout, useOwnBack, typingOwnsBack } from "@skmate/ui";
 import type { GuideData, SourceOutcome } from "@skmate/epg";
 import type { Channel } from "@skmate/core";
@@ -8,6 +8,7 @@ import type { PlaylistEntry, PlaylistStore } from "../state/playlists";
 import type { ProfileBook } from "../state/scope";
 import type { Settings } from "../state/settings";
 import { checkPosters } from "../state/tmdb";
+import { RecentContext } from "../state/RecentContext";
 import { usePostersClosed } from "../state/tmdbVia";
 import type { GuideStatus } from "../state/useGuide";
 import type { Status } from "../state/usePlaylists";
@@ -158,9 +159,10 @@ export function SettingsSheet(p: Props) {
   const throttled = typeof document !== "undefined" && document.documentElement.getAttribute("data-motion") === "off" && s.motion === "auto";
   // Whether film posters can come at all here (TMDB closed and our server silent): the row then says so.
   const noPosters = usePostersClosed(() => { if (s.programmePosters && s.metadataOn) void checkPosters(); });
+  const recent = useContext(RecentContext);
   const rows = buildRows({
     postersClosed: noPosters,
-    s, set, playlists: p.store.list, epgCount: epgSourceCount(s, p.active, p.headerGuides), players, throttled, channels: p.channels ?? [],
+    s, set, playlists: p.store.list, epgCount: epgSourceCount(s, p.active, p.headerGuides), players, throttled, channels: p.channels ?? [], recents: recent.count, clearRecents: recent.clear,
     ask: setAsk, openUpdate: () => setUpdating(true),
   }, closeEditor);
 

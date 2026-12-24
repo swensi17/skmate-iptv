@@ -81,4 +81,12 @@ describe("the key and the allowance", () => {
     expect(n).toBe(40);
     expect(spend(store, 61_000)).toBe(true); // the next minute
   });
+  it("the cinema halls asked in the background leave the programmes' allowance whole (#4613)", () => {
+    const m = new Map<string, string>();
+    const store = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); } };
+    let halls = 0;
+    for (let at = 0; at < 3_600_000; at += 1_500) if (spend(store, at, "halls")) halls++;
+    expect(halls).toBe(150);
+    expect(spend(store, 3_599_000)).toBe(true);
+  });
 });

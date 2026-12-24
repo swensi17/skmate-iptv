@@ -4,7 +4,7 @@ import type { Channel } from "@skmate/core";
 import { GuideContext } from "../state/GuideContext";
 import { hueOf, monogram } from "../text";
 import { StageIcon } from "./GroupIcon";
-import { hostOfLogo, pickLogo } from "./logoPick";
+import { hostOfLogo, logosOf, pickLogo } from "./logoPick";
 import { note } from "../state/journal";
 
 /** Hosts whose logo failed, told once each per run: a report then shows which server the missing logos are on. */
@@ -44,14 +44,14 @@ export function layOutAnew(row: HTMLElement): void {
  * (78% of the plate's height, dim) on the control grey. The box is sized by its parent's CSS (`.logo-tile`).
  */
 export function ChannelLogo({ channel, tile }: { channel: Channel; tile?: boolean }) {
-  const { data } = useContext(GuideContext);
+  const { data, logos } = useContext(GuideContext);
   // Logos that did not load for this row: the next one (the guide's, after the playlist's own) takes its place.
   const [brokenList, setBrokenList] = useState<readonly string[]>([]);
   const [loaded, setLoaded] = useState<string | null>(null);
-  const own = channel.logo, guide = data.logoOf(channel.id);
+  const [own, guide] = logosOf(channel, data, logos);
   const src = pickLogo(own, guide, brokenList);
   const broken = src && brokenList.includes(src) ? src : null;
-  const setBroken = (u: string) => { tellLogo(u === own ? "own" : "guide", u); setBrokenList((l) => (l.includes(u) ? l : [...l, u])); };
+  const setBroken = (u: string) => { tellLogo(u === channel.logo ? "own" : "guide", u); setBrokenList((l) => (l.includes(u) ? l : [...l, u])); };
   // A logo starts loading only once the list has stood still (see logoGate); until then the badge / grey holds its place.
   const [armed, setArmed] = useState<string | null>(null);
   // A picture whose server stayed silent: cancelled (its connection freed), the badge or the TV glyph in its place.

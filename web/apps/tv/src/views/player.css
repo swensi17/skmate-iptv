@@ -126,9 +126,9 @@
 .pv-card-bar { position: absolute; left: 0; right: 0; bottom: 0; height: 5px; background: rgba(255, 255, 255, .08); }
 .pv-card-bar i { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; background: #f2f0ed; transform-origin: 0 50%; animation: pv-drain 2000ms linear both; }
 @keyframes pv-drain { from { transform: scaleX(1); } to { transform: scaleX(0); } }
-/* The channel a number found: logo 44 dp (79) radius 10 dp (18) on #004F46, name 25/500, "#N" 20/500 at .5. */
+/* The channel a number found: logo 44 dp (79) radius 10 dp (18), no plate, name 25/500, "#N" 20/500 at .5. */
 .pv-tuned { display: flex; align-items: center; max-width: 612px; padding: 25px; border-radius: 25px; background: rgba(0, 0, 0, .55); color: #fff; }
-.pv-tuned-logo { flex: none; width: 79px; height: 79px; border-radius: 18px; background: #004f46; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+.pv-tuned-logo { flex: none; width: 79px; height: 79px; border-radius: 18px; overflow: hidden; display: flex; align-items: center; justify-content: center; }
 .pv-tuned-logo .logo { width: 100%; height: 100%; object-fit: contain; border-radius: 0; font-size: 22px; }
 .pv-tuned-text { min-width: 0; margin-left: 22px; }
 .pv-tuned-name { font-size: 25px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -345,6 +345,9 @@
 .tb-tag { padding: 1px 7px; border: 1px solid rgba(255, 255, 255, .5); border-radius: 5px; font-size: 15px; font-weight: 600; line-height: 1.3; color: rgba(255, 255, 255, .85); font-feature-settings: "tnum"; }
 /* TvBoxStreamCorner: top 32 dp, end 44 dp (58, 79 here); the clock 44/700 and the date 18/500, shadowed. */
 .tb-corner { position: absolute; top: 58px; right: 79px; text-align: right; white-space: nowrap; text-shadow: 0 0 8px rgba(0, 0, 0, .6); }
+/* Settings › Clock position: on the left, or at the right above the info, which it moves with. */
+.tb-corner.left { left: 79px; right: auto; text-align: left; }
+.tb-corner.above { position: static; margin-bottom: 14px; }
 .tb-corner-time { font-size: 44px; font-weight: 700; line-height: 1.2; color: #fff; font-feature-settings: "tnum"; }
 .tb-corner-date { margin-top: 2px; font-size: 18px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .8); }
 
@@ -505,6 +508,7 @@
 :root[data-layout="compact"] .tb-time { margin-top: 14px; }
 :root[data-layout="compact"] .tb-counter { bottom: 26px; padding: 4px 10px; font-size: 14px; border-radius: 8px; }
 :root[data-layout="compact"] .tb-corner { top: calc(14px + var(--safe-top, 0px)); right: calc(16px + var(--safe-right, 0px)); }
+:root[data-layout="compact"] .tb-corner.left { left: calc(68px + var(--safe-left, 0px)); right: auto; }
 :root[data-layout="compact"] .tb-corner-time { font-size: 28px; }
 :root[data-layout="compact"] .tb-corner-date { font-size: 13px; }
 :root[data-layout="compact"] .tb-col > .tb-tiles,

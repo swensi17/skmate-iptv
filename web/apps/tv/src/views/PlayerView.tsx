@@ -2,6 +2,7 @@ import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
+import { leftArchive, programmeAt, scrubUrl } from "../state/leftArchive";
 import { SeekTimeline } from "./SeekTimeline";
 import { FiniteWatch } from "../state/finite";
 import { Marquee } from "./ChannelRow";
@@ -9,7 +10,7 @@ import { TransportIcon } from "./TransportIcon";
 import { isFavorite } from "../state/favorites";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
 import {
-  archiveUrl, behindLive, earlierArchiveUrls, flussonicRecordingUrl, lagBehind, LIVE_EDGE_S, pickMirrors, startOverUrl, timeshiftPhpAlternate,
+  behindLive, earlierArchiveUrls, flussonicRecordingUrl, lagBehind, LIVE_EDGE_S, pickMirrors, timeshiftPhpAlternate,
   type Channel, type LiveAnchor, type SeekWindow,
 } from "@skmate/core";
 import type { Programme } from "@skmate/epg";
@@ -26,15 +27,17 @@ const onTv = onTizen || (typeof navigator !== "undefined" && detectPlatform() ==
 import { channelKey } from "../state/favorites";
 import { desktop, startRecording, stopRecording, useFullScreen, useRecording } from "../state/desktop";
 import { GuideContext } from "../state/GuideContext";
+import { logoOf } from "./logoPick";
 import type { Settings } from "../state/settings";
 import { UiContext } from "../state/UiContext";
 import { warmNext, warmOnly } from "../state/warmNext";
 import { usePlayback } from "../state/usePlayback";
+import { useLongLoading } from "../state/useLongLoading";
 import { clock } from "../time";
 import { InfoChannelMark } from "./InfoChannelMark";
 import { ChannelLogo } from "./ChannelLogo";
 import {
-  AspectDialog, clockSec, compactLayout, CornerClock, hms, Loading, PauseMark, PlayerError, RecBadge, resolutionChip, signed, SleepDialog,
+  AspectDialog, clockSec, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, RecBadge, resolutionChip, signed, SleepDialog,
   TrackDialog, TrackGlyph, useTick, useZoomStyle,
 } from "./PlayerChrome";
 import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPanel";
@@ -69,6 +72,8 @@ interface Props {
   onGo: (to: Go) => void;
   /** A past programme played from the provider's recording; null for the live stream. */
   archive: { programme: Programme; url: string } | null;
+  /** Set by the player: the recorded moment on screen (wall clock), null for the live picture. */
+  moment?: { current: (() => number | null) | null };
   /** Back from the recording to the channel live. */
   onLive: () => void;
   /** Play [programme] from the provider's archive at [url] (the timeline's rewind into the archive). */
@@ -141,20 +146,6 @@ function addressForm(url: string): string {
     const names = Array.from(new Set(Array.from(u.searchParams.keys()))).slice(0, 6).join(",");
     return `${kind}${names ? ` ?${names}` : ""}`;
   } catch { return "not an address"; }
-}
-
-/** The programme on [list] at [at], and the one after it. */
-function programmeAt(list: readonly Programme[], at: number): { now: Programme | null; next: Programme | null } {
-  const i = list.findIndex((x) => x.start <= at && at < x.stop);
-  if (i >= 0) return { now: list[i] as Programme, next: list[i + 1] ?? null };
-  return { now: null, next: list.find((x) => x.start > at) ?? null };
-}
-
-/** The archive address that starts at [at]: the programme on air from there (startOverUrl), or a past one. */
-function scrubUrl(channel: Channel, list: readonly Programme[], at: number, now: number): { url: string; programme: Programme } | null {
-  const p = programmeAt(list, at).now ?? { start: at, stop: Math.min(now, at + 3_600_000), title: channel.name };
-  const url = p.stop > now ? startOverUrl(channel, at, p.stop, now) : archiveUrl(channel, at, p.stop, now);
-  return url ? { url, programme: p } : null;
 }
 
 type Step = "info" | "seek" | "tiles";
@@ -414,6 +405,9 @@ export function PlayerView(p: Props) {
     return () => clearTimeout(id);
   }, [run]);
   const watching = run ? Math.min(Date.now(), run.base + run.moved * 1000) : tick - offsetSec * 1000;
+  /** The recorded moment on screen right now, also while nothing is drawn for it (hidden controls, a panel). */
+  const momentNow = (): number | null => { const n = Date.now(); return archive ? n - offsetAt(n) * 1000 : null; };
+  if (p.moment) p.moment.current = momentNow;
   // Where the archive is being watched, once a minute: the same programme opened again carries on from there.
   const watchedMinute = scrubFrom !== undefined && !run ? Math.floor(watching / 60_000) : null;
   useEffect(() => { if (watchedMinute !== null) keepArchivePlace(channel.id, watchedMinute * 60_000); }, [watchedMinute, channel.id]);
@@ -693,7 +687,7 @@ export function PlayerView(p: Props) {
   };
 
   // ---- Panels ----
-  const startOfPanel = useRef<{ c: Channel; list: readonly Channel[] } | null>(null);
+  const startOfPanel = useRef<{ c: Channel; list: readonly Channel[]; at: number | null } | null>(null);
   const openPanel = (kind: PanelTab) => {
     if (kind === "history" && p.recents.length === 0) return; // nothing is drawn for an empty history
     hide();
@@ -706,8 +700,12 @@ export function PlayerView(p: Props) {
     startOfPanel.current = null;
     hud.current.panel = null;
     setPanel(null);
-    // Back after previewing others: the channel that was on when the panel opened plays again.
-    if (start && start.c.id !== channel.id) p.onPick(start.c, start.list);
+    // Back after previewing others: the channel that was on when the panel opened plays again, its recording from
+    // where it was (it came back live, the place lost: #4620).
+    if (!start || start.c.id === channel.id) return;
+    p.onPick(start.c, start.list);
+    const back = start.at !== null ? leftArchive(start.c, guide.data.of(start.c.id), start.at) : null;
+    if (back) p.onArchive(back.programme, back.url);
   };
 
   // ---- Sleep timer ----
@@ -1161,8 +1159,10 @@ export function PlayerView(p: Props) {
   const streamFacts = settings.infoStream && facts.known;
   const qualityChips = !settings.infoStream ? [] : chips.filter((c) => !streamFacts || c !== resolutionChip(video.current?.videoHeight ?? 0)).slice(0, 4);
   const tags = streamFacts || qualityChips.length > 0 ? <LiveFacts feed={facts.feed} more={qualityChips} /> : null;
+  const clockAt = infoClockPlace(settings);
   const info = (
     <>
+      {clockAt === 2 ? <StreamCorner place={2} /> : null}
       <div class={`tb-row${art ? " art" : ""}`}>
         {/* The logo gives way to the poster in a short fade (2.5.4); the poster's own picture fades in as it loads. */}
         {art
@@ -1219,6 +1219,8 @@ export function PlayerView(p: Props) {
     </>
   );
 
+  /** The circle: at once, or with it switched off only when the channel takes long to open. */
+  const opensLong = useLongLoading(state === "loading", target.url, settings.zapSpinner);
   /** What is on air now: the sleep timer can wait for its end. */
   const liveNow = guide.data.nowNext(channel.id, tick).now;
 
@@ -1245,7 +1247,7 @@ export function PlayerView(p: Props) {
       <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="video pv-video" style={videoStyle} autoplay playsInline />
       {coverGone ? null : <div class={`pv-cover${revealed ? " off" : ""}`} />}
 
-      <Loading on={state === "loading" && panel === null} stalled={stalled} />
+      <Loading on={(opensLong || (state === "loading" && stalled)) && panel === null} stalled={stalled} />
       {/* Settings › player clock: over the whole picture only, never beside the panel (OwnTVShell.kt:1950-1954). */}
       {settings.playerClock && !dock && panel === null ? (
         <CornerClock size={settings.clockSize} weight={settings.clockWeight} bg={settings.clockBg} color={settings.clockColor} alpha={settings.clockAlpha} corner={settings.clockCorner} />
@@ -1287,7 +1289,8 @@ export function PlayerView(p: Props) {
             </button>}
             <div class="tb-top">
               <button class="tb-back" aria-label={t("wzBack")} onClick={(ev) => { ev.stopPropagation(); hide(); p.onExit(); }}><Icon name="back" size={24} /></button>
-              {settings.infoClock ? <StreamCorner /> : null}
+              {/* Left top is also where a number typed in shows its channel: the clock waits. */}
+              {clockAt === 0 || (clockAt === 1 && digits === "" && !tuneNote) ? <StreamCorner place={clockAt} /> : null}
             </div>
             <div class="tb-col" data-text={String(Math.min(3, Math.max(0, settings.infoText | 0)))}>
               {info}
@@ -1313,11 +1316,11 @@ export function PlayerView(p: Props) {
         {(out) => (
           <PlayerPanel
             kind={panel ?? "channels"} archive={panelArchive} closing={out} columns={settings.threeColumns} wrap={settings.listWrap}
-            channels={channels} catalog={catalog} playing={channel} recents={p.recents} favorites={p.favorites} onFav={p.onFav} interests={settings.interests}
-            preview={settings.preview} dwell={settings.panelDwell} loading={state === "loading"}
+            channels={channels} catalog={catalog} playing={channel} at={archive ? watching : null} recents={p.recents} favorites={p.favorites} onFav={p.onFav} interests={settings.interests}
+            preview={settings.preview} dwell={settings.panelDwell} loading={opensLong}
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
             onLive={archive ? () => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onLive(); } : undefined}
-            onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels }; p.onPick(c, list); }}
+            onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels, at: momentNow() }; p.onPick(c, list); }}
             onDismiss={closePanel}
             onUpcoming={p.onUpcoming}
             onGo={(to) => { hud.current.panel = null; setPanel(null); p.onGo(to); }}
@@ -1381,7 +1384,7 @@ function RecentRow({ cards, now }: { cards: RowCard[]; now: number }) {
 function RecentCard({ card, now }: { card: RowCard; now: number }) {
   const guide = useContext(GuideContext);
   const ch = card.channel;
-  const tint = useLogoTint(ch ? ch.logo ?? guide.data.logoOf(ch.id) : undefined);
+  const tint = useLogoTint(ch ? logoOf(ch, guide.data, guide.logos) : undefined);
   const on = ch ? guide.data.nowNext(ch.id, now).now : null;
   const done = on ? Math.max(0, Math.min(1, (now - on.start) / Math.max(1, on.stop - on.start))) : 0;
   return (
