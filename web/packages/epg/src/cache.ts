@@ -1,5 +1,5 @@
 import { normalize, QueryVariants } from "@skmate/core";
-import { isQuotaError, prefixRange, type GuideKv, type KeyRange } from "./kv";
+import { isQuotaError, MemoryKv, prefixRange, type GuideKv, type KeyRange } from "./kv";
 import { GuideData, type GuideBacking } from "./store";
 import type { GuideSink } from "./sync";
 import type { Programme } from "./xmltv";
@@ -39,6 +39,8 @@ export const BASE_AHEAD_MS = 30 * HOUR;
 export const NEAR_DESC_MS = 3 * HOUR;
 /** The download writes a batch every this many programmes: memory while a week of guide arrives stays small. */
 const FLUSH_AT = 5_000;
+/** How far ahead a download that had to stay in memory reads. */
+const SPILL_AHEAD_MS = 2 * DAY_MS;
 /** Records per IndexedDB transaction while a download is written: each is one short task, the remote in between. */
 const PUTS_PER_TASK = 6;
 /** Description tables kept for the guide's cursor (one is about a megabyte). */
@@ -139,9 +141,17 @@ export class GuideWriter implements GuideSink {
   descFrom = -Infinity;
   descUntil = Infinity;
 
-  constructor(private readonly kv: GuideKv, private readonly pid: string, readonly gen: number = Date.now()) {}
+  /** The store took no more: what was written of this download and the rest of it are in memory (see [spill]). */
+  spilled: MemoryKv | null = null;
+  private readonly disk: GuideKv;
+
+  constructor(private kv: GuideKv, private readonly pid: string, readonly gen: number = Date.now()) { this.disk = kv; }
+
+  /** Where this download's rows are now: the store it was given, or the memory it had to move to. */
+  get store(): GuideKv { return this.kv; }
 
   add(id: string, p: Programme): void {
+    if (this.spilled && p.start >= this.gen + SPILL_AHEAD_MS) return;
     const block = blockOf(p.stop);
     let rows = this.blocks.get(block);
     if (!rows) this.blocks.set(block, (rows = new Map()));
@@ -195,8 +205,29 @@ export class GuideWriter implements GuideSink {
       if (!this.withDesc) throw e;
       // Still full: every description goes (the old guide's too), the programmes still fit.
       this.withDesc = false;
-      await this.kv.write(rows, [prefixRange(descPrefix(this.pid))]);
+      try { await this.kv.write(rows, [prefixRange(descPrefix(this.pid))]); } catch (last) {
+        if (!isQuotaError(last) || this.spilled) throw last;
+        await this.spill();
+        await this.kv.write(rows);
+      }
     }
+  }
+
+  /**
+   * Not even the programmes fit: the download goes on into memory instead of failing (it was started over with fewer
+   * days, up to three downloads in a row, and the viewer read "not enough space" meanwhile). Two days ahead at most.
+   */
+  private async spill(): Promise<void> {
+    const memory = new MemoryKv();
+    const rows: Array<[string, unknown]> = [];
+    const last = blockOf(this.gen + SPILL_AHEAD_MS);
+    const own = `${rowsPrefix(this.pid)}${this.gen}|`;
+    await this.disk.scan(own, (k, v) => { if (Number(k.slice(own.length).split("|")[0]) <= last) rows.push([k, v]); });
+    await memory.write(rows);
+    this.spilled = memory;
+    this.kv = memory;
+    if (this.until > this.gen + SPILL_AHEAD_MS) this.until = this.gen + SPILL_AHEAD_MS;
+    await this.disk.write([], [prefixRange(own), prefixRange(`${descPrefix(this.pid)}${this.gen}|`)]).catch(() => undefined);
   }
 
   /**
@@ -250,9 +281,17 @@ export class GuideWriter implements GuideSink {
     await this.flush();
     const current = await readGuideMeta(this.kv, this.pid);
     if (current && current.gen > this.gen) { await this.abort(); return current; }
-    const meta = this.metaOf(links, logos, at, days);
-    await this.kv.write([[metaKey(this.pid), meta]], olderThan(rowsPrefix(this.pid), this.gen).concat(olderThan(descPrefix(this.pid), this.gen)));
-    return meta;
+    const write = async () => {
+      const meta = this.metaOf(links, logos, at, this.spilled ? Math.min(days, SPILL_AHEAD_MS / DAY_MS) : days);
+      await this.kv.write([[metaKey(this.pid), meta]], olderThan(rowsPrefix(this.pid), this.gen).concat(olderThan(descPrefix(this.pid), this.gen)));
+      return meta;
+    };
+    try { return await write(); } catch (e) {
+      if (!isQuotaError(e) || this.spilled) throw e;
+      this.withDesc = false;
+      await this.spill();
+      return write();
+    }
   }
 
   /**
@@ -262,7 +301,7 @@ export class GuideWriter implements GuideSink {
   async keepDraft(links: Map<string, string>, logos: Map<string, string>, at: number, days: number): Promise<void> {
     const current = await readGuideMeta(this.kv, this.pid);
     if (current && !current.partial) return; // a complete guide stays until this one is committed
-    await this.kv.write([[metaKey(this.pid), { ...this.metaOf(links, logos, at, days), partial: true }]]);
+    await this.kv.write([[metaKey(this.pid), { ...this.metaOf(links, logos, at, days), partial: true }]]).catch((e: unknown) => { if (!isQuotaError(e)) throw e; });
   }
 
   /** A download that failed or found nothing: what it wrote goes, the old guide stays. */
@@ -278,6 +317,31 @@ export class GuideWriter implements GuideSink {
 export async function readGuideMeta(kv: GuideKv, pid: string): Promise<GuideMeta | null> {
   const m = await kv.get<GuideMeta>(metaKey(pid));
   return m && m.v === 3 && Array.isArray(m.links) && Array.isArray(m.blocks) ? m : null;
+}
+
+/**
+ * The guide [meta] in [from] written into [to] (a store made anew), only what [span] keeps of it. Rejects when that does
+ * not fit either.
+ */
+export async function copyGuide(from: GuideKv, to: GuideKv, pid: string, meta: GuideMeta, span: { days: number; past: number }, now = Date.now()): Promise<void> {
+  const after = now - span.past, before = now + span.days * DAY_MS;
+  const own = `${rowsPrefix(pid)}${meta.gen}|`;
+  const rows: Array<[string, unknown]> = [];
+  const blocks = new Set<number>();
+  await from.scan(own, (k, v) => {
+    if (!isRec(v)) return;
+    const rec: Rec = { ids: [], rows: [] };
+    v.ids.forEach((id, i) => {
+      const flat = v.rows[i] ?? [];
+      const kept: Array<number | string> = [];
+      for (let j = 0; j + 2 < flat.length; j += 3) if ((flat[j + 1] as number) > after && (flat[j] as number) < before) kept.push(flat[j] as number, flat[j + 1] as number, flat[j + 2] as string);
+      if (kept.length > 0) { rec.ids.push(id); rec.rows.push(kept); }
+    });
+    if (rec.ids.length > 0) { rows.push([k, rec]); blocks.add(Number(k.slice(own.length).split("|")[0])); }
+  });
+  for (let i = 0; i < rows.length; i += PUTS_PER_TASK) { await breathe(); await to.write(rows.slice(i, i + PUTS_PER_TASK)); }
+  const kept: GuideMeta = { ...meta, days: Math.min(meta.days, span.days), past: Math.min(meta.past ?? STORED_PAST_MS, span.past), until: Math.min(meta.until, before), blocks: Array.from(blocks).sort((a, b) => a - b), desc: false };
+  await to.write([[metaKey(pid), kept]]);
 }
 
 /** Forgets the stored guide of [pid] entirely. */

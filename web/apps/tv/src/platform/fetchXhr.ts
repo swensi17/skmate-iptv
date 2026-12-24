@@ -91,22 +91,26 @@ export function installPlainFallback(w: Window & { fetch?: unknown } = window, p
   };
 }
 
+const SILENT_MS = 25_000;
 function xhrFetch(input: string | { url: string }, init: Init = {}): Promise<ReturnType<typeof makeResponse>> {
   return new Promise((resolve, reject) => {
     const url = typeof input === "string" ? input : input.url;
     const xhr = new XMLHttpRequest();
     xhr.open(init.method || "GET", url, true);
     xhr.responseType = "arraybuffer";
-    xhr.timeout = 25_000; // a dead connection ends as an error (the callers fall back), not as a wait without end
+    // Counted from the last byte: a playlist or a guide on a slow line went on for longer than this and was cut off.
+    let silent: ReturnType<typeof setTimeout> | undefined;
+    const heard = () => { clearTimeout(silent); silent = setTimeout(() => { xhr.abort(); reject(new TypeError("Network request failed")); }, SILENT_MS); };
+    heard();
+    xhr.onprogress = heard; // a dead connection ends as an error (the callers fall back), not as a wait without end
     for (const k of Object.keys(init.headers || {})) xhr.setRequestHeader(k, (init.headers as Record<string, string>)[k] as string);
     const abortErr = () => { const e = new Error("The operation was aborted."); (e as Error & { name: string }).name = "AbortError"; return e; };
     if (init.signal) {
       if (init.signal.aborted) { reject(abortErr()); return; }
-      init.signal.addEventListener?.("abort", () => { xhr.abort(); reject(abortErr()); });
+      init.signal.addEventListener?.("abort", () => { clearTimeout(silent); xhr.abort(); reject(abortErr()); });
     }
-    xhr.onload = () => resolve(makeResponse(xhr, url));
-    xhr.onerror = () => reject(new TypeError("Network request failed"));
-    xhr.ontimeout = () => reject(new TypeError("Network request failed"));
+    xhr.onload = () => { clearTimeout(silent); resolve(makeResponse(xhr, url)); };
+    xhr.onerror = () => { clearTimeout(silent); reject(new TypeError("Network request failed")); };
     xhr.send(init.body ?? null);
   });
 }

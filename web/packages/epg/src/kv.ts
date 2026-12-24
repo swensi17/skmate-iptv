@@ -4,6 +4,8 @@
  * that never answers). One small interface, so the guide code above it is the same either way.
  */
 
+import { packRecord, unpackRecord } from "./pack";
+
 /** Keys from [lo] (included) to [hi] (excluded). */
 export type KeyRange = [string, string];
 
@@ -23,6 +25,8 @@ export interface GuideKv {
   write(puts: ReadonlyArray<[string, unknown]>, drops?: readonly KeyRange[]): Promise<void>;
   /** The TV gives the app little room (a Samsung of 2019: 13 MB): fewer days are kept, see [SMALL_QUOTA]. */
   readonly small?: boolean;
+  /** The guide's rows are written packed (a fifth of the room), read either way: set for a TV with little room. */
+  packed?: boolean;
   /** The whole database made anew when it has no room for a second copy of the guide. Resolves true when it was. */
   makeRoom?(): Promise<boolean>;
   /** The whole database made anew. */
@@ -75,8 +79,11 @@ export class MemoryKv implements GuideKv {
 
 const STORE = "kv";
 
+const opened = (v: unknown): unknown => (v instanceof Uint8Array ? unpackRecord(v) : v);
+
 class IdbKv implements GuideKv {
   readonly persistent = true;
+  packed = false;
   constructor(private db: IDBDatabase, private readonly name: string, readonly small: boolean) {}
 
   /**
@@ -110,7 +117,7 @@ class IdbKv implements GuideKv {
     return new Promise((resolve, reject) => {
       try {
         const req = this.db.transaction(STORE, "readonly").objectStore(STORE).get(key);
-        req.onsuccess = () => resolve(req.result as T | undefined);
+        req.onsuccess = () => resolve(opened(req.result) as T | undefined);
         req.onerror = () => reject(req.error);
       } catch (e) { reject(e); }
     });
@@ -124,7 +131,7 @@ class IdbKv implements GuideKv {
         req.onsuccess = () => {
           const cursor = req.result;
           if (!cursor) { resolve(); return; }
-          try { each(String(cursor.key), cursor.value); } catch (e) { reject(e); return; }
+          try { each(String(cursor.key), opened(cursor.value)); } catch (e) { reject(e); return; }
           cursor.continue();
         };
         req.onerror = () => reject(req.error);
@@ -138,7 +145,7 @@ class IdbKv implements GuideKv {
         const tx = this.db.transaction(STORE, "readwrite");
         const store = tx.objectStore(STORE);
         for (const [lo, hi] of drops) if (lo < hi) store.delete(IDBKeyRange.bound(lo, hi, false, true));
-        for (const [k, v] of puts) store.put(v, k);
+        for (const [k, v] of puts) store.put(this.packed && /^[bx]\|/.test(k) ? packRecord(v) : v, k);
         tx.oncomplete = () => resolve();
         tx.onabort = () => reject(tx.error ?? new Error("aborted"));
         tx.onerror = (e) => { e.preventDefault(); }; // the abort that follows reports it
@@ -149,8 +156,8 @@ class IdbKv implements GuideKv {
 
 /** True for the error a full disk (or the browser's share of it) gives. */
 export function isQuotaError(e: unknown): boolean {
-  const name = (e as { name?: string } | null)?.name ?? "";
-  return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED";
+  const { name = "", message = "" } = (e as { name?: string; message?: string } | null) ?? {};
+  return name === "QuotaExceededError" || name === "NS_ERROR_DOM_QUOTA_REACHED" || /exceeded the quota|QuotaExceeded/i.test(message);
 }
 
 /**

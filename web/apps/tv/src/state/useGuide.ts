@@ -9,11 +9,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "preact/hooks"
 import { resolveArchiveZone, setArchiveZone, type Channel } from "@skmate/core";
 import {
   BASE_AHEAD_MS, clearStoredGuide, DAY_MS, GuideCache, GuideData, guidesForPlaylist, GuideWriter, MEMORY_PAST_MS, MemoryKv,
-  isQuotaError, openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, syncGuidesOn, WorkerLost, type WorkerLike, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
+  copyGuide, isQuotaError, packText, unpackNow, unpackText, openGuideKv, readGuideMeta, STORED_PAST_MS, syncGuides, syncGuidesOn, WorkerLost, type WorkerLike, type EpgSource, type GuideKv, type GuideMeta, type SourceOutcome,
 } from "@skmate/epg";
 import { t } from "../i18n";
 import { guardedOpener, guideOpener } from "./guideTransport";
 import { restingOpener, restUntil } from "./guideRest";
+import { dropOldBuilds } from "./otaStore";
+import { fileDrop, filePut, fileRead, SHORT_GUIDE } from "./localFiles";
 import { scoped } from "./scope";
 import type { PlaylistEntry } from "./playlists";
 import { lightSources, type Settings } from "./settings";
@@ -46,10 +48,50 @@ const SMALL_STEPS = [{ ahead: 2, past: DAY_MS, desc: 6 * 3_600_000 }, { ahead: 1
 const SMALL_KEY = "skmate.guideSmall";
 let smallMark: string | null | undefined;
 const smallKept = (): string | null => { if (smallMark === undefined) { try { smallMark = localStorage.getItem(SMALL_KEY); } catch { smallMark = null; } } return smallMark ?? null; };
-const smallStep = (): number => (smallKept() === "1" ? 1 : 0);
+const smallStep = (): number => (smallKept() === null || smallKept() === "0" ? 0 : 1);
+/** "m<when>": not even the least fitted. The guide stays in memory (a short copy in localStorage for the next start), the store is tried again after a week. */
+const MEMORY_FOR = 7 * DAY_MS;
+export const memoryOnly = (kept: string | null, now = Date.now()): boolean => { const at = kept?.charAt(0) === "m" ? Number(kept.slice(1)) : 0; return at > 0 && now >= at && now - at < MEMORY_FOR; };
+/**
+ * The short copy for a TV whose store takes no guide, for the next start: packed, in the app's own files, else in
+ * localStorage, as much as goes in. Packed there too: Chromium writes localStorage out late, the later the more was
+ * written before (a playlist's megabyte, then three of guide), and a TV switched off within those minutes started
+ * without the copy every time, the guide coming only with the download (Tizen 3, #4707).
+ */
+const shortFile = (pid: string): string => `${SHORT_GUIDE}${pid}`;
+const PACKED = "z";
+export async function keepCopy(pid: string, data: Pick<GuideData, "serialize">, now = Date.now(), put = filePut, store: Pick<Storage, "setItem" | "removeItem"> = localStorage): Promise<"file" | "local" | null> {
+  for (const budget of [4_200_000, 1_200_000, 300_000]) {
+    const packed = await packText(data.serialize(now, budget));
+    try { await put(shortFile(pid), packed); try { store.removeItem(legacyKey(pid)); } catch { /* nothing stored */ } return "file"; } catch { /* no room, or no store */ }
+    try {
+      let bin = "";
+      for (let i = 0; i < packed.length; i += 8192) bin += String.fromCharCode.apply(null, Array.from(packed.subarray(i, i + 8192)));
+      store.setItem(legacyKey(pid), PACKED + btoa(bin));
+      return "local";
+    } catch { /* full too: a shorter one */ }
+  }
+  note("guide", "no room for the copy either");
+  return null;
+}
+async function loadShort(pid: string): Promise<GuideData | null> {
+  try {
+    const v = await fileRead(shortFile(pid));
+    const d = v instanceof Uint8Array ? GuideData.restore(await unpackText(v)) : null;
+    return d && d.linked > 0 ? d : null;
+  } catch { return null; }
+}
+/** The text of a copy kept in localStorage, packed or (before 2.9.19) as it is. */
+export function copyText(kept: string | null): string | null {
+  if (!kept || kept.charAt(0) !== PACKED) return kept;
+  const bin = atob(kept.slice(1));
+  const b = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i);
+  return unpackNow(b);
+}
 const keepSmall = (v: string | null) => { smallMark = v; try { if (v === null) localStorage.removeItem(SMALL_KEY); else localStorage.setItem(SMALL_KEY, v); } catch { /* this run only */ } };
 /** The step to try after the store was full, given what is kept so far; null when there is none left. */
-export const nextSmall = (small: boolean, kept: string | null): "0" | "1" | null => (kept === "1" ? null : small || kept === "0" ? "1" : "0");
+export const nextSmall = (small: boolean, kept: string | null): "0" | "1" | null => (kept === "1" || memoryOnly(kept) ? null : small || kept === "0" ? "1" : "0");
 
 /** The days ahead and the time back this TV stores, out of what the viewer asked for. */
 export function keptSpan(kv: Pick<GuideKv, "persistent" | "small"> | null, days: number, archive: number, step = smallStep()): { days: number; past: number; desc: number } {
@@ -62,6 +104,7 @@ export function keptSpan(kv: Pick<GuideKv, "persistent" | "small"> | null, days:
 /** IndexedDB, opened once for the app; the in-memory stand-in where there is none. */
 let kvOnce: Promise<GuideKv> | null = null;
 export function guideKv(): Promise<GuideKv> {
+  if (!kvOnce && memoryOnly(smallKept())) kvOnce = Promise.resolve(new MemoryKv());
   if (!kvOnce) kvOnce = openGuideKv().then((kv) => kv ?? new MemoryKv(), () => new MemoryKv());
   return kvOnce;
 }
@@ -80,7 +123,7 @@ async function guideWorker(): Promise<Worker | null> {
 /** The guide localStorage kept before IndexedDB (and still keeps where there is none): shown at once while the rest loads. */
 function loadLegacy(id: string | null): GuideData {
   if (!id) return new GuideData();
-  try { return GuideData.restore(localStorage.getItem(legacyKey(id))); } catch { return new GuideData(); }
+  try { return GuideData.restore(copyText(localStorage.getItem(legacyKey(id)))); } catch { return new GuideData(); }
 }
 
 function mark(name: string): void {
@@ -222,6 +265,11 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         if (read && read.links.some(([k]) => /^\d+$/.test(k))) { const text = cacheGet(pid); list = text ? await parseM3UChunked(text, { cancelled: () => gone }) : null; }
         if (gone) return;
         const m = read ? relinkLegacy(read, () => list) : null;
+        if (!m) {
+          const short = await loadShort(pid);
+          if (gone) return;
+          if (short) { note("guide", `short copy: ${short.linked} channels`); setData(short.withShift(opts.current.shift)); }
+        }
         if (m) {
           await adopt(kv, pid, m);
           // The guide is in IndexedDB now: the old localStorage copy only costs a parse at every start.
@@ -269,6 +317,33 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
     setArchiveZone(resolveArchiveZone(settings.catchupTz, settings.catchupOffsetMin, own));
   }, [settings.catchupTz, settings.catchupOffsetMin, own]);
 
+  /**
+   * The guide is on screen from memory, the store took no more of it: the store is made anew and as much is put in as
+   * fits (packed, fewer days), without another download. When nothing does, a short copy goes to localStorage.
+   */
+  const keepWhatFits = async (kv: GuideKv, memory: MemoryKv, pid: string, m: GuideMeta, days: number, archive: number) => {
+    for (let step: "0" | "1" | null = nextSmall(!!kv.small, smallKept()) ?? "1"; step !== null; step = nextSmall(!!kv.small, step)) {
+      try {
+        keepSmall(step);
+        // The room is shared with the app's own builds, 5 MB each: those no longer run go, at the last step the one before too.
+        await dropOldBuilds(step === "1").catch(() => undefined);
+        await kv.reset?.();
+        kv.packed = true;
+        const kept = keptSpan({ persistent: true, small: true }, days, archive);
+        await copyGuide(memory, kv, legacyKey(pid), m, { days: kept.days, past: Math.max(kept.past, reach) });
+        note("guide", `store was full: kept packed, ${kept.days} day(s)`);
+        void fileDrop(shortFile(pid));
+        return;
+      } catch (e) { note("guide", `store still full: ${String((e as { name?: string } | null)?.name ?? e)}`); }
+    }
+    await kv.reset?.().catch(() => undefined); // half a copy is no guide
+    keepSmall(`m${Date.now()}`);
+    kvOnce = Promise.resolve(memory);
+    kvRef.current = memory;
+    const c = cache.current;
+    if (c && activeId.current === pid) await keepCopy(pid, c.snapshot(Date.now()));
+  };
+
   const missKey = `${active?.id ?? ""}|${chosen}`;
   /** Counts the downloads given up for another playlist (see the end of [sync]). */
   const [freed, setFreed] = useState(0);
@@ -294,6 +369,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       kvRef.current = kv;
       if (kv.small && (await kv.makeRoom?.())) note("guide", "store was full: made anew");
       const small = !!kv.small || smallKept() !== null;
+      kv.packed = small && kv.persistent;
       const kept = keptSpan({ persistent: kv.persistent, small }, settings.guideDays, archiveDepthMs(channels));
       const days = kept.days;
       const at = Date.now();
@@ -318,7 +394,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
           await w.keepDraft(sofar.links, sofar.logos, at, days);
           if (activeId.current !== pid) return; // chosen while it was written: the other playlist's guide is on screen
           const draft = w.draft(sofar.links, sofar.logos, at, days);
-          await adopt(kv, pid, draft);
+          await adopt(w.store, pid, draft);
           if (meta.current === draft) meta.current = null; // a draft: the stored guide is still missing until the commit
         },
         onProgress: (source, stage) => {
@@ -338,7 +414,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
               await w.keepDraft(sofar.links, sofar.logos, at, days);
               if (activeId.current !== pid) return;
               const draft = w.draft(sofar.links, sofar.logos, at, days);
-              await adopt(kv, pid, draft, true);
+              await adopt(w.store, pid, draft, true);
               if (meta.current === draft) meta.current = null; // a draft: the stored guide is still missing until the commit
             } catch { /* the next look, or the commit, shows it */ } finally { busy = false; }
           };
@@ -378,9 +454,11 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       }
       misses.current = NO_MISSES;
       const m = await writer.commit(result.data.links, result.data.logos, at, days);
+      const memory = writer.spilled;
       writer = null;
       if (activeId.current !== pid) return;
-      await adopt(kv, pid, m);
+      await adopt(memory ?? kv, pid, m);
+      if (memory) { await keepWhatFits(kv, memory, pid, m, settings.guideDays, archiveDepthMs(channels)); return; }
       if (kv.persistent) {
         try { localStorage.removeItem(legacyKey(pid)); } catch { /* nothing stored */ }
       } else {
@@ -388,7 +466,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         setTimeout(() => {
           const c = cache.current;
           if (!c || activeId.current !== pid) return;
-          try { localStorage.setItem(legacyKey(pid), c.snapshot(Date.now()).serialize(Date.now())); } catch { /* storage full */ }
+          void keepCopy(pid, c.snapshot(Date.now()));
         }, 1500);
       }
     } catch (e) {
@@ -407,7 +485,8 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
       missed();
       note("guide", `sync failed: ${why} (store ${kvRef.current?.persistent ? "disk" : "memory"})`);
       const first = sources[0];
-      if (first) setOutcomes([{ source: first, ok: false, error: why, guideChannels: 0, linked: 0, programmes: 0 }]);
+      // A full store is not the source's fault, nor the viewer's to mend: it is made room in, or the guide stays in memory.
+      if (first && !isQuotaError(e)) setOutcomes([{ source: first, ok: false, error: why, guideChannels: 0, linked: 0, programmes: 0 }]);
       // The disk store refused (an engine that opens IndexedDB but cannot write it): the guide is kept in memory for this run, tried at once.
       // A store that this playlist's guide did not fit in: made anew and tried once more with the shorter span.
       const full = kvRef.current;
@@ -420,6 +499,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
         return;
       }
       if (kvRef.current?.persistent) {
+        if (isQuotaError(e)) keepSmall(`m${Date.now()}`);
         const memory = new MemoryKv();
         kvOnce = Promise.resolve(memory);
         kvRef.current = memory;
@@ -475,6 +555,7 @@ export function useGuide(channels: Channel[], active: PlaylistEntry | null, head
   const clear = useCallback(() => {
     if (active) {
       try { localStorage.removeItem(legacyKey(active.id)); } catch { /* nothing stored */ }
+      void fileDrop(shortFile(active.id));
       const kv = kvRef.current;
       keepSmall(null); // the room is measured anew
       if (kv) void clearStoredGuide(kv, legacyKey(active.id)).catch(() => undefined);
