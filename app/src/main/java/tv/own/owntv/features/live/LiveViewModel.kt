@@ -2457,7 +2457,7 @@ class LiveViewModel(
     /** "Go on watching" the channel watched last: the archive left on it goes on, else as [ensurePlayingByIdAsync]. */
     suspend fun goOnWatching(channelId: Long): Boolean {
         val left = leftArchive.value?.channel?.takeIf { it.id == channelId }
-        return left != null && continueArchive(left) || ensurePlayingByIdAsync(channelId)
+        return (left != null && continueArchive(left)) || ensurePlayingByIdAsync(channelId)
     }
 
     /** [playChannel]'s rule: Live TV set to an external player, except a protected channel, which no
