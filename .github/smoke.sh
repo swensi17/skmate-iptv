@@ -19,8 +19,8 @@ V=2.9.18; adb install f/*2.9.18*.apk; start; sleep 20; tap '^Принять'; ta
 tap '^Вручную'; shot form;
 kb(){ adb shell dumpsys input_method | grep -m1 -oE 'mInputShown=(true|false)'; }
 adb shell settings put secure show_ime_with_hard_keyboard 1
-k 20; shot down; k 23; sleep 3; kb; shot kb; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 2; shot typed; k 66; sleep 2; kb; [ "$(kb)" = mInputShown=true ] && k 4; sleep 1; shot typed2
-tap 'Начать импорт'; sleep 15; shot imported; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть|Пропустить|Позже'; sleep 5; shot live0; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть|Пропустить|Позже'; sleep 5; shot live1; cat w/srv.log | tail -5
+k 20 20; shot down; k 23; sleep 3; kb; shot kb; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 2; shot typed; k 66; sleep 2; kb; [ "$(kb)" = mInputShown=true ] && k 4; sleep 1; shot typed2
+tap 'Начать импорт'; sleep 3; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml | grep -q 'Начать импорт' && { k 20 20 20 20 23; }; sleep 15; shot imported; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть|Пропустить|Позже'; sleep 5; shot live0; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть|Пропустить|Позже'; sleep 5; shot live1; cat w/srv.log | tail -5
 if [ "$1" = new ]; then V=2.9.19; adb install -r f/new.apk; adb logcat -c; start; sleep 30; shot updated; fi; alive ready
 k 20 20 19; sleep 4; shot list; k 23; sleep 12; shot ok1; k 23; sleep 10; shot ok2; k 21; sleep 3; shot pleft; k 21; sleep 3; shot pleft2; k 21; sleep 3; shot pleft3
 tap '^Настройки$'; sleep 3; shot settings; alive settings; tap 'Мини-плеер'; shot mini; k 4; sleep 2

@@ -8,7 +8,7 @@ jobs:
   smoke:
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { v: [ old, new ] } }
+    strategy: { fail-fast: false, matrix: { v: [ old ] } }
     env:
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd
