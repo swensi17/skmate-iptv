@@ -1127,7 +1127,6 @@ fun SettingsScreen(
             navigationSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
             liveLayoutSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showLiveLayout = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_opens_in), stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
-            recentsSearchEntry { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.RECENTS },
             SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_reminders), stringResource(R.string.settings_search_keywords_reminders), OwnTVIcon.BELL, TileTone.SECONDARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.REMINDERS },
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_paging), stringResource(R.string.settings_search_keywords_ch), OwnTVIcon.CH_NAV, TileTone.PRIMARY,
@@ -1426,10 +1425,15 @@ fun SettingsScreen(
                 stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_sources), stringResource(R.string.settings_catchup)),
                 listOf(R.string.settings_catchup_player), R.string.settings_search_keywords_catchup, OwnTVIcon.CATCHUP
             ) { saveScroll(); dialogReturn = searchFieldFocus; showCatchupTime = true }
+        val recentsEntry = recentsSearchEntry(stringResource(R.string.content_category_recently_watched)) {
+            saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.RECENTS
+        }
         // A setting is found by its own name only: "play" lists every setting with "play" in its name.
         val needle = searchQuery.trim().lowercase()
-        (entries + videoEntries + screenRowEntries)
-            .filter { e -> e.title.lowercase().contains(needle) }
+        // "Recently watched" alone answers to its other names too: it is looked for as "history" or "recent".
+        val recentsNamed = searchWordStarts(stringResource(R.string.settings_search_keywords_recent), needle)
+        (entries + recentsEntry + videoEntries + screenRowEntries)
+            .filter { e -> e.title.lowercase().contains(needle) || (recentsNamed && e === recentsEntry) }
             .distinctBy { it.group + it.title }
     }
     val searching = searchQuery.isNotBlank() || searchMode
@@ -2101,8 +2105,8 @@ private fun recentsRootRow(focus: FocusRequester, onClick: () -> Unit): RootRow 
 
 /** [recentsRootRow] in the settings search. */
 @Composable
-private fun recentsSearchEntry(onClick: () -> Unit): SettingsSearchEntry = SettingsSearchEntry(
-    stringResource(R.string.settings_group_layout), stringResource(R.string.content_category_recently_watched),
+private fun recentsSearchEntry(title: String, onClick: () -> Unit): SettingsSearchEntry = SettingsSearchEntry(
+    stringResource(R.string.settings_group_layout), title,
     stringResource(R.string.settings_search_keywords_recent), OwnTVIcon.HISTORY, TileTone.PRIMARY,
     chip = tv.own.owntv.features.live.historyLimitText(), chipTone = TileTone.PRIMARY, onClick = onClick,
 )
@@ -3068,6 +3072,12 @@ internal fun SettingsRowMenu(
         }
     }
 }
+
+/** [needle], typed in the settings search, begins one of [words]; a single letter would begin too many. */
+internal fun searchWordStarts(words: String, needle: String): Boolean =
+    needle.length >= MIN_WORD_START && (words.startsWith(needle) || words.contains(' ' + needle))
+
+private const val MIN_WORD_START = 2
 
 /** One searchable settings row: its group breadcrumb, title, extra keywords, and action. */
 private class SettingsSearchEntry(

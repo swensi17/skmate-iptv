@@ -1232,7 +1232,7 @@ fun LiveScreen(
                                     name = parsed,
                                     // The channel under the cursor answers from the preview itself, so the row
                                     // and the stage beside it can never disagree.
-                                    now = if (isPreviewed) liveGuide?.now ?: nowProgrammes[channel.id] else nowProgrammes[channel.id],
+                                    now = liveGuide?.now?.takeIf { isPreviewed } ?: nowProgrammes[channel.id],
                                     nowTitle = nowPlaying[channel.id],
                                     isFavorite = favoriteIds.contains(channel.id),
                                     showNumber = showChannelNumbers,
@@ -1355,6 +1355,7 @@ fun LiveScreen(
             // Beside the list the column follows it once the cursor rests: a held key read the guide and the archive of
             // every channel it passed. ▶ into the column takes the channel at once.
             val restedGuide = tv.own.owntv.ui.components.rememberRested(guideChannel)
+            androidx.compose.runtime.CompositionLocalProvider(LocalWatchedArchive provides watchedArchive) {
             LiveGuideSideHost(
                 channel = restedGuide.takeIf { threeColumns && !inGuide && guideChannel != null } ?: guideChannel,
                 scheduleFor = vm::scheduleFor,
@@ -1408,8 +1409,8 @@ fun LiveScreen(
                 },
                 // What a programme is about lives in the pane beside, never twice under the line too.
                 stay = true,
-                watched = watchedArchive,
             )
+            }
 
             if (previewShown) {
                 // The programme on the pane, its poster ready for OK.
@@ -1420,6 +1421,9 @@ fun LiveScreen(
                         channels.itemSnapshotList.indexOfFirst { it?.id == previewChannel?.id }
                     }
                 }
+                androidx.compose.runtime.CompositionLocalProvider(
+                    LocalWatchedArchive provides watchedArchive.takeIf { archiveInPane },
+                ) {
                 LiveStagePane(
                     // With numbering by group on, the picture shows the place in the list, like the row beside it.
                     channel = if (perCategoryNumbers) {
@@ -1435,7 +1439,6 @@ fun LiveScreen(
                     previewEngine = vm.previewEngine,
                     mpvPlayer = vm.player.takeIf { previewChannel?.id != null && previewOnMpv == previewChannel?.id },
                     showVideo = effectivePreview,
-                    recordedAt = watchedArchive?.atMs.takeIf { archiveInPane },
                     singleSessionBlocked = previewBlockedSingleSession,
                     scheduleFocus = scheduleFocus,
                     infoFocus = stageInfoFocus.takeIf { guideChannel != null },
@@ -1450,6 +1453,7 @@ fun LiveScreen(
                         .width((stageW - menuW).coerceAtLeast(0.mpx))
                         .sduiZone("preview"),
                 )
+                }
             }
         }
 
@@ -1775,7 +1779,8 @@ fun LiveScreen(
         HistoryMenuHost(
             vm = vm,
             onDismiss = {
-                if (historyOpen) runCatching { (if (historyFromTool) historyToolFocus else moreToolFocus).requestFocus() }
+                val opener = if (historyFromTool) historyToolFocus else moreToolFocus
+                if (historyOpen) runCatching { opener.requestFocus() }
                 historyOpen = false
                 contextCategory = null
             },

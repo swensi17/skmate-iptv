@@ -708,7 +708,8 @@ class LiveViewModel(
 
     /** The archive on screen, else the one left for the lists: where a channel's programme list opens. */
     val watchedArchive: StateFlow<WatchedArchive?> = combine(
-        _previewChannel, recordedMinute, timeshift.offsetSec.map { it != null }.distinctUntilChanged(), archiveNowNext, leftArchive,
+        _previewChannel, recordedMinute, timeshift.offsetSec.map { it != null }.distinctUntilChanged(),
+        archiveNowNext, leftArchive,
     ) { ch, minute, rewound, epg, left ->
         val at = minute?.times(MS_PER_MINUTE)?.takeIf { rewound }
         if (ch != null && at != null) WatchedArchive(ch.id, at, epg?.now?.takeIf { at in it.startMs until it.stopMs })
@@ -2324,24 +2325,25 @@ class LiveViewModel(
 
     /** Goes on with [channel]'s archive, on screen or left; false when there is none and the channel is to be tuned. */
     private fun continueArchive(channel: ChannelEntity): Boolean {
-        if (playsExternally(channel)) return false
+        val left = leftArchive.value?.takeIf { it.channel.id == channel.id }
         // A saved copy too: OK on the channel already playing does not throw it to the live edge.
-        if (timeshift.isRewound && _previewChannel.value?.id == channel.id) {
-            if (_archiveInPane.value) {
+        val onScreen = timeshift.isRewound && _previewChannel.value?.id == channel.id
+        return when {
+            playsExternally(channel) -> false
+            onScreen -> {
+                if (_archiveInPane.value) live.promoteArchive()
                 _archiveInPane.value = false
-                live.promoteArchive()
+                true
             }
-            return true
+            else -> left != null && playCatchupAt(channel, left.backSec(System.currentTimeMillis()))
         }
-        val left = leftArchive.value?.takeIf { it.channel.id == channel.id } ?: return false
-        return playCatchupAt(channel, left.backSec(System.currentTimeMillis()))
     }
 
     /** The provider's archive playing now, full screen or in a small window; null at live and on a saved copy. */
     private fun archivePlaying(): LeftArchive? {
-        val ch = _previewChannel.value?.takeIf { it.catchup } ?: return null
-        val offset = timeshift.offsetSec.value ?: return null
-        return recordedMoment(offset, watchingWallMs.value, System.currentTimeMillis())?.let { LeftArchive(ch, it) }
+        val ch = _previewChannel.value?.takeIf { it.catchup && timeshift.isRewound } ?: return null
+        val at = recordedMoment(timeshift.offsetSec.value, watchingWallMs.value, System.currentTimeMillis())
+        return at?.let { LeftArchive(ch, it) }
     }
 
     /** Something else takes the picture: the archive ends, the moment it showed is kept for [continueArchive]. */
@@ -2439,14 +2441,8 @@ class LiveViewModel(
      *  set to play externally: the channel went to another app then, and a full-screen player opened over
      *  it had no stream of its own — mpv's old controls on a dead picture, while the other app opened and
      *  failed and the fallback started it here, over and over. If that app cannot take it,
-     *  [internalFallback] still brings the built-in player up.
-     *
-     *  [continuing] is "go on watching": a channel left in its archive goes on there. */
-    suspend fun ensurePlayingByIdAsync(
-        channelId: Long,
-        zapChannels: List<ChannelEntity> = emptyList(),
-        continuing: Boolean = false,
-    ): Boolean {
+     *  [internalFallback] still brings the built-in player up. */
+    suspend fun ensurePlayingByIdAsync(channelId: Long, zapChannels: List<ChannelEntity> = emptyList()): Boolean {
         val channel = channelDao.getById(channelId) ?: return false
         if (zapChannels.isEmpty()) {
             // A single Home "continue watching" tile has no browse rail of its own.
@@ -2454,8 +2450,14 @@ class LiveViewModel(
         } else {
             zapList.armFromBrowse(zapChannels, title = null, key = null, categoryId = null)
         }
-        if (!continuing || !continueArchive(channel)) ensurePlaying(channel)
+        ensurePlaying(channel)
         return opensHere(channel)
+    }
+
+    /** "Go on watching" the channel watched last: the archive left on it goes on, else as [ensurePlayingByIdAsync]. */
+    suspend fun goOnWatching(channelId: Long): Boolean {
+        val left = leftArchive.value?.channel?.takeIf { it.id == channelId }
+        return left != null && continueArchive(left) || ensurePlayingByIdAsync(channelId)
     }
 
     /** [playChannel]'s rule: Live TV set to an external player, except a protected channel, which no
@@ -2707,9 +2709,8 @@ class LiveViewModel(
      *  it live would. Without that the channel-list overlay and zapping stay dead for the session.
      *  False when the channel has no archive or is hidden where it is asked for: nothing changed then. */
     fun playCatchupAt(ch: ChannelEntity, offsetSec: Int): Boolean {
-        if (!ch.catchup) return false
         val inZap = zapList.contains(ch.id)
-        if (hiddenHere(ch, zapList.key.value?.takeIf { inZap } ?: _selected.value)) return false
+        if (!ch.catchup || hiddenHere(ch, zapList.key.value?.takeIf { inZap } ?: _selected.value)) return false
         // A list already holding the channel (one's own group) stays; the provider's folder is not put in its place.
         if (!inZap) zapList.armFor(ch)
         dropPendingZap()

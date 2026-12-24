@@ -944,7 +944,7 @@ fun OwnTVShell(
                 homeVm.stopPreview()
                 when (target.kind) {
                     tv.own.owntv.features.home.ContinueKind.LIVE ->
-                        if (liveVm.ensurePlayingByIdAsync(target.channelId, continuing = true)) openFullscreen(MainSection.LIVE_TV)
+                        if (liveVm.goOnWatching(target.channelId)) openFullscreen(MainSection.LIVE_TV)
                     tv.own.owntv.features.home.ContinueKind.MOVIE ->
                         if (movieVm.playByIdAsync(target.movieId, target.positionMs) && !movieVm.externalPlayerOn.value) openFullscreen(MainSection.MOVIES)
                     tv.own.owntv.features.home.ContinueKind.EPISODE ->
@@ -2382,7 +2382,6 @@ fun OwnTVShell(
                             // live one shown here read as "it went back to live" and the bar as a broken seek.
                             // The moment itself is the clock less the offset (the info works it out): passing the
                             // watched instant as the clock took the offset off twice, the dot twice as far back.
-                            // No guide for that moment: said so, never the live programme in its place.
                             val shownEpg = tv.own.owntv.features.live.archiveOrLiveGuide(offset, archiveEpg, epg, clock)
                             androidx.compose.foundation.layout.Box(Modifier.sduiZone("info")) {
                             tv.own.owntv.features.shell.components.TvBoxPlayerInfo(
@@ -2553,8 +2552,7 @@ fun OwnTVShell(
                 // Right — recently watched, to hop straight back to the previous channel.
                 if (showHistoryList && isLiveChannel && historyChannels.isNotEmpty() && TvBoxNav) {
                     val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
-                    val watchedArchive by liveVm.watchedArchive.collectAsStateWithLifecycle()
-                    PanelEnter(fromX = 48f) {
+                    HistoryPanelEnter(liveVm, onClose = { showHistoryList = false }) {
                     tv.own.owntv.features.shell.components.TvBoxChannelPanel(
                         channels = historyChannels,
                         currentId = previewChannel?.id,
@@ -2562,8 +2560,6 @@ fun OwnTVShell(
                         nowProgrammes = overlayProgrammes,
                         scheduleFor = liveVm::scheduleFor,
                         playingGuide = playingGuide,
-                        watched = watchedArchive,
-                        onWatchLive = { liveVm.playPicked(it); showHistoryList = false },
                         watchedAt = historyWatchedAt,
                         onSelect = { liveVm.returnTo(it); showHistoryList = false },
                         onDismiss = { showHistoryList = false },

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import androidx.compose.runtime.compositionLocalOf
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
@@ -12,6 +13,12 @@ internal data class LeftArchive(val channel: ChannelEntity, val wallMs: Long) {
 
 /** What an archive shows: the channel, the recorded moment (to the minute) and the programme of that moment. */
 data class WatchedArchive(val channelId: Long, val atMs: Long, val programme: XtEpgEntry?)
+
+/** The archive being watched, for the channel lists and programmes drawn over or beside it; null at live. */
+internal val LocalWatchedArchive = compositionLocalOf<WatchedArchive?> { null }
+
+/** OK on the programme on air in the player's lists: the channel live, also out of its own archive. */
+internal val LocalWatchLive = compositionLocalOf<((ChannelEntity) -> Unit)?> { null }
 
 /**
  * The recorded moment on screen. [watchingMs] is exact once the archive plays, but while a jump is still loading it

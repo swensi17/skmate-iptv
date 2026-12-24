@@ -543,9 +543,9 @@ internal fun LiveStagePane(
     aside: Float = 0f,
     /** How small the picture is beside the sheet (two columns: smaller, as the three-column one). */
     asideScale: Float = 1f,
-    /** The archive plays in the pane: the recorded moment on screen; null for the live picture. */
-    recordedAt: Long? = null,
 ) {
+    // The archive plays in the pane: the recorded moment on screen; null for the live picture.
+    val recordedAt = LocalWatchedArchive.current?.takeIf { it.channelId == channel?.id }?.atMs
     val previewState by previewEngine.state.collectAsStateWithLifecycle()
     val streamChips by previewEngine.streamChips.collectAsStateWithLifecycle()
     val playing = showVideo && previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR &&
@@ -668,7 +668,8 @@ internal fun LiveStagePane(
                 if (tv.own.owntv.features.shell.TvBoxNav) {
                     // As Apple TV writes it: one quiet line of grey text on a soft glass capsule —
                     // "Live · 480p · 25 fps · Stereo" — instead of a red badge and boxed chips.
-                    val facts = listOf(stringResource(if (recordedAt == null) R.string.player_live else R.string.content_catchup)) +
+                    val source = if (recordedAt == null) R.string.player_live else R.string.content_catchup
+                    val facts = listOf(stringResource(source)) +
                         (if (playing) streamChips.filterNot { it.contains(':') || it.endsWith("Mbps") } else emptyList())
                     // As the player writes them: each fact in a thin white outline, no capsule behind.
                     Row(
@@ -732,8 +733,12 @@ internal fun LiveStagePane(
                     modifier = Modifier.padding(top = 8.mpx, bottom = 16.mpx),
                 )
                 // No bar here: the channel's own row has one.
-                val left = recordedAt?.takeIf { it in now.startMs until now.stopMs }?.let { minutesLeft(now, it) } ?: minutesLeft(now)
-                Text(timeLeftText(left), style = stageText(17, 400).copy(fontFeatureSettings = Tabular), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val at = recordedAt?.takeIf { it in now.startMs until now.stopMs } ?: LiveClock.now.longValue
+                Text(
+                    timeLeftText(minutesLeft(now, at)),
+                    style = stageText(17, 400).copy(fontFeatureSettings = Tabular), color = StageColors.Muted,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                )
                 // The archive by day lives behind ▶; a channel that has one says so, or nobody finds it.
                 if (tvBox && channel?.catchup == true && !besideGuide) {
                     Text(

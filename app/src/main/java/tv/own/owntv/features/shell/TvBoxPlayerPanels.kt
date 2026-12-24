@@ -28,6 +28,33 @@ import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.features.shell.components.TvBoxCategoryColumn
 import tv.own.owntv.features.shell.components.TvBoxChannelPanel
 
+private const val HISTORY_FROM_X = 48f
+
+/** The lists over a playing archive know what is watched, and [onLive] is their way out of it to the live picture. */
+@Suppress("FunctionNaming")
+@Composable
+private fun WatchedArchiveScope(
+    watched: tv.own.owntv.features.live.WatchedArchive?,
+    onLive: (ChannelEntity) -> Unit,
+    content: @Composable () -> Unit,
+) {
+    androidx.compose.runtime.CompositionLocalProvider(
+        tv.own.owntv.features.live.LocalWatchedArchive provides watched,
+        tv.own.owntv.features.live.LocalWatchLive provides onLive,
+        content = content,
+    )
+}
+
+/** The recently watched panel sliding in over the player, archive or live. */
+@Suppress("FunctionNaming")
+@Composable
+internal fun HistoryPanelEnter(liveVm: LiveViewModel, onClose: () -> Unit, content: @Composable () -> Unit) {
+    val watched by liveVm.watchedArchive.collectAsStateWithLifecycle()
+    WatchedArchiveScope(watched, onLive = { liveVm.playPicked(it); onClose() }) {
+        PanelEnter(fromX = HISTORY_FROM_X, content = content)
+    }
+}
+
 /**
  * The TV-box player's ◀ panels, kept out of [OwnTVShell] (whose body is already at the size the
  * Android verifier accepts): the channel panel, with the categories column beside it when open, and
@@ -72,6 +99,7 @@ internal fun TvBoxPlayerPanels(
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
         val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
             .playerPanelDwell.collectAsStateWithLifecycle(false)
+        WatchedArchiveScope(watched, onLive = { liveVm.ensurePlaying(it); startChannel = null; onClose() }) {
         TvBoxChannelPanel(
             channels = remember(zapChannels, categoryKey) {
                 tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, categoryKey)
@@ -83,8 +111,6 @@ internal fun TvBoxPlayerPanels(
             playingGuide = playingGuide,
             // The channel whose archive plays: the panel closes and the archive goes on.
             onSelect = { liveVm.returnTo(it); startChannel = null; onClose() },
-            onWatchLive = { liveVm.ensurePlaying(it); startChannel = null; onClose() },
-            watched = watched,
             onDismiss = {
                 startChannel?.let { start -> if (start.id != previewChannel?.id) liveVm.ensurePlaying(start) }
                 startChannel = null
@@ -114,6 +140,7 @@ internal fun TvBoxPlayerPanels(
             dockProgress = dockProgress,
             modifier = Modifier.fillMaxSize().slideInFromLeft(Unit),
         )
+        }
     }
     channelMenu?.let { ch ->
         tv.own.owntv.features.live.PlayerChannelMenu(

@@ -160,10 +160,6 @@ fun TvBoxChannelPanel(
     archiveFor: (suspend (ChannelEntity) -> List<tv.own.owntv.core.database.entity.EpgProgrammeEntity>)? = null,
     /** OK on an aired programme under the picture: play it from the archive. */
     onPlayArchive: ((ChannelEntity, tv.own.owntv.core.database.entity.EpgProgrammeEntity) -> Unit)? = null,
-    /** The archive on screen: its channel shows the programme and the time being watched, not what is on air now. */
-    watched: tv.own.owntv.features.live.WatchedArchive? = null,
-    /** OK on the programme on air: the channel live, also from its own archive. */
-    onWatchLive: (ChannelEntity) -> Unit = onSelect,
 ) {
     val formatTime = rememberSystemTimeFormatter()
     val c = tvBoxPanelColors()
@@ -271,7 +267,9 @@ fun TvBoxChannelPanel(
         schedule?.let { g -> listOfNotNull(g.previous, g.now) + listOfNotNull(g.next) + g.upcoming }
             ?.distinctBy { it.startMs }?.sortedBy { it.startMs }.orEmpty()
     }
-    // On the channel whose archive plays, the time is the recorded one.
+    // The channel whose archive plays shows the programme and the time being watched, not what is on air now.
+    val watched = tv.own.owntv.features.live.LocalWatchedArchive.current
+    val onWatchLive = tv.own.owntv.features.live.LocalWatchLive.current ?: onSelect
     val seen = watched?.takeIf { it.channelId == shown?.id }
     val at = seen?.atMs ?: now
     val onAir = seen?.programme ?: entries.firstOrNull { at in it.startMs until it.stopMs }
@@ -448,7 +446,8 @@ fun TvBoxChannelPanel(
                             } else {
                                 ch
                             },
-                            now = watched?.takeIf { it.channelId == ch.id }?.programme ?: nowProgrammes[ch.id]?.takeIf { now in it.startMs until it.stopMs }
+                            now = watched?.takeIf { it.channelId == ch.id }?.programme
+                                ?: nowProgrammes[ch.id]?.takeIf { now in it.startMs until it.stopMs }
                                 ?: learned[ch.id]?.takeIf { now < it.stopMs }?.let { found ->
                                     val upcoming = "${formatTime(found.startMs)} ${found.title}"
                                     if (found.startMs <= now) found else found.copy(title = upcoming)
@@ -623,7 +622,6 @@ fun TvBoxChannelPanel(
             scheduleFor = scheduleFor,
             archiveFor = { ch -> archiveFor?.invoke(ch).orEmpty() },
             onWatch = { ch -> sideFor = null; onWatchLive(ch) },
-            watched = watched,
             onPlayArchive = { ch, p -> sideFor = null; onPlayArchive?.invoke(ch, p) },
             // Back leaves the whole panel from any column, straight to the picture.
             onBack = onDismiss,
