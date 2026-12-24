@@ -21,6 +21,9 @@ export function readPlaylistFile(fileName: string, text: string): { name: string
   return { name, ok: parseM3U(text).length > 0 };
 }
 
+/** The guide's short copy of a playlist (useGuide.ts), by the playlist's id. */
+export const SHORT_GUIDE = "guide:";
+
 const DB = "skmate";
 const STORE = "files";
 
@@ -36,9 +39,11 @@ function open(): Promise<IDBDatabase> {
 
 function run<T>(mode: IDBTransactionMode, work: (s: IDBObjectStore) => IDBRequest<T>): Promise<T> {
   return open().then((db) => new Promise<T>((resolve, reject) => {
-    const req = work(db.transaction(STORE, mode).objectStore(STORE));
-    req.onsuccess = () => { resolve(req.result); db.close(); };
-    req.onerror = () => { reject(req.error); db.close(); };
+    const tx = db.transaction(STORE, mode);
+    const req = work(tx.objectStore(STORE));
+    // Only a finished transaction is on the disk: a full one still answers the request itself with success.
+    tx.oncomplete = () => { resolve(req.result); db.close(); };
+    tx.onabort = tx.onerror = () => { reject(tx.error ?? req.error); db.close(); };
   }));
 }
 
@@ -48,7 +53,10 @@ export function fileGet(url: string): Promise<string | null> {
   return run<unknown>("readonly", (s) => s.get(keyOf(url))).then((v) => (typeof v === "string" ? v : null), () => null);
 }
 
-export function filePut(url: string, text: string): Promise<void> {
+/** What is kept under [url], as it was put. */
+export function fileRead(url: string): Promise<unknown> { return run<unknown>("readonly", (s) => s.get(keyOf(url))); }
+
+export function filePut(url: string, text: string | Uint8Array): Promise<void> {
   return run("readwrite", (s) => s.put(text, keyOf(url))).then(() => undefined);
 }
 

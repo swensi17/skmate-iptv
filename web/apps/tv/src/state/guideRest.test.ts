@@ -39,6 +39,14 @@ describe("a guide's server that asks to wait", () => {
     expect(restUntil(url, 1000)).toBe(0);
   });
 
+  it("its other files are not asked for in the same go, by hand either", async () => {
+    const open = vi.fn(async () => new Response("", { status: 429 }));
+    const go = restingOpener(open, true);
+    await go(url);
+    await expect(go("https://epg.example/files/two.xml.gz")).rejects.toThrow("HTTP 429");
+    expect(open).toHaveBeenCalledTimes(1);
+  });
+
   it("the opener leaves it alone, except by hand, and the address is not written down", async () => {
     const open = vi.fn(async () => new Response("", { status: 429 }));
     await restingOpener(open, false)(url);

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
 import { guidesInHeader, parseM3UChunked, type Channel } from "@skmate/core";
 import { t, type Key } from "../i18n";
-import { bigGet, cacheAt, cacheDrop, cacheGet, cacheOld, cachePut, fetchPlaylist, playlistDue, PlaylistError } from "./fetchPlaylist";
+import { bigGet, cacheAt, cacheDrop, cacheGet, cacheOld, cachePut, cacheStale, fetchPlaylist, playlistDue, PlaylistError } from "./fetchPlaylist";
 import { playlistOpener } from "./guideTransport";
 import { fileDrop, fileGet, filePut, isLocal, localUrl, readPlaylistFile } from "./localFiles";
 import { desktop } from "./desktop";
@@ -34,6 +34,8 @@ async function textOf(p: PlaylistEntry, fresh: boolean): Promise<{ text: string 
 
 /** A link that failed is asked again by itself no sooner than this. */
 const RETRY_MS = 30 * 60_000;
+/** One in use that did not open is asked again after these, then every half hour: with every playlist update left "at start" it was not asked again at all. */
+const RETRIES = [15_000, 60_000, 3 * 60_000, 10 * 60_000, RETRY_MS] as const;
 
 /** The playlists, the one in use and its channels: everything the screens need, nothing about how they look. */
 /**
@@ -73,6 +75,17 @@ export function usePlaylists(every = -1) {
   const missed = useRef(new Map<string, number>());
   const mayAsk = (id: string) => Date.now() - (missed.current.get(id) ?? 0) >= RETRY_MS;
   const heard = (id: string, ok: boolean) => { if (ok) missed.current.delete(id); else missed.current.set(id, Date.now()); };
+  /** Tries by itself after a link that failed, and whether the reading under way is one of them (nothing on screen changes for it). */
+  const retry = useRef<{ of: string; n: number; timer: number; now: boolean }>({ of: "", n: 0, timer: 0, now: false });
+  const tryLater = (key: string, e: unknown) => {
+    const r = retry.current;
+    // What another try does not mend: a refusal, a page instead of a list.
+    if (e instanceof PlaylistError && (e.kind === "invalid" || e.kind === "cors" || (e.kind === "http" && !/: (429|5\d\d)$/.test(e.message)))) return;
+    if (r.of !== key) { r.of = key; r.n = 0; }
+    const wait = RETRIES[Math.min(r.n++, RETRIES.length - 1)] as number;
+    clearTimeout(r.timer);
+    r.timer = window.setTimeout(() => { r.timer = 0; r.now = true; setTick((n) => n + 1); }, wait);
+  };
   /** The text being read now, and a count of readings: see [show]. */
   const reading = useRef<{ text: string; live: () => boolean; done: Promise<boolean>; progressive: boolean } | null>(null);
   const readings = useRef(0);
@@ -122,6 +135,10 @@ export function usePlaylists(every = -1) {
 
   // Load the active playlist: the cached copy shows at once, the network copy replaces it.
   useEffect(() => {
+    clearTimeout(retry.current.timer);
+    retry.current.timer = 0;
+    const quiet = retry.current.now;
+    retry.current.now = false;
     if (!active) { setChannels([]); setLoaded(true); shownText.current = null; shownKey.current = ""; setStatus({ kind: "idle" }); return; }
     let live = true;
     const isLive = () => live;
@@ -136,7 +153,7 @@ export function usePlaylists(every = -1) {
     if (active.id === ALL_PLAYLISTS) {
       const fresh = forced.current;
       forced.current = false;
-      if (!again || fresh) setStatus({ kind: "loading" });
+      if ((!again || fresh) && !quiet) setStatus({ kind: "loading" });
       if (!again) { setLoaded(false); partsNow.current = []; }
       void (async () => {
         const parts: Array<{ playlist: string; channels: Channel[] }> = [];
@@ -175,7 +192,7 @@ export function usePlaylists(every = -1) {
         whole.current = parts.length > 0;
         partsNow.current = parts;
         setLoaded(true);
-        if (parts.length === 0) { setChannels([]); setStatus({ kind: "error", message: t(ERRORS.network) }); return; }
+        if (parts.length === 0) { setChannels([]); setStatus({ kind: "error", message: t(ERRORS.network) }); tryLater(key, null); return; }
         if (fresh) setRenewed((n) => n + 1);
         setStatus({ kind: "idle" });
         // The kept copies are on screen; the ones whose time has come are read from their links behind them. Together,
@@ -232,12 +249,12 @@ export function usePlaylists(every = -1) {
     // Never by itself: the kept copy stays until "Update now" (a first start still reads the link).
     const force = forced.current;
     forced.current = false;
-    const due = force || playlistDue(every, cacheAt(active.id), Date.now(), true);
+    const due = force || quiet || cacheStale(active.id) || playlistDue(every, cacheAt(active.id), Date.now(), true);
     if (cached && !old && !due) {
       setStatus({ kind: "idle" });
       return () => { live = false; };
     }
-    setStatus((cached || again) && !force ? { kind: "idle" } : { kind: "loading" });
+    if (!quiet) setStatus((cached || again) && !force ? { kind: "idle" } : { kind: "loading" });
     // A Stalker portal is read by the Windows app, which hands back an ordinary M3U on this computer.
     const stalker = isStalker(active.url);
     const link = () => { const address = stalker ? (desktop()?.stalkerPlaylist(active.url) ?? Promise.resolve(null)) : Promise.resolve(active.url);
@@ -246,6 +263,7 @@ export function usePlaylists(every = -1) {
         if (!live) return;
         fromLink = true;
         heard(active.id, true);
+        retry.current.n = 0;
         // "Update now" brings the guide too. A list that only differs a little at a start (tokens in Xtream links) does
         // not: the guide links again by itself when its channels really changed (useGuide, at most every few hours).
         if (force) setRenewed((n) => n + 1);
@@ -259,6 +277,7 @@ export function usePlaylists(every = -1) {
         const kept = await longCopy;
         if (!live) return;
         heard(active.id, false);
+        tryLater(key, e);
         if (cached || kept || again) { setStatus({ kind: "idle" }); return; } // a stale list beats an error screen
         nothing();
         // A portal says 401 when it refuses the MAC (desktop/stalker.cjs), anything else when it cannot be reached.

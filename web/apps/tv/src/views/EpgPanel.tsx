@@ -113,7 +113,7 @@ export function EpgPanel(p: Props) {
   const lineOf = (url: string): { text: string; error?: boolean } => {
     if (syncing) return { text: t("sa_settings_epg_sources_syncing_label") };
     const o = p.outcomes.find((x) => x.source.url === url);
-    if (!o) return { text: p.data.updatedAt > 0 ? guideLine(p.data, p.channelCount, p.linked) : t("sa_settings_epg_sources_not_synced") };
+    if (!o || o.spare) return { text: p.data.updatedAt > 0 ? guideLine(p.data, p.channelCount, p.linked) : t("sa_settings_epg_sources_not_synced") };
     if (!o.ok) return { text: guideErrorText(url, o.error ?? "") ?? bare(url), error: true };
     return { text: o.linked > 0 ? t("epgSrcOk", { linked: o.linked }) : t("epgSrcNone") };
   };

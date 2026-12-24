@@ -44,11 +44,16 @@ export async function readGuide(res: Response, onText: (text: string) => void | 
   let first = true;
 
   const body = res.body;
+  /** Ends the download itself when the reading stops halfway: left alone, the rest of the file still came in. */
+  let stop: () => void = () => undefined;
+  const stops = (r: { cancel(): Promise<unknown> }) => { stop = () => { try { r.cancel().catch(() => undefined); } catch { /* ended already */ } }; };
   const Native = ((typeof self !== "undefined" ? self : globalThis) as { DecompressionStream?: new (format: string) => TransformStream<Uint8Array, Uint8Array> }).DecompressionStream;
+  try {
   if (body && Native) {
     // The engine's own gzip (Chromium 80+: webOS 6+, Tizen 7+): several times faster than unpacking in script, which
     // was most of the time a weak TV spent on a guide. The first piece tells a packed file from a plain one.
     const reader = body.getReader();
+    stops(reader);
     const head = await reader.read();
     const firstPiece = head.value;
     if (!head.done && firstPiece && firstPiece[0] === 0x1f && firstPiece[1] === 0x8b) {
@@ -59,6 +64,7 @@ export async function readGuide(res: Response, onText: (text: string) => void | 
         cancel(reason) { return reader.cancel(reason); },
       });
       const out = packed.pipeThrough(new Native("gzip")).getReader();
+      stops(out);
       for (;;) {
         const { done, value } = await out.read();
         if (done) break;
@@ -79,12 +85,14 @@ export async function readGuide(res: Response, onText: (text: string) => void | 
     await feed(new Uint8Array(await res.arrayBuffer()));
   } else {
     const reader = body.getReader();
+    stops(reader);
     for (;;) {
       const { done, value } = await reader.read();
       if (done) break;
       if (value) await feed(value);
     }
   }
+  } catch (e) { stop(); throw e; }
   if (gz) (gz as Gunzip).push(new Uint8Array(0), true);
   emit(decoder.decode());
   await pending;

@@ -1,5 +1,6 @@
 import { t } from "../i18n";
 import { clock } from "../time";
+import { hostOf } from "@skmate/epg";
 
 /*
  * A guide's server that answers "too many requests" (429, or 503 with a Retry-After) is left alone for as long as it
@@ -58,10 +59,15 @@ export function noteAnswer(url: string, status: number, retryAfter: string | nul
 
 /** [open] that does not ask a server still resting; [byHand] ("Update now") asks it all the same. */
 export function restingOpener(open: (url: string) => Promise<Response>, byHand: boolean): (url: string) => Promise<Response> {
+  // Its other files are not asked for in the same go: the server has just said "too many".
+  const refused = new Map<string, number>();
   return async (url) => {
+    const host = hostOf(url) ?? url;
+    if (refused.has(host)) throw new Error(`HTTP ${refused.get(host)}`);
     if (!byHand && restUntil(url) > 0) throw new Error(`HTTP ${read()[mark(url)]?.[2] ?? 429}`);
     const res = await open(url);
     noteAnswer(url, res.status, res.headers?.get("Retry-After"));
+    if (res.status === 429) refused.set(host, res.status);
     return res;
   };
 }
