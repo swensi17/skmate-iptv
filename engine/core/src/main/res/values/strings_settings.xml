@@ -2511,6 +2511,8 @@
     <string name="settings_search_keywords_reminders">reminder remind alert notify program programme start switch</string>
     <!-- Translators: Search keywords for the Live TV opens in setting. Space-separated, lower case. -->
     <string name="settings_search_keywords_live_opens_in">live tv opens start list guide grid view</string>
+    <!-- Translators: Hidden search words, never shown, for the "Recently watched" setting: words someone may type to find it. -->
+    <string name="settings_search_keywords_recent">recent recently watched history viewed channels last clear limit</string>
     <!-- Translators: Panel widths summary in the Cinematic layout: the categories sheet width and the details height, both in percent. -->
     <string name="settings_panel_width_summary_cinematic">Categories sheet <xliff:g id="sheet">%1$d</xliff:g>%% · Details height <xliff:g id="height">%2$d</xliff:g>%%</string>
     <!-- Translators: Under the Categories sheet stepper in the Cinematic layout: the sheet opens with Left over the posters. -->

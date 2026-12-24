@@ -640,6 +640,18 @@ class LiveViewModel(
      *  whenever the picture IS the present (live edge, or a movie/episode). */
     val watchingWallMs: StateFlow<Long?> = timeshift.watchingWallMs
 
+    /** The archive left for a list, a section or a film: the way back to its channel goes on from there. */
+    private val leftArchive = MutableStateFlow<LeftArchive?>(null)
+
+    private val _archiveInPane = MutableStateFlow(false)
+
+    /** The archive left full screen plays on in the channels screen's pane, instead of the channel's live picture. */
+    val archiveInPane: StateFlow<Boolean> = _archiveInPane.asStateFlow()
+
+    /** The recorded minute on screen; null at live. */
+    private val recordedMinute: Flow<Long?> = combine(timeshift.offsetSec, watchingWallMs) { offset, watching ->
+        recordedMoment(offset, watching, System.currentTimeMillis())?.let { it / MS_PER_MINUTE }
+    }.distinctUntilChanged()
 
     /** True while a guide is being downloaded. */
     private val guideComing = org.koin.java.KoinJavaComponent.get<tv.own.owntv.core.sync.EpgActivityTracker>(
@@ -683,7 +695,7 @@ class LiveViewModel(
      */
     val archiveNowNext: StateFlow<EpgNowNext?> = combine(
         _previewChannel,
-        watchingWallMs.map { ms -> ms?.let { it / 60_000L } }.distinctUntilChanged(),
+        recordedMinute,
         epgRefresh,
     ) { ch, minute, _ -> Triple(ch, minute, Unit) }
         .mapLatest { (ch, minute, _) ->
@@ -691,6 +703,16 @@ class LiveViewModel(
             else epgReader.nowNextAt(ch, minute * 60_000L, custom.value, epgOffset.value)
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** The archive on screen, else the one left for the lists: where a channel's programme list opens. */
+    val watchedArchive: StateFlow<WatchedArchive?> = combine(
+        _previewChannel, recordedMinute, timeshift.offsetSec.map { it != null }.distinctUntilChanged(),
+        archiveNowNext, leftArchive,
+    ) { ch, minute, rewound, epg, left ->
+        val at = minute?.times(MS_PER_MINUTE)?.takeIf { rewound }
+        if (ch != null && at != null) WatchedArchive(ch.id, at, epg?.now?.takeIf { at in it.startMs until it.stopMs })
+        else left?.let { WatchedArchive(it.channel.id, it.wallMs, null) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     // ---- Where the archive was left, per channel ----------------------------------------------------
     // Opening the same programme from the archive again carries on from that moment instead of its start.
@@ -1454,6 +1476,11 @@ class LiveViewModel(
     }
 
     fun onChannelFocused(channel: ChannelEntity) {
+        if (channel.id != _previewChannel.value?.id) {
+            // The mini player's archive is not given up for a row the cursor rests on.
+            if (archivePlaying() != null && !_archiveInPane.value) return
+            if (_archiveInPane.value) leaveArchive()
+        }
         _previewArmed.value = true // a real user focus — the in-pane preview may now play
         _previewChannel.value = channel
     }
@@ -1547,10 +1574,31 @@ class LiveViewModel(
             channel.categoryId != null && channel.categoryId in hiddenCategoryIds.value
 
     /** ExoPlayer failed on the pane's channel: show it there on mpv instead. */
-    fun previewFallback(channel: ChannelEntity) = live.previewFallback(channel, muted = !livePreviewAudio.value)
+    fun previewFallback(channel: ChannelEntity) {
+        if (!_archiveInPane.value) live.previewFallback(channel, muted = !livePreviewAudio.value)
+        else if (!retryArchiveEarlier()) goToLive()
+    }
+
+    /** The channels screen's pane: [channel] live, or its archive where that was left. */
+    fun playPanePreview(channel: ChannelEntity) {
+        val left = leftArchive.value?.takeIf { it.channel.id == channel.id }
+        when {
+            archivePlaying()?.channel?.id == channel.id ->
+                if (_archiveInPane.value) previewEngine.setMuted(!livePreviewAudio.value)
+            left == null || hiddenHere(channel, _selected.value) -> playPreview(channel)
+            else -> {
+                live.stopExo() // the row before must not show under this channel's name while the archive opens
+                clearTimeshift()
+                _archiveInPane.value = true
+                timeshift.beginAt(channel, left.backSec(System.currentTimeMillis()))
+            }
+        }
+    }
 
     fun playPreview(channel: ChannelEntity) {
         if (hiddenHere(channel, _selected.value)) return
+        if (archivePlaying() != null && !_archiveInPane.value) return // it plays full screen or in the mini player
+        if (_archiveInPane.value) leaveArchive()
         // Core keeps the preview off a promoted full-screen stream, re-mutes on a re-focus instead of
         // reloading, mints a Stalker link, and holds back on a one-session panel while mpv plays.
         live.preview(channel, muted = !livePreviewAudio.value)
@@ -1784,9 +1832,11 @@ class LiveViewModel(
         hopArmed = false
         dropPendingZap()
         live.detach() // the stream stays; its watchers and the give-up alarm stand down
-        // Leaving full-screen ends the rewind: the archive stream is torn down with the player, and the
-        // 1 Hz "behind live" ticker would otherwise keep running against nothing for the rest of the session.
-        clearTimeshift()
+        _catchupActive.value = false
+        // The provider's archive goes on in the pane, where the live picture would. With nothing to show it, and
+        // for a saved copy, the rewind ends: the 1 Hz ticker would run against nothing for the rest of the session.
+        archivePlaying()?.let { leftArchive.value = it }
+        if (archivePlaying() != null && livePreviewEnabled.value) _archiveInPane.value = true else clearTimeshift()
         // With the in-pane preview enabled, the preview pane re-takes the ExoPlayer engine on the next
         // focus and re-applies the preview mute — so we can leave it running here. But when live preview
         // is OFF, nothing ever re-takes it, and the engine would keep decoding the (unmuted) channel's
@@ -1798,6 +1848,7 @@ class LiveViewModel(
         hopArmed = false
         // A live tune still in flight would otherwise start over whatever takes mpv now.
         dropPendingZap()
+        leaveArchive()
         live.cancelTune()
         live.releaseForArchive()
     }
@@ -1823,16 +1874,19 @@ class LiveViewModel(
             .any { it !in customizations.hiddenCategories }
     }
 
+    /** OK on a channel in the list: its archive goes on where it was left, any other channel plays live. */
+    fun openFromList(channel: ChannelEntity, list: List<ChannelEntity>) = watchFullscreen(channel, list, atLive = false)
+
     /** Open a channel fullscreen, preserving the browse context it was launched from. The channel's
      *  provider category is metadata (used by [previewCategoryName]); it must not replace Favorites,
      *  History, All, a custom category, or the provider folder the user is actually browsing. */
-    fun watchFullscreen(channel: ChannelEntity, list: List<ChannelEntity>) {
+    fun watchFullscreen(channel: ChannelEntity, list: List<ChannelEntity>, atLive: Boolean = true) {
         // Opened with no browse list behind it — the catch-up programme dialog does exactly this. Without
         // a zap list, CH+/CH− and the channel-list button are dead for the rest of the session, so rebuild
         // the channel's own category the way the Guide/Search path does.
         if (list.none { it.id == channel.id }) {
             zapList.armFor(channel)
-            ensurePlaying(channel)
+            if (atLive || !continueArchive(channel)) ensurePlaying(channel)
             return
         }
         val key = _selected.value
@@ -1844,7 +1898,7 @@ class LiveViewModel(
             key = key,
             categoryId = (key as? LiveKey.Folder)?.id,
         )
-        ensurePlaying(channel)
+        if (atLive || !continueArchive(channel)) ensurePlaying(channel)
         completeZapList(key, list, channel.id)
     }
 
@@ -2261,6 +2315,40 @@ class LiveViewModel(
         ensurePlaying(channel)
     }
 
+    /** Back to [channel], the one that was watched: its archive goes on where it was left, else it plays live. */
+    fun returnTo(channel: ChannelEntity) {
+        if (!continueArchive(channel)) playPicked(channel)
+    }
+
+    /** Goes on with [channel]'s archive, on screen or left; false when there is none and the channel is to be tuned. */
+    private fun continueArchive(channel: ChannelEntity): Boolean {
+        val left = leftArchive.value?.takeIf { it.channel.id == channel.id }
+        // A saved copy too: OK on the channel already playing does not throw it to the live edge.
+        val onScreen = timeshift.isRewound && _previewChannel.value?.id == channel.id
+        return when {
+            playsExternally(channel) -> false
+            onScreen -> {
+                if (_archiveInPane.value) live.promoteArchive()
+                _archiveInPane.value = false
+                true
+            }
+            else -> left != null && playCatchupAt(channel, left.backSec(System.currentTimeMillis()))
+        }
+    }
+
+    /** The provider's archive playing now, full screen or in a small window; null at live and on a saved copy. */
+    private fun archivePlaying(): LeftArchive? {
+        val ch = _previewChannel.value?.takeIf { it.catchup && timeshift.isRewound } ?: return null
+        val at = recordedMoment(timeshift.offsetSec.value, watchingWallMs.value, System.currentTimeMillis())
+        return at?.let { LeftArchive(ch, it) }
+    }
+
+    /** Something else takes the picture: the archive ends, the moment it showed is kept for [continueArchive]. */
+    private fun leaveArchive() {
+        archivePlaying()?.let { leftArchive.value = it }
+        clearTimeshift()
+    }
+
     /** Keeps the list [channel] plays from (Favourites, a custom category), so the next start returns to it. */
     private fun rememberWatched(channel: ChannelEntity) {
         val key = zapList.key.value?.takeIf { zapList.contains(channel.id) }
@@ -2309,6 +2397,7 @@ class LiveViewModel(
         hopArmed = true
         _previewChannel.value = channel
         clearTimeshift() // normal live = not timeshifted
+        leftArchive.value = null
         _catchupActive.value = false // tuning live ends any archive playback the HUD was showing
         // Core routes it (DRM, the pin, a learned panel refusal, the playlist, the setting), arms the
         // ladder and starts the engine — the same code the phone runs.
@@ -2360,6 +2449,12 @@ class LiveViewModel(
         }
         ensurePlaying(channel)
         return opensHere(channel)
+    }
+
+    /** "Go on watching" the channel watched last: the archive left on it goes on, else as [ensurePlayingByIdAsync]. */
+    suspend fun goOnWatching(channelId: Long): Boolean {
+        val left = leftArchive.value?.channel?.takeIf { it.id == channelId }
+        return (left != null && continueArchive(left)) || ensurePlayingByIdAsync(channelId)
     }
 
     /** [playChannel]'s rule: Live TV set to an external player, except a protected channel, which no
@@ -2494,6 +2589,7 @@ class LiveViewModel(
             Log.i(ENGINE_TAG, "catch-up '${ch.name}' prog='${programme.title}' -> ${tv.own.owntv.core.network.HttpClient.redactUrl(url)}")
             _previewChannel.value = ch
             clearTimeshift() // a fixed programme replaces any live rewind in progress
+            leftArchive.value = null
             _catchupActive.value = true // HUD: VOD engine toggle, not the live compatibility toggle
             playingCatchupProgramme = programme // …and the anchor auto-play continues from
             releaseForArchive() // catch-up is a VOD-style archive on mpv, not the live ExoPlayer channel
@@ -2607,18 +2703,23 @@ class LiveViewModel(
 
     /** Open [ch] straight into its archive at [offsetSec] behind live, from the browse list — the
      *  channel is not playing yet, so this also arms CH+/CH− and records the watch, exactly as tuning
-     *  it live would. Without that the channel-list overlay and zapping stay dead for the session. */
-    fun playCatchupAt(ch: ChannelEntity, offsetSec: Int) {
-        if (!ch.catchup) return
+     *  it live would. Without that the channel-list overlay and zapping stay dead for the session.
+     *  False when the channel has no archive or is hidden where it is asked for: nothing changed then. */
+    fun playCatchupAt(ch: ChannelEntity, offsetSec: Int): Boolean {
         val inZap = zapList.contains(ch.id)
-        if (hiddenHere(ch, zapList.key.value?.takeIf { inZap } ?: _selected.value)) return
+        if (!ch.catchup || hiddenHere(ch, zapList.key.value?.takeIf { inZap } ?: _selected.value)) return false
         // A list already holding the channel (one's own group) stays; the provider's folder is not put in its place.
         if (!inZap) zapList.armFor(ch)
         dropPendingZap()
+        // Another channel's rewind ends first: its moment stood under this channel's name until the archive opened.
+        if (_previewChannel.value?.id != ch.id) clearTimeshift()
+        _archiveInPane.value = false
+        leftArchive.value = null
         _previewChannel.value = ch
         _catchupActive.value = false
         timeshift.beginAt(ch, offsetSec)
         recordLiveHistory(ch, immediate = true)
+        return true
     }
 
     /** Move [deltaSec] further back (+) or toward live (−) into the archive (also drives the timeline
@@ -2632,6 +2733,7 @@ class LiveViewModel(
      *  to call this — see [LiveTimeshift.clear]. */
     private fun clearTimeshift() {
         archiveOnLive = false
+        _archiveInPane.value = false
         earlierArchive.clear()
         timeshift.clear()
     }
@@ -2662,8 +2764,11 @@ class LiveViewModel(
 
     /** Jump back to the real-time live edge (back on the fast ExoPlayer engine). */
     fun goToLive() {
+        val inPane = _archiveInPane.value
         clearTimeshift()
-        _previewChannel.value?.let { ensurePlaying(it) }
+        leftArchive.value = null
+        // An archive that ran out in the pane gives way to the live picture there, still muted.
+        _previewChannel.value?.let { if (inPane) playPreview(it) else ensurePlaying(it) }
     }
 
     // A broken archive comes back where it broke off, not at the live edge.
@@ -2708,13 +2813,18 @@ class LiveViewModel(
         // several boxes played the archive with sound and no picture (TCL Android 11, Tanix TX5, Slimbox).
         val source = withContext(Dispatchers.IO) { sourceDao.getById(ch.sourceId) }
         archiveOnLive = true
-        live.playArchiveOnLive(ch, archive.url, source, continues = archiveContinues)
+        openArchive(ch, archive.url, source, continues = archiveContinues)
         archiveContinues = false
         earlierArchive = ArrayDeque(
             tv.own.owntv.core.epg.CatchupUrl.earlierArchiveUrls(archive.url, System.currentTimeMillis())
-                .map { url -> { live.playArchiveOnLive(ch, url, source) } },
+                .map { url -> { openArchive(ch, url, source) } },
         )
         return archive.startMs
+    }
+
+    private fun openArchive(ch: ChannelEntity, url: String, source: SourceEntity?, continues: Boolean = false) {
+        val pane = _archiveInPane.value
+        live.playArchiveOnLive(ch, url, source, continues, inPane = pane, muted = pane && !livePreviewAudio.value)
     }
 
     fun toggleFavorite(channel: ChannelEntity) {
@@ -2732,6 +2842,7 @@ class LiveViewModel(
     fun stopPreview() {
         hopArmed = false
         dropPendingZap()
+        leaveArchive()
         live.stop() // both engines, every watcher and the give-up alarm, and the reconnect link
         _previewChannel.value = null
     }

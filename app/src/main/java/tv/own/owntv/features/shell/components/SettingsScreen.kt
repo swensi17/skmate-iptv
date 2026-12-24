@@ -1426,10 +1426,15 @@ fun SettingsScreen(
                 stringResource(R.string.settings_breadcrumb, stringResource(R.string.settings_group_sources), stringResource(R.string.settings_catchup)),
                 listOf(R.string.settings_catchup_player), R.string.settings_search_keywords_catchup, OwnTVIcon.CATCHUP
             ) { saveScroll(); dialogReturn = searchFieldFocus; showCatchupTime = true }
+        val recentsEntry = recentsSearchEntry(stringResource(R.string.content_category_recently_watched)) {
+            saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.RECENTS
+        }
         // A setting is found by its own name only: "play" lists every setting with "play" in its name.
         val needle = searchQuery.trim().lowercase()
-        (entries + videoEntries + screenRowEntries)
-            .filter { e -> e.title.lowercase().contains(needle) }
+        // "Recently watched" alone answers to its other names too: it is looked for as "history" or "recent".
+        val recentsNamed = searchWordStarts(stringResource(R.string.settings_search_keywords_recent), needle)
+        (entries + recentsEntry + videoEntries + screenRowEntries)
+            .filter { e -> e.title.lowercase().contains(needle) || (recentsNamed && e === recentsEntry) }
             .distinctBy { it.group + it.title }
     }
     val searching = searchQuery.isNotBlank() || searchMode
@@ -2068,7 +2073,7 @@ private fun GuideDaysDialog(settingsVm: SettingsViewModel, guideDays: Int, onClo
     )
 }
 
-private enum class StageSettingsDialog { LIVE_OPENS_IN, REMINDERS, REMINDER_LEAD }
+private enum class StageSettingsDialog { LIVE_OPENS_IN, RECENTS, REMINDERS, REMINDER_LEAD }
 
 /** Which Stage picker is open, and each row's focus to come back to. */
 @androidx.compose.runtime.Stable
@@ -2077,12 +2082,36 @@ private class StageSettingsState {
     val focus = StageSettingsDialog.entries.associateWith { FocusRequester() }
 }
 
-/** Layout: Live TV opens in. [onOpen] saves the scroll and names the focus to return to. */
+/** Layout: Live TV opens in, Recently watched. [onOpen] saves the scroll and names the focus to return to. */
 @Composable
 private fun stageLayoutRows(settingsVm: SettingsViewModel, state: StageSettingsState, onOpen: (FocusRequester) -> Unit): List<RootRow> {
     val f = state.focus.getValue(StageSettingsDialog.LIVE_OPENS_IN)
-    return listOf(liveOpensInRootRow(settingsVm, f) { onOpen(f); state.open = StageSettingsDialog.LIVE_OPENS_IN })
+    val r = state.focus.getValue(StageSettingsDialog.RECENTS)
+    return listOf(
+        liveOpensInRootRow(settingsVm, f) { onOpen(f); state.open = StageSettingsDialog.LIVE_OPENS_IN },
+        recentsRootRow(r) { onOpen(r); state.open = StageSettingsDialog.RECENTS },
+    )
 }
+
+/** Layout › Recently watched: how many channels the list shows, and emptying it, in the list's own menu. */
+@Composable
+private fun recentsRootRow(focus: FocusRequester, onClick: () -> Unit): RootRow = RootRow(
+    "live_recent", TileTone.PRIMARY, OwnTVIcon.HISTORY,
+    title = stringResource(R.string.content_category_recently_watched),
+    desc = stringResource(R.string.live_recent_hint),
+    chip = tv.own.owntv.features.live.historyLimitText(),
+    chipTone = TileTone.PRIMARY,
+    focus = focus,
+    onClick = onClick,
+)
+
+/** [recentsRootRow] in the settings search. */
+@Composable
+private fun recentsSearchEntry(title: String, onClick: () -> Unit): SettingsSearchEntry = SettingsSearchEntry(
+    stringResource(R.string.settings_group_layout), title,
+    stringResource(R.string.settings_search_keywords_recent), OwnTVIcon.HISTORY, TileTone.PRIMARY,
+    chip = tv.own.owntv.features.live.historyLimitText(), chipTone = TileTone.PRIMARY, onClick = onClick,
+)
 
 /** The guide block: Programme reminders, Reminder time. */
 @Composable
@@ -2100,6 +2129,7 @@ private fun StageSettingsDialogHost(settingsVm: SettingsViewModel, state: StageS
     val close = { state.open = null }
     when (state.open) {
         StageSettingsDialog.LIVE_OPENS_IN -> LiveOpensInDialog(settingsVm, close)
+        StageSettingsDialog.RECENTS -> tv.own.owntv.features.live.HistoryMenuHost(onDismiss = close)
         StageSettingsDialog.REMINDERS -> RemindersDialog(settingsVm, close)
         StageSettingsDialog.REMINDER_LEAD -> ReminderLeadDialog(settingsVm, close)
         null -> Unit
@@ -3049,6 +3079,12 @@ internal fun SettingsRowMenu(
         }
     }
 }
+
+/** [needle], typed in the settings search, begins one of [words]; a single letter would begin too many. */
+internal fun searchWordStarts(words: String, needle: String): Boolean =
+    needle.length >= MIN_WORD_START && (words.startsWith(needle) || words.contains(' ' + needle))
+
+private const val MIN_WORD_START = 2
 
 /** One searchable settings row: its group breadcrumb, title, extra keywords, and action. */
 private class SettingsSearchEntry(

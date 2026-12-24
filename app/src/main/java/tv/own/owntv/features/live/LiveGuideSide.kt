@@ -165,9 +165,11 @@ internal fun LiveGuideSide(
     val dayFocus = remember { FocusRequester() }
     val loaded = read?.takeIf { it.first == channel.id }?.second
     val firstLineIndex = remember(loaded) { loaded?.indexOfFirst { it is SideItem.Line } ?: -1 }
-    // What is on, or — a channel with only its archive — the last aired line; never a day's heading.
+    // What is on, or the programme watched in the archive, or — a channel with only its archive — the last aired
+    // line; never a day's heading.
+    val openAt = LocalWatchedArchive.current?.takeIf { it.channelId == channel.id }?.atMs ?: now
     val onAirIndex = loaded?.let { items ->
-        items.indexOfFirst { it is SideItem.Line && now < it.line.stopMs }
+        items.indexOfFirst { it is SideItem.Line && openAt < it.line.stopMs }
             .takeIf { it >= 0 } ?: items.indexOfLast { it is SideItem.Line }
     }?.coerceAtLeast(0) ?: 0
     // The line that takes focus when the guide or a day asks for it: what is on at first, a day's first line after.

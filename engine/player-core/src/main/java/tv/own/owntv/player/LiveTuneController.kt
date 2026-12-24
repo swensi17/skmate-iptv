@@ -646,7 +646,15 @@ class LiveTuneController(
      * (TCL Android 11, Tanix TX5, Slimbox) played the archive with sound and a black screen, while the same
      * channel live played fine; the archive is only another address to the same engine.
      */
-    fun playArchiveOnLive(channel: ChannelEntity, url: String, source: SourceEntity?, continues: Boolean = false) {
+    fun playArchiveOnLive(
+        channel: ChannelEntity,
+        url: String,
+        source: SourceEntity?,
+        continues: Boolean = false,
+        /** In the preview pane, not full screen: see [promoteArchive]. */
+        inPane: Boolean = false,
+        muted: Boolean = false,
+    ) {
         parkTimeshift()
         cancelLadderJobs()
         mpvOutcomeJob?.cancel()
@@ -658,8 +666,17 @@ class LiveTuneController(
         current = null // no live watchdog: an archive that buffers is not a dead channel
         _previewOnMpv.value = null
         engines.mpvStop() // mpv lets go of the connection and the decoder first
+        _liveOnExo.value = !inPane
+        if (inPane) previewedChannelId = channel.id else recall.onWatched(channel)
+        engines.exoPlay(url, muted, request(channel, source).copy(fromStart = true, continues = continues))
+    }
+
+    /** The archive in the pane goes full screen: the same stream with its sound, not the channel tuned live. */
+    fun promoteArchive() {
+        cancelTune()
+        previewJob?.cancel()
         _liveOnExo.value = true
-        engines.exoPlay(url, muted = false, request(channel, source).copy(fromStart = true, continues = continues))
+        engines.exoSetMuted(false)
     }
 
     /** Where the archive on the live engine is, from its start: what the rewind counters add to the start time. */
