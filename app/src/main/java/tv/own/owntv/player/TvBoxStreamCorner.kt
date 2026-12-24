@@ -77,7 +77,7 @@ val LocalTvBoxInfoText = androidx.compose.runtime.compositionLocalOf { 1f }
 
 /** The clock and the date of the TV-box info, set to the side they stand at. */
 @Composable
-internal fun tvBoxStreamCorner(modifier: Modifier = Modifier) {
+internal fun tvBoxStreamCorner(modifier: Modifier, side: Alignment.Horizontal) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(Unit) {
         while (true) {
