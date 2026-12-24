@@ -366,7 +366,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/EpgSourcesViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="183" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="179" column="1" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/EpgSyncPrompt.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -476,11 +476,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2339" column="35" source="standard:wrapping" />
-        <error line="2883" column="19" source="standard:property-naming" />
-        <error line="2895" column="1" source="standard:kdoc" />
-        <error line="2901" column="19" source="standard:property-naming" />
-        <error line="2902" column="19" source="standard:property-naming" />
+        <error line="2341" column="35" source="standard:wrapping" />
+        <error line="2885" column="19" source="standard:property-naming" />
+        <error line="2897" column="1" source="standard:kdoc" />
+        <error line="2903" column="19" source="standard:property-naming" />
+        <error line="2904" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -685,7 +685,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/ChannelLogoTile.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="135" column="19" source="standard:property-naming" />
+        <error line="146" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/DwellCountdown.kt">
         <error line="53" column="11" source="standard:property-naming" />

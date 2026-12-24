@@ -772,19 +772,16 @@ class LiveViewModel(
     // A guide download that finishes while this screen is open: drop what was looked up before it (the
     // "no guide" answers above all), so the details pane and the list show the programmes it brought.
     init {
+        // Channels linked by name to a guide that was removed go to the guides that are left.
+        epgReader.guidesChanged.drop(1)
+            .onEach { if (guideAutoLink.run(force = false) > 0) forgetGuideAnswers() }
+            .launchIn(viewModelScope)
         // The same when a guide is removed or moved in Settings: its programmes do not stay in the rows.
         kotlinx.coroutines.flow.merge(
             tv.own.owntv.core.sync.work.EpgSyncScheduler.finishedSyncs(appContext).drop(1),
             epgReader.guidesChanged.drop(1),
         )
-            .onEach {
-                epgReader.clearCache(); epgRefresh.value++; clearNowPlaying()
-                // The rows already on screen are not asked again by themselves (only new ones are).
-                // Read as nullable: this property is declared further down and could, in theory, still be unset.
-                @Suppress("USELESS_CAST")
-                val rows = lastNowPlayingRows as List<ChannelEntity>?
-                if (!rows.isNullOrEmpty()) ensureNowPlaying(rows)
-            }
+            .onEach { forgetGuideAnswers() }
             .launchIn(viewModelScope)
         // A guide arriving for the first time (a new playlist) takes a minute or two, and its programmes are
         // written in batches as it downloads. While it does, the rows still saying "loading the guide" are read
@@ -803,6 +800,16 @@ class LiveViewModel(
                     }
                 }
         }
+    }
+
+    /** Everything looked up in the guide is read again: the details, the player and the rows on screen. */
+    private fun forgetGuideAnswers() {
+        epgReader.clearCache(); epgRefresh.value++; clearNowPlaying()
+        // The rows already on screen are not asked again by themselves (only new ones are).
+        // Read as nullable: this property is declared further down and could, in theory, still be unset.
+        @Suppress("USELESS_CAST")
+        val rows = lastNowPlayingRows as List<ChannelEntity>?
+        if (!rows.isNullOrEmpty()) ensureNowPlaying(rows)
     }
 
     /** The rows on screen with no programme yet, read again (the guide is still arriving). */

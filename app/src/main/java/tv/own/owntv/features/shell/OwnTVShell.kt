@@ -307,7 +307,9 @@ fun OwnTVShell(
     val assetsForLogos = LocalContext.current.applicationContext.assets
     val logoScope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
-        tv.own.owntv.core.epg.EpgLogoStore.start(logoScope, settingsRepo, epgDaoForLogos, customizeForLogos, guidesForLogos) {
+        tv.own.owntv.core.epg.EpgLogoStore.start(
+            logoScope, settingsRepo, epgDaoForLogos, customizeForLogos, guidesForLogos,
+        ) {
             tv.own.owntv.core.epg.GuideDefaults.read(assetsForLogos).sharedKeys
         }
     }

@@ -6,11 +6,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -26,6 +28,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.max
+
+/** Set where logos lie on the picture or on black whatever the theme: a white one needs no plate there. */
+private val LocalLogoOnPicture = staticCompositionLocalOf { false }
+
+/** [ChannelLogoTile] over the picture or on black. */
+@Composable
+fun pictureLogoTile(logoUrl: String?, modifier: Modifier = Modifier, fallback: @Composable () -> Unit) {
+    CompositionLocalProvider(LocalLogoOnPicture provides true) {
+        ChannelLogoTile(logoUrl = logoUrl, modifier = modifier, fill = Color.Transparent, fallback = fallback)
+    }
+}
 
 /**
  * A channel logo on its tile.
@@ -47,8 +60,6 @@ fun ChannelLogoTile(
     imageModifier: Modifier = Modifier.fillMaxSize(),
     fill: Color = tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.04f),
     contentScale: ContentScale = ContentScale.Fit,
-    /** The tile lies on the picture or on black whatever the theme: a white logo needs no plate there. */
-    onDark: Boolean = false,
     fallback: @Composable () -> Unit,
 ) {
     // null = still loading, true = loaded, false = failed. Keyed on the URL so a recycled row
@@ -74,7 +85,7 @@ fun ChannelLogoTile(
         pending = null
     }
 
-    val surfaceLuminance = if (onDark) 0f else tv.own.owntv.ui.theme.StageColors.GlassOff.luminance()
+    val surfaceLuminance = if (LocalLogoOnPicture.current) 0f else tv.own.owntv.ui.theme.StageColors.GlassOff.luminance()
     val needsPlate = ink != LOGO_INK_NONE && contrastRatio(Color(ink).luminance(), surfaceLuminance) < MIN_CONTRAST
     val background = when {
         !showLogo -> fill
@@ -149,7 +160,8 @@ private const val MAX_MEASURED_LOGOS = 4096
 // Off-white: a pure-white plate glares on a TV in a dark room. The dark one is a soft slate, enough for a white
 // logo on a light screen; near black it read as a black square around the logo.
 private val LightPlate = Color(0xFFEDF1F5)
-private val DarkPlate = Color(0xFF56616F)
+private const val DARK_PLATE = 0xFF56616F
+private val DarkPlate = Color(DARK_PLATE)
 
 /**
  * The logo's mean colour, weighted by alpha so the transparent surround does not drag every logo

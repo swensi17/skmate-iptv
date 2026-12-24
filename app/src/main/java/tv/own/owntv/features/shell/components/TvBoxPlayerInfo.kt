@@ -47,11 +47,11 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
-import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
+import tv.own.owntv.ui.components.pictureLogoTile
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.stage.textExtra
 import tv.own.owntv.ui.theme.mpx
@@ -673,12 +673,7 @@ private fun signedDuration(sec: Int): String {
 
 @Composable
 private fun infoLogo(channel: ChannelEntity?) {
-    ChannelLogoTile(
-        logoUrl = channel?.displayLogoUrl,
-        modifier = Modifier.size(132.mpx).padding(6.mpx),
-        fill = Color.Transparent,
-        onDark = true,
-    ) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(56.mpx)) }
+    pictureLogoTile(logoUrl = channel?.displayLogoUrl, modifier = Modifier.size(132.mpx).padding(6.mpx)) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(56.mpx)) }
 }
 
 /** The poster of a film or series on air. */

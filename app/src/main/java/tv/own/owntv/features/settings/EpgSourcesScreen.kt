@@ -143,7 +143,9 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
             }
         }
         val source = logoSource ?: LogoSource.AUTO
-        val step: (Int) -> Unit = { d -> vm.setLogoSource(LogoSource.entries[(source.ordinal + d).mod(LogoSource.entries.size)]) }
+        val step: (Int) -> Unit = { d ->
+            vm.setLogoSource(LogoSource.entries[(source.ordinal + d).mod(LogoSource.entries.size)])
+        }
         StageSettingRow(
             icon = OwnTVIcon.IMAGE,
             title = stringResource(R.string.settings_logo_source),

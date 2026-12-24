@@ -34,7 +34,6 @@ class EpgSourcesViewModel(
     private val channelDao: tv.own.owntv.core.database.dao.ChannelDao,
     private val epgSyncScheduler: EpgSyncScheduler,
     private val liveEpgReader: LiveEpgReader,
-    private val guideAutoLink: tv.own.owntv.core.epg.GuideAutoLink,
 ) : ViewModel() {
 
     /** An existing playlist's EPG feed, offered as a one-tap "fill from playlist" option. */
@@ -150,9 +149,6 @@ class EpgSourcesViewModel(
             } finally {
                 _deletingIds.value = _deletingIds.value - source.id
             }
-            // Channels it was linked to by name go to the guides that are left.
-            val linked = withContext(NonCancellable) { guideAutoLink.run(force = false) }
-            if (linked > 0) liveEpgReader.onGuidesChanged()
         }
     }
 

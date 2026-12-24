@@ -67,10 +67,14 @@ internal fun ChannelOsdCard(
         // The mark's own fill only behind the letters: under a see-through logo it was a green square.
         tv.own.owntv.ui.components.ChannelLogoTile(
             logoUrl = logoUrl,
-            modifier = Modifier.size(if (logoUrl.isNullOrBlank()) 44.dp else 66.dp, 44.dp).clip(RoundedCornerShape(10.dp)),
+            modifier = Modifier.size(if (logoUrl.isNullOrBlank()) 44.dp else 66.dp, 44.dp)
+                .clip(RoundedCornerShape(10.dp)),
             fill = Color(0xFF004F46),
         ) {
-            Text((title ?: "?").take(3).uppercase(), style = tv.own.owntv.ui.theme.stageText(22, 700), color = Color(0xFF6FF8E4), fontWeight = FontWeight.Bold)
+            Text(
+                (title ?: "?").take(3).uppercase(), style = tv.own.owntv.ui.theme.stageText(22, 700),
+                color = Color(0xFF6FF8E4), fontWeight = FontWeight.Bold,
+            )
         }
         Column {
             Text(title ?: "", style = tv.own.owntv.ui.theme.stageText(25, 500), color = hudInk, maxLines = 1, overflow = TextOverflow.Ellipsis)

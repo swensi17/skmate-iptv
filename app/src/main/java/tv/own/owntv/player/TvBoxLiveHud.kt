@@ -281,9 +281,7 @@ internal fun TvBoxRecentRow(
                             Modifier.fillMaxWidth().height(RECENT_LOGO.mpx).padding(RECENT_LOGO_PAD.mpx),
                             contentAlignment = Alignment.Center,
                         ) {
-                            tv.own.owntv.ui.components.ChannelLogoTile(
-                                logoUrl = r.logoUrl, modifier = Modifier.fillMaxSize(), fill = Color.Transparent, onDark = true,
-                            ) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(34.mpx)) }
+                            tv.own.owntv.ui.components.pictureLogoTile(r.logoUrl, Modifier.fillMaxSize()) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(34.mpx)) }
                         }
                         Text(
                             if (onAir) r.nowTitle.orEmpty() else r.name,

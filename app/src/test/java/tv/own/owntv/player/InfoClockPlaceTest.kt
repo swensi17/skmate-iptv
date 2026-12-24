@@ -18,7 +18,8 @@ class InfoClockPlaceTest {
         assertNull(infoClockPlace(on = true, place = InfoClockPlace.TOP_RIGHT, overVideo = 0))
         assertEquals(InfoClockPlace.TOP_LEFT, infoClockPlace(on = true, place = InfoClockPlace.TOP_LEFT, overVideo = 0))
         // At the bottom one is on the screen's edge and the other above the channel info.
-        assertEquals(InfoClockPlace.BOTTOM_RIGHT, infoClockPlace(on = true, place = InfoClockPlace.BOTTOM_RIGHT, overVideo = 2))
+        val bottom = InfoClockPlace.BOTTOM_RIGHT
+        assertEquals(bottom, infoClockPlace(on = true, place = bottom, overVideo = bottom))
     }
 
     @Test
