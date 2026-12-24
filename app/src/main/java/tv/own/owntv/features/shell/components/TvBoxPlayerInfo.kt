@@ -673,7 +673,10 @@ private fun signedDuration(sec: Int): String {
 
 @Composable
 private fun infoLogo(channel: ChannelEntity?) {
-    pictureLogoTile(logoUrl = channel?.displayLogoUrl, modifier = Modifier.size(132.mpx).padding(6.mpx)) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(56.mpx)) }
+    pictureLogoTile(
+        logoUrl = channel?.displayLogoUrl,
+        modifier = Modifier.size(132.mpx).padding(6.mpx),
+    ) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(56.mpx)) }
 }
 
 /** The poster of a film or series on air. */

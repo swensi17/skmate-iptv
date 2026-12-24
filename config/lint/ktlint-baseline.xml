@@ -685,7 +685,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/ChannelLogoTile.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="146" column="19" source="standard:property-naming" />
+        <error line="150" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/DwellCountdown.kt">
         <error line="53" column="11" source="standard:property-naming" />

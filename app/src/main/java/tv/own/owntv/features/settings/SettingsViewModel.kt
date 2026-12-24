@@ -379,7 +379,10 @@ class SettingsViewModel(
     fun setPlayerCornerClock(enabled: Boolean) { viewModelScope.launch { settings.setPlayerCornerClock(enabled) } }
 
     val playerCornerClockPos: StateFlow<Int> = settings.playerCornerClockPos
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.InfoClockPlace.TOP_RIGHT)
+        .stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5_000),
+            tv.own.owntv.core.settings.InfoClockPlace.TOP_RIGHT,
+        )
 
     fun setPlayerCornerClockPos(place: Int) { viewModelScope.launch { settings.setPlayerCornerClockPos(place) } }
 

@@ -32,6 +32,10 @@ import kotlin.math.max
 /** Set where logos lie on the picture or on black whatever the theme: a white one needs no plate there. */
 private val LocalLogoOnPicture = staticCompositionLocalOf { false }
 
+@Composable
+private fun logoSurfaceLuminance(): Float =
+    if (LocalLogoOnPicture.current) 0f else tv.own.owntv.ui.theme.StageColors.GlassOff.luminance()
+
 /** [ChannelLogoTile] over the picture or on black. */
 @Composable
 fun pictureLogoTile(logoUrl: String?, modifier: Modifier = Modifier, fallback: @Composable () -> Unit) {
@@ -85,7 +89,7 @@ fun ChannelLogoTile(
         pending = null
     }
 
-    val surfaceLuminance = if (LocalLogoOnPicture.current) 0f else tv.own.owntv.ui.theme.StageColors.GlassOff.luminance()
+    val surfaceLuminance = logoSurfaceLuminance()
     val needsPlate = ink != LOGO_INK_NONE && contrastRatio(Color(ink).luminance(), surfaceLuminance) < MIN_CONTRAST
     val background = when {
         !showLogo -> fill
