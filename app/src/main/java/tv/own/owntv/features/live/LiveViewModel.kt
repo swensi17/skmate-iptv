@@ -655,7 +655,7 @@ class LiveViewModel(
         .distinctUntilChanged { a, b -> a.first?.id == b.first?.id && a.second == b.second }
         .transformLatest { (ch, _) ->
             followGuide(ch?.id, arrival = ch?.let { GuideArrival(guideComing) }) {
-                ch?.let { epgReader.nowNext(it, custom.value, epgOffset.value) }
+                ch?.let { epgReader.nowNext(it, customLoaded(), epgOffset.value) }
             }
         }
         // One answer for one channel: what the preview learned (the provider's short guide too) reaches its row.
@@ -763,13 +763,21 @@ class LiveViewModel(
     private val custom: StateFlow<SectionCustomizations> = customRead.map { it ?: SectionCustomizations() }
         .stateIn(viewModelScope, SharingStarted.Eagerly, SectionCustomizations())
 
+    /**
+     * [custom] once it has been read. Asked at launch before that, the guide was looked up without the channels'
+     * matches, "no programme" was kept for a minute, and the stored programme only came with the next download.
+     */
+    private suspend fun customLoaded(): SectionCustomizations = customRead.loadedWithin(CUSTOM_WAIT_MS) ?: custom.value
+
     // A guide download that finishes while this screen is open: drop what was looked up before it (the
     // "no guide" answers above all), so the details pane and the list show the programmes it brought.
     init {
-        tv.own.owntv.core.sync.work.EpgSyncScheduler.finishedSyncs(appContext)
-            .withIndex()
+        // The same when a guide is removed or moved in Settings: its programmes do not stay in the rows.
+        kotlinx.coroutines.flow.merge(
+            tv.own.owntv.core.sync.work.EpgSyncScheduler.finishedSyncs(appContext).drop(1),
+            epgReader.guidesChanged.drop(1),
+        )
             .onEach {
-                if (it.index == 0) return@onEach
                 epgReader.clearCache(); epgRefresh.value++; clearNowPlaying()
                 // The rows already on screen are not asked again by themselves (only new ones are).
                 // Read as nullable: this property is declared further down and could, in theory, still be unset.
@@ -2415,7 +2423,7 @@ class LiveViewModel(
 
     /** [ch]'s guide around now — what was on, what is on, what follows — for the player's channel panel. */
     suspend fun scheduleFor(ch: ChannelEntity): tv.own.owntv.core.live.EpgNowNext? =
-        runCatching { epgReader.nowNext(ch, custom.value, epgOffset.value) }.getOrNull()
+        runCatching { epgReader.nowNext(ch, customLoaded(), epgOffset.value) }.getOrNull()
 
     /** True while a catch-up **archive programme** is what's on screen, rather than the live stream.
      *  The HUD keys off this: an archive is VOD-style playback, so it must offer the mpv/ExoPlayer VOD
@@ -2748,7 +2756,7 @@ class LiveViewModel(
      * actually have something airing right now.
      */
     suspend fun nowPlayingFor(channels: List<ChannelEntity>): Map<Long, tv.own.owntv.core.parser.XtEpgEntry> =
-        epgReader.nowProgrammesFor(channels, custom.value, epgOffset.value)
+        epgReader.nowProgrammesFor(channels, customLoaded(), epgOffset.value)
 
     /**
      * Current programme title per channel id, shared by the Live list and the in-player overlays.

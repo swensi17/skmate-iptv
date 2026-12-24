@@ -638,6 +638,7 @@ internal fun LiveStagePane(
                     logoUrl = channel.displayLogoUrl,
                     modifier = Modifier.size(288.mpx),
                     fill = Color.Transparent,
+                    onDark = true,
                 ) { OwnTVIcon(OwnTVIcon.LIVE_TV, tint = StageColors.Dim, modifier = Modifier.size(84.mpx)) }
             }
             if (mpvPlayer != null && showVideo) tv.own.owntv.player.MpvVideoSurface(player = mpvPlayer, modifier = Modifier.fillMaxSize(), autoFrameRate = false)

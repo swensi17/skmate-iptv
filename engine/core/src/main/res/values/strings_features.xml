@@ -1052,4 +1052,8 @@
     <string name="live_return_hint">OK: back to “<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Close when the box sleeps</string>
     <string name="settings_close_on_sleep_description">When the box goes to sleep, SkMate closes completely. Recordings and downloads go on</string>
+    <string name="settings_logo_source">Channel logo source</string>
+    <string name="settings_logo_source_description">Which logos to show first. A channel without one there takes the other. Logos you set yourself always stay</string>
+    <string name="settings_logo_source_playlist">From the playlist</string>
+    <string name="settings_logo_source_guide">From the TV guide</string>
 </resources>

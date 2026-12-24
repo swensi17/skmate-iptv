@@ -18,6 +18,7 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.epg.EpgSource
 import tv.own.owntv.core.settings.EpgRefresh
+import tv.own.owntv.core.settings.LogoSource
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.core.sync.work.EpgSyncState
 
@@ -32,6 +33,7 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
     val sources by vm.sources.collectAsStateWithLifecycle()
     val autoRefreshMap by vm.autoRefresh.collectAsStateWithLifecycle()
     val useLogosIds by vm.useLogos.collectAsStateWithLifecycle()
+    val logoSource by vm.logoSource.collectAsStateWithLifecycle()
     val deletingIds by vm.deletingIds.collectAsStateWithLifecycle()
 
     var editing by remember { mutableStateOf<EpgSource?>(null) }
@@ -85,7 +87,7 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
         EpgSourceForm(
             initial = editing,
             initialAutoRefresh = editing?.let { autoRefreshMap[it.id] } ?: EpgRefresh.OFF,
-            initialUseLogos = editing?.let { it.id in useLogosIds } ?: false,
+            initialUseLogos = editing?.let { it.id in useLogosIds } ?: (logoSource == LogoSource.GUIDE),
             loadPlaylistOptions = { vm.playlistEpgOptions() },
             onSave = { name, url, ua, autoRefresh, useLogos ->
                 val e = editing
@@ -140,11 +142,22 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
                 )
             }
         }
+        val source = logoSource ?: LogoSource.AUTO
+        val step: (Int) -> Unit = { d -> vm.setLogoSource(LogoSource.entries[(source.ordinal + d).mod(LogoSource.entries.size)]) }
+        StageSettingRow(
+            icon = OwnTVIcon.IMAGE,
+            title = stringResource(R.string.settings_logo_source),
+            desc = stringResource(R.string.settings_logo_source_description),
+            value = SettingValue.Segmented(logoSourceLabels(), source.ordinal),
+            onClick = { step(1) },
+            onStep = step,
+            modifier = Modifier.onFocusChanged { if (it.hasFocus) contextId = null },
+        )
         // Ready guides: one switch each, no address to type.
         StageSettingsHeading(stringResource(R.string.settings_epg_catalog), null)
         StageSettingsNote(stringResource(R.string.settings_epg_catalog_description), null)
         EpgCatalog.guides.forEach { guide ->
-            val on = sources.any { it.url.trim() == guide.url }
+            val on = sources.any { EpgCatalog.same(guide, it) }
             StageSettingRow(
                 icon = OwnTVIcon.EPG,
                 title = guide.name,
@@ -174,4 +187,16 @@ fun EpgSourcesScreen(onBack: () -> Unit, modifier: Modifier = Modifier, startOnA
             onDismiss = { confirmDelete = null },
         )
     }
+}
+
+/** The choices of [LogoSource], in its order. */
+@Composable
+internal fun logoSourceLabels(): List<String> = LogoSource.entries.map {
+    stringResource(
+        when (it) {
+            LogoSource.AUTO -> R.string.settings_auto
+            LogoSource.PLAYLIST -> R.string.settings_logo_source_playlist
+            LogoSource.GUIDE -> R.string.settings_logo_source_guide
+        },
+    )
 }

@@ -238,11 +238,7 @@ val dataModule = module {
             epgSourceStore = get(),
             settings = get(),
             epgSyncScheduler = get(),
-            guideDefaults = {
-                androidContext().assets.open(tv.own.owntv.core.epg.GuideDefaults.ASSET).bufferedReader().use {
-                    tv.own.owntv.core.epg.GuideDefaults.parse(it.readText())
-                }
-            },
+            guideDefaults = { tv.own.owntv.core.epg.GuideDefaults.read(androidContext().assets) },
         )
     }
     // context, channelDao, movieDao, seriesDao, profileDao, favoriteDao, historyDao, progressDao,

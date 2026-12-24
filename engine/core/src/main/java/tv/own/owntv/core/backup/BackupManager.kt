@@ -121,6 +121,7 @@ class BackupManager(
                     put("sources", JSONArray().apply { sourceDao.getAllOnce().filter { it.id in linkedSourceIds }.forEach { put(sourceJson(it, seal)) } })
                     put("links", JSONArray().apply { allLinks.forEach { put(JSONObject().put("profileId", it.profileId).put("sourceId", it.sourceId)) } })
                     put("epgSources", epgSources.exportJson()) // standalone EPG feeds ride with sources
+                    put("epgDismissed", JSONArray(epgSources.dismissed()))
                     // Per-source auto-refresh selections + default source, keyed by the preserved ids.
                     // Scoped to the ticked profiles' sources: an id belonging to a source that is NOT in
                     // this file cannot be remapped on restore, and an unmapped numeric id silently
@@ -1017,6 +1018,9 @@ class BackupManager(
             if (applySources) {
                 // EPG sources merge by URL; the returned map remaps the auto-refresh keys below.
                 epgIdMap = epgSources.mergeJson(root.optString("epgSources").takeIf { it.isNotBlank() })
+                root.optJSONArray("epgDismissed")?.let { gone ->
+                    epgSources.mergeDismissed((0 until gone.length()).map { gone.getString(it) })
+                }
 
                 val profileIds = profileDao.getAllOnce().map { it.id }.toSet()
                 // Only a device with no usable active profile (fresh install) adopts a restored one —

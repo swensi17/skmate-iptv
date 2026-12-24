@@ -677,6 +677,7 @@ private fun infoLogo(channel: ChannelEntity?) {
         logoUrl = channel?.displayLogoUrl,
         modifier = Modifier.size(132.mpx).padding(6.mpx),
         fill = Color.Transparent,
+        onDark = true,
     ) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(56.mpx)) }
 }
 

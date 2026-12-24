@@ -536,4 +536,8 @@
     <string name="live_return_hint">OK: terug naar ‘<xliff:g id="channel">%1$s</xliff:g>’</string>
     <string name="settings_close_on_sleep">Sluiten als de box slaapt</string>
     <string name="settings_close_on_sleep_description">Als de box in slaapstand gaat, sluit SkMate volledig. Opnames en downloads gaan door</string>
+    <string name="settings_logo_source">Bron van zenderlogo’s</string>
+    <string name="settings_logo_source_description">Welke logo’s eerst worden getoond. Een zender zonder logo daar krijgt het uit de andere bron. Zelf gekozen logo’s blijven altijd</string>
+    <string name="settings_logo_source_playlist">Uit de afspeellijst</string>
+    <string name="settings_logo_source_guide">Uit de tv-gids</string>
 </resources>

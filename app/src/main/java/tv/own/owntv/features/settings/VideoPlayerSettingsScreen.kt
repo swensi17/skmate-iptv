@@ -1375,6 +1375,7 @@ internal fun VideoPlayerGroupRows(
             value = SettingValue.Switch(playerCornerClock),
             onClick = { vm.setPlayerCornerClock(!playerCornerClock) },
         )
+        if (playerCornerClock) InfoClockPlaceRow(vm)
         KeyedSettingRow(
             quickKey = "vp_glass_panel",
             icon = OwnTVIcon.LAYERS,
@@ -3045,6 +3046,22 @@ private fun ClockStyleRows(vm: SettingsViewModel) {
             vm.setPlayerClockStyle(style.copy(transparency = it))
         }
     }
+}
+
+/** Where the clock and date of the channel info stand, under their switch. */
+@Suppress("FunctionNaming")
+@Composable
+private fun InfoClockPlaceRow(vm: SettingsViewModel) {
+    val place by vm.playerCornerClockPos.collectAsStateWithLifecycle()
+    val places = tv.own.owntv.core.settings.InfoClockPlace.ALL
+    val step: (Int) -> Unit = { d -> vm.setPlayerCornerClockPos(places[(places.indexOf(place) + d).mod(places.size)]) }
+    KeyedSettingRow(
+        icon = OwnTVIcon.ASPECT,
+        title = stringResource(R.string.settings_clock_position),
+        value = SettingValue.Segmented(places.map { stringResource(CLOCK_POSITIONS[it]) }, places.indexOf(place)),
+        onClick = { step(1) },
+        onStep = step,
+    )
 }
 
 private val CLOCK_SIZES = listOf(

@@ -49,4 +49,15 @@ class GuideDefaultsTest {
         val shipped = GuideDefaults.parse(file.readText())
         assertEquals("TV Team", shipped.providerFor("http://tv.team/pl/21/abc/playlist.m3u8")?.name)
     }
+
+    @Test
+    fun `a removed guide is not attached again under another spelling of its address`() {
+        val wanted = listOf(
+            DefaultGuide("TV Team", "http://epg.team/tvteam.xml", logos = false),
+            DefaultGuide("it999", "http://epg.it999.ru/ru2.xml.gz", logos = true),
+        )
+        val left = GuideDefaults.toAttach(wanted, known = emptyList(), dismissed = listOf("https://epg.team/tvteam.xml.gz"))
+        assertEquals(listOf("it999"), left.map { it.name })
+        assertEquals(1, GuideDefaults.toAttach(wanted, known = listOf("http://epg.it999.ru/ru2.xml"), dismissed = emptyList()).size)
+    }
 }

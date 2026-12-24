@@ -536,4 +536,8 @@
     <string name="live_return_hint">OK: tilbake til «<xliff:g id="channel">%1$s</xliff:g>»</string>
     <string name="settings_close_on_sleep">Lukk når boksen sover</string>
     <string name="settings_close_on_sleep_description">Når boksen går i dvale, lukkes SkMate helt. Opptak og nedlastinger fortsetter</string>
+    <string name="settings_logo_source">Kilde til kanallogoer</string>
+    <string name="settings_logo_source_description">Hvilke logoer som vises først. En kanal uten logo der får den fra den andre kilden. Logoer du har valgt selv, beholdes alltid</string>
+    <string name="settings_logo_source_playlist">Fra spillelisten</string>
+    <string name="settings_logo_source_guide">Fra TV-guiden</string>
 </resources>

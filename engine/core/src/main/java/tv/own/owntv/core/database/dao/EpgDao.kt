@@ -238,16 +238,19 @@ interface EpgDao {
     @Query("SELECT DISTINCT epgChannelId FROM epg_programmes LIMIT :limit")
     suspend fun guideProgrammeChannelIds(limit: Int): List<String>
 
-    /**
-     * Channel `<icon src>` logos from the EPG sources the user enabled "Use this guide's logos" on.
-     * Only rows with an icon are returned, so a feed without icons costs nothing. Ids are already
-     * stored normalized (trim+lowercase), which is the key the override map is looked up by.
-     */
-    @Query("SELECT epgChannelId, iconUrl FROM epg_channels WHERE sourceId IN (:sourceIds) AND iconUrl IS NOT NULL AND iconUrl != ''")
-    fun observeChannelIcons(sourceIds: List<Long>): Flow<List<EpgChannelIcon>>
+    /** Those of [ids] (at most 400 at a time) that some guide still has, by a `<channel>` entry or by programmes. */
+    @Query(
+        "SELECT epgChannelId FROM epg_channels WHERE epgChannelId IN (:ids) " +
+            "UNION SELECT epgChannelId FROM epg_programmes WHERE epgChannelId IN (:ids)",
+    )
+    suspend fun knownGuideIds(ids: List<String>): List<String>
 
-    /** Every guide's channel logos: what a channel without a logo of its own falls back to. */
-    @Query("SELECT epgChannelId, iconUrl FROM epg_channels WHERE iconUrl IS NOT NULL AND iconUrl != ''")
+    /**
+     * Every guide's channel `<icon src>` logos. Only rows with an icon are returned, so a feed without
+     * icons costs nothing. Ids are already stored normalized (trim+lowercase), which is the key the logo
+     * maps are looked up by.
+     */
+    @Query("SELECT epgChannelId, iconUrl, sourceId, normName FROM epg_channels WHERE iconUrl IS NOT NULL AND iconUrl != ''")
     fun observeAllChannelIcons(): Flow<List<EpgChannelIcon>>
 
     /** The EPG sources that carry an icon for any of [epgChannelIds] (normalized ids). */

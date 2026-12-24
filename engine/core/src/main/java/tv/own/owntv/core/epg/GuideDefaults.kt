@@ -13,6 +13,9 @@ data class DefaultGuide(val name: String, val url: String, val logos: Boolean = 
  */
 class GuideDefaults(private val providers: List<Provider>, private val shared: List<DefaultGuide>) {
 
+    /** The [GuideKey]s of the guides every playlist gets: their logos give way to a guide the user added. */
+    val sharedKeys: Set<String> get() = shared.mapTo(HashSet()) { GuideKey.of(it.url) }
+
     data class Provider(val name: String, val hosts: List<String>, val guides: List<String>)
 
     /**
@@ -36,6 +39,15 @@ class GuideDefaults(private val providers: List<Provider>, private val shared: L
     }
 
     companion object {
+        /** Those of [wanted] that are neither on the list ([known]) nor removed by the user ([dismissed]). */
+        fun toAttach(wanted: List<DefaultGuide>, known: Collection<String>, dismissed: Collection<String>): List<DefaultGuide> {
+            val taken = (known + dismissed).mapTo(HashSet()) { GuideKey.of(it) }
+            return wanted.filterNot { GuideKey.of(it.url) in taken }
+        }
+
+        fun read(assets: android.content.res.AssetManager): GuideDefaults =
+            assets.open(ASSET).bufferedReader().use { parse(it.readText()) }
+
         const val ASSET = "epg/guides.json"
 
         fun parse(json: String): GuideDefaults {

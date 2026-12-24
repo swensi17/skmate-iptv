@@ -445,6 +445,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PLAYER_CLOCK = booleanPreferencesKey("player_clock")
         val PLAYER_RECENTS = booleanPreferencesKey("player_recents")
         val PLAYER_CORNER_CLOCK = booleanPreferencesKey("player_corner_clock")
+        val PLAYER_CORNER_CLOCK_POS = intPreferencesKey("player_corner_clock_pos")
         val PLAYER_GLASS_PANEL = booleanPreferencesKey("player_glass_panel")
         val PLAYER_ABOUT = booleanPreferencesKey("player_about")
         val PLAYER_STREAM_FACTS = booleanPreferencesKey("player_stream_facts")
@@ -454,6 +455,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PLAYER_PANEL_DWELL = booleanPreferencesKey("player_panel_dwell")
         val FESTIVE = booleanPreferencesKey("festive_decor_281")
         val LIST_LOGO_SCALE = intPreferencesKey("list_logo_scale")
+        val LOGO_SOURCE = stringPreferencesKey("channel_logo_source")
         val GUIDE_AUTOLINK_KEY = stringPreferencesKey("guide_autolink_key")
         val PLAYER_CLOCK_SIZE = intPreferencesKey("player_clock_size")
         val PLAYER_CLOCK_WEIGHT = intPreferencesKey("player_clock_weight")
@@ -2853,6 +2855,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.LIST_LOGO_SCALE] = percent.coerceIn(LIST_LOGO_MIN, LIST_LOGO_MAX) }
     }
 
+    /** Where channel logos come from first: automatic, the playlist or the guide. */
+    val logoSource: Flow<LogoSource> = prefsFlow { LogoSource.of(it[Keys.LOGO_SOURCE]) }
+
+    suspend fun setLogoSource(source: LogoSource) {
+        context.dataStore.edit { it[Keys.LOGO_SOURCE] = source.name }
+    }
+
     /** The row of recently watched channels (with the guide and history cards) under the live player. */
     val playerRecents: Flow<Boolean> = prefsFlow { it[Keys.PLAYER_RECENTS] ?: true }
 
@@ -2865,6 +2874,13 @@ class SettingsRepository(private val context: Context, private val localeStore: 
 
     suspend fun setPlayerCornerClock(enabled: Boolean) {
         context.dataStore.edit { it[Keys.PLAYER_CORNER_CLOCK] = enabled }
+    }
+
+    /** Where that clock stands: one of [InfoClockPlace]. */
+    val playerCornerClockPos: Flow<Int> = prefsFlow { InfoClockPlace.of(it[Keys.PLAYER_CORNER_CLOCK_POS]) }
+
+    suspend fun setPlayerCornerClockPos(place: Int) {
+        context.dataStore.edit { it[Keys.PLAYER_CORNER_CLOCK_POS] = InfoClockPlace.of(place) }
     }
 
     /** The live player's channel info on a see-through glass card instead of the plain shade; off unless chosen. */
@@ -3453,6 +3469,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.LIVE_ENGINE, Keys.VOD_ENGINE,
             // OK and the arrows in the full-screen channel player; the reader drops what it does not know.
             Keys.LIVE_KEYS,
+            Keys.LOGO_SOURCE,
             // The player's tiles: their order and the ones taken away.
             Keys.PLAYER_TILES,
             Keys.MAIN_FONT_FAMILY, Keys.POPUP_FONT_FAMILY,
@@ -3512,6 +3529,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         )
         val ints = listOf(Keys.GUIDE_DAYS_TO_KEEP, Keys.LIST_LOGO_SCALE, Keys.PLAYER_INFO_TEXT, Keys.FOCUS_HIGHLIGHT_WIDTH, Keys.DEFAULT_VOLUME, Keys.SEEK_STEP_SEC, Keys.LIVE_REWIND_STEP_SEC, Keys.UI_ZOOM_PCT, Keys.FONT_SIZE_PCT, Keys.AUDIO_DELAY_MS, Keys.CATCHUP_OFFSET_MIN, Keys.EPG_OFFSET_MIN, Keys.PROXY_PORT, Keys.DNS_PORT, Keys.CH_NAV_UP_SKIP, Keys.CH_NAV_DOWN_SKIP, Keys.MINI_PLAYER_SIZE_PCT, Keys.LIVE_LATENCY_CUSTOM_SECS, Keys.LIVE_PREROLL_SECS, Keys.LIVE_TUNE_TIMEOUT_SECS, Keys.GLASS_SCOPE, Keys.GLASS_ALPHA, Keys.BG_DIM, Keys.BG_BLUR, Keys.SUB_BG_OPACITY,
             Keys.PLAYER_CLOCK_SIZE, Keys.PLAYER_CLOCK_WEIGHT, Keys.PLAYER_CLOCK_BG, Keys.PLAYER_CLOCK_COLOR, Keys.PLAYER_CLOCK_ALPHA, Keys.PLAYER_CLOCK_POS,
+            Keys.PLAYER_CORNER_CLOCK_POS,
             Keys.PANEL_W_LIVE_CAT, Keys.PANEL_W_LIVE_LIST, Keys.PANEL_W_LIVE_PREVIEW,
             Keys.LIVE_STAGE_SHEET, Keys.LIVE_STAGE_LIST, Keys.LIVE_STAGE_PREVIEW,
             Keys.PANEL_W_MOVIES_CAT, Keys.PANEL_W_MOVIES_LIST, Keys.PANEL_W_MOVIES_PREVIEW,

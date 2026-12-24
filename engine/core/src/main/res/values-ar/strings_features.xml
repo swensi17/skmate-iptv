@@ -628,4 +628,8 @@
     <string name="live_return_hint">OK: العودة إلى «<xliff:g id="channel">%1$s</xliff:g>»</string>
     <string name="settings_close_on_sleep">الإغلاق عند سكون الجهاز</string>
     <string name="settings_close_on_sleep_description">عندما يدخل الجهاز في وضع السكون، يُغلق SkMate تمامًا. تستمر التسجيلات والتنزيلات</string>
+    <string name="settings_logo_source">مصدر شعارات القنوات</string>
+    <string name="settings_logo_source_description">أي الشعارات تظهر أولًا. القناة التي لا شعار لها هناك تأخذه من المصدر الآخر. الشعارات التي اخترتها بنفسك تبقى دائمًا</string>
+    <string name="settings_logo_source_playlist">من قائمة التشغيل</string>
+    <string name="settings_logo_source_guide">من دليل البرامج</string>
 </resources>

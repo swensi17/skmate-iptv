@@ -2,6 +2,7 @@ package tv.own.owntv.features.live
 
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.take
@@ -47,5 +48,16 @@ class GuideFollowTest {
         coming.value = true
         waiting.join()
         assertFalse(waiting.isActive)
+    }
+
+    @Test
+    fun aLookupAtLaunchWaitsForTheMatchesButNotForEver() = runBlocking {
+        val read = MutableStateFlow<String?>(null)
+        launch {
+            delay(20)
+            read.value = "matches"
+        }
+        assertEquals("matches", read.loadedWithin(5_000))
+        assertEquals(null, MutableStateFlow<String?>(null).loadedWithin(20))
     }
 }

@@ -98,6 +98,7 @@
 4	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	device
 1	log	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	encrypted=${crypto != null} key=${key != null} profiles=${fileProfiles.length()} sources=${fileSources.length()}
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgAutoRefresh
+2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgDismissed
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgSources
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgUrl
 2	json	core/src/main/java/tv/own/owntv/core/backup/BackupManager.kt	epgUseLogos
@@ -1363,14 +1364,15 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT MAX(id) FROM epg_programmes
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT MIN(sourceId) FROM epg_programmes WHERE sourceId > :sourceId
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT description FROM epg_programmes WHERE id = :programmeId LIMIT 1
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT epgChannelId FROM epg_channels WHERE epgChannelId IN (:ids)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT epgChannelId FROM epg_channels WHERE sourceId = :sourceId
-1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT epgChannelId, iconUrl FROM epg_channels WHERE iconUrl IS NOT NULL AND iconUrl != ''
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT epgChannelId, iconUrl FROM epg_channels WHERE sourceId IN (:sourceIds) AND iconUrl IS NOT NULL AND iconUrl != ''
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT epgChannelId, iconUrl, sourceId, normName FROM epg_channels WHERE iconUrl IS NOT NULL AND iconUrl != ''
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT id, description FROM epg_programmes WHERE id IN (:ids) AND description IS NOT NULL
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT id, epgChannelId, startMs, contentHash FROM epg_programmes WHERE sourceId = :sourceId AND epgChannelId = :epgChannelId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT id, epgChannelId, startMs, stopMs, title, categories FROM epg_programmes
 3	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT id, sourceId, epgChannelId, startMs, stopMs, title, NULL AS description, 0 AS contentHash,
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	SELECT sourceId, epgChannelId, displayName, normName, normId FROM epg_channels LIMIT :limit
+1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	UNION SELECT epgChannelId FROM epg_programmes WHERE epgChannelId IN (:ids)
 1	regex	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	UPDATE epg_programmes SET description = NULL WHERE description IS NOT NULL AND (stopMs <= :from OR startMs >= :to)
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE o.sourceId = :higher AND o.epgChannelId = epg_programmes.epgChannelId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	WHERE startMs >= :from AND startMs < :to AND +stopMs > :minStop LIMIT :limit
@@ -2252,12 +2254,13 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	next_id
 1	technical	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	owntv_epg_sources
 1	preference-key	core/src/main/java/tv/own/owntv/core/epg/EpgSourceStore.kt	sources
-2	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid
-1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $it ${byKey[it]}
+3	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid
+2	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $it ${byKey[it]}
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $it ${matches[it]}
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$pid $key $id
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|${(cust.epgMatches + matches).size}
 1	technical	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	$scanned|${cust.epgMatches.size}
+1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${gone.size} links to a removed guide dropped
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${outdated.size} links by name dropped: the channel's own guide id has programmes now
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	${over.size} old guide links over the playlist's own id removed
 1	log	core/src/main/java/tv/own/owntv/core/epg/GuideAutoLink.kt	GuideAutoLink
@@ -4070,6 +4073,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ch_nav_down_skip
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ch_nav_enabled
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ch_nav_up_skip
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	channel_logo_source
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_details_movies
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_details_series
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_sheet_movies
@@ -4213,6 +4217,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_clock_size
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_clock_weight
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_corner_clock
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_corner_clock_pos
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_glass_panel
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_info_text
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	player_panel_columns

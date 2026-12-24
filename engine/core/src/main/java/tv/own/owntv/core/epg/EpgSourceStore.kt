@@ -59,6 +59,8 @@ class EpgSourceStore(private val context: Context) {
             prefs[Keys.NEXT_ID] = id - 1
             val source = EpgSource(id = id, name = name.trim().ifBlank { "EPG" }, url = url.trim(), userAgent = userAgent?.trim()?.takeIf { it.isNotBlank() })
             created = source
+            // Added by hand again: no longer one the user removed.
+            prefs[Keys.DISMISSED] = prefs[Keys.DISMISSED].orEmpty().filterNotTo(HashSet()) { sameGuide(it, source.url) }
             prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]) + source)
         }
         return created!!
@@ -75,6 +77,9 @@ class EpgSourceStore(private val context: Context) {
 
     suspend fun update(source: EpgSource) {
         context.epgStore.edit { prefs ->
+            // Another address in a guide's place: the old one was given up, it is not attached again.
+            EpgSourceJson.parse(prefs[Keys.LIST]).firstOrNull { it.id == source.id && !sameGuide(it.url, source.url) }
+                ?.let { prefs[Keys.DISMISSED] = prefs[Keys.DISMISSED].orEmpty() + it.url }
             prefs[Keys.LIST] = EpgSourceJson.write(EpgSourceJson.parse(prefs[Keys.LIST]).map { old ->
                 // A new address is another server: it owes no pause.
                 if (old.id != source.id) old else if (old.url == source.url) source else source.copy(retryAt = null, refusals = 0)
@@ -113,6 +118,17 @@ class EpgSourceStore(private val context: Context) {
 
     /** Guide URLs the user removed. Automatic guide attachment (ImportFinalizer) never adds them back. */
     suspend fun dismissed(): Set<String> = context.epgStore.data.first()[Keys.DISMISSED].orEmpty()
+
+    /** A backup's removed guides, except those on the list here: a restored device does not attach them again. */
+    suspend fun mergeDismissed(urls: Collection<String>) {
+        context.epgStore.edit { prefs ->
+            val listed = EpgSourceJson.parse(prefs[Keys.LIST]).map { it.url }
+            prefs[Keys.DISMISSED] = prefs[Keys.DISMISSED].orEmpty() +
+                urls.filterNot { url -> listed.any { sameGuide(it, url) } }
+        }
+    }
+
+    private fun sameGuide(a: String, b: String): Boolean = GuideKey.of(a) == GuideKey.of(b)
 
     /** Stamp a source after a sync attempt (success → error null; failure → error message). */
     suspend fun setSynced(id: Long, at: Long, error: String?) {

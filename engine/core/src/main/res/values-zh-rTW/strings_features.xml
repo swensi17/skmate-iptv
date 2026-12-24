@@ -513,4 +513,8 @@
     <string name="live_return_hint">OK：返回「<xliff:g id="channel">%1$s</xliff:g>」</string>
     <string name="settings_close_on_sleep">裝置休眠時關閉應用程式</string>
     <string name="settings_close_on_sleep_description">裝置進入休眠時，SkMate 會完全關閉。錄影和下載會繼續</string>
+    <string name="settings_logo_source">頻道台標來源</string>
+    <string name="settings_logo_source_description">優先顯示哪裡的台標。那裡沒有台標的頻道會使用另一來源的台標。您自己設定的台標一律保留</string>
+    <string name="settings_logo_source_playlist">來自播放清單</string>
+    <string name="settings_logo_source_guide">來自節目表</string>
 </resources>

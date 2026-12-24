@@ -557,4 +557,8 @@
     <string name="live_return_hint">OK: volver a “<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Cerrar al suspender el equipo</string>
     <string name="settings_close_on_sleep_description">Cuando el equipo se suspende, SkMate se cierra por completo. Las grabaciones y descargas continúan</string>
+    <string name="settings_logo_source">Origen de los logos de canales</string>
+    <string name="settings_logo_source_description">Qué logos se muestran primero. Si un canal no tiene allí, se usa el otro origen. Los logos que elegiste tú siempre se mantienen</string>
+    <string name="settings_logo_source_playlist">De la lista</string>
+    <string name="settings_logo_source_guide">De la guía de TV</string>
 </resources>

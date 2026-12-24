@@ -582,4 +582,8 @@
     <string name="live_return_hint">OK: wróć do „<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Zamykaj przy uśpieniu urządzenia</string>
     <string name="settings_close_on_sleep_description">Gdy urządzenie przechodzi w stan uśpienia, SkMate zamyka się całkowicie. Nagrania i pobierania trwają dalej</string>
+    <string name="settings_logo_source">Źródło logo kanałów</string>
+    <string name="settings_logo_source_description">Które logo pokazywać najpierw. Kanał bez logo w tym miejscu bierze je z drugiego źródła. Logo wybrane przez Ciebie zawsze zostaje</string>
+    <string name="settings_logo_source_playlist">Z playlisty</string>
+    <string name="settings_logo_source_guide">Z przewodnika TV</string>
 </resources>

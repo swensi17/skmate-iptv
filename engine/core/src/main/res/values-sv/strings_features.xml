@@ -536,4 +536,8 @@
     <string name="live_return_hint">OK: tillbaka till ”<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Stäng när boxen sover</string>
     <string name="settings_close_on_sleep_description">När boxen går i viloläge stängs SkMate helt. Inspelningar och nedladdningar fortsätter</string>
+    <string name="settings_logo_source">Källa för kanallogotyper</string>
+    <string name="settings_logo_source_description">Vilka logotyper som visas först. En kanal utan logotyp där får den från den andra källan. Logotyper du själv valt finns alltid kvar</string>
+    <string name="settings_logo_source_playlist">Från spellistan</string>
+    <string name="settings_logo_source_guide">Från tv-guiden</string>
 </resources>

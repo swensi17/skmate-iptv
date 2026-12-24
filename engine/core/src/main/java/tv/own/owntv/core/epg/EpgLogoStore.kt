@@ -6,8 +6,9 @@ import androidx.compose.runtime.setValue
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
@@ -18,7 +19,10 @@ import tv.own.owntv.core.customize.CustomizationStore
 import tv.own.owntv.core.customize.EpgMatchResolver
 import tv.own.owntv.core.database.dao.EpgDao
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.EpgChannelIcon
+import tv.own.owntv.core.database.entity.matchName
 import tv.own.owntv.core.model.MediaType
+import tv.own.owntv.core.settings.LogoSource
 import tv.own.owntv.core.settings.SettingsRepository
 
 /**
@@ -34,8 +38,10 @@ import tv.own.owntv.core.settings.SettingsRepository
  * of its own `tvg-id` — the same channel the guide shows for it. The active profile's Live TV matches are
  * followed for that.
  *
- * The map is Compose state, so flipping a toggle or finishing an EPG sync recomposes every logo on
- * screen. Nothing is loaded while no feed has it on — cold start stays free of EPG queries.
+ * [source] (Settings › Channel logo source) says which of the two places comes first for every channel.
+ *
+ * All of it is Compose state, so choosing another source, flipping a toggle or finishing an EPG sync recomposes
+ * every logo on screen: another address is another picture, nothing of the old one is kept.
  */
 object EpgLogoStore {
 
@@ -47,6 +53,13 @@ object EpgLogoStore {
     var guideIcons by mutableStateOf<Map<String, String>>(emptyMap())
         internal set
 
+    /** Where logos are taken from first. */
+    var source by mutableStateOf(LogoSource.AUTO)
+        internal set
+
+    /** Every guide's logos by id and by name; filled only while the guide comes first ([LogoSource.GUIDE]). */
+    internal var guideFirst by mutableStateOf(GuideLogos.EMPTY)
+
     /** The active profile's Live TV matches; empty until [start] has read them. */
     internal var matches by mutableStateOf(EpgMatchResolver(emptyMap()))
 
@@ -54,26 +67,41 @@ object EpgLogoStore {
     var custom by mutableStateOf<Map<String, String>>(emptyMap())
         internal set
 
-    /** The rows as the lookup map: a big guide has tens of thousands of them, so not on the thread that draws. */
-    private fun Flow<List<tv.own.owntv.core.database.entity.EpgChannelIcon>>.asMap(): Flow<Map<String, String>> =
-        map { rows -> rows.associate { it.epgChannelId to it.iconUrl } }.distinctUntilChanged().flowOn(Dispatchers.Default)
+    private class Loaded(
+        val source: LogoSource,
+        val icons: Map<String, String>,
+        val guideIcons: Map<String, String>,
+        val guideFirst: GuideLogos,
+    )
 
-    /** Follow the enabled EPG sources; while any is enabled, follow their stored feed icons and the matches. */
+    /** Follow the setting, the guides and their stored logos, and the matches. */
     @OptIn(ExperimentalCoroutinesApi::class)
-    fun start(scope: CoroutineScope, settings: SettingsRepository, epgDao: EpgDao, customize: CustomizationStore) {
+    fun start(
+        scope: CoroutineScope,
+        settings: SettingsRepository,
+        epgDao: EpgDao,
+        customize: CustomizationStore,
+        guides: EpgSourceStore,
+        sharedGuides: () -> Set<String>,
+    ) {
         scope.launch {
-            settings.epgUseLogos.collectLatest { sourceIds ->
-                if (sourceIds.isEmpty()) {
-                    icons = emptyMap()
-                    return@collectLatest
+            combine(
+                settings.logoSource.distinctUntilChanged(),
+                settings.epgUseLogos.distinctUntilChanged(),
+                guides.sources.map { list -> list.map { it.id to it.url } }.distinctUntilChanged(),
+            ) { from, enabled, list -> from to GuideLogos.Order(list, enabled, runCatching(sharedGuides).getOrDefault(emptySet())) }
+                .flatMapLatest { (from, order) ->
+                    // A big guide has tens of thousands of rows: read and sorted out off the thread that draws.
+                    epgDao.observeAllChannelIcons().conflate().map { rows -> load(from, order, rows) }
                 }
-                // Several enabled feeds can carry the same channel: first one wins, which is stable
-                // because the DAO returns rows in source order.
-                epgDao.observeChannelIcons(sourceIds.toList()).asMap().collectLatest { icons = it }
-            }
-        }
-        scope.launch {
-            epgDao.observeAllChannelIcons().asMap().collectLatest { guideIcons = it }
+                .flowOn(Dispatchers.Default)
+                .collect {
+                    source = it.source
+                    // An equal map is not set again: every logo on screen would be drawn anew.
+                    if (icons != it.icons) icons = it.icons
+                    if (guideIcons != it.guideIcons) guideIcons = it.guideIcons
+                    guideFirst = it.guideFirst
+                }
         }
         scope.launch {
             settings.activeProfileId
@@ -86,6 +114,13 @@ object EpgLogoStore {
                 }
         }
     }
+
+    private fun load(from: LogoSource, order: GuideLogos.Order, rows: List<EpgChannelIcon>) = Loaded(
+        from,
+        GuideLogos.of(rows.filter { order.isEnabled(it.sourceId) }, order, names = false).urls(),
+        GuideLogos.of(rows, order, names = false).urls(),
+        if (from == LogoSource.GUIDE) GuideLogos.of(rows, order, names = true) else GuideLogos.EMPTY,
+    )
 
     /**
      * Match EPG's "Include guide logos": turn "Use this guide's logos" on for every EPG source that has an
@@ -110,23 +145,47 @@ object EpgLogoStore {
     /** The logo a guide channel itself carries (Match EPG lists them), from any connected guide. */
     fun iconForGuideId(epgChannelId: String): String? = epgChannelId.trim().lowercase().let { id -> icons[id] ?: guideIcons[id] }
 
+    /** The user's own logo for [channel]. */
+    private fun ownFor(channel: ChannelEntity): String? =
+        if (custom.isEmpty()) null else custom[tv.own.owntv.core.customize.CustomizeKeys.channel(channel)]
+
     /** The feed icon for [channel], or null when there is none / no feed has logos enabled. */
-    fun iconFor(channel: ChannelEntity): String? {
-        if (custom.isNotEmpty()) custom[tv.own.owntv.core.customize.CustomizeKeys.channel(channel)]?.let { return it }
+    private fun iconFor(channel: ChannelEntity): String? {
         if (icons.isEmpty()) return null
         matches.epgIdFor(channel)?.let { id -> icons[id.trim().lowercase()]?.let { return it } }
         val own = channel.epgChannelId
         if (own.isNullOrBlank()) return null
         return icons[own.trim().lowercase()]
     }
+
+    /** What [channel] shows, in the order the user chose ([source]). */
+    fun logoFor(channel: ChannelEntity): String? {
+        ownFor(channel)?.let { return it }
+        val playlist = channel.logoUrl?.takeIf { it.isNotBlank() }
+        return when (source) {
+            LogoSource.AUTO -> iconFor(channel) ?: playlist ?: guideIconFor(channel)
+            LogoSource.PLAYLIST -> playlist ?: iconFor(channel) ?: guideIconFor(channel)
+            LogoSource.GUIDE ->
+                guideFirst.find(listOf(matches.epgIdFor(channel), channel.epgChannelId), normalName(channel.matchName))
+                    ?: playlist
+        }
+    }
+
+    /** Names as the matcher writes them: worked out once each, a logo is asked for every time its row is drawn. */
+    private val normalNames = java.util.concurrent.ConcurrentHashMap<String, String>()
+
+    private fun normalName(name: String): String {
+        if (normalNames.size > MAX_NAMES) normalNames.clear()
+        return normalNames.getOrPut(name) { EpgMatcher.normalizeForEpg(name) }
+    }
+
+    private const val MAX_NAMES = 8192
 }
 
 /**
- * The logo to show for this channel: the user's own one when set, then the EPG feed's icon when "Use this guide's channel logos" is on and the feed has
- * one — for the guide channel it is matched to, else its own id — otherwise the provider's own logo, and
- * for a channel the provider gave none, the logo of the guide channel it is matched to. Use
- * this everywhere a channel logo is displayed or handed to the player — `logoUrl` alone always means
- * "what the playlist said".
+ * The logo to show for this channel: the user's own one when set, then the playlist's or a guide's in the order
+ * chosen in Settings ([EpgLogoStore.logoFor]). Use this everywhere a channel logo is displayed or handed to the
+ * player — `logoUrl` alone always means "what the playlist said".
  */
 val ChannelEntity.displayLogoUrl: String?
-    get() = EpgLogoStore.iconFor(this) ?: logoUrl?.takeIf { it.isNotBlank() } ?: EpgLogoStore.guideIconFor(this)
+    get() = EpgLogoStore.logoFor(this)

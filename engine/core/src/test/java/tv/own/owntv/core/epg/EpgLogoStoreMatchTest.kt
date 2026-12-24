@@ -6,6 +6,8 @@ import org.junit.Test
 import tv.own.owntv.core.customize.CustomizeKeys
 import tv.own.owntv.core.customize.EpgMatchResolver
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.core.database.entity.EpgChannelIcon
+import tv.own.owntv.core.settings.LogoSource
 
 /** A channel matched in Match EPG shows the logo of the guide channel it is matched to. */
 class EpgLogoStoreMatchTest {
@@ -17,6 +19,9 @@ class EpgLogoStoreMatchTest {
 
     @After
     fun reset() {
+        EpgLogoStore.source = LogoSource.AUTO
+        EpgLogoStore.guideFirst = GuideLogos.EMPTY
+        EpgLogoStore.custom = emptyMap()
         EpgLogoStore.icons = emptyMap()
         EpgLogoStore.matches = EpgMatchResolver(emptyMap())
     }
@@ -39,4 +44,59 @@ class EpgLogoStoreMatchTest {
         EpgLogoStore.matches = EpgMatchResolver(mapOf(CustomizeKeys.channel(channel) to "bbc1.uk"))
         assertEquals("http://provider/bbc.png", channel.displayLogoUrl)
     }
+
+    @Test
+    fun `the playlist first keeps its logo over a guide's, and takes the guide's only where it has none`() {
+        EpgLogoStore.source = LogoSource.PLAYLIST
+        EpgLogoStore.icons = mapOf("bbc1.wrong" to "http://guide/bbc1.png")
+        assertEquals("http://provider/bbc.png", channel.displayLogoUrl)
+        assertEquals("http://guide/bbc1.png", channel.copy(logoUrl = " ").displayLogoUrl)
+    }
+
+    @Test
+    fun `the guide first finds the logo by the channel's name too`() {
+        EpgLogoStore.source = LogoSource.GUIDE
+        EpgLogoStore.guideFirst = GuideLogos.of(
+            listOf(icon("other.id", "http://guide/wide.png", -2, EpgMatcher.normalizeForEpg("BBC One HD"))),
+            order(), names = true,
+        )
+        assertEquals("http://guide/wide.png", channel.displayLogoUrl)
+        assertEquals("http://provider/bbc.png", channel.copy(name = "Another").displayLogoUrl)
+    }
+
+    @Test
+    fun `the user's own logo stands over every source`() {
+        EpgLogoStore.custom = mapOf(CustomizeKeys.channel(channel) to "http://mine/logo.png")
+        LogoSource.entries.forEach {
+            EpgLogoStore.source = it
+            assertEquals("http://mine/logo.png", channel.displayLogoUrl)
+        }
+    }
+
+    @Test
+    fun `a guide the user added goes before the one every playlist gets`() {
+        val rows = listOf(icon("ort", "http://shared/ort.png", -1), icon("ort", "http://added/ort.png", -2))
+        assertEquals("http://added/ort.png", GuideLogos.of(rows, order(), names = false).urls()["ort"])
+        assertEquals("http://added/ort.png", GuideLogos.of(rows.reversed(), order(), names = false).urls()["ort"])
+    }
+
+    @Test
+    fun `a guide with its logos switched on goes before the others`() {
+        val rows = listOf(icon("ort", "http://shared/ort.png", -1), icon("ort", "http://added/ort.png", -2))
+        assertEquals("http://shared/ort.png", GuideLogos.of(rows, order(enabled = setOf(-1L)), names = false).urls()["ort"])
+    }
+
+    @Test
+    fun `a removed guide's logos are not used`() {
+        val rows = listOf(icon("ort", "http://gone/ort.png", -7))
+        assertEquals(emptyMap<String, String>(), GuideLogos.of(rows, order(), names = false).urls())
+    }
+
+    private fun icon(id: String, url: String, source: Long, name: String? = null) = EpgChannelIcon(id, url, source, name)
+
+    private fun order(enabled: Set<Long> = emptySet()) = GuideLogos.Order(
+        listOf(-1L to "http://epg.it999.ru/ru2.xml.gz", -2L to "http://my.guide/epg.xml"),
+        enabled,
+        setOf(GuideKey.of("http://epg.it999.ru/ru2.xml.gz")),
+    )
 }

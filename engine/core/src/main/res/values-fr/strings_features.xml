@@ -558,4 +558,8 @@
     <string name="live_return_hint">OK : revenir à « <xliff:g id="channel">%1$s</xliff:g> »</string>
     <string name="settings_close_on_sleep">Fermer à la mise en veille</string>
     <string name="settings_close_on_sleep_description">Quand le boîtier se met en veille, SkMate se ferme complètement. Les enregistrements et téléchargements continuent</string>
+    <string name="settings_logo_source">Source des logos de chaînes</string>
+    <string name="settings_logo_source_description">Quels logos afficher en premier. Une chaîne qui n’en a pas prend celui de l’autre source. Les logos que vous avez choisis restent toujours</string>
+    <string name="settings_logo_source_playlist">De la playlist</string>
+    <string name="settings_logo_source_guide">Du guide TV</string>
 </resources>

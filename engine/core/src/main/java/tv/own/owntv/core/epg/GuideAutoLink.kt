@@ -57,6 +57,7 @@ class GuideAutoLink(
         // overrode the playlist's id for good: the programme shown was not what the channel played.
         if (epgSources.getAll().any { it.lastSyncAt == null && it.lastError == null }) return 0
         clearOldLinks(pid, playlistIds)
+        dropGone(pid)
         val cust = customize.observe(pid, MediaType.LIVE).first()
         // At start-up it only runs when something changed since the last scan: channels that never match
         // were scored against the whole guide on every launch, minutes of every core on a weak TV.
@@ -143,6 +144,25 @@ class GuideAutoLink(
     }
 
     /**
+     * Undoes the links this class made to guide channels no guide has any more: their guide was removed. The link
+     * kept the channel from every other guide, so its programme stayed empty for good.
+     */
+    private suspend fun dropGone(pid: Long) {
+        val mine = settings.guideAutoMatches().filter { it.startsWith("$pid\t") }
+        if (mine.isEmpty()) return
+        // No guide at all right now: nothing to link to instead.
+        if (epgDao.guideChannelNames(1).isEmpty()) return
+        val byKey = mine.associate { entry -> entry.split('\t').let { it[1] to it.last() } }
+        // The ids are bound twice in one query, and SQLite allows 999.
+        val known = byKey.values.distinct().chunked(KNOWN_CHUNK).flatMapTo(HashSet()) { epgDao.knownGuideIds(it) }
+        val gone = goneLinks(byKey, customize.observe(pid, MediaType.LIVE).first().epgMatches, known)
+        if (gone.isEmpty()) return
+        customize.update(pid, MediaType.LIVE) { it.copy(epgMatches = it.epgMatches - gone) }
+        settings.setGuideAutoMatches(settings.guideAutoMatches() - gone.mapTo(HashSet()) { "$pid\t$it\t${byKey[it]}" })
+        Log.i(TAG, "${gone.size} links to a removed guide dropped")
+    }
+
+    /**
      * Once per profile: links made before this version were not recorded, so a name link from a guide in another
      * time zone stayed over the playlist's own id for ever. Every link on a channel whose own id has programmes
      * is taken off, and kept aside.
@@ -185,6 +205,14 @@ class GuideAutoLink(
             key.takeIf { linked != null && linked != own && own in withProgrammes }
         }
 
+        /** Of the links made here ([mine], key to guide id), those still in [matches] whose id is not in [known]. */
+        internal fun goneLinks(
+            mine: Map<String, String>,
+            matches: Map<String, String>,
+            known: Set<String>,
+        ): Set<String> = mine.filterTo(HashMap()) { (key, id) -> matches[key] == id && id !in known }.keys
+
+        private const val KNOWN_CHUNK = 400
         private const val MAX_RELINK_SCAN = 20_000
         private const val TAG = "GuideAutoLink"
     }

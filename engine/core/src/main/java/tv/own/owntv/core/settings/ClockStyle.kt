@@ -22,3 +22,18 @@ data class ClockStyle(
         const val DEFAULT_TRANSPARENCY = 1
     }
 }
+
+/**
+ * Where the clock and the date of the player's channel info stand. The numbers are those of [ClockStyle.position],
+ * without the bottom left corner: the channel's logo and name are there.
+ */
+object InfoClockPlace {
+    const val TOP_RIGHT = 0
+    const val TOP_LEFT = 1
+
+    /** Over the right end of the channel info, never on it. */
+    const val BOTTOM_RIGHT = 2
+    val ALL = listOf(TOP_RIGHT, TOP_LEFT, BOTTOM_RIGHT)
+
+    fun of(stored: Int?): Int = stored?.takeIf { it in ALL } ?: TOP_RIGHT
+}

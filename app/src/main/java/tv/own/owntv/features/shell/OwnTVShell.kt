@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell
 
+import androidx.compose.ui.platform.LocalContext
 import tv.own.owntv.features.sdui.sduiZone
 import tv.own.owntv.ui.stage.stageGlass
 import androidx.activity.compose.BackHandler
@@ -299,13 +300,16 @@ fun OwnTVShell(
     )
     // Direct tune (type a channel number on the remote). Settings › Live TV › Channel numbers; default on.
     val directTuneEnabled by settingsRepo.directTune.collectAsStateWithLifecycle(initialValue = true)
-    // "Prefer EPG logos": start following the setting once, here rather than in Application.onCreate —
-    // the store queries nothing at all while the toggle is off, so cold start stays free of EPG reads.
+    // Where channel logos come from: followed from here on rather than from Application.onCreate.
     val epgDaoForLogos = koinInject<tv.own.owntv.core.database.dao.EpgDao>()
     val customizeForLogos = koinInject<tv.own.owntv.core.customize.CustomizationStore>()
+    val guidesForLogos = koinInject<tv.own.owntv.core.epg.EpgSourceStore>()
+    val assetsForLogos = LocalContext.current.applicationContext.assets
     val logoScope = rememberCoroutineScope()
     LaunchedEffect(Unit) {
-        tv.own.owntv.core.epg.EpgLogoStore.start(logoScope, settingsRepo, epgDaoForLogos, customizeForLogos)
+        tv.own.owntv.core.epg.EpgLogoStore.start(logoScope, settingsRepo, epgDaoForLogos, customizeForLogos, guidesForLogos) {
+            tv.own.owntv.core.epg.GuideDefaults.read(assetsForLogos).sharedKeys
+        }
     }
     // Live rewind / timeshift: whether the live channel supports catch-up, and how far behind live we are.
     val canRewindLive by liveVm.canRewindLive.collectAsStateWithLifecycle()
@@ -2261,6 +2265,9 @@ fun OwnTVShell(
                   val repository = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
                   val showRecents by repository.playerRecents.collectAsStateWithLifecycle(true)
                   val cornerClock by repository.playerCornerClock.collectAsStateWithLifecycle(true)
+                  val cornerClockPos by repository.playerCornerClockPos.collectAsStateWithLifecycle(
+                      tv.own.owntv.core.settings.InfoClockPlace.TOP_RIGHT,
+                  )
                   val glassPanel by repository.playerGlassPanel.collectAsStateWithLifecycle(false)
                   val infoTextBase = tv.own.owntv.core.settings.INFO_TEXT_MIN
                   val infoText by repository.playerInfoText.collectAsStateWithLifecycle(infoTextBase)
@@ -2271,11 +2278,13 @@ fun OwnTVShell(
                   androidx.compose.runtime.CompositionLocalProvider(
                       tv.own.owntv.player.LocalFinishedVideo provides clip,
                       tv.own.owntv.player.LocalHudErrorFrame provides (if (docked) videoDock else null),
-                      tv.own.owntv.player.LocalTvBoxCornerClock provides cornerClock,
+                      tv.own.owntv.player.LocalTvBoxCornerClock provides tv.own.owntv.player.infoClockPlace(
+                          cornerClock, cornerClockPos, overVideo = playerClockStyle.position.takeIf { playerClock },
+                      ),
                       tv.own.owntv.player.LocalTvBoxGlass provides glassPanel,
                       tv.own.owntv.player.LocalTvBoxInfoText provides infoText / infoTextBase.toFloat(),
                       tv.own.owntv.player.LocalTvBoxRecent provides remember(
-                          recentChannels, overlayProgrammes, showRecents,
+                          recentChannels, overlayProgrammes, showRecents, recentChannels.map { it.displayLogoUrl },
                       ) {
                           recentChannels.takeIf { showRecents }.orEmpty().map { ch ->
                               val on = overlayProgrammes[ch.id]
@@ -2290,7 +2299,7 @@ fun OwnTVShell(
                         values = mapOf(
                             "channel.name" to previewChannel?.name.orEmpty(),
                             "channel.number" to previewChannel?.number?.toString().orEmpty(),
-                            "channel.logo" to previewChannel?.logoUrl.orEmpty(),
+                            "channel.logo" to previewChannel?.displayLogoUrl.orEmpty(),
                         ),
                         pageZone = "controls",
                         modifier = Modifier.fillMaxSize(),

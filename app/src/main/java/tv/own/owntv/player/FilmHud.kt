@@ -23,6 +23,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -37,6 +38,7 @@ import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -91,11 +93,10 @@ internal fun filmHud(
                 1f to if (glass) TvBoxShade.copy(alpha = SHADE_GLASS_LOW) else TvBoxShade,
             ),
         )
-        if (LocalTvBoxCornerClock.current) {
-            tvBoxStreamCorner(Modifier.align(Alignment.TopEnd).padding(top = 32.dp, end = SIDE.dp))
-        }
+        var infoHeight by remember { mutableIntStateOf(0) }
+        tvBoxInfoClock { infoHeight }
         Column(
-            Modifier.align(Alignment.BottomStart).fillMaxWidth()
+            Modifier.align(Alignment.BottomStart).fillMaxWidth().onSizeChanged { infoHeight = it.height }
                 .padding(start = SIDE.dp, end = SIDE.dp, bottom = BOTTOM.dp),
             verticalArrangement = Arrangement.spacedBy(STEP.dp),
         ) {

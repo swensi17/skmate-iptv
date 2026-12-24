@@ -650,4 +650,8 @@
     <string name="live_return_hint">OK: вернуться к «<xliff:g id="channel">%1$s</xliff:g>»</string>
     <string name="settings_close_on_sleep">Закрывать при сне приставки</string>
     <string name="settings_close_on_sleep_description">Когда приставка засыпает, SkMate закрывается полностью. Записи и загрузки продолжаются</string>
+    <string name="settings_logo_source">Источник логотипов каналов</string>
+    <string name="settings_logo_source_description">Какие логотипы показывать в первую очередь. Если там логотипа нет, берётся из другого источника. Свои логотипы остаются всегда</string>
+    <string name="settings_logo_source_playlist">Из плейлиста</string>
+    <string name="settings_logo_source_guide">Из телегида</string>
 </resources>

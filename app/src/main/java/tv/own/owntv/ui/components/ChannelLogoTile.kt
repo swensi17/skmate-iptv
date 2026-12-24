@@ -47,6 +47,8 @@ fun ChannelLogoTile(
     imageModifier: Modifier = Modifier.fillMaxSize(),
     fill: Color = tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.04f),
     contentScale: ContentScale = ContentScale.Fit,
+    /** The tile lies on the picture or on black whatever the theme: a white logo needs no plate there. */
+    onDark: Boolean = false,
     fallback: @Composable () -> Unit,
 ) {
     // null = still loading, true = loaded, false = failed. Keyed on the URL so a recycled row
@@ -72,7 +74,7 @@ fun ChannelLogoTile(
         pending = null
     }
 
-    val surfaceLuminance = tv.own.owntv.ui.theme.StageColors.GlassOff.luminance()
+    val surfaceLuminance = if (onDark) 0f else tv.own.owntv.ui.theme.StageColors.GlassOff.luminance()
     val needsPlate = ink != LOGO_INK_NONE && contrastRatio(Color(ink).luminance(), surfaceLuminance) < MIN_CONTRAST
     val background = when {
         !showLogo -> fill
@@ -144,9 +146,10 @@ private const val MIN_CONTRAST = 3f
 /** Upper bound on the ink cache, so a very large catalog cannot grow it without limit. */
 private const val MAX_MEASURED_LOGOS = 4096
 
-// Slightly off-white and off-black rather than pure: a pure-white plate glares on a TV in a dark room.
+// Off-white: a pure-white plate glares on a TV in a dark room. The dark one is a soft slate, enough for a white
+// logo on a light screen; near black it read as a black square around the logo.
 private val LightPlate = Color(0xFFEDF1F5)
-private val DarkPlate = Color(0xFF161C24)
+private val DarkPlate = Color(0xFF56616F)
 
 /**
  * The logo's mean colour, weighted by alpha so the transparent surround does not drag every logo

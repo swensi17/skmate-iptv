@@ -97,6 +97,10 @@ fun EpgProgrammeEntity.withDetails(details: EpgDetails): EpgProgrammeEntity = if
 data class EpgChannelIcon(
     val epgChannelId: String,
     val iconUrl: String,
+    /** The guide it came from: where several carry the channel, their order decides. */
+    val sourceId: Long = 0,
+    /** The guide channel's name as the matcher writes it; null on a row stored before it was kept. */
+    val normName: String? = null,
 )
 
 /**

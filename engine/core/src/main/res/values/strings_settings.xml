@@ -3196,7 +3196,7 @@
     <string name="settings_player_clock">Clock over the video</string>
     <string name="settings_player_clock_description">Time in the corner of the screen</string>
     <string name="settings_player_corner_clock">Clock and date on channel info</string>
-    <string name="settings_player_corner_clock_description">The time and date in the top right corner of the channel info in the player. Turn off if they cover the channel logo</string>
+    <string name="settings_player_corner_clock_description">The time and date shown with the channel info in the player. If they cover the channel logo, choose another place below</string>
     <string name="settings_player_glass_panel">Channel info on glass</string>
     <string name="settings_player_programme_first">Programme first</string>
     <string name="settings_player_programme_first_description">What is on is the large first line, the channel name goes under it, smaller</string>
@@ -3324,7 +3324,7 @@
     <string name="settings_search_keywords_tg_remote">telegram bot remote control token phone qr code</string>
     <string name="tg_bot_code_expired">Code expired, get a new one</string>
     <string name="settings_epg_catalog">Ready TV guides</string>
-    <string name="settings_epg_catalog_description">Switch one on: channels it knows by name get programmes and logos. Updated daily.</string>
+    <string name="settings_epg_catalog_description">Switch one on: channels it knows by name get programmes and logos. Updated daily. Switch it off, and the guide is removed with its programmes and logos and does not come back by itself.</string>
     <string name="settings_show_playlist">Show channels from</string>
     <string name="settings_short_live">Live and buffer</string>
     <string name="setup_display_sample_title">Sample row</string>

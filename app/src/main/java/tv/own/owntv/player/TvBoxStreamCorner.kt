@@ -2,7 +2,9 @@ package tv.own.owntv.player
 
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -11,12 +13,15 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import java.time.Instant
 import java.time.ZoneId
@@ -24,14 +29,45 @@ import java.time.format.DateTimeFormatter
 import java.time.format.FormatStyle
 import java.util.Locale
 import tv.own.owntv.R
+import tv.own.owntv.core.settings.InfoClockPlace
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
 
 /** What the stream is, for the TV-box info's line of what follows: set by the player around the info. */
 val LocalTvBoxStreamFacts = androidx.compose.runtime.compositionLocalOf<StreamFacts?> { null }
 
-/** Whether the TV-box info shows its clock and date: off in Settings › Player when they cover the channel's logo. */
-val LocalTvBoxCornerClock = androidx.compose.runtime.compositionLocalOf { true }
+/** Where the TV-box info shows its clock and date ([InfoClockPlace]), or null for none (Settings › Player). */
+val LocalTvBoxCornerClock = androidx.compose.runtime.compositionLocalOf<Int?> { InfoClockPlace.TOP_RIGHT }
+
+/**
+ * Where the info's clock goes: nowhere while it is off ([on]), or while the clock over the picture ([overVideo], its
+ * corner) already stands in the same top corner, where the two were drawn one on the other.
+ */
+fun infoClockPlace(on: Boolean, place: Int, overVideo: Int?): Int? =
+    place.takeIf { on && !(it == overVideo && it != InfoClockPlace.BOTTOM_RIGHT) }
+
+/**
+ * The clock and the date in the corner chosen for them. Left and right are those of the screen in every language, as
+ * the channel's own logo in the picture is. At the bottom right they stand above the info, whose height is
+ * [infoHeight], and take no room from it.
+ */
+@Composable
+internal fun BoxScope.tvBoxInfoClock(infoHeight: () -> Int) {
+    val place = LocalTvBoxCornerClock.current ?: return
+    val left = place == InfoClockPlace.TOP_LEFT
+    val bottom = place == InfoClockPlace.BOTTOM_RIGHT
+    val corner = when {
+        bottom -> AbsoluteAlignment.BottomRight
+        left -> AbsoluteAlignment.TopLeft
+        else -> AbsoluteAlignment.TopRight
+    }
+    tvBoxStreamCorner(
+        Modifier.align(corner)
+            .then(if (bottom) Modifier.offset { IntOffset(0, -infoHeight() - ABOVE_INFO.dp.roundToPx()) } else Modifier)
+            .padding(start = SIDE.dp, end = SIDE.dp, top = if (bottom) 0.dp else TOP.dp),
+        if (left) AbsoluteAlignment.Left else AbsoluteAlignment.Right,
+    )
+}
 
 /** Whether the TV-box info sits on a glass card: on in Settings › Player for those who like it, off by default. */
 val LocalTvBoxGlass = androidx.compose.runtime.compositionLocalOf { false }
@@ -39,7 +75,7 @@ val LocalTvBoxGlass = androidx.compose.runtime.compositionLocalOf { false }
 /** How large the programme's text is in the TV-box info, 1 = as drawn (Settings › Player › Programme text size). */
 val LocalTvBoxInfoText = androidx.compose.runtime.compositionLocalOf { 1f }
 
-/** The top right of the TV-box info: the clock and the date. */
+/** The clock and the date of the TV-box info, set to the side they stand at. */
 @Composable
 internal fun tvBoxStreamCorner(modifier: Modifier = Modifier) {
     var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
@@ -55,7 +91,7 @@ internal fun tvBoxStreamCorner(modifier: Modifier = Modifier) {
     val date = remember(locale) { DateTimeFormatter.ofPattern(DATE_PATTERN, locale) }
     val at = Instant.ofEpochMilli(now).atZone(ZoneId.systemDefault())
     val shade = Shadow(Color.Black.copy(alpha = SHADOW_ALPHA), blurRadius = SHADOW_BLUR)
-    Column(modifier, horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+    Column(modifier, horizontalAlignment = side, verticalArrangement = Arrangement.spacedBy(2.mpx)) {
         Text(
             at.format(time), style = stageText(CLOCK_TEXT, BOLD).copy(shadow = shade),
             color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis,
@@ -173,6 +209,9 @@ private const val FACT_CORNER = 5
 private const val TABULAR = "tnum"
 private val Soft = Color.White.copy(alpha = 0.8f)
 private const val MINUTE_MS = 60_000L
+private const val SIDE = 44
+private const val TOP = 32
+private const val ABOVE_INFO = 12
 private const val DATE_PATTERN = "EEE, d MMM"
 private const val SHADOW_ALPHA = 0.6f
 private const val SHADOW_BLUR = 8f

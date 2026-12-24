@@ -12,6 +12,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -85,14 +86,15 @@ private fun clockSpot(position: Int, plate: Boolean): ClockSpot {
     val edge = if (plate) 0.mpx else CORNER_CLOCK_TOP.mpx
     val side = CORNER_CLOCK_END.mpx
     val align = when {
-        bottom && left -> Alignment.BottomStart
-        bottom -> Alignment.BottomEnd
-        left -> Alignment.TopStart
-        else -> Alignment.TopEnd
+        // The screen's own left and right in every language, as the row of the settings says.
+        bottom && left -> AbsoluteAlignment.BottomLeft
+        bottom -> AbsoluteAlignment.BottomRight
+        left -> AbsoluteAlignment.TopLeft
+        else -> AbsoluteAlignment.TopRight
     }
-    val margin = PaddingValues(
-        start = if (left) side else 0.mpx,
-        end = if (left) 0.mpx else side,
+    val margin = PaddingValues.Absolute(
+        left = if (left) side else 0.mpx,
+        right = if (left) 0.mpx else side,
         top = if (bottom) 0.mpx else edge,
         bottom = if (bottom) edge else 0.mpx,
     )

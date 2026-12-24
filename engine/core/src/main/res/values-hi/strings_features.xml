@@ -537,4 +537,8 @@
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>” पर लौटें</string>
     <string name="settings_close_on_sleep">बॉक्स के स्लीप होने पर बंद करें</string>
     <string name="settings_close_on_sleep_description">बॉक्स स्लीप में जाते ही SkMate पूरी तरह बंद हो जाता है। रिकॉर्डिंग और डाउनलोड चलते रहते हैं</string>
+    <string name="settings_logo_source">चैनल लोगो का स्रोत</string>
+    <string name="settings_logo_source_description">पहले कौन से लोगो दिखें। जिस चैनल का लोगो वहाँ नहीं है, वह दूसरे स्रोत से लेता है। आपके चुने हुए लोगो हमेशा बने रहते हैं</string>
+    <string name="settings_logo_source_playlist">प्लेलिस्ट से</string>
+    <string name="settings_logo_source_guide">टीवी गाइड से</string>
 </resources>

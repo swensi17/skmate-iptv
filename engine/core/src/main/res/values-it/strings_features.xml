@@ -558,4 +558,8 @@
     <string name="live_return_hint">OK: torna a «<xliff:g id="channel">%1$s</xliff:g>»</string>
     <string name="settings_close_on_sleep">Chiudi quando il box va in standby</string>
     <string name="settings_close_on_sleep_description">Quando il box va in standby, SkMate si chiude del tutto. Registrazioni e download continuano</string>
+    <string name="settings_logo_source">Origine dei loghi dei canali</string>
+    <string name="settings_logo_source_description">Quali loghi mostrare per primi. Se un canale non ne ha lì, usa l’altra origine. I loghi scelti da te restano sempre</string>
+    <string name="settings_logo_source_playlist">Dalla playlist</string>
+    <string name="settings_logo_source_guide">Dalla guida TV</string>
 </resources>

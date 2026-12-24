@@ -537,4 +537,8 @@
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>”-এ ফিরুন</string>
     <string name="settings_close_on_sleep">বক্স স্লিপে গেলে বন্ধ করুন</string>
     <string name="settings_close_on_sleep_description">বক্স স্লিপে গেলে SkMate পুরোপুরি বন্ধ হয়ে যায়। রেকর্ডিং ও ডাউনলোড চলতে থাকে</string>
+    <string name="settings_logo_source">চ্যানেল লোগোর উৎস</string>
+    <string name="settings_logo_source_description">কোন লোগো আগে দেখানো হবে। সেখানে লোগো না থাকলে অন্যটি থেকে নেওয়া হয়। আপনার নিজের বেছে নেওয়া লোগো সবসময় থাকে</string>
+    <string name="settings_logo_source_playlist">প্লেলিস্ট থেকে</string>
+    <string name="settings_logo_source_guide">টিভি গাইড থেকে</string>
 </resources>
