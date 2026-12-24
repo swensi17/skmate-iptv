@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { polyfillElementMethods, polyfillKeyName, polyfillPrefixedStyles } from "./legacy";
+import { describe, expect, it, vi } from "vitest";
+import { polyfillElementMethods, polyfillKeyName, polyfillKeyRepeat, polyfillPrefixedStyles } from "./legacy";
 
 type El = { nodeType: number; name: string; parentNode: El | null; matches?: (s: string) => boolean; closest?: (s: string) => El | null };
 
@@ -33,6 +33,44 @@ describe("KeyboardEvent.key where the engine sends only the code", () => {
 
   it("leaves an engine that has it alone", () => {
     expect(polyfillKeyName({ key: "x" })).toBe(false);
+  });
+});
+
+describe("KeyboardEvent.repeat where the engine has none", () => {
+  const remote = () => {
+    const on: Record<string, (e: unknown) => void> = {};
+    const proto = {};
+    expect(polyfillKeyRepeat(proto, { addEventListener: (type: string, f: unknown) => { on[type] = f as (e: unknown) => void; } })).toBe(true);
+    const send = (type: string, keyCode: number) => { const e = Object.assign(Object.create(proto), { type, keyCode }) as { repeat: boolean }; on[type]!(e); return e.repeat; };
+    return { down: (code: number) => send("keydown", code), up: (code: number) => send("keyup", code) };
+  };
+
+  it("a key pressed again without a release is held; short presses and another key are not", () => {
+    const r = remote();
+    expect([r.down(40), r.up(40), r.down(40), r.up(40)]).toEqual([false, false, false, false]);
+    expect([r.down(40), r.down(40), r.down(40), r.up(40), r.down(40)]).toEqual([false, true, true, false, false]);
+    expect([r.down(38), r.down(38)]).toEqual([false, true]);
+  });
+
+  it("a remote that never sends a release holds nothing", () => {
+    const r = remote();
+    expect([r.down(40), r.down(40), r.down(40)]).toEqual([false, false, false]);
+  });
+
+  it("a release that was lost does not hold the key for good", () => {
+    vi.useFakeTimers();
+    try {
+      const r = remote();
+      r.down(13); r.up(13); r.down(13);
+      vi.advanceTimersByTime(600);
+      expect(r.down(13)).toBe(true);
+      vi.advanceTimersByTime(1100);
+      expect(r.down(13)).toBe(false);
+    } finally { vi.useRealTimers(); }
+  });
+
+  it("leaves an engine that has it alone", () => {
+    expect(polyfillKeyRepeat({ repeat: false }, { addEventListener: () => { throw new Error("no listener"); } })).toBe(false);
   });
 });
 

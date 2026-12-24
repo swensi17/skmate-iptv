@@ -56,12 +56,14 @@ export function applyLanguage(choice: string): void {
   const code = codeOf(choice);
   table = loaded[code] ?? en; // a language still being fetched shows English for that moment (loadLanguage)
   if (typeof document !== "undefined") {
-    document.documentElement.lang = code;
+    const root = document.documentElement;
+    // Only when it changes: this runs at every render of the app, and a browser answers the attribute, even the same
+    // value again, by working out the style of the whole page anew (1700 elements in place of the 40 of a step).
+    if (root.lang !== code) root.lang = code;
     // Arabic reads right to left; the TV layout stays as it is, the text inside it is set right to left (app.css).
     // Not `delete dataset.rtl`: the old WebKit of webOS 1-2 and Tizen 2.4 throws "Unable to delete property" when
     // there is nothing to delete, and the app never drew its first frame (a dark screen on a webOS 2.2 TV).
-    if (isRtl(code)) document.documentElement.setAttribute("data-rtl", "");
-    else document.documentElement.removeAttribute("data-rtl");
+    if (isRtl(code) !== root.hasAttribute("data-rtl")) { if (isRtl(code)) root.setAttribute("data-rtl", ""); else root.removeAttribute("data-rtl"); }
   }
 }
 
