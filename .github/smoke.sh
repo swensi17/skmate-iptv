@@ -25,9 +25,9 @@ if [ "$1" = new ]; then V=2.9.19; adb install -r f/new.apk; adb logcat -c; start
 tap 'Больше не напоминать'; shot live2
 gear(){ k 21 21; sleep 1; shot rail; k 20 20 20 20 20 20; shot gear; k 23; sleep 4; shot settings; }
 if [ "$2" = set ]; then
-  gear; alive settings; tap 'Настройки плеера'; shot player; tap '^Мини'; shot mini; k 4; sleep 2; tap 'Мультиэкран и запись'; shot multi; tap '^Запис'; shot recs; k 4; sleep 2; shot recsback; k 4; sleep 2; tap 'Вид экрана'; shot view; k 4; k 4; sleep 2; shot b1; alive after
+  k 20 19; gear; alive settings; tap 'Настройки плеера'; shot player; tap '^Мини'; shot mini; k 4; sleep 2; tap 'Мультиэкран и запись'; shot multi; tap '^Запис'; shot recs; k 4; sleep 2; shot recsback; k 4; sleep 2; tap 'Вид экрана'; shot view; k 4; k 4; sleep 2; shot b1; alive after
 else
-  k 23; sleep 12; shot ok1; k 23; sleep 12; shot full; alive full; k 21; sleep 3; shot panel; k 20 20 23; sleep 12; shot next; k 4; sleep 3; shot back1; k 4; sleep 4; shot back2; gear; k 20 20 20; shot settings2; k 4 4; sleep 2; shot b1; alive after
+  k 23; sleep 12; shot ok1; k 23; sleep 12; shot full; alive full; k 21; sleep 3; shot panel; k 20 20 23; sleep 12; shot next; k 4; sleep 3; shot back1; k 4; sleep 4; shot back2; adb logcat -d | grep -iE 'preview|exoplayer|MediaCodec|mpv|surface' | tail -150 > out/prev.txt; k 23; sleep 10; shot again; k 4; sleep 10; shot back3; gear; k 20 20 20; shot settings2; k 4 4; sleep 2; shot b1; alive after
 fi
 start; sleep 6; k 22 22; shot right; k 82; sleep 2; shot menu; k 4
 k 223; sleep 6; alive asleep; k 224; sleep 8; shot woke; k 3; sleep 4; start; sleep 8; shot back; alive back
