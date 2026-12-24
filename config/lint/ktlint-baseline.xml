@@ -347,7 +347,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/EpgSourcesViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="168" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="179" column="1" source="standard:no-blank-line-before-rbrace" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/EpgSyncPrompt.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -467,6 +467,11 @@
         <error line="2920" column="1" source="standard:kdoc" />
         <error line="2926" column="19" source="standard:property-naming" />
         <error line="2927" column="19" source="standard:property-naming" />
+        <error line="2341" column="35" source="standard:wrapping" />
+        <error line="2885" column="19" source="standard:property-naming" />
+        <error line="2897" column="1" source="standard:kdoc" />
+        <error line="2903" column="19" source="standard:property-naming" />
+        <error line="2904" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -639,7 +644,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHud.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="472" column="9" source="standard:keyword-spacing" />
+        <error line="473" column="9" source="standard:keyword-spacing" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/player/PlayerHudChrome.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -671,7 +676,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/ChannelLogoTile.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="133" column="19" source="standard:property-naming" />
+        <error line="150" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/ui/components/DwellCountdown.kt">
         <error line="53" column="11" source="standard:property-naming" />

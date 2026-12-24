@@ -539,4 +539,8 @@
     <string name="live_return_hint">OK: itzuli “<xliff:g id="channel">%1$s</xliff:g>” kanalera</string>
     <string name="settings_close_on_sleep">Itxi gailua lokartzean</string>
     <string name="settings_close_on_sleep_description">Gailua lokartzen denean, SkMate guztiz ixten da. Grabazioek aurrera jarraitzen dute</string>
+    <string name="settings_logo_source">Kanalen logoen iturburua</string>
+    <string name="settings_logo_source_description">Zein logo erakutsi lehenik. Kanal batek hor logorik ez badu, beste iturburutik hartzen du. Zuk aukeratutako logoak beti mantentzen dira</string>
+    <string name="settings_logo_source_playlist">Zerrendatik</string>
+    <string name="settings_logo_source_guide">TB gidatik</string>
 </resources>

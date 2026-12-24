@@ -350,6 +350,16 @@ class SettingsViewModel(
 
     fun setListLogoScale(percent: Int) { viewModelScope.launch { settings.setListLogoScale(percent) } }
 
+    val logoSource: StateFlow<tv.own.owntv.core.settings.LogoSource> = settings.logoSource
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.settings.LogoSource.AUTO)
+
+    fun stepLogoSource(by: Int) {
+        val all = tv.own.owntv.core.settings.LogoSource.entries
+        viewModelScope.launch {
+            settings.setLogoSource(all[(settings.logoSource.first().ordinal + by).mod(all.size)])
+        }
+    }
+
     val playerRecents: StateFlow<Boolean> = settings.playerRecents
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
@@ -359,6 +369,14 @@ class SettingsViewModel(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
     fun setPlayerCornerClock(enabled: Boolean) { viewModelScope.launch { settings.setPlayerCornerClock(enabled) } }
+
+    val playerCornerClockPos: StateFlow<Int> = settings.playerCornerClockPos
+        .stateIn(
+            viewModelScope, SharingStarted.WhileSubscribed(5_000),
+            tv.own.owntv.core.settings.InfoClockPlace.TOP_RIGHT,
+        )
+
+    fun setPlayerCornerClockPos(place: Int) { viewModelScope.launch { settings.setPlayerCornerClockPos(place) } }
 
     val playerGlassPanel: StateFlow<Boolean> = settings.playerGlassPanel
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)

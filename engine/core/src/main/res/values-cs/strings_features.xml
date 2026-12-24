@@ -585,4 +585,8 @@
     <string name="live_return_hint">OK: zpět na „<xliff:g id="channel">%1$s</xliff:g>“</string>
     <string name="settings_close_on_sleep">Zavřít při uspání boxu</string>
     <string name="settings_close_on_sleep_description">Když box přejde do spánku, SkMate se úplně zavře. Nahrávání pokračuje</string>
+    <string name="settings_logo_source">Zdroj log kanálů</string>
+    <string name="settings_logo_source_description">Která loga zobrazit přednostně. Kanál, který tam logo nemá, si ho vezme z druhého zdroje. Vámi nastavená loga vždy zůstanou</string>
+    <string name="settings_logo_source_playlist">Z playlistu</string>
+    <string name="settings_logo_source_guide">Z TV programu</string>
 </resources>

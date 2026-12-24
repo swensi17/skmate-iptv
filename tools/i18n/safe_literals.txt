@@ -1169,7 +1169,7 @@
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	—
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	◀ ▶
 1	empty	app/src/main/java/tv/own/owntv/features/shell/components/MediaDetailsScreen.kt	\0
-22	empty	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	\0
+23	empty	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	\0
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#%06X
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#F5B400
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#FFFFFF
@@ -1227,6 +1227,7 @@
 3	preference-key	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	live_opens_in
 1	preference-key	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	live_recent
 2	regex	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	logo_size
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	logo_source
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	motion_auto
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	motion_speed
 1	protocol	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	mpv

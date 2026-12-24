@@ -1053,8 +1053,9 @@ class EpgRepository(
         override fun close() = src.close() // the caller owns [out] (closed by its own use{})
     }
 
-    /** Drop a removed EPG source's stored programmes. */
+    /** Drop a removed EPG source's stored programmes, and the downloaded file they could be filled from again. */
     suspend fun clear(storeId: Long) = withContext(Dispatchers.IO) {
+        cacheFile(storeId).delete()
         epgDao.clearSource(storeId)
         epgDao.clearChannelsForSource(storeId)
     }

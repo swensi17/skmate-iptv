@@ -21,6 +21,7 @@ import tv.own.owntv.core.sync.work.EpgSyncScheduler
 import tv.own.owntv.core.sync.work.EpgSyncState
 import tv.own.owntv.core.settings.EpgAutoRefresh
 import tv.own.owntv.core.settings.EpgRefresh
+import tv.own.owntv.core.settings.LogoSource
 import tv.own.owntv.core.settings.SettingsRepository
 
 /** Manage standalone EPG (XMLTV) sources: list, add (auto-sync), edit, re-sync, delete. */
@@ -49,6 +50,14 @@ class EpgSourcesViewModel(
         viewModelScope.launch { settings.setEpgAutoRefresh(source.id, refresh) }
     }
 
+    /** Where channel logos come from first; null until it is read. */
+    val logoSource: StateFlow<LogoSource?> = settings.logoSource
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    fun setLogoSource(source: LogoSource) {
+        viewModelScope.launch { settings.setLogoSource(source) }
+    }
+
     /** EPG sources whose own `<icon src>` logos replace the playlist's channel logos. */
     val useLogos: StateFlow<Set<Long>> = settings.epgUseLogos
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptySet())
@@ -63,7 +72,7 @@ class EpgSourcesViewModel(
      * the feed it added is removed again.
      */
     fun setCatalogGuide(guide: EpgCatalog.Guide, on: Boolean, current: List<EpgSource>) {
-        val existing = current.firstOrNull { it.url.trim() == guide.url }
+        val existing = current.firstOrNull { EpgCatalog.same(guide, it) }
         if (on && existing == null) {
             add(guide.name, guide.url, autoRefresh = EpgRefresh(EpgAutoRefresh.HOURS_24), useLogos = true)
         } else if (!on && existing != null) {
@@ -89,7 +98,7 @@ class EpgSourcesViewModel(
         viewModelScope.launch {
             val before = store.getAll().map { it.id }
             store.move(source.id, up)
-            liveEpgReader.clearCache()
+            liveEpgReader.onGuidesChanged()
             // What the feed that is now higher left to the other one is downloaded into it.
             val after = store.getAll().map { it.id }
             after.firstOrNull { id -> after.indexOf(id) < before.indexOf(id) }
@@ -134,6 +143,8 @@ class EpgSourcesViewModel(
                     store.remove(source.id)
                     // The feeds under it did not keep what it already held; now they answer for its channels.
                     below.forEach { epgSyncScheduler.enqueueSync(it, "source_removed") }
+                    // Its programmes leave the rows and the player at once, not at the next start.
+                    liveEpgReader.onGuidesChanged()
                 }
             } finally {
                 _deletingIds.value = _deletingIds.value - source.id

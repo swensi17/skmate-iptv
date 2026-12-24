@@ -11,4 +11,11 @@ class GuideAutoLinkTest {
         val over = GuideAutoLink.linksOverOwnId(channels, matches, setOf("тнт", "353", "five", "ren"))
         assertEquals(setOf("tnt"), over)
     }
+
+    @Test
+    fun `only links made here to a guide channel that is gone are dropped`() {
+        val mine = mapOf("a" to "gone.1", "b" to "kept.1", "c" to "gone.2")
+        val matches = mapOf("a" to "gone.1", "b" to "kept.1", "c" to "picked.by.user", "d" to "gone.3")
+        assertEquals(setOf("a"), GuideAutoLink.goneLinks(mine, matches, setOf("kept.1")))
+    }
 }

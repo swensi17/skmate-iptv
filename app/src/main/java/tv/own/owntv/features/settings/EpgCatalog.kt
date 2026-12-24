@@ -1,5 +1,8 @@
 package tv.own.owntv.features.settings
 
+import tv.own.owntv.core.epg.EpgSource
+import tv.own.owntv.core.epg.GuideKey
+
 /**
  * Public XMLTV guides offered as one switch each in Settings → EPG sources. Each covers the usual
  * Russian-language lineup with channel logos, so a playlist without `tvg-id`s or logos gets both once
@@ -14,4 +17,7 @@ object EpgCatalog {
         Guide("it999 Edem", "http://epg.it999.ru/edem.xml.gz"),
         Guide("epg.one", "http://epg.one/epg.xml.gz"),
     )
+
+    /** Whether [source] is this guide, under any spelling of its address (`.xml` and `.xml.gz`, http and https). */
+    fun same(guide: Guide, source: EpgSource): Boolean = GuideKey.of(source.url) == GuideKey.of(guide.url)
 }

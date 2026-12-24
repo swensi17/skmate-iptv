@@ -516,4 +516,8 @@
     <string name="live_return_hint">OK：「<xliff:g id="channel">%1$s</xliff:g>」に戻る</string>
     <string name="settings_close_on_sleep">スリープ時にアプリを終了</string>
     <string name="settings_close_on_sleep_description">端末がスリープすると SkMate を完全に終了します。録画は続きます</string>
+    <string name="settings_logo_source">チャンネルロゴの取得元</string>
+    <string name="settings_logo_source_description">優先して表示するロゴ。そこにロゴがないチャンネルはもう一方から表示します。自分で設定したロゴは常に残ります</string>
+    <string name="settings_logo_source_playlist">プレイリスト</string>
+    <string name="settings_logo_source_guide">番組表</string>
 </resources>

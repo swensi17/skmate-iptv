@@ -3,7 +3,9 @@ package tv.own.owntv.features.live
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.FlowCollector
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import tv.own.owntv.core.live.EpgNowNext
 
 /** The soonest the guide is read again, so a programme that ends in the past cannot spin the loop. */
@@ -11,6 +13,12 @@ private const val GUIDE_RECHECK_MIN_MS = 30_000L
 
 /** How often a channel without a programme is read again while a guide is arriving. */
 private const val GUIDE_ARRIVAL_MS = 8_000L
+
+/** How long a guide lookup waits for the channels' matches to be read from storage. */
+internal const val CUSTOM_WAIT_MS = 3_000L
+
+/** The first value that is there, or null when none came within [ms]. */
+internal suspend fun <T : Any> Flow<T?>.loadedWithin(ms: Long): T? = withTimeoutOrNull(ms) { filterNotNull().first() }
 
 /**
  * When to read a channel with no programme again: every few seconds while a guide is [coming], once more when it is

@@ -540,4 +540,8 @@
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>”-ലേക്ക് മടങ്ങുക</string>
     <string name="settings_close_on_sleep">ബോക്സ് സ്ലീപ്പിലാകുമ്പോൾ അടയ്ക്കുക</string>
     <string name="settings_close_on_sleep_description">ബോക്സ് സ്ലീപ്പിലാകുമ്പോൾ SkMate പൂർണ്ണമായി അടയും. റെക്കോർഡിംഗ് തുടരും</string>
+    <string name="settings_logo_source">ചാനൽ ലോഗോയുടെ ഉറവിടം</string>
+    <string name="settings_logo_source_description">ആദ്യം കാണിക്കേണ്ട ലോഗോകൾ. അവിടെ ലോഗോ ഇല്ലാത്ത ചാനൽ മറ്റേ ഉറവിടത്തിൽ നിന്ന് എടുക്കും. നിങ്ങൾ തിരഞ്ഞെടുത്ത ലോഗോകൾ എപ്പോഴും നിലനിൽക്കും</string>
+    <string name="settings_logo_source_playlist">പ്ലേലിസ്റ്റിൽ നിന്ന്</string>
+    <string name="settings_logo_source_guide">ടിവി ഗൈഡിൽ നിന്ന്</string>
 </resources>

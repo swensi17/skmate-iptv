@@ -1829,7 +1829,7 @@
     <string name="settings_search_keywords_tg_remote">telegram bot uzaktan kumanda token telefon qr kod</string>
     <string name="tg_bot_code_expired">Kodun süresi doldu, yeni bir tane alın</string>
     <string name="settings_epg_catalog">Hazır TV rehberleri</string>
-    <string name="settings_epg_catalog_description">Birini açın: adıyla tanıdığı kanallara programlar ve logolar gelir. Her gün güncellenir.</string>
+    <string name="settings_epg_catalog_description">Birini açın: adıyla tanıdığı kanallara programlar ve logolar gelir. Her gün güncellenir. Kapatırsanız rehber, programları ve logolarıyla birlikte kaldırılır ve kendiliğinden geri gelmez.</string>
     <string name="settings_show_playlist">Kanalları şuradan göster</string>
     <string name="settings_short_live">Canlı ve arabellek</string>
     <string name="setup_display_sample_title">Örnek satır</string>

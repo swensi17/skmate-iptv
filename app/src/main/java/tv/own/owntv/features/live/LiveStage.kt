@@ -87,10 +87,11 @@ import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.parser.EpgDetails
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.timeLeftText
-import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ChannelSpinner
 import tv.own.owntv.ui.components.trapVerticalFocusExit
+import tv.own.owntv.ui.components.ChannelLogoTile
+import tv.own.owntv.ui.components.pictureLogoTile
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.stage.shownColor
 import tv.own.owntv.ui.stage.PlaylistMark
@@ -637,10 +638,9 @@ internal fun LiveStagePane(
                 }
             }
             if (channel != null) {
-                ChannelLogoTile(
+                pictureLogoTile(
                     logoUrl = channel.displayLogoUrl,
                     modifier = Modifier.size(288.mpx),
-                    fill = Color.Transparent,
                 ) { OwnTVIcon(OwnTVIcon.LIVE_TV, tint = StageColors.Dim, modifier = Modifier.size(84.mpx)) }
             }
             if (mpvPlayer != null && showVideo) tv.own.owntv.player.MpvVideoSurface(player = mpvPlayer, modifier = Modifier.fillMaxSize(), autoFrameRate = false)

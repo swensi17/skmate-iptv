@@ -277,12 +277,14 @@ internal fun TvBoxRecentRow(
                         verticalArrangement = Arrangement.spacedBy(6.mpx),
                     ) {
                         Box(
-                            Modifier.size(RECENT_LOGO.mpx).padding(RECENT_LOGO_PAD.mpx),
+                            // The card's whole width: a wide logo was squeezed into a square.
+                            Modifier.fillMaxWidth().height(RECENT_LOGO.mpx).padding(RECENT_LOGO_PAD.mpx),
                             contentAlignment = Alignment.Center,
                         ) {
-                            tv.own.owntv.ui.components.ChannelLogoTile(
-                                logoUrl = r.logoUrl, modifier = Modifier.fillMaxSize(), fill = Color.Transparent,
-                            ) { tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, Color.White.copy(alpha = 0.6f), Modifier.size(34.mpx)) }
+                            tv.own.owntv.ui.components.pictureLogoTile(r.logoUrl, Modifier.fillMaxSize()) {
+                                val ink = Color.White.copy(alpha = 0.6f)
+                                tv.own.owntv.ui.components.OwnTVIcon(OwnTVIcon.LIVE_TV, ink, Modifier.size(34.mpx))
+                            }
                         }
                         Text(
                             if (onAir) r.nowTitle.orEmpty() else r.name,

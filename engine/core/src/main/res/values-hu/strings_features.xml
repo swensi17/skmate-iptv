@@ -539,4 +539,8 @@
     <string name="live_return_hint">OK: vissza ide: „<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Bezárás a doboz alvásakor</string>
     <string name="settings_close_on_sleep_description">Amikor a doboz elalszik, a SkMate teljesen bezárul. A felvételek folytatódnak</string>
+    <string name="settings_logo_source">Csatornalogók forrása</string>
+    <string name="settings_logo_source_description">Mely logók jelenjenek meg először. Ha ott nincs, a csatorna a másik forrásból kapja. A saját logóid mindig megmaradnak</string>
+    <string name="settings_logo_source_playlist">A lejátszási listából</string>
+    <string name="settings_logo_source_guide">A műsorújságból</string>
 </resources>

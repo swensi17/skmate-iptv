@@ -516,4 +516,8 @@
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>”(으)로 돌아가기</string>
     <string name="settings_close_on_sleep">절전 시 앱 종료</string>
     <string name="settings_close_on_sleep_description">기기가 절전 모드로 들어가면 SkMate가 완전히 종료됩니다. 녹화는 계속됩니다</string>
+    <string name="settings_logo_source">채널 로고 출처</string>
+    <string name="settings_logo_source_description">먼저 표시할 로고입니다. 그곳에 로고가 없는 채널은 다른 출처의 로고를 사용합니다. 직접 지정한 로고는 항상 유지됩니다</string>
+    <string name="settings_logo_source_playlist">재생목록</string>
+    <string name="settings_logo_source_guide">편성표</string>
 </resources>

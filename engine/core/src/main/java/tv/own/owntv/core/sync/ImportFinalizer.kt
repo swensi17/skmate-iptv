@@ -85,9 +85,12 @@ class ImportFinalizer(
         // entry back on the list every time the catalog syncs.
         if (!source.importPortalEpg) return
         runCatching {
+            val url = tv.own.owntv.core.repository.EpgRepository.stalkerGuideUrl(source.id)
+            // Removed from the list by the user: it comes back only when they add it themselves.
+            if (url in epgSourceStore.dismissed()) return
             epgSourceStore.ensure(
                 source.name,
-                tv.own.owntv.core.repository.EpgRepository.stalkerGuideUrl(source.id),
+                url,
                 source.userAgent,
             )
         }.onFailure { Log.w(TAG, "Unable to register the portal guide for sourceId=${source.id}", it) }
@@ -108,10 +111,8 @@ class ImportFinalizer(
             }
             val wanted = guideDefaults().forPlaylist(source.name, if (isStalker) null else source.url, own)
                 .filterNot { isStalker && it.name == source.name }
-            val dismissed = epgSourceStore.dismissed()
-            val known = epgSourceStore.getAll().map { it.url }.toSet()
-            for (guide in wanted) {
-                if (guide.url in known || guide.url in dismissed) continue
+            val known = epgSourceStore.getAll().map { it.url }
+            for (guide in tv.own.owntv.core.epg.GuideDefaults.toAttach(wanted, known, epgSourceStore.dismissed())) {
                 val added = epgSourceStore.add(guide.name, guide.url, source.userAgent.takeIf { guide.name == source.name })
                 settings.setEpgAutoRefresh(added.id, tv.own.owntv.core.settings.EpgRefresh(tv.own.owntv.core.settings.EpgAutoRefresh.HOURS_24))
                 if (guide.logos) settings.setEpgUseLogos(added.id, true)

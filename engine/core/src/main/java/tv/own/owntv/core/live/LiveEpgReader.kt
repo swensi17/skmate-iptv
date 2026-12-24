@@ -84,6 +84,17 @@ class LiveEpgReader(
     /** Provider-fetched guide rows per channel, so the grid and the preview share one request. */
     private val providerRows = java.util.concurrent.ConcurrentHashMap<Long, CachedRows>()
 
+    private val _guidesChanged = kotlinx.coroutines.flow.MutableStateFlow(0)
+
+    /** Goes up when a guide was removed or moved in the list: programmes already on screen are read again. */
+    val guidesChanged: kotlinx.coroutines.flow.StateFlow<Int> = _guidesChanged
+
+    /** The list of guides changed: nothing read from it before stands. */
+    fun onGuidesChanged() {
+        clearCache()
+        _guidesChanged.value++
+    }
+
     /** Drop every cached now/next — the global guide offset moved, so all of them are stale. */
     fun clearCache() {
         cache.clear(); noGuide.clear()

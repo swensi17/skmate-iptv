@@ -303,6 +303,7 @@ fun SettingsScreen(
     }
     val settingsVm: SettingsViewModel = koinViewModel()
     val listLogoScale by settingsVm.listLogoScale.collectAsStateWithLifecycle()
+    val logoSource by settingsVm.logoSource.collectAsStateWithLifecycle()
     val appIcon by settingsVm.appIcon.collectAsStateWithLifecycle()
     val brandAccent by settingsVm.brandAccentTriangle.collectAsStateWithLifecycle()
     val languageVm: LanguageSettingsViewModel = koinViewModel()
@@ -685,6 +686,16 @@ fun SettingsScreen(
                     else listLogoScale + tv.own.owntv.core.settings.LIST_LOGO_STEP,
                 )
             },
+        ),
+        RootRow(
+            "logo_source", TileTone.SECONDARY, OwnTVIcon.IMAGE,
+            title = stringResource(R.string.settings_logo_source),
+            desc = stringResource(R.string.settings_logo_source_description),
+            chip = tv.own.owntv.features.settings.logoSourceLabels()[logoSource.ordinal],
+            chipTone = TileTone.SECONDARY,
+            value = SettingValue.Segmented(tv.own.owntv.features.settings.logoSourceLabels(), logoSource.ordinal),
+            onStep = settingsVm::stepLogoSource,
+            onClick = { settingsVm.stepLogoSource(1) },
         ),
         RootRow(
             "popup_size", TileTone.SECONDARY, OwnTVIcon.PIP,
@@ -1180,6 +1191,15 @@ fun SettingsScreen(
                 chip = stringResource(R.string.common_percent, fontCustomization.sizePercent),
             chipTone = TileTone.SECONDARY,
         ) { open(SettingsTab.FONTS) },
+        SettingsSearchEntry(
+            stringResource(R.string.settings_group_appearance),
+            stringResource(R.string.settings_logo_source),
+            stringResource(R.string.settings_search_keywords_logos),
+            OwnTVIcon.IMAGE,
+            TileTone.SECONDARY,
+            chip = tv.own.owntv.features.settings.logoSourceLabels()[logoSource.ordinal],
+            chipTone = TileTone.SECONDARY,
+        ) { searchQuery = ""; searchMode = false; selectedGroup = SettingsGroup.APPEARANCE.ordinal },
         SettingsSearchEntry(
             stringResource(R.string.settings_group_appearance),
             stringResource(R.string.settings_list_logo_size),

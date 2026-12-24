@@ -794,7 +794,7 @@ fun LiveScreen(
         values = mapOf(
             "channel.name" to previewChannel?.let { ProviderTags.parse(it.name).name }.orEmpty(),
             "channel.number" to previewChannel?.number?.toString().orEmpty(),
-            "channel.logo" to previewChannel?.logoUrl.orEmpty(),
+            "channel.logo" to previewChannel?.displayLogoUrl.orEmpty(),
             "list.count" to count,
             "category.name" to headerLabel,
         ),

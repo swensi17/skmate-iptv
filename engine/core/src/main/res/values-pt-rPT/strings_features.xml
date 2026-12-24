@@ -560,4 +560,8 @@
     <string name="live_return_hint">OK: voltar a “<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Fechar quando a box adormece</string>
     <string name="settings_close_on_sleep_description">Quando a box entra em suspensão, o SkMate fecha por completo. As gravações continuam</string>
+    <string name="settings_logo_source">Origem dos logótipos dos canais</string>
+    <string name="settings_logo_source_description">Que logótipos mostrar primeiro. Se o canal não tiver um aí, usa a outra origem. Os logótipos que escolheu ficam sempre</string>
+    <string name="settings_logo_source_playlist">Da lista</string>
+    <string name="settings_logo_source_guide">Do guia de TV</string>
 </resources>

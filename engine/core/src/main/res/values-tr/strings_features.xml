@@ -601,4 +601,8 @@
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>” kanalına dön</string>
     <string name="settings_close_on_sleep">Kutu uyuyunca kapat</string>
     <string name="settings_close_on_sleep_description">Kutu uykuya geçince SkMate tamamen kapanır. Kayıtlar sürer</string>
+    <string name="settings_logo_source">Kanal logolarının kaynağı</string>
+    <string name="settings_logo_source_description">Önce hangi logoların gösterileceği. Orada logosu olmayan kanal, diğer kaynaktan alır. Kendi seçtiğiniz logolar her zaman kalır</string>
+    <string name="settings_logo_source_playlist">Oynatma listesinden</string>
+    <string name="settings_logo_source_guide">TV rehberinden</string>
 </resources>

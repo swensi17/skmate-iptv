@@ -1,5 +1,6 @@
 package tv.own.owntv.player
 
+import androidx.compose.ui.layout.onSizeChanged
 import tv.own.owntv.ui.theme.hudShade
 import tv.own.owntv.ui.theme.hudInk
 import androidx.activity.compose.BackHandler
@@ -1019,12 +1020,12 @@ fun PlayerHud(
                         1.0f to if (glass) TvBoxShade.copy(alpha = 0.45f) else TvBoxShade,
                     ),
             )
-            // Top right, as on other TV players: the clock, the date and what the stream is (1080p · 25 fps · H.265).
-            if (LocalTvBoxCornerClock.current) {
-                tvBoxStreamCorner(Modifier.align(Alignment.TopEnd).padding(top = 32.dp, end = 44.dp))
-            }
+            // The clock and the date, in the corner the viewer chose.
+            var infoHeight by remember { mutableIntStateOf(0) }
+            tvBoxInfoClock { infoHeight }
             Column(
-                Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = 44.dp, end = 44.dp, bottom = 36.dp),
+                Modifier.align(Alignment.BottomStart).fillMaxWidth().onSizeChanged { infoHeight = it.height }
+                    .padding(start = 44.dp, end = 44.dp, bottom = 36.dp),
                 verticalArrangement = Arrangement.spacedBy(22.dp),
             ) {
                 androidx.compose.runtime.CompositionLocalProvider(
