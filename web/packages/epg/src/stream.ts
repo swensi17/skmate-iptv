@@ -64,7 +64,6 @@ export async function readGuide(res: Response, onText: (text: string) => void | 
         cancel(reason) { return reader.cancel(reason); },
       });
       const out = packed.pipeThrough(new Native("gzip")).getReader();
-      stops(out);
       for (;;) {
         const { done, value } = await out.read();
         if (done) break;
