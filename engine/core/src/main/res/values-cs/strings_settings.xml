@@ -1395,6 +1395,7 @@
     <string name="settings_reminder_at_start">Při začátku</string>
     <string name="settings_search_keywords_reminders">připomenutí upozornění pořad začátek přepnout</string>
     <string name="settings_search_keywords_live_opens_in">živé vysílání otevřít začátek seznam průvodce mřížka zobrazení</string>
+    <string name="settings_search_keywords_recent">nedávné nedávno sledované historie kanály poslední vymazat počet</string>
     <string name="settings_panel_width_summary_cinematic">Panel kategorií <xliff:g id="sheet">%1$d</xliff:g>%% · Výška podrobností <xliff:g id="height">%2$d</xliff:g>%%</string>
     <string name="settings_panel_width_cinematic_sheet_hint">Jak široce se kategorie otevřou přes tituly tlačítkem vlevo.</string>
     <string name="settings_key_change">Změnit</string>

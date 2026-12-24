@@ -152,7 +152,12 @@ fun LiveScreen(
     val previewCategoryName by vm.previewCategoryName.collectAsStateWithLifecycle()
     val previewArmed by vm.previewArmed.collectAsStateWithLifecycle()
     val previewBlockedSingleSession by vm.previewBlockedSingleSession.collectAsStateWithLifecycle()
-    val nowNext by vm.zapGuide.collectAsStateWithLifecycle()
+    val liveGuide by vm.zapGuide.collectAsStateWithLifecycle()
+    // The archive left full screen goes on in the pane: its programme there, and the guide opens on it.
+    val archiveInPane by vm.archiveInPane.collectAsStateWithLifecycle()
+    val archiveGuide by vm.archiveNowNext.collectAsStateWithLifecycle()
+    val watchedArchive by vm.watchedArchive.collectAsStateWithLifecycle()
+    val nowNext = if (archiveInPane) archiveGuide else liveGuide
     val searchQuery by vm.searchQuery.collectAsStateWithLifecycle()
 
     /** The search field's keyboard is open — ◀ then moves the text cursor, not to Categories. */
@@ -224,7 +229,7 @@ fun LiveScreen(
     LaunchedEffect(effectivePreview) {
         if (!tv.own.owntv.features.shell.TvBoxNav || !effectivePreview) return@LaunchedEffect
         delay(RETURN_PREVIEW_MS)
-        previewChannel?.let { vm.playPreview(it) }
+        previewChannel?.let { vm.playPanePreview(it) }
     }
 
     // ExoPlayer could not open the pane's channel: the same channel on mpv, as full screen does.
@@ -244,7 +249,7 @@ fun LiveScreen(
         val ch = previewChannel ?: return@LaunchedEffect
         // In the TV-box look the dwell above has already waited.
         delay(if (tv.own.owntv.features.shell.TvBoxNav) 0L else 700L)
-        vm.playPreview(ch)
+        vm.playPanePreview(ch)
     }
 
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
@@ -607,6 +612,9 @@ fun LiveScreen(
     var adultPinOpen by remember { mutableStateOf(false) }
     val adultLocked by tv.own.owntv.core.content.AdultLock.locked.collectAsStateWithLifecycle()
     val moreToolFocus = remember { FocusRequester() }
+    val historyToolFocus = remember { FocusRequester() }
+    // The "Recently watched" menu was opened by its own button over that list, not from the tools' "More".
+    var historyFromTool by remember { mutableStateOf(false) }
     val fixingGuide by vm.fixingGuide.collectAsStateWithLifecycle()
     val pickState by vm.pick.collectAsStateWithLifecycle()
     val duplicates by vm.duplicates.collectAsStateWithLifecycle()
@@ -1059,6 +1067,19 @@ fun LiveScreen(
                         onClick = { moreOpen = true },
                     )
                 }
+                // "Recently watched" says itself how to shorten and empty it: a held OK on the category is not found.
+                if (selectedKey == LiveKey.History) {
+                    tv.own.owntv.ui.stage.StageTool(
+                        text = stringResource(R.string.live_recent_hint),
+                        icon = OwnTVIcon.HISTORY,
+                        onClick = { historyFromTool = true; historyOpen = true },
+                        boxed = tv.own.owntv.features.shell.TvBoxNav,
+                        modifier = Modifier.padding(start = 4.mpx, top = 10.mpx)
+                            .graphicsLayer { alpha = if (threeColumnsNow && inGuide) 0f else 1f }
+                            .focusRequester(historyToolFocus)
+                            .onFocusChanged { if (it.hasFocus) pendingPreview.value = null },
+                    )
+                }
                 Spacer(Modifier.height(20.mpx))
                 // An empty list right after opening is still loading: rows of skeleton for a moment first.
                 var listSettled by remember { mutableStateOf(false) }
@@ -1146,7 +1167,7 @@ fun LiveScreen(
                                         vm.onChannelFocused(channel)
                                     } else {
                                         guideChannel = null
-                                        vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull())
+                                        vm.openFromList(channel, channels.itemSnapshotList.items.filterNotNull())
                                         if (vm.opensHere(channel)) onFullscreen()
                                     }
                                 },
@@ -1211,7 +1232,7 @@ fun LiveScreen(
                                     name = parsed,
                                     // The channel under the cursor answers from the preview itself, so the row
                                     // and the stage beside it can never disagree.
-                                    now = if (isPreviewed) nowNext?.now ?: nowProgrammes[channel.id] else nowProgrammes[channel.id],
+                                    now = if (isPreviewed) liveGuide?.now ?: nowProgrammes[channel.id] else nowProgrammes[channel.id],
                                     nowTitle = nowPlaying[channel.id],
                                     isFavorite = favoriteIds.contains(channel.id),
                                     showNumber = showChannelNumbers,
@@ -1293,7 +1314,7 @@ fun LiveScreen(
                                             return@click
                                         }
                                         guideChannel = null
-                                        vm.watchFullscreen(channel, channels.itemSnapshotList.items.filterNotNull())
+                                        vm.openFromList(channel, channels.itemSnapshotList.items.filterNotNull())
                                         if (vm.opensHere(channel)) onFullscreen()
                                     },
                                     onLongClick = { contextChannel = channel; contextChannelId = channel.id },
@@ -1387,6 +1408,7 @@ fun LiveScreen(
                 },
                 // What a programme is about lives in the pane beside, never twice under the line too.
                 stay = true,
+                watched = watchedArchive,
             )
 
             if (previewShown) {
@@ -1413,6 +1435,7 @@ fun LiveScreen(
                     previewEngine = vm.previewEngine,
                     mpvPlayer = vm.player.takeIf { previewChannel?.id != null && previewOnMpv == previewChannel?.id },
                     showVideo = effectivePreview,
+                    recordedAt = watchedArchive?.atMs.takeIf { archiveInPane },
                     singleSessionBlocked = previewBlockedSingleSession,
                     scheduleFocus = scheduleFocus,
                     infoFocus = stageInfoFocus.takeIf { guideChannel != null },
@@ -1745,17 +1768,14 @@ fun LiveScreen(
             onDismiss = { moreOpen = false; runCatching { moreToolFocus.requestFocus() } },
             adultLocked = adultLocked.takeIf { tv.own.owntv.core.content.AdultLock.isEnabled },
             onAdult = { if (adultLocked) adultPinOpen = true else vm.lockAdult() },
-            onHistory = { historyOpen = true },
+            onHistory = { historyFromTool = false; historyOpen = true },
         )
     }
     if (historyOpen || contextCategory?.key == LiveKey.History) {
-        val limit by vm.historyLimit.collectAsStateWithLifecycle()
-        HistoryMenu(
-            limit = limit,
-            onLimit = vm::setHistoryLimit,
-            onClear = vm::clearHistory,
+        HistoryMenuHost(
+            vm = vm,
             onDismiss = {
-                if (historyOpen) runCatching { moreToolFocus.requestFocus() }
+                if (historyOpen) runCatching { (if (historyFromTool) historyToolFocus else moreToolFocus).requestFocus() }
                 historyOpen = false
                 contextCategory = null
             },

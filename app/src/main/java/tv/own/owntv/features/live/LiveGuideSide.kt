@@ -113,6 +113,8 @@ internal fun LiveGuideSide(
     onLine: (tv.own.owntv.core.parser.XtEpgEntry?) -> Unit = {},
     /** Menu, or held OK on a programme with no poster: the channel's own menu. */
     onMenu: (() -> Unit)? = null,
+    /** The recorded moment this channel is watched at: the guide opens on that day's programme, not on what is on. */
+    watchedMs: Long? = null,
 ) {
     val formatTime = tv.own.owntv.ui.format.rememberSystemTimeFormatter()
     val formatDay = tv.own.owntv.ui.format.rememberBestDateFormatter("EEEEdMMMM")
@@ -165,9 +167,11 @@ internal fun LiveGuideSide(
     val dayFocus = remember { FocusRequester() }
     val loaded = read?.takeIf { it.first == channel.id }?.second
     val firstLineIndex = remember(loaded) { loaded?.indexOfFirst { it is SideItem.Line } ?: -1 }
-    // What is on, or — a channel with only its archive — the last aired line; never a day's heading.
+    // What is on, or the programme watched in the archive, or — a channel with only its archive — the last aired
+    // line; never a day's heading.
+    val openAt = watchedMs ?: now
     val onAirIndex = loaded?.let { items ->
-        items.indexOfFirst { it is SideItem.Line && now < it.line.stopMs }
+        items.indexOfFirst { it is SideItem.Line && openAt < it.line.stopMs }
             .takeIf { it >= 0 } ?: items.indexOfLast { it is SideItem.Line }
     }?.coerceAtLeast(0) ?: 0
     // The line that takes focus when the guide or a day asks for it: what is on at first, a day's first line after.
@@ -434,6 +438,8 @@ internal fun LiveGuideSideHost(
     stay: Boolean = false,
     onLine: (tv.own.owntv.core.parser.XtEpgEntry?) -> Unit = {},
     onMenu: ((ChannelEntity) -> Unit)? = null,
+    /** The archive being watched, or left for the list. */
+    watched: WatchedArchive? = null,
 ) {
     val slide = tv.own.owntv.ui.theme.MotionPrefs.layerMs(GUIDE_SLIDE_MS)
     val fade = tv.own.owntv.ui.theme.MotionPrefs.layerMs(GUIDE_SLIDE_MS)
@@ -468,6 +474,7 @@ internal fun LiveGuideSideHost(
             onShowPoster = onShowPoster,
             shown = channel != null,
             onMenu = onMenu?.let { open -> { open(ch) } },
+            watchedMs = watched?.takeIf { it.channelId == ch.id }?.atMs,
         )
     }
 }

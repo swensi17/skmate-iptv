@@ -1395,6 +1395,7 @@
     <string name="settings_reminder_at_start">Na początku</string>
     <string name="settings_search_keywords_reminders">przypomnienie powiadomienie program początek przełącz</string>
     <string name="settings_search_keywords_live_opens_in">telewizja na żywo otwórz start lista przewodnik siatka widok</string>
+    <string name="settings_search_keywords_recent">ostatnie ostatnio oglądane historia kanały wyczyść usuń liczba</string>
     <string name="settings_panel_width_summary_cinematic">Panel kategorii <xliff:g id="sheet">%1$d</xliff:g>%% · Wysokość szczegółów <xliff:g id="height">%2$d</xliff:g>%%</string>
     <string name="settings_panel_width_cinematic_sheet_hint">Jak szeroko kategorie otwierają się nad tytułami przyciskiem w lewo.</string>
     <string name="settings_key_change">Zmień</string>

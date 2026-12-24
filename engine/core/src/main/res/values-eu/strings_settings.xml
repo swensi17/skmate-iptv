@@ -1338,6 +1338,7 @@
     <string name="settings_reminder_at_start">Hasieran</string>
     <string name="settings_search_keywords_reminders">gogorarazpena gogorarazi alerta jakinarazi programa hasiera aldatu reminder remind alert notify program programme start switch</string>
     <string name="settings_search_keywords_live_opens_in">zuzeneko telebista irekitzen hasiera zerrenda gida sarea ikuspegia live tv opens start list guide grid view</string>
+    <string name="settings_search_keywords_recent">azkenak duela gutxi ikusiak historia kanalak garbitu kopurua recent history</string>
     <string name="settings_panel_width_summary_cinematic">Kategoria-orria <xliff:g id="sheet">%1$d</xliff:g>%% · Xehetasunen altuera <xliff:g id="height">%2$d</xliff:g>%%</string>
     <string name="settings_panel_width_cinematic_sheet_hint">Zein zabal irekitzen diren kategoriak izenburuen gainean Ezkerra sakatzean.</string>
     <string name="settings_key_change">Aldatu</string>

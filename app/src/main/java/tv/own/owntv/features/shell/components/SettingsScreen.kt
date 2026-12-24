@@ -1127,6 +1127,7 @@ fun SettingsScreen(
             navigationSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
             liveLayoutSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showLiveLayout = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_opens_in), stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
+            recentsSearchEntry { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.RECENTS },
             SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_reminders), stringResource(R.string.settings_search_keywords_reminders), OwnTVIcon.BELL, TileTone.SECONDARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.REMINDERS },
             SettingsSearchEntry(
                 stringResource(R.string.settings_group_layout), stringResource(R.string.settings_ch_paging), stringResource(R.string.settings_search_keywords_ch), OwnTVIcon.CH_NAV, TileTone.PRIMARY,
@@ -2066,7 +2067,7 @@ private fun GuideDaysDialog(settingsVm: SettingsViewModel, guideDays: Int, onClo
     )
 }
 
-private enum class StageSettingsDialog { LIVE_OPENS_IN, REMINDERS, REMINDER_LEAD }
+private enum class StageSettingsDialog { LIVE_OPENS_IN, RECENTS, REMINDERS, REMINDER_LEAD }
 
 /** Which Stage picker is open, and each row's focus to come back to. */
 @androidx.compose.runtime.Stable
@@ -2075,12 +2076,36 @@ private class StageSettingsState {
     val focus = StageSettingsDialog.entries.associateWith { FocusRequester() }
 }
 
-/** Layout: Live TV opens in. [onOpen] saves the scroll and names the focus to return to. */
+/** Layout: Live TV opens in, Recently watched. [onOpen] saves the scroll and names the focus to return to. */
 @Composable
 private fun stageLayoutRows(settingsVm: SettingsViewModel, state: StageSettingsState, onOpen: (FocusRequester) -> Unit): List<RootRow> {
     val f = state.focus.getValue(StageSettingsDialog.LIVE_OPENS_IN)
-    return listOf(liveOpensInRootRow(settingsVm, f) { onOpen(f); state.open = StageSettingsDialog.LIVE_OPENS_IN })
+    val r = state.focus.getValue(StageSettingsDialog.RECENTS)
+    return listOf(
+        liveOpensInRootRow(settingsVm, f) { onOpen(f); state.open = StageSettingsDialog.LIVE_OPENS_IN },
+        recentsRootRow(r) { onOpen(r); state.open = StageSettingsDialog.RECENTS },
+    )
 }
+
+/** Layout › Recently watched: how many channels the list shows, and emptying it, in the list's own menu. */
+@Composable
+private fun recentsRootRow(focus: FocusRequester, onClick: () -> Unit): RootRow = RootRow(
+    "live_recent", TileTone.PRIMARY, OwnTVIcon.HISTORY,
+    title = stringResource(R.string.content_category_recently_watched),
+    desc = stringResource(R.string.live_recent_hint),
+    chip = tv.own.owntv.features.live.historyLimitText(),
+    chipTone = TileTone.PRIMARY,
+    focus = focus,
+    onClick = onClick,
+)
+
+/** [recentsRootRow] in the settings search. */
+@Composable
+private fun recentsSearchEntry(onClick: () -> Unit): SettingsSearchEntry = SettingsSearchEntry(
+    stringResource(R.string.settings_group_layout), stringResource(R.string.content_category_recently_watched),
+    stringResource(R.string.settings_search_keywords_recent), OwnTVIcon.HISTORY, TileTone.PRIMARY,
+    chip = tv.own.owntv.features.live.historyLimitText(), chipTone = TileTone.PRIMARY, onClick = onClick,
+)
 
 /** The guide block: Programme reminders, Reminder time. */
 @Composable
@@ -2098,6 +2123,7 @@ private fun StageSettingsDialogHost(settingsVm: SettingsViewModel, state: StageS
     val close = { state.open = null }
     when (state.open) {
         StageSettingsDialog.LIVE_OPENS_IN -> LiveOpensInDialog(settingsVm, close)
+        StageSettingsDialog.RECENTS -> tv.own.owntv.features.live.HistoryMenuHost(onDismiss = close)
         StageSettingsDialog.REMINDERS -> RemindersDialog(settingsVm, close)
         StageSettingsDialog.REMINDER_LEAD -> ReminderLeadDialog(settingsVm, close)
         null -> Unit

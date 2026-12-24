@@ -357,6 +357,29 @@ class LiveTuneControllerTest {
     }
 
     @Test
+    fun `an archive in the pane stays muted and goes full screen as the same stream`() = runTest {
+        val engines = FakeEngines()
+        val c = controller(engines, FakeHost(this))
+        c.playArchiveOnLive(channel(8), "http://archive.invalid/8.ts", null, inPane = true, muted = true)
+        assertFalse("the pane is not full screen", c.liveOnExo.value)
+        assertEquals("exo:http://archive.invalid/8.ts", engines.log.last())
+        c.promoteArchive()
+        runCurrent()
+        assertTrue(c.liveOnExo.value)
+        assertEquals("only its sound comes on, nothing is opened", listOf("exo:http://archive.invalid/8.ts", "exo-unmute"), engines.log)
+    }
+
+    @Test
+    fun `a channel watched from its archive counts for the previous channel`() = runTest {
+        val c = controller(FakeEngines(), FakeHost(this))
+        c.playArchiveOnLive(channel(8), "http://archive.invalid/8.ts", null)
+        c.playArchiveOnLive(channel(9), "http://archive.invalid/9.ts", null)
+        assertEquals(8L, c.previousChannel.value?.id)
+        c.playArchiveOnLive(channel(8), "http://archive.invalid/8.ts", null, inPane = true)
+        assertEquals("a preview is not watching", 8L, c.previousChannel.value?.id)
+    }
+
+    @Test
     fun `the engine button pins the choice and stays on that engine`() = runTest {
         val engines = FakeEngines()
         val host = FakeHost(this)

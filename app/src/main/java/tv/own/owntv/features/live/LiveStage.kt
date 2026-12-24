@@ -491,7 +491,8 @@ internal object LiveClock {
     val now = androidx.compose.runtime.mutableLongStateOf(System.currentTimeMillis())
 }
 
-internal fun minutesLeft(p: XtEpgEntry): Long = ((p.stopMs - LiveClock.now.longValue).coerceAtLeast(0) + 59_999) / 60_000
+internal fun minutesLeft(p: XtEpgEntry, at: Long = LiveClock.now.longValue): Long =
+    ((p.stopMs - at).coerceAtLeast(0) + 59_999) / 60_000
 
 internal fun progressOf(p: XtEpgEntry): Float {
     val span = (p.stopMs - p.startMs).coerceAtLeast(1)
@@ -542,6 +543,8 @@ internal fun LiveStagePane(
     aside: Float = 0f,
     /** How small the picture is beside the sheet (two columns: smaller, as the three-column one). */
     asideScale: Float = 1f,
+    /** The archive plays in the pane: the recorded moment on screen; null for the live picture. */
+    recordedAt: Long? = null,
 ) {
     val previewState by previewEngine.state.collectAsStateWithLifecycle()
     val streamChips by previewEngine.streamChips.collectAsStateWithLifecycle()
@@ -665,7 +668,7 @@ internal fun LiveStagePane(
                 if (tv.own.owntv.features.shell.TvBoxNav) {
                     // As Apple TV writes it: one quiet line of grey text on a soft glass capsule —
                     // "Live · 480p · 25 fps · Stereo" — instead of a red badge and boxed chips.
-                    val facts = listOf(stringResource(R.string.player_live)) +
+                    val facts = listOf(stringResource(if (recordedAt == null) R.string.player_live else R.string.content_catchup)) +
                         (if (playing) streamChips.filterNot { it.contains(':') || it.endsWith("Mbps") } else emptyList())
                     // As the player writes them: each fact in a thin white outline, no capsule behind.
                     Row(
@@ -674,7 +677,7 @@ internal fun LiveStagePane(
                     ) {
                         facts.take(4).forEachIndexed { index, fact ->
                             // "On air" is a mark, not a word.
-                            if (index == 0) OnAirChip(fact) else Text(
+                            if (index == 0 && recordedAt == null) OnAirChip(fact) else Text(
                                 fact.uppercase(), style = stageText(14, 700), color = Color.White.copy(alpha = 0.92f), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                                 modifier = Modifier
                                     .background(Color.Black.copy(alpha = 0.18f), RoundedCornerShape(5.mpx))
@@ -729,7 +732,8 @@ internal fun LiveStagePane(
                     modifier = Modifier.padding(top = 8.mpx, bottom = 16.mpx),
                 )
                 // No bar here: the channel's own row has one.
-                Text(timeLeftText(minutesLeft(now)), style = stageText(17, 400).copy(fontFeatureSettings = Tabular), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                val left = recordedAt?.takeIf { it in now.startMs until now.stopMs }?.let { minutesLeft(now, it) } ?: minutesLeft(now)
+                Text(timeLeftText(left), style = stageText(17, 400).copy(fontFeatureSettings = Tabular), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 // The archive by day lives behind ▶; a channel that has one says so, or nobody finds it.
                 if (tvBox && channel?.catchup == true && !besideGuide) {
                     Text(

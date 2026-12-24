@@ -10,6 +10,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.live.HistoryLimit
 import tv.own.owntv.features.epg.GuideMenuHost
@@ -18,6 +20,25 @@ import tv.own.owntv.ui.stage.StageConfirm
 import tv.own.owntv.ui.stage.StageMenuHeader
 import tv.own.owntv.ui.stage.StageMenuItem
 import tv.own.owntv.ui.theme.mpx
+
+/** [HistoryMenu] on the profile's own list, from the channels screen and from Settings alike. */
+@Suppress("FunctionNaming")
+@Composable
+internal fun HistoryMenuHost(vm: LiveViewModel = koinViewModel(), onDismiss: () -> Unit) {
+    val limit by vm.historyLimit.collectAsStateWithLifecycle()
+    HistoryMenu(limit = limit, onLimit = vm::setHistoryLimit, onClear = vm::clearHistory, onDismiss = onDismiss)
+}
+
+/** How many channels "Recently watched" shows now, as its settings row says it. */
+@Composable
+internal fun historyLimitText(vm: LiveViewModel = koinViewModel()): String {
+    val limit by vm.historyLimit.collectAsStateWithLifecycle()
+    return limitText(limit)
+}
+
+@Composable
+private fun limitText(limit: Int): String =
+    if (limit > HistoryLimit.ALL) "$limit" else stringResource(R.string.settings_customize_filter_all)
 
 /** "Recently watched": how many channels the list shows (each OK takes the next number), and emptying it. */
 @Suppress("FunctionNaming")
@@ -42,7 +63,7 @@ internal fun HistoryMenu(limit: Int, onLimit: (Int) -> Unit, onClear: () -> Unit
         StageMenuItem(
             text = stringResource(R.string.live_recent_limit),
             icon = OwnTVIcon.LIST,
-            value = if (limit > HistoryLimit.ALL) "$limit" else stringResource(R.string.settings_customize_filter_all),
+            value = limitText(limit),
             onClick = { onLimit(HistoryLimit.next(limit)) },
             modifier = Modifier.focusRequester(focus),
         )

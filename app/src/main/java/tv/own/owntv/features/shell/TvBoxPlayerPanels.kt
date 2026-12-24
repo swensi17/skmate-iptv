@@ -67,6 +67,7 @@ internal fun TvBoxPlayerPanels(
     }
     if (zapChannels.isNotEmpty()) {
         val playingGuide by liveVm.zapGuide.collectAsStateWithLifecycle()
+        val watched by liveVm.watchedArchive.collectAsStateWithLifecycle()
         val loading by liveVm.previewEngine.buffering.collectAsStateWithLifecycle()
         val previewOn by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
         val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
@@ -80,7 +81,10 @@ internal fun TvBoxPlayerPanels(
             nowProgrammes = nowProgrammes,
             scheduleFor = liveVm::scheduleFor,
             playingGuide = playingGuide,
-            onSelect = { liveVm.ensurePlaying(it); startChannel = null; onClose() },
+            // The channel whose archive plays: the panel closes and the archive goes on.
+            onSelect = { liveVm.returnTo(it); startChannel = null; onClose() },
+            onWatchLive = { liveVm.ensurePlaying(it); startChannel = null; onClose() },
+            watched = watched,
             onDismiss = {
                 startChannel?.let { start -> if (start.id != previewChannel?.id) liveVm.ensurePlaying(start) }
                 startChannel = null
@@ -91,14 +95,18 @@ internal fun TvBoxPlayerPanels(
             onPreview = { ch: ChannelEntity ->
                 if (startChannel == null) startChannel = previewChannel
                 liveVm.ensurePlaying(ch)
-            }.takeIf { previewOn && dwellOn },
+            }.takeIf { previewOn && dwellOn && watched == null }, // resting on a row does not end the archive
             inset = inset, menuShift = menuShift,
             onChannelMenu = { channelMenu = it },
             // The channel's archive under the picture: OK on an aired programme plays it.
             archiveFor = liveVm::catchupProgrammes,
             onPlayArchive = { ch, programme ->
                 startChannel = null
-                liveVm.playCatchupProgramme(ch, programme)
+                val playing = watched?.takeIf { it.channelId == ch.id }?.atMs
+                // The one being watched goes on where it is.
+                if (playing == null || playing !in programme.startMs until programme.stopMs) {
+                    liveVm.playCatchupProgramme(ch, programme)
+                }
                 onClose()
             },
             active = !categoriesOpen && channelMenu == null,

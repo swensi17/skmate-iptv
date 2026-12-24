@@ -30,6 +30,7 @@ internal val SETTING_LINE: Map<String, Int> = mapOf(
     "animations" to R.string.settings_line_animations,
     "tab_WEATHER" to R.string.settings_line_weather,
     "live_opens_in" to R.string.settings_line_live_opens_in,
+    "live_recent" to R.string.live_recent_hint,
     "vod_layout" to R.string.settings_line_vod_layout,
     "tab_PANEL_WIDTH" to R.string.settings_line_panel_width,
     "tab_GUIDE_WIDTH" to R.string.settings_line_guide_width,
