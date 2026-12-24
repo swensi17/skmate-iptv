@@ -139,6 +139,33 @@ export function polyfillKeyName(proto: object): boolean {
   return true;
 }
 
+/** A key whose release never came is let go this long after its last press. */
+const RELEASE_LOST_MS = 1000;
+
+/**
+ * `KeyboardEvent.repeat` (Chromium 32, Safari 10.1): the engine of Tizen 2.4 and webOS 1-2 has none, so every repeat of a
+ * held arrow passed for a new press. None was dropped when the list could not keep up: they queued, and the remote
+ * answered seconds late. Here a press of a key not let go since its last press is a repeat. A remote that sends no
+ * releases at all has no held keys to tell. [on] is the window: this listener must be the first to see a key.
+ */
+export function polyfillKeyRepeat(proto: object, on: Pick<EventTarget, "addEventListener">): boolean {
+  if ("repeat" in proto) return false;
+  let down = 0, held = false, releases = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  on.addEventListener("keydown", (e) => {
+    const code = (e as KeyboardEvent).keyCode;
+    held = releases && code === down;
+    down = code;
+    clearTimeout(timer);
+    // In two parts: a step that took the thread for longer than this must not end the hold before the presses that
+    // queued behind it are seen.
+    timer = setTimeout(() => { timer = setTimeout(() => { down = 0; }, RELEASE_LOST_MS / 2); }, RELEASE_LOST_MS / 2);
+  }, true);
+  on.addEventListener("keyup", () => { releases = true; held = false; down = 0; clearTimeout(timer); }, true);
+  Object.defineProperty(proto, "repeat", { configurable: true, get(this: { type: string; keyCode: number }) { return held && this.type === "keydown" && this.keyCode === down; } });
+  return true;
+}
+
 /**
  * Styles set from code (a list's rows are placed by `style.transform`): WebKit 538 (LG webOS 1-2) knows them only with
  * the -webkit- prefix and ignores the plain names, so every row lay on the first one. The stylesheets get their
@@ -256,7 +283,7 @@ export function installLegacySupport(doc: Document = document): string[] {
   try {
     if (polyfillNormalize()) missing.push("normalize");
     if (typeof Element !== "undefined") polyfillElementMethods(Element.prototype, typeof NodeList !== "undefined" ? NodeList.prototype : undefined);
-    if (typeof KeyboardEvent !== "undefined") polyfillKeyName(KeyboardEvent.prototype);
+    if (typeof KeyboardEvent !== "undefined") { polyfillKeyName(KeyboardEvent.prototype); if (polyfillKeyRepeat(KeyboardEvent.prototype, window)) missing.push("key-repeat"); }
     if (typeof CSSStyleDeclaration !== "undefined" && polyfillPrefixedStyles(doc.documentElement.style, CSSStyleDeclaration.prototype).length > 0) missing.push("plain-styles");
     polyfillIsConnected();
     if (!supportsFlexGap(doc)) {

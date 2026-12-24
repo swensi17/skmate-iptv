@@ -92,10 +92,11 @@ export class GuideIndex {
   }
 
   /**
-   * The same index built a few hundred names at a time, [pause] between them: a guide of thousands of channels
-   * took a quarter of a second in one piece, a stall of the remote on a TV several times that.
+   * The same index built a few names at a time, [pause] between them (it gives the thread back once its slice is over):
+   * a guide of thousands of channels took a quarter of a second in one piece, a stall of the remote on a TV several
+   * times that. Three hundred names at once were still a second on the oldest sets.
    */
-  static async build(candidates: readonly GuideCandidate[], pause: () => Promise<void> | void, step = 300): Promise<GuideIndex> {
+  static async build(candidates: readonly GuideCandidate[], pause: () => Promise<void> | void, step = 24): Promise<GuideIndex> {
     const index = new GuideIndex([]);
     for (let i = 0; i < candidates.length; i += step) {
       index.append(candidates.slice(i, i + step));
