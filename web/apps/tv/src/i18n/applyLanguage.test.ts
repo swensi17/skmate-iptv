@@ -8,6 +8,7 @@ function fakeRoot() {
     attrs,
     lang: "",
     dataset: new Proxy({}, { deleteProperty: () => { throw new TypeError("Unable to delete property."); } }),
+    hasAttribute: (n: string) => attrs.has(n),
     setAttribute: (n: string) => { attrs.add(n); },
     removeAttribute: (n: string) => { attrs.delete(n); },
   };
@@ -26,5 +27,16 @@ describe("applyLanguage on an old TV", () => {
     expect(root.attrs.has("data-rtl")).toBe(true);
     applyLanguage("ru");
     expect(root.attrs.has("data-rtl")).toBe(false);
+  });
+
+  it("writes the page's language only when it changes: each write costs the style of the whole page", () => {
+    const root = fakeRoot();
+    let lang = "", writes = 0;
+    Object.defineProperty(root, "lang", { get: () => lang, set: (v: string) => { lang = v; writes++; } });
+    g.document = { documentElement: root };
+    for (let i = 0; i < 5; i++) applyLanguage("ru");
+    expect([lang, writes]).toEqual(["ru", 1]);
+    applyLanguage("de");
+    expect([lang, writes]).toEqual(["de", 2]);
   });
 });

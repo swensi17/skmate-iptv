@@ -341,7 +341,9 @@ export function LiveView(p: Props) {
   const [sort, setSortState] = useState<Sort>(loadSort);
   const [query, setQueryState] = useState(memory.query);
   const [settled, setSettled] = useState(memory.query);
-  const setGroup = (g: string) => { memory.group = g; playGroup = g; setGroupState(g); saveLast(); };
+  const groupNow = useRef(group);
+  groupNow.current = group;
+  const setGroup = (g: string) => { groupNow.current = g; memory.group = g; playGroup = g; setGroupState(g); saveLast(); };
   // A long playlist comes in parts: a category or a channel not there yet is not one that is gone. The first part used to
   // throw the remembered place away for "All channels", and for good.
   const partial = p.status.kind === "loading";
@@ -718,9 +720,12 @@ export function LiveView(p: Props) {
   const setCatFocus = (key: string | null) => { if (key === catRest.current) return; catRest.current = key; followCat(); };
   useEffect(() => { followCat(); return () => catStop.current?.(); }, [catsOpen, group, menu, catLayer]);
   const pickCategory = (key: string) => {
-    if (key !== group) { memory.channel = preview?.id ?? null; setGroup(key); }
+    // [groupNow], not [group]: a short OK is told from a long one a moment after the release, and the list may have
+    // gone over to this very category meanwhile (followCat). Taken for another one, it left the focus on nothing.
+    const here = key === groupNow.current;
+    if (!here) { memory.channel = preview?.id ?? null; setGroup(key); }
     setCatsOpen(false);
-    if (key === group) focusCurrentRow();
+    if (here) focusCurrentRow();
   };
 
   const [menuFrom, setMenuFrom] = useState<string>("live-sort");

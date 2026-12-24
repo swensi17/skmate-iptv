@@ -264,10 +264,14 @@ export class GuideWriter implements GuideSink {
 
   private metaOf(links: Map<string, string>, logos: Map<string, string>, at: number, days: number): GuideMeta {
     const usedLogos: Array<[string, string]> = [];
-    const epgs = new Set(Array.from(links.values()));
+    // Not Array.from: the oldest TVs have none of their own, and ten thousand links through the stand-in's iterator held
+    // the remote for half a second, every few seconds of a first download.
+    const epgs = new Set<string>();
+    const pairs: Array<[string, string]> = [];
+    links.forEach((epg, id) => { pairs.push([id, epg]); epgs.add(epg); });
     logos.forEach((url, id) => { if (epgs.has(id)) usedLogos.push([id, url]); });
     return {
-      v: 3, gen: this.gen, at, days, links: Array.from(links), logos: usedLogos,
+      v: 3, gen: this.gen, at, days, links: pairs, logos: usedLogos,
       ids: Array.from(this.ids), blocks: Array.from(this.blockSet).sort((a, b) => a - b), until: this.until, desc: this.withDesc,
       past: this.past, chans: this.chans, srcs: this.srcs,
     };
