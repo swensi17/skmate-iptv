@@ -1,0 +1,79 @@
+name: Web build
+on:
+  push:
+    branches: [ proverka-veb2 ]
+permissions:
+  contents: read
+env:
+  VITE_SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { shard: [ 1, 2, 3 ] } }
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - if: matrix.shard == 1
+        run: npm run typecheck
+      - run: npx vitest run --shard=${{ matrix.shard }}/3
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: |
+          cd web; npm ci; npm run build; npm run build:old; mkdir ../b; cp -r apps/tv/dist apps/tv/dist-old ../b/; find ../b -name '*.map' -delete
+          [ -n "$VITE_SKMATE_TMDB_KEY" ] && for d in dist dist-old; do grep -rlF "$VITE_SKMATE_TMDB_KEY" ../b/$d | wc -l; done
+      - uses: actions/upload-artifact@v7
+        with: { name: veb, path: b }
+      - name: Trial package with a throwaway key, then its screens
+        run: |
+          openssl genpkey -algorithm ed25519 -out $RUNNER_TEMP/k.pem; (cd web; SKMATE_OTA_KEY=$RUNNER_TEMP/k.pem node scripts/package-tv.mjs)
+          mkdir -p pk/wgt; (cd pk/wgt; unzip -q ../../web/release/*.wgt); node .github/t/screens.mjs
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: screens, path: out }
+  base:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with: { ref: 84dc63ba13812c05b9858cd6846bcccedab34d1f }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: cd web; npm ci; npm run build; npm run build:old; mkdir ../b; cp -r apps/tv/dist apps/tv/dist-old ../b/; find ../b -name '*.map' -delete
+      - uses: actions/upload-artifact@v7
+        with: { name: base, path: b }
+  speed:
+    needs: [ base, build ]
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy: { fail-fast: false, matrix: { kind: [ t4, old ], rep: [ 1, 2, 3, 4 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: base, path: d/base }
+      - uses: actions/download-artifact@v7
+        with: { name: veb, path: d/new }
+      - working-directory: .github/b
+        run: |
+          node genbig.mjs; mkdir r; K=${{ matrix.kind }}; D=dist; [ $K = old ] && D=dist-old
+          V="base new"; [ $(( ${{ matrix.rep }} % 2 )) = 0 ] && V="new base"
+          for v in $V; do timeout 1200 node bench.mjs $PWD/../../d/$v/$D $K big 12 r/$v-$K-${{ matrix.rep }}.json || echo "bench $v $?"; done
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "speed-${{ matrix.kind }}-${{ matrix.rep }}", path: .github/b/r }
+  sum:
+    needs: speed
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { pattern: "speed-*", path: r }
+      - run: node .github/b/sum.mjs
