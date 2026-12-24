@@ -15,10 +15,10 @@ import tv.own.owntv.core.i18n.LocaleStore
  * The ongoing notification that keeps [RecordingWorker] alive as a foreground service.
  *
  * **Typed `mediaPlayback`, not `dataSync`** — and that is the whole reason this exists rather than
- * reusing [tv.own.owntv.core.download.DownloadNotifications]. An app targeting Android 15 gets six
+ * reusing the sync workers' own. An app targeting Android 15 gets six
  * hours of `dataSync` foreground service per day and then `Service.onTimeout()` fires; `mediaPlayback`
  * has no such cap, and Google's own service-type table names its use case as "Android TV DVR".
- * A DVR built on the download worker's type would silently start failing for heavy users.
+ * A DVR built on `dataSync` would silently start failing for heavy users.
  */
 internal object RecordingNotifications {
 

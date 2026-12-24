@@ -18,8 +18,8 @@ import tv.own.owntv.core.i18n.LocaleStore
  * One of these at a time (unique work, KEEP). It lives until nothing is recording and nothing is due;
  * the scheduler wakes it again at the next start time.
  *
- * **Network constraint is `CONNECTED`, never `UNMETERED`.** Downloads may wait for Wi-Fi because a
- * film is still there tomorrow; a live programme is not, so a recording runs on whatever connection
+ * **Network constraint is `CONNECTED`, never `UNMETERED`.** A file could wait for Wi-Fi, being
+ * there tomorrow; a live programme is not, so a recording runs on whatever connection
  * exists. There is deliberately no "record over Wi-Fi only" here.
  */
 class RecordingWorker(

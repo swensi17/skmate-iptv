@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.compose.koinInject
 import androidx.tv.material3.Text
-import tv.own.owntv.core.download.DownloadActivityTracker
 import tv.own.owntv.core.recording.RecordingActivityTracker
 import tv.own.owntv.core.sync.EpgActivityTracker
 import tv.own.owntv.core.sync.SyncActivityTracker
@@ -59,12 +58,10 @@ import tv.own.owntv.ui.components.displayText
 fun SyncStatusPill(modifier: Modifier = Modifier) {
     val catalogTracker: SyncActivityTracker = koinInject()
     val trendingTracker: TrendingActivityTracker = koinInject()
-    val downloadTracker: DownloadActivityTracker = koinInject()
     val recordingTracker: RecordingActivityTracker = koinInject()
     val connectivity: ConnectivityObserver = koinInject()
     val activeCatalog by catalogTracker.active.collectAsStateWithLifecycle()
     val activeTrending by trendingTracker.active.collectAsStateWithLifecycle()
-    val activeDownload by downloadTracker.active.collectAsStateWithLifecycle()
     val activeRecordings by recordingTracker.active.collectAsStateWithLifecycle()
     val lastCompleted by catalogTracker.lastCompleted.collectAsStateWithLifecycle()
     val lastTrendingCompleted by trendingTracker.lastCompleted.collectAsStateWithLifecycle()
@@ -90,7 +87,7 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
 
     // Guide refreshes run quietly: their progress is in Settings › EPG sources, not in a pill over the screen.
     val anyActive = activeCatalog.isNotEmpty() || activeTrending.isNotEmpty() ||
-        activeDownload != null || activeRecordings.isNotEmpty() || sportsRebuild is tv.own.owntv.core.sports.RebuildState.Running
+        activeRecordings.isNotEmpty() || sportsRebuild is tv.own.owntv.core.sports.RebuildState.Running
 
     LaunchedEffect(lastCompleted) {
         val completed = lastCompleted ?: return@LaunchedEffect
@@ -136,10 +133,9 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
     val rows = buildList<SyncLine> {
         // Recordings first, always. They are time-critical and unrecoverable — a sync that is
         // collapsed into "+N more" can be watched again in a minute, a programme that is being
-        // recorded cannot. Then downloads, which are deliberately started and time-limited. Then the
-        // background syncs, which are the ones that can afford to be hidden.
+        // recorded cannot. Then the background
+        // syncs, which are the ones that can afford to be hidden.
         activeRecordings.values.sortedBy { it.id }.forEach { add(SyncLine.Recording(it)) }
-        activeDownload?.let { add(SyncLine.Download(it)) }
         activeCatalog.values.sortedBy { it.sourceId }.forEach { add(SyncLine.Catalog(it)) }
         activeTrending.values.sortedBy { it.sourceId }.forEach {
             add(SyncLine.Trending(it))
@@ -248,7 +244,6 @@ fun SyncStatusPill(modifier: Modifier = Modifier) {
  */
 private sealed interface SyncLine {
     data class Catalog(val sync: SyncActivityTracker.ActiveSync) : SyncLine
-    data class Download(val download: DownloadActivityTracker.ActiveDownload) : SyncLine
     data class Recording(val recording: tv.own.owntv.core.recording.RecordingProgress) : SyncLine
     data class Trending(val build: TrendingActivityTracker.ActiveBuild) : SyncLine
     data class TrendingDetail(val build: TrendingActivityTracker.ActiveBuild) : SyncLine
@@ -300,11 +295,6 @@ private fun SyncLine.text(): String = when (this) {
         recording.bytes.takeIf { it > 0 }
             ?.let { stringResource(R.string.common_size_mb, recordingSizeMb(it)) },
     ).joinToString(stringResource(R.string.content_epg_bits_separator))
-    is SyncLine.Download -> {
-        val percent = download.progress?.let { (it * 100).toInt() }
-        if (percent == null) stringResource(R.string.sync_status_download, download.title)
-        else stringResource(R.string.sync_status_download_with_progress, download.title, percent)
-    }
     is SyncLine.Trending -> when (build.stage) {
         TrendingActivityTracker.Stage.STARTING -> stringResource(R.string.sync_status_trending_starting, build.sourceName)
         TrendingActivityTracker.Stage.RECEIVED -> pluralStringResource(

@@ -29,7 +29,6 @@
     <string name="common_nav_live_tv">ライブTV</string>
     <string name="common_nav_movies">映画</string>
     <string name="common_nav_series">シリーズ</string>
-    <string name="common_nav_downloads">ダウンロード</string>
     <string name="common_nav_guide">番組表</string>
     <string name="common_nav_guide_short">番組表</string>
     <string name="common_nav_library">ライブラリ</string>
@@ -78,8 +77,6 @@
     <string name="sync_status_complete_with_changes">同期完了 · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
     <string name="sync_status_failed">同期失敗 · <xliff:g id="source">%1$s</xliff:g>：<xliff:g id="reason">%2$s</xliff:g></string>
     <string name="sync_status_cancelled">同期をキャンセルしました · <xliff:g id="source">%1$s</xliff:g></string>
-    <string name="sync_status_download"><xliff:g id="title">%1$s</xliff:g> をダウンロード中</string>
-    <string name="sync_status_download_with_progress"><xliff:g id="title">%1$s</xliff:g> をダウンロード中 · <xliff:g id="percent">%2$d</xliff:g>%%</string>
     <string name="sync_phase_live">ライブTV</string>
     <string name="sync_phase_movies">映画</string>
     <string name="sync_phase_series">シリーズ</string>
@@ -156,9 +153,6 @@
     <string name="shell_rail_detail_next">次：<xliff:g id="title">%1$s</xliff:g></string>
     <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
     <string name="shell_rail_detail_more">設定、お気に入り、バックアップ</string>
-    <plurals name="shell_rail_detail_downloads">
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g>件ダウンロード中 · <xliff:g id="progress">%2$s</xliff:g></item>
-    </plurals>
     <string name="shell_now_playing_audio">音声</string>
     <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">閉じる</string>

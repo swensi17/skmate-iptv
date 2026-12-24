@@ -185,7 +185,7 @@
     <string name="settings_home_root">Startscherm</string>
     <string name="settings_home_root_description">Kies, herschik en filter de rijen op het startscherm</string>
     <string name="settings_metadata_root_description">Posters, samenvattingen, cast en beoordelingen voor films en series</string>
-    <string name="settings_download_folder">Downloadmap</string>
+    <string name="settings_download_folder">Opnamemap</string>
     <string name="settings_backup_restore">Back-up en herstellen</string>
     <string name="settings_clear_history">Kijkgeschiedenis wissen</string>
     <string name="settings_appearance_group">Weergave</string>
@@ -268,7 +268,7 @@
     <string name="settings_startup_specific_channel">Specifiek kanaal</string>
     <string name="settings_startup_channel_unavailable">Het startkanaal is niet beschikbaar. Home is geopend.</string>
     <string name="settings_all_history">Volledige geschiedenis</string>
-    <string name="settings_choose_history">Kies wat je voor dit profiel wilt verwijderen. Afspeellijsten, favorieten en downloads blijven behouden.</string>
+    <string name="settings_choose_history">Kies wat je voor dit profiel wilt verwijderen. Afspeellijsten en favorieten blijven behouden.</string>
     <string name="settings_clear_history_confirm">Geschiedenis voor <xliff:g id="scope">%1$s</xliff:g> wissen?</string>
     <string name="settings_cannot_undo">Dit kan niet ongedaan worden gemaakt.</string>
     <string name="settings_no">Nee</string>
@@ -571,7 +571,7 @@
     <string name="settings_catchup_player_ask">Altijd vragen</string>
     <string name="settings_catchup_player_internal">SkMate IPTV-speler</string>
     <string name="settings_catchup_player_external">Externe speler</string>
-    <string name="settings_download_folder_title">Downloadmap kiezen</string>
+    <string name="settings_download_folder_title">Opnamemap kiezen</string>
     <string name="settings_pick_background_title">Achtergrondafbeelding kiezen</string>
     <string name="settings_theme_dialog">Thema</string>
     <string name="settings_app_startup_dialog">Opstarten van app</string>
@@ -1116,8 +1116,6 @@
     <string name="settings_data_saver">Databesparing</string>
     <string name="settings_data_saver_description">Niet streamen via mobiele data</string>
     <string name="settings_gesture_sensitivity">Gevoeligheid van gebaren</string>
-    <string name="settings_downloads_wifi_only">Alleen downloaden via wifi</string>
-    <string name="settings_downloads_wifi_only_description">Wachten op wifi in plaats van mobiele data gebruiken</string>
     <string name="settings_mini_player_style_description">Hoe het spelen met je meegaat terwijl je rondkijkt</string>
     <string name="settings_mini_player_style_floating">Zwevend venster</string>
     <string name="settings_mini_player_style_docked">Vaste balk</string>
@@ -1253,10 +1251,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> vastgezet</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> vastgezet</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> bezig</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> bezig</item>
     </plurals>
     <string name="settings_backup_location">Locatie</string>
     <string name="settings_multiview">Multiview</string>
@@ -1617,7 +1611,6 @@
     <string name="settings_line_vod_view_mobile">Hoe een categorie opent</string>
     <string name="settings_guide_size_mobile">Grootte van de Tv-gids</string>
     <string name="settings_line_guide_size_mobile">Hoeveel tijd het raster tegelijk toont</string>
-    <string name="settings_line_download_folder_mobile">Waar films, afleveringen en opnames heen gaan</string>
     <string name="settings_browsing_value_both">Beide</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> rij</item>
@@ -1685,7 +1678,7 @@
     <string name="help_q4">Waar staat terugkijken en hoe gebruik ik het?</string>
     <string name="help_a4">Zo zie je dat er terugkijken is:\n• De zender heeft het terugkijk-pictogram naast de naam; het label “7 dagen” of “3 dagen” zegt hoe ver je terug kunt.\n\nDrie manieren om het te openen:\n1. Druk in de speler op ◀: de gids staat onder het beeld; ▶ gaat ernaartoe, ▲ scrolt terug door afgelopen programma’s, OK speelt er een af vanaf het begin.\n2. Houd OK ingedrukt op een zender › “Terugkijken”: alle afgelopen programma’s en een sprong naar een exact tijdstip.\n3. Kies in de gids een afgelopen programma › “Opnieuw beginnen”.\n\nBij terugkijken:\n• ◀ ▶ springen 10 seconden, sneller als je ingedrukt houdt.\n\n✓ Is de gids voor die dagen leeg, gebruik dan de sprong naar een exact tijdstip.</string>
     <string name="help_q5">Hoe neem ik een programma op?</string>
-    <string name="help_a5">1. Houd OK ingedrukt op een zender.\n2. Kies “Opnemen” om vanaf deze minuut op te nemen, of “Opname plannen…” om op een zelfgekozen tijd op te nemen.\n\nBij terugkijken:\n• De knop “Opnemen” in de speler bewaart het hele programma.\n\nGoed om te weten:\n• De marge voor en na een programma stel je in bij Instellingen › Multiview en opnemen.\n\n✓ De marge behoudt begin en einde als een programma uitloopt.</string>
+    <string name="help_a5">1. Houd OK ingedrukt op een zender.\n2. Kies “Opnemen” om vanaf deze minuut op te nemen, of “Opname plannen…” om op een zelfgekozen tijd op te nemen.\n\nBij terugkijken:\n• De knop “Opnemen” in de speler bewaart het hele programma.\n\nGoed om te weten:\n• De marge voor en na een programma stel je in bij Instellingen › Multiview en opnemen.\n• Opnames: Instellingen › Multiview en opnemen › Opnames.\n\n✓ De marge behoudt begin en einde als een programma uitloopt.</string>
     <string name="help_q6">Er is geen tv-gids. Wat nu?</string>
     <string name="help_a6">1. Instellingen › Kanaalbronnen › EPG-bronnen: zet een kant-en-klare gids aan, zoals TV Team, of voeg je eigen XMLTV-link toe.\n2. Heeft één zender geen gids, houd dan OK ingedrukt erop › “EPG koppelen” en kies zelf het gidskanaal.\n3. Loopt de gids voor of achter, houd dan OK ingedrukt op de zender › “EPG-tijdverschuiving”.\n\nGoed om te weten:\n• De gids komt uit de afspeellijst en uit de EPG-bronnen die je toevoegt.\n• Het eerste laden van een grote gids duurt tot een minuut.\n\n✓ Programma’s verschijnen terwijl ze binnenkomen; je hoeft niet op het einde te wachten.</string>
     <string name="help_q7">Live-tv hapert. Waar is de buffer?</string>

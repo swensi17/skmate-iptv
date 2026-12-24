@@ -103,7 +103,7 @@ data class NowPlayingRail(val logoUrl: String?, val audioMode: Boolean, val play
 /** The rail order: Home first, Sports then the Guide right after Live TV, Search before More, More last. */
 private val StageRailOrder = listOf(
     MainSection.HOME, MainSection.LIVE_TV, MainSection.SPORTS, MainSection.EPG,
-    MainSection.MOVIES, MainSection.SERIES, MainSection.DOWNLOADS, MainSection.SEARCH,
+    MainSection.MOVIES, MainSection.SERIES, MainSection.SEARCH,
 )
 
 /** The rail's width with names: Normal 280 · Wide 340 · Extra wide 400; Compact is the 84 capsule. */
@@ -175,9 +175,10 @@ fun StageRail(
     var hasFocus by remember { mutableStateOf(false) }
     // When the rail last pulled focus onto its item; read only in focus callbacks, so not a state.
     val lastEntryPull = remember { longArrayOf(0L) }
-    // Search, Settings and More all land on a rail item: Search has its own, Settings lives behind More.
+    // Search, Settings and More all land on a rail item: Search has its own, Settings and the
+    // recordings it opens live behind More.
     val focusSection = when {
-        selected == MainSection.SETTINGS || selected == MainSection.MORE -> MainSection.MORE
+        selected in BehindMore || selected == MainSection.MORE -> MainSection.MORE
         selected == MainSection.SEARCH || selected in visibleSections -> selected
         else -> StageRailOrder.firstOrNull { it in visibleSections } ?: MainSection.MORE
     }
@@ -341,7 +342,7 @@ fun StageRail(
                         detail = if (details) detail(section) else null,
                         open = open,
                         active = section == selected ||
-                            (section == MainSection.MORE && selected == MainSection.SETTINGS),
+                            (section == MainSection.MORE && selected in BehindMore),
                         onClick = { onSelect(section) },
                         modifier = if (section == focusSection) Modifier.focusRequester(selectedItemFocusRequester) else Modifier,
                     )
@@ -365,6 +366,9 @@ fun StageRail(
     }
 }
 
+/** Sections with no rail item of their own: More is lit for them. */
+private val BehindMore = setOf(MainSection.SETTINGS, MainSection.RECORDINGS)
+
 private val MainSection.stageIcon: OwnTVIcon
     get() = when (this) {
         MainSection.SEARCH -> OwnTVIcon.SEARCH
@@ -374,7 +378,7 @@ private val MainSection.stageIcon: OwnTVIcon
         MainSection.SPORTS -> OwnTVIcon.SPORTS
         MainSection.MOVIES -> OwnTVIcon.MOVIES
         MainSection.SERIES -> OwnTVIcon.SERIES
-        MainSection.DOWNLOADS -> OwnTVIcon.DOWNLOADS
+        MainSection.RECORDINGS -> OwnTVIcon.REC
         MainSection.MORE, MainSection.SETTINGS -> OwnTVIcon.TILES
     }
 
@@ -572,10 +576,10 @@ internal val TvBoxMenuFill get() = tv.own.owntv.ui.theme.OledTheme.fill(androidx
 /** Sections the TV-box menu leaves out: Home is the channels themselves. */
 internal val TvBoxHiddenSections = setOf(MainSection.HOME)
 
-/** The TV-box menu's order: the channels, Sport, films and series, the guide, downloads and recordings, Search. */
+/** The TV-box menu's order: the channels, Sport, films and series, the guide, Search. */
 private val TvBoxRailOrder = listOf(
     MainSection.LIVE_TV, MainSection.SPORTS, MainSection.MOVIES, MainSection.SERIES,
-    MainSection.EPG, MainSection.DOWNLOADS, MainSection.SEARCH,
+    MainSection.EPG, MainSection.SEARCH,
 )
 
 /** Shown in the TV-box menu whatever the playlist holds (an empty one says how to get a library). */

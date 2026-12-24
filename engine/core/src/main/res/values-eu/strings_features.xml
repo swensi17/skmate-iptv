@@ -46,7 +46,7 @@
     <string name="search_clear_recent">Garbitu azken bilaketak</string>
     <string name="search_field_hint">Kanalak, filmak eta telesailak</string>
     <string name="search_card_title">Aurkitu edozer zure erreprodukzio-zerrendetan</string>
-    <string name="search_card_body">Erakusten dituzun erreprodukzio-zerrenda guztietako kanalak, filmak eta telesailak. Aukeratu emaitza bat zuzenean joateko, eta bertan erreproduzitu, deskargatu edo ireki bere aukerak. Orain edo gaur beranduago emititzen diren telebista-programak ere izenburuaren arabera aurkitzen dira.</string>
+    <string name="search_card_body">Erakusten dituzun erreprodukzio-zerrenda guztietako kanalak, filmak eta telesailak. Aukeratu emaitza bat zuzenean joateko, eta bertan erreproduzitu edo ireki bere aukerak. Orain edo gaur beranduago emititzen diren telebista-programak ere izenburuaren arabera aurkitzen dira.</string>
     <string name="search_nothing_found">Ez da ezer aurkitu “<xliff:g id="query">%1$s</xliff:g>” bilaketarako</string>
     <string name="search_nothing_found_body">Bilaketak erakusten dituzun erreprodukzio-zerrendetako kanal-, film- eta telesail-izenetan begiratzen du. Ezkutuko kategoriak ez dira bilatzen. Telebista-programak deskargatutako gidan izenburuaren arabera aurkitzen dira.</string>
     <string name="search_query_quoted">“<xliff:g id="query">%1$s</xliff:g>”</string>
@@ -191,6 +191,8 @@
     <string name="recording_group_completed">Grabatuta</string>
     <string name="recording_group_failed">Huts egin dutenak</string>
     <string name="recording_group_missed">Galduak</string>
+    <string name="recording_group_earlier">Lehenago deskargatutakoa</string>
+    <string name="recording_earlier_unfinished">Amaitu gabe</string>
     <string name="recording_record">Grabatu</string>
     <string name="recording_stop">Gelditu grabazioa</string>
     <string name="recording_record_series">Grabatu emankizun guztiak</string>
@@ -208,6 +210,7 @@
     <string name="recording_clash_with"><xliff:g id="programme">%1$s</xliff:g> programarekin talka egiten du</string>
     <string name="recording_settings_group">Grabazioa</string>
     <string name="settings_recording_reserve">Mantendu jario bat libre ikusteko</string>
+    <string name="settings_recordings_description">Grabatutakoa, orain grabatzen ari dena eta programatutakoa</string>
     <string name="settings_recording_reserve_description">Grabazioek zure hornitzailearen konexioetako bat libre uzten dute, beti ikusteko bat egon dadin. Desaktibatu hau konexio guztietan grabatzeko.</string>
     <string name="settings_recording_pre_roll">Hasi lehenago</string>
     <string name="settings_recording_pre_roll_description">Hasi zerrendatutako hasiera-ordua baino hainbeste lehenago, apur bat goiz doan gida batek hasiera ere harrapa dezan.</string>
@@ -535,5 +538,5 @@
     <string name="live_recent_hint">Zenbat erakutsi, garbitu</string>
     <string name="live_return_hint">OK: itzuli “<xliff:g id="channel">%1$s</xliff:g>” kanalera</string>
     <string name="settings_close_on_sleep">Itxi gailua lokartzean</string>
-    <string name="settings_close_on_sleep_description">Gailua lokartzen denean, SkMate guztiz ixten da. Grabazioek eta deskargek aurrera jarraitzen dute</string>
+    <string name="settings_close_on_sleep_description">Gailua lokartzen denean, SkMate guztiz ixten da. Grabazioek aurrera jarraitzen dute</string>
 </resources>

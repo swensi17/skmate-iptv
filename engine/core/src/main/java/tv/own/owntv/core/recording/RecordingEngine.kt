@@ -36,21 +36,20 @@ import java.util.Collections
 import java.util.concurrent.ConcurrentHashMap
 
 /**
- * The byte pump behind live recording: [tv.own.owntv.core.download.DownloadEngine]'s shape, with the
- * four differences a live stream forces.
+ * The byte pump behind live recording: a file transfer with the four differences a live stream forces.
  *
  * 1. **A time-based stop.** A live `.ts` URL never returns end-of-body, so the recording ends at
  *    `stopMs` and nowhere else.
  * 2. **No `Range` resume.** Resuming a live stream at a byte offset is meaningless. A dropped
  *    connection re-requests from *now* and **appends**, leaving a gap in the file. The gap is honest
  *    and unavoidable, and a `.ts` survives it.
- * 3. **Its own queue.** Recordings must not be serialised behind a 6 GB film — `DownloadEngine`
- *    drains strictly one at a time, deliberately, and a film would eat the nine o'clock news.
+ * 3. **No queue.** Recordings are not run one after another: waiting for the first to end would eat
+ *    the nine o'clock news.
  * 4. **Concurrency bounded by the provider, not by us**. Several recordings run at once, up to
  *    what the playlist's `maxConnections` allows, with one stream kept back so the user can still
  *    watch — unless they have said otherwise.
  *
- * [RecordingDao] is the single source of truth, exactly as the download queue is: the engine holds no
+ * [RecordingDao] is the single source of truth: the engine holds no
  * queue of its own, it drains whatever rows are due.
  */
 class RecordingEngine(
@@ -98,7 +97,7 @@ class RecordingEngine(
      * Start everything that is due, keep it running, and return when nothing is recording and
      * nothing is due.
      *
-     * Unlike the download drain this does **not** run one at a time: each due row gets its own child
+     * This does **not** run one at a time: each due row gets its own child
      * job, and the loop then polls so a recording that becomes due while another is still running is
      * picked up without waiting for it.
      */

@@ -303,7 +303,10 @@ private fun GlassBackgroundPreview() {
                     verticalArrangement = Arrangement.spacedBy(22.mpx),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
-                    listOf(OwnTVIcon.SEARCH, OwnTVIcon.HOME, OwnTVIcon.LIVE_TV, OwnTVIcon.EPG, OwnTVIcon.MOVIES, OwnTVIcon.SERIES, OwnTVIcon.DOWNLOADS).forEachIndexed { i, icon ->
+                    listOf(
+                        OwnTVIcon.SEARCH, OwnTVIcon.HOME, OwnTVIcon.LIVE_TV, OwnTVIcon.EPG,
+                        OwnTVIcon.MOVIES, OwnTVIcon.SERIES,
+                    ).forEachIndexed { i, icon ->
                         OwnTVIcon(icon, if (i == 2) a.accent else StageColors.Muted, Modifier.size(26.mpx))
                     }
                 }

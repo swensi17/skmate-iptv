@@ -159,7 +159,6 @@ private val MenuSections = listOf(
     MainSection.EPG to OwnTVIcon.EPG,
     MainSection.MOVIES to OwnTVIcon.MOVIES,
     MainSection.SERIES to OwnTVIcon.SERIES,
-    MainSection.DOWNLOADS to OwnTVIcon.DOWNLOADS,
 )
 
 internal val NavSize.labelRes: Int

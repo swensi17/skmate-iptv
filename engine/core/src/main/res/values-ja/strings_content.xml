@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g>件をダウンロード中</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g>件がキューで待機中</item>
     </plurals>
@@ -62,8 +59,6 @@
     <string name="content_category_restore_nothing">このカテゴリはすでにプレイリストの初期状態です</string>
     <string name="content_move_to_category">カテゴリに移動…</string>
     <string name="content_remove_from_category">このカテゴリから削除</string>
-    <string name="content_download">ダウンロード</string>
-    <string name="content_download_all_episodes">すべてのエピソードをダウンロード</string>
     <string name="content_play">再生</string>
     <string name="content_favorited">お気に入り登録済み</string>
     <string name="content_favorite">お気に入りに追加</string>
@@ -92,7 +87,6 @@
     <string name="content_no_series_found">「<xliff:g id="query">%1$s</xliff:g>」に一致するシリーズは見つかりませんでした</string>
     <string name="content_reorder_movie">映画を並べ替え</string>
     <string name="content_reorder_series">シリーズを並べ替え</string>
-    <string name="content_already_downloaded">すでにダウンロード済みです — ダウンロードメニューを確認してください。</string>
     <string name="content_refetching_tmdb">TMDBの詳細を再取得中…</string>
     <string name="content_researching_tmdb">TMDBを再検索中…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g>時間<xliff:g id="minutes">%2$d</xliff:g>分</string>
@@ -144,12 +138,8 @@
     <string name="content_action_resume">再開</string>
     <string name="content_action_play">再生</string>
     <string name="content_action_last_channel">前回のチャンネル</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · 残り<xliff:g id="minutes">%2$d</xliff:g>分</string>
-    <string name="content_downloads_title">ダウンロード</string>
-    <string name="content_downloads_empty">ダウンロードはまだありません。映画またはエピソードを開いて、「ダウンロード」を押してください。</string>
-    <string name="content_downloads_options">ダウンロードオプション</string>
     <string name="content_downloads_storage_free"><xliff:g id="total">%2$s</xliff:g> GB中<xliff:g id="free">%1$s</xliff:g> GB空き</string>
     <string name="content_storage_internal">内部ストレージ</string>
     <string name="content_storage_removable">リムーバブルストレージ</string>
@@ -157,42 +147,11 @@
     <string name="content_storage_choose_folder">別のフォルダーを選択…</string>
     <string name="content_storage_chosen_folder">選択したフォルダー</string>
     <string name="content_storage_folder_lost">そのフォルダーは利用できなくなりました。もう一度選択するか、別のフォルダーを選んでください。</string>
-    <string name="content_storage_folder_fallback">ダウンロードフォルダーは現在利用できません。戻るまで、ダウンロードは SkMate IPTV 専用のフォルダーに保存されます。</string>
-    <string name="content_downloads_queued">キュー待ち…</string>
-    <string name="content_downloads_failed_group">失敗</string>
-    <string name="content_downloads_play">再生</string>
+    <string name="content_storage_folder_fallback">録画フォルダーは現在利用できません。戻るまで、録画は SkMate IPTV 専用のフォルダーに保存されます。</string>
     <string name="content_downloads_external">外部プレーヤー</string>
-    <string name="content_downloads_pause">一時停止</string>
-    <string name="content_downloads_group_downloading">ダウンロード中</string>
     <string name="content_downloads_group_on_tv">このテレビ内</string>
-    <string name="content_downloads_group_on_phone">このスマートフォン内</string>
-    <string name="content_downloads_ready_short">準備完了</string>
     <string name="content_downloads_ready">視聴できます</string>
-    <string name="content_downloads_paused">一時停止中</string>
     <string name="content_downloads_file_missing">ファイルがありません：ドライブにもうありません</string>
-    <string name="content_downloads_reason_account_busy">アカウント使用中：別のストリームが接続を使用しています</string>
-    <string name="content_downloads_reason_refused">サーバーがリンクを拒否しました</string>
-    <string name="content_downloads_reason_not_found">このファイルはサーバーにもうありません</string>
-    <string name="content_downloads_reason_server_error">サーバーエラー</string>
-    <string name="content_downloads_reason_http">サーバーがファイルを送信しませんでした</string>
-    <string name="content_downloads_reason_connection_lost">接続が切れました</string>
-    <string name="content_downloads_reason_folder">ダウンロードフォルダーを使用できません</string>
-    <string name="content_downloads_reason_no_space">空き容量が不足しています</string>
-    <string name="content_downloads_reason_too_large">このドライブには大きすぎます：4 GB を超えるファイルは保存できません。別のダウンロードフォルダーを選ぶか、ドライブを exFAT でフォーマットしてください</string>
-    <string name="content_downloads_reason_waiting_watching">待機中：視聴をやめると開始します</string>
-    <string name="content_downloads_reason_paused_watching">視聴中のため一時停止</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">このプレイリストで使えるストリームは1つだけです</string>
-    <string name="content_download_watch_body"><xliff:g id="playlist">%1$s</xliff:g> からのダウンロードが使用していたため、一時停止しました。視聴しますか？それともプレーヤーを閉じてダウンロードを続けますか？</string>
-    <string name="content_download_watch_watch">ダウンロードを一時停止して視聴</string>
-    <string name="content_download_watch_keep">ダウンロードを続ける</string>
-    <string name="content_download_watch_remember">今後確認しない</string>
-    <string name="content_download_watch_setting">ダウンロード中の視聴</string>
-    <string name="content_download_watch_setting_description">ストリームが1つだけのプレイリストで、再生を始めたときにダウンロードをどうするか。</string>
-    <string name="content_download_watch_ask">毎回確認する</string>
-    <string name="content_download_watch_pause">ダウンロードを一時停止</string>
-    <string name="content_downloads_starts_after">待機中 · <xliff:g id="title">%1$s</xliff:g>の後に開始</string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/秒</string>
     <string name="content_epg_create_profile">番組表を表示するにはプロフィールを作成してください。</string>
     <string name="content_epg_filter_hides_all">現在のフィルターですべてのチャンネルが非表示です。並べ替えを変更すると番組表が表示されます。</string>
     <string name="content_epg_add_playlist">番組表を表示するにはプレイリストを追加してください。</string>
@@ -337,7 +296,6 @@
     </plurals>
     <string name="content_resume_episode"><xliff:g id="episode">%1$s</xliff:g> を再開</string>
     <string name="content_play_episode"><xliff:g id="episode">%1$s</xliff:g> を再生</string>
-    <string name="content_download_season">シーズンをダウンロード</string>
     <string name="content_episode_order">エピソードの順序</string>
     <string name="content_episode_order_hint">このシリーズで記憶されます</string>
     <string name="content_hide_watched_episodes">視聴済みのエピソードを非表示</string>

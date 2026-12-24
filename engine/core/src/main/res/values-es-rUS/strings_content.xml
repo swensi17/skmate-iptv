@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="one">Descargando <xliff:g id="count">%1$d</xliff:g> elemento</item>
-        <item quantity="many">Descargando <xliff:g id="count">%1$d</xliff:g> elementos</item>
-        <item quantity="other">Descargando <xliff:g id="count">%1$d</xliff:g> elementos</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> elemento en cola</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> elementos en cola</item>
@@ -72,8 +67,6 @@
     <string name="content_category_restore_nothing">La categoría ya tiene los valores de la lista</string>
     <string name="content_move_to_category">Mover a una categoría…</string>
     <string name="content_remove_from_category">Eliminar de esta categoría</string>
-    <string name="content_download">Descargar</string>
-    <string name="content_download_all_episodes">Descargar todos los episodios</string>
     <string name="content_play">Reproducir</string>
     <string name="content_favorited">En favoritos</string>
     <string name="content_favorite">Agregar a favoritos</string>
@@ -104,7 +97,6 @@
     <string name="content_no_series_found">No se encontraron series para “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_reorder_movie">Reordenar película</string>
     <string name="content_reorder_series">Reordenar serie</string>
-    <string name="content_already_downloaded">Ya está descargado; consulta el menú Descargas.</string>
     <string name="content_refetching_tmdb">Volviendo a obtener los detalles de TMDB…</string>
     <string name="content_researching_tmdb">Volviendo a buscar en TMDB…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$d</xliff:g> min</string>
@@ -156,12 +148,8 @@
     <string name="content_action_resume">Reanudar</string>
     <string name="content_action_play">Reproducir</string>
     <string name="content_action_last_channel">Último canal</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> min restantes</string>
-    <string name="content_downloads_title">Descargas</string>
-    <string name="content_downloads_empty">Aún no hay descargas. Abre una película o un episodio y presiona Descargar.</string>
-    <string name="content_downloads_options">Opciones de descarga</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB libres de <xliff:g id="total">%2$s</xliff:g> GB</string>
     <string name="content_storage_internal">Almacenamiento interno</string>
     <string name="content_storage_removable">Almacenamiento extraíble</string>
@@ -169,42 +157,11 @@
     <string name="content_storage_choose_folder">Elegir otra carpeta…</string>
     <string name="content_storage_chosen_folder">Carpeta elegida</string>
     <string name="content_storage_folder_lost">Esa carpeta ya no está disponible. Vuelve a elegirla o selecciona otra.</string>
-    <string name="content_storage_folder_fallback">Tu carpeta de descargas no está disponible ahora, así que las descargas se guardan en la carpeta propia de SkMate IPTV hasta que vuelva.</string>
-    <string name="content_downloads_queued">En cola…</string>
-    <string name="content_downloads_failed_group">Fallidas</string>
-    <string name="content_downloads_play">Reproducir</string>
+    <string name="content_storage_folder_fallback">Tu carpeta de grabaciones no está disponible ahora, así que las grabaciones se guardan en la carpeta propia de SkMate IPTV hasta que vuelva.</string>
     <string name="content_downloads_external">Externo</string>
-    <string name="content_downloads_pause">Pausar</string>
-    <string name="content_downloads_group_downloading">Descargando</string>
     <string name="content_downloads_group_on_tv">En esta TV</string>
-    <string name="content_downloads_group_on_phone">En este teléfono</string>
-    <string name="content_downloads_ready_short">Listo</string>
     <string name="content_downloads_ready">Listo para ver</string>
-    <string name="content_downloads_paused">En pausa</string>
     <string name="content_downloads_file_missing">Falta el archivo: ya no está en la unidad</string>
-    <string name="content_downloads_reason_account_busy">Cuenta ocupada: otra transmisión está usando la conexión</string>
-    <string name="content_downloads_reason_refused">El servidor rechazó el enlace</string>
-    <string name="content_downloads_reason_not_found">El servidor ya no tiene este archivo</string>
-    <string name="content_downloads_reason_server_error">Error del servidor</string>
-    <string name="content_downloads_reason_http">El servidor no envió el archivo</string>
-    <string name="content_downloads_reason_connection_lost">Se perdió la conexión</string>
-    <string name="content_downloads_reason_folder">La carpeta de descargas no está disponible</string>
-    <string name="content_downloads_reason_no_space">No hay suficiente espacio</string>
-    <string name="content_downloads_reason_too_large">Demasiado grande para esta unidad: no puede guardar archivos de más de 4 GB. Elige otra carpeta de descargas o formatea la unidad como exFAT</string>
-    <string name="content_downloads_reason_waiting_watching">En espera: comenzará cuando dejes de mirar</string>
-    <string name="content_downloads_reason_paused_watching">En pausa mientras miras</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">Esta lista permite solo una transmisión</string>
-    <string name="content_download_watch_body">Una descarga de <xliff:g id="playlist">%1$s</xliff:g> lo estaba usando, así que por ahora está en pausa. ¿Quieres mirar, o cerrar el reproductor y seguir descargando?</string>
-    <string name="content_download_watch_watch">Pausar descarga y mirar</string>
-    <string name="content_download_watch_keep">Seguir descargando</string>
-    <string name="content_download_watch_remember">No volver a preguntar</string>
-    <string name="content_download_watch_setting">Mirar mientras se descarga</string>
-    <string name="content_download_watch_setting_description">En listas que permiten solo una transmisión: qué pasa con una descarga cuando empiezas a reproducir.</string>
-    <string name="content_download_watch_ask">Preguntar siempre</string>
-    <string name="content_download_watch_pause">Pausar descarga</string>
-    <string name="content_downloads_starts_after">En cola · comienza después de <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
     <string name="content_epg_create_profile">Crea un perfil para ver la guía.</string>
     <string name="content_epg_filter_hides_all">El filtro actual oculta todos los canales. Cambia el orden para ver la guía.</string>
     <string name="content_epg_add_playlist">Agrega una lista de reproducción para ver la guía.</string>
@@ -365,7 +322,6 @@
     </plurals>
     <string name="content_resume_episode">Reanudar <xliff:g id="episode">%1$s</xliff:g></string>
     <string name="content_play_episode">Reproducir <xliff:g id="episode">%1$s</xliff:g></string>
-    <string name="content_download_season">Descargar temporada</string>
     <string name="content_episode_order">Orden de episodios</string>
     <string name="content_episode_order_hint">Se guarda para esta serie</string>
     <string name="content_hide_watched_episodes">Ocultar episodios vistos</string>

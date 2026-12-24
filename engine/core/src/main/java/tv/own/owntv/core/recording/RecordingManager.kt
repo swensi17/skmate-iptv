@@ -41,8 +41,7 @@ import java.util.TimeZone
  *
  * [RecordingDao] is the single source of truth; nothing here holds a queue.
  *
- * Recordings are written to `TV/` inside the same root downloads use — one folder the user
- * chose, three folders OwnTV keeps inside it.
+ * Recordings are written to `TV/` inside the folder the user chose.
  */
 class RecordingManager(
     private val context: Context,
@@ -96,13 +95,15 @@ class RecordingManager(
     /** Everything currently being written, for the pill and the player's REC indicator. */
     fun observeRunning(): Flow<List<RecordingEntity>> = recordingDao.observeRunning()
 
-    /** Free/total space of the volume the recordings land on — the same volume downloads use. */
+    /** Free/total space of the volume the recordings land on. */
     suspend fun storageInfo(): RecordingStorageInfo = withContext(Dispatchers.IO) {
-        val space = recordingsRoot().space()
+        val configured = settings.downloadRoot.first()
+        val space = MediaRoot.of(context, configured).space()
         RecordingStorageInfo(
             freeBytes = space.freeBytes,
             totalBytes = space.totalBytes,
             reserveBytes = RecordingRules.RESERVE_BYTES,
+            usingFallback = runCatching { MediaRoot.isFallback(context, configured) }.getOrDefault(false),
         )
     }
 
@@ -503,4 +504,10 @@ class RecordingManager(
 private const val RULE_HORIZON_MS = 14L * 24 * 60 * 60 * 1000
 
 /** Free/total space on the volume recordings are written to, and the floor they stop at. */
-data class RecordingStorageInfo(val freeBytes: Long, val totalBytes: Long, val reserveBytes: Long)
+data class RecordingStorageInfo(
+    val freeBytes: Long,
+    val totalBytes: Long,
+    val reserveBytes: Long,
+    /** The chosen folder is missing (USB removed, permission withdrawn), so the app's own folder is in use. */
+    val usingFallback: Boolean = false,
+)

@@ -18,9 +18,8 @@ import tv.own.owntv.core.i18n.LocaleStore
  * managers the moment the screen goes off — on a ColorOS phone, 29 seconds after the display dims,
  * with the process suspended *and* its network blacklisted — so the download dies mid-parse and the
  * next run starts again from the first byte. The rows already written survive, but `setSynced` never
- * runs, so the source stays stale and the whole thing loops forever. The sibling workers
- * ([tv.own.owntv.core.download.DownloadNotifications],
- * [tv.own.owntv.core.recording.RecordingNotifications]) have always done this; the guide was the one
+ * runs, so the source stays stale and the whole thing loops forever. The sibling worker
+ * ([tv.own.owntv.core.recording.RecordingNotifications]) has always done this; the guide was the one
  * long job that did not.
  */
 internal object EpgSyncNotifications {
@@ -29,7 +28,7 @@ internal object EpgSyncNotifications {
 
     /**
      * One notification per source, because two feeds can sync at once — the work is unique per
-     * source, not per app, unlike the download queue. Sharing one id would let the second sync's
+     * source, not per app. Sharing one id would let the second sync's
      * notification replace the first's and take the first service's justification with it.
      *
      * The id is folded into a small range rather than used raw: a source id is a database key, is

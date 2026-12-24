@@ -31,7 +31,7 @@ object SduiCatalog {
     const val NUMBER = "number"
     const val IMAGE = "image"
 
-    val SECTIONS = listOf("HOME", "LIVE_TV", "SPORTS", "MOVIES", "SERIES", "DOWNLOADS", "EPG", "SEARCH", "MORE", "SETTINGS")
+    val SECTIONS = listOf("HOME", "LIVE_TV", "SPORTS", "MOVIES", "SERIES", "EPG", "SEARCH", "MORE", "SETTINGS", "RECORDINGS")
 
     private val CHANNEL_ITEM = mapOf(
         "id" to TEXT, "name" to TEXT, "number" to TEXT, "logo" to IMAGE, "nowTitle" to TEXT, "progress" to NUMBER,

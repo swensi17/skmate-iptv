@@ -189,7 +189,7 @@
     <string name="settings_home_root">الشاشة الرئيسية</string>
     <string name="settings_home_root_description">اختيار صفوف الشاشة الرئيسية وإعادة ترتيبها وتصفيتها</string>
     <string name="settings_metadata_root_description">الملصقات والملخصات وطاقم التمثيل والتقييمات للأفلام والمسلسلات</string>
-    <string name="settings_download_folder">مجلد التنزيل</string>
+    <string name="settings_download_folder">مجلد التسجيلات</string>
     <string name="settings_backup_restore">النسخ الاحتياطي والاستعادة</string>
     <string name="settings_clear_history">مسح سجل المشاهدة</string>
     <string name="settings_appearance_group">المظهر</string>
@@ -276,7 +276,7 @@
     <string name="settings_startup_specific_channel">قناة محددة</string>
     <string name="settings_startup_channel_unavailable">قناة بدء التشغيل غير متاحة. تم فتح الصفحة الرئيسية.</string>
     <string name="settings_all_history">السجل بالكامل</string>
-    <string name="settings_choose_history">اختر ما تريد إزالته لهذا الملف الشخصي. لن تتأثر قوائم التشغيل والمفضّلة والتنزيلات.</string>
+    <string name="settings_choose_history">اختر ما تريد إزالته لهذا الملف الشخصي. لن تتأثر قوائم التشغيل والمفضّلة.</string>
     <string name="settings_clear_history_confirm">هل تريد مسح سجل <xliff:g id="scope">%1$s</xliff:g>؟</string>
     <string name="settings_cannot_undo">لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="settings_no">لا</string>
@@ -583,7 +583,7 @@
     <string name="settings_catchup_player_ask">السؤال دائمًا</string>
     <string name="settings_catchup_player_internal">مشغّل SkMate IPTV</string>
     <string name="settings_catchup_player_external">مشغّل خارجي</string>
-    <string name="settings_download_folder_title">اختيار مجلد التنزيل</string>
+    <string name="settings_download_folder_title">اختيار مجلد التسجيلات</string>
     <string name="settings_pick_background_title">اختيار صورة خلفية</string>
     <string name="settings_theme_dialog">السمة</string>
     <string name="settings_app_startup_dialog">بدء تشغيل التطبيق</string>
@@ -1200,8 +1200,6 @@
     <string name="settings_data_saver">توفير البيانات</string>
     <string name="settings_data_saver_description">عدم البث عبر بيانات الهاتف</string>
     <string name="settings_gesture_sensitivity">حساسية الإيماءات</string>
-    <string name="settings_downloads_wifi_only">التنزيل عبر Wi-Fi فقط</string>
-    <string name="settings_downloads_wifi_only_description">انتظار Wi-Fi بدلاً من استخدام بيانات الهاتف</string>
     <string name="settings_mini_player_style_description">كيف يتابعك التشغيل أثناء التنقل</string>
     <string name="settings_mini_player_style_floating">نافذة عائمة</string>
     <string name="settings_mini_player_style_docked">شريط مثبّت</string>
@@ -1357,14 +1355,6 @@
         <item quantity="few">مثبّتة: <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="many">مثبّتة: <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="other">مثبّتة: <xliff:g id="count">%1$d</xliff:g></item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="zero">قيد التنزيل: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="one">قيد التنزيل: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="two">قيد التنزيل: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="few">قيد التنزيل: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="many">قيد التنزيل: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="other">قيد التنزيل: <xliff:g id="count">%1$d</xliff:g></item>
     </plurals>
     <string name="settings_backup_location">الموقع</string>
     <string name="settings_multiview">العرض المتعدد</string>
@@ -1753,7 +1743,6 @@
     <string name="settings_line_vod_view_mobile">كيف تُفتح الفئة</string>
     <string name="settings_guide_size_mobile">حجم دليل البرامج</string>
     <string name="settings_line_guide_size_mobile">مقدار الوقت الذي تعرضه الشبكة دفعة واحدة</string>
-    <string name="settings_line_download_folder_mobile">مكان حفظ الأفلام والحلقات والتسجيلات</string>
     <string name="settings_browsing_value_both">كلاهما</string>
     <plurals name="settings_home_rows_count">
         <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> صف</item>
@@ -1845,7 +1834,7 @@
     <string name="help_q4">أين البث الفائت وكيف أشاهده؟</string>
     <string name="help_a4">كيف تعرف أن البث الفائت متاح:\n• تظهر بجانب اسم القناة أيقونة البث الفائت؛ وتبيّن الشارة “7 أيام” أو “3 أيام” إلى أي مدى يمكن الرجوع.\n\nثلاث طرق لفتحه:\n1. في المشغّل اضغط ◀: الدليل تحت الصورة؛ ▶ ينتقل إليه، ▲ يرجع عبر البرامج الماضية، OK يشغّل البرنامج من بدايته.\n2. اضغط مطولًا على OK على القناة › “مشاهدة البث الفائت”: كل البرامج الماضية، مع الانتقال إلى وقت محدد.\n3. في الدليل اختر برنامجًا ماضيًا › “المشاهدة من البداية”.\n\nفي البث الفائت:\n• ◀ ▶ يقفزان 10 ثوانٍ، وأسرع عند الضغط المستمر.\n\n✓ إذا كان الدليل لتلك الأيام فارغًا، فاستخدم الانتقال إلى وقت محدد.</string>
     <string name="help_q5">كيف أسجّل برنامجًا؟</string>
-    <string name="help_a5">1. اضغط مطولًا على OK على القناة.\n2. اختر “التسجيل” لبدء التسجيل من هذه الدقيقة، أو “جدولة تسجيل…” للتسجيل في وقت تحدده.\n\nفي البث الفائت:\n• يحفظ زر “تسجيل” في المشغّل البرنامج كاملًا.\n\nللعلم:\n• يُضبط الهامش قبل البرنامج وبعده في الإعدادات › العرض المتعدد والتسجيل.\n\n✓ يحفظ الهامش البداية والنهاية إذا تأخر البرنامج.</string>
+    <string name="help_a5">1. اضغط مطولًا على OK على القناة.\n2. اختر “التسجيل” لبدء التسجيل من هذه الدقيقة، أو “جدولة تسجيل…” للتسجيل في وقت تحدده.\n\nفي البث الفائت:\n• يحفظ زر “تسجيل” في المشغّل البرنامج كاملًا.\n\nللعلم:\n• يُضبط الهامش قبل البرنامج وبعده في الإعدادات › العرض المتعدد والتسجيل.\n• التسجيلات: الإعدادات › العرض المتعدد والتسجيل › التسجيلات.\n\n✓ يحفظ الهامش البداية والنهاية إذا تأخر البرنامج.</string>
     <string name="help_q6">لا يوجد دليل تلفزيوني. ماذا أفعل؟</string>
     <string name="help_a6">1. الإعدادات › مصادر القنوات › مصادر دليل البرامج الإلكتروني: فعّل دليلًا جاهزًا مثل TV Team، أو أضف رابط XMLTV الخاص بك.\n2. إذا كانت قناة واحدة بلا دليل، فاضغط مطولًا على OK عليها › “مطابقة دليل البرامج الإلكتروني” واختر قناة الدليل بنفسك.\n3. إذا كان الدليل متقدمًا أو متأخرًا، فاضغط مطولًا على OK على القناة › “إزاحة توقيت دليل البرامج الإلكتروني”.\n\nللعلم:\n• يأتي الدليل من قائمة التشغيل ومن مصادر دليل البرامج التي تضيفها.\n• يستغرق التحميل الأول لدليل كبير حتى دقيقة.\n\n✓ تظهر البرامج أثناء تنزيلها؛ ولا داعي لانتظار النهاية.</string>
     <string name="help_q7">البث المباشر يتقطّع. أين التخزين المؤقت؟</string>

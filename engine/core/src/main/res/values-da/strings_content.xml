@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="one">Downloader <xliff:g id="count">%1$d</xliff:g> element</item>
-        <item quantity="other">Downloader <xliff:g id="count">%1$d</xliff:g> elementer</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> element i kø</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> elementer i kø</item>
@@ -67,8 +63,6 @@
     <string name="content_category_restore_nothing">Kategorien har allerede afspilningslistens standard</string>
     <string name="content_move_to_category">Flyt til kategori…</string>
     <string name="content_remove_from_category">Fjern fra denne kategori</string>
-    <string name="content_download">Download</string>
-    <string name="content_download_all_episodes">Download alle afsnit</string>
     <string name="content_play">Afspil</string>
     <string name="content_favorited">Føjet til favoritter</string>
     <string name="content_favorite">Føj til favoritter</string>
@@ -98,7 +92,6 @@
     <string name="content_no_series_found">Der blev ikke fundet nogen serier for “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_reorder_movie">Omarranger film</string>
     <string name="content_reorder_series">Omarranger serie</string>
-    <string name="content_already_downloaded">Allerede downloadet — se menuen Downloads.</string>
     <string name="content_refetching_tmdb">Henter TMDB-oplysninger igen…</string>
     <string name="content_researching_tmdb">Søger igen på TMDB…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> t. <xliff:g id="minutes">%2$d</xliff:g> min.</string>
@@ -150,12 +143,8 @@
     <string name="content_action_resume">Fortsæt</string>
     <string name="content_action_play">Afspil</string>
     <string name="content_action_last_channel">Seneste kanal</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> min. tilbage</string>
-    <string name="content_downloads_title">Downloads</string>
-    <string name="content_downloads_empty">Ingen downloads endnu. Åbn en film eller et afsnit, og tryk på Download.</string>
-    <string name="content_downloads_options">Downloadindstillinger</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB ledig ud af <xliff:g id="total">%2$s</xliff:g> GB</string>
     <string name="content_storage_internal">Intern lagerplads</string>
     <string name="content_storage_removable">Flytbar lagerplads</string>
@@ -163,42 +152,11 @@
     <string name="content_storage_choose_folder">Vælg en anden mappe…</string>
     <string name="content_storage_chosen_folder">Valgt mappe</string>
     <string name="content_storage_folder_lost">Den mappe er ikke længere tilgængelig. Vælg den igen, eller vælg en anden.</string>
-    <string name="content_storage_folder_fallback">Din downloadmappe er ikke tilgængelig lige nu, så downloads gemmes i SkMate IPTV\'s egen mappe, indtil den er tilbage.</string>
-    <string name="content_downloads_queued">I kø…</string>
-    <string name="content_downloads_failed_group">Mislykkede</string>
-    <string name="content_downloads_play">Afspil</string>
+    <string name="content_storage_folder_fallback">Din optagelsesmappe er ikke tilgængelig lige nu, så optagelser gemmes i SkMate IPTV\'s egen mappe, indtil den er tilbage.</string>
     <string name="content_downloads_external">Ekstern</string>
-    <string name="content_downloads_pause">Sæt på pause</string>
-    <string name="content_downloads_group_downloading">Downloader</string>
     <string name="content_downloads_group_on_tv">På dette tv</string>
-    <string name="content_downloads_group_on_phone">På denne telefon</string>
-    <string name="content_downloads_ready_short">Klar</string>
     <string name="content_downloads_ready">Klar til at se</string>
-    <string name="content_downloads_paused">Sat på pause</string>
     <string name="content_downloads_file_missing">Filen mangler: den er ikke længere på drevet</string>
-    <string name="content_downloads_reason_account_busy">Kontoen er optaget: en anden stream bruger forbindelsen</string>
-    <string name="content_downloads_reason_refused">Serveren afviste linket</string>
-    <string name="content_downloads_reason_not_found">Serveren har ikke længere denne fil</string>
-    <string name="content_downloads_reason_server_error">Serverfejl</string>
-    <string name="content_downloads_reason_http">Serveren sendte ikke filen</string>
-    <string name="content_downloads_reason_connection_lost">Forbindelsen blev afbrudt</string>
-    <string name="content_downloads_reason_folder">Downloadmappen er ikke tilgængelig</string>
-    <string name="content_downloads_reason_no_space">Ikke nok plads</string>
-    <string name="content_downloads_reason_too_large">For stor til dette drev: det kan ikke gemme filer over 4 GB. Vælg en anden downloadmappe, eller formatér drevet som exFAT</string>
-    <string name="content_downloads_reason_waiting_watching">Venter: starter, når du holder op med at se</string>
-    <string name="content_downloads_reason_paused_watching">Sat på pause, mens du ser</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">Denne playliste tillader kun én stream</string>
-    <string name="content_download_watch_body">En download fra <xliff:g id="playlist">%1$s</xliff:g> brugte den, så den er sat på pause indtil videre. Vil du se, eller lukke afspilleren og fortsætte downloadet?</string>
-    <string name="content_download_watch_watch">Sæt download på pause, og se</string>
-    <string name="content_download_watch_keep">Fortsæt download</string>
-    <string name="content_download_watch_remember">Spørg ikke igen</string>
-    <string name="content_download_watch_setting">Se under download</string>
-    <string name="content_download_watch_setting_description">For playlister, der kun tillader én stream: hvad der sker med et download, når du starter afspilning.</string>
-    <string name="content_download_watch_ask">Spørg hver gang</string>
-    <string name="content_download_watch_pause">Sæt download på pause</string>
-    <string name="content_downloads_starts_after">I kø · starter efter <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
     <string name="content_epg_create_profile">Opret en profil for at se programguiden.</string>
     <string name="content_epg_filter_hides_all">Alle kanaler er skjult af det aktuelle filter. Skift sortering for at se guiden.</string>
     <string name="content_epg_add_playlist">Tilføj en afspilningsliste for at se programguiden.</string>
@@ -351,7 +309,6 @@
     </plurals>
     <string name="content_resume_episode">Genoptag <xliff:g id="episode">%1$s</xliff:g></string>
     <string name="content_play_episode">Afspil <xliff:g id="episode">%1$s</xliff:g></string>
-    <string name="content_download_season">Download sæson</string>
     <string name="content_episode_order">Afsnitsrækkefølge</string>
     <string name="content_episode_order_hint">Huskes for denne serie</string>
     <string name="content_hide_watched_episodes">Skjul sete afsnit</string>

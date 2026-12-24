@@ -7,7 +7,7 @@ enum class RemoteShortcutAction {
     OPEN_LIVE_TV,
     OPEN_MOVIES,
     OPEN_SERIES,
-    OPEN_DOWNLOADS,
+    OPEN_RECORDINGS,
     OPEN_GUIDE,
     OPEN_SEARCH,
     OPEN_SETTINGS,
@@ -44,6 +44,9 @@ data class RemoteShortcutBinding(
 object RemoteShortcutBindings {
     private const val SEPARATOR = '|'
 
+    /** Actions saved under an older name, on this TV or in a backup: the button keeps opening the recordings. */
+    private val RENAMED = mapOf("OPEN_DOWNLOADS" to RemoteShortcutAction.OPEN_RECORDINGS.name)
+
     val defaults: List<RemoteShortcutBinding> = listOf(
         RemoteShortcutBinding(KeyEvent.KEYCODE_CHANNEL_UP, RemoteShortcutPress.SHORT, RemoteShortcutAction.PAGE_TOWARD_FIRST),
         RemoteShortcutBinding(KeyEvent.KEYCODE_CHANNEL_DOWN, RemoteShortcutPress.SHORT, RemoteShortcutAction.PAGE_TOWARD_LAST),
@@ -66,7 +69,8 @@ object RemoteShortcutBindings {
         if (parts.size != 3) return@mapNotNull null
         val keyCode = parts[0].toIntOrNull() ?: return@mapNotNull null
         val press = runCatching { RemoteShortcutPress.valueOf(parts[1]) }.getOrNull() ?: return@mapNotNull null
-        val action = runCatching { RemoteShortcutAction.valueOf(parts[2]) }.getOrNull() ?: return@mapNotNull null
+        val name = RENAMED[parts[2]] ?: parts[2]
+        val action = runCatching { RemoteShortcutAction.valueOf(name) }.getOrNull() ?: return@mapNotNull null
         RemoteShortcutBinding(keyCode, press, action)
     }.distinctBy(RemoteShortcutBinding::id)
 

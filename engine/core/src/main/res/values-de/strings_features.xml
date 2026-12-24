@@ -46,7 +46,7 @@
     <string name="search_clear_recent">Letzte Suchanfragen löschen</string>
     <string name="search_field_hint">Sender, Filme und Serien</string>
     <string name="search_card_title">Finde alles in deinen Playlists</string>
-    <string name="search_card_body">Sender, Filme und Serien aus allen Playlists, die du anzeigst. Wähle ein Ergebnis, um direkt dorthin zu gehen – dort kannst du abspielen, herunterladen oder die Optionen öffnen. Auch Sendungen, die jetzt oder später heute laufen, werden über ihren Titel gefunden.</string>
+    <string name="search_card_body">Sender, Filme und Serien aus allen Playlists, die du anzeigst. Wähle ein Ergebnis, um direkt dorthin zu gehen – dort kannst du abspielen oder die Optionen öffnen. Auch Sendungen, die jetzt oder später heute laufen, werden über ihren Titel gefunden.</string>
     <string name="search_nothing_found">Nichts gefunden für „<xliff:g id="query">%1$s</xliff:g>“</string>
     <string name="search_nothing_found_body">Die Suche durchsucht die Namen von Sendern, Filmen und Serien in den angezeigten Playlists. Ausgeblendete Kategorien werden nicht durchsucht. Sendungen werden über ihren Titel im geladenen Programmführer gefunden.</string>
     <string name="search_query_quoted">„<xliff:g id="query">%1$s</xliff:g>“</string>
@@ -191,6 +191,8 @@
     <string name="recording_group_completed">Aufgenommen</string>
     <string name="recording_group_failed">Fehlgeschlagen</string>
     <string name="recording_group_missed">Verpasst</string>
+    <string name="recording_group_earlier">Früher heruntergeladen</string>
+    <string name="recording_earlier_unfinished">Nicht abgeschlossen</string>
     <string name="recording_record">Aufnehmen</string>
     <string name="recording_stop">Aufnahme beenden</string>
     <string name="recording_record_series">Jede Ausstrahlung aufnehmen</string>
@@ -208,6 +210,7 @@
     <string name="recording_clash_with">Überschneidet sich mit <xliff:g id="programme">%1$s</xliff:g></string>
     <string name="recording_settings_group">Aufnahme</string>
     <string name="settings_recording_reserve">Eine Verbindung zum Zuschauen frei halten</string>
+    <string name="settings_recordings_description">Was aufgenommen ist, gerade läuft und geplant ist</string>
     <string name="settings_recording_reserve_description">Aufnahmen lassen eine Verbindung deines Anbieters frei, damit immer eine zum Zuschauen bleibt. Schalte dies aus, um auf allen Verbindungen aufzunehmen.</string>
     <string name="settings_recording_pre_roll">Früher beginnen</string>
     <string name="settings_recording_pre_roll_description">So lange vor der angegebenen Startzeit beginnen, damit auch ein etwas vorlaufender Guide den Anfang erwischt.</string>
@@ -534,5 +537,5 @@
     <string name="live_recent_hint">Anzahl, leeren</string>
     <string name="live_return_hint">OK: zurück zu „<xliff:g id="channel">%1$s</xliff:g>“</string>
     <string name="settings_close_on_sleep">Beim Schlafen der Box schließen</string>
-    <string name="settings_close_on_sleep_description">Geht die Box schlafen, wird SkMate ganz beendet. Aufnahmen und Downloads laufen weiter</string>
+    <string name="settings_close_on_sleep_description">Geht die Box schlafen, wird SkMate ganz beendet. Aufnahmen laufen weiter</string>
 </resources>

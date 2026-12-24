@@ -8,7 +8,7 @@
 
     <!-- INTERNET, ACCESS_NETWORK_STATE, FOREGROUND_SERVICE, FOREGROUND_SERVICE_DATA_SYNC and
          POST_NOTIFICATIONS are declared by :core, together with WorkManager's foreground-service
-         host: core is what does the networking and runs the sync/download worker. They merge in
+         host: core is what does the networking and runs the sync worker. They merge in
          from there — see core/src/main/AndroidManifest.xml. -->
 
     <!-- In-app updates: hand the downloaded release APK to the system installer. -->
@@ -21,7 +21,7 @@
     <!-- Android TV provider writes for Watch Next cards. -->
     <uses-permission android:name="com.android.providers.tv.permission.WRITE_EPG_DATA" />
 
-    <!-- Downloads & backup to user-chosen folders (SAF's document picker is absent on most TVs).
+    <!-- Recordings & backup to user-chosen folders (SAF's document picker is absent on most TVs).
          READ stays declared through API 32: dropping it left some OEM builds (TCL Android 12,
          "Permission Shield") with NO grantable storage entry at all — MANAGE_EXTERNAL_STORAGE alone
          is a special app access their settings never surface. With READ declared, requesting it on

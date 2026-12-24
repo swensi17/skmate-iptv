@@ -182,7 +182,6 @@ fun MoviesScreen(
             onDispose { vm.unlock() }
         }
     }
-    val alreadyDownloadedMessage = stringResource(R.string.content_already_downloaded)
     val refetchingTmdbMessage = stringResource(R.string.content_refetching_tmdb)
     val researchingTmdbMessage = stringResource(R.string.content_researching_tmdb)
     val railItems by vm.railItems.collectAsStateWithLifecycle()
@@ -224,7 +223,7 @@ fun MoviesScreen(
     val context = androidx.compose.ui.platform.LocalContext.current
     val toast = rememberInAppToast()
     // Id + list position of the movie the context menu was opened on. The id re-focuses the same item
-    // when it survives (Favourite/Download/Cancel); when the item is REMOVED (Remove from history, or
+    // when it survives (Favourite/Cancel); when the item is REMOVED (Remove from history, or
     // un-Favourite while on the Favorites category), it's gone from the paged list, so we re-focus the
     // nearest surviving neighbour by position instead of escaping to the category rail.
     var contextMovieId by remember { mutableStateOf<Long?>(null) }
@@ -232,7 +231,6 @@ fun MoviesScreen(
     val contextFocus = remember { FocusRequester() }
     val selectedProgress by vm.selectedProgress.collectAsStateWithLifecycle()
     val movieProgress by vm.movieProgress.collectAsStateWithLifecycle()
-    val downloadStates by vm.downloadStates.collectAsStateWithLifecycle()
     val movies = vm.movies.collectAsLazyPagingItems()
     val resumeMode by vm.resumeMode.collectAsStateWithLifecycle()
     // Global external-player toggle: never mount the fullscreen in-app player (it spins up mpv)
@@ -366,7 +364,7 @@ fun MoviesScreen(
         vm.revealDone()
     }
     // Closing the long-press context menu must return focus inside this pane, never the category rail.
-    //   - Item still present (Favourite toggle / Download / Cancel): re-focus the same item by id.
+    //   - Item still present (Favourite toggle / Cancel): re-focus the same item by id.
     //   - Item removed (Remove from history, or un-Favourite on the Favorites category): the paged
     //     list no longer contains it, so focus the NEAREST surviving neighbour by position (the item
     //     that slid into the removed slot, else the new last item, else first item). Only if the whole
@@ -943,7 +941,6 @@ fun MoviesScreen(
 
     // Long-press (or the remote's Menu key) on a movie → ☰ Title options.
     contextMovie?.let { m ->
-        val alreadyDownloaded = downloadStates[m.id] != null
         // Movie details only when enrichment is on AND a confident match resolved for THIS movie.
         val cacheForM = selectedMovieMeta?.takeIf { it.movieId == m.id }?.cache
         val watched = selectedProgress?.takeIf { selectedMovie?.id == m.id }?.let { vm.isMovieCompleted(it) } ?: false
@@ -964,11 +961,6 @@ fun MoviesScreen(
             add(MenuAction("mark_watched", stringResource(if (watched) R.string.content_mark_unwatched else R.string.content_mark_watched), OwnTVIcon.CHECK, group = VodGroupLibrary) {
                 if (watched) vm.markMovieUnwatched(m) else vm.markMovieWatched(m)
                 contextMovie = null
-            })
-            add(MenuAction("download", stringResource(R.string.content_download), OwnTVIcon.DOWNLOADS, group = VodGroupLibrary) {
-                contextMovie = null
-                // Idempotent: don't re-queue an existing download — nudge to the Downloads menu.
-                if (alreadyDownloaded) toast.show(alreadyDownloadedMessage) else vm.download(m)
             })
             add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = VodGroupLibrary) {
                 vm.removeFromHistory(m.id); contextMovie = null

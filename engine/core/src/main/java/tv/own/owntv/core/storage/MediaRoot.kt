@@ -9,7 +9,7 @@ import androidx.documentfile.provider.DocumentFile
 import java.io.File
 
 /**
- * The folder downloads and recordings are written into — the other half of [MediaTarget].
+ * The folder recordings are written into — the other half of [MediaTarget].
  *
  * Where [MediaTarget] is one file, this is the place new ones are made, and it comes in the same two
  * shapes for the same reason: a real directory on a volume the app may write to, or a Storage Access
@@ -25,18 +25,18 @@ sealed interface MediaRoot {
     val stored: String
 
     /**
-     * Make — or find, if a previous download already made it — the file at
-     * `<root>/<relativeDir>/<fileName>`, e.g. `Movies/Interstellar.mp4`.
+     * Make — or find, if it was already made — the file at
+     * `<root>/<relativeDir>/<fileName>`, e.g. `TV/BBC One.ts`.
      *
      * Null when the destination cannot be created at all — the volume went away between [of] choosing
      * this root and the file being made. The caller turns that into a failure the user can read.
      */
     fun child(relativeDir: String, fileName: String): MediaTarget?
 
-    /** Free and total bytes of whatever backs this root, for the Downloads storage bar. */
+    /** Free and total bytes of whatever backs this root, for the free space on the Recordings screen. */
     fun space(): Space
 
-    /** Create `TV/`, `Movies/` and `Series/` if they are not already there. Best-effort and silent. */
+    /** Create `TV/` if it is not already there. Best-effort and silent. */
     fun ensureFolders()
 
     /** What the storage bar shows. */
@@ -77,7 +77,7 @@ sealed interface MediaRoot {
                     ?: dir.createDirectory(segment)
                     ?: return null
             }
-            // A part-finished download is resumed, not started beside itself as `film (1).mp4` —
+            // A part-finished file is carried on with, not started beside itself as `film (1).mp4` —
             // which is what createFile would produce, because SAF de-duplicates names rather than
             // overwriting. Only a name that is genuinely absent is created.
             val existing = dir.findFile(fileName)?.takeIf { it.isFile }
@@ -109,23 +109,21 @@ sealed interface MediaRoot {
 
         override fun ensureFolders() {
             val dir = root() ?: return
-            listOf(MediaFolders.TV, MediaFolders.MOVIES, MediaFolders.SERIES).forEach { name ->
-                runCatching {
-                    if (dir.findFile(name)?.isDirectory != true) dir.createDirectory(name)
-                }
+            runCatching {
+                if (dir.findFile(MediaFolders.TV)?.isDirectory != true) dir.createDirectory(MediaFolders.TV)
             }
         }
     }
 
     companion object {
         /**
-         * The download root as configured, or the app's own folder when the setting is unset or
+         * The folder as configured, or the app's own folder when the setting is unset or
          * names somewhere that is not there right now — a USB stick or card that has been removed,
          * or a folder whose permission was withdrawn.
          *
          * The chosen folder always comes first and the setting is never changed: the moment the
-         * stick is back, the next download goes to it again. Only while it is missing do downloads
-         * and recordings fall back, rather than failing one after another (see [isFallback]).
+         * stick is back, the next recording goes to it again. Only while it is missing do recordings
+         * fall back, rather than failing one after another (see [isFallback]).
          */
         fun of(context: Context, configured: String?): MediaRoot {
             val value = configured?.takeIf { it.isNotBlank() }

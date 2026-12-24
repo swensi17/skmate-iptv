@@ -1,7 +1,5 @@
 package tv.own.owntv.features.recordings
 
-import kotlinx.coroutines.flow.map
-import tv.own.owntv.core.storage.missingFiles
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -9,9 +7,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import tv.own.owntv.core.database.entity.RecordingEntity
@@ -19,7 +21,9 @@ import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.core.player.ExternalPlayerLauncher
 import tv.own.owntv.core.recording.RecordingManager
+import tv.own.owntv.core.recording.RecordingStorageInfo
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.core.storage.missingFiles
 import tv.own.owntv.player.OwnTVPlayer
 
 /**
@@ -27,7 +31,7 @@ import tv.own.owntv.player.OwnTVPlayer
  *
  * Everything here is core's — the same table the phone reads — so this only observes it and offers
  * the four things a recording can be told. Recordings are **not** filtered by the customisation
- * hidden-items list the way downloads are: a recording is a file the user asked for by name, not a
+ * hidden-items list: a recording is a file the user asked for by name, not a
  * catalogue row, and hiding a channel should not make last night's programme disappear.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -40,8 +44,13 @@ class RecordingsViewModel(
     private val externalPlayerLauncher: ExternalPlayerLauncher,
 ) : ViewModel() {
 
+    /** False until the list was read once: an empty [rows] says nothing before that. */
+    private val _loaded = MutableStateFlow(false)
+    val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
+
     val rows: StateFlow<List<RecordingEntity>> = settings.activeProfileId
         .flatMapLatest { pid -> if (pid < 0) flowOf(emptyList()) else recordings.observe(pid) }
+        .onEach { _loaded.value = true }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     /**
@@ -57,10 +66,24 @@ class RecordingsViewModel(
 
     val timersAreExact: Boolean = recordings.timersAreExact()
 
-    private val _lastPlayedId = MutableStateFlow<Long?>(null)
+    /** The row of the list last asked to play, so returning from the player lands back on it. */
+    var lastPlayedKey: String? = null
 
-    /** The recording last asked to play, so returning from the player lands back on its row. */
-    val lastPlayedId: StateFlow<Long?> = _lastPlayedId.asStateFlow()
+    /** Where recordings are written: "" = the app's own folder. Chosen on the recordings screen itself. */
+    val folder: StateFlow<String> = settings.downloadRoot
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
+
+    fun setFolder(path: String) {
+        viewModelScope.launch { settings.setDownloadRoot(path) }
+    }
+
+    /**
+     * Free and total space on the volume the recordings go to. Read again when the folder changes as well as
+     * the list: keyed on the list alone, a new folder went on showing the old volume's numbers.
+     */
+    val storage: StateFlow<RecordingStorageInfo?> = combine(rows, settings.downloadRoot) { _, _ -> Unit }
+        .mapLatest { recordings.storageInfo() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
     /**
      * Play a finished recording from the file on disk.
@@ -76,7 +99,7 @@ class RecordingsViewModel(
     fun play(recording: RecordingEntity) {
         if (recording.status != RecordingStatus.COMPLETED) return
         val path = recording.filePath ?: return
-        _lastPlayedId.value = recording.id
+        lastPlayedKey = recordingKey(recording.id)
         viewModelScope.launch {
             if (settings.externalPlayerFor(MediaType.LIVE).first()) {
                 externalPlayerLauncher.launch(path, recording.title)

@@ -9,7 +9,7 @@ import java.io.File
  *
  * The Storage Access Framework reports no free space — there is no "how much room is left" in the
  * contract, because a provider may be a cloud with no answer to give. Both places that need one
- * (the Downloads storage bar, and the recorder's "stop before the card fills" guard) therefore work
+ * (the storage line on the recordings screen, and the recorder's "stop before the card fills" guard) therefore work
  * it out the same way, and this is that one way rather than two.
  *
  * It resolves the system's own `externalstorage` provider, which is where every folder on internal

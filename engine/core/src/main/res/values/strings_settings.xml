@@ -400,8 +400,8 @@
     <string name="settings_home_root_description">Choose, reorder &amp; filter the rows on Home</string>
     <!-- Translators: Description of the Metadata (TMDB) settings group. -->
     <string name="settings_metadata_root_description">Posters, plots, cast, genres, ratings and backdrops for Movies and Series.</string>
-    <!-- Translators: Settings navigation label for the download folder setting. -->
-    <string name="settings_download_folder">Download folder</string>
+    <!-- Translators: Button on the Recordings screen: where recordings are saved. -->
+    <string name="settings_download_folder">Recordings folder</string>
     <!-- Translators: Settings navigation label for Backup & Restore. -->
     <string name="settings_backup_restore">Backup &amp; Restore</string>
     <!-- Translators: Settings navigation label to clear watch history. -->
@@ -604,7 +604,7 @@
     <!-- Translators: History scope option to clear all history. -->
     <string name="settings_all_history">All history</string>
     <!-- Translators: Description of what clearing history affects. -->
-    <string name="settings_choose_history">Choose what to remove for this profile. Playlists, favorites and downloads are not affected.</string>
+    <string name="settings_choose_history">Choose what to remove for this profile. Playlists and favorites are not affected.</string>
     <!-- Translators: Confirmation dialog title for clearing history. 'scope' is the selected scope. -->
     <string name="settings_clear_history_confirm">Clear <xliff:g id="scope">%1$s</xliff:g> history?</string>
     <!-- Translators: Warning that the action cannot be undone. -->
@@ -1177,8 +1177,8 @@
     <string name="settings_catchup_player_internal">SkMate IPTV player</string>
     <!-- Translators: Catch-up player option: use an external player app. -->
     <string name="settings_catchup_player_external">External player</string>
-    <!-- Translators: Dialog title for choosing the download folder. -->
-    <string name="settings_download_folder_title">Choose the download folder</string>
+    <!-- Translators: Dialog title for choosing the recordings folder. -->
+    <string name="settings_download_folder_title">Choose the recordings folder</string>
     <!-- Translators: Dialog title for the background image picker. -->
     <string name="settings_pick_background_title">Pick a background image</string>
     <!-- Translators: Dialog title for the theme picker. -->
@@ -2095,9 +2095,6 @@
     <string name="settings_data_saver_description">Do not stream over mobile data</string>
     <!-- Translators: Settings row. How far a swipe must travel to change volume, brightness or position. -->
     <string name="settings_gesture_sensitivity">Gesture sensitivity</string>
-    <!-- Translators: Settings row. Hold downloads until the phone is on Wi-Fi. -->
-    <string name="settings_downloads_wifi_only">Download over Wi-Fi only</string>
-    <string name="settings_downloads_wifi_only_description">Wait for Wi-Fi instead of using mobile data</string>
     <!-- Translators: Phone settings, under the Mini-player row. What keeps playing while the user browses: a window they can drag, or a bar docked above the tabs. -->
     <string name="settings_mini_player_style_description">How playback follows you while you browse</string>
     <!-- Translators: Option for the row above. A small video window the user drags around the screen. -->
@@ -2354,11 +2351,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> pinned</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> pinned</item>
-    </plurals>
-    <!-- Translators: Value on the More page's Downloads row: how many downloads are running now. -->
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> running</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> running</item>
     </plurals>
     <!-- Translators: Label for where the last backup file was written. -->
     <string name="settings_backup_location">Location</string>
@@ -3057,8 +3049,6 @@
     <string name="settings_guide_size_mobile">TV Guide size</string>
     <!-- Translators: Line under the TV Guide size setting. -->
     <string name="settings_line_guide_size_mobile">How much time the grid shows at once</string>
-    <!-- Translators: Line under the Download folder setting on a phone. -->
-    <string name="settings_line_download_folder_mobile">Where films, episodes and recordings go</string>
     <!-- Translators: Phone version of settings_help_add_from_phone: the Remote sheet when adding a playlist on a phone. -->
     <string name="settings_help_add_from_phone_mobile">Open the address or scan the code in a browser on any device on the same Wi-Fi — a computer, a tablet or a TV — fill in your playlist there and send it here. Much faster than typing a URL on a phone.</string>
     <!-- Translators: Phone version of settings_line_add_type_here: line under "Type it here" when adding a playlist. -->
@@ -3352,7 +3342,7 @@
     <string name="help_q4">Where is catch-up and how do I watch it?</string>
     <string name="help_a4">How to tell there is catch-up:\n• The channel has the catch-up icon next to its name; the “7 days” or “3 days” badge says how far back it goes.\n\nThree ways to open it:\n1. In the player press ◀: the guide is under the picture; ▶ goes to it, ▲ scrolls back through past programmes, OK plays one from the start.\n2. Hold OK on a channel › “Catch-up”: every past programme and a jump to an exact time.\n3. In the guide pick a past programme › “Start over”.\n\nIn catch-up:\n• ◀ ▶ skip 10 seconds, faster while held.\n\n✓ If the guide for those days is empty, use the jump to an exact time.</string>
     <string name="help_q5">How do I record a programme?</string>
-    <string name="help_a5">1. Hold OK on a channel.\n2. Choose “Record” to record from this minute, or “Schedule recording…” to record at a time you pick.\n\nIn catch-up:\n• The “Record” button in the player saves the whole programme.\n\nGood to know:\n• The margin before and after a programme is set in Settings › Multiview &amp; recording.\n\n✓ The margin keeps the start and the end when a programme runs late.</string>
+    <string name="help_a5">1. Hold OK on a channel.\n2. Choose “Record” to record from this minute, or “Schedule recording…” to record at a time you pick.\n\nIn catch-up:\n• The “Record” button in the player saves the whole programme.\n\nGood to know:\n• The margin before and after a programme is set in Settings › Multiview &amp; recording.\n• Recordings: Settings › Multiview &amp; recording › Recordings.\n\n✓ The margin keeps the start and the end when a programme runs late.</string>
     <string name="help_q6">There is no TV guide. What do I do?</string>
     <string name="help_a6">1. Settings › Playlists and EPG › EPG Sources: turn on a ready guide such as TV Team, or add your own XMLTV link.\n2. If one channel has no guide, hold OK on it › “Match EPG” and pick its guide channel yourself.\n3. If the guide runs early or late, hold OK on the channel › “EPG time offset”.\n\nGood to know:\n• The guide comes from the playlist and from the EPG sources you add.\n• The first load of a large guide takes up to a minute.\n\n✓ Programmes appear as they download; there is no need to wait for the end.</string>
     <string name="help_q7">Live TV stutters. Where is the buffer?</string>

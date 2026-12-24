@@ -115,7 +115,7 @@
     <!-- Translators: Title of the card shown on the empty search page. -->
     <string name="search_card_title">Find anything in your playlists</string>
     <!-- Translators: Text of the card shown on the empty search page. -->
-    <string name="search_card_body">Channels, movies and series from every playlist you show. Pick a result to go straight to it, then play, download or open its options there. TV programs on now or later today are found by their title too.</string>
+    <string name="search_card_body">Channels, movies and series from every playlist you show. Pick a result to go straight to it, then play it or open its options there. TV programs on now or later today are found by their title too.</string>
     <!-- Translators: Title when a search finds nothing. "query" is the typed text, in quotes. -->
     <string name="search_nothing_found">Nothing found for “<xliff:g id="query">%1$s</xliff:g>”</string>
     <!-- Translators: Line under "Nothing found" explaining what search looks in. -->
@@ -363,6 +363,10 @@
     <string name="recording_group_failed">Failed</string>
     <!-- Translators: Section heading for recordings that never started at all, so the programme was not captured. -->
     <string name="recording_group_missed">Missed</string>
+    <!-- Translators: Recordings screen: heading over films and episodes downloaded with an earlier version of the app. They can be watched and deleted. Shown in capitals. -->
+    <string name="recording_group_earlier">Downloaded earlier</string>
+    <!-- Translators: Recordings screen: status of a film or episode whose download never finished, so only a part of the file is on the drive. -->
+    <string name="recording_earlier_unfinished">Not finished</string>
     <!-- Translators: Button that starts recording a programme, or schedules it. -->
     <string name="recording_record">Record</string>
     <!-- Translators: Button that ends a recording that is currently running. Whatever was captured is kept. -->
@@ -397,6 +401,8 @@
     <string name="recording_settings_group">Recording</string>
     <!-- Translators: Settings toggle. A TV provider allows a limited number of simultaneous streams; this keeps one of them unused so the user can always watch something. -->
     <string name="settings_recording_reserve">Keep one stream free for watching</string>
+    <!-- Translators: Line under the "Recordings" row in Settings, which opens the list of recordings. -->
+    <string name="settings_recordings_description">What is recorded, recording now and scheduled</string>
     <!-- Translators: Description under the "keep one stream free" toggle. -->
     <string name="settings_recording_reserve_description">Recordings leave one of your provider\'s connections free, so there is always one to watch on. Turn this off to record on every connection.</string>
     <!-- Translators: Settings row for how many minutes before a programme starts recording should begin. -->
@@ -420,13 +426,13 @@
     <string name="recording_failed_drm">Protected channel, can\'t record</string>
     <!-- Translators: Shown on a recording that was skipped because the device was on a metered (mobile data) connection and the user has turned off recording over mobile data. -->
     <string name="recording_failed_metered">Not recorded on mobile data</string>
-    <!-- Translators: Downloads screen, Recordings card: nothing has been recorded so far. -->
+    <!-- Translators: Recordings screen, the card beside the list: nothing has been recorded so far. -->
     <string name="recording_card_empty_title">Nothing recorded yet</string>
-    <!-- Translators: Downloads screen, Recordings card: how to record a programme. -->
+    <!-- Translators: Recordings screen, the card beside the list: how to record a programme. -->
     <string name="recording_card_body">Pick a programme in the TV Guide and choose Record, or long-press a channel and schedule a time. It lands here, even while you watch something else.</string>
-    <!-- Translators: Downloads screen, Recordings card: button that opens the TV Guide. -->
+    <!-- Translators: Recordings screen, the card beside the list: button that opens the TV Guide. -->
     <string name="recording_open_guide">Open TV Guide</string>
-    <!-- Translators: Downloads screen, Recordings card: how many recordings are stored. -->
+    <!-- Translators: Recordings screen, the card beside the list: how many recordings are stored. -->
     <plurals name="recording_card_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> recording</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> recordings</item>
@@ -1051,5 +1057,5 @@
     <string name="live_recent_hint">How many to show, clear</string>
     <string name="live_return_hint">OK: back to “<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Close when the box sleeps</string>
-    <string name="settings_close_on_sleep_description">When the box goes to sleep, SkMate closes completely. Recordings and downloads go on</string>
+    <string name="settings_close_on_sleep_description">When the box goes to sleep, SkMate closes completely. Recordings go on</string>
 </resources>

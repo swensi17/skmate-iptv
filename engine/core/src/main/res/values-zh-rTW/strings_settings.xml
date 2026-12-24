@@ -184,7 +184,7 @@
     <string name="settings_home_root">主畫面</string>
     <string name="settings_home_root_description">選擇、重新排序及篩選主畫面上的列</string>
     <string name="settings_metadata_root_description">電影和影集的海報、劇情簡介、演員與評分</string>
-    <string name="settings_download_folder">下載資料夾</string>
+    <string name="settings_download_folder">錄影資料夾</string>
     <string name="settings_backup_restore">備份與還原</string>
     <string name="settings_clear_history">清除觀看記錄</string>
     <string name="settings_appearance_group">外觀</string>
@@ -266,7 +266,7 @@
     <string name="settings_startup_specific_channel">指定頻道</string>
     <string name="settings_startup_channel_unavailable">啟動頻道無法使用，已開啟首頁。</string>
     <string name="settings_all_history">所有記錄</string>
-    <string name="settings_choose_history">選擇要為此使用者檔案移除的內容。播放清單、我的最愛和下載內容不受影響。</string>
+    <string name="settings_choose_history">選擇要為此使用者檔案移除的內容。播放清單和我的最愛不受影響。</string>
     <string name="settings_clear_history_confirm">要清除<xliff:g id="scope">%1$s</xliff:g>記錄嗎？</string>
     <string name="settings_cannot_undo">此操作無法復原。</string>
     <string name="settings_no">否</string>
@@ -568,7 +568,7 @@
     <string name="settings_catchup_player_ask">一律詢問</string>
     <string name="settings_catchup_player_internal">SkMate IPTV 播放器</string>
     <string name="settings_catchup_player_external">外部播放器</string>
-    <string name="settings_download_folder_title">選擇下載資料夾</string>
+    <string name="settings_download_folder_title">選擇錄影資料夾</string>
     <string name="settings_pick_background_title">選擇背景圖片</string>
     <string name="settings_theme_dialog">主題</string>
     <string name="settings_app_startup_dialog">應用程式啟動方式</string>
@@ -1095,8 +1095,6 @@
     <string name="settings_data_saver">數據節省</string>
     <string name="settings_data_saver_description">不使用行動數據播放</string>
     <string name="settings_gesture_sensitivity">手勢靈敏度</string>
-    <string name="settings_downloads_wifi_only">僅在 Wi-Fi 下下載</string>
-    <string name="settings_downloads_wifi_only_description">等待 Wi-Fi，而不使用行動數據</string>
     <string name="settings_mini_player_style_description">瀏覽清單時播放如何跟著你</string>
     <string name="settings_mini_player_style_floating">浮動視窗</string>
     <string name="settings_mini_player_style_docked">停駐列</string>
@@ -1227,9 +1225,6 @@
     </plurals>
     <plurals name="more_settings_pinned_count">
         <item quantity="other">已釘選 <xliff:g id="count">%1$d</xliff:g> 項</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 個下載中</item>
     </plurals>
     <string name="settings_backup_location">位置</string>
     <string name="settings_multiview">多畫面</string>
@@ -1583,7 +1578,6 @@
     <string name="settings_line_vod_view_mobile">類別的開啟方式</string>
     <string name="settings_guide_size_mobile">節目表大小</string>
     <string name="settings_line_guide_size_mobile">格狀檢視一次顯示多長時間</string>
-    <string name="settings_line_download_folder_mobile">電影、集數和錄影的儲存位置</string>
     <string name="settings_browsing_value_both">兩者</string>
     <plurals name="settings_home_rows_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 列</item>
@@ -1645,7 +1639,7 @@
     <string name="help_q4">回看在哪裡，要怎麼觀看？</string>
     <string name="help_a4">如何判斷有回看：\n• 頻道名稱旁有回看圖示；「7 天」或「3 天」的標籤表示可回溯多久。\n\n三種開啟方式：\n1. 在播放器中按 ◀：節目表顯示在畫面下方；按 ▶ 進入節目表，▲ 往前翻看過去的節目，OK 從頭播放。\n2. 在頻道上長按 OK › 「回看」：列出所有過去的節目，並可跳至確切時間。\n3. 在節目表中選擇過去的節目 › 「從頭播放」。\n\n回看時：\n• ◀ ▶ 每次跳轉 10 秒，按住會更快。\n\n✓ 如果那幾天的節目表是空的，請使用跳至確切時間。</string>
     <string name="help_q5">如何錄影節目？</string>
-    <string name="help_a5">1. 在頻道上長按 OK。\n2. 選擇「錄影」即可從此刻開始錄影，選擇「預約錄影」則在你指定的時間錄影。\n\n回看時：\n• 播放器中的「錄影」按鈕會儲存整個節目。\n\n小提示：\n• 節目前後的預留時間可在 設定 › 多畫面與錄影 中設定。\n\n✓ 預留時間能確保節目延後結束時，開頭與結尾都不會被截掉。</string>
+    <string name="help_a5">1. 在頻道上長按 OK。\n2. 選擇「錄影」即可從此刻開始錄影，選擇「預約錄影」則在你指定的時間錄影。\n\n回看時：\n• 播放器中的「錄影」按鈕會儲存整個節目。\n\n小提示：\n• 節目前後的預留時間可在 設定 › 多畫面與錄影 中設定。\n• 錄影：設定 › 多畫面與錄影 › 錄影。\n\n✓ 預留時間能確保節目延後結束時，開頭與結尾都不會被截掉。</string>
     <string name="help_q6">沒有節目表，該怎麼辦？</string>
     <string name="help_a6">1. 設定 › 頻道來源 › 電子節目表來源：開啟現成的節目表（例如 TV Team），或新增你自己的 XMLTV 連結。\n2. 如果只有某個頻道沒有節目表，在該頻道上長按 OK › 「配對電子節目表」，自行選擇對應的節目表頻道。\n3. 如果節目表偏早或偏晚，在頻道上長按 OK › 「電子節目表時間偏移」。\n\n小提示：\n• 節目表來自播放清單與你新增的 EPG 來源。\n• 較大的節目表首次載入最多需要一分鐘。\n\n✓ 節目會邊下載邊顯示，不必等到全部完成。</string>
     <string name="help_q7">直播卡頓，緩衝在哪裡設定？</string>

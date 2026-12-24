@@ -46,7 +46,7 @@
     <string name="search_clear_recent">Ryd seneste søgninger</string>
     <string name="search_field_hint">Kanaler, film og serier</string>
     <string name="search_card_title">Find alt i dine playlister</string>
-    <string name="search_card_body">Kanaler, film og serier fra alle de playlister, du viser. Vælg et resultat for at gå direkte til det og afspille, downloade eller åbne dets valgmuligheder der. Tv-programmer, der vises nu eller senere i dag, findes også på deres titel.</string>
+    <string name="search_card_body">Kanaler, film og serier fra alle de playlister, du viser. Vælg et resultat for at gå direkte til det og afspille eller åbne dets valgmuligheder der. Tv-programmer, der vises nu eller senere i dag, findes også på deres titel.</string>
     <string name="search_nothing_found">Intet fundet for »<xliff:g id="query">%1$s</xliff:g>«</string>
     <string name="search_nothing_found_body">Søgningen kigger i navnene på kanaler, film og serier i de playlister, du viser. Skjulte kategorier søges der ikke i. Tv-programmer findes på deres titel i den hentede programoversigt.</string>
     <string name="search_query_quoted">»<xliff:g id="query">%1$s</xliff:g>«</string>
@@ -191,6 +191,8 @@
     <string name="recording_group_completed">Optaget</string>
     <string name="recording_group_failed">Mislykkedes</string>
     <string name="recording_group_missed">Gik glip af</string>
+    <string name="recording_group_earlier">Downloadet tidligere</string>
+    <string name="recording_earlier_unfinished">Ikke færdig</string>
     <string name="recording_record">Optag</string>
     <string name="recording_stop">Stop optagelsen</string>
     <string name="recording_record_series">Optag alle visninger</string>
@@ -208,6 +210,7 @@
     <string name="recording_clash_with">Overlapper med <xliff:g id="programme">%1$s</xliff:g></string>
     <string name="recording_settings_group">Optagelse</string>
     <string name="settings_recording_reserve">Hold én stream fri til at se på</string>
+    <string name="settings_recordings_description">Hvad der er optaget, optages nu og er planlagt</string>
     <string name="settings_recording_reserve_description">Optagelser lader én af din udbyders forbindelser være fri, så der altid er én at se på. Slå fra for at optage på alle forbindelser.</string>
     <string name="settings_recording_pre_roll">Start tidligere</string>
     <string name="settings_recording_pre_roll_description">Begynd så lang tid før det angivne starttidspunkt, så en guide der går lidt forud stadig når begyndelsen.</string>
@@ -535,5 +538,5 @@
     <string name="live_recent_hint">Hvor mange der vises, ryd</string>
     <string name="live_return_hint">OK: tilbage til “<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Luk, når boksen sover</string>
-    <string name="settings_close_on_sleep_description">Når boksen går i dvale, lukker SkMate helt. Optagelser og downloads fortsætter</string>
+    <string name="settings_close_on_sleep_description">Når boksen går i dvale, lukker SkMate helt. Optagelser fortsætter</string>
 </resources>

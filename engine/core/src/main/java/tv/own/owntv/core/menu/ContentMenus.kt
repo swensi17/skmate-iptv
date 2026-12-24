@@ -45,6 +45,8 @@ private val LIVE_ACTIONS = listOf(
     // Record this channel between two times the user picks (#2) — the way to record ahead on a
     // channel with no guide. Here for the same reason as `record`.
     MenuActionRef("schedule_record", R.string.recording_schedule),
+    // The list of what was recorded and what is planned.
+    MenuActionRef("recordings", R.string.recording_title),
     // Keep this channel for the Multiview grid. Same reason as `record` above, and the same symptom:
     // absent from this list, the phone's row was silently dropped by the arrangement while the
     // television's survived — and it is the only way to *start* a grid from the channel list.
@@ -65,7 +67,6 @@ private val MOVIE_ACTIONS = listOf(
     MenuActionRef("move_to_category", R.string.content_move_to_category),
     MenuActionRef("remove_history", R.string.content_remove_history),
     MenuActionRef("hide", R.string.common_hide),
-    MenuActionRef("download", R.string.content_download),
     MenuActionRef("delete_subtitles", R.string.content_delete_subtitles),
     MenuActionRef("play_external", R.string.content_play_external),
     MenuActionRef("tmdb_details", R.string.content_tmdb_details),
@@ -80,7 +81,6 @@ private val SERIES_ACTIONS = listOf(
     MenuActionRef("move_to_category", R.string.content_move_to_category),
     MenuActionRef("remove_history", R.string.content_remove_history),
     MenuActionRef("hide", R.string.common_hide),
-    MenuActionRef("download", R.string.content_download_all_episodes),
     MenuActionRef("tmdb_details", R.string.content_tmdb_details),
     MenuActionRef("play_trailer", R.string.content_play_trailer),
     MenuActionRef("refetch_tmdb", R.string.content_refetch_tmdb),
@@ -89,7 +89,6 @@ private val SERIES_ACTIONS = listOf(
 
 private val EPISODE_ACTIONS = listOf(
     MenuActionRef("play_start", R.string.content_play_from_start),
-    MenuActionRef("download", R.string.content_download),
     MenuActionRef("play_external", R.string.content_play_external),
     MenuActionRef("mark_watched", R.string.content_mark_watched),
     MenuActionRef("tmdb_details", R.string.content_tmdb_details),

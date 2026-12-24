@@ -1246,7 +1246,7 @@ fun PlaylistSyncList(sources: List<tv.own.owntv.core.database.entity.SourceEntit
                 Text(src.name, style = stageText(18, 700), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                 src.lastSyncAt?.let {
                     Text(
-                        stringResource(R.string.settings_synced_at, tv.own.owntv.features.downloads.recordingWhen(it)),
+                        stringResource(R.string.settings_synced_at, tv.own.owntv.features.recordings.recordingWhen(it)),
                         style = stageText(15, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     )
                 }

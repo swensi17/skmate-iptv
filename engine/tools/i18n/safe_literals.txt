@@ -1323,14 +1323,9 @@
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	WHERE s.sourceId IN (:sourceIds) AND (s.name LIKE '%' || :query || '%' OR s.id IN (SELECT rowid FROM series_fts WHERE series_fts MATCH :fts))
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/CustomCategoryDao.kt	m.contextKey AS contextKey, m.position AS position,
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE filePath = :path
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE id = :id
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE profileId = :profileId ORDER BY createdAt DESC
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE status = :status ORDER BY createdAt ASC
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT * FROM downloads WHERE status IN ('QUEUED', 'RUNNING') ORDER BY createdAt ASC
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT COUNT(*) FROM downloads WHERE profileId = :profileId
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	SELECT d.* FROM downloads d INNER JOIN episodes e ON e.id = d.itemId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	UPDATE downloads SET status = :status, downloadedBytes = :downloaded, totalBytes = :total,
-1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	WHERE d.mediaType = 'EPISODE' AND e.seriesId = :seriesId
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/DownloadDao.kt	updatedAt = :timestamp, reason = :reason, httpCode = :httpCode WHERE id = :id
 1	sql	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND o.startMs = epg_programmes.startMs)
 1	room-schema	core/src/main/java/tv/own/owntv/core/database/dao/EpgDao.kt	AND startMs > :from - 86400000 AND stopMs > :from AND startMs < :to ORDER BY epgChannelId ASC, startMs ASC
@@ -1947,28 +1942,11 @@
 1	log	core/src/main/java/tv/own/owntv/core/di/DatabaseModule.kt	forced-wal
 1	log	core/src/main/java/tv/own/owntv/core/di/DatabaseModule.kt	repaired
 1	technical	core/src/main/java/tv/own/owntv/core/di/DatabaseModule.kt	wal
-2	empty	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	\0
-2	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	Content-Range
-1	log	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	DownloadManager
-1	log	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	Range
-1	log	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	User-Agent
-1	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	bytes
-1	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	bytes=$from-${to ?: ""}
-2	log	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	download attempt $attempt/$MAX_ATTEMPTS failed id=$id: ${e.message}
-1	log	core/src/main/java/tv/own/owntv/core/download/DownloadEngine.kt	download target unavailable id=$id path=${d.filePath}
-1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadManager.kt	($n)
-1	log	core/src/main/java/tv/own/owntv/core/download/DownloadManager.kt	DownloadManager
-1	log	core/src/main/java/tv/own/owntv/core/download/DownloadManager.kt	cannot create download target in ${root.stored} for $fileName
-1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadNotifications.kt	$effectiveLocale:${localized.getString(R.string.common_nav_downloads)}
-1	technical	core/src/main/java/tv/own/owntv/core/download/DownloadNotifications.kt	owntv_downloads
-2	empty	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	\0
-1	log	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	(HTTP $it)
-1	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	EFBIG
-1	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	ENOSPC
-1	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	File too large
-1	protocol	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	No space left
-1	log	core/src/main/java/tv/own/owntv/core/download/DownloadReasons.kt	download failed: $reason${httpCode?.let { " (HTTP $it)" } ?: ""}
-1	log	core/src/main/java/tv/own/owntv/core/download/DownloadWorker.kt	owntv-downloads
+1	technical	core/src/main/java/tv/own/owntv/core/download/EarlierDownloads.kt	EarlierDownloads
+1	technical	core/src/main/java/tv/own/owntv/core/download/EarlierDownloads.kt	old queue
+1	log	core/src/main/java/tv/own/owntv/core/download/EarlierDownloads.kt	owntv-downloads
+1	technical	core/src/main/java/tv/own/owntv/core/download/EarlierDownloads.kt	owntv_downloads
+1	technical	core/src/main/java/tv/own/owntv/core/download/EarlierDownloads.kt	unfinished rows
 3	empty	core/src/main/java/tv/own/owntv/core/drm/DrmConfig.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/drm/DrmConfig.kt	%02x
 1	technical	core/src/main/java/tv/own/owntv/core/drm/DrmConfig.kt	-
@@ -3034,7 +3012,6 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	add_to_multiview
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	catchup
 2	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	delete_subtitles
-3	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	download
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	epg_offset
 3	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	favourite
 3	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	hide
@@ -3047,6 +3024,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	play_start
 2	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	play_trailer
 1	technical	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	record
+1	room-schema	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	recordings
 3	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	refetch_tmdb
 1	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	remove_from_category
 3	preference-key	core/src/main/java/tv/own/owntv/core/menu/ContentMenus.kt	remove_history
@@ -4006,6 +3984,7 @@
 2	regex	core/src/main/java/tv/own/owntv/core/settings/PlayerTiles.kt	-
 1	protocol	core/src/main/java/tv/own/owntv/core/settings/RemoteShortcuts.kt	$keyCode:${press.name}
 1	protocol	core/src/main/java/tv/own/owntv/core/settings/RemoteShortcuts.kt	${it.keyCode}$SEPARATOR${it.press.name}$SEPARATOR${it.action.name}
+1	technical	core/src/main/java/tv/own/owntv/core/settings/RemoteShortcuts.kt	OPEN_DOWNLOADS
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsImportRules.kt	audio_delay_ms
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsImportRules.kt	info_hide_secs
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsImportRules.kt	live_latency_mode
@@ -4089,8 +4068,6 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	detailed_diagnostics
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	direct_tune
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	download_root
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	download_watch_choice
-1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	downloads_wifi_only
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	epg_auto_refresh
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	epg_offset_minutes
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	epg_refill_checked
@@ -5603,9 +5580,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/stalker/StreamUrlResolver.kt	shortEpg is Stalker-only
 1	protocol	core/src/main/java/tv/own/owntv/core/stalker/StreamUrlResolver.kt	tv_archive
 1	protocol	core/src/main/java/tv/own/owntv/core/stalker/StreamUrlResolver.kt	vod
-1	file-path	core/src/main/java/tv/own/owntv/core/storage/MediaFolders.kt	$SERIES/${StorageAccess.sanitize(showName)}/$SEASON_PREFIX $seasonNumber
 1	file-path	core/src/main/java/tv/own/owntv/core/storage/MediaFolders.kt	Movies
-1	file-path	core/src/main/java/tv/own/owntv/core/storage/MediaFolders.kt	Season
 1	file-path	core/src/main/java/tv/own/owntv/core/storage/MediaFolders.kt	Series
 1	file-path	core/src/main/java/tv/own/owntv/core/storage/MediaFolders.kt	TV
 1	technical	core/src/main/java/tv/own/owntv/core/storage/MediaFolders.kt	UTF-8
@@ -5628,13 +5603,12 @@
 1	uri	core/src/main/java/tv/own/owntv/core/storage/MediaTarget.kt	content://
 1	technical	core/src/main/java/tv/own/owntv/core/storage/MediaTarget.kt	wa
 1	technical	core/src/main/java/tv/own/owntv/core/storage/MediaTarget.kt	wt
-4	empty	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	\0
+2	empty	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	${System.currentTimeMillis()}-${named.name}
 1	mime	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	*/*
 1	file-path	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	.part
 1	technical	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	UTF-8
 1	regex	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	[\\\\/:*?"<>|]
-1	technical	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	mp4
 1	technical	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	package:${context.packageName}
 1	file-path	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	playlists
 2	technical	core/src/main/java/tv/own/owntv/core/storage/StorageAccess.kt	stub
@@ -6439,7 +6413,6 @@
 1	technical	core/src/main/java/tv/own/owntv/core/ui/stage/StageGlyph.kt	M9.5 2.5H14.5A2.5 2.5 0 0 1 17 5V19A2.5 2.5 0 0 1 14.5 21.5H9.5A2.5 2.5 0 0 1 7 19V5A2.5 2.5 0 0 1 9.5 2.5zM11 18.5h2
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	(a background, art, lights), front over everything (marks, a clock, a frame; faint and not touchable). The viewer's
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	A channel row
-1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	DOWNLOADS
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	EPG
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	Everything the viewer presses: tiles, seek bar. Move, scale, repaint; never hidden.
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	HOME
@@ -6451,6 +6424,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	Movies
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	One row of the channel list (Live TV, and the channel list over the player). Draw what is inside the row:
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	Over the picture: the channel info, the clock, the progress line and the tool tiles. Controls and the remote stay as they are.
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	RECORDINGS
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	SEARCH
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	SERIES
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/SduiCatalog.kt	SETTINGS
@@ -6771,6 +6745,8 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	$where: unknown field $it (allowed: ${allowed.joinToString()})
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	,
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	CIRCLE
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	DOWNLOADS
+1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	RECORDINGS
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	ROUNDED
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	SETTINGS
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	SQUARE
@@ -6803,6 +6779,7 @@
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	scalePercent
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	screens
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	screens.$id must be a block object
+2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	section
 3	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	shape
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tileFill
 2	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpec.kt	tileFillAlpha

@@ -1900,6 +1900,8 @@ private fun ChannelContextMenu(
     // Matched by name in the background or by hand, it is the same saved link: "Manual" on one nobody touched misled.
     val matchValue = stringResource(if (epgMatchManual) R.string.content_epg_match_linked else R.string.settings_auto)
     val offsetValue = epgShiftMinutes?.let { liveEpgShiftLabel(it) } ?: stringResource(R.string.content_epg_offset_global_short)
+    val recordings = tv.own.owntv.features.recordings.LocalRecordingsDoor.current
+    val recordingsLabel = stringResource(R.string.recording_title)
     // Group ids = the four groups, in their order.
     val watch = 0; val chan = 1; val guide = 2; val organise = 3
     val actions = buildList {
@@ -1914,11 +1916,15 @@ private fun ChannelContextMenu(
         // same row stops it — pressing Record again would start a second copy on another connection.
         add(MenuAction("record", stringResource(if (isRecording) R.string.recording_stop else R.string.recording_record), OwnTVIcon.REC, group = watch, onClick = onRecord))
         add(MenuAction("schedule_record", stringResource(R.string.recording_schedule), OwnTVIcon.CLOCK, group = watch, onClick = onScheduleRecord))
+        // Where a recording started here ends up.
+        recordings?.let { door ->
+            add(MenuAction("recordings", recordingsLabel, OwnTVIcon.FOLDER, group = watch) { onDismiss(); door.open() })
+        }
         if (onAddToMultiview != null) {
             add(MenuAction("add_to_multiview", stringResource(R.string.multiview_add_to), OwnTVIcon.MULTIVIEW, group = watch, onClick = onAddToMultiview))
         }
         // Always offered, regardless of the Live TV external-player default — this is the per-channel
-        // escape hatch for a stream neither in-app engine can open (same as Movies/Series/Downloads).
+        // escape hatch for a stream neither in-app engine can open (same as Movies/Series).
         add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = watch, onClick = onPlayExternal))
         val playerLabel = stringResource(R.string.settings_live_player_choice)
         add(MenuAction("player", playerLabel, OwnTVIcon.LIVE_TV, group = watch) { pickingPlayer = true })

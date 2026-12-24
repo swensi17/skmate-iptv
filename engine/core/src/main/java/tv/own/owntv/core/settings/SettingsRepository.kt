@@ -566,8 +566,6 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val PIP_ENABLED = booleanPreferencesKey("pip_enabled")
         val DATA_SAVER = booleanPreferencesKey("data_saver")
         val GESTURE_SENSITIVITY_PCT = intPreferencesKey("gesture_sensitivity_pct")
-        val DOWNLOADS_WIFI_ONLY = booleanPreferencesKey("downloads_wifi_only")
-        val DOWNLOAD_WATCH_CHOICE = stringPreferencesKey("download_watch_choice")
         // The mobility layer, all of it touch-host only: a window that floats over another app, a
         // screen that switches itself off, and a data plan that gets billed. A television has none of
         // the three, so every default below is what a TV does today — nothing.
@@ -1249,8 +1247,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     // --- Nav menu customization (v4.3.0) ---
     // DYNAMIC: the side icons adapt to what the active playlist actually contains (Home & Settings
     // always show; Live/Guide show when there are channels; Movies/Series show when their content
-    // exists; Downloads shows when Movies OR Series exist since Live has no download). STATIC: the
-    // user picks exactly which icons to hide. Default STATIC (all visible) → existing users see no
+    // exists). STATIC: the user picks exactly which icons to hide. Default STATIC (all visible) → existing users see no
     // change until they opt into Dynamic.
 
     enum class NavMenuMode { DYNAMIC, STATIC }
@@ -1538,29 +1535,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         context.dataStore.edit { it[Keys.GESTURE_SENSITIVITY_PCT] = pct.coerceIn(50, 200) }
     }
 
-    /** Hold downloads until Wi-Fi. Off by default, for the same reason the data saver is. */
-    val downloadsWifiOnly: Flow<Boolean> = prefsFlow { it[Keys.DOWNLOADS_WIFI_ONLY] ?: false }
-    suspend fun setDownloadsWifiOnly(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.DOWNLOADS_WIFI_ONLY] = enabled }
-    }
-
-    /**
-     * What playing something does to a running download when the playlist allows one stream: ask
-     * (the default), pause the download, or keep downloading. "Don't ask again" in that question
-     * writes the other two.
-     */
-    enum class DownloadWatchChoice { ASK, PAUSE, KEEP }
-
-    val downloadWatchChoice: Flow<DownloadWatchChoice> = prefsFlow { prefs ->
-        prefs[Keys.DOWNLOAD_WATCH_CHOICE]?.let { runCatching { DownloadWatchChoice.valueOf(it) }.getOrNull() } ?: DownloadWatchChoice.ASK
-    }
-
-    suspend fun setDownloadWatchChoice(choice: DownloadWatchChoice) {
-        context.dataStore.edit { it[Keys.DOWNLOAD_WATCH_CHOICE] = choice.name }
-    }
-
-    /** Read once, for a caller that has to answer before it can start — the queue and the player. */
-    suspend fun downloadsWifiOnlyNow(): Boolean = downloadsWifiOnly.first()
+    /** Read once, for a caller that has to answer before it can start. */
     suspend fun dataSaverNow(): Boolean = dataSaver.first()
 
     // --- The mobility layer (touch hosts only) ---------------------------------------------------
@@ -2759,7 +2734,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
      * programme does not come round again and a recording that silently did not happen is worse than
      * one that cost some data.
      *
-     * Deliberately *not* a WorkManager `UNMETERED` constraint, which is how downloads do it: that
+     * Deliberately *not* a WorkManager `UNMETERED` constraint: that
      * would make the work wait for Wi-Fi, and waiting means the programme is over by the time it
      * runs. The recorder checks this at start time instead and records a **MISSED** row with a reason
      * the user can read.
@@ -3457,7 +3432,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.PLAYER_TILES,
             Keys.MAIN_FONT_FAMILY, Keys.POPUP_FONT_FAMILY,
             Keys.PREF_AUDIO_LANG, Keys.PREF_SUB_LANG, Keys.SUB_SEARCH_LANGS, Keys.SORT_LIVE, Keys.SORT_GUIDE, Keys.SORT_MOVIES,
-            Keys.SORT_SERIES, Keys.RESUME_MODE, Keys.TIMESHIFT_RESUME_MODE, Keys.DOWNLOAD_WATCH_CHOICE, Keys.CATCHUP_TZ, Keys.CATCHUP_PLAYER, Keys.ANIMATION_LEVEL, Keys.VOD_VIEW_MODE, Keys.GUIDE_VIEW,
+            Keys.SORT_SERIES, Keys.RESUME_MODE, Keys.TIMESHIFT_RESUME_MODE, Keys.CATCHUP_TZ, Keys.CATCHUP_PLAYER, Keys.ANIMATION_LEVEL, Keys.VOD_VIEW_MODE, Keys.GUIDE_VIEW,
             Keys.EPISODE_VIEW_MODE, Keys.VOD_LAYOUT, Keys.LIVE_LAYOUT, Keys.LIVE_VIEW, Keys.REMINDER_MODE,
             Keys.WEATHER_LOCATION, Keys.RECENT_SEARCHES,
             Keys.CLOCK_TIME_COLOR, Keys.CLOCK_DATE_COLOR, Keys.CLOCK_WEATHER_COLOR,
@@ -3468,9 +3443,9 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             // secret and is deliberately NOT backed up in plaintext (same policy as the proxy password).
             Keys.METADATA_SERVER_URL, Keys.METADATA_MODE, Keys.METADATA_LANGUAGE,
             Keys.OPEN_SUBTITLES_SERVER_URL,
-            // Download folder. Backed up so a same-device reinstall keeps the chosen folder; on a different
+            // The folder recordings go to. Backed up so a same-device reinstall keeps the chosen folder; on a different
             // device a path that no longer exists is harmless — StorageAccess.resolveRoot falls back to app
-            // storage, so a stale restore never breaks downloads.
+            // storage, so a stale restore never breaks a recording.
             Keys.DOWNLOAD_ROOT,
             // Nav menu mode rides with settings backup so a reinstall keeps the user's DYNAMIC/STATIC choice.
             Keys.NAV_MENU_MODE,
@@ -3548,7 +3523,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.BG_ACCENT_LIGHT, Keys.BRAND_ACCENT_TRIANGLE,
             // Touch-host settings. They travel even though a television has no row for them: a phone
             // restored from a phone must keep them, and a television simply ignores what it never reads.
-            Keys.BACKGROUND_PLAYBACK, Keys.PIP_ENABLED, Keys.DATA_SAVER, Keys.DOWNLOADS_WIFI_ONLY,
+            Keys.BACKGROUND_PLAYBACK, Keys.PIP_ENABLED, Keys.DATA_SAVER,
             Keys.PHONE_NAV_LABELS, Keys.PHONE_NAV_HIDE_ON_SCROLL, Keys.SHEET_COUNTS,
             Keys.PIP_ON_BACK, Keys.PIP_SNAP, Keys.AUDIO_ON_SCREEN_OFF, Keys.AUDIO_ON_MOBILE_DATA,
             Keys.AUDIO_PER_CHANNEL,

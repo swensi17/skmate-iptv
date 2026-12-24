@@ -29,7 +29,6 @@
     <string name="common_nav_live_tv">लाइव टीवी</string>
     <string name="common_nav_movies">फ़िल्में</string>
     <string name="common_nav_series">सीरीज़</string>
-    <string name="common_nav_downloads">डाउनलोड</string>
     <string name="common_nav_guide">कार्यक्रम गाइड</string>
     <string name="common_nav_guide_short">गाइड</string>
     <string name="common_nav_library">लाइब्रेरी</string>
@@ -80,8 +79,6 @@
     <string name="sync_status_complete_with_changes">सिंक पूरा हुआ · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
     <string name="sync_status_failed">सिंक विफल · <xliff:g id="source">%1$s</xliff:g>: <xliff:g id="reason">%2$s</xliff:g></string>
     <string name="sync_status_cancelled">सिंक रद्द किया गया · <xliff:g id="source">%1$s</xliff:g></string>
-    <string name="sync_status_download"><xliff:g id="title">%1$s</xliff:g> डाउनलोड हो रहा है</string>
-    <string name="sync_status_download_with_progress"><xliff:g id="title">%1$s</xliff:g> डाउनलोड हो रहा है · <xliff:g id="percent">%2$d</xliff:g>%%</string>
     <string name="sync_phase_live">लाइव टीवी</string>
     <string name="sync_phase_movies">फ़िल्में</string>
     <string name="sync_phase_series">सीरीज़</string>
@@ -170,10 +167,6 @@
     <string name="shell_rail_detail_next">अगला: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
     <string name="shell_rail_detail_more">सेटिंग्स, पसंदीदा, बैकअप</string>
-    <plurals name="shell_rail_detail_downloads">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> डाउनलोड हो रहा है · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> डाउनलोड हो रहे हैं · <xliff:g id="progress">%2$s</xliff:g></item>
-    </plurals>
     <string name="shell_now_playing_audio">ऑडियो</string>
     <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">खारिज करें</string>

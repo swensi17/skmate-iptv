@@ -28,6 +28,7 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.draw.alpha
@@ -72,7 +73,6 @@ import tv.own.owntv.core.launcher.LauncherLaunch
 import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.features.update.UpdateDialog
 import tv.own.owntv.features.update.UpdateStatusToast
-import tv.own.owntv.features.downloads.DownloadsScreen
 import tv.own.owntv.features.epg.EpgScreen
 import tv.own.owntv.features.home.HomeScreen
 import tv.own.owntv.features.home.HomeViewModel
@@ -80,6 +80,9 @@ import tv.own.owntv.features.live.LiveScreen
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.movies.MoviesScreen
 import tv.own.owntv.features.movies.MovieViewModel
+import tv.own.owntv.features.recordings.LocalRecordingsDoor
+import tv.own.owntv.features.recordings.RecordingsDoor
+import tv.own.owntv.features.recordings.RecordingsScreen
 import tv.own.owntv.features.search.SearchScreen
 import tv.own.owntv.features.search.SearchViewModel
 import tv.own.owntv.core.home.TrendingHomeItem
@@ -239,7 +242,7 @@ fun OwnTVShell(
     // The guide's entry hook: the TV Guide, or Live TV in Guide view (null while Live TV shows its list).
     var guideEntry by remember { mutableStateOf<(() -> Boolean)?>(null) }
     var vodEntry by remember { mutableStateOf<(() -> Boolean)?>(null) }
-    var downloadsEntry by remember { mutableStateOf<(() -> Boolean)?>(null) }
+    var recordingsEntry by remember { mutableStateOf<(() -> Boolean)?>(null) }
     var moreEntry by remember { mutableStateOf<(() -> Boolean)?>(null) }
     var sportsEntry by remember { mutableStateOf<(() -> Boolean)?>(null) }
     // Home's Live sports row opens a match page through the same request the player's Match button uses.
@@ -555,12 +558,13 @@ fun OwnTVShell(
         // Every caller has already stopped it before tuning (see stopPreview's note in HomeViewModel); this
         // one is for the paths that open the player without a new tune.
         homeVm.stopPreview()
-        // Only Live TV promotes a channel to the ExoPlayer engine. Movies/Series/Search/EPG/Downloads all
+        // Only Live TV promotes a channel to the ExoPlayer engine. Movies/Series/Search/EPG/recordings all
         // play on mpv — clear any stale live-on-ExoPlayer flag so the shell renders mpv, not the old channel.
         if (source != MainSection.LIVE_TV) liveVm.clearLiveOnExo()
-        // Only Movies/Series/Downloads carry an external-subtitle item context (set by their play
-        // paths). Anything else (Live/EPG/Search-channel) clears it so ADD SUBTITLES never shows stale.
-        if (source != MainSection.MOVIES && source != MainSection.SERIES && source != MainSection.DOWNLOADS) {
+        // Only Movies/Series and those saved earlier (on the recordings screen) carry an external-subtitle item
+        // context (set by their play paths). Anything else (Live/EPG/Search-channel) clears it so ADD SUBTITLES
+        // never shows stale.
+        if (source != MainSection.MOVIES && source != MainSection.SERIES && source != MainSection.RECORDINGS) {
             subtitleController.clear()
         }
         // A new stream is opening — make sure any Audio Mode video-off state is cleared, else mpv keeps
@@ -707,8 +711,6 @@ fun OwnTVShell(
         focusRail()
         menuAfterExit = false
     }
-    // A one-stream playlist that a download was using: core paused the download; this asks what next.
-    tv.own.owntv.features.downloads.DownloadWatchPrompt(onClosePlayer = { if (playerMode != PlayerMode.NONE) exitPlayer() })
     /**
      * Turn the channel on screen into tile 1 of the grid, with [extra] filling the tiles after it.
      *
@@ -980,7 +982,7 @@ fun OwnTVShell(
             RemoteShortcutAction.OPEN_LIVE_TV -> openShortcutSection(MainSection.LIVE_TV)
             RemoteShortcutAction.OPEN_MOVIES -> openShortcutSection(MainSection.MOVIES)
             RemoteShortcutAction.OPEN_SERIES -> openShortcutSection(MainSection.SERIES)
-            RemoteShortcutAction.OPEN_DOWNLOADS -> openShortcutSection(MainSection.DOWNLOADS)
+            RemoteShortcutAction.OPEN_RECORDINGS -> openShortcutSection(MainSection.RECORDINGS)
             RemoteShortcutAction.OPEN_GUIDE -> openShortcutSection(MainSection.EPG)
             RemoteShortcutAction.OPEN_SEARCH -> openShortcutSection(MainSection.SEARCH)
             RemoteShortcutAction.OPEN_SETTINGS -> openShortcutSection(MainSection.SETTINGS)
@@ -1136,7 +1138,7 @@ fun OwnTVShell(
             MainSection.HOME -> homeEntry
             MainSection.EPG, MainSection.LIVE_TV -> guideEntry
             MainSection.MOVIES, MainSection.SERIES -> vodEntry
-            MainSection.DOWNLOADS -> downloadsEntry
+            MainSection.RECORDINGS -> recordingsEntry
             MainSection.MORE -> moreEntry
             MainSection.SPORTS -> sportsEntry
             else -> null
@@ -1154,6 +1156,7 @@ fun OwnTVShell(
                 MainSection.HOME -> homeEntry
                 MainSection.EPG, MainSection.LIVE_TV -> guideEntry
                 MainSection.SPORTS -> sportsEntry
+                MainSection.RECORDINGS -> recordingsEntry
                 MainSection.MORE -> moreEntry
                 else -> null
             }
@@ -1161,6 +1164,32 @@ fun OwnTVShell(
         }
         runCatching { contentAreaFocus.requestFocus() }
         contentFocusPending = false
+    }
+    // The recordings are no menu item: Back leads to where they were opened from.
+    var recordingsFrom by rememberSaveable { mutableStateOf(MainSection.SETTINGS) }
+    LaunchedEffect(selectedSection) { if (selectedSection != MainSection.RECORDINGS) recordingsFrom = selectedSection }
+    val openRecordings by rememberUpdatedState<() -> Unit> {
+        // Over the picture they open as Settings do: it waits in its corner and Back brings it to full screen again.
+        if (playerMode == PlayerMode.FULLSCREEN) {
+            playerMenuOpen = false
+            showChannelList = false
+            showHistoryList = false
+            liveVm.hideCategoryBrowser()
+            dockForSettings(MainSection.RECORDINGS)
+        }
+        contentFocusPending = true
+        onSelectSection(MainSection.RECORDINGS)
+    }
+    val recordingsDoor = remember { RecordingsDoor { openRecordings() } }
+    fun leaveRecordings() {
+        if (returnToPicture()) return
+        if (recordingsFrom == MainSection.SETTINGS) {
+            settingsStart = tv.own.owntv.features.shell.components.SettingsStart.watching()
+            recordingsDoor.returning = true
+        } else {
+            restoreFocus = true
+        }
+        onSelectSection(recordingsFrom)
     }
     BackHandler {
         when {
@@ -1181,6 +1210,7 @@ fun OwnTVShell(
             TvBoxNav && focusedLayer == ShellLayer.SIDEBAR -> closeMenuToContent()
             // Opened over the picture: Back returns to the channel that was on.
             TvBoxNav && pictureReturn.leadsBack(selectedSection) -> returnToPicture()
+            selectedSection == MainSection.RECORDINGS -> leaveRecordings()
             // TV-box style: Back from anything but the channels goes to the channels; there, a second
             // Back within two seconds leaves the app (no question asked).
             // The guide opened from the side menu: Back returns to the menu it came from, always.
@@ -1237,6 +1267,7 @@ fun OwnTVShell(
 
     CompositionLocalProvider(
         LocalRemoteShortcuts provides remoteShortcutEnvironment,
+        LocalRecordingsDoor provides recordingsDoor,
         tv.own.owntv.features.shell.components.LocalClockWeather provides (weatherInfo to weatherFahrenheit),
     ) {
     Box(
@@ -1804,13 +1835,17 @@ fun OwnTVShell(
                             modifier = Modifier.fillMaxSize(),
                         )
 
-                        selectedSection == MainSection.DOWNLOADS -> DownloadsScreen(
-                            onFullscreen = { openFullscreen() },
+                        selectedSection == MainSection.RECORDINGS -> RecordingsScreen(
+                            // A recording is live TV: a film's subtitles left from before must not follow it.
+                            onFullscreen = { subtitles ->
+                                if (!subtitles) subtitleController.clear()
+                                openFullscreen()
+                            },
                             onChildFocused = { focusedLayer = ShellLayer.CONTENT },
                             onOpenGuide = { onSelectSection(MainSection.EPG) },
                             restoreFocus = restoreFocus,
                             onRestored = { restoreFocus = false },
-                            onEntryHook = { downloadsEntry = it },
+                            onEntryHook = { recordingsEntry = it },
                             contentStart = if (TvBoxNav || navStyle == tv.own.owntv.core.settings.SettingsRepository.NavStyle.DOCKED) 64.mpx else 150.mpx,
                             modifier = Modifier.fillMaxSize(),
                         )
@@ -1886,7 +1921,7 @@ fun OwnTVShell(
                     MainSection.HOME -> homeEntry
                     MainSection.EPG, MainSection.LIVE_TV -> guideEntry
                     MainSection.MOVIES, MainSection.SERIES -> vodEntry
-                    MainSection.DOWNLOADS -> downloadsEntry
+                    MainSection.RECORDINGS -> recordingsEntry
                     MainSection.MORE -> moreEntry
                     MainSection.SPORTS -> sportsEntry
                     else -> null
@@ -1911,7 +1946,7 @@ fun OwnTVShell(
                 MainSection.HOME -> homeEntry
                 MainSection.EPG, MainSection.LIVE_TV -> guideEntry
                 MainSection.MOVIES, MainSection.SERIES -> vodEntry
-                MainSection.DOWNLOADS -> downloadsEntry
+                MainSection.RECORDINGS -> recordingsEntry
                 MainSection.MORE -> moreEntry
                 MainSection.SPORTS -> sportsEntry
                 else -> null
@@ -2836,13 +2871,6 @@ private fun railDetail(section: MainSection, d: RailDetails): String? = when (se
     MainSection.SERIES -> d.episode?.let { e ->
         val title = stringResource(R.string.shell_rail_detail_episode, e.series, stringResource(R.string.content_season_episode, e.season, e.episode))
         stringResource(if (e.resume) R.string.shell_rail_detail_resume else R.string.shell_rail_detail_next, title)
-    }
-    MainSection.DOWNLOADS -> if (d.downloading == 0) null else {
-        val progress = d.downloadProgress?.let {
-            java.text.NumberFormat.getPercentInstance(androidx.compose.ui.platform.LocalConfiguration.current.locales[0]).format(it)
-        }
-        if (progress == null) null
-        else androidx.compose.ui.res.pluralStringResource(R.plurals.shell_rail_detail_downloads, d.downloading, d.downloading, progress)
     }
     MainSection.MORE -> stringResource(R.string.shell_rail_detail_more)
     else -> null

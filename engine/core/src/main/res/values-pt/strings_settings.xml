@@ -186,7 +186,7 @@
     <string name="settings_home_root">Tela inicial</string>
     <string name="settings_home_root_description">Escolha, reordene e filtre as linhas da tela inicial</string>
     <string name="settings_metadata_root_description">Pôsteres, sinopses, elenco e classificações de filmes e séries</string>
-    <string name="settings_download_folder">Pasta de downloads</string>
+    <string name="settings_download_folder">Pasta de gravações</string>
     <string name="settings_backup_restore">Cópia de segurança e restauração</string>
     <string name="settings_clear_history">Limpar histórico de exibição</string>
     <string name="settings_appearance_group">Aparência</string>
@@ -270,7 +270,7 @@
     <string name="settings_startup_specific_channel">Canal específico</string>
     <string name="settings_startup_channel_unavailable">O canal de inicialização não está disponível. A tela inicial foi aberta.</string>
     <string name="settings_all_history">Todo o histórico</string>
-    <string name="settings_choose_history">Escolha o que remover deste perfil. As listas de reprodução, os favoritos e os downloads não serão afetados.</string>
+    <string name="settings_choose_history">Escolha o que remover deste perfil. As listas de reprodução e os favoritos não serão afetados.</string>
     <string name="settings_clear_history_confirm">Limpar o histórico de <xliff:g id="scope">%1$s</xliff:g>\?</string>
     <string name="settings_cannot_undo">Esta ação não pode ser desfeita.</string>
     <string name="settings_no">Não</string>
@@ -574,7 +574,7 @@
     <string name="settings_catchup_player_ask">Sempre perguntar</string>
     <string name="settings_catchup_player_internal">Reprodutor do SkMate IPTV</string>
     <string name="settings_catchup_player_external">Reprodutor externo</string>
-    <string name="settings_download_folder_title">Escolha a pasta de downloads</string>
+    <string name="settings_download_folder_title">Escolha a pasta de gravações</string>
     <string name="settings_pick_background_title">Escolha uma imagem de fundo</string>
     <string name="settings_theme_dialog">Tema</string>
     <string name="settings_app_startup_dialog">Inicialização do aplicativo</string>
@@ -1137,8 +1137,6 @@
     <string name="settings_data_saver">Economia de dados</string>
     <string name="settings_data_saver_description">Não transmitir usando dados móveis</string>
     <string name="settings_gesture_sensitivity">Sensibilidade dos gestos</string>
-    <string name="settings_downloads_wifi_only">Baixar somente no Wi-Fi</string>
-    <string name="settings_downloads_wifi_only_description">Esperar o Wi-Fi em vez de usar dados móveis</string>
     <string name="settings_mini_player_style_description">Como a reprodução te acompanha enquanto você navega</string>
     <string name="settings_mini_player_style_floating">Janela flutuante</string>
     <string name="settings_mini_player_style_docked">Barra fixa</string>
@@ -1279,11 +1277,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> fixado</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> fixados</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> fixados</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> em andamento</item>
-        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> em andamento</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> em andamento</item>
     </plurals>
     <string name="settings_backup_location">Local</string>
     <string name="settings_multiview">Multivisão</string>
@@ -1651,7 +1644,6 @@
     <string name="settings_line_vod_view_mobile">Como uma categoria abre</string>
     <string name="settings_guide_size_mobile">Tamanho do Guia de TV</string>
     <string name="settings_line_guide_size_mobile">Quanto tempo a grade mostra de uma vez</string>
-    <string name="settings_line_download_folder_mobile">Onde ficam filmes, episódios e gravações</string>
     <string name="settings_browsing_value_both">Ambos</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> linha</item>
@@ -1725,7 +1717,7 @@
     <string name="help_q4">Onde fica o retroativo e como assisto?</string>
     <string name="help_a4">Como saber se há retroativo:\n• O canal tem o ícone de retroativo ao lado do nome; o selo “7 dias” ou “3 dias” diz até onde se pode voltar.\n\nTrês formas de abrir:\n1. No player, pressione ◀: o guia fica sob a imagem; ▶ vai até ele, ▲ volta pelos programas passados, OK reproduz um desde o início.\n2. Segure OK em um canal › “Retroativo”: todos os programas passados e um salto para um horário exato.\n3. No guia, escolha um programa passado › “Assistir do início”.\n\nNo retroativo:\n• ◀ ▶ pulam 10 segundos, mais rápido ao segurar.\n\n✓ Se o guia desses dias estiver vazio, use o salto para um horário exato.</string>
     <string name="help_q5">Como gravo um programa?</string>
-    <string name="help_a5">1. Segure OK em um canal.\n2. Escolha “Gravar” para gravar a partir deste minuto, ou “Agendar gravação…” para gravar em um horário à sua escolha.\n\nNo retroativo:\n• O botão “Gravar” no player salva o programa inteiro.\n\nBom saber:\n• A margem antes e depois do programa é definida em Configurações › Multivisão e gravação.\n\n✓ A margem preserva o início e o fim quando um programa atrasa.</string>
+    <string name="help_a5">1. Segure OK em um canal.\n2. Escolha “Gravar” para gravar a partir deste minuto, ou “Agendar gravação…” para gravar em um horário à sua escolha.\n\nNo retroativo:\n• O botão “Gravar” no player salva o programa inteiro.\n\nBom saber:\n• A margem antes e depois do programa é definida em Configurações › Multivisão e gravação.\n• Gravações: Configurações › Multivisão e gravação › Gravações.\n\n✓ A margem preserva o início e o fim quando um programa atrasa.</string>
     <string name="help_q6">Não há guia de TV. O que faço?</string>
     <string name="help_a6">1. Configurações › Fontes de canais › Fontes de EPG: ative um guia pronto, como o TV Team, ou adicione seu próprio link XMLTV.\n2. Se um canal está sem guia, segure OK nele › “Associar EPG” e escolha você mesmo o canal do guia.\n3. Se o guia está adiantado ou atrasado, segure OK no canal › “Deslocamento de horário do EPG”.\n\nBom saber:\n• O guia vem da lista de reprodução e das fontes de EPG que você adiciona.\n• O primeiro carregamento de um guia grande leva até um minuto.\n\n✓ Os programas aparecem conforme são baixados; não é preciso esperar o fim.</string>
     <string name="help_q7">A TV ao vivo trava. Onde fica o buffer?</string>

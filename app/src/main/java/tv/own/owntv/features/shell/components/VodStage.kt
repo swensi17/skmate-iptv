@@ -595,7 +595,7 @@ internal fun VodOptionsMenu(
     disabled: Set<String>,
     onDismiss: () -> Unit,
     values: Map<String, String> = emptyMap(),
-    /** For an episode: 250 down, a 112×63 still, focus starting on Download. */
+    /** For an episode: 250 down, a 112×63 still, focus starting on Play from the start. */
     top: Dp = 60.mpx,
     artWidth: Dp = 52.mpx,
     artHeight: Dp = 78.mpx,

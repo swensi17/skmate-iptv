@@ -213,7 +213,7 @@
     <string name="settings_home_root">Kezdőképernyő</string>
     <string name="settings_home_root_description">A kezdőképernyő sorainak kiválasztása, átrendezése és szűrése</string>
     <string name="settings_metadata_root_description">Poszterek, tartalomleírások, szereplők, műfajok, értékelések és háttérképek a Filmekhez és Sorozatokhoz.</string>
-    <string name="settings_download_folder">Letöltési mappa</string>
+    <string name="settings_download_folder">Felvételek mappája</string>
     <string name="settings_backup_restore">Mentés és visszaállítás</string>
     <string name="settings_clear_history">Megtekintési előzmények törlése</string>
     <string name="settings_appearance_group">Megjelenés</string>
@@ -320,7 +320,7 @@
     <string name="settings_startup_specific_channel">Adott csatorna</string>
     <string name="settings_startup_channel_unavailable">Az indítási csatorna nem érhető el. A kezdőlap nyílt meg.</string>
     <string name="settings_all_history">Összes előzmény</string>
-    <string name="settings_choose_history">Válaszd ki, mit távolítsunk el ehhez a profilhoz. A lejátszási listákat, kedvenceket és letöltéseket ez nem érinti.</string>
+    <string name="settings_choose_history">Válaszd ki, mit távolítsunk el ehhez a profilhoz. A lejátszási listákat és kedvenceket ez nem érinti.</string>
     <string name="settings_clear_history_confirm">Törlöd ezt az előzményt: <xliff:g id="scope">%1$s</xliff:g>\?</string>
     <string name="settings_cannot_undo">Ez nem vonható vissza.</string>
     <string name="settings_no">Nem</string>
@@ -610,7 +610,7 @@
     <string name="settings_catchup_player_ask">Mindig kérdezzen</string>
     <string name="settings_catchup_player_internal">SkMate IPTV lejátszó</string>
     <string name="settings_catchup_player_external">Külső lejátszó</string>
-    <string name="settings_download_folder_title">Válaszd ki a letöltési mappát</string>
+    <string name="settings_download_folder_title">Válaszd ki a felvételek mappáját</string>
     <string name="settings_pick_background_title">Válassz háttérképet</string>
     <string name="settings_theme_dialog">Téma</string>
     <string name="settings_app_startup_dialog">Alkalmazás indulása</string>
@@ -1116,8 +1116,6 @@
     <string name="settings_data_saver">Adatforgalom-csökkentés</string>
     <string name="settings_data_saver_description">Ne játssz le mobiladaton</string>
     <string name="settings_gesture_sensitivity">Mozdulatok érzékenysége</string>
-    <string name="settings_downloads_wifi_only">Letöltés csak Wi-Fin</string>
-    <string name="settings_downloads_wifi_only_description">Várj a Wi-Fire mobiladat helyett</string>
     <string name="settings_mini_player_style_description">Hogyan követ a lejátszás, amíg böngészel</string>
     <string name="settings_mini_player_style_floating">Lebegő ablak</string>
     <string name="settings_mini_player_style_docked">Rögzített sáv</string>
@@ -1253,10 +1251,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> kitűzve</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> kitűzve</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> folyamatban</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> folyamatban</item>
     </plurals>
     <string name="settings_backup_location">Hely</string>
     <string name="settings_multiview">Többnézet</string>
@@ -1617,7 +1611,6 @@
     <string name="settings_line_vod_view_mobile">Hogyan nyílik meg egy kategória</string>
     <string name="settings_guide_size_mobile">A Műsorújság mérete</string>
     <string name="settings_line_guide_size_mobile">Mennyi időt mutat egyszerre a rács</string>
-    <string name="settings_line_download_folder_mobile">Hová kerülnek a filmek, epizódok és felvételek</string>
     <string name="settings_browsing_value_both">Mindkettő</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> sor</item>
@@ -1685,7 +1678,7 @@
     <string name="help_q4">Hol van a visszanézés, és hogyan használom?</string>
     <string name="help_a4">Honnan látszik, hogy van visszanézés:\n• A csatorna neve mellett a visszanézés ikonja látható; a „7 nap” vagy „3 nap” jelvény megmutatja, meddig lehet visszamenni.\n\nHárom mód a megnyitására:\n1. A lejátszóban nyomja meg a ◀ gombot: a műsor a kép alatt van; a ▶ odalép, a ▲ visszagörget a korábbi műsorokhoz, az OK az elejétől lejátssza a kiválasztottat.\n2. Tartsa nyomva az OK-t egy csatornán › „Visszanézés”: az összes korábbi műsor, és ugrás egy pontos időpontra.\n3. A műsorban válasszon egy korábbi műsort › „Újrakezdés”.\n\nVisszanézéskor:\n• A ◀ ▶ 10 másodpercet ugrik, nyomva tartva gyorsabban.\n\n✓ Ha azokra a napokra üres a műsor, használja az ugrást pontos időpontra.</string>
     <string name="help_q5">Hogyan vegyek fel egy műsort?</string>
-    <string name="help_a5">1. Tartsa nyomva az OK-t egy csatornán.\n2. Válassza a „Felvétel” lehetőséget az ettől a perctől való felvételhez, vagy a „Felvétel ütemezése…” lehetőséget az Ön által megadott időpontra.\n\nVisszanézéskor:\n• A lejátszó „Felvétel” gombja a teljes műsort elmenti.\n\nJó tudni:\n• A műsor előtti és utáni ráhagyást a Beállítások › Többnézet és felvétel menüben lehet megadni.\n\n✓ A ráhagyás megőrzi az elejét és a végét, ha a műsor csúszik.</string>
+    <string name="help_a5">1. Tartsa nyomva az OK-t egy csatornán.\n2. Válassza a „Felvétel” lehetőséget az ettől a perctől való felvételhez, vagy a „Felvétel ütemezése…” lehetőséget az Ön által megadott időpontra.\n\nVisszanézéskor:\n• A lejátszó „Felvétel” gombja a teljes műsort elmenti.\n\nJó tudni:\n• A műsor előtti és utáni ráhagyást a Beállítások › Többnézet és felvétel menüben lehet megadni.\n• Felvételek: Beállítások › Többnézet és felvétel › Felvételek.\n\n✓ A ráhagyás megőrzi az elejét és a végét, ha a műsor csúszik.</string>
     <string name="help_q6">Nincs műsorújság. Mit tegyek?</string>
     <string name="help_a6">1. Beállítások › Csatornaforrások › EPG-források: kapcsoljon be egy kész műsorújságot, például a TV Teamet, vagy adja meg saját XMLTV-hivatkozását.\n2. Ha csak egy csatornának nincs műsora, tartsa nyomva rajta az OK-t › „EPG párosítása”, és válassza ki a hozzá tartozó műsorcsatornát.\n3. Ha a műsor korábban vagy később jár, tartsa nyomva az OK-t a csatornán › „EPG-időeltolás”.\n\nJó tudni:\n• A műsorújság a lejátszási listából és az Ön által hozzáadott EPG-forrásokból származik.\n• Egy nagy műsorújság első betöltése akár egy percig is tart.\n\n✓ A műsorok letöltés közben jelennek meg; nem kell megvárni a végét.</string>
     <string name="help_q7">Akadozik az élő adás. Hol a puffer?</string>

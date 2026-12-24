@@ -82,8 +82,6 @@ class LiveTuneController(
         suspend fun timeshiftResumeMode(): SettingsRepository.ResumeMode = SettingsRepository.ResumeMode.ASK
         /** Settings → Maximum video quality, for the variant a buffer saves; null for none. */
         suspend fun maxVideoHeight(): Int? = null
-        /** A download is using the only stream [sourceId] allows, so the preview pane must not take it. */
-        fun downloadHoldsOnlyStream(sourceId: Long): Boolean = false
 
         /** The provider's archive on the live engine stopped: open it again at the moment on screen. False when the
          *  app follows no archive. [played]: it showed a picture since its last open. */
@@ -349,14 +347,14 @@ class LiveTuneController(
                     return@launch
                 }
                 if (_liveOnExo.value) return@launch // promoted to full-screen while resolving
-                if (blockedBySingleSession(url, channel)) return@launch
+                if (blockedBySingleSession(url)) return@launch
                 exoStalkerCmd = channel.streamUrl
                 setReconnect(channel, source)
                 engines.exoPlay(url, muted, request(channel, source))
                 return@launch
             }
             val url = exoUrlFor(channel, source)
-            if (blockedBySingleSession(url, channel)) return@launch
+            if (blockedBySingleSession(url)) return@launch
             if (engines.exoUrl == url && !engines.exoFailed) {
                 engines.exoSetMuted(muted) // already previewing it (a re-focus) — just re-apply the mute
                 return@launch
@@ -1036,9 +1034,8 @@ class LiveTuneController(
     private fun singleSessionPanel(channel: ChannelEntity, source: SourceEntity?): Boolean =
         source?.maxConnections == 1 || LiveStreamQuirks.isSingleSession(channel.streamUrl)
 
-    private fun blockedBySingleSession(url: String, channel: ChannelEntity): Boolean {
-        val blocked = (engines.mpvHasStream && LiveStreamQuirks.isSingleSession(url)) ||
-            host.downloadHoldsOnlyStream(channel.sourceId)
+    private fun blockedBySingleSession(url: String): Boolean {
+        val blocked = engines.mpvHasStream && LiveStreamQuirks.isSingleSession(url)
         _previewBlocked.value = blocked
         return blocked
     }
@@ -1117,8 +1114,6 @@ class LiveTuneController(
         private val sourceLookup: (suspend (Long) -> SourceEntity?)? = null,
         private val engineStarted: () -> Unit = {},
         private val backToLiveEdge: () -> Unit = {},
-        /** Core's `DownloadWatchGuard.holdsOnlyStream`; see [Host.downloadHoldsOnlyStream]. */
-        private val downloadHolds: (Long) -> Boolean = { false },
         /** See [Host.resumeArchive]. */
         private val archiveResume: (Boolean) -> Boolean = { false },
     ) : Host {
@@ -1128,8 +1123,6 @@ class LiveTuneController(
             sourceLookup?.invoke(sourceId) ?: sourceDao.getById(sourceId)
 
         override fun needsResolve(source: SourceEntity?): Boolean = resolver.needsResolve(source)
-
-        override fun downloadHoldsOnlyStream(sourceId: Long): Boolean = downloadHolds(sourceId)
 
         override suspend fun resolve(source: SourceEntity, cmd: String): String? =
             runCatching { resolver.resolve(source, cmd) }

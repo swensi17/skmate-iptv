@@ -9,8 +9,7 @@ import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.database.BulkInsertHelper
 import tv.own.owntv.core.backup.UserDataResolver
 import tv.own.owntv.core.customize.CustomizationStore
-import tv.own.owntv.core.download.DownloadEngine
-import tv.own.owntv.core.download.DownloadManager
+import tv.own.owntv.core.download.EarlierDownloads
 import tv.own.owntv.core.network.ConnectivityObserver
 import tv.own.owntv.core.network.HttpClient
 import tv.own.owntv.core.parser.M3uParser
@@ -324,19 +323,10 @@ val dataModule = module {
     // What the user is actually watching. Separate from the register above on purpose — see the
     // class doc: that one is the connection budget, this one is a playback signal.
     single { tv.own.owntv.core.live.WatchSession() }
-    // Same idea as the sync trackers: the download engine reports its running transfer here so the
-    // shell's status pill can show it in both apps.
-    single { tv.own.owntv.core.download.DownloadActivityTracker() }
-    // downloadDao, okHttpClient, sourceDao, movieDao, seriesDao, streamUrlResolver, activityTracker
-    // (the middle four are D-3: Stalker downloads resolve the stored cmd at download-start time),
-    // then watchSession, openStreamRegistry, settings — the streams a download must leave free
-    single { DownloadEngine(androidContext(), get(), get(), get(), get(), get(), get(), get(), get(), get(), get()) }
-    // context, downloadDao, settings, engine, watchSession
-    single { DownloadManager(androidContext(), get(), get(), get(), get()) }
-    // Watching vs downloading on a one-stream playlist. createdAtStart: it has to be listening before
-    // the first playback opens, and nothing else would ask for it until an app's dialog does.
-    single(createdAtStart = true) { tv.own.owntv.core.download.DownloadWatchGuard(get(), get(), get(), get(), get(), get()) }
-    // The recording half of the same idea: several can run at once, so the tracker keeps a
+    // Files an earlier version saved. createdAtStart: what it left running has to be put away even when the
+    // Recordings screen is never opened.
+    single(createdAtStart = true) { EarlierDownloads(androidContext(), get()) }
+    // Same idea as the sync trackers, for recordings: several can run at once, so the tracker keeps a
     // line per running recording rather than a single active one.
     single { tv.own.owntv.core.recording.RecordingActivityTracker() }
     // recordingDao, okHttpClient, sourceDao, streamUrlResolver, openStreamRegistry, settings,

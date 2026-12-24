@@ -98,7 +98,7 @@ object AdultCategoryClassifier {
         }
         .mapTo(linkedSetOf()) { it.id }
 
-    /** Final access check for playback, downloads and deep links that bypass visible lists. */
+    /** Final access check for playback, saved files and deep links that bypass visible lists. */
     suspend fun allows(
         profileId: Long,
         categoryId: Long?,

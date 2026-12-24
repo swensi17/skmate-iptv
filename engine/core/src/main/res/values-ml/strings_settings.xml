@@ -185,7 +185,7 @@
     <string name="settings_home_root">ഹോം സ്ക്രീൻ</string>
     <string name="settings_home_root_description">ഹോമിലെ നിരകൾ തിരഞ്ഞെടുക്കുക, പുനഃക്രമീകരിക്കുക, ഫിൽട്ടർ ചെയ്യുക</string>
     <string name="settings_metadata_root_description">സിനിമകൾക്കും സീരീസിനുമുള്ള പോസ്റ്ററുകൾ, കഥാസംഗ്രഹങ്ങൾ, അഭിനേതാക്കൾ, റേറ്റിംഗുകൾ</string>
-    <string name="settings_download_folder">ഡൗൺലോഡ് ഫോൾഡർ</string>
+    <string name="settings_download_folder">റെക്കോർഡിംഗ് ഫോൾഡർ</string>
     <string name="settings_backup_restore">ബാക്കപ്പും പുനഃസ്ഥാപിക്കലും</string>
     <string name="settings_clear_history">കണ്ടവയുടെ ചരിത്രം മായ്ക്കുക</string>
     <string name="settings_appearance_group">രൂപഭാവം</string>
@@ -268,7 +268,7 @@
     <string name="settings_startup_specific_channel">നിർദ്ദിഷ്ട ചാനൽ</string>
     <string name="settings_startup_channel_unavailable">സ്റ്റാർട്ടപ്പ് ചാനൽ ലഭ്യമല്ല. ഹോം തുറന്നു.</string>
     <string name="settings_all_history">മുഴുവൻ ചരിത്രവും</string>
-    <string name="settings_choose_history">ഈ പ്രൊഫൈലിൽ നിന്ന് നീക്കം ചെയ്യേണ്ടവ തിരഞ്ഞെടുക്കുക. പ്ലേലിസ്റ്റുകൾ, പ്രിയപ്പെട്ടവ, ഡൗൺലോഡുകൾ എന്നിവയെ ഇത് ബാധിക്കില്ല.</string>
+    <string name="settings_choose_history">ഈ പ്രൊഫൈലിൽ നിന്ന് നീക്കം ചെയ്യേണ്ടവ തിരഞ്ഞെടുക്കുക. പ്ലേലിസ്റ്റുകൾ, പ്രിയപ്പെട്ടവ എന്നിവയെ ഇത് ബാധിക്കില്ല.</string>
     <string name="settings_clear_history_confirm"><xliff:g id="scope">%1$s</xliff:g> ചരിത്രം മായ്ക്കണോ?</string>
     <string name="settings_cannot_undo">ഇത് പഴയപടിയാക്കാനാകില്ല.</string>
     <string name="settings_no">ഇല്ല</string>
@@ -571,7 +571,7 @@
     <string name="settings_catchup_player_ask">എപ്പോഴും ചോദിക്കുക</string>
     <string name="settings_catchup_player_internal">SkMate IPTV പ്ലെയർ</string>
     <string name="settings_catchup_player_external">ബാഹ്യ പ്ലെയർ</string>
-    <string name="settings_download_folder_title">ഡൗൺലോഡ് ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
+    <string name="settings_download_folder_title">റെക്കോർഡിംഗ് ഫോൾഡർ തിരഞ്ഞെടുക്കുക</string>
     <string name="settings_pick_background_title">ഒരു പശ്ചാത്തല ചിത്രം തിരഞ്ഞെടുക്കുക</string>
     <string name="settings_theme_dialog">തീം</string>
     <string name="settings_app_startup_dialog">ആപ്പ് ആരംഭിക്കൽ</string>
@@ -1116,8 +1116,6 @@
     <string name="settings_data_saver">ഡാറ്റ ലാഭം</string>
     <string name="settings_data_saver_description">മൊബൈൽ ഡാറ്റയിൽ സ്ട്രീം ചെയ്യരുത്</string>
     <string name="settings_gesture_sensitivity">ജെസ്ചർ സംവേദനക്ഷമത</string>
-    <string name="settings_downloads_wifi_only">Wi-Fi-യിൽ മാത്രം ഡൗൺലോഡ്</string>
-    <string name="settings_downloads_wifi_only_description">മൊബൈൽ ഡാറ്റയ്ക്ക് പകരം Wi-Fi-ക്കായി കാത്തിരിക്കുക</string>
     <string name="settings_mini_player_style_description">ബ്രൗസ് ചെയ്യുമ്പോൾ പ്ലേബാക്ക് എങ്ങനെ കൂടെ വരും</string>
     <string name="settings_mini_player_style_floating">ഒഴുകുന്ന വിൻഡോ</string>
     <string name="settings_mini_player_style_docked">ഉറപ്പിച്ച ബാർ</string>
@@ -1253,10 +1251,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> പിൻ ചെയ്തു</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> പിൻ ചെയ്തു</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> നടക്കുന്നു</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> നടക്കുന്നു</item>
     </plurals>
     <string name="settings_backup_location">സ്ഥാനം</string>
     <string name="settings_multiview">മൾട്ടിവ്യൂ</string>
@@ -1617,7 +1611,6 @@
     <string name="settings_line_vod_view_mobile">ഒരു വിഭാഗം എങ്ങനെ തുറക്കുന്നു</string>
     <string name="settings_guide_size_mobile">പരിപാടികളുടെ ഗൈഡിന്റെ വലുപ്പം</string>
     <string name="settings_line_guide_size_mobile">ഗ്രിഡ് ഒറ്റയടിക്ക് എത്ര സമയം കാണിക്കുന്നു</string>
-    <string name="settings_line_download_folder_mobile">സിനിമകളും എപ്പിസോഡുകളും റെക്കോർഡിംഗുകളും എവിടേക്ക് പോകുന്നു</string>
     <string name="settings_browsing_value_both">രണ്ടും</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> വരി</item>
@@ -1685,7 +1678,7 @@
     <string name="help_q4">ക്യാച്ച്-അപ്പ് എവിടെയാണ്, എങ്ങനെ കാണാം?</string>
     <string name="help_a4">ക്യാച്ച്-അപ്പ് ഉണ്ടെന്ന് എങ്ങനെ അറിയാം:\n• ചാനലിന്റെ പേരിനടുത്ത് ക്യാച്ച്-അപ്പ് ഐക്കൺ ഉണ്ടാകും; “7 ദിവസം” അല്ലെങ്കിൽ “3 ദിവസം” ബാഡ്ജ് എത്ര പിന്നോട്ട് പോകാമെന്ന് കാണിക്കുന്നു.\n\nതുറക്കാനുള്ള മൂന്ന് വഴികൾ:\n1. പ്ലെയറിൽ ◀ അമർത്തുക: ഗൈഡ് ചിത്രത്തിന് താഴെയാണ്; ▶ അതിലേക്ക് പോകുന്നു, ▲ കഴിഞ്ഞ പരിപാടികളിലൂടെ പിന്നോട്ട് പോകുന്നു, OK ഒരു പരിപാടി തുടക്കം മുതൽ പ്ലേ ചെയ്യുന്നു.\n2. ചാനലിൽ OK അമർത്തിപ്പിടിക്കുക › “ക്യാച്ച്-അപ്പ്”: കഴിഞ്ഞ എല്ലാ പരിപാടികളും കൃത്യമായ സമയത്തേക്ക് പോകാനുള്ള സൗകര്യവും.\n3. ഗൈഡിൽ ഒരു കഴിഞ്ഞ പരിപാടി തിരഞ്ഞെടുക്കുക › “ആദ്യം മുതൽ”.\n\nക്യാച്ച്-അപ്പിൽ:\n• ◀ ▶ 10 സെക്കൻഡ് വീതം നീങ്ങുന്നു, അമർത്തിപ്പിടിച്ചാൽ വേഗത്തിൽ.\n\n✓ ആ ദിവസങ്ങളിലെ ഗൈഡ് ശൂന്യമാണെങ്കിൽ കൃത്യമായ സമയത്തേക്ക് പോകാനുള്ള സൗകര്യം ഉപയോഗിക്കുക.</string>
     <string name="help_q5">എങ്ങനെ ഒരു പരിപാടി റെക്കോർഡ് ചെയ്യാം?</string>
-    <string name="help_a5">1. ചാനലിൽ OK അമർത്തിപ്പിടിക്കുക.\n2. ഈ മിനിറ്റ് മുതൽ റെക്കോർഡ് ചെയ്യാൻ “റെക്കോർഡ്” തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന സമയത്ത് റെക്കോർഡ് ചെയ്യാൻ “റെക്കോർഡിംഗ് ഷെഡ്യൂൾ ചെയ്യുക…”.\n\nക്യാച്ച്-അപ്പിൽ:\n• പ്ലെയറിലെ “റെക്കോർഡ്” ബട്ടൺ പരിപാടി മുഴുവനായി സേവ് ചെയ്യും.\n\nഅറിയേണ്ടത്:\n• പരിപാടിക്ക് മുമ്പും ശേഷവുമുള്ള അധിക സമയം ക്രമീകരണങ്ങൾ › മൾട്ടിവ്യൂവും റെക്കോർഡിംഗും എന്നതിൽ സജ്ജമാക്കാം.\n\n✓ പരിപാടി വൈകിയാലും അധിക സമയം അതിന്റെ തുടക്കവും അവസാനവും സംരക്ഷിക്കുന്നു.</string>
+    <string name="help_a5">1. ചാനലിൽ OK അമർത്തിപ്പിടിക്കുക.\n2. ഈ മിനിറ്റ് മുതൽ റെക്കോർഡ് ചെയ്യാൻ “റെക്കോർഡ്” തിരഞ്ഞെടുക്കുക, അല്ലെങ്കിൽ നിങ്ങൾ തിരഞ്ഞെടുക്കുന്ന സമയത്ത് റെക്കോർഡ് ചെയ്യാൻ “റെക്കോർഡിംഗ് ഷെഡ്യൂൾ ചെയ്യുക…”.\n\nക്യാച്ച്-അപ്പിൽ:\n• പ്ലെയറിലെ “റെക്കോർഡ്” ബട്ടൺ പരിപാടി മുഴുവനായി സേവ് ചെയ്യും.\n\nഅറിയേണ്ടത്:\n• പരിപാടിക്ക് മുമ്പും ശേഷവുമുള്ള അധിക സമയം ക്രമീകരണങ്ങൾ › മൾട്ടിവ്യൂവും റെക്കോർഡിംഗും എന്നതിൽ സജ്ജമാക്കാം.\n• റെക്കോർഡിംഗുകൾ: ക്രമീകരണങ്ങൾ › മൾട്ടിവ്യൂവും റെക്കോർഡിംഗും › റെക്കോർഡിംഗുകൾ.\n\n✓ പരിപാടി വൈകിയാലും അധിക സമയം അതിന്റെ തുടക്കവും അവസാനവും സംരക്ഷിക്കുന്നു.</string>
     <string name="help_q6">ടിവി ഗൈഡ് ഇല്ല. എന്ത് ചെയ്യണം?</string>
     <string name="help_a6">1. ക്രമീകരണങ്ങൾ › ചാനൽ ഉറവിടങ്ങൾ › EPG ഉറവിടങ്ങൾ: TV Team പോലുള്ള തയ്യാറായ ഒരു ഗൈഡ് ഓണാക്കുക, അല്ലെങ്കിൽ സ്വന്തം XMLTV ലിങ്ക് ചേർക്കുക.\n2. ഒരു ചാനലിന് മാത്രം ഗൈഡ് ഇല്ലെങ്കിൽ അതിൽ OK അമർത്തിപ്പിടിക്കുക › “EPG പൊരുത്തപ്പെടുത്തുക” എന്നിട്ട് അതിന്റെ ഗൈഡ് ചാനൽ സ്വയം തിരഞ്ഞെടുക്കുക.\n3. ഗൈഡ് നേരത്തെയോ വൈകിയോ ആണെങ്കിൽ ചാനലിൽ OK അമർത്തിപ്പിടിക്കുക › “ഇപിജി സമയ ഓഫ്സെറ്റ്”.\n\nഅറിയേണ്ടത്:\n• ഗൈഡ് വരുന്നത് പ്ലേലിസ്റ്റിൽ നിന്നും നിങ്ങൾ ചേർക്കുന്ന EPG ഉറവിടങ്ങളിൽ നിന്നുമാണ്.\n• വലിയ ഗൈഡിന്റെ ആദ്യ ലോഡിന് ഒരു മിനിറ്റ് വരെ എടുക്കും.\n\n✓ ഡൗൺലോഡ് ആകുന്നതനുസരിച്ച് പരിപാടികൾ വരും; അവസാനം വരെ കാത്തിരിക്കേണ്ടതില്ല.</string>
     <string name="help_q7">ലൈവ് ടിവി തടസ്സപ്പെടുന്നു. ബഫർ എവിടെ?</string>

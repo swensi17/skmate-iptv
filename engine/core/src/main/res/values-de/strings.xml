@@ -29,7 +29,6 @@
     <string name="common_nav_live_tv">Live-TV</string>
     <string name="common_nav_movies">Filme</string>
     <string name="common_nav_series">Serien</string>
-    <string name="common_nav_downloads">Downloads</string>
     <string name="common_nav_guide">Programmübersicht</string>
     <string name="common_nav_guide_short">Programm</string>
     <string name="common_nav_library">Bibliothek</string>
@@ -80,8 +79,6 @@
     <string name="sync_status_complete_with_changes">Synchronisierung abgeschlossen · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
     <string name="sync_status_failed">Synchronisierung fehlgeschlagen · <xliff:g id="source">%1$s</xliff:g>: <xliff:g id="reason">%2$s</xliff:g></string>
     <string name="sync_status_cancelled">Synchronisierung abgebrochen · <xliff:g id="source">%1$s</xliff:g></string>
-    <string name="sync_status_download"><xliff:g id="title">%1$s</xliff:g> wird heruntergeladen</string>
-    <string name="sync_status_download_with_progress"><xliff:g id="title">%1$s</xliff:g> wird heruntergeladen · <xliff:g id="percent">%2$d</xliff:g>%%</string>
     <string name="sync_phase_live">Live-TV</string>
     <string name="sync_phase_movies">Filme</string>
     <string name="sync_phase_series">Serien</string>
@@ -170,10 +167,6 @@
     <string name="shell_rail_detail_next">Weiter: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
     <string name="shell_rail_detail_more">Einstellungen, Favoriten, Sicherung</string>
-    <plurals name="shell_rail_detail_downloads">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> lädt · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> laden · <xliff:g id="progress">%2$s</xliff:g></item>
-    </plurals>
     <string name="shell_now_playing_audio">Audio</string>
     <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Ignorieren</string>

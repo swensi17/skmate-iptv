@@ -57,7 +57,6 @@ import tv.own.owntv.core.database.dao.ProfileDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
 import tv.own.owntv.core.database.entity.ContentOrderEntity
-import tv.own.owntv.core.database.entity.DownloadEntity
 import tv.own.owntv.core.database.entity.FavoriteEntity
 import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
@@ -70,9 +69,6 @@ import tv.own.owntv.core.customize.CategoryRestorePlan
 import tv.own.owntv.core.customize.planCategoryRestore
 import tv.own.owntv.core.customize.restoreCategoryToDefault
 import tv.own.owntv.features.live.LiveRailItem
-import tv.own.owntv.core.download.DownloadManager
-import tv.own.owntv.core.storage.StorageAccess
-import tv.own.owntv.core.storage.MediaFolders
 import tv.own.owntv.core.repository.activeProfileSources
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.player.OwnTVPlayer
@@ -97,7 +93,6 @@ class MovieViewModel(
     private val settings: SettingsRepository,
     private val customize: CustomizationStore,
     private val player: OwnTVPlayer,
-    private val downloadManager: DownloadManager,
     private val launcherIntegrationRepository: LauncherIntegrationRepository,
     private val contentOrderDao: ContentOrderDao,
     private val customCategoryDao: CustomCategoryDao,
@@ -765,29 +760,6 @@ class MovieViewModel(
         val movie = movieDao.getById(movieId) ?: return false
         play(movie, startPositionMs)
         return true
-    }
-
-    /** Download states for the currently visible movies, keyed by movie id. */
-    val downloadStates: StateFlow<Map<Long, DownloadEntity>> = ctx
-        .flatMapLatest { c -> if (c.profileId < 0) flowOf(emptyList()) else downloadManager.observe(c.profileId) }
-        .map { list -> list.filter { it.mediaType == MediaType.MOVIE }.associateBy { it.itemId } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
-    fun download(movie: MovieEntity) {
-        viewModelScope.launch {
-            val pid = currentProfileId() ?: return@launch
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, movie.categoryId, profileDao, categoryDao)) return@launch
-            downloadManager.enqueue(
-                profileId = pid,
-                mediaType = MediaType.MOVIE,
-                itemId = movie.id,
-                title = movie.name,
-                posterUrl = movie.posterUrl,
-                streamUrl = movie.streamUrl,
-                relativeDir = MediaFolders.MOVIES,
-                fileName = "${StorageAccess.sanitize(movie.name)}.${movie.containerExt ?: StorageAccess.extOf(movie.streamUrl)}",
-            )
-        }
     }
 
     /** Downloaded OpenSubtitles subtitles for this movie (long-press "Delete subtitles" popup). */

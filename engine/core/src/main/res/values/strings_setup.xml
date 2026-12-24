@@ -41,7 +41,7 @@
     <string name="setup_pick_location">Pick a location</string>
     <!-- Translators: Button label shown in the storage browser when the app does not yet have storage permission. -->
     <string name="setup_grant_storage_access">Grant full storage access</string>
-    <!-- Translators: Button label in the storage browser to confirm the currently visible folder as the download destination. -->
+    <!-- Translators: Button label in the storage browser to confirm the currently visible folder as the destination. -->
     <string name="setup_use_folder">Use this folder</string>
     <!-- Translators: Button label in the storage browser to create a new subfolder, and also the dialog title for naming it. -->
     <string name="setup_new_folder">New folder</string>

@@ -58,6 +58,10 @@ class ShellViewModel(
 ) : ViewModel() {
 
     companion object {
+        /** No browse section leads to these, so a menu without them must not redirect the viewer away. */
+        private val NEVER_LEFT =
+            setOf(MainSection.SETTINGS, MainSection.SEARCH, MainSection.MORE, MainSection.RECORDINGS)
+
         private const val TAG = "OwnTVHome"
         private val HOME_ROW_TYPES = listOf(MediaType.LIVE, MediaType.MOVIE, MediaType.SERIES)
 
@@ -275,18 +279,14 @@ class ShellViewModel(
     init {
         // v4.3.0 — if the section the user is viewing becomes hidden (in either mode), jump to the first
         // still-visible browse item; if every browse item is hidden, fall back to Settings (always pinned).
-        // SEARCH and SETTINGS are never auto-redirected away from.
+        // SEARCH, SETTINGS and RECORDINGS are never auto-redirected away from.
         visibleSections
             .onEach { visible ->
                 val current = _selectedSection.value
                 // MORE is exempt for the same reason SETTINGS is: it is a pinned rail item, not a
                 // browse section, so it is never in `visible` and would otherwise be redirected away
                 // from the moment the user changed anything in Nav menu customization.
-                if (current in visible ||
-                    current == MainSection.SETTINGS ||
-                    current == MainSection.SEARCH ||
-                    current == MainSection.MORE
-                ) {
+                if (current in visible || current in NEVER_LEFT) {
                     return@onEach
                 }
                 _selectedSection.value = MainSection.browseOrder.firstOrNull { it in visible } ?: MainSection.SETTINGS

@@ -15,7 +15,7 @@
     <string name="settings_startup_favorites">Live · Favourites</string>
     <string name="settings_startup_specific_channel">Specific channel</string>
     <string name="settings_startup_channel_unavailable">The startup channel is unavailable. Home was opened.</string>
-    <string name="settings_choose_history">Choose what to remove for this profile. Playlists, favourites and downloads are not affected.</string>
+    <string name="settings_choose_history">Choose what to remove for this profile. Playlists and favourites are not affected.</string>
     <string name="settings_color_picker">Colour picker</string>
     <string name="settings_use_color">Use this colour</string>
     <string name="settings_search_keywords_epg">xmltv guide feed programme</string>

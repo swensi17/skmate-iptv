@@ -185,7 +185,7 @@
     <string name="settings_home_root">Startbildschirm</string>
     <string name="settings_home_root_description">Zeilen auf der Startseite auswählen, neu anordnen und filtern</string>
     <string name="settings_metadata_root_description">Poster, Handlungen, Besetzung und Bewertungen für Filme und Serien</string>
-    <string name="settings_download_folder">Download-Ordner</string>
+    <string name="settings_download_folder">Aufnahmeordner</string>
     <string name="settings_backup_restore">Sicherung und Wiederherstellen</string>
     <string name="settings_clear_history">Wiedergabeverlauf löschen</string>
     <string name="settings_appearance_group">Darstellung</string>
@@ -268,7 +268,7 @@
     <string name="settings_startup_specific_channel">Bestimmter Sender</string>
     <string name="settings_startup_channel_unavailable">Der Startsender ist nicht verfügbar. Die Startseite wurde geöffnet.</string>
     <string name="settings_all_history">Gesamter Verlauf</string>
-    <string name="settings_choose_history">Wählen Sie aus, was für dieses Profil entfernt werden soll. Wiedergabelisten, Favoriten und Downloads sind nicht betroffen.</string>
+    <string name="settings_choose_history">Wählen Sie aus, was für dieses Profil entfernt werden soll. Wiedergabelisten und Favoriten sind nicht betroffen.</string>
     <string name="settings_clear_history_confirm">Verlauf „<xliff:g id="scope">%1$s</xliff:g>“ löschen?</string>
     <string name="settings_cannot_undo">Dies kann nicht rückgängig gemacht werden.</string>
     <string name="settings_no">Nein</string>
@@ -571,7 +571,7 @@
     <string name="settings_catchup_player_ask">Immer fragen</string>
     <string name="settings_catchup_player_internal">SkMate IPTV-Player</string>
     <string name="settings_catchup_player_external">Externer Player</string>
-    <string name="settings_download_folder_title">Download-Ordner auswählen</string>
+    <string name="settings_download_folder_title">Aufnahmeordner auswählen</string>
     <string name="settings_pick_background_title">Hintergrundbild auswählen</string>
     <string name="settings_theme_dialog">Design</string>
     <string name="settings_app_startup_dialog">App-Start</string>
@@ -1116,8 +1116,6 @@
     <string name="settings_data_saver">Datensparmodus</string>
     <string name="settings_data_saver_description">Nicht über mobile Daten streamen</string>
     <string name="settings_gesture_sensitivity">Gestenempfindlichkeit</string>
-    <string name="settings_downloads_wifi_only">Nur über WLAN herunterladen</string>
-    <string name="settings_downloads_wifi_only_description">Auf WLAN warten, statt mobile Daten zu nutzen</string>
     <string name="settings_mini_player_style_description">Wie die Wiedergabe dir beim Stöbern folgt</string>
     <string name="settings_mini_player_style_floating">Schwebendes Fenster</string>
     <string name="settings_mini_player_style_docked">Angedockte Leiste</string>
@@ -1253,10 +1251,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> angeheftet</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> angeheftet</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> läuft</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> laufen</item>
     </plurals>
     <string name="settings_backup_location">Speicherort</string>
     <string name="settings_multiview">Multiview</string>
@@ -1617,7 +1611,6 @@
     <string name="settings_line_vod_view_mobile">Wie eine Kategorie geöffnet wird</string>
     <string name="settings_guide_size_mobile">Größe der Programmübersicht</string>
     <string name="settings_line_guide_size_mobile">Wie viel Zeit das Raster auf einmal zeigt</string>
-    <string name="settings_line_download_folder_mobile">Wohin Filme, Folgen und Aufnahmen gespeichert werden</string>
     <string name="settings_browsing_value_both">Beide</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> Zeile</item>
@@ -1685,7 +1678,7 @@
     <string name="help_q4">Wo finde ich Catch-up und wie schaue ich es?</string>
     <string name="help_a4">Woran du Catch-up erkennst:\n• Der Sender hat neben dem Namen das Catch-up-Symbol; das Label „7 Tage“ oder „3 Tage“ zeigt, wie weit es zurückreicht.\n\nDrei Wege, es zu öffnen:\n1. Drücke im Player ◀: Die Programmübersicht liegt unter dem Bild; ▶ wechselt dorthin, ▲ blättert durch vergangene Sendungen zurück, OK startet eine von Anfang an.\n2. Halte OK auf einem Sender › „Catch-up“: alle vergangenen Sendungen und ein Sprung zu einer genauen Uhrzeit.\n3. Wähle in der Programmübersicht eine vergangene Sendung › „Von vorn beginnen“.\n\nIm Catch-up:\n• ◀ ▶ springen 10 Sekunden, bei gedrückter Taste schneller.\n\n✓ Ist die Programmübersicht für diese Tage leer, nutze den Sprung zu einer genauen Uhrzeit.</string>
     <string name="help_q5">Wie nehme ich eine Sendung auf?</string>
-    <string name="help_a5">1. Halte OK auf einem Sender gedrückt.\n2. Wähle „Aufnehmen“, um ab dieser Minute aufzunehmen, oder „Aufnahme planen…“, um zu einer gewählten Zeit aufzunehmen.\n\nIm Catch-up:\n• Die Schaltfläche „Aufnehmen“ im Player speichert die ganze Sendung.\n\nGut zu wissen:\n• Der Puffer vor und nach einer Sendung wird unter Einstellungen › Multiview &amp; Aufnahme festgelegt.\n\n✓ Der Puffer sichert Anfang und Ende, wenn eine Sendung überzieht.</string>
+    <string name="help_a5">1. Halte OK auf einem Sender gedrückt.\n2. Wähle „Aufnehmen“, um ab dieser Minute aufzunehmen, oder „Aufnahme planen…“, um zu einer gewählten Zeit aufzunehmen.\n\nIm Catch-up:\n• Die Schaltfläche „Aufnehmen“ im Player speichert die ganze Sendung.\n\nGut zu wissen:\n• Der Puffer vor und nach einer Sendung wird unter Einstellungen › Multiview &amp; Aufnahme festgelegt.\n• Aufnahmen: Einstellungen › Multiview &amp; Aufnahme › Aufnahmen.\n\n✓ Der Puffer sichert Anfang und Ende, wenn eine Sendung überzieht.</string>
     <string name="help_q6">Es gibt keine Programmübersicht. Was tun?</string>
     <string name="help_a6">1. Einstellungen › Senderquellen › EPG-Quellen: Aktiviere eine fertige Programmübersicht wie TV Team oder füge deinen eigenen XMLTV-Link hinzu.\n2. Hat nur ein Sender keine Programmübersicht, halte OK darauf › „EPG zuordnen“ und wähle den passenden Sender selbst aus.\n3. Geht die Programmübersicht vor oder nach, halte OK auf dem Sender › „EPG-Zeitversatz“.\n\nGut zu wissen:\n• Die Programmübersicht kommt aus der Wiedergabeliste und aus den EPG-Quellen, die du hinzufügst.\n• Das erste Laden einer großen Programmübersicht dauert bis zu einer Minute.\n\n✓ Die Sendungen erscheinen schon beim Herunterladen; du musst nicht aufs Ende warten.</string>
     <string name="help_q7">Live-TV ruckelt. Wo ist der Puffer?</string>

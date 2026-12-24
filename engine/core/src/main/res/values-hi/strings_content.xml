@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> आइटम डाउनलोड हो रहा है</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> आइटम डाउनलोड हो रहे हैं</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> आइटम कतार में है</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> आइटम कतार में हैं</item>
@@ -67,8 +63,6 @@
     <string name="content_category_restore_nothing">श्रेणी पहले से playlist के डिफ़ॉल्ट पर है</string>
     <string name="content_move_to_category">श्रेणी में ले जाएँ…</string>
     <string name="content_remove_from_category">इस श्रेणी से हटाएँ</string>
-    <string name="content_download">डाउनलोड करें</string>
-    <string name="content_download_all_episodes">सभी episodes डाउनलोड करें</string>
     <string name="content_play">चलाएँ</string>
     <string name="content_favorited">पसंदीदा</string>
     <string name="content_favorite">पसंदीदा बनाएँ</string>
@@ -98,7 +92,6 @@
     <string name="content_no_series_found">“<xliff:g id="query">%1$s</xliff:g>” के लिए कोई सीरीज़ नहीं मिली</string>
     <string name="content_reorder_movie">movie का क्रम बदलें</string>
     <string name="content_reorder_series">सीरीज़ का क्रम बदलें</string>
-    <string name="content_already_downloaded">पहले से डाउनलोड किया गया है — डाउनलोड मेन्यू देखें।</string>
     <string name="content_refetching_tmdb">TMDB विवरण फिर से प्राप्त किए जा रहे हैं…</string>
     <string name="content_researching_tmdb">TMDB पर फिर से खोजा जा रहा है…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> घं. <xliff:g id="minutes">%2$d</xliff:g> मि.</string>
@@ -150,12 +143,8 @@
     <string name="content_action_resume">जारी रखें</string>
     <string name="content_action_play">चलाएँ</string>
     <string name="content_action_last_channel">पिछला चैनल</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> मिनट शेष</string>
-    <string name="content_downloads_title">डाउनलोड</string>
-    <string name="content_downloads_empty">अभी कोई डाउनलोड नहीं है। कोई फ़िल्म या एपिसोड खोलें और डाउनलोड दबाएँ।</string>
-    <string name="content_downloads_options">डाउनलोड विकल्प</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB खाली · कुल <xliff:g id="total">%2$s</xliff:g> GB</string>
     <string name="content_storage_internal">आंतरिक स्टोरेज</string>
     <string name="content_storage_removable">हटाने योग्य स्टोरेज</string>
@@ -163,42 +152,11 @@
     <string name="content_storage_choose_folder">दूसरा फ़ोल्डर चुनें…</string>
     <string name="content_storage_chosen_folder">चुना गया फ़ोल्डर</string>
     <string name="content_storage_folder_lost">वह फ़ोल्डर अब उपलब्ध नहीं है. उसे दोबारा चुनें या कोई दूसरा चुनें.</string>
-    <string name="content_storage_folder_fallback">आपका डाउनलोड फ़ोल्डर अभी उपलब्ध नहीं है, इसलिए उसके वापस आने तक डाउनलोड SkMate IPTV के अपने फ़ोल्डर में सहेजे जा रहे हैं।</string>
-    <string name="content_downloads_queued">कतार में…</string>
-    <string name="content_downloads_failed_group">विफल</string>
-    <string name="content_downloads_play">चलाएँ</string>
+    <string name="content_storage_folder_fallback">आपका रिकॉर्डिंग फ़ोल्डर अभी उपलब्ध नहीं है, इसलिए उसके वापस आने तक रिकॉर्डिंग SkMate IPTV के अपने फ़ोल्डर में सहेजी जा रही हैं।</string>
     <string name="content_downloads_external">बाहरी प्लेयर</string>
-    <string name="content_downloads_pause">रोकें</string>
-    <string name="content_downloads_group_downloading">डाउनलोड हो रहा है</string>
     <string name="content_downloads_group_on_tv">इस टीवी पर</string>
-    <string name="content_downloads_group_on_phone">इस फ़ोन पर</string>
-    <string name="content_downloads_ready_short">तैयार</string>
     <string name="content_downloads_ready">देखने के लिए तैयार</string>
-    <string name="content_downloads_paused">रोका गया</string>
     <string name="content_downloads_file_missing">फ़ाइल नहीं मिली: यह अब ड्राइव पर नहीं है</string>
-    <string name="content_downloads_reason_account_busy">खाता व्यस्त: कोई दूसरी स्ट्रीम कनेक्शन का उपयोग कर रही है</string>
-    <string name="content_downloads_reason_refused">सर्वर ने लिंक अस्वीकार कर दिया</string>
-    <string name="content_downloads_reason_not_found">सर्वर पर अब यह फ़ाइल नहीं है</string>
-    <string name="content_downloads_reason_server_error">सर्वर त्रुटि</string>
-    <string name="content_downloads_reason_http">सर्वर ने फ़ाइल नहीं भेजी</string>
-    <string name="content_downloads_reason_connection_lost">कनेक्शन टूट गया</string>
-    <string name="content_downloads_reason_folder">डाउनलोड फ़ोल्डर उपलब्ध नहीं है</string>
-    <string name="content_downloads_reason_no_space">पर्याप्त जगह नहीं है</string>
-    <string name="content_downloads_reason_too_large">इस ड्राइव के लिए बहुत बड़ी: यह 4 GB से बड़ी फ़ाइलें नहीं रख सकती। कोई दूसरा डाउनलोड फ़ोल्डर चुनें, या ड्राइव को exFAT में फ़ॉर्मेट करें</string>
-    <string name="content_downloads_reason_waiting_watching">प्रतीक्षा में: देखना बंद करने पर शुरू होगा</string>
-    <string name="content_downloads_reason_paused_watching">देखते समय रोका गया</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">यह प्लेलिस्ट केवल एक स्ट्रीम की अनुमति देती है</string>
-    <string name="content_download_watch_body"><xliff:g id="playlist">%1$s</xliff:g> से एक डाउनलोड इसका उपयोग कर रहा था, इसलिए उसे अभी रोक दिया गया है। देखना है, या प्लेयर बंद करके डाउनलोड जारी रखना है?</string>
-    <string name="content_download_watch_watch">डाउनलोड रोकें और देखें</string>
-    <string name="content_download_watch_keep">डाउनलोड जारी रखें</string>
-    <string name="content_download_watch_remember">फिर से न पूछें</string>
-    <string name="content_download_watch_setting">डाउनलोड के दौरान देखना</string>
-    <string name="content_download_watch_setting_description">केवल एक स्ट्रीम वाली प्लेलिस्ट के लिए: प्लेबैक शुरू करने पर डाउनलोड का क्या होता है।</string>
-    <string name="content_download_watch_ask">हर बार पूछें</string>
-    <string name="content_download_watch_pause">डाउनलोड रोकें</string>
-    <string name="content_downloads_starts_after">कतार में · <xliff:g id="title">%1$s</xliff:g> के बाद शुरू होगा</string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
     <string name="content_epg_create_profile">कार्यक्रम गाइड देखने के लिए प्रोफ़ाइल बनाएँ।</string>
     <string name="content_epg_filter_hides_all">मौजूदा फ़िल्टर सभी चैनल छिपा रहा है. गाइड देखने के लिए क्रम बदलें.</string>
     <string name="content_epg_add_playlist">कार्यक्रम गाइड देखने के लिए प्लेलिस्ट जोड़ें।</string>
@@ -351,7 +309,6 @@
     </plurals>
     <string name="content_resume_episode"><xliff:g id="episode">%1$s</xliff:g> फिर से शुरू करें</string>
     <string name="content_play_episode"><xliff:g id="episode">%1$s</xliff:g> चलाएँ</string>
-    <string name="content_download_season">सीज़न डाउनलोड करें</string>
     <string name="content_episode_order">एपिसोड क्रम</string>
     <string name="content_episode_order_hint">इस सीरीज़ के लिए याद रखा जाता है</string>
     <string name="content_hide_watched_episodes">देखे गए एपिसोड छिपाएँ</string>

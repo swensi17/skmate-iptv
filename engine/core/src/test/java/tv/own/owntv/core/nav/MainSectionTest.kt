@@ -24,9 +24,16 @@ class MainSectionTest {
     }
 
     @Test
-    fun `downloads show with channels alone, for their recordings`() {
-        assertTrue(MainSection.DOWNLOADS in MainSection.dynamicVisible(true, false, false))
-        assertTrue(MainSection.DOWNLOADS in MainSection.dynamicVisible(false, true, false))
+    fun `recordings are a screen of their own and never an item of the menu`() {
+        assertFalse(MainSection.RECORDINGS.isBrowse)
+        assertFalse(MainSection.RECORDINGS in MainSection.allBrowse)
+        assertFalse(MainSection.RECORDINGS in MainSection.dynamicVisible(true, true, true))
+    }
+
+    @Test
+    fun `a hidden set saved with a section the menu no longer has hides only the rest`() {
+        assertEquals(MainSection.allBrowse - MainSection.MOVIES, MainSection.staticVisible(setOf("DOWNLOADS", "MOVIES")))
+        assertEquals(MainSection.allBrowse, MainSection.staticVisible(setOf("DOWNLOADS")))
     }
 
     @Test

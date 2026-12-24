@@ -184,7 +184,7 @@
     <string name="settings_home_root">主屏幕</string>
     <string name="settings_home_root_description">选择、重新排序和筛选主屏幕上的内容行</string>
     <string name="settings_metadata_root_description">电影和剧集的海报、剧情简介、演职人员和评分</string>
-    <string name="settings_download_folder">下载文件夹</string>
+    <string name="settings_download_folder">录制文件夹</string>
     <string name="settings_backup_restore">备份和恢复</string>
     <string name="settings_clear_history">清除观看记录</string>
     <string name="settings_appearance_group">外观</string>
@@ -266,7 +266,7 @@
     <string name="settings_startup_specific_channel">指定频道</string>
     <string name="settings_startup_channel_unavailable">启动频道不可用，已打开首页。</string>
     <string name="settings_all_history">所有观看记录</string>
-    <string name="settings_choose_history">选择要为此用户档案移除的内容。播放列表、收藏夹和下载内容不受影响。</string>
+    <string name="settings_choose_history">选择要为此用户档案移除的内容。播放列表和收藏夹不受影响。</string>
     <string name="settings_clear_history_confirm">清除<xliff:g id="scope">%1$s</xliff:g>观看记录？</string>
     <string name="settings_cannot_undo">此操作无法撤销。</string>
     <string name="settings_no">否</string>
@@ -568,7 +568,7 @@
     <string name="settings_catchup_player_ask">总是询问</string>
     <string name="settings_catchup_player_internal">SkMate IPTV 播放器</string>
     <string name="settings_catchup_player_external">外部播放器</string>
-    <string name="settings_download_folder_title">选择下载文件夹</string>
+    <string name="settings_download_folder_title">选择录制文件夹</string>
     <string name="settings_pick_background_title">选择背景图</string>
     <string name="settings_theme_dialog">主题</string>
     <string name="settings_app_startup_dialog">应用启动方式</string>
@@ -1095,8 +1095,6 @@
     <string name="settings_data_saver">流量节省</string>
     <string name="settings_data_saver_description">不使用移动数据播放</string>
     <string name="settings_gesture_sensitivity">手势灵敏度</string>
-    <string name="settings_downloads_wifi_only">仅在 Wi-Fi 下下载</string>
-    <string name="settings_downloads_wifi_only_description">等待 Wi-Fi，而不使用移动数据</string>
     <string name="settings_mini_player_style_description">浏览列表时播放如何跟随你</string>
     <string name="settings_mini_player_style_floating">悬浮窗</string>
     <string name="settings_mini_player_style_docked">停靠栏</string>
@@ -1227,9 +1225,6 @@
     </plurals>
     <plurals name="more_settings_pinned_count">
         <item quantity="other">已固定 <xliff:g id="count">%1$d</xliff:g> 项</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 个下载中</item>
     </plurals>
     <string name="settings_backup_location">位置</string>
     <string name="settings_multiview">多画面</string>
@@ -1583,7 +1578,6 @@
     <string name="settings_line_vod_view_mobile">分类的打开方式</string>
     <string name="settings_guide_size_mobile">节目指南大小</string>
     <string name="settings_line_guide_size_mobile">网格一次显示多长时间</string>
-    <string name="settings_line_download_folder_mobile">电影、剧集分集和录制的保存位置</string>
     <string name="settings_browsing_value_both">两者</string>
     <plurals name="settings_home_rows_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 行</item>
@@ -1645,7 +1639,7 @@
     <string name="help_q4">回看在哪里，怎么观看？</string>
     <string name="help_a4">如何判断有回看：\n• 频道名称旁有回看图标；“7 天”或“3 天”的标记表示可回溯多久。\n\n三种打开方式：\n1. 在播放器中按 ◀：节目指南显示在画面下方；按 ▶ 进入指南，▲ 向前翻看过去的节目，OK 从头播放。\n2. 在频道上长按 OK › “回看”：列出所有过去的节目，并可跳转到准确时间。\n3. 在节目指南中选择一个过去的节目 › “从头播放”。\n\n回看时：\n• ◀ ▶ 每次跳转 10 秒，按住会更快。\n\n✓ 如果那几天的节目指南是空的，请使用跳转到准确时间。</string>
     <string name="help_q5">如何录制节目？</string>
-    <string name="help_a5">1. 在频道上长按 OK。\n2. 选择“录制”即可从此刻开始录制，选择“预约录制”则在你指定的时间录制。\n\n回看时：\n• 播放器中的“录制”按钮会保存整个节目。\n\n小提示：\n• 节目前后的预留时间可在 设置 › 多画面与录制 中设置。\n\n✓ 预留时间能保证节目延迟结束时，开头和结尾都不会被截掉。</string>
+    <string name="help_a5">1. 在频道上长按 OK。\n2. 选择“录制”即可从此刻开始录制，选择“预约录制”则在你指定的时间录制。\n\n回看时：\n• 播放器中的“录制”按钮会保存整个节目。\n\n小提示：\n• 节目前后的预留时间可在 设置 › 多画面与录制 中设置。\n• 录制：设置 › 多画面与录制 › 录制。\n\n✓ 预留时间能保证节目延迟结束时，开头和结尾都不会被截掉。</string>
     <string name="help_q6">没有节目指南，怎么办？</string>
     <string name="help_a6">1. 设置 › 频道源 › 电子节目指南（EPG）源：开启现成的节目指南（如 TV Team），或添加你自己的 XMLTV 链接。\n2. 如果只有某个频道没有节目指南，在该频道上长按 OK › “匹配电子节目指南（EPG）”，自己选择对应的指南频道。\n3. 如果节目指南偏早或偏晚，在频道上长按 OK › “电子节目指南时间偏移”。\n\n小提示：\n• 节目指南来自播放列表和你添加的 EPG 源。\n• 较大的节目指南首次加载最多需要一分钟。\n\n✓ 节目会边下载边显示，不必等到全部完成。</string>
     <string name="help_q7">直播卡顿，缓冲在哪里设置？</string>

@@ -239,14 +239,6 @@ class SettingsViewModel(
         }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), 0)
 
-    /** Configured download folder ("" = app-specific storage). */
-    val downloadRoot: StateFlow<String> = settings.downloadRoot
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), "")
-
-    fun setDownloadRoot(path: String) {
-        viewModelScope.launch { settings.setDownloadRoot(path) }
-    }
-
     /** The source marked as default/active (shown in the sidebar). */
     val defaultSourceId: StateFlow<Long> = settings.defaultSourceId
         .stateIn(viewModelScope, SharingStarted.Eagerly, -1L)

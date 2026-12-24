@@ -493,7 +493,7 @@ private fun remoteActionLabel(action: RemoteShortcutAction): String = stringReso
         RemoteShortcutAction.OPEN_LIVE_TV -> R.string.common_nav_live_tv
         RemoteShortcutAction.OPEN_MOVIES -> R.string.common_nav_movies
         RemoteShortcutAction.OPEN_SERIES -> R.string.common_nav_series
-        RemoteShortcutAction.OPEN_DOWNLOADS -> R.string.common_nav_downloads
+        RemoteShortcutAction.OPEN_RECORDINGS -> R.string.recording_title
         RemoteShortcutAction.OPEN_GUIDE -> R.string.common_nav_guide
         RemoteShortcutAction.OPEN_SEARCH -> R.string.common_nav_search
         RemoteShortcutAction.OPEN_SETTINGS -> R.string.common_nav_settings
@@ -523,7 +523,7 @@ private fun remoteActionIcon(action: RemoteShortcutAction): OwnTVIcon = when (ac
     RemoteShortcutAction.OPEN_LIVE_TV, RemoteShortcutAction.RETURN_TO_LIVE -> OwnTVIcon.LIVE_TV
     RemoteShortcutAction.OPEN_MOVIES -> OwnTVIcon.MOVIES
     RemoteShortcutAction.OPEN_SERIES -> OwnTVIcon.SERIES
-    RemoteShortcutAction.OPEN_DOWNLOADS -> OwnTVIcon.DOWNLOADS
+    RemoteShortcutAction.OPEN_RECORDINGS -> OwnTVIcon.REC
     RemoteShortcutAction.OPEN_GUIDE -> OwnTVIcon.EPG
     RemoteShortcutAction.OPEN_SEARCH -> OwnTVIcon.SEARCH
     RemoteShortcutAction.OPEN_SETTINGS -> OwnTVIcon.SETTINGS

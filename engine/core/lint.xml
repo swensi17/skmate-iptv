@@ -44,7 +44,7 @@
         <ignore path="src/main/java/tv/own/owntv/core/storage/StorageAccess.kt" />
     </issue>
 
-    <!-- Free-space floors for files written over time (timeshift, recordings, downloads, update
+    <!-- Free-space floors for files written over time (timeshift, recordings, update
          APKs), not one allocation of a known size, which is what allocateBytes is for. -->
     <issue id="UsableSpace">
         <ignore path="src/main/java/tv/own/owntv/core/storage/MediaRoot.kt" />
