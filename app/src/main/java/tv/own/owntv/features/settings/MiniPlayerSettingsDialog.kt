@@ -110,7 +110,7 @@ fun MiniPlayerSettingsDialog(onDismiss: () -> Unit) {
 @Composable
 private fun MiniPlayerSwitch(on: Boolean, onSet: (Boolean) -> Unit, focus: FocusRequester) {
     tv.own.owntv.ui.stage.StageMenuChoice(
-        options = listOf(stringResource(R.string.settings_mini_player_style_floating), stringResource(R.string.common_off)),
+        options = listOf(R.string.settings_mini_player_style_floating, R.string.common_off).map { stringResource(it) },
         selected = if (on) 0 else 1,
         onSelect = { onSet(it == 0) },
         focusRequester = focus,

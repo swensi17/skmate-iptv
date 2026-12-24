@@ -476,11 +476,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2363" column="35" source="standard:wrapping" />
-        <error line="2907" column="19" source="standard:property-naming" />
-        <error line="2919" column="1" source="standard:kdoc" />
-        <error line="2925" column="19" source="standard:property-naming" />
+        <error line="2364" column="35" source="standard:wrapping" />
+        <error line="2908" column="19" source="standard:property-naming" />
+        <error line="2920" column="1" source="standard:kdoc" />
         <error line="2926" column="19" source="standard:property-naming" />
+        <error line="2927" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />

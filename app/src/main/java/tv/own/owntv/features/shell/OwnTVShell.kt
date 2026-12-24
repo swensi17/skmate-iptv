@@ -823,6 +823,8 @@ fun OwnTVShell(
         onSwitchProfile()
     }
 
+    val outOfMore = if (TvBoxNav) MainSection.LIVE_TV else MainSection.HOME
+
     // Back out of a section opened over the picture. False when nothing waits there.
     fun returnToPicture(): Boolean {
         if (!pictureReturn.leadsBack(selectedSection)) return false
@@ -1663,8 +1665,7 @@ fun OwnTVShell(
                                                         restoreFocus = restoreFocus,
                                                         onRestored = { restoreFocus = false },
                                                         onLeave = {
-                                                            val to = if (TvBoxNav) MainSection.LIVE_TV else MainSection.HOME
-                                                            if (!returnToPicture()) onSelectSection(to)
+                                                            if (!returnToPicture()) onSelectSection(outOfMore)
                                                         },
                                                         modifier = Modifier
                                                             .fillMaxSize()

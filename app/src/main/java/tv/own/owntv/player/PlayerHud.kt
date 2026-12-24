@@ -1336,7 +1336,8 @@ fun PlayerHud(
             buffering && !(tvLive && inert) -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 // TV-box look: a quiet white spinner, nothing else over the picture while it opens.
                 if (tvLive) {
-                    tv.own.owntv.ui.components.ChannelSpinner(tunedTitle.title, sizeDp = 48, waiting = providerBackOff != null)
+                    val waiting = providerBackOff != null
+                    tv.own.owntv.ui.components.ChannelSpinner(tunedTitle.title, sizeDp = 48, waiting = waiting)
                 } else {
                     OwnTVSpinner(sizeDp = 56)
                 }
