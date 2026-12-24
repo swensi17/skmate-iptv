@@ -349,7 +349,7 @@
     <string name="settings_search_keywords_sound">lyd direkte forhåndsvisning</string>
     <string name="settings_search_keywords_audio">volum høyt lavt leppesynk forsinkelse lydspor språk</string>
     <string name="settings_search_keywords_channel_numbers">kanal nummer direkte innstilling skriv sifre tastatur numerisk kanalbytte LCN</string>
-    <string name="settings_search_keywords_mini">forankret PiP miniavspiller størrelse plassering skala prosent hjørne flytt</string>
+    <string name="settings_search_keywords_mini">forankret PiP miniavspiller størrelse plassering skala prosent hjørne flytt slå av deaktiver skjul</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standard dynamisk område blekt mørkt bilde</string>
     <string name="settings_search_keywords_afr">AFR oppdateringsfrekvens Hz hakking 24bilder/s 25bilder/s 50Hz 60Hz visningsmodus tilpass</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 mottaker lyd</string>
@@ -1120,6 +1120,9 @@
     <string name="settings_downloads_wifi_only_description">Vent på Wi-Fi i stedet for å bruke mobildata</string>
     <string name="settings_mini_player_style_description">Hvordan avspillingen følger deg mens du ser deg rundt</string>
     <string name="settings_mini_player_style_floating">Flytende vindu</string>
+    <string name="settings_mini_player_off_hint">Av: videoen stopper når du forlater avspilleren i fullskjerm</string>
+    <string name="settings_channel_spinner">Lastesirkel</string>
+    <string name="settings_channel_spinner_description">En roterende sirkel mens en kanal åpnes. Når den er av, vises den bare hvis det tar lang tid</string>
     <string name="settings_mini_player_style_docked">Festet rad</string>
     <string name="settings_pip_size">Vindusstørrelse</string>
     <string name="settings_pip_size_small">Liten</string>

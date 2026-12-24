@@ -353,7 +353,7 @@
     <string name="settings_search_keywords_sound">zvuk živý náhled</string>
     <string name="settings_search_keywords_audio">hlasitost hlasitě potichu synchronizace rtů zpoždění zvuková stopa jazyk</string>
     <string name="settings_search_keywords_channel_numbers">kanál číslo přímé naladění zadat číslice klávesnice číselná přepnout lcn</string>
-    <string name="settings_search_keywords_mini">ukotvený pip minipřehrávač velikost umístění měřítko procenta roh přesunout</string>
+    <string name="settings_search_keywords_mini">ukotvený pip minipřehrávač velikost umístění měřítko procenta roh přesunout vypnout zakázat skrýt</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standardní dynamický rozsah vybledlý tmavý obraz</string>
     <string name="settings_search_keywords_afr">afr obnovovací frekvence hz trhání 24fps 25fps 50hz 60hz režim obrazovky přizpůsobit</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 přijímač zvuk</string>
@@ -1162,6 +1162,9 @@
     <string name="settings_downloads_wifi_only_description">Počkat na Wi-Fi místo použití mobilních dat</string>
     <string name="settings_mini_player_style_description">Jak vás přehrávání provází při prohlížení</string>
     <string name="settings_mini_player_style_floating">Plovoucí okno</string>
+    <string name="settings_mini_player_off_hint">Vypnuto: video se zastaví, když opustíte přehrávač na celé obrazovce</string>
+    <string name="settings_channel_spinner">Kolečko načítání</string>
+    <string name="settings_channel_spinner_description">Točící se kolečko při otevírání kanálu. Když je vypnuté, objeví se jen při dlouhém načítání</string>
     <string name="settings_mini_player_style_docked">Ukotvená lišta</string>
     <string name="settings_pip_size">Velikost okna</string>
     <string name="settings_pip_size_small">Malé</string>

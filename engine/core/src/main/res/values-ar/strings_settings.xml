@@ -357,7 +357,7 @@
     <string name="settings_search_keywords_sound">صوت مباشر معاينة</string>
     <string name="settings_search_keywords_audio">مستوى الصوت عالٍ منخفض مزامنة الشفاه تأخير مسار الصوت اللغة</string>
     <string name="settings_search_keywords_channel_numbers">قناة رقم ضبط مباشر كتابة أرقام لوحة أرقام رقمي تبديل lcn</string>
-    <string name="settings_search_keywords_mini">إرساء pip مشغّل مصغّر حجم موضع مقياس نسبة زاوية نقل</string>
+    <string name="settings_search_keywords_mini">إرساء pip مشغّل مصغّر حجم موضع مقياس نسبة زاوية نقل إيقاف تعطيل إخفاء</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr نطاق ديناميكي قياسي صورة باهتة داكنة</string>
     <string name="settings_search_keywords_afr">afr تحديث معدل هرتز تقطع 24fps 25fps 50hz 60hz وضع عرض مطابقة</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 جهاز استقبال صوت</string>
@@ -1204,6 +1204,9 @@
     <string name="settings_downloads_wifi_only_description">انتظار Wi-Fi بدلاً من استخدام بيانات الهاتف</string>
     <string name="settings_mini_player_style_description">كيف يتابعك التشغيل أثناء التنقل</string>
     <string name="settings_mini_player_style_floating">نافذة عائمة</string>
+    <string name="settings_mini_player_off_hint">عند الإيقاف: يتوقف الفيديو عند مغادرة المشغّل بملء الشاشة</string>
+    <string name="settings_channel_spinner">دائرة التحميل</string>
+    <string name="settings_channel_spinner_description">دائرة تدور أثناء فتح القناة. عند إيقافها لا تظهر إلا إذا طال الفتح</string>
     <string name="settings_mini_player_style_docked">شريط مثبّت</string>
     <string name="settings_pip_size">حجم النافذة</string>
     <string name="settings_pip_size_small">صغير</string>

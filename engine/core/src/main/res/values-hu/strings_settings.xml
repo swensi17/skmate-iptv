@@ -401,7 +401,7 @@
     <string name="settings_search_keywords_sound">hang élő előnézet</string>
     <string name="settings_search_keywords_audio">hangerő hangos halk szájszinkron késleltetés hangsáv nyelv</string>
     <string name="settings_search_keywords_channel_numbers">csatornaszám közvetlen hangolás számjegyek billentyűzet numerikus zapping lcn</string>
-    <string name="settings_search_keywords_mini">dokkolt pip mini lejátszó méret pozíció méretezés százalék sarok mozgatás</string>
+    <string name="settings_search_keywords_mini">dokkolt pip mini lejátszó méret pozíció méretezés százalék sarok mozgatás kikapcsolás letiltás elrejtés</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr normál dinamikatartomány fakó sötét kép</string>
     <string name="settings_search_keywords_afr">afr frissítési frekvencia hz remegés 24fps 25fps 50hz 60hz megjelenítési mód igazítás</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 vevő hang</string>
@@ -1120,6 +1120,9 @@
     <string name="settings_downloads_wifi_only_description">Várj a Wi-Fire mobiladat helyett</string>
     <string name="settings_mini_player_style_description">Hogyan követ a lejátszás, amíg böngészel</string>
     <string name="settings_mini_player_style_floating">Lebegő ablak</string>
+    <string name="settings_mini_player_off_hint">Ki: a videó leáll, amikor kilépsz a teljes képernyős lejátszóból</string>
+    <string name="settings_channel_spinner">Betöltési kör</string>
+    <string name="settings_channel_spinner_description">Forgó kör, amíg a csatorna megnyílik. Kikapcsolva csak hosszú betöltésnél jelenik meg</string>
     <string name="settings_mini_player_style_docked">Rögzített sáv</string>
     <string name="settings_pip_size">Ablak mérete</string>
     <string name="settings_pip_size_small">Kicsi</string>

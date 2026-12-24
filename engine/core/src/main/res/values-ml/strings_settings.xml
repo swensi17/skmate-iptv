@@ -349,7 +349,7 @@
     <string name="settings_search_keywords_sound">ശബ്ദം തത്സമയ പ്രിവ്യൂ</string>
     <string name="settings_search_keywords_audio">ശബ്ദനില ഉച്ചത്തിൽ പതുക്കെ ലിപ് സിങ്ക് കാലതാമസം ഓഡിയോ ട്രാക്ക് ഭാഷ</string>
     <string name="settings_search_keywords_channel_numbers">ചാനൽ നമ്പർ നേരിട്ടുള്ള ട്യൂൺ ടൈപ്പ് അക്കങ്ങൾ കീപാഡ് സംഖ്യാ സാപ്പ് lcn</string>
-    <string name="settings_search_keywords_mini">ഡോക്ക് ചെയ്തത് pip മിനി പ്ലെയർ വലുപ്പം സ്ഥാനം സ്കെയിൽ ശതമാനം മൂല നീക്കുക</string>
+    <string name="settings_search_keywords_mini">ഡോക്ക് ചെയ്തത് pip മിനി പ്ലെയർ വലുപ്പം സ്ഥാനം സ്കെയിൽ ശതമാനം മൂല നീക്കുക ഓഫ് ചെയ്യുക മറയ്ക്കുക</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr സ്റ്റാൻഡേർഡ് ഡൈനാമിക് റേഞ്ച് മങ്ങിയ ഇരുണ്ട ചിത്രം</string>
     <string name="settings_search_keywords_afr">afr പുതുക്കൽ നിരക്ക് hz ജഡർ 24fps 25fps 50hz 60hz ഡിസ്പ്ലേ മോഡ് പൊരുത്തപ്പെടുത്തൽ</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 റിസീവർ ഓഡിയോ</string>
@@ -1120,6 +1120,9 @@
     <string name="settings_downloads_wifi_only_description">മൊബൈൽ ഡാറ്റയ്ക്ക് പകരം Wi-Fi-ക്കായി കാത്തിരിക്കുക</string>
     <string name="settings_mini_player_style_description">ബ്രൗസ് ചെയ്യുമ്പോൾ പ്ലേബാക്ക് എങ്ങനെ കൂടെ വരും</string>
     <string name="settings_mini_player_style_floating">ഒഴുകുന്ന വിൻഡോ</string>
+    <string name="settings_mini_player_off_hint">ഓഫ്: ഫുൾ സ്ക്രീൻ പ്ലെയർ വിടുമ്പോൾ വീഡിയോ നിൽക്കും</string>
+    <string name="settings_channel_spinner">ലോഡിംഗ് വൃത്തം</string>
+    <string name="settings_channel_spinner_description">ചാനൽ തുറക്കുമ്പോൾ കറങ്ങുന്ന വൃത്തം. ഓഫാണെങ്കിൽ കൂടുതൽ സമയമെടുക്കുമ്പോൾ മാത്രം കാണിക്കും</string>
     <string name="settings_mini_player_style_docked">ഉറപ്പിച്ച ബാർ</string>
     <string name="settings_pip_size">വിൻഡോയുടെ വലുപ്പം</string>
     <string name="settings_pip_size_small">ചെറുത്</string>

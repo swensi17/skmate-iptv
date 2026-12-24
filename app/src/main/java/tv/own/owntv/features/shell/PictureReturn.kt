@@ -25,6 +25,11 @@ internal class PictureReturn<Channel : Any> {
         closed = channel
     }
 
+    /** The picture waiting in its corner is closed: Back opens [channel] again instead. */
+    fun closeDocked(channel: Channel?) {
+        if (docked) opened?.let { closedFor(it, channel) }
+    }
+
     /** Something else plays, or the viewer went elsewhere: nothing to go back to. */
     fun forget() { opened = null; docked = false; closed = null }
 

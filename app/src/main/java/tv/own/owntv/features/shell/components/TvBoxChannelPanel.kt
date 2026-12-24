@@ -375,7 +375,7 @@ fun TvBoxChannelPanel(
                     .padding(start = (TvBoxDock.Left + guideShift).coerceAtLeast(0.mpx), top = TvBoxDock.Top)
                     .size(dockW, dockW * 9f / 16f),
                 contentAlignment = Alignment.Center,
-            ) { tv.own.owntv.ui.components.OwnTVSpinner(sizeDp = 44, color = Color.White.copy(alpha = 0.9f)) }
+            ) { tv.own.owntv.ui.components.ChannelSpinner(currentId, sizeDp = 44) }
         }
         Row(Modifier.fillMaxHeight().padding(start = inset.coerceAtLeast(0.mpx))) {
             // Channels.

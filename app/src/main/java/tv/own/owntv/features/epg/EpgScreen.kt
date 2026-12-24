@@ -798,6 +798,7 @@ fun EpgScreen(
 
         // ◀ … Category ▾: Live TV's own list as the sheet, titled for the guide.
         if (sheetOpen) {
+            tv.own.owntv.features.shell.MiniPlayerKeepsClear(true, fx(24) + fx(450))
             val railCounts by liveVm.railCounts.collectAsStateWithLifecycle()
             val (sheetEntries, _) = liveCategoryEntries(railItems, railCounts)
             LiveCategories(

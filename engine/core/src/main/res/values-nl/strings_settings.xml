@@ -349,7 +349,7 @@
     <string name="settings_search_keywords_sound">geluid live voorvertoning</string>
     <string name="settings_search_keywords_audio">volume luid zacht lipsynchronisatie vertraging audiospoor taal</string>
     <string name="settings_search_keywords_channel_numbers">zender nummer direct afstemmen typen cijfers toetsenblok numeriek zappen lcn</string>
-    <string name="settings_search_keywords_mini">vastgezet pip minispeler grootte positie schaal percentage hoek verplaatsen</string>
+    <string name="settings_search_keywords_mini">vastgezet pip minispeler grootte positie schaal percentage hoek verplaatsen uitschakelen uitzetten verbergen</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standaard dynamisch bereik flets donker beeld</string>
     <string name="settings_search_keywords_afr">afr vernieuwingsfrequentie hz schokken 24fps 25fps 50hz 60hz weergavemodus afstemmen</string>
     <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ontvanger audio</string>
@@ -1120,6 +1120,9 @@
     <string name="settings_downloads_wifi_only_description">Wachten op wifi in plaats van mobiele data gebruiken</string>
     <string name="settings_mini_player_style_description">Hoe het spelen met je meegaat terwijl je rondkijkt</string>
     <string name="settings_mini_player_style_floating">Zwevend venster</string>
+    <string name="settings_mini_player_off_hint">Uit: de video stopt als je de speler op volledig scherm verlaat</string>
+    <string name="settings_channel_spinner">Laadcirkel</string>
+    <string name="settings_channel_spinner_description">Een draaiende cirkel terwijl een zender opent. Uitgeschakeld verschijnt hij alleen als het lang duurt</string>
     <string name="settings_mini_player_style_docked">Vaste balk</string>
     <string name="settings_pip_size">Venstergrootte</string>
     <string name="settings_pip_size_small">Klein</string>

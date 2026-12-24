@@ -353,7 +353,7 @@
     <string name="settings_search_keywords_sound">dźwięk na żywo podgląd</string>
     <string name="settings_search_keywords_audio">głośność głośno cicho synchronizacja ust opóźnienie ścieżka dźwiękowa język</string>
     <string name="settings_search_keywords_channel_numbers">kanał numer bezpośrednie strojenie wpisz cyfry klawiatura numeryczna przełącz lcn</string>
-    <string name="settings_search_keywords_mini">zadokowany pip miniodtwarzacz rozmiar położenie skala procent róg przesuń</string>
+    <string name="settings_search_keywords_mini">zadokowany pip miniodtwarzacz rozmiar położenie skala procent róg przesuń wyłączyć wyłącz ukryj</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standardowy zakres dynamiki wyblakły ciemny obraz</string>
     <string name="settings_search_keywords_afr">afr odświeżanie częstotliwość hz szarpanie 24fps 25fps 50hz 60hz ekran tryb dopasowanie</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 amplituner dźwięk</string>
@@ -1162,6 +1162,9 @@
     <string name="settings_downloads_wifi_only_description">Poczekaj na Wi-Fi zamiast używać danych komórkowych</string>
     <string name="settings_mini_player_style_description">Jak odtwarzanie towarzyszy ci podczas przeglądania</string>
     <string name="settings_mini_player_style_floating">Pływające okno</string>
+    <string name="settings_mini_player_off_hint">Wyłączone: wideo zatrzymuje się po wyjściu z odtwarzacza pełnoekranowego</string>
+    <string name="settings_channel_spinner">Kółko ładowania</string>
+    <string name="settings_channel_spinner_description">Obracające się kółko podczas otwierania kanału. Po wyłączeniu pojawia się tylko, gdy trwa to długo</string>
     <string name="settings_mini_player_style_docked">Przypięty pasek</string>
     <string name="settings_pip_size">Rozmiar okna</string>
     <string name="settings_pip_size_small">Małe</string>

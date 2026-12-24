@@ -89,7 +89,7 @@ import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.timeLeftText
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
-import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.ChannelSpinner
 import tv.own.owntv.ui.components.trapVerticalFocusExit
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.stage.shownColor
@@ -655,8 +655,10 @@ internal fun LiveStagePane(
             if (skeleton) {
                 PreviewSkeleton(Modifier.fillMaxSize())
                 // TV-box look: the same spinner as the player while the channel opens.
-                if (tv.own.owntv.features.shell.TvBoxNav && channel != null) OwnTVSpinner(sizeDp = 36, color = Color.White.copy(alpha = 0.85f))
-            } else if (loading) OwnTVSpinner(sizeDp = 28)
+                if (tv.own.owntv.features.shell.TvBoxNav) {
+                    ChannelSpinner(channel.id, sizeDp = 36, color = Color.White.copy(alpha = 0.85f))
+                }
+            } else if (loading) ChannelSpinner(channel?.id, sizeDp = 28, color = stageAccent.accent)
             // `.shade`: black 72% at the bottom, clear by 42% up — a video-sized gradient, one pass.
             // The shade is for the channel line over a picture; the empty "pick a channel" box has neither.
             if (channel != null) Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.58f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.72f))))

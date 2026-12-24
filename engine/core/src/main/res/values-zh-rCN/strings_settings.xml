@@ -347,7 +347,7 @@
     <string name="settings_search_keywords_sound">声音 直播 预览</string>
     <string name="settings_search_keywords_audio">音量 大声 小声 口型同步 延迟 音轨 语言</string>
     <string name="settings_search_keywords_channel_numbers">频道 编号 直接调台 输入 数字 键盘 数字键 换台 lcn</string>
-    <string name="settings_search_keywords_mini">停靠 pip 迷你播放器 大小 位置 缩放 百分比 角落 移动</string>
+    <string name="settings_search_keywords_mini">停靠 pip 迷你播放器 大小 位置 缩放 百分比 角落 移动 关闭 停用 隐藏</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 标准动态范围 发灰 过暗 画面</string>
     <string name="settings_search_keywords_afr">afr 刷新率 hz 卡顿 24fps 25fps 50hz 60hz 显示模式 匹配</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 接收器 音频</string>
@@ -1099,6 +1099,9 @@
     <string name="settings_downloads_wifi_only_description">等待 Wi-Fi，而不使用移动数据</string>
     <string name="settings_mini_player_style_description">浏览列表时播放如何跟随你</string>
     <string name="settings_mini_player_style_floating">悬浮窗</string>
+    <string name="settings_mini_player_off_hint">关闭：离开全屏播放器时视频停止</string>
+    <string name="settings_channel_spinner">加载圆圈</string>
+    <string name="settings_channel_spinner_description">频道打开时旋转的圆圈。关闭后，仅在频道打开较慢时显示</string>
     <string name="settings_mini_player_style_docked">停靠栏</string>
     <string name="settings_pip_size">窗口大小</string>
     <string name="settings_pip_size_small">小</string>

@@ -347,7 +347,7 @@
     <string name="settings_search_keywords_sound">소리 실시간 미리보기</string>
     <string name="settings_search_keywords_audio">볼륨 크게 작게 립싱크 지연 오디오 트랙 언어</string>
     <string name="settings_search_keywords_channel_numbers">채널 번호 바로 선국 입력 숫자 키패드 숫자형 재핑 LCN</string>
-    <string name="settings_search_keywords_mini">고정 PiP 미니 플레이어 크기 위치 배율 퍼센트 모서리 이동</string>
+    <string name="settings_search_keywords_mini">고정 PiP 미니 플레이어 크기 위치 배율 퍼센트 모서리 이동 끄기 사용 안 함 숨기기</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 표준 다이내믹 레인지 바랜 어두운 화면</string>
     <string name="settings_search_keywords_afr">AFR 화면 주사율 Hz 저더 24fps 25fps 50Hz 60Hz 디스플레이 모드 일치</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 리시버 오디오</string>
@@ -1099,6 +1099,9 @@
     <string name="settings_downloads_wifi_only_description">모바일 데이터 대신 Wi-Fi를 기다립니다</string>
     <string name="settings_mini_player_style_description">목록을 둘러볼 때 재생이 따라오는 방식</string>
     <string name="settings_mini_player_style_floating">떠 있는 창</string>
+    <string name="settings_mini_player_off_hint">끄면 전체 화면 플레이어를 나갈 때 영상이 멈춥니다</string>
+    <string name="settings_channel_spinner">로딩 원</string>
+    <string name="settings_channel_spinner_description">채널이 열리는 동안 도는 원입니다. 끄면 오래 걸릴 때만 나타납니다</string>
     <string name="settings_mini_player_style_docked">고정된 바</string>
     <string name="settings_pip_size">창 크기</string>
     <string name="settings_pip_size_small">작게</string>

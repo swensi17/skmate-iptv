@@ -1335,7 +1335,11 @@ fun PlayerHud(
             // TV-box look: under the channel panel the picture is in a window and the panel draws its own spinner.
             buffering && !(tvLive && inert) -> Column(Modifier.align(Alignment.Center), horizontalAlignment = Alignment.CenterHorizontally) {
                 // TV-box look: a quiet white spinner, nothing else over the picture while it opens.
-                if (tvLive) OwnTVSpinner(sizeDp = 48, color = Color.White.copy(alpha = 0.9f)) else OwnTVSpinner(sizeDp = 56)
+                if (tvLive) {
+                    tv.own.owntv.ui.components.ChannelSpinner(tunedTitle.title, sizeDp = 48, waiting = providerBackOff != null)
+                } else {
+                    OwnTVSpinner(sizeDp = 56)
+                }
                 val stalledSince = stalledSinceMs
                 if (providerBackOff == null && stalledSince != null) {
                     val showNotice by produceState(false, stalledSince) {

@@ -373,6 +373,11 @@ class SettingsViewModel(
 
     fun setPlayerGlassPanel(enabled: Boolean) { viewModelScope.launch { settings.setPlayerGlassPanel(enabled) } }
 
+    val channelSpinner: StateFlow<Boolean> = settings.channelSpinner
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setChannelSpinner(enabled: Boolean) { viewModelScope.launch { settings.setChannelSpinner(enabled) } }
+
     val playerProgrammeFirst: StateFlow<Boolean> = settings.playerProgrammeFirst
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
 
@@ -1029,6 +1034,15 @@ class SettingsViewModel(
     val miniPlayerSizePct: StateFlow<Int> =
         settings.miniPlayerSizePct.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), tv.own.owntv.core.player.MiniPlayerSize.DEFAULT)
     fun setMiniPlayerSize(percent: Int) { viewModelScope.launch { settings.setMiniPlayerSizePct(percent) } }
+
+    val miniPlayerOn: StateFlow<Boolean> = settings.miniPlayerStyle
+        .map { it != SettingsRepository.MiniPlayerStyle.OFF }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setMiniPlayerOn(on: Boolean) {
+        val style = if (on) SettingsRepository.MiniPlayerStyle.FLOATING else SettingsRepository.MiniPlayerStyle.OFF
+        viewModelScope.launch { settings.setMiniPlayerStyle(style) }
+    }
 
     val miniPlayerPosition: StateFlow<tv.own.owntv.core.player.MiniPlayerPosition> =
         settings.miniPlayerPosition

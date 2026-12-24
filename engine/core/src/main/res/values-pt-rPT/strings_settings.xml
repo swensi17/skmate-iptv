@@ -351,7 +351,7 @@
     <string name="settings_search_keywords_sound">som direto pré-visualização</string>
     <string name="settings_search_keywords_audio">volume alto baixo sincronização labial atraso faixa de áudio idioma</string>
     <string name="settings_search_keywords_channel_numbers">canal número sintonização direta escrever algarismos teclado numérico mudar lcn</string>
-    <string name="settings_search_keywords_mini">encaixado pip minileitor tamanho posição escala percentagem canto mover</string>
+    <string name="settings_search_keywords_mini">encaixado pip minileitor tamanho posição escala percentagem canto mover desligar desativar ocultar</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr gama dinâmica padrão imagem desbotada escura</string>
     <string name="settings_search_keywords_afr">afr frequência atualização hz trepidação 24fps 25fps 50hz 60hz ecrã modo ajustar</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 recetor áudio</string>
@@ -1141,6 +1141,9 @@
     <string name="settings_downloads_wifi_only_description">Esperar pelo Wi-Fi em vez de usar dados móveis</string>
     <string name="settings_mini_player_style_description">Como a reprodução o acompanha enquanto navega</string>
     <string name="settings_mini_player_style_floating">Janela flutuante</string>
+    <string name="settings_mini_player_off_hint">Desligado: o vídeo para quando sai do leitor em ecrã inteiro</string>
+    <string name="settings_channel_spinner">Círculo de carregamento</string>
+    <string name="settings_channel_spinner_description">Um círculo que roda enquanto um canal abre. Desligado, só aparece se o canal demorar</string>
     <string name="settings_mini_player_style_docked">Barra fixa</string>
     <string name="settings_pip_size">Tamanho da janela</string>
     <string name="settings_pip_size_small">Pequena</string>

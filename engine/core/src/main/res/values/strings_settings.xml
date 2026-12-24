@@ -767,7 +767,7 @@
     <!-- Translators: Hidden keyword bag for the Channel numbers settings. 'lcn' is Logical Channel Number. Translate as individual search terms. -->
     <string name="settings_search_keywords_channel_numbers">channel number direct tune type digits keypad numeric zap lcn</string>
     <!-- Translators: Hidden keyword bag for the Mini-player settings. 'pip' is Picture-in-Picture. Translate as individual search terms. -->
-    <string name="settings_search_keywords_mini">docked pip miniplayer size position scale percent corner move</string>
+    <string name="settings_search_keywords_mini">docked pip miniplayer size position scale percent corner move turn off disable hide</string>
     <!-- Translators: Hidden keyword bag for the Prefer SDR setting. Translate as individual search terms. -->
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standard dynamic range washed out dark picture</string>
     <!-- Translators: Hidden keyword bag for the Auto frame rate settings. 'afr' is Auto Frame Rate. Translate as individual search terms. -->
@@ -2102,6 +2102,9 @@
     <string name="settings_mini_player_style_description">How playback follows you while you browse</string>
     <!-- Translators: Option for the row above. A small video window the user drags around the screen. -->
     <string name="settings_mini_player_style_floating">Floating window</string>
+    <string name="settings_mini_player_off_hint">Off: the video stops when you leave the full-screen player</string>
+    <string name="settings_channel_spinner">Loading circle</string>
+    <string name="settings_channel_spinner_description">A turning circle while a channel opens. When off, it appears only if the channel takes long</string>
     <!-- Translators: Option for the row above. A fixed bar just above the navigation tabs. -->
     <string name="settings_mini_player_style_docked">Docked bar</string>
     <!-- Translators: Settings row. The starting size of the floating video window. -->

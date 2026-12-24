@@ -349,7 +349,7 @@
     <string name="settings_search_keywords_sound">ध्वनि लाइव पूर्वावलोकन</string>
     <string name="settings_search_keywords_audio">वॉल्यूम तेज़ धीमा लिप सिंक विलंब ऑडियो ट्रैक भाषा</string>
     <string name="settings_search_keywords_channel_numbers">चैनल नंबर सीधे ट्यून टाइप अंक कीपैड संख्यात्मक ज़ैप LCN</string>
-    <string name="settings_search_keywords_mini">डॉक किया हुआ PiP मिनी-प्लेयर आकार स्थिति स्केल प्रतिशत कोना खिसकाएँ</string>
+    <string name="settings_search_keywords_mini">डॉक किया हुआ PiP मिनी-प्लेयर आकार स्थिति स्केल प्रतिशत कोना खिसकाएँ बंद करें छिपाएँ</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr स्टैंडर्ड डायनामिक रेंज फीकी गहरी तस्वीर</string>
     <string name="settings_search_keywords_afr">AFR रीफ़्रेश दर Hz जडर 24fps 25fps 50Hz 60Hz डिस्प्ले मोड मिलान</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 रिसीवर ऑडियो</string>
@@ -1120,6 +1120,9 @@
     <string name="settings_downloads_wifi_only_description">मोबाइल डेटा के बजाय Wi-Fi का इंतज़ार करें</string>
     <string name="settings_mini_player_style_description">ब्राउज़ करते समय प्लेबैक आपके साथ कैसे चले</string>
     <string name="settings_mini_player_style_floating">तैरती विंडो</string>
+    <string name="settings_mini_player_off_hint">बंद: फ़ुल-स्क्रीन प्लेयर से बाहर जाने पर वीडियो रुक जाता है</string>
+    <string name="settings_channel_spinner">लोडिंग का गोला</string>
+    <string name="settings_channel_spinner_description">चैनल खुलते समय घूमता गोला। बंद होने पर यह तभी दिखता है जब चैनल खुलने में देर लगे</string>
     <string name="settings_mini_player_style_docked">जुड़ी पट्टी</string>
     <string name="settings_pip_size">विंडो का आकार</string>
     <string name="settings_pip_size_small">छोटी</string>

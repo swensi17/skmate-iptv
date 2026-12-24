@@ -349,7 +349,7 @@
     <string name="settings_search_keywords_sound">ses canlı önizleme</string>
     <string name="settings_search_keywords_audio">ses düzeyi yüksek alçak dudak senkronu gecikme ses parçası dil</string>
     <string name="settings_search_keywords_channel_numbers">kanal numara doğrudan ayarla yaz rakamlar tuş takımı sayısal geçiş lcn</string>
-    <string name="settings_search_keywords_mini">sabitlenmiş pip mini oynatıcı boyut konum ölçek yüzde köşe taşı</string>
+    <string name="settings_search_keywords_mini">sabitlenmiş pip mini oynatıcı boyut konum ölçek yüzde köşe taşı kapat devre dışı gizle</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standart dinamik aralık soluk karanlık görüntü</string>
     <string name="settings_search_keywords_afr">afr yenileme hızı hz titreme 24fps 25fps 50hz 60hz ekran modu eşleştirme</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 alıcı ses</string>
@@ -1119,6 +1119,9 @@
     <string name="settings_downloads_wifi_only_description">Mobil veri kullanmak yerine Wi-Fi bekle</string>
     <string name="settings_mini_player_style_description">Gezinirken oynatmanın sizi nasıl izlediği</string>
     <string name="settings_mini_player_style_floating">Yüzen pencere</string>
+    <string name="settings_mini_player_off_hint">Kapalı: tam ekran oynatıcıdan çıktığınızda video durur</string>
+    <string name="settings_channel_spinner">Yükleme çemberi</string>
+    <string name="settings_channel_spinner_description">Kanal açılırken dönen çember. Kapalıyken yalnızca kanal geç açılırsa görünür</string>
     <string name="settings_mini_player_style_docked">Sabit çubuk</string>
     <string name="settings_pip_size">Pencere boyutu</string>
     <string name="settings_pip_size_small">Küçük</string>

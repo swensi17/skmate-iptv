@@ -150,6 +150,7 @@ fun programmePosterViewer(art: ProgrammeArt, onClose: () -> Unit) {
             .focusable(),
         contentAlignment = Alignment.Center,
     ) {
+        tv.own.owntv.features.shell.MiniPlayerKeepsClear(true, maxWidth)
         val height = maxHeight * VIEWER_HEIGHT
         val shape = RoundedCornerShape(VIEWER_RADIUS.mpx)
         Box(

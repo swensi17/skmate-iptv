@@ -349,7 +349,7 @@
     <string name="settings_search_keywords_sound">শব্দ লাইভ প্রিভিউ</string>
     <string name="settings_search_keywords_audio">ভলিউম জোরে আস্তে লিপ সিঙ্ক বিলম্ব অডিও ট্র্যাক ভাষা</string>
     <string name="settings_search_keywords_channel_numbers">চ্যানেল নম্বর সরাসরি টিউন টাইপ অঙ্ক কীপ্যাড সংখ্যাসূচক জ্যাপ lcn</string>
-    <string name="settings_search_keywords_mini">ডক-করা pip মিনি-প্লেয়ার আকার অবস্থান স্কেল শতাংশ কোণ সরান</string>
+    <string name="settings_search_keywords_mini">ডক-করা pip মিনি-প্লেয়ার আকার অবস্থান স্কেল শতাংশ কোণ সরান বন্ধ করুন লুকান</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr স্ট্যান্ডার্ড ডাইনামিক রেঞ্জ ফ্যাকাশে অন্ধকার ছবি</string>
     <string name="settings_search_keywords_afr">afr রিফ্রেশ রেট hz জাডার 24fps 25fps 50hz 60hz ডিসপ্লে মোড মিল</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 রিসিভার অডিও</string>
@@ -1120,6 +1120,9 @@
     <string name="settings_downloads_wifi_only_description">মোবাইল ডেটার বদলে Wi-Fi-র জন্য অপেক্ষা করুন</string>
     <string name="settings_mini_player_style_description">ব্রাউজ করার সময় প্লেব্যাক কীভাবে আপনার সঙ্গে থাকবে</string>
     <string name="settings_mini_player_style_floating">ভাসমান উইন্ডো</string>
+    <string name="settings_mini_player_off_hint">বন্ধ থাকলে: পূর্ণ-স্ক্রিন প্লেয়ার ছাড়লে ভিডিও থেমে যায়</string>
+    <string name="settings_channel_spinner">লোডিং বৃত্ত</string>
+    <string name="settings_channel_spinner_description">চ্যানেল খোলার সময় ঘুরতে থাকা বৃত্ত। বন্ধ থাকলে শুধু বেশি সময় লাগলে দেখা যায়</string>
     <string name="settings_mini_player_style_docked">আটকানো বার</string>
     <string name="settings_pip_size">উইন্ডোর আকার</string>
     <string name="settings_pip_size_small">ছোট</string>

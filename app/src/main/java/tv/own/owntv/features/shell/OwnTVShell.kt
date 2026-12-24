@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.zIndex
@@ -98,7 +97,7 @@ import tv.own.owntv.features.shell.components.SettingsScreen
 import tv.own.owntv.features.shell.components.SolidAmbientBackdrop
 import androidx.tv.material3.Text
 import androidx.compose.ui.res.stringResource
-import tv.own.owntv.player.alignment
+import tv.own.owntv.core.settings.SettingsRepository.MiniPlayerStyle
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.stage.shellFill
 import tv.own.owntv.ui.stage.stagePage
@@ -210,6 +209,10 @@ fun OwnTVShell(
     )
     val miniSizePct by settingsRepo.miniPlayerSizePct.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.player.MiniPlayerSize.DEFAULT)
     val miniPosName by settingsRepo.miniPlayerPosition.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.player.MiniPlayerPosition.DEFAULT.name)
+    // Switched off: the picture never goes to a corner, leaving full screen for another screen stops it.
+    val miniStyle by settingsRepo.miniPlayerStyle.collectAsStateWithLifecycle(initialValue = MiniPlayerStyle.FLOATING)
+    val miniOff = miniStyle == MiniPlayerStyle.OFF
+    val channelSpinner by settingsRepo.channelSpinner.collectAsStateWithLifecycle(initialValue = true)
     val ambientGlowEnabled by settingsRepo.ambientGlowEnabled.collectAsStateWithLifecycle(initialValue = false)
     val ambientGlowPulse by settingsRepo.ambientGlowPulse.collectAsStateWithLifecycle(initialValue = true)
     val shellAnimationLevel by settingsRepo.animationLevel.collectAsStateWithLifecycle(initialValue = tv.own.owntv.core.theme.AnimationLevel.FULL)
@@ -681,7 +684,13 @@ fun OwnTVShell(
         // TV-box channels: the screen takes its focus back itself (restoreFocus); focusing the rail here
         // would open the side menu for a beat and close it again, a flash on every exit from full screen.
         // Search and Sports take their focus back themselves (to the row that was opened): the rail stays shut.
-        if (!(TvBoxNav && (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.SEARCH || selectedSection == MainSection.SPORTS))) focusRail()
+        // The settings sheet keeps its focus too when the docked picture beside it closes.
+        val inSettings = selectedSection == MainSection.SETTINGS || selectedSection == MainSection.MORE
+        val keepsFocus = inSettings && !miniHasFocus
+        miniHasFocus = false
+        if (!keepsFocus) {
+            if (!(TvBoxNav && (selectedSection == MainSection.LIVE_TV || selectedSection == MainSection.SEARCH || selectedSection == MainSection.SPORTS))) focusRail()
+        }
         Unit
     }
     // A playlist removed (or switched off) while one of its channels plays: the picture stops with it, instead of
@@ -786,10 +795,32 @@ fun OwnTVShell(
         Unit
     }
 
-    // Settings (or More) over the picture: it waits in its corner and Back brings it to full screen again.
-    val dockForSettings = { section: MainSection ->
-        dockPlayer()
-        pictureReturn.dockedFor(section)
+    // The live channel on screen: the one to open again on the way back when its picture is closed, not docked.
+    fun channelToReturnTo(): ChannelEntity? =
+        previewChannel.takeIf { zapSource == MainSection.LIVE_TV && !catchupActive }
+
+    // Settings (or More) over the picture: it waits in its corner and Back brings it to full screen again. With the
+    // mini player off it stops, and Back opens the channel again.
+    val leavePictureFor = { section: MainSection ->
+        if (miniOff) {
+            pictureReturn.closedFor(section, channelToReturnTo())
+            exitPlayerNow()
+        } else {
+            dockPlayer()
+            pictureReturn.dockedFor(section)
+        }
+    }
+    val leavePicture = { if (miniOff) exitPlayerNow() else dockPlayer() }
+    // Switched off while a picture is in the corner: it closes there and then.
+    LaunchedEffect(miniOff, playerMode) {
+        if (!miniOff || playerMode != PlayerMode.MINI) return@LaunchedEffect
+        pictureReturn.closeDocked(channelToReturnTo())
+        exitPlayerNow()
+    }
+    // "Who's watching?" stops everything: a player mode left behind came back as an empty black window.
+    val switchProfile = {
+        if (playerMode != PlayerMode.NONE) exitPlayerNow()
+        onSwitchProfile()
     }
 
     // Back out of a section opened over the picture. False when nothing waits there.
@@ -956,9 +987,9 @@ fun OwnTVShell(
     }
     val openShortcutSection: (MainSection) -> Unit = { section ->
         if (playerMode == PlayerMode.FULLSCREEN) {
-            dockPlayer()
             val live = zapSource == MainSection.LIVE_TV || section == MainSection.SETTINGS
-            if (live && section != selectedSection && section != MainSection.LIVE_TV) pictureReturn.dockedFor(section)
+            val comesBack = live && section != selectedSection && section != MainSection.LIVE_TV
+            if (comesBack) leavePictureFor(section) else leavePicture()
         }
         if (section == MainSection.SEARCH) {
             searchVm.setQuery("")
@@ -984,20 +1015,18 @@ fun OwnTVShell(
             RemoteShortcutAction.OPEN_GUIDE -> openShortcutSection(MainSection.EPG)
             RemoteShortcutAction.OPEN_SEARCH -> openShortcutSection(MainSection.SEARCH)
             RemoteShortcutAction.OPEN_SETTINGS -> openShortcutSection(MainSection.SETTINGS)
-            RemoteShortcutAction.OPEN_PROFILE_SWITCHER -> {
-                if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
-                onSwitchProfile()
-            }
-            RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER -> {
-                if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
-                if (playlists.size > 1) showPlaylistPicker = true
+            RemoteShortcutAction.OPEN_PROFILE_SWITCHER -> switchProfile()
+            // With one playlist there is nothing to pick, and the picture stays as it is.
+            RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER -> if (playlists.size > 1) {
+                if (playerMode == PlayerMode.FULLSCREEN) leavePicture()
+                showPlaylistPicker = true
             }
             RemoteShortcutAction.CONTINUE_LAST_WATCHED -> continueLastWatched()
             RemoteShortcutAction.FOCUS_NOW_PLAYING -> enterNowPlaying()
             RemoteShortcutAction.EXPAND_NOW_PLAYING ->
                 if (playerMode == PlayerMode.MINI || playerMode == PlayerMode.AUDIO) expandPlayer()
                 else backToWatching()
-            RemoteShortcutAction.ENTER_MINI_PLAYER -> if (playerMode == PlayerMode.FULLSCREEN) dockPlayer()
+            RemoteShortcutAction.ENTER_MINI_PLAYER -> if (playerMode == PlayerMode.FULLSCREEN && !miniOff) dockPlayer()
             RemoteShortcutAction.ENTER_AUDIO_MODE -> if (playerMode == PlayerMode.FULLSCREEN || playerMode == PlayerMode.MINI) toAudioMode()
             RemoteShortcutAction.PLAY_PAUSE -> if (playerMode != PlayerMode.NONE) dockedEngine.togglePlayPause()
             RemoteShortcutAction.RETURN_TO_LIVE -> if (playerMode != PlayerMode.NONE && zapSource == MainSection.LIVE_TV && timeshifted) liveVm.goToLive()
@@ -1238,6 +1267,7 @@ fun OwnTVShell(
     CompositionLocalProvider(
         LocalRemoteShortcuts provides remoteShortcutEnvironment,
         tv.own.owntv.features.shell.components.LocalClockWeather provides (weatherInfo to weatherFahrenheit),
+        tv.own.owntv.ui.components.LocalChannelSpinner provides channelSpinner,
     ) {
     Box(
         modifier = modifier.fillMaxSize().then(Modifier.shellFill(shellBase))
@@ -1352,7 +1382,7 @@ fun OwnTVShell(
                 detail = { section -> railDetail(section, railDetails) },
                 profileName = profileName.ifBlank { stringResource(R.string.common_own_tv_user) },
                 profileLine = stringResource(R.string.shell_rail_profile_line, playlistLabel),
-                onSwitchProfile = onSwitchProfile,
+                onSwitchProfile = switchProfile,
                 onPickAvatar = { showAvatarPicker = true },
                 avatarId = avatarId,
                 avatarPath = avatarPath,
@@ -1617,7 +1647,7 @@ fun OwnTVShell(
                                                         playlistLabel = playlistLabel,
                                                         avatarId = avatarId,
                                                         avatarPath = avatarPath,
-                                                        onSwitchProfile = onSwitchProfile,
+                                                        onSwitchProfile = switchProfile,
                                                         onPickAvatar = { showAvatarPicker = true },
                                                         onOpenSettings = { group, search ->
                                                             settingsStart = tv.own.owntv.features.shell.components.SettingsStart(group, search)
@@ -1632,7 +1662,10 @@ fun OwnTVShell(
                                                         onEntryHook = { moreEntry = it },
                                                         restoreFocus = restoreFocus,
                                                         onRestored = { restoreFocus = false },
-                                                        onLeave = { onSelectSection(if (TvBoxNav) MainSection.LIVE_TV else MainSection.HOME) },
+                                                        onLeave = {
+                                                            val to = if (TvBoxNav) MainSection.LIVE_TV else MainSection.HOME
+                                                            if (!returnToPicture()) onSelectSection(to)
+                                                        },
                                                         modifier = Modifier
                                                             .fillMaxSize()
                                                             .onFocusChanged { if (it.hasFocus) focusedLayer = ShellLayer.CONTENT }
@@ -2030,12 +2063,11 @@ fun OwnTVShell(
                       showChannelList = false
                       showHistoryList = false
                       liveVm.hideCategoryBrowser()
-                      dockForSettings(section)
+                      leavePictureFor(section)
                       contentFocusPending = true
                       onSelectSection(section)
                   } else {
-                      val watched = previewChannel.takeIf { zapSource == MainSection.LIVE_TV && !catchupActive }
-                      pictureReturn.closedFor(section, watched)
+                      pictureReturn.closedFor(section, channelToReturnTo())
                       exitPlayer()
                       onSelectSection(section)
                   }
@@ -2099,8 +2131,9 @@ fun OwnTVShell(
             } else {
                 // Dynamic docked size/position: a screen-width fraction at the chosen corner/edge, so it
                 // scales with the panel + UI zoom (never a fixed-size box).
-                Modifier.align(miniPos.alignment).padding(24.dp)
-                    .fillMaxWidth(tv.own.owntv.core.player.MiniPlayerSize.fraction(miniSizePct)).aspectRatio(16f / 9f)
+                // It is drawn over everything, so it steps aside from the settings sheet, the menu and the lists.
+                val sheet = selectedSection == MainSection.SETTINGS || selectedSection == MainSection.MORE
+                Modifier.miniPlayerWindow(miniSizePct, miniPos, sheet)
                     .clip(RoundedCornerShape(14.dp)).background(Color.Black)
             }
             ).then(if (isFull) Modifier.focusRequester(playerFocus).onFocusChanged { if (it.hasFocus) focusedLayer = ShellLayer.CONTENT }.focusGroup() else Modifier),
@@ -2298,9 +2331,9 @@ fun OwnTVShell(
                     PlayerHud(
                         player = hudEngine, // HUD drives the active engine
                         onBack = exitPlayer,
-                        onPip = dockPlayer, // PiP/dock works for live on either engine now
+                        onPip = dockPlayer.takeUnless { miniOff }, // PiP/dock works for live on either engine now
                         onOpenSettings = if (TvBoxNav) {
-                            { dockForSettings(MainSection.SETTINGS); onSelectSection(MainSection.SETTINGS) }
+                            { leavePictureFor(MainSection.SETTINGS); onSelectSection(MainSection.SETTINGS) }
                         } else null,
                         onAudioMode = toAudioMode,
                         // The channel-list overlay draws ABOVE the HUD; while it's open the HUD goes inert so
@@ -2583,7 +2616,7 @@ fun OwnTVShell(
                         modifier = Modifier.fillMaxSize(),
                     )
                 }
-            } else {
+            } else if (!MiniPlayerPlace.outOfSight) { // its buttons must not take the remote past the screen's edge
                 MiniPlayer(
                     player = if (liveOnExo) liveVm.previewEngine else mpvEngine,
                     onExpand = expandPlayer,

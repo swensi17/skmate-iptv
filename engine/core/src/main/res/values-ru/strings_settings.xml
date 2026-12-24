@@ -354,7 +354,7 @@
     <string name="settings_search_keywords_sound">звук прямой эфир предпросмотр</string>
     <string name="settings_search_keywords_audio">громкость громко тихо синхронизация губ задержка звуковая дорожка язык</string>
     <string name="settings_search_keywords_channel_numbers">канал номер прямой переход ввод цифры клавиатура числовой переключение lcn</string>
-    <string name="settings_search_keywords_mini">закреплённый PiP мини-плеер размер положение масштаб проценты угол перемещение</string>
+    <string name="settings_search_keywords_mini">закреплённый PiP мини-плеер размер положение масштаб проценты угол перемещение выключить отключить убрать</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr стандартный динамический диапазон блёклое тёмное изображение</string>
     <string name="settings_search_keywords_afr">AFR частота обновления Гц рывки 24кадр/с 25кадр/с 50Гц 60Гц режим экрана согласование</string>
     <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ресивер звук</string>
@@ -1163,6 +1163,9 @@
     <string name="settings_downloads_wifi_only_description">Дождаться Wi-Fi вместо мобильного интернета</string>
     <string name="settings_mini_player_style_description">Как воспроизведение следует за вами при просмотре списков</string>
     <string name="settings_mini_player_style_floating">Плавающее окно</string>
+    <string name="settings_mini_player_off_hint">Выключен: видео останавливается, когда вы уходите с полного экрана</string>
+    <string name="settings_channel_spinner">Кружок загрузки</string>
+    <string name="settings_channel_spinner_description">Крутится, пока канал открывается. Если выключить, появится, только когда канал открывается долго</string>
     <string name="settings_mini_player_style_docked">Закреплённая панель</string>
     <string name="settings_pip_size">Размер окна</string>
     <string name="settings_pip_size_small">Маленькое</string>
