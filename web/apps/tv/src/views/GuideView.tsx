@@ -15,7 +15,7 @@ import {
 } from "../state/guideGrid";
 import { clock, dayText } from "../time";
 import { GuideCompact } from "./GuideCompact";
-import { pickLogo } from "./logoPick";
+import { logosOf, pickLogo } from "./logoPick";
 import { PreviewVideo } from "./PreviewPane";
 import { Ticks } from "./Spinner";
 import "./guide.css";
@@ -531,7 +531,7 @@ function Logo({ channel, data, size }: { channel: Channel; data: GuideData; size
   const [broken, setBroken] = useState<readonly string[]>([]);
   const [armed, setArmed] = useState<string | null>(null);
   const loading = useRef<string | null>(null);
-  const src = pickLogo(channel.logo, data.logoOf(channel.id), broken);
+  const src = pickLogo(...logosOf(channel, data, useContext(GuideContext).logos), broken);
   const lost = !src || broken.includes(src);
   const lose = (u: string) => setBroken((l) => (l.includes(u) ? l : [...l, u]));
   const finish = (u: string, ok: boolean) => { if (loading.current === u) loading.current = null; logoGate.done(u, ok); };

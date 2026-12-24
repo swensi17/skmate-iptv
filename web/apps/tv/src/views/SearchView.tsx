@@ -10,6 +10,7 @@ import { t, type Key } from "../i18n";
 import { loadCategories, withoutHidden } from "../state/categories";
 import { isFavorite } from "../state/favorites";
 import { GuideContext } from "../state/GuideContext";
+import { logoOf } from "./logoPick";
 import type { VodSource } from "../state/library";
 import { programmeAt } from "../state/guideGrid";
 import { ProgrammeSearch, type ProgrammeHit } from "../state/programmeSearch";
@@ -96,7 +97,7 @@ interface Library { movies: SearchIndex<Movie>; shows: SearchIndex<Show> }
 const vodCache = new WeakMap<VodSource, Promise<Library>>();
 
 export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpenVod, settings, recents = [], onGroup, marks = NO_MARKS }: Props) {
-  const { data, now } = useContext(GuideContext);
+  const { data, now, logos } = useContext(GuideContext);
   const { compact } = useLayout();
   const tags = useMemo(() => {
     if (!compact) return [];
@@ -397,7 +398,7 @@ export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpen
                 const on = programmeAt(data.of(c.id), now);
                 return (
                   <button key={c.id} class="st-focusable sr-row" data-focus={`sr-seen-${c.id}`} onClick={() => onOpen(c, recents)}>
-                    <span class="sr-plate"><Plate src={c.logo ?? data.logoOf(c.id)} icon="live_tv" /></span>
+                    <span class="sr-plate"><Plate src={logoOf(c, data, logos)} icon="live_tv" /></span>
                     <span class="sr-row-b">
                       <span class="sr-row-t">{c.name}</span>
                       <span class="sr-row-l">{on && now < on.stop ? on.title : c.group ? capitalize(c.group) : ""}</span>
@@ -418,7 +419,7 @@ export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpen
             <div class="sr-group">{t("gssRecent").toLocaleUpperCase()}</div>
             {recent.slice(0, RECENT_SHOWN).map((term, i) => {
               const hit = recentHits.get(term);
-              const logo = hit ? hit.logo ?? data.logoOf(hit.id) : undefined;
+              const logo = hit ? logoOf(hit, data, logos) : undefined;
               return (
                 <button key={term} class="st-focusable sr-rq" data-focus={`sr-recent-${i}`} onClick={() => { setQuery(term); setSettled(term); }}>
                   <span class="sr-rq-plate">{logo ? <img key={logo} src={logo} alt="" decoding="async" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : <Icon name="history" size={20} />}</span>
@@ -523,6 +524,7 @@ function Plate({ src, icon }: { src?: string | undefined; icon: "live_tv" | "mov
 const NONE = { live: [] as Channel[], tv: [] as ProgrammeHit[], movies: [] as Movie[], series: [] as Show[] };
 
 const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideData; numberOf: Map<string, number>; marks: ReadonlyMap<string, PlaylistMark>; on: boolean; onOpen: () => void; onAll: () => void }) {
+  const { logos } = useContext(GuideContext);
   const e = p.entry;
   if (e.k === "head") return <div class={`sr-group${p.first ? " first" : ""}`}>{e.text}</div>;
   if (e.k === "all") {
@@ -546,13 +548,13 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
     const nowOn = programmeAt(p.data.of(c.id), p.now);
     title = c.name;
     line = [c.group ? capitalize(c.group) : null, String(p.numberOf.get(c.id) ?? ""), nowOn && p.now < nowOn.stop ? nowOn.title : null].filter((x) => !!x).join(" · ");
-    lead = <span class="sr-plate"><Plate src={c.logo ?? p.data.logoOf(c.id)} icon="live_tv" /></span>;
+    lead = <span class="sr-plate"><Plate src={logoOf(c, p.data, logos)} icon="live_tv" /></span>;
   } else if (e.k === "pr") {
     const { channel: c, programme: pr } = e.hit;
     title = pr.title;
     line = `${c.name} · ${t("gssTimeRange", { a: clock(pr.start), b: clock(pr.stop) })}`;
     if (pr.stop <= p.now && hasArchive(c, pr.start, pr.stop, p.now)) archive = t("homeArchive");
-    lead = <span class="sr-plate"><Plate src={c.logo ?? p.data.logoOf(c.id)} icon="live_tv" /></span>;
+    lead = <span class="sr-plate"><Plate src={logoOf(c, p.data, logos)} icon="live_tv" /></span>;
   } else {
     const item = e.k === "mv" ? e.movie : e.show;
     title = item.name;
@@ -573,7 +575,7 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
 
 /** The right side: Live TV's preview pane for a channel (picture, what is on, how far), the poster panel for a film. */
 function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings?: Settings | undefined; numberOf: Map<string, number>; onOpen: () => void; onBack: () => void }) {
-  const { data } = useContext(GuideContext);
+  const { data, logos } = useContext(GuideContext);
   const e = p.entry;
   if (e.k === "ch" || e.k === "pr") {
     const c = e.k === "ch" ? e.channel : e.hit.channel;
@@ -582,11 +584,11 @@ function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings
     return (
       <aside class="sr-panel">
         <div class="sr-frame">
-          <span class="sr-frame-logo"><Plate src={c.logo ?? data.logoOf(c.id)} icon="live_tv" /></span>
+          <span class="sr-frame-logo"><Plate src={logoOf(c, data, logos)} icon="live_tv" /></span>
           {p.playing && p.playing.id === c.id && p.settings ? <PreviewVideo key={p.playing.url} channel={p.playing} settings={p.settings} /> : null}
           <span class="sr-shade" />
           <div class="sr-chan">
-            <span class="sr-chan-plate"><Plate src={c.logo ?? data.logoOf(c.id)} icon="live_tv" /></span>
+            <span class="sr-chan-plate"><Plate src={logoOf(c, data, logos)} icon="live_tv" /></span>
             <span class="sr-chan-t"><span class="sr-chan-n">{p.numberOf.get(c.id) ?? ""}</span><span class="sr-chan-name">{c.name}</span></span>
           </div>
         </div>

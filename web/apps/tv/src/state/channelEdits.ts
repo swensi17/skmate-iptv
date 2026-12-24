@@ -117,7 +117,7 @@ export function applyEdits(channels: readonly Channel[], edits: ChannelEdits): {
   for (const c of channels) {
     const e = edits[editKey(c)];
     if (!e) { shown.push(c); continue; }
-    const out = e.name || e.logo ? { ...c, ...(e.name && e.name !== c.name ? { name: e.name, ownName: c.name } : {}), ...(e.logo ? { logo: e.logo } : {}) } : c;
+    const out = e.name || e.logo ? { ...c, ...(e.name && e.name !== c.name ? { name: e.name, ownName: c.name } : {}), ...(e.logo ? { logo: e.logo, ownLogo: true } : {}) } : c;
     (e.hidden ? hidden : shown).push(out);
   }
   return { shown, hidden };

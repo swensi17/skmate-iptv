@@ -18,6 +18,8 @@ const SIZES = ["w92", "w154", "w185", "w300", "w342", "w500", "w780", "w1280"];
 const KEEP_MS = 24 * 3_600_000;
 /** A closed address may just hang: so long is waited before the next way. */
 export const WAIT_MS = 7_000;
+/** The first way of two waits less: with both hosts hanging a poster took 15 s, longer than anyone stays on a programme. */
+export const FIRST_WAIT_MS = 3_500;
 
 /** A TV that may not know the server's certificate asks it over plain HTTP, as the update and the reports do. */
 const server = (): string => (typeof navigator !== "undefined" && typeof location !== "undefined" && location.protocol !== "https:" && mayLackLetsEncrypt(navigator.userAgent) ? "http://" : "https://") + SERVER;
@@ -88,20 +90,21 @@ export function usePostersClosed(check?: () => void): boolean {
 export async function searchTmdb(tail: string, now: number = Date.now()): Promise<Response | null> {
   const ways: Array<"straight" | "server"> = viaServer("search", now) ? ["server", "straight"] : ["straight", "server"];
   for (const way of ways) {
-    const res = await inTime(fetch((way === "server" ? `${server()}3/search/` : SEARCH) + tail));
+    const res = await inTime(way === ways[0] ? FIRST_WAIT_MS : WAIT_MS, fetch((way === "server" ? `${server()}3/search/` : SEARCH) + tail));
     // 403 and 451 are how a closed country is answered; any other status is TMDB's own word (a wrong key, the limit).
-    // The server without this page answers with the shop's own: not JSON, not an answer.
+    // A page is no answer: the shop's own from a server without this one, or a provider's "closed" with a 200 (a TV app
+    // is let read it), which was taken for TMDB's word and the server never asked.
     if (!res || res.status === 403 || res.status === 451 || res.status >= 500) continue;
-    if (way === "server" && !/json/i.test(res.headers.get("content-type") ?? "")) continue;
+    if (!/json/i.test(res.headers.get("content-type") ?? "")) continue;
     if (res.ok) remember("search", way === "server", now);
     return res;
   }
   return null;
 }
 
-function inTime(work: Promise<Response>): Promise<Response | null> {
+function inTime(wait: number, work: Promise<Response>): Promise<Response | null> {
   return new Promise((done) => {
-    const id = setTimeout(() => done(null), WAIT_MS);
+    const id = setTimeout(() => done(null), wait);
     work.then((r) => { clearTimeout(id); done(r); }, () => { clearTimeout(id); done(null); });
   });
 }

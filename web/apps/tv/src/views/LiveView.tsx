@@ -29,6 +29,7 @@ import { GuideContext } from "../state/GuideContext";
 import { GroupIcon, StageIcon } from "./GroupIcon";
 import { ChannelRow } from "./ChannelRow";
 import { PreviewPane } from "./PreviewPane";
+import type { LeftArchive } from "../state/leftArchive";
 import { SearchEntry } from "./EntryRow";
 import { SIcon } from "./SettingsKit";
 import { holdProps, holdSpent } from "./longPress";
@@ -269,6 +270,10 @@ interface Props {
   settings: Settings;
   onOpen: (c: Channel, list: readonly Channel[]) => void;
   onFav: (c: Channel) => void;
+  /** The recording the player was left in: it plays on in the pane, OK on its channel opens it full screen again. */
+  left?: LeftArchive | null;
+  onOpenLeft?: (list: readonly Channel[], at: number) => void;
+  onForgetLeft?: () => void;
   onAddPlaylist: () => void;
   /** Every added playlist: with two or more, the categories column shows each as a section that opens and folds. */
   playlists?: ReadonlyArray<{ id: string; name: string }>;
@@ -550,8 +555,13 @@ export function LiveView(p: Props) {
     if (manual && (p.settings.preview || !p.settings.openAtOnce) && preview?.id !== ch.id) { pinnedId = ch.id; setPreview(ch); setAway(false); return; }
     if (manual) pinnedId = ch.id;
     if (leaveGuide) setGuideCh(null);
+    if (p.left && p.left.channel.id === ch.id && p.onOpenLeft) { p.onOpenLeft(shown, leftAt.current ?? p.left.at); return; }
     p.onOpen(ch, shown);
   };
+  /** How far the recording has played on in the pane. */
+  const leftAt = useRef<number | null>(null);
+  // Another channel in the pane: the recording is left for good (its programme still goes on from there in the archive).
+  useEffect(() => { if (p.left && preview && preview.id !== p.left.channel.id) p.onForgetLeft?.(); }, [preview?.id]);
   useEffect(() => {
     if (catsRef.current) return; // the list follows the category the cursor is on (2.6.9): the cursor stays there
     if (document.querySelector(".st-sheet-layer")) return; // settings are open over the list: a cursor put here would close them
@@ -932,19 +942,19 @@ export function LiveView(p: Props) {
         {/* Three columns (#760): channels, the programme of the one under the cursor, the picture. Kept while the
             categories are open: all three slide right together (Android). "Back" in it goes back to the channels. */}
         {!cols && guideCh ? (
-          <GuideSide channel={guideCh} art={artSettings} onClose={closeGuide} onLeave={closeGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
+          <GuideSide channel={guideCh} at={p.left?.channel.id === guideCh.id ? p.left.at : null} art={artSettings} onClose={closeGuide} onLeave={closeGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
             onWatch={(c) => { closeGuide(); clearTimeout(timer.current); p.onOpen(c, shown); }}
             onArchive={(c, prog) => { closeGuide(); p.onArchive?.(c, prog, shown); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
         {cols && (guideCh ?? preview) ? (
-          <GuideSide channel={(guideCh ?? preview) as Channel} art={artSettings} onClose={leaveGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
+          <GuideSide channel={(guideCh ?? preview) as Channel} at={p.left?.channel.id === (guideCh ?? preview)?.id ? p.left?.at : null} art={artSettings} onClose={leaveGuide} onLeave={leaveGuide} active={guideActive} onLine={setLineProg} onRight={() => focusFirst(document, "hp-0")}
             onWatch={(c) => { setGuideActive(false); clearTimeout(timer.current); p.onOpen(c, shown); }}
             onArchive={(c, prog) => { setGuideActive(false); p.onArchive?.(c, prog, shown); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, shown)} />
         ) : null}
         {sidePane ? (
-          <PreviewPane channel={p.paused ? null : preview} away={away} pinned={manual} settings={p.settings}
+          <PreviewPane channel={p.paused ? null : preview} left={p.left ?? null} onLeftAt={(at) => { leftAt.current = at; }} away={away} pinned={manual} settings={p.settings}
             number={preview ? (perGroup || group === FAV ? (perGroup ? shown : favs).findIndex((c) => c.id === preview.id) + 1 || undefined : numbers.get(preview.id)) : undefined}
             onBack={cardLeave}
             onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null}

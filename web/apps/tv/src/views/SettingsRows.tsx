@@ -62,6 +62,9 @@ export interface RowsCtx {
   throttled: boolean;
   /** The channels of the playlist in use (Запуск приложения › Выбранный канал). */
   channels: readonly Channel[];
+  /** How many channels stand in "Recently watched", and the way to empty it. */
+  recents: number;
+  clearRecents: () => void;
   ask: (c: Confirmation) => void;
   openUpdate: () => void;
 }
@@ -360,6 +363,17 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   add({ key: "vp_columns", icon: "LIST_GRID", title: t("sa_settings_player_panel_columns"), line: t("sa_settings_player_panel_columns_description"), end: sw(s.threeColumns), ok: () => set({ threeColumns: !s.threeColumns }) });
   add({ key: "vp_recents", icon: "HISTORY", title: t("sa_settings_player_recents"), line: t("sa_settings_player_recents_description"), end: sw(s.playerRecents), ok: () => set({ playerRecents: !s.playerRecents }) });
   add({ key: "vp_info_clock", icon: "CLOCK", title: t("sa_settings_info_clock"), line: t("sa_settings_info_clock_description"), end: sw(s.infoClock), ok: () => set({ infoClock: !s.infoClock }) });
+  const places = [t("setClockCornerRight"), t("setClockCornerLeft"), t("setClockCornerBottomRight")];
+  const place = places[s.infoClockPlace] ? s.infoClockPlace : 0;
+  add({ key: "vp_info_clock_place", icon: "MOVE", title: t("setClockCorner"), line: places[place], hidden: !s.infoClock,
+    editor: choice(places.map((label, value) => ({ value, label, recommended: value === 0 })), place, (v) => set({ infoClockPlace: v })) });
+  add({ key: "vp_zap_spinner", icon: "AUTOPLAY_NEXT", title: t("setZapSpinner"), line: t("setZapSpinnerDesc"), end: sw(s.zapSpinner), ok: () => set({ zapSpinner: !s.zapSpinner }) });
+  const logoFrom: Array<Choice<Settings["logoSource"]>> = [{ value: "auto", label: t("sa_settings_auto"), recommended: true }, { value: "playlist", label: t("setLogoSourcePlaylist") }, { value: "guide", label: t("setLogoSourceGuide") }];
+  add({ key: "logo_source", icon: "IMAGE", title: t("setLogoSource"), line: logoFrom.find((o) => o.value === s.logoSource)?.label ?? t("sa_settings_auto"),
+    editor: () => <><div class="set-editor-sub">{t("setLogoSourceDesc")}</div>{choice(logoFrom, s.logoSource, (v) => set({ logoSource: v }))()}</> });
+  // The list itself, not only where it is shown: the way to clear it was in a channel's menu alone, and nobody found it (#4620).
+  add({ key: "recent_clear", icon: "HISTORY", title: t("recentClear"), line: c.recents > 0 ? String(c.recents) : t("recentEmpty"), disabled: c.recents === 0, pin: false,
+    ok: () => c.ask({ title: t("recentClear"), body: t("groupRecent"), confirm: t("recentClear"), onConfirm: c.clearRecents }) });
   add({ key: "vp_info_first", icon: "TEXT_SIZE", title: t("setInfoShowFirst"), line: t("setInfoShowFirstDesc"), end: sw(s.infoShowFirst), ok: () => set({ infoShowFirst: !s.infoShowFirst }) });
   add({ key: "vp_info_stream", icon: "INFO", title: t("setInfoStream"), line: t("setInfoStreamDesc"), end: sw(s.infoStream), ok: () => set({ infoStream: !s.infoStream }) });
   add({ key: "vp_info_story", icon: "TEXT_SIZE", title: t("sa_settings_info_story"), line: t("sa_settings_info_story_description"), end: sw(s.infoStory), ok: () => set({ infoStory: !s.infoStory }) });
@@ -861,17 +875,18 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
   guide: [{ h: "sa_settings_part_guide_catchup", first: true }, "epg_offset", "reminders", "reminder_lead", "guide_days", "catchup", "catchup_sources",
     "tab_GUIDE_WIDTH", { h: "sa_settings_part_programme" }, "vp_programme_posters", "vp_seek_posters"],
   appearance: [{ h: "sa_settings_part_theme", first: true }, "theme", "accent", "focus_highlight", "focus_width", "festive", "tab_GLASS_EFFECT",
-    { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_size", "popup_size", "ui_zoom",
+    { h: "sa_settings_part_text" }, "fonts", "font_size", "logo_source", "logo_size", "popup_size", "ui_zoom",
     { h: "sa_settings_part_animation" }, "animations", "motion_speed", "motion_auto"],
   layout: [{ h: "sa_settings_part_navigation", first: true }, "navigation", "live_layout", "live_opens_in", "tab_CH_NAV",
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
-    { h: "sa_settings_part_categories" }, "cat_all", "cat_recent", "cat_archive",
-    { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_recents", "vp_channel_view", "vp_channel_rows", "vp_list_wrap"],
+    { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
+    { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
+    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_clear"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
-    { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],
+    { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],
   picture: [{ h: "sa_settings_vp_cat_picture", first: true }, "vp_zoom", "vp_reset_zoom", { h: "sa_settings_vp_cat_frame_rate" }, "vp_afr", "vp_afr_pause", "vp_afr_resolution"],
-  live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_preview", "vp_panel_dwell", "vp_live_latency", "vp_latency_sources", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],
+  live: [{ h: "sa_settings_vp_cat_live_tuning", first: true }, "vp_live_preview", "vp_panel_dwell", "vp_live_latency", "vp_latency_sources", "vp_zap_spinner", "vp_tune_timeout", "vp_tune_timeout_sources", "vp_user_agent", "vp_live_left_right", "vp_rewind_step"],
   watching: [{ h: "sa_settings_vp_cat_multiview", first: true }, "vp_multiview", "vp_multiview_tiles",
     // screens 2.5.4 (Android a8ce6c4 RecordingSettingsRows): a TV browser cannot record a stream, so each opens the page
     // that says it is only in the Android TV app.

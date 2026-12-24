@@ -91,6 +91,8 @@ function centerInList(row: HTMLElement): void {
 
 export function GuideSide(p: {
   channel: Channel;
+  /** The channel's recording plays at this moment: the column opens on it, not on what is on now. */
+  at?: number | null;
   art: ArtSettings;
   /** Back: the column goes away. */
   onClose: () => void;
@@ -118,7 +120,9 @@ export function GuideSide(p: {
   // Not only what is in memory (a day or so round the one shown): the whole stored guide, up to the days kept (Settings).
   const lastDay = Math.max(today, items.length > 0 ? dayOf((items[items.length - 1] as Programme).start) : today, data.horizon > 0 ? dayOf(data.horizon - 1) : today);
   const firstDay = dayOf(today - depth * DAY + DAY / 2); // by the middle of the day: one of 23 or 25 hours must not shift the rest
-  const [day, setDay] = useState(today);
+  /** The day the column opens on: today, or the one of the recording that plays. */
+  const home = p.at != null ? Math.max(firstDay, Math.min(lastDay, dayOf(p.at))) : today;
+  const [day, setDay] = useState(home);
   // One list across the days: the day before, the day and the one after. Scrolling over a day's edge moves `day` on
   // (the date column follows) and the window with it, so the list never ends at midnight.
   const winFrom = Math.max(firstDay, day - DAY);
@@ -139,10 +143,10 @@ export function GuideSide(p: {
   useEffect(() => { data.need(winFrom - 3_600_000, winTo + 3_600_000); }, [winFrom, winTo, ch.id, data]);
 
   // Where focus starts: what is on today; a channel with only its archive, the last aired programme (2.6.1).
-  const startAt = (ls: Line[]) => {
-    const on = ls.findIndex((l) => l.p.start <= now && now < l.p.stop);
+  const startAt = (ls: Line[], ref: number = p.at ?? now) => {
+    const on = ls.findIndex((l) => l.p.start <= ref && ref < l.p.stop);
     if (on >= 0) return on;
-    const next = ls.findIndex((l) => l.p.start > now);
+    const next = ls.findIndex((l) => l.p.start > ref);
     return next >= 0 ? next : Math.max(0, ls.length - 1);
   };
   const cursorAt = (ls: Line[], i: number): GuideCursor => ({ i, start: ls[i]?.p.start ?? null });
@@ -151,7 +155,7 @@ export function GuideSide(p: {
   const at = cursorRow(starts, cursor);
   const [onHead, setOnHead] = useState(false);
   const [big, setBig] = useState<ProgrammeArt | null>(null);
-  useEffect(() => { setDay(today); setOnHead(false); }, [ch.id]);
+  useEffect(() => { setDay(home); setOnHead(false); }, [ch.id]);
   useEffect(() => { if (p.active) setOnHead(false); }, [p.active]);
   // Until the viewer moves, the focus keeps to what is on today (or a day's start), also while the day's programmes
   // are still being read in from the stored guide.
@@ -162,7 +166,7 @@ export function GuideSide(p: {
   useEffect(() => { if (!walked.current) moved.current = false; walked.current = false; }, [day]);
   useEffect(() => {
     if (moved.current) return;
-    if (day === today) { setCursor(cursorAt(lines, startAt(lines))); return; }
+    if (day === home || day === today) { setCursor(cursorAt(lines, startAt(lines, day === home ? p.at ?? now : now))); return; }
     const first = lines.findIndex((l) => l.p.start >= day);
     setCursor(cursorAt(lines, first >= 0 ? first : 0));
   }, [ch.id, day, lines]);

@@ -8,7 +8,7 @@ import { defaultZoom, itemPrefs, showAudioTile, showSubtitleTile, type ZoomMode 
 import { setVodSleep, sleepFor, sleepLeft, vodSleep, type VodSleep } from "../state/sleep";
 import { usePlayback } from "../state/usePlayback";
 import {
-  AspectDialog, compactLayout, CornerClock, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
+  AspectDialog, compactLayout, CornerClock, infoClockPlace, hms, Loading, PauseMark, PlayerError, SleepDialog, TrackDialog, useZoomStyle,
 } from "./PlayerChrome";
 import { FilmHud, type FilmTile } from "./FilmHud";
 import "./player.css";
@@ -212,7 +212,7 @@ export function VodPlayer(p: Props) {
         {(out) => (
           <FilmHud out={out}
             title={p.title} subtitle={p.subtitle ?? null} position={pos} duration={dur} paused={paused}
-            clock={p.settings.infoClock} textSize={Math.min(3, Math.max(0, p.settings.infoText | 0))} tiles={tiles}
+            clock={infoClockPlace(p.settings)} textSize={Math.min(3, Math.max(0, p.settings.infoText | 0))} tiles={tiles}
             onBack={leave} onPlayPause={() => { togglePause(); wake(); }} onWind={(f) => { seek(f ? stepS : -stepS); wake(); }} onPick={pick}
             prev={go(p.prev)} next={go(p.next)} />
         )}

@@ -118,6 +118,8 @@ export function PlayerPanel(p: {
   channels: readonly Channel[];
   catalog: readonly Channel[];
   playing: Channel;
+  /** The recorded moment that plays: the playing channel's programme opens there, not at what is on now. Null: live. */
+  at?: number | null;
   recents: readonly Channel[];
   favorites: ReadonlySet<string>;
   /** "Live preview": a channel the focus rests on plays in the corner. */
@@ -493,6 +495,8 @@ export function PlayerPanel(p: {
     const row = focused ? document.querySelector<HTMLElement>(`[data-focus="pc-${focused.id}"]`) : null;
     row?.focus();
   };
+  /** [c] is the channel whose recording plays: the moment on screen. */
+  const recordedAt = (c: Channel): number | null => (p.at != null && c.id === p.playing.id ? p.at : null);
   const underTop = dock.y + dock.h + 24;
   const underBox = { left: `${dock.x}px`, top: `${underTop}px`, width: `${dock.w}px` };
   const listIndex = (c: Channel) => places.get(c.id) ?? -1;
@@ -500,7 +504,7 @@ export function PlayerPanel(p: {
     <div class={`tp${p.closing ? " out" : ""}${cols ? " tp-cols" : " tp-home"}${!cols && guideCh ? " tp-home-guide" : ""}${cols && colActive ? " tp-guide-on" : ""}`} role="dialog" aria-label={title}>
       {guideCh ? (
         <div class="tp-guide">
-          <GuideSide channel={guideCh} art={p.art} active onClose={closeGuide} onLeave={closeGuide} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
+          <GuideSide channel={guideCh} at={recordedAt(guideCh)} art={p.art} active onClose={closeGuide} onLeave={closeGuide} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
             onWatch={(c) => { setGuideCh(null); watchLive(c); }}
             onArchive={(c, prog) => { setGuideCh(null); p.onArchive(c, prog, list); }}
             onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, list)} />
@@ -557,14 +561,14 @@ export function PlayerPanel(p: {
           </div>
           {cols && head && !menuOpen && !catsOpen ? (
             <div class="tp-mid tp-shift" style={{ transform: `translateX(${inset}px)` }}>
-              <GuideSide channel={head} art={p.art} compact active={colActive} onClose={leaveCol} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
+              <GuideSide channel={head} at={recordedAt(head)} art={p.art} compact active={colActive} onClose={leaveCol} onLeave={leaveCol} onLine={setCardProg} onRight={() => focusFirst(document, "tc-0")}
                 onWatch={(c) => { setColActive(false); watchLive(c); }}
                 onArchive={(c, prog) => { setColActive(false); p.onArchive(c, prog, list); }}
                 onUpcoming={(c, prog) => p.onUpcoming?.(c, prog, list)} />
             </div>
           ) : null}
           <div class="tp-under" style={underBox}>
-            {head ? <ProgCard channel={guideCh ?? head} prog={guideCh || colActive ? cardProg : null} now={now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : head ? (
+            {head ? <ProgCard channel={guideCh ?? head} prog={guideCh || colActive ? cardProg : null} now={recordedAt(guideCh ?? head) ?? now} art={p.art} onLeave={leaveCard} onPoster={setBig} /> : head ? (
               <PanelGuide
                 channel={head} number={ui.numbers && listIndex(head) >= 0 ? listIndex(head) + 1 : null} now={now}
                 lines={lines} first={first} art={art} at={uAt} view={view} viewH={Math.max(UNDER_HEAD, 972 - underTop)}

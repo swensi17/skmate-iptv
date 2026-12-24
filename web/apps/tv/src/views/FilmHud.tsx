@@ -1,7 +1,7 @@
 import { useState } from "preact/hooks";
 import { Icon } from "@skmate/ui";
 import { t } from "../i18n";
-import { compactLayout, hms, TrackGlyph } from "./PlayerChrome";
+import { compactLayout, hms, type InfoClockPlace, TrackGlyph } from "./PlayerChrome";
 import { SeekTimeline } from "./SeekTimeline";
 import { StreamCorner } from "./StreamCorner";
 import { TransportIcon } from "./TransportIcon";
@@ -18,7 +18,8 @@ export function FilmHud(p: {
   position: number;
   duration: number;
   paused: boolean;
-  clock: boolean;
+  /** Where the clock stands (Settings › Clock position), null for none. */
+  clock: InfoClockPlace | null;
   textSize: number;
   tiles: readonly FilmTile[];
   onBack: () => void;
@@ -50,9 +51,10 @@ export function FilmHud(p: {
       <div class="tb-shade" />
       <div class="tb-top">
         <button class="tb-back" aria-label={t("wzBack")} onClick={p.onBack}><Icon name="back" size={24} /></button>
-        {p.clock ? <StreamCorner /> : null}
+        {p.clock === 0 || p.clock === 1 ? <StreamCorner place={p.clock} /> : null}
       </div>
       <div class="tb-col" data-text={String(p.textSize)}>
+        {p.clock === 2 ? <StreamCorner place={2} /> : null}
         <div class="tb-title">{p.title}</div>
         {p.subtitle || beside ? (
           <div class="tb-line">

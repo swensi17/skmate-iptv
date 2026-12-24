@@ -4,6 +4,7 @@ import type { Channel } from "@skmate/core";
 import { focusFirst, Icon, logoGate, memoRow, Menu, MenuItem, Progress, runGate, useOwnBack, type IconName } from "@skmate/ui";
 import { t, type Key } from "../i18n";
 import { GuideContext } from "../state/GuideContext";
+import { logoOf } from "./logoPick";
 import {
   applyBoard, BOARD_SORTS, countries as countriesOf, countryOf, GUIDE_SPORTS, preferredCountries, sportOnChannels,
   type BoardSort, type GuideSport, type GuideSportItem,
@@ -256,8 +257,8 @@ function Tab(p: { id: string; label: string; count: number; chosen: boolean; onC
 /** One programme: the first channel's logo, "Handball · Kiel – Magdeburg", the channel and times, how far it is. */
 const Card = memoRow(function Card({ item, now, onClick, onFocus }: { item: GuideSportItem; now: number; onClick: () => void; onFocus: () => void }) {
   const ch = item.channels[0] as Channel;
-  const { data } = useContext(GuideContext);
-  const logo = ch.logo ?? data.logoOf(ch.id);
+  const { data, logos } = useContext(GuideContext);
+  const logo = logoOf(ch, data, logos);
   const pic = useGatedImage(logo);
   const more = item.channels.length > 1 ? ` +${item.channels.length - 1}` : "";
   const span = Math.max(1, item.stop - item.start);

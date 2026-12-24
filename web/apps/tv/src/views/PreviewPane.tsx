@@ -1,12 +1,15 @@
 import { Title } from "./ChannelRow";
 import { useContext, useEffect, useMemo, useRef, useState } from "preact/hooks";
-import type { Channel } from "@skmate/core";
+import { flussonicRecordingUrl, type Channel } from "@skmate/core";
+import type { LeftArchive } from "../state/leftArchive";
+import { OLD_TV } from "../platform/oldTv";
 import type { Programme } from "@skmate/epg";
 import { Icon, Mark } from "@skmate/ui";
 import { t } from "../i18n";
 import { Spinner } from "./Spinner";
 import type { Settings } from "../state/settings";
 import { usePlayback } from "../state/usePlayback";
+import { useLongLoading } from "../state/useLongLoading";
 import { GuideContext } from "../state/GuideContext";
 import { clock } from "../time";
 import { timeLeftText } from "./Left";
@@ -29,6 +32,23 @@ const ON_AIR = [
  * a channel is started full screen would keep it from the player.
  */
 const TV_REST_MS = detectPlatform() === "browser" ? 0 : 800;
+/**
+ * Tizen 2.4 draws the picture over whatever lies on it: under the settings (#3394), and just the same under a channel's
+ * menu, a question or a programme's window. Whatever opened it, it takes the focus: the picture is let go meanwhile.
+ */
+const PICTURE_ON_TOP = OLD_TV && detectPlatform() === "tizen";
+function useWindowOver(): boolean {
+  const [over, setOver] = useState(false);
+  useEffect(() => {
+    if (!PICTURE_ON_TOP) return;
+    const look = () => setOver(!!document.querySelector("[data-modal]"));
+    const soon = () => { setTimeout(look, 0); };
+    document.addEventListener("focusin", soon);
+    return () => document.removeEventListener("focusin", soon);
+  }, []);
+  return over;
+}
+
 /** Room kept above and below the focused line when the pane scrolls to it. */
 const PANE_EDGE = 40;
 /** The text skeleton stands while a new channel's programme is looked up (LiveStage.kt: 1500 ms). */
@@ -47,6 +67,10 @@ const SCHEDULE_MAX = 14;
  */
 export function PreviewPane(p: {
   channel: Channel | null; away: boolean; settings: Settings;
+  /** The recording the player was left in: on its own channel it plays on here, and its programme is the one told of. */
+  left?: LeftArchive | null;
+  /** How far it has played on (wall clock). */
+  onLeftAt?: (at: number) => void;
   /** The preview does not follow the cursor: this channel's picture plays in the window all the same (the viewer opened it). */
   pinned?: boolean;
   /** The channel's number as the list shows it. */
@@ -64,8 +88,12 @@ export function PreviewPane(p: {
 }) {
   const { channel, away, settings } = p;
   const { data, now } = useContext(GuideContext);
+  const over = useWindowOver();
   const nn = channel ? data.nowNext(channel.id, now) : null;
-  const pick = p.prog && channel ? p.prog : null;
+  // A recording that does not open here gives way to the channel's own picture; OK still goes back into it.
+  const [lost, setLost] = useState<string | null>(null);
+  const recorded = p.left && channel && p.left.channel.id === channel.id && lost !== p.left.url ? p.left : null;
+  const pick = p.prog && channel ? p.prog : recorded?.programme ?? null;
   const [pickDesc, setPickDesc] = useState<string | undefined>(undefined);
   useEffect(() => {
     let live = true;
@@ -82,7 +110,7 @@ export function PreviewPane(p: {
     const id = setTimeout(() => setRested(channel.url), TV_REST_MS);
     return () => clearTimeout(id);
   }, [channel?.url, away]);
-  const live = channel && rested === channel.url && !away ? channel : null;
+  const live = channel && rested === channel.url && !away && !over ? channel : null;
   // Bars stand in for the programme for a moment after the channel changes; then "no guide" if there is none.
   const [textWait, setTextWait] = useState(true);
   useEffect(() => {
@@ -128,9 +156,10 @@ export function PreviewPane(p: {
         {channel ? (
           <>
             <span class="hp-logo"><ChannelLogo channel={channel} tile /></span>
-            {live && (settings.preview || p.pinned) ? <PreviewVideo key={live.url} channel={live} settings={settings} stage /> : null}
+            {live && (settings.preview || p.pinned) ? <PreviewVideo key={recorded ? recorded.url : live.url} channel={live} settings={settings} stage recording={recorded} onAt={p.onLeftAt} onLost={() => setLost(recorded?.url ?? null)} /> : null}
             <div class="hp-shade" />
-            <div class="hp-facts"><span class="hp-fact" aria-label={t("homeLive")}><Mark shapes={ON_AIR} size={22} /></span></div>
+            <div class="hp-facts">{recorded ? <span class="hp-fact" aria-label={t("homeArchive")}><Icon name="history" size={22} /></span>
+              : <span class="hp-fact" aria-label={t("homeLive")}><Mark shapes={ON_AIR} size={22} /></span>}</div>
             <div class="hp-chan">
               <ChannelLogo channel={channel} tile />
               <div class="hp-chan-text">
@@ -215,11 +244,29 @@ export function NoGuide() {
  * The preview's picture. [stage]: Android's look on the channels screen: a dark card while the channel opens (the
  * spinner over it), the picture fading in once it plays.
  */
-export function PreviewVideo({ channel, settings, stage }: { channel: Channel; settings: Settings; stage?: boolean }) {
+export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost }: {
+  channel: Channel; settings: Settings; stage?: boolean;
+  /** Plays this recording of the channel instead of the channel itself. */
+  recording?: LeftArchive | null; onAt?: (at: number) => void; onLost?: () => void;
+}) {
   const video = useRef<HTMLVideoElement>(null);
-  const { state } = usePlayback(video, channel, {
-    userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: true, silent: !settings.previewAudio,
-  });
+  // A TV gets a finished Flussonic programme as a closed recording, as in the player (its live-looking list starts at the edge).
+  const [target, spare] = useMemo(() => {
+    if (!recording) return [channel, []];
+    const closed = detectPlatform() === "browser" ? null : flussonicRecordingUrl(recording.url, channel.url, recording.programme.stop + (channel.catchupCorrectionMin ?? 0) * 60_000);
+    const plain = { ...channel, url: recording.url };
+    return closed ? [{ ...channel, url: closed }, [plain]] : [plain, []];
+  }, [channel, recording?.url]);
+  const { state } = usePlayback(video, target, {
+    userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio,
+  }, spare);
+  const waits = useLongLoading(state === "loading", target.url, settings.zapSpinner);
+  useEffect(() => { if (recording && state === "failed") onLost?.(); }, [state]);
+  useEffect(() => {
+    if (!recording) return;
+    const id = setInterval(() => { const el = video.current; if (el && !el.paused && el.currentTime > 0) onAt?.(recording.at + el.currentTime * 1000); }, 2000);
+    return () => clearInterval(id);
+  }, [recording?.url]);
   // Settings › Preview sound (Android livePreviewAudio): the preview is heard; turning it off mutes the one playing now.
   // A desktop browser refuses sound before the first key press (the stream would hang for the engine's whole
   // timeout): until then it stays muted. A TV has no such rule and no `userActivation` (Chromium 63).
@@ -231,14 +278,14 @@ export function PreviewVideo({ channel, settings, stage }: { channel: Channel; s
       <>
         {state !== "failed" ? <div class={`hp-skeleton${state === "playing" ? " gone" : ""}`} /> : null}
         <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class={`pv hp-video${state === "playing" ? " on" : ""}`} muted={muted} autoplay playsInline style={{ objectFit: "cover" }} />
-        {state === "loading" ? <Spinner class="hp-spin on" /> : null}
+        {waits ? <Spinner class="hp-spin on" /> : null}
       </>
     );
   }
   return (
     <>
       <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class="pv" muted={muted} autoplay playsInline style={{ objectFit: "cover" }} />
-      {state === "loading" ? <Spinner class="small" /> : null}
+      {waits ? <Spinner class="small" /> : null}
       {state === "failed" ? <div class="preview-empty"><Icon name="warning" size={56} /></div> : null}
     </>
   );

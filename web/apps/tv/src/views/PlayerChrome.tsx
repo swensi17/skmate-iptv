@@ -199,6 +199,19 @@ export function TrackGlyph(p: { kind: "audio" | "subtitle"; size: number }) {
   );
 }
 
+/** The info's clock and date: 0 right top, 1 left top, 2 right bottom, above the info (Android InfoClockPlace). */
+export type InfoClockPlace = 0 | 1 | 2;
+
+/**
+ * Where the info's clock stands, or null for none: it is off, or the permanent clock over the picture is already in the
+ * same top corner (Android infoClockPlace). A value not known here is the right top.
+ */
+export function infoClockPlace(s: { infoClock: boolean; infoClockPlace: number; playerClock: boolean; clockCorner: number }): InfoClockPlace | null {
+  if (!s.infoClock) return null;
+  const place = s.infoClockPlace === 1 || s.infoClockPlace === 2 ? s.infoClockPlace : 0;
+  return s.playerClock && place !== 2 && place === s.clockCorner ? null : place;
+}
+
 /**
  * PlayerCornerClock.kt (Settings › player clock and its look): the time top-right over the whole picture, ticking on
  * the minute. Sizes 20/26/36, weight 500/700, background none (a soft shadow) / black / white (dark digits) / SkMate

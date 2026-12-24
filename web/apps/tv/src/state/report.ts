@@ -1,6 +1,7 @@
 import { detectPlatform } from "../platform";
 import { localBytes } from "./memory";
 import { reportText, type Facts } from "./journal";
+import { posterLine } from "./tmdb";
 
 /** The report service next to the pairing one (nutrok, skmate_report.py): one POST, a six-letter code back. */
 const URL = "https://nutrokstore.xyz/skmate/tv/report/new";
@@ -48,7 +49,7 @@ export function currentFacts(language: string): Facts {
   return {
     version: __APP_VERSION__, build: __APP_BUILD__, platform: detectPlatform(), ua: navigator.userAgent,
     screen: screenLine(), language, memoryGb: mem,
-    extra: [`storage: caches ${Math.round(b.caches / 1024)} KB, own ${Math.round(b.own / 1024)} KB`, `online: ${navigator.onLine}`, ...(quota ? [quota] : []), ...(otaLine() ? [otaLine() as string] : [])],
+    extra: [`storage: caches ${Math.round(b.caches / 1024)} KB, own ${Math.round(b.own / 1024)} KB`, `online: ${navigator.onLine}`, posterLine(), ...(quota ? [quota] : []), ...(otaLine() ? [otaLine() as string] : [])],
   };
 }
 
