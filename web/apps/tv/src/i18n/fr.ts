@@ -392,6 +392,8 @@ export const fr: Record<keyof typeof en, string> = {
   updUnreachable: "Vérification impossible : l'appli ne vient pas d'un serveur, ou pas de réseau",
   updFound: "Version {version} disponible : appuyez pour installer",
   updFailed: "Échec de l'installation de la {version} : relancez l'appli",
+  updWhyStart: "La nouvelle version a été téléchargée, mais n'a pas démarré",
+  updWhyBroken: "Les fichiers de mise à jour sont arrivés endommagés, réessayez",
   updHint: "Compare avec la version du serveur d'où l'appli a été chargée",
   sysClear: "Vider le cache",
   sysClearHint: "Les playlists et le guide seront retéléchargés",

@@ -392,6 +392,8 @@ export const da: Record<keyof typeof en, string> = {
   updUnreachable: "Kunne ikke tjekke: appen hentes ikke fra en server, eller der er intet netværk",
   updFound: "Version {version} er tilgængelig: tryk for at installere",
   updFailed: "Kunne ikke installere version {version}: genstart appen",
+  updWhyStart: "Den nye version blev hentet, men startede ikke",
+  updWhyBroken: "Opdateringens filer kom beskadiget, prøv igen",
   updHint: "Sammenligner med versionen på serveren, appen blev hentet fra",
   sysClear: "Ryd cachen",
   sysClearHint: "Hentede afspilningslister og guiden hentes igen",

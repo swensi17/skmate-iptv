@@ -392,6 +392,8 @@ export const ko: Record<keyof typeof en, string> = {
   updUnreachable: "확인할 수 없음: 앱이 서버에서 제공되지 않았거나 네트워크가 없습니다",
   updFound: "버전 {version} 사용 가능: 눌러서 설치",
   updFailed: "버전 {version}을 설치하지 못했습니다: 앱을 다시 시작하세요",
+  updWhyStart: "새 버전을 내려받았지만 시작되지 않았습니다",
+  updWhyBroken: "업데이트 파일이 손상되었습니다. 다시 시도하세요",
   updHint: "앱을 불러온 서버의 버전과 비교합니다",
   sysClear: "캐시 지우기",
   sysClearHint: "다운로드한 플레이리스트와 편성표를 다시 받습니다",

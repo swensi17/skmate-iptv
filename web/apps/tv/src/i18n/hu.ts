@@ -392,6 +392,8 @@ export const hu: Record<keyof typeof en, string> = {
   updUnreachable: "Nem ellenőrizhető: az alkalmazás nem kiszolgálóról fut, vagy nincs hálózat",
   updFound: "Elérhető a(z) {version} verzió: nyomd meg a telepítéshez",
   updFailed: "A(z) {version} verzió nem települt: indítsd újra az alkalmazást",
+  updWhyStart: "Az új verzió letöltődött, de nem indult el",
+  updWhyBroken: "A frissítés fájljai sérülten érkeztek, próbáld újra",
   updHint: "Összeveti a kiszolgálón lévő verzióval, ahonnan az alkalmazás betöltődött",
   sysClear: "Gyorsítótár törlése",
   sysClearHint: "A letöltött listák és a műsorújság újra letöltődnek",

@@ -392,6 +392,8 @@ export const nl: Record<keyof typeof en, string> = {
   updUnreachable: "Controle mislukt: de app komt niet van een server, of er is geen netwerk",
   updFound: "Versie {version} is beschikbaar: druk om te installeren",
   updFailed: "Versie {version} niet geïnstalleerd: herstart de app",
+  updWhyStart: "De nieuwe versie is gedownload, maar startte niet",
+  updWhyBroken: "De updatebestanden kwamen beschadigd aan, probeer het opnieuw",
   updHint: "Vergelijkt met de versie op de server waarvan de app is geladen",
   sysClear: "Cache wissen",
   sysClearHint: "Afspeellijsten en de gids worden opnieuw gedownload",

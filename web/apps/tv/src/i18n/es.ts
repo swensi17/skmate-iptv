@@ -392,6 +392,8 @@ export const es: Record<keyof typeof en, string> = {
   updUnreachable: "No se pudo comprobar: la app no viene de un servidor o no hay red",
   updFound: "Versión {version} disponible: pulsa para instalar",
   updFailed: "No se pudo instalar la versión {version}: reinicia la app",
+  updWhyStart: "La nueva versión se descargó, pero no arrancó",
+  updWhyBroken: "Los archivos de la actualización llegaron dañados, inténtalo de nuevo",
   updHint: "Compara con la versión del servidor desde el que se cargó la app",
   sysClear: "Borrar la caché",
   sysClearHint: "Las listas y la guía se volverán a descargar",

@@ -238,6 +238,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 .set-update-busy .spinner { position: relative; left: auto; top: auto; flex: none; width: 40px; height: 40px; margin: 0; }
 .set-update-text { padding: 0 18px; font-size: 18px; line-height: 1.45; color: var(--st-muted); }
 .set-update-text.error { color: var(--st-danger); }
+.set-update-detail { margin-top: 8px; font-size: 14px; color: var(--st-muted); word-wrap: break-word; }
 
 /* settings functions (Android): a colour preset's dot before its name; a short note under an editor's lines. */
 .set-choice-swatch { margin-left: 0; margin-right: 18px; box-shadow: 0 0 0 1px rgba(var(--st-ink-rgb), 0.18); }

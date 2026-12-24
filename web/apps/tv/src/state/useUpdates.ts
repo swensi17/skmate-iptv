@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "preact/hooks";
+import { note } from "./journal";
+import { canInstall, installBuild, InstallError, shellFault, type InstallFault } from "./ownInstall";
 import { alreadyTried, fetchRelease, install, installedRecently, isUpdate, mayInstallNow, releaseUrl, updateEveryMs, type Release } from "./updates";
 import { fetchedShare, fetchShellRelease, SHELL_WAIT, shellBlocked, shellKept, shellUnblock, waitForKept, watchShellFetches, type ShellRelease } from "./shellUpdates";
 
@@ -12,6 +14,12 @@ const FIRST = 5000;
 export const AGAIN = [20_000, 60_000, 180_000];
 /** Back on the screen after the last answered look got this old: looked again (a hidden page's timers stand still). */
 const BACK_MS = 30 * 60_000;
+/** The shell looks for a build 8 s after a start, and sweeps its store at 20: before this the build is its to fetch. */
+const SHELL_TURN_MS = 30_000;
+/** Its files stopped coming for this long: the app fetches them itself. */
+const SHELL_STALL_MS = 40_000;
+/** With a picture on since the start nothing is asked or shown: a build the shell has not got by then is fetched behind it. */
+const BEHIND_MS = 3 * 60_000;
 /** With installs only at night, how often to see whether the night has come. */
 const WINDOW_TICK = 10 * 60_000;
 
@@ -34,7 +42,8 @@ export type UpdateState =
   | { kind: "unreachable" }
   | { kind: "found"; release: Release }
   | { kind: "installing"; release: Release; progress?: number }
-  | { kind: "failed"; release: Release };
+  /** [fault]: why, when it is known; [detail]: the same for us, as the report says it. */
+  | { kind: "failed"; release: Release; fault?: InstallFault; detail?: string };
 
 /** The TV package's update shell runs this app (it alone updates it). */
 function underShell(): boolean {
@@ -61,14 +70,21 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
    * The shell is fetching [release]: wait while its files keep coming (each one moves the percent), then reload into
    * it. Hidden by Back, or with a picture on by then, the wait goes on and the build starts at the next start instead of cutting into the picture.
    */
-  const follow = useCallback((release: ShellRelease) => {
+  const follow = useCallback((release: ShellRelease, own = false) => {
     setState({ kind: "installing", release });
-    void waitForKept(release.build, local(), OLD_LINE, {
-      files: release.files,
-      progress: (share) => setState((s) => (s.kind === "installing" && s.release.build === release.build ? { ...s, progress: share } : s)),
-    }).then((kept) => {
+    const progress = (share: number) => setState((s) => (s.kind === "installing" && s.release.build === release.build ? { ...s, progress: share } : s));
+    let why: InstallError | null = null;
+    const byApp = () => installBuild(release.build, progress).then(() => true, (e: InstallError) => { why = e; return false; });
+    const mine = canInstall();
+    void (own ? byApp() : waitForKept(release.build, local(), OLD_LINE, { files: release.files, progress, ...(mine ? { stallMs: SHELL_STALL_MS } : {}) })
+      .then((kept) => (kept || !mine ? kept : byApp()))).then((kept) => {
       try { session()?.removeItem(SHELL_WAIT); } catch { /* storage off */ }
-      if (kept) { if (!hidden.current && !busyNow.current) { try { localStorage.setItem("skmate.update.at", String(Date.now())); } catch { /* storage off */ } location.reload(); } else setState({ kind: "idle" }); } else setState({ kind: "failed", release });
+      if (kept) { if (!hidden.current && !busyNow.current) { try { localStorage.setItem("skmate.update.at", String(Date.now())); } catch { /* storage off */ } location.reload(); } else setState({ kind: "idle" }); } else {
+        const f = why ? { fault: why.fault, detail: why.message } : shellFault(local());
+        note("update", `${release.version} not installed: ${f ? `${f.fault}, ${f.detail}` : "the shell fetched nothing"}`);
+        try { if (why) localStorage.setItem("skmate.ota.error", `${why.fault} ${why.message}`.slice(0, 120)); } catch { /* full */ }
+        setState({ kind: "failed", release, ...(f ?? {}) });
+      }
     });
   }, []);
 
@@ -83,7 +99,9 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       const files = (release as ShellRelease).files;
       // Also right after a start: the shell looks for a build 8 s after it, by itself, so no reload is needed either.
       const early = typeof performance !== "undefined" && performance.now() < 7000;
-      if (shellKept(local(), OLD_LINE) < release.build && (fetchedShare(files) > 0 || early)) { follow(release); return; }
+      const turn = typeof performance === "undefined" || performance.now() < SHELL_TURN_MS;
+      if (shellKept(local(), OLD_LINE) < release.build && (fetchedShare(files) > 0 || early || (turn && canInstall()))) { follow(release); return; }
+      if (shellKept(local(), OLD_LINE) < release.build && canInstall()) { follow(release, true); return; }
       if (shellKept(local(), OLD_LINE) < release.build) { try { session()?.setItem(SHELL_WAIT, JSON.stringify(release)); } catch { /* storage off */ } }
       try { localStorage.setItem("skmate.update.at", String(Date.now())); } catch { /* storage off */ }
       location.reload();
@@ -124,7 +142,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       // "not installed" at every start for half an hour, LG G4).
       if (underShell()) tried = shellBlocked(rel.build, local(), OLD_LINE) || (shellKept(local(), OLD_LINE) >= rel.build && installedRecently());
       else if (installedRecently()) tried = true;
-      settle(tried ? { kind: "failed", release: rel } : { kind: "found", release: rel });
+      settle(tried ? { kind: "failed", release: rel, ...(underShell() ? { fault: "start" as const, detail: shellFault(local())?.detail ?? "" } : {}) } : { kind: "found", release: rel });
     } finally {
       running.current = false;
       loud.current = false;
@@ -184,6 +202,17 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
   useEffect(() => {
     if (auto && allowed && !busy && state.kind === "found") run(state.release);
   }, [auto, allowed, busy, state, run]);
+
+  // Automatic, but a picture has been on since the start: the shell alone fetches then, and one that cannot never did.
+  const found = state.kind === "found" ? state.release : null;
+  useEffect(() => {
+    if (!auto || !allowed || !busy || !found || !underShell() || !canInstall()) return;
+    const id = setTimeout(() => {
+      if (shellKept(local(), OLD_LINE) >= found.build) return;
+      void installBuild(found.build, undefined, true).then(() => note("update", `${found.version} fetched, starts next time`), (e: InstallError) => note("update", `${found.version} not fetched: ${e.fault}, ${e.message}`));
+    }, BEHIND_MS);
+    return () => clearTimeout(id);
+  }, [auto, allowed, busy, found?.build]);
 
   // Asked when automatic is off, or it is on but this is not the hour to install (Android shows Install / Later then).
   const asking = (!auto || !allowed) && !busy && !dismissed && state.kind === "found" ? state.release : null;

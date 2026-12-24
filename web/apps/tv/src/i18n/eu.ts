@@ -392,6 +392,8 @@ export const eu: Record<keyof typeof en, string> = {
   updUnreachable: "Ezin izan da egiaztatu: aplikazioa ez dago zerbitzari batetik zerbitzatuta, edo ez dago sarerik",
   updFound: "{version} bertsioa eskuragarri: sakatu instalatzeko",
   updFailed: "Ezin izan da {version} bertsioa instalatu: berrabiarazi aplikazioa",
+  updWhyStart: "Bertsio berria deskargatu da, baina ez da abiarazi",
+  updWhyBroken: "Eguneratzearen fitxategiak hondatuta iritsi dira, saiatu berriro",
   updHint: "Aplikazioa kargatu den zerbitzariko bertsioarekin alderatzen du",
   sysClear: "Garbitu cachea",
   sysClearHint: "Deskargatutako zerrendak eta gida berriro deskargatuko dira",

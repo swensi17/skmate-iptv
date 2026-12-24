@@ -83,6 +83,22 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
     expect(asked).toEqual(["http://x/assets/b.js"]);
     expect(put).toEqual(["b.js"]);
   });
+  it("a file is waited for while its bytes come, and given up once they stop (#4636)", async () => {
+    const was = g.XMLHttpRequest;
+    let ticks = 0;
+    g.XMLHttpRequest = class {
+      status = 200; response = "all";
+      open() {}
+      abort() { clearInterval(this.t); }
+      send() { let n = 0; this.t = setInterval(() => { if (n++ < ticks) this.onprogress(); else if (ticks > 3) { clearInterval(this.t); this.onload(); } }, 15); }
+    };
+    try {
+      ticks = 8;
+      await expect(sh.bytes("u", 60)).resolves.toBe("all"); // 120 ms in all, never silent for 60
+      ticks = 1;
+      await expect(sh.bytes("u", 60)).rejects.toThrow("no answer");
+    } finally { g.XMLHttpRequest = was; }
+  });
   it("takes only a newer, whole update meant for this shell", () => {
     const m = { build: 5, version: "2.7.2", files: { "a.js": {} }, entry: "a.js", polyfills: "p.js", minShell: 1 };
     expect(sh.wanted(m, blank, 4)).toBe(true);

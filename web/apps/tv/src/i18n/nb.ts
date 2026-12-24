@@ -392,6 +392,8 @@ export const nb: Record<keyof typeof en, string> = {
   updUnreachable: "Kunne ikke sjekke: appen hentes ikke fra en server, eller det er ikke nettverk",
   updFound: "Versjon {version} er tilgjengelig: trykk for å installere",
   updFailed: "Kunne ikke installere versjon {version}: start appen på nytt",
+  updWhyStart: "Den nye versjonen ble lastet ned, men startet ikke",
+  updWhyBroken: "Oppdateringsfilene kom skadet frem, prøv igjen",
   updHint: "Sammenligner med versjonen på serveren appen ble lastet fra",
   sysClear: "Tøm hurtigbufferen",
   sysClearHint: "Spillelister og programoversikten lastes ned på nytt",
