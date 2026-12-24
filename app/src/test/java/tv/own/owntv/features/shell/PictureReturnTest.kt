@@ -29,6 +29,23 @@ class PictureReturnTest {
         assertTrue(back.entered(MainSection.LIVE_TV))
     }
 
+    @Test fun theRecordingsOpenedFromTheSettingsKeepThePictureWaiting() {
+        back.dockedFor(MainSection.SETTINGS)
+        assertFalse(back.entered(MainSection.SETTINGS))
+        assertFalse(back.entered(MainSection.RECORDINGS))
+        assertFalse(back.leadsBack(MainSection.RECORDINGS)) // one level out: the settings
+        assertFalse(back.entered(MainSection.SETTINGS))
+        assertTrue(back.leadsBack(MainSection.SETTINGS))
+        assertTrue(back.entered(MainSection.LIVE_TV))
+    }
+
+    @Test fun theRecordingsOpenedOverThePictureLeadStraightBackToIt() {
+        back.dockedFor(MainSection.RECORDINGS)
+        assertFalse(back.entered(MainSection.RECORDINGS))
+        assertTrue(back.leadsBack(MainSection.RECORDINGS))
+        assertTrue(back.entered(MainSection.LIVE_TV))
+    }
+
     @Test fun anotherSectionOpensTheClosedChannelAgain() {
         back.closedFor(MainSection.EPG, "one")
         assertFalse(back.entered(MainSection.EPG))

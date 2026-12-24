@@ -65,7 +65,7 @@
     <string name="search_caption_series">Поиск по сериалам</string>
     <string name="search_caption_layout">В любой раскладке</string>
     <string name="search_card_title">Находите всё в своих плейлистах</string>
-    <string name="search_card_body">Каналы, фильмы и сериалы из всех показываемых плейлистов. Выберите результат, чтобы сразу перейти к нему, а там — смотреть, скачать или открыть его параметры. Передачи, которые идут сейчас или позже сегодня, тоже находятся по названию.</string>
+    <string name="search_card_body">Каналы, фильмы и сериалы из всех показываемых плейлистов. Выберите результат, чтобы сразу перейти к нему, а там — смотреть или открыть его параметры. Передачи, которые идут сейчас или позже сегодня, тоже находятся по названию.</string>
     <string name="search_nothing_found">Ничего не найдено по запросу «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="search_nothing_found_body">Поиск идёт по названиям каналов, фильмов и сериалов в показываемых плейлистах. Скрытые категории не просматриваются. Передачи ищутся по названию в загруженной телепрограмме.</string>
     <string name="search_query_quoted">«<xliff:g id="query">%1$s</xliff:g>»</string>
@@ -232,6 +232,8 @@
     <string name="recording_group_completed">Записано</string>
     <string name="recording_group_failed">Не удалось</string>
     <string name="recording_group_missed">Пропущено</string>
+    <string name="recording_group_earlier">Скачанное раньше</string>
+    <string name="recording_earlier_unfinished">Скачано не полностью</string>
     <string name="recording_record">Записать</string>
     <string name="recording_stop">Остановить запись</string>
     <string name="recording_record_series">Записывать каждый показ</string>
@@ -249,6 +251,7 @@
     <string name="recording_clash_with">Пересекается с <xliff:g id="programme">%1$s</xliff:g></string>
     <string name="recording_settings_group">Запись</string>
     <string name="settings_recording_reserve">Оставлять одно подключение для просмотра</string>
+    <string name="settings_recordings_description">Что записано, пишется сейчас и запланировано</string>
     <string name="settings_recording_reserve_description">Записи оставляют одно подключение провайдера свободным, чтобы всегда было на чём смотреть. Отключите, чтобы записывать на всех.</string>
     <string name="settings_recording_pre_roll">Начинать раньше</string>
     <string name="settings_recording_pre_roll_description">Начинать за столько до указанного времени начала, чтобы спешащий телегид не потерял начало передачи.</string>
@@ -649,5 +652,5 @@
     <string name="live_recent_hint">Сколько показывать, очистить</string>
     <string name="live_return_hint">OK: вернуться к «<xliff:g id="channel">%1$s</xliff:g>»</string>
     <string name="settings_close_on_sleep">Закрывать при сне приставки</string>
-    <string name="settings_close_on_sleep_description">Когда приставка засыпает, SkMate закрывается полностью. Записи и загрузки продолжаются</string>
+    <string name="settings_close_on_sleep_description">Когда приставка засыпает, SkMate закрывается полностью. Записи продолжаются</string>
 </resources>

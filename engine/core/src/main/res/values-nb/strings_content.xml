@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="one">Laster ned <xliff:g id="count">%1$d</xliff:g> element</item>
-        <item quantity="other">Laster ned <xliff:g id="count">%1$d</xliff:g> elementer</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="one">I kø: <xliff:g id="count">%1$d</xliff:g> element</item>
         <item quantity="other">I kø: <xliff:g id="count">%1$d</xliff:g> elementer</item>
@@ -67,8 +63,6 @@
     <string name="content_category_restore_nothing">Kategorien har allerede spillelistens standard</string>
     <string name="content_move_to_category">Flytt til kategori…</string>
     <string name="content_remove_from_category">Fjern fra denne kategorien</string>
-    <string name="content_download">Last ned</string>
-    <string name="content_download_all_episodes">Last ned alle episodene</string>
     <string name="content_play">Spill av</string>
     <string name="content_favorited">Lagt til som favoritt</string>
     <string name="content_favorite">Legg til som favoritt</string>
@@ -98,7 +92,6 @@
     <string name="content_no_series_found">Fant ingen serier for «<xliff:g id="query">%1$s</xliff:g>»</string>
     <string name="content_reorder_movie">Endre rekkefølge for film</string>
     <string name="content_reorder_series">Endre rekkefølge for serie</string>
-    <string name="content_already_downloaded">Allerede lastet ned — se Nedlastinger-menyen.</string>
     <string name="content_refetching_tmdb">Henter TMDB-detaljer på nytt…</string>
     <string name="content_researching_tmdb">Søker i TMDB på nytt…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> t <xliff:g id="minutes">%2$d</xliff:g> min</string>
@@ -150,12 +143,8 @@
     <string name="content_action_resume">Fortsett</string>
     <string name="content_action_play">Spill av</string>
     <string name="content_action_last_channel">Siste kanal</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> min igjen</string>
-    <string name="content_downloads_title">Nedlastinger</string>
-    <string name="content_downloads_empty">Ingen nedlastinger ennå. Åpne en film eller episode, og trykk på Last ned.</string>
-    <string name="content_downloads_options">Nedlastingsvalg</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB ledig av <xliff:g id="total">%2$s</xliff:g> GB</string>
     <string name="content_storage_internal">Intern lagring</string>
     <string name="content_storage_removable">Flyttbar lagring</string>
@@ -163,42 +152,11 @@
     <string name="content_storage_choose_folder">Velg en annen mappe…</string>
     <string name="content_storage_chosen_folder">Valgt mappe</string>
     <string name="content_storage_folder_lost">Den mappen er ikke lenger tilgjengelig. Velg den på nytt, eller velg en annen.</string>
-    <string name="content_storage_folder_fallback">Nedlastingsmappen er ikke tilgjengelig akkurat nå, så nedlastinger lagres i SkMate IPTVs egen mappe til den er tilbake.</string>
-    <string name="content_downloads_queued">I kø…</string>
-    <string name="content_downloads_failed_group">Mislyktes</string>
-    <string name="content_downloads_play">Spill av</string>
+    <string name="content_storage_folder_fallback">Opptaksmappen er ikke tilgjengelig akkurat nå, så opptak lagres i SkMate IPTVs egen mappe til den er tilbake.</string>
     <string name="content_downloads_external">Ekstern</string>
-    <string name="content_downloads_pause">Sett på pause</string>
-    <string name="content_downloads_group_downloading">Laster ned</string>
     <string name="content_downloads_group_on_tv">På denne TV-en</string>
-    <string name="content_downloads_group_on_phone">På denne telefonen</string>
-    <string name="content_downloads_ready_short">Klar</string>
     <string name="content_downloads_ready">Klar til å se</string>
-    <string name="content_downloads_paused">Satt på pause</string>
     <string name="content_downloads_file_missing">Filen mangler: den er ikke lenger på stasjonen</string>
-    <string name="content_downloads_reason_account_busy">Kontoen er opptatt: en annen strøm bruker tilkoblingen</string>
-    <string name="content_downloads_reason_refused">Serveren avviste lenken</string>
-    <string name="content_downloads_reason_not_found">Serveren har ikke lenger denne filen</string>
-    <string name="content_downloads_reason_server_error">Serverfeil</string>
-    <string name="content_downloads_reason_http">Serveren sendte ikke filen</string>
-    <string name="content_downloads_reason_connection_lost">Tilkoblingen ble brutt</string>
-    <string name="content_downloads_reason_folder">Nedlastingsmappen er ikke tilgjengelig</string>
-    <string name="content_downloads_reason_no_space">Ikke nok plass</string>
-    <string name="content_downloads_reason_too_large">For stor for denne stasjonen: den kan ikke lagre filer over 4 GB. Velg en annen nedlastingsmappe, eller formater stasjonen som exFAT</string>
-    <string name="content_downloads_reason_waiting_watching">Venter: starter når du slutter å se</string>
-    <string name="content_downloads_reason_paused_watching">Satt på pause mens du ser</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">Denne spillelisten tillater bare én strøm</string>
-    <string name="content_download_watch_body">En nedlasting fra <xliff:g id="playlist">%1$s</xliff:g> brukte den, så den er satt på pause inntil videre. Vil du se, eller lukke avspilleren og fortsette nedlastingen?</string>
-    <string name="content_download_watch_watch">Sett nedlastingen på pause og se</string>
-    <string name="content_download_watch_keep">Fortsett nedlastingen</string>
-    <string name="content_download_watch_remember">Ikke spør igjen</string>
-    <string name="content_download_watch_setting">Se under nedlasting</string>
-    <string name="content_download_watch_setting_description">For spillelister som bare tillater én strøm: hva som skjer med en nedlasting når du starter avspilling.</string>
-    <string name="content_download_watch_ask">Spør hver gang</string>
-    <string name="content_download_watch_pause">Sett nedlastingen på pause</string>
-    <string name="content_downloads_starts_after">I kø · starter etter <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
     <string name="content_epg_create_profile">Opprett en profil for å se programoversikten.</string>
     <string name="content_epg_filter_hides_all">Alle kanaler skjules av det gjeldende filteret. Endre sorteringen for å se guiden.</string>
     <string name="content_epg_add_playlist">Legg til en spilleliste for å se programoversikten.</string>
@@ -351,7 +309,6 @@
     </plurals>
     <string name="content_resume_episode">Fortsett <xliff:g id="episode">%1$s</xliff:g></string>
     <string name="content_play_episode">Spill av <xliff:g id="episode">%1$s</xliff:g></string>
-    <string name="content_download_season">Last ned sesong</string>
     <string name="content_episode_order">Episoderekkefølge</string>
     <string name="content_episode_order_hint">Huskes for denne serien</string>
     <string name="content_hide_watched_episodes">Skjul sette episoder</string>

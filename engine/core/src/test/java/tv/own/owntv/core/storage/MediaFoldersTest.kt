@@ -5,7 +5,6 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
-import tv.own.owntv.core.model.MediaType
 
 /**
  * The one thing this phase must not do is move anybody's files: every path here has to come out
@@ -21,40 +20,6 @@ class MediaFoldersTest {
         assertEquals("TV", MediaFolders.TV)
         assertEquals("Movies", MediaFolders.MOVIES)
         assertEquals("Series", MediaFolders.SERIES)
-    }
-
-    /**
-     * The bug this pins: a download of an episode is filed as EPISODE, never SERIES, and both apps
-     * had independently written `mediaType == SERIES` for their Series tab. An episode downloaded,
-     * reported progress, wrote itself to the right folder, and appeared in no list at all.
-     */
-    @Test
-    fun `an episode belongs under Series, which is what both apps got wrong`() {
-        assertEquals(MediaFolders.SERIES, MediaFolders.folderFor(MediaType.EPISODE))
-        assertEquals(MediaFolders.SERIES, MediaFolders.folderFor(MediaType.SERIES))
-        assertEquals(MediaFolders.MOVIES, MediaFolders.folderFor(MediaType.MOVIE))
-        assertEquals(MediaFolders.TV, MediaFolders.folderFor(MediaType.LIVE))
-    }
-
-    @Test
-    fun `every media type has a folder, so a new one cannot be silently unlisted`() {
-        MediaType.entries.forEach { type ->
-            assertTrue("$type has no folder", MediaFolders.folderFor(type).isNotBlank())
-        }
-    }
-
-    @Test
-    fun `a season path matches what both apps built by hand`() {
-        assertEquals("Series/The Wire/Season 3", MediaFolders.seasonDir("The Wire", 3))
-    }
-
-    @Test
-    fun `a show name that cannot be a directory is sanitised, not rejected`() {
-        val dir = MediaFolders.seasonDir("Marvel's What If…?", 1)
-        assertTrue(dir.startsWith("Series/"))
-        assertTrue(dir.endsWith("/Season 1"))
-        // Whatever sanitise does to it, the result must still be one path segment for the show.
-        assertEquals(3, dir.split("/").size)
     }
 
     @Test
@@ -119,12 +84,10 @@ class MediaFoldersTest {
     }
 
     @Test
-    fun `ensureIn creates all three and is safe to call twice`() {
+    fun `ensureIn creates the recordings folder and is safe to call twice`() {
         val root = temp.newFolder("OwnTV")
         MediaFolders.ensureIn(root)
         MediaFolders.ensureIn(root)
-        listOf(MediaFolders.TV, MediaFolders.MOVIES, MediaFolders.SERIES).forEach { name ->
-            assertTrue("$name should exist", java.io.File(root, name).isDirectory)
-        }
+        assertEquals(listOf(MediaFolders.TV), root.list()?.toList())
     }
 }

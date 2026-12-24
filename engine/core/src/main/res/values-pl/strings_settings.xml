@@ -187,7 +187,7 @@
     <string name="settings_home_root">Ekran główny</string>
     <string name="settings_home_root_description">Wybieraj, zmieniaj kolejność i filtruj wiersze na ekranie głównym</string>
     <string name="settings_metadata_root_description">Plakaty, opisy fabuły, obsada i oceny filmów oraz seriali</string>
-    <string name="settings_download_folder">Folder pobierania</string>
+    <string name="settings_download_folder">Folder nagrań</string>
     <string name="settings_backup_restore">Kopia zapasowa i przywracanie</string>
     <string name="settings_clear_history">Wyczyść historię oglądania</string>
     <string name="settings_appearance_group">Wygląd</string>
@@ -272,7 +272,7 @@
     <string name="settings_startup_specific_channel">Wybrany kanał</string>
     <string name="settings_startup_channel_unavailable">Kanał startowy jest niedostępny. Otwarto ekran główny.</string>
     <string name="settings_all_history">Cała historia</string>
-    <string name="settings_choose_history">Wybierz, co usunąć dla tego profilu. Nie wpłynie to na listy odtwarzania, ulubione ani pobrane.</string>
+    <string name="settings_choose_history">Wybierz, co usunąć dla tego profilu. Nie wpłynie to na listy odtwarzania ani ulubione.</string>
     <string name="settings_clear_history_confirm">Wyczyścić historię <xliff:g id="scope">%1$s</xliff:g>\?</string>
     <string name="settings_cannot_undo">Tej operacji nie można cofnąć.</string>
     <string name="settings_no">Nie</string>
@@ -577,7 +577,7 @@
     <string name="settings_catchup_player_ask">Zawsze pytaj</string>
     <string name="settings_catchup_player_internal">Odtwarzacz SkMate IPTV</string>
     <string name="settings_catchup_player_external">Odtwarzacz zewnętrzny</string>
-    <string name="settings_download_folder_title">Wybierz folder pobierania</string>
+    <string name="settings_download_folder_title">Wybierz folder nagrań</string>
     <string name="settings_pick_background_title">Wybierz obraz tła</string>
     <string name="settings_theme_dialog">Motyw</string>
     <string name="settings_app_startup_dialog">Uruchamianie aplikacji</string>
@@ -1158,8 +1158,6 @@
     <string name="settings_data_saver">Oszczędzanie danych</string>
     <string name="settings_data_saver_description">Nie odtwarzaj przez dane komórkowe</string>
     <string name="settings_gesture_sensitivity">Czułość gestów</string>
-    <string name="settings_downloads_wifi_only">Pobieraj tylko przez Wi-Fi</string>
-    <string name="settings_downloads_wifi_only_description">Poczekaj na Wi-Fi zamiast używać danych komórkowych</string>
     <string name="settings_mini_player_style_description">Jak odtwarzanie towarzyszy ci podczas przeglądania</string>
     <string name="settings_mini_player_style_floating">Pływające okno</string>
     <string name="settings_mini_player_style_docked">Przypięty pasek</string>
@@ -1305,12 +1303,6 @@
         <item quantity="few">Przypięte: <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="many">Przypięte: <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="other">Przypięte: <xliff:g id="count">%1$d</xliff:g></item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one">W toku: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="few">W toku: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="many">W toku: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="other">W toku: <xliff:g id="count">%1$d</xliff:g></item>
     </plurals>
     <string name="settings_backup_location">Lokalizacja</string>
     <string name="settings_multiview">Multiview</string>
@@ -1685,7 +1677,6 @@
     <string name="settings_line_vod_view_mobile">Jak otwiera się kategoria</string>
     <string name="settings_guide_size_mobile">Rozmiar Przewodnika TV</string>
     <string name="settings_line_guide_size_mobile">Ile czasu siatka pokazuje naraz</string>
-    <string name="settings_line_download_folder_mobile">Gdzie trafiają filmy, odcinki i nagrania</string>
     <string name="settings_browsing_value_both">Oba</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> wiersz</item>
@@ -1765,7 +1756,7 @@
     <string name="help_q4">Gdzie jest funkcja Wstecz i jak jej używać?</string>
     <string name="help_a4">Jak poznać, że jest archiwum:\n• Kanał ma ikonę archiwum obok nazwy; plakietka „7 dni” lub „3 dni” mówi, jak daleko wstecz można sięgnąć.\n\nTrzy sposoby otwarcia:\n1. W odtwarzaczu naciśnij ◀: przewodnik jest pod obrazem; ▶ przechodzi do niego, ▲ przewija wstecz po minionych programach, OK odtwarza wybrany od początku.\n2. Przytrzymaj OK na kanale › „Wstecz”: wszystkie miniony programy i skok do dokładnej godziny.\n3. W przewodniku wybierz miniony program › „Odtwórz od początku”.\n\nW archiwum:\n• ◀ ▶ przeskakują o 10 sekund, szybciej przy przytrzymaniu.\n\n✓ Jeśli przewodnik na te dni jest pusty, użyj skoku do dokładnej godziny.</string>
     <string name="help_q5">Jak nagrać program?</string>
-    <string name="help_a5">1. Przytrzymaj OK na kanale.\n2. Wybierz „Nagraj”, aby nagrywać od tej minuty, albo „Zaplanuj nagranie…”, aby nagrać o wybranej godzinie.\n\nW archiwum:\n• Przycisk „Nagraj” w odtwarzaczu zapisuje cały program.\n\nWarto wiedzieć:\n• Zapas przed programem i po nim ustawisz w Ustawienia › Multiview i nagrywanie.\n\n✓ Zapas zachowuje początek i koniec, gdy program się przeciąga.</string>
+    <string name="help_a5">1. Przytrzymaj OK na kanale.\n2. Wybierz „Nagraj”, aby nagrywać od tej minuty, albo „Zaplanuj nagranie…”, aby nagrać o wybranej godzinie.\n\nW archiwum:\n• Przycisk „Nagraj” w odtwarzaczu zapisuje cały program.\n\nWarto wiedzieć:\n• Zapas przed programem i po nim ustawisz w Ustawienia › Multiview i nagrywanie.\n• Nagrania: Ustawienia › Multiview i nagrywanie › Nagrania.\n\n✓ Zapas zachowuje początek i koniec, gdy program się przeciąga.</string>
     <string name="help_q6">Nie ma przewodnika TV. Co zrobić?</string>
     <string name="help_a6">1. Ustawienia › Źródła kanałów › Źródła EPG: włącz gotowy przewodnik, np. TV Team, albo dodaj własny link XMLTV.\n2. Jeśli jeden kanał nie ma przewodnika, przytrzymaj na nim OK › „Dopasuj EPG” i sam wskaż jego kanał w przewodniku.\n3. Jeśli przewodnik się spieszy lub spóźnia, przytrzymaj OK na kanale › „Przesunięcie czasu EPG”.\n\nWarto wiedzieć:\n• Przewodnik pochodzi z playlisty i ze źródeł EPG, które dodasz.\n• Pierwsze ładowanie dużego przewodnika trwa do minuty.\n\n✓ Programy pojawiają się w miarę pobierania; nie trzeba czekać do końca.</string>
     <string name="help_q7">Telewizja na żywo się zacina. Gdzie jest bufor?</string>

@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="one">Elementu <xliff:g id="count">%1$d</xliff:g> deskargatzen</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> elementu deskargatzen</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="one">Elementu <xliff:g id="count">%1$d</xliff:g> ilaran</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> elementu ilaran</item>
@@ -53,8 +49,6 @@
     <string name="content_mark_unwatched">Markatu ikusi gabeko gisa</string>
     <string name="content_move">Mugitu</string>
     <string name="content_move_to_category">Mugitu kategoriara…</string>
-    <string name="content_download">Deskargatu</string>
-    <string name="content_download_all_episodes">Deskargatu atal guztiak</string>
     <string name="content_play">Erreproduzitu</string>
     <string name="content_favorited">Gogokoetan</string>
     <string name="content_favorite">Gogokoa</string>
@@ -84,7 +78,6 @@
     <string name="content_no_series_found">Ez da telesailik aurkitu “<xliff:g id="query">%1$s</xliff:g>” bilaketarako</string>
     <string name="content_reorder_movie">Berrantolatu filma</string>
     <string name="content_reorder_series">Berrantolatu telesaila</string>
-    <string name="content_already_downloaded">Dagoeneko deskargatuta — begiratu Deskargak menuan.</string>
     <string name="content_refetching_tmdb">TMDB xehetasunak berreskuratzen…</string>
     <string name="content_researching_tmdb">TMDBn berriro bilatzen…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g>h <xliff:g id="minutes">%2$d</xliff:g>m</string>
@@ -136,12 +129,8 @@
     <string name="content_action_resume">Jarraitu</string>
     <string name="content_action_play">Erreproduzitu</string>
     <string name="content_action_last_channel">Azken kanala</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g> min falta dira</string>
-    <string name="content_downloads_title">Deskargak</string>
-    <string name="content_downloads_empty">Oraindik ez dago deskargarik. Ireki film bat edo atal bat eta sakatu Deskargatu.</string>
-    <string name="content_downloads_options">Deskargen aukerak</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB libre <xliff:g id="total">%2$s</xliff:g> GBtik</string>
     <string name="content_storage_internal">Barne-biltegiratzea</string>
     <string name="content_storage_removable">Biltegiratze eramangarria</string>
@@ -149,12 +138,8 @@
     <string name="content_storage_choose_folder">Aukeratu beste karpeta bat…</string>
     <string name="content_storage_chosen_folder">Aukeratutako karpeta</string>
     <string name="content_storage_folder_lost">Karpeta hori ez dago eskuragarri jada. Aukeratu berriro, edo hautatu beste bat.</string>
-    <string name="content_storage_folder_fallback">Zure deskarga-karpeta ez dago eskuragarri oraintxe, beraz deskargak SkMate IPTVren karpeta propioan gordetzen ari dira berriro eskuragarri egon arte.</string>
-    <string name="content_downloads_queued">Ilaran…</string>
-    <string name="content_downloads_failed_group">Huts egin dutenak</string>
-    <string name="content_downloads_play">Erreproduzitu</string>
+    <string name="content_storage_folder_fallback">Zure grabazioen karpeta ez dago eskuragarri oraintxe, beraz grabazioak SkMate IPTVren karpeta propioan gordetzen ari dira berriro eskuragarri egon arte.</string>
     <string name="content_downloads_external">Kanpokoa</string>
-    <string name="content_downloads_pause">Pausatu</string>
     <string name="content_epg_create_profile">Sortu profil bat gida ikusteko.</string>
     <string name="content_epg_filter_hides_all">Kanal guztiak ezkutatuta daude uneko iragazkiaren ondorioz. Aldatu ordenatzea gida ikusteko.</string>
     <string name="content_epg_add_playlist">Gehitu erreprodukzio-zerrenda bat gida ikusteko.</string>
@@ -238,36 +223,9 @@
     <string name="content_category_restore_order">Ordena pertsonalizatua garbitzen da</string>
     <string name="content_category_restore_nothing">Kategoria erreprodukzio-zerrendaren lehenespenean dago dagoeneko</string>
     <string name="content_remove_from_category">Kendu kategoria honetatik</string>
-    <string name="content_downloads_group_downloading">Deskargatzen</string>
     <string name="content_downloads_group_on_tv">Telebista honetan</string>
-    <string name="content_downloads_group_on_phone">Telefono honetan</string>
-    <string name="content_downloads_ready_short">Prest</string>
     <string name="content_downloads_ready">Ikusteko prest</string>
-    <string name="content_downloads_paused">Pausatuta</string>
     <string name="content_downloads_file_missing">Fitxategia falta da: ez dago jada unitatean</string>
-    <string name="content_downloads_reason_account_busy">Kontua lanpetuta: beste jario batek konexioa erabiltzen du</string>
-    <string name="content_downloads_reason_refused">Zerbitzariak esteka baztertu du</string>
-    <string name="content_downloads_reason_not_found">Zerbitzariak ez du fitxategi hau jada</string>
-    <string name="content_downloads_reason_server_error">Zerbitzariaren errorea</string>
-    <string name="content_downloads_reason_http">Zerbitzariak ez du fitxategia bidali</string>
-    <string name="content_downloads_reason_connection_lost">Konexioa galdu da</string>
-    <string name="content_downloads_reason_folder">Deskarga-karpeta ez dago erabilgarri</string>
-    <string name="content_downloads_reason_no_space">Ez dago leku nahikorik</string>
-    <string name="content_downloads_reason_too_large">Handiegia unitate honetarako: ezin ditu 4 GB baino handiagoko fitxategiak gorde. Aukeratu beste deskarga-karpeta bat, edo formateatu unitatea exFAT gisa</string>
-    <string name="content_downloads_reason_waiting_watching">Zain: ikusteari uzten diozunean hasten da</string>
-    <string name="content_downloads_reason_paused_watching">Pausatuta ikusten ari zaren bitartean</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">Erreprodukzio-zerrenda honek jario bakarra onartzen du</string>
-    <string name="content_download_watch_body"><xliff:g id="playlist">%1$s</xliff:g> zerrendako deskarga bat erabiltzen ari zen, beraz oraingoz pausatuta dago. Ikusi, edo itxi erreproduzigailua eta jarraitu deskargatzen?</string>
-    <string name="content_download_watch_watch">Pausatu deskarga eta ikusi</string>
-    <string name="content_download_watch_keep">Jarraitu deskargatzen</string>
-    <string name="content_download_watch_remember">Ez galdetu berriro</string>
-    <string name="content_download_watch_setting">Ikusi deskargatzen den bitartean</string>
-    <string name="content_download_watch_setting_description">Jario bakarra onartzen duten erreprodukzio-zerrendetarako: zer gertatzen den deskarga batekin erreproduzitzen hasten zarenean.</string>
-    <string name="content_download_watch_ask">Galdetu aldi bakoitzean</string>
-    <string name="content_download_watch_pause">Pausatu deskarga</string>
-    <string name="content_downloads_starts_after">Ilaran · <xliff:g id="title">%1$s</xliff:g> amaitu ondoren hasiko da</string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
     <string name="content_playlist_picker_subtitle">Leku guztietan aplikatzen da eta gogoratu egiten da</string>
     <string name="content_playlist_marks_note">Erreprodukzio-zerrenda guztiak aktibatuta daudenean, errenkada bakoitzak jatorri duen erreprodukzio-zerrendaren marka erakusten du.</string>
     <string name="content_action_next_episode">Hurrengo atala</string>
@@ -351,7 +309,6 @@
     </plurals>
     <string name="content_resume_episode">Jarraitu: <xliff:g id="episode">%1$s</xliff:g></string>
     <string name="content_play_episode">Erreproduzitu: <xliff:g id="episode">%1$s</xliff:g></string>
-    <string name="content_download_season">Deskargatu denboraldia</string>
     <string name="content_episode_order">Atalen ordena</string>
     <string name="content_episode_order_hint">Telesail honetarako gogoratzen da</string>
     <string name="content_hide_watched_episodes">Ezkutatu ikusitako atalak</string>

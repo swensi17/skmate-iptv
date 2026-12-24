@@ -79,6 +79,7 @@ import tv.own.owntv.autostart.sleepsLikeTv
 import tv.own.owntv.features.customize.CustomizeScreen
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.core.player.SurroundMode
+import tv.own.owntv.features.recordings.recordingWhen
 import tv.own.owntv.features.settings.LocalSyncScreen
 import tv.own.owntv.features.settings.HomeSettingsScreen
 import tv.own.owntv.features.settings.NO_ARGS
@@ -821,8 +822,8 @@ fun SettingsScreen(
         RootGroup("group_live", stringResource(R.string.settings_live_tv), OwnTVIcon.LIVE_TV, ""),
         RootGroup("group_watching", stringResource(R.string.settings_group_watching_recording), OwnTVIcon.REC, ""),
         // No "Data" group: Backup and Local sync are places, not preferences,
-        // and are More rows now; Clear history moved onto the History screen it acts on; the download
-        // folder moved to the Downloads screen. With all four gone the group had nothing left in it.
+        // and are More rows now; Clear history moved onto the History screen it acts on; the recordings
+        // folder is on the recordings screen. With all four gone the group had nothing left in it.
         RootGroup("group_app", stringResource(R.string.settings_app_group), OwnTVIcon.GEAR, stringResource(R.string.settings_group_summary_app)),
         RootRow(
             tabRowKey(SettingsTab.LANGUAGE), TileTone.PRIMARY, OwnTVIcon.LANGUAGE,
@@ -1147,7 +1148,7 @@ fun SettingsScreen(
         SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_browsing_lists), stringResource(R.string.settings_search_keywords_browsing), OwnTVIcon.LIST_GRID, TileTone.PRIMARY) { open(SettingsTab.BROWSING) },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_home_root), stringResource(R.string.settings_search_keywords_home), OwnTVIcon.HOME, TileTone.SECONDARY) { open(SettingsTab.HOME) },
             SettingsSearchEntry(stringResource(R.string.settings_group_content_metadata), stringResource(R.string.settings_metadata), stringResource(R.string.settings_search_keywords_metadata), OwnTVIcon.IMAGE, TileTone.PRIMARY) { open(SettingsTab.METADATA) },
-            // No entries for the download folder, Backup, Local sync or Clear history. They
+            // No entries for the recordings folder, Backup, Local sync or Clear history. They
             // are not in Settings any more, and a result for something that is not here is a lie
             // about where it lives. The no-results state deliberately says nothing else either.
             SettingsSearchEntry(
@@ -1458,7 +1459,8 @@ fun SettingsScreen(
         searching -> pluralStringResource(R.plurals.settings_match_count, searchResults.size, searchResults.size)
         parts.size >= 2 && group.video == null -> ""
         group.video != null -> videoGroupCount(group.video, settingsVm).let { n ->
-            val all = n + if (group == SettingsGroup.WATCHING) 4 else 0
+            val recordingRows = tv.own.owntv.features.settings.RECORDING_SEARCH_ROWS.size
+            val all = n + if (group == SettingsGroup.WATCHING) recordingRows else 0
             pluralStringResource(R.plurals.settings_setting_count, all, all)
         }
         group == SettingsGroup.PROFILE -> tv.own.owntv.features.settings.profileCount().let { n ->
@@ -2392,7 +2394,12 @@ private fun CatchupSourcesHost(
 }
 
 /** More's way into this screen: a root group to open at, or the search field. */
-data class SettingsStart(val group: Int?, val search: Boolean)
+data class SettingsStart(val group: Int?, val search: Boolean) {
+    internal companion object {
+        /** Watching & recording, the page the recordings are opened from. */
+        fun watching() = SettingsStart(SettingsGroup.WATCHING.ordinal, search = false)
+    }
+}
 
 /** One playlist's catch-up time zone, moved out of [SettingsScreen] unchanged (its body is at the JVM method limit). */
 @Composable
@@ -3249,7 +3256,7 @@ private fun serviceRowExtras(vm: SettingsViewModel): Map<String, RowExtra> {
                             Text(f.name, style = tv.own.owntv.ui.theme.stageText(18, 700), color = tv.own.owntv.ui.theme.StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             f.lastSyncAt?.let {
                                 Text(
-                                    stringResource(R.string.settings_synced_at, tv.own.owntv.features.downloads.recordingWhen(it)),
+                                    stringResource(R.string.settings_synced_at, recordingWhen(it)),
                                     style = tv.own.owntv.ui.theme.stageText(15, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
                                     maxLines = 1, overflow = TextOverflow.Ellipsis,
                                 )
@@ -3315,7 +3322,7 @@ private class SettingsPart(
 )
 
 /**
- * Rows of features this app no longer has — Movies, Series, Downloads, recording, the Home screen
+ * Rows of features this app no longer has — Movies, Series, recording, the Home screen
  * rows, the icon choice — so their settings are gone from the list too.
  */
 private val RemovedRootKeys = setOf(

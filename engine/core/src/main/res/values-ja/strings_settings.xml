@@ -184,7 +184,7 @@
     <string name="settings_home_root">ホーム画面</string>
     <string name="settings_home_root_description">ホーム画面の行を選択、並べ替え、フィルター</string>
     <string name="settings_metadata_root_description">映画とシリーズのポスター、あらすじ、出演者、評価</string>
-    <string name="settings_download_folder">ダウンロードフォルダー</string>
+    <string name="settings_download_folder">録画フォルダー</string>
     <string name="settings_backup_restore">バックアップと復元</string>
     <string name="settings_clear_history">視聴履歴を消去</string>
     <string name="settings_appearance_group">外観</string>
@@ -266,7 +266,7 @@
     <string name="settings_startup_specific_channel">指定したチャンネル</string>
     <string name="settings_startup_channel_unavailable">起動チャンネルを利用できません。ホームを開きました。</string>
     <string name="settings_all_history">すべての履歴</string>
-    <string name="settings_choose_history">このプロフィールから削除する項目を選択します。プレイリスト、お気に入り、ダウンロードには影響しません。</string>
+    <string name="settings_choose_history">このプロフィールから削除する項目を選択します。プレイリストとお気に入りには影響しません。</string>
     <string name="settings_clear_history_confirm"><xliff:g id="scope">%1$s</xliff:g>の履歴を消去しますか？</string>
     <string name="settings_cannot_undo">この操作は元に戻せません。</string>
     <string name="settings_no">いいえ</string>
@@ -568,7 +568,7 @@
     <string name="settings_catchup_player_ask">常に確認</string>
     <string name="settings_catchup_player_internal">SkMate IPTVプレーヤー</string>
     <string name="settings_catchup_player_external">外部プレーヤー</string>
-    <string name="settings_download_folder_title">ダウンロードフォルダを選択</string>
+    <string name="settings_download_folder_title">録画フォルダーを選択</string>
     <string name="settings_pick_background_title">背景画像を選択</string>
     <string name="settings_theme_dialog">テーマ</string>
     <string name="settings_app_startup_dialog">アプリ起動時</string>
@@ -1095,8 +1095,6 @@
     <string name="settings_data_saver">データセーバー</string>
     <string name="settings_data_saver_description">モバイルデータでは再生しません</string>
     <string name="settings_gesture_sensitivity">ジェスチャーの感度</string>
-    <string name="settings_downloads_wifi_only">Wi-Fi のときだけダウンロード</string>
-    <string name="settings_downloads_wifi_only_description">モバイルデータを使わず Wi-Fi を待ちます</string>
     <string name="settings_mini_player_style_description">一覧を見ている間、再生をどう続けるか</string>
     <string name="settings_mini_player_style_floating">フローティングウィンドウ</string>
     <string name="settings_mini_player_style_docked">固定バー</string>
@@ -1227,9 +1225,6 @@
     </plurals>
     <plurals name="more_settings_pinned_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 件をピン留め</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 件ダウンロード中</item>
     </plurals>
     <string name="settings_backup_location">保存先</string>
     <string name="settings_multiview">マルチビュー</string>
@@ -1583,7 +1578,6 @@
     <string name="settings_line_vod_view_mobile">カテゴリの開き方</string>
     <string name="settings_guide_size_mobile">番組表のサイズ</string>
     <string name="settings_line_guide_size_mobile">グリッドに一度に表示する時間</string>
-    <string name="settings_line_download_folder_mobile">映画、エピソード、録画の保存先</string>
     <string name="settings_browsing_value_both">両方</string>
     <plurals name="settings_home_rows_count">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 行</item>
@@ -1645,7 +1639,7 @@
     <string name="help_q4">見逃し配信はどこで、どう見る？</string>
     <string name="help_a4">見逃し配信の見分け方：\n• 対応チャンネルには名前の横にアイコンが付き、「7日間」や「3日間」のバッジでどこまでさかのぼれるかが分かります。\n\n開き方は 3 通り：\n1. プレーヤーで ◀ を押します。番組表が映像の下に表示されます。▶ で番組表へ移動し、▲ で過去の番組へさかのぼり、OK で最初から再生します。\n2. チャンネルで OK を長押し › 「見逃し」：過去の全番組と、正確な時刻へのジャンプが表示されます。\n3. 番組表で過去の番組を選び › 「最初から再生」。\n\n見逃し配信中は：\n• ◀ ▶ で 10 秒スキップします。押し続けると速くなります。\n\n✓ その日の番組表が空のときは、正確な時刻へのジャンプを使ってください。</string>
     <string name="help_q5">番組を録画するには？</string>
-    <string name="help_a5">1. チャンネルで OK を長押しします。\n2. 「録画」でこの瞬間から録画、「録画を予約」で好きな時刻に録画します。\n\n見逃し配信中は：\n• プレーヤーの「録画」ボタンで番組全体を保存できます。\n\n知っておくと便利：\n• 番組の前後に足す余裕時間は、 設定 › マルチビューと録画 で設定します。\n\n✓ 余裕時間のおかげで、番組が延びても始まりと終わりが切れません。</string>
+    <string name="help_a5">1. チャンネルで OK を長押しします。\n2. 「録画」でこの瞬間から録画、「録画を予約」で好きな時刻に録画します。\n\n見逃し配信中は：\n• プレーヤーの「録画」ボタンで番組全体を保存できます。\n\n知っておくと便利：\n• 番組の前後に足す余裕時間は、 設定 › マルチビューと録画 で設定します。\n• 録画：設定 › マルチビューと録画 › 録画。\n\n✓ 余裕時間のおかげで、番組が延びても始まりと終わりが切れません。</string>
     <string name="help_q6">番組表が表示されません。どうすれば？</string>
     <string name="help_a6">1. 設定 › チャンネルソース › EPGソース：TV Team などの用意された番組表をオンにするか、独自の XMLTV リンクを追加します。\n2. 特定のチャンネルだけ番組表がない場合は、そのチャンネルで OK を長押し › 「EPGを照合」で、対応する番組表のチャンネルを自分で選びます。\n3. 番組表が早い・遅い場合は、チャンネルで OK を長押し › 「EPG時間オフセット」。\n\n知っておくと便利：\n• 番組表はプレイリストと、追加した EPG ソースから取得されます。\n• 大きな番組表の初回読み込みには最大 1 分ほどかかります。\n\n✓ 番組はダウンロードされた順に表示されるので、最後まで待つ必要はありません。</string>
     <string name="help_q7">ライブ TV がカクつきます。バッファはどこ？</string>

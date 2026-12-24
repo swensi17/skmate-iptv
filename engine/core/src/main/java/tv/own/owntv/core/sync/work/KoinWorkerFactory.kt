@@ -5,7 +5,6 @@ import androidx.work.ListenableWorker
 import androidx.work.WorkerFactory
 import androidx.work.WorkerParameters
 import org.koin.core.context.GlobalContext
-import tv.own.owntv.core.download.DownloadWorker
 import tv.own.owntv.core.recording.RecordingWorker
 
 class KoinWorkerFactory : WorkerFactory() {
@@ -72,12 +71,6 @@ class KoinWorkerFactory : WorkerFactory() {
             ContentIndexWorker::class.java.name -> ContentIndexWorker(
                 appContext,
                 workerParameters,
-                koin.get(),
-            )
-            DownloadWorker::class.java.name -> DownloadWorker(
-                appContext,
-                workerParameters,
-                koin.get(),
                 koin.get(),
             )
             RecordingWorker::class.java.name -> RecordingWorker(

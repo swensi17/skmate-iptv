@@ -1,9 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> elem letöltése</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> elem letöltése</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> elem a sorban</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> elem a sorban</item>
@@ -67,8 +63,6 @@
     <string name="content_category_restore_nothing">A kategória már a lista alapértelmezésén áll</string>
     <string name="content_move_to_category">Áthelyezés kategóriába…</string>
     <string name="content_remove_from_category">Eltávolítás ebből a kategóriából</string>
-    <string name="content_download">Letöltés</string>
-    <string name="content_download_all_episodes">Összes epizód letöltése</string>
     <string name="content_play">Lejátszás</string>
     <string name="content_favorited">Kedvencekhez adva</string>
     <string name="content_favorite">Kedvenc</string>
@@ -98,7 +92,6 @@
     <string name="content_no_series_found">Nincs sorozat erre: „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_reorder_movie">Film átrendezése</string>
     <string name="content_reorder_series">Sorozat átrendezése</string>
-    <string name="content_already_downloaded">Már letöltve — nézd meg a Letöltések menüt.</string>
     <string name="content_refetching_tmdb">TMDB-adatok újbóli lekérése…</string>
     <string name="content_researching_tmdb">Újbóli keresés a TMDB-n…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> ó <xliff:g id="minutes">%2$d</xliff:g> p</string>
@@ -150,12 +143,8 @@
     <string name="content_action_resume">Folytatás</string>
     <string name="content_action_play">Lejátszás</string>
     <string name="content_action_last_channel">Előző csatorna</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · még <xliff:g id="minutes">%2$d</xliff:g> p</string>
-    <string name="content_downloads_title">Letöltések</string>
-    <string name="content_downloads_empty">Még nincsenek letöltések. Nyiss meg egy filmet vagy epizódot, és nyomd meg a Letöltés gombot.</string>
-    <string name="content_downloads_options">Letöltési beállítások</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB szabad a(z) <xliff:g id="total">%2$s</xliff:g> GB-ból</string>
     <string name="content_storage_internal">Belső tárhely</string>
     <string name="content_storage_removable">Cserélhető tárhely</string>
@@ -163,42 +152,11 @@
     <string name="content_storage_choose_folder">Másik mappa választása…</string>
     <string name="content_storage_chosen_folder">Kiválasztott mappa</string>
     <string name="content_storage_folder_lost">Ez a mappa már nem érhető el. Válassza ki újra, vagy válasszon másikat.</string>
-    <string name="content_storage_folder_fallback">A letöltési mappa most nem érhető el, ezért a letöltések az SkMate IPTV saját mappájába kerülnek, amíg vissza nem tér.</string>
-    <string name="content_downloads_queued">Sorban áll…</string>
-    <string name="content_downloads_failed_group">Sikertelen</string>
-    <string name="content_downloads_play">Lejátszás</string>
+    <string name="content_storage_folder_fallback">A felvételek mappája most nem érhető el, ezért a felvételek az SkMate IPTV saját mappájába kerülnek, amíg vissza nem tér.</string>
     <string name="content_downloads_external">Külső</string>
-    <string name="content_downloads_pause">Szünet</string>
-    <string name="content_downloads_group_downloading">Letöltés alatt</string>
     <string name="content_downloads_group_on_tv">Ezen a tévén</string>
-    <string name="content_downloads_group_on_phone">Ezen a telefonon</string>
-    <string name="content_downloads_ready_short">Kész</string>
     <string name="content_downloads_ready">Megtekinthető</string>
-    <string name="content_downloads_paused">Szüneteltetve</string>
     <string name="content_downloads_file_missing">Hiányzó fájl: már nincs a meghajtón</string>
-    <string name="content_downloads_reason_account_busy">A fiók foglalt: egy másik adatfolyam használja a kapcsolatot</string>
-    <string name="content_downloads_reason_refused">A szerver elutasította a hivatkozást</string>
-    <string name="content_downloads_reason_not_found">A szerveren már nincs meg ez a fájl</string>
-    <string name="content_downloads_reason_server_error">Szerverhiba</string>
-    <string name="content_downloads_reason_http">A szerver nem küldte el a fájlt</string>
-    <string name="content_downloads_reason_connection_lost">Megszakadt a kapcsolat</string>
-    <string name="content_downloads_reason_folder">A letöltési mappa nem érhető el</string>
-    <string name="content_downloads_reason_no_space">Nincs elég hely</string>
-    <string name="content_downloads_reason_too_large">Túl nagy ehhez a meghajtóhoz: nem tud 4 GB-nál nagyobb fájlt tárolni. Válassz másik letöltési mappát, vagy formázd a meghajtót exFAT-ra</string>
-    <string name="content_downloads_reason_waiting_watching">Várakozik: akkor indul, amikor abbahagyod a nézést</string>
-    <string name="content_downloads_reason_paused_watching">Szüneteltetve, amíg nézed</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">Ez a lejátszási lista csak egy adatfolyamot enged</string>
-    <string name="content_download_watch_body">Egy letöltés innen: <xliff:g id="playlist">%1$s</xliff:g> használta, ezért most szünetel. Nézed, vagy bezárod a lejátszót és folytatod a letöltést?</string>
-    <string name="content_download_watch_watch">Letöltés szüneteltetése és nézés</string>
-    <string name="content_download_watch_keep">Letöltés folytatása</string>
-    <string name="content_download_watch_remember">Ne kérdezze többé</string>
-    <string name="content_download_watch_setting">Nézés letöltés közben</string>
-    <string name="content_download_watch_setting_description">Csak egy adatfolyamot engedő lejátszási listáknál: mi történik a letöltéssel, ha elindítasz egy lejátszást.</string>
-    <string name="content_download_watch_ask">Mindig kérdezzen</string>
-    <string name="content_download_watch_pause">Letöltés szüneteltetése</string>
-    <string name="content_downloads_starts_after">Sorban áll · ez után indul: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
     <string name="content_epg_create_profile">Hozz létre egy profilt a műsorújság megjelenítéséhez.</string>
     <string name="content_epg_filter_hides_all">A jelenlegi szűrő minden csatornát elrejt. Módosítsa a rendezést a műsorújság megtekintéséhez.</string>
     <string name="content_epg_add_playlist">Adj hozzá egy lejátszási listát a műsorújság megjelenítéséhez.</string>
@@ -351,7 +309,6 @@
     </plurals>
     <string name="content_resume_episode"><xliff:g id="episode">%1$s</xliff:g> folytatása</string>
     <string name="content_play_episode"><xliff:g id="episode">%1$s</xliff:g> lejátszása</string>
-    <string name="content_download_season">Évad letöltése</string>
     <string name="content_episode_order">Epizódsorrend</string>
     <string name="content_episode_order_hint">Ennél a sorozatnál megjegyezve</string>
     <string name="content_hide_watched_episodes">Megnézett epizódok elrejtése</string>

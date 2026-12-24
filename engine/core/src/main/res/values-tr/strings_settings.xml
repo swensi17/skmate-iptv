@@ -185,7 +185,7 @@
     <string name="settings_home_root">Ana ekran</string>
     <string name="settings_home_root_description">Ana ekrandaki satırları seçin, yeniden sıralayın ve filtreleyin</string>
     <string name="settings_metadata_root_description">Filmler ve Diziler için afişler, özetler, oyuncu kadroları ve puanlar</string>
-    <string name="settings_download_folder">İndirme klasörü</string>
+    <string name="settings_download_folder">Kayıt klasörü</string>
     <string name="settings_backup_restore">Yedekleme ve Geri Yükleme</string>
     <string name="settings_clear_history">İzleme geçmişini temizle</string>
     <string name="settings_appearance_group">Görünüm</string>
@@ -268,7 +268,7 @@
     <string name="settings_startup_specific_channel">Belirli kanal</string>
     <string name="settings_startup_channel_unavailable">Başlangıç kanalı kullanılamıyor. Ana sayfa açıldı.</string>
     <string name="settings_all_history">Tüm geçmiş</string>
-    <string name="settings_choose_history">Bu profilden nelerin kaldırılacağını seçin. Oynatma listeleri, favoriler ve indirilenler etkilenmez.</string>
+    <string name="settings_choose_history">Bu profilden nelerin kaldırılacağını seçin. Oynatma listeleri ve favoriler etkilenmez.</string>
     <string name="settings_clear_history_confirm"><xliff:g id="scope">%1$s</xliff:g> geçmişi temizlensin mi?</string>
     <string name="settings_cannot_undo">Bu işlem geri alınamaz.</string>
     <string name="settings_no">Hayır</string>
@@ -570,7 +570,7 @@
     <string name="settings_catchup_player_ask">Her zaman sor</string>
     <string name="settings_catchup_player_internal">SkMate IPTV oynatıcı</string>
     <string name="settings_catchup_player_external">Harici oynatıcı</string>
-    <string name="settings_download_folder_title">İndirme klasörünü seçin</string>
+    <string name="settings_download_folder_title">Kayıt klasörünü seçin</string>
     <string name="settings_pick_background_title">Bir arka plan görseli seçin</string>
     <string name="settings_theme_dialog">Tema</string>
     <string name="settings_app_startup_dialog">Uygulama başlangıcı</string>
@@ -1115,8 +1115,6 @@
     <string name="settings_data_saver">Veri tasarrufu</string>
     <string name="settings_data_saver_description">Mobil veriyle yayın açma</string>
     <string name="settings_gesture_sensitivity">Hareket hassasiyeti</string>
-    <string name="settings_downloads_wifi_only">Yalnızca Wi-Fi ile indir</string>
-    <string name="settings_downloads_wifi_only_description">Mobil veri kullanmak yerine Wi-Fi bekle</string>
     <string name="settings_mini_player_style_description">Gezinirken oynatmanın sizi nasıl izlediği</string>
     <string name="settings_mini_player_style_floating">Yüzen pencere</string>
     <string name="settings_mini_player_style_docked">Sabit çubuk</string>
@@ -1252,10 +1250,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> sabitlendi</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> sabitlendi</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> sürüyor</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> sürüyor</item>
     </plurals>
     <string name="settings_backup_location">Konum</string>
     <string name="settings_multiview">Çoklu görünüm</string>
@@ -1616,7 +1610,6 @@
     <string name="settings_line_vod_view_mobile">Bir kategorinin nasıl açılacağı</string>
     <string name="settings_guide_size_mobile">TV Rehberi boyutu</string>
     <string name="settings_line_guide_size_mobile">Izgaranın tek seferde ne kadar zaman gösterdiği</string>
-    <string name="settings_line_download_folder_mobile">Filmlerin, bölümlerin ve kayıtların gideceği yer</string>
     <string name="settings_browsing_value_both">İkisi de</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> satır</item>
@@ -1863,7 +1856,7 @@
     <string name="help_q4">Geri izleme nerede ve nasıl izlenir?</string>
     <string name="help_a4">Geri izleme olduğu nasıl anlaşılır:\n• Kanalın adının yanında geri izleme simgesi bulunur; “7 gün” veya “3 gün” rozeti ne kadar geriye gidildiğini gösterir.\n\nAçmanın üç yolu:\n1. Oynatıcıda ◀ tuşuna basın: rehber görüntünün altındadır; ▶ ona geçer, ▲ geçmiş programlara doğru kaydırır, OK seçileni baştan oynatır.\n2. Bir kanalın üzerinde OK tuşunu basılı tutun › “Geri izleme”: tüm geçmiş programlar ve tam bir saate atlama.\n3. Rehberde geçmiş bir program seçin › “Baştan izle”.\n\nGeri izlemede:\n• ◀ ▶ 10 saniye atlar, basılı tutunca daha hızlı.\n\n✓ O günlerin rehberi boşsa tam saate atlamayı kullanın.</string>
     <string name="help_q5">Programı nasıl kaydederim?</string>
-    <string name="help_a5">1. Bir kanalın üzerinde OK tuşunu basılı tutun.\n2. Bu dakikadan kaydetmek için “Kayıt”ı, seçtiğiniz saatte kaydetmek için “Kayıt zamanla…” seçeneğini seçin.\n\nGeri izlemede:\n• Oynatıcıdaki “Kaydet” düğmesi programın tamamını kaydeder.\n\nBilmekte fayda var:\n• Programdan önce ve sonra eklenecek pay Ayarlar › Çoklu izleme ve kayıt bölümünde ayarlanır.\n\n✓ Pay, program uzadığında başı ve sonu korur.</string>
+    <string name="help_a5">1. Bir kanalın üzerinde OK tuşunu basılı tutun.\n2. Bu dakikadan kaydetmek için “Kayıt”ı, seçtiğiniz saatte kaydetmek için “Kayıt zamanla…” seçeneğini seçin.\n\nGeri izlemede:\n• Oynatıcıdaki “Kaydet” düğmesi programın tamamını kaydeder.\n\nBilmekte fayda var:\n• Programdan önce ve sonra eklenecek pay Ayarlar › Çoklu izleme ve kayıt bölümünde ayarlanır.\n• Kayıtlar: Ayarlar › Çoklu izleme ve kayıt › Kayıtlar.\n\n✓ Pay, program uzadığında başı ve sonu korur.</string>
     <string name="help_q6">TV rehberi yok. Ne yapmalıyım?</string>
     <string name="help_a6">1. Ayarlar › Kanal kaynakları › EPG Kaynakları: TV Team gibi hazır bir rehberi açın ya da kendi XMLTV bağlantınızı ekleyin.\n2. Tek bir kanalın rehberi yoksa üzerinde OK tuşunu basılı tutun › “EPG’yi eşleştir” ve rehber kanalını kendiniz seçin.\n3. Rehber erken ya da geç kalıyorsa kanalın üzerinde OK tuşunu basılı tutun › “EPG zaman farkı”.\n\nBilmekte fayda var:\n• Rehber, oynatma listesinden ve eklediğiniz EPG kaynaklarından gelir.\n• Büyük bir rehberin ilk yüklenmesi bir dakikaya kadar sürer.\n\n✓ Programlar indikçe görünür; sonunu beklemeye gerek yok.</string>
     <string name="help_q7">Canlı TV takılıyor. Arabellek nerede?</string>

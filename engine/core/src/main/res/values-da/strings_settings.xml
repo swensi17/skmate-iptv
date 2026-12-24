@@ -185,7 +185,7 @@
     <string name="settings_home_root">Startskærm</string>
     <string name="settings_home_root_description">Vælg, omarranger og filtrer rækkerne på startskærmen</string>
     <string name="settings_metadata_root_description">Plakater, handlingsbeskrivelser, medvirkende og bedømmelser til film og serier</string>
-    <string name="settings_download_folder">Downloadmappe</string>
+    <string name="settings_download_folder">Optagelsesmappe</string>
     <string name="settings_backup_restore">Sikkerhedskopi og gendannelse</string>
     <string name="settings_clear_history">Ryd afspilningshistorik</string>
     <string name="settings_appearance_group">Udseende</string>
@@ -268,7 +268,7 @@
     <string name="settings_startup_specific_channel">Bestemt kanal</string>
     <string name="settings_startup_channel_unavailable">Startkanalen er ikke tilgængelig. Hjem blev åbnet.</string>
     <string name="settings_all_history">Al historik</string>
-    <string name="settings_choose_history">Vælg, hvad der skal fjernes for denne profil. Afspilningslister, favoritter og downloads påvirkes ikke.</string>
+    <string name="settings_choose_history">Vælg, hvad der skal fjernes for denne profil. Afspilningslister og favoritter påvirkes ikke.</string>
     <string name="settings_clear_history_confirm">Ryd historik for <xliff:g id="scope">%1$s</xliff:g>\?</string>
     <string name="settings_cannot_undo">Dette kan ikke fortrydes.</string>
     <string name="settings_no">Nej</string>
@@ -571,7 +571,7 @@
     <string name="settings_catchup_player_ask">Spørg altid</string>
     <string name="settings_catchup_player_internal">SkMate IPTV-afspiller</string>
     <string name="settings_catchup_player_external">Ekstern afspiller</string>
-    <string name="settings_download_folder_title">Vælg downloadmappen</string>
+    <string name="settings_download_folder_title">Vælg optagelsesmappen</string>
     <string name="settings_pick_background_title">Vælg et baggrundsbillede</string>
     <string name="settings_theme_dialog">Tema</string>
     <string name="settings_app_startup_dialog">Start af app</string>
@@ -1116,8 +1116,6 @@
     <string name="settings_data_saver">Databesparelse</string>
     <string name="settings_data_saver_description">Stream ikke over mobildata</string>
     <string name="settings_gesture_sensitivity">Følsomhed for bevægelser</string>
-    <string name="settings_downloads_wifi_only">Download kun over Wi-Fi</string>
-    <string name="settings_downloads_wifi_only_description">Vent på Wi-Fi i stedet for at bruge mobildata</string>
     <string name="settings_mini_player_style_description">Hvordan afspilningen følger dig, mens du kigger rundt</string>
     <string name="settings_mini_player_style_floating">Flydende vindue</string>
     <string name="settings_mini_player_style_docked">Fastgjort bjælke</string>
@@ -1253,10 +1251,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> fastgjort</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> fastgjorte</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> i gang</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> i gang</item>
     </plurals>
     <string name="settings_backup_location">Placering</string>
     <string name="settings_multiview">Multivisning</string>
@@ -1617,7 +1611,6 @@
     <string name="settings_line_vod_view_mobile">Hvordan en kategori åbner</string>
     <string name="settings_guide_size_mobile">Størrelse på programguiden</string>
     <string name="settings_line_guide_size_mobile">Hvor meget tid gitteret viser ad gangen</string>
-    <string name="settings_line_download_folder_mobile">Hvor film, afsnit og optagelser gemmes</string>
     <string name="settings_browsing_value_both">Begge</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> række</item>
@@ -1685,7 +1678,7 @@
     <string name="help_q4">Hvor finder jeg arkivet, og hvordan ser jeg det?</string>
     <string name="help_a4">Sådan ser du, at der er arkiv:\n• Kanalen har arkivikonet ved siden af navnet; mærket “7 dage” eller “3 dage” viser, hvor langt tilbage det rækker.\n\nTre måder at åbne det på:\n1. Tryk på ◀ i afspilleren: guiden ligger under billedet; ▶ går til den, ▲ ruller tilbage gennem tidligere programmer, OK afspiller et fra begyndelsen.\n2. Hold OK på en kanal › “Arkiv”: alle tidligere programmer og et spring til et bestemt tidspunkt.\n3. Vælg et tidligere program i guiden › “Start forfra”.\n\nI arkivet:\n• ◀ ▶ springer 10 sekunder, hurtigere når du holder dem nede.\n\n✓ Hvis guiden for de dage er tom, så brug springet til et bestemt tidspunkt.</string>
     <string name="help_q5">Hvordan optager jeg et program?</string>
-    <string name="help_a5">1. Hold OK på en kanal.\n2. Vælg “Optag” for at optage fra dette minut, eller “Planlæg optagelse…” for at optage på et tidspunkt, du vælger.\n\nI arkivet:\n• Knappen “Optag” i afspilleren gemmer hele programmet.\n\nGod at vide:\n• Tiden før og efter et program indstilles under Indstillinger › Multivisning og optagelse.\n\n✓ Marginen bevarer start og slutning, når et program trækker ud.</string>
+    <string name="help_a5">1. Hold OK på en kanal.\n2. Vælg “Optag” for at optage fra dette minut, eller “Planlæg optagelse…” for at optage på et tidspunkt, du vælger.\n\nI arkivet:\n• Knappen “Optag” i afspilleren gemmer hele programmet.\n\nGod at vide:\n• Tiden før og efter et program indstilles under Indstillinger › Multivisning og optagelse.\n• Optagelser: Indstillinger › Multivisning og optagelse › Optagelser.\n\n✓ Marginen bevarer start og slutning, når et program trækker ud.</string>
     <string name="help_q6">Der er ingen tv-guide. Hvad gør jeg?</string>
     <string name="help_a6">1. Indstillinger › Kanalkilder › EPG-kilder: slå en færdig guide til, for eksempel TV Team, eller tilføj dit eget XMLTV-link.\n2. Hvis én kanal ikke har en guide, så hold OK på den › “Match EPG” og vælg selv dens guidekanal.\n3. Hvis guiden er for tidlig eller for sen, så hold OK på kanalen › “EPG-tidsforskydning”.\n\nGod at vide:\n• Guiden kommer fra afspilningslisten og fra de EPG-kilder, du tilføjer.\n• Første indlæsning af en stor guide tager op til et minut.\n\n✓ Programmerne vises, efterhånden som de hentes; du behøver ikke vente til slutningen.</string>
     <string name="help_q7">Live-tv hakker. Hvor er bufferen?</string>

@@ -113,6 +113,7 @@ internal val SETTING_LINE: Map<String, Int> = mapOf(
     "vp_mini" to R.string.settings_line_mini,
     "vp_measured_stats" to R.string.settings_line_measured_stats,
     "vp_logging" to R.string.settings_line_logging,
+    "rec_list" to R.string.settings_recordings_description,
     "rec_reserve" to R.string.settings_line_rec_reserve,
     "rec_watching" to R.string.settings_line_rec_watching,
     "rec_pre_roll" to R.string.settings_line_rec_pre_roll,

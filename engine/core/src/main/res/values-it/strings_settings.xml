@@ -186,7 +186,7 @@
     <string name="settings_home_root">Schermata Home</string>
     <string name="settings_home_root_description">Scegli, riordina e filtra le righe della schermata Home</string>
     <string name="settings_metadata_root_description">Locandine, trame, cast e valutazioni per film e serie</string>
-    <string name="settings_download_folder">Cartella dei download</string>
+    <string name="settings_download_folder">Cartella delle registrazioni</string>
     <string name="settings_backup_restore">Backup e ripristino</string>
     <string name="settings_clear_history">Cancella cronologia di visione</string>
     <string name="settings_appearance_group">Aspetto</string>
@@ -270,7 +270,7 @@
     <string name="settings_startup_specific_channel">Canale specifico</string>
     <string name="settings_startup_channel_unavailable">Il canale di avvio non è disponibile. È stata aperta la Home.</string>
     <string name="settings_all_history">Tutta la cronologia</string>
-    <string name="settings_choose_history">Scegli cosa rimuovere per questo profilo. Playlist, preferiti e download non subiranno modifiche.</string>
+    <string name="settings_choose_history">Scegli cosa rimuovere per questo profilo. Playlist e preferiti non subiranno modifiche.</string>
     <string name="settings_clear_history_confirm">Cancellare la cronologia <xliff:g id="scope">%1$s</xliff:g>\?</string>
     <string name="settings_cannot_undo">Questa operazione non può essere annullata.</string>
     <string name="settings_no">No</string>
@@ -574,7 +574,7 @@
     <string name="settings_catchup_player_ask">Chiedi sempre</string>
     <string name="settings_catchup_player_internal">Player di SkMate IPTV</string>
     <string name="settings_catchup_player_external">Player esterno</string>
-    <string name="settings_download_folder_title">Scegli la cartella dei download</string>
+    <string name="settings_download_folder_title">Scegli la cartella delle registrazioni</string>
     <string name="settings_pick_background_title">Scegli un\'immagine di sfondo</string>
     <string name="settings_theme_dialog">Tema</string>
     <string name="settings_app_startup_dialog">Avvio dell\'app</string>
@@ -1137,8 +1137,6 @@
     <string name="settings_data_saver">Risparmio dati</string>
     <string name="settings_data_saver_description">Non riprodurre in streaming con la rete mobile</string>
     <string name="settings_gesture_sensitivity">Sensibilità dei gesti</string>
-    <string name="settings_downloads_wifi_only">Scarica solo con Wi-Fi</string>
-    <string name="settings_downloads_wifi_only_description">Attendi il Wi-Fi invece di usare la rete mobile</string>
     <string name="settings_mini_player_style_description">Come la riproduzione ti segue mentre esplori</string>
     <string name="settings_mini_player_style_floating">Finestra mobile</string>
     <string name="settings_mini_player_style_docked">Barra fissa</string>
@@ -1279,11 +1277,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> fissato</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> fissati</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> fissati</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> in corso</item>
-        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> in corso</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> in corso</item>
     </plurals>
     <string name="settings_backup_location">Posizione</string>
     <string name="settings_multiview">Multivista</string>
@@ -1651,7 +1644,6 @@
     <string name="settings_line_vod_view_mobile">Come si apre una categoria</string>
     <string name="settings_guide_size_mobile">Dimensione della Guida TV</string>
     <string name="settings_line_guide_size_mobile">Quanto tempo mostra la griglia alla volta</string>
-    <string name="settings_line_download_folder_mobile">Dove vanno film, episodi e registrazioni</string>
     <string name="settings_browsing_value_both">Entrambi</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> riga</item>
@@ -1725,7 +1717,7 @@
     <string name="help_q4">Dov’è il catch-up e come lo guardo?</string>
     <string name="help_a4">Come capire che c’è il catch-up:\n• Il canale ha l’icona del catch-up accanto al nome; l’etichetta «7 giorni» o «3 giorni» indica fin dove si può tornare indietro.\n\nTre modi per aprirlo:\n1. Nel player premi ◀: la guida è sotto l’immagine; ▶ ci porta lì, ▲ scorre indietro tra i programmi passati, OK ne avvia uno dall’inizio.\n2. Tieni premuto OK su un canale › «Visione in differita»: tutti i programmi passati e un salto a un orario preciso.\n3. Nella guida scegli un programma passato › «Ricomincia dall’inizio».\n\nNel catch-up:\n• ◀ ▶ saltano di 10 secondi, più veloci se tenuti premuti.\n\n✓ Se la guida di quei giorni è vuota, usa il salto a un orario preciso.</string>
     <string name="help_q5">Come registro un programma?</string>
-    <string name="help_a5">1. Tieni premuto OK su un canale.\n2. Scegli «Registra» per registrare da questo minuto, oppure «Programma registrazione…» per registrare all’orario che scegli.\n\nNel catch-up:\n• Il pulsante «Registra» nel player salva l’intero programma.\n\nBuono a sapersi:\n• Il margine prima e dopo un programma si imposta in Impostazioni › Multivista &amp; registrazione.\n\n✓ Il margine conserva inizio e fine quando un programma sfora.</string>
+    <string name="help_a5">1. Tieni premuto OK su un canale.\n2. Scegli «Registra» per registrare da questo minuto, oppure «Programma registrazione…» per registrare all’orario che scegli.\n\nNel catch-up:\n• Il pulsante «Registra» nel player salva l’intero programma.\n\nBuono a sapersi:\n• Il margine prima e dopo un programma si imposta in Impostazioni › Multivista &amp; registrazione.\n• Registrazioni: Impostazioni › Multivista &amp; registrazione › Registrazioni.\n\n✓ Il margine conserva inizio e fine quando un programma sfora.</string>
     <string name="help_q6">Non c’è la guida TV. Cosa faccio?</string>
     <string name="help_a6">1. Impostazioni › Fonti dei canali › Fonti EPG: attiva una guida già pronta come TV Team, oppure aggiungi il tuo link XMLTV.\n2. Se solo un canale non ha la guida, tieni premuto OK su di esso › «Associa EPG» e scegli tu il suo canale della guida.\n3. Se la guida è in anticipo o in ritardo, tieni premuto OK sul canale › «Offset orario EPG».\n\nBuono a sapersi:\n• La guida arriva dalla playlist e dalle fonti EPG che aggiungi.\n• Il primo caricamento di una guida grande richiede fino a un minuto.\n\n✓ I programmi compaiono man mano che vengono scaricati; non serve aspettare la fine.</string>
     <string name="help_q7">La TV in diretta scatta. Dov’è il buffer?</string>

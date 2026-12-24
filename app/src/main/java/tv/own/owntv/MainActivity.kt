@@ -349,7 +349,7 @@ open class MainActivity : ComponentActivity() {
 
     /**
      * Settings › Close when the box sleeps: the app goes away with its task, and waking shows the box's own home.
-     * Recordings, downloads and reminders belong to the system's schedulers and services and go on. A playlist being
+     * Recordings and reminders belong to the system's schedulers and services and go on. A playlist being
      * loaded or a copy being restored is let finish first.
      */
     private fun closeIfAsked() {

@@ -31,6 +31,23 @@ class RemoteShortcutBindingsTest {
     }
 
     @Test
+    fun aButtonSavedForDownloadsOpensTheRecordings() {
+        val saved = setOf(
+            "${KeyEvent.KEYCODE_PROG_RED}|SHORT|OPEN_DOWNLOADS",
+            "${KeyEvent.KEYCODE_INFO}|LONG|OPEN_GUIDE",
+        )
+        assertEquals(
+            setOf(
+                RemoteShortcutBinding(
+                    KeyEvent.KEYCODE_PROG_RED, RemoteShortcutPress.SHORT, RemoteShortcutAction.OPEN_RECORDINGS,
+                ),
+                RemoteShortcutBinding(KeyEvent.KEYCODE_INFO, RemoteShortcutPress.LONG, RemoteShortcutAction.OPEN_GUIDE),
+            ),
+            RemoteShortcutBindings.decode(saved).toSet(),
+        )
+    }
+
+    @Test
     fun replacementChangesOnlyMatchingButtonAndPress() {
         val replacement = RemoteShortcutBinding(
             KeyEvent.KEYCODE_CHANNEL_UP,

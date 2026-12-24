@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="other">다운로드 중: <xliff:g id="count">%1$d</xliff:g>개 항목</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="other">대기 중: <xliff:g id="count">%1$d</xliff:g>개 항목</item>
     </plurals>
@@ -62,8 +59,6 @@
     <string name="content_category_restore_nothing">이 카테고리는 이미 플레이리스트 기본값입니다</string>
     <string name="content_move_to_category">카테고리로 이동…</string>
     <string name="content_remove_from_category">이 카테고리에서 삭제</string>
-    <string name="content_download">다운로드</string>
-    <string name="content_download_all_episodes">모든 에피소드 다운로드</string>
     <string name="content_play">재생</string>
     <string name="content_favorited">즐겨찾기에 추가됨</string>
     <string name="content_favorite">즐겨찾기</string>
@@ -92,7 +87,6 @@
     <string name="content_no_series_found">“<xliff:g id="query">%1$s</xliff:g>”에 대한 시리즈를 찾지 못했습니다</string>
     <string name="content_reorder_movie">영화 순서 변경</string>
     <string name="content_reorder_series">시리즈 순서 변경</string>
-    <string name="content_already_downloaded">이미 다운로드되었습니다. 다운로드 메뉴에서 확인하세요.</string>
     <string name="content_refetching_tmdb">TMDB 상세 정보를 다시 가져오는 중…</string>
     <string name="content_researching_tmdb">TMDB에서 다시 검색하는 중…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g>시간 <xliff:g id="minutes">%2$d</xliff:g>분</string>
@@ -144,12 +138,8 @@
     <string name="content_action_resume">이어보기</string>
     <string name="content_action_play">재생</string>
     <string name="content_action_last_channel">마지막 채널</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · <xliff:g id="minutes">%2$d</xliff:g>분 남음</string>
-    <string name="content_downloads_title">다운로드</string>
-    <string name="content_downloads_empty">아직 다운로드가 없습니다. 영화 또는 에피소드를 열고 다운로드를 누르세요.</string>
-    <string name="content_downloads_options">다운로드 옵션</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB 여유 / 전체 <xliff:g id="total">%2$s</xliff:g> GB</string>
     <string name="content_storage_internal">내부 저장 공간</string>
     <string name="content_storage_removable">이동식 저장 공간</string>
@@ -157,42 +147,11 @@
     <string name="content_storage_choose_folder">다른 폴더 선택…</string>
     <string name="content_storage_chosen_folder">선택한 폴더</string>
     <string name="content_storage_folder_lost">해당 폴더를 더 이상 사용할 수 없습니다. 다시 선택하거나 다른 폴더를 선택하세요.</string>
-    <string name="content_storage_folder_fallback">다운로드 폴더를 지금 사용할 수 없어, 다시 연결될 때까지 SkMate IPTV 자체 폴더에 저장합니다.</string>
-    <string name="content_downloads_queued">대기열에 추가됨…</string>
-    <string name="content_downloads_failed_group">실패</string>
-    <string name="content_downloads_play">재생</string>
+    <string name="content_storage_folder_fallback">녹화 폴더를 지금 사용할 수 없어, 다시 연결될 때까지 녹화를 SkMate IPTV 자체 폴더에 저장합니다.</string>
     <string name="content_downloads_external">외부 플레이어</string>
-    <string name="content_downloads_pause">일시중지</string>
-    <string name="content_downloads_group_downloading">다운로드 중</string>
     <string name="content_downloads_group_on_tv">이 TV에 저장됨</string>
-    <string name="content_downloads_group_on_phone">이 휴대폰에 저장됨</string>
-    <string name="content_downloads_ready_short">준비됨</string>
     <string name="content_downloads_ready">시청 가능</string>
-    <string name="content_downloads_paused">일시중지됨</string>
     <string name="content_downloads_file_missing">파일 없음: 더 이상 드라이브에 없습니다</string>
-    <string name="content_downloads_reason_account_busy">계정 사용 중: 다른 스트림이 연결을 사용하고 있습니다</string>
-    <string name="content_downloads_reason_refused">서버가 링크를 거부했습니다</string>
-    <string name="content_downloads_reason_not_found">서버에 더 이상 이 파일이 없습니다</string>
-    <string name="content_downloads_reason_server_error">서버 오류</string>
-    <string name="content_downloads_reason_http">서버가 파일을 보내지 않았습니다</string>
-    <string name="content_downloads_reason_connection_lost">연결이 끊어졌습니다</string>
-    <string name="content_downloads_reason_folder">다운로드 폴더를 사용할 수 없습니다</string>
-    <string name="content_downloads_reason_no_space">저장 공간이 부족합니다</string>
-    <string name="content_downloads_reason_too_large">이 드라이브에는 너무 큽니다. 4GB를 넘는 파일은 저장할 수 없습니다. 다른 다운로드 폴더를 선택하거나 드라이브를 exFAT로 포맷하세요</string>
-    <string name="content_downloads_reason_waiting_watching">대기 중: 시청을 멈추면 시작됩니다</string>
-    <string name="content_downloads_reason_paused_watching">시청 중이라 일시 중지됨</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">이 재생목록은 스트림을 하나만 허용합니다</string>
-    <string name="content_download_watch_body"><xliff:g id="playlist">%1$s</xliff:g>의 다운로드가 사용 중이어서 지금은 일시 중지되었습니다. 시청하시겠습니까, 아니면 플레이어를 닫고 다운로드를 계속하시겠습니까?</string>
-    <string name="content_download_watch_watch">다운로드 일시 중지하고 시청</string>
-    <string name="content_download_watch_keep">다운로드 계속</string>
-    <string name="content_download_watch_remember">다시 묻지 않기</string>
-    <string name="content_download_watch_setting">다운로드 중 시청</string>
-    <string name="content_download_watch_setting_description">스트림을 하나만 허용하는 재생목록에서 재생을 시작할 때 다운로드를 어떻게 할지 정합니다.</string>
-    <string name="content_download_watch_ask">매번 묻기</string>
-    <string name="content_download_watch_pause">다운로드 일시 중지</string>
-    <string name="content_downloads_starts_after">대기 중 · <xliff:g id="title">%1$s</xliff:g> 다음에 시작</string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g>MB/s</string>
     <string name="content_epg_create_profile">편성표를 보려면 프로필을 만드세요.</string>
     <string name="content_epg_filter_hides_all">현재 필터가 모든 채널을 숨기고 있습니다. 정렬을 바꾸면 편성표가 표시됩니다.</string>
     <string name="content_epg_add_playlist">편성표를 보려면 플레이리스트를 추가하세요.</string>
@@ -337,7 +296,6 @@
     </plurals>
     <string name="content_resume_episode"><xliff:g id="episode">%1$s</xliff:g> 이어보기</string>
     <string name="content_play_episode"><xliff:g id="episode">%1$s</xliff:g> 재생</string>
-    <string name="content_download_season">시즌 다운로드</string>
     <string name="content_episode_order">에피소드 순서</string>
     <string name="content_episode_order_hint">이 시리즈에 대해 기억됩니다</string>
     <string name="content_hide_watched_episodes">시청한 에피소드 숨기기</string>

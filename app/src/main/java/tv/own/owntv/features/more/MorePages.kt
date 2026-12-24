@@ -68,7 +68,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.update.UpdateManager
-import tv.own.owntv.features.downloads.recordingWhen
+import tv.own.owntv.features.recordings.recordingWhen
 import tv.own.owntv.features.home.ChannelPlate
 import tv.own.owntv.features.home.OnNowCard
 import tv.own.owntv.features.home.timeLeftText

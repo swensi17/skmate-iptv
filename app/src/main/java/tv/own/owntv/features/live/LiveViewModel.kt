@@ -140,8 +140,6 @@ class LiveViewModel(
     private val epgRepository: tv.own.owntv.core.repository.EpgRepository,
     private val externalPlayerLauncher: tv.own.owntv.core.player.ExternalPlayerLauncher,
     private val recordings: tv.own.owntv.core.recording.RecordingManager,
-    /** Keeps the preview pane off a one-stream playlist while a download is using it. */
-    private val downloadWatchGuard: tv.own.owntv.core.download.DownloadWatchGuard,
     private val guideAutoLink: tv.own.owntv.core.epg.GuideAutoLink,
     private val searchReader: tv.own.owntv.core.content.SearchReader,
 ) : ViewModel() {
@@ -355,11 +353,11 @@ class LiveViewModel(
         }
     }
 
-    /** An archive programme sent to Downloads. */
+    /** An archive programme sent to the recordings. */
     private data class SavedArchive(val channelId: Long, val startMs: Long, val stopMs: Long)
     private val lastArchiveSaved = MutableStateFlow<SavedArchive?>(null)
 
-    /** The archive programme on screen is the one sent to Downloads, so the button says so. */
+    /** The archive programme on screen is the one sent to the recordings, so the button says so. */
     val archiveSaved: StateFlow<Boolean> by lazy {
         val onScreen = combine(_catchupActive, replayed, timeshift.watchingWallMs) { replaying, programme, watching ->
             if (replaying) programme?.startMs else watching
@@ -370,7 +368,7 @@ class LiveViewModel(
     }
 
     /**
-     * Save the archive programme on screen to Downloads: the one replayed from the guide, or the one the
+     * Save the archive programme on screen to the recordings: the one replayed from the guide, or the one the
      * live rewind is in. It is fetched from the provider's archive as a whole, start to end, whatever
      * part of it is being watched; a second press does nothing more.
      */
@@ -398,7 +396,7 @@ class LiveViewModel(
      * for cannot be recorded from there at all — and those are exactly the channels a user is most
      * likely to want kept. This is the same recording by another door: long-press the channel in the
      * list. With a programme on screen it ends when that programme does; with none it runs for
-     * [RecordingSchedule.NO_GUIDE_RUNTIME_MINUTES] and is stopped from Downloads → Live TV.
+     * [RecordingSchedule.NO_GUIDE_RUNTIME_MINUTES] and is stopped from the recordings list.
      */
     fun recordNow(channel: ChannelEntity) {
         viewModelScope.launch {
@@ -1529,7 +1527,6 @@ class LiveViewModel(
             sourceLookup = { id -> sourceById[id] },
             // A handover re-opens the channel at its live edge: the rewind is over.
             backToLiveEdge = { clearTimeshift() },
-            downloadHolds = downloadWatchGuard::holdsOnlyStream,
             archiveResume = ::resumeArchive,
         ),
     )

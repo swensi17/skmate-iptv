@@ -158,7 +158,7 @@ private const val ALL_TAB_CHANNELS = 4
  * Global search in the Stage design: the title band, the field, tabs over grouped
  * results on the left, and on the right the focused result — Live TV's own preview pane for a channel,
  * the poster panel for a movie or series. Search only shows: OK goes to the item, where
- * playing, downloading and every option already live. Back clears the search first, then leaves.
+ * playing and every option already live. Back clears the search first, then leaves.
  */
 @Composable
 fun SearchScreen(

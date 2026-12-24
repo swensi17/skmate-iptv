@@ -185,7 +185,7 @@
     <string name="settings_home_root">হোম স্ক্রিন</string>
     <string name="settings_home_root_description">হোমের সারিগুলো বেছে নিন, পুনর্বিন্যাস ও ফিল্টার করুন</string>
     <string name="settings_metadata_root_description">সিনেমা ও সিরিজের পোস্টার, কাহিনি, অভিনয়শিল্পী ও রেটিং</string>
-    <string name="settings_download_folder">ডাউনলোড ফোল্ডার</string>
+    <string name="settings_download_folder">রেকর্ডিং ফোল্ডার</string>
     <string name="settings_backup_restore">ব্যাকআপ ও পুনরুদ্ধার</string>
     <string name="settings_clear_history">দেখার ইতিহাস মুছুন</string>
     <string name="settings_appearance_group">চেহারা</string>
@@ -268,7 +268,7 @@
     <string name="settings_startup_specific_channel">নির্দিষ্ট চ্যানেল</string>
     <string name="settings_startup_channel_unavailable">স্টার্টআপ চ্যানেলটি পাওয়া যাচ্ছে না। হোম খোলা হয়েছে।</string>
     <string name="settings_all_history">সব ইতিহাস</string>
-    <string name="settings_choose_history">এই প্রোফাইল থেকে কী সরাবেন তা বেছে নিন। প্লেলিস্ট, পছন্দেরগুলো ও ডাউনলোড প্রভাবিত হবে না।</string>
+    <string name="settings_choose_history">এই প্রোফাইল থেকে কী সরাবেন তা বেছে নিন। প্লেলিস্ট ও পছন্দেরগুলো প্রভাবিত হবে না।</string>
     <string name="settings_clear_history_confirm"><xliff:g id="scope">%1$s</xliff:g> ইতিহাস মুছবেন?</string>
     <string name="settings_cannot_undo">এটি ফিরিয়ে আনা যাবে না।</string>
     <string name="settings_no">না</string>
@@ -571,7 +571,7 @@
     <string name="settings_catchup_player_ask">সব সময় জিজ্ঞাসা করুন</string>
     <string name="settings_catchup_player_internal">SkMate IPTV প্লেয়ার</string>
     <string name="settings_catchup_player_external">বাহ্যিক প্লেয়ার</string>
-    <string name="settings_download_folder_title">ডাউনলোডের ফোল্ডার বেছে নিন</string>
+    <string name="settings_download_folder_title">রেকর্ডিংয়ের ফোল্ডার বেছে নিন</string>
     <string name="settings_pick_background_title">পটভূমির ছবি বেছে নিন</string>
     <string name="settings_theme_dialog">থিম</string>
     <string name="settings_app_startup_dialog">অ্যাপ চালু হওয়ার ধরন</string>
@@ -1116,8 +1116,6 @@
     <string name="settings_data_saver">ডেটা সাশ্রয়</string>
     <string name="settings_data_saver_description">মোবাইল ডেটায় স্ট্রিম করবেন না</string>
     <string name="settings_gesture_sensitivity">অঙ্গভঙ্গির সংবেদনশীলতা</string>
-    <string name="settings_downloads_wifi_only">শুধু Wi-Fi-তে ডাউনলোড</string>
-    <string name="settings_downloads_wifi_only_description">মোবাইল ডেটার বদলে Wi-Fi-র জন্য অপেক্ষা করুন</string>
     <string name="settings_mini_player_style_description">ব্রাউজ করার সময় প্লেব্যাক কীভাবে আপনার সঙ্গে থাকবে</string>
     <string name="settings_mini_player_style_floating">ভাসমান উইন্ডো</string>
     <string name="settings_mini_player_style_docked">আটকানো বার</string>
@@ -1253,10 +1251,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> পিন করা</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> পিন করা</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> চলছে</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> চলছে</item>
     </plurals>
     <string name="settings_backup_location">অবস্থান</string>
     <string name="settings_multiview">মাল্টিভিউ</string>
@@ -1617,7 +1611,6 @@
     <string name="settings_line_vod_view_mobile">একটি বিভাগ কীভাবে খোলে</string>
     <string name="settings_guide_size_mobile">অনুষ্ঠান নির্দেশিকার আকার</string>
     <string name="settings_line_guide_size_mobile">গ্রিড একবারে কতটা সময় দেখায়</string>
-    <string name="settings_line_download_folder_mobile">সিনেমা, পর্ব ও রেকর্ডিং কোথায় যায়</string>
     <string name="settings_browsing_value_both">দুটোই</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g>টি সারি</item>
@@ -1685,7 +1678,7 @@
     <string name="help_q4">ক্যাচ-আপ কোথায় আর কীভাবে দেখব?</string>
     <string name="help_a4">ক্যাচ-আপ আছে কীভাবে বুঝবেন:\n• চ্যানেলের নামের পাশে ক্যাচ-আপের আইকন থাকে; “৭ দিন” বা “৩ দিন” ব্যাজ জানায় কতদিন পিছনে যাওয়া যায়।\n\nখোলার তিনটি উপায়:\n1. প্লেয়ারে ◀ চাপুন: গাইড ছবির নিচে থাকে; ▶ দিয়ে সেখানে যান, ▲ দিয়ে পুরনো অনুষ্ঠানে পিছিয়ে যান, OK একটি অনুষ্ঠান শুরু থেকে চালায়।\n2. চ্যানেলে OK চেপে ধরুন › “ক্যাচ-আপ”: প্রতিটি পুরনো অনুষ্ঠান এবং নির্দিষ্ট সময়ে যাওয়ার সুযোগ।\n3. গাইডে একটি পুরনো অনুষ্ঠান বেছে নিন › “শুরু থেকে দেখা”।\n\nক্যাচ-আপে:\n• ◀ ▶ ১০ সেকেন্ড করে এগোয়-পিছোয়, চেপে ধরলে দ্রুত।\n\n✓ সেই দিনগুলোর গাইড ফাঁকা থাকলে নির্দিষ্ট সময়ে যাওয়ার সুবিধা ব্যবহার করুন।</string>
     <string name="help_q5">কীভাবে অনুষ্ঠান রেকর্ড করব?</string>
-    <string name="help_a5">1. চ্যানেলে OK চেপে ধরুন।\n2. এই মিনিট থেকে রেকর্ড করতে “রেকর্ড” বেছে নিন, অথবা নিজের ঠিক করা সময়ে রেকর্ড করতে “রেকর্ডিং নির্ধারণ করুন…”।\n\nক্যাচ-আপে:\n• প্লেয়ারের “রেকর্ড” বোতাম পুরো অনুষ্ঠানটি সংরক্ষণ করে।\n\nজেনে রাখুন:\n• অনুষ্ঠানের আগে ও পরের বাড়তি সময় ঠিক হয় সেটিংস › মাল্টিভিউ ও রেকর্ডিং-এ।\n\n✓ অনুষ্ঠান দেরিতে চললেও বাড়তি সময় তার শুরু ও শেষ ধরে রাখে।</string>
+    <string name="help_a5">1. চ্যানেলে OK চেপে ধরুন।\n2. এই মিনিট থেকে রেকর্ড করতে “রেকর্ড” বেছে নিন, অথবা নিজের ঠিক করা সময়ে রেকর্ড করতে “রেকর্ডিং নির্ধারণ করুন…”।\n\nক্যাচ-আপে:\n• প্লেয়ারের “রেকর্ড” বোতাম পুরো অনুষ্ঠানটি সংরক্ষণ করে।\n\nজেনে রাখুন:\n• অনুষ্ঠানের আগে ও পরের বাড়তি সময় ঠিক হয় সেটিংস › মাল্টিভিউ ও রেকর্ডিং-এ।\n• রেকর্ডিং: সেটিংস › মাল্টিভিউ ও রেকর্ডিং › রেকর্ডিং।\n\n✓ অনুষ্ঠান দেরিতে চললেও বাড়তি সময় তার শুরু ও শেষ ধরে রাখে।</string>
     <string name="help_q6">টিভি গাইড নেই। কী করব?</string>
     <string name="help_a6">1. সেটিংস › চ্যানেলের উৎস › EPG উৎসগুলো: TV Team-এর মতো তৈরি গাইড চালু করুন, অথবা নিজের XMLTV লিংক যোগ করুন।\n2. কোনো একটি চ্যানেলের গাইড না থাকলে তাতে OK চেপে ধরুন › “EPG মেলান” এবং তার গাইড চ্যানেল নিজে বেছে নিন।\n3. গাইড আগে বা পরে চললে চ্যানেলে OK চেপে ধরুন › “ইপিজি সময় অফসেট”।\n\nজেনে রাখুন:\n• গাইড আসে প্লেলিস্ট থেকে এবং আপনার যোগ করা EPG উৎস থেকে।\n• বড় গাইডের প্রথম লোড এক মিনিট পর্যন্ত লাগে।\n\n✓ ডাউনলোড হওয়ার সঙ্গে সঙ্গে অনুষ্ঠান দেখা যেতে থাকে; শেষ পর্যন্ত অপেক্ষা করতে হয় না।</string>
     <string name="help_q7">লাইভ টিভি আটকে যায়। বাফার কোথায়?</string>

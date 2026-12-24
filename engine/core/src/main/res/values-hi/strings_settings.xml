@@ -185,7 +185,7 @@
     <string name="settings_home_root">होम स्क्रीन</string>
     <string name="settings_home_root_description">होम पर पंक्तियाँ चुनें, उनका क्रम बदलें और उन्हें फ़िल्टर करें</string>
     <string name="settings_metadata_root_description">फ़िल्मों और सीरीज़ के पोस्टर, कथानक, कलाकार और रेटिंग</string>
-    <string name="settings_download_folder">डाउनलोड फ़ोल्डर</string>
+    <string name="settings_download_folder">रिकॉर्डिंग फ़ोल्डर</string>
     <string name="settings_backup_restore">बैकअप और रीस्टोर</string>
     <string name="settings_clear_history">देखने का इतिहास मिटाएँ</string>
     <string name="settings_appearance_group">दिखावट</string>
@@ -268,7 +268,7 @@
     <string name="settings_startup_specific_channel">विशिष्ट चैनल</string>
     <string name="settings_startup_channel_unavailable">स्टार्टअप चैनल उपलब्ध नहीं है। होम खोला गया।</string>
     <string name="settings_all_history">पूरा इतिहास</string>
-    <string name="settings_choose_history">इस प्रोफ़ाइल से क्या हटाना है, चुनें। प्लेलिस्ट, पसंदीदा और डाउनलोड प्रभावित नहीं होंगे।</string>
+    <string name="settings_choose_history">इस प्रोफ़ाइल से क्या हटाना है, चुनें। प्लेलिस्ट और पसंदीदा प्रभावित नहीं होंगे।</string>
     <string name="settings_clear_history_confirm"><xliff:g id="scope">%1$s</xliff:g> इतिहास मिटाएँ?</string>
     <string name="settings_cannot_undo">इसे वापस नहीं किया जा सकता।</string>
     <string name="settings_no">नहीं</string>
@@ -571,7 +571,7 @@
     <string name="settings_catchup_player_ask">हमेशा पूछें</string>
     <string name="settings_catchup_player_internal">SkMate IPTV प्लेयर</string>
     <string name="settings_catchup_player_external">बाहरी प्लेयर</string>
-    <string name="settings_download_folder_title">डाउनलोड फ़ोल्डर चुनें</string>
+    <string name="settings_download_folder_title">रिकॉर्डिंग फ़ोल्डर चुनें</string>
     <string name="settings_pick_background_title">पृष्ठभूमि चित्र चुनें</string>
     <string name="settings_theme_dialog">थीम</string>
     <string name="settings_app_startup_dialog">ऐप स्टार्टअप</string>
@@ -1116,8 +1116,6 @@
     <string name="settings_data_saver">डेटा बचत</string>
     <string name="settings_data_saver_description">मोबाइल डेटा पर स्ट्रीम न करें</string>
     <string name="settings_gesture_sensitivity">जेस्चर की संवेदनशीलता</string>
-    <string name="settings_downloads_wifi_only">सिर्फ़ Wi-Fi पर डाउनलोड करें</string>
-    <string name="settings_downloads_wifi_only_description">मोबाइल डेटा के बजाय Wi-Fi का इंतज़ार करें</string>
     <string name="settings_mini_player_style_description">ब्राउज़ करते समय प्लेबैक आपके साथ कैसे चले</string>
     <string name="settings_mini_player_style_floating">तैरती विंडो</string>
     <string name="settings_mini_player_style_docked">जुड़ी पट्टी</string>
@@ -1253,10 +1251,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> पिन किए गए</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> पिन किए गए</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> चल रहा है</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> चल रहे हैं</item>
     </plurals>
     <string name="settings_backup_location">स्थान</string>
     <string name="settings_multiview">मल्टीव्यू</string>
@@ -1617,7 +1611,6 @@
     <string name="settings_line_vod_view_mobile">कोई श्रेणी कैसे खुलती है</string>
     <string name="settings_guide_size_mobile">कार्यक्रम गाइड का आकार</string>
     <string name="settings_line_guide_size_mobile">ग्रिड एक बार में कितना समय दिखाता है</string>
-    <string name="settings_line_download_folder_mobile">फ़िल्में, एपिसोड और रिकॉर्डिंग कहाँ सहेजी जाती हैं</string>
     <string name="settings_browsing_value_both">दोनों</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> पंक्ति</item>
@@ -1685,7 +1678,7 @@
     <string name="help_q4">कैच-अप कहाँ है और उसे कैसे देखूँ?</string>
     <string name="help_a4">कैसे पहचानें कि कैच-अप है:\n• चैनल के नाम के पास कैच-अप का आइकन होता है; “7 दिन” या “3 दिन” का बैज बताता है कि वह कितना पीछे तक जाता है।\n\nखोलने के तीन तरीके:\n1. प्लेयर में ◀ दबाएँ: गाइड चित्र के नीचे है; ▶ से उस पर जाएँ, ▲ से बीते कार्यक्रमों में पीछे जाएँ, OK किसी कार्यक्रम को शुरू से चलाता है।\n2. चैनल पर OK दबाए रखें › “कैच-अप”: हर बीता कार्यक्रम और किसी सटीक समय पर जाने का विकल्प।\n3. गाइड में कोई बीता कार्यक्रम चुनें › “शुरुआत से चलाएँ”।\n\nकैच-अप में:\n• ◀ ▶ 10 सेकंड आगे-पीछे करते हैं, दबाए रखने पर तेज़।\n\n✓ अगर उन दिनों का गाइड खाली है, तो सटीक समय पर जाने का विकल्प इस्तेमाल करें।</string>
     <string name="help_q5">कार्यक्रम कैसे रिकॉर्ड करूँ?</string>
-    <string name="help_a5">1. चैनल पर OK दबाए रखें।\n2. इसी मिनट से रिकॉर्ड करने के लिए “रिकॉर्ड करें” चुनें, या अपने चुने समय पर रिकॉर्ड करने के लिए “रिकॉर्डिंग शेड्यूल करें…”।\n\nकैच-अप में:\n• प्लेयर का “रिकॉर्ड करें” बटन पूरा कार्यक्रम सहेज लेता है।\n\nजानने लायक बातें:\n• कार्यक्रम से पहले और बाद का अतिरिक्त समय सेटिंग › मल्टीव्यू और रिकॉर्डिंग में तय होता है।\n\n✓ कार्यक्रम देर से चले तब भी अतिरिक्त समय से उसकी शुरुआत और अंत बचे रहते हैं।</string>
+    <string name="help_a5">1. चैनल पर OK दबाए रखें।\n2. इसी मिनट से रिकॉर्ड करने के लिए “रिकॉर्ड करें” चुनें, या अपने चुने समय पर रिकॉर्ड करने के लिए “रिकॉर्डिंग शेड्यूल करें…”।\n\nकैच-अप में:\n• प्लेयर का “रिकॉर्ड करें” बटन पूरा कार्यक्रम सहेज लेता है।\n\nजानने लायक बातें:\n• कार्यक्रम से पहले और बाद का अतिरिक्त समय सेटिंग › मल्टीव्यू और रिकॉर्डिंग में तय होता है।\n• रिकॉर्डिंग: सेटिंग › मल्टीव्यू और रिकॉर्डिंग › रिकॉर्डिंग।\n\n✓ कार्यक्रम देर से चले तब भी अतिरिक्त समय से उसकी शुरुआत और अंत बचे रहते हैं।</string>
     <string name="help_q6">टीवी गाइड नहीं दिख रहा। क्या करूँ?</string>
     <string name="help_a6">1. सेटिंग › चैनल स्रोत › EPG स्रोत: TV Team जैसा तैयार गाइड चालू करें, या अपना XMLTV लिंक जोड़ें।\n2. अगर किसी एक चैनल का गाइड नहीं है, तो उस पर OK दबाए रखें › “EPG मिलाएँ” और उसका गाइड चैनल खुद चुनें।\n3. अगर गाइड आगे या पीछे चल रहा है, तो चैनल पर OK दबाए रखें › “EPG समय ऑफ़सेट”।\n\nजानने लायक बातें:\n• गाइड प्लेलिस्ट और आपके जोड़े EPG स्रोतों से आता है।\n• बड़े गाइड का पहला लोड एक मिनट तक ले सकता है।\n\n✓ कार्यक्रम डाउनलोड होते ही दिखने लगते हैं; अंत तक रुकने की ज़रूरत नहीं।</string>
     <string name="help_q7">लाइव टीवी अटकता है। बफ़र कहाँ है?</string>

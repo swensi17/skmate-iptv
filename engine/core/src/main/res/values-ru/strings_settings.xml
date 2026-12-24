@@ -187,7 +187,7 @@
     <string name="settings_home_root">Главный экран</string>
     <string name="settings_home_root_description">Выбор, изменение порядка и фильтрация рядов на главном экране</string>
     <string name="settings_metadata_root_description">Постеры, описания, актёрский состав и рейтинги фильмов и сериалов</string>
-    <string name="settings_download_folder">Папка загрузок</string>
+    <string name="settings_download_folder">Папка записей</string>
     <string name="settings_backup_restore">Резервная копия и восстановление</string>
     <string name="settings_clear_history">Очистить историю просмотров</string>
     <string name="settings_appearance_group">Внешний вид</string>
@@ -272,7 +272,7 @@
     <string name="settings_startup_specific_channel">Выбранный канал</string>
     <string name="settings_startup_channel_unavailable">Стартовый канал недоступен, открыт главный экран</string>
     <string name="settings_all_history">Вся история</string>
-    <string name="settings_choose_history">Выберите, что удалить для этого профиля. Плейлисты, избранное и загрузки затронуты не будут.</string>
+    <string name="settings_choose_history">Выберите, что удалить для этого профиля. Плейлисты и избранное затронуты не будут.</string>
     <string name="settings_clear_history_confirm">Очистить историю «<xliff:g id="scope">%1$s</xliff:g>»?</string>
     <string name="settings_cannot_undo">Это действие нельзя отменить</string>
     <string name="settings_no">Нет</string>
@@ -577,7 +577,7 @@
     <string name="settings_catchup_player_ask">Всегда спрашивать</string>
     <string name="settings_catchup_player_internal">Плеер SkMate IPTV</string>
     <string name="settings_catchup_player_external">Внешний плеер</string>
-    <string name="settings_download_folder_title">Выберите папку для загрузок</string>
+    <string name="settings_download_folder_title">Выберите папку для записей</string>
     <string name="settings_pick_background_title">Выберите фоновое изображение</string>
     <string name="settings_theme_dialog">Тема</string>
     <string name="settings_app_startup_dialog">Запуск приложения</string>
@@ -1159,8 +1159,6 @@
     <string name="settings_data_saver">Экономия трафика</string>
     <string name="settings_data_saver_description">Не воспроизводить через мобильный интернет</string>
     <string name="settings_gesture_sensitivity">Чувствительность жестов</string>
-    <string name="settings_downloads_wifi_only">Загружать только по Wi-Fi</string>
-    <string name="settings_downloads_wifi_only_description">Дождаться Wi-Fi вместо мобильного интернета</string>
     <string name="settings_mini_player_style_description">Как воспроизведение следует за вами при просмотре списков</string>
     <string name="settings_mini_player_style_floating">Плавающее окно</string>
     <string name="settings_mini_player_style_docked">Закреплённая панель</string>
@@ -1307,12 +1305,6 @@
         <item quantity="few">Закреплено: <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="many">Закреплено: <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="other">Закреплено: <xliff:g id="count">%1$d</xliff:g></item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one">Загружается: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="few">Загружается: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="many">Загружается: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="other">Загружается: <xliff:g id="count">%1$d</xliff:g></item>
     </plurals>
     <string name="settings_backup_location">Расположение</string>
     <string name="settings_multiview">Мультиэкран</string>
@@ -1687,7 +1679,6 @@
     <string name="settings_line_vod_view_mobile">Как открывается категория</string>
     <string name="settings_guide_size_mobile">Размер Программы передач</string>
     <string name="settings_line_guide_size_mobile">Сколько времени сетка показывает за раз</string>
-    <string name="settings_line_download_folder_mobile">Куда сохраняются фильмы, серии и записи</string>
     <string name="settings_browsing_value_both">Оба</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ряд</item>
@@ -1951,7 +1942,7 @@
     <string name="help_q4">Где архив и как его смотреть?</string>
     <string name="help_a4">Как понять, что архив есть:\n• У канала значок архива рядом с названием, а плашка «7 дней» или «3 дня» показывает его глубину.\n\nТри способа открыть:\n1. В плеере нажмите ◀: под видео программа, ▶ переходит к ней, ▲ листает к прошедшим, OK включает с начала.\n2. Удерживайте OK на канале › «Архив»: все прошедшие передачи и переход к точному времени.\n3. В телегиде выберите прошедшую передачу › «Смотреть с начала».\n\nВ архиве:\n• ◀ ▶ перематывают по 10 секунд, при удержании быстрее.\n\n✓ Если телегид за эти дни пустой, выберите переход к точному времени.</string>
     <string name="help_q5">Как записать передачу?</string>
-    <string name="help_a5">1. Удерживайте OK на канале.\n2. Выберите «Записать», чтобы запись началась с этой минуты, или «Запланировать запись…», чтобы записать в выбранное время.\n\nВ архиве:\n• Кнопка «Записать» в плеере сохраняет передачу целиком.\n\nПолезно знать:\n• Запас до и после передачи настраивается в Настройки › Мультиэкран и запись.\n\n✓ Запас нужен, чтобы не обрезать начало и конец, если передача сдвинулась.</string>
+    <string name="help_a5">1. Удерживайте OK на канале.\n2. Выберите «Записать», чтобы запись началась с этой минуты, или «Запланировать запись…», чтобы записать в выбранное время.\n\nВ архиве:\n• Кнопка «Записать» в плеере сохраняет передачу целиком.\n\nПолезно знать:\n• Запас до и после передачи настраивается в Настройки › Мультиэкран и запись.\n• Записи: Настройки › Мультиэкран и запись › Записи.\n\n✓ Запас нужен, чтобы не обрезать начало и конец, если передача сдвинулась.</string>
     <string name="help_q6">Нет телепрограммы. Что делать?</string>
     <string name="help_a6">1. Настройки › Плейлисты и EPG › Источники EPG: включите готовый телегид, например TV Team, или добавьте свою ссылку XMLTV.\n2. Если программы нет у одного канала, удерживайте на нём OK › «Сопоставить EPG» и выберите канал из телегида вручную.\n3. Если программа спешит или отстаёт, удерживайте OK на канале › «Смещение времени EPG».\n\nПолезно знать:\n• Телегид берётся из плейлиста и из подключённых источников EPG.\n• Первая загрузка большого телегида занимает до минуты.\n\n✓ Программа появляется по мере скачивания, ждать конца не нужно.</string>
     <string name="help_q7">Эфир подвисает. Где буфер?</string>

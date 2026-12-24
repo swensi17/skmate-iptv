@@ -12,7 +12,7 @@ import tv.own.owntv.features.shell.RailCountsViewModel
 import org.koin.dsl.module
 import tv.own.owntv.features.customize.CustomizeItemsViewModel
 import tv.own.owntv.features.customize.CustomizeViewModel
-import tv.own.owntv.features.downloads.DownloadsViewModel
+import tv.own.owntv.features.recordings.EarlierDownloadsViewModel
 import tv.own.owntv.features.recordings.RecordingsViewModel
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.core.content.SearchReader
@@ -115,7 +115,6 @@ val appModule = module {
             get(),
             get(),
             get(),
-            get(),
         )
     }
     viewModelOf(::MovieViewModel)
@@ -172,7 +171,7 @@ val appModule = module {
     viewModelOf(::OpenSubtitlesViewModel)
     viewModelOf(::DeleteSubtitlesViewModel)
     viewModelOf(::SubtitleSearchViewModel)
-    viewModelOf(::DownloadsViewModel)
+    viewModelOf(::EarlierDownloadsViewModel)
     viewModelOf(::RecordingsViewModel)
     viewModelOf(::EpgViewModel)
     viewModelOf(::CustomizeViewModel)

@@ -186,7 +186,7 @@
     <string name="settings_home_root">Ecrã principal</string>
     <string name="settings_home_root_description">Escolher, reordenar e filtrar as linhas do ecrã principal</string>
     <string name="settings_metadata_root_description">Cartazes, sinopses, elenco e classificações de filmes e séries</string>
-    <string name="settings_download_folder">Pasta de transferências</string>
+    <string name="settings_download_folder">Pasta de gravações</string>
     <string name="settings_backup_restore">Cópia de segurança e restauro</string>
     <string name="settings_clear_history">Limpar histórico de visualização</string>
     <string name="settings_appearance_group">Aspeto</string>
@@ -270,7 +270,7 @@
     <string name="settings_startup_specific_channel">Canal específico</string>
     <string name="settings_startup_channel_unavailable">O canal de arranque não está disponível. Foi aberto o ecrã inicial.</string>
     <string name="settings_all_history">Todo o histórico</string>
-    <string name="settings_choose_history">Escolha o que pretende remover para este perfil. As listas de reprodução, os favoritos e as transferências não são afetados.</string>
+    <string name="settings_choose_history">Escolha o que pretende remover para este perfil. As listas de reprodução e os favoritos não são afetados.</string>
     <string name="settings_clear_history_confirm">Limpar o histórico de <xliff:g id="scope">%1$s</xliff:g>\?</string>
     <string name="settings_cannot_undo">Não é possível anular esta ação.</string>
     <string name="settings_no">Não</string>
@@ -574,7 +574,7 @@
     <string name="settings_catchup_player_ask">Perguntar sempre</string>
     <string name="settings_catchup_player_internal">Leitor do SkMate IPTV</string>
     <string name="settings_catchup_player_external">Leitor externo</string>
-    <string name="settings_download_folder_title">Escolher a pasta de transferências</string>
+    <string name="settings_download_folder_title">Escolher a pasta de gravações</string>
     <string name="settings_pick_background_title">Escolher uma imagem de fundo</string>
     <string name="settings_theme_dialog">Tema</string>
     <string name="settings_app_startup_dialog">Arranque da aplicação</string>
@@ -1137,8 +1137,6 @@
     <string name="settings_data_saver">Economia de dados</string>
     <string name="settings_data_saver_description">Não transmitir usando dados móveis</string>
     <string name="settings_gesture_sensitivity">Sensibilidade dos gestos</string>
-    <string name="settings_downloads_wifi_only">Transferir apenas por Wi-Fi</string>
-    <string name="settings_downloads_wifi_only_description">Esperar pelo Wi-Fi em vez de usar dados móveis</string>
     <string name="settings_mini_player_style_description">Como a reprodução o acompanha enquanto navega</string>
     <string name="settings_mini_player_style_floating">Janela flutuante</string>
     <string name="settings_mini_player_style_docked">Barra fixa</string>
@@ -1279,11 +1277,6 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> fixado</item>
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> fixados</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> fixados</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> em curso</item>
-        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> em curso</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> em curso</item>
     </plurals>
     <string name="settings_backup_location">Localização</string>
     <string name="settings_multiview">Multivisão</string>
@@ -1651,7 +1644,6 @@
     <string name="settings_line_vod_view_mobile">Como uma categoria abre</string>
     <string name="settings_guide_size_mobile">Tamanho do Guia de TV</string>
     <string name="settings_line_guide_size_mobile">Quanto tempo a grelha mostra de cada vez</string>
-    <string name="settings_line_download_folder_mobile">Onde ficam filmes, episódios e gravações</string>
     <string name="settings_browsing_value_both">Ambos</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> linha</item>

@@ -15,8 +15,11 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
+import tv.own.owntv.core.model.RecordingStatus
+import tv.own.owntv.features.recordings.LocalRecordingsDoor
 import tv.own.owntv.features.recordings.RecordingsViewModel
 import tv.own.owntv.ui.components.NumberInputDialog
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -27,13 +30,13 @@ private enum class RecordingDialog { NONE, PRE_ROLL, POST_ROLL }
 
 /** This screen's rows as Settings search finds them, by their own titles. `SettingsSearchRowsTest` holds it to the rows below. */
 internal val RECORDING_SEARCH_ROWS: List<Int> = listOf(
-    R.string.settings_recording_reserve, R.string.settings_record_watching,
+    R.string.recording_title, R.string.settings_recording_reserve, R.string.settings_record_watching,
     R.string.settings_recording_pre_roll, R.string.settings_recording_post_roll,
 )
 
 /**
- * The three things recording can be told, and one thing it has to tell the user — the RECORDING part
- * of Settings › Watching & recording, drawn inside that page under its own sub-heading.
+ * The list of recordings, the four things recording can be told, and one thing it has to tell the user — the
+ * RECORDING part of Settings › Watching & recording, drawn inside that page under its own sub-heading.
  *
  * There is deliberately **no** "what to do when space runs low": that behaviour is fixed — a
  * recording stops with 500 MB free, keeps what it captured, and never deletes anything to make room.
@@ -66,7 +69,7 @@ internal fun RecordingSettingsRows(
         dialogReturn = null
     }
 
-    StageSettingsHeading(stringResource(R.string.recording_settings_group), 4)
+    StageSettingsHeading(stringResource(R.string.recording_settings_group), RECORDING_SEARCH_ROWS.size)
     // Said here and nowhere else, because this is where a user wonders why a recording began at
     // 20:03. Not a setting — the app cannot grant itself the permission — but the one place the
     // consequence belongs.
@@ -78,6 +81,7 @@ internal fun RecordingSettingsRows(
             modifier = Modifier.padding(start = 22.mpx, bottom = 6.mpx),
         )
     }
+    RecordingsRow(recordingsVm)
     KeyedSettingRow(
         icon = OwnTVIcon.LIVE_TV,
         title = stringResource(R.string.settings_recording_reserve),
@@ -160,6 +164,39 @@ internal fun RecordingSettingsRows(
         RecordingDialog.NONE -> Unit
     }
 }
+
+/** The way to the list: what is recorded, scheduled or was missed, and the folder it goes to. */
+@Suppress("FunctionNaming")
+@Composable
+private fun RecordingsRow(vm: RecordingsViewModel) {
+    val door = LocalRecordingsDoor.current ?: return
+    val ready = vm.rows.collectAsStateWithLifecycle().value.count { it.status == RecordingStatus.COMPLETED }
+    val focus = remember { FocusRequester() }
+    // Back from the list lands on this row. The page focuses its first row as it opens, so this asks until it holds.
+    LaunchedEffect(door.returning) {
+        if (!door.returning) return@LaunchedEffect
+        var held = 0
+        repeat(RETURN_TRIES) {
+            delay(RETURN_STEP_MS)
+            if (runCatching { focus.requestFocus() }.getOrDefault(false)) held++
+            if (held >= RETURN_HOLDS) { door.returning = false; return@LaunchedEffect }
+        }
+        door.returning = false
+    }
+    KeyedSettingRow(
+        icon = OwnTVIcon.REC,
+        title = stringResource(R.string.recording_title),
+        desc = stringResource(R.string.settings_recordings_description),
+        value = SettingValue.Opens(if (ready > 0) ready.toString() else ""),
+        helpKey = "rec_list",
+        onClick = door.open,
+        modifier = Modifier.focusRequester(focus),
+    )
+}
+
+private const val RETURN_TRIES = 12
+private const val RETURN_STEP_MS = 50L
+private const val RETURN_HOLDS = 3
 
 /** Core's own cap, mirrored here so the picker cannot offer a value the store would clamp. */
 private const val MAX_ROLL_MINUTES = tv.own.owntv.core.recording.RecordingSchedule.MAX_ROLL_MINUTES

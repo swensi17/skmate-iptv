@@ -29,7 +29,6 @@
     <string name="common_nav_live_tv">തത്സമയ ടിവി</string>
     <string name="common_nav_movies">സിനിമകൾ</string>
     <string name="common_nav_series">സീരീസ്</string>
-    <string name="common_nav_downloads">ഡൗൺലോഡുകൾ</string>
     <string name="common_nav_guide">പരിപാടികളുടെ ഗൈഡ്</string>
     <string name="common_nav_guide_short">ഗൈഡ്</string>
     <string name="common_nav_library">ലൈബ്രറി</string>
@@ -80,8 +79,6 @@
     <string name="sync_status_complete_with_changes">സമന്വയിപ്പിക്കൽ പൂർത്തിയായി · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
     <string name="sync_status_failed">സമന്വയിപ്പിക്കൽ പരാജയപ്പെട്ടു · <xliff:g id="source">%1$s</xliff:g>: <xliff:g id="reason">%2$s</xliff:g></string>
     <string name="sync_status_cancelled">സമന്വയിപ്പിക്കൽ റദ്ദാക്കി · <xliff:g id="source">%1$s</xliff:g></string>
-    <string name="sync_status_download"><xliff:g id="title">%1$s</xliff:g> ഡൗൺലോഡ് ചെയ്യുന്നു</string>
-    <string name="sync_status_download_with_progress"><xliff:g id="title">%1$s</xliff:g> ഡൗൺലോഡ് ചെയ്യുന്നു · <xliff:g id="percent">%2$d</xliff:g>%%</string>
     <string name="sync_phase_live">തത്സമയ ടിവി</string>
     <string name="sync_phase_movies">സിനിമകൾ</string>
     <string name="sync_phase_series">സീരീസ്</string>
@@ -170,10 +167,6 @@
     <string name="shell_rail_detail_next">അടുത്തത്: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
     <string name="shell_rail_detail_more">ക്രമീകരണങ്ങൾ, പ്രിയപ്പെട്ടവ, ബാക്കപ്പ്</string>
-    <plurals name="shell_rail_detail_downloads">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> ഡൗൺലോഡ് ചെയ്യുന്നു · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ഡൗൺലോഡ് ചെയ്യുന്നു · <xliff:g id="progress">%2$s</xliff:g></item>
-    </plurals>
     <string name="shell_now_playing_audio">ഓഡിയോ</string>
     <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">ഒഴിവാക്കുക</string>

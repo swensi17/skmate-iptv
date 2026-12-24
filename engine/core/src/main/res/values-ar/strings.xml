@@ -29,7 +29,6 @@
     <string name="common_nav_live_tv">البث التلفزيوني المباشر</string>
     <string name="common_nav_movies">أفلام</string>
     <string name="common_nav_series">مسلسلات</string>
-    <string name="common_nav_downloads">التنزيلات</string>
     <string name="common_nav_guide">دليل البرامج</string>
     <string name="common_nav_guide_short">الدليل</string>
     <string name="common_nav_library">المكتبة</string>
@@ -88,8 +87,6 @@
     <string name="sync_status_complete_with_changes">اكتملت المزامنة · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
     <string name="sync_status_failed">فشلت المزامنة · <xliff:g id="source">%1$s</xliff:g>: <xliff:g id="reason">%2$s</xliff:g></string>
     <string name="sync_status_cancelled">أُلغيت المزامنة · <xliff:g id="source">%1$s</xliff:g></string>
-    <string name="sync_status_download">جارٍ تنزيل <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="sync_status_download_with_progress">جارٍ تنزيل <xliff:g id="title">%1$s</xliff:g> · <xliff:g id="percent">%2$d</xliff:g>%%</string>
     <string name="sync_phase_live">البث التلفزيوني المباشر</string>
     <string name="sync_phase_movies">أفلام</string>
     <string name="sync_phase_series">مسلسلات</string>
@@ -226,14 +223,6 @@
     <string name="shell_rail_detail_next">التالي: <xliff:g id="title">%1$s</xliff:g></string>
     <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
     <string name="shell_rail_detail_more">الإعدادات، المفضلة، النسخ الاحتياطي</string>
-    <plurals name="shell_rail_detail_downloads">
-        <item quantity="zero"><xliff:g id="count">%1$d</xliff:g> قيد التنزيل · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> قيد التنزيل · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="two"><xliff:g id="count">%1$d</xliff:g> قيد التنزيل · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="few"><xliff:g id="count">%1$d</xliff:g> قيد التنزيل · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> قيد التنزيل · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> قيد التنزيل · <xliff:g id="progress">%2$s</xliff:g></item>
-    </plurals>
     <string name="shell_now_playing_audio">صوت</string>
     <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">تجاهل</string>

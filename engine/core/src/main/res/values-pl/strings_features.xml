@@ -46,7 +46,7 @@
     <string name="search_clear_recent">Wyczyść ostatnie wyszukiwania</string>
     <string name="search_field_hint">Kanały, filmy i seriale</string>
     <string name="search_card_title">Znajdź wszystko w swoich playlistach</string>
-    <string name="search_card_body">Kanały, filmy i seriale ze wszystkich wyświetlanych playlist. Wybierz wynik, aby przejść prosto do niego i tam odtworzyć, pobrać lub otworzyć opcje. Znajduje też po tytule programy TV nadawane teraz lub później dzisiaj.</string>
+    <string name="search_card_body">Kanały, filmy i seriale ze wszystkich wyświetlanych playlist. Wybierz wynik, aby przejść prosto do niego i tam odtworzyć lub otworzyć opcje. Znajduje też po tytule programy TV nadawane teraz lub później dzisiaj.</string>
     <string name="search_nothing_found">Nic nie znaleziono dla „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="search_nothing_found_body">Wyszukiwanie sprawdza nazwy kanałów, filmów i seriali w wyświetlanych playlistach. Ukryte kategorie nie są przeszukiwane. Programy TV są wyszukiwane po tytule w pobranym przewodniku.</string>
     <string name="search_query_quoted">„<xliff:g id="query">%1$s</xliff:g>”</string>
@@ -209,6 +209,8 @@
     <string name="recording_group_completed">Nagrane</string>
     <string name="recording_group_failed">Nie powiodło się</string>
     <string name="recording_group_missed">Pominięte</string>
+    <string name="recording_group_earlier">Pobrane wcześniej</string>
+    <string name="recording_earlier_unfinished">Nieukończone</string>
     <string name="recording_record">Nagraj</string>
     <string name="recording_stop">Zatrzymaj nagrywanie</string>
     <string name="recording_record_series">Nagrywaj każdą emisję</string>
@@ -226,6 +228,7 @@
     <string name="recording_clash_with">Koliduje z <xliff:g id="programme">%1$s</xliff:g></string>
     <string name="recording_settings_group">Nagrywanie</string>
     <string name="settings_recording_reserve">Zostaw jedno połączenie wolne do oglądania</string>
+    <string name="settings_recordings_description">Co jest nagrane, nagrywane teraz i zaplanowane</string>
     <string name="settings_recording_reserve_description">Nagrania zostawiają jedno połączenie dostawcy wolne, żeby zawsze było na czym oglądać. Wyłącz, aby nagrywać na wszystkich.</string>
     <string name="settings_recording_pre_roll">Zacznij wcześniej</string>
     <string name="settings_recording_pre_roll_description">Zacznij tyle przed podaną godziną rozpoczęcia, żeby nieco spieszący się program TV nie zgubił początku.</string>
@@ -581,5 +584,5 @@
     <string name="live_recent_hint">Ile pokazywać, wyczyść</string>
     <string name="live_return_hint">OK: wróć do „<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Zamykaj przy uśpieniu urządzenia</string>
-    <string name="settings_close_on_sleep_description">Gdy urządzenie przechodzi w stan uśpienia, SkMate zamyka się całkowicie. Nagrania i pobierania trwają dalej</string>
+    <string name="settings_close_on_sleep_description">Gdy urządzenie przechodzi w stan uśpienia, SkMate zamyka się całkowicie. Nagrania trwają dalej</string>
 </resources>

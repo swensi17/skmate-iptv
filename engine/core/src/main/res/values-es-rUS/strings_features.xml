@@ -46,7 +46,7 @@
     <string name="search_clear_recent">Borrar búsquedas recientes</string>
     <string name="search_field_hint">Canales, películas y series</string>
     <string name="search_card_title">Encuentra todo en tus listas</string>
-    <string name="search_card_body">Canales, películas y series de todas las listas que muestras. Elige un resultado para ir directamente y luego reproducir, descargar o abrir sus opciones. También encuentra programas de TV que se emiten ahora o más tarde hoy por su título.</string>
+    <string name="search_card_body">Canales, películas y series de todas las listas que muestras. Elige un resultado para ir directamente y luego reproducir o abrir sus opciones. También encuentra programas de TV que se emiten ahora o más tarde hoy por su título.</string>
     <string name="search_nothing_found">No se encontró nada para “<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="search_nothing_found_body">La búsqueda revisa los nombres de canales, películas y series en las listas que muestras. Las categorías ocultas no se buscan. Los programas de TV se buscan por su título en la guía descargada.</string>
     <string name="search_query_quoted">“<xliff:g id="query">%1$s</xliff:g>”</string>
@@ -200,6 +200,8 @@
     <string name="recording_group_completed">Grabado</string>
     <string name="recording_group_failed">Fallida</string>
     <string name="recording_group_missed">Perdida</string>
+    <string name="recording_group_earlier">Descargado antes</string>
+    <string name="recording_earlier_unfinished">Sin terminar</string>
     <string name="recording_record">Grabar</string>
     <string name="recording_stop">Detener la grabación</string>
     <string name="recording_record_series">Grabar todas las emisiones</string>
@@ -217,6 +219,7 @@
     <string name="recording_clash_with">Coincide con <xliff:g id="programme">%1$s</xliff:g></string>
     <string name="recording_settings_group">Grabación</string>
     <string name="settings_recording_reserve">Dejar una conexión libre para ver</string>
+    <string name="settings_recordings_description">Lo grabado, lo que se graba ahora y lo programado</string>
     <string name="settings_recording_reserve_description">Las grabaciones dejan libre una de las conexiones de tu proveedor, para que siempre haya una con la que ver algo. Desactívalo para grabar en todas.</string>
     <string name="settings_recording_pre_roll">Empezar antes</string>
     <string name="settings_recording_pre_roll_description">Empezar este tiempo antes de la hora indicada, para que una guía algo adelantada no se pierda el principio.</string>
@@ -556,5 +559,5 @@
     <string name="live_recent_hint">Cuántos mostrar, vaciar</string>
     <string name="live_return_hint">OK: volver a “<xliff:g id="channel">%1$s</xliff:g>”</string>
     <string name="settings_close_on_sleep">Cerrar al suspender el equipo</string>
-    <string name="settings_close_on_sleep_description">Cuando el equipo se suspende, SkMate se cierra por completo. Las grabaciones y descargas continúan</string>
+    <string name="settings_close_on_sleep_description">Cuando el equipo se suspende, SkMate se cierra por completo. Las grabaciones continúan</string>
 </resources>

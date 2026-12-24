@@ -1,10 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <!-- Translators: Plural download status shown on the download progress chip. "count" is the number of items being downloaded. -->
-    <plurals name="content_downloading_items">
-        <item quantity="one">Downloading <xliff:g id="count">%1$d</xliff:g> item</item>
-        <item quantity="other">Downloading <xliff:g id="count">%1$d</xliff:g> items</item>
-    </plurals>
     <!-- Translators: Plural queued status shown on the download progress chip. "count" is the number of queued items. -->
     <plurals name="content_queued_items">
         <item quantity="one">Queued <xliff:g id="count">%1$d</xliff:g> item</item>
@@ -120,10 +115,6 @@
     <string name="content_move_to_category">Move to category…</string>
     <!-- Translators: Context-menu option on a channel inside a category the user created: take it out of that category only. The channel itself and its own provider category are unaffected. -->
     <string name="content_remove_from_category">Remove from this category</string>
-    <!-- Translators: Context-menu option to download a movie or episode for offline playback. -->
-    <string name="content_download">Download</string>
-    <!-- Translators: Context-menu option to download all episodes of a series. -->
-    <string name="content_download_all_episodes">Download all episodes</string>
     <!-- Translators: Button or context-menu option to play content. -->
     <string name="content_play">Play</string>
     <!-- Translators: Status chip indicating content has been favorited. This is a state, not a command. -->
@@ -179,8 +170,6 @@
     <string name="content_reorder_movie">Reorder movie</string>
     <!-- Translators: Context-menu option to reorder a series in a custom list. -->
     <string name="content_reorder_series">Reorder series</string>
-    <!-- Translators: Notification when a download already exists. Directs to the Downloads menu. -->
-    <string name="content_already_downloaded">Already downloaded \u2014 check the Downloads menu.</string>
     <!-- Translators: Loading status shown while re-fetching TMDB metadata. "TMDB" is a brand name. -->
     <string name="content_refetching_tmdb">Refetching TMDB details\u2026</string>
     <!-- Translators: Loading status shown while re-searching TMDB for a title. -->
@@ -283,20 +272,10 @@
     <string name="content_action_play">Play</string>
     <!-- Translators: Action label for the "Last channel" item in the continue-watching row. -->
     <string name="content_action_last_channel">Last channel</string>
-    <!-- Translators: Progress percentage display. The double percent (%%) is an Android XML escape for a literal %. -->
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <!-- Translators: Time range display in the EPG programme info. "start" and "end" are times. The en-dash is a range indicator. -->
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> \u2013 <xliff:g id="end">%2$s</xliff:g></string>
     <!-- Translators: Remaining time display for a live programme. "end" is the end time; "minutes" is the minutes remaining. -->
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> \u00b7 <xliff:g id="minutes">%2$d</xliff:g> min left</string>
-
-
-    <!-- Translators: Screen title for the Downloads screen. -->
-    <string name="content_downloads_title">Downloads</string>
-    <!-- Translators: Empty-state message on the Downloads screen. Directs the user to open content and press Download. -->
-    <string name="content_downloads_empty">No downloads yet. Open a movie or episode and press Download.</string>
-    <!-- Translators: Title of the sheet that holds the Downloads screen's own settings: which folder downloads are written to, and whether they wait for Wi-Fi. Also the label of the button that opens it. -->
-    <string name="content_downloads_options">Download options</string>
     <!-- Translators: Storage usage display. "free" is the free space, "total" is the total space. Both are formatted numbers with GB unit. -->
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB free of <xliff:g id="total">%2$s</xliff:g> GB</string>
     <!-- Translators: Storage location label for internal device storage. -->
@@ -305,84 +284,22 @@
     <string name="content_storage_removable">Removable storage</string>
     <!-- Translators: Storage location label for app-private storage. -->
     <string name="content_storage_app">App storage (no permission needed)</string>
-    <!-- Translators: Row in the download-options sheet that opens the system folder picker so the user can choose any folder on the device. The ellipsis signals that a chooser opens. -->
+    <!-- Translators: Row in the folder options sheet that opens the system folder picker so the user can choose any folder on the device. The ellipsis signals that a chooser opens. -->
     <string name="content_storage_choose_folder">Choose another folder…</string>
-    <!-- Translators: Label for a download folder the user picked with the system folder picker, shown above the folder's own name. -->
+    <!-- Translators: Label for a recordings folder the user picked with the system folder picker, shown above the folder's own name. -->
     <string name="content_storage_chosen_folder">Chosen folder</string>
-    <!-- Translators: Shown when the folder the user had chosen for downloads can no longer be written to, because the permission was withdrawn or the storage was removed. -->
+    <!-- Translators: Shown when the folder the user had chosen for recordings can no longer be written to, because the permission was withdrawn or the storage was removed. -->
     <string name="content_storage_folder_lost">Folder unavailable</string>
-    <!-- Translators: Shown on the Downloads screen while the folder the user chose for downloads is missing (a USB stick removed, or its permission withdrawn). Downloads go to the app's own folder until it is back; the choice itself is kept. -->
-    <string name="content_storage_folder_fallback">Your download folder isn\'t available right now, so downloads are being saved to SkMate IPTV\'s own folder until it\'s back.</string>
-    <!-- Translators: Status text for a download that is queued and waiting to start. -->
-    <string name="content_downloads_queued">Queued\u2026</string>
-    <!-- Translators: Tab or filter label for failed downloads. -->
-    <string name="content_downloads_failed_group">Failed</string>
-    <!-- Translators: Button to play a completed download. -->
-    <string name="content_downloads_play">Play</string>
-    <!-- Translators: Button to open a download in an external player. -->
+    <!-- Translators: Shown on the Recordings screen while the folder the user chose for recordings is missing (a USB stick removed, or its permission withdrawn). Recordings go to the app's own folder until it is back; the choice itself is kept. -->
+    <string name="content_storage_folder_fallback">Your recordings folder isn\'t available right now, so recordings are being saved to SkMate IPTV\'s own folder until it\'s back.</string>
+    <!-- Translators: Button to open a saved film or episode in an external player. -->
     <string name="content_downloads_external">External</string>
-    <!-- Translators: Button to pause an active download. -->
-    <string name="content_downloads_pause">Pause</string>
-    <!-- Translators: Downloads screen: heading over downloads that are running, waiting or failed. Shown in capitals. -->
-    <string name="content_downloads_group_downloading">Downloading</string>
-    <!-- Translators: Downloads screen: heading over finished downloads stored on this TV. Shown in capitals. -->
+    <!-- Translators: Heading over what is stored on this TV. Shown in capitals. -->
     <string name="content_downloads_group_on_tv">On this TV</string>
-    <!-- Translators: Downloads screen on a phone: heading over finished downloads stored on this phone. Shown in capitals. -->
-    <string name="content_downloads_group_on_phone">On this phone</string>
-    <!-- Translators: Downloads screen on a phone: short status beside a finished download, after a check mark. Keep it to one short word. -->
-    <string name="content_downloads_ready_short">Ready</string>
-    <!-- Translators: Downloads screen: a finished download that can be played. -->
+    <!-- Translators: Recordings screen: a finished recording that can be played. -->
     <string name="content_downloads_ready">Ready to watch</string>
-    <!-- Translators: Downloads screen: a download the user paused. -->
-    <string name="content_downloads_paused">Paused</string>
     <!-- Translators: Shown on a finished download or recording whose file is gone - the USB drive was formatted, swapped or unplugged, or the file was deleted outside the app. -->
     <string name="content_downloads_file_missing">File missing: it is no longer on the drive</string>
-    <!-- Translators: Why a download failed: the TV provider says every connection the account allows is in use. -->
-    <string name="content_downloads_reason_account_busy">Account busy: another stream is using the connection</string>
-    <!-- Translators: Why a download failed: the server refused the link (expired, blocked or busy; it does not say which). -->
-    <string name="content_downloads_reason_refused">The server refused the link</string>
-    <!-- Translators: Why a download failed: the server no longer has the file. -->
-    <string name="content_downloads_reason_not_found">The server no longer has this file</string>
-    <!-- Translators: Why a download failed: the server reported an internal error. -->
-    <string name="content_downloads_reason_server_error">Server error</string>
-    <!-- Translators: Why a download failed: the server answered with something other than the file. -->
-    <string name="content_downloads_reason_http">The server did not send the file</string>
-    <!-- Translators: Why a download failed: the network dropped, timed out or never connected. -->
-    <string name="content_downloads_reason_connection_lost">Connection lost</string>
-    <!-- Translators: Why a download failed: the download folder is gone (card or USB removed) or its permission was withdrawn. -->
-    <string name="content_downloads_reason_folder">Download folder unavailable</string>
-    <!-- Translators: Why a download failed: the storage is full. -->
-    <string name="content_downloads_reason_no_space">Not enough space</string>
-    <!-- Translators: Why a download failed: the drive (often a USB stick formatted FAT32) cannot hold a single file over 4 GB. -->
-    <string name="content_downloads_reason_too_large">Too large for this drive: it cannot store files over 4 GB. Choose another download folder, or format the drive as exFAT</string>
-    <!-- Translators: A queued download on a playlist that allows only one stream, waiting because the user is watching from it. It starts by itself when playback stops. -->
-    <string name="content_downloads_reason_waiting_watching">Waiting: starts when you stop watching</string>
-    <!-- Translators: A download paused because the user chose to watch on a playlist that allows only one stream. The user resumes it. -->
-    <string name="content_downloads_reason_paused_watching">Paused while you watch</string>
-    <!-- Translators: A download failure reason followed by the server's HTTP status number, e.g. "Server error (HTTP 503)". Keep "HTTP" as is. -->
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <!-- Translators: Dialog title when the user starts playing from a playlist that allows only one stream while a download from it is running. -->
-    <string name="content_download_watch_title">This playlist allows only one stream</string>
-    <!-- Translators: Dialog body under content_download_watch_title. "playlist" is the playlist's name. The download has already been paused so the picture can start. -->
-    <string name="content_download_watch_body">A download from <xliff:g id="playlist">%1$s</xliff:g> was using it, so it is paused for now. Watch, or close the player and keep downloading?</string>
-    <!-- Translators: Dialog button: keep the download paused and keep watching. The user resumes the download later in Downloads. -->
-    <string name="content_download_watch_watch">Pause download and watch</string>
-    <!-- Translators: Dialog button and settings choice: close the player and let the download continue. -->
-    <string name="content_download_watch_keep">Keep downloading</string>
-    <!-- Translators: Checkbox in the dialog: remember this answer and do not show the question again. -->
-    <string name="content_download_watch_remember">Don\'t ask again</string>
-    <!-- Translators: Setting name: what playing something does to a running download on a playlist that allows only one stream. -->
-    <string name="content_download_watch_setting">Watching while downloading</string>
-    <!-- Translators: Description under content_download_watch_setting. -->
-    <string name="content_download_watch_setting_description">For playlists that allow only one stream: what happens to a download when you start playing.</string>
-    <!-- Translators: Settings choice for content_download_watch_setting: show the question each time. -->
-    <string name="content_download_watch_ask">Ask every time</string>
-    <!-- Translators: Settings choice for content_download_watch_setting: pause the download without asking. -->
-    <string name="content_download_watch_pause">Pause download</string>
-    <!-- Translators: Downloads screen: a waiting download, and the title that downloads before it. -->
-    <string name="content_downloads_starts_after">Queued \u00b7 starts after <xliff:g id="title">%1$s</xliff:g></string>
-    <!-- Translators: Downloads screen: the current download speed in megabytes per second, e.g. "12.4 MB/s". -->
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
 
     <!-- Translators: Empty-state message on the EPG screen when no profile exists. Directs the user to create one. -->
     <string name="content_epg_create_profile">Create a profile to see the guide.</string>
@@ -658,8 +575,6 @@
     <string name="content_resume_episode">Resume <xliff:g id="episode">%1$s</xliff:g></string>
     <!-- Translators: The series page's main button for an episode not started yet: "Play S1 · E4". The argument is the season and episode. -->
     <string name="content_play_episode">Play <xliff:g id="episode">%1$s</xliff:g></string>
-    <!-- Translators: Series page button: download every episode of the season shown. -->
-    <string name="content_download_season">Download season</string>
     <!-- Translators: Title of the series page's order menu (seasons and episodes, oldest or newest first). -->
     <string name="content_episode_order">Episode order</string>
     <!-- Translators: Line under "Episode order": the choice is saved for this series only. -->

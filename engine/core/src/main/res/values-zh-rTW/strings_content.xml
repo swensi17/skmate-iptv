@@ -1,8 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="other">正在下載 <xliff:g id="count">%1$d</xliff:g> 個項目</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="other">已將 <xliff:g id="count">%1$d</xliff:g> 個項目排入佇列</item>
     </plurals>
@@ -62,8 +59,6 @@
     <string name="content_category_restore_nothing">此分類已是播放清單預設值</string>
     <string name="content_move_to_category">移至分類…</string>
     <string name="content_remove_from_category">從此分類中移除</string>
-    <string name="content_download">下載</string>
-    <string name="content_download_all_episodes">下載所有集數</string>
     <string name="content_play">播放</string>
     <string name="content_favorited">已加入最愛</string>
     <string name="content_favorite">加入最愛</string>
@@ -92,7 +87,6 @@
     <string name="content_no_series_found">找不到與「<xliff:g id="query">%1$s</xliff:g>」相關的影集</string>
     <string name="content_reorder_movie">重新排序電影</string>
     <string name="content_reorder_series">重新排序影集</string>
-    <string name="content_already_downloaded">已下載——請查看下載內容選單。</string>
     <string name="content_refetching_tmdb">正在重新擷取 TMDB 詳細資料…</string>
     <string name="content_researching_tmdb">正在重新搜尋 TMDB…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> 小時 <xliff:g id="minutes">%2$d</xliff:g> 分鐘</string>
@@ -144,12 +138,8 @@
     <string name="content_action_resume">繼續</string>
     <string name="content_action_play">播放</string>
     <string name="content_action_last_channel">上一個頻道</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · 剩餘 <xliff:g id="minutes">%2$d</xliff:g> 分鐘</string>
-    <string name="content_downloads_title">下載內容</string>
-    <string name="content_downloads_empty">尚無下載內容。開啟電影或某一集，然後按下「下載」。</string>
-    <string name="content_downloads_options">下載選項</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB 可用，共 <xliff:g id="total">%2$s</xliff:g> GB</string>
     <string name="content_storage_internal">內部儲存空間</string>
     <string name="content_storage_removable">可移除式儲存空間</string>
@@ -157,42 +147,11 @@
     <string name="content_storage_choose_folder">選擇其他資料夾…</string>
     <string name="content_storage_chosen_folder">已選資料夾</string>
     <string name="content_storage_folder_lost">該資料夾已無法使用。請重新選擇該資料夾，或選擇其他資料夾。</string>
-    <string name="content_storage_folder_fallback">下載資料夾目前無法使用，因此在它恢復之前，下載內容會儲存到 SkMate IPTV 自己的資料夾。</string>
-    <string name="content_downloads_queued">已排入佇列…</string>
-    <string name="content_downloads_failed_group">失敗</string>
-    <string name="content_downloads_play">播放</string>
+    <string name="content_storage_folder_fallback">錄影資料夾目前無法使用，因此在它恢復之前，錄影會儲存到 SkMate IPTV 自己的資料夾。</string>
     <string name="content_downloads_external">外部播放器</string>
-    <string name="content_downloads_pause">暫停</string>
-    <string name="content_downloads_group_downloading">下載中</string>
     <string name="content_downloads_group_on_tv">已存於這台電視</string>
-    <string name="content_downloads_group_on_phone">已存於這支手機</string>
-    <string name="content_downloads_ready_short">就緒</string>
     <string name="content_downloads_ready">可以觀看</string>
-    <string name="content_downloads_paused">已暫停</string>
     <string name="content_downloads_file_missing">檔案遺失：它已不在磁碟機上</string>
-    <string name="content_downloads_reason_account_busy">帳戶忙碌中：另一個串流正在使用此連線</string>
-    <string name="content_downloads_reason_refused">伺服器拒絕了此連結</string>
-    <string name="content_downloads_reason_not_found">伺服器上已沒有此檔案</string>
-    <string name="content_downloads_reason_server_error">伺服器錯誤</string>
-    <string name="content_downloads_reason_http">伺服器未傳送此檔案</string>
-    <string name="content_downloads_reason_connection_lost">連線已中斷</string>
-    <string name="content_downloads_reason_folder">下載資料夾無法使用</string>
-    <string name="content_downloads_reason_no_space">空間不足</string>
-    <string name="content_downloads_reason_too_large">檔案對此磁碟機來說過大：它無法儲存超過 4 GB 的檔案。請選擇其他下載資料夾，或將磁碟機格式化為 exFAT</string>
-    <string name="content_downloads_reason_waiting_watching">等待中：停止觀看後開始</string>
-    <string name="content_downloads_reason_paused_watching">觀看期間已暫停</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">此播放清單只允許一個串流</string>
-    <string name="content_download_watch_body">來自 <xliff:g id="playlist">%1$s</xliff:g> 的下載正在使用它，因此已暫時暫停。要觀看，還是關閉播放器繼續下載？</string>
-    <string name="content_download_watch_watch">暫停下載並觀看</string>
-    <string name="content_download_watch_keep">繼續下載</string>
-    <string name="content_download_watch_remember">不再詢問</string>
-    <string name="content_download_watch_setting">下載時觀看</string>
-    <string name="content_download_watch_setting_description">適用於只允許一個串流的播放清單：開始播放時如何處理進行中的下載。</string>
-    <string name="content_download_watch_ask">每次詢問</string>
-    <string name="content_download_watch_pause">暫停下載</string>
-    <string name="content_downloads_starts_after">排隊中 · 在<xliff:g id="title">%1$s</xliff:g>之後開始</string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/秒</string>
     <string name="content_epg_create_profile">建立使用者檔案以查看節目表。</string>
     <string name="content_epg_filter_hides_all">目前的篩選條件隱藏了所有頻道。變更排序方式即可查看節目表。</string>
     <string name="content_epg_add_playlist">新增播放清單以查看節目表。</string>
@@ -337,7 +296,6 @@
     </plurals>
     <string name="content_resume_episode">繼續播放 <xliff:g id="episode">%1$s</xliff:g></string>
     <string name="content_play_episode">播放 <xliff:g id="episode">%1$s</xliff:g></string>
-    <string name="content_download_season">下載本季</string>
     <string name="content_episode_order">集數順序</string>
     <string name="content_episode_order_hint">為此影集記住</string>
     <string name="content_hide_watched_episodes">隱藏已看集數</string>

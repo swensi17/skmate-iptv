@@ -77,7 +77,7 @@ enum class DownloadReason {
 /**
  * Lifecycle of a live recording.
  *
- * [MISSED] is the one that does not exist for downloads, and it is the whole reason the Recordings
+ * [MISSED] is the whole reason the Recordings
  * screen has a fourth group: a live programme that could not be recorded when it aired is gone, so
  * "it did not happen, and here is why" is a result the user has to be told, not an error to retry.
  * [FAILED] is a recording that started and then stopped; [MISSED] never started at all.

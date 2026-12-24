@@ -46,7 +46,7 @@
     <string name="search_clear_recent">हाल की खोजें साफ़ करें</string>
     <string name="search_field_hint">चैनल, फ़िल्में और सीरीज़</string>
     <string name="search_card_title">अपनी प्लेलिस्ट में कुछ भी खोजें</string>
-    <string name="search_card_body">आपकी दिखाई गई सभी प्लेलिस्ट से चैनल, फ़िल्में और सीरीज़। सीधे वहाँ जाने के लिए कोई परिणाम चुनें, फिर वहीं चलाएँ, डाउनलोड करें या उसके विकल्प खोलें। अभी या आज बाद में आने वाले टीवी कार्यक्रम भी उनके शीर्षक से मिलते हैं।</string>
+    <string name="search_card_body">आपकी दिखाई गई सभी प्लेलिस्ट से चैनल, फ़िल्में और सीरीज़। सीधे वहाँ जाने के लिए कोई परिणाम चुनें, फिर वहीं चलाएँ या उसके विकल्प खोलें। अभी या आज बाद में आने वाले टीवी कार्यक्रम भी उनके शीर्षक से मिलते हैं।</string>
     <string name="search_nothing_found">“<xliff:g id="query">%1$s</xliff:g>” के लिए कुछ नहीं मिला</string>
     <string name="search_nothing_found_body">खोज आपकी दिखाई गई प्लेलिस्ट में चैनल, फ़िल्म और सीरीज़ के नामों में देखती है। छिपी हुई श्रेणियाँ नहीं खोजी जातीं। टीवी कार्यक्रम डाउनलोड की गई गाइड में उनके शीर्षक से खोजे जाते हैं।</string>
     <string name="search_query_quoted">“<xliff:g id="query">%1$s</xliff:g>”</string>
@@ -191,6 +191,8 @@
     <string name="recording_group_completed">रिकॉर्ड हो गया</string>
     <string name="recording_group_failed">विफल</string>
     <string name="recording_group_missed">छूट गया</string>
+    <string name="recording_group_earlier">पहले डाउनलोड किया गया</string>
+    <string name="recording_earlier_unfinished">अधूरा</string>
     <string name="recording_record">रिकॉर्ड करें</string>
     <string name="recording_stop">रिकॉर्डिंग रोकें</string>
     <string name="recording_record_series">हर प्रसारण रिकॉर्ड करें</string>
@@ -208,6 +210,7 @@
     <string name="recording_clash_with"><xliff:g id="programme">%1$s</xliff:g> से टकराव है</string>
     <string name="recording_settings_group">रिकॉर्डिंग</string>
     <string name="settings_recording_reserve">देखने के लिए एक स्ट्रीम खाली रखें</string>
+    <string name="settings_recordings_description">जो रिकॉर्ड हो गया, अभी हो रहा है और शेड्यूल है</string>
     <string name="settings_recording_reserve_description">रिकॉर्डिंग आपके प्रदाता का एक कनेक्शन खाली छोड़ती है, ताकि देखने के लिए हमेशा एक बचा रहे। सभी कनेक्शनों पर रिकॉर्ड करने के लिए इसे बंद करें।</string>
     <string name="settings_recording_pre_roll">पहले शुरू करें</string>
     <string name="settings_recording_pre_roll_description">बताए गए शुरुआती समय से इतना पहले शुरू करें, ताकि थोड़ा आगे चलने वाली गाइड से शुरुआत न छूटे।</string>
@@ -536,5 +539,5 @@
     <string name="live_recent_hint">कितने दिखाएँ, साफ़ करें</string>
     <string name="live_return_hint">OK: “<xliff:g id="channel">%1$s</xliff:g>” पर लौटें</string>
     <string name="settings_close_on_sleep">बॉक्स के स्लीप होने पर बंद करें</string>
-    <string name="settings_close_on_sleep_description">बॉक्स स्लीप में जाते ही SkMate पूरी तरह बंद हो जाता है। रिकॉर्डिंग और डाउनलोड चलते रहते हैं</string>
+    <string name="settings_close_on_sleep_description">बॉक्स स्लीप में जाते ही SkMate पूरी तरह बंद हो जाता है। रिकॉर्डिंग चलती रहती है</string>
 </resources>

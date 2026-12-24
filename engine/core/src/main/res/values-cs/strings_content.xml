@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="one">Stahování: <xliff:g id="count">%1$d</xliff:g> položka</item>
-        <item quantity="few">Stahování: <xliff:g id="count">%1$d</xliff:g> položky</item>
-        <item quantity="many">Stahování: <xliff:g id="count">%1$d</xliff:g> položek</item>
-        <item quantity="other">Stahování: <xliff:g id="count">%1$d</xliff:g> položek</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="one">Ve frontě: <xliff:g id="count">%1$d</xliff:g> položka</item>
         <item quantity="few">Ve frontě: <xliff:g id="count">%1$d</xliff:g> položky</item>
@@ -77,8 +71,6 @@
     <string name="content_category_restore_nothing">Kategorie už má výchozí stav playlistu</string>
     <string name="content_move_to_category">Přesunout do kategorie…</string>
     <string name="content_remove_from_category">Odebrat z této kategorie</string>
-    <string name="content_download">Stáhnout</string>
-    <string name="content_download_all_episodes">Stáhnout všechny epizody</string>
     <string name="content_play">Přehrát</string>
     <string name="content_favorited">V oblíbených</string>
     <string name="content_favorite">Přidat k oblíbeným</string>
@@ -110,7 +102,6 @@
     <string name="content_no_series_found">Pro „<xliff:g id="query">%1$s</xliff:g>“ nebyly nalezeny žádné seriály</string>
     <string name="content_reorder_movie">Změnit pořadí filmu</string>
     <string name="content_reorder_series">Změnit pořadí seriálu</string>
-    <string name="content_already_downloaded">Již staženo — zkontrolujte nabídku Stahování.</string>
     <string name="content_refetching_tmdb">Opětovné načítání podrobností z TMDB…</string>
     <string name="content_researching_tmdb">Opětovné vyhledávání v TMDB…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> h <xliff:g id="minutes">%2$d</xliff:g> min</string>
@@ -162,12 +153,8 @@
     <string name="content_action_resume">Pokračovat</string>
     <string name="content_action_play">Přehrát</string>
     <string name="content_action_last_channel">Poslední kanál</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · zbývá <xliff:g id="minutes">%2$d</xliff:g> min</string>
-    <string name="content_downloads_title">Stahování</string>
-    <string name="content_downloads_empty">Zatím nejsou k dispozici žádná stahování. Otevřete film nebo epizodu a stiskněte Stáhnout.</string>
-    <string name="content_downloads_options">Možnosti stahování</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB volných z <xliff:g id="total">%2$s</xliff:g> GB</string>
     <string name="content_storage_internal">Interní úložiště</string>
     <string name="content_storage_removable">Vyměnitelné úložiště</string>
@@ -175,42 +162,11 @@
     <string name="content_storage_choose_folder">Zvolit jinou složku…</string>
     <string name="content_storage_chosen_folder">Zvolená složka</string>
     <string name="content_storage_folder_lost">Tato složka už není dostupná. Zvolte ji znovu, nebo vyberte jinou.</string>
-    <string name="content_storage_folder_fallback">Složka pro stahování teď není dostupná, takže se stahování ukládá do vlastní složky SkMate IPTV, dokud nebude zpět.</string>
-    <string name="content_downloads_queued">Ve frontě…</string>
-    <string name="content_downloads_failed_group">Nezdařené</string>
-    <string name="content_downloads_play">Přehrát</string>
+    <string name="content_storage_folder_fallback">Složka nahrávek teď není dostupná, takže se nahrávky ukládají do vlastní složky SkMate IPTV, dokud nebude zpět.</string>
     <string name="content_downloads_external">Externí přehrávač</string>
-    <string name="content_downloads_pause">Pozastavit</string>
-    <string name="content_downloads_group_downloading">Stahování</string>
     <string name="content_downloads_group_on_tv">V této televizi</string>
-    <string name="content_downloads_group_on_phone">V tomto telefonu</string>
-    <string name="content_downloads_ready_short">Připraveno</string>
     <string name="content_downloads_ready">Připraveno ke sledování</string>
-    <string name="content_downloads_paused">Pozastaveno</string>
     <string name="content_downloads_file_missing">Soubor chybí: na disku už není</string>
-    <string name="content_downloads_reason_account_busy">Účet je obsazený: připojení používá jiný stream</string>
-    <string name="content_downloads_reason_refused">Server odmítl odkaz</string>
-    <string name="content_downloads_reason_not_found">Server už tento soubor nemá</string>
-    <string name="content_downloads_reason_server_error">Chyba serveru</string>
-    <string name="content_downloads_reason_http">Server soubor neodeslal</string>
-    <string name="content_downloads_reason_connection_lost">Spojení bylo přerušeno</string>
-    <string name="content_downloads_reason_folder">Složka pro stahování není dostupná</string>
-    <string name="content_downloads_reason_no_space">Nedostatek místa</string>
-    <string name="content_downloads_reason_too_large">Pro tento disk je soubor příliš velký: neumí uložit soubory nad 4 GB. Zvolte jinou složku pro stahování nebo disk naformátujte na exFAT</string>
-    <string name="content_downloads_reason_waiting_watching">Čeká: začne, až přestanete sledovat</string>
-    <string name="content_downloads_reason_paused_watching">Pozastaveno během sledování</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">Tento playlist povoluje jen jeden stream</string>
-    <string name="content_download_watch_body">Používalo ho stahování z <xliff:g id="playlist">%1$s</xliff:g>, proto je zatím pozastaveno. Chcete sledovat, nebo zavřít přehrávač a pokračovat ve stahování?</string>
-    <string name="content_download_watch_watch">Pozastavit stahování a sledovat</string>
-    <string name="content_download_watch_keep">Pokračovat ve stahování</string>
-    <string name="content_download_watch_remember">Už se neptat</string>
-    <string name="content_download_watch_setting">Sledování během stahování</string>
-    <string name="content_download_watch_setting_description">U playlistů, které povolují jen jeden stream: co se stane se stahováním, když spustíte přehrávání.</string>
-    <string name="content_download_watch_ask">Pokaždé se zeptat</string>
-    <string name="content_download_watch_pause">Pozastavit stahování</string>
-    <string name="content_downloads_starts_after">Ve frontě · začne po <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
     <string name="content_epg_create_profile">Vytvořte profil, abyste mohli zobrazit TV program.</string>
     <string name="content_epg_filter_hides_all">Aktuální filtr skrývá všechny kanály. Změňte řazení, abyste zobrazili program.</string>
     <string name="content_epg_add_playlist">Přidejte playlist, abyste mohli zobrazit TV program.</string>
@@ -379,7 +335,6 @@
     </plurals>
     <string name="content_resume_episode">Pokračovat <xliff:g id="episode">%1$s</xliff:g></string>
     <string name="content_play_episode">Přehrát <xliff:g id="episode">%1$s</xliff:g></string>
-    <string name="content_download_season">Stáhnout sérii</string>
     <string name="content_episode_order">Pořadí epizod</string>
     <string name="content_episode_order_hint">Pamatuje se pro tento seriál</string>
     <string name="content_hide_watched_episodes">Skrýt zhlédnuté epizody</string>

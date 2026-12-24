@@ -31,7 +31,7 @@ v2 replaces the "make every layer able to speak the user's language" model with 
 1. **Removes the application-wide `UiText` abstraction.** No `Res` / `Plural` / `Raw` / `Join` hierarchy, no `resolve(context)`, no `asString()`, and no replacement generic message wrapper under another name.
 2. **Removes the process-wide mutable `LocaleContextProvider`.** No global `@Volatile var current: Context`, no service-locator string resolution.
 3. **Replaces non-Compose text builders with semantic application state plus presentation mapping.** Producers emit facts, counts, identifiers and raw external text; Compose words them.
-4. **Allows only named final non-Compose renderers.** `CompanionHtml`, download notifications, existing system toasts/chooser UI, and the legacy Android TV launcher resolve through locale-wrapped contexts at render or publish time. This is not a general resource-resolution permission.
+4. **Allows only named final non-Compose renderers.** `CompanionHtml`, recording notifications, existing system toasts/chooser UI, and the legacy Android TV launcher resolve through locale-wrapped contexts at render or publish time. This is not a general resource-resolution permission.
 5. **Localises all OwnTV-authored Android TV launcher prose**, but gives the low-usage legacy launcher no special locale-change republish path. Existing entries update on the next normal publisher run.
 6. **Removes Android 13 / API 33 system per-app-language support** and every piece of reconciliation logic that existed to serve it.
 7. **Uses a SharedPreferences-backed `LocaleStore` as the single locale authority**, because the locale must be read *synchronously* from `attachBaseContext`. No DataStore key, no mirror, no dual write.
@@ -73,7 +73,7 @@ Semantic state / current locale
               │
       ┌───────┼──────────┬───────────────┐
       ▼       ▼          ▼               ▼
- Companion  Download   Existing       Legacy Android
+ Companion  Recording  Existing       Legacy Android
    HTML    notification toasts and     TV launcher
  renderer   renderer   chooser UI       publisher
       │       │          │               │
@@ -95,7 +95,7 @@ Presentation layer:
     How should those facts be worded in the current locale?
 ```
 
-**Running outside Compose is not itself a reason to participate in localisation.** A repository or Worker still emits semantic data. The distinction is whether a class is the final renderer. `DownloadNotifications`, the existing system-toast/chooser sites, `CompanionHtml`, and the legacy launcher publisher really do hand final text to Android or a browser, so they are explicit presentation boundaries. This does not justify a process-wide mutable context, a generic message wrapper, or resource access in arbitrary background code.
+**Running outside Compose is not itself a reason to participate in localisation.** A repository or Worker still emits semantic data. The distinction is whether a class is the final renderer. `RecordingNotifications`, the existing system-toast/chooser sites, `CompanionHtml`, and the legacy launcher publisher really do hand final text to Android or a browser, so they are explicit presentation boundaries. This does not justify a process-wide mutable context, a generic message wrapper, or resource access in arbitrary background code.
 
 ---
 
@@ -202,7 +202,7 @@ Hosted Weblate settings or secrets are changed by this repository.
 
 **7. One SharedPreferences-backed `LocaleStore`, because the locale is bootstrap-critical.** The selected locale must be readable *synchronously* inside `Application.attachBaseContext` and `Activity.attachBaseContext`. DataStore is asynchronous and cannot be read cleanly from those hooks without blocking a lifecycle callback or redesigning startup around a delayed bootstrap plus a possible recreation. Removing the API 33 reconcile removed the *reconciliation* complexity, not the *cold-start* requirement. So this one setting lives in SharedPreferences, alone, with no DataStore key and no mirror. Full treatment in 0b.
 
-**8. Non-Compose resource resolution is limited to named final renderers.** `CompanionHtml`, download notifications, existing system toasts/chooser UI, and the legacy Android TV launcher genuinely hand final text to a browser or Android system UI. Each resolves resources against a locale-wrapped `Context` at render or publish time. None gets a process-wide provider, and no other code may copy the pattern without amending this document.
+**8. Non-Compose resource resolution is limited to named final renderers.** `CompanionHtml`, recording notifications, existing system toasts/chooser UI, and the legacy Android TV launcher genuinely hand final text to a browser or Android system UI. Each resolves resources against a locale-wrapped `Context` at render or publish time. None gets a process-wide provider, and no other code may copy the pattern without amending this document.
 
 ---
 
@@ -342,7 +342,7 @@ OwnTV-authored launcher prose is presentation text even though the Android TV sy
 
 ### H. Android system UI rendered by SkMate IPTV
 
-`DownloadNotifications`, the existing system-toast sites in `OwnTVPlayer` and `ExternalPlayerLauncher`, and the external-player chooser are final presentation boundaries. Resolve their fixed OwnTV-authored strings at display time through a locale-wrapped context. Preserve their current behavior; do not add Compose event plumbing solely for internationalization. Any unknown external text passed to one of these renderers remains raw.
+`RecordingNotifications`, the existing system-toast sites in `OwnTVPlayer` and `ExternalPlayerLauncher`, and the external-player chooser are final presentation boundaries. Resolve their fixed OwnTV-authored strings at display time through a locale-wrapped context. Preserve their current behavior; do not add Compose event plumbing solely for internationalization. Any unknown external text passed to one of these renderers remains raw.
 
 ### The presentation-mapper allowance
 
@@ -868,7 +868,7 @@ values/strings.xml            common actions, buttons, generic errors
 values/strings_setup.xml      onboarding, add-source, companion
 values/strings_settings.xml   settings, sources, customization, backup and metadata
 values/strings_player.xml     player HUD, tracks, diagnostics and subtitles
-values/strings_content.xml    home, live, movies, series, epg, search and downloads
+values/strings_content.xml    home, live, movies, series, epg and search
 values/strings_features.xml   profiles, home rows, search, updates, recovery and launcher copy
 values/donottranslate.xml     brand + protocol constants, translatable="false"
 ```
@@ -915,7 +915,7 @@ That rule is deleted along with the provider. It is replaced by a **location** r
 | Compose presentation helpers | `@Composable` extension functions on semantic state |
 | UI-layer resource mappers | May return `@StringRes` / `@PluralsRes` metadata; must not resolve to `String` |
 | `CompanionHtmlRenderer` / a narrowly scoped companion localiser | Final HTML renderer |
-| `DownloadNotifications` | Final Android notification renderer; resolves the channel and fixed notification text at build time |
+| `RecordingNotifications` | Final Android notification renderer; resolves the channel and fixed notification text at build time |
 | Existing system-toast and chooser presentation sites in `OwnTVPlayer` / `ExternalPlayerLauncher` | Final Android UI renderers; preserve existing behavior without generic plumbing |
 | Narrow launcher presentation helper used by `TvHomeRepository` / `LauncherRecommendationPlanner` | Final legacy Android TV launcher publisher; resolves only OwnTV-authored prose |
 | Locale bootstrap and runtime code (`core/i18n/`) | Builds the wrapped contexts everything else uses |
@@ -1075,9 +1075,9 @@ This is where the canonical/display split lands: `ChannelGenre.label` stays the 
 
 `PlayerHud`, `OwnTVPlayer` (~35 error strings), `ExoSubtitleEngine`, `LivePreviewEngine`, `PlayerDiagnostics`, `AudioNowPlayingBar`, `ZoomMode`, `MiniPlayerPosition`, and `core/player/ExternalPlayerLauncher.kt`. Categories 1, 3 and 8. `ZoomMode` and `MiniPlayerPosition` are UI enums and may carry `@StringRes` directly. Preserve the existing system-toast and chooser behavior; resolve fixed SkMate IPTV messages at display time through the current-locale context. Do not add Compose event plumbing solely for this migration.
 
-### Batch 8. `features/downloads` / `subtitles` / `profiles` / `customize` / `update`
+### Batch 8. `features/subtitles` / `profiles` / `customize` / `update`
 
-Plus `core/subtitles/` and `core/download/DownloadNotifications.kt`. Categories 1, 2, 3 and 8. The download notification channel name is localized. The renderer caches the last effective locale/name key process-wide, calls `createNotificationChannel` on the first notification and after a locale change, and lets Android update the existing channel's visible name without a locale observer.
+Plus `core/subtitles/` and `core/recording/RecordingNotifications.kt`. Categories 1, 2, 3 and 8. The recording notification channel name is localized. The renderer caches the last effective locale/name key process-wide, calls `createNotificationChannel` on the first notification and after a locale change, and lets Android update the existing channel's visible name without a locale observer.
 
 ### Batch 9. `core/sync/` text builders
 
@@ -1100,7 +1100,7 @@ The remote-facing web UI (~25 strings). Category 6. Extract to resources and rou
 - Always positional (`%1$s`), never bare `%s`. Translators must be able to reorder.
 - **One string per sentence. Never concatenate fragments.** The codebase currently does this in ~10 places (`BackupViewModel.kt:100,125` ⟨verify⟩, `SetupViewModel.kt:379` ⟨verify⟩, `SyncStatus.kt:142-144` ⟨verify⟩, `OwnTVPlayer.kt:2751` ⟨verify⟩) and each becomes a full parameterised sentence. Structured metadata joins (`Title · Year · Rating`) are the documented exception and happen at the presentation boundary only.
 - **A string used for comparison, parsing or protocol behaviour is a key, not a display label. Never translate it in place.**
-- `<plurals>` for anything counted, never `"s"`-suffix branching (`EpgViewModel.kt:448` ⟨verify⟩, `SyncManager.kt:130` ⟨verify⟩, `DownloadStatusStrip.kt:56` ⟨verify⟩). Verified: Android resolves quantities through bundled ICU (`PluralRules.forLocale`) on API 24+, so full CLDR rules for Arabic's 6 forms, Polish's 4 and Russian's 3 are free, with nothing to hand-implement. Exactly six valid keywords: `zero one two few many other`. **`other` is mandatory in every `<plurals>`** or lookup throws `NotFoundException` at runtime; `validate_strings.py` must enforce it. The plural rule object is derived from *that `Resources` instance's* configuration, which is a second independent reason `LocalResources` must be the wrapped one, or Compose picks quantities using the device locale's rules against your overridden strings.
+- `<plurals>` for anything counted, never `"s"`-suffix branching (`EpgViewModel.kt:448` ⟨verify⟩, `SyncManager.kt:130` ⟨verify⟩). Verified: Android resolves quantities through bundled ICU (`PluralRules.forLocale`) on API 24+, so full CLDR rules for Arabic's 6 forms, Polish's 4 and Russian's 3 are free, with nothing to hand-implement. Exactly six valid keywords: `zero one two few many other`. **`other` is mandatory in every `<plurals>`** or lookup throws `NotFoundException` at runtime; `validate_strings.py` must enforce it. The plural rule object is derived from *that `Resources` instance's* configuration, which is a second independent reason `LocalResources` must be the wrapped one, or Compose picks quantities using the device locale's rules against your overridden strings.
 - `translatable="false"` for brand and protocol strings.
 - `<xliff:g>` around placeholders and a preceding `<!-- Translators: ... -->` comment on any
   non-obvious key. Weblate shows both to translators.
@@ -1607,7 +1607,7 @@ This proves the flag lives in an Activity-scoped ViewModel without saved-state r
 3. Open the companion page from another device.
 4. Confirm the generated HTML is German.
 5. Trigger an existing `OwnTVPlayer` system toast and an `ExternalPlayerLauncher` fallback/chooser; confirm fixed SkMate IPTV text is German.
-6. Start a download; confirm the notification uses German and the existing notification channel's visible name updates when the renderer runs.
+6. Start a recording; confirm the notification uses German and the existing notification channel's visible name updates when the renderer runs.
 7. Let the normal legacy Android TV launcher publisher run; confirm newly published OwnTV-authored row, description, media type, season and episode prose is German.
 8. Confirm a language change does **not** start a special launcher republish operation; old entries may stay in the previous language until the next normal run.
 
@@ -1748,7 +1748,7 @@ The current baseline is a subset of the **merge-base** baseline.
 
 - Companion HTML, notifications, existing system toasts/chooser UI and launcher publication resolve fixed SkMate IPTV text using the current locale at render time.
 - Unknown external text remains byte-for-byte raw.
-- Rebuilding a download notification updates the existing channel's localized visible name.
+- Rebuilding a recording notification updates the existing channel's localized visible name.
 - Normal launcher publication uses the current locale, but a locale change does not trigger a special republish.
 
 ### Locale catalogue
@@ -1858,7 +1858,7 @@ Deleted from the plan in v2, with nothing replacing them:
 - The application-wide `UiText` abstraction (`Res` / `Plural` / `Raw` / `Join`, `resolve(context)`, `asString()`).
 - The process-wide `LocaleContextProvider` and its `@Volatile` context holder.
 - General non-Compose resource resolution; only the named final renderers remain.
-- Generic Worker-specific and Koin-specific string-resolution paths. The download notification renderer is a narrow final presentation component.
+- Generic Worker-specific and Koin-specific string-resolution paths. The recording notification renderer is a narrow final presentation component.
 - Immediate launcher republishing on locale change.
 - API 33 system language screen support, `generateLocaleConfig`, and any declared `android:localeConfig`.
 - Startup and configuration reconciliation with `LocaleManager`, including "system wins" and locale provenance tracking.

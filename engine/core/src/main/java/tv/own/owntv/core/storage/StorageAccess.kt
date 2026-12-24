@@ -15,7 +15,7 @@ import androidx.core.net.toUri
 import java.io.File
 
 /**
- * Filesystem access for downloads & backup. Android TV usually lacks the SAF document-picker, so we
+ * Filesystem access for recordings & backup. Android TV usually lacks the SAF document-picker, so we
  * use plain [File] access: an app-specific dir works with no permission, and "All files access"
  * (MANAGE_EXTERNAL_STORAGE) unlocks user-chosen folders elsewhere on storage.
  */
@@ -205,10 +205,4 @@ object StorageAccess {
     /** Strips characters that are illegal in file/folder names. */
     fun sanitize(name: String): String =
         name.replace(Regex("[\\\\/:*?\"<>|]"), " ").trim().ifBlank { "untitled" }.take(120)
-
-    /** Best-effort file extension from a stream URL (defaults to mp4). */
-    fun extOf(url: String): String {
-        val ext = url.substringAfterLast('/', "").substringBefore('?').substringAfterLast('.', "")
-        return ext.takeIf { it.isNotBlank() && it.length <= 4 } ?: "mp4"
-    }
 }

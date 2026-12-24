@@ -29,7 +29,6 @@
     <string name="common_nav_live_tv">TV en direct</string>
     <string name="common_nav_movies">Films</string>
     <string name="common_nav_series">Séries</string>
-    <string name="common_nav_downloads">Téléchargements</string>
     <string name="common_nav_guide">Guide TV</string>
     <string name="common_nav_guide_short">Guide TV</string>
     <string name="common_nav_library">Bibliothèque</string>
@@ -82,8 +81,6 @@
     <string name="sync_status_complete_with_changes">Synchronisation terminée · <xliff:g id="source">%1$s</xliff:g> · <xliff:g id="changes">%2$s</xliff:g></string>
     <string name="sync_status_failed">Échec de la synchronisation · <xliff:g id="source">%1$s</xliff:g> : <xliff:g id="reason">%2$s</xliff:g></string>
     <string name="sync_status_cancelled">Synchronisation annulée · <xliff:g id="source">%1$s</xliff:g></string>
-    <string name="sync_status_download">Téléchargement de <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="sync_status_download_with_progress">Téléchargement de <xliff:g id="title">%1$s</xliff:g> · <xliff:g id="percent">%2$d</xliff:g>%%</string>
     <string name="sync_phase_live">TV en direct</string>
     <string name="sync_phase_movies">Films</string>
     <string name="sync_phase_series">Séries</string>
@@ -184,11 +181,6 @@
     <string name="shell_rail_detail_next">Suivant : <xliff:g id="title">%1$s</xliff:g></string>
     <string name="shell_rail_detail_episode"><xliff:g id="series">%1$s</xliff:g> <xliff:g id="episode">%2$s</xliff:g></string>
     <string name="shell_rail_detail_more">Paramètres, favoris, sauvegarde</string>
-    <plurals name="shell_rail_detail_downloads">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> en cours · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="many"><xliff:g id="count">%1$d</xliff:g> en cours · <xliff:g id="progress">%2$s</xliff:g></item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> en cours · <xliff:g id="progress">%2$s</xliff:g></item>
-    </plurals>
     <string name="shell_now_playing_audio">Audio</string>
     <string name="common_weather_degrees_city"><xliff:g id="temperature">%1$d</xliff:g>° <xliff:g id="city">%2$s</xliff:g></string>
     <string name="common_dismiss">Ignorer</string>

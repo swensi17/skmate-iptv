@@ -185,7 +185,7 @@
     <string name="settings_home_root">Startskärm</string>
     <string name="settings_home_root_description">Välj, ändra ordning på och filtrera raderna på startskärmen</string>
     <string name="settings_metadata_root_description">Omslagsbilder, handlingar, skådespelare och betyg för filmer och serier</string>
-    <string name="settings_download_folder">Nedladdningsmapp</string>
+    <string name="settings_download_folder">Inspelningsmapp</string>
     <string name="settings_backup_restore">Säkerhetskopia och återställning</string>
     <string name="settings_clear_history">Rensa visningshistorik</string>
     <string name="settings_appearance_group">Utseende</string>
@@ -268,7 +268,7 @@
     <string name="settings_startup_specific_channel">Specifik kanal</string>
     <string name="settings_startup_channel_unavailable">Startkanalen är inte tillgänglig. Hem öppnades.</string>
     <string name="settings_all_history">All historik</string>
-    <string name="settings_choose_history">Välj vad som ska tas bort för den här profilen. Spellistor, favoriter och nedladdningar påverkas inte.</string>
+    <string name="settings_choose_history">Välj vad som ska tas bort för den här profilen. Spellistor och favoriter påverkas inte.</string>
     <string name="settings_clear_history_confirm">Rensa historiken för <xliff:g id="scope">%1$s</xliff:g>\?</string>
     <string name="settings_cannot_undo">Det går inte att ångra detta.</string>
     <string name="settings_no">Nej</string>
@@ -571,7 +571,7 @@
     <string name="settings_catchup_player_ask">Fråga alltid</string>
     <string name="settings_catchup_player_internal">SkMate IPTV-spelare</string>
     <string name="settings_catchup_player_external">Extern spelare</string>
-    <string name="settings_download_folder_title">Välj nedladdningsmapp</string>
+    <string name="settings_download_folder_title">Välj inspelningsmapp</string>
     <string name="settings_pick_background_title">Välj en bakgrundsbild</string>
     <string name="settings_theme_dialog">Tema</string>
     <string name="settings_app_startup_dialog">Appstart</string>
@@ -1116,8 +1116,6 @@
     <string name="settings_data_saver">Databesparing</string>
     <string name="settings_data_saver_description">Strömma inte över mobildata</string>
     <string name="settings_gesture_sensitivity">Känslighet för gester</string>
-    <string name="settings_downloads_wifi_only">Ladda ner endast via Wi-Fi</string>
-    <string name="settings_downloads_wifi_only_description">Vänta på Wi-Fi i stället för att använda mobildata</string>
     <string name="settings_mini_player_style_description">Hur uppspelningen följer med när du bläddrar</string>
     <string name="settings_mini_player_style_floating">Flytande fönster</string>
     <string name="settings_mini_player_style_docked">Fast list</string>
@@ -1253,10 +1251,6 @@
     <plurals name="more_settings_pinned_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> fäst</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> fästa</item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one"><xliff:g id="count">%1$d</xliff:g> pågår</item>
-        <item quantity="other"><xliff:g id="count">%1$d</xliff:g> pågår</item>
     </plurals>
     <string name="settings_backup_location">Plats</string>
     <string name="settings_multiview">Multivy</string>
@@ -1617,7 +1611,6 @@
     <string name="settings_line_vod_view_mobile">Hur en kategori öppnas</string>
     <string name="settings_guide_size_mobile">Storlek på programguiden</string>
     <string name="settings_line_guide_size_mobile">Hur mycket tid rutnätet visar åt gången</string>
-    <string name="settings_line_download_folder_mobile">Var filmer, avsnitt och inspelningar sparas</string>
     <string name="settings_browsing_value_both">Båda</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> rad</item>
@@ -1685,7 +1678,7 @@
     <string name="help_q4">Var finns tv-arkivet och hur tittar jag?</string>
     <string name="help_a4">Så ser du att det finns tv-arkiv:\n• Kanalen har tv-arkivets ikon bredvid namnet; märket ”7 dagar” eller ”3 dagar” visar hur långt tillbaka det går.\n\nTre sätt att öppna det:\n1. Tryck ◀ i spelaren: guiden ligger under bilden; ▶ går till den, ▲ bläddrar bakåt bland tidigare program, OK spelar ett program från början.\n2. Håll in OK på en kanal › ”Tv-arkiv”: alla tidigare program och ett hopp till en exakt tid.\n3. Välj ett tidigare program i guiden › ”Starta om”.\n\nI tv-arkivet:\n• ◀ ▶ hoppar 10 sekunder, snabbare när du håller in.\n\n✓ Om guiden för de dagarna är tom, använd hoppet till en exakt tid.</string>
     <string name="help_q5">Hur spelar jag in ett program?</string>
-    <string name="help_a5">1. Håll in OK på en kanal.\n2. Välj ”Inspelning” för att spela in från den här minuten, eller ”Schemalägg inspelning…” för att spela in vid en tid du väljer.\n\nI tv-arkivet:\n• Knappen ”Spela in” i spelaren sparar hela programmet.\n\nBra att veta:\n• Marginalen före och efter ett program ställs in i Inställningar › Multivy och inspelning.\n\n✓ Marginalen behåller början och slutet när ett program drar över.</string>
+    <string name="help_a5">1. Håll in OK på en kanal.\n2. Välj ”Inspelning” för att spela in från den här minuten, eller ”Schemalägg inspelning…” för att spela in vid en tid du väljer.\n\nI tv-arkivet:\n• Knappen ”Spela in” i spelaren sparar hela programmet.\n\nBra att veta:\n• Marginalen före och efter ett program ställs in i Inställningar › Multivy och inspelning.\n• Inspelningar: Inställningar › Multivy och inspelning › Inspelningar.\n\n✓ Marginalen behåller början och slutet när ett program drar över.</string>
     <string name="help_q6">Det finns ingen tv-guide. Vad gör jag?</string>
     <string name="help_a6">1. Inställningar › Kanalkällor › EPG-källor: slå på en färdig guide som TV Team, eller lägg till din egen XMLTV-länk.\n2. Om en enskild kanal saknar guide, håll in OK på den › ”Matcha EPG” och välj guidens kanal själv.\n3. Om guiden går före eller efter, håll in OK på kanalen › ”EPG-tidsförskjutning”.\n\nBra att veta:\n• Guiden kommer från spellistan och från de EPG-källor du lägger till.\n• Första inläsningen av en stor guide tar upp till en minut.\n\n✓ Programmen dyker upp medan de laddas ned; du behöver inte vänta till slutet.</string>
     <string name="help_q7">Live-tv hackar. Var finns bufferten?</string>

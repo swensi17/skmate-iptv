@@ -264,7 +264,6 @@ private fun SeriesGrid(
     onEntryHook: (((() -> Boolean)?) -> Unit)? = null,
     modifier: Modifier,
 ) {
-    val alreadyDownloadedMessage = stringResource(R.string.content_already_downloaded)
     val refetchingTmdbMessage = stringResource(R.string.content_refetching_tmdb)
     val researchingTmdbMessage = stringResource(R.string.content_researching_tmdb)
     val railItems by vm.railItems.collectAsStateWithLifecycle()
@@ -304,7 +303,7 @@ private fun SeriesGrid(
     // Fullscreen TMDB details window; null = closed.
     var detailsSeries by remember { mutableStateOf<tv.own.owntv.core.database.entity.SeriesEntity?>(null) }
     // Id + list position of the series the context menu was opened on. The id re-focuses the same item
-    // when it survives (Favourite/Download/Cancel); when the item is REMOVED (Remove from history, or
+    // when it survives (Favourite/Cancel); when the item is REMOVED (Remove from history, or
     // un-Favourite while on the Favorites category), it's gone from the paged list, so we re-focus the
     // nearest surviving neighbour by position instead of escaping to the category rail.
     var contextSeriesId by remember { mutableStateOf<Long?>(null) }
@@ -431,7 +430,7 @@ private fun SeriesGrid(
         onRestoredSelected()
     }
     // Closing the long-press context menu must return focus inside this pane, never the category rail.
-    //   - Item still present (Favourite toggle / Download / Cancel): re-focus the same item by id.
+    //   - Item still present (Favourite toggle / Cancel): re-focus the same item by id.
     //   - Item removed (Remove from history, or un-Favourite on the Favorites category): the paged
     //     list no longer contains it, so focus the NEAREST surviving neighbour by position (the item
     //     that slid into the removed slot, else the new last item, else first item). Only if the whole
@@ -993,9 +992,6 @@ private fun SeriesGrid(
             add(MenuAction("favourite", stringResource(if (favoriteIds.contains(s.id)) R.string.content_remove_favourite else R.string.content_add_favourite), OwnTVIcon.FAVORITE, group = VodGroupLibrary) {
                 vm.toggleFavorite(s); contextSeries = null
             })
-            add(MenuAction("download", stringResource(R.string.content_download_all_episodes), OwnTVIcon.DOWNLOADS, group = VodGroupLibrary) {
-                vm.downloadSeries(s); contextSeries = null
-            })
             add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = VodGroupLibrary) {
                 vm.removeFromHistory(s.id); contextSeries = null
             })
@@ -1279,7 +1275,7 @@ private fun buildEpisodeDetails(
 /**
  * The series page: the show's backdrop at the top right, the crumb "‹ Series ·
  * **Crunchyroll**", the title 92/800, the meta line, a two-line synopsis, the Resume / Favourite /
- * Download season / ⋯ buttons, the season tabs with the Grid | List switch and the episode order tool,
+ * ⋯ buttons, the season tabs with the Grid | List switch and the episode order tool,
  * then the episodes as 16:9 tiles or as list rows. The header stays put; only the episodes scroll.
  */
 @Composable
@@ -1292,14 +1288,12 @@ private fun EpisodeView(
     onRestored: () -> Unit,
     modifier: Modifier,
 ) {
-    val alreadyDownloadedMessage = stringResource(R.string.content_already_downloaded)
     val refetchingTmdbMessage = stringResource(R.string.content_refetching_tmdb)
     val researchingTmdbMessage = stringResource(R.string.content_researching_tmdb)
     val episodes by vm.episodes.collectAsStateWithLifecycle()
     val loading by vm.episodesLoading.collectAsStateWithLifecycle()
     val episodesFailure by vm.episodesFailure.collectAsStateWithLifecycle()
     val favoriteIds by vm.favoriteIds.collectAsStateWithLifecycle()
-    val downloads by vm.episodeDownloads.collectAsStateWithLifecycle()
     val selectedSeason by vm.selectedSeason.collectAsStateWithLifecycle()
     val lastPlayedId by vm.lastPlayedEpisodeId.collectAsStateWithLifecycle()
     val selectedEpisode by vm.selectedEpisode.collectAsStateWithLifecycle()
@@ -1542,13 +1536,6 @@ private fun EpisodeView(
                     onClick = { vm.toggleFavorite(series) },
                     icon = OwnTVIcon.FAVORITE, iconFilled = favourite, height = 60.mpx, textSize = 20,
                 )
-                if (visibleEpisodes.isNotEmpty() || seasonEpisodes.isNotEmpty()) {
-                    StageButton(
-                        text = stringResource(R.string.content_download_season),
-                        onClick = { vm.downloadSeason(series, activeSeason) },
-                        icon = OwnTVIcon.DOWNLOADS, height = 60.mpx, textSize = 20,
-                    )
-                }
                 StageButton(
                     text = null, onClick = { seriesMenuOpen = true }, icon = OwnTVIcon.MORE, round = true,
                     height = 60.mpx, textSize = 20, modifier = Modifier.focusRequester(moreFocus),
@@ -1769,10 +1756,6 @@ private fun EpisodeView(
             add(MenuAction("play_external", stringResource(R.string.content_play_external_short), OwnTVIcon.EXTERNAL, group = VodGroupWatch) {
                 contextEpisode = null; vm.playEpisodeExternal(ep)
             })
-            add(MenuAction("download", stringResource(R.string.content_download), OwnTVIcon.DOWNLOADS, group = VodGroupLibrary) {
-                contextEpisode = null
-                if (downloads[ep.id] != null) toast.show(alreadyDownloadedMessage) else vm.downloadEpisode(ep)
-            })
             // Manual override of the ≥95% auto-detected watched state.
             add(MenuAction("mark_watched", stringResource(if (watched) R.string.content_mark_unwatched else R.string.content_mark_watched), OwnTVIcon.CHECK, group = VodGroupLibrary) {
                 contextEpisode = null
@@ -1806,7 +1789,7 @@ private fun EpisodeView(
                 "delete_subtitles".takeIf { contextEpisodeSubs.isEmpty() },
             ),
             onDismiss = { contextEpisode = null },
-            top = 250.mpx, artWidth = 112.mpx, artHeight = 63.mpx, firstFocusKey = "download",
+            top = 250.mpx, artWidth = 112.mpx, artHeight = 63.mpx, firstFocusKey = "play_start",
         )
     }
 
@@ -1847,9 +1830,6 @@ private fun EpisodeView(
             })
             add(MenuAction("favourite", stringResource(if (favoriteIds.contains(series.id)) R.string.content_remove_favourite else R.string.content_add_favourite), OwnTVIcon.FAVORITE, group = VodGroupLibrary) {
                 vm.toggleFavorite(series); close()
-            })
-            add(MenuAction("download", stringResource(R.string.content_download_all_episodes), OwnTVIcon.DOWNLOADS, group = VodGroupLibrary) {
-                vm.downloadSeries(series); close()
             })
             add(MenuAction("remove_history", stringResource(R.string.content_remove_history), OwnTVIcon.HISTORY, group = VodGroupLibrary) {
                 vm.removeFromHistory(series.id); close()

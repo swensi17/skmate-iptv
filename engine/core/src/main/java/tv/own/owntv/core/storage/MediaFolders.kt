@@ -1,6 +1,5 @@
 package tv.own.owntv.core.storage
 
-import tv.own.owntv.core.model.MediaType
 import java.io.File
 
 /**
@@ -18,62 +17,24 @@ import java.io.File
  */
 object MediaFolders {
 
-    /** Live recordings (Feature A). */
+    /** Live recordings: the folder new files go to. */
     const val TV = "TV"
 
-    /** Downloaded films. The name the television has written since downloads existed. */
+    /** Films saved by an earlier version. */
     const val MOVIES = "Movies"
 
-    /** Downloaded episodes, under `Series/<show>/Season N`. */
+    /** Episodes saved by an earlier version, under `Series/<show>/Season N`. */
     const val SERIES = "Series"
 
     /**
-     * Which of the three folders something of [type] belongs in — and therefore which tab of the
-     * Downloads screen lists it.
+     * Create the recordings folder inside [root] if it is not there.
      *
-     * **An episode belongs under `Series`.** Both apps got this wrong in the same way and for the
-     * same reason: the tab is *called* Series, so both wrote `mediaType == SERIES`, and a download is
-     * never filed as `SERIES` — it is filed as `EPISODE`, because a single episode is what is being
-     * fetched. The result was an episode that downloaded perfectly, showed its progress in the
-     * status pill, wrote itself to the right folder on disk, and appeared in no list at all, before
-     * or after it finished.
-     *
-     * It lives here, beside the folder names, so the answer is given once. That is the same reason
-     * the names themselves moved here: the previous copy of this rule existed twice and drifted, and
-     * a third app would have made it three times.
-     */
-    fun folderFor(type: MediaType): String = when (type) {
-        MediaType.LIVE -> TV
-        MediaType.MOVIE -> MOVIES
-        MediaType.SERIES, MediaType.EPISODE -> SERIES
-    }
-
-    /**
-     * Where one show's season goes, relative to the root: `Series/<show>/Season N`.
-     *
-     * [showName] is sanitised here rather than by the caller, because a show called `Marvel's What
-     * If…?` is a perfectly ordinary title and a perfectly impossible directory name.
-     */
-    fun seasonDir(showName: String, seasonNumber: Int): String =
-        "$SERIES/${StorageAccess.sanitize(showName)}/$SEASON_PREFIX $seasonNumber"
-
-    /**
-     * Create all three inside [root] if they are not there.
-     *
-     * Best-effort and silent: a folder that cannot be created is a storage problem the download or
+     * Best-effort and silent: a folder that cannot be created is a storage problem the
      * recording itself will report in words, and creating folders is not the moment to raise it.
      */
     fun ensureIn(root: File) {
-        listOf(TV, MOVIES, SERIES).forEach { name ->
-            runCatching { File(root, name).mkdirs() }
-        }
+        runCatching { File(root, TV).mkdirs() }
     }
-
-    /**
-     * `Season 3` — the folder inside a show's own. Left as its own constant because the downloads
-     * screen reads these paths back to show a file's location.
-     */
-    const val SEASON_PREFIX = "Season"
 
     /**
      * Where a saved file sits, read back from its absolute path as a trail a person can follow:

@@ -28,7 +28,8 @@ class UiSpecStore(context: Context) {
 
     val spec: StateFlow<UiSpec> = state.asStateFlow()
 
-    fun currentJson(): JSONObject = runCatching { JSONObject(prefs.getString(KEY_CURRENT, "{}") ?: "{}") }.getOrDefault(JSONObject())
+    fun currentJson(): JSONObject = runCatching { JSONObject(prefs.getString(KEY_CURRENT, "{}") ?: "{}") }
+        .getOrDefault(JSONObject()).also(UiSpecs::renameSections)
 
     fun hasPrevious(): Boolean = prefs.contains(KEY_PREVIOUS)
 
@@ -73,7 +74,7 @@ class UiSpecStore(context: Context) {
     /** Names of the saved design versions, oldest first. */
     fun versionNames(): List<String> = versions().keys().asSequence().toList()
 
-    fun version(name: String): JSONObject? = versions().optJSONObject(name)
+    fun version(name: String): JSONObject? = versions().optJSONObject(name)?.also(UiSpecs::renameSections)
 
     /** Keeps the spec now in use under [name]; false when the store is full (a new name beyond [MAX_VERSIONS]). */
     fun saveVersion(name: String): Boolean {

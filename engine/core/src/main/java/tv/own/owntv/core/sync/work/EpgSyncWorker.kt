@@ -212,7 +212,7 @@ class EpgSyncWorker(
         private val USER_REASONS = setOf("manual_resync", "add", "update", "mcp_refresh", "mcp_add", "mcp_update")
         private const val PROGRESS_MIN_INTERVAL_MS = 750L
 
-        /** The same cadence [tv.own.owntv.core.download.DownloadWorker] refreshes its own at. */
+        /** How often the notification is redrawn while a guide loads. */
         private const val NOTIFICATION_INTERVAL_MS = 2_000L
         const val KEY_SOURCE_ID = "sourceId"
         const val KEY_REASON = "reason"

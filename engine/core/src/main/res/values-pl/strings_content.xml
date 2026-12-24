@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:xliff="urn:oasis:names:tc:xliff:document:1.2">
-    <plurals name="content_downloading_items">
-        <item quantity="one">Pobieranie <xliff:g id="count">%1$d</xliff:g> elementu</item>
-        <item quantity="few">Pobieranie <xliff:g id="count">%1$d</xliff:g> elementów</item>
-        <item quantity="many">Pobieranie <xliff:g id="count">%1$d</xliff:g> elementów</item>
-        <item quantity="other">Pobieranie <xliff:g id="count">%1$d</xliff:g> elementów</item>
-    </plurals>
     <plurals name="content_queued_items">
         <item quantity="one">W kolejce: <xliff:g id="count">%1$d</xliff:g> element</item>
         <item quantity="few">W kolejce: <xliff:g id="count">%1$d</xliff:g> elementy</item>
@@ -77,8 +71,6 @@
     <string name="content_category_restore_nothing">Kategoria ma już ustawienia listy</string>
     <string name="content_move_to_category">Przenieś do kategorii…</string>
     <string name="content_remove_from_category">Usuń z tej kategorii</string>
-    <string name="content_download">Pobierz</string>
-    <string name="content_download_all_episodes">Pobierz wszystkie odcinki</string>
     <string name="content_play">Odtwórz</string>
     <string name="content_favorited">W ulubionych</string>
     <string name="content_favorite">Dodaj do ulubionych</string>
@@ -110,7 +102,6 @@
     <string name="content_no_series_found">Nie znaleziono seriali dla „<xliff:g id="query">%1$s</xliff:g>”</string>
     <string name="content_reorder_movie">Zmień kolejność filmu</string>
     <string name="content_reorder_series">Zmień kolejność serialu</string>
-    <string name="content_already_downloaded">Już pobrano — sprawdź menu Pobrane.</string>
     <string name="content_refetching_tmdb">Ponowne pobieranie szczegółów TMDB…</string>
     <string name="content_researching_tmdb">Ponowne wyszukiwanie w TMDB…</string>
     <string name="content_duration_hours"><xliff:g id="hours">%1$d</xliff:g> godz. <xliff:g id="minutes">%2$d</xliff:g> min</string>
@@ -162,12 +153,8 @@
     <string name="content_action_resume">Wznów</string>
     <string name="content_action_play">Odtwórz</string>
     <string name="content_action_last_channel">Ostatni kanał</string>
-    <string name="content_progress_percent"><xliff:g id="percent">%1$d</xliff:g>%%</string>
     <string name="content_live_time_range"><xliff:g id="start">%1$s</xliff:g> – <xliff:g id="end">%2$s</xliff:g></string>
     <string name="content_live_time_remaining"><xliff:g id="end">%1$s</xliff:g> · pozostało <xliff:g id="minutes">%2$d</xliff:g> min</string>
-    <string name="content_downloads_title">Pobrane</string>
-    <string name="content_downloads_empty">Nie ma jeszcze pobranych materiałów. Otwórz film lub odcinek i naciśnij Pobierz.</string>
-    <string name="content_downloads_options">Opcje pobierania</string>
     <string name="content_downloads_storage_free"><xliff:g id="free">%1$s</xliff:g> GB wolnego z <xliff:g id="total">%2$s</xliff:g> GB</string>
     <string name="content_storage_internal">Pamięć wewnętrzna</string>
     <string name="content_storage_removable">Pamięć wymienna</string>
@@ -175,42 +162,11 @@
     <string name="content_storage_choose_folder">Wybierz inny folder…</string>
     <string name="content_storage_chosen_folder">Wybrany folder</string>
     <string name="content_storage_folder_lost">Ten folder nie jest już dostępny. Wybierz go ponownie lub wskaż inny.</string>
-    <string name="content_storage_folder_fallback">Folder pobierania jest teraz niedostępny, więc pobrane pliki są zapisywane we własnym folderze SkMate IPTV, dopóki nie wróci.</string>
-    <string name="content_downloads_queued">W kolejce…</string>
-    <string name="content_downloads_failed_group">Nieudane</string>
-    <string name="content_downloads_play">Odtwórz</string>
+    <string name="content_storage_folder_fallback">Folder nagrań jest teraz niedostępny, więc nagrania są zapisywane we własnym folderze SkMate IPTV, dopóki nie wróci.</string>
     <string name="content_downloads_external">Zewnętrzny</string>
-    <string name="content_downloads_pause">Wstrzymaj</string>
-    <string name="content_downloads_group_downloading">Pobieranie</string>
     <string name="content_downloads_group_on_tv">Na tym telewizorze</string>
-    <string name="content_downloads_group_on_phone">Na tym telefonie</string>
-    <string name="content_downloads_ready_short">Gotowe</string>
     <string name="content_downloads_ready">Gotowe do obejrzenia</string>
-    <string name="content_downloads_paused">Wstrzymane</string>
     <string name="content_downloads_file_missing">Brak pliku: nie ma go już na dysku</string>
-    <string name="content_downloads_reason_account_busy">Konto zajęte: połączenia używa inny strumień</string>
-    <string name="content_downloads_reason_refused">Serwer odrzucił link</string>
-    <string name="content_downloads_reason_not_found">Serwer nie ma już tego pliku</string>
-    <string name="content_downloads_reason_server_error">Błąd serwera</string>
-    <string name="content_downloads_reason_http">Serwer nie wysłał pliku</string>
-    <string name="content_downloads_reason_connection_lost">Utracono połączenie</string>
-    <string name="content_downloads_reason_folder">Folder pobierania jest niedostępny</string>
-    <string name="content_downloads_reason_no_space">Za mało miejsca</string>
-    <string name="content_downloads_reason_too_large">Za duży dla tego dysku: nie może przechowywać plików powyżej 4 GB. Wybierz inny folder pobierania lub sformatuj dysk jako exFAT</string>
-    <string name="content_downloads_reason_waiting_watching">Oczekuje: rozpocznie się, gdy przestaniesz oglądać</string>
-    <string name="content_downloads_reason_paused_watching">Wstrzymano na czas oglądania</string>
-    <string name="content_downloads_reason_with_code"><xliff:g id="reason">%1$s</xliff:g> (HTTP <xliff:g id="code">%2$d</xliff:g>)</string>
-    <string name="content_download_watch_title">Ta playlista pozwala tylko na jeden strumień</string>
-    <string name="content_download_watch_body">Używało go pobieranie z <xliff:g id="playlist">%1$s</xliff:g>, więc na razie zostało wstrzymane. Oglądać czy zamknąć odtwarzacz i kontynuować pobieranie?</string>
-    <string name="content_download_watch_watch">Wstrzymaj pobieranie i oglądaj</string>
-    <string name="content_download_watch_keep">Kontynuuj pobieranie</string>
-    <string name="content_download_watch_remember">Nie pytaj ponownie</string>
-    <string name="content_download_watch_setting">Oglądanie podczas pobierania</string>
-    <string name="content_download_watch_setting_description">W playlistach pozwalających na jeden strumień: co dzieje się z pobieraniem, gdy zaczynasz odtwarzanie.</string>
-    <string name="content_download_watch_ask">Pytaj za każdym razem</string>
-    <string name="content_download_watch_pause">Wstrzymaj pobieranie</string>
-    <string name="content_downloads_starts_after">W kolejce · zacznie się po: <xliff:g id="title">%1$s</xliff:g></string>
-    <string name="content_downloads_speed"><xliff:g id="size">%1$s</xliff:g> MB/s</string>
     <string name="content_epg_create_profile">Utwórz profil, aby zobaczyć przewodnik.</string>
     <string name="content_epg_filter_hides_all">Bieżący filtr ukrywa wszystkie kanały. Zmień sortowanie, aby zobaczyć program.</string>
     <string name="content_epg_add_playlist">Dodaj listę odtwarzania, aby zobaczyć przewodnik.</string>
@@ -379,7 +335,6 @@
     </plurals>
     <string name="content_resume_episode">Wznów <xliff:g id="episode">%1$s</xliff:g></string>
     <string name="content_play_episode">Odtwórz <xliff:g id="episode">%1$s</xliff:g></string>
-    <string name="content_download_season">Pobierz sezon</string>
     <string name="content_episode_order">Kolejność odcinków</string>
     <string name="content_episode_order_hint">Zapamiętywane dla tego serialu</string>
     <string name="content_hide_watched_episodes">Ukryj obejrzane odcinki</string>

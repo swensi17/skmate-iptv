@@ -187,7 +187,7 @@
     <string name="settings_home_root">Domovská obrazovka</string>
     <string name="settings_home_root_description">Vybírejte, řaďte a filtrujte řádky na domovské obrazovce</string>
     <string name="settings_metadata_root_description">Plakáty, popisy děje, obsazení a hodnocení filmů a seriálů</string>
-    <string name="settings_download_folder">Složka pro stahování</string>
+    <string name="settings_download_folder">Složka nahrávek</string>
     <string name="settings_backup_restore">Záloha a obnovení</string>
     <string name="settings_clear_history">Vymazat historii sledování</string>
     <string name="settings_appearance_group">Vzhled</string>
@@ -272,7 +272,7 @@
     <string name="settings_startup_specific_channel">Konkrétní kanál</string>
     <string name="settings_startup_channel_unavailable">Spouštěcí kanál není dostupný. Byla otevřena domovská obrazovka.</string>
     <string name="settings_all_history">Celou historii</string>
-    <string name="settings_choose_history">Zvolte, co se má pro tento profil odstranit. Playlisty, oblíbené ani stahování nebudou ovlivněny.</string>
+    <string name="settings_choose_history">Zvolte, co se má pro tento profil odstranit. Playlisty ani oblíbené nebudou ovlivněny.</string>
     <string name="settings_clear_history_confirm">Vymazat historii <xliff:g id="scope">%1$s</xliff:g>\?</string>
     <string name="settings_cannot_undo">Tuto akci nelze vrátit zpět.</string>
     <string name="settings_no">Ne</string>
@@ -577,7 +577,7 @@
     <string name="settings_catchup_player_ask">Vždy se zeptat</string>
     <string name="settings_catchup_player_internal">Přehrávač SkMate IPTV</string>
     <string name="settings_catchup_player_external">Externí přehrávač</string>
-    <string name="settings_download_folder_title">Vyberte složku pro stahování</string>
+    <string name="settings_download_folder_title">Vyberte složku nahrávek</string>
     <string name="settings_pick_background_title">Vyberte obrázek na pozadí</string>
     <string name="settings_theme_dialog">Motiv</string>
     <string name="settings_app_startup_dialog">Spuštění aplikace</string>
@@ -1158,8 +1158,6 @@
     <string name="settings_data_saver">Spořič dat</string>
     <string name="settings_data_saver_description">Nepřehrávat přes mobilní data</string>
     <string name="settings_gesture_sensitivity">Citlivost gest</string>
-    <string name="settings_downloads_wifi_only">Stahovat jen přes Wi-Fi</string>
-    <string name="settings_downloads_wifi_only_description">Počkat na Wi-Fi místo použití mobilních dat</string>
     <string name="settings_mini_player_style_description">Jak vás přehrávání provází při prohlížení</string>
     <string name="settings_mini_player_style_floating">Plovoucí okno</string>
     <string name="settings_mini_player_style_docked">Ukotvená lišta</string>
@@ -1305,12 +1303,6 @@
         <item quantity="few">Připnuto: <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="many">Připnuto: <xliff:g id="count">%1$d</xliff:g></item>
         <item quantity="other">Připnuto: <xliff:g id="count">%1$d</xliff:g></item>
-    </plurals>
-    <plurals name="more_downloads_running_count">
-        <item quantity="one">Probíhá: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="few">Probíhá: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="many">Probíhá: <xliff:g id="count">%1$d</xliff:g></item>
-        <item quantity="other">Probíhá: <xliff:g id="count">%1$d</xliff:g></item>
     </plurals>
     <string name="settings_backup_location">Umístění</string>
     <string name="settings_multiview">Multiview</string>
@@ -1685,7 +1677,6 @@
     <string name="settings_line_vod_view_mobile">Jak se kategorie otevře</string>
     <string name="settings_guide_size_mobile">Velikost TV programu</string>
     <string name="settings_line_guide_size_mobile">Kolik času mřížka ukazuje najednou</string>
-    <string name="settings_line_download_folder_mobile">Kam se ukládají filmy, díly a nahrávky</string>
     <string name="settings_browsing_value_both">Obojí</string>
     <plurals name="settings_home_rows_count">
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> řádek</item>
@@ -1765,7 +1756,7 @@
     <string name="help_q4">Kde je sledování ze záznamu a jak ho použiji?</string>
     <string name="help_a4">Jak poznat, že je záznam:\n• Kanál má u názvu ikonu záznamu; štítek „7 dní“ nebo „3 dny“ říká, jak daleko do minulosti lze jít.\n\nTři způsoby otevření:\n1. V přehrávači stiskněte ◀: průvodce je pod obrazem; ▶ na něj přejde, ▲ listuje zpět mezi odvysílanými pořady, OK přehraje pořad od začátku.\n2. Podržte OK na kanálu › „Ze záznamu“: všechny odvysílané pořady a skok na přesný čas.\n3. V průvodci vyberte odvysílaný pořad › „Přehrát od začátku“.\n\nPři sledování ze záznamu:\n• ◀ ▶ přeskočí o 10 sekund, při podržení rychleji.\n\n✓ Pokud je průvodce pro ty dny prázdný, použijte skok na přesný čas.</string>
     <string name="help_q5">Jak nahraji pořad?</string>
-    <string name="help_a5">1. Podržte OK na kanálu.\n2. Zvolte „Nahrát“ pro nahrávání od této minuty, nebo „Naplánovat nahrávání…“ pro nahrání v zadaný čas.\n\nPři sledování ze záznamu:\n• Tlačítko „Nahrát“ v přehrávači uloží celý pořad.\n\nDobré vědět:\n• Rezervu před pořadem a po něm nastavíte v Nastavení › Multiview a nahrávání.\n\n✓ Rezerva zachová začátek i konec, když se pořad protáhne.</string>
+    <string name="help_a5">1. Podržte OK na kanálu.\n2. Zvolte „Nahrát“ pro nahrávání od této minuty, nebo „Naplánovat nahrávání…“ pro nahrání v zadaný čas.\n\nPři sledování ze záznamu:\n• Tlačítko „Nahrát“ v přehrávači uloží celý pořad.\n\nDobré vědět:\n• Rezervu před pořadem a po něm nastavíte v Nastavení › Multiview a nahrávání.\n• Nahrávky: Nastavení › Multiview a nahrávání › Nahrávky.\n\n✓ Rezerva zachová začátek i konec, když se pořad protáhne.</string>
     <string name="help_q6">Chybí televizní průvodce. Co mám dělat?</string>
     <string name="help_a6">1. Nastavení › Zdroje kanálů › Zdroje EPG: zapněte hotového průvodce, například TV Team, nebo přidejte vlastní odkaz XMLTV.\n2. Pokud průvodce chybí jen u jednoho kanálu, podržte na něm OK › „Spárovat EPG“ a vyberte jeho kanál v průvodci sami.\n3. Pokud průvodce předbíhá nebo se zpožďuje, podržte OK na kanálu › „Časový posun EPG“.\n\nDobré vědět:\n• Průvodce pochází z playlistu a ze zdrojů EPG, které přidáte.\n• První načtení velkého průvodce trvá až minutu.\n\n✓ Pořady se objevují postupně, jak se stahují; nemusíte čekat na konec.</string>
     <string name="help_q7">Živé vysílání se zasekává. Kde je vyrovnávací paměť?</string>

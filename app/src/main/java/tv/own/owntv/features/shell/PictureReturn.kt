@@ -6,8 +6,9 @@ import tv.own.owntv.core.nav.MainSection
 
 /**
  * The way back to the full-screen picture from a section opened over it, whichever way it was opened: the player's
- * own Settings button, the side menu over the picture, a key on the remote. For Settings (and More, which holds them)
- * the picture waits in its corner and grows back; for any other section the channel is closed and opened again.
+ * own Settings button, the side menu over the picture, a key on the remote. For Settings (More,
+ * which holds them, and the recordings, which they open) the picture waits in its corner and grows back; for any other
+ * section the channel is closed and opened again.
  */
 internal class PictureReturn<Channel : Any> {
     /** The section opened over the picture; null when nothing waits. */
@@ -36,11 +37,15 @@ internal class PictureReturn<Channel : Any> {
 
     /** The viewer is in [section] now; true when the docked picture grows back to full screen. */
     fun entered(section: MainSection): Boolean {
-        val away = section == opened || section == MainSection.SETTINGS || section == MainSection.MORE
+        val away = section == opened || section in overPicture
         if (opened == null || away) return false
         val expand = docked && section == MainSection.LIVE_TV
         forget()
         return expand
+    }
+
+    private companion object {
+        val overPicture = setOf(MainSection.SETTINGS, MainSection.MORE, MainSection.RECORDINGS)
     }
 }
 

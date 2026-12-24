@@ -144,8 +144,21 @@ object UiSpecs {
 
     /** A stored spec read back without the strict contrast rule (it passed it when it was applied). */
     fun parseStored(raw: String?): UiSpec = runCatching {
-        (parse(JSONObject(raw ?: "{}"), lightTheme = false) as? UiParse.Ok)?.spec
+        (parse(JSONObject(raw ?: "{}").also(::renameSections), lightTheme = false) as? UiParse.Ok)?.spec
     }.getOrNull() ?: UiSpec()
+
+    /** A layout drawn for an older version keeps its buttons: a section that has a new name opens under it. */
+    internal fun renameSections(node: Any?) {
+        when (node) {
+            is JSONObject -> {
+                RENAMED_SECTIONS[node.optString("section")]?.let { node.put("section", it) }
+                node.keys().asSequence().toList().forEach { renameSections(node.opt(it)) }
+            }
+            is JSONArray -> for (i in 0 until node.length()) renameSections(node.opt(i))
+        }
+    }
+
+    private val RENAMED_SECTIONS = mapOf("DOWNLOADS" to "RECORDINGS")
 
     private const val PLAYER = "player"
     private const val SCREENS = "screens"

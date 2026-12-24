@@ -57,7 +57,6 @@ import tv.own.owntv.core.database.dao.SeriesDao
 import tv.own.owntv.core.database.dao.SeriesSortOrderDao
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.database.dao.resolveExistingProfileId
-import tv.own.owntv.core.database.entity.DownloadEntity
 import tv.own.owntv.core.database.entity.EpisodeEntity
 import tv.own.owntv.core.database.entity.FavoriteEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
@@ -68,11 +67,8 @@ import tv.own.owntv.core.database.entity.WatchHistoryEntity
 import tv.own.owntv.core.launcher.LauncherIntegrationRepository
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.core.util.throttleLatest
-import tv.own.owntv.core.download.DownloadManager
 import tv.own.owntv.core.repository.EpisodeLoad
 import tv.own.owntv.core.repository.SeriesRepository
-import tv.own.owntv.core.storage.StorageAccess
-import tv.own.owntv.core.storage.MediaFolders
 import tv.own.owntv.features.customize.MoveTarget
 import tv.own.owntv.core.customize.CategoryRestorePlan
 import tv.own.owntv.core.customize.planCategoryRestore
@@ -103,7 +99,6 @@ class SeriesViewModel(
     private val settings: SettingsRepository,
     private val customize: CustomizationStore,
     private val player: OwnTVPlayer,
-    private val downloadManager: DownloadManager,
     private val launcherIntegrationRepository: LauncherIntegrationRepository,
     private val contentOrderDao: ContentOrderDao,
     private val customCategoryDao: CustomCategoryDao,
@@ -1145,65 +1140,6 @@ class SeriesViewModel(
     private suspend fun currentProfileId(): Long? {
         val preferred = settings.activeProfileId.first()
         return if (preferred >= 0) profileDao.resolveExistingProfileId(preferred) else null
-    }
-
-    /** Download states for the open show's episodes, keyed by episode id. */
-    val episodeDownloads: StateFlow<Map<Long, DownloadEntity>> = ctx
-        .flatMapLatest { c -> if (c.profileId < 0) flowOf(emptyList()) else downloadManager.observe(c.profileId) }
-        .map { list -> list.filter { it.mediaType == MediaType.EPISODE }.associateBy { it.itemId } }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyMap())
-
-    fun downloadEpisode(episode: EpisodeEntity) {
-        val show = _openedSeries.value
-        val showDir = StorageAccess.sanitize(show?.name ?: "Series")
-        val ext = episode.containerExt ?: StorageAccess.extOf(episode.streamUrl)
-        viewModelScope.launch {
-            val pid = currentProfileId() ?: return@launch
-            val actualShow = show ?: seriesDao.getSeriesById(episode.seriesId)
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, actualShow?.categoryId, profileDao, categoryDao)) return@launch
-            downloadManager.enqueue(
-                profileId = pid,
-                mediaType = MediaType.EPISODE,
-                itemId = episode.id,
-                title = episode.name.takeIf { it.isNotBlank() } ?: show?.name.orEmpty(),
-                posterUrl = show?.posterUrl,
-                streamUrl = episode.streamUrl,
-                relativeDir = MediaFolders.seasonDir(showDir, episode.seasonNumber),
-                fileName = "${StorageAccess.sanitize(episode.name.ifBlank { "episode-${episode.episodeNumber}" })}.$ext",
-            )
-        }
-    }
-
-    fun downloadSeries(series: SeriesEntity) = downloadEpisodes(series, null)
-
-    /** "Download season" on the series page: only [season]'s episodes. */
-    fun downloadSeason(series: SeriesEntity, season: Int) = downloadEpisodes(series, season)
-
-    private fun downloadEpisodes(series: SeriesEntity, season: Int?) {
-        val showDir = StorageAccess.sanitize(series.name)
-        viewModelScope.launch {
-            val pid = currentProfileId() ?: return@launch
-            if (!tv.own.owntv.core.content.AdultCategoryClassifier.allows(pid, series.categoryId, profileDao, categoryDao)) return@launch
-            // One already here, or on its way, stays as it is: only new and failed episodes are queued.
-            val have = downloadManager.observe(pid).first()
-                .filter { it.mediaType == MediaType.EPISODE && it.status != tv.own.owntv.core.model.DownloadStatus.FAILED }
-                .mapTo(HashSet()) { it.itemId }
-            val wanted = seriesDao.episodesBySeries(series.id).first()
-                .filter { (season == null || it.seasonNumber == season) && it.id !in have }
-            wanted.forEach { ep ->
-                val ext = ep.containerExt ?: StorageAccess.extOf(ep.streamUrl)
-                downloadManager.enqueue(
-                    profileId = pid,
-                    mediaType = MediaType.EPISODE,
-                    itemId = ep.id,
-                    title = ep.name.takeIf { it.isNotBlank() } ?: series.name,
-                    posterUrl = series.posterUrl,
-                    streamUrl = ep.streamUrl,
-                    relativeDir = MediaFolders.seasonDir(showDir, ep.seasonNumber),
-                    fileName = "${StorageAccess.sanitize(ep.name.ifBlank { "episode-${ep.episodeNumber}" })}.$ext",
-                )
-            }
-        }
     }
 
     fun toggleFavorite(s: SeriesEntity) {

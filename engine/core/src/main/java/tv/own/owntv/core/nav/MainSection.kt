@@ -20,7 +20,6 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
     SPORTS(R.string.sports_title),
     MOVIES(R.string.common_nav_movies),
     SERIES(R.string.common_nav_series),
-    DOWNLOADS(R.string.common_nav_downloads),
     EPG(R.string.common_nav_guide),
     SETTINGS(R.string.common_nav_settings), // pinned, not part of the browse set
 
@@ -32,16 +31,22 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
      * un-hidable for free: the Nav menu settings page only ever offers the browse items, so nobody
      * can hide their way out of their own settings.
      */
-    MORE(R.string.common_nav_more);
+    MORE(R.string.common_nav_more),
+
+    /**
+     * What was recorded and what is planned. A screen of its own, opened from Settings and from the menus
+     * a recording is started in, never an item of the menu.
+     */
+    RECORDINGS(R.string.recording_title);
 
     /** Browse items are the ones the visibility rule applies to. Search lives in a top bar, not the nav. */
-    val isBrowse: Boolean get() = this != SETTINGS && this != SEARCH && this != MORE
+    val isBrowse: Boolean get() = this in browseOrder
 
     companion object {
         /** Fixed order of the browse items (Settings is pinned separately). */
-        val browseOrder: List<MainSection> = listOf(HOME, LIVE_TV, SPORTS, MOVIES, SERIES, DOWNLOADS, EPG)
+        val browseOrder: List<MainSection> = listOf(HOME, LIVE_TV, SPORTS, MOVIES, SERIES, EPG)
 
-        /** All seven browse items — the default value, so a cold start shows a full nav rather than
+        /** All browse items — the default value, so a cold start shows a full nav rather than
          *  flickering through an empty one before the first real emission lands. */
         val allBrowse: Set<MainSection> = browseOrder.toSet()
 
@@ -53,7 +58,7 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
         /**
          * DYNAMIC-mode rule: which browse items show, given the active playlist's content caps.
          * Home and Sports always; Live and Guide when there are channels; Movies/Series when their
-         * tables have rows; Downloads with any of them, because it holds the recordings of Live too.
+         * tables have rows.
          */
         fun dynamicVisible(hasLive: Boolean, hasMovies: Boolean, hasSeries: Boolean): Set<MainSection> = buildSet {
             add(HOME)
@@ -61,7 +66,6 @@ enum class MainSection(@param:StringRes val labelRes: Int) {
             if (hasLive) { add(LIVE_TV); add(EPG) }
             if (hasMovies) add(MOVIES)
             if (hasSeries) add(SERIES)
-            if (hasLive || hasMovies || hasSeries) add(DOWNLOADS)
         }
     }
 }
