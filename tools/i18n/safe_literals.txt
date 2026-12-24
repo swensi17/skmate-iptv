@@ -347,7 +347,7 @@
 1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsCard.kt	content://
 1	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsCard.kt	primary
 1	file-path	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	/
-5	compiler	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	FunctionNaming
+6	compiler	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	FunctionNaming
 2	technical	app/src/main/java/tv/own/owntv/features/recordings/RecordingsScreen.kt	LongParameterList
 1	empty	app/src/main/java/tv/own/owntv/features/recordings/RecordingsViewModel.kt	\0
 14	technical	app/src/main/java/tv/own/owntv/features/remote/OwnTelegramBot.kt	\0
@@ -1002,7 +1002,7 @@
 5	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	${src.name} · $value
 1	locale	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	,
 1	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	-1
-4	compiler	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	FunctionNaming
+5	compiler	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	FunctionNaming
 3	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_about
 4	preference-key	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_afr
 4	technical	app/src/main/java/tv/own/owntv/features/settings/VideoPlayerSettingsScreen.kt	vp_afr_pause

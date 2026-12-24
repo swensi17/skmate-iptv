@@ -1818,4 +1818,11 @@
     <string name="settings_info_hide_description">Hány másodpercig marad a képernyőn a csatorna infója OK vagy csatornaváltás után</string>
     <string name="remote_setup_offline">Még nincs kód: nincs kapcsolat a skmate.uz oldallal. Ellenőrizd az internetet és próbáld újra, vagy lépj vissza és add hozzá kézzel a lejátszási listát</string>
     <string name="remote_setup_same_wifi">Csatlakoztasd a telefont ugyanahhoz a Wi-Fi-hez, mint ezt az eszközt, olvasd be a kódot, és írd be az alatta lévő számokat</string>
+    <string name="settings_player_corner_clock">Óra és dátum csatornaváltáskor</string>
+    <string name="settings_player_corner_clock_description">Az idő és a dátum a csatornainfó mellett a lejátszóban. Ha eltakarják a csatorna logóját, válassz másik helyet alább</string>
+    <string name="settings_clock_position">Az óra helye</string>
+    <string name="settings_clock_top_right">Jobb felül</string>
+    <string name="settings_clock_top_left">Bal felül</string>
+    <string name="settings_clock_bottom_right">Jobb alul</string>
+    <string name="settings_clock_bottom_left">Bal alul</string>
 </resources>

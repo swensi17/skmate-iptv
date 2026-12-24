@@ -189,7 +189,7 @@ private fun RecordingsRow(vm: RecordingsViewModel) {
         desc = stringResource(R.string.settings_recordings_description),
         value = SettingValue.Opens(if (ready > 0) ready.toString() else ""),
         helpKey = "rec_list",
-        onClick = door.open,
+        onClick = door::open,
         modifier = Modifier.focusRequester(focus),
     )
 }

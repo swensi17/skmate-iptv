@@ -1818,4 +1818,11 @@
     <string name="settings_info_hide_description">OK চাপার বা চ্যানেল বদলানোর পরে চ্যানেলের তথ্য কত সেকেন্ড স্ক্রিনে থাকবে</string>
     <string name="remote_setup_offline">এখনও কোড নেই: skmate.uz-এর সঙ্গে সংযোগ নেই। ইন্টারনেট দেখে আবার চেষ্টা করুন, অথবা ফিরে গিয়ে প্লেলিস্ট হাতে যোগ করুন</string>
     <string name="remote_setup_same_wifi">ফোনটি এই ডিভাইসের একই Wi-Fi-তে যুক্ত করুন, কোড স্ক্যান করুন এবং নিচের সংখ্যাগুলো লিখুন</string>
+    <string name="settings_player_corner_clock">চ্যানেল বদলালে ঘড়ি ও তারিখ</string>
+    <string name="settings_player_corner_clock_description">প্লেয়ারে চ্যানেলের তথ্যের সঙ্গে সময় ও তারিখ। চ্যানেলের লোগো ঢেকে গেলে নিচে অন্য জায়গা বেছে নিন</string>
+    <string name="settings_clock_position">ঘড়ির অবস্থান</string>
+    <string name="settings_clock_top_right">উপরে ডানে</string>
+    <string name="settings_clock_top_left">উপরে বামে</string>
+    <string name="settings_clock_bottom_right">নিচে ডানে</string>
+    <string name="settings_clock_bottom_left">নিচে বাঁয়ে</string>
 </resources>

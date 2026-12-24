@@ -198,7 +198,8 @@ fun OwnTVShell(
     }
     // One-shot: set when leaving the player so the returning browse screen re-focuses the item you played.
     var restoreFocus by remember { mutableStateOf(false) }
-    val pictureReturn = remember { PictureReturn<ChannelEntity>() }
+    val pictureReturn = remember { PictureReturn<LeftPicture>() }
+    val recordingsDoor = remember { RecordingsDoor() }
     var searchReturn by remember { mutableStateOf<MainSection?>(null) }
     var restoreTrendingSearchFocus by remember { mutableStateOf(false) }
     var trendingSearchActive by remember { mutableStateOf(false) }
@@ -803,15 +804,33 @@ fun OwnTVShell(
         Unit
     }
 
-    // The live channel on screen: the one to open again on the way back when its picture is closed, not docked.
-    fun channelToReturnTo(): ChannelEntity? =
-        previewChannel.takeIf { zapSource == MainSection.LIVE_TV && !catchupActive }
+    // What is on screen, to open again at the same moment on the way back when its picture is closed, not docked.
+    fun pictureToReturnTo(): LeftPicture? {
+        val source = zapSource ?: return null
+        val replay: (suspend () -> Boolean)? = when (source) {
+            // Its archive goes on where it was left, the live picture is tuned again.
+            MainSection.LIVE_TV -> previewChannel?.takeIf { !catchupActive }?.let { ch ->
+                replayOf { liveVm.returnTo(ch); liveVm.opensHere(ch) }
+            }
+            MainSection.MOVIES -> movieVm.leftOff()
+            MainSection.SERIES -> seriesVm.leftOff()
+            MainSection.RECORDINGS -> recordingsDoor.replay?.let { play ->
+                val at = player.position.value
+                replayOf { play(at); true }
+            }
+            else -> null
+        }
+        // A film found in Search closes back into Search; a channel, always into the channels.
+        val over = selectedSection in PictureReturn.overPicture
+        val from = if (source == MainSection.LIVE_TV || over) source else selectedSection
+        return replay?.let { LeftPicture(from, source, it) }
+    }
 
     // Settings (or More) over the picture: it waits in its corner and Back brings it to full screen again. With the
-    // mini player off it stops, and Back opens the channel again.
+    // mini player off it stops, and Back opens it again.
     val leavePictureFor = { section: MainSection ->
         if (miniOff) {
-            pictureReturn.closedFor(section, channelToReturnTo())
+            pictureReturn.closedFor(section, pictureToReturnTo())
             exitPlayerNow()
         } else {
             dockPlayer()
@@ -822,12 +841,13 @@ fun OwnTVShell(
     // Switched off while a picture is in the corner: it closes there and then.
     LaunchedEffect(miniOff, playerMode) {
         if (!miniOff || playerMode != PlayerMode.MINI) return@LaunchedEffect
-        pictureReturn.closeDocked(channelToReturnTo())
+        pictureReturn.closeDocked(pictureToReturnTo())
         exitPlayerNow()
     }
     // "Who's watching?" stops everything: a player mode left behind came back as an empty black window.
     val switchProfile = {
         if (playerMode != PlayerMode.NONE) exitPlayerNow()
+        pictureReturn.forget()
         onSwitchProfile()
     }
 
@@ -837,12 +857,15 @@ fun OwnTVShell(
     fun returnToPicture(): Boolean {
         if (!pictureReturn.leadsBack(selectedSection)) return false
         // Nothing to open again when the picture waits in its corner: the channels bring it back.
-        val channel = pictureReturn.takeClosed()
+        val left = pictureReturn.takeClosed()
         restoreFocus = true
-        onSelectSection(MainSection.LIVE_TV)
-        if (channel != null) {
-            liveVm.returnTo(channel)
-            if (liveVm.opensHere(channel)) openFullscreen(MainSection.LIVE_TV)
+        onSelectSection(left?.from ?: MainSection.LIVE_TV)
+        if (left != null) {
+            scope.launch(start = kotlinx.coroutines.CoroutineStart.UNDISPATCHED) {
+                // The section change stops the channels' preview, and mpv with it: a film starts after that.
+                if (left.source != MainSection.LIVE_TV) repeat(SECTION_SETTLE_FRAMES) { withFrameNanos { } }
+                if (left.replay()) openFullscreen(left.source)
+            }
         }
         return true
     }
@@ -997,9 +1020,11 @@ fun OwnTVShell(
     }
     val openShortcutSection: (MainSection) -> Unit = { section ->
         if (playerMode == PlayerMode.FULLSCREEN) {
-            val live = zapSource == MainSection.LIVE_TV || section == MainSection.SETTINGS
-            val comesBack = live && section != selectedSection && section != MainSection.LIVE_TV
-            if (comesBack) leavePictureFor(section) else leavePicture()
+            val live = zapSource == MainSection.LIVE_TV
+            // A film docked for another section plays on in its corner there; closed, Back opens it again.
+            val waits = live || miniOff || section == MainSection.SETTINGS
+            val toChannels = live && section == MainSection.LIVE_TV
+            if (waits && !toChannels && section != selectedSection) leavePictureFor(section) else leavePicture()
         }
         if (section == MainSection.SEARCH) {
             searchVm.setQuery("")
@@ -1204,7 +1229,11 @@ fun OwnTVShell(
     }
     // The recordings are no menu item: Back leads to where they were opened from.
     var recordingsFrom by rememberSaveable { mutableStateOf(MainSection.SETTINGS) }
-    LaunchedEffect(selectedSection) { if (selectedSection != MainSection.RECORDINGS) recordingsFrom = selectedSection }
+    LaunchedEffect(selectedSection) {
+        // Settings opened over a recording that comes back to them is no place they were opened from.
+        val passing = pictureReturn.closed?.from == MainSection.RECORDINGS
+        if (selectedSection != MainSection.RECORDINGS && !passing) recordingsFrom = selectedSection
+    }
     val openRecordings by rememberUpdatedState<() -> Unit> {
         // Over the picture they open as Settings do: it waits in its corner and Back brings it to full screen again.
         if (playerMode == PlayerMode.FULLSCREEN) {
@@ -1212,12 +1241,12 @@ fun OwnTVShell(
             showChannelList = false
             showHistoryList = false
             liveVm.hideCategoryBrowser()
-            dockForSettings(MainSection.RECORDINGS)
+            leavePictureFor(MainSection.RECORDINGS)
         }
         contentFocusPending = true
         onSelectSection(MainSection.RECORDINGS)
     }
-    val recordingsDoor = remember { RecordingsDoor { openRecordings() } }
+    androidx.compose.runtime.SideEffect { recordingsDoor.onOpen = { openRecordings() } }
     fun leaveRecordings() {
         if (returnToPicture()) return
         if (recordingsFrom == MainSection.SETTINGS) {
@@ -2109,7 +2138,7 @@ fun OwnTVShell(
                       contentFocusPending = true
                       onSelectSection(section)
                   } else {
-                      pictureReturn.closedFor(section, channelToReturnTo())
+                      pictureReturn.closedFor(section, pictureToReturnTo())
                       exitPlayer()
                       onSelectSection(section)
                   }
@@ -2973,3 +3002,6 @@ private const val PICTURE_FADE_MS = 320
 
 /** How long after the engine reports the picture the fade starts. */
 private const val PICTURE_REVEAL_DELAY_MS = 250L
+
+/** Frames a section takes to change, its effects included. */
+private const val SECTION_SETTLE_FRAMES = 3

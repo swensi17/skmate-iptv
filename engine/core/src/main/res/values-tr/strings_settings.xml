@@ -2007,4 +2007,6 @@
     <string name="report_what_short">Bağlantı, parola ve ad yok</string>
     <string name="settings_cyclic_scroll">Döngüsel kaydırma</string>
     <string name="settings_cyclic_scroll_desc">Son kanalda ▼ ilkine, ilkinde ▲ sonuncuya geçer</string>
+    <string name="settings_player_corner_clock">Kanal değişince saat ve tarih</string>
+    <string name="settings_player_corner_clock_description">Oynatıcıda kanal bilgisiyle birlikte saat ve tarih. Kanal logosunu kapatıyorlarsa aşağıdan başka bir yer seçin</string>
 </resources>

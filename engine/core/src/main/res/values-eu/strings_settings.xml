@@ -1818,4 +1818,11 @@
     <string name="settings_info_hide_description">Kanalaren informazioa zenbat segundoz geratzen den pantailan OK sakatu edo kanalez aldatu ondoren</string>
     <string name="remote_setup_offline">Oraindik ez dago koderik: ez dago konexiorik skmate.uz gunearekin. Egiaztatu internet eta saiatu berriro, edo itzuli eta gehitu zerrenda eskuz</string>
     <string name="remote_setup_same_wifi">Konektatu telefonoa gailu honen Wi-Fi sare berera, eskaneatu kodea eta idatzi azpiko zifrak</string>
+    <string name="settings_player_corner_clock">Ordua eta data kanala aldatzean</string>
+    <string name="settings_player_corner_clock_description">Ordua eta data kanalaren informazioarekin erreproduzigailuan. Kanalaren logoa estaltzen badute, aukeratu beste leku bat behean</string>
+    <string name="settings_clock_position">Erlojuaren kokapena</string>
+    <string name="settings_clock_top_right">Goian eskuinean</string>
+    <string name="settings_clock_top_left">Goian ezkerrean</string>
+    <string name="settings_clock_bottom_right">Behean eskuinean</string>
+    <string name="settings_clock_bottom_left">Behean ezkerrean</string>
 </resources>

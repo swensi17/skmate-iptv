@@ -96,7 +96,7 @@ class RecordingsViewModel(
      * while it is being written, and offering that from this screen would mean two readers on one
      * growing file and a picture that stops at whatever byte it started from.
      */
-    fun play(recording: RecordingEntity) {
+    fun play(recording: RecordingEntity, startPositionMs: Long = 0L) {
         if (recording.status != RecordingStatus.COMPLETED) return
         val path = recording.filePath ?: return
         lastPlayedKey = recordingKey(recording.id)
@@ -105,7 +105,7 @@ class RecordingsViewModel(
                 externalPlayerLauncher.launch(path, recording.title)
                 return@launch
             }
-            player.play(path, title = recording.title, isLive = false)
+            player.play(path, title = recording.title, isLive = false, startPositionMs = startPositionMs)
         }
     }
 

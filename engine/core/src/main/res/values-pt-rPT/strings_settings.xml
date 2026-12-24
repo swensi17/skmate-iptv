@@ -1713,4 +1713,11 @@
     </plurals>
     <string name="remote_setup_offline">Ainda sem código: não há ligação a skmate.uz. Verifique a internet e tente de novo, ou volte atrás e adicione a lista manualmente</string>
     <string name="remote_setup_same_wifi">Ligue o telemóvel à mesma rede Wi-Fi deste aparelho, leia o código e introduza os dígitos por baixo</string>
+    <string name="settings_player_corner_clock">Relógio e data ao mudar de canal</string>
+    <string name="settings_player_corner_clock_description">A hora e a data junto às informações do canal no leitor. Se taparem o logótipo do canal, escolha outro local abaixo</string>
+    <string name="settings_clock_position">Posição do relógio</string>
+    <string name="settings_clock_top_right">Canto superior direito</string>
+    <string name="settings_clock_top_left">Canto superior esquerdo</string>
+    <string name="settings_clock_bottom_right">Inferior direito</string>
+    <string name="settings_clock_bottom_left">Inferior esquerdo</string>
 </resources>

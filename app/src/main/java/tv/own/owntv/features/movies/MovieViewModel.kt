@@ -881,6 +881,17 @@ class MovieViewModel(
         if (ref.contentKey != null) player.currentMediaContentKey == ref.contentKey
         else player.currentMediaUrl != null && player.currentMediaUrl == ref.movie.streamUrl
 
+    /** How the film on screen goes on later from this very moment; null when the player holds something else. */
+    fun leftOff(): (suspend () -> Boolean)? {
+        val ref = playingRef?.takeIf(::playerIsOn) ?: return null
+        val at = player.position.value
+        return {
+            // Left while it was still opening: from where it was to start.
+            play(ref.movie, if (at > 0) at else savedPositionMs(ref.movie))
+            !externalPlayerOn.value || ref.movie.drmConfig != null
+        }
+    }
+
     /** Persist the resume position if the player is still on the movie we started. */
     fun saveProgressNow() {
         val ref = playingRef ?: return

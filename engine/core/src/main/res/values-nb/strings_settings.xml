@@ -1818,4 +1818,11 @@
     <string name="settings_info_hide_description">Hvor mange sekunder kanalinfoen blir på skjermen etter OK eller kanalbytte</string>
     <string name="remote_setup_offline">Ingen kode ennå: ingen forbindelse til skmate.uz. Sjekk internett og prøv igjen, eller gå tilbake og legg til spillelisten manuelt</string>
     <string name="remote_setup_same_wifi">Koble telefonen til samme Wi-Fi som denne enheten, skann koden og skriv inn sifrene under den</string>
+    <string name="settings_player_corner_clock">Klokke og dato ved kanalbytte</string>
+    <string name="settings_player_corner_clock_description">Klokkeslett og dato sammen med kanalinfo i spilleren. Hvis de dekker kanallogoen, velg en annen plassering nedenfor</string>
+    <string name="settings_clock_position">Klokkens plassering</string>
+    <string name="settings_clock_top_right">Øverst til høyre</string>
+    <string name="settings_clock_top_left">Øverst til venstre</string>
+    <string name="settings_clock_bottom_right">Nederst til høyre</string>
+    <string name="settings_clock_bottom_left">Nederst til venstre</string>
 </resources>

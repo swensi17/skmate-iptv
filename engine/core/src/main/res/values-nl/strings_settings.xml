@@ -1819,4 +1819,11 @@
     <string name="settings_info_hide_description">Hoeveel seconden de zenderinfo in beeld blijft na OK of een zenderwissel</string>
     <string name="remote_setup_offline">Nog geen code: geen verbinding met skmate.uz. Controleer het internet en probeer opnieuw, of ga terug en voeg de afspeellijst handmatig toe</string>
     <string name="remote_setup_same_wifi">Verbind de telefoon met dezelfde wifi als dit apparaat, scan de code en voer de cijfers eronder in</string>
+    <string name="settings_player_corner_clock">Klok en datum bij zappen</string>
+    <string name="settings_player_corner_clock_description">Tijd en datum bij de zenderinfo in de speler. Bedekken ze het zenderlogo, kies hieronder dan een andere plek</string>
+    <string name="settings_clock_position">Positie van de klok</string>
+    <string name="settings_clock_top_right">Rechtsboven</string>
+    <string name="settings_clock_top_left">Linksboven</string>
+    <string name="settings_clock_bottom_right">Rechtsonder</string>
+    <string name="settings_clock_bottom_left">Linksonder</string>
 </resources>

@@ -1857,4 +1857,11 @@
     <string name="settings_info_hide_description">Combien de secondes les infos de la chaîne restent à l’écran après OK ou un changement de chaîne</string>
     <string name="remote_setup_offline">Pas encore de code : aucune connexion à skmate.uz. Vérifiez internet et réessayez, ou revenez en arrière et ajoutez la playlist à la main</string>
     <string name="remote_setup_same_wifi">Connectez le téléphone au même Wi-Fi que cet appareil, scannez le code et saisissez les chiffres affichés dessous</string>
+    <string name="settings_player_corner_clock">Heure et date au changement de chaîne</string>
+    <string name="settings_player_corner_clock_description">L\'heure et la date avec les infos de la chaîne dans le lecteur. Si elles cachent le logo de la chaîne, choisissez un autre emplacement ci-dessous</string>
+    <string name="settings_clock_position">Position de l\'horloge</string>
+    <string name="settings_clock_top_right">En haut à droite</string>
+    <string name="settings_clock_top_left">En haut à gauche</string>
+    <string name="settings_clock_bottom_right">En bas à droite</string>
+    <string name="settings_clock_bottom_left">En bas à gauche</string>
 </resources>

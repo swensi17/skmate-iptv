@@ -1897,4 +1897,11 @@
     <string name="settings_info_hide_description">Ile sekund informacje o kanale zostają na ekranie po OK lub zmianie kanału</string>
     <string name="remote_setup_offline">Kodu jeszcze nie ma: brak połączenia ze skmate.uz. Sprawdź internet i spróbuj ponownie albo wróć i dodaj playlistę ręcznie</string>
     <string name="remote_setup_same_wifi">Połącz telefon z tą samą siecią Wi-Fi co to urządzenie, zeskanuj kod i wpisz cyfry pod nim</string>
+    <string name="settings_player_corner_clock">Zegar i data przy zmianie kanału</string>
+    <string name="settings_player_corner_clock_description">Godzina i data obok informacji o kanale w odtwarzaczu. Jeśli zasłaniają logo kanału, wybierz poniżej inne miejsce</string>
+    <string name="settings_clock_position">Położenie zegara</string>
+    <string name="settings_clock_top_right">Prawy górny róg</string>
+    <string name="settings_clock_top_left">Lewy górny róg</string>
+    <string name="settings_clock_bottom_right">U dołu po prawej</string>
+    <string name="settings_clock_bottom_left">U dołu po lewej</string>
 </resources>

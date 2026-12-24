@@ -1974,4 +1974,11 @@
     <string name="settings_info_hide_description">عدد الثواني التي تبقى فيها معلومات القناة على الشاشة بعد OK أو تغيير القناة</string>
     <string name="remote_setup_offline">لا يوجد رمز بعد: لا يوجد اتصال بـ skmate.uz. تحقق من الإنترنت وحاول مرة أخرى، أو ارجع وأضف قائمة التشغيل يدويًا</string>
     <string name="remote_setup_same_wifi">صِل الهاتف بشبكة Wi-Fi نفسها التي يتصل بها هذا الجهاز، وامسح الرمز وأدخل الأرقام الموجودة تحته</string>
+    <string name="settings_player_corner_clock">الساعة والتاريخ عند تغيير القناة</string>
+    <string name="settings_player_corner_clock_description">الوقت والتاريخ مع معلومات القناة في المشغّل. إذا حجبا شعار القناة، فاختر مكانًا آخر أدناه</string>
+    <string name="settings_clock_position">موضع الساعة</string>
+    <string name="settings_clock_top_right">أعلى اليمين</string>
+    <string name="settings_clock_top_left">أعلى اليسار</string>
+    <string name="settings_clock_bottom_right">أسفل اليمين</string>
+    <string name="settings_clock_bottom_left">أسفل اليسار</string>
 </resources>

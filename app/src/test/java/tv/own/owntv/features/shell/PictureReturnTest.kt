@@ -76,7 +76,24 @@ class PictureReturnTest {
         back.closedFor(MainSection.MOVIES, "one")
         back.forget()
         assertFalse(back.leadsBack(MainSection.MOVIES))
-        back.closedFor(MainSection.MOVIES, null) // a film was on screen, not a channel
+        back.closedFor(MainSection.MOVIES, null) // nothing that opens again
         assertFalse(back.leadsBack(MainSection.MOVIES))
+    }
+
+    @Test fun aClosedRecordingIsKnownToWaitUntilItOpensAgain() {
+        back.closedFor(MainSection.SETTINGS, "recording")
+        assertEquals("recording", back.closed)
+        assertFalse(back.entered(MainSection.RECORDINGS)) // looked at from the settings: still waiting
+        assertFalse(back.entered(MainSection.SETTINGS))
+        assertEquals("recording", back.takeClosed())
+        assertNull(back.closed)
+        assertFalse(back.entered(MainSection.RECORDINGS))
+    }
+
+    @Test fun aFilmClosedForTheChannelsOpensAgainFromThem() {
+        back.closedFor(MainSection.LIVE_TV, "film")
+        assertFalse(back.entered(MainSection.LIVE_TV)) // no docked picture grows back here
+        assertTrue(back.leadsBack(MainSection.LIVE_TV))
+        assertEquals("film", back.takeClosed())
     }
 }

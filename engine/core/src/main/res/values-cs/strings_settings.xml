@@ -1897,4 +1897,11 @@
     <string name="settings_info_hide_description">Kolik sekund zůstanou informace o kanálu na obrazovce po OK nebo přepnutí kanálu</string>
     <string name="remote_setup_offline">Kód zatím není: chybí spojení se skmate.uz. Zkontrolujte internet a zkuste to znovu, nebo se vraťte a přidejte playlist ručně</string>
     <string name="remote_setup_same_wifi">Připojte telefon ke stejné Wi-Fi jako toto zařízení, naskenujte kód a zadejte číslice pod ním</string>
+    <string name="settings_player_corner_clock">Hodiny a datum při přepnutí</string>
+    <string name="settings_player_corner_clock_description">Čas a datum u informací o kanálu v přehrávači. Pokud zakrývají logo kanálu, vyberte níže jiné místo</string>
+    <string name="settings_clock_position">Poloha hodin</string>
+    <string name="settings_clock_top_right">Vpravo nahoře</string>
+    <string name="settings_clock_top_left">Vlevo nahoře</string>
+    <string name="settings_clock_bottom_right">Vpravo dole</string>
+    <string name="settings_clock_bottom_left">Vlevo dole</string>
 </resources>

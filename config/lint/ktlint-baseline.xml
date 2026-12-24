@@ -144,7 +144,6 @@
         <error line="581" column="17" source="standard:backing-property-naming" />
         <error line="584" column="17" source="standard:backing-property-naming" />
         <error line="590" column="5" source="standard:kdoc" />
-        <error line="643" column="1" source="standard:no-consecutive-blank-lines" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/live/LiveZapList.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -171,8 +170,8 @@
         <error line="322" column="17" source="standard:backing-property-naming" />
         <error line="440" column="26" source="standard:wrapping" />
         <error line="442" column="33" source="standard:wrapping" />
-        <error line="943" column="5" source="standard:kdoc" />
-        <error line="944" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="954" column="5" source="standard:kdoc" />
+        <error line="955" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/movies/MoviesScreen.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -227,7 +226,6 @@
         <error line="3" column="1" source="standard:import-ordering" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/recordings/RecordingsViewModel.kt">
-        <error line="3" column="1" source="standard:import-ordering" />
         <error line="56" column="5" source="standard:kdoc" />
         <error line="61" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
@@ -299,15 +297,15 @@
         <error line="287" column="17" source="standard:backing-property-naming" />
         <error line="290" column="5" source="standard:kdoc" />
         <error line="317" column="17" source="standard:backing-property-naming" />
-        <error line="563" column="26" source="standard:wrapping" />
-        <error line="565" column="33" source="standard:wrapping" />
-        <error line="829" column="5" source="standard:kdoc" />
-        <error line="831" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="832" column="17" source="standard:backing-property-naming" />
-        <error line="973" column="5" source="standard:kdoc" />
-        <error line="974" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="1252" column="5" source="standard:kdoc" />
-        <error line="1253" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="576" column="26" source="standard:wrapping" />
+        <error line="578" column="33" source="standard:wrapping" />
+        <error line="842" column="5" source="standard:kdoc" />
+        <error line="844" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="845" column="17" source="standard:backing-property-naming" />
+        <error line="986" column="5" source="standard:kdoc" />
+        <error line="987" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="1265" column="5" source="standard:kdoc" />
+        <error line="1266" column="5" source="standard:spacing-between-declarations-with-comments" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/AccentPopup.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -457,21 +455,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2365" column="35" source="standard:wrapping" />
-        <error line="2902" column="19" source="standard:property-naming" />
-        <error line="2914" column="1" source="standard:kdoc" />
-        <error line="2920" column="19" source="standard:property-naming" />
-        <error line="2921" column="19" source="standard:property-naming" />
-        <error line="2364" column="35" source="standard:wrapping" />
-        <error line="2908" column="19" source="standard:property-naming" />
-        <error line="2920" column="1" source="standard:kdoc" />
-        <error line="2926" column="19" source="standard:property-naming" />
-        <error line="2927" column="19" source="standard:property-naming" />
-        <error line="2341" column="35" source="standard:wrapping" />
-        <error line="2885" column="19" source="standard:property-naming" />
-        <error line="2897" column="1" source="standard:kdoc" />
-        <error line="2903" column="19" source="standard:property-naming" />
-        <error line="2904" column="19" source="standard:property-naming" />
+        <error line="2439" column="35" source="standard:wrapping" />
+        <error line="2976" column="19" source="standard:property-naming" />
+        <error line="2988" column="1" source="standard:kdoc" />
+        <error line="2994" column="19" source="standard:property-naming" />
+        <error line="2995" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />

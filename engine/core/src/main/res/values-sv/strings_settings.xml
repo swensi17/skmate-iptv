@@ -1818,4 +1818,11 @@
     <string name="settings_info_hide_description">Hur många sekunder kanalinfon syns efter OK eller ett kanalbyte</string>
     <string name="remote_setup_offline">Ingen kod än: ingen anslutning till skmate.uz. Kontrollera internet och försök igen, eller gå tillbaka och lägg till spellistan för hand</string>
     <string name="remote_setup_same_wifi">Anslut telefonen till samma Wi-Fi som den här enheten, skanna koden och ange siffrorna under den</string>
+    <string name="settings_player_corner_clock">Klocka och datum vid kanalbyte</string>
+    <string name="settings_player_corner_clock_description">Tid och datum med kanalinformationen i spelaren. Om de täcker kanalens logotyp, välj en annan plats nedan</string>
+    <string name="settings_clock_position">Klockans placering</string>
+    <string name="settings_clock_top_right">Uppe till höger</string>
+    <string name="settings_clock_top_left">Uppe till vänster</string>
+    <string name="settings_clock_bottom_right">Nederst till höger</string>
+    <string name="settings_clock_bottom_left">Nederst till vänster</string>
 </resources>

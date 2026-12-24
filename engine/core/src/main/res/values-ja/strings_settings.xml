@@ -1780,4 +1780,11 @@
     <string name="settings_info_hide_description">OK やチャンネル切り替えの後、チャンネル情報を画面に表示しておく秒数</string>
     <string name="remote_setup_offline">コードはまだありません。skmate.uz に接続できません。インターネットを確認してもう一度試すか、戻ってプレイリストを手動で追加してください</string>
     <string name="remote_setup_same_wifi">スマートフォンをこの機器と同じ Wi-Fi に接続し、コードを読み取って下の数字を入力してください</string>
+    <string name="settings_player_corner_clock">切り替え時に時計と日付</string>
+    <string name="settings_player_corner_clock_description">プレーヤーのチャンネル情報と一緒に時刻と日付を表示します。チャンネルのロゴに重なる場合は、下で別の位置を選んでください</string>
+    <string name="settings_clock_position">時計の位置</string>
+    <string name="settings_clock_top_right">右上</string>
+    <string name="settings_clock_top_left">左上</string>
+    <string name="settings_clock_bottom_right">右下</string>
+    <string name="settings_clock_bottom_left">左下</string>
 </resources>

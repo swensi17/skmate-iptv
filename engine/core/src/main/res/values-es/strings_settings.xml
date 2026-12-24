@@ -1857,4 +1857,11 @@
     <string name="settings_info_hide_description">Cuántos segundos queda en pantalla la información del canal tras OK o un cambio de canal</string>
     <string name="remote_setup_offline">Aún no hay código: no hay conexión con skmate.uz. Comprueba internet e inténtalo de nuevo, o vuelve atrás y añade la lista a mano</string>
     <string name="remote_setup_same_wifi">Conecta el teléfono a la misma red Wi-Fi que este dispositivo, escanea el código e introduce los dígitos de debajo</string>
+    <string name="settings_player_corner_clock">Hora y fecha al cambiar de canal</string>
+    <string name="settings_player_corner_clock_description">La hora y la fecha junto a la información del canal en el reproductor. Si tapan el logo del canal, elige otro lugar abajo</string>
+    <string name="settings_clock_position">Posición del reloj</string>
+    <string name="settings_clock_top_right">Arriba a la derecha</string>
+    <string name="settings_clock_top_left">Arriba a la izquierda</string>
+    <string name="settings_clock_bottom_right">Abajo a la derecha</string>
+    <string name="settings_clock_bottom_left">Abajo a la izquierda</string>
 </resources>

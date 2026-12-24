@@ -1818,4 +1818,11 @@
     <string name="settings_info_hide_description">Wie viele Sekunden die Senderinfo nach OK oder einem Senderwechsel sichtbar bleibt</string>
     <string name="remote_setup_offline">Noch kein Code: keine Verbindung zu skmate.uz. Prüfen Sie das Internet und versuchen Sie es erneut, oder gehen Sie zurück und fügen Sie die Playlist manuell hinzu</string>
     <string name="remote_setup_same_wifi">Verbinden Sie das Telefon mit demselben WLAN wie dieses Gerät, scannen Sie den Code und geben Sie die Ziffern darunter ein</string>
+    <string name="settings_player_corner_clock">Uhr und Datum beim Umschalten</string>
+    <string name="settings_player_corner_clock_description">Uhrzeit und Datum bei der Senderinfo im Player. Verdecken sie das Senderlogo, wähle unten eine andere Position</string>
+    <string name="settings_clock_position">Position der Uhr</string>
+    <string name="settings_clock_top_right">Oben rechts</string>
+    <string name="settings_clock_top_left">Oben links</string>
+    <string name="settings_clock_bottom_right">Unten rechts</string>
+    <string name="settings_clock_bottom_left">Unten links</string>
 </resources>

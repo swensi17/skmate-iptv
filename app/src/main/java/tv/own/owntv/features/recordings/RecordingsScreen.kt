@@ -206,6 +206,17 @@ private fun RecordingsPath(storage: RecordingStorageInfo?, folder: String, modif
     )
 }
 
+/** [room] wider on each side than its place, the content staying where it was. */
+private fun Modifier.widerBy(room: Dp): Modifier = layout { measurable, constraints ->
+    val extra = room.roundToPx()
+    val wide = constraints.copy(
+        minWidth = constraints.minWidth + extra * 2,
+        maxWidth = constraints.maxWidth + extra * 2,
+    )
+    val placeable = measurable.measure(wide)
+    layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-extra, 0) }
+}
+
 @Suppress("FunctionNaming", "LongParameterList")
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
@@ -225,10 +236,12 @@ private fun RecordingsList(
     val details by earlierVm.details.collectAsStateWithLifecycle()
     val earlierMissing by earlierVm.missingFiles.collectAsStateWithLifecycle()
     val externalTypes by earlierVm.externalTypes.collectAsStateWithLifecycle()
+    val door = LocalRecordingsDoor.current
     val earlierActions = EarlierActions(
         onPlay = { d ->
             vm.lastPlayedKey = earlierKey(d.id)
             earlierVm.play(d)
+            door?.replay = { at -> earlierVm.play(d, at) }
             if (d.mediaType in externalTypes) focus.wentExternal = true else onFullscreen(true)
         },
         onExternal = { d -> focus.wentExternal = true; earlierVm.playExternal(d) },
@@ -236,33 +249,27 @@ private fun RecordingsList(
     )
     // Laid out wider by the focused row's glow and padded back.
     val glowRoom = 24.mpx
-    val glowWide = Modifier.layout { measurable, constraints ->
-        val extra = glowRoom.roundToPx()
-        val placeable = measurable.measure(constraints.copy(minWidth = constraints.minWidth + extra * 2, maxWidth = constraints.maxWidth + extra * 2))
-        layout(constraints.maxWidth, constraints.maxHeight) { placeable.place(-extra, 0) }
-    }
     Box(modifier) {
         if (recordings.isEmpty() && earlier.isEmpty()) {
-            if (loaded) {
-                Text(
-                    stringResource(R.string.recording_empty),
-                    style = stageText(20, 500), color = StageColors.Muted, modifier = Modifier.padding(start = 20.mpx, top = 26.mpx),
-                )
-            }
+            if (loaded) NothingRecorded()
             return@Box
         }
         CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
             LazyColumn(
                 state = focus.listState,
                 contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = 40.mpx),
-                modifier = Modifier.fillMaxSize().then(glowWide)
+                modifier = Modifier.fillMaxSize().widerBy(glowRoom)
                     .onFocusChanged { focus.listFocusChanged(it.hasFocus) }.focusGroup(),
             ) {
                 recordingItems(
                     recordings = recordings,
                     focusOf = focus::of,
                     onFocused = focus::focused,
-                    onPlay = { r -> vm.play(r); if (externalOn) focus.wentExternal = true else onFullscreen(false) },
+                    onPlay = { r ->
+                        vm.play(r)
+                        door?.replay = { at -> vm.play(r, at) }
+                        if (externalOn) focus.wentExternal = true else onFullscreen(false)
+                    },
                     onStop = vm::stop,
                     onCancel = { r -> focus.acted(recordingKey(r.id)); vm.cancel(r) },
                     onRetry = vm::retry,
@@ -276,6 +283,17 @@ private fun RecordingsList(
             }
         }
     }
+}
+
+@Suppress("FunctionNaming")
+@Composable
+private fun NothingRecorded() {
+    Text(
+        stringResource(R.string.recording_empty),
+        style = stageText(20, 500),
+        color = StageColors.Muted,
+        modifier = Modifier.padding(start = 20.mpx, top = 26.mpx),
+    )
 }
 
 /** The folder picker. Closing it returns to its button. */

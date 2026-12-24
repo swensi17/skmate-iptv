@@ -180,8 +180,8 @@ class EarlierDownloadsViewModel(
         }
     }
 
-    /** Play a completed download from its local file. */
-    fun play(download: DownloadEntity) {
+    /** Play a completed download from its local file, at [startPositionMs] when it is known. */
+    fun play(download: DownloadEntity, startPositionMs: Long = 0L) {
         val path = download.filePath ?: return
         viewModelScope.launch {
             // External player (global toggle): share the downloaded file with an external app via its
@@ -195,7 +195,7 @@ class EarlierDownloadsViewModel(
             val item = catalogItem(download)
             val saved = item?.let { progressDao.get(pid, download.mediaType, download.itemId) }
             val fromStart = settings.resumeMode.first() == SettingsRepository.ResumeMode.NEVER
-            val from = if (fromStart) 0L else saved.resumePointMs()
+            val from = if (startPositionMs > 0L) startPositionMs else if (fromStart) 0L else saved.resumePointMs()
             // The film's own key, not the file's path: what was chosen for it while streaming holds here too.
             player.play(path, title = download.title, isLive = false, startPositionMs = from, contentKey = item?.key)
             keepProgress(pid, download, path, known = item != null)

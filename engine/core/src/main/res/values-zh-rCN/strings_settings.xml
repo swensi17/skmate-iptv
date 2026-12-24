@@ -1780,4 +1780,11 @@
     <string name="settings_info_hide_description">按 OK 或切换频道后，频道信息在屏幕上停留的秒数</string>
     <string name="remote_setup_offline">暂无代码：无法连接 skmate.uz。请检查网络后重试，或返回并手动添加播放列表</string>
     <string name="remote_setup_same_wifi">请将手机连接到与本设备相同的 Wi-Fi，扫描二维码并输入下方的数字</string>
+    <string name="settings_player_corner_clock">换台时显示时钟和日期</string>
+    <string name="settings_player_corner_clock_description">播放器中与频道信息一起显示的时间和日期。如果遮挡频道台标，请在下方选择其他位置</string>
+    <string name="settings_clock_position">时钟位置</string>
+    <string name="settings_clock_top_right">右上角</string>
+    <string name="settings_clock_top_left">左上角</string>
+    <string name="settings_clock_bottom_right">右下</string>
+    <string name="settings_clock_bottom_left">左下</string>
 </resources>

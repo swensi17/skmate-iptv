@@ -478,6 +478,19 @@ class SeriesViewModel(
         if (ref.contentKey != null) player.currentMediaContentKey == ref.contentKey
         else player.currentMediaUrl != null && player.currentMediaUrl == ref.episode.streamUrl
 
+    /** How the episode on screen goes on later from this very moment; null when the player holds something else. */
+    fun leftOff(): (suspend () -> Boolean)? {
+        val ref = playingEpisodeRef?.takeIf(::playerIsOn)
+        val queue = playingQueue
+        if (ref == null || queue == null) return null
+        val at = player.position.value
+        return {
+            // Left while it was still opening: from where it was to start.
+            playEpisodeQueue(queue.show, queue.episodes, ref.episode, if (at > 0) at else savedPositionMs(ref.episode))
+            !externalPlayerOn.value || ref.episode.drmConfig != null
+        }
+    }
+
     /** Saves the position of the episode the player is actually on — including one the player itself
      *  switched to via prev/next or auto-advance, which re-pins the ref in [init]. */
     fun saveEpisodeProgressNow() {
