@@ -398,6 +398,8 @@ export const sv: Record<keyof typeof en, string> = {
   updUnreachable: "Kunde inte kontrollera: appen körs inte från en server, eller nätverk saknas",
   updFound: "Version {version} finns: tryck för att installera",
   updFailed: "Kunde inte installera version {version}: starta om appen",
+  updWhyStart: "Den nya versionen laddades ner men startade inte",
+  updWhyBroken: "Uppdateringsfilerna kom fram skadade, försök igen",
   updHint: "Jämför med versionen på servern som appen laddades från",
   sysClear: "Rensa cachen",
   sysClearHint: "Spellistor och guiden laddas ner igen",

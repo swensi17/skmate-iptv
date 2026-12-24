@@ -398,6 +398,8 @@ export const it: Record<keyof typeof en, string> = {
   updUnreachable: "Verifica non riuscita: l'app non arriva da un server o manca la rete",
   updFound: "Versione {version} disponibile: premi per installare",
   updFailed: "Impossibile installare la versione {version}: riavvia l'app",
+  updWhyStart: "La nuova versione è stata scaricata, ma non si è avviata",
+  updWhyBroken: "I file dell'aggiornamento sono arrivati danneggiati, riprova",
   updHint: "Confronta con la versione sul server da cui è stata caricata l'app",
   sysClear: "Svuota la cache",
   sysClearHint: "Playlist e guida scaricate verranno riscaricate",

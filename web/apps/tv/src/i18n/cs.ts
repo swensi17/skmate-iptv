@@ -398,6 +398,8 @@ export const cs: Record<keyof typeof en, string> = {
   updUnreachable: "Nelze ověřit: aplikace neběží ze serveru, nebo chybí síť",
   updFound: "Je dostupná verze {version}: stiskněte pro instalaci",
   updFailed: "Verzi {version} nelze nainstalovat: restartujte aplikaci",
+  updWhyStart: "Nová verze se stáhla, ale nespustila se",
+  updWhyBroken: "Soubory aktualizace dorazily poškozené, zkuste to znovu",
   updHint: "Porovnává s verzí na serveru, odkud se aplikace načetla",
   sysClear: "Vymazat mezipaměť",
   sysClearHint: "Stažené playlisty a TV program se stáhnou znovu",

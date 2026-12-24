@@ -398,6 +398,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   updUnreachable: "无法检查：应用不是从服务器加载的，或没有网络",
   updFound: "有新版本 {version}：按下即可安装",
   updFailed: "无法安装版本 {version}：请重启应用",
+  updWhyStart: "新版本已下载，但未能启动",
+  updWhyBroken: "更新文件已损坏，请重试",
   updHint: "与加载本应用的服务器上的版本进行比较",
   sysClear: "清除缓存",
   sysClearHint: "已下载的播放列表和节目单将重新下载",

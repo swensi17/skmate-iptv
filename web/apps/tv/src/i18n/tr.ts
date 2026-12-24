@@ -398,6 +398,8 @@ export const tr: Record<keyof typeof en, string> = {
   updUnreachable: "Denetlenemedi: uygulama bir sunucudan açılmadı ya da ağ yok",
   updFound: "{version} sürümü mevcut: yüklemek için basın",
   updFailed: "{version} sürümü yüklenemedi: uygulamayı yeniden başlatın",
+  updWhyStart: "Yeni sürüm indirildi ama başlamadı",
+  updWhyBroken: "Güncelleme dosyaları bozuk geldi, tekrar deneyin",
   updHint: "Uygulamanın yüklendiği sunucudaki sürümle karşılaştırır",
   sysClear: "Önbelleği temizle",
   sysClearHint: "İndirilen listeler ve rehber yeniden indirilir",

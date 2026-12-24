@@ -398,6 +398,8 @@ export const en: Record<keyof typeof ru, string> = {
   updUnreachable: "Could not check: the app is not served from a server, or there is no network",
   updFound: "Version {version} is available: press to install",
   updFailed: "Could not install version {version}: restart the app",
+  updWhyStart: "The new version was downloaded but did not start",
+  updWhyBroken: "The update files arrived damaged, try again",
   updHint: "Compares with the version on the server the app was loaded from",
   sysClear: "Clear the cache",
   sysClearHint: "Downloaded playlists and the guide will be downloaded again",

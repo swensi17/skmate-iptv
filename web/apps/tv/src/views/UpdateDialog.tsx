@@ -82,6 +82,18 @@ export function UpdateDialog(p: { release: Release; installing: boolean; progres
   );
 }
 
+/** What stood in the way, in words; the shell's own words small under them, for a photo sent to us. */
+function Failed({ state: s }: { state: Extract<UpdateState, { kind: "failed" }> }) {
+  const why = s.fault === "space" ? t("epgErrSpace") : s.fault === "net" ? t("epgErrNet") : s.fault === "check" ? t("updWhyBroken") : s.fault === "start" ? t("updWhyStart") : null;
+  return (
+    <div class="set-update-text error">
+      <div>{t("updFailed", { version: s.release.version })}</div>
+      {why ? <div>{why}</div> : null}
+      {s.detail ? <div class="set-update-detail">{s.detail}</div> : null}
+    </div>
+  );
+}
+
 /**
  * Общие настройки › Проверить обновления (UpdateDialog.kt): the check runs as it opens; checking, up to date, a new
  * version (Позже / Обновить сейчас), installing, failed (Закрыть / Попробовать ещё раз). A web app updates by loading
@@ -106,7 +118,7 @@ export function UpdatePopup(p: { state: UpdateState; check: () => void; install:
           {busy ? (
             <div class="set-update-busy"><Spinner class="on" /><span>{s.kind === "installing" ? t("updateInstalling") + percent(s.progress) : t("sa_update_checking")}</span></div>
           ) : s.kind === "found" ? <Notes release={s.release} />
-            : s.kind === "failed" ? <div class="set-update-text error">{t("updFailed", { version: s.release.version })}</div>
+            : s.kind === "failed" ? <Failed state={s} />
               : s.kind === "unreachable" ? <div class="set-update-text">{t("updUnreachable")}</div>
                 : <div class="set-update-text">{tf("sa_update_latest", __APP_VERSION__)}</div>}
         </Popup>

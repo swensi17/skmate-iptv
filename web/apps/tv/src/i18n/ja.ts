@@ -398,6 +398,8 @@ export const ja: Record<keyof typeof en, string> = {
   updUnreachable: "確認できません: アプリがサーバーから配信されていないか、ネットワークがありません",
   updFound: "バージョン {version} があります: 押してインストール",
   updFailed: "バージョン {version} をインストールできません: アプリを再起動してください",
+  updWhyStart: "新しいバージョンはダウンロードされましたが、起動しませんでした",
+  updWhyBroken: "更新ファイルが破損していました。もう一度お試しください",
   updHint: "アプリを読み込んだサーバーのバージョンと比較します",
   sysClear: "キャッシュを消去",
   sysClearHint: "ダウンロード済みのプレイリストと番組表は再ダウンロードされます",

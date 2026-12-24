@@ -398,6 +398,8 @@ export const de: Record<keyof typeof en, string> = {
   updUnreachable: "Prüfung fehlgeschlagen: Die App kommt nicht von einem Server oder es gibt kein Netz",
   updFound: "Version {version} verfügbar: zum Installieren drücken",
   updFailed: "Version {version} nicht installiert: App neu starten",
+  updWhyStart: "Die neue Version wurde geladen, startete aber nicht",
+  updWhyBroken: "Die Update-Dateien kamen beschädigt an, bitte erneut versuchen",
   updHint: "Vergleicht mit der Version auf dem Server, von dem die App geladen wurde",
   sysClear: "Cache leeren",
   sysClearHint: "Playlists und Guide werden neu geladen",

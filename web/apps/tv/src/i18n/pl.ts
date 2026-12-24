@@ -398,6 +398,8 @@ export const pl: Record<keyof typeof en, string> = {
   updUnreachable: "Nie udało się sprawdzić: aplikacja nie jest serwowana z serwera lub brak sieci",
   updFound: "Dostępna wersja {version}: naciśnij, aby zainstalować",
   updFailed: "Nie udało się zainstalować wersji {version}: uruchom aplikację ponownie",
+  updWhyStart: "Nowa wersja została pobrana, ale się nie uruchomiła",
+  updWhyBroken: "Pliki aktualizacji dotarły uszkodzone, spróbuj ponownie",
   updHint: "Porównuje z wersją na serwerze, z którego wczytano aplikację",
   sysClear: "Wyczyść pamięć podręczną",
   sysClearHint: "Pobrane playlisty i program zostaną pobrane ponownie",

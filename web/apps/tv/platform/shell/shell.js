@@ -34,6 +34,11 @@
   /** An address that says nothing (a network that drops the request) gives way to the next one. */
   var MANIFEST_MS = 15000;
   var FILE_MS = 300000;
+  /**
+   * A file whose bytes stopped coming for this long: a connection that opens and goes silent held every file for the
+   * whole FILE_MS, longer than the app is open, and no update ever came (webOS 26, #4636). While bytes come it is waited for.
+   */
+  var SILENT_MS = 30000;
   /** No answer (a TV just switched on has no network yet) or a broken fetch: looked again after these. */
   var AGAIN_MS = [60000, 300000, 900000];
   // Plain HTTP last: LG webOS 3-4 (2017-2018) knows none of Let's Encrypt's roots, and both sites are certified by it
@@ -80,7 +85,24 @@
     });
   }
   /** GET [url] as "json" or "buffer": null for an answer that is not 200, a rejection for no answer in time. */
-  function httpGet(url, kind) { return inTime(ask(url, kind), kind === "json" ? MANIFEST_MS : FILE_MS, "no answer"); }
+  function httpGet(url, kind) {
+    if (kind === "json") return inTime(ask(url, kind), MANIFEST_MS, "no answer");
+    return typeof root.XMLHttpRequest === "function" ? bytes(url, SILENT_MS) : inTime(ask(url, kind), FILE_MS, "no answer");
+  }
+  /** A file's bytes, given up after [silent] ms without a new one. */
+  function bytes(url, silent) {
+    return new Promise(function (ok, no) {
+      var x = new root.XMLHttpRequest(), t = 0;
+      function heard() { clearTimeout(t); t = setTimeout(function () { no(new Error("no answer")); try { x.abort(); } catch (e) { /* ended */ } }, silent); }
+      x.open("GET", url, true);
+      x.responseType = "arraybuffer";
+      x.onprogress = heard;
+      x.onload = function () { clearTimeout(t); ok(x.status === 200 ? x.response : null); };
+      x.onerror = function () { clearTimeout(t); no(new Error("network")); };
+      heard();
+      x.send();
+    });
+  }
   function ask(url, kind) {
     if (typeof fetch === "function") {
       return fetch(url, { cache: "no-store" }).then(function (r) {
@@ -491,7 +513,7 @@
     }
   }
 
-  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, strike: strike, miss: miss, unkept: unkept, writeState: writeState, download: download, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite };
+  root.__skmateShell = { SHELL: SHELL, OLD: OLD, oldEngine: oldEngine, opened: opened, readState: readState, pick: pick, promote: promote, fail: fail, strike: strike, miss: miss, unkept: unkept, writeState: writeState, download: download, bytes: bytes, wanted: wanted, inTime: inTime, withRoom: withRoom, sha256: sha256, rewrite: rewrite };
   // On the light line Promise may be missing until its polyfills (core-js) are in: they are loaded first.
   /**
    * A TV where nothing gets drawn tells nothing about why (LG webOS 2.2: "a dark screen and that is all"). After

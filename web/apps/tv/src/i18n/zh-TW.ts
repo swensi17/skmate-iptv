@@ -398,6 +398,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   updUnreachable: "無法檢查：應用程式不是從伺服器載入，或沒有網路",
   updFound: "有新版本 {version}：按下即可安裝",
   updFailed: "無法安裝 {version} 版：請重新啟動應用程式",
+  updWhyStart: "新版本已下載，但未能啟動",
+  updWhyBroken: "更新檔案已損毀，請重試",
   updHint: "與載入本應用程式的伺服器上的版本比較",
   sysClear: "清除快取",
   sysClearHint: "已下載的播放清單和節目表會重新下載",
