@@ -16,7 +16,7 @@ start(){ adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 |
 alive(){ local i=$(adb shell pidof $P | tr -d "\r"); echo "$1 pid=$i"; [ -n "$i" ] || bad=1; }
 timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15
 V=2.9.18; adb install f/*2.9.18*.apk; start; sleep 20; tap '^Принять'; tap 'Добавить плейлист'; shot chooser
-tap 'Ввести здесь|Ввод'; shot form; tap '^M3U'; shot m3u
+tap '^Вручную'; shot form;
 tap 'URL-адрес плейлиста|плейлист.m3u'; sleep 2; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 2; shot typed; k 66; sleep 1; k 111; sleep 2; shot typed2
 tap 'Начать импорт'; sleep 20; shot imported; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть'; sleep 8; shot live0
 if [ "$1" = new ]; then V=2.9.19; adb install -r f/new.apk; adb logcat -c; start; sleep 30; shot updated; fi; alive ready
