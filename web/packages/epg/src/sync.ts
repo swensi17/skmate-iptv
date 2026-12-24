@@ -14,6 +14,8 @@ export interface SourceOutcome {
   guideChannels: number;
   linked: number;
   programmes: number;
+  /** It knows the playlist's channels, but the guides above have them all already: not read further. */
+  spare?: boolean;
 }
 
 export type Stage = "download" | "match" | "done";
@@ -66,6 +68,8 @@ const SHORT_BEYOND_MS = 6 * 3_600_000;
 /** A name as it is, only case, spaces and ё set aside: "ТНТ4 HD" stays apart from "ТНТ4" (2.6.4). */
 export const exactName = (s: string): string => s.toLowerCase().replace(/ё/g, "е").replace(/\s+/g, " ").trim();
 const FEED_SLICE = 48 * 1024;
+/** Thrown to end a download nothing more is wanted of. */
+const ENOUGH = new Error("nothing wanted");
 
 /**
  * Fills the guide for [channels] from [sources] in order, as the Android app does: a source links the channels
@@ -142,6 +146,7 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
       const taken = new Map<string, Programme[]>();
       const pending: Array<[string, Programme]> = [];
       let wanted: Set<string> | null = null;
+      let spare = false;
       const iconOf = new Map<string, string>();
 
       const spans = new Map<string, [number, number]>();
@@ -250,6 +255,7 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
             }
           }
         }
+        if (found.size === 0) for (const c of o.channels) if (c.tvgId && data.links.has(c.id) && ids.has(c.tvgId.toLowerCase()) || exactOf(c.name)) { spare = data.links.has(c.id); if (spare) break; }
         wanted = found;
         notePast();
         for (const [id, p] of pending) accept(id, p);
@@ -270,11 +276,16 @@ export async function syncGuides(o: SyncOptions): Promise<{ data: GuideData; out
         for (let i = 0; i < text.length; i += FEED_SLICE) {
           scanner.feed(text.slice(i, i + FEED_SLICE));
           // All of a guide's channels precede its programmes: the first programme means the names are all in.
-          if (wanted === null && scanner.sawProgramme) await link();
+          if (wanted === null && scanner.sawProgramme) {
+            await link();
+            // The guides above have every channel this one knows (a playlist often names one guide at several addresses):
+            // its tens of megabytes of programmes are not downloaded.
+            if ((wanted as Set<string> | null)?.size === 0) { outcome.spare = spare; throw ENOUGH; }
+          }
           if (sink?.full) await sink.flush();
           if (i + FEED_SLICE < text.length) await breathe();
         }
-      });
+      }).catch((e: unknown) => { if (e !== ENOUGH) throw e; });
       outcome.guideChannels = guideChannels.length;
       tentative.forEach(([old, next], chId) => {
         const oldEnd = covered.get(old)?.[1] ?? 0;

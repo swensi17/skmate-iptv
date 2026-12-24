@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { Channel } from "@skmate/core";
-import { BLOCK_MS, DAY_MS, GuideCache, GuideWriter, MEMORY_PAST_MS, clearStoredGuide, readGuideMeta, type GuideMeta } from "./cache";
+import { BLOCK_MS, DAY_MS, GuideCache, GuideWriter, MEMORY_PAST_MS, clearStoredGuide, copyGuide, readGuideMeta, type GuideMeta } from "./cache";
 import { MemoryKv, type GuideKv, type KeyRange } from "./kv";
 import { GuideData } from "./store";
 import { syncGuides } from "./sync";
@@ -315,5 +315,65 @@ describe("descriptions on disk", () => {
     await kv.scan("x|", (_k, v) => { descs += (v as { rows: unknown[][] }).rows.reduce((a, r) => a + r.length / 2, 0); });
     expect(titles).toBe(2);
     expect(descs).toBe(1);
+  });
+});
+
+/** A store that takes [room] writes and is full from then on, whatever is let go. */
+class FullKv extends MemoryKv {
+  constructor(private room: number) { super(); }
+  override write(puts: ReadonlyArray<[string, unknown]>, drops: readonly KeyRange[] = []): Promise<void> {
+    if (puts.length > 0 && this.room-- <= 0) return Promise.reject(Object.assign(new Error("An attempt was made to add something to storage that exceeded the quota."), { name: "QuotaExceededError" }));
+    return super.write(puts, drops);
+  }
+}
+
+describe("a store too full for the guide (#4652)", () => {
+  for (const room of [0, 1, 3]) {
+    it(`the download is not lost, it goes on in memory (${room} writes taken)`, async () => {
+      const kv = new FullKv(room);
+      const writer = new GuideWriter(kv, "p1", now);
+      let opened = 0;
+      const { data } = await syncGuides({
+        sources: [{ id: "s", name: "s", url: "http://x/g.xml" }], channels: chans(60), now,
+        open: async () => { opened++; return new Response(guide(60, 7)); }, aheadMs: 7 * DAY_MS, pastMs: 6 * H, sink: writer,
+      });
+      const meta = await writer.commit(data.links, data.logos, now, 7);
+      expect(opened).toBe(1);
+      expect(writer.spilled).not.toBeNull();
+      expect(meta.days).toBe(2);
+      const cache = new GuideCache(writer.store, "p1", meta, 0, 7);
+      await cache.ensure([[now - H, now + 30 * H]], now);
+      const seen = cache.snapshot(now);
+      for (const c of ["0", "31", "59"]) expect(seen.nowNext(c, now).now?.title).toBe(`П ${c} 10`);
+      expect(kv.keys()).toEqual([]);
+      // What fits goes into the store made anew, without another download.
+      const anew = new MemoryKv();
+      await copyGuide(writer.store, anew, "p1", meta, { days: 1, past: 6 * H }, now);
+      const kept = (await readGuideMeta(anew, "p1"))!;
+      expect(kept).toMatchObject({ days: 1, past: 6 * H, desc: false });
+      const again = new GuideCache(anew, "p1", kept, 0, 7);
+      await again.ensure([[now - H, now + 30 * H]], now);
+      expect(again.snapshot(now).nowNext("59", now).now?.title).toBe("П 59 10");
+      expect(again.snapshot(now).of("59").every((x) => x.start < now + DAY_MS)).toBe(true);
+    });
+  }
+});
+
+describe("a playlist that names one guide at several addresses (#4652)", () => {
+  it("only the first is downloaded whole; the rest are left at their list of channels", async () => {
+    let pulled = 0, ended = 0;
+    const text = new TextEncoder().encode(guide(40, 7));
+    const open = async (url: string) => new Response(new ReadableStream<Uint8Array>({
+      async pull(c) { const i = url === "http://b/g.xml" ? pulled++ : Number((this as { n?: number }).n = ((this as { n?: number }).n ?? -1) + 1); const piece = text.subarray(i * 32768, (i + 1) * 32768); if (piece.length === 0) c.close(); else c.enqueue(piece); },
+      cancel() { ended++; },
+    }));
+    const { data, outcomes } = await syncGuides({
+      sources: ["http://a/g.xml", "http://b/g.xml"].map((url) => ({ id: url, name: url, url })), now, open,
+      channels: [...chans(40), { id: "x", name: "Нет такого", url: "u", group: "" }], aheadMs: 7 * DAY_MS, pastMs: 6 * H, sink: new GuideWriter(new MemoryKv(), "p1", now),
+    });
+    expect(data.linked).toBe(40);
+    expect(outcomes.map((o) => [o.ok, o.linked, o.spare ?? false])).toEqual([[true, 40, false], [true, 0, true]]);
+    expect(pulled * 32768).toBeLessThan(text.length / 4);
+    expect(ended).toBe(1);
   });
 });

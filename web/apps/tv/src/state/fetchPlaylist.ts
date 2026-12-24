@@ -36,18 +36,52 @@ function onWebPage(): boolean {
   return typeof location !== "undefined" && /^https?:$/.test(location.protocol);
 }
 
-async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, timeoutMs = FETCH_TIMEOUT_MS, proxy: string = PLAYLIST_PROXY): Promise<string> {
+/** An engine that hands a file over whole says nothing on the way: it is waited for this many times longer. */
+const WHOLE = 6;
+
+/**
+ * The text at [url]. Given up when nothing came for [silentMs], not when the whole took longer: a megabyte on a slow line
+ * is no refusal while it keeps coming (#4692). The wait ends by itself also where there is no AbortController (Chromium
+ * below 66, where a silent server held the list for ever).
+ */
+async function readText(url: string, fetchFn: typeof fetch, silentMs: number): Promise<string> {
   const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-  const timer = setTimeout(() => ctl?.abort(), timeoutMs);
+  const alive = <T,>(job: Promise<T>, ms: number): Promise<T> => new Promise<T>((ok, no) => {
+    const timer = setTimeout(() => { no(new PlaylistError("timeout", `nothing for ${Math.round(ms / 1000)} s`)); try { ctl?.abort(); } catch { /* ended */ } }, ms);
+    job.then((v) => { clearTimeout(timer); ok(v); }, (e) => { clearTimeout(timer); no(e); });
+  });
+  const res = await alive(fetchFn(url, ctl ? { signal: ctl.signal } : undefined), silentMs);
+  if (!res.ok) throw new PlaylistError("http", String(res.status));
+  let text = "";
+  if (!res.body || typeof res.body.getReader !== "function" || typeof TextDecoder === "undefined") text = await alive(res.text(), silentMs * WHOLE);
+  else {
+    const reader = res.body.getReader();
+    const decoder = new TextDecoder("utf-8");
+    for (;;) {
+      const { done, value } = await alive(reader.read(), silentMs);
+      if (done) break;
+      if (value) text += decoder.decode(value, { stream: true });
+    }
+    text += decoder.decode();
+  }
+  if (!looksLikeM3U(text)) throw new PlaylistError("invalid");
+  return text;
+}
+
+/** Our own server's address over plain HTTP, or null: it serves the same list there, and no login is in it. A provider's never goes that way. */
+export function plainOwn(url: string): string | null {
+  if (typeof location !== "undefined" && location.protocol === "https:") return null; // a secure page may not ask it
+  return /^https:\/\/nutrokstore\.xyz\/skmate\//i.test(url) ? url.replace(/^https:/i, "http:") : null;
+}
+
+async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, timeoutMs = FETCH_TIMEOUT_MS, proxy: string = PLAYLIST_PROXY): Promise<string> {
   try {
-    const res = await fetchFn(url, ctl ? { signal: ctl.signal } : undefined);
-    if (!res.ok) throw new PlaylistError("http", String(res.status));
-    const text = await res.text();
-    if (!looksLikeM3U(text)) throw new PlaylistError("invalid");
-    return text;
+    return await readText(url, fetchFn, timeoutMs);
   } catch (e) {
+    const failed = !(e instanceof PlaylistError) || e.kind === "timeout" || (e.kind === "http" && Number(e.message.replace(/\D/g, "")) >= 500);
+    const plain = failed ? plainOwn(url) : null;
+    if (plain) { try { return await readText(plain, fetchFn, timeoutMs); } catch { /* the first failure stands */ } }
     if (e instanceof PlaylistError) throw e;
-    if (ctl?.signal.aborted) throw new PlaylistError("timeout", String(e));
     // A blocked cross-origin request and a dead server look the same to a page. A "no-cors" request tells them apart:
     // it cannot be read, but it succeeds when the server is there, so then the server only refuses the browser.
     if (await reachable(url, fetchFn)) {
@@ -56,8 +90,6 @@ async function fetchPlaylistInner(url: string, fetchFn: typeof fetch = fetch, ti
       throw new PlaylistError("cors", String(e));
     }
     throw new PlaylistError("network", String(e));
-  } finally {
-    clearTimeout(timer);
   }
 }
 
@@ -82,7 +114,8 @@ async function viaProxy(url: string, proxy: string, fetchFn: typeof fetch, timeo
 import { OLD_TV } from "../platform/oldTv";
 import { clearCaches } from "./backup";
 import { note } from "./journal";
-import { fileDrop, fileGet, filePut, filesDrop } from "./localFiles";
+import { packText, unpackText } from "@skmate/epg";
+import { fileDrop, filePut, fileRead, filesDrop, SHORT_GUIDE } from "./localFiles";
 import { scoped } from "./scope";
 
 const CACHE = "skmate.cache.";
@@ -117,6 +150,7 @@ export function cacheAt(id: string): number {
 /** [unchanged]: the kept copy is this very text; only the time is written (megabytes are not written again at each start). */
 export function cachePut(id: string, text: string, unchanged = false): void {
   try { localStorage.setItem(scoped(CACHE + id + ".at"), String(Date.now())); } catch { /* storage full */ }
+  try { localStorage.removeItem(scoped(CACHE + id + STALE)); } catch { /* storage off */ }
   if (unchanged) return;
   let kept = false;
   try {
@@ -135,6 +169,12 @@ export function cachePut(id: string, text: string, unchanged = false): void {
   void bigPut(id, text);
 }
 
+const STALE = ".stale";
+/** The last list read could not be kept: the copy before it stands for a start without the network, and the link is read all the same. */
+export function cacheStale(id: string): boolean {
+  try { return localStorage.getItem(scoped(CACHE + id + STALE)) !== null; } catch { return false; }
+}
+
 /** The kept copy is older than the last list read: the newer one did not fit. */
 export function cacheOld(id: string): boolean {
   try { return localStorage.getItem(scoped(CACHE + id + ".old")) !== null; } catch { return false; }
@@ -142,31 +182,38 @@ export function cacheOld(id: string): boolean {
 
 const BIG = "cache:";
 const MAX_BIG_CHARS = 16_000_000;
-/** Free room a big copy asks for: a TV that gives the app little keeps it for the guide. */
-const BIG_FREE_BYTES = 100_000_000;
+/** The packed copy may take this share of the free room: the guide and the app's own updates need the rest. */
+const BIG_SHARE = 0.25;
+/** Where the engine does not tell its room (Chromium 53): up to this, the packed copy of some 20 000 channels. */
+const BIG_UNTOLD_BYTES = 1_500_000;
 
 /** A playlist too long for localStorage, kept in IndexedDB: it opened from the network at every start (10 000 channels and more). */
 async function bigPut(id: string, text: string): Promise<void> {
   try {
     const e = await navigator.storage?.estimate?.();
-    const room = e && typeof e.quota === "number" ? e.quota - (e.usage ?? 0) : 0;
-    if (OLD_TV || text.length > MAX_BIG_CHARS || room < BIG_FREE_BYTES) { await fileDrop(BIG + id); return; }
-    await filePut(BIG + id, text);
-  } catch { await fileDrop(BIG + id).catch(() => undefined); }
+    const most = e && typeof e.quota === "number" ? (e.quota - (e.usage ?? 0)) * BIG_SHARE : BIG_UNTOLD_BYTES;
+    if (text.length > (OLD_TV ? MAX_BIG_CHARS / 4 : MAX_BIG_CHARS)) throw new Error("too long");
+    const packed = await packText(text);
+    if (packed.length > most) throw new Error("no room");
+    await filePut(BIG + id, packed);
+  } catch {
+    // The copy before it stays: without the network the last list that worked is shown, not an empty screen (#4692).
+    try { localStorage.setItem(scoped(CACHE + id + STALE), "1"); } catch { /* storage full */ }
+  }
 }
 
 /** The copy [bigPut] kept, or null. */
 export function bigGet(id: string): Promise<string | null> {
-  if (OLD_TV) return Promise.resolve(null);
-  return fileGet(BIG + id).catch(() => null);
+  return fileRead(BIG + id).then((v) => (v instanceof Uint8Array ? unpackText(v) : typeof v === "string" ? v : null)).catch(() => null);
 }
 
 /** Settings › clear cache: the long lists go too. */
-export function bigDropAll(): Promise<void> { return filesDrop(BIG); }
+export function bigDropAll(): Promise<void> { return filesDrop(BIG).then(() => filesDrop(SHORT_GUIDE)); }
 
 export function cacheDrop(id: string): void {
-  try { for (const end of ["", ".at", ".old"]) localStorage.removeItem(scoped(CACHE + id + end)); } catch { /* nothing to drop */ }
+  try { for (const end of ["", ".at", ".old", STALE]) localStorage.removeItem(scoped(CACHE + id + end)); } catch { /* nothing to drop */ }
   void fileDrop(BIG + id).catch(() => undefined);
+  void fileDrop(SHORT_GUIDE + id).catch(() => undefined);
 }
 
 /** True when a list read at [at] is to be read again: [every] -1 at each start ([start]), 0 never by itself, else hours. */

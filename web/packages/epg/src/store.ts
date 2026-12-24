@@ -131,8 +131,8 @@ export class GuideData {
   }
 
   /** The compact copy for localStorage, kept without the shift (it is applied again after reading). */
-  serialize(at: number = this.updatedAt): string {
-    if (this.shiftMin !== 0) return this.withShift(0).serialize(at);
+  serialize(at: number = this.updatedAt, budget = BUDGET_CHARS): string {
+    if (this.shiftMin !== 0) return this.withShift(0).serialize(at, budget);
     const build = (withDesc: boolean, until: number) => {
       const programmes: Record<string, Array<[number, number, string, string?]>> = {};
       this.programmes.forEach((list, id) => {
@@ -147,7 +147,7 @@ export class GuideData {
     // Over budget: first the descriptions go, then the far end of the day.
     for (const [withDesc, hours] of [[true, 12], [false, 12], [false, 6], [false, 3]] as const) {
       const json = build(withDesc, at + hours * 3_600_000);
-      if (json.length <= BUDGET_CHARS) return json;
+      if (json.length <= budget) return json;
     }
     return build(false, at + 2 * 3_600_000);
   }

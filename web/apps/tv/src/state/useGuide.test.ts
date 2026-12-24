@@ -1,5 +1,5 @@
-import { describe, expect, it } from "vitest";
-import { nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint } from "./useGuide";
+import { describe, expect, it, vi } from "vitest";
+import { copyText, keepCopy, memoryOnly, nextSmall, relinkLegacy, descSpan, ranOut, keptSpan, keepOld, sourcesPrint } from "./useGuide";
 
 describe("a refresh with a failed source", () => {
   it("does not take a fuller guide's place, unless that one is over", () => {
@@ -61,6 +61,32 @@ describe("nextSmall", () => {
     expect(nextSmall(false, "0")).toBe("1");
     expect(nextSmall(true, null)).toBe("1");
     expect(nextSmall(true, "1")).toBe(null);
+  });
+});
+
+describe("a store that takes nothing", () => {
+  it("is left alone for a week, then tried again", () => {
+    const day = 86_400_000;
+    expect([memoryOnly("m1000", 1000 + day), memoryOnly("m1000", 1000 + 8 * day), memoryOnly("1", 5), memoryOnly(null, 5)]).toEqual([true, false, false, false]);
+    expect(nextSmall(false, `m${Date.now() - 1000}`)).toBeNull();
+  });
+  const text = (n: number) => { let t = ""; for (let i = 0; t.length < n; i++) t += `[${i * 7919},"Новости ${i % 97}"]`; return t; };
+  const data = { serialize: (_at?: number, budget = 0) => text(budget / 10) };
+  it("the copy for the next start goes into the app's files, packed (#4707)", async () => {
+    const put = vi.fn(async (_k: string, v: string | Uint8Array) => { expect(v).toBeInstanceOf(Uint8Array); });
+    expect(await keepCopy("p", data, 1, put, { setItem: () => { throw new Error("not here"); }, removeItem: () => undefined })).toBe("file");
+    expect(put).toHaveBeenCalledTimes(1);
+  });
+  it("and into localStorage when they take none, as long as there is room for", async () => {
+    const full = async () => { throw new Error("QuotaExceededError"); };
+    const kept: string[] = [];
+    const store = { setItem: (_k: string, v: string) => { if (v.length > 60_000) throw new Error("QuotaExceededError"); kept.push(v); }, removeItem: () => undefined };
+    expect(await keepCopy("p", data, 1, full, store)).toBe("local");
+    expect(kept).toHaveLength(1);
+    const back = copyText(kept[0] as string) as string;
+    expect([text(120_000), text(30_000)]).toContain(back);
+    expect(kept[0]!.length).toBeLessThan(back.length);
+    expect(copyText('{"v":2}')).toBe('{"v":2}'); // one kept before it was packed
   });
 });
 
