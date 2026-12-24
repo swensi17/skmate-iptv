@@ -17,8 +17,10 @@ alive(){ local i=$(adb shell pidof $P | tr -d "\r"); echo "$1 pid=$i"; [ -n "$i"
 timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15
 V=2.9.18; adb install f/*2.9.18*.apk; start; sleep 20; tap '^Принять'; tap 'Добавить плейлист'; shot chooser
 tap '^Вручную'; shot form;
-tap 'URL-адрес плейлиста|плейлист.m3u'; sleep 2; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 2; shot typed; k 66; sleep 1; k 111; sleep 2; shot typed2
-tap 'Начать импорт'; sleep 20; shot imported; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть'; sleep 8; shot live0
+kb(){ adb shell dumpsys input_method | grep -m1 -oE 'mInputShown=(true|false)'; }
+adb shell settings put secure show_ime_with_hard_keyboard 1
+k 20; shot down; k 23; sleep 3; kb; shot kb; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 2; shot typed; k 66; sleep 2; kb; [ "$(kb)" = mInputShown=true ] && k 4; sleep 1; shot typed2
+tap 'Начать импорт'; sleep 15; shot imported; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть|Пропустить|Позже'; sleep 5; shot live0; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть|Пропустить|Позже'; sleep 5; shot live1; cat w/srv.log | tail -5
 if [ "$1" = new ]; then V=2.9.19; adb install -r f/new.apk; adb logcat -c; start; sleep 30; shot updated; fi; alive ready
 k 20 20 19; sleep 4; shot list; k 23; sleep 12; shot ok1; k 23; sleep 10; shot ok2; k 21; sleep 3; shot pleft; k 21; sleep 3; shot pleft2; k 21; sleep 3; shot pleft3
 tap '^Настройки$'; sleep 3; shot settings; alive settings; tap 'Мини-плеер'; shot mini; k 4; sleep 2
