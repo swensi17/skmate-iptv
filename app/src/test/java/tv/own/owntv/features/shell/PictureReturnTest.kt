@@ -54,6 +54,18 @@ class PictureReturnTest {
         assertFalse(back.leadsBack(MainSection.EPG))
     }
 
+    @Test fun aDockedPictureThatClosesOpensItsChannelAgain() {
+        back.dockedFor(MainSection.MORE)
+        back.entered(MainSection.MORE)
+        back.entered(MainSection.SETTINGS)
+        back.closeDocked("one") // the mini player was switched off in Settings
+        assertFalse(back.entered(MainSection.MORE))
+        assertTrue(back.leadsBack(MainSection.MORE))
+        assertEquals("one", back.takeClosed())
+        back.closeDocked("two") // nothing was docked
+        assertNull(back.takeClosed())
+    }
+
     @Test fun goingElsewhereOrPlayingSomethingElseForgetsIt() {
         back.closedFor(MainSection.MOVIES, "one")
         assertFalse(back.entered(MainSection.LIVE_TV))

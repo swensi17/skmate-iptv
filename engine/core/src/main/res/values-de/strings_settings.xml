@@ -349,7 +349,7 @@
     <string name="settings_search_keywords_sound">Ton Live Vorschau</string>
     <string name="settings_search_keywords_audio">Lautstärke laut leise Lippensynchron Verzögerung Tonspur Sprache</string>
     <string name="settings_search_keywords_channel_numbers">Sender Nummer direkt einschalten eingeben Ziffern Tastenfeld numerisch zappen lcn</string>
-    <string name="settings_search_keywords_mini">angedockt pip Mini-Player Größe Position skalieren Prozent Ecke verschieben</string>
+    <string name="settings_search_keywords_mini">angedockt pip Mini-Player Größe Position skalieren Prozent Ecke verschieben ausschalten deaktivieren ausblenden</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr Standard-Dynamikumfang blass dunkel Bild</string>
     <string name="settings_search_keywords_afr">afr Bildwiederholfrequenz hz Ruckeln 24fps 25fps 50hz 60hz Anzeigemodus anpassen</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 Receiver Audio</string>
@@ -1118,6 +1118,9 @@
     <string name="settings_gesture_sensitivity">Gestenempfindlichkeit</string>
     <string name="settings_mini_player_style_description">Wie die Wiedergabe dir beim Stöbern folgt</string>
     <string name="settings_mini_player_style_floating">Schwebendes Fenster</string>
+    <string name="settings_mini_player_off_hint">Aus: Das Video stoppt, wenn du den Vollbild-Player verlässt</string>
+    <string name="settings_channel_spinner">Ladekreis</string>
+    <string name="settings_channel_spinner_description">Ein drehender Kreis, während ein Sender öffnet. Ausgeschaltet erscheint er nur, wenn es lange dauert</string>
     <string name="settings_mini_player_style_docked">Angedockte Leiste</string>
     <string name="settings_pip_size">Fenstergröße</string>
     <string name="settings_pip_size_small">Klein</string>

@@ -424,7 +424,7 @@
     <string name="settings_search_keywords_sound">soinua zuzeneko aurrebista sound live preview</string>
     <string name="settings_search_keywords_audio">bolumena ozena isila ezpainen sinkronizazioa atzerapena audio-pista hizkuntza volume loud quiet lip sync delay audio track language</string>
     <string name="settings_search_keywords_channel_numbers">kanal-zenbakia sintonizazio zuzena idatzi digituak teklatua zenbakizkoa zap lcn channel number direct tune type digits keypad numeric</string>
-    <string name="settings_search_keywords_mini">ainguratua pip miniplayer tamaina kokalekua eskala ehunekoa izkina mugitu docked size position scale percent corner move</string>
+    <string name="settings_search_keywords_mini">ainguratua pip miniplayer tamaina kokalekua eskala ehunekoa izkina mugitu docked size position scale percent corner move desaktibatu itzali ezkutatu turn off</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr barruti dinamiko estandarra irudi margula iluna</string>
     <string name="settings_search_keywords_afr">afr freskatze-maiztasuna hz dardara 24fps 25fps 50hz 60hz pantaila modua parekatu refresh rate judder display mode match</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 hartzailea audioa receiver audio</string>
@@ -1177,6 +1177,9 @@
     <string name="settings_gesture_sensitivity">Keinuen sentikortasuna</string>
     <string name="settings_mini_player_style_description">Erreprodukzioak arakatzen zaren bitartean nola jarraitzen zaituen</string>
     <string name="settings_mini_player_style_floating">Leiho flotatzailea</string>
+    <string name="settings_mini_player_off_hint">Desaktibatuta: bideoa gelditu egiten da pantaila osoko erreproduzigailutik irtetean</string>
+    <string name="settings_channel_spinner">Kargatze-zirkulua</string>
+    <string name="settings_channel_spinner_description">Kanal bat irekitzean biratzen den zirkulua. Desaktibatuta, asko luzatzen bada bakarrik agertzen da</string>
     <string name="settings_mini_player_style_docked">Barra ainguratua</string>
     <string name="settings_pip_size">Leihoaren tamaina</string>
     <string name="settings_pip_size_small">Txikia</string>

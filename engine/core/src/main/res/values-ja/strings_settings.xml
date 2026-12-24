@@ -347,7 +347,7 @@
     <string name="settings_search_keywords_sound">音声 ライブ プレビュー</string>
     <string name="settings_search_keywords_audio">音量 大きい 小さい リップシンク 遅延 音声トラック 言語</string>
     <string name="settings_search_keywords_channel_numbers">チャンネル 番号 ダイレクト選局 入力 数字 キーパッド 数値 ザッピング LCN</string>
-    <string name="settings_search_keywords_mini">ドッキング PiP ミニプレーヤー サイズ 位置 拡大縮小 パーセント 隅 移動</string>
+    <string name="settings_search_keywords_mini">ドッキング PiP ミニプレーヤー サイズ 位置 拡大縮小 パーセント 隅 移動 オフ 無効 非表示</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 標準ダイナミックレンジ 白っぽい 暗い 映像</string>
     <string name="settings_search_keywords_afr">AFR リフレッシュレート Hz ジャダー 24fps 25fps 50Hz 60Hz 表示モード 一致</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 レシーバー 音声</string>
@@ -1097,6 +1097,9 @@
     <string name="settings_gesture_sensitivity">ジェスチャーの感度</string>
     <string name="settings_mini_player_style_description">一覧を見ている間、再生をどう続けるか</string>
     <string name="settings_mini_player_style_floating">フローティングウィンドウ</string>
+    <string name="settings_mini_player_off_hint">オフ：全画面プレーヤーを離れると動画が止まります</string>
+    <string name="settings_channel_spinner">読み込み中の円</string>
+    <string name="settings_channel_spinner_description">チャンネルを開く間に回る円です。オフにすると、時間がかかるときだけ表示されます</string>
     <string name="settings_mini_player_style_docked">固定バー</string>
     <string name="settings_pip_size">ウィンドウのサイズ</string>
     <string name="settings_pip_size_small">小</string>

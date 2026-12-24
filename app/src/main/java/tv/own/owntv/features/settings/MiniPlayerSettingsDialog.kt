@@ -13,7 +13,6 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -41,7 +40,9 @@ import tv.own.owntv.ui.components.trapAllFocusExit
  * Settings › Watching & recording › Mini-player: how big the docked mini-player is, and which corner it sits
  * in. Both are also adjustable on the fly from the mini-player's own resize / move buttons.
  *
- * Two settings, so this is **one panel** rather than a screen holding two rows that each opened another
+ * The first choice switches it off: leaving the full-screen player then stops the video.
+ *
+ * Few settings, so this is **one panel** rather than a screen holding two rows that each opened another
  * popup. That chain was three levels deep for a size and a corner, and every level was another Back
  * press and another focus restore to get wrong.
  *
@@ -53,11 +54,15 @@ fun MiniPlayerSettingsDialog(onDismiss: () -> Unit) {
     val vm: SettingsViewModel = koinViewModel()
     val sizePct by vm.miniPlayerSizePct.collectAsStateWithLifecycle()
     val position by vm.miniPlayerPosition.collectAsStateWithLifecycle()
+    val on by vm.miniPlayerOn.collectAsStateWithLifecycle()
     val form: @Composable () -> Unit = {
         val first = remember { FocusRequester() }
         LaunchedEffect(Unit) { kotlinx.coroutines.delay(80); runCatching { first.requestFocus() } }
         val label = tv.own.owntv.ui.theme.stageText(14, 800, androidx.compose.ui.unit.TextUnit(0.12f, androidx.compose.ui.unit.TextUnitType.Em))
         Column(Modifier.trapAllFocusExit().focusGroup()) {
+            MiniPlayerSwitch(on, vm::setMiniPlayerOn, first)
+            // Size and place mean nothing while it is off.
+            if (!on) return@Column
             Text(stringResource(R.string.settings_size).uppercase(), style = label, color = tv.own.owntv.ui.theme.StageColors.Dim, modifier = Modifier.padding(start = 8.mpx, bottom = 6.mpx))
             // ◀ ▶ step the size, clamped at the ends.
             tv.own.owntv.ui.stage.StageSurface(
@@ -65,7 +70,7 @@ fun MiniPlayerSettingsDialog(onDismiss: () -> Unit) {
                 radius = 18.mpx,
                 focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
                 modifier = Modifier.fillMaxWidth()
-                    .height(roomFor(72.mpx, 30.mpxSp)).focusRequester(first).onPreviewKeyEvent { e ->
+                    .height(roomFor(72.mpx, 30.mpxSp)).onPreviewKeyEvent { e ->
                         val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
                         if (d != 0 && e.type == KeyEventType.KeyDown) vm.setMiniPlayerSize((sizePct + d * MiniPlayerSize.STEP).coerceIn(MiniPlayerSize.MIN, MiniPlayerSize.MAX))
                         d != 0
@@ -95,7 +100,28 @@ fun MiniPlayerSettingsDialog(onDismiss: () -> Unit) {
             }
         }
     }
-    // Two settings: in the page's panel, a Stage popup elsewhere.
+    // In the page's panel, a Stage popup elsewhere.
     if (panelEditor(onDismiss) { form() }) return
     tv.own.owntv.ui.stage.StagePopup(onDismiss = onDismiss, title = stringResource(R.string.settings_mini_player), body = stringResource(R.string.settings_mini_player_description)) { form() }
 }
+
+/** On as a floating window, or off, with what off means under it. */
+@Suppress("FunctionNaming")
+@Composable
+private fun MiniPlayerSwitch(on: Boolean, onSet: (Boolean) -> Unit, focus: FocusRequester) {
+    tv.own.owntv.ui.stage.StageMenuChoice(
+        options = listOf(R.string.settings_mini_player_style_floating, R.string.common_off).map { stringResource(it) },
+        selected = if (on) 0 else 1,
+        onSelect = { onSet(it == 0) },
+        focusRequester = focus,
+    )
+    Text(
+        stringResource(R.string.settings_mini_player_off_hint),
+        style = tv.own.owntv.ui.theme.stageText(HINT_SIZE, HINT_WEIGHT),
+        color = tv.own.owntv.ui.theme.StageColors.Muted,
+        modifier = Modifier.padding(start = 8.mpx, end = 8.mpx, bottom = 14.mpx),
+    )
+}
+
+private const val HINT_SIZE = 15.5f
+private const val HINT_WEIGHT = 400

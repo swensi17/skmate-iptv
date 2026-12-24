@@ -80,7 +80,7 @@
         <error line="374" column="5" source="standard:spacing-between-declarations-with-comments" />
         <error line="583" column="1" source="standard:no-blank-line-before-rbrace" />
         <error line="796" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="1023" column="29" source="standard:keyword-spacing" />
+        <error line="1024" column="29" source="standard:keyword-spacing" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -108,7 +108,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/GuideStage.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="108" column="19" source="standard:property-naming" />
+        <error line="107" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/home/HomeRowText.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -407,7 +407,7 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsStage.kt">
         <error line="394" column="11" source="standard:property-naming" />
-        <error line="641" column="1" source="standard:kdoc" />
+        <error line="643" column="1" source="standard:kdoc" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/settings/SettingsViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
@@ -462,6 +462,11 @@
         <error line="2914" column="1" source="standard:kdoc" />
         <error line="2920" column="19" source="standard:property-naming" />
         <error line="2921" column="19" source="standard:property-naming" />
+        <error line="2364" column="35" source="standard:wrapping" />
+        <error line="2908" column="19" source="standard:property-naming" />
+        <error line="2920" column="1" source="standard:kdoc" />
+        <error line="2926" column="19" source="standard:property-naming" />
+        <error line="2927" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />

@@ -530,6 +530,8 @@ fun SettingsSheet(
     }
     BoxWithConstraints(modifier.fillMaxSize()) {
         val screenW = maxWidth
+        val sheetW = (if (wide) screenW * 0.64f else screenW * 0.37f).coerceAtLeast(SideMinWidth).coerceAtMost(screenW)
+        androidx.compose.runtime.SideEffect { tv.own.owntv.features.shell.components.TvBoxPanels.sheetWidth = sheetW }
         // A tap beside the sheet is Back, as on the remote.
         val backDispatcher = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current?.onBackPressedDispatcher
         if (scrim) Box(
@@ -549,7 +551,7 @@ fun SettingsSheet(
             // Flush with the right edge, full height, only its outer (left) corners softly rounded.
             Column(
                 Modifier
-                    .width((if (wide) screenW * 0.64f else screenW * 0.37f).coerceAtLeast(SideMinWidth).coerceAtMost(screenW))
+                    .width(sheetW)
                     .fillMaxHeight()
                     .clip(RoundedCornerShape(topStart = 20.mpx, bottomStart = 20.mpx))
                     .background(sheetFill()),

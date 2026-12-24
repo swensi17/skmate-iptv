@@ -349,7 +349,7 @@
     <string name="settings_search_keywords_sound">ljud live förhandsvisning</string>
     <string name="settings_search_keywords_audio">volym högt lågt läppsynk fördröjning ljudspår språk</string>
     <string name="settings_search_keywords_channel_numbers">kanal nummer direktinställning skriv siffror knappsats numerisk zappa lcn</string>
-    <string name="settings_search_keywords_mini">dockad pip minispelare storlek position skala procent hörn flytta</string>
+    <string name="settings_search_keywords_mini">dockad pip minispelare storlek position skala procent hörn flytta stäng av inaktivera dölj</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standard dynamiskt omfång blek mörk bild</string>
     <string name="settings_search_keywords_afr">afr uppdateringsfrekvens hz bildryck 24fps 25fps 50hz 60hz visningsläge matcha</string>
     <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 mottagare ljud</string>
@@ -1118,6 +1118,9 @@
     <string name="settings_gesture_sensitivity">Känslighet för gester</string>
     <string name="settings_mini_player_style_description">Hur uppspelningen följer med när du bläddrar</string>
     <string name="settings_mini_player_style_floating">Flytande fönster</string>
+    <string name="settings_mini_player_off_hint">Av: videon stannar när du lämnar spelaren i helskärm</string>
+    <string name="settings_channel_spinner">Laddningscirkel</string>
+    <string name="settings_channel_spinner_description">En snurrande cirkel medan en kanal öppnas. Avstängd visas den bara om det tar lång tid</string>
     <string name="settings_mini_player_style_docked">Fast list</string>
     <string name="settings_pip_size">Fönsterstorlek</string>
     <string name="settings_pip_size_small">Litet</string>

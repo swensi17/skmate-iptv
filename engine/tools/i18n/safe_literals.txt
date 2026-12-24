@@ -4049,6 +4049,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ch_nav_down_skip
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ch_nav_enabled
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	ch_nav_up_skip
+1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	channel_spinner
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_details_movies
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_details_series
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	cinematic_sheet_movies

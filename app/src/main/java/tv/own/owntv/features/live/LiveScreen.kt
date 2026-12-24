@@ -886,6 +886,7 @@ fun LiveScreen(
         val pushed = if (tvBox) listPush else 0.dp
         val listWidth = (if (previewShown) listW else row - (listX - margin)) - listSqueeze - pushed
         SideEffect { guideInListPlace = !threeColumns && guideChannel != null }
+        tv.own.owntv.features.shell.MiniPlayerKeepsClear(tvBox && categoriesOpen, sheetW)
 
         if (separate) {
             LiveCategories(

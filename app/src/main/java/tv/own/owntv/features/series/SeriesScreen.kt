@@ -943,6 +943,9 @@ private fun SeriesGrid(
                 onDismiss = { categoriesOpen = false; focusTitles() },
             )
         } else if (categoriesOpen) {
+            // Panel widths › Categories sheet (Cinematic): its own % of the screen, as Live TV's Stage sheet.
+            val sheetW = if (panelShares != null && cinematic) screenW * (cinematicSheetPct / 100f) else fx(450)
+            tv.own.owntv.features.shell.MiniPlayerKeepsClear(true, sheetW + fx(24))
             LiveCategories(
                 searchQuery = vm.categoryQuery.collectAsStateWithLifecycle().value,
                 onSearchQueryChange = vm::setCategoryQuery,
@@ -961,10 +964,7 @@ private fun SeriesGrid(
                 sheetHint = stringResource(R.string.common_nav_series),
                 modifier = categoriesModifier
                     .padding(start = fx(24), top = 24.mpx, bottom = 24.mpx)
-                    .width(
-                        // Panel widths › Categories sheet (Cinematic): its own % of the screen, as Live TV's Stage sheet.
-                        if (panelShares != null && cinematic) screenW * (cinematicSheetPct / 100f) else fx(450),
-                    )
+                    .width(sheetW)
                     .fillMaxHeight(),
             )
         }

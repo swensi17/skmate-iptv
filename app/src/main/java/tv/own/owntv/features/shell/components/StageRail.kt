@@ -595,6 +595,9 @@ object TvBoxPanels {
     /** The settings sheet is over the screen: the channels screen's picture steps out to the left of it. */
     var settingsOpen by androidx.compose.runtime.mutableStateOf(false)
 
+    /** How wide the settings sheet is on this screen: the docked mini player keeps to the left of it. */
+    var sheetWidth by androidx.compose.runtime.mutableStateOf(712.mpx)
+
     /** How far the open side menu pushes the screen right now; 0 while it is closed. */
     var menuWidth by androidx.compose.runtime.mutableStateOf(androidx.compose.ui.unit.Dp(0f))
 

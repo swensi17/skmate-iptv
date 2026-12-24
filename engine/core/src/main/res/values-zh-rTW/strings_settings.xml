@@ -347,7 +347,7 @@
     <string name="settings_search_keywords_sound">聲音 直播 預覽</string>
     <string name="settings_search_keywords_audio">音量 大聲 小聲 對嘴同步 延遲 音軌 語言</string>
     <string name="settings_search_keywords_channel_numbers">頻道 編號 直接選台 輸入 數字 鍵盤 數字鍵 換台 LCN</string>
-    <string name="settings_search_keywords_mini">停駐 子母畫面 迷你播放器 大小 位置 縮放 百分比 角落 移動</string>
+    <string name="settings_search_keywords_mini">停駐 子母畫面 迷你播放器 大小 位置 縮放 百分比 角落 移動 關閉 停用 隱藏</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 標準動態範圍 泛白 過暗 畫面</string>
     <string name="settings_search_keywords_afr">AFR 更新率 Hz 畫面抖動 24fps 25fps 50Hz 60Hz 顯示模式 配合</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 接收器 音訊</string>
@@ -1097,6 +1097,9 @@
     <string name="settings_gesture_sensitivity">手勢靈敏度</string>
     <string name="settings_mini_player_style_description">瀏覽清單時播放如何跟著你</string>
     <string name="settings_mini_player_style_floating">浮動視窗</string>
+    <string name="settings_mini_player_off_hint">關閉：離開全螢幕播放器時影片停止</string>
+    <string name="settings_channel_spinner">載入圓圈</string>
+    <string name="settings_channel_spinner_description">頻道開啟時旋轉的圓圈。關閉後，僅在頻道開啟較慢時顯示</string>
     <string name="settings_mini_player_style_docked">停駐列</string>
     <string name="settings_pip_size">視窗大小</string>
     <string name="settings_pip_size_small">小</string>

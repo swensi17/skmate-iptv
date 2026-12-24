@@ -238,6 +238,10 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
         R.string.settings_player_stream_facts, R.string.settings_player_stream_facts_description,
     ),
     VideoQuickRef(
+        "vp_channel_spinner", SECTION_CONTROLS, OwnTVIcon.REFRESH,
+        R.string.settings_channel_spinner, R.string.settings_channel_spinner_description,
+    ),
+    VideoQuickRef(
         "vp_info_text", SECTION_CONTROLS, OwnTVIcon.TEXT_SIZE,
         R.string.settings_player_info_text, R.string.settings_player_info_text_description,
     ),
@@ -393,6 +397,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_stream_facts" -> {
             val on by vm.playerStreamFacts.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setPlayerStreamFacts(!on) }
+        }
+        "vp_channel_spinner" -> {
+            val on by vm.channelSpinner.collectAsStateWithLifecycle()
+            toggle(onOff(on), on) { vm.setChannelSpinner(!on) }
         }
         "vp_info_text" -> {
             val pct by vm.playerInfoText.collectAsStateWithLifecycle()
@@ -628,7 +636,10 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             val on by vm.detailedDiagnostics.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setDetailedDiagnostics(!on) }
         }
-        // vp_mini has no value of its own — the mini player row is a screen, nothing else.
+        "vp_mini" -> {
+            val on by vm.miniPlayerOn.collectAsStateWithLifecycle()
+            link(onOff(on), on)
+        }
         else -> null
     }
 }
@@ -675,6 +686,26 @@ private fun nearestSubSize(scale: Float) = SUB_SIZES.minByOrNull { kotlin.math.a
 private fun subSizeName(scale: Float): String = stringResource(
     SUB_SIZES.minByOrNull { kotlin.math.abs(it.first - scale) }?.second ?: R.string.settings_subtitle_normal,
 )
+
+@Composable
+private fun miniPlayerChip(vm: SettingsViewModel): String {
+    val on by vm.miniPlayerOn.collectAsStateWithLifecycle()
+    return stringResource(if (on) R.string.common_on else R.string.common_off)
+}
+
+@Suppress("FunctionNaming")
+@Composable
+private fun ChannelSpinnerRow(vm: SettingsViewModel) {
+    val on by vm.channelSpinner.collectAsStateWithLifecycle()
+    KeyedSettingRow(
+        quickKey = "vp_channel_spinner",
+        icon = OwnTVIcon.REFRESH,
+        title = stringResource(R.string.settings_channel_spinner),
+        desc = stringResource(R.string.settings_channel_spinner_description),
+        value = SettingValue.Switch(on),
+        onClick = { vm.setChannelSpinner(!on) },
+    )
+}
 
 private fun resumeModeLabelRes(mode: tv.own.owntv.core.settings.SettingsRepository.ResumeMode): Int = when (mode) {
     tv.own.owntv.core.settings.SettingsRepository.ResumeMode.AUTO -> R.string.settings_resume_always
@@ -1071,7 +1102,7 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.PIP,
             title = stringResource(R.string.settings_mini_player_root),
             desc = stringResource(R.string.settings_mini_player_root_description),
-            value = SettingValue.Opens(null),
+            value = SettingValue.Opens(miniPlayerChip(vm)),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.MINI_PLAYER)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.MINI_PLAYER },
         )
@@ -1407,6 +1438,7 @@ internal fun VideoPlayerGroupRows(
             value = SettingValue.Switch(playerStreamFacts),
             onClick = { vm.setPlayerStreamFacts(!playerStreamFacts) },
         )
+        ChannelSpinnerRow(vm)
         // The programme's text in the channel info, larger for a far sofa: 100, 120, 140, 160 %, OK goes round.
         KeyedSettingRow(
             quickKey = "vp_info_text",

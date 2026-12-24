@@ -351,7 +351,7 @@
     <string name="settings_search_keywords_sound">son direct aperçu</string>
     <string name="settings_search_keywords_audio">volume fort faible synchronisation labiale décalage piste audio langue</string>
     <string name="settings_search_keywords_channel_numbers">chaîne numéro accès direct saisir chiffres pavé numérique zap lcn</string>
-    <string name="settings_search_keywords_mini">ancré pip mini-lecteur taille position échelle pourcentage coin déplacer</string>
+    <string name="settings_search_keywords_mini">ancré pip mini-lecteur taille position échelle pourcentage coin déplacer désactiver éteindre masquer</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr plage dynamique standard image délavée sombre</string>
     <string name="settings_search_keywords_afr">afr rafraîchissement fréquence hz saccades 24fps 25fps 50hz 60hz affichage mode adaptation</string>
     <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 récepteur audio</string>
@@ -1139,6 +1139,9 @@
     <string name="settings_gesture_sensitivity">Sensibilité des gestes</string>
     <string name="settings_mini_player_style_description">Comment la lecture vous suit pendant que vous naviguez</string>
     <string name="settings_mini_player_style_floating">Fenêtre flottante</string>
+    <string name="settings_mini_player_off_hint">Désactivé : la vidéo s’arrête quand vous quittez le lecteur plein écran</string>
+    <string name="settings_channel_spinner">Cercle de chargement</string>
+    <string name="settings_channel_spinner_description">Un cercle qui tourne pendant l’ouverture d’une chaîne. Désactivé, il n’apparaît que si l’attente est longue</string>
     <string name="settings_mini_player_style_docked">Barre ancrée</string>
     <string name="settings_pip_size">Taille de la fenêtre</string>
     <string name="settings_pip_size_small">Petite</string>
