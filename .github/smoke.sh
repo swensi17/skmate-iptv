@@ -15,18 +15,18 @@ P
 start(){ adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 | tail -1; }
 alive(){ local i=$(adb shell pidof $P | tr -d "\r"); echo "$1 pid=$i"; [ -n "$i" ] || bad=1; }
 timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15
-adb install f/*2.9.18*.apk; start; sleep 25; shot old; alive old
-# the first run on the old version, so that the update meets a real profile, playlist and settings
-for r in 1 2 3 4 5 6; do tap 'accept|agree|continue|start|next|SkMate playlist|принять|далее|начать|продолжить|плейлист SkMate'; shot wiz$r; done
-sleep 30; shot oldlive
-adb install -r f/new.apk; adb shell dumpsys package $P | grep versionName; adb logcat -c; start; sleep 35; shot new; alive new
-k 23; sleep 12; shot play; alive play
-k 21; sleep 3; shot left1; k 21; sleep 2; shot left2; k 21; sleep 2; shot left3; k 4; k 4; sleep 2; shot backed
-tap '^(settings|настройки)'; shot settings; alive settings; k 20 20 20; shot settings2
-tap 'recording|запис'; shot rec; k 20 20 23; sleep 2; shot rec2; k 4 4 4; sleep 2; shot after; alive after
+V=2.9.18; adb install f/*2.9.18*.apk; start; sleep 20; tap '^Принять'; tap 'Добавить плейлист'; shot chooser
+tap 'Ввести здесь|Ввод'; shot form; tap '^M3U'; shot m3u
+tap 'URL-адрес плейлиста|плейлист.m3u'; sleep 2; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 2; shot typed; k 66; sleep 1; k 111; sleep 2; shot typed2
+tap 'Начать импорт'; sleep 20; shot imported; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть'; sleep 8; shot live0
+if [ "$1" = new ]; then V=2.9.19; adb install -r f/new.apk; adb logcat -c; start; sleep 30; shot updated; fi; alive ready
+k 20 20 19; sleep 4; shot list; k 23; sleep 12; shot ok1; k 23; sleep 10; shot ok2; k 21; sleep 3; shot pleft; k 21; sleep 3; shot pleft2; k 21; sleep 3; shot pleft3
+tap '^Настройки$'; sleep 3; shot settings; alive settings; tap 'Мини-плеер'; shot mini; k 4; sleep 2
+tap 'Мультиэкран и запись'; shot multi; tap '^Записи'; shot recs; k 4; sleep 2; shot recsback; k 4; sleep 3; shot b1; k 4; sleep 3; shot b2; alive after
+start; sleep 6; k 22 22; shot right; k 82; sleep 2; shot menu; k 4
 k 223; sleep 6; alive asleep; k 224; sleep 8; shot woke; k 3; sleep 4; start; sleep 8; shot back; alive back
 adb logcat -d -b crash > out/crash.txt; adb logcat -d | grep -iE 'AndroidRuntime|ANR in|FATAL|uz.skmate' | tail -300 > out/log.txt
-adb shell dumpsys package $P | grep -q "versionName=2.9.19" || bad=2
+adb shell dumpsys package $P | grep -q "versionName=$V" || bad=2
 grep -q "$P" out/crash.txt && { head -40 out/crash.txt; bad=3; }
 grep "ANR in $P" out/log.txt && bad=4
 echo "bad=$bad"; exit $bad
