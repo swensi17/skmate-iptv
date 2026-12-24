@@ -15,7 +15,7 @@ P
 start(){ adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 | tail -1; }
 alive(){ local i=$(adb shell pidof $P | tr -d "\r"); echo "$1 pid=$i"; [ -n "$i" ] || bad=1; }
 timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15
-V=2.9.18; adb install f/*2.9.18*.apk; start; sleep 20; tap '^Принять'; tap 'Добавить плейлист'; shot chooser
+V=2.9.18; adb install f/*2.9.18*.apk; start; sleep 20; tap '^Принять'; sleep 5; tap 'Добавить плейлист'; grep -q 'Вручную' u.xml || { sleep 5; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml | grep -q 'Вручную' || tap 'Добавить плейлист'; }; shot chooser
 tap '^Вручную'; shot form;
 kb(){ adb shell dumpsys input_method | grep -m1 -oE 'mInputShown=(true|false)'; }
 adb shell settings put secure show_ime_with_hard_keyboard 1
@@ -24,8 +24,8 @@ tap 'Начать импорт'; sleep 3; adb shell uiautomator dump /sdcard/u.x
 if [ "$1" = new ]; then V=2.9.19; adb install -r f/new.apk; adb logcat -c; start; sleep 30; shot updated; fi; alive ready
 tap 'Больше не напоминать'; shot live2
 gear(){ k 21 21; sleep 1; shot rail; k 20 20 20 20 20 20; shot gear; k 23; sleep 4; shot settings; }
-if [ "$2" = set ]; then
-  k 20 19; gear; alive settings; tap 'Настройки плеера'; shot player; tap '^Мини'; shot mini; k 4; sleep 2; tap 'Мультиэкран и запись'; shot multi; tap '^Запис'; shot recs; k 4; sleep 2; shot recsback; k 4; sleep 2; tap 'Вид экрана'; shot view; k 4; k 4; sleep 2; shot b1; alive after
+if [ "${2#set}" != "$2" ]; then
+  k 23; sleep 3; gear; alive settings; tap 'Настройки плеера'; shot player; tap '^Мини'; shot mini; k 4; sleep 2; tap 'Мультиэкран и запись'; shot multi; tap '^Запис'; shot recs; k 4; sleep 2; shot recsback; k 4; sleep 2; tap 'Вид экрана'; shot view; k 4; k 4; sleep 2; shot b1; alive after
 else
   k 23; sleep 12; shot ok1; k 23; sleep 12; shot full; alive full; k 21; sleep 3; shot panel; k 20 20 23; sleep 12; shot next; k 4; sleep 3; shot back1; k 4; sleep 4; shot back2; adb logcat -d | grep -iE 'preview|exoplayer|MediaCodec|mpv|surface' | tail -150 > out/prev.txt; k 23; sleep 10; shot again; k 4; sleep 10; shot back3; gear; k 20 20 20; shot settings2; k 4 4; sleep 2; shot b1; alive after
 fi
