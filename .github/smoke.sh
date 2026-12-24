@@ -20,11 +20,15 @@ tap '^Вручную'; shot form;
 kb(){ adb shell dumpsys input_method | grep -m1 -oE 'mInputShown=(true|false)'; }
 adb shell settings put secure show_ime_with_hard_keyboard 1
 k 20 20; shot down; k 23; sleep 3; kb; shot kb; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 2; shot typed; k 66; sleep 2; kb; [ "$(kb)" = mInputShown=true ] && k 4; sleep 1; shot typed2
-tap 'Начать импорт'; sleep 3; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml | grep -q 'Начать импорт' && { k 20 20 20 20 23; }; sleep 15; shot imported; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть|Пропустить|Позже'; sleep 5; shot live0; tap 'Начать просмотр|Готово|Продолжить|Далее|Смотреть|Пропустить|Позже'; sleep 5; shot live1; cat w/srv.log | tail -5
+tap 'Начать импорт'; sleep 3; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml | grep -q 'Начать импорт' && { k 20 20 20 20 23; }; sleep 15; shot imported; tap '^Продолжить'; sleep 6; shot live0; tap 'Больше не напоминать'; sleep 2; shot live1; cat w/srv.log | tail -5
 if [ "$1" = new ]; then V=2.9.19; adb install -r f/new.apk; adb logcat -c; start; sleep 30; shot updated; fi; alive ready
-k 20 20 19; sleep 4; shot list; k 23; sleep 12; shot ok1; k 23; sleep 10; shot ok2; k 21; sleep 3; shot pleft; k 21; sleep 3; shot pleft2; k 21; sleep 3; shot pleft3
-tap '^Настройки$'; sleep 3; shot settings; alive settings; tap 'Мини-плеер'; shot mini; k 4; sleep 2
-tap 'Мультиэкран и запись'; shot multi; tap '^Записи'; shot recs; k 4; sleep 2; shot recsback; k 4; sleep 3; shot b1; k 4; sleep 3; shot b2; alive after
+tap 'Больше не напоминать'; shot live2
+gear(){ k 21 21; sleep 1; shot rail; k 20 20 20 20 20 20; shot gear; k 23; sleep 4; shot settings; }
+if [ "$2" = set ]; then
+  gear; alive settings; tap 'Настройки плеера'; shot player; tap '^Мини'; shot mini; k 4; sleep 2; tap 'Мультиэкран и запись'; shot multi; tap '^Запис'; shot recs; k 4; sleep 2; shot recsback; k 4; sleep 2; tap 'Вид экрана'; shot view; k 4; k 4; sleep 2; shot b1; alive after
+else
+  k 23; sleep 12; shot ok1; k 23; sleep 12; shot full; alive full; k 21; sleep 3; shot panel; k 20 20 23; sleep 12; shot next; k 4; sleep 3; shot back1; k 4; sleep 4; shot back2; gear; k 20 20 20; shot settings2; k 4 4; sleep 2; shot b1; alive after
+fi
 start; sleep 6; k 22 22; shot right; k 82; sleep 2; shot menu; k 4
 k 223; sleep 6; alive asleep; k 224; sleep 8; shot woke; k 3; sleep 4; start; sleep 8; shot back; alive back
 adb logcat -d -b crash > out/crash.txt; adb logcat -d | grep -iE 'AndroidRuntime|ANR in|FATAL|uz.skmate' | tail -300 > out/log.txt
