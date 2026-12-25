@@ -301,7 +301,7 @@
     return new Promise(function (ok, no) {
       var t = d.transaction("files", mode);
       var out = fn(t.objectStore("files"));
-      t.oncomplete = function () { ok(out && out.result !== undefined ? out.result : out); };
+      t.oncomplete = function () { ok(out ? out.result : undefined); }; // a file that is not there is undefined, never the request
       t.onerror = function () { no(t.error); };
       t.onabort = function () { no(t.error); };
     });
