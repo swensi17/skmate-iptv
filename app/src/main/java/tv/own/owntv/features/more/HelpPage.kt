@@ -54,6 +54,7 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.StageSettingRow
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.listScroll
@@ -210,7 +211,7 @@ private fun helpCard(question: String, about: String, answer: String, onClose: (
     val parts = remember(answer, roots) { HelpAnswer.parse(answer, roots) }
     tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onClose, stageLayout = true) {
         BoxWithConstraints(
-            Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }.background(StageColors.Scrim)
+            Modifier.fillMaxSize().graphicsLayer { alpha = shown.value }.overMiniPlayer().background(StageColors.Scrim)
                 .pointerInput(onClose) { detectTapGestures { onClose() } }
                 .onPreviewKeyEvent { e ->
                     val dir = when (e.key) {

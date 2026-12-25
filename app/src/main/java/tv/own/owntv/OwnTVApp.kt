@@ -24,6 +24,8 @@ import tv.own.owntv.core.util.Perf
 import tv.own.owntv.core.di.coreModule
 import tv.own.owntv.core.di.databaseModule
 import tv.own.owntv.core.di.dataModule
+import tv.own.owntv.core.metadata.TmdbPictureFallback
+import tv.own.owntv.core.metadata.TmdbWays
 import tv.own.owntv.di.appModule
 import tv.own.owntv.di.playerModule
 import tv.own.owntv.ui.theme.subtitleFontResource
@@ -204,7 +206,7 @@ class OwnTVApp : Application(), SingletonImageLoader.Factory, androidx.work.Conf
             .retryOnConnectionFailure(true)
             .protocols(listOf(Protocol.HTTP_2, Protocol.HTTP_1_1))
             // TMDB's pictures through SkMate's server where TMDB is closed.
-            .addInterceptor(tv.own.owntv.core.metadata.TmdbPictureFallback())
+            .addInterceptor(TmdbPictureFallback(GlobalContext.get().get<TmdbWays>().pictures))
             .build()
         return ImageLoader.Builder(context)
             .components { add(OkHttpNetworkFetcherFactory(callFactory = { imageHttpClient })) }

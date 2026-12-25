@@ -1846,4 +1846,19 @@
     <string name="versions_restore">5. Alles zurückholen</string>
     <string name="versions_restore_desc">Wähle auf dem ersten Bildschirm eine Sicherung und dann <xliff:g id="file">%1$s</xliff:g> im Ordner Download. Erlaube den Dateizugriff, falls gefragt. Neuere Einstellungen werden übersprungen.</string>
     <string name="versions_storage_failed">In den Ordner Download konnte nicht geschrieben werden.</string>
+    <string name="live_screen_title">Ihre Sender</string>
+    <string name="content_preview_pick_channel">Wählen Sie einen Sender für die Vorschau</string>
+    <string name="content_no_guide">Kein TV-Programm für diesen Sender</string>
+    <string name="content_no_guide_short">Kein TV-Programm</string>
+    <string name="content_guide_loading">TV-Programm wird geladen…</string>
+    <string name="shell_press_back_again">Zum Beenden erneut Zurück drücken</string>
+    <string name="live_more_title">Mehr</string>
+    <string name="player_error_title_signal">Der Sender antwortet nicht</string>
+    <string name="player_error_title_internet">Kein Internet</string>
+    <string name="settings_live_player_choice">Player für Live-TV</string>
+    <string name="update_install">Installieren</string>
+    <string name="settings_programme_first">Sendungstitel größer</string>
+    <string name="settings_programme_first_desc">Sendung in großer Schrift, Sender in kleiner. In beiden Senderlisten</string>
+    <string name="settings_live_key_action_leave">Player verlassen</string>
+    <string name="settings_live_key_back_desc">Ein zweiter Druck direkt danach verlässt immer den Player, Gedrückthalten schließt die App.</string>
 </resources>

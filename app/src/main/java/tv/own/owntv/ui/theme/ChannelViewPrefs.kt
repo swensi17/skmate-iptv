@@ -3,6 +3,7 @@ package tv.own.owntv.ui.theme
 import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 
 /**
@@ -22,11 +23,16 @@ object ChannelViewPrefs {
     var rows by mutableIntStateOf(0)
         private set
 
+    /** The programme is the large line of a channel's row, and the channel's name the small one. */
+    var programmeFirst by mutableStateOf(false)
+        private set
+
     private var prefs: android.content.SharedPreferences? = null
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
         mode = p.getInt(KEY_MODE, LIST).coerceIn(LIST, TILES)
+        programmeFirst = p.getBoolean(KEY_PROGRAMME, false)
         rows = p.getInt(KEY_ROWS, 0).takeIf { it in rowChoices } ?: 0
     }
 
@@ -38,6 +44,11 @@ object ChannelViewPrefs {
     fun nextRows() {
         rows = rowChoices[(rowChoices.indexOf(rows) + 1) % rowChoices.size]
         prefs?.edit()?.putInt(KEY_ROWS, rows)?.apply()
+    }
+
+    fun switchProgrammeFirst() {
+        programmeFirst = !programmeFirst
+        prefs?.edit()?.putBoolean(KEY_PROGRAMME, programmeFirst)?.apply()
     }
 
     /** Tiles across for [rows] channels on screen: three to five, so a tile keeps room for a name. */
@@ -58,4 +69,5 @@ object ChannelViewPrefs {
     private const val FILE = "channel_view"
     private const val KEY_MODE = "mode"
     private const val KEY_ROWS = "rows"
+    private const val KEY_PROGRAMME = "programme_first"
 }

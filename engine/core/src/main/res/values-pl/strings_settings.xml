@@ -1925,4 +1925,19 @@
     <string name="versions_restore">5. Przywróć wszystko</string>
     <string name="versions_restore_desc">Na pierwszym ekranie wybierz kopię, a potem <xliff:g id="file">%1$s</xliff:g> w folderze Download. Zezwól na dostęp do plików, jeśli pojawi się pytanie. Nowsze ustawienia są pomijane.</string>
     <string name="versions_storage_failed">Nie udało się zapisać w folderze Download.</string>
+    <string name="live_screen_title">Twoje kanały</string>
+    <string name="content_preview_pick_channel">Wybierz kanał, aby obejrzeć go tutaj</string>
+    <string name="content_no_guide">Brak programu TV dla tego kanału</string>
+    <string name="content_no_guide_short">Brak programu TV</string>
+    <string name="content_guide_loading">Wczytywanie programu TV…</string>
+    <string name="shell_press_back_again">Naciśnij Wstecz ponownie, aby wyjść</string>
+    <string name="live_more_title">Więcej</string>
+    <string name="player_error_title_signal">Kanał nie odpowiada</string>
+    <string name="player_error_title_internet">Brak internetu</string>
+    <string name="settings_live_player_choice">Odtwarzacz telewizji na żywo</string>
+    <string name="update_install">Zainstaluj</string>
+    <string name="settings_programme_first">Większy tytuł programu</string>
+    <string name="settings_programme_first_desc">Program dużą czcionką, kanał małą. Na obu listach kanałów</string>
+    <string name="settings_live_key_action_leave">Wyjdź z odtwarzacza</string>
+    <string name="settings_live_key_back_desc">Drugie naciśnięcie z rzędu zawsze wychodzi z odtwarzacza, a przytrzymanie zamyka aplikację.</string>
 </resources>

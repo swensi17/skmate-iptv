@@ -1925,4 +1925,19 @@
     <string name="versions_restore">5. Vrátit vše zpět</string>
     <string name="versions_restore_desc">Na první obrazovce zvolte zálohu a pak <xliff:g id="file">%1$s</xliff:g> ve složce Download. Povolte přístup k souborům, pokud se zeptá. Novější nastavení se přeskočí.</string>
     <string name="versions_storage_failed">Do složky Download se nepodařilo zapsat.</string>
+    <string name="live_screen_title">Vaše kanály</string>
+    <string name="content_preview_pick_channel">Vyberte kanál a zobrazí se tu náhled</string>
+    <string name="content_no_guide">Pro tento kanál není TV program</string>
+    <string name="content_no_guide_short">Bez TV programu</string>
+    <string name="content_guide_loading">Načítá se TV program…</string>
+    <string name="shell_press_back_again">Dalším stisknutím Zpět aplikaci ukončíte</string>
+    <string name="live_more_title">Více</string>
+    <string name="player_error_title_signal">Kanál neodpovídá</string>
+    <string name="player_error_title_internet">Není připojení k internetu</string>
+    <string name="settings_live_player_choice">Přehrávač živého vysílání</string>
+    <string name="update_install">Nainstalovat</string>
+    <string name="settings_programme_first">Větší název pořadu</string>
+    <string name="settings_programme_first_desc">Pořad velkým písmem, kanál malým. V obou seznamech kanálů</string>
+    <string name="settings_live_key_action_leave">Opustit přehrávač</string>
+    <string name="settings_live_key_back_desc">Druhé stisknutí za sebou vždy opustí přehrávač, podržení tlačítka zavře aplikaci.</string>
 </resources>

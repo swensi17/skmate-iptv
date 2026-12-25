@@ -3635,4 +3635,8 @@
     <string name="versions_restore">5. Bring everything back</string>
     <string name="versions_restore_desc">On the first screen choose a backup and pick <xliff:g id="file">%1$s</xliff:g> in the Download folder. Allow access to files if asked. Settings newer than that version are skipped.</string>
     <string name="versions_storage_failed">Could not write to the Download folder.</string>
+    <string name="settings_programme_first">Larger programme title</string>
+    <string name="settings_programme_first_desc">The programme in large type, the channel in small. In both channel lists</string>
+    <string name="settings_live_key_action_leave">Leave the player</string>
+    <string name="settings_live_key_back_desc">A second press in a row always leaves the player, and holding the button closes the app.</string>
 </resources>

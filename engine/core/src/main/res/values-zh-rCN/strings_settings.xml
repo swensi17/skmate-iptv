@@ -1808,4 +1808,18 @@
     <string name="versions_restore">5. 恢复一切</string>
     <string name="versions_restore_desc">在第一个界面选择备份，然后选 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，请允许访问文件。旧版本没有的设置会被跳过。</string>
     <string name="versions_storage_failed">无法写入 Download 文件夹。</string>
+    <string name="live_screen_title">您的频道</string>
+    <string name="content_preview_pick_channel">选择一个频道即可在此预览</string>
+    <string name="content_no_guide">此频道没有节目表</string>
+    <string name="content_no_guide_short">没有节目表</string>
+    <string name="content_guide_loading">正在加载节目表…</string>
+    <string name="shell_press_back_again">再按一次返回键退出</string>
+    <string name="player_error_title_signal">频道没有响应</string>
+    <string name="player_error_title_internet">没有网络连接</string>
+    <string name="settings_live_player_choice">直播播放器</string>
+    <string name="update_install">安装</string>
+    <string name="settings_programme_first">放大节目名称</string>
+    <string name="settings_programme_first_desc">节目用大字，频道用小字，两个频道列表都适用</string>
+    <string name="settings_live_key_action_leave">退出播放器</string>
+    <string name="settings_live_key_back_desc">连续按两次总会退出播放器，长按则关闭应用。</string>
 </resources>

@@ -1846,4 +1846,18 @@
     <string name="versions_restore">5. सब कुछ वापस लाएँ</string>
     <string name="versions_restore_desc">पहली स्क्रीन पर बैकअप चुनें और फिर Download फ़ोल्डर में <xliff:g id="file">%1$s</xliff:g>। पूछने पर फ़ाइलों की अनुमति दें। नई सेटिंग छोड़ दी जाती हैं।</string>
     <string name="versions_storage_failed">Download फ़ोल्डर में लिखा नहीं जा सका।</string>
+    <string name="live_screen_title">आपके चैनल</string>
+    <string name="content_preview_pick_channel">यहाँ देखने के लिए कोई चैनल चुनें</string>
+    <string name="content_no_guide">इस चैनल की टीवी गाइड नहीं है</string>
+    <string name="content_no_guide_short">टीवी गाइड नहीं है</string>
+    <string name="content_guide_loading">टीवी गाइड लोड हो रही है…</string>
+    <string name="shell_press_back_again">बाहर निकलने के लिए फिर से बैक दबाएँ</string>
+    <string name="player_error_title_signal">चैनल जवाब नहीं दे रहा</string>
+    <string name="player_error_title_internet">इंटरनेट नहीं है</string>
+    <string name="settings_live_player_choice">लाइव टीवी प्लेयर</string>
+    <string name="update_install">इंस्टॉल करें</string>
+    <string name="settings_programme_first">कार्यक्रम का नाम बड़ा</string>
+    <string name="settings_programme_first_desc">कार्यक्रम बड़े अक्षरों में, चैनल छोटे में। चैनलों की दोनों सूचियों में</string>
+    <string name="settings_live_key_action_leave">प्लेयर से बाहर निकलें</string>
+    <string name="settings_live_key_back_desc">लगातार दूसरी बार दबाने पर हमेशा प्लेयर से बाहर आते हैं, दबाकर रखने पर ऐप बंद होता है।</string>
 </resources>

@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.drawInnerRing
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -208,7 +209,7 @@ fun StageRail(
     Box(modifier.fillMaxSize()) {
         // TV-box style the menu pushes the screen aside instead of dimming it.
         if (state == RailState.OPEN && open && !tvBox) {
-            Box(Modifier.fillMaxSize().background(StageColors.Scrim))
+            Box(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim))
         }
         if (state == RailState.HIDDEN && !tv.own.owntv.features.shell.TvBoxNav) RailEdgeGlow(Modifier.align(Alignment.CenterStart))
 

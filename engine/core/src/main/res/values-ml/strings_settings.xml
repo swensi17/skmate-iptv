@@ -1846,4 +1846,18 @@
     <string name="versions_restore">5. എല്ലാം തിരികെ കൊണ്ടുവരിക</string>
     <string name="versions_restore_desc">ആദ്യ സ്ക്രീനിൽ ബാക്കപ്പ് തിരഞ്ഞെടുത്ത് Download ഫോൾഡറിലെ <xliff:g id="file">%1$s</xliff:g> എടുക്കുക. ചോദിച്ചാൽ ഫയൽ അനുമതി നൽകുക. പുതിയ ക്രമീകരണങ്ങൾ ഒഴിവാക്കും.</string>
     <string name="versions_storage_failed">Download ഫോൾഡറിൽ എഴുതാനായില്ല.</string>
+    <string name="live_screen_title">നിങ്ങളുടെ ചാനലുകൾ</string>
+    <string name="content_preview_pick_channel">ഇവിടെ കാണാൻ ഒരു ചാനൽ തിരഞ്ഞെടുക്കുക</string>
+    <string name="content_no_guide">ഈ ചാനലിന് ടിവി ഗൈഡ് ഇല്ല</string>
+    <string name="content_no_guide_short">ടിവി ഗൈഡ് ഇല്ല</string>
+    <string name="content_guide_loading">ടിവി ഗൈഡ് ലോഡ് ചെയ്യുന്നു…</string>
+    <string name="shell_press_back_again">പുറത്തുകടക്കാൻ ബാക്ക് വീണ്ടും അമർത്തുക</string>
+    <string name="player_error_title_signal">ചാനൽ പ്രതികരിക്കുന്നില്ല</string>
+    <string name="player_error_title_internet">ഇന്റർനെറ്റ് ഇല്ല</string>
+    <string name="settings_live_player_choice">ലൈവ് ടിവി പ്ലെയർ</string>
+    <string name="update_install">ഇൻസ്റ്റാൾ ചെയ്യുക</string>
+    <string name="settings_programme_first">പരിപാടിയുടെ പേര് വലുതായി</string>
+    <string name="settings_programme_first_desc">പരിപാടി വലിയ അക്ഷരത്തിലും ചാനൽ ചെറുതിലും. രണ്ട് ചാനൽ പട്ടികകളിലും</string>
+    <string name="settings_live_key_action_leave">പ്ലെയറിൽ നിന്ന് പുറത്തുകടക്കുക</string>
+    <string name="settings_live_key_back_desc">തുടർച്ചയായി രണ്ടാമതും അമർത്തിയാൽ എപ്പോഴും പ്ലെയറിൽ നിന്ന് പുറത്തുകടക്കും, അമർത്തിപ്പിടിച്ചാൽ ആപ്പ് അടയും.</string>
 </resources>

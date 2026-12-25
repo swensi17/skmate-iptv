@@ -73,7 +73,12 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.core.settings.RemoteShortcutAction
+import tv.own.owntv.features.live.LocalChosenRowHeight
 import tv.own.owntv.features.live.LogoCell
+import tv.own.owntv.features.live.channelRowHeight
+import tv.own.owntv.features.live.channelRowScale
+import tv.own.owntv.features.live.channelRowType
+import tv.own.owntv.features.live.chosenRowHeight
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.GuideStatusText
@@ -451,11 +456,20 @@ fun TvBoxChannelPanel(
             ) {
                 Text(title, style = stageText(24, 700), color = c.text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 28.mpx))
                 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-                val lineHeight = channelLineHeight()
-                androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides tv.own.owntv.features.live.edgeScrollSpec) {
+                androidx.compose.foundation.layout.BoxWithConstraints(
+                    Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx),
+                ) {
+                // The number of channels on screen is one setting for this list and the channels screen.
+                val chosen = chosenRowHeight(maxHeight, CHANNEL_ROW_GAP.mpx).takeUnless { threeColumns && inSide }
+                val lineHeight = chosen ?: channelRowHeight()
+                val follow = tv.own.owntv.features.live.edgeScrollSpec
+                androidx.compose.runtime.CompositionLocalProvider(
+                    androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides follow,
+                    LocalChosenRowHeight provides chosen,
+                ) {
                 ListColumn(
                     state = listState,
-                    modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx)
+                    modifier = Modifier.fillMaxSize()
                         .let { tv.own.owntv.ui.stage.wholeRows(it, lineHeight, CHANNEL_ROW_GAP.mpx) },
                     // The rows span the column from edge to edge, as every list does; their content keeps its place.
                     contentPadding = PaddingValues(bottom = 0.mpx),
@@ -494,6 +508,7 @@ fun TvBoxChannelPanel(
                                 .tableRule(index < channels.lastIndex),
                         )
                     }
+                }
                 }
                 }
             }
@@ -1202,12 +1217,18 @@ private fun ChannelLine(
     val c = tvBoxPanelColors()
     val ink = if (focused) c.focusInk else c.text
     val soft = if (focused) c.focusInk.copy(alpha = 0.62f) else c.faint
+    val rowHeight = LocalChosenRowHeight.current
+    val fit = channelRowScale(rowHeight)
+    val programmeFirst = tv.own.owntv.ui.theme.ChannelViewPrefs.programmeFirst
+    val type = channelRowType(programmeFirst, withProgramme = fit.programme && now != null)
+    val nameStyle = stageText((type.name * fit.text).toInt(), type.nameWeight)
+    val programmeStyle = stageText((type.programme * fit.text).toInt(), type.programmeWeight)
     // The archive as on the channels screen: the blue tag in the row's top-right corner, the name stopping short of it.
     androidx.compose.foundation.layout.Box(modifier.fillMaxWidth()) {
     Row(
         Modifier
             .fillMaxWidth()
-            .height(channelLineHeight())
+            .height(rowHeight ?: channelRowHeight())
             .background(if (focused) c.focus else Color.Transparent, tv.own.owntv.ui.stage.FocusBarShape)
             .onFocusChanged { if (it.isFocused) onFocus() }
             .combinedClickable(interactionSource = interaction, indication = null, onClick = onClick, onLongClick = onLongClick)
@@ -1231,38 +1252,41 @@ private fun ChannelLine(
             return@Row
         }
         // Larger logos, the same on the channels screen: the row has the room (#976).
-        Logo(channel, ROW_LOGO_W.mpx * TvBoxPanels.logoScale, ROW_LOGO_H.mpx * TvBoxPanels.logoScale)
+        val logoScale = TvBoxPanels.logoScale * fit.content
+        Logo(channel, ROW_LOGO_W.mpx * logoScale, ROW_LOGO_H.mpx * logoScale)
         // The pause mark of the channel on air has its own room at the row's end: the programme and its line stop
         // short of it, so it never lies over a word or the progress line.
         val markRoom = if (playing && countdown <= 0) PLAYING_MARK_ROOM.mpx else 0.mpx
-        Column(Modifier.weight(1f).padding(end = markRoom), verticalArrangement = Arrangement.spacedBy(5.mpx)) {
+        Column(Modifier.weight(1f).padding(end = markRoom), verticalArrangement = Arrangement.spacedBy((LINE_GAP * fit.text).mpx)) {
             val nameEnd = CHANNEL_LINE_INSET + if (playing && countdown <= 0) PLAYING_MARK_ROOM else 0
             val tagRoom =
                 if (channel.catchup) tv.own.owntv.features.live.archiveTagRoom(channel.catchupDays, nameEnd) else 0.mpx
             Row(Modifier.padding(end = tagRoom), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
                 channel.number?.let {
                     Text(
-                        it.toString(), style = stageText(LINE_NAME_TEXT, 700), color = soft,
+                        it.toString(), style = nameStyle, color = soft,
                         maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
                     )
                 }
                 // The channel being watched: its name in brand blue, nothing else.
                 Text(
-                    channel.name, style = stageText(LINE_NAME_TEXT, 700), color = if (playing) tv.own.owntv.ui.theme.liveAccent else ink,
+                    channel.name, style = nameStyle, color = if (playing) tv.own.owntv.ui.theme.liveAccent else ink,
                     maxLines = 1, overflow = marqueeOverflow(focused),
                     modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
                 )
             }
-            if (now != null) {
+            if (!fit.programme) {
+                // A short row has room for the name alone.
+            } else if (now != null) {
                 Text(
-                    now.title, style = stageText(LINE_PROGRAMME_TEXT, 500), color = soft,
+                    now.title, style = programmeStyle, color = soft,
                     maxLines = 1, overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
                 )
                 // The same thin line as the channels list: blue, the whole width, running out as the programme does.
                 tv.own.owntv.ui.stage.StageProgress(((nowMs - now.startMs).toFloat() / (now.stopMs - now.startMs).coerceAtLeast(1)).coerceIn(0f, 1f), Modifier.fillMaxWidth(), flat = true)
             } else {
                 GuideStatusText(
-                    stringResource(R.string.content_no_guide_short), stageText(LINE_PROGRAMME_TEXT, 500), soft,
+                    stringResource(R.string.content_no_guide_short), programmeStyle, soft,
                 )
             }
         }
@@ -1284,15 +1308,6 @@ private fun ChannelLine(
     }
     }
 }
-
-/** A panel row's height: it grows when large type no longer fits the usual one. */
-@Composable
-private fun channelLineHeight(): Dp = tv.own.owntv.features.live.ChannelRowFit.height(
-    base = CHANNEL_ROW_H,
-    name = LINE_NAME_TEXT,
-    programme = LINE_PROGRAMME_TEXT,
-    fontScale = androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceAtLeast(1f),
-).mpx
 
 /** Minutes left, as the rest of the app says it. */
 @Composable
@@ -1358,13 +1373,8 @@ private const val NOW_TICK_MS = 30_000L
 private const val PANEL_LOGOS = 170
 private const val CHANNEL_LINE_INSET = 28
 
-/** The name stops this far from the row's end, where the archive tag sits. */
-
-private const val CHANNEL_ROW_H = 92
-
-/** The channel line's type: read from the sofa over a playing picture, the row's height leaves room for it. */
-private const val LINE_NAME_TEXT = 24
-private const val LINE_PROGRAMME_TEXT = 19
+/** Between the name, the programme and its line. */
+private const val LINE_GAP = 5
 private const val CHANNEL_ROW_GAP = 4
 
 private const val WRAP_ROWS_ABOVE = 3

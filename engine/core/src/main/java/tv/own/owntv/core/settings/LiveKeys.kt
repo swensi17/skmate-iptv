@@ -12,6 +12,9 @@ enum class LiveKey {
     DOWN_LONG,
     LEFT_LONG,
     RIGHT_LONG,
+
+    /** Has no job for holding: held, it closes the app, whatever a press does. */
+    BACK,
     ;
 
     /** The same key pressed briefly. */
@@ -27,8 +30,8 @@ enum class LiveKey {
 
     val isLong: Boolean get() = short != this
 
-    /** The same key held. */
-    val long: LiveKey get() = entries.first { it.isLong && it.short == short }
+    /** The same key held; itself where holding has no job to choose. */
+    val long: LiveKey get() = entries.firstOrNull { it.isLong && it.short == short } ?: this
 }
 
 /** What one of those keys does while a channel plays full screen. */
@@ -81,6 +84,9 @@ enum class LiveKeyAction {
     /** A held key with no job of its own: it does what a short press does, over and over where that repeats. */
     AS_PRESS,
     NOTHING,
+
+    /** Out of the player, back to the screen it was opened from. */
+    LEAVE,
 }
 
 /**
@@ -107,6 +113,7 @@ data class LiveKeyMap(private val chosen: Map<LiveKey, LiveKeyAction> = emptyMap
             LiveKey.DOWN -> LiveKeyAction.PREVIOUS_CHANNEL
             LiveKey.LEFT -> LiveKeyAction.CHANNEL_LIST
             LiveKey.RIGHT -> LiveKeyAction.HISTORY
+            LiveKey.BACK -> LiveKeyAction.LEAVE
             else -> LiveKeyAction.AS_PRESS
         }
 

@@ -1846,4 +1846,18 @@
     <string name="versions_restore">5. Få alt tilbage</string>
     <string name="versions_restore_desc">Vælg en sikkerhedskopi på den første skærm og derefter <xliff:g id="file">%1$s</xliff:g> i mappen Download. Tillad adgang til filer, hvis du bliver spurgt. Nyere indstillinger springes over.</string>
     <string name="versions_storage_failed">Kunne ikke skrive til mappen Download.</string>
+    <string name="live_screen_title">Dine kanaler</string>
+    <string name="content_preview_pick_channel">Vælg en kanal for at se den her</string>
+    <string name="content_no_guide">Ingen tv-guide til denne kanal</string>
+    <string name="content_no_guide_short">Ingen tv-guide</string>
+    <string name="content_guide_loading">Henter tv-guiden…</string>
+    <string name="shell_press_back_again">Tryk på Tilbage igen for at afslutte</string>
+    <string name="player_error_title_signal">Kanalen svarer ikke</string>
+    <string name="player_error_title_internet">Intet internet</string>
+    <string name="settings_live_player_choice">Afspiller til live-tv</string>
+    <string name="update_install">Installer</string>
+    <string name="settings_programme_first">Større programtitel</string>
+    <string name="settings_programme_first_desc">Programmet med stor skrift, kanalen med lille. I begge kanallister</string>
+    <string name="settings_live_key_action_leave">Forlad afspilleren</string>
+    <string name="settings_live_key_back_desc">Et tryk mere lige efter forlader altid afspilleren, og holdes knappen nede, lukkes appen.</string>
 </resources>

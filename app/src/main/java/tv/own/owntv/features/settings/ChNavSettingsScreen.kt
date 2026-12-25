@@ -99,6 +99,7 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         // OK and the arrows on a channel: what most viewers come here for, so first.
         StageSettingsHeading(stringResource(R.string.settings_live_keys), LiveKey.entries.size)
         val liveAbout = stringResource(R.string.settings_live_keys_description)
+        val backAbout = stringResource(R.string.settings_live_key_back_desc)
         LiveKey.entries.forEach { key ->
             val title = liveKeyLabel(key)
             val action = liveKeys[key]
@@ -115,7 +116,7 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 value = SettingValue.Opens(null),
                 onClick = { dialogReturn = focus; pendingLiveKey = key; dialog = ChNavDialog.LIVE_KEY },
                 modifier = Modifier.focusRequester(focus),
-                help = SettingHelp(title, liveAbout, hints = pageHints),
+                help = SettingHelp(title, if (key == LiveKey.BACK) backAbout else liveAbout, hints = pageHints),
             )
         }
         if (LiveKey.entries.any(liveKeys::isCustom)) {

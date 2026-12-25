@@ -12,6 +12,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.foundation.layout.offset
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateFloatAsState
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
@@ -120,7 +121,7 @@ internal fun WizardFrame(
     // draws them, told the step here); a frame used on its own draws them itself.
     val header = LocalWizardHeader.current
     if (header != null) SideEffect { header(step) }
-    BoxWithConstraints(Modifier.fillMaxSize().then(if (header == null) Modifier.background(SetupBackdrop) else Modifier)) {
+    BoxWithConstraints(Modifier.fillMaxSize().overMiniPlayer().then(if (header == null) Modifier.background(SetupBackdrop) else Modifier)) {
         if (header == null) WizardHeader(step)
 
         val frameW = width.coerceAtMost(maxWidth - 128.mpx)

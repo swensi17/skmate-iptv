@@ -1885,4 +1885,19 @@
     <string name="versions_restore">5. Riporta tutto</string>
     <string name="versions_restore_desc">Nella prima schermata scegli un backup e poi <xliff:g id="file">%1$s</xliff:g> nella cartella Download. Consenti l\'accesso ai file se richiesto. Le impostazioni più recenti vengono saltate.</string>
     <string name="versions_storage_failed">Impossibile scrivere nella cartella Download.</string>
+    <string name="live_screen_title">I tuoi canali</string>
+    <string name="content_preview_pick_channel">Scegli un canale per vederlo qui</string>
+    <string name="content_no_guide">Nessuna guida TV per questo canale</string>
+    <string name="content_no_guide_short">Nessuna guida TV</string>
+    <string name="content_guide_loading">Caricamento della guida TV…</string>
+    <string name="shell_press_back_again">Premi di nuovo Indietro per uscire</string>
+    <string name="live_more_title">Altro</string>
+    <string name="player_error_title_signal">Il canale non risponde</string>
+    <string name="player_error_title_internet">Nessuna connessione a internet</string>
+    <string name="settings_live_player_choice">Lettore per la TV in diretta</string>
+    <string name="update_install">Installa</string>
+    <string name="settings_programme_first">Titolo del programma più grande</string>
+    <string name="settings_programme_first_desc">Il programma in caratteri grandi, il canale in piccoli. In entrambi gli elenchi dei canali</string>
+    <string name="settings_live_key_action_leave">Esci dal lettore</string>
+    <string name="settings_live_key_back_desc">Una seconda pressione di seguito esce sempre dal lettore, tenerlo premuto chiude l’app.</string>
 </resources>

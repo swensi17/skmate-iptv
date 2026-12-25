@@ -1157,18 +1157,11 @@ fun LiveScreen(
                     // default pins focus a third of the way down, so each ▼ moved the highlight a row
                     // and then slid the whole list back under it — a double step.
                     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth().weight(1f)) {
-                    val baseRow = channelRowHeight(tv.own.owntv.features.shell.TvBoxNav)
+                    val baseRow = channelRowHeight()
                     val rowGap = 8.mpx
                     val viewMode = tv.own.owntv.ui.theme.ChannelViewPrefs.mode
-                    val wantedRows = tv.own.owntv.ui.theme.ChannelViewPrefs.rows
                     // A set number of channels on screen sets the row's height; "auto" keeps the usual row.
-                    val listRows = if (wantedRows > 0) wantedRows else if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.COMPACT) COMPACT_ROWS else 0
-                    val listRowH = if (listRows > 0 && viewMode != tv.own.owntv.ui.theme.ChannelViewPrefs.TILES) {
-                        with(androidx.compose.ui.platform.LocalDensity.current) {
-                            val room = maxHeight.toPx().toInt()
-                            tv.own.owntv.ui.stage.rowHeightFor(listRows, room, rowGap.roundToPx()).toDp()
-                        }.coerceAtLeast(MIN_ROW_HEIGHT.mpx)
-                    } else null
+                    val listRowH = chosenRowHeight(maxHeight, rowGap)
                     // Logos alone keep the usual row: the list is cut to whole rows by the height they really have.
                     val shownRowH = listRowH.takeUnless { threeColumnsNow && inGuide }
                     if (viewMode == tv.own.owntv.ui.theme.ChannelViewPrefs.TILES) {
@@ -2348,10 +2341,6 @@ private const val SHEET_HIDE_MS = 240
 
 /** The three-column TV-box list: the programme column and the picture column, in design pixels. */
 private const val GUIDE_COLUMN = 619
-
-/** Channels on screen in the compact view with no number chosen, and the shortest row. */
-private const val COMPACT_ROWS = 10
-private const val MIN_ROW_HEIGHT = 30
 
 /** The channel list squeezed to its logos while the programme has the remote. */
 private const val LIST_LOGOS = 150

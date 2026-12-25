@@ -1339,6 +1339,10 @@ fun OwnTVShell(
                     // A key pressed on the rail is the user using it, however focus got there.
                     if (railHasFocus) railFocused = true
                 }
+                val leaves = tv.own.owntv.player.secondBackLeaves(e, playerMode == PlayerMode.FULLSCREEN) {
+                    if (showChannelList || showHistoryList || showGuideOverlay) exitPlayerNow() else exitPlayer()
+                }
+                if (leaves) return@onPreviewKeyEvent true
                 if (e.key != Key.Back) return@onPreviewKeyEvent false
                 when (e.type) {
                     KeyEventType.KeyDown -> {

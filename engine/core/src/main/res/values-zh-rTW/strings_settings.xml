@@ -1808,4 +1808,18 @@
     <string name="versions_restore">5. 還原一切</string>
     <string name="versions_restore_desc">在第一個畫面選擇備份，然後選 Download 資料夾中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，請允許存取檔案。舊版本沒有的設定會被略過。</string>
     <string name="versions_storage_failed">無法寫入 Download 資料夾。</string>
+    <string name="live_screen_title">您的頻道</string>
+    <string name="content_preview_pick_channel">選擇頻道即可在此預覽</string>
+    <string name="content_no_guide">此頻道沒有節目表</string>
+    <string name="content_no_guide_short">沒有節目表</string>
+    <string name="content_guide_loading">正在載入節目表…</string>
+    <string name="shell_press_back_again">再按一次返回鍵退出</string>
+    <string name="player_error_title_signal">頻道沒有回應</string>
+    <string name="player_error_title_internet">沒有網路連線</string>
+    <string name="settings_live_player_choice">直播播放器</string>
+    <string name="update_install">安裝</string>
+    <string name="settings_programme_first">放大節目名稱</string>
+    <string name="settings_programme_first_desc">節目用大字，頻道用小字，兩個頻道清單都適用</string>
+    <string name="settings_live_key_action_leave">離開播放器</string>
+    <string name="settings_live_key_back_desc">連續按兩次一定會離開播放器，長按則關閉應用程式。</string>
 </resources>

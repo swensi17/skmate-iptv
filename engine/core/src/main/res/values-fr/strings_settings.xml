@@ -1885,4 +1885,19 @@
     <string name="versions_restore">5. Tout retrouver</string>
     <string name="versions_restore_desc">Sur le premier écran, choisissez une sauvegarde puis <xliff:g id="file">%1$s</xliff:g> dans le dossier Download. Autorisez l\'accès aux fichiers si demandé. Les réglages plus récents sont ignorés.</string>
     <string name="versions_storage_failed">Impossible d\'écrire dans le dossier Download.</string>
+    <string name="live_screen_title">Vos chaînes</string>
+    <string name="content_preview_pick_channel">Choisissez une chaîne pour l’afficher ici</string>
+    <string name="content_no_guide">Pas de guide TV pour cette chaîne</string>
+    <string name="content_no_guide_short">Pas de guide TV</string>
+    <string name="content_guide_loading">Chargement du guide TV…</string>
+    <string name="shell_press_back_again">Appuyez encore sur Retour pour quitter</string>
+    <string name="live_more_title">Plus</string>
+    <string name="player_error_title_signal">La chaîne ne répond pas</string>
+    <string name="player_error_title_internet">Pas d’accès à Internet</string>
+    <string name="settings_live_player_choice">Lecteur TV en direct</string>
+    <string name="update_install">Installer</string>
+    <string name="settings_programme_first">Titre de l’émission plus grand</string>
+    <string name="settings_programme_first_desc">L’émission en gros caractères, la chaîne en petits. Dans les deux listes de chaînes</string>
+    <string name="settings_live_key_action_leave">Quitter le lecteur</string>
+    <string name="settings_live_key_back_desc">Un second appui à la suite quitte toujours le lecteur, un appui long ferme l’application.</string>
 </resources>

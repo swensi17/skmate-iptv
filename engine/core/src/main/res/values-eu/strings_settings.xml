@@ -1846,4 +1846,18 @@
     <string name="versions_restore">5. Berreskuratu dena</string>
     <string name="versions_restore_desc">Lehen pantailan hautatu babeskopia eta gero <xliff:g id="file">%1$s</xliff:g> Download karpetan. Baimendu fitxategietarako sarbidea eskatzen badu. Ezarpen berriagoak saltatu egiten dira.</string>
     <string name="versions_storage_failed">Ezin izan da Download karpetan idatzi.</string>
+    <string name="live_screen_title">Zure kateak</string>
+    <string name="content_preview_pick_channel">Aukeratu kate bat hemen ikusteko</string>
+    <string name="content_no_guide">Kate honek ez du telebista-gidarik</string>
+    <string name="content_no_guide_short">Telebista-gidarik ez</string>
+    <string name="content_guide_loading">Telebista-gida kargatzen…</string>
+    <string name="shell_press_back_again">Sakatu Atzera berriro irteteko</string>
+    <string name="player_error_title_signal">Kateak ez du erantzuten</string>
+    <string name="player_error_title_internet">Ez dago internetik</string>
+    <string name="settings_live_player_choice">Zuzeneko telebistaren erreproduzigailua</string>
+    <string name="update_install">Instalatu</string>
+    <string name="settings_programme_first">Saioaren izena handiago</string>
+    <string name="settings_programme_first_desc">Saioa letra handiz, katea txikiz. Bi kate-zerrendetan</string>
+    <string name="settings_live_key_action_leave">Irten erreproduzigailutik</string>
+    <string name="settings_live_key_back_desc">Jarraian bigarrenez sakatzeak beti irteten du erreproduzigailutik, eta sakatuta edukitzeak aplikazioa ixten du.</string>
 </resources>

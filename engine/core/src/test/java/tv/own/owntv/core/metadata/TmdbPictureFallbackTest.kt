@@ -1,17 +1,33 @@
 package tv.own.owntv.core.metadata
 
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import okhttp3.MediaType
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Protocol
 import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody
 import okhttp3.ResponseBody.Companion.toResponseBody
+import okio.Buffer
+import okio.BufferedSource
+import okio.Source
+import okio.Timeout
+import okio.buffer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.io.IOException
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.net.ServerSocket
+import java.net.Socket
+import java.net.SocketAddress
+import java.net.SocketTimeoutException
+import javax.net.SocketFactory
 
 class TmdbPictureFallbackTest {
     private val tmdb = "https://image.tmdb.org/t/p/w185/aaaaaaaa1.jpg"
@@ -20,8 +36,9 @@ class TmdbPictureFallbackTest {
     private var clock = 1_000L
     private var answer: (String) -> Pair<Int, String>? = { 200 to "image/jpeg" }
 
+    private var saved = 0L
     private val client = OkHttpClient.Builder()
-        .addInterceptor(TmdbPictureFallback { clock })
+        .addInterceptor(TmdbPictureFallback(TmdbWay({ clock }, { saved }, { saved = it })))
         .addInterceptor { chain ->
             asked += chain.request()
             val (code, type) = answer(chain.request().url.host) ?: throw IOException("closed")
@@ -66,6 +83,81 @@ class TmdbPictureFallbackTest {
         answer = { null }
         assertThrows(IOException::class.java) { get(tmdb) }
     }
+
+    @Test
+    fun `where TMDB is closed the next start goes to the server at once`() {
+        answer = { host -> if (host == "image.tmdb.org") null else 200 to "image/jpeg" }
+        get(tmdb)
+        val restarted = TmdbWay({ clock }, { saved })
+        assertTrue(restarted.serverFirst)
+        clock -= 30 * 24 * 3_600_000L
+        assertFalse("a clock set back", restarted.serverFirst)
+    }
+
+    /** The block as viewers in Russia have it: the connection is taken and nothing ever comes. */
+    @Test
+    fun `an address that stays silent gives way in moments`() = silentServer { port ->
+        val blocked = OkHttpClient.Builder()
+            .addInterceptor(TmdbPictureFallback(waitMs = 300))
+            .addInterceptor { chain ->
+                if (chain.request().url.host == "image.tmdb.org") return@addInterceptor chain.proceed(chain.request())
+                picture(chain.request(), "ours".toResponseBody("image/jpeg".toMediaType()))
+            }
+            .socketFactory(LocalSockets(port))
+            .dns { listOf(InetAddress.getLoopbackAddress()) }
+            .build()
+        val started = System.nanoTime()
+        blocked.newCall(Request.Builder().url(tmdb).build()).execute().use { assertEquals("ours", it.body.string()) }
+        val tookMs = (System.nanoTime() - started) / 1_000_000
+        assertTrue("$tookMs ms", tookMs < 5_000)
+    }
+
+    /** The other block: the first kilobytes come, then the line goes quiet. */
+    @Test
+    fun `half a picture is asked from the server`() {
+        val halved = OkHttpClient.Builder()
+            .addInterceptor(TmdbPictureFallback())
+            .addInterceptor { chain ->
+                val closed = chain.request().url.host == "image.tmdb.org"
+                val type = "image/jpeg".toMediaType()
+                picture(chain.request(), if (closed) HalfBody(type) else "whole".toResponseBody(type))
+            }.build()
+        val body = halved.newCall(Request.Builder().url(tmdb).build()).execute().use { it.body.string() }
+        assertEquals("whole", body)
+    }
+
+    private fun picture(request: Request, body: ResponseBody): Response =
+        Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(200).message("-").body(body).build()
+
+    private class HalfBody(private val type: MediaType) : ResponseBody() {
+        override fun contentLength() = -1L
+        override fun contentType() = type
+        override fun source(): BufferedSource = object : Source {
+            private var given = false
+            override fun read(sink: Buffer, byteCount: Long): Long {
+                if (given) throw SocketTimeoutException("timeout")
+                given = true
+                sink.writeUtf8("half")
+                return 4
+            }
+            override fun timeout() = Timeout.NONE
+            override fun close() = Unit
+        }.buffer()
+    }
+
+    /** Every connection goes to the machine's own [port], whatever address was meant. */
+    private class LocalSockets(private val port: Int) : SocketFactory() {
+        override fun createSocket(): Socket = object : Socket() {
+            override fun connect(endpoint: SocketAddress?, timeout: Int) =
+                super.connect(InetSocketAddress(InetAddress.getLoopbackAddress(), port), timeout)
+        }
+        override fun createSocket(host: String?, port: Int) = createSocket()
+        override fun createSocket(host: String?, port: Int, local: InetAddress?, localPort: Int) = createSocket()
+        override fun createSocket(host: InetAddress?, port: Int) = createSocket()
+        override fun createSocket(host: InetAddress?, port: Int, local: InetAddress?, localPort: Int) = createSocket()
+    }
+
+    private fun silentServer(block: (Int) -> Unit) = ServerSocket(0, 50, InetAddress.getLoopbackAddress()).use { block(it.localPort) }
 
     @Test
     fun `other addresses pass untouched`() {

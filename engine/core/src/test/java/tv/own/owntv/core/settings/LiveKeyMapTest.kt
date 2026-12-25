@@ -51,7 +51,7 @@ class LiveKeyMapTest {
     @Test
     fun aHeldKeyDoesWhatAPressDoesUntilChosen() {
         val held = LiveKey.entries.filter { it.isLong }
-        assertEquals(LiveKey.entries.filterNot { it.isLong }, held.map { it.short })
+        assertEquals(LiveKey.entries.filterNot { it.isLong || it == LiveKey.BACK }, held.map { it.short })
         assertTrue(held.all { LiveKeyMap.DEFAULT[it] == LiveKeyAction.AS_PRESS })
         assertTrue(held.all { it.short.long == it })
         // Saved before keys could be held.
@@ -73,6 +73,14 @@ class LiveKeyMapTest {
             val map = LiveKeyMap.DEFAULT.with(LiveKey.UP_LONG, action)
             assertEquals(action, LiveKeyMap.decode(map.encode())[LiveKey.UP_LONG])
         }
+    }
+
+    @Test
+    fun backLeavesThePlayerUntilChosenAndHasNoJobForHolding() {
+        assertEquals(LiveKeyAction.LEAVE, LiveKeyMap.DEFAULT[LiveKey.BACK])
+        assertEquals(LiveKey.BACK, LiveKey.BACK.long)
+        val map = LiveKeyMap.DEFAULT.with(LiveKey.BACK, LiveKeyAction.CHANNEL_LIST)
+        assertEquals(LiveKeyAction.CHANNEL_LIST, LiveKeyMap.decode(map.encode())[LiveKey.BACK])
     }
 
     @Test

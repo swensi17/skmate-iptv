@@ -1741,4 +1741,19 @@
     <string name="versions_restore">5. Trazer tudo de volta</string>
     <string name="versions_restore_desc">No primeiro ecrã, escolha uma cópia e depois <xliff:g id="file">%1$s</xliff:g> na pasta Download. Permita o acesso aos ficheiros se for pedido. As definições mais recentes são ignoradas.</string>
     <string name="versions_storage_failed">Não foi possível escrever na pasta Download.</string>
+    <string name="live_screen_title">Os seus canais</string>
+    <string name="content_preview_pick_channel">Escolha um canal para o ver aqui</string>
+    <string name="content_no_guide">Este canal não tem guia de TV</string>
+    <string name="content_no_guide_short">Sem guia de TV</string>
+    <string name="content_guide_loading">A carregar o guia de TV…</string>
+    <string name="shell_press_back_again">Prima Voltar novamente para sair</string>
+    <string name="live_more_title">Mais</string>
+    <string name="player_error_title_signal">O canal não responde</string>
+    <string name="player_error_title_internet">Sem Internet</string>
+    <string name="settings_live_player_choice">Leitor de TV em direto</string>
+    <string name="update_install">Instalar</string>
+    <string name="settings_programme_first">Título do programa maior</string>
+    <string name="settings_programme_first_desc">O programa em letras grandes, o canal em pequenas. Nas duas listas de canais</string>
+    <string name="settings_live_key_action_leave">Sair do leitor</string>
+    <string name="settings_live_key_back_desc">Premir duas vezes seguidas sai sempre do leitor e manter premido fecha a aplicação.</string>
 </resources>

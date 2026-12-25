@@ -3122,12 +3122,11 @@
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	imax|extended|uncut|remastered|vip|
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	multi[- ]?sub|multisub|dual[- ]?audio|remux|web[- ]?dl|webrip|bluray|bdrip|dvdrip|hdrip|
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TitleNormalizer.kt	vostfr|vost|vf|subbed|dubbed|dublado|legendado|castellano|truefrench|hdlight|
-1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	$SERVER${if (size in SIZES) size else "w500"}/$file
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	${TmdbProvider.IMAGE_BASE}/w92/y6QnREbCTPmI4TvkqIsfydDjrns.jpg
-1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: HTTP ${answer.code}
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	${TmdbWay.SERVER}${if (size in SIZES) size else "w500"}/$file
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: HTTP ${it.code}
 1	log	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	TMDB picture: no answer
 1	regex	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	[A-Za-z0-9]{8,64}\\.(?:jpg|png)
-1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	https://nutrokstore.xyz/skmate/tmdb/
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	image.tmdb.org
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	media.themoviedb.org
 1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbPictureFallback.kt	p
@@ -3237,6 +3236,14 @@
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbTrendingParser.kt	title
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbTrendingParser.kt	total_pages
 1	json	core/src/main/java/tv/own/owntv/core/metadata/TmdbTrendingParser.kt	vote_average
+1	empty	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	${TmdbProvider.TMDB_DIRECT_BASE}/
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	TMDB: no answer
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	api
+1	url	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	https://nutrokstore.xyz/skmate/tmdb/
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	pictures
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	tmdb_way
+1	technical	core/src/main/java/tv/own/owntv/core/metadata/TmdbWay.kt	{
 1	technical	core/src/main/java/tv/own/owntv/core/metadata/TrailerKeys.kt	,
 2	preference-key	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	favoriteLiveMode
 1	technical	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	heroIncludeLive

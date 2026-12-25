@@ -1846,4 +1846,18 @@
     <string name="versions_restore">5. Få alt tilbake</string>
     <string name="versions_restore_desc">Velg en sikkerhetskopi på den første skjermen og deretter <xliff:g id="file">%1$s</xliff:g> i mappen Download. Tillat tilgang til filer hvis du blir spurt. Nyere innstillinger hoppes over.</string>
     <string name="versions_storage_failed">Kunne ikke skrive til mappen Download.</string>
+    <string name="live_screen_title">Kanalene dine</string>
+    <string name="content_preview_pick_channel">Velg en kanal for å se den her</string>
+    <string name="content_no_guide">Ingen TV-guide for denne kanalen</string>
+    <string name="content_no_guide_short">Ingen TV-guide</string>
+    <string name="content_guide_loading">Laster TV-guiden…</string>
+    <string name="shell_press_back_again">Trykk Tilbake igjen for å avslutte</string>
+    <string name="player_error_title_signal">Kanalen svarer ikke</string>
+    <string name="player_error_title_internet">Ingen internettilgang</string>
+    <string name="settings_live_player_choice">Spiller for direktesendt TV</string>
+    <string name="update_install">Installer</string>
+    <string name="settings_programme_first">Større programtittel</string>
+    <string name="settings_programme_first_desc">Programmet med stor skrift, kanalen med liten. I begge kanallistene</string>
+    <string name="settings_live_key_action_leave">Gå ut av spilleren</string>
+    <string name="settings_live_key_back_desc">Et nytt trykk rett etter går alltid ut av spilleren, og et langt trykk lukker appen.</string>
 </resources>

@@ -55,7 +55,7 @@ jobs:
         run: |
           echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
           chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
-          mkdir keep; cp app/build/outputs/apk/x86_64/release/*.apk keep/new.apk; ls -l keep
+          mkdir keep; cp app/build/outputs/apk/x86_64/release/*.apk keep/new.apk; cp app/build/outputs/mapping/x86_64Release/mapping.txt keep/; ls -l keep
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: keep }
   tvold:
@@ -68,7 +68,7 @@ jobs:
       ANDROID_AVD_HOME: /home/runner/avd
     steps: &steps
       - uses: actions/checkout@v7
-      - if: matrix.v == 'new' || startsWith(matrix.v, 'cut')
+      - if: matrix.v == 'new' || matrix.v == 'start' || startsWith(matrix.v, 'cut')
         env: { M: "${{ github.event.head_commit.message }}" }
         run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
       - run: |
@@ -83,7 +83,7 @@ jobs:
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=4096\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
           nohup $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
       - name: Run
-        run: case ${{ matrix.v }} in cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
+        run: case ${{ matrix.v }} in start) mkdir a; mv f/new.apk a/; for v in v2.7.7 v2.9.19; do gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O a/$v.apk; done; bash .github/tv/start.sh start;; cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "tv-${{ matrix.v }}", path: "out/*" }
@@ -92,6 +92,6 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() && (needs.apk.result == 'success' || contains(github.event.head_commit.message, 'apk=')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { v: [ new, cut-ru1080, cut-ru1080big, cut-de720, cut-de720big, cut-ar576, cut-ar1080big, cut-ml1080, cut-ru526 ] } }
+    strategy: { fail-fast: false, matrix: { v: [ start, new, cut-ru1080, cut-ru1080big, cut-de720, cut-de720big, cut-ar576, cut-ar1080big, cut-ml1080, cut-ru526 ] } }
     env: *env
     steps: *steps

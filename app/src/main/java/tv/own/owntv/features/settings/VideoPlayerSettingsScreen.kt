@@ -1738,6 +1738,13 @@ internal fun VideoPlayerGroupRows(
             onClick = { view.nextRows() },
         )
         KeyedSettingRow(
+            icon = OwnTVIcon.LIST,
+            title = stringResource(R.string.settings_programme_first),
+            desc = stringResource(R.string.settings_programme_first_desc),
+            value = SettingValue.Switch(view.programmeFirst),
+            onClick = { view.switchProgrammeFirst() },
+        )
+        KeyedSettingRow(
             quickKey = "vp_cyclic_scroll",
             icon = OwnTVIcon.LIST,
             title = stringResource(R.string.settings_cyclic_scroll),

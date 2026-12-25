@@ -73,6 +73,7 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.home.durationText
 import tv.own.owntv.features.live.LivePlate
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.longPressMenuGuard
@@ -361,7 +362,7 @@ internal fun GuideMenuHost(x: Float, top: Dp, width: Dp, onDismiss: () -> Unit, 
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
         // TV-box look: one small window in the middle of the screen, as tall as it needs and scrolling past that.
         val centred = tv.own.owntv.features.shell.TvBoxNav
-        BoxWithConstraints(Modifier.fillMaxSize().background(StageColors.Scrim).longPressMenuGuard(), contentAlignment = if (centred) Alignment.Center else Alignment.TopStart) {
+        BoxWithConstraints(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim).longPressMenuGuard(), contentAlignment = if (centred) Alignment.Center else Alignment.TopStart) {
             StageMenu(
                 Modifier
                     .then(
@@ -770,7 +771,7 @@ internal fun GuideReviewPopup(
         runCatching { focusOf(i).let { if (skipped) it.skip else it.accept }.requestFocus() }
     }
     OwnTVPopup(onDismissRequest = onDone, stageLayout = true) {
-        BoxWithConstraints(Modifier.fillMaxSize().background(StageColors.Scrim)) {
+        BoxWithConstraints(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim)) {
             Column(
                 Modifier
                     .padding(start = maxWidth * (420f / 1920f), top = 150.mpx, bottom = 24.mpx)
@@ -939,7 +940,9 @@ internal fun ReminderPrompt(
     BackHandler { onDismiss() }
     val eyebrow = reminderEyebrow(reminder)
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), contentAlignment = Alignment.Center,
+        ) {
             Column(
                 Modifier
                     .width(760.mpx)
