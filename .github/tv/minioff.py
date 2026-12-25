@@ -5,7 +5,10 @@ LOG=feat.LOG
 def kept(k):
     b=adb('exec-out',f'cat /data/data/{P}/files/datastore/owntv_settings.preferences_pb',out=True); i=b.rfind(k.encode()); return b[i+len(k):i+len(k)+14] if i>=0 else None
 def goto(*pats):
-    start(); to_rail(7); key(23,wait=4)
+    for i in (6,7,5):
+        start(); to_rail(i); key(23,wait=4); d=dump()
+        if d is not None and find(d,'^Быстрые настройки',10) is not None: break
+        snap(f'rail-{i}')
     for p in pats:
         for _ in range(9):
             d=dump(); n=None if d is None else find(d,p,14)
