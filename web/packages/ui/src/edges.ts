@@ -1,0 +1,161 @@
+/**
+ * Nothing is shown cut in half at the top or bottom of a list or a panel: a row that does not fit is not drawn at all,
+ * a long text ends at a whole line. One rule for every scrolling box of the app ([EDGE_BOXES]) at any size of screen and
+ * text, in place of a padding measured by hand in each. VirtualList shows whole rows by itself.
+ *
+ * Only the few elements on the very edge are touched, by opacity and clip-path, so nothing is laid out anew. What has
+ * the focus is never hidden: the lists bring it into view themselves.
+ */
+export const EDGE_BOXES = [
+  ".hp-pane", ".home-cats-list", ".gs-lines", ".gs-days", ".home-move-list", ".ch-menu-list", ".gc-list", ".sp-grid", ".sr-list", ".sr-sched", ".sr-idle",
+  ".vod-main", ".vod-cats", ".vd-episodes", ".mv-groups", ".set-editor", ".hlp-text", ".src-main", ".st-sheet-body", ".st-panel-body", ".st-menu-list", ".st-popup",
+  ".drawer-scroll", ".pv-about-desc", ".terms-text", ".tp-under", ".sc-list", ".set-update-notes",
+].join(",");
+
+/** A finger is still moving the box this long after its last scroll: the rows come and go as they are until it rests. */
+const TOUCH_REST_MS = 140;
+/** A pixel is the rounding of a scaled stage, not a cut. */
+const SLACK = 1.5;
+const HIDE = "edge-cut";
+
+interface Cut { el: HTMLElement; clip: boolean }
+const cuts: Array<{ box: Element; list: Cut[] }> = [];
+
+function clear(box: Element): void {
+  for (let i = cuts.length - 1; i >= 0; i--) {
+    const c = cuts[i]!;
+    if (c.box !== box && document.documentElement.contains(c.box)) continue;
+    for (const { el, clip } of c.list) {
+      if (!clip) el.classList.remove(HIDE);
+      else { el.style.removeProperty("clip-path"); el.style.removeProperty("-webkit-clip-path"); }
+    }
+    cuts.splice(i, 1);
+  }
+}
+
+const hasOwnText = (el: Element): boolean => {
+  for (let n = el.firstChild; n; n = n.nextSibling) if (n.nodeType === 3 && /\S/.test(n.nodeValue ?? "")) return true;
+  return false;
+};
+
+/** Where the whole lines of [el]'s text begin and end inside [top]..[bottom], in screen pixels. */
+function wholeLines(el: Element, top: number, bottom: number): { from: number; to: number } {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  const rects = range.getClientRects();
+  let from = top, to = bottom;
+  for (let i = 0; i < rects.length; i++) {
+    const r = rects[i]!;
+    // Boxes taller than a line (a picture beside the text) are cut where the text is.
+    if (r.height <= 0 || r.height > 120) continue;
+    if (r.top < bottom && r.bottom > bottom + SLACK) to = Math.min(to, r.top);
+    if (r.bottom > top && r.top < top - SLACK) from = Math.max(from, r.bottom);
+  }
+  return { from, to };
+}
+
+/** Hides what [box] shows only a part of. Returns how many elements were touched (for the tests). */
+export function trimEdges(box: HTMLElement): number {
+  clear(box);
+  const b = box.getBoundingClientRect();
+  if (b.height < 8 || b.width < 8) return 0;
+  const top = Math.max(b.top, 0), bottom = Math.min(b.bottom, window.innerHeight);
+  const active = document.activeElement;
+  const list: Cut[] = [];
+  const room = bottom - top;
+  const walk = (parent: Element) => {
+    const kids = parent.children;
+    // The rows lie one under another: the first one in sight is found by halves in a long list.
+    let i = 0;
+    if (kids.length > 40) {
+      let hi = kids.length - 1;
+      while (i < hi) { const mid = (i + hi) >> 1; if (kids[mid]!.getBoundingClientRect().bottom <= top) i = mid + 1; else hi = mid; }
+    }
+    for (; i < kids.length; i++) {
+      const el = kids[i] as HTMLElement;
+      const r = el.getBoundingClientRect();
+      if (r.height <= 0 || r.bottom <= top + SLACK || r.top >= bottom - SLACK) { if (r.top >= bottom && kids.length > 40) break; continue; }
+      if (r.bottom <= bottom + SLACK && r.top >= top - SLACK) continue;
+      if (el.matches(EDGE_BOXES) || el.classList.contains("vlist")) continue;
+      const row = el.tagName === "BUTTON" || el.tagName === "IMG" || el.hasAttribute("data-focus");
+      if ((row || el.children.length === 0 && !hasOwnText(el)) && r.height < room * 0.6) {
+        if (el === active || el.contains(active)) continue;
+        const pos = getComputedStyle(el).position;
+        if (pos === "sticky" || pos === "fixed") continue;
+        el.classList.add(HIDE);
+        list.push({ el, clip: false });
+      } else if (hasOwnText(el)) {
+        const { from, to } = wholeLines(el, top, bottom);
+        const k = el.offsetHeight ? r.height / el.offsetHeight : 1; // the stage is scaled
+        const over = r.bottom > bottom ? Math.max(0, r.bottom - to) / k : 0, under = r.top < top ? Math.max(0, from - r.top) / k : 0;
+        const v = `inset(${Math.ceil(under)}px -40px ${Math.ceil(over)}px -40px)`;
+        el.style.setProperty("-webkit-clip-path", v);
+        el.style.setProperty("clip-path", v);
+        list.push({ el, clip: true });
+      } else walk(el);
+    }
+  };
+  walk(box);
+  if (list.length > 0) cuts.push({ box, list });
+  return list.length;
+}
+
+/** Keeps every box of [EDGE_BOXES] trimmed: after a scroll, a change of its contents, of the window or of the text size. */
+export function installEdges(touch: () => boolean): () => void {
+  const due = new Set<HTMLElement>();
+  let all = false, frame = 0;
+  const run = () => {
+    frame = 0;
+    if (all) { all = false; const l = document.querySelectorAll<HTMLElement>(EDGE_BOXES); for (let i = 0; i < l.length; i++) due.add(l[i]!); }
+    due.forEach((box) => { if (document.documentElement.contains(box)) trimEdges(box); });
+    due.clear();
+  };
+  const ask = () => { if (!frame) frame = requestAnimationFrame(run); };
+  const boxOf = (n: Node | null): HTMLElement | null => {
+    const el = (n && n.nodeType === 1 ? n : n?.parentElement) as HTMLElement | null;
+    return el?.closest ? el.closest<HTMLElement>(EDGE_BOXES) : null;
+  };
+  const askFor = (n: Node | null) => { for (let b = boxOf(n); b; b = boxOf(b.parentElement)) due.add(b); if (due.size > 0) ask(); };
+  const askAll = () => { all = true; ask(); };
+  let rest: ReturnType<typeof setTimeout> | undefined;
+  const onScroll = (e: Event) => {
+    const box = e.target as HTMLElement;
+    if (!box || box.nodeType !== 1 || !box.matches(EDGE_BOXES)) return;
+    if (!touch()) { askFor(box); return; }
+    clear(box);
+    clearTimeout(rest);
+    rest = setTimeout(() => askFor(box), TOUCH_REST_MS);
+  };
+  const onAny = (e: Event) => askFor(e.target as Node);
+  const seen = new MutationObserver((records) => {
+    for (const r of records) {
+      askFor(r.target);
+      for (let i = 0; i < r.addedNodes.length; i++) {
+        const n = r.addedNodes[i] as HTMLElement;
+        if (n.nodeType === 1 && n.firstElementChild && n.querySelector(EDGE_BOXES)) { askAll(); return; }
+      }
+    }
+  });
+  seen.observe(document.body, { childList: true, subtree: true, characterData: true });
+  // The text size, the language and the layout are written on the root.
+  const root = new MutationObserver(askAll);
+  root.observe(document.documentElement, { attributes: true });
+  document.addEventListener("scroll", onScroll, true);
+  document.addEventListener("focusin", onAny);
+  document.addEventListener("load", onAny, true);
+  document.addEventListener("transitionend", askAll, true);
+  document.addEventListener("animationend", askAll, true);
+  window.addEventListener("resize", askAll);
+  askAll();
+  return () => {
+    seen.disconnect(); root.disconnect();
+    if (frame) cancelAnimationFrame(frame);
+    clearTimeout(rest);
+    document.removeEventListener("scroll", onScroll, true);
+    document.removeEventListener("focusin", onAny);
+    document.removeEventListener("load", onAny, true);
+    document.removeEventListener("transitionend", askAll, true);
+    document.removeEventListener("animationend", askAll, true);
+    window.removeEventListener("resize", askAll);
+  };
+}
