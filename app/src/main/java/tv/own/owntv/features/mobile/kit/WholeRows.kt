@@ -90,7 +90,7 @@ internal class RowsArea(val vertical: Boolean, val rtl: Boolean, val parent: Row
     suspend fun settle() {
         withFrameNanos { }
         val by = places.mapNotNull { it.spans[this] }.restBy(window, end = !state.canScrollForward)
-        if (by > 0f || by < 0f && state.canScrollBackward) state.animateScrollBy(by)
+        if (by > 0f || (by < 0f && state.canScrollBackward)) state.animateScrollBy(by)
     }
 }
 
