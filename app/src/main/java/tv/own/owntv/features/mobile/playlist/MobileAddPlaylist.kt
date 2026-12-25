@@ -38,11 +38,13 @@ import tv.own.owntv.core.companion.ClipboardPlaylist
 import tv.own.owntv.core.companion.CompanionController
 import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.features.mobile.kit.FeelOnce
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileArtwork
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileCard
 import tv.own.owntv.features.mobile.kit.MobileFullPage
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileProblem
 import tv.own.owntv.features.mobile.kit.MobileRow
@@ -201,6 +203,7 @@ private fun ImportRunning(view: ImportView.Running, onBackground: () -> Unit, on
 private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) {
     val title = stringResource(R.string.setup_all_set)
     val rest = if (view.more) stringResource(R.string.mobile_import_rest) else null
+    FeelOnce(MobileHaptics.DONE)
     val found = listOfNotNull(view.summary, rest).joinToString("\n").ifBlank { null }
     LaunchedEffect(Unit) {
         TvNotices.show(title, found, millis = DONE_MS)
@@ -214,5 +217,6 @@ private const val DONE_MS = 7_000L
 @Composable
 private fun ImportFailed(view: ImportView.Failed, onRetry: () -> Unit) =
     ImportPage(stringResource(R.string.settings_sources_import_failed), listOf(view.reason), art = MobileArt.LINK) {
+        FeelOnce(MobileHaptics.FAIL)
         MobileButton(stringResource(R.string.settings_sources_try_again), onRetry, Modifier.fillMaxWidth())
     }
