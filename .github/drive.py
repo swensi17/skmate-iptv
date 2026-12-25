@@ -87,7 +87,7 @@ def corner(dx,dy,wait=2):
 def scroll_to(name):
     for _ in range(6):
         if [1 for x in nodes() if name in x[0]]: return
-        swipe(.5,.6,.5,.35,300)
+        swipe(.5,.6,.5,.35,2000)
 def first():
     launch(); time.sleep(18); see('terms'); tap('@terms_accept',5)
     if lang!='ru':
