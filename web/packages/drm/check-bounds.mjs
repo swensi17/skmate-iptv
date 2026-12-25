@@ -1,9 +1,9 @@
 // Ничего не обрезано: каждый экран дизайна в настоящем Chrome на всех размерах окна, текста и языках.
-// node packages/drm/check-bounds.mjs [папка снимков] [язык]      CHROME=путь к браузеру, если он не google-chrome
+// node packages/drm/check-bounds.mjs [папка снимков] [язык] [1920x1080,…]      CHROME=путь к браузеру, если он не google-chrome
 import fs from "node:fs"; import os from "node:os"; import path from "node:path"; import { spawn } from "node:child_process"; import { fileURLToPath } from "node:url";
 import { build } from "vite";
-const here = path.dirname(fileURLToPath(import.meta.url)), out = process.argv[2] ? path.resolve(process.argv[2]) : "", only = process.argv[3];
-const SIZES = [[1920, 1080], [1280, 720], [1024, 576], [1280, 526], [915, 412], [412, 915], [360, 640], [768, 1024]];
+const here = path.dirname(fileURLToPath(import.meta.url)), out = process.argv[2] ? path.resolve(process.argv[2]) : "", only = process.argv[3], few = process.argv[4];
+const SIZES = [[1920, 1080], [1280, 720], [1024, 576], [1280, 526], [915, 412], [412, 915], [360, 640], [768, 1024]].filter((x) => !few || few.split(",").includes(x.join("x")));
 const LANGS = ["ru", "de", "ar", "ml"].filter((x) => !only || x === only), TEXTS = [1, 1.2, 1.4];
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const [made] = await build({ configFile: false, logLevel: "warn", root: here, build: { write: false, minify: false, lib: { entry: path.join(here, "src/testing/stand.ts"), formats: ["iife"], name: "SkStand" } } });

@@ -238,3 +238,17 @@ describe("a page turned by a held key", () => {
     expect([names()[0], names()[17]]).toEqual(["n36", "n53"]);
   });
 });
+
+describe("a page over the winding", () => {
+  it("takes the info's place at once", () => {
+    const f = fake();
+    const r = start(f.host);
+    tap("ok");
+    f.host.openAt("c0", Date.now() - HOUR, true);
+    tap("left");
+    expect(r.all("d-bar").length).toBe(1);
+    tap("yellow");
+    expect(r.all("d-panel").length).toBe(1);
+    expect(r.all("d-bar").length).toBe(0);
+  });
+});

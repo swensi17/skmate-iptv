@@ -42,7 +42,7 @@ const FIXED = `
 .drm .d-meter b{position:absolute;left:0;top:0;height:100%;width:0}
 .drm .d-scroll{position:absolute;right:0;top:0;width:.3em;height:100%;background:rgba(255,255,255,.14)}
 .drm .d-scroll b{position:absolute;left:0;width:100%;background:rgba(255,255,255,.75)}
-.drm .d-empty{position:absolute;left:1em;right:1em;top:1em;white-space:normal}
+.drm .d-empty{position:absolute;left:1em;right:1em;top:1em;white-space:normal;word-wrap:break-word}
 .drm .d-s-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:1.05em;font-weight:700;line-height:1.4em;max-height:2.8em;overflow:hidden;word-wrap:break-word}
 .drm .low .d-s-title{-webkit-line-clamp:1;max-height:1.4em}
 .drm .d-s-time{padding-top:.2em;font-size:.86em;line-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -63,7 +63,8 @@ const FIXED = `
 .drm .d-b-logo{position:absolute;left:1.2em;top:1.5em;width:5em;height:3.4em;background:center center no-repeat;background-size:contain}
 .drm .d-b-main{position:absolute;left:7.4em;right:9.6em;top:.5em;bottom:0;white-space:nowrap;line-height:1.5em}
 .drm .d-b-name{height:1.5em;overflow:hidden;text-overflow:ellipsis}
-.drm .d-b-name span{display:inline-block;min-width:3em;margin-right:.6em}
+.drm .d-b-name span{float:left;min-width:3em;margin-right:.6em}
+.drm .d-b-name b,.drm .d-b-row b{display:block;height:1.5em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-b-line{position:relative;height:.26em;margin:.2em 0 .35em}
 .drm .d-b-line b{position:absolute;left:0;top:0;height:100%;width:0}
 .drm .d-b-line i{position:absolute;top:-.3em;width:.24em;height:.86em;margin-left:-.12em;background:#fff}

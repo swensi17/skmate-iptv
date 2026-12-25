@@ -130,7 +130,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     shown: safe((a, b) => { const p = screen.page; if (p && p.ids) host.want(p.ids(a, b)); }),
     picture: (box) => host.picture(box),
   });
-  const open = (page: Page, at?: number): void => { if (!screen.page) hideBar(); screen.open(page, at); };
+  const open = (page: Page, at?: number): void => { if (!screen.page) hideBar(); screen.open(page, at); paintBar(); };
   const ctx: Ctx = {
     host, prefs, words, place, note: say,
     open(page) { if (screen.page) under.push({ page: screen.page, at: screen.at }); open(page); },

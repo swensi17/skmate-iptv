@@ -17,11 +17,13 @@ export function makeReader(parent: HTMLElement, cls: string) {
   body.setAttribute("dir", "auto");
   const count = el("d-read-n", root);
   let timer: ReturnType<typeof setTimeout> | null = null;
+  let art = 0;
   let line = 1, lines = 0, page = 0, at = 0;
   const pages = (): number => (page > 0 && lines > page ? Math.ceil(lines / page) : 1);
   const put = (): void => {
-    // The last page ends with the last line: it is as full as the others.
-    inner.style.top = `${-line * Math.max(0, Math.min(at * page, lines - page))}px`;
+    // The last page ends with the last line and is as full as the others, unless that would show half the poster.
+    const full = Math.max(0, Math.min(at * page, lines - page));
+    inner.style.top = `${-line * (full * line < art ? at * page : full)}px`;
     text(count, pages() > 1 ? `${at + 1}/${pages()}` : "");
   };
   const halt = (): void => { if (timer !== null) clearTimeout(timer); timer = null; };
@@ -34,13 +36,14 @@ export function makeReader(parent: HTMLElement, cls: string) {
       show(poster, !!picture);
       poster.style.backgroundImage = picture ? `url("${picture}")` : "none";
     },
-    /** Into [room] pixels with lines of [high]; the height taken. [art]: the poster's height, which is never cut. */
-    fit(room: number, high: number, art: number): number {
+    /** Into [room] pixels with lines of [high]; the height taken. [picture]: the poster's height, which is never cut. */
+    fit(room: number, high: number, picture: number): number {
       line = high; at = 0; page = Math.floor(room / line);
       show(root, page > 0);
       if (page < 1) { halt(); lines = 0; return 0; }
       root.style.lineHeight = `${line}px`;
-      if (art > (page - 1) * line) show(poster, false);
+      if (picture > (page - 1) * line) show(poster, false);
+      art = poster.style.display === "none" ? 0 : picture;
       lines = Math.ceil(inner.offsetHeight / line);
       // The page's number takes a line of its own; with one line there is no room for it.
       const many = lines > page;

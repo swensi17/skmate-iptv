@@ -16,6 +16,7 @@ export function cut(root: Element): string[] {
   for (let n = walk.nextNode(); n; n = walk.nextNode()) {
     const e = n.parentElement as Element, words = (n.nodeValue || "").replace(/\u00a0/g, " ").trim();
     if (!words || !seenAt(e)) continue;
+    // What an ellipsis stands for is not on the screen: words end where their box does, less its padding.
     const range = document.createRange();
     range.selectNodeContents(n);
     const around = clips(e);
@@ -31,7 +32,8 @@ export function cut(root: Element): string[] {
         if (out && (paged || clamped)) { gone = true; break; }
         if (out) say("not seen", e, words); else if (b.top < k.top - room || b.bottom > k.bottom + room) say("cut across", e, words);
         if ((b.left < k.left - 1.5 || b.right > k.right + 1.5) && s.textOverflow !== "ellipsis" && !clamped && !around.some((x) => c.contains(x) && getComputedStyle(x).textOverflow === "ellipsis")) say("cut at the side", e, words);
-        r = meets(r, k);
+        const pad = s.textOverflow === "ellipsis" ? parseFloat(s.paddingRight) || 0 : 0;
+        r = meets(r, { left: k.left, top: k.top, right: k.right - pad, bottom: k.bottom });
       }
       if (gone) continue;
       if (r.left < -1 || r.right > screen.right + 1 || r.top < -room || r.bottom > screen.bottom + room) say("off the screen", e, words);
