@@ -7,13 +7,17 @@ import android.content.Context
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.provider.Settings
+import android.view.OrientationEventListener
 import android.view.WindowManager
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -76,13 +80,16 @@ internal fun FullScreenEffect(full: Boolean, turn: Boolean, screen: ScreenContro
         activity?.requestedOrientation =
             if (turn) ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
     }
-    DisposableEffect(full) {
-        val window = activity?.window
-        val bars = window?.let { WindowCompat.getInsetsController(it, view) }
-        if (full) {
+    val bars = remember(activity, view) { activity?.window?.let { WindowCompat.getInsetsController(it, view) } }
+    // A sheet over the picture brings the bars out on older Android: they go again once it is closed.
+    val focused = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(full, focused) {
+        if (full && focused) {
             bars?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             bars?.hide(WindowInsetsCompat.Type.systemBars())
         }
+    }
+    DisposableEffect(full) {
         onDispose {
             if (full) {
                 bars?.show(WindowInsetsCompat.Type.systemBars())
@@ -92,5 +99,25 @@ internal fun FullScreenEffect(full: Boolean, turn: Boolean, screen: ScreenContro
     }
     DisposableEffect(Unit) {
         onDispose { activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
+    }
+}
+
+/**
+ * The button turned the picture; once the phone itself is held sideways its own rotation keeps it so, and
+ * [onSideways] hands it over. Then turning the phone upright, or one Back, leaves the full screen.
+ */
+@Composable
+internal fun HeldSidewaysEffect(watch: Boolean, onSideways: () -> Unit) {
+    val context = LocalContext.current
+    val handOver by rememberUpdatedState(onSideways)
+    DisposableEffect(watch) {
+        val turns = Settings.System.getInt(context.contentResolver, Settings.System.ACCELEROMETER_ROTATION, 0) == 1
+        val listener = object : OrientationEventListener(context.applicationContext) {
+            override fun onOrientationChanged(degrees: Int) {
+                if (PlayerGestures.heldSideways(degrees)) handOver()
+            }
+        }
+        if (watch && turns && listener.canDetectOrientation()) listener.enable()
+        onDispose { listener.disable() }
     }
 }

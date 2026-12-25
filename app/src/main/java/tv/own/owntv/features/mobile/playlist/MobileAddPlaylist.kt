@@ -176,7 +176,7 @@ private fun ImportRunning(view: ImportView.Running, onBackground: () -> Unit, on
 }
 
 @Composable
-private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) = ImportPage(stringResource(R.string.setup_all_set), listOf(view.summary)) {
+private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) = ImportPage(stringResource(R.string.setup_all_set), listOf(view.summary, view.rest)) {
     MobileButton(stringResource(R.string.setup_continue), onDone, Modifier.fillMaxWidth())
 }
 

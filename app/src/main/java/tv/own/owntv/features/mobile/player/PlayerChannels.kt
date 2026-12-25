@@ -17,7 +17,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -99,7 +99,7 @@ internal fun PlayerChannelPanel(playback: MobilePlayback, onProgramme: (ChannelE
         contentAlignment = Alignment.CenterEnd,
     ) {
         Column(
-            Modifier.widthIn(max = 400.dp).fillMaxWidth(PANEL_WIDTH).fillMaxHeight()
+            Modifier.width(360.dp).fillMaxHeight()
                 .background(LocalStagePalette.current.page.copy(alpha = PANEL_ALPHA))
                 .clickable(remember { MutableInteractionSource() }, indication = null) {}
                 .windowInsetsPadding(WindowInsets.displayCutout.only(WindowInsetsSides.End + WindowInsetsSides.Vertical)),
@@ -115,5 +115,3 @@ internal fun PlayerChannelPanel(playback: MobilePlayback, onProgramme: (ChannelE
         }
     }
 }
-
-private const val PANEL_WIDTH = 0.55f
