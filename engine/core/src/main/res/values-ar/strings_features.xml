@@ -635,4 +635,13 @@
     <string name="settings_logo_source_description">أي الشعارات تظهر أولًا. القناة التي لا شعار لها هناك تأخذه من المصدر الآخر. الشعارات التي اخترتها بنفسك تبقى دائمًا</string>
     <string name="settings_logo_source_playlist">من قائمة التشغيل</string>
     <string name="settings_logo_source_guide">من دليل البرامج</string>
+    <string name="mobile_playlist_link">رابط قائمة التشغيل</string>
+    <string name="mobile_file_not_playlist">هذا الملف ليس قائمة تشغيل</string>
+    <string name="mobile_xtream_line">الخادم واسم المستخدم وكلمة المرور</string>
+    <string name="mobile_stalker_line">عنوان البوابة وعنوان MAC</string>
+    <string name="mobile_startup_last_section">القسم الأخير</string>
+    <string name="settings_device_mode">نوع الجهاز</string>
+    <string name="settings_device_mode_description">الواجهة المعروضة: لجهاز التحكم أو للمس</string>
+    <string name="settings_device_tv">تلفاز</string>
+    <string name="settings_device_phone">هاتف أو جهاز لوحي</string>
 </resources>

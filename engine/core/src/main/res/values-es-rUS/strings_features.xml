@@ -564,4 +564,13 @@
     <string name="settings_logo_source_description">Qué logos se muestran primero. Si un canal no tiene allí, se usa el otro origen. Los logos que elegiste tú siempre se mantienen</string>
     <string name="settings_logo_source_playlist">De la lista</string>
     <string name="settings_logo_source_guide">De la guía de TV</string>
+    <string name="mobile_playlist_link">Enlace de la lista</string>
+    <string name="mobile_file_not_playlist">Este archivo no es una lista de reproducción</string>
+    <string name="mobile_xtream_line">Servidor, usuario y contraseña</string>
+    <string name="mobile_stalker_line">Dirección del portal y dirección MAC</string>
+    <string name="mobile_startup_last_section">La última sección</string>
+    <string name="settings_device_mode">Tipo de dispositivo</string>
+    <string name="settings_device_mode_description">Qué interfaz mostrar: para control remoto o táctil</string>
+    <string name="settings_device_tv">Televisor</string>
+    <string name="settings_device_phone">Teléfono o tableta</string>
 </resources>

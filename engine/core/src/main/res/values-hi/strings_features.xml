@@ -544,4 +544,13 @@
     <string name="settings_logo_source_description">पहले कौन से लोगो दिखें। जिस चैनल का लोगो वहाँ नहीं है, वह दूसरे स्रोत से लेता है। आपके चुने हुए लोगो हमेशा बने रहते हैं</string>
     <string name="settings_logo_source_playlist">प्लेलिस्ट से</string>
     <string name="settings_logo_source_guide">टीवी गाइड से</string>
+    <string name="mobile_playlist_link">प्लेलिस्ट का लिंक</string>
+    <string name="mobile_file_not_playlist">यह फ़ाइल प्लेलिस्ट नहीं है</string>
+    <string name="mobile_xtream_line">सर्वर, उपयोगकर्ता नाम और पासवर्ड</string>
+    <string name="mobile_stalker_line">पोर्टल का पता और MAC पता</string>
+    <string name="mobile_startup_last_section">पिछला अनुभाग</string>
+    <string name="settings_device_mode">डिवाइस का प्रकार</string>
+    <string name="settings_device_mode_description">कौन सा इंटरफ़ेस दिखाना है: रिमोट या टच के लिए</string>
+    <string name="settings_device_tv">टीवी</string>
+    <string name="settings_device_phone">फ़ोन या टैबलेट</string>
 </resources>

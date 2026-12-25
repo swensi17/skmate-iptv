@@ -1,0 +1,205 @@
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
+
+package tv.own.owntv.features.mobile
+
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.dp
+import org.koin.androidx.compose.koinViewModel
+import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.core.launcher.LauncherDeepLink
+import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.mobile.kit.MobileFullPage
+import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileTopBar
+import tv.own.owntv.features.mobile.live.MobileChannels
+import tv.own.owntv.features.mobile.live.MobileProgramme
+import tv.own.owntv.features.mobile.player.MobilePlayerHost
+import tv.own.owntv.features.mobile.playlist.MobileAddPlaylist
+import tv.own.owntv.features.mobile.playlist.MobileEditPlaylist
+import tv.own.owntv.features.mobile.playlist.MobilePlaylists
+import tv.own.owntv.features.mobile.playlist.PendingGuideEffect
+import tv.own.owntv.features.mobile.playlist.SettingsImport
+import tv.own.owntv.features.mobile.settings.MobileSettings
+import tv.own.owntv.features.mobile.settings.StartupUpdate
+import tv.own.owntv.features.mobile.vod.MobileMoviePage
+import tv.own.owntv.features.mobile.vod.MobileMovies
+import tv.own.owntv.features.mobile.vod.MobileSeries
+import tv.own.owntv.features.mobile.vod.MobileSeriesPage
+import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.features.shell.PlayerMode
+import tv.own.owntv.features.shell.ShellViewModel
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.TvNotices
+
+private val TwoColumnsFrom = 600.dp
+private const val EXIT_WINDOW_MS = 2_500L
+
+/** The app on a phone or a tablet: the sections, the pages opened over them and the player over both. */
+@Composable
+internal fun MobileShell(
+    shell: ShellViewModel,
+    selected: MainSection,
+    visible: Set<MainSection>,
+    playlists: List<SourceEntity>,
+    profile: Long?,
+    link: LauncherDeepLink?,
+    onLinkConsumed: () -> Unit,
+    onSwitchProfile: () -> Unit,
+    onExit: () -> Unit,
+) {
+    val playback = rememberMobilePlayback(shell)
+    val settings: SettingsViewModel = koinViewModel()
+    val nav = remember { MobileNav() }
+    val tabs = mobileTabs(visible)
+    val tab = tabs.tabFor(selected)
+    var slot by remember { mutableStateOf<Rect?>(null) }
+    val select = { section: MainSection -> nav.clear(); shell.selectSection(section) }
+    BackgroundWork(playback, playlists)
+    StartupAction(playback, select)
+    DeepLinks(playback, nav, link, profile, select, onLinkConsumed)
+    MobileSessionEffects(playback)
+    PendingGuideEffect(settings)
+    CloseOnLeave(playback)
+    ShellBack(nav, tabs, tab, select, onExit)
+    Box(Modifier.fillMaxSize()) {
+        Frame(playback, nav, tabs, tab, select, { slot = it }) { wide ->
+            Section(tab, wide, playback, settings, nav, onSwitchProfile)
+        }
+        MobilePlayerHost(playback, slot)
+        playback.guideOf?.let { channel ->
+            BackHandler(onBack = playback::closeProgramme)
+            MobileFullPage(channel.name, playback::closeProgramme) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
+        }
+        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 72.dp))
+    }
+    StartupUpdate(shell, quiet = playback.mode != PlayerMode.FULLSCREEN && nav.top == null)
+}
+
+@Composable
+private fun ShellBack(nav: MobileNav, tabs: List<MainSection>, tab: MainSection, onSelect: (MainSection) -> Unit, onExit: () -> Unit) {
+    val again = stringResource(R.string.shell_press_back_again)
+    var pressedAt by remember { mutableLongStateOf(0L) }
+    BackHandler {
+        val now = System.currentTimeMillis()
+        when {
+            nav.top != null -> nav.back()
+            tab != tabs.first() -> onSelect(tabs.first())
+            now - pressedAt < EXIT_WINDOW_MS -> onExit()
+            else -> {
+                pressedAt = now
+                TvNotices.show(again, millis = EXIT_WINDOW_MS)
+            }
+        }
+    }
+}
+
+/** The tabs, the strip of the player put away, and what stands between them. */
+@Composable
+private fun Frame(
+    playback: MobilePlayback,
+    nav: MobileNav,
+    tabs: List<MainSection>,
+    tab: MainSection,
+    onSelect: (MainSection) -> Unit,
+    onSlot: (Rect?) -> Unit,
+    content: @Composable (wide: Boolean) -> Unit,
+) = BoxWithConstraints(Modifier.fillMaxSize()) {
+    val side = maxWidth > maxHeight
+    val wide = maxWidth >= TwoColumnsFrom
+    // Typing leaves the window to the list: the tabs and the strip come back with the keyboard gone.
+    val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+    val strip = playback.mode == PlayerMode.MINI && !typing
+    val bottom = strip || (!side && !typing)
+    Row(Modifier.fillMaxSize()) {
+        if (side) {
+            Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))) {
+                SideTabs(tabs, tab, onSelect)
+            }
+        }
+        Column(Modifier.weight(1f).then(if (side) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Start)) else Modifier)) {
+            Box(
+                Modifier.weight(1f)
+                    .then(if (bottom) Modifier.consumeWindowInsets(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom)) else Modifier),
+            ) {
+                Box(if (nav.top == null) Modifier else Modifier.clearAndSetSemantics {}) { content(wide) }
+                nav.top?.let { route -> key(route) { Page(route, playback, nav) } }
+            }
+            if (bottom) {
+                Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
+                    if (strip) MiniStrip(playback, onSlot)
+                    if (!side && !typing) BottomTabs(tabs, tab, onSelect)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Section(tab: MainSection, wide: Boolean, playback: MobilePlayback, settings: SettingsViewModel, nav: MobileNav, onSwitchProfile: () -> Unit) {
+    val kept = rememberSaveableStateHolder()
+    Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.safeDrawing)) {
+        MobileTopBar(tab.mobileTitle()) {
+            if (tab == MainSection.LIVE_TV) {
+                MobileIconButton(OwnTVIcon.REC, stringResource(R.string.recording_title), { nav.open(MobileRoute.Recordings) })
+            }
+            MobileIconButton(OwnTVIcon.SEARCH, stringResource(R.string.common_nav_search), { nav.open(MobileRoute.Search) })
+        }
+        Box(Modifier.weight(1f)) {
+            kept.SaveableStateProvider(tab.name) {
+                when (tab) {
+                    MainSection.MOVIES -> MobileMovies(playback, wide) { nav.open(MobileRoute.Movie(it)) }
+                    MainSection.SERIES -> MobileSeries(playback, wide) { nav.open(MobileRoute.Series(it)) }
+                    MainSection.SETTINGS -> MobileSettings(settings, playback.models.live, nav, onSwitchProfile)
+                    else -> MobileChannels(playback, wide, playback::programmeOf) { nav.open(MobileRoute.AddPlaylist) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun Page(route: MobileRoute, playback: MobilePlayback, nav: MobileNav) {
+    val settings: SettingsViewModel = koinViewModel()
+    when (route) {
+        is MobileRoute.Movie -> MobileMoviePage(route.movie, playback, nav::back)
+        is MobileRoute.Series -> MobileSeriesPage(route.show, playback, nav::back)
+        MobileRoute.Playlists -> MobilePlaylists(settings, nav)
+        is MobileRoute.EditPlaylist -> MobileEditPlaylist(route.source, settings, nav::back)
+        MobileRoute.AddPlaylist -> {
+            val import = remember(settings) { SettingsImport(settings) }
+            val done = { settings.resetImport(); nav.back() }
+            // The import runs in the view model: leaving the page does not stop it.
+            MobileAddPlaylist(import, onDone = done, onBackground = nav::back, onBack = nav::back)
+        }
+        MobileRoute.Recordings -> MobileRecordings(playback, nav::back)
+        MobileRoute.Search -> MobileSearch(playback, nav)
+    }
+}

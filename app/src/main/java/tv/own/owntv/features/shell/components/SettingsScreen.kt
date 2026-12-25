@@ -107,6 +107,7 @@ import tv.own.owntv.core.theme.UiZoom
 import kotlin.math.roundToInt
 import java.io.File
 import java.util.Locale
+import tv.own.owntv.features.settings.deviceModeChoice
 import tv.own.owntv.ui.theme.labelRes
 import tv.own.owntv.ui.theme.primary
 
@@ -962,7 +963,7 @@ fun SettingsScreen(
         ),
         // About and the error log live in More. A page of facts and a log are
         // not preferences; both are More rows now, opening the very same dialogs.
-    ).filterNot { it.key in RemovedRootKeys }.let { items ->
+    ).withDeviceMode().filterNot { it.key in RemovedRootKeys }.let { items ->
         val at = items.indexOfFirst { it.key == "group_content_metadata" }.takeIf { it >= 0 } ?: items.size
         items.take(at) + fixedCategoryItems + items.drop(at)
     }
@@ -2943,6 +2944,18 @@ private data class RootRow(
      * in [chevron]: the ones that toggle in place must not promise a screen they never open.
      */
     val showChevron: Boolean get() = chevron ?: key.startsWith("tab_")
+}
+
+/** The screen kind, after "close on sleep"; only a device with a touch panel has the choice. */
+@Composable
+private fun List<RootItem>.withDeviceMode(): List<RootItem> {
+    val choice = deviceModeChoice() ?: return this
+    val row = RootRow(
+        "device_mode", TileTone.SECONDARY, OwnTVIcon.PHONE, title = choice.title, desc = choice.line,
+        chip = choice.value, onClick = choice.next,
+    )
+    val at = indexOfFirst { it.key == tabRowKey(SettingsTab.STORAGE) }
+    return if (at < 0) this + row else take(at) + row + drop(at)
 }
 
 /** Settings › App: closing with the box's sleep. Not offered on a phone or a tablet. */

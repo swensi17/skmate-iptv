@@ -1,0 +1,202 @@
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
+
+package tv.own.owntv.features.mobile.player
+
+import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
+import tv.own.owntv.R
+import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.engine
+import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.onMobileAccent
+import tv.own.owntv.player.errorHeadline
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.formatTimestamp
+
+private const val HIDE_AFTER_MS = 3_500L
+private const val HINT_MS = 700L
+private const val SHADE = 0.45f
+
+/** Everything drawn over the picture: the buttons, the hint of a gesture, an error. */
+@Composable
+internal fun PlayerControls(playback: MobilePlayback, state: PlayerState, onBack: () -> Unit, onFull: () -> Unit) {
+    val engine = playback.engine()
+    val playing by engine.isPlaying.collectAsStateWithLifecycle()
+    val error by engine.error.collectAsStateWithLifecycle()
+    LaunchedEffect(state.controls, state.touched, playing) {
+        // Paused, the buttons stay: the way back to playing must be in sight.
+        if (state.controls && playing) {
+            delay(HIDE_AFTER_MS)
+            state.showControls(false)
+        }
+    }
+    LaunchedEffect(state.gestures) {
+        delay(HINT_MS)
+        state.clearHint()
+    }
+    Box(Modifier.fillMaxSize()) {
+        AnimatedVisibility(state.controls || error != null, enter = fadeIn(), exit = fadeOut()) {
+            Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SHADE)).windowInsetsPadding(cutout(state.full))) {
+                TopButtons(playback, state, onBack, Modifier.align(Alignment.TopCenter))
+                if (error == null) MiddleButtons(playback, state, playing, Modifier.align(Alignment.Center))
+                BottomButtons(playback, state, onFull, Modifier.align(Alignment.BottomCenter))
+            }
+        }
+        if (error != null) PlayerError(playback, Modifier.align(Alignment.Center))
+        state.hint?.let { PlayerHintView(it, Modifier.align(Alignment.Center)) }
+    }
+}
+
+@Composable
+private fun cutout(full: Boolean): WindowInsets = if (full) WindowInsets.displayCutout else WindowInsets(0, 0, 0, 0)
+
+@Composable
+private fun TopButtons(playback: MobilePlayback, state: PlayerState, onBack: () -> Unit, modifier: Modifier) {
+    val titles = playback.titles()
+    Row(modifier.fillMaxWidth().padding(4.dp), verticalAlignment = Alignment.CenterVertically) {
+        MobileIconButton(
+            if (state.full) OwnTVIcon.BACK else OwnTVIcon.CHEVRON_DOWN, stringResource(R.string.common_back), onBack,
+            tint = Color.White, mirrored = state.full,
+        )
+        Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+            if (state.full) {
+                Text(titles.title, style = MobileType.Row, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                titles.line?.let {
+                    Text(it, style = MobileType.Line, color = Color.White.copy(alpha = 0.75f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        if (playback.live && state.full) {
+            MobileIconButton(
+                OwnTVIcon.LIST, stringResource(R.string.content_channel_overlay_title), { state.channels = true }, tint = Color.White,
+            )
+        }
+        MobileIconButton(OwnTVIcon.MORE, stringResource(R.string.common_nav_more), { state.sheet = PlayerSheet.MORE }, tint = Color.White)
+    }
+}
+
+@Composable
+private fun MiddleButtons(playback: MobilePlayback, state: PlayerState, playing: Boolean, modifier: Modifier) {
+    val engine = playback.engine()
+    val nav by engine.nav.collectAsStateWithLifecycle()
+    val winds = engine.seekable || state.rewinds
+    // Back on the left and forward on the right in every language, as the time line runs.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        Row(modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            if (state.canZap || nav.hasPrev) {
+                MobileIconButton(
+                    OwnTVIcon.SKIP_PREVIOUS, stringResource(R.string.player_previous_channel_in_list),
+                    { state.touch(); if (playback.live) playback.models.live.zap(-1) else engine.previous() }, tint = Color.White, filled = true,
+                )
+            }
+            if (winds) {
+                MobileIconButton(OwnTVIcon.SEEK_BACK, stringResource(R.string.player_skip_back), { state.touch(); state.step(-1) }, tint = Color.White)
+            }
+            Box(Modifier.background(mobileAccent.copy(alpha = 0.9f), CircleShape).padding(6.dp)) {
+                MobileIconButton(
+                    if (playing) OwnTVIcon.PAUSE else OwnTVIcon.PLAY,
+                    stringResource(if (playing) R.string.home_trending_pause else R.string.content_play),
+                    { state.touch(); engine.togglePlayPause() }, tint = onMobileAccent, filled = true,
+                )
+            }
+            if (winds) {
+                MobileIconButton(OwnTVIcon.SEEK_FORWARD, stringResource(R.string.player_skip_forward), { state.touch(); state.step(1) }, tint = Color.White)
+            }
+            if (state.canZap || nav.hasNext) {
+                MobileIconButton(
+                    OwnTVIcon.SKIP_NEXT, stringResource(R.string.player_next_channel_in_list),
+                    { state.touch(); if (playback.live) playback.models.live.zap(1) else engine.next() }, tint = Color.White, filled = true,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun BottomButtons(playback: MobilePlayback, state: PlayerState, onFull: () -> Unit, modifier: Modifier) {
+    Row(modifier.fillMaxWidth().padding(start = 16.dp, end = 4.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Box(Modifier.weight(1f)) { PlayerTimeline(playback, state) }
+        MobileIconButton(
+            if (state.full) OwnTVIcon.PIP else OwnTVIcon.EXPAND,
+            stringResource(if (state.full) R.string.player_tool_mini else R.string.multiview_tile_fullscreen), onFull, tint = Color.White,
+        )
+    }
+}
+
+@Composable
+private fun PlayerError(playback: MobilePlayback, modifier: Modifier) {
+    val engine = playback.engine()
+    val error by engine.error.collectAsStateWithLifecycle()
+    val info by engine.errorInfo.collectAsStateWithLifecycle()
+    val failure = error ?: return
+    Column(modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Text(
+            errorHeadline(failure, info?.reason, playback.live), style = MobileType.Body, color = Color.White,
+            textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
+        )
+        MobileButton(stringResource(R.string.common_retry), engine::retry, Modifier.padding(top = 12.dp), icon = OwnTVIcon.REFRESH)
+    }
+}
+
+@Composable
+private fun PlayerHintView(hint: PlayerHint, modifier: Modifier) {
+    Row(
+        modifier.clip(RoundedCornerShape(24.dp)).background(Color.Black.copy(alpha = 0.65f)).padding(horizontal = 18.dp, vertical = 12.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        when (hint) {
+            is PlayerHint.Level -> {
+                OwnTVIcon(hint.icon, Color.White, Modifier.size(22.dp))
+                Box(Modifier.padding(start = 12.dp).width(120.dp).height(4.dp).background(Color.White.copy(alpha = 0.25f), CircleShape)) {
+                    Box(Modifier.fillMaxWidth(hint.share).height(4.dp).background(mobileAccent, CircleShape))
+                }
+            }
+            is PlayerHint.Wind -> Text(windText(hint), style = MobileType.Heading, color = Color.White)
+            is PlayerHint.Zoom -> Text(stringResource(hint.mode.labelRes), style = MobileType.Row, color = Color.White)
+        }
+    }
+}
+
+@Composable
+private fun windText(hint: PlayerHint.Wind): String {
+    val sign = if (hint.deltaMs < 0) "\u2212" else "+"
+    val by = sign + formatTimestamp(kotlin.math.abs(hint.deltaMs))
+    return hint.targetMs?.let { "${formatTimestamp(it)}  $by" } ?: by
+}

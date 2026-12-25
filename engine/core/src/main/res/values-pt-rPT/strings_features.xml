@@ -564,4 +564,13 @@
     <string name="settings_logo_source_description">Que logótipos mostrar primeiro. Se o canal não tiver um aí, usa a outra origem. Os logótipos que escolheu ficam sempre</string>
     <string name="settings_logo_source_playlist">Da lista</string>
     <string name="settings_logo_source_guide">Do guia de TV</string>
+    <string name="mobile_playlist_link">Ligação da lista</string>
+    <string name="mobile_file_not_playlist">Este ficheiro não é uma lista de reprodução</string>
+    <string name="mobile_xtream_line">Servidor, nome de utilizador e palavra-passe</string>
+    <string name="mobile_stalker_line">Endereço do portal e endereço MAC</string>
+    <string name="mobile_startup_last_section">A última secção</string>
+    <string name="settings_device_mode">Tipo de dispositivo</string>
+    <string name="settings_device_mode_description">Que interface mostrar: para comando ou toque</string>
+    <string name="settings_device_tv">TV</string>
+    <string name="settings_device_phone">Telemóvel ou tablet</string>
 </resources>

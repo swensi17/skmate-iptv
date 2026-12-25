@@ -543,4 +543,13 @@
     <string name="settings_logo_source_description">Vilka logotyper som visas först. En kanal utan logotyp där får den från den andra källan. Logotyper du själv valt finns alltid kvar</string>
     <string name="settings_logo_source_playlist">Från spellistan</string>
     <string name="settings_logo_source_guide">Från tv-guiden</string>
+    <string name="mobile_playlist_link">Länk till spellista</string>
+    <string name="mobile_file_not_playlist">Den här filen är ingen spellista</string>
+    <string name="mobile_xtream_line">Server, användarnamn och lösenord</string>
+    <string name="mobile_stalker_line">Portaladress och MAC-adress</string>
+    <string name="mobile_startup_last_section">Den senaste sektionen</string>
+    <string name="settings_device_mode">Enhetstyp</string>
+    <string name="settings_device_mode_description">Vilket gränssnitt som visas: för fjärrkontroll eller pekskärm</string>
+    <string name="settings_device_tv">TV</string>
+    <string name="settings_device_phone">Telefon eller surfplatta</string>
 </resources>

@@ -1,0 +1,102 @@
+@file:Suppress("MaxLineLength")
+
+package tv.own.owntv.features.mobile.player
+
+import kotlin.math.abs
+import kotlin.math.roundToInt
+
+/** What a finger moving over the picture does. */
+internal enum class PlayerDrag { BRIGHTNESS, VOLUME, SEEK, CHANNEL, MINIMISE }
+
+/** What a double tap does, by the third of the picture it lands on. */
+internal enum class PlayerTap { BACK, PLAY_PAUSE, FORWARD }
+
+/**
+ * The decisions behind the touches on the picture, kept apart from the drawing so they can be tested.
+ * Left and right are the glass itself and never mirrored: in every language brightness is under the left
+ * thumb and forward is to the right, as in every player on a phone.
+ */
+internal object PlayerGestures {
+    /** The outer part of each side that sets brightness (left) or volume (right). */
+    private const val EDGE_SHARE = 0.3f
+
+    /** Along the top and bottom edges a swipe belongs to the system (notifications, home). */
+    private const val SYSTEM_EDGE_SHARE = 0.08f
+
+    /** A full sweep of the picture's height goes through the whole range. */
+    private const val LEVEL_PER_HEIGHT = 1.15f
+
+    /** A full sweep of the width winds this far, or a third of a short film. */
+    private const val SEEK_PER_WIDTH_MS = 180_000f
+    private const val SHORT_SHARE = 0.33f
+
+    /** This much of the height switches the channel. */
+    private const val CHANNEL_SHARE = 0.16f
+
+    private const val MINIMISE_SHARE = 0.25f
+
+    private const val ZOOM_IN_FROM = 1.12f
+    private const val ZOOM_OUT_FROM = 0.89f
+    private const val THIRD = 1f / 3f
+
+    /** Which gesture starts at ([x], [y]) moving by ([dx], [dy]); null when it belongs to the system. */
+    @Suppress("LongParameterList")
+    fun dragFor(x: Float, y: Float, dx: Float, dy: Float, width: Float, height: Float, full: Boolean, canZap: Boolean): PlayerDrag? {
+        if (width <= 0f || height <= 0f) return null
+        val edge = if (full) height * SYSTEM_EDGE_SHARE else 0f
+        val vertical = abs(dy) > abs(dx)
+        return when {
+            vertical && (y < edge || y > height - edge) -> null
+            !vertical -> PlayerDrag.SEEK
+            // Over the small picture of an upright phone a swipe down puts the player away.
+            !full -> if (dy > 0f) PlayerDrag.MINIMISE else null
+            x < width * EDGE_SHARE -> PlayerDrag.BRIGHTNESS
+            x > width * (1f - EDGE_SHARE) -> PlayerDrag.VOLUME
+            canZap -> PlayerDrag.CHANNEL
+            else -> null
+        }
+    }
+
+    /** A level (0..1) after the finger moved [dy] pixels; up is more. */
+    fun level(start: Float, dy: Float, height: Float): Float =
+        if (height <= 0f) start else (start - dy / height * LEVEL_PER_HEIGHT).coerceIn(0f, 1f)
+
+    /** How far a sideways move of [dx] winds a film of [durationMs] (0 when unknown). */
+    fun seekMs(dx: Float, width: Float, durationMs: Long): Long {
+        if (width <= 0f) return 0L
+        val range = if (durationMs > 0) minOf(SEEK_PER_WIDTH_MS, durationMs * SHORT_SHARE) else SEEK_PER_WIDTH_MS
+        return (dx / width * range).toLong()
+    }
+
+    /** The place a wind ends at, inside the film. */
+    fun seekTarget(positionMs: Long, deltaMs: Long, durationMs: Long): Long {
+        val end = if (durationMs > 0) durationMs else Long.MAX_VALUE
+        return (positionMs + deltaMs).coerceIn(0L, end)
+    }
+
+    /** Pulled far enough down to put the player away. */
+    fun minimises(dy: Float, height: Float): Boolean = height > 0f && dy > height * MINIMISE_SHARE
+
+    /** Swiped up: the next channel (1); down: the one before (-1); too short: 0. */
+    fun channelStep(dy: Float, height: Float): Int = when {
+        height <= 0f || abs(dy) < height * CHANNEL_SHARE -> 0
+        dy < 0 -> 1
+        else -> -1
+    }
+
+    fun doubleTap(x: Float, width: Float): PlayerTap = when {
+        x < width * THIRD -> PlayerTap.BACK
+        x > width * (1f - THIRD) -> PlayerTap.FORWARD
+        else -> PlayerTap.PLAY_PAUSE
+    }
+
+    /** Fingers spread: fill the screen (true); pinched: the whole picture (false); a tremble: null. */
+    fun pinchFills(scale: Float): Boolean? = when {
+        scale >= ZOOM_IN_FROM -> true
+        scale <= ZOOM_OUT_FROM -> false
+        else -> null
+    }
+
+    /** A 0..1 level on the device's own scale of volume steps. */
+    fun volumeStep(level: Float, max: Int): Int = (level * max).roundToInt().coerceIn(0, max)
+}

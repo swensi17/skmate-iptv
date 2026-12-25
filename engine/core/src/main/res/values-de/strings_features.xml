@@ -542,4 +542,13 @@
     <string name="settings_logo_source_description">Welche Logos zuerst gezeigt werden. Fehlt dort eines, kommt es aus der anderen Quelle. Selbst gewählte Logos bleiben immer</string>
     <string name="settings_logo_source_playlist">Aus der Playlist</string>
     <string name="settings_logo_source_guide">Aus der Programmübersicht</string>
+    <string name="mobile_playlist_link">Link zur Playlist</string>
+    <string name="mobile_file_not_playlist">Diese Datei ist keine Playlist</string>
+    <string name="mobile_xtream_line">Server, Benutzername und Passwort</string>
+    <string name="mobile_stalker_line">Portaladresse und MAC-Adresse</string>
+    <string name="mobile_startup_last_section">Der letzte Bereich</string>
+    <string name="settings_device_mode">Gerätetyp</string>
+    <string name="settings_device_mode_description">Welche Oberfläche erscheint: für Fernbedienung oder Touch</string>
+    <string name="settings_device_tv">Fernseher</string>
+    <string name="settings_device_phone">Handy oder Tablet</string>
 </resources>

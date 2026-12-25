@@ -2,7 +2,6 @@
 
 package tv.own.owntv.features.setup
 
-import android.content.res.Configuration
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutLinearInEasing
 import androidx.compose.animation.core.LinearOutSlowInEasing
@@ -54,7 +53,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -81,16 +79,6 @@ import tv.own.owntv.ui.theme.LocalMainFontFamily
 import tv.own.owntv.ui.theme.MotionPrefs
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.liveAccent
-
-private const val TABLET_WIDTH_DP = 600
-
-/** A hand-held phone: narrow on its shortest side and not a TV. */
-@Composable
-internal fun isPhoneDevice(): Boolean {
-    val config = LocalContext.current.applicationContext.resources.configuration
-    val television = config.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION
-    return !television && config.smallestScreenWidthDp < TABLET_WIDTH_DP
-}
 
 /**
  * The phone's first page: the wordmark and the language, a picture, what the app is, and the two ways on
