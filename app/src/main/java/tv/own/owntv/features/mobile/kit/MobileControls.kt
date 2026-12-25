@@ -102,7 +102,7 @@ private const val DISABLED = 0.45f
 internal fun MobileChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val accent = mobileAccent
     Box(
-        modifier.wholeRow().heightIn(min = 40.dp).widthIn(max = 280.dp).clip(RoundedCornerShape(20.dp))
+        modifier.wholeRow().heightIn(min = 40.dp).widthIn(max = 200.dp).clip(RoundedCornerShape(20.dp))
             .background(if (selected) accent else StageColors.Ink.copy(alpha = 0.07f))
             .clickable(role = Role.Tab, onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,

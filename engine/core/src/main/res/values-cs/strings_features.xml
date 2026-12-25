@@ -591,6 +591,7 @@
     <string name="settings_logo_source_guide">Z TV programu</string>
     <string name="mobile_playlist_link">Odkaz na playlist</string>
     <string name="mobile_import_rest">Filmy a seriály se ještě načítají na pozadí. Kanály už můžete sledovat.</string>
+    <string name="mobile_alpha">alfa</string>
     <string name="mobile_file_not_playlist">Tento soubor není playlist</string>
     <string name="mobile_xtream_line">Server, uživatelské jméno a heslo</string>
     <string name="mobile_stalker_line">Adresa portálu a MAC adresa</string>

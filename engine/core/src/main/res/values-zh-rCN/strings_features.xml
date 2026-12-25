@@ -522,6 +522,7 @@
     <string name="settings_logo_source_guide">来自节目指南</string>
     <string name="mobile_playlist_link">播放列表链接</string>
     <string name="mobile_import_rest">电影和剧集仍在后台加载，频道现在就可以观看。</string>
+    <string name="mobile_alpha">内测版</string>
     <string name="mobile_file_not_playlist">此文件不是播放列表</string>
     <string name="mobile_xtream_line">服务器、用户名和密码</string>
     <string name="mobile_stalker_line">门户地址和 MAC 地址</string>

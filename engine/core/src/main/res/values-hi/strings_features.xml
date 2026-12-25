@@ -546,6 +546,7 @@
     <string name="settings_logo_source_guide">टीवी गाइड से</string>
     <string name="mobile_playlist_link">प्लेलिस्ट का लिंक</string>
     <string name="mobile_import_rest">फ़िल्में और सीरीज़ अभी बैकग्राउंड में लोड हो रही हैं। चैनल अभी देखे जा सकते हैं।</string>
+    <string name="mobile_alpha">अल्फ़ा</string>
     <string name="mobile_file_not_playlist">यह फ़ाइल प्लेलिस्ट नहीं है</string>
     <string name="mobile_xtream_line">सर्वर, उपयोगकर्ता नाम और पासवर्ड</string>
     <string name="mobile_stalker_line">पोर्टल का पता और MAC पता</string>

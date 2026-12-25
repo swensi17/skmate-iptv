@@ -369,6 +369,7 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/AppearanceSettings.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileSettings.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileSettings.kt	MaxLineLength
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileSettings.kt	·
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileUpdateSheet.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/MobileUpdateSheet.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/settings/PlayerSettings.kt	FunctionNaming

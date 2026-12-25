@@ -1064,6 +1064,8 @@
     <string name="settings_logo_source_guide">From the TV guide</string>
     <string name="mobile_playlist_link">Playlist link</string>
     <string name="mobile_import_rest">Movies and series are still loading in the background. You can already watch channels.</string>
+    <!-- Translators: Stands after the version number: the phone interface is an early (alpha) release. -->
+    <string name="mobile_alpha">alpha</string>
     <string name="mobile_file_not_playlist">This file is not a playlist</string>
     <string name="mobile_xtream_line">Server, username and password</string>
     <string name="mobile_stalker_line">Portal address and MAC address</string>

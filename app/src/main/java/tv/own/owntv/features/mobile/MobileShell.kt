@@ -99,8 +99,12 @@ internal fun MobileShell(
     CloseOnLeave(playback)
     ShellBack(nav, tabs, tab, select, onExit)
     Box(Modifier.fillMaxSize()) {
-        Frame(playback, nav, tabs, tab, select, { slot = it }) { wide ->
-            Section(tab, wide, playback, settings, nav, onSwitchProfile)
+        // What the player or a programme lies over is out of sight, so it is not read out either.
+        val covered = playback.mode == PlayerMode.FULLSCREEN || playback.guideOf != null
+        Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) {
+            Frame(playback, nav, tabs, tab, select, { slot = it }) { wide ->
+                Section(tab, wide, playback, settings, nav, onSwitchProfile)
+            }
         }
         MobilePlayerHost(playback, slot)
         playback.guideOf?.let { channel ->

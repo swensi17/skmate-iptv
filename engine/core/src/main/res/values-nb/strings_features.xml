@@ -545,6 +545,7 @@
     <string name="settings_logo_source_guide">Fra TV-guiden</string>
     <string name="mobile_playlist_link">Lenke til spilleliste</string>
     <string name="mobile_import_rest">Filmer og serier lastes fortsatt i bakgrunnen. Du kan allerede se kanaler.</string>
+    <string name="mobile_alpha">alfa</string>
     <string name="mobile_file_not_playlist">Denne filen er ikke en spilleliste</string>
     <string name="mobile_xtream_line">Server, brukernavn og passord</string>
     <string name="mobile_stalker_line">Portaladresse og MAC-adresse</string>

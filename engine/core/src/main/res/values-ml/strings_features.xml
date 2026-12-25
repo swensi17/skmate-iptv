@@ -546,6 +546,7 @@
     <string name="settings_logo_source_guide">ടിവി ഗൈഡിൽ നിന്ന്</string>
     <string name="mobile_playlist_link">പ്ലേലിസ്റ്റിന്റെ ലിങ്ക്</string>
     <string name="mobile_import_rest">സിനിമകളും സീരീസും പശ്ചാത്തലത്തിൽ ലോഡ് ചെയ്യുന്നു. ചാനലുകൾ ഇപ്പോൾ തന്നെ കാണാം.</string>
+    <string name="mobile_alpha">ആൽഫ</string>
     <string name="mobile_file_not_playlist">ഈ ഫയൽ ഒരു പ്ലേലിസ്റ്റ് അല്ല</string>
     <string name="mobile_xtream_line">സെർവർ, ഉപയോക്തൃനാമം, പാസ്‌വേഡ്</string>
     <string name="mobile_stalker_line">പോർട്ടൽ വിലാസവും MAC വിലാസവും</string>
