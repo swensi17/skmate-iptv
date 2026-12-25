@@ -839,6 +839,7 @@ export const pl: Record<keyof typeof en, string> = {
   ptDesc: "Które przyciski pokazać pod obrazem i w jakiej kolejności",
   ptShow: "Pokaż",
   ptReset: "Przywróć domyślne",
+  ptWhenChoice: "Pojawia się, gdy kanał daje wybór",
   jrTitle: "Dziennik i raport",
   jrDesc: "Ostatnie błędy, wyślij deweloperowi",
   jrSend: "Wyślij raport",

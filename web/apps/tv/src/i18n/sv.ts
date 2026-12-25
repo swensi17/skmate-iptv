@@ -839,6 +839,7 @@ export const sv: Record<keyof typeof en, string> = {
   ptDesc: "Vilka knappar som visas under bilden och i vilken ordning",
   ptShow: "Visa",
   ptReset: "Återställ till standard",
+  ptWhenChoice: "Visas när kanalen har något att välja mellan",
   jrTitle: "Logg och rapport",
   jrDesc: "Senaste fel, skicka till utvecklaren",
   jrSend: "Skicka rapport",

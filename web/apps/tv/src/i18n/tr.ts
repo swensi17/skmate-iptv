@@ -839,6 +839,7 @@ export const tr: Record<keyof typeof en, string> = {
   ptDesc: "Görüntünün altında hangi düğmelerin hangi sırayla görüneceği",
   ptShow: "Göster",
   ptReset: "Varsayılana döndür",
+  ptWhenChoice: "Kanalda seçilecek bir şey olduğunda görünür",
   jrTitle: "Günlük ve rapor",
   jrDesc: "Son hatalar, geliştiriciye gönder",
   jrSend: "Raporu gönder",

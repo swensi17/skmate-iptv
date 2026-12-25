@@ -839,6 +839,7 @@ export const it: Record<keyof typeof en, string> = {
   ptDesc: "Quali pulsanti mostrare sotto l'immagine e in che ordine",
   ptShow: "Mostra",
   ptReset: "Ripristina predefiniti",
+  ptWhenChoice: "Appare quando il canale offre una scelta",
   jrTitle: "Registro e rapporto",
   jrDesc: "Ultimi errori, invia allo sviluppatore",
   jrSend: "Invia rapporto",

@@ -839,6 +839,7 @@ export const ja: Record<keyof typeof en, string> = {
   ptDesc: "映像の下に表示するボタンと並び順",
   ptShow: "表示",
   ptReset: "初期設定に戻す",
+  ptWhenChoice: "チャンネルに選択肢があるときに表示されます",
   jrTitle: "ログとレポート",
   jrDesc: "最新のエラー、開発者へ送信",
   jrSend: "レポートを送信",

@@ -839,6 +839,7 @@ export const nb: Record<keyof typeof en, string> = {
   ptDesc: "Hvilke knapper som vises under bildet, og i hvilken rekkefølge",
   ptShow: "Vis",
   ptReset: "Tilbakestill til standard",
+  ptWhenChoice: "Vises når kanalen har noe å velge mellom",
   jrTitle: "Logg og rapport",
   jrDesc: "Siste feil, send til utvikleren",
   jrSend: "Send rapport",

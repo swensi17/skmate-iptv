@@ -839,6 +839,7 @@ export const fr: Record<keyof typeof en, string> = {
   ptDesc: "Quels boutons s'affichent sous l'image, et dans quel ordre",
   ptShow: "Afficher",
   ptReset: "Rétablir par défaut",
+  ptWhenChoice: "Apparaît quand la chaîne propose un choix",
   jrTitle: "Journal et rapport",
   jrDesc: "Dernières erreurs, envoi au développeur",
   jrSend: "Envoyer le rapport",

@@ -839,6 +839,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   ptDesc: "畫面下方顯示哪些按鈕以及順序",
   ptShow: "顯示",
   ptReset: "恢復預設",
+  ptWhenChoice: "頻道有可選項目時顯示",
   jrTitle: "記錄與報告",
   jrDesc: "最近的錯誤，傳送給開發者",
   jrSend: "傳送報告",

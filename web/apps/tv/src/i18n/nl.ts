@@ -839,6 +839,7 @@ export const nl: Record<keyof typeof en, string> = {
   ptDesc: "Welke knoppen onder het beeld staan en in welke volgorde",
   ptShow: "Tonen",
   ptReset: "Standaard herstellen",
+  ptWhenChoice: "Verschijnt als de zender iets te kiezen heeft",
   jrTitle: "Logboek en rapport",
   jrDesc: "Laatste fouten, naar de ontwikkelaar sturen",
   jrSend: "Rapport sturen",

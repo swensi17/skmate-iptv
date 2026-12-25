@@ -839,6 +839,7 @@ export const es: Record<keyof typeof en, string> = {
   ptDesc: "Qué botones se muestran bajo la imagen y en qué orden",
   ptShow: "Mostrar",
   ptReset: "Restablecer",
+  ptWhenChoice: "Aparece cuando el canal tiene varias opciones",
   jrTitle: "Registro e informe",
   jrDesc: "Últimos errores, enviar al desarrollador",
   jrSend: "Enviar informe",

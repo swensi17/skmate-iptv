@@ -839,6 +839,7 @@ export const ko: Record<keyof typeof en, string> = {
   ptDesc: "화면 아래에 표시할 버튼과 순서",
   ptShow: "표시",
   ptReset: "기본값으로 재설정",
+  ptWhenChoice: "채널에 선택할 항목이 있을 때 표시됩니다",
   jrTitle: "로그 및 보고서",
   jrDesc: "최근 오류, 개발자에게 보내기",
   jrSend: "보고서 보내기",

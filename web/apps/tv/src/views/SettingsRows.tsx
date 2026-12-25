@@ -6,7 +6,7 @@ import { bigDropAll } from "../state/fetchPlaylist";
 import { guideKv } from "../state/useGuide";
 import { clearJournal, entriesNow, lineOf } from "../state/journal";
 import { currentReport, sendReport } from "../state/report";
-import { fullOrder, moveTile, PLAYER_TILES } from "../state/playerTiles";
+import { fullOrder, moveTile, PLAYER_TILES, tilesHere } from "../state/playerTiles";
 import { measureMemory, sizeLabel, type MemoryUse } from "../state/memory";
 import { ColorWindow } from "./ColorWindow";
 import type { ComponentChildren } from "preact";
@@ -630,12 +630,17 @@ const PICK_MAX = 300;
  * row picks it up: ▲ ▼ (held too) carry it, OK puts it down. A mouse drags a row up or down. The list stays open.
  */
 function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void }) {
-  const order = fullOrder(p.s.playerTiles ?? []);
-  const off = p.s.playerTilesOff ?? [];
+  const here = useMemo(() => tilesHere(), []);
+  const order = fullOrder(p.s.playerTiles ?? []).filter((id) => here.includes(id));
+  // Several channels at once have a switch of their own: while it is off the button is not in the player either.
+  const off = (p.s.playerTilesOff ?? []).concat(p.s.multiview ? [] : ["tb-mv"]);
   const [grab, setGrab] = useState<string | null>(null);
   // The order as it is this very moment: a held key comes faster than the list is drawn again.
   const live = useRef(order);
   live.current = order;
+  /** The same with the buttons this device has not: their places are kept. */
+  const whole = useRef<string[]>([]);
+  whole.current = fullOrder(p.s.playerTiles ?? []);
   const grabRef = useRef<string | null>(null);
   grabRef.current = grab;
   const press = useRef<{ id: string; picked: boolean } | null>(null);
@@ -645,12 +650,17 @@ function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void })
   const dragged = useRef(false);
   useEffect(() => { setTimeout(() => focusFirst(document, `pt-${order[0]}`), 0); }, []);
 
-  const toggle = (id: string) => p.set({ playerTilesOff: off.includes(id) ? off.filter((x) => x !== id) : [...off, id] });
+  const toggle = (id: string) => {
+    const kept = (p.s.playerTilesOff ?? []).filter((x) => x !== id);
+    const show = off.includes(id);
+    p.set({ playerTilesOff: show ? kept : [...kept, id], ...(show && id === "tb-mv" ? { multiview: true } : {}) });
+  };
   /** One place up or down; false at an end. */
   const move = (id: string, d: -1 | 1): boolean => {
-    const next = moveTile(live.current, id, d);
-    if (next.join() === live.current.join()) return false;
-    live.current = next;
+    const next = moveTile(whole.current, id, d, here);
+    if (next.join() === whole.current.join()) return false;
+    whole.current = next;
+    live.current = next.filter((x) => here.includes(x));
     p.set({ playerTiles: next });
     return true;
   };
@@ -738,7 +748,8 @@ function TilesEditor(p: { s: Settings; set: RowsCtx["set"]; close: () => void })
               onMouseDown={(e) => { drag.current = { id, y: e.clientY, h: (e.currentTarget as HTMLElement).offsetHeight || 84, done: 0, moved: false }; }}
               onClick={() => { if (!dragged.current) toggle(id); }}>
               <span class="set-ticon"><Icon name={def.icon} size={34} /></span>
-              <span class="set-choice-body"><span class="set-choice-label">{t(def.label)}</span></span>
+              <span class="set-choice-body"><span class="set-choice-label">{t(def.label)}</span>
+                {id === "tb-audio" || id === "tb-subs" ? <span class="set-choice-desc">{t("ptWhenChoice")}</span> : null}</span>
             </button>
             {i > 0 ? <button class="st-focusable set-tarrow u" data-arrow={id} data-focus={`pt-${id}-u`} aria-label={t("sa_settings_row_menu_move_up")} {...arrowProps(-1)}><SIcon name="CHEVRON_UP" size={22} /></button> : null}
             {i < order.length - 1 ? <button class="st-focusable set-tarrow d" data-arrow={id} data-focus={`pt-${id}-d`} aria-label={t("sa_settings_row_menu_move_down")} {...arrowProps(1)}><SIcon name="CHEVRON_DOWN" size={22} /></button> : null}

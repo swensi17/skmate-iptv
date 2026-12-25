@@ -839,6 +839,7 @@ export const cs: Record<keyof typeof en, string> = {
   ptDesc: "Která tlačítka se zobrazí pod obrazem a v jakém pořadí",
   ptShow: "Zobrazit",
   ptReset: "Obnovit výchozí",
+  ptWhenChoice: "Zobrazí se, když má kanál z čeho vybírat",
   jrTitle: "Protokol a hlášení",
   jrDesc: "Poslední chyby, odeslat vývojáři",
   jrSend: "Odeslat hlášení",

@@ -839,6 +839,7 @@ export const en: Record<keyof typeof ru, string> = {
   ptDesc: "Which buttons show under the picture, and in what order",
   ptShow: "Show",
   ptReset: "Reset to default",
+  ptWhenChoice: "Appears when the channel has something to choose from",
   jrTitle: "Journal and report",
   jrDesc: "Latest errors, send to the developer",
   jrSend: "Send report",

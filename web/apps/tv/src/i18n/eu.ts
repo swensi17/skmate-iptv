@@ -839,6 +839,7 @@ export const eu: Record<keyof typeof en, string> = {
   ptDesc: "Zein botoi erakutsi irudiaren azpian eta zein ordenatan",
   ptShow: "Erakutsi",
   ptReset: "Berrezarri lehenespena",
+  ptWhenChoice: "Kanalak aukeratzeko zerbait duenean agertzen da",
   jrTitle: "Egunkaria eta txostena",
   jrDesc: "Azken akatsak, garatzaileari bidali",
   jrSend: "Bidali txostena",

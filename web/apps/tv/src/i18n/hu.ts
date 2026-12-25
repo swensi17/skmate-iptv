@@ -839,6 +839,7 @@ export const hu: Record<keyof typeof en, string> = {
   ptDesc: "Mely gombok jelenjenek meg a kép alatt, és milyen sorrendben",
   ptShow: "Megjelenítés",
   ptReset: "Alaphelyzet",
+  ptWhenChoice: "Akkor jelenik meg, ha a csatornán van miből választani",
   jrTitle: "Napló és jelentés",
   jrDesc: "Utolsó hibák, küldés a fejlesztőnek",
   jrSend: "Jelentés küldése",
