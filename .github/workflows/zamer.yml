@@ -16,10 +16,10 @@ jobs:
       - run: |
           sudo apt-get install -y -q ffmpeg >/dev/null || true
           ffmpeg -loglevel error -f lavfi -i testsrc=size=320x180:rate=2 -t 3600 -c:v libvpx -deadline realtime -cpu-used 8 -b:v 40k -g 10 .github/t/long.webm; ls -la .github/t
-          B="v18:84dc63ba v19:e7b2108b"; grep -q bounds .github/t/what && B=; for x in $B new:57b8f9da409839da31c790575e6301646ac9da8e; do git worktree add -q ../${x%%:*} ${x##*:}; (cd ../${x%%:*}/web && npm ci --silent && npm run build >/dev/null && npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../); done; ls ..
+          B="v18:84dc63ba v19:e7b2108b"; grep -q bounds .github/t/what && B=; for x in $B new:7710d1af7312fd1b7704e8db1a4d21526b92241b; do git worktree add -q ../${x%%:*} ${x##*:}; (cd ../${x%%:*}/web && npm ci --silent && npm run build >/dev/null && npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../); done; ls ..
       - run: |
           nproc; W=$(cat .github/t/what); if [ $W != bounds ]; then node .github/t/$W.mjs; exit; fi
-          export QUICK=1 ONLY=fhd-ar,wide-ar,hd-ml; P=(); for i in 0 1 2; do PART=$i/3 node .github/t/bounds.mjs > b$i.log 2>&1 & P+=($!); done; R=0; for p in ${P[@]}; do wait $p || R=1; done; cat b*.log; exit $R
+          export ONLY=lie-ar,lie-ru; P=(); for i in 0 1 2; do PART=$i/3 node .github/t/bounds.mjs > b$i.log 2>&1 & P+=($!); done; R=0; for p in ${P[@]}; do wait $p || R=1; done; cat b*.log; exit $R
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: bench, path: out }
