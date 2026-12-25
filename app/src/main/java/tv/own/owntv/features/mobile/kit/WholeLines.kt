@@ -18,9 +18,12 @@ internal data class RowSpan(val start: Float, val size: Float) {
     fun crossesStart(window: Float): Boolean = isCut(window) && start < 0f && end > SLACK_PX
 }
 
-/** How far to scroll so that the list rests on the edge of a row: to the nearer edge of the one cut at the start. */
-internal fun List<RowSpan>.restBy(window: Float): Float {
-    val cut = filter { it.crossesStart(window) }.minByOrNull { it.start } ?: return 0f
+/**
+ * How far to scroll so that the list rests on the edge of a row: to the nearer edge of the one cut at the start.
+ * At its [end] the list stays: any step back would cut the last row, and it could never be reached.
+ */
+internal fun List<RowSpan>.restBy(window: Float, end: Boolean = false): Float {
+    val cut = filter { !end && it.crossesStart(window) }.minByOrNull { it.start } ?: return 0f
     return if (-cut.start > cut.size * HALF) cut.end else cut.start
 }
 
