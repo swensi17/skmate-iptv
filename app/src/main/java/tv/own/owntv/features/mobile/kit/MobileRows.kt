@@ -2,9 +2,7 @@
 
 package tv.own.owntv.features.mobile.kit
 
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -12,18 +10,21 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.Hyphens
 import androidx.compose.ui.text.style.LineBreak
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
@@ -47,15 +48,15 @@ internal fun MobileRow(
     end: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier.wholeRow().fillMaxWidth().heightIn(min = 56.dp)
+        modifier.wholeRow().fillMaxWidth().heightIn(min = 56.dp).lineAbove(if (icon != null) RowInset * 2 + IconSize else RowInset)
             .then(if (onClick != null) Modifier.clickable(onClick = felt(touch, onClick)) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
+            .padding(horizontal = RowInset, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) RowIcon(icon, titleColor)
+        if (icon != null) OwnTVIcon(icon, titleColor, Modifier.padding(end = RowInset).size(IconSize))
         lead?.invoke()
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MobileType.Row.merge(LongWords), color = titleColor)
+            Text(title, style = MobileType.Row.copy(fontWeight = FontWeight.Normal).merge(LongWords), color = titleColor)
             if (!line.isNullOrBlank()) {
                 Text(line, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(top = 2.dp))
             }
@@ -64,16 +65,24 @@ internal fun MobileRow(
     }
 }
 
-/** The icon of a row, on a tile of its own: the eye finds the row by it. */
+/**
+ * A hair line between a row and the one above, from where the words begin. It lies just over the row's own edge,
+ * so the first row of a card or a list has none: there it is outside of the ground and clipped away.
+ */
 @Composable
-private fun RowIcon(icon: OwnTVIcon, tint: Color) {
-    Box(
-        Modifier.padding(end = 14.dp).size(36.dp).clip(RoundedCornerShape(11.dp)).background(tint.copy(alpha = 0.08f)),
-        contentAlignment = Alignment.Center,
-    ) {
-        OwnTVIcon(icon, tint, Modifier.size(20.dp))
+private fun Modifier.lineAbove(inset: Dp): Modifier {
+    val color = StageColors.Ink.copy(alpha = 0.1f)
+    return drawBehind {
+        val thick = LineWidth.toPx()
+        val from = inset.toPx()
+        val left = if (layoutDirection == LayoutDirection.Rtl) 0f else from
+        drawRect(color, Offset(left, -thick), Size(size.width - from, thick))
     }
 }
+
+private val LineWidth = 0.8.dp
+private val RowInset = 16.dp
+private val IconSize = 24.dp
 
 /** Says that the row opens something. */
 @Composable
