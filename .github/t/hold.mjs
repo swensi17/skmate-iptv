@@ -9,6 +9,7 @@ async function run(v, dist, tag, ua, cpu) {
   try {
     for (let t = 0; t < 200 && !(await a.ev(`!!document.querySelector(".lrow")`)); t++) await sleep(150); await sleep(6000);
     if ((await a.ev(at)) < 0) await a.ev(`document.querySelector(".lrow,.vrow button")?.focus()`);
+    const loop = `(()=>{const t=performance.now();let x=0;for(let i=0;i<3e7;i++)x+=i%7;return Math.round(performance.now()-t)})()`; const l0 = await a.ev(loop); await a.send("Emulation.setCPUThrottlingRate", { rate: 1 }); const l1 = await a.ev(loop); await a.send("Emulation.setCPUThrottlingRate", { rate: cpu }); await sleep(300); console.log("## HOLD throttle", tag, v, cpu, "loop", l0, l1, await a.ev(loop));
     await a.send("Performance.enable"); await a.ev(`window.__f=[];(()=>{let l=performance.now();const f=(t)=>{__f.push(t-l);l=t;requestAnimationFrame(f)};requestAnimationFrame(f)})()`);
     for (let i = 0; i < 5; i++) {
       const r0 = await a.ev(at), m0 = await metrics(a), t0 = Date.now(); await a.ev("__f.length=0"); await a.key("ArrowDown", 4000); const t1 = Date.now(), f = await a.ev("JSON.stringify(__f)").then(JSON.parse), m1 = await metrics(a); await sleep(1500); const rows = (await a.ev(at)) - r0; const s = [...f].sort((x, y) => y - x);
@@ -17,6 +18,6 @@ async function run(v, dist, tag, ua, cpu) {
     await a.shot(`out/hold-${tag}-${v}.jpg`); if (a.errors.length) console.log("ERR", tag, v, a.errors[0].slice(0, 200));
   } finally { await a.close(); }
 }
-for (let round = 0; round < 3; round++) for (const v of ["v18", "v19", "new"]) { await run(v, `../${v}/dist`, "webos6", "webos6", 6); await run(v, `../${v}/dist-old`, "tizen24", "tizen24", 6); }
+for (let round = 0; round < 3; round++) for (const cpu of [10, 25]) for (const v of ["v18", "v19", "new"]) { await run(v, `../${v}/dist`, `webos6x${cpu}`, "webos6", cpu); await run(v, `../${v}/dist-old`, `tizen24x${cpu}`, "tizen24", cpu); }
 for (const [k, o] of Object.entries(res)) console.log("## HOLD", k, "rows/s", med(o.rows), "frame p95 ms", med(o.p95), "worst ms", med(o.worst), "work per row ms", med(o.work), "n", o.rows.length);
 process.exit(0);
