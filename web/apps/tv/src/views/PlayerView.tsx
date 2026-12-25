@@ -1,5 +1,6 @@
 import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
+import { freshAddress } from "../state/followList";
 import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, INSIDE_WAIT_MS, insidePiece, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { leftArchive, programmeAt, recordedAt, scrubUrl } from "../state/leftArchive";
@@ -19,7 +20,7 @@ import { fetchRenditions, defaultZoom, itemPrefs, showAudioTile, type TrackOptio
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
 import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
-import { LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
+import { backLeaves, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
 
 const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen";
 /** A TV whose own player opens recordings: Samsung or LG. */
@@ -54,6 +55,10 @@ interface Props {
   channels: readonly Channel[];
   /** The whole playlist: copies of a channel are looked up here, not only in the list being browsed. */
   catalog: readonly Channel[];
+  /** The playing channel has another address in the playlist now: it goes on from there. */
+  onFresh?: (c: Channel) => void;
+  /** The channel was refused: the playlist may be out of date. */
+  onRefused?: () => void;
   index: number;
   favorites: ReadonlySet<string>;
   /** Recently watched channels, the latest first. */
@@ -225,6 +230,14 @@ export function PlayerView(p: Props) {
     // A recording that cannot be wound (a raw stream): its address from that moment.
     onLostPlace: (s) => lostRef.current(s),
   }, mirrors);
+  // The channel does not open and the playlist has another address for it by now: that one is opened. A refusal (an old
+  // token) asks the link for the playlist again; the new list then brings the address here.
+  useEffect(() => {
+    if (state !== "failed" || archive) return;
+    const now = freshAddress(channel, catalog);
+    if (now) { note("player", `${channel.url} failed: the playlist's new address`); p.onFresh?.(now); return; }
+    if (reason === "http400" || reason === "http401" || reason === "http403" || reason === "http404") p.onRefused?.();
+  }, [state === "failed", reason, catalog]);
   // How a recording opened goes into the report: "the archive does not work" said nothing of what the player was given.
   useEffect(() => {
     if (!archive || (state !== "playing" && state !== "failed")) return;
@@ -722,6 +735,7 @@ export function PlayerView(p: Props) {
     hide();
     startOfPanel.current = null;
     hud.current.panel = kind;
+    backOpened.current = Date.now() - backAt.current < 200;
     setPanel(kind);
   };
   const closePanel = () => {
@@ -873,6 +887,11 @@ export function PlayerView(p: Props) {
   const okDownOn = useRef<string | null>(null);
   const lastKeyDown = useRef(false);
   const okJobHeld = useRef(false);
+  /** When Back was last pressed before this press, wherever it went (a list it opened, a window). */
+  const backBefore = useRef(0);
+  const backAt = useRef(0);
+  /** The list on screen was opened by Back: Back again goes on out of the player, not round in a circle. */
+  const backOpened = useRef(false);
   /** Runs the job the viewer gave a key; false when it cannot run here, so the key keeps its usual one (runLiveKey). */
   const runLiveJob = (job: LiveJob, first: boolean, rep: number): boolean => {
     const can: Partial<Record<LiveJob, () => void>> = {
@@ -905,6 +924,7 @@ export function PlayerView(p: Props) {
   useEffect(() => {
     const swallow = (e: KeyboardEvent) => { e.stopPropagation(); e.preventDefault(); };
     const onKey = (e: KeyboardEvent) => {
+      if (isBack(e) && !e.repeat) { backBefore.current = backAt.current; backAt.current = Date.now(); }
       if (suspended || panel !== null || hud.current.panel !== null) return; // the panel's own handler runs after this one
       // The volume and the mute keys are the TV's own: the first press changes the sound, the player shows nothing and takes nothing.
       if (isVolumeKey(e)) return;
@@ -974,7 +994,9 @@ export function PlayerView(p: Props) {
         swallow(e);
         // Nothing on screen: Back goes out to the channels screen, as in 2.9.5 and on Android; ◀ is the panel over
         // the picture. Both opening the panel left viewers with no way to their own list (#3967, #4005).
-        if (hidden) p.onExit();
+        // Given a job of its own (#4927), it does that; twice in a row it leaves all the same.
+        const twice = liveKeyIsCustom(settings.liveKeys, "back") && backLeaves(settings.liveKeys, backBefore.current, Date.now());
+        if (hidden || twice) { if (archive || film !== null || backLeaves(settings.liveKeys, backBefore.current, Date.now()) || !runLiveJob(liveKeyJob(settings.liveKeys, "back"), true, 0)) p.onExit(); }
         else if (step === "seek") show("info");
         else hide(); // the info, and the row under it: everything goes at once (2.6.0)
         return;
@@ -1335,7 +1357,7 @@ export function PlayerView(p: Props) {
             onPick={(c, list) => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); if (c.id !== channel.id) p.onPick(c, list); }}
             onLive={archive ? () => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onLive(); } : undefined}
             onPreview={(c, list) => { if (!startOfPanel.current) startOfPanel.current = { c: channel, list: channels, at: momentNow() }; p.onPick(c, list); }}
-            onDismiss={closePanel}
+            onDismiss={(byBack) => { const out = byBack === true && backOpened.current; closePanel(); if (out) p.onExit(); }}
             onUpcoming={p.onUpcoming}
             onGo={(to) => { hud.current.panel = null; setPanel(null); p.onGo(to); }}
             onSettings={() => { startOfPanel.current = null; hud.current.panel = null; setPanel(null); p.onOpenSettings?.(); }}
