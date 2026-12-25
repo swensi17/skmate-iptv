@@ -106,6 +106,24 @@ class LivePreviewEngine(
         ask = { t -> askPlaylist(streamingHttp.client, t, DEFAULT_UA) },
     )
 
+    /** The channel the viewer is about to open, already coming in ([ReadyChannel]). */
+    private val readyChannel = ReadyChannel(
+        scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main),
+        client = { streamingHttp.client },
+        defaultAgent = DEFAULT_UA,
+    )
+
+    /** Where the channel being opened is played from, when it was held ready: for this one open only. */
+    private var readyAddress: String? = null
+
+    /** Holds [target] ready in [afterMs]. Only beside a channel that plays well, and never on a weak box. */
+    fun holdReady(target: ReadyChannel.Target, afterMs: Long) {
+        if (lowSpec || weakCpu || onExo || wantsSystemPlayer(target.url)) return
+        readyChannel.soon(target, keepMs = minOf(cachingMs() + READY_SPARE_MS, READY_MOST_MS), afterMs) {
+            _isPlaying.value && !_buffering.value && reconnects == 0 && _networkLevel.value == 0
+        }
+    }
+
     /** The system player, built the first time a channel needs it. */
     private var exoBackend: LiveExoBackend? = null
     private fun exo(): LiveExoBackend = exoBackend ?: LiveExoBackend(context, streamingHttp, exoEvents).also { exoBackend = it }
@@ -397,6 +415,7 @@ class LivePreviewEngine(
         if (url != currentUrl) fieldProbe.cancel()
         warmer.cancel(keep = url)
         currentUrl = url
+        readyAddress = readyChannel.take(url)
         this.fromStart = fromStart
         this.muted = muted
         this.userAgent = userAgent
@@ -427,6 +446,8 @@ class LivePreviewEngine(
     /** [samePicture]: the channel on screen only changes its player, so its last picture may stay up meanwhile. */
     private fun open(url: String, samePicture: Boolean = false) {
         openedTunneled = tunnels(url)
+        val from = readyAddress ?: url
+        readyAddress = null
         if (wantsSystemPlayer(url)) { openSystem(url, samePicture && _pictureShown.value); return }
         dropWedgedPlayer()
         leaveSystem()
@@ -457,13 +478,14 @@ class LivePreviewEngine(
         // the corner of the full screen.
         applyWindow(p)
         val queuedAt = SystemClock.elapsedRealtime()
+        if (from != url) LiveDiagnosticsLog.event("the channel was held ready")
         ctlPost {
             if (gen != openGen) return@ctlPost
             val startedAt = SystemClock.elapsedRealtime()
             // Built here, not above: a channel the viewer has already scrolled past never gets here, and
             // a Media made for it on the interface thread would be dropped with the queue and never freed — one
             // native object leaked per skipped channel, which a box with little memory pays for within minutes.
-            val media = Media(vlc, Uri.parse(url)).apply {
+            val media = Media(vlc, Uri.parse(from)).apply {
                 setHWDecoderEnabled(!software, false)
                 // Interlaced sport (1080i50): on the hardware decoder the box's own video processor deinterlaces it to
                 // 50 pictures a second on its direct path. A libVLC filter there took every frame off that path
@@ -873,7 +895,7 @@ class LivePreviewEngine(
     private val stalledUrls = HashSet<String>()
 
     private fun noteStall() {
-        currentUrl?.let { stalledUrls += it; warmer.blame(it); if (!fromStart) startBuffer.onStall(it) }
+        currentUrl?.let { stalledUrls += it; warmer.blame(it); readyChannel.blame(it); if (!fromStart) startBuffer.onStall(it) }
         stalls.onStall()
         _networkLevel.value = stalls.level()
     }
@@ -1460,6 +1482,7 @@ class LivePreviewEngine(
         currentUrl = null; reconnects = 0
         fieldProbe.cancel()
         warmer.cancel()
+        readyChannel.close()
         exoBackend?.stop()
         player?.let { p -> ctl.removeCallbacksAndMessages(null); snapshotBusy = false; ctlPost { p.stop() } }
         _state.value = State.IDLE; _isPlaying.value = false; _buffering.value = false
@@ -1575,6 +1598,7 @@ class LivePreviewEngine(
     fun onAppBackgrounded() {
         backgrounded = true
         _offScreen.value = true
+        readyChannel.cancel()
         main.removeCallbacks(watchdog); main.removeCallbacks(reconnectRun)
         val url = currentUrl ?: return
         if (!hasClock(url)) { letGoRun.run(); return }
@@ -1862,6 +1886,9 @@ class LivePreviewEngine(
         private const val OPEN_TIMEOUT_MS = 10_000L
         private const val OPEN_TIMEOUT_WHY = "open timeout"
         private const val STUCK_CHECKS = 2
+        /** A channel held ready has this much more than the player's buffer, and never more than the second. */
+        private const val READY_SPARE_MS = 400L
+        private const val READY_MOST_MS = 4_000L
         private const val STUCK_CHECKS_PLAYING = 6
         private const val RETURN_EXTRA_MS = 2_000
         private const val SOFTWARE_GRACE_MS = 12_000L

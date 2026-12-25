@@ -43,6 +43,10 @@ class TsCutter(
     var synced = false
         private set
 
+    /** The piece begun last starts on a flagged key picture (or on the sound of a radio), not on just any picture. */
+    var cutOnKey = false
+        private set
+
     /** Bytes thrown away while hunting for sync. A caller gives up on a stream that is all garbage. */
     var discardedBytes = 0L
         private set
@@ -126,6 +130,7 @@ class TsCutter(
         }
 
         if (isCutPoint(pid, pusi, randomAccess)) {
+            cutOnKey = randomAccess || videoPid < 0
             sink.cut(pieceDurationMs())
             startPiece()
             // Every piece is a valid start: the tables first, then the keyframe itself.

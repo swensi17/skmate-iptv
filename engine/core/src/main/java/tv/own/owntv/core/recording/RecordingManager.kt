@@ -107,6 +107,9 @@ class RecordingManager(
         )
     }
 
+    /** How many of the playlist's connections its recordings and Multiview tiles hold right now. */
+    fun streamsOn(sourceId: Long): Int = streams.openOn(sourceId).total
+
     /**
      * Would one more recording on this playlist be allowed right now? The apps ask before they offer
      * the button, so a refusal is a sentence rather than a failure.

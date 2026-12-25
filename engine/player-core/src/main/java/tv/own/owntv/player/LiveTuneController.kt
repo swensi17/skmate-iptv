@@ -1109,6 +1109,22 @@ class LiveTuneController(
         directSource = channel.directSource,
     )
 
+    /**
+     * [channel] as it would be opened, for holding it ready beside the one on screen ([ReadyChannel]); null where that
+     * is not possible: the playlist allows no second stream or never said, its link is good for one use, the channel
+     * is protected or plays on another player, or the rewind keeps the only copy. [others]: the playlist's recordings
+     * and Multiview tiles.
+     */
+    suspend fun readyTarget(channel: ChannelEntity, others: Int): ReadyChannel.Target? {
+        val source = host.sourceOf(channel.sourceId)?.takeIf { ReadyChannel.allows(it.maxConnections, others) }
+        val plain = source != null && !host.needsResolve(source) && channel.drmConfig == null &&
+            !LiveStreamQuirks.isSingleSession(channel.streamUrl)
+        if (!plain || host.timeshiftWindowMinutes() != null || host.enginePin(channel) == true) return null
+        val headers = tv.own.owntv.core.network.StreamHeaders.decode(SourceOverrides.headersWithReferer(channel.httpHeaders, source))
+        val agent = tv.own.owntv.core.network.StreamHeaders.userAgentOf(headers) ?: source.userAgent
+        return ReadyChannel.Target(exoUrlFor(channel, source), agent, headers)
+    }
+
     /** Routing decisions go to logcat unconditionally (`adb logcat -s LiveEngine`) and to the
      *  diagnostics ring. Channel names only — never a stream URL. */
     private fun engineLog(message: String) {
