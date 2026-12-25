@@ -19,3 +19,12 @@ export function followList(list: readonly Channel[], catalog: readonly Channel[]
   }
   return same || (others === 0 && list.length > 1) ? list : out;
 }
+
+/**
+ * The channel that does not open, as the playlist has it now, when its address there is another one: a kept copy of the
+ * playlist holds a token that ran out, and "Retry" asked for the same dead address again (404 after an update, #4851).
+ */
+export function freshAddress(failed: Channel, catalog: readonly Channel[]): Channel | null {
+  const now = catalog.find((c) => c.id === failed.id);
+  return now && now.url !== failed.url ? now : null;
+}

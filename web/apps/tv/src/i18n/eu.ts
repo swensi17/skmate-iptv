@@ -1469,4 +1469,11 @@ export const eu: Record<keyof typeof en, string> = {
   cmAdult: "Helduentzako kanala (18+)",
   themeBlack: "Beltza (OLED)",
   allPlaylists: "Zerrenda guztiak",
+  bigProgTitle: "Saioaren izena handiago",
+  bigProgDesc: "Saioa letra handiz, kanala txikiz. Bi kanal-zerrendetan",
+  backUsual: "Kanalen zerrendara",
+  backHint: "Sakatu bi aldiz jarraian erreproduzigailutik irteteko",
+  plReasonMixed: "Nabigatzaileak kanal hau blokeatzen du: helbidea ez da segurua (http). SkMate IPTV aplikazioan badabil",
+  surroundTitle: "5.1 soinua anplifikadorera",
+  surroundDesc: "Telebistak berak bidaltzen du soinua. Telebistaren soinu-ezarpenetan, jarri irteera digitala Auto edo Pass Through moduan",
 };

@@ -1469,4 +1469,11 @@ export const zhTW: Record<keyof typeof en, string> = {
   cmAdult: "成人頻道 (18+)",
   themeBlack: "純黑 (OLED)",
   allPlaylists: "所有播放清單",
+  bigProgTitle: "節目名稱更大",
+  bigProgDesc: "節目用大字，頻道用小字，兩個頻道清單都適用",
+  backUsual: "到頻道清單",
+  backHint: "連按兩次可離開播放器",
+  plReasonMixed: "瀏覽器封鎖了此頻道：其位址不安全 (http)。在 SkMate IPTV 應用程式中可以播放",
+  surroundTitle: "5.1 聲音輸出到擴大機",
+  surroundDesc: "聲音由電視本身輸出。請在電視的聲音設定中將數位輸出設為 Auto 或 Pass Through",
 };

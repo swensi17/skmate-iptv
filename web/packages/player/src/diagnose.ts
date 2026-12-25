@@ -7,7 +7,7 @@
 
 /** The reasons a web engine or the probe can find (a subset of Android's PlayerFailureReason). */
 export type FailureReason =
-  | "http509" | "oneSession" | "http403" | "http401" | "http404" | "http400" | "ssl" | "format" | "network";
+  | "http509" | "oneSession" | "http403" | "http401" | "http404" | "http400" | "mixed" | "ssl" | "format" | "network";
 
 const HTTP_STATUS_RX = /(?:\bhttp(?: error)? |\bresponse code[:= ]+|\bstatus(?: code)?[:= ]+)(\d{3})\b/;
 
@@ -86,3 +86,17 @@ export function isDenyClip(loaded: string | undefined | null, requested: string)
   const rx = /\/deny[a-z0-9_-]*\.(?:mp4|m3u8|ts)\b|\/deny\d*[a-z]*\d*\.mp4/i;
   return rx.test(loaded) && !rx.test(requested);
 }
+
+/**
+ * [url] as a page opened over https may ask for it, or null when it may ask for it as it is. A browser gives such a page
+ * nothing over plain http, so the same address is tried over https (some providers answer there): the channel used to
+ * turn its spinner for every player's whole time instead (#4883). The packaged apps are no https page.
+ */
+export function secureTwin(url: string, page: string | null = typeof location !== "undefined" ? location.protocol : null): string | null {
+  if (page !== "https:" || !/^http:/i.test(url)) return null;
+  // The page's own computer counts as safe.
+  if (/^http:\/\/(?:localhost|127\.\d+\.\d+\.\d+|\[::1\])(?=[:/?#]|$)/i.test(url)) return null;
+  return url.replace(/^http:/i, "https:");
+}
+/** How long each player may try the https twin: most providers have none. */
+export const TWIN_TIMEOUT_MS = 6_000;

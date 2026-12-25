@@ -4,8 +4,8 @@ const DIST = process.env.DIST || "../new/dist", OLD = process.env.OLD || "../new
 export const AUDIT = `(()=>{const out=[],vw=innerWidth,vh=innerHeight,seen=new Set();
 const cs=new Map(),S=(e)=>{let s=cs.get(e);if(!s){s=getComputedStyle(e);cs.set(e,s)}return s};
 const vis=(e)=>{for(let x=e;x&&x!==document.documentElement;x=x.parentElement){const s=S(x);if(s.visibility==="hidden"&&x===e||s.display==="none"||+s.opacity<0.06)return false}return true};
-const clip=(e)=>{let t=0,b=vh,l=0,r=vw,bb="screen",rb="screen",tb="screen",sx=false,ell=false;for(let x=e;x&&x!==document.body;x=x.parentElement){const s=S(x);if(s.position==="fixed")break;const oy=s.overflowY!=="visible",ox=s.overflowX!=="visible";if(!oy&&!ox)continue;const q=x.getBoundingClientRect(),k=x.offsetHeight?q.height/x.offsetHeight:1,kw=x.offsetWidth?q.width/x.offsetWidth:1;const m=/inset\\(\\S+ \\S+ ([\\d.]+)px/.exec(s.clipPath||"");const cb=m?+m[1]*k:0;
- if(oy){const T=q.top+parseFloat(s.borderTopWidth)*k,B=q.bottom-parseFloat(s.borderBottomWidth)*k-cb;if(T>t){t=T;tb=x.className||x.tagName}if(B<b){b=B;bb=x.className||x.tagName}}
+const clip=(e)=>{let t=0,b=vh,l=0,r=vw,bb="screen",rb="screen",tb="screen",sx=false,ell=false;for(let x=e;x&&x!==document.body;x=x.parentElement){const s=S(x);const m=/inset\\(([-\\d.]+)px \\S+ ([-\\d.]+)px/.exec(s.clipPath||"");if(m){const q=x.getBoundingClientRect(),k=x.offsetHeight?q.height/x.offsetHeight:1;if(+m[1]>0)t=Math.max(t,q.top+m[1]*k);if(+m[2]>0)b=Math.min(b,q.bottom-m[2]*k)}if(s.position==="fixed")break;const oy=s.overflowY!=="visible",ox=s.overflowX!=="visible";if(!oy&&!ox)continue;const q=x.getBoundingClientRect(),k=x.offsetHeight?q.height/x.offsetHeight:1,kw=x.offsetWidth?q.width/x.offsetWidth:1;
+ if(oy){const T=q.top+parseFloat(s.borderTopWidth)*k,B=q.bottom-parseFloat(s.borderBottomWidth)*k;if(T>t){t=T;tb=x.className||x.tagName}if(B<b){b=B;bb=x.className||x.tagName}}
  if(ox){if(s.textOverflow==="ellipsis")ell=true;if(/auto|scroll/.test(s.overflowX)&&x.scrollWidth>x.clientWidth+1)sx=true;const L=q.left,R=q.right;if(L>l)l=L;if(R<r){r=R;rb=x.className||x.tagName}}}return{t,b,l,r,bb,rb,tb,sx,ell}};
 const name=(e)=>{const p=[];for(let x=e;x&&x!==document.body&&p.length<3;x=x.parentElement)if(typeof x.className==="string"&&x.className)p.push(x.className.split(" ").slice(0,2).join("."));return p.join("<")};
 const add=(k,e,where,txt,by)=>{const key=k+"|"+name(e)+"|"+String(where).slice(0,40);if(seen.has(key))return;seen.add(key);out.push(key+"|"+by+"|"+txt.replace(/\\s+/g," ").trim().slice(0,40))};
@@ -26,9 +26,9 @@ let total = 0; const all = new Map();
 async function walk([size, lang, font, zoom, old], cols) {
   const [width, height] = SIZES[size], touch = size === "lie" || size === "up", tag = `${size}-${lang}-${font}-${zoom}${old ? "-old" : ""}${cols ? "-3col" : ""}`;
   if (only && !only.some((x) => tag.includes(x))) return;
-  const a = await lab({ dist: old ? OLD : DIST, ua: touch || size === "wide" ? "browser" : old ? "tizen24" : "webos7", width, height, desc: LONG, query: touch ? "?layout=compact" : "?layout=tv", set: { language: lang, fontSize: font, popupFontSize: font, uiScale: zoom, threeColumns: !!cols, preview: true, playerRecents: true } });
+  const a = await lab({ dist: old ? OLD : DIST, ua: touch || size === "wide" ? "browser" : old ? "tizen24" : "webos7", width, height, desc: LONG, query: touch ? "?layout=compact" : "?layout=tv", set: { language: lang, fontSize: font, popupFontSize: font, uiScale: zoom, threeColumns: !!cols, preview: true, playerRecents: true, bigProgram: lang === "de" } });
   let found = 0;
-  const look = async (where) => { await sleep(700); let r; try { r = JSON.parse(await a.ev(AUDIT)); } catch (e) { console.log("ERR", tag, where, String(e).slice(0, 200)); return; }
+  const look = async (where) => { await sleep(700); const f = await a.ev(`JSON.stringify([".lrow-name",".lrow-prog",".tp-row-name",".tp-row-prog"].map((q)=>{const e=document.querySelector(q);return e?q+" "+getComputedStyle(e).fontSize+"/"+getComputedStyle(e).fontWeight:""}).filter(Boolean))`); if (/^(live|p-tb-list)$/.test(where)) console.log("## FONT", tag, where, f); let r; try { r = JSON.parse(await a.ev(AUDIT)); } catch (e) { console.log("ERR", tag, where, String(e).slice(0, 200)); return; }
     if (r.length) { found += r.length; if (!fs.existsSync(`out/${tag}-${where}.jpg`)) await a.shot(`out/${tag}-${where}.jpg`); } else if (/^(fhd|wide|up)-ru/.test(tag)) await a.shot(`out/${tag}-${where}.jpg`);
     for (const x of r) { const p = x.split("|"), k = p.slice(0, 3).join("|"); const o = all.get(k) ?? { n: 0, at: new Set(), ex: p.slice(3).join("|") }; o.n++; o.at.add(`${tag}:${where}`); all.set(k, o); } };
   const tap = (f, box = "") => a.ev(`(()=>{const e=document.querySelector('${box} [data-focus="${f}"]');if(!e)return false;e.focus();e.click();return true})()`);
@@ -55,6 +55,8 @@ async function walk([size, lang, font, zoom, old], cols) {
   } catch (e) { console.log("ERR", tag, String(e).slice(0, 300)); }
   total += found; console.log("DONE", tag, "found", found, "errors", a.errors.length, a.errors[0]?.slice(0, 200) ?? ""); await a.close();
 }
-for (const m of M) { await walk(m); if (m[0] !== "up" && m[0] !== "lie" && !m[4]) await walk(m, true); }
+const runs = []; for (const m of M) { runs.push([m]); if (/^(fhd|wide)$/.test(m[0]) && m[1] !== "ml" && !m[4]) runs.push([m, true]); }
+const [part, parts] = (process.env.PART || "0/1").split("/").map(Number);
+for (const [i, r] of runs.entries()) if (i % parts === part) await walk(...r);
 for (const [k, o] of [...all].sort((x, y) => y[1].n - x[1].n)) console.log("CUT", o.n, k, "|", o.ex, "|", [...o.at].slice(0, 4).join(" "));
 console.log("BOUNDS", total); process.exit(total ? 1 : 0);

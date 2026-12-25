@@ -1469,4 +1469,11 @@ export const bn: Record<keyof typeof en, string> = {
   cmAdult: "প্রাপ্তবয়স্ক চ্যানেল (18+)",
   themeBlack: "কালো (OLED)",
   allPlaylists: "সব প্লেলিস্ট",
+  bigProgTitle: "অনুষ্ঠানের নাম বড়",
+  bigProgDesc: "অনুষ্ঠান বড় অক্ষরে, চ্যানেল ছোট অক্ষরে। দুটি চ্যানেল তালিকাতেই",
+  backUsual: "চ্যানেল তালিকায়",
+  backHint: "প্লেয়ার থেকে বের হতে পরপর দুবার চাপুন",
+  plReasonMixed: "ব্রাউজার এই চ্যানেল আটকায়: এর ঠিকানা নিরাপদ নয় (http)। SkMate IPTV অ্যাপে এটি চলবে",
+  surroundTitle: "অ্যামপ্লিফায়ারে 5.1 শব্দ",
+  surroundDesc: "শব্দ টিভি নিজেই পাঠায়। টিভির শব্দ সেটিংসে ডিজিটাল আউটপুট Auto বা Pass Through করুন",
 };

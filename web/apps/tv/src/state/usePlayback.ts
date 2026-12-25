@@ -7,7 +7,7 @@ import { watchAway, watchWake } from "./wake";
 import { repaintOpening } from "../platform/repaint";
 import type { Channel } from "@skmate/core";
 import {
-  agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, subtitleAction, SUBTITLES_OFF,
+  agentOf, audioToSelect, classifyFailure, defaultEngines, engineMemory, itemPrefs, PlayerLadder, probeFailure, secureTwin, TWIN_TIMEOUT_MS, subtitleAction, SUBTITLES_OFF,
   type EngineFacts, type EnginePreference, type FailureReason, type PlayerEngine, type TrackOption, type TrackSource,
   probeStream, streamWarmer, falseStart, heldFor, putLast,
 } from "@skmate/player";
@@ -174,6 +174,8 @@ export function usePlayback(
     about.current = channel.url;
     const el = video.current;
     if (!el || away) return;
+    /** On the https site a plain http stream is only allowed by its https twin; null everywhere else. */
+    const twin = secureTwin(source0.url);
     const log = (line: string) => { if (o.log) console.info(`[player] ${line}`); };
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
@@ -191,7 +193,7 @@ export function usePlayback(
     const ladder = new PlayerLadder(
       refused().reduce((list, id) => putLast(list, id), inTurn),
       { onFail: (f) => { fails.push(f.message); if (f.reason !== "timeout") said.push(f.message); console.warn(`[player] ${f.message}`); }, onTry: (id) => { tries.push({ id, at: Date.now() }); log(`'${source0.name}' trying ${id}`); } },
-      { openTimeoutMs: o.openTimeoutMs, probe: probeStream },
+      { openTimeoutMs: twin ? Math.min(o.openTimeoutMs, TWIN_TIMEOUT_MS) : o.openTimeoutMs, probe: probeStream },
     );
     let alive = true;
     streamWarmer.cancel(source0.url);
@@ -208,6 +210,7 @@ export function usePlayback(
     const said: string[] = [];
     // The player gave up: the reason from what the engines said, else one short request to the address.
     const explain = () => {
+      if (twin) { setReason("mixed"); return; }
       const known = said.map(classifyFailure).filter((r): r is FailureReason => r !== null).pop() ?? null;
       if (known) { setReason(known); return; }
       if (!o.explain) return;
@@ -396,7 +399,7 @@ export function usePlayback(
       read();
     };
 
-    const source = { url: source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
+    const source = { url: twin ?? source0.url, ...(headers ? { headers } : {}), ...(o.live === false ? { fromStart: true } : {}) };
     const sinceLast = Date.now() - lastTuneAt;
     lastTuneAt = Date.now();
     const settle = zapSettle(sinceLast, detectPlatform() === "tizen");

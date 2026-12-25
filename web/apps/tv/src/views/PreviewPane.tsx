@@ -265,7 +265,7 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
     const plain = { ...channel, url: recording.url };
     return closed ? [{ ...channel, url: closed }, [plain]] : [plain, []];
   }, [channel, recording?.url]);
-  const { state } = usePlayback(video, target, {
+  const { state, reason } = usePlayback(video, target, {
     userAgent: settings.userAgent, engine: settings.engine, bufferSeconds: 10, openTimeoutMs: settings.openTimeout * 1000, autoRestart: false, live: !recording, silent: !settings.previewAudio,
   }, spare);
   const waits = useLongLoading(state === "loading", target.url, settings.zapSpinner);
@@ -288,6 +288,7 @@ export function PreviewVideo({ channel, settings, stage, recording, onAt, onLost
         {state !== "failed" ? <div class={`hp-skeleton${state === "playing" ? " gone" : ""}`} /> : null}
         <video poster="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" ref={video} class={`pv hp-video${state === "playing" ? " on" : ""}`} muted={muted} autoplay playsInline style={{ objectFit: "cover" }} />
         {waits ? <Spinner class="hp-spin on" /> : null}
+        {state === "failed" && reason === "mixed" ? <div class="hp-blocked">{t("plReasonMixed")}</div> : null}
       </>
     );
   }
