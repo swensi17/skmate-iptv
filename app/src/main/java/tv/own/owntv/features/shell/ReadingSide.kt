@@ -49,3 +49,14 @@ internal fun Modifier.pushedFromStart(by: () -> Dp): Modifier {
     val sign = LocalLayoutDirection.current.sign()
     return graphicsLayer { translationX = by().toPx() * sign }
 }
+
+/** Where from the left something [width] wide lies that starts [start] into the line of a screen [across] wide. */
+internal fun LayoutDirection.leftOf(start: Float, width: Float, across: Float): Float =
+    if (this == LayoutDirection.Rtl) across - start - width else start
+
+/** Slides the content by [part] of its width out over the end of the line, where the settings sheet comes from. */
+@Composable
+internal fun Modifier.slidOverEnd(part: () -> Float): Modifier {
+    val sign = LocalLayoutDirection.current.sign()
+    return graphicsLayer { translationX = part() * size.width * sign }
+}

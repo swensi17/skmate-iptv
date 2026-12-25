@@ -444,7 +444,7 @@ private fun TileStripCanvas(
     val recRed = Color(0xFFFF5B5B)
     Canvas(Modifier.fillMaxSize()) {
         val scroll = scrollPx()
-        clipRect(left = 0f, top = 0f, right = size.width + 40 * px, bottom = size.height) {
+        clipRect(left = 0f, top = 0f, right = tilesEnd(size.width, 40 * px, layoutDirection), bottom = size.height) {
             val viewW = size.width
             val h = size.height
             val r = CornerRadius(TILE_RADIUS * px)
@@ -483,20 +483,20 @@ private fun TileStripCanvas(
                     past -> ink.copy(alpha = 0.06f)
                     else -> ink.copy(alpha = 0.11f)
                 }
-                drawRoundRect(fill, Offset(x, 0f), Size(w, h), r)
+                val from = tileFrom(x)
+                drawRoundRect(fill, Offset(from, 0f), Size(x + w - from, h), r)
                 // Text starts at the visible part of a tile that began before the timeline's left edge.
-                val tx = maxOf(x, 0f)
-                val textW = x + w - tx - 40 * px
+                val textW = x + w - from - 40 * px
                 if (textW <= 44 * px) {
-                    if (w > 8 * px) {
+                    if (x + w - from > 8 * px) {
                         val dot = if (lit) litText.copy(alpha = 0.62f) else dim.copy(alpha = if (past) 0.35f else SHORT_DOT_ALPHA)
-                        drawCircle(dot, SHORT_DOT_RADIUS * px, Offset(x + w / 2f, h / 2f))
+                        drawCircle(dot, SHORT_DOT_RADIUS * px, Offset((from + x + w) / 2f, h / 2f))
                     }
                     return@forEach
                 }
                 val fade = if (past) 0.5f else 1f
                 val titleColor = if (lit) litText else text.copy(alpha = fade)
-                var cx = tx + 16 * px
+                var cx = from + 16 * px
                 val right = x + w - 16 * px
                 val icon = TILE_ICON * px
                 fun glyph(g: OwnTVIcon, c: Color, filled: Boolean = false) {
