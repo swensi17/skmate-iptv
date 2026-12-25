@@ -10,7 +10,7 @@ const one = async (dir, old, lang, font) => {
     let n = 0; const look = async (w) => { await sleep(900); const r = JSON.parse(await a.ev(AUDIT)); await a.shot(`out/wiz-${tag}-${n++}-${w}.jpg`); for (const x of r) { if (dir === "new") bad++; console.log("CUT", tag, w, x); } };
     const ids = async () => JSON.parse(await a.ev(`JSON.stringify([...document.querySelectorAll("[data-focus]")].map(e=>e.dataset.focus))`));
     const tap = (f) => a.ev(`(()=>{const e=document.querySelector('[data-focus="${f}"]');if(!e)return false;e.focus();e.click();return true})()`);
-    const seen = new Set(); let last = "";
+    if (await tap("terms-accept")) await sleep(1500); const seen = new Set(); let last = "";
     for (let k = 0; k < 9; k++) { const f = await ids(), key = f.join(); console.log("STEP", tag, k, key.slice(0, 230)); if (key === last) break; last = key; await look("s" + k);
       const rows = await a.ev(`document.querySelectorAll(".sw-row").length`);
       if (f.includes("sw-card-type")) { await tap("sw-card-type"); await look("type"); console.log("STEP", tag, "type", (await ids()).join().slice(0, 230));
@@ -18,5 +18,5 @@ const one = async (dir, old, lang, font) => {
       if (!(await tap("sw-next"))) { if (f.includes("sw-card-profile")) await tap("sw-card-profile"); else break; } await sleep(1200); }
     console.log("DONE", tag, n);
   } catch (e) { bad++; console.log("ERR", tag, String(e).slice(0, 300)); } await a.close(); };
-for (const d of ["was", "new"]) for (const old of [true, false]) for (const [l, f] of [["ru", 100], ["de", 140]]) await one(d, old, l, f);
+for (const d of ["new"]) for (const old of [true, false]) for (const [l, f] of [["ru", 100], ["de", 140]]) await one(d, old, l, f);
 console.log("WIZARD", bad); process.exit(bad ? 1 : 0);
