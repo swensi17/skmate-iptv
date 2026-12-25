@@ -29,7 +29,7 @@ def walk(url):
     for step in range(60):
         root=dump()
         if root is None: continue
-        texts=[label(n) for n in root.iter('node') if label(n)!='|']; now=' / '.join(texts)[:160]; print('step',step,now,flush=True)
+        texts=[label(n) for n in root.iter('node') if label(n)!='|']; now=' / '.join(texts)[:400]; print('step',step,now,flush=True)
         same=same+1 if now==last else 0; last=now
         go=find(root,'^Начать импорт'); later=find(root,'Больше не напоминать')
         if later is not None: tap(later); continue
@@ -45,11 +45,11 @@ def walk(url):
                 tap(go)
                 if same>1: key(20,20,20,20,23)
             continue
-        if find(root,'импорт|Синхронизация',1) is not None and find(root,'^Продолжить$|^Продолжить\\|') is None: time.sleep(4); continue
+        if find(root,'^Продолжить в фон',1) is not None: time.sleep(4); continue
         for p in ORDER:
             n=find(root,p,24)
             if n is not None:
-                if same>1 and p=='^Создать профиль': key(4)
+                if same and p=='^Создать профиль': key(*[20]*7,wait=.5); n=find(dump(),p,24) or n
                 tap(n); break
         else: key(20)
     return False

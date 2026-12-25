@@ -4,9 +4,10 @@ on:
     branches: [ proverka-tv25 ]
 permissions:
   contents: read
+  actions: read
 jobs:
   checks:
-    if: ${{ !contains(github.event.head_commit.message, 'только старое') }}
+    if: ${{ !contains(github.event.head_commit.message, 'только старое') && !contains(github.event.head_commit.message, 'apk=') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -34,7 +35,7 @@ jobs:
         if: failure()
         with: { name: reports, path: "**/build/reports/**" }
   apk:
-    if: ${{ !contains(github.event.head_commit.message, 'только старое') }}
+    if: ${{ !contains(github.event.head_commit.message, 'только старое') && !contains(github.event.head_commit.message, 'apk=') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -67,9 +68,9 @@ jobs:
       ANDROID_AVD_HOME: /home/runner/avd
     steps: &steps
       - uses: actions/checkout@v7
-      - uses: actions/download-artifact@v8
-        if: matrix.v == 'new' || startsWith(matrix.v, 'cut')
-        with: { name: apk, path: f }
+      - if: matrix.v == 'new' || startsWith(matrix.v, 'cut')
+        env: { M: "${{ github.event.head_commit.message }}" }
+        run: R=$(echo "$M" | grep -oE 'apk=[0-9]+' | cut -d= -f2); gh run download ${R:-${{ github.run_id }}} -R ${{ github.repository }} -n apk -D f
       - run: |
           mkdir -p f; [ -f f/new.apk ] || gh release download ${{ matrix.v }} -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; ls -l f
           sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy python3-opencv > /dev/null; bash .github/tv/serve.sh
@@ -88,6 +89,7 @@ jobs:
         with: { name: "tv-${{ matrix.v }}", path: "out/*" }
   tv:
     needs: apk
+    if: ${{ !cancelled() && (needs.apk.result == 'success' || contains(github.event.head_commit.message, 'apk=')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     strategy: { fail-fast: false, matrix: { v: [ new, cut-a, cut-b, cut-c, cut-d ] } }
