@@ -63,6 +63,7 @@ import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.components.trapVerticalFocusExit
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.theme.animationsOn
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -412,6 +413,7 @@ private fun BusyRow() {
         modifier = Modifier
             .fillMaxWidth()
             .padding(top = 6.dp)
+            .wholePart()
             .clip(RoundedCornerShape(16.dp))
             .background(tv.own.owntv.ui.theme.StageColors.Ink.copy(alpha = 0.08f))
             .padding(horizontal = 16.dp, vertical = 12.dp),
