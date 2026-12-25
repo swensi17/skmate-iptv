@@ -41,6 +41,8 @@ import tv.own.owntv.features.shell.components.vodLine
 import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.features.shell.components.vodSortLabel
 import tv.own.owntv.ui.components.nearestRead
+import tv.own.owntv.ui.components.pageTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.peekRow
 import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.components.rowKey
@@ -127,6 +129,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ResumeDialog
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.gridFocusTarget
 import tv.own.owntv.ui.components.rememberTargetId
@@ -488,10 +491,19 @@ fun MoviesScreen(
             enabled = chNavEnabled,
             upSkip = chNavUpSkip,
             downSkip = chNavDownSkip,
-            isFocused = { railPaneFocused },
-            lastIndex = { railItems.size - 1 },
-            currentTargetIndex = { catFocusIndex ?: selectedIndex },
-            onJumpToIndex = { idx -> catFocusIndex = idx; railFocusRow = idx },
+            list = PagedList(
+                isFocused = { railPaneFocused },
+                lastIndex = { railItems.size - 1 },
+                current = { catFocusIndex ?: selectedIndex },
+                view = { catListState.pageView() },
+                onJump = { idx ->
+                    scope.launch {
+                        catListState.pageTo(catFocusIndex ?: selectedIndex, idx)
+                        catFocusIndex = idx
+                        railFocusRow = idx
+                    }
+                },
+            ),
         )
     val onCategorySelect: (Int) -> Unit = { idx ->
         railItems.getOrNull(idx)?.let { vm.select(it.key) }
@@ -517,6 +529,13 @@ fun MoviesScreen(
     val playHint = stringResource(R.string.common_ok) to stringResource(R.string.content_play)
     val optionsHint = stringResource(R.string.content_key_hold_ok) to stringResource(R.string.content_key_options)
 
+    val cursorRow: () -> Int = {
+        val sel = selectedMovie
+        val idx = if (sel != null) movies.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
+        if (idx >= 0) idx
+        else if (usesList) effectiveListState.firstVisibleItemIndex
+        else effectiveGridState.firstVisibleItemIndex
+    }
     // The toolbar and the titles: one focus group, entered on a title, never the search field.
     val paneModifier = Modifier
         .onFocusChanged { gridPaneFocused = it.hasFocus }
@@ -524,35 +543,33 @@ fun MoviesScreen(
             enabled = chNavEnabled,
             upSkip = chNavUpSkip,
             downSkip = chNavDownSkip,
-            isFocused = { gridPaneFocused },
-            // On the "All" list (every movie) a long-press jump to the very last item is
-            // pointless and janks, so disable long-press there — short-press skipping stays.
-            longPressEnabled = { selectedKey != LiveKey.All },
-            lastIndex = { movies.itemCount - 1 },
-            currentTargetIndex = {
-                val sel = selectedMovie
-                val idx = if (sel != null) movies.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
-                if (idx >= 0) idx
-                else if (usesList) effectiveListState.firstVisibleItemIndex
-                else effectiveGridState.firstVisibleItemIndex
-            },
-            onJumpToIndex = { idx ->
-                // Scroll the target into view, then set it as the selected movie so selFocus binds to it
-                // (gridFocusTarget keys on selectedMovie.id), and request focus after one frame.
-                scope.launch {
-                    val item = movies.peekRow(idx)
-                    scrollToIndex(idx)
-                    withFrameNanos { }
-                    if (item != null) {
-                        // The remembered title is the focus target, so it must move with the jump.
-                        onMovieFocus(item)
+            list = PagedList(
+                isFocused = { gridPaneFocused },
+                // On the "All" list (every movie) a long-press jump to the very last item is
+                // pointless and janks, so disable long-press there — short-press skipping stays.
+                jumps = { selectedKey != LiveKey.All },
+                lastIndex = { movies.itemCount - 1 },
+                current = cursorRow,
+                view = { if (usesList) effectiveListState.pageView() else effectiveGridState.pageView() },
+                onJump = { idx ->
+                    // Scroll the target into view, then set it as the selected movie so selFocus binds to it
+                    // (gridFocusTarget keys on selectedMovie.id), and request focus after one frame.
+                    val from = cursorRow()
+                    scope.launch {
+                        val item = movies.peekRow(idx)
+                        if (usesList) effectiveListState.pageTo(from, idx) else effectiveGridState.pageTo(from, idx)
                         withFrameNanos { }
-                        runCatching { selFocus.requestFocus() }
-                    } else {
-                        runCatching { firstItemFocus.requestFocus() }
+                        if (item != null) {
+                            // The remembered title is the focus target, so it must move with the jump.
+                            onMovieFocus(item)
+                            withFrameNanos { }
+                            runCatching { selFocus.requestFocus() }
+                        } else {
+                            runCatching { firstItemFocus.requestFocus() }
+                        }
                     }
-                }
-            },
+                },
+            ),
         )
         .focusProperties {
             onEnter = {

@@ -1720,4 +1720,25 @@
     <string name="settings_clock_top_left">Canto superior esquerdo</string>
     <string name="settings_clock_bottom_right">Inferior direito</string>
     <string name="settings_clock_bottom_left">Inferior esquerdo</string>
+    <string name="settings_sound_where">Onde estas definições funcionam</string>
+    <string name="settings_sound_where_description">Filmes, séries, arquivo e gravações usam todas. Os canais em direto usam a sincronização de áudio; o volume e a faixa estão no leitor, em Áudio.</string>
+    <string name="versions_title">Outras versões</string>
+    <string name="versions_desc">Voltar a uma versão anterior sem configurar tudo de novo</string>
+    <string name="versions_keywords">voltar versão anterior antiga downgrade</string>
+    <string name="versions_installed">Instalada</string>
+    <string name="versions_failed">A lista de versões não foi carregada</string>
+    <string name="versions_why">Uma versão antiga não se instala por cima de uma mais recente</string>
+    <string name="versions_why_desc">O Android só o permite depois de remover a aplicação, e os dados vão com ela. Estes passos guardam tudo antes. Tire-lhes uma fotografia: desaparecem com a aplicação.</string>
+    <string name="versions_backup">1. Guardar listas e definições</string>
+    <string name="versions_backup_desc">Um ficheiro de cópia na pasta Download, que fica quando a aplicação é removida.</string>
+    <string name="versions_profiles_left">Os perfis com PIN não estão nele. Guarde-os em Cópia de segurança.</string>
+    <string name="versions_apk">2. Guardar a versão <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">O ficheiro de instalação do GitHub, <xliff:g id="size">%1$s</xliff:g>, também na pasta Download.</string>
+    <string name="versions_remove">3. Remover esta versão</string>
+    <string name="versions_remove_desc">Abre a pergunta do sistema. Disponível após os dois primeiros passos.</string>
+    <string name="versions_install">4. Instalar a antiga</string>
+    <string name="versions_install_desc">Abra <xliff:g id="file">%1$s</xliff:g> na pasta Download com um gestor de ficheiros. Se não houver, transfira noutro dispositivo: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Trazer tudo de volta</string>
+    <string name="versions_restore_desc">No primeiro ecrã, escolha uma cópia e depois <xliff:g id="file">%1$s</xliff:g> na pasta Download. Permita o acesso aos ficheiros se for pedido. As definições mais recentes são ignoradas.</string>
+    <string name="versions_storage_failed">Não foi possível escrever na pasta Download.</string>
 </resources>

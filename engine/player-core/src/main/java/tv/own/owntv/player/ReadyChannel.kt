@@ -35,17 +35,23 @@ class ReadyChannel(
     private var playing: Stream? = null
     private val quiet = java.util.Collections.synchronizedSet(HashSet<String>())
 
+    /** A channel is coming in ahead of being opened. */
+    internal val holding: Boolean get() = next != null
+
     /** Starts on [target] in [afterMs], in place of the channel held till now, if the one on screen plays [well] then. */
     fun soon(target: Target, keepMs: Long, afterMs: Long, well: () -> Boolean) {
         waiting?.cancel()
-        if (next?.target?.url == target.url && next?.tail?.usable == true) return
         if (!canHold(target.url) || hostOf(target.url) in quiet) { cancel(); return }
+        val held = next?.target?.url == target.url && next?.tail?.usable == true
         waiting = scope.launch {
-            delay(afterMs)
-            next?.close()
-            next = null
-            if (!well()) return@launch
-            next = Stream(target, keepMs).also { it.start() }
+            // Asked for again, the one coming in stays, and its time starts anew: it is always let go in the end.
+            if (!held) {
+                delay(afterMs)
+                next?.close()
+                next = null
+                if (!well()) return@launch
+                next = Stream(target, keepMs).also { it.start() }
+            }
             delay(HOLD_MS)
             cancel()
         }

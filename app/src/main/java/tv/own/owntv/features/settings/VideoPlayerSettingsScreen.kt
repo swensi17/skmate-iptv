@@ -180,8 +180,10 @@ private val RemovedVideoRows = setOf(
     // buffer (vp_vod_buffer) is mpv's film cache, which an archive programme plays through.
     "vp_preroll", "vp_preroll_sources",
     "vp_timeshift", "vp_timeshift_window", "vp_timeshift_resume", "vp_live_left_right", "vp_seek_step", "vp_rewind_step",
-    "vp_volume", "vp_reset_volume", "vp_surround", "vp_passthrough", "vp_ffmpeg_audio", "vp_night_mode", "vp_volume_leveling",
-    "vp_audio_sync", "vp_output_audio_delay", "vp_reset_audio_delay", "vp_audio_lang", "vp_sub_lang", "vp_sub_style",
+    // The sound rows are shown again: films, series, the archive and recordings read all of them, and channels read the
+    // sync ([SoundRowsNote] says so above them). Passthrough stays out: only ExoPlayer reads it, and channels on it are
+    // always stereo, so it would work for nothing but a film handed over for its picture subtitles.
+    "vp_passthrough",
     "vp_measured_stats",
 )
 
@@ -1517,6 +1519,7 @@ internal fun VideoPlayerGroupRows(
         }
                     }
                     SECTION_SOUND -> {
+        SoundRowsNote()
         KeyedSettingRow(
             quickKey = "vp_volume",
             onStep = { vm.setDefaultVolume((defaultVolume + it * 5).coerceIn(0, 150)) },

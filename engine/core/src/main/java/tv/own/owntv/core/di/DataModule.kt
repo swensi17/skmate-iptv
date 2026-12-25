@@ -374,6 +374,7 @@ val dataModule = module {
     single { tv.own.owntv.core.profile.ProfileManager(get(), get(), get(), get(), get(), get()) }
     // context, okHttpClient — in-app updates from GitHub Releases
     single { UpdateManager(androidContext(), get(), get()) }
+    single { tv.own.owntv.core.update.ReleaseArchive(androidContext(), get()) }
     single { CatalogSyncScheduler(androidContext()) }
     single { EpgSyncScheduler(androidContext()) }
     // settings, sourceRepository, profileDao, catalogSyncScheduler, epgSyncScheduler, epgSourceStore,

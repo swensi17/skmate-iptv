@@ -1825,4 +1825,25 @@
     <string name="settings_clock_top_left">Uppe till vänster</string>
     <string name="settings_clock_bottom_right">Nederst till höger</string>
     <string name="settings_clock_bottom_left">Nederst till vänster</string>
+    <string name="settings_sound_where">Var de här inställningarna gäller</string>
+    <string name="settings_sound_where_description">Filmer, serier, arkivet och inspelningar använder alla. Livekanaler använder ljudsynkningen; deras volym och ljudspår finns i spelaren under Ljud.</string>
+    <string name="versions_title">Andra versioner</string>
+    <string name="versions_desc">Gå tillbaka till en äldre version utan att ställa in allt igen</string>
+    <string name="versions_keywords">tillbaka äldre tidigare version nedgradera</string>
+    <string name="versions_installed">Installerad</string>
+    <string name="versions_failed">Listan över versioner lästes inte in</string>
+    <string name="versions_why">En äldre version kan inte läggas över en nyare</string>
+    <string name="versions_why_desc">Android tillåter det först när appen har tagits bort, och dess data följer med. De här stegen sparar allt först. Ta en bild på dem: de försvinner med appen.</string>
+    <string name="versions_backup">1. Spara spellistor och inställningar</string>
+    <string name="versions_backup_desc">En säkerhetskopia i mappen Download, som finns kvar när appen tas bort.</string>
+    <string name="versions_profiles_left">Profiler med pinkod ingår inte. Spara dem under Säkerhetskopia.</string>
+    <string name="versions_apk">2. Spara version <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">Installationsfilen från GitHub, <xliff:g id="size">%1$s</xliff:g>, också i mappen Download.</string>
+    <string name="versions_remove">3. Ta bort den här versionen</string>
+    <string name="versions_remove_desc">Öppnar systemets egen fråga. Klart efter de två första stegen.</string>
+    <string name="versions_install">4. Installera den äldre</string>
+    <string name="versions_install_desc">Öppna <xliff:g id="file">%1$s</xliff:g> i mappen Download med en filhanterare. Saknas en sådan hämtar du filen på en annan enhet: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Få tillbaka allt</string>
+    <string name="versions_restore_desc">Välj en säkerhetskopia på den första skärmen och sedan <xliff:g id="file">%1$s</xliff:g> i mappen Download. Tillåt åtkomst till filer om du blir tillfrågad. Nyare inställningar hoppas över.</string>
+    <string name="versions_storage_failed">Det gick inte att skriva till mappen Download.</string>
 </resources>

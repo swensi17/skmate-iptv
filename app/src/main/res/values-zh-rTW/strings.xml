@@ -3,4 +3,7 @@
     <string name="content_search_channels">搜尋頻道…</string>
     <string name="content_search_movies">搜尋電影…</string>
     <string name="content_search_series">搜尋影集…</string>
+    <string name="settings_live_key_action_as_press">與短按相同</string>
+    <string name="settings_ch_nav_one_screen">一個畫面</string>
+    <string name="settings_remote_action_channel_guide">頻道節目表與回看</string>
 </resources>

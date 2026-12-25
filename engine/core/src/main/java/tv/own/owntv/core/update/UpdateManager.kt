@@ -165,6 +165,14 @@ class UpdateManager(
         }
     }
 
+    /** A newer version picked by hand from the list of releases: offered like one a check has found. */
+    fun offer(release: AppRelease) {
+        val now = _state.value
+        if (now is State.Checking || now is State.Downloading || now is State.Installing) return
+        val info = UpdateInfo(release.version, notes = "", apkUrl = release.apkUrl)
+        if ((now as? State.Ready)?.info?.version != info.version) _state.value = State.Available(info)
+    }
+
     /** Downloads the release APK, then opens the system installer at once (automatic updates). */
     fun downloadAndInstall() = download(installWhenDone = true)
 

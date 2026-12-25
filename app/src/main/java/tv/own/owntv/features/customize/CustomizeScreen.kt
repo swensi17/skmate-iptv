@@ -55,8 +55,10 @@ import tv.own.owntv.features.profiles.PinDialog
 import tv.own.owntv.features.settings.PickerDialog
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.core.settings.SettingsRepository
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.trapVerticalFocusExit
@@ -298,14 +300,19 @@ fun CustomizeScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                             enabled = chNavEnabled,
                             upSkip = chNavUpSkip,
                             downSkip = chNavDownSkip,
-                            isFocused = { listPaneFocused },
-                            lastIndex = { rows.lastIndex },
-                            currentTargetIndex = { focusedCatIndex },
-                            onJumpToIndex = { idx ->
-                                scope.jumpLazyListTo(listState, headerOffset + idx) {
-                                    rows.getOrNull(idx)?.let { rowFocusers[it.key] }?.let { runCatching { it.requestFocus() } }
-                                }
-                            },
+                            list = PagedList(
+                                isFocused = { listPaneFocused },
+                                lastIndex = { rows.lastIndex },
+                                current = { focusedCatIndex },
+                                view = { listState.pageView() },
+                                onJump = { idx ->
+                                    val from = headerOffset + focusedCatIndex
+                                    scope.jumpLazyListTo(listState, headerOffset + idx, from) {
+                                        val focuser = rows.getOrNull(idx)?.let { rowFocusers[it.key] }
+                                        focuser?.let { runCatching { it.requestFocus() } }
+                                    }
+                                },
+                            ),
                         ),
                 ) {
                     // Hidden items of this section first (hidden via each section's long-press menu) — kept on

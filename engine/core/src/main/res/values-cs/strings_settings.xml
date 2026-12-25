@@ -1904,4 +1904,25 @@
     <string name="settings_clock_top_left">Vlevo nahoře</string>
     <string name="settings_clock_bottom_right">Vpravo dole</string>
     <string name="settings_clock_bottom_left">Vlevo dole</string>
+    <string name="settings_sound_where">Kde tato nastavení fungují</string>
+    <string name="settings_sound_where_description">Filmy, seriály, archiv a nahrávky používají všechna. Živé kanály používají synchronizaci zvuku; jejich hlasitost a zvuková stopa jsou v přehrávači v části Zvuk.</string>
+    <string name="versions_title">Jiné verze</string>
+    <string name="versions_desc">Návrat ke starší verzi bez nového nastavování</string>
+    <string name="versions_keywords">návrat starší předchozí verze</string>
+    <string name="versions_installed">Nainstalovaná</string>
+    <string name="versions_failed">Seznam verzí se nenačetl</string>
+    <string name="versions_why">Starší verzi nelze nainstalovat přes novější</string>
+    <string name="versions_why_desc">Android to dovolí až po odebrání aplikace a s ní zmizí i její data. Tyto kroky nejdřív vše uloží. Vyfoťte si je: zmizí spolu s aplikací.</string>
+    <string name="versions_backup">1. Uložit playlisty a nastavení</string>
+    <string name="versions_backup_desc">Soubor zálohy ve složce Download, který po odebrání aplikace zůstane.</string>
+    <string name="versions_profiles_left">Profily s PINem v něm nejsou. Uložte je v části Zálohování a obnovení.</string>
+    <string name="versions_apk">2. Uložit verzi <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">Instalační soubor z GitHubu, <xliff:g id="size">%1$s</xliff:g>, také ve složce Download.</string>
+    <string name="versions_remove">3. Odebrat tuto verzi</string>
+    <string name="versions_remove_desc">Otevře dotaz samotného systému. Dostupné po prvních dvou krocích.</string>
+    <string name="versions_install">4. Nainstalovat starší</string>
+    <string name="versions_install_desc">Otevřete <xliff:g id="file">%1$s</xliff:g> ve složce Download správcem souborů. Pokud ho nemáte, stáhněte soubor na jiném zařízení: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Vrátit vše zpět</string>
+    <string name="versions_restore_desc">Na první obrazovce zvolte zálohu a pak <xliff:g id="file">%1$s</xliff:g> ve složce Download. Povolte přístup k souborům, pokud se zeptá. Novější nastavení se přeskočí.</string>
+    <string name="versions_storage_failed">Do složky Download se nepodařilo zapsat.</string>
 </resources>

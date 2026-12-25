@@ -119,6 +119,8 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.paging.compose.collectAsLazyPagingItems
 import tv.own.owntv.ui.components.nearestRead
+import tv.own.owntv.ui.components.pageTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.peekRow
 import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.components.rowKey
@@ -155,6 +157,7 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.ResumeDialog
 import tv.own.owntv.ui.components.SetTmdbNameDialog
 import tv.own.owntv.ui.components.TrailerPlayerScreen
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -550,10 +553,19 @@ private fun SeriesGrid(
             enabled = chNavEnabled,
             upSkip = chNavUpSkip,
             downSkip = chNavDownSkip,
-            isFocused = { railPaneFocused },
-            lastIndex = { railItems.size - 1 },
-            currentTargetIndex = { catFocusIndex ?: selectedIndex },
-            onJumpToIndex = { idx -> catFocusIndex = idx; railFocusRow = idx },
+            list = PagedList(
+                isFocused = { railPaneFocused },
+                lastIndex = { railItems.size - 1 },
+                current = { catFocusIndex ?: selectedIndex },
+                view = { catListState.pageView() },
+                onJump = { idx ->
+                    scope.launch {
+                        catListState.pageTo(catFocusIndex ?: selectedIndex, idx)
+                        catFocusIndex = idx
+                        railFocusRow = idx
+                    }
+                },
+            ),
         )
     val onCategorySelect: (Int) -> Unit = { idx ->
         railItems.getOrNull(idx)?.let { vm.select(it.key) }
@@ -579,6 +591,13 @@ private fun SeriesGrid(
     val playHint = stringResource(R.string.common_ok) to stringResource(R.string.content_episodes)
     val optionsHint = stringResource(R.string.content_key_hold_ok) to stringResource(R.string.content_key_options)
 
+    val cursorRow: () -> Int = {
+        val sel = selectedSeries
+        val idx = if (sel != null) series.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
+        if (idx >= 0) idx
+        else if (usesList) effectiveListState.firstVisibleItemIndex
+        else effectiveGridState.firstVisibleItemIndex
+    }
     // The toolbar and the titles: one focus group, entered on a title, never the search field.
     val paneModifier = Modifier
         .onFocusChanged { gridPaneFocused = it.hasFocus }
@@ -586,35 +605,33 @@ private fun SeriesGrid(
             enabled = chNavEnabled,
             upSkip = chNavUpSkip,
             downSkip = chNavDownSkip,
-            isFocused = { gridPaneFocused },
-            // On the "All" list (every series) a long-press jump to the very last item is
-            // pointless and janks, so disable long-press there — short-press skipping stays.
-            longPressEnabled = { selectedKey != LiveKey.All },
-            lastIndex = { series.itemCount - 1 },
-            currentTargetIndex = {
-                val sel = selectedSeries
-                val idx = if (sel != null) series.itemSnapshotList.indexOfFirst { it?.id == sel.id } else -1
-                if (idx >= 0) idx
-                else if (usesList) effectiveListState.firstVisibleItemIndex
-                else effectiveGridState.firstVisibleItemIndex
-            },
-            onJumpToIndex = { idx ->
-                // Scroll the target into view, then set it as the selected show so selFocus binds to it
-                // (gridFocusTarget keys on selectedSeries.id), and request focus after one frame.
-                scope.launch {
-                    val item = series.peekRow(idx)
-                    scrollToIndex(idx)
-                    withFrameNanos { }
-                    if (item != null) {
-                        // The remembered show is the focus target, so it must move with the jump.
-                        onShowFocus(item)
+            list = PagedList(
+                isFocused = { gridPaneFocused },
+                // On the "All" list (every series) a long-press jump to the very last item is
+                // pointless and janks, so disable long-press there — short-press skipping stays.
+                jumps = { selectedKey != LiveKey.All },
+                lastIndex = { series.itemCount - 1 },
+                current = cursorRow,
+                view = { if (usesList) effectiveListState.pageView() else effectiveGridState.pageView() },
+                onJump = { idx ->
+                    // Scroll the target into view, then set it as the selected show so selFocus binds to it
+                    // (gridFocusTarget keys on selectedSeries.id), and request focus after one frame.
+                    val from = cursorRow()
+                    scope.launch {
+                        val item = series.peekRow(idx)
+                        if (usesList) effectiveListState.pageTo(from, idx) else effectiveGridState.pageTo(from, idx)
                         withFrameNanos { }
-                        runCatching { gridSelFocus.requestFocus() }
-                    } else {
-                        runCatching { firstItemFocus.requestFocus() }
+                        if (item != null) {
+                            // The remembered show is the focus target, so it must move with the jump.
+                            onShowFocus(item)
+                            withFrameNanos { }
+                            runCatching { gridSelFocus.requestFocus() }
+                        } else {
+                            runCatching { firstItemFocus.requestFocus() }
+                        }
                     }
-                }
-            },
+                },
+            ),
         )
         .focusProperties {
             onEnter = {
@@ -1604,24 +1621,28 @@ private fun EpisodeView(
                 enabled = chNavEnabled,
                 upSkip = chNavUpSkip,
                 downSkip = chNavDownSkip,
-                isFocused = { epPaneFocused },
-                lastIndex = { visibleEpisodes.lastIndex },
-                currentTargetIndex = {
-                    val sel = selectedEpisode
-                    if (sel != null) visibleEpisodes.indexOfFirst { it.id == sel.id }
-                    else if (isEpisodeGrid) epGridState.firstVisibleItemIndex else epListState.firstVisibleItemIndex
-                },
-                onJumpToIndex = { idx ->
-                    // The target becomes the context anchor so epContextFocus binds to it, then scroll + focus.
-                    val jump = visibleEpisodes.getOrNull(idx) ?: return@chNavPaging
-                    contextEpisodeId = jump.id
-                    vm.onEpisodeFocused(jump)
-                    scope.launch {
-                        runCatching { scrollEpisodes(idx) }
-                        withFrameNanos { }
-                        runCatching { epContextFocus.requestFocus() }
-                    }
-                },
+                list = PagedList(
+                    isFocused = { epPaneFocused },
+                    lastIndex = { visibleEpisodes.lastIndex },
+                    current = {
+                        val sel = selectedEpisode
+                        if (sel != null) visibleEpisodes.indexOfFirst { it.id == sel.id }
+                        else if (isEpisodeGrid) epGridState.firstVisibleItemIndex else epListState.firstVisibleItemIndex
+                    },
+                    view = { if (isEpisodeGrid) epGridState.pageView() else epListState.pageView() },
+                    onJump = { idx ->
+                        // The target becomes the context anchor so epContextFocus binds to it, then scroll + focus.
+                        val jump = visibleEpisodes.getOrNull(idx) ?: return@PagedList
+                        val from = visibleEpisodes.indexOfFirst { it.id == selectedEpisode?.id }
+                        contextEpisodeId = jump.id
+                        vm.onEpisodeFocused(jump)
+                        scope.launch {
+                            if (isEpisodeGrid) epGridState.pageTo(from, idx) else epListState.pageTo(from, idx)
+                            withFrameNanos { }
+                            runCatching { epContextFocus.requestFocus() }
+                        }
+                    },
+                ),
             )
         val openMenu: (EpisodeEntity) -> Unit = { ep -> contextEpisode = ep; contextEpisodeId = ep.id }
         when {

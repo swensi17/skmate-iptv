@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,10 +22,12 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.shell.components.CategoryContextMenu
+import tv.own.owntv.features.shell.components.LocalChannelRowAction
 import tv.own.owntv.features.shell.components.TvBoxCategoryColumn
 import tv.own.owntv.features.shell.components.TvBoxChannelPanel
 
@@ -100,6 +103,7 @@ internal fun TvBoxPlayerPanels(
         val dwellOn by org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
             .playerPanelDwell.collectAsStateWithLifecycle(false)
         WatchedArchiveScope(watched, onLive = { liveVm.ensurePlaying(it); startChannel = null; onClose() }) {
+        CompositionLocalProvider(LocalChannelRowAction provides remember(liveVm) { starKey(liveVm) }) {
         TvBoxChannelPanel(
             channels = remember(zapChannels, categoryKey) {
                 tv.own.owntv.ui.theme.NumberingPrefs.placed(zapChannels, categoryKey)
@@ -140,6 +144,7 @@ internal fun TvBoxPlayerPanels(
             dockProgress = dockProgress,
             modifier = Modifier.fillMaxSize().slideInFromLeft(Unit),
         )
+        }
         }
     }
     channelMenu?.let { ch ->
@@ -186,6 +191,13 @@ internal fun TvBoxPlayerPanels(
             )
         }
     }
+}
+
+/** The remote's favourite button in the channel list over the picture: the channel under the cursor. */
+private fun starKey(vm: LiveViewModel) = { action: RemoteShortcutAction, channel: ChannelEntity ->
+    val star = action == RemoteShortcutAction.TOGGLE_FAVORITE
+    if (star) vm.toggleFavorite(channel)
+    star
 }
 
 /**

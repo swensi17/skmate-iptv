@@ -1865,4 +1865,25 @@
     <string name="settings_clock_top_left">Canto superior esquerdo</string>
     <string name="settings_clock_bottom_right">Inferior direito</string>
     <string name="settings_clock_bottom_left">Inferior esquerdo</string>
+    <string name="settings_sound_where">Onde estas configurações funcionam</string>
+    <string name="settings_sound_where_description">Filmes, séries, arquivo e gravações usam todas. Os canais ao vivo usam a sincronização de áudio; o volume e a faixa ficam no reprodutor, em Áudio.</string>
+    <string name="versions_title">Outras versões</string>
+    <string name="versions_desc">Voltar a uma versão anterior sem configurar tudo de novo</string>
+    <string name="versions_keywords">voltar versão anterior antiga downgrade</string>
+    <string name="versions_installed">Instalada</string>
+    <string name="versions_failed">A lista de versões não foi carregada</string>
+    <string name="versions_why">Uma versão antiga não é instalada sobre uma mais nova</string>
+    <string name="versions_why_desc">O Android só permite isso depois de remover o aplicativo, e os dados vão junto. Estes passos salvam tudo antes. Tire uma foto deles: eles somem com o aplicativo.</string>
+    <string name="versions_backup">1. Salvar playlists e configurações</string>
+    <string name="versions_backup_desc">Um arquivo de backup na pasta Download, que permanece quando o aplicativo é removido.</string>
+    <string name="versions_profiles_left">Perfis com PIN não estão nele. Salve-os em Backup e restauração.</string>
+    <string name="versions_apk">2. Salvar a versão <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">O arquivo de instalação do GitHub, <xliff:g id="size">%1$s</xliff:g>, também na pasta Download.</string>
+    <string name="versions_remove">3. Remover esta versão</string>
+    <string name="versions_remove_desc">Abre a pergunta do sistema. Disponível após os dois primeiros passos.</string>
+    <string name="versions_install">4. Instalar a antiga</string>
+    <string name="versions_install_desc">Abra <xliff:g id="file">%1$s</xliff:g> na pasta Download com um gerenciador de arquivos. Se não houver, baixe em outro dispositivo: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Trazer tudo de volta</string>
+    <string name="versions_restore_desc">Na primeira tela, escolha um backup e depois <xliff:g id="file">%1$s</xliff:g> na pasta Download. Permita o acesso aos arquivos se for pedido. Configurações mais novas são ignoradas.</string>
+    <string name="versions_storage_failed">Não foi possível gravar na pasta Download.</string>
 </resources>

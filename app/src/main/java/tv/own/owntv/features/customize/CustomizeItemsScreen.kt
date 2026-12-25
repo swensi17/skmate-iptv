@@ -46,8 +46,10 @@ import tv.own.owntv.features.settings.SpanHelpBlock
 import tv.own.owntv.core.model.MediaType
 import tv.own.owntv.features.settings.PickerDialog
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.TextInputDialog
 import tv.own.owntv.ui.components.trapVerticalFocusExit
 import tv.own.owntv.core.customize.MoveKind
@@ -232,15 +234,18 @@ fun CustomizeItemsScreen(
                             enabled = chNavEnabled,
                             upSkip = chNavUpSkip,
                             downSkip = chNavDownSkip,
-                            isFocused = { listPaneFocused },
-                            lastIndex = { items.itemCount - 1 },
-                            currentTargetIndex = { focusedItemIndex },
-                            onJumpToIndex = { idx ->
-                                scope.jumpLazyListTo(listState, idx) {
-                                    val focuser = items.rowAt(idx)?.let { rowFocusers[it.key] }
-                                    runCatching { focuser?.requestFocus() }
-                                }
-                            },
+                            list = PagedList(
+                                isFocused = { listPaneFocused },
+                                lastIndex = { items.itemCount - 1 },
+                                current = { focusedItemIndex },
+                                view = { listState.pageView() },
+                                onJump = { idx ->
+                                    scope.jumpLazyListTo(listState, idx, from = focusedItemIndex) {
+                                        val focuser = items.rowAt(idx)?.let { rowFocusers[it.key] }
+                                        runCatching { focuser?.requestFocus() }
+                                    }
+                                },
+                            ),
                         ),
                 ) {
                     items(

@@ -1787,4 +1787,25 @@
     <string name="settings_clock_top_left">左上角</string>
     <string name="settings_clock_bottom_right">右下</string>
     <string name="settings_clock_bottom_left">左下</string>
+    <string name="settings_sound_where">这些设置在哪里生效</string>
+    <string name="settings_sound_where_description">电影、剧集、回看和录制会用到全部设置。直播频道会用到音频同步，其音量和音轨在播放器的“音频”中调整。</string>
+    <string name="versions_title">其他版本</string>
+    <string name="versions_desc">退回旧版本，无需重新设置</string>
+    <string name="versions_keywords">退回 旧版本 以前 降级</string>
+    <string name="versions_installed">已安装</string>
+    <string name="versions_failed">版本列表未能加载</string>
+    <string name="versions_why">旧版本不能覆盖安装在新版本上</string>
+    <string name="versions_why_desc">Android 只允许在卸载应用后安装旧版本，应用数据也会随之删除。以下步骤会先保存一切。请拍下本页：它会和应用一起消失。</string>
+    <string name="versions_backup">1. 保存播放列表和设置</string>
+    <string name="versions_backup_desc">Download 文件夹中的备份文件，卸载应用后仍会保留。</string>
+    <string name="versions_profiles_left">其中不含带 PIN 的配置文件，请在“备份”中保存它们。</string>
+    <string name="versions_apk">2. 保存版本 <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">来自 GitHub 的安装文件，<xliff:g id="size">%1$s</xliff:g>，同样保存在 Download 文件夹。</string>
+    <string name="versions_remove">3. 卸载此版本</string>
+    <string name="versions_remove_desc">打开系统自己的确认窗口。完成前两步后可用。</string>
+    <string name="versions_install">4. 安装旧版本</string>
+    <string name="versions_install_desc">用文件管理器打开 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。如果没有，请在其他设备上下载：<xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. 恢复一切</string>
+    <string name="versions_restore_desc">在第一个界面选择备份，然后选 Download 文件夹中的 <xliff:g id="file">%1$s</xliff:g>。如有提示，请允许访问文件。旧版本没有的设置会被跳过。</string>
+    <string name="versions_storage_failed">无法写入 Download 文件夹。</string>
 </resources>

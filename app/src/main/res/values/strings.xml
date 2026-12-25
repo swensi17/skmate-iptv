@@ -43,4 +43,7 @@
     <string name="settings_external_pick">External player</string>
     <string name="settings_external_pick_desc">Which installed player opens a stream outside the app. OK switches to the next</string>
     <string name="settings_external_pick_ask">Ask every time</string>
+    <string name="settings_live_key_action_as_press">Same as a short press</string>
+    <string name="settings_ch_nav_one_screen">One screen</string>
+    <string name="settings_remote_action_channel_guide">Channel’s programme and archive</string>
 </resources>

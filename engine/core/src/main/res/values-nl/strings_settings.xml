@@ -1826,4 +1826,25 @@
     <string name="settings_clock_top_left">Linksboven</string>
     <string name="settings_clock_bottom_right">Rechtsonder</string>
     <string name="settings_clock_bottom_left">Linksonder</string>
+    <string name="settings_sound_where">Waar deze instellingen werken</string>
+    <string name="settings_sound_where_description">Films, series, het archief en opnamen gebruiken ze allemaal. Livezenders gebruiken de audiosynchronisatie; hun volume en geluidsspoor staan in de speler, onder Audio.</string>
+    <string name="versions_title">Andere versies</string>
+    <string name="versions_desc">Terug naar een oudere versie zonder alles opnieuw in te stellen</string>
+    <string name="versions_keywords">terug oudere versie vorige downgrade</string>
+    <string name="versions_installed">Geïnstalleerd</string>
+    <string name="versions_failed">De lijst met versies is niet geladen</string>
+    <string name="versions_why">Een oudere versie gaat niet over een nieuwere heen</string>
+    <string name="versions_why_desc">Android staat dit pas toe nadat de app is verwijderd, en de gegevens gaan mee. Deze stappen bewaren eerst alles. Maak er een foto van: ze verdwijnen met de app.</string>
+    <string name="versions_backup">1. Afspeellijsten en instellingen bewaren</string>
+    <string name="versions_backup_desc">Een back-upbestand in de map Download, dat blijft staan als de app wordt verwijderd.</string>
+    <string name="versions_profiles_left">Profielen met een pincode zitten er niet in. Bewaar ze via Back-up en herstel.</string>
+    <string name="versions_apk">2. Versie <xliff:g id="version">%1$s</xliff:g> bewaren</string>
+    <string name="versions_apk_desc">Het installatiebestand van GitHub, <xliff:g id="size">%1$s</xliff:g>, ook in de map Download.</string>
+    <string name="versions_remove">3. Deze versie verwijderen</string>
+    <string name="versions_remove_desc">Opent de vraag van het systeem zelf. Beschikbaar na de eerste twee stappen.</string>
+    <string name="versions_install">4. De oudere installeren</string>
+    <string name="versions_install_desc">Open <xliff:g id="file">%1$s</xliff:g> in de map Download met een bestandsbeheerder. Zonder zo\'n app haal je het op een ander apparaat op: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Alles terugzetten</string>
+    <string name="versions_restore_desc">Kies op het eerste scherm een back-up en dan <xliff:g id="file">%1$s</xliff:g> in de map Download. Sta toegang tot bestanden toe als dat wordt gevraagd. Nieuwere instellingen worden overgeslagen.</string>
+    <string name="versions_storage_failed">Kon niet schrijven naar de map Download.</string>
 </resources>

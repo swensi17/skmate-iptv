@@ -325,4 +325,5 @@
     <string name="player_trailer_blocked_title">Cette bande-annonce ne peut pas être lue dans SkMate IPTV</string>
     <string name="player_trailer_blocked_body">Son propriétaire n’autorise sa lecture que sur YouTube.</string>
     <string name="player_trailer_open_youtube">Ouvrir dans YouTube</string>
+    <string name="player_av_sync_unavailable">Le lecteur en cours ne peut pas décaler le son par rapport à l\'image.</string>
 </resources>

@@ -2000,6 +2000,8 @@ class LiveViewModel(
         viewModelScope.launch {
             previewEngine.tuneAgain.collect { _previewChannel.value?.takeIf { live.liveOnExo.value }?.let(::startTune) }
         }
+        // A recording that begins may need the very connection the next channel is held ready on.
+        viewModelScope.launch { recordings.streamsHeld.collect { previewEngine.dropReady() } }
         viewModelScope.launch {
             previewEngine.pictureShown.collect { shown ->
                 val next = if (shown && live.liveOnExo.value) zapList.peek(zapWay) else null

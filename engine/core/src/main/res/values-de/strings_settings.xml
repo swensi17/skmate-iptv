@@ -1825,4 +1825,25 @@
     <string name="settings_clock_top_left">Oben links</string>
     <string name="settings_clock_bottom_right">Unten rechts</string>
     <string name="settings_clock_bottom_left">Unten links</string>
+    <string name="settings_sound_where">Wo diese Einstellungen wirken</string>
+    <string name="settings_sound_where_description">Filme, Serien, Archiv und Aufnahmen nutzen alle. Live-Sender nutzen die Audiosynchronisation; ihre Lautstärke und Tonspur stehen im Player unter Audio.</string>
+    <string name="versions_title">Andere Versionen</string>
+    <string name="versions_desc">Zu einer älteren Version zurück, ohne alles neu einzurichten</string>
+    <string name="versions_keywords">zurück ältere Version Downgrade frühere</string>
+    <string name="versions_installed">Installiert</string>
+    <string name="versions_failed">Die Versionsliste wurde nicht geladen</string>
+    <string name="versions_why">Eine ältere Version lässt sich nicht über eine neuere installieren</string>
+    <string name="versions_why_desc">Android erlaubt das erst nach dem Entfernen der App, und ihre Daten gehen mit. Diese Schritte sichern vorher alles. Fotografiere sie: Sie verschwinden mit der App.</string>
+    <string name="versions_backup">1. Playlists und Einstellungen sichern</string>
+    <string name="versions_backup_desc">Eine Sicherungsdatei im Ordner Download. Sie bleibt, wenn die App entfernt wird.</string>
+    <string name="versions_profiles_left">Profile mit PIN sind nicht enthalten. Sichere sie unter Sichern und Wiederherstellen.</string>
+    <string name="versions_apk">2. Version <xliff:g id="version">%1$s</xliff:g> speichern</string>
+    <string name="versions_apk_desc">Die Installationsdatei von GitHub, <xliff:g id="size">%1$s</xliff:g>, ebenfalls im Ordner Download.</string>
+    <string name="versions_remove">3. Diese Version entfernen</string>
+    <string name="versions_remove_desc">Öffnet die Rückfrage des Systems. Möglich nach den ersten beiden Schritten.</string>
+    <string name="versions_install">4. Die ältere installieren</string>
+    <string name="versions_install_desc">Öffne <xliff:g id="file">%1$s</xliff:g> im Ordner Download mit einem Dateimanager. Ohne einen lade sie auf einem anderen Gerät: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Alles zurückholen</string>
+    <string name="versions_restore_desc">Wähle auf dem ersten Bildschirm eine Sicherung und dann <xliff:g id="file">%1$s</xliff:g> im Ordner Download. Erlaube den Dateizugriff, falls gefragt. Neuere Einstellungen werden übersprungen.</string>
+    <string name="versions_storage_failed">In den Ordner Download konnte nicht geschrieben werden.</string>
 </resources>

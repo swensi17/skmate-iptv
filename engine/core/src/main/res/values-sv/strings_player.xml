@@ -316,4 +316,5 @@
     <string name="player_trailer_blocked_title">Den här trailern kan inte spelas i SkMate IPTV</string>
     <string name="player_trailer_blocked_body">Ägaren tillåter bara uppspelning på YouTube.</string>
     <string name="player_trailer_open_youtube">Öppna i YouTube</string>
+    <string name="player_av_sync_unavailable">Spelaren som körs nu kan inte förskjuta ljudet mot bilden.</string>
 </resources>

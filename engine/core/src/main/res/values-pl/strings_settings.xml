@@ -1904,4 +1904,25 @@
     <string name="settings_clock_top_left">Lewy górny róg</string>
     <string name="settings_clock_bottom_right">U dołu po prawej</string>
     <string name="settings_clock_bottom_left">U dołu po lewej</string>
+    <string name="settings_sound_where">Gdzie działają te ustawienia</string>
+    <string name="settings_sound_where_description">Filmy, seriale, archiwum i nagrania korzystają ze wszystkich. Kanały na żywo korzystają z synchronizacji dźwięku; ich głośność i ścieżka są w odtwarzaczu, w sekcji Audio.</string>
+    <string name="versions_title">Inne wersje</string>
+    <string name="versions_desc">Powrót do starszej wersji bez ustawiania wszystkiego od nowa</string>
+    <string name="versions_keywords">powrót starsza poprzednia wersja cofnij</string>
+    <string name="versions_installed">Zainstalowana</string>
+    <string name="versions_failed">Lista wersji się nie wczytała</string>
+    <string name="versions_why">Starsza wersja nie zainstaluje się na nowszej</string>
+    <string name="versions_why_desc">Android pozwala na to dopiero po usunięciu aplikacji, a wraz z nią znikają jej dane. Te kroki najpierw wszystko zapisują. Zrób im zdjęcie: znikną razem z aplikacją.</string>
+    <string name="versions_backup">1. Zapisz playlisty i ustawienia</string>
+    <string name="versions_backup_desc">Plik kopii w folderze Download, który zostaje po usunięciu aplikacji.</string>
+    <string name="versions_profiles_left">Nie ma w nim profili z kodem PIN. Zapisz je w sekcji Kopia zapasowa.</string>
+    <string name="versions_apk">2. Zapisz wersję <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">Plik instalacyjny z GitHuba, <xliff:g id="size">%1$s</xliff:g>, także w folderze Download.</string>
+    <string name="versions_remove">3. Usuń tę wersję</string>
+    <string name="versions_remove_desc">Otwiera pytanie samego systemu. Dostępne po dwóch pierwszych krokach.</string>
+    <string name="versions_install">4. Zainstaluj starszą</string>
+    <string name="versions_install_desc">Otwórz <xliff:g id="file">%1$s</xliff:g> w folderze Download w menedżerze plików. Jeśli go nie masz, pobierz plik na innym urządzeniu: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Przywróć wszystko</string>
+    <string name="versions_restore_desc">Na pierwszym ekranie wybierz kopię, a potem <xliff:g id="file">%1$s</xliff:g> w folderze Download. Zezwól na dostęp do plików, jeśli pojawi się pytanie. Nowsze ustawienia są pomijane.</string>
+    <string name="versions_storage_failed">Nie udało się zapisać w folderze Download.</string>
 </resources>

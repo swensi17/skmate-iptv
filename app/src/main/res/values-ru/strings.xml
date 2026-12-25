@@ -43,4 +43,7 @@
     <string name="settings_external_pick">Внешний плеер</string>
     <string name="settings_external_pick_desc">Какой установленный плеер открывает поток вне приложения. OK переключает на следующий</string>
     <string name="settings_external_pick_ask">Спрашивать каждый раз</string>
+    <string name="settings_live_key_action_as_press">Как короткое нажатие</string>
+    <string name="settings_ch_nav_one_screen">Один экран</string>
+    <string name="settings_remote_action_channel_guide">Программа и архив канала</string>
 </resources>

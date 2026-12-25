@@ -10,38 +10,41 @@ import tv.own.owntv.ui.components.OwnTVIcon
 
 // Names and icons for "Buttons on a channel" in the remote buttons settings.
 
-/** The key's usual job first, then the rest; rewinding is on the side keys only, volume never takes OK. */
+/**
+ * The key's usual job first, then the rest; rewinding is on the side keys only, volume never takes OK. A held key can
+ * also do nothing of its own: the same as pressed.
+ */
 internal fun liveKeyChoices(key: LiveKey): List<LiveKeyAction> {
     val usual = LiveKeyMap.defaultFor(key)
-    val side = key == LiveKey.LEFT || key == LiveKey.RIGHT
+    val side = key.short == LiveKey.LEFT || key.short == LiveKey.RIGHT
     val all = LiveKeyAction.entries.filter {
         when (it) {
             LiveKeyAction.REWIND, LiveKeyAction.FORWARD -> side
-            LiveKeyAction.VOLUME_UP, LiveKeyAction.VOLUME_DOWN -> key != LiveKey.OK
+            LiveKeyAction.VOLUME_UP, LiveKeyAction.VOLUME_DOWN -> key.short != LiveKey.OK
+            LiveKeyAction.AS_PRESS -> key.isLong
             else -> true
         }
     }
     return listOf(usual) + (all - usual)
 }
 
-@Composable
-internal fun liveKeyLabel(key: LiveKey): String = stringResource(
-    when (key) {
-        LiveKey.OK -> R.string.settings_live_key_ok
-        LiveKey.UP -> R.string.settings_live_key_up
-        LiveKey.DOWN -> R.string.settings_live_key_down
-        LiveKey.LEFT -> R.string.settings_live_key_left
-        LiveKey.RIGHT -> R.string.settings_live_key_right
-    },
+/** Each key's name and mark. */
+private val KEY_LOOK: Map<LiveKey, Pair<Int, OwnTVIcon>> = mapOf(
+    LiveKey.OK to (R.string.settings_live_key_ok to OwnTVIcon.CHECK),
+    LiveKey.UP to (R.string.settings_live_key_up to OwnTVIcon.CHEVRON_UP),
+    LiveKey.DOWN to (R.string.settings_live_key_down to OwnTVIcon.CHEVRON_DOWN),
+    LiveKey.LEFT to (R.string.settings_live_key_left to OwnTVIcon.CHEVRON_LEFT),
+    LiveKey.RIGHT to (R.string.settings_live_key_right to OwnTVIcon.CHEVRON),
 )
 
-internal fun liveKeyIcon(key: LiveKey): OwnTVIcon = when (key) {
-    LiveKey.OK -> OwnTVIcon.CHECK
-    LiveKey.UP -> OwnTVIcon.CHEVRON_UP
-    LiveKey.DOWN -> OwnTVIcon.CHEVRON_DOWN
-    LiveKey.LEFT -> OwnTVIcon.CHEVRON_LEFT
-    LiveKey.RIGHT -> OwnTVIcon.CHEVRON
+@Composable
+internal fun liveKeyLabel(key: LiveKey): String {
+    val name = stringResource(KEY_LOOK.getValue(key.short).first)
+    if (!key.isLong) return name
+    return name + dotSeparator() + stringResource(R.string.settings_remote_shortcuts_long_press)
 }
+
+internal fun liveKeyIcon(key: LiveKey): OwnTVIcon = KEY_LOOK.getValue(key.short).second
 
 /** Each action's name and mark. */
 private val ACTION_LOOK: Map<LiveKeyAction, Pair<Int, OwnTVIcon>> = mapOf(
@@ -59,6 +62,24 @@ private val ACTION_LOOK: Map<LiveKeyAction, Pair<Int, OwnTVIcon>> = mapOf(
     LiveKeyAction.RESTART to (R.string.settings_live_key_action_restart to OwnTVIcon.REFRESH),
     LiveKeyAction.VOLUME_UP to (R.string.settings_live_key_action_volume_up to OwnTVIcon.VOLUME_HIGH),
     LiveKeyAction.VOLUME_DOWN to (R.string.settings_live_key_action_volume_down to OwnTVIcon.VOLUME_LOW),
+    LiveKeyAction.MUTE to (R.string.player_mute to OwnTVIcon.VOLUME_LOW),
+    LiveKeyAction.FAVORITE to (R.string.player_tool_favorite to OwnTVIcon.STAR),
+    LiveKeyAction.RECORD to (R.string.recording_record to OwnTVIcon.REC),
+    LiveKeyAction.AUDIO to (R.string.player_tool_audio to OwnTVIcon.AUDIO),
+    LiveKeyAction.SUBTITLES to (R.string.player_tool_subtitles to OwnTVIcon.SUBTITLE),
+    LiveKeyAction.QUALITY to (R.string.player_tool_quality to OwnTVIcon.VIDEO),
+    LiveKeyAction.ASPECT to (R.string.player_tool_aspect to OwnTVIcon.ASPECT),
+    LiveKeyAction.STREAM_INFO to (R.string.player_tool_info to OwnTVIcon.INFO),
+    LiveKeyAction.SLEEP_TIMER to (R.string.player_sleep_timer to OwnTVIcon.BEDTIME),
+    LiveKeyAction.MULTIVIEW to (R.string.multiview_button to OwnTVIcon.LIST_GRID),
+    LiveKeyAction.GO_LIVE to (R.string.player_go_live to OwnTVIcon.LIVE_TV),
+    LiveKeyAction.MINI_PLAYER to (R.string.settings_remote_action_mini_player to OwnTVIcon.PIP),
+    LiveKeyAction.AUDIO_ONLY to (R.string.player_tool_audio_only to OwnTVIcon.HEADPHONES),
+    LiveKeyAction.SEARCH to (R.string.common_nav_search to OwnTVIcon.SEARCH),
+    LiveKeyAction.SETTINGS to (R.string.common_nav_settings to OwnTVIcon.SETTINGS),
+    LiveKeyAction.PLAYLISTS to (R.string.settings_playlists to OwnTVIcon.PLAYLIST),
+    LiveKeyAction.RECORDINGS to (R.string.recording_title to OwnTVIcon.REC),
+    LiveKeyAction.AS_PRESS to (R.string.settings_live_key_action_as_press to OwnTVIcon.CHECK),
     LiveKeyAction.NOTHING to (R.string.settings_live_key_action_nothing to OwnTVIcon.CLOSE),
 )
 

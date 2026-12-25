@@ -1825,4 +1825,25 @@
     <string name="settings_clock_top_left">Øverst til venstre</string>
     <string name="settings_clock_bottom_right">Nederst til høyre</string>
     <string name="settings_clock_bottom_left">Nederst til venstre</string>
+    <string name="settings_sound_where">Hvor disse innstillingene virker</string>
+    <string name="settings_sound_where_description">Filmer, serier, arkivet og opptak bruker alle. Direktekanaler bruker lydsynkroniseringen; volumet og lydsporet deres ligger i spilleren under Lyd.</string>
+    <string name="versions_title">Andre versjoner</string>
+    <string name="versions_desc">Gå tilbake til en eldre versjon uten å sette opp alt på nytt</string>
+    <string name="versions_keywords">tilbake eldre tidligere versjon nedgrader</string>
+    <string name="versions_installed">Installert</string>
+    <string name="versions_failed">Listen over versjoner ble ikke lastet</string>
+    <string name="versions_why">En eldre versjon kan ikke legges over en nyere</string>
+    <string name="versions_why_desc">Android tillater det først når appen er fjernet, og dataene følger med. Disse trinnene lagrer alt først. Ta et bilde av dem: de forsvinner sammen med appen.</string>
+    <string name="versions_backup">1. Lagre spillelister og innstillinger</string>
+    <string name="versions_backup_desc">En sikkerhetskopi i mappen Download, som blir liggende når appen fjernes.</string>
+    <string name="versions_profiles_left">Profiler med PIN er ikke med. Lagre dem under Sikkerhetskopi.</string>
+    <string name="versions_apk">2. Lagre versjon <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">Installasjonsfilen fra GitHub, <xliff:g id="size">%1$s</xliff:g>, også i mappen Download.</string>
+    <string name="versions_remove">3. Fjern denne versjonen</string>
+    <string name="versions_remove_desc">Åpner systemets eget spørsmål. Klart etter de to første trinnene.</string>
+    <string name="versions_install">4. Installer den eldre</string>
+    <string name="versions_install_desc">Åpne <xliff:g id="file">%1$s</xliff:g> i mappen Download med en filbehandler. Har du ingen, kan du hente filen på en annen enhet: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Få alt tilbake</string>
+    <string name="versions_restore_desc">Velg en sikkerhetskopi på den første skjermen og deretter <xliff:g id="file">%1$s</xliff:g> i mappen Download. Tillat tilgang til filer hvis du blir spurt. Nyere innstillinger hoppes over.</string>
+    <string name="versions_storage_failed">Kunne ikke skrive til mappen Download.</string>
 </resources>

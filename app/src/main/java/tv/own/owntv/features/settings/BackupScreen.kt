@@ -456,8 +456,9 @@ fun BackupScreen(
 }
 
 /** A single-secret prompt with a confirm (encrypt/restore), a skip (no passwords) and cancel. */
+@Suppress("FunctionNaming", "LongParameterList")
 @Composable
-private fun BackupPasswordDialog(
+internal fun BackupPasswordDialog(
     title: String,
     message: String,
     confirmLabel: String,

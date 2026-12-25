@@ -38,6 +38,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.core.i18n.HorizontalDirection
 import tv.own.owntv.core.i18n.horizontalDirection
@@ -46,7 +47,10 @@ import tv.own.owntv.features.live.LiveCategories
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.liveCategoryEntries
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
+import tv.own.owntv.ui.components.pageTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.theme.gradientWash
 import tv.own.owntv.ui.theme.mpx
 
@@ -82,6 +86,7 @@ fun CategoryBrowserOverlay(
     val (entries, groupsHeading) = liveCategoryEntries(railItems, railCounts)
     val selectedIndex = remember(entries, currentKey) { entries.indexOfFirst { it.item.key == currentKey }.coerceAtLeast(0) }
     val listState = rememberLazyListState()
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
     val listFocus = remember { FocusRequester() }
     // Paging moves focus by setting the row to land on; the sheet scrolls to it and reports back.
     var focusRow by remember { mutableStateOf<Int?>(null) }
@@ -145,10 +150,13 @@ fun CategoryBrowserOverlay(
                     enabled = chNavEnabled,
                     upSkip = chNavUpSkip,
                     downSkip = chNavDownSkip,
-                    isFocused = { hasFocus },
-                    lastIndex = { entries.lastIndex },
-                    currentTargetIndex = { focusedIndex },
-                    onJumpToIndex = { focusRow = it },
+                    list = PagedList(
+                        isFocused = { hasFocus },
+                        lastIndex = { entries.lastIndex },
+                        current = { focusedIndex },
+                        view = { listState.pageView() },
+                        onJump = { idx -> scope.launch { listState.pageTo(focusedIndex, idx); focusRow = idx } },
+                    ),
                 ),
         )
     }

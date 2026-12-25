@@ -316,8 +316,6 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
             verticalArrangement = Arrangement.spacedBy(0.mpx),
         ) {
             SettingsCards.forEachIndexed { index, card ->
-                // Every Sound & subtitles row belonged to the old engines; with none left the group is not listed.
-                if (card.nameRes == R.string.settings_group_sound_subtitles) return@forEachIndexed
                 // One word each, as Android TV names its own settings; the page itself carries the full name.
                 GroupLine(card.icon, stringResource(card.shortRes), Modifier.then(if (index == back || (back == null && lastOpenedExtra == null && index == 0)) Modifier.focusRequester(entry) else Modifier), mark = GroupMarks.getOrNull(index)) {
                     lastOpenedCard = index; lastOpenedExtra = null; onOpenGroup(index)
