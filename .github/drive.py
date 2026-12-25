@@ -158,19 +158,19 @@ def settings():
     tap('@common_nav_settings',3); both('settings')
     for i in range(2,5): swipe(.5,.65,.5,.2,300); time.sleep(1); shot(f'settings{i}')
     turn(1)
-    for i in range(5,9): swipe(.6,.8,.6,.3,400); time.sleep(1); shot(f'settings{i}-land')
+    for i in range(5,9): swipe(.6,.68,.6,.3,400); time.sleep(1); shot(f'settings{i}-land')
     turn(0)
     for _ in range(9): swipe(.5,.3,.5,.85,200)
     tap('@settings_theme',2); shot('theme'); key(4)
     tap('@settings_playlists',4); shot('playlists'); tap('@setup_add_playlist',3); tap('@setup_xtream',3); both('xtream-form'); edit(0,'http://10.0.2.2:8000'); keyboard(); edit(1,'u'); keyboard(); edit(2,'p'); shot('xtream'); keyboard(); scroll_to(S['setup_start_import']); tap('@setup_start_import',6); shot('xtream-done',False); time.sleep(12); tap('@setup_continue',4,must=OLD); shot('xtream-after')
-    key(4); tap('@common_nav_series',5); both('series'); tap('Сериал с длинным названием 1',6); both('show'); tap('Серия 2',10); shot('episode'); key(4); time.sleep(2); key(4); tap('@common_nav_movies',4); shot('posters'); chip('Кино 1'); shot('posters-cat'); tap('Кино с постером 1',5); shot('poster-movie'); key(4); alive('xtream')
+    key(4); tap('@common_nav_series',5); both('series'); tap('Сериал с длинным названием 1',6); both('show'); (find('Серия 2') or swipe(.5,.6,.5,.25,400)); tap('Серия 2',10); shot('episode'); key(4); time.sleep(2); key(4); tap('@common_nav_movies',4); shot('posters'); chip('Кино 1'); shot('posters-cat'); tap('Кино с постером 1',5); shot('poster-movie'); key(4); alive('xtream')
 def file():
     """#4881, #4886: плейлист из файла, окно добавления закрывается само."""
     subprocess.run(['adb','push','w/pl.m3u','/sdcard/Download/spisok.m3u']); sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/spisok.m3u')
     tap('@common_nav_settings',3); tap('@settings_playlists',4); tap('@setup_add_playlist',3); tap('@setup_local_file',5); shot('picker',False)
     if not find('spisok'):
         sh('input tap 60 120'); time.sleep(2); tap('Downloads',3,must=False) or tap('Загрузки',3,must=False); shot('picker2',False)
-    t=time.time(); tap('spisok',1); shot('file-1',False)
+    t=time.time(); f=[x for x in nodes() if x[0].startswith('spisok')]; b=f[0][2] if f else [0]*4; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(1); shot('file-1',False)
     for _ in range(20):
         if find1(S['settings_playlists']) and not find1(S['setup_local_file']): break
         time.sleep(1)

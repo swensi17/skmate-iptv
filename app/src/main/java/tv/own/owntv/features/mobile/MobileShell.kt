@@ -111,7 +111,7 @@ internal fun MobileShell(
             BackHandler(onBack = playback::closeProgramme)
             MobileFullPage(channel.name, playback::closeProgramme) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
         }
-        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 72.dp))
+        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (playback.mode == PlayerMode.MINI) 144.dp else 72.dp))
     }
     StartupUpdate(shell, quiet = playback.mode != PlayerMode.FULLSCREEN && nav.top == null)
 }

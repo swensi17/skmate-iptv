@@ -170,12 +170,12 @@ private const val HEAD_CHARS = 4_096
 @Composable
 private fun ImportPage(title: String, lines: List<String?>, spinner: Boolean = false, buttons: @Composable () -> Unit) {
     MobileScroll(Modifier.fillMaxSize(), Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        if (spinner) OwnTVSpinner(Modifier.padding(vertical = 24.dp), sizeDp = 44)
+        if (spinner) OwnTVSpinner(Modifier.padding(bottom = 16.dp), sizeDp = 40)
         Text(title, style = MobileType.Title, color = StageColors.Text, textAlign = TextAlign.Center)
         lines.filterNotNull().filter { it.isNotBlank() }.distinct().forEach {
             MobileText(it, MobileType.Body, StageColors.Muted, Modifier.padding(top = 10.dp), TextAlign.Center)
         }
-        Column(Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(top = 28.dp)) { buttons() }
+        Column(Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(top = 20.dp)) { buttons() }
     }
 }
 

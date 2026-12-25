@@ -144,7 +144,9 @@ internal fun WholeRows(state: ScrollableState, modifier: Modifier = Modifier, ve
     // While something is typed the field decides where the page stands.
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     LaunchedEffect(area, typing) {
-        if (!typing) snapshotFlow { area.moving }.collect { moving -> if (!moving) launch { area.settle() } }
+        if (typing) return@LaunchedEffect
+        // Also when the window itself changes: a turned phone leaves the list wherever it stood.
+        snapshotFlow { area.moving to area.window }.collect { (moving, _) -> if (!moving) launch { area.settle() } }
     }
     Box(modifier.onPlaced(area::placed), propagateMinConstraints = true) {
         CompositionLocalProvider(LocalRowsArea provides area, content = content)
