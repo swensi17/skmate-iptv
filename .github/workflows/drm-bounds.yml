@@ -20,3 +20,5 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "bounds-${{ matrix.lang }}-${{ strategy.job-index }}", path: out }
+
+# выпуск 2.9.20
