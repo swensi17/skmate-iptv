@@ -319,4 +319,5 @@
     <string name="player_error_title_signal">Kanal yanıt vermiyor</string>
     <string name="player_error_title_internet">İnternet yok</string>
     <string name="player_error_title_device">Bu video gösterilemiyor</string>
+    <string name="player_av_sync_unavailable">Şu an çalışan oynatıcı sesi görüntüye göre kaydıramıyor.</string>
 </resources>

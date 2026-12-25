@@ -1825,4 +1825,25 @@
     <string name="settings_clock_top_left">Goian ezkerrean</string>
     <string name="settings_clock_bottom_right">Behean eskuinean</string>
     <string name="settings_clock_bottom_left">Behean ezkerrean</string>
+    <string name="settings_sound_where">Non funtzionatzen duten ezarpen hauek</string>
+    <string name="settings_sound_where_description">Filmek, serieek, artxiboak eta grabazioek denak erabiltzen dituzte. Zuzeneko kanalek audioaren sinkronizazioa erabiltzen dute; bolumena eta pista erreproduzigailuan daude, Audio atalean.</string>
+    <string name="versions_title">Beste bertsioak</string>
+    <string name="versions_desc">Itzuli bertsio zaharrago batera dena berriro konfiguratu gabe</string>
+    <string name="versions_keywords">itzuli bertsio zaharra aurrekoa</string>
+    <string name="versions_installed">Instalatuta</string>
+    <string name="versions_failed">Bertsioen zerrenda ez da kargatu</string>
+    <string name="versions_why">Bertsio zaharrago bat ezin da berriago baten gainean instalatu</string>
+    <string name="versions_why_desc">Androidek aplikazioa kendu ondoren bakarrik uzten du, eta haren datuak ere badoaz. Urrats hauek dena gordetzen dute lehenik. Atera argazki bat: aplikazioarekin batera desagertuko dira.</string>
+    <string name="versions_backup">1. Gorde zerrendak eta ezarpenak</string>
+    <string name="versions_backup_desc">Babeskopia-fitxategi bat Download karpetan; aplikazioa kentzean bertan geratzen da.</string>
+    <string name="versions_profiles_left">PINa duten profilak ez daude barruan. Gorde itzazu Babeskopia atalean.</string>
+    <string name="versions_apk">2. Gorde <xliff:g id="version">%1$s</xliff:g> bertsioa</string>
+    <string name="versions_apk_desc">GitHubeko instalazio-fitxategia, <xliff:g id="size">%1$s</xliff:g>, hau ere Download karpetan.</string>
+    <string name="versions_remove">3. Kendu bertsio hau</string>
+    <string name="versions_remove_desc">Sistemaren beraren galdera irekitzen du. Lehen bi urratsen ondoren erabilgarri.</string>
+    <string name="versions_install">4. Instalatu zaharra</string>
+    <string name="versions_install_desc">Ireki <xliff:g id="file">%1$s</xliff:g> Download karpetan fitxategi-kudeatzaile batekin. Ez baduzu, deskargatu beste gailu batean: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Berreskuratu dena</string>
+    <string name="versions_restore_desc">Lehen pantailan hautatu babeskopia eta gero <xliff:g id="file">%1$s</xliff:g> Download karpetan. Baimendu fitxategietarako sarbidea eskatzen badu. Ezarpen berriagoak saltatu egiten dira.</string>
+    <string name="versions_storage_failed">Ezin izan da Download karpetan idatzi.</string>
 </resources>

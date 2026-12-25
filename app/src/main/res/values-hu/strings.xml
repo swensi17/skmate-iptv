@@ -3,4 +3,7 @@
     <string name="content_search_channels">Csatornák keresése…</string>
     <string name="content_search_movies">Filmek keresése…</string>
     <string name="content_search_series">Sorozatok keresése…</string>
+    <string name="settings_live_key_action_as_press">Mint a rövid lenyomás</string>
+    <string name="settings_ch_nav_one_screen">Egy képernyő</string>
+    <string name="settings_remote_action_channel_guide">A csatorna műsora és archívuma</string>
 </resources>

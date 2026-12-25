@@ -3,4 +3,7 @@
     <string name="content_search_channels">Søg i kanaler…</string>
     <string name="content_search_movies">Søg i film…</string>
     <string name="content_search_series">Søg i serier…</string>
+    <string name="settings_live_key_action_as_press">Som et kort tryk</string>
+    <string name="settings_ch_nav_one_screen">Én skærm</string>
+    <string name="settings_remote_action_channel_guide">Kanalens program og arkiv</string>
 </resources>

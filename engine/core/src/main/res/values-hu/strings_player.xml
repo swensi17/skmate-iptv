@@ -316,4 +316,5 @@
     <string name="player_trailer_blocked_title">Ez az előzetes nem játszható le az SkMate IPTV-ben</string>
     <string name="player_trailer_blocked_body">A tulajdonosa csak a YouTube-on engedi a lejátszást.</string>
     <string name="player_trailer_open_youtube">Megnyitás a YouTube-on</string>
+    <string name="player_av_sync_unavailable">A most futó lejátszó nem tudja eltolni a hangot a képhez képest.</string>
 </resources>

@@ -1864,7 +1864,7 @@
     <string name="settings_player_tiles_hidden">Убрана</string>
     <string name="settings_player_tiles_reset">Плитки как были</string>
     <string name="settings_live_key_default"><xliff:g id="action">%1$s</xliff:g> · обычно</string>
-    <string name="settings_search_keywords_live_keys">пульт кнопки ок стрелки список каналов открывать список по ок вверх вниз влево вправо переключение перемотка</string>
+    <string name="settings_search_keywords_live_keys">пульт кнопки ок стрелки список каналов открывать список по ок вверх вниз влево вправо переключение перемотка избранное запись звук субтитры таймер сна мультиэкран долгое нажатие удержание назначить переназначить</string>
     <string name="settings_short_telegram">Пульт Telegram</string>
     <string name="settings_tg_remote">Пульт через Telegram</string>
     <string name="settings_tg_remote_description">Управление телевизором из Telegram</string>
@@ -2210,4 +2210,25 @@
     <string name="settings_mcp_revert_desc">Отменить последнее изменение нейросети</string>
     <string name="settings_mcp_reverted">Готово, прежний вид вернулся</string>
     <string name="settings_mcp_explanation">Подключённая нейросеть может менять цвета, шрифты, размеры, фон, боковое меню и расположение. Включите полный доступ, и она сможет ещё добавлять, переименовывать, обновлять и удалять плейлисты и источники программы передач, переименовывать и скрывать каналы, ставить значки каналов и фон-картинку, переключать и создавать профили и менять настройки приложения. Адрес работает как ключ от телевизора: давайте его только своей нейросети. PIN, пароли, ключи API, родительский замок и сетевой маршрут ей недоступны. С телевизора уходят только эти команды и только пока включено. «Вернуть прежний вид» отменяет последнее изменение, а новый адрес отключает старый и выключает полный доступ.</string>
+    <string name="settings_sound_where">Где работают эти настройки</string>
+    <string name="settings_sound_where_description">Фильмы, сериалы, архив и записи используют их все. Каналы используют синхронизацию звука, а громкость и дорожка канала меняются в плеере, в разделе «Звук».</string>
+    <string name="versions_title">Другие версии</string>
+    <string name="versions_desc">Вернуться на прошлую версию и не настраивать всё заново</string>
+    <string name="versions_keywords">откат прошлая старая версия вернуть предыдущая</string>
+    <string name="versions_installed">Установлена</string>
+    <string name="versions_failed">Список версий не загрузился</string>
+    <string name="versions_why">Старая версия не ставится поверх новой</string>
+    <string name="versions_why_desc">Android разрешает это только после удаления приложения, а вместе с ним удаляются его данные. Эти шаги сначала всё сохраняют. Сфотографируйте их: они исчезнут вместе с приложением.</string>
+    <string name="versions_backup">1. Сохранить плейлисты и настройки</string>
+    <string name="versions_backup_desc">Файл резервной копии в папке Download. Он остаётся после удаления приложения.</string>
+    <string name="versions_profiles_left">Профилей с PIN-кодом в нём нет. Сохраните их в разделе «Резервная копия».</string>
+    <string name="versions_apk">2. Сохранить версию <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">Установочный файл с GitHub, <xliff:g id="size">%1$s</xliff:g>, тоже в папке Download.</string>
+    <string name="versions_remove">3. Удалить эту версию</string>
+    <string name="versions_remove_desc">Откроется вопрос самой системы. Доступно после первых двух шагов.</string>
+    <string name="versions_install">4. Установить старую</string>
+    <string name="versions_install_desc">Откройте <xliff:g id="file">%1$s</xliff:g> в папке Download файловым менеджером. Если его нет, скачайте файл на другом устройстве: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Вернуть всё на место</string>
+    <string name="versions_restore_desc">На первом экране выберите резервную копию и укажите <xliff:g id="file">%1$s</xliff:g> в папке Download. Разрешите доступ к файлам, если спросит. Настройки, которых в той версии ещё нет, пропускаются.</string>
+    <string name="versions_storage_failed">Не удалось записать в папку Download.</string>
 </resources>

@@ -71,4 +71,18 @@ class VideoQuickRowCatalogueTest {
         assertEquals("duplicate quickKey on the screen", declaredKeys.distinct().size, declaredKeys.size)
         assertEquals("duplicate key in VIDEO_QUICK_ROWS", catalogueKeys.distinct().size, catalogueKeys.size)
     }
+
+    /**
+     * Settings search opens a row with `VIDEO_QUICK_ROWS.first { it.key == key }`, and that list leaves the rows this
+     * app no longer shows out: a search result for one of them crashed the app when it was pressed.
+     */
+    @Test
+    fun `search names only rows that are shown`() {
+        val search = File("src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt").readText()
+        val named = Regex("""(?:videoRowPath\(|jumpVideo\(|it\.key == )"(vp_[a-z_0-9]+)"""").findAll(search)
+            .map { it.groupValues[1] }.toSet()
+        val hidden = source.substringAfter("RemovedVideoRows = setOf(").substringBefore("\n)")
+        assertTrue("no search results found", named.isNotEmpty())
+        assertEquals(emptyList<String>(), named.filter { "\"$it\"" in hidden || it !in catalogueKeys }.sorted())
+    }
 }

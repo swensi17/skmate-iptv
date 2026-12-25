@@ -3,4 +3,7 @@
     <string name="content_search_channels">Cerca canali…</string>
     <string name="content_search_movies">Cerca film…</string>
     <string name="content_search_series">Cerca serie…</string>
+    <string name="settings_live_key_action_as_press">Come la pressione breve</string>
+    <string name="settings_ch_nav_one_screen">Una schermata</string>
+    <string name="settings_remote_action_channel_guide">Programmi e archivio del canale</string>
 </resources>

@@ -334,4 +334,5 @@
     <string name="player_trailer_blocked_title">Tego zwiastuna nie można odtworzyć w SkMate IPTV</string>
     <string name="player_trailer_blocked_body">Właściciel zezwala na odtwarzanie tylko w YouTube.</string>
     <string name="player_trailer_open_youtube">Otwórz w YouTube</string>
+    <string name="player_av_sync_unavailable">Używany odtwarzacz nie potrafi przesunąć dźwięku względem obrazu.</string>
 </resources>

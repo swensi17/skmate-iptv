@@ -1825,4 +1825,25 @@
     <string name="settings_clock_top_left">উপরে বামে</string>
     <string name="settings_clock_bottom_right">নিচে ডানে</string>
     <string name="settings_clock_bottom_left">নিচে বাঁয়ে</string>
+    <string name="settings_sound_where">এই সেটিংগুলো কোথায় কাজ করে</string>
+    <string name="settings_sound_where_description">সিনেমা, সিরিজ, আর্কাইভ ও রেকর্ডিং সবগুলো ব্যবহার করে। লাইভ চ্যানেল অডিও সিঙ্ক ব্যবহার করে; সেগুলোর ভলিউম ও ট্র্যাক প্লেয়ারে অডিও অংশে আছে।</string>
+    <string name="versions_title">অন্য সংস্করণ</string>
+    <string name="versions_desc">সবকিছু নতুন করে সেট না করেই পুরোনো সংস্করণে ফিরুন</string>
+    <string name="versions_keywords">ফেরত পুরোনো আগের সংস্করণ</string>
+    <string name="versions_installed">ইনস্টল করা</string>
+    <string name="versions_failed">সংস্করণের তালিকা লোড হয়নি</string>
+    <string name="versions_why">নতুনটির ওপর পুরোনো সংস্করণ বসানো যায় না</string>
+    <string name="versions_why_desc">Android কেবল অ্যাপ সরানোর পরেই এটি করতে দেয়, আর তার সঙ্গে ডেটাও চলে যায়। এই ধাপগুলো আগে সব সংরক্ষণ করে। এগুলোর ছবি তুলে রাখুন: অ্যাপের সঙ্গে এগুলোও চলে যাবে।</string>
+    <string name="versions_backup">1. প্লেলিস্ট ও সেটিং সংরক্ষণ</string>
+    <string name="versions_backup_desc">Download ফোল্ডারে একটি ব্যাকআপ ফাইল, অ্যাপ সরালেও থেকে যায়।</string>
+    <string name="versions_profiles_left">PIN দেওয়া প্রোফাইল এতে নেই। সেগুলো ব্যাকআপ অংশে সংরক্ষণ করুন।</string>
+    <string name="versions_apk">2. সংস্করণ <xliff:g id="version">%1$s</xliff:g> সংরক্ষণ</string>
+    <string name="versions_apk_desc">GitHub থেকে ইনস্টল ফাইল, <xliff:g id="size">%1$s</xliff:g>, এটিও Download ফোল্ডারে।</string>
+    <string name="versions_remove">3. এই সংস্করণ সরান</string>
+    <string name="versions_remove_desc">সিস্টেমের নিজের প্রশ্ন খোলে। প্রথম দুই ধাপের পরে পাওয়া যায়।</string>
+    <string name="versions_install">4. পুরোনোটি ইনস্টল করুন</string>
+    <string name="versions_install_desc">Download ফোল্ডারে <xliff:g id="file">%1$s</xliff:g> ফাইল ম্যানেজার দিয়ে খুলুন। না থাকলে অন্য ডিভাইসে নামান: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. সব ফিরিয়ে আনুন</string>
+    <string name="versions_restore_desc">প্রথম স্ক্রিনে ব্যাকআপ বাছুন, তারপর Download ফোল্ডারে <xliff:g id="file">%1$s</xliff:g>। চাইলে ফাইলের অনুমতি দিন। নতুনতর সেটিং বাদ যায়।</string>
+    <string name="versions_storage_failed">Download ফোল্ডারে লেখা যায়নি।</string>
 </resources>

@@ -1825,4 +1825,25 @@
     <string name="settings_clock_top_left">ऊपर बाएँ</string>
     <string name="settings_clock_bottom_right">नीचे दाएँ</string>
     <string name="settings_clock_bottom_left">नीचे बाएँ</string>
+    <string name="settings_sound_where">ये सेटिंग कहाँ काम करती हैं</string>
+    <string name="settings_sound_where_description">फ़िल्में, सीरीज़, आर्काइव और रिकॉर्डिंग सभी का उपयोग करते हैं। लाइव चैनल ऑडियो सिंक का उपयोग करते हैं; उनकी आवाज़ और ट्रैक प्लेयर में ऑडियो के अंदर हैं।</string>
+    <string name="versions_title">दूसरे संस्करण</string>
+    <string name="versions_desc">सब कुछ फिर से सेट किए बिना पुराने संस्करण पर लौटें</string>
+    <string name="versions_keywords">वापस पुराना पिछला संस्करण</string>
+    <string name="versions_installed">इंस्टॉल है</string>
+    <string name="versions_failed">संस्करणों की सूची लोड नहीं हुई</string>
+    <string name="versions_why">पुराना संस्करण नए के ऊपर नहीं लगता</string>
+    <string name="versions_why_desc">Android इसकी अनुमति ऐप हटाने के बाद ही देता है और उसका डेटा भी साथ चला जाता है। ये कदम पहले सब कुछ सहेजते हैं। इनकी फ़ोटो ले लें: ये ऐप के साथ गायब हो जाएँगे।</string>
+    <string name="versions_backup">1. प्लेलिस्ट और सेटिंग सहेजें</string>
+    <string name="versions_backup_desc">Download फ़ोल्डर में बैकअप फ़ाइल, जो ऐप हटाने पर भी रहती है।</string>
+    <string name="versions_profiles_left">PIN वाली प्रोफ़ाइल इसमें नहीं हैं। उन्हें बैकअप में सहेजें।</string>
+    <string name="versions_apk">2. संस्करण <xliff:g id="version">%1$s</xliff:g> सहेजें</string>
+    <string name="versions_apk_desc">GitHub से इंस्टॉल फ़ाइल, <xliff:g id="size">%1$s</xliff:g>, यह भी Download फ़ोल्डर में।</string>
+    <string name="versions_remove">3. यह संस्करण हटाएँ</string>
+    <string name="versions_remove_desc">सिस्टम का अपना सवाल खुलता है। पहले दो कदमों के बाद उपलब्ध।</string>
+    <string name="versions_install">4. पुराना इंस्टॉल करें</string>
+    <string name="versions_install_desc">Download फ़ोल्डर में <xliff:g id="file">%1$s</xliff:g> को फ़ाइल मैनेजर से खोलें। न हो तो दूसरे डिवाइस पर डाउनलोड करें: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. सब कुछ वापस लाएँ</string>
+    <string name="versions_restore_desc">पहली स्क्रीन पर बैकअप चुनें और फिर Download फ़ोल्डर में <xliff:g id="file">%1$s</xliff:g>। पूछने पर फ़ाइलों की अनुमति दें। नई सेटिंग छोड़ दी जाती हैं।</string>
+    <string name="versions_storage_failed">Download फ़ोल्डर में लिखा नहीं जा सका।</string>
 </resources>

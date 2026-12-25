@@ -1825,4 +1825,25 @@
     <string name="settings_clock_top_left">Bal felül</string>
     <string name="settings_clock_bottom_right">Jobb alul</string>
     <string name="settings_clock_bottom_left">Bal alul</string>
+    <string name="settings_sound_where">Hol működnek ezek a beállítások</string>
+    <string name="settings_sound_where_description">A filmek, sorozatok, az archívum és a felvételek mindet használják. Az élő csatornák a hangszinkront használják; a hangerejük és a hangsávjuk a lejátszóban, a Hang alatt van.</string>
+    <string name="versions_title">Más verziók</string>
+    <string name="versions_desc">Vissza egy régebbi verzióra, újbóli beállítás nélkül</string>
+    <string name="versions_keywords">vissza régebbi korábbi verzió</string>
+    <string name="versions_installed">Telepítve</string>
+    <string name="versions_failed">A verziók listája nem töltődött be</string>
+    <string name="versions_why">Régebbi verzió nem telepíthető újabbra</string>
+    <string name="versions_why_desc">Az Android ezt csak az alkalmazás eltávolítása után engedi, és vele együtt az adatai is törlődnek. Ezek a lépések előbb mindent elmentenek. Fényképezd le őket: az alkalmazással együtt eltűnnek.</string>
+    <string name="versions_backup">1. Lejátszási listák és beállítások mentése</string>
+    <string name="versions_backup_desc">Mentésfájl a Download mappában, amely az alkalmazás eltávolítása után is megmarad.</string>
+    <string name="versions_profiles_left">A PIN-kódos profilok nincsenek benne. Mentsd el őket a Biztonsági mentés részben.</string>
+    <string name="versions_apk">2. A(z) <xliff:g id="version">%1$s</xliff:g> verzió mentése</string>
+    <string name="versions_apk_desc">A telepítőfájl a GitHubról, <xliff:g id="size">%1$s</xliff:g>, szintén a Download mappában.</string>
+    <string name="versions_remove">3. Ennek a verziónak az eltávolítása</string>
+    <string name="versions_remove_desc">Megnyitja a rendszer saját kérdését. Az első két lépés után érhető el.</string>
+    <string name="versions_install">4. A régebbi telepítése</string>
+    <string name="versions_install_desc">Nyisd meg fájlkezelővel a Download mappában: <xliff:g id="file">%1$s</xliff:g>. Ha nincs, töltsd le egy másik eszközön: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Minden visszaállítása</string>
+    <string name="versions_restore_desc">Az első képernyőn válaszd a mentést, majd a Download mappában ezt: <xliff:g id="file">%1$s</xliff:g>. Engedélyezd a fájlok elérését, ha kéri. Az újabb beállítások kimaradnak.</string>
+    <string name="versions_storage_failed">Nem sikerült írni a Download mappába.</string>
 </resources>

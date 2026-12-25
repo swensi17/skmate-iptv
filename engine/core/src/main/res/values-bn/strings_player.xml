@@ -316,4 +316,5 @@
     <string name="player_trailer_blocked_title">এই ট্রেলারটি SkMate IPTV-তে চালানো যাবে না</string>
     <string name="player_trailer_blocked_body">এর মালিক শুধু YouTube-এ চালানোর অনুমতি দেন।</string>
     <string name="player_trailer_open_youtube">YouTube-এ খুলুন</string>
+    <string name="player_av_sync_unavailable">এখন চলা প্লেয়ারটি ছবির তুলনায় শব্দ সরাতে পারে না।</string>
 </resources>

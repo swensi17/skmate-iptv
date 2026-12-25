@@ -3265,7 +3265,7 @@
     <string name="settings_player_tiles_hidden">Hidden</string>
     <string name="settings_player_tiles_reset">Usual tiles</string>
     <string name="settings_live_key_default"><xliff:g id="action">%1$s</xliff:g> · usual</string>
-    <string name="settings_search_keywords_live_keys">remote buttons ok arrows channel list open list on ok up down left right zap rewind</string>
+    <string name="settings_search_keywords_live_keys">remote buttons ok arrows channel list open list on ok up down left right zap rewind favourite record audio subtitles sleep timer multiview mute long press hold</string>
     <string name="settings_short_telegram">Telegram remote</string>
     <string name="settings_tg_remote">Telegram remote</string>
     <string name="settings_tg_remote_description">Control this TV from Telegram</string>
@@ -3614,4 +3614,25 @@
     <string name="settings_mcp_revert_desc">Undo the last change made by an assistant</string>
     <string name="settings_mcp_reverted">Done, the previous look is back</string>
     <string name="settings_mcp_explanation">An AI assistant you connect can change colours, fonts, sizes, the background, the side menu and layouts. Turn on Full access and it can also add, rename, refresh and delete playlists and guide sources, rename or hide channels, set channel logos and the background picture, switch or create profiles and change app settings. The address works like a key to the TV: share it only with your own assistant. PINs, passwords, API keys, the parental lock and the network route cannot be read or changed. Nothing is sent from the TV except these commands, and only while this is on. Restore brings the previous look back, and a new address cuts off the old one and turns Full access off.</string>
+    <string name="settings_sound_where">Where these settings work</string>
+    <string name="settings_sound_where_description">Films, series, the archive and recordings use all of them. Live channels use the audio sync; their volume and sound track are in the player, under Audio.</string>
+    <string name="versions_title">Other versions</string>
+    <string name="versions_desc">Go back to an older version without setting everything up again</string>
+    <string name="versions_keywords">rollback older version downgrade previous</string>
+    <string name="versions_installed">Installed</string>
+    <string name="versions_failed">The list of versions did not load</string>
+    <string name="versions_why">An older version cannot go over a newer one</string>
+    <string name="versions_why_desc">Android allows it only after the app is removed, and its data goes with it. These steps save everything first. Take a photo of them: they go away with the app.</string>
+    <string name="versions_backup">1. Save playlists and settings</string>
+    <string name="versions_backup_desc">A backup file in the Download folder, which stays when the app is removed.</string>
+    <string name="versions_profiles_left">Profiles with a PIN are not in it. Save them in Backup &amp; Restore.</string>
+    <string name="versions_apk">2. Save version <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">The installation file from GitHub, <xliff:g id="size">%1$s</xliff:g>, also in the Download folder.</string>
+    <string name="versions_remove">3. Remove this version</string>
+    <string name="versions_remove_desc">Opens the system\'s own question. Ready after the first two steps.</string>
+    <string name="versions_install">4. Install the older one</string>
+    <string name="versions_install_desc">Open <xliff:g id="file">%1$s</xliff:g> in the Download folder with a file manager. Without one, get it on another device: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. Bring everything back</string>
+    <string name="versions_restore_desc">On the first screen choose a backup and pick <xliff:g id="file">%1$s</xliff:g> in the Download folder. Allow access to files if asked. Settings newer than that version are skipped.</string>
+    <string name="versions_storage_failed">Could not write to the Download folder.</string>
 </resources>

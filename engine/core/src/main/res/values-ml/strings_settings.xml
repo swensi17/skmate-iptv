@@ -1825,4 +1825,25 @@
     <string name="settings_clock_top_left">മുകളിൽ ഇടത്</string>
     <string name="settings_clock_bottom_right">താഴെ വലത്</string>
     <string name="settings_clock_bottom_left">താഴെ ഇടത്</string>
+    <string name="settings_sound_where">ഈ ക്രമീകരണങ്ങൾ എവിടെ പ്രവർത്തിക്കും</string>
+    <string name="settings_sound_where_description">സിനിമകളും സീരീസും ആർക്കൈവും റെക്കോർഡിംഗുകളും എല്ലാം ഉപയോഗിക്കുന്നു. ലൈവ് ചാനലുകൾ ഓഡിയോ സിങ്ക് ഉപയോഗിക്കുന്നു; അവയുടെ വോളിയവും ട്രാക്കും പ്ലെയറിൽ ഓഡിയോയിലാണ്.</string>
+    <string name="versions_title">മറ്റു പതിപ്പുകൾ</string>
+    <string name="versions_desc">എല്ലാം വീണ്ടും സജ്ജീകരിക്കാതെ പഴയ പതിപ്പിലേക്ക് മടങ്ങുക</string>
+    <string name="versions_keywords">മടങ്ങുക പഴയ മുൻ പതിപ്പ്</string>
+    <string name="versions_installed">ഇൻസ്റ്റാൾ ചെയ്തിരിക്കുന്നു</string>
+    <string name="versions_failed">പതിപ്പുകളുടെ പട്ടിക ലോഡ് ആയില്ല</string>
+    <string name="versions_why">പുതിയതിനു മുകളിൽ പഴയ പതിപ്പ് ഇടാനാവില്ല</string>
+    <string name="versions_why_desc">ആപ്പ് നീക്കിയ ശേഷമേ Android ഇത് അനുവദിക്കൂ, ഡാറ്റയും ഒപ്പം പോകും. ഈ ഘട്ടങ്ങൾ ആദ്യം എല്ലാം സൂക്ഷിക്കുന്നു. ഇവയുടെ ഫോട്ടോ എടുക്കുക: ആപ്പിനൊപ്പം ഇവ അപ്രത്യക്ഷമാകും.</string>
+    <string name="versions_backup">1. പ്ലേലിസ്റ്റുകളും ക്രമീകരണങ്ങളും സൂക്ഷിക്കുക</string>
+    <string name="versions_backup_desc">Download ഫോൾഡറിലെ ബാക്കപ്പ് ഫയൽ; ആപ്പ് നീക്കിയാലും അവിടെ തുടരും.</string>
+    <string name="versions_profiles_left">PIN ഉള്ള പ്രൊഫൈലുകൾ ഇതിലില്ല. അവ ബാക്കപ്പിൽ സൂക്ഷിക്കുക.</string>
+    <string name="versions_apk">2. പതിപ്പ് <xliff:g id="version">%1$s</xliff:g> സൂക്ഷിക്കുക</string>
+    <string name="versions_apk_desc">GitHub ഇൻസ്റ്റലേഷൻ ഫയൽ, <xliff:g id="size">%1$s</xliff:g>, ഇതും Download ഫോൾഡറിൽ.</string>
+    <string name="versions_remove">3. ഈ പതിപ്പ് നീക്കുക</string>
+    <string name="versions_remove_desc">സിസ്റ്റത്തിന്റെ സ്വന്തം ചോദ്യം തുറക്കും. ആദ്യ രണ്ടു ഘട്ടങ്ങൾക്കു ശേഷം ലഭ്യം.</string>
+    <string name="versions_install">4. പഴയത് ഇൻസ്റ്റാൾ ചെയ്യുക</string>
+    <string name="versions_install_desc">Download ഫോൾഡറിലെ <xliff:g id="file">%1$s</xliff:g> ഫയൽ മാനേജറിൽ തുറക്കുക. ഇല്ലെങ്കിൽ മറ്റൊരു ഉപകരണത്തിൽ എടുക്കുക: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. എല്ലാം തിരികെ കൊണ്ടുവരിക</string>
+    <string name="versions_restore_desc">ആദ്യ സ്ക്രീനിൽ ബാക്കപ്പ് തിരഞ്ഞെടുത്ത് Download ഫോൾഡറിലെ <xliff:g id="file">%1$s</xliff:g> എടുക്കുക. ചോദിച്ചാൽ ഫയൽ അനുമതി നൽകുക. പുതിയ ക്രമീകരണങ്ങൾ ഒഴിവാക്കും.</string>
+    <string name="versions_storage_failed">Download ഫോൾഡറിൽ എഴുതാനായില്ല.</string>
 </resources>

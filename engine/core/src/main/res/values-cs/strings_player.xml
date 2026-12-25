@@ -334,4 +334,5 @@
     <string name="player_trailer_blocked_title">Tento trailer nelze v SkMate IPTV přehrát</string>
     <string name="player_trailer_blocked_body">Vlastník povoluje přehrávání pouze na YouTube.</string>
     <string name="player_trailer_open_youtube">Otevřít v YouTube</string>
+    <string name="player_av_sync_unavailable">Přehrávač, který právě běží, neumí posunout zvuk vůči obrazu.</string>
 </resources>

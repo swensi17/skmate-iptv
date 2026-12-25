@@ -307,4 +307,5 @@
     <string name="player_trailer_blocked_title">此预告片无法在 SkMate IPTV 中播放</string>
     <string name="player_trailer_blocked_body">所有者只允许在 YouTube 上播放。</string>
     <string name="player_trailer_open_youtube">在 YouTube 中打开</string>
+    <string name="player_av_sync_unavailable">当前使用的播放器无法调整声音与画面的时间差。</string>
 </resources>

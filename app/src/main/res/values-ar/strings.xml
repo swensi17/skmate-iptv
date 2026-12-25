@@ -3,4 +3,7 @@
     <string name="content_search_channels">بحث في القنوات…</string>
     <string name="content_search_movies">بحث في الأفلام…</string>
     <string name="content_search_series">بحث في المسلسلات…</string>
+    <string name="settings_live_key_action_as_press">مثل الضغطة القصيرة</string>
+    <string name="settings_ch_nav_one_screen">شاشة واحدة</string>
+    <string name="settings_remote_action_channel_guide">برنامج القناة وأرشيفها</string>
 </resources>

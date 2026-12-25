@@ -1981,4 +1981,25 @@
     <string name="settings_clock_top_left">أعلى اليسار</string>
     <string name="settings_clock_bottom_right">أسفل اليمين</string>
     <string name="settings_clock_bottom_left">أسفل اليسار</string>
+    <string name="settings_sound_where">أين تعمل هذه الإعدادات</string>
+    <string name="settings_sound_where_description">الأفلام والمسلسلات والأرشيف والتسجيلات تستخدمها كلها. القنوات المباشرة تستخدم مزامنة الصوت، أما مستوى صوتها ومسارها ففي المشغّل تحت الصوت.</string>
+    <string name="versions_title">إصدارات أخرى</string>
+    <string name="versions_desc">العودة إلى إصدار أقدم دون إعداد كل شيء من جديد</string>
+    <string name="versions_keywords">رجوع إصدار أقدم سابق</string>
+    <string name="versions_installed">مثبّت</string>
+    <string name="versions_failed">لم تُحمَّل قائمة الإصدارات</string>
+    <string name="versions_why">لا يُثبَّت إصدار أقدم فوق إصدار أحدث</string>
+    <string name="versions_why_desc">لا يسمح أندرويد بذلك إلا بعد إزالة التطبيق، ومعه تزول بياناته. هذه الخطوات تحفظ كل شيء أولًا. التقط صورة لها: ستختفي مع التطبيق.</string>
+    <string name="versions_backup">1. حفظ قوائم التشغيل والإعدادات</string>
+    <string name="versions_backup_desc">ملف نسخة احتياطية في مجلد Download يبقى بعد إزالة التطبيق.</string>
+    <string name="versions_profiles_left">الملفات الشخصية ذات رمز PIN ليست فيه. احفظها من النسخ الاحتياطي.</string>
+    <string name="versions_apk">2. حفظ الإصدار <xliff:g id="version">%1$s</xliff:g></string>
+    <string name="versions_apk_desc">ملف التثبيت من GitHub، <xliff:g id="size">%1$s</xliff:g>، في مجلد Download أيضًا.</string>
+    <string name="versions_remove">3. إزالة هذا الإصدار</string>
+    <string name="versions_remove_desc">يفتح سؤال النظام نفسه. متاح بعد أول خطوتين.</string>
+    <string name="versions_install">4. تثبيت الإصدار الأقدم</string>
+    <string name="versions_install_desc">افتح <xliff:g id="file">%1$s</xliff:g> في مجلد Download بمدير ملفات. إن لم يوجد فنزّله على جهاز آخر: <xliff:g id="address">%2$s</xliff:g></string>
+    <string name="versions_restore">5. استعادة كل شيء</string>
+    <string name="versions_restore_desc">في الشاشة الأولى اختر نسخة احتياطية ثم <xliff:g id="file">%1$s</xliff:g> في مجلد Download. اسمح بالوصول إلى الملفات إن طُلب ذلك. الإعدادات الأحدث يتم تخطيها.</string>
+    <string name="versions_storage_failed">تعذّرت الكتابة في مجلد Download.</string>
 </resources>
