@@ -35,7 +35,12 @@ def form(tag):
         d=dump(); n=None if d is None else find(d,p,20)
         if n is None: say('not found',p); continue
         tap(n); snap(f'{tag}-form-{i}')
-    key(23,wait=3); snap(f'{tag}-form-2'); d=dump(); n=None if d is None else find(d,'^Изменить|^Редактировать',10)
+    if n is None: return
+    # the first press only brings the focus back after a tap, the second opens the row's menu
+    n=None
+    for i in range(2,4):
+        key(23,wait=3); snap(f'{tag}-form-{i}'); d=dump(); n=None if d is None else find(d,'^Изменить|^Редактировать|^Правка',10)
+        if n is not None: break
     if n is None: say('no edit button'); return
     tap(n); time.sleep(4); snap(f'{tag}-edit'); key(20,20,20); snap(f'{tag}-edit-down'); time.sleep(8); snap(f'{tag}-edit-later')
 def mini():
@@ -43,6 +48,8 @@ def mini():
     store('live_keys','OK=MINI_PLAYER'); full(); key(23,wait=5); snap('mini-on'); to_rail(6); key(23,wait=6); snap('mini-search'); store('live_keys','OK=MINI_PLAYER'); full(); key(23,wait=5); to_rail(7); key(23,wait=4); snap('mini-settings'); form('mini')
     for job in ('SETTINGS','PLAYLISTS'):
         store('live_keys','OK='+job); full(); key(23,wait=5); snap('from-'+job.lower()); form('from-'+job.lower())
+    # a place beside the settings: the picture stays where it was chosen
+    store('mini_player_position','BOTTOM_LEFT'); store('live_keys','OK=MINI_PLAYER'); full(); key(23,wait=5); snap('left-on'); to_rail(7); key(23,wait=4); snap('left-settings'); form('left'); store('mini_player_position','BOTTOM_RIGHT')
     store('live_keys','')
 def sound():
     store('live_keys','OK=AUDIO'); full(); key(23,wait=3); snap('sound'); key(*[20]*6,wait=.4); snap('sound-down'); store('live_keys','')

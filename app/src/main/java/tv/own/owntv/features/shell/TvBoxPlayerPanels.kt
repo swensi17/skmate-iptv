@@ -318,7 +318,8 @@ internal fun rememberVideoDock(
             val dh = lerp(h.toFloat(), (dockW * 9f / 16f).toPx()).roundToInt().coerceAtLeast(1)
             val p = measurable.measure(androidx.compose.ui.unit.Constraints.fixed(dw, dh))
             val x = lerp(0f, (dock.Left + menuShift() + guideShift).toPx()).roundToInt()
-            layout(w, h) { p.place(x, lerp(0f, dock.Top.toPx()).roundToInt()) }
+            // The corner is at the end of the line, beside the list: in Arabic on the left.
+            layout(w, h) { p.placeRelative(x, lerp(0f, dock.Top.toPx()).roundToInt()) }
         }
     }
 }
@@ -343,7 +344,7 @@ private fun Modifier.slideInFromLeft(key: Any): Modifier {
             ),
         )
     }
-    return graphicsLayer { translationX = -shift.value * size.width * 0.25f; alpha = 1f - shift.value }
+    return slidOverEnd { -shift.value * 0.25f }.graphicsLayer { alpha = 1f - shift.value }
 }
 
 private const val PANEL_SLIDE_MS = 240
