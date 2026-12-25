@@ -18,7 +18,7 @@ import { loadLanguage } from "./i18n";
 import { finishClearing } from "./state/backup";
 import { keepSpare } from "./state/fetchPlaylist";
 import { installPictureFallback } from "./state/tmdbVia";
-import { installTrialEnd } from "./state/otaStore";
+import { installOtaCare } from "./state/otaCare";
 import { installKeep, restoreKept } from "./state/keep";
 import { installJournal, note } from "./state/journal";
 import { applyAll, load } from "./state/settings";
@@ -53,7 +53,7 @@ installHaptics();
 installVideoPlane();
 installDiag();
 installJournal();
-installTrialEnd();
+installOtaCare();
 installPictureFallback();
 // The chosen language is fetched before the first frame, so the screen never flashes in another one.
 const start = () => {

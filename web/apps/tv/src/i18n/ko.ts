@@ -235,6 +235,8 @@ export const ko: Record<keyof typeof en, string> = {
   updFailed: "버전 {version}을 설치하지 못했습니다: 앱을 다시 시작하세요",
   updWhyStart: "새 버전을 내려받았지만 시작되지 않았습니다",
   updWhyBroken: "업데이트 파일이 손상되었습니다. 다시 시도하세요",
+  updWhySlow: "TV가 새 버전을 읽는 데 오래 걸렸습니다. 다시 시도하세요",
+  updOldPackage: "해결되지 않으면 최신 패키지를 기존 앱 위에 한 번 설치하세요. 재생목록과 설정은 유지됩니다. 패키지: {url}",
   bkBad: "SkMate 백업 파일이 아닙니다",
   leftMin: "{m}분 남음",
   leftHour: "{h}시간 {m}분 남음",
