@@ -17,7 +17,7 @@ start(){ adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >
 rec(){ adb shell screenrecord --size 1280x720 --bit-rate 8000000 --time-limit $2 /sdcard/$1.mp4 & sleep 2; }
 got(){ wait %1 2>/dev/null; wait; sleep 1; adb pull -q /sdcard/$1.mp4 out/ >/dev/null 2>&1; adb shell rm /sdcard/$1.mp4; python3 .github/tv/motion.py out/$1.mp4 | tee -a out/motion.txt; }
 timeout 500 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 20
-adb shell wm density 285; adb shell 'settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0'; adb install f/new.apk; adb shell cmd package compile -m speed-profile -f $P; adb logcat -G 16M; adb shell settings put secure show_ime_with_hard_keyboard 0; start; sleep 20; shot start
+adb root; sleep 4; adb wait-for-device; adb remount; adb shell 'for h in github.com api.github.com raw.githubusercontent.com objects.githubusercontent.com release-assets.githubusercontent.com skmate.uz www.skmate.uz; do echo 127.0.0.1 $h >> /system/etc/hosts; done; tail -3 /system/etc/hosts'; adb shell wm density 285; adb shell 'settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0'; adb install f/new.apk; adb shell cmd package compile -m speed-profile -f $P; adb logcat -G 16M; adb shell settings put secure show_ime_with_hard_keyboard 0; start; sleep 20; shot start
 python3 .github/tv/drive.py http://10.0.2.2:8000/pl.m3u; echo "walk $?"; sleep 8; shot live
 adb shell pidof $P || { echo dead; adb logcat -d | tail -400 > out/log.txt; exit 1; }
 adb logcat -c
@@ -39,7 +39,7 @@ if [ "$V" = new ]; then
   for f in owntv.db owntv.db-wal owntv.db-shm; do adb pull -q $D/$f db/ >/dev/null 2>&1; done
   python3 -c "import sqlite3;c=sqlite3.connect('db/owntv.db');c.execute('update sources set maxConnections=2');c.commit();print(c.execute('select id,maxConnections from sources').fetchall());c.execute('pragma wal_checkpoint(truncate)');c.close()"
   O=$(adb shell stat -c %U:%G $D/owntv.db | tr -d '\r'); adb push -q db/owntv.db $D/owntv.db >/dev/null; adb shell "rm -f $D/owntv.db-wal $D/owntv.db-shm; chown $O $D/owntv.db; restorecon $D/owntv.db"
-  adb logcat -c; start; sleep 15; shot two; k 20; sleep 6; k 23; sleep 8; shot two-full
+  adb logcat -c; start; sleep 15; shot two; k 20; sleep 6; k 23; sleep 10; k 23; sleep 8; shot two-full
   rec zap2 45; for i in 1 2 3 4 5; do k 19; sleep 6; done; got zap2; shot zap2; k 4; sleep 4; adb logcat -d > out/log-two.txt; cp w/srv.log out/
 fi
 # a large playlist picked as a file: how long the window stays after the channels are in

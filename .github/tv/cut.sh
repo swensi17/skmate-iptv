@@ -5,4 +5,4 @@ adb logcat -G 8M
 adb install f/new.apk; adb shell cmd package compile -m speed-profile -f $P
 adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 20
 python3 .github/tv/drive.py http://10.0.2.2:8000/rich.m3u; echo "walk $?"; adb exec-out screencap -p > out/00-in.png; sleep 45
-timeout 3000 python3 .github/tv/tour.py $1; adb logcat -d | tail -4000 > out/log.txt; grep -c . out/bad.txt; exit 0
+timeout 4200 python3 .github/tv/tour.py $1; adb logcat -d | tail -4000 > out/log.txt; grep -c . out/bad.txt; exit 0

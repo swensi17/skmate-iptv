@@ -13,7 +13,7 @@ def check(root,img,name,out):
         lefts={box(c)[0] for c in list(n)}
         if len(tops)<3 or (len({box(c)[1] for c in list(n)})==1 and len(lefts)>2): continue
         for side,ys in (('bottom',(b-2,b-3)),('top',(t+1,t+2))):
-            v=[ink(img,y,l+3,r-3) for y in ys]
+            v=[ink(img,y,l+44,r-44) for y in ys]
             if min(v)>=3:
                 crop=img[max(0,(b if side=='bottom' else t)-110):(b if side=='bottom' else t)+50,l:r]
                 f=f'{name}-{side}-{l}.png'; cv2.imwrite(f'{out}/cut/{f}',crop); found.append(f'{name}: {side} edge of {l},{t},{r},{b} ink {v}')

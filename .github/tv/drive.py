@@ -36,7 +36,7 @@ def walk(url):
         same=same+1 if now==last else 0; last=now
         go=find(root,'^Начать импорт'); later=find(root,'Больше не напоминать')
         if later is not None: tap(later); continue
-        if find(root,'^(Ваши каналы|Все каналы|Канал.*)\\|') is not None and go is None and find(root,'^Продолжить') is None: print('in'); return True
+        if find(root,'^(Ваши каналы|Все каналы)\\|') is not None and go is None and find(root,'^Продолжить') is None: print('in'); return True
         if go is not None:
             if url not in ' '.join(texts):
                 tries+=1

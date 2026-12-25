@@ -25,17 +25,9 @@ def lang(tag):
     d=f'/data/data/{P}/shared_prefs'; sh(f'am force-stop {P}'); o=sh(f'stat -c %U:%G {d}')
     open('l.xml','w').write(f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"ui_language\">{tag}</string>\n</map>\n")
     adb('push','l.xml',d+'/owntv_locale.xml'); sh(f'chown {o} {d}/owntv_locale.xml; chmod 660 {d}/owntv_locale.xml; restorecon {d}/owntv_locale.xml')
-def rail(root):
-    W=max(box(n)[2] for n in root.iter('node')); best=[]
-    for edge in (lambda b:b[2]<W*0.17,lambda b:b[0]>W*0.83):
-        c=[n for n in root.iter('node') if n.get('clickable')=='true' and edge(box(n)) and box(n)[3]-box(n)[1]>20]; best=max(best,c,key=len)
-    return sorted(best,key=lambda n:box(n)[1])
-def open_rail():
-    for _ in range(4):
-        r=dump(); c=rail(r) if r is not None else []
-        if len(c)>=6: return c
-        key(22 if RTL else 21)
-    return []
+def to_rail(i):
+    # to the menu at the side, then down to its i-th entry
+    key(*[22 if RTL else 21]*4,wait=1.2); key(*[19]*8,wait=.4); key(*[20]*i,wait=.5)
 def tour(t):
     start(); shot(f'{t}-live'); key(*[20]*9,wait=.4); shot(f'{t}-live-down')
     key(22); shot(f'{t}-side'); key(*[20]*6,wait=.4); shot(f'{t}-side-down'); key(4)
@@ -43,17 +35,14 @@ def tour(t):
     key(23,wait=5); key(23,wait=4); shot(f'{t}-full')
     for n,c in (('ok',23),('left',21),('right',22),('menu',82)):
         key(c); shot(f'{t}-full-{n}'); key(*[20]*7,wait=.4); shot(f'{t}-full-{n}-down'); key(4)
-    start(); c=open_rail(); shot(f'{t}-rail'); print(t,'rail',len(c),flush=True)
-    for i in range(len(c)):
-        if i: start(); c=open_rail()
-        if i>=len(c): break
-        tap(c[i]); time.sleep(3); shot(f'{t}-s{i}'); key(*[20]*7,wait=.4); shot(f'{t}-s{i}-down'); key(23,wait=2); shot(f'{t}-s{i}-ok'); key(*[20]*6,wait=.4); shot(f'{t}-s{i}-ok-down')
+    for i in range(7):
+        start(); to_rail(i)
+        if not i: shot(f'{t}-rail')
+        key(23,wait=4); shot(f'{t}-s{i}'); key(*[20]*7,wait=.4); shot(f'{t}-s{i}-down'); key(23,wait=2); shot(f'{t}-s{i}-ok'); key(*[20]*6,wait=.4); shot(f'{t}-s{i}-ok-down')
     # the settings: every group, then its foot
-    start(); c=open_rail(); gear=[n for n in c if re.search('Ещё|Настро|Mehr|More|Einst|المزيد|الإعداد|കൂടുതൽ|ക്രമീ',label(n)+''.join(label(m) for m in n.iter('node')))]
-    if c:
-        tap(gear[-1] if gear else c[-1]); time.sleep(3)
-        for i in range(12):
-            key(23,wait=2); shot(f'{t}-set{i:02d}'); key(*[20]*12,wait=.35); shot(f'{t}-set{i:02d}-down'); key(4); key(20)
+    start(); to_rail(6); key(23,wait=4)
+    for i in range(14):
+        key(23,wait=2); shot(f'{t}-set{i:02d}'); key(*[20]*14,wait=.35); shot(f'{t}-set{i:02d}-down'); key(4); key(20)
 # The box's density is 320 for 1080 lines, and there Android says "TV". This emulator says "phone" below 600 dp, so its
 # density is a little lower and the app's own zoom makes up for it: the same pixels.
 CONF={'a':[('ru1080','1920x1080',285,1.0,'ru',112),('ru1080big','1920x1080',285,1.3,'ru',150)],
@@ -63,7 +52,7 @@ CONF={'a':[('ru1080','1920x1080',285,1.0,'ru',112),('ru1080big','1920x1080',285,
 RTL=False
 if __name__=='__main__':
     still(True)
-    for t,size,dens,font,loc,z in CONF[sys.argv[1]]:
+    for t,size,dens,font,loc,z in [c for v in CONF.values() for c in v if c[0]==sys.argv[1]]:
         sh(f'wm size {size}; wm density {dens}; settings put system font_scale {font}')
         lang(loc.split('-')[0])
         RTL=loc.startswith('ar'); zoom(z); print('==',t,flush=True)
