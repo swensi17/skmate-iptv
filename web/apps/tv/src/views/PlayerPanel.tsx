@@ -616,7 +616,7 @@ function ProgCard({ channel, prog, now, art: artSettings, onLeave, onPoster }: {
     setDesc(p?.desc);
     if (p) data.describe(channel.id, p).then((d) => { if (live) setDesc(d); });
     return () => { live = false; };
-  }, [p?.start, channel.id]);
+  }, [p, channel.id]);
   if (!p) return <NoGuide />;
   const on = p.start <= now && now < p.stop;
   const done = on ? Math.max(0, Math.min(1, (now - p.start) / Math.max(1, p.stop - p.start))) : 0;

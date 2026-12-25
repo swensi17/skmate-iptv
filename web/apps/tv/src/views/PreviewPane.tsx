@@ -83,6 +83,8 @@ export function PreviewPane(p: {
   onGuide?: () => void;
   /** The programme the remote is on in the programme column: shown in place of what is on now. */
   prog?: Programme | null;
+  /** The channel [prog] is of, when the picture is another one's: its description is read by it (#4860). */
+  progOf?: Channel | null;
   /** ◀ from the card: back to the programme (or the list). */
   onCardLeave?: () => void;
 }) {
@@ -94,13 +96,14 @@ export function PreviewPane(p: {
   const [lost, setLost] = useState<string | null>(null);
   const recorded = p.left && channel && p.left.channel.id === channel.id && lost !== p.left.url ? p.left : null;
   const pick = p.prog && channel ? p.prog : recorded?.programme ?? null;
+  const told = p.prog ? p.progOf ?? channel : channel;
   const [pickDesc, setPickDesc] = useState<string | undefined>(undefined);
   useEffect(() => {
     let live = true;
     setPickDesc(pick?.desc);
-    if (pick && channel) data.describe(channel.id, pick).then((d) => { if (live) setPickDesc(d); });
+    if (pick && told) data.describe(told.id, pick).then((d) => { if (live) setPickDesc(d); });
     return () => { live = false; };
-  }, [pick?.start, channel?.id]);
+  }, [pick, told?.id]);
   // The stream of the preview: only for the channel the cursor is still on, after the rest; any move releases it.
   const [rested, setRested] = useState<string | null>(null);
   useEffect(() => {

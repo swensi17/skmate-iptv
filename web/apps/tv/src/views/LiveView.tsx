@@ -968,7 +968,7 @@ export function LiveView(p: Props) {
           <PreviewPane channel={p.paused ? null : preview} left={p.left ?? null} onLeftAt={(at) => { leftAt.current = at; }} away={away} pinned={manual} settings={p.settings}
             number={preview ? (perGroup || group === FAV ? (perGroup ? shown : favs).findIndex((c) => c.id === preview.id) + 1 || undefined : numbers.get(preview.id)) : undefined}
             onBack={cardLeave}
-            onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null}
+            onProgramme={(c, prog) => p.onUpcoming?.(c, prog, shown)} prog={guideActive ? lineProg : null} progOf={guideCh ?? preview}
             onCardLeave={cardLeave}
             onGuide={compact && preview ? () => { setGuideCh(preview); setGuideActive(true); } : undefined} />
         ) : null}
