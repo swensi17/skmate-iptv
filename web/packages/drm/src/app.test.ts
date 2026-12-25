@@ -220,9 +220,9 @@ describe("a page turned by a held key", () => {
     const frames: Array<() => void> = [];
     vi.stubGlobal("requestAnimationFrame", (cb: () => void) => frames.push(cb));
     const r = new FakeElement("div");
-    const list = makeList(r as unknown as HTMLElement, (i, row) => { row.name = `n${i}`; });
-    list.size(18, 900, false); list.set(100, 17, "", false);
-    return { list, names: () => r.all("d-name").map((e) => e.textContent), draw: () => { while (frames.length) frames.shift()!(); } };
+    const list = makeList(r as unknown as HTMLElement, (i, row) => { row.name = `n${i}`; row.logo = `l${i}`; });
+    list.size(18, 900, true); list.set(100, 17, "", false);
+    return { list, names: () => r.all("d-name").map((e) => e.textContent), logos: () => r.all("d-logo")[0]!.style.backgroundImage, draw: () => { while (frames.length) frames.shift()!(); } };
   };
   it("is written over a few frames, the cursor's end first", () => {
     const { list, names, draw } = setup();
@@ -232,6 +232,12 @@ describe("a page turned by a held key", () => {
     expect(names()).toEqual(Array.from({ length: 18 }, (_, i) => `n${18 + i}`));
     list.move(17, true);
     expect([names()[0], names()[17]]).toEqual(["n18", "n17"]);
+  });
+  it("asks for no logo until the key is let go", () => {
+    const { list, logos } = setup();
+    vi.advanceTimersByTime(200); expect(logos()).toBe('url("l0")');
+    for (let i = 18; i < 60; i++) { list.move(i, true); vi.advanceTimersByTime(40); expect(logos()).toBe("none"); }
+    vi.advanceTimersByTime(200); expect(logos()).toBe('url("l54")');
   });
   it("gives way to the next page, and a single press writes it whole", () => {
     const { list, names, draw } = setup();

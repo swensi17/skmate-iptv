@@ -16,7 +16,10 @@ export const emptyRow = (): Row => ({ num: "", logo: "", name: "", sub: "", mark
 
 interface Line { box: HTMLElement; num: HTMLElement; logo: HTMLElement; body: HTMLElement; name: HTMLElement; sub: HTMLElement; mark: HTMLElement; meter: HTMLElement; done: HTMLElement; src: string; want: string }
 
-/** A logo is asked for once the page has stood this long: a held key turns pages without fetching any. */
+/**
+ * Logos are asked for once the list has rested this long. Every step of a held key puts it off: eighteen pictures read in
+ * the middle of a hold are two or three dropped frames.
+ */
 const LOGO_REST_MS = 160;
 
 /** Rows a held key writes in one frame when it turns a page: the whole page at once is a dropped frame on a TV. */
@@ -57,6 +60,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const meter = el("d-meter", box);
     return { box, num, logo, body, name, sub, mark, meter, done: el("", meter, "b"), src: "", want: "" };
   };
+  const rest = (): void => { if (timer !== null) clearTimeout(timer); timer = setTimeout(loadLogos, LOGO_REST_MS); };
   const loadLogos = (): void => {
     timer = null;
     lines.forEach((l) => {
@@ -106,8 +110,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const n = lines.length || 1;
     top = pageOf(at, n);
     rows(held ? AT_ONCE : n);
-    if (timer !== null) clearTimeout(timer);
-    timer = setTimeout(loadLogos, LOGO_REST_MS);
+    rest();
     show(scroll, count > n);
     if (count > n) { thumb.style.height = `${Math.max(4, (n / count) * 100)}%`; thumb.style.top = `${Math.min(96, (top / count) * 100)}%`; }
   };
@@ -146,7 +149,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     move(to: number, held = false): void {
       if (count === 0) return;
       at = Math.max(0, Math.min(count - 1, to));
-      if (pageOf(at, lines.length) !== top) draw(held);
+      if (pageOf(at, lines.length) !== top) draw(held); else if (held && timer !== null) rest();
       mark();
     },
     /** The rows on the screen again, in place: their programmes came in. */
