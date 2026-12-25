@@ -71,14 +71,18 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.live.LogoCell
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.focusMarquee
+import tv.own.owntv.ui.components.firstAfter
 import tv.own.owntv.ui.components.marqueeOverflow
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.ui.stage.roomFor
@@ -122,6 +126,10 @@ internal fun panelFallbackIndex(
     val index = if (sameList) lastIndex else target?.let { new.indexOf(it) } ?: 0
     return index.coerceIn(0, maxOf(new.lastIndex, 0))
 }
+
+/** A remote's key with a job for the channel under the cursor; false where the panel has no such job. */
+internal val LocalChannelRowAction =
+    androidx.compose.runtime.staticCompositionLocalOf { { _: RemoteShortcutAction, _: ChannelEntity -> false } }
 
 /**
  * The TV-box player's channel panel (◀ for the category, ▶ for history): dark glass columns over the
@@ -186,13 +194,18 @@ fun TvBoxChannelPanel(
     val firstFocus = remember { FocusRequester() }
     val prefs = org.koin.compose.koinInject<tv.own.owntv.core.settings.SettingsRepository>()
     val paging by prefs.chNavEnabled.collectAsStateWithLifecycle(true)
-    val pageUp by prefs.chNavUpSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.DEFAULT_SKIP)
-    val pageDown by prefs.chNavDownSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.DEFAULT_SKIP)
+    val pageUp by prefs.chNavUpSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.PAGE)
+    val pageDown by prefs.chNavDownSkip.collectAsStateWithLifecycle(tv.own.owntv.core.settings.ChNavLimits.PAGE)
     val cyclic by remember { tv.own.owntv.features.settings.cyclicScrollFlow() }.collectAsStateWithLifecycle(false)
     var wrapTick by remember { mutableStateOf(0) }
+    val rowAction = LocalChannelRowAction.current
+    // Where a page key puts the list; -1 = the usual place above the row (the list's other end).
+    val pagedTop = remember { intArrayOf(-1) }
     LaunchedEffect(wrapTick) {
         if (wrapTick == 0) return@LaunchedEffect
-        runCatching { listState.scrollToItem((focusedIndex - WRAP_ROWS_ABOVE).coerceAtLeast(0)) }
+        val top = pagedTop[0].takeIf { it >= 0 } ?: (focusedIndex - WRAP_ROWS_ABOVE).coerceAtLeast(0)
+        pagedTop[0] = -1
+        runCatching { listState.scrollToItem(top) }
         delay(WRAP_SETTLE_MS)
         runCatching { firstFocus.requestFocus() }
     }
@@ -392,10 +405,23 @@ fun TvBoxChannelPanel(
                         enabled = paging,
                         upSkip = pageUp,
                         downSkip = pageDown,
-                        isFocused = { active },
-                        lastIndex = { channels.lastIndex },
-                        currentTargetIndex = { lastIndex },
-                        onJumpToIndex = { focusedId = channels[it].id; wrapTick++ },
+                        list = PagedList(
+                            isFocused = { active },
+                            lastIndex = { channels.lastIndex },
+                            current = { lastIndex },
+                            view = { listState.pageView() },
+                            onRowAction = { action, row ->
+                                val ch = channels.getOrNull(row)
+                                val guide = ch != null && action == RemoteShortcutAction.OPEN_CHANNEL_GUIDE
+                                if (guide) { sideFor = ch; inSide = true; sideRefocus++ }
+                                guide || (ch != null && rowAction(action, ch))
+                            },
+                            onJump = {
+                                pagedTop[0] = listState.pageView().firstAfter(lastIndex, it)
+                                focusedId = channels[it].id
+                                wrapTick++
+                            },
+                        ),
                     )
                     .onPreviewKeyEvent { e ->
                         if (!active) false

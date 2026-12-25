@@ -79,6 +79,8 @@ import tv.own.owntv.features.live.liveCategoryEntries
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.pageTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.shownColor
 import tv.own.owntv.ui.stage.stageFocusLook
@@ -709,9 +711,18 @@ fun EpgScreen(
                                 .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx)
                                 .fillMaxSize()
                                 .onFocusChanged { gridHasFocus = it.hasFocus }
-                                .guidePaging({ gridHasFocus }, { state.channels.lastIndex }, { focusedRow }) {
-                                    focusedRow = it
-                                    focusGrid(it)
+                                .guidePaging(
+                                    focused = { gridHasFocus },
+                                    lastIndex = { state.channels.lastIndex },
+                                    current = { focusedRow },
+                                    view = { rowListState.pageView() },
+                                ) { row ->
+                                    val from = focusedRow
+                                    focusedRow = row
+                                    scope.launch {
+                                        rowListState.pageTo(from, row)
+                                        focusGrid(row)
+                                    }
                                 }
                                 .focusProperties { onEnter = { runCatching { rowFocus(focusedRow.coerceIn(0, state.channels.size - 1)).requestFocus() } } }
                                 .focusGroup(),

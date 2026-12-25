@@ -48,8 +48,10 @@ import tv.own.owntv.features.home.relativeLastWatchedLabel
 import tv.own.owntv.features.live.LiveStageRow
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.stage.PlaylistMark
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.stageGlass
@@ -195,13 +197,16 @@ fun ChannelListOverlay(
                         enabled = chNavEnabled,
                         upSkip = chNavUpSkip,
                         downSkip = chNavDownSkip,
-                        isFocused = { listFocused },
-                        lastIndex = { channels.lastIndex },
-                        currentTargetIndex = { focusedIndex },
-                        onJumpToIndex = { idx ->
-                            targetIndex = idx
-                            scope.jumpLazyListTo(listState, idx) { focusTarget.requestFocus() }
-                        },
+                        list = PagedList(
+                            isFocused = { listFocused },
+                            lastIndex = { channels.lastIndex },
+                            current = { focusedIndex },
+                            view = { listState.pageView() },
+                            onJump = { idx ->
+                                targetIndex = idx
+                                scope.jumpLazyListTo(listState, idx, from = focusedIndex) { focusTarget.requestFocus() }
+                            },
+                        ),
                     ),
                 // Room for the focus ring, which the list would otherwise clip.
                 contentPadding = PaddingValues(horizontal = 4.mpx, vertical = 4.mpx),

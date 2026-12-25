@@ -55,8 +55,12 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
+import tv.own.owntv.features.epg.guidePaging
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
+import tv.own.owntv.ui.components.nearestFit
+import tv.own.owntv.ui.components.pageTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.withPoster
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
@@ -252,6 +256,22 @@ internal fun LiveGuideSide(
     ) {
     Column(
         Modifier.weight(1f).fillMaxHeight()
+            .guidePaging(
+                focused = { hasFocus },
+                lastIndex = { loaded?.lastIndex ?: -1 },
+                current = { target },
+                view = { list.pageView() },
+            ) { row ->
+                val from = target
+                val rows = loaded.orEmpty()
+                // A day's heading takes no focus: the programme next to it does.
+                val to = nearestFit(row, rows.lastIndex, forward = row > from) { rows[it] is SideItem.Line }
+                if (to != null) scope.launch {
+                    list.pageTo(from, to)
+                    wantLine = (rows[to] as? SideItem.Line)?.line?.startMs
+                    focusLineAsk++
+                }
+            }
             .onPreviewKeyEvent { e ->
                 when {
                     e.type != KeyEventType.KeyDown -> false

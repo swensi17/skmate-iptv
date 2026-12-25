@@ -46,8 +46,10 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusProperties
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.jumpLazyListTo
+import tv.own.owntv.ui.components.pageView
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -810,12 +812,17 @@ internal fun GuideReviewPopup(
                                 enabled = chNavEnabled,
                                 upSkip = chNavUpSkip,
                                 downSkip = chNavDownSkip,
-                                isFocused = { listFocused },
-                                lastIndex = { suggestions.lastIndex },
-                                currentTargetIndex = { focusedRow },
-                                onJumpToIndex = { i ->
-                                    scope.jumpLazyListTo(listState, i) { focusOf(i).accept.requestFocus() }
-                                },
+                                list = PagedList(
+                                    isFocused = { listFocused },
+                                    lastIndex = { suggestions.lastIndex },
+                                    current = { focusedRow },
+                                    view = { listState.pageView() },
+                                    onJump = { i ->
+                                        scope.jumpLazyListTo(listState, i, from = focusedRow) {
+                                            focusOf(i).accept.requestFocus()
+                                        }
+                                    },
+                                ),
                             ),
                         ),
                 ) {

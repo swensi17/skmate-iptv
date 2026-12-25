@@ -25,14 +25,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
-import tv.own.owntv.core.settings.ChNavLimits
 import tv.own.owntv.core.settings.LiveKey
 import tv.own.owntv.core.settings.LiveKeyAction
 import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.core.settings.RemoteShortcutBinding
 import tv.own.owntv.core.settings.RemoteShortcutBindings
 import tv.own.owntv.core.settings.RemoteShortcutPress
-import tv.own.owntv.ui.components.NumberInputDialog
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.restoreAfterDialogClose
 import tv.own.owntv.ui.format.localizedInteger
@@ -243,7 +241,7 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         StageSettingsHeading(stringResource(R.string.settings_skip_counts), 2)
         val upTitle = stringResource(R.string.settings_ch_nav_up)
         val upDesc = stringResource(R.string.settings_ch_nav_up_description)
-        val upValue = SettingValue.Opens(localizedInteger(upSkip, grouping = false))
+        val upValue = SettingValue.Opens(pageSkipText(upSkip))
         StageSettingRow(
             icon = OwnTVIcon.PAGE_TOWARD_FIRST,
             title = upTitle,
@@ -255,7 +253,7 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         )
         val downTitle = stringResource(R.string.settings_ch_nav_down)
         val downDesc = stringResource(R.string.settings_ch_nav_down_description)
-        val downValue = SettingValue.Opens(localizedInteger(downSkip, grouping = false))
+        val downValue = SettingValue.Opens(pageSkipText(downSkip))
         StageSettingRow(
             icon = OwnTVIcon.PAGE_TOWARD_LAST,
             title = downTitle,
@@ -267,7 +265,6 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         )
     }
 
-    val warnText = stringResource(R.string.settings_large_skips_warning)
     when (dialog) {
         ChNavDialog.ENABLED -> PickerDialog(
             title = stringResource(R.string.settings_remote_shortcuts_enabled),
@@ -276,28 +273,16 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             onSelect = { value -> vm.setChNavEnabled(value.toBoolean()); dialog = ChNavDialog.NONE },
             onDismiss = { dialog = ChNavDialog.NONE },
         )
-        ChNavDialog.UP_SKIP -> NumberInputDialog(
+        ChNavDialog.UP_SKIP -> pageSkipDialog(
             title = stringResource(R.string.settings_ch_nav_up),
-            value = upSkip,
-            min = 1,
-            max = ChNavLimits.HARD_MAX,
-            step = 5,
-            warnAbove = ChNavLimits.WARN_THRESHOLD,
-            warningText = warnText,
+            skip = upSkip,
             onSet = vm::setChNavUpSkip,
-            onReset = { vm.setChNavUpSkip(ChNavLimits.DEFAULT_SKIP) },
             onDismiss = { dialog = ChNavDialog.NONE },
         )
-        ChNavDialog.DOWN_SKIP -> NumberInputDialog(
+        ChNavDialog.DOWN_SKIP -> pageSkipDialog(
             title = stringResource(R.string.settings_ch_nav_down),
-            value = downSkip,
-            min = 1,
-            max = ChNavLimits.HARD_MAX,
-            step = 5,
-            warnAbove = ChNavLimits.WARN_THRESHOLD,
-            warningText = warnText,
+            skip = downSkip,
             onSet = vm::setChNavDownSkip,
-            onReset = { vm.setChNavDownSkip(ChNavLimits.DEFAULT_SKIP) },
             onDismiss = { dialog = ChNavDialog.NONE },
         )
         ChNavDialog.CAPTURE -> RemoteButtonCapturePopup(
@@ -347,6 +332,7 @@ fun ChNavSettingsScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
                 title = stringResource(R.string.settings_live_keys_choose, liveKeyLabel(key)),
                 options = options,
                 selected = liveKeys[key].name,
+                searchable = true,
                 leadingIcons = liveKeyChoices(key).associate { it.name to liveKeyActionIcon(it) },
                 onSelect = { value ->
                     vm.setLiveKey(key, LiveKeyAction.valueOf(value))
@@ -484,62 +470,6 @@ private fun remoteButtonIcon(keyCode: Int, fallbackAction: RemoteShortcutAction)
         -> OwnTVIcon.LIVE_DOT
         else -> remoteActionIcon(fallbackAction)
     }
-}
-
-@Composable
-private fun remoteActionLabel(action: RemoteShortcutAction): String = stringResource(
-    when (action) {
-        RemoteShortcutAction.OPEN_HOME -> R.string.common_nav_home
-        RemoteShortcutAction.OPEN_LIVE_TV -> R.string.common_nav_live_tv
-        RemoteShortcutAction.OPEN_MOVIES -> R.string.common_nav_movies
-        RemoteShortcutAction.OPEN_SERIES -> R.string.common_nav_series
-        RemoteShortcutAction.OPEN_RECORDINGS -> R.string.recording_title
-        RemoteShortcutAction.OPEN_GUIDE -> R.string.common_nav_guide
-        RemoteShortcutAction.OPEN_SEARCH -> R.string.common_nav_search
-        RemoteShortcutAction.OPEN_SETTINGS -> R.string.common_nav_settings
-        RemoteShortcutAction.OPEN_PROFILE_SWITCHER -> R.string.profiles_title
-        RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER -> R.string.settings_playlists
-        RemoteShortcutAction.CONTINUE_LAST_WATCHED -> R.string.settings_remote_action_continue
-        RemoteShortcutAction.FOCUS_NOW_PLAYING -> R.string.settings_remote_action_focus_now_playing
-        RemoteShortcutAction.EXPAND_NOW_PLAYING -> R.string.settings_remote_action_expand_now_playing
-        RemoteShortcutAction.ENTER_MINI_PLAYER -> R.string.settings_remote_action_mini_player
-        RemoteShortcutAction.ENTER_AUDIO_MODE -> R.string.player_tool_audio_only
-        RemoteShortcutAction.PLAY_PAUSE -> R.string.settings_remote_action_play_pause
-        RemoteShortcutAction.PAGE_TOWARD_FIRST -> R.string.settings_remote_action_page_first
-        RemoteShortcutAction.PAGE_TOWARD_LAST -> R.string.settings_remote_action_page_last
-        RemoteShortcutAction.JUMP_TO_FIRST -> R.string.settings_remote_action_jump_first
-        RemoteShortcutAction.JUMP_TO_LAST -> R.string.settings_remote_action_jump_last
-        RemoteShortcutAction.RETURN_TO_LIVE -> R.string.player_go_live
-        RemoteShortcutAction.PREVIOUS_CHANNEL -> R.string.player_previous_channel
-        RemoteShortcutAction.OPEN_SUBTITLE_CONTROLS -> R.string.player_tool_subtitles
-        RemoteShortcutAction.OPEN_AUDIO_CONTROLS -> R.string.player_tool_audio
-        RemoteShortcutAction.OPEN_ASPECT_CONTROLS -> R.string.player_tool_aspect
-        RemoteShortcutAction.TOGGLE_PLAYBACK_INFO -> R.string.player_tool_info
-    },
-)
-
-private fun remoteActionIcon(action: RemoteShortcutAction): OwnTVIcon = when (action) {
-    RemoteShortcutAction.OPEN_HOME -> OwnTVIcon.HOME
-    RemoteShortcutAction.OPEN_LIVE_TV, RemoteShortcutAction.RETURN_TO_LIVE -> OwnTVIcon.LIVE_TV
-    RemoteShortcutAction.OPEN_MOVIES -> OwnTVIcon.MOVIES
-    RemoteShortcutAction.OPEN_SERIES -> OwnTVIcon.SERIES
-    RemoteShortcutAction.OPEN_RECORDINGS -> OwnTVIcon.REC
-    RemoteShortcutAction.OPEN_GUIDE -> OwnTVIcon.EPG
-    RemoteShortcutAction.OPEN_SEARCH -> OwnTVIcon.SEARCH
-    RemoteShortcutAction.OPEN_SETTINGS -> OwnTVIcon.SETTINGS
-    RemoteShortcutAction.OPEN_PROFILE_SWITCHER -> OwnTVIcon.PERSON
-    RemoteShortcutAction.OPEN_PLAYLIST_SWITCHER -> OwnTVIcon.PLAYLIST
-    RemoteShortcutAction.CONTINUE_LAST_WATCHED, RemoteShortcutAction.PLAY_PAUSE -> OwnTVIcon.PLAY
-    RemoteShortcutAction.FOCUS_NOW_PLAYING -> OwnTVIcon.FOCUS_HIGHLIGHT
-    RemoteShortcutAction.EXPAND_NOW_PLAYING -> OwnTVIcon.EXPAND
-    RemoteShortcutAction.ENTER_MINI_PLAYER -> OwnTVIcon.PIP
-    RemoteShortcutAction.ENTER_AUDIO_MODE, RemoteShortcutAction.OPEN_AUDIO_CONTROLS -> OwnTVIcon.AUDIO
-    RemoteShortcutAction.PAGE_TOWARD_FIRST, RemoteShortcutAction.JUMP_TO_FIRST -> OwnTVIcon.SKIP_PREVIOUS
-    RemoteShortcutAction.PAGE_TOWARD_LAST, RemoteShortcutAction.JUMP_TO_LAST -> OwnTVIcon.SKIP_NEXT
-    RemoteShortcutAction.OPEN_SUBTITLE_CONTROLS -> OwnTVIcon.SUBTITLE
-    RemoteShortcutAction.OPEN_ASPECT_CONTROLS -> OwnTVIcon.ASPECT
-    RemoteShortcutAction.TOGGLE_PLAYBACK_INFO -> OwnTVIcon.INFO
-    RemoteShortcutAction.PREVIOUS_CHANNEL -> OwnTVIcon.HISTORY
 }
 
 private const val CAPTURE_LONG_PRESS_MS = 600L

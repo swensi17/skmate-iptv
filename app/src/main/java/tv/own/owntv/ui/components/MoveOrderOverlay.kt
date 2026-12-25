@@ -99,10 +99,13 @@ fun MoveOrderOverlay(
                 enabled = chNavEnabled,
                 upSkip = chNavUpSkip,
                 downSkip = chNavDownSkip,
-                isFocused = { true },
-                lastIndex = { itemNames.lastIndex },
-                currentTargetIndex = { picked ?: focusPos },
-                onJumpToIndex = ::goTo,
+                list = PagedList(
+                    isFocused = { true },
+                    lastIndex = { itemNames.lastIndex },
+                    current = { picked ?: focusPos },
+                    view = { listState.pageView() },
+                    onJump = ::goTo,
+                ),
             )
             .onPreviewKeyEvent { e ->
                 if (!listFocused || e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false

@@ -60,6 +60,8 @@ import androidx.compose.ui.zIndex
 import androidx.compose.ui.layout.layout
 import androidx.compose.foundation.gestures.scrollBy
 import androidx.compose.ui.focus.FocusRequester as RowFocus
+import tv.own.owntv.ui.components.pageTo
+import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.peekRow
 import tv.own.owntv.ui.components.rowAt
 import tv.own.owntv.ui.components.rowKey
@@ -81,10 +83,12 @@ import tv.own.owntv.core.database.entity.ContentOrderEntity
 import tv.own.owntv.features.customize.MoveToCategoryDialog
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.core.settings.PanelSection
+import tv.own.owntv.core.settings.RemoteShortcutAction
 import tv.own.owntv.features.settings.data.computePanelWidths
 import tv.own.owntv.features.settings.rememberPanelShares
 import tv.own.owntv.features.shell.components.CategoryContextMenu
 import tv.own.owntv.ui.components.MoveOrderOverlay
+import tv.own.owntv.ui.components.PagedList
 import tv.own.owntv.ui.components.chNavPaging
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -763,10 +767,19 @@ fun LiveScreen(
             enabled = chNavEnabled,
             upSkip = chNavUpSkip,
             downSkip = chNavDownSkip,
-            isFocused = { railPaneFocused },
-            lastIndex = { railItems.size - 1 },
-            currentTargetIndex = { catFocusIndex ?: selectedIndex },
-            onJumpToIndex = { idx -> catFocusIndex = idx; railFocusRow = idx },
+            list = PagedList(
+                isFocused = { railPaneFocused },
+                lastIndex = { railItems.size - 1 },
+                current = { catFocusIndex ?: selectedIndex },
+                view = { catListState.pageView() },
+                onJump = { idx ->
+                    scope.launch {
+                        catListState.pageTo(catFocusIndex ?: selectedIndex, idx)
+                        catFocusIndex = idx
+                        railFocusRow = idx
+                    }
+                },
+            ),
         )
     val onCategorySelect: (Int) -> Unit = { idx ->
         railItems.getOrNull(idx)?.let { vm.select(it.key) }
@@ -924,6 +937,14 @@ fun LiveScreen(
         }
         val targetChannelId by targetChannelIdState
 
+        // The row under the cursor; the channel in the pane may be another one.
+        val cursorRow: () -> Int = {
+            val rows = channels.itemSnapshotList
+            listOfNotNull(focusedRowId[0], previewChannel?.id)
+                .map { id -> rows.indexOfFirst { it?.id == id } }
+                .firstOrNull { it >= 0 }
+                ?: channelAt(effectiveListState.firstVisibleItemIndex)
+        }
         Box(
             Modifier
                 .fillMaxSize()
@@ -957,37 +978,56 @@ fun LiveScreen(
                         enabled = chNavEnabled,
                         upSkip = chNavUpSkip,
                         downSkip = chNavDownSkip,
-                        isFocused = { channelPaneFocused },
-                        longPressEnabled = { selectedKey != LiveKey.All },
-                        lastIndex = { channels.itemCount - 1 },
-                        currentTargetIndex = {
-                            // From the row under the cursor; the channel in the pane may be another one.
-                            val rows = channels.itemSnapshotList
-                            listOfNotNull(focusedRowId[0], previewChannel?.id)
-                                .map { id -> rows.indexOfFirst { it?.id == id } }
-                                .firstOrNull { it >= 0 }
-                                ?: channelAt(effectiveListState.firstVisibleItemIndex)
-                        },
-                        onJumpToIndex = { idx ->
-                            val target = channels.itemSnapshotList.getOrNull(idx)?.id
-                            scope.launch {
-                                runCatching { effectiveListState.scrollToItem(itemOf(idx)) }
-                                withFrameNanos { }
-                                if (target != null) {
-                                    val item = channels.itemSnapshotList.items.firstOrNull { it.id == target }
-                                    if (item != null) {
-                                        // The remembered channel is the focus target, so it moves with the jump;
-                                        // focus by row number, which holds whatever the row's other requesters are.
-                                        if (tuneOnFocus) vm.onChannelFocused(item)
-                                        if (rememberLive) perCategoryChannelIds[selectedKey] = item.id
-                                        withFrameNanos { }
-                                        runCatching { rowFocus(idx).requestFocus() }
+                        list = PagedList(
+                            isFocused = { channelPaneFocused },
+                            jumps = { selectedKey != LiveKey.All },
+                            lastIndex = { channels.itemCount - 1 },
+                            current = cursorRow,
+                            view = { effectiveListState.pageView(channelAt(1)) },
+                            onRowAction = { action, row ->
+                                val channel = channels.peekRow(row)
+                                when {
+                                    channel == null -> false
+                                    action == RemoteShortcutAction.TOGGLE_FAVORITE -> {
+                                        vm.toggleFavorite(channel)
+                                        true
                                     }
-                                } else {
-                                    runCatching { firstItemFocus.requestFocus() }
+                                    action == RemoteShortcutAction.OPEN_CHANNEL_GUIDE && tvBox -> {
+                                        guideChannel = channel
+                                        inGuide = true
+                                        guideRefocus++
+                                        true
+                                    }
+                                    else -> false
                                 }
-                            }
-                        },
+                            },
+                            onJump = { idx ->
+                                val from = itemOf(cursorRow())
+                                scope.launch {
+                                    effectiveListState.pageTo(from, itemOf(idx))
+                                    // Paging fast through a long list lands on rows not read yet: they come soon.
+                                    kotlinx.coroutines.withTimeoutOrNull(STEP_LOAD_WAIT_MS) {
+                                        val read = { idx >= channels.itemCount || channels.peekRow(idx) != null }
+                                        androidx.compose.runtime.snapshotFlow(read).first { it }
+                                    }
+                                    val target = channels.itemSnapshotList.getOrNull(idx)?.id
+                                    withFrameNanos { }
+                                    if (target != null) {
+                                        val item = channels.itemSnapshotList.items.firstOrNull { it.id == target }
+                                        if (item != null) {
+                                            // The remembered channel is the focus target, so it moves with the jump;
+                                            // focus by row number, which holds whatever the row's other requesters are.
+                                            if (tuneOnFocus) vm.onChannelFocused(item)
+                                            if (rememberLive) perCategoryChannelIds[selectedKey] = item.id
+                                            withFrameNanos { }
+                                            runCatching { rowFocus(idx).requestFocus() }
+                                        }
+                                    } else {
+                                        runCatching { firstItemFocus.requestFocus() }
+                                    }
+                                }
+                            },
+                        ),
                     )
                     // Entering this pane lands on a channel row, never the search field.
                     .focusProperties {
