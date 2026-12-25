@@ -495,9 +495,8 @@ private fun HostingCard(state: CompanionServerState.Listening) {
         }
         Text(
             state.pin,
-            style = tv.own.owntv.ui.theme.stageText(48, 700),
+            style = tv.own.owntv.ui.theme.stageText(48, 700).copy(letterSpacing = 8.sp),
             color = tv.own.owntv.ui.theme.stageAccent.accent,
-            letterSpacing = 8.sp,
             modifier = Modifier.padding(top = 18.mpx),
         )
     }

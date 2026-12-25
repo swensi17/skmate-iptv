@@ -1,5 +1,6 @@
 package tv.own.owntv.ui.stage
 
+import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.gestures.BringIntoViewSpec
 import androidx.compose.foundation.gestures.LocalBringIntoViewSpec
@@ -105,6 +106,7 @@ internal fun Modifier.listScroll(state: ScrollState): Modifier {
 
 /** The list's own gap is part of the room its edge scrolling keeps, or the next row stood cut by just that gap. */
 @Suppress("FunctionNaming")
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 private fun WithRowRoom(arrangement: Arrangement.Vertical, list: @Composable () -> Unit) {
     val spec = LocalBringIntoViewSpec.current
