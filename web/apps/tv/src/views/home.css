@@ -509,6 +509,8 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"][data-orient="landscape"] .home-title { height: 52px; line-height: 52px; }
 /* The list column: category chips, the toolbar, the rows (a column; the whole width, or the left part when the preview is beside it) */
 :root[data-layout="compact"] .home-list { left: 0; right: 0; top: var(--hd); bottom: 0; width: auto; display: flex; flex-direction: column; }
+/* The preview stands beside the list, not over its right half. */
+:root[data-layout="compact"] .home-side.with-pane .home-list { right: auto; width: var(--live-w); }
 :root[data-layout="compact"] .home-side.pushed { transform: none; }
 /* Category chips: a row a finger sweeps sideways; the first button opens the whole list of categories. */
 :root[data-layout="compact"] .home-chips {
