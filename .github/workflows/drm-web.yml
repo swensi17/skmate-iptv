@@ -29,7 +29,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
       - run: |
-          cd web; npm ci; npm run build & a=$!; npm run build:old & b=$!; wait $a; wait $b
+          cd web; npm ci; npm run build; npm run build:old
           size() { (cd $1; for f in $(find . -name '*.js' | sort); do echo "$(gzip -c $f | wc -c) $(wc -c < $f) $f"; done); }
           size apps/tv/dist; echo == old; size apps/tv/dist-old
       - if: matrix.of == 'new'
