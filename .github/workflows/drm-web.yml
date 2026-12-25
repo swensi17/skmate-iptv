@@ -1,0 +1,104 @@
+name: DRM web
+on:
+  push:
+    branches: [ proverka-r20 ]
+    paths: [ "web/packages/drm/src/**", ".github/workflows/drm-web.yml" ]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { shard: [ 1, 2, 3 ] } }
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - if: matrix.shard == 1
+        run: npm run typecheck
+      - run: npx vitest run --shard=${{ matrix.shard }}/3
+  build:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { of: [ new, base ] } }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - if: matrix.of == 'base'
+        run: git checkout -q e7b2108b
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: |
+          cd web; npm ci; npm run build; npm run build:old
+          size() { (cd $1; for f in $(find . -name '*.js' | sort); do echo "$(gzip -c $f | wc -c) $(wc -c < $f) $f"; done); }
+          size apps/tv/dist; echo == old; size apps/tv/dist-old
+      - if: matrix.of == 'new'
+        run: |
+          sudo apt-get install -y -qq ffmpeg >/dev/null
+          mkdir -p seg; ffmpeg -loglevel error -f lavfi -i testsrc2=size=640x360:rate=25 -f lavfi -i sine=frequency=300 -t 60 -c:v libx264 -preset veryfast -g 50 -keyint_min 50 -sc_threshold 0 -b:v 300k -c:a aac -f hls -hls_time 2 -hls_list_size 0 -hls_segment_filename 'seg/%d.ts' seg/v.m3u8
+          cd web; openssl genpkey -algorithm ed25519 -out $RUNNER_TEMP/k.pem; SKMATE_OTA_KEY=$RUNNER_TEMP/k.pem node scripts/package-tv.mjs
+          cd ..; mkdir -p pk/wgt; (cd pk/wgt; unzip -q ../../web/release/*.wgt); tar czf built.tgz seg pk web/apps/tv/dist web/release/webos
+      - if: matrix.of == 'new'
+        uses: actions/upload-artifact@v7
+        with: { name: built, path: built.tgz, retention-days: 1 }
+  walk:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { of: [ tizen, webos, old, browser, broken ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - run: tar xzf built.tgz; node .github/t/walk.mjs ${{ matrix.of }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "walk-${{ matrix.of }}", path: out }
+  appcut:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { size: [ 1920x1080, 1280x720, 1024x576, 1280x526, 915x412, 412x915 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - run: sudo apt-get install -y -qq fonts-noto-core >/dev/null; tar xzf built.tgz; (cd web; npm ci >/dev/null); node .github/t/appcut.mjs ${{ matrix.size }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "appcut-${{ matrix.size }}", path: out }
+  speed:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { of: [ normal, old ], turn: [ 1, 2, 3, 4, 5 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - run: tar xzf built.tgz; node .github/t/speed.mjs ${{ matrix.of }} ${{ matrix.turn }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "speed-${{ matrix.of }}-${{ matrix.turn }}", path: out }
+  prof:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - run: tar xzf built.tgz; node .github/t/prof.mjs
+  sum:
+    needs: speed
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { pattern: "speed-*", path: in, merge-multiple: true }
+      - run: node .github/t/sum.mjs

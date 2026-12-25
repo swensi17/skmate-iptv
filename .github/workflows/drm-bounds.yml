@@ -1,0 +1,22 @@
+name: DRM bounds
+on:
+  push:
+    branches: [ proverka-r20 ]
+    paths: [ "web/packages/drm/**", ".github/workflows/drm-bounds.yml" ]
+permissions:
+  contents: read
+jobs:
+  bounds:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { lang: [ ru, de, ar, ml ], sizes: [ "1920x1080,412x915", "1280x720,360x640", "1024x576,768x1024,960x540", "1280x526,915x412" ] } }
+    defaults: { run: { working-directory: web } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - run: npm ci
+      - run: sudo apt-get install -y -qq fonts-noto-core fonts-roboto >/dev/null
+      - run: node packages/drm/check-bounds.mjs $GITHUB_WORKSPACE/out ${{ matrix.lang }} ${{ matrix.sizes }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "bounds-${{ matrix.lang }}-${{ strategy.job-index }}", path: out }
