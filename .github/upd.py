@@ -29,10 +29,8 @@ def alive():
 os.system('adb install f/base.apk'); sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(25); shot('base','01'); tap('^Принять',5)
 if not tap('Добавить плейлист'): k(23); time.sleep(3)
 shot('base','02'); tap('^Вручн',4); shot('base','03')
-e=[t for t in re.findall(r'<node [^>]*>',dump()) if 'EditText' in t]
-if e: b=list(map(int,re.findall(r'-?\d+',re.search(r'bounds="([^"]*)"',e[0])[1]))); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
-else: k(20,20,23)
-time.sleep(2); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); shot('base','04')
+tap('^URL-адрес',3); shot('base','03b')
+sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); shot('base','04'); k(66); time.sleep(1); shot('base','04b')
 if 'mInputShown=true' in sh('dumpsys input_method'): k(4)
 if not tap('Начать импорт',25): sh('input swipe 360 900 360 400 300'); time.sleep(1); tap('Начать импорт',25)
 shot('base','05'); tap('^Продолжить',10); shot('base','06')
