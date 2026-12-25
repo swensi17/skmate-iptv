@@ -19,6 +19,8 @@ const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => { w
 let id = 0; const wait = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); wait.get(d.id)?.(d.result ?? d); wait.delete(d.id); };
 const send = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
 const ev = async (expression) => { const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? "eval"); return r.result?.value; };
+// Браузер отвечает раньше, чем страница загрузится.
+for (let i = 0; !(await ev(`document.readyState==="complete"&&!!document.getElementById("font")&&typeof stand==="object"`)); i++) { if (i > 100) throw new Error("страница не загрузилась"); await sleep(100); }
 let bad = 0, seen = 0; const found = new Map();
 const tap = (...k) => ev(`stand.tap(${k.map((x) => JSON.stringify(x)).join()})`);
 async function look(where, screen, shot) {
@@ -30,14 +32,14 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   for (const text of TEXTS) for (const kind of ["full", "window"]) {
     const at = `${lang} ${w}x${h} ${text * 100}% ${kind}`, pic = kind === "full" || (text === 1 && w > h);
-    const args = `"${lang}",${text},${JSON.stringify({ picture: kind, side: kind === "window" ? "right" : "left", lines: kind === "window" ? 25 : 18 })},${kind === "full"}`;
+    const args = `"${lang}",${text},${JSON.stringify({ picture: kind, side: kind === "window" ? "right" : "left", lines: kind === "window" ? 25 : 18 })},${kind === "window" || text !== 1.2}`;
     // Каждый шаг начинается заново и называет, что должно быть на экране: иначе проверялось бы не то.
     const go = async (screen, must, keys, before = "") => { await ev(`stand.start(${args})`); if (before) await ev(before); for (const k of keys) await (k[0] === "+" ? ev(`stand.hold("${k.slice(1)}")`) : tap(k)); await look(at, screen, pic); if (!(await ev(`!!document.querySelector(".drm")&&(${must})`))) { bad++; found.set(`${screen}: не тот экран`, { n: 1, at, x: "не тот экран" }); } };
     const on = (c, min = 1) => `[].filter.call(document.querySelectorAll("${c}"),e=>e.getClientRects().length).length>=${min}`, page = on(".d-row"), bar = `${on(".d-bar")}&&!(${on(".d-panel")})`;
     await ev(`(function(){document.getElementById("font").disabled=${text === 1.2};return document.fonts.load("700 20px 'Plus Jakarta Sans'").then(function(l){return l.length})})()`).then((n) => { if (text !== 1.2 && !n) throw new Error("шрифт не загружен"); });
     await go("list", page, []); await go("list-long", page, ["down"]); await ev("stand.turn()"); await look(at, "list-turned", false); for (let i = 0; i < 12; i++) { await ev("stand.turn()"); } await look(at, "list-turned", false);
     await go("list-end", page, ["up"]); await go("categories", page, ["blue"]); await go("info", bar, ["down", "ok"]);
-    await go("story", `${bar}&&${on(".d-story")}`, ["down", "ok", "info"]); await go("programme", page, ["down", "red"]); await go("programme-end", page, ["down", "red", "up", "chDown", "chDown", "chDown", "chDown", "chDown"]);
+    await go("story", `${bar}&&${on(".d-story")}`, ["down", "ok", "info"]); await go("about", on(".d-side.big"), ["down", "info"]); await ev("stand.turn()"); await look(at, "about-turned", false); await go("programme", page, ["down", "red"]); await go("programme-end", page, ["down", "red", "up", "chDown", "chDown", "chDown", "chDown", "chDown"]);
     await go("winding", `${bar}&&${on(".d-b-line i")}`, ["ok", "red", "up", "up", "ok", "up"]); await go("records", page, ["down", "green"]);
     await go("menu", page, ["ok", "yellow"]); await go("menu-end", page, ["ok", "yellow", "up"]); await go("failed", bar, ["ok"]); await ev(`stand.state({phase:"failed",error:stand.long("${lang}")})`); await look(at, "failed", pic);
     await go("tracks", page, ["ok", "yellow", ...Array(9).fill("down"), "ok"]); await go("settings", page, ["yellow", "up", "up", "up", "up", "ok"]); await go("playlists", page, ["yellow", ...Array(5).fill("up"), "ok"]);

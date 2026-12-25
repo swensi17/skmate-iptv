@@ -24,7 +24,7 @@ export function itemsPage(ctx: Ctx, title: string, items: () => Item[], more: { 
     fill(i, row) { const x = at(i); if (!x) return; row.name = x.name; row.sub = x.value || ""; row.on = !!x.on; const colour = x.key === "red" || x.key === "green" || x.key === "yellow" || x.key === "blue";
       if (colour) row.chip = x.key as string; else row.mark = x.key ? ctx.words[`key_${x.key}` as WordKey] || "" : ""; },
     side(i, put) { const x = at(i); put({ title: x ? x.name : "", time: x ? x.value : "", text: x ? x.about : "" }); },
-    hints: () => (more.hints || [{ keys: ["ok"], text: ctx.words.choose } as Hint]).concat([{ keys: ["back"], text: ctx.words.close }]),
+    hints: () => [{ keys: ["back"], text: ctx.words.close } as Hint].concat(more.hints || [{ keys: ["ok"], text: ctx.words.choose }]),
     ok(i) { const x = at(i); if (x && x.run) x.run(); else go(i, 1); },
     left: more.left === false ? () => undefined : (i) => go(i, -1),
     right: more.left === false ? () => undefined : (i) => go(i, 1),

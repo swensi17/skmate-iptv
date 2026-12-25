@@ -27,7 +27,7 @@ export const DIMS = [55, 65, 75, 85, 100];
 export const INFO_SECONDS = [3, 5, 8, 12];
 export const PALETTES = 4;
 
-export const defaults = (): Prefs => ({ lines: 18, picture: "full", side: "left", palette: 0, dim: 75, arrows: "go", logos: true, programme: true, info: 5, keys: {} });
+export const defaults = (): Prefs => ({ lines: 25, picture: "window", side: "right", palette: 0, dim: 75, arrows: "go", logos: true, programme: true, info: 5, keys: {} });
 
 const oneOf = <T>(v: unknown, list: readonly T[], or: T): T => (list.indexOf(v as T) >= 0 ? (v as T) : or);
 

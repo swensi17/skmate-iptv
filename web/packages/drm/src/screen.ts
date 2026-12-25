@@ -1,6 +1,6 @@
 import type { DrmBox } from "./contract";
 import { clock, el, flag, show, text } from "./dom";
-import { fitAll, type Fit, type FitWants } from "./fit";
+import { fitAll, type Fit, type FitWants, type Place } from "./fit";
 import type { KeyName } from "./keys";
 import { makeList } from "./list";
 import type { Hint, Page, Side } from "./page";
@@ -10,6 +10,8 @@ import type { WordKey, Words } from "./strings";
 
 /** The words beside the list wait this long for the cursor to rest. */
 const SIDE_REST_MS = 140;
+/** The words in the list's place are this much larger: theme.ts, .d-side.big. */
+const BIG = 1.25;
 const COLOUR = { red: 1, green: 1, yellow: 1, blue: 1 } as Record<string, number>;
 const SIGN: Record<string, string> = { left: "‹", right: "›" };
 
@@ -27,7 +29,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const hole = el("d-hole", panel);
   const head = el("d-head", panel);
   const title = el("d-title", head);
-  const time = el("d-clock", head);
+  const clockBox = el("d-clock", head);
+  const time = el("", clockBox, "b"), seconds = el("", clockBox, "span");
   let page: Page | null = null;
   const list = makeList(panel, (i, row) => { if (page) page.fill(i, row); });
   const side = el("d-side", panel);
@@ -39,6 +42,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   [title, sTitle, sNext].forEach((x) => x.setAttribute("dir", "auto"));
   let wants: FitWants | null = null;
   let logos = true;
+  /** The words stand where the list was, in larger letters. */
+  let telling = false;
   let fit: Fit | null = null;
   let footHigh = -1;
   let corner = { x: 0, y: 0 };
@@ -68,13 +73,15 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     };
     if (now) run(); else rest = setTimeout(run, SIDE_REST_MS);
   };
+  /** The words' own place, or the list's; on an upright screen the two together. */
+  const wordsAt = (f: Fit): Place => (!telling ? f.side : f.tall ? { x: f.list.x, y: f.list.y, w: f.list.w, h: f.side.y + f.side.h - f.list.y } : f.list);
   /** The words beside the list end where it ends: whole lines, the rest on the text's next page. */
   const settle = (): void => {
     if (!fit) return;
-    const em = fit.em, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
+    const em = telling ? fit.em * BIG : fit.em, h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
     const next = sNext.offsetHeight;
-    if (next > 0 && taken + next > fit.side.h) { show(sNext, false); sText.fit(fit.side.h - taken, Math.round(1.24 * em), 9.2 * em); return; }
-    sText.fit(fit.side.h - taken - next, Math.round(1.24 * em), 9.2 * em);
+    if (next > 0 && taken + next > h) { show(sNext, false); sText.fit(h - taken, Math.round(1.24 * em), 9.2 * em); return; }
+    sText.fit(h - taken - next, Math.round(1.24 * em), 9.2 * em);
   };
   const at = (e: HTMLElement, p: { x: number; y: number; w: number; h: number }): void => { const s = e.style; s.left = `${p.x}px`; s.top = `${p.y}px`; s.width = `${p.w}px`; s.height = `${p.h}px`; };
   /** Everything into its place; the line of keys is measured, it takes a second line where the first is short. */
@@ -85,9 +92,13 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     footHigh = high;
     fit = fitAll(wants, high);
     // Large letters on an upright phone: the words need the logos' room.
-    list.size(fit.rows, fit.row, fit.list, logos && !(fit.tall && wants.text >= 1.25));
-    at(side, fit.side);
-    flag(side, "low", fit.side.h < 9 * fit.em);
+    list.size(fit.rows, fit.row, fit.list, logos && !(fit.tall && wants.text >= 1.25), fit.tall ? 0.6 : 0.7);
+    const words1 = wordsAt(fit);
+    at(side, words1);
+    flag(side, "low", words1.h < 9 * fit.em);
+    flag(side, "under", !!fit.box && !fit.tall && !telling);
+    flag(side, "big", telling);
+    show(list.root, !telling);
     show(hole, !!fit.box);
     if (fit.box) at(hole, fit.box);
     box = fit.box ? { x: fit.box.x + corner.x, y: fit.box.y + corner.y, w: fit.box.w, h: fit.box.h } : null;
@@ -145,11 +156,13 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       if (page) { rows(list.at); settle(); calls.picture(box); }
     },
     open(next: Page, cursor?: number): void {
+      const again = telling;
+      telling = false;
       const was = page;
       page = next;
       if (!was) show(panel, true);
       drawHints(next.hints());
-      arrange(false);
+      arrange(again);
       rows(cursor === undefined ? next.start() : cursor);
       tell(true);
       self.tick();
@@ -158,6 +171,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     close(): void {
       if (!page) return;
       page = null;
+      if (telling) { telling = false; arrange(true); }
       turn++;
       sText.stop();
       if (rest !== null) clearTimeout(rest);
@@ -191,8 +205,28 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       if (list.count === 0) { rows(page.start()); tell(true); } else self.reload(name || on);
     },
     refresh(): void { if (page) { list.refresh(); tell(false); } },
-    hints(): void { if (page) { const n = list.lines; drawHints(page.hints()); arrange(false); if (n !== list.lines) rows(list.at); } },
-    tick(): void { if (page) text(time, clock(Date.now(), true)); },
+    get telling(): boolean { return telling; },
+    /** The words of the row in the list's place, and back. */
+    describe(on: boolean): void {
+      if (!page || telling === on || (on && list.count === 0)) return;
+      telling = on;
+      drawHints(on ? [{ keys: ["info", "back"], text: words.close }] : page.hints());
+      arrange(true);
+      rows(list.at);
+      tell(true);
+    },
+    /** Another page of the words. */
+    leafWords(d: number): void { sText.turn(d); },
+    hints(): void { if (page && !telling) { const n = list.lines; drawHints(page.hints()); arrange(false); if (n !== list.lines) rows(list.at); } },
+    tick(): void {
+      if (!page) return;
+      // The letters came late or changed: the keys may take another line now.
+      const was = footHigh;
+      arrange(false);
+      if (was !== footHigh) { rows(list.at); settle(); }
+      const now = clock(Date.now(), true);
+      text(time, now.slice(0, 5)); text(seconds, now.slice(5));
+    },
     stop(): void { list.stop(); sText.stop(); if (rest !== null) clearTimeout(rest); },
   };
   return self;

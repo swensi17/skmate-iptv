@@ -28,17 +28,19 @@ export interface Fit {
  * must hold all 25 rows; a window lower or narrower than that is a phone in the hand, where a point is a point.
  */
 const least = (w: number, h: number): { em: number; row: number } => (Math.min(w, h) < 500 ? { em: 13, row: 22 } : { em: 12, row: 19 });
-const TEXT_MAX = 1.8;
+const TEXT_MAX = 1.8, TEXT_MIN = 0.7;
+/** The app's text size within reason: smaller letters give more rows, larger ones fewer. */
+const sane = (text: number): number => Math.max(TEXT_MIN, Math.min(TEXT_MAX, text || 1));
 
 export function emOf(w: number, h: number, text: number): number {
   const plain = Math.max(least(w, h).em, Math.min(h / 45, w / 26));
-  return Math.min(plain * Math.max(1, Math.min(TEXT_MAX, text || 1)), Math.max(least(w, h).em, w / 22));
+  return Math.max(least(w, h).em, Math.min(plain * sane(text), w / 22));
 }
 
 /** [foot]: the height of the line of keys, which may take two lines in a narrow window. */
 export function fitAll(o: FitWants, foot: number): Fit {
   const em = emOf(o.w, o.h, o.text);
-  const text = Math.max(1, Math.min(TEXT_MAX, o.text || 1));
+  const text = sane(o.text);
   const px = (n: number): number => Math.round(n * em);
   const tall = o.h > o.w;
   const low = least(o.w, o.h).row;
@@ -61,7 +63,7 @@ export function fitAll(o: FitWants, foot: number): Fit {
     return { em, tall, rows, row, list: { x: edge, y, w: inner, h: rows * row }, side: { x: edge, y: sy, w: inner, h: top + area - sy }, box, gap: px(0.2) };
   }
   const rows = count(area), row = Math.floor(area / rows), high = rows * row;
-  const lw = Math.round(o.w * 0.58), sw = Math.min(Math.round(o.w * 0.386), inner - lw - px(0.8));
+  const lw = Math.round(o.w * 0.58), sw = Math.min(Math.round(o.w * 0.4), inner - lw - px(0.8));
   const left = o.side === "left";
   const sx = left ? o.w - edge - sw : edge;
   let box: Place | null = null, sy = top;

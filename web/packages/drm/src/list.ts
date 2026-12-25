@@ -26,6 +26,9 @@ const LOGO_REST_MS = 160;
 /** Rows a held key writes in one frame when it turns a page: the whole page at once is a dropped frame on a TV. */
 const AT_ONCE = 2;
 
+/** Arabic, Indian and Thai letters reach far under the line: in a dense row they are a little smaller, or their feet are cut. */
+const DEEP = /[\u0600-\u0eff]/;
+
 /** The page a place is on begins here. */
 export const pageOf = (at: number, lines: number): number => Math.floor(Math.max(0, at) / lines) * lines;
 
@@ -82,7 +85,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     l.num.style.width = `${wide}em`;
     show(l.logo, logos && art);
     l.logo.style.left = numbers ? `${wide + 0.4}em` : ".3em";
-    l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos && art ? 2.6 : 0)}em`;
+    l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos && art ? 2.1 : 0)}em`;
   };
   const write = (l: Line, i: number): void => {
     const inside = i < count;
@@ -93,6 +96,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     text(l.num, row.num); text(l.name, row.name); text(l.sub, row.sub ? `  ${row.sub}` : ""); text(l.mark, row.chip ? "\u00a0" : row.mark);
     const cls = row.chip ? `d-mark d-key k-${row.chip}` : "d-mark";
     if (l.mark.className !== cls) l.mark.className = cls;
+    flag(l.box, "deep", DEEP.test(row.name) || DEEP.test(row.sub));
     flag(l.box, "on", row.on); flag(l.box, "head", row.head);
     const wide = row.part >= 0;
     flag(l.box, "wide", wide); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "dot", row.mark.length === 1);
@@ -133,8 +137,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   return {
     root,
-    /** [n] rows of [h] whole pixels: the list is exactly as high as they are. */
-    size(n: number, h: number, where: Place, withLogos: boolean): void {
+    /** [n] rows of [h] whole pixels: the list is exactly as high as they are. [letters]: their share of a row. */
+    size(n: number, h: number, where: Place, withLogos: boolean, letters = 0.7): void {
       logos = withLogos;
       const r = root.style;
       r.left = `${where.x}px`; r.top = `${where.y}px`; r.width = `${where.w}px`; r.height = `${where.h}px`;
@@ -142,7 +146,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       while (lines.length > n) { const l = lines.pop() as Line; root.removeChild(l.box); }
       lines.forEach((l, k) => {
         const s = l.box.style;
-        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${Math.round(h * 0.6)}px`;
+        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${Math.round(h * letters)}px`;
         place(l);
       });
       picked = null;
