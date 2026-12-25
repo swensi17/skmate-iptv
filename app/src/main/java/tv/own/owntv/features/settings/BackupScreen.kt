@@ -52,6 +52,7 @@ import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTile
 import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.ui.stage.wholePart
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -190,6 +191,7 @@ fun BackupScreen(
             Modifier
                 .padding(top = 26.mpx)
                 .fillMaxWidth()
+                .wholePart()
                 .background(StageColors.Ink.copy(alpha = 0.05f), cardShape)
                 .padding(24.mpx),
             horizontalArrangement = Arrangement.spacedBy(20.mpx),
