@@ -23,14 +23,16 @@ export interface Fit {
   gap: number;
 }
 
-/** Smaller letters are not read from any distance; low windows get fewer rows instead. */
-const EM_MIN = 13;
-const ROW_MIN = 22;
+/**
+ * Smaller letters are not read; low windows get fewer rows instead. An Android TV says 960x540 for its 1920x1080 and
+ * must hold all 25 rows; a window lower or narrower than that is a phone in the hand, where a point is a point.
+ */
+const least = (w: number, h: number): { em: number; row: number } => (Math.min(w, h) < 500 ? { em: 13, row: 22 } : { em: 12, row: 19 });
 const TEXT_MAX = 1.8;
 
 export function emOf(w: number, h: number, text: number): number {
-  const plain = Math.max(EM_MIN, Math.min(h / 45, w / 26));
-  return Math.min(plain * Math.max(1, Math.min(TEXT_MAX, text || 1)), Math.max(EM_MIN, w / 22));
+  const plain = Math.max(least(w, h).em, Math.min(h / 45, w / 26));
+  return Math.min(plain * Math.max(1, Math.min(TEXT_MAX, text || 1)), Math.max(least(w, h).em, w / 22));
 }
 
 /** [foot]: the height of the line of keys, which may take two lines in a narrow window. */
@@ -39,11 +41,12 @@ export function fitAll(o: FitWants, foot: number): Fit {
   const text = Math.max(1, Math.min(TEXT_MAX, o.text || 1));
   const px = (n: number): number => Math.round(n * em);
   const tall = o.h > o.w;
+  const low = least(o.w, o.h).row;
   const edge = px(0.8), top = px(2.35);
-  const area = Math.max(ROW_MIN, o.h - top - foot - px(0.5));
+  const area = Math.max(low, o.h - top - foot - px(0.5));
   const inner = o.w - 2 * edge;
-  const least = Math.max(ROW_MIN, Math.floor(1.58 * em));
-  const count = (room: number): number => Math.max(1, Math.min(Math.round(o.lines / text), Math.floor(room / least)));
+  const row1 = Math.max(low, Math.floor(1.58 * em));
+  const count = (room: number): number => Math.max(1, Math.min(Math.round(o.lines / text), Math.floor(room / row1)));
   if (tall) {
     let y = top, box: Place | null = null;
     if (o.window) {

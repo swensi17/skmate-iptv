@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { fitAll, type Place } from "./fit";
 import { LINES } from "./prefs";
 
-const SIZES: Array<[number, number]> = [[3840, 2160], [1920, 1080], [1280, 720], [1024, 576], [1280, 526], [915, 412], [412, 915], [360, 640], [768, 1024]];
+const SIZES: Array<[number, number]> = [[3840, 2160], [1920, 1080], [1280, 720], [1024, 576], [960, 540], [1280, 526], [915, 412], [412, 915], [360, 640], [768, 1024]];
 const inside = (p: Place, w: number, h: number) => p.x >= 0 && p.y >= 0 && p.w > 0 && p.h > 0 && p.x + p.w <= w && p.y + p.h <= h;
 const apart = (a: Place, b: Place) => a.x + a.w <= b.x || b.x + b.w <= a.x || a.y + a.h <= b.y || b.y + b.h <= a.y;
 
@@ -16,7 +16,7 @@ describe("the places", () => {
         const what = `${w}x${h} text ${text} lines ${lines} window ${window} feet ${feet}`;
         expect(f.list.h, what).toBe(f.rows * f.row);
         expect(f.rows, what).toBeGreaterThanOrEqual(3);
-        expect(f.row, what).toBeGreaterThanOrEqual(22);
+        expect(f.row, what).toBeGreaterThanOrEqual(Math.min(w, h) < 500 ? 22 : 19);
         const all = [f.list, f.side].concat(f.box ? [f.box] : []);
         // The line of keys stands 0.3 em over the edge and is never reached.
         all.forEach((p) => expect(inside(p, w, h - foot - 0.3 * em), what).toBe(true));
@@ -29,6 +29,9 @@ describe("the places", () => {
   }
   it("keeps the usual screen as it was: eighteen rows on a TV", () => {
     for (const [w, h] of [[1920, 1080], [1280, 720]] as const) expect(fitAll({ w, h, text: 1, lines: 18, window: false, side: "left" }, Math.round((1.86 * h) / 45)).rows).toBe(18);
+  });
+  it("holds every number of rows the viewer may ask for on a TV, and on an Android one, which says 960x540", () => {
+    for (const [w, h] of [[1920, 1080], [1280, 720], [960, 540]] as const) for (const lines of LINES) expect(fitAll({ w, h, text: 1, lines, window: false, side: "left" }, Math.round((1.86 * h) / 45)).rows).toBe(lines);
   });
   it("gives larger letters fewer rows", () => {
     const at = (text: number) => fitAll({ w: 1920, h: 1080, text, lines: 18, window: false, side: "left" }, 45);
