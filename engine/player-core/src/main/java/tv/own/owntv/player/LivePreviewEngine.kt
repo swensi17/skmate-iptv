@@ -1277,6 +1277,8 @@ class LivePreviewEngine(
         lastShown = shown; lastRead = read
         val loading = !onExo && pictured && drawn && _buffering.value
         if (bufferingWatch.isStuck(SystemClock.elapsedRealtime(), loading, bufferedPercent, shown)) {
+            // The next look belongs to the reopened channel, which arms the watchdog itself.
+            main.removeCallbacks(watchdog)
             lost("the buffer stands still")
             return
         }
