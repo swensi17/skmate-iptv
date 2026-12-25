@@ -186,14 +186,16 @@ internal fun LiveStageRow(
 ) {
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     // A shorter row shrinks its type and logo with it, and drops the programme line below 0.7.
-    val scale = rowHeight?.let { (it.value / (if (tvBox) ROW_HEIGHT_TV_BOX else ROW_HEIGHT)).coerceIn(ROW_SCALE_MIN, 1.2f) } ?: 1f
-    val fontScale = rowFontScale()
-    val nameSize = if (tvBox) ROW_NAME_TV_BOX else ROW_NAME_TEXT
-    val programmeSize = if (tvBox) ROW_PROGRAMME_TV_BOX else ROW_PROGRAMME_TEXT
     // A set height takes the type that fits it; the usual row grows with the type instead.
-    val fit = rowHeight?.let { ChannelRowFit.fit(it.value / 1.mpx.value, nameSize, programmeSize, scale, fontScale) }
-    val textScale = fit?.scale ?: 1f
-    val showProgramme = fit?.programme ?: true
+    val fit = channelRowScale(rowHeight)
+    val scale = fit.content
+    val fontScale = rowFontScale()
+    val textScale = fit.text
+    val showProgramme = fit.programme
+    val type = channelRowType(
+        tv.own.owntv.ui.theme.ChannelViewPrefs.programmeFirst,
+        withProgramme = showProgramme && (now?.title ?: nowTitle) != null,
+    )
     val lite = tv.own.owntv.ui.theme.DevicePerf.lite
     val archiveTag = if (tvBox && channel.catchup && trailing == null) channel.catchupDays else null
     // Whether the row is lit, for the corner mark drawn over it (outside the row's own focus scope).
@@ -207,7 +209,7 @@ internal fun LiveStageRow(
             onLongClick = onLongClick,
             height = rowHeight
                 ?: drawn?.optJSONObject("style")?.optInt("height", 0)?.takeIf { it > 0 }?.mpx
-                ?: channelRowHeight(tvBox),
+                ?: channelRowHeight(),
             modifier = Modifier.fillMaxWidth().onFocusChanged { rowFocused = it.hasFocus; if (it.hasFocus) onFocus() }
                 // TV-box look: a hairline under each channel.
                 .tableRule(tv.own.owntv.features.shell.TvBoxNav),
@@ -247,7 +249,7 @@ internal fun LiveStageRow(
                 // The archive tag sits in the row's top corner: the name stops short of it.
                 val nameRoom = archiveTag?.let { archiveTagRoom(it, taken = ROW_NAME_END) } ?: 0.mpx
                 Box(Modifier.padding(end = nameRoom)) {
-                    rowName((nameSize * textScale).toInt(), name.name, focused)
+                    rowName(type, textScale, name.name, focused)
                 }
                 val title = now?.title ?: nowTitle
                 if (title != null && showProgramme) {
@@ -258,7 +260,7 @@ internal fun LiveStageRow(
                             append(title)
                             if (left != null) withStyle(SpanStyle(color = (if (focused) StageColors.FxLine else StageColors.Muted).copy(alpha = 0.6f))) { append(" · $left") }
                         },
-                        style = stageText((programmeSize * textScale).toInt(), 400),
+                        style = stageText((type.programme * textScale).toInt(), type.programmeWeight),
                         color = if (focused) StageColors.FxLine else StageColors.Muted,
                         maxLines = 1, overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
                     )
@@ -319,10 +321,10 @@ private fun rowFontScale(): Float = androidx.compose.ui.platform.LocalDensity.cu
 
 /** The usual channel row's height at the current font size. */
 @Composable
-internal fun channelRowHeight(tvBox: Boolean): androidx.compose.ui.unit.Dp = ChannelRowFit.height(
-    base = if (tvBox) ROW_HEIGHT_TV_BOX else ROW_HEIGHT,
-    name = if (tvBox) ROW_NAME_TV_BOX else ROW_NAME_TEXT,
-    programme = if (tvBox) ROW_PROGRAMME_TV_BOX else ROW_PROGRAMME_TEXT,
+internal fun channelRowHeight(): androidx.compose.ui.unit.Dp = ChannelRowFit.height(
+    base = ROW_USUAL_HEIGHT,
+    name = ROW_LARGE_TEXT,
+    programme = ROW_SMALL_TEXT,
     fontScale = rowFontScale(),
 ).mpx
 
@@ -1395,17 +1397,8 @@ private fun RowProgress(now: XtEpgEntry, focused: Boolean, tvBox: Boolean, lite:
     }
 }
 
-/** The channel row's type: large enough to read from the sofa, the row's height leaves room for it. */
-private const val ROW_NAME_TEXT = 25
-private const val ROW_NAME_TV_BOX = 26
-private const val ROW_PROGRAMME_TEXT = 19
-private const val ROW_PROGRAMME_TV_BOX = 20
 private const val ROW_NUMBER_TEXT = 22
 
-/** The usual row's height, and how far a set number of rows may shrink or grow its content. */
-private const val ROW_HEIGHT = 84
-private const val ROW_HEIGHT_TV_BOX = 92
-private const val ROW_SCALE_MIN = 0.45f
 private const val ROW_NUMBER_WIDTH = 50
 
 /** The flat progress bar's height ([StageProgress]), kept as room on rows that do not draw it. */
@@ -1428,10 +1421,10 @@ internal fun LogoCell(number: Int?, progress: Float?, logo: @Composable () -> Un
 
 /** A channel's name in its row: one line, scrolling to its end while the row has focus. */
 @Composable
-private fun rowName(size: Int, text: String, focused: Boolean) {
+private fun rowName(type: ChannelRowType, scale: Float, text: String, focused: Boolean) {
     val color = if (focused) StageColors.FxText else StageColors.Text
     Text(
-        text, style = stageText(size, 700), color = color,
+        text, style = stageText((type.name * scale).toInt(), type.nameWeight), color = color,
         maxLines = 1, overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
     )
 }

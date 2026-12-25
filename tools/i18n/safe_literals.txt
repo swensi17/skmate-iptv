@@ -1619,6 +1619,7 @@
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/ArchiveTagPrefs.kt	look
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/ChannelViewPrefs.kt	channel_view
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/ChannelViewPrefs.kt	mode
+1	technical	app/src/main/java/tv/own/owntv/ui/theme/ChannelViewPrefs.kt	programme_first
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/ChannelViewPrefs.kt	rows
 1	technical	app/src/main/java/tv/own/owntv/ui/theme/Glass.kt	glassPosition
 1	preference-key	app/src/main/java/tv/own/owntv/ui/theme/HomePrefs.kt	corner

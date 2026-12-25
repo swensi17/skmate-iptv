@@ -455,11 +455,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/OwnTVShell.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="2435" column="35" source="standard:wrapping" />
-        <error line="2972" column="19" source="standard:property-naming" />
-        <error line="2984" column="1" source="standard:kdoc" />
-        <error line="2990" column="19" source="standard:property-naming" />
-        <error line="2991" column="19" source="standard:property-naming" />
+        <error line="2439" column="35" source="standard:wrapping" />
+        <error line="2976" column="19" source="standard:property-naming" />
+        <error line="2988" column="1" source="standard:kdoc" />
+        <error line="2994" column="19" source="standard:property-naming" />
+        <error line="2995" column="19" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/ShellViewModel.kt">
         <error line="3" column="1" source="standard:import-ordering" />
@@ -523,8 +523,8 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt">
         <error line="5" column="1" source="standard:import-ordering" />
-        <error line="175" column="9" source="standard:property-naming" />
-        <error line="176" column="9" source="standard:property-naming" />
+        <error line="180" column="9" source="standard:property-naming" />
+        <error line="181" column="9" source="standard:property-naming" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/shell/components/TvBoxPlayerInfo.kt">
         <error line="3" column="1" source="standard:import-ordering" />
