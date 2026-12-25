@@ -26,6 +26,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import tv.own.owntv.R
 import tv.own.owntv.core.sports.MinQuality
 import tv.own.owntv.core.sports.WatchFilter
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -57,7 +58,9 @@ fun SportsFilterPanel(state: MatchPageState, onFilter: (WatchFilter) -> Unit, on
     val sep = stringResource(R.string.content_epg_bits_separator)
 
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), contentAlignment = Alignment.Center,
+        ) {
             Column(
                 Modifier
                     .width(1020.mpx)

@@ -48,6 +48,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import tv.own.owntv.R
 import tv.own.owntv.core.theme.AccentColor
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.hsvToHex
@@ -165,7 +166,7 @@ fun StageColorPopup(
     OwnTVPopup(onDismissRequest = cancel, stageLayout = true) {
         BackHandler { cancel() }
         Box(
-            Modifier.fillMaxSize().background(StageColors.Scrim).trapAllFocusExit().focusGroup(),
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim).trapAllFocusExit().focusGroup(),
             contentAlignment = Alignment.TopCenter,
         ) {
             Column(

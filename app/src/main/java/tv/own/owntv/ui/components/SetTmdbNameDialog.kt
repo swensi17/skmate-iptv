@@ -30,6 +30,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import tv.own.owntv.R
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.listScroll
@@ -68,7 +69,7 @@ fun SetTmdbNameDialog(
         val ime = LocalTvImeMetrics.current
         val density = LocalDensity.current
         BoxWithConstraints(
-            Modifier.fillMaxSize().background(StageColors.Scrim).trapAllFocusExit().focusGroup(),
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim).trapAllFocusExit().focusGroup(),
             contentAlignment = if (ime.visible) Alignment.TopCenter else Alignment.Center,
         ) {
             val top = 40.mpx

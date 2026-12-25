@@ -55,6 +55,7 @@ import tv.own.owntv.features.shell.components.VOD_TOOL_H
 import tv.own.owntv.features.shell.components.VOD_TOOL_TEXT
 import tv.own.owntv.features.shell.components.VodEmptyState
 import tv.own.owntv.features.shell.components.VodPosterArt
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
@@ -312,7 +313,9 @@ private fun CinemaGenreMenu(
     LaunchedEffect(Unit) { runCatching { focus.requestFocus() } }
     BackHandler { onDismiss() }
     OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), contentAlignment = Alignment.Center,
+        ) {
             StageMenu(Modifier.width(MENU_W.mpx).trapAllFocusExit().focusGroup()) {
                 StageMenuHeader(title = title, subtitle = null)
                 StageMenuItem(

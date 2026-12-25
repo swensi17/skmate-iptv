@@ -25,6 +25,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.SourceEntity
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.trapAllFocusExit
 
 /**
@@ -53,7 +54,7 @@ fun StagePlaylistMenu(
     LaunchedEffect(Unit) { runCatching { selectedFocus.requestFocus() } }
     BackHandler { onDismiss() }
 
-    Box(Modifier.fillMaxSize().background(StageColors.Scrim)) {
+    Box(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim)) {
         if (pillBounds != null) {
             val density = androidx.compose.ui.platform.LocalDensity.current
             with(density) {

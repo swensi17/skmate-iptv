@@ -1,6 +1,7 @@
 package tv.own.owntv.features.shell.components
 
 import androidx.compose.foundation.focusGroup
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.trapAllFocusExit
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.stage.StageTitleArt
@@ -546,7 +547,7 @@ internal fun VodCategoryMenu(
     }
     androidx.activity.compose.BackHandler { onDismiss() }
     tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
-        Box(Modifier.fillMaxSize().background(StageColors.Scrim), contentAlignment = Alignment.TopEnd) {
+        Box(Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim), contentAlignment = Alignment.TopEnd) {
             tv.own.owntv.ui.stage.StageLazyMenu(
                 rows,
                 Modifier.padding(top = CATEGORY_MENU_TOP.mpx, end = CATEGORY_MENU_END.mpx).width(CATEGORY_MENU_W.mpx)

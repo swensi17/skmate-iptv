@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.stageTone
@@ -209,7 +210,7 @@ private fun RemoteWindow(
     val listening = state as? CompanionServerState.Listening
     Column(
         // Scrolls when a large font or a phone on its side leaves too little height.
-        modifier.fillMaxSize().background(Color.Black.copy(alpha = REMOTE_SCRIM))
+        modifier.fillMaxSize().overMiniPlayer().background(Color.Black.copy(alpha = REMOTE_SCRIM))
             .listScroll(rememberScrollState()).padding(24.mpx),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,

@@ -62,6 +62,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.longPressMenuGuard
@@ -1341,7 +1342,7 @@ fun StageFormPage(
             tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, Color.White, Color.White),
     ) {
         Row(
-            modifier.fillMaxSize().background(palette.page)
+            modifier.fillMaxSize().overMiniPlayer().background(palette.page)
                 // Taps on the page never reach the screen behind it.
                 .pointerInput(Unit) { detectTapGestures { } },
         ) {
@@ -1831,7 +1832,7 @@ fun StageActionMenu(
     androidx.activity.compose.BackHandler { onDismiss() }
     tv.own.owntv.ui.components.OwnTVPopup(onDismissRequest = onDismiss, stageLayout = true) {
         Box(
-            Modifier.fillMaxSize().background(StageColors.Scrim).longPressMenuGuard(),
+            Modifier.fillMaxSize().overMiniPlayer().background(StageColors.Scrim).longPressMenuGuard(),
             contentAlignment = Alignment.Center,
         ) {
             tv.own.owntv.ui.stage.StageMenu(

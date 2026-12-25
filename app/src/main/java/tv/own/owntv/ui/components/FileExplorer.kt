@@ -47,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.own.owntv.R
 import tv.own.owntv.core.storage.StorageAccess
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageFocus
@@ -130,7 +131,7 @@ private fun FileExplorerPage(
         tv.own.owntv.ui.theme.LocalStageAccentOverride provides
             tv.own.owntv.ui.theme.StageAccent(tv.own.owntv.ui.theme.liveAccent, androidx.compose.ui.graphics.Color.White, androidx.compose.ui.graphics.Color.White),
     ) {
-        Row(Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
+        Row(Modifier.fillMaxSize().overMiniPlayer().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
             tv.own.owntv.features.settings.StageFormSide(
                 icon = mark,
                 parents = emptyList(),

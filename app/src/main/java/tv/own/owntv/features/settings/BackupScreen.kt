@@ -36,6 +36,7 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.backup.SavedCopies
+import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.BrowseMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
@@ -427,7 +428,7 @@ fun BackupScreen(
 
     // Remote export: full-screen panel with PIN + QR while the file is served for download.
     if (showRemoteExport) {
-        Box(Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
+        Box(Modifier.fillMaxSize().overMiniPlayer().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
             RemoteBackupExportScreen(
                 state = remoteState,
                 preparing = state == BackupViewModel.State.Working,
@@ -442,7 +443,7 @@ fun BackupScreen(
     // Remote restore: full-screen companion panel (PIN + QR). An uploaded file feeds the normal
     // inspect → section-picker flow; the panel closes itself when a file arrives.
     if (showRemoteRestore) {
-        Box(Modifier.fillMaxSize().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
+        Box(Modifier.fillMaxSize().overMiniPlayer().background(tv.own.owntv.ui.theme.LocalStagePalette.current.page)) {
             RemoteBackupRestoreScreen(
                 state = remoteState,
                 backups = vm.remoteBackups,
