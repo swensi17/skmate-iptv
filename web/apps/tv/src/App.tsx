@@ -976,7 +976,8 @@ export function App() {
         channels={playing.list} catalog={channels} index={playing.index} favorites={favorites} recents={recents} closing={leaving}
         onPick={(c, list) => setPlaying({ list, index: Math.max(0, list.findIndex((x) => x.id === c.id)) })}
         onStep={(d) => setPlaying((cur) => (cur ? { list: cur.list, index: (cur.index + d + cur.list.length) % cur.list.length } : cur))}
-        onFav={toggleFavorite} onExit={exitPlayer}
+        onFav={toggleFavorite} onExit={exitPlayer} onRefused={pl.recheck}
+        onFresh={(c) => setPlaying((cur) => (cur && cur.list[cur.index]?.id === c.id ? { ...cur, list: cur.list.map((x, i) => (i === cur.index ? c : x)) } : cur))}
         onMultiview={openMultiview} onArchiveOf={openArchive} onUpcoming={openUpcoming}
         archive={playing.archive ?? null} moment={moment} onLive={() => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index } : cur))}
         onArchive={(programme, url) => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index, archive: { programme, url } } : cur))}
