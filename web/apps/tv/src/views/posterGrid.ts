@@ -14,3 +14,6 @@ export function posterGrid(width: number, fs: number): PosterGrid {
   const text = Math.ceil((2 * 14 * 1.25 + 13 * 1.3) * fs);
   return { perRow, posterH, rowH: posterH + text + 22 };
 }
+
+/** A row's height so that the list of [height] holds whole rows only: what is left over goes between them. */
+export const wholeRows = (rowH: number, height: number): number => (height > rowH ? Math.floor(height / Math.floor(height / rowH)) : rowH);

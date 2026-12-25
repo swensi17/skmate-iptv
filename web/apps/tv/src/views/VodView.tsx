@@ -10,7 +10,7 @@ import { hueOf, monogram } from "../text";
 import { LoadingState } from "./Spinner";
 import { SearchEntry } from "./EntryRow";
 import { useGatedImage } from "./gatedImage";
-import { posterGrid } from "./posterGrid";
+import { posterGrid, wholeRows } from "./posterGrid";
 import "./screens.css";
 
 /**
@@ -18,8 +18,9 @@ import "./screens.css";
  * search's left edge, the last ends at the category's right edge. A row and a half shows under the toolbar, the cut
  * one saying there is more below; one row under "Continue watching". The card's size is in screens.css.
  */
-const PER_ROW = 6;
-const ROW_H = 498;
+/** Eight to a row, so that two rows stand whole (six took a row and a half, the second cut in two). */
+const PER_ROW = 8;
+const ROW_H = 384;
 /** The space under the toolbar (screens.css .vod-columns). */
 const LIST_H = 768;
 const TYPING_PAUSE_MS = 180;
@@ -161,7 +162,7 @@ export function VodView(p: {
   }, [compact, orient]);
   const grid = compact && size.w > 0 ? posterGrid(size.w, size.fs) : null;
   const perRow = grid?.perRow ?? PER_ROW;
-  const rowH = grid?.rowH ?? ROW_H;
+  const rowH = grid ? wholeRows(grid.rowH, size.h) : ROW_H;
   const rows = useMemo(() => {
     const out: Item[][] = [];
     for (let i = 0; i < shown.length; i += perRow) out.push(shown.slice(i, i + perRow));
@@ -224,7 +225,7 @@ export function VodView(p: {
             </div>
           ) : (
             <VirtualList
-              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} peek={resume.length === 0} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
+              key={`${p.kind}|${cat}|${settled}|${sort}|${grid ? `${perRow}.${size.h}` : ""}`} items={rows} initialIndex={Math.max(0, backRow)} rowHeight={rowH} height={resume.length > 0 ? rowH : grid ? size.h : LIST_H} toTop={compact ? t("homeToTop") : undefined} columns pageSize={1}
               idOf={(r) => `vod-row-${r[0]?.id ?? ""}`}
               renderRow={(r) => (
                 <div class="poster-row">
