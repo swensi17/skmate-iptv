@@ -566,6 +566,7 @@
     <string name="settings_logo_source_guide">Do guia de TV</string>
     <string name="mobile_playlist_link">Ligação da lista</string>
     <string name="mobile_import_rest">Os filmes e séries ainda estão a carregar em segundo plano. Já pode ver os canais.</string>
+    <string name="mobile_alpha">alfa</string>
     <string name="mobile_file_not_playlist">Este ficheiro não é uma lista de reprodução</string>
     <string name="mobile_xtream_line">Servidor, nome de utilizador e palavra-passe</string>
     <string name="mobile_stalker_line">Endereço do portal e endereço MAC</string>

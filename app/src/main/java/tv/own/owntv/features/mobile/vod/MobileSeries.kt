@@ -68,7 +68,7 @@ internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onOpen: (Seri
         listKey = selected to query, id = { it.id },
         card = { show ->
             PosterCard(
-                show.name, show.posterUrl?.takeIf { it.isNotBlank() } ?: cached[show.id], (show.year ?: show.parsedYear)?.toString(),
+                if ((show.year ?: show.parsedYear) == null) show.name else nameWithoutYear(show.name), show.posterUrl?.takeIf { it.isNotBlank() } ?: cached[show.id], (show.year ?: show.parsedYear)?.toString(),
                 show.rating, progress[show.id] ?: 0f, show.id in favourites,
             )
         },
@@ -153,7 +153,10 @@ private fun LazyListScope.episodeRows(state: EpisodeListState, vm: SeriesViewMod
     val season = if (state.season in seasons) state.season else seasons.first()
     if (seasons.size > 1) {
         item {
-            MobileStrip(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MobileStrip(
+                Modifier.widthIn(max = 720.dp).fillMaxWidth(), contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 items(seasons) { MobileChip(stringResource(R.string.content_season, it), it == season, { vm.selectSeason(it) }) }
             }
         }

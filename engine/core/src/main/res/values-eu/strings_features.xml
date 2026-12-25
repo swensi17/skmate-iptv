@@ -545,6 +545,7 @@
     <string name="settings_logo_source_guide">TB gidatik</string>
     <string name="mobile_playlist_link">Zerrendaren esteka</string>
     <string name="mobile_import_rest">Filmak eta serieak atzeko planoan kargatzen ari dira oraindik. Kanalak ikus ditzakezu dagoeneko.</string>
+    <string name="mobile_alpha">alfa</string>
     <string name="mobile_file_not_playlist">Fitxategi hau ez da erreprodukzio-zerrenda bat</string>
     <string name="mobile_xtream_line">Zerbitzaria, erabiltzaile-izena eta pasahitza</string>
     <string name="mobile_stalker_line">Atariaren helbidea eta MAC helbidea</string>

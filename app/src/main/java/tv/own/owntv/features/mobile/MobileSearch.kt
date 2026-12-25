@@ -19,7 +19,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -35,6 +34,7 @@ import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSearchField
 import tv.own.owntv.features.mobile.kit.MobileStrip
+import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.live.ChannelRowState
 import tv.own.owntv.features.mobile.live.MobileChannelMenu
 import tv.own.owntv.features.mobile.live.MobileChannelRow
@@ -111,14 +111,12 @@ private fun Results(
     }
 }
 
-private val LowWindow = 480.dp
-
 private fun <T> LazyListScope.posters(title: Int, items: List<T>, id: (T) -> Long, card: (T) -> PosterCard, onOpen: (T) -> Unit) {
     if (items.isEmpty()) return
     item { MobileGroup(stringResource(title)) }
     item {
         // On a phone held sideways a poster of the usual size would never be in sight whole.
-        val low = LocalWindowInfo.current.containerDpSize.height < LowWindow
+        val low = lowWindow
         MobileStrip(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
             items(items, key = { id(it) }) { MobilePoster(card(it), { onOpen(it) }, Modifier.width(if (low) 72.dp else 112.dp)) }
         }

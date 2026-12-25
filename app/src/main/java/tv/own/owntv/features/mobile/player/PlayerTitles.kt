@@ -2,7 +2,10 @@ package tv.own.owntv.features.mobile.player
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.engine
 
@@ -16,7 +19,16 @@ internal fun MobilePlayback.titles(): PlayerTitles {
     val now by models.live.nowProgrammes.collectAsStateWithLifecycle()
     val archive by models.live.catchupActive.collectAsStateWithLifecycle()
     val playing = channel.takeIf { live } ?: return PlayerTitles(meta.title.orEmpty(), meta.subtitle)
-    // In the archive the programme watched is not the one on air: the player itself knows its name.
-    val line = if (archive) meta.title.takeIf { it != playing.name } ?: meta.subtitle else now[playing.id]?.title
+    val recorded by models.live.archiveNowNext.collectAsStateWithLifecycle()
+    // Only the fact, not the seconds: they tick.
+    val rewound by remember(models.live) {
+        models.live.timeshiftOffsetSec.map { it != null }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(false)
+    // In the archive the programme watched is not the one on air, and the latter is never named in its place.
+    val line = when {
+        archive -> meta.title.takeIf { it != playing.name } ?: meta.subtitle
+        rewound -> recorded?.now?.title
+        else -> now[playing.id]?.title
+    }
     return PlayerTitles(playing.name, line)
 }

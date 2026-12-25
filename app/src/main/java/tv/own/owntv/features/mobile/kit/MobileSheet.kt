@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "MaxLineLength")
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.kit
 
@@ -189,10 +189,11 @@ internal fun <T> MobileChoiceSheet(
     selected: T?,
     onPick: (T) -> Unit,
     onDismiss: () -> Unit,
+    mark: (@Composable (T) -> Unit)? = null,
 ) = MobileListSheet(title, onDismiss) { close ->
     items(options.size) { i ->
         val (value, label) = options[i]
-        MobileCheckRow(label, value == selected) { close { onPick(value) } }
+        MobileCheckRow(label, value == selected, lead = mark?.let { { it(value) } }) { close { onPick(value) } }
     }
 }
 

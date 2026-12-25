@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -45,6 +47,7 @@ import tv.own.owntv.features.mobile.kit.MobileFitText
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.mobile.player.titles
@@ -98,13 +101,18 @@ private fun Tab(section: MainSection, selected: Boolean, onClick: () -> Unit, mo
     val ink = if (selected) mobileAccent else StageColors.Muted
     Column(
         modifier.wholeRow().heightIn(min = 60.dp).clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }
-            .padding(horizontal = 2.dp, vertical = 8.dp),
+            .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        OwnTVIcon(section.icon(), ink, Modifier.size(24.dp))
+        Box(
+            Modifier.size(width = 56.dp, height = 30.dp).clip(CircleShape).background(if (selected) ink.copy(alpha = 0.16f) else Color.Transparent),
+            contentAlignment = Alignment.Center,
+        ) { OwnTVIcon(section.icon(), ink, Modifier.size(22.dp)) }
         MobileFitText(section.mobileTitle(), MobileType.Label, ink, Modifier.padding(top = 4.dp), least = 7.sp, align = TextAlign.Center)
     }
 }
+
+private const val PICTURE_RATIO = 16f / 9f
 
 /** The player put away: its picture stands in the place this strip keeps for it, see [onSlot]. */
 @Composable
@@ -112,13 +120,15 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
     val engine = playback.engine()
     val playing by engine.isPlaying.collectAsStateWithLifecycle()
     val titles = playback.titles()
+    val low = lowWindow
     DisposableEffect(Unit) { onDispose { onSlot(null) } }
     Row(
         Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f)).clickable(onClick = playback::restore).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.padding(8.dp).width(100.dp).height(56.dp).clip(RoundedCornerShape(8.dp)).onGloballyPositioned { onSlot(it.boundsInRoot()) },
+            Modifier.padding(horizontal = 8.dp, vertical = if (low) 4.dp else 8.dp).height(if (low) 44.dp else 56.dp).aspectRatio(PICTURE_RATIO)
+                .clip(RoundedCornerShape(8.dp)).onGloballyPositioned { onSlot(it.boundsInRoot()) },
         )
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
             Text(titles.title, style = MobileType.Row, color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)

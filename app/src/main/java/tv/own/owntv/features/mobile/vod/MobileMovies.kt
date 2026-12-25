@@ -34,7 +34,7 @@ internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onOpen: (Movi
         listKey = selected to query, id = { it.id },
         card = { movie ->
             PosterCard(
-                movie.name, movie.posterUrl?.takeIf { it.isNotBlank() } ?: cached[movie.id], (movie.year ?: movie.parsedYear)?.toString(),
+                if ((movie.year ?: movie.parsedYear) == null) movie.name else nameWithoutYear(movie.name), movie.posterUrl?.takeIf { it.isNotBlank() } ?: cached[movie.id], (movie.year ?: movie.parsedYear)?.toString(),
                 movie.rating, progress[movie.id].share(), movie.id in favourites,
             )
         },

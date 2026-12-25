@@ -99,15 +99,19 @@ internal fun MobileShell(
     CloseOnLeave(playback)
     ShellBack(nav, tabs, tab, select, onExit)
     Box(Modifier.fillMaxSize()) {
-        Frame(playback, nav, tabs, tab, select, { slot = it }) { wide ->
-            Section(tab, wide, playback, settings, nav, onSwitchProfile)
+        // What the player or a programme lies over is out of sight, so it is not read out either.
+        val covered = playback.mode == PlayerMode.FULLSCREEN || playback.guideOf != null
+        Box(if (covered) Modifier.clearAndSetSemantics {} else Modifier) {
+            Frame(playback, nav, tabs, tab, select, { slot = it }) { wide ->
+                Section(tab, wide, playback, settings, nav, onSwitchProfile)
+            }
         }
         MobilePlayerHost(playback, slot)
         playback.guideOf?.let { channel ->
             BackHandler(onBack = playback::closeProgramme)
             MobileFullPage(channel.name, playback::closeProgramme) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
         }
-        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = 72.dp))
+        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (playback.mode == PlayerMode.MINI) 144.dp else 72.dp))
     }
     StartupUpdate(shell, quiet = playback.mode != PlayerMode.FULLSCREEN && nav.top == null)
 }

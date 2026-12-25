@@ -72,7 +72,8 @@ internal fun PlayerControls(playback: MobilePlayback, state: PlayerState, onBack
         state.clearHint()
     }
     Box(Modifier.fillMaxSize()) {
-        AnimatedVisibility(state.controls || error != null, enter = fadeIn(), exit = fadeOut()) {
+        // Under the list of channels they would only show through it.
+        AnimatedVisibility((state.controls && !state.channels) || error != null, enter = fadeIn(), exit = fadeOut()) {
             Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = SHADE)).windowInsetsPadding(cutout(state.full))) {
                 TopButtons(playback, state, onBack, Modifier.align(Alignment.TopCenter))
                 if (error == null) MiddleButtons(playback, state, playing, Modifier.align(Alignment.Center))
