@@ -33,7 +33,12 @@ const FIXED = `
 .drm .d-text{position:absolute;top:0;right:.4em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.wide .d-text{right:3.6em}
 .drm .d-row.marked .d-text{right:4.2em}
-.drm .d-row.wide.marked .d-text{right:4.5em}
+.drm .d-row.dot .d-text{right:1.3em}
+.drm .d-row.wide.dot .d-text{right:4.5em}
+.drm .tall .d-meter{display:none}
+.drm .tall .d-row.wide .d-text{right:.4em}
+.drm .tall .d-row.wide.dot .d-text{right:1.3em}
+.drm .tall .d-row.wide .d-mark{right:.4em}
 .drm .d-row.on .d-name{font-weight:700}
 .drm .d-mark{position:absolute;right:.4em;top:0}
 .drm .d-row.wide .d-mark{right:3.6em}
@@ -84,6 +89,9 @@ const FIXED = `
 .drm .d-digits{position:absolute;right:1.2em;top:.8em;padding:.2em .7em;font-size:2em;font-weight:700;background:rgba(0,0,0,.75)}
 .drm .d-note{position:absolute;z-index:1;left:50%;top:42%;width:32em;margin-left:-16em;padding:.9em 1.2em;text-align:center;word-wrap:break-word;background:rgba(0,0,0,.8)}
 .drm .tall .d-note{left:.8em;right:.8em;width:auto;margin-left:0}
+.drm .d-note.over{left:0;right:0;top:auto;bottom:0;width:auto;margin-left:0;padding:.36em .8em 0;overflow:hidden;background:#000;line-height:1.5em;white-space:nowrap;text-overflow:ellipsis}
+.drm .tall .d-note.over{white-space:normal}
+.drm .d-digits.over{top:.2em;right:6.4em;padding:0 .5em;font-size:1em;line-height:1.8em;background:#000}
 `;
 
 /** The parts that follow the settings. */

@@ -56,6 +56,10 @@ export function cut(root: Element): string[] {
   }));
   const parts = [".d-head", ".d-list", ".d-side", ".d-foot", ".d-hole"].map((q) => root.querySelector(q)).filter((e): e is Element => !!e && seenAt(e));
   parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => { const m = meets(a.getBoundingClientRect(), b.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(b)}`, a); }));
+  // A message or a typed number over a list: never on a row or on the words beside it.
+  root.querySelectorAll(".d-note,.d-digits").forEach((n) => {
+    if (seenAt(n)) root.querySelectorAll(".d-row,.d-side,.d-clock").forEach((e) => { if (!seenAt(e)) return; const m = meets(n.getBoundingClientRect(), e.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(e)}`, n); });
+  });
   root.querySelectorAll(".d-row").forEach((row) => {
     if (!seenAt(row)) return;
     const box = Array.from(row.children).filter((e) => seenAt(e) && (e.textContent || e.classList.contains("d-logo") || e.classList.contains("d-meter")));

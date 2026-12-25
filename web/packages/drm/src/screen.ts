@@ -110,7 +110,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const rows = (cursor: number): void => {
     if (!page) return;
     text(title, page.title());
-    list.set(page.count(), cursor, page.empty(), !!page.plain);
+    list.set(page.count(), cursor, page.empty(), !!page.plain, !!page.logos);
     range = "";
     seen();
   };
@@ -132,6 +132,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const self = {
     get page(): Page | null { return page; },
     get at(): number { return list.at; },
+    /** How high the line of keys is: a message takes its place, never a row's. */
+    get foot(): number { return footHigh; },
     get count(): number { return list.count; },
     /** The sizes for this window and these settings. */
     fit(p: Prefs, w: number, h: number, scale: number, x: number, y: number): void {

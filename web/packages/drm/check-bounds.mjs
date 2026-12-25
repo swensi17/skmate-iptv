@@ -28,18 +28,20 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   for (const text of TEXTS) for (const kind of ["full", "window"]) {
     const at = `${lang} ${w}x${h} ${text * 100}% ${kind}`, pic = kind === "full" || (text === 1 && w > h);
-    await ev(`stand.start("${lang}",${text},${JSON.stringify({ picture: kind, side: kind === "window" ? "right" : "left", lines: kind === "window" ? 25 : 18 })},${kind === "full"})`);
-    await look(at, "list", pic); await tap("down"); await look(at, "list-long", pic); await ev("stand.turn()"); await look(at, "list-turned", false);
-    await tap("up", "up"); await look(at, "list-end", pic);
-    await tap("blue"); await look(at, "categories", pic); await tap("back"); await tap("down", "ok"); await look(at, "info", pic);
-    await tap("info"); await tap("info"); await look(at, "story", pic);
-    await tap("ok"); await tap("red"); await look(at, "programme", pic); await tap("up", "up", "ok"); await tap("up"); await look(at, "winding", pic);
-    await tap("green"); await look(at, "records", pic); await tap("yellow"); await look(at, "menu", pic); await ev(`stand.state({phase:"failed",error:stand.long("${lang}")})`); await tap("back"); await look(at, "failed", pic);
-    await ev(`stand.state({phase:"playing",error:undefined})`); await tap("yellow", "down", "down", "down", "down", "down", "down", "down"); await ev(`stand.hold("ok")`); await look(at, "after-menu", false);
-    await tap("yellow", "up", "up", "up", "up", "ok"); await look(at, "settings", pic);
-    for (let i = 0; i < 9; i++) await tap("down"); await tap("ok"); await look(at, "keys", pic); await tap("ok"); await look(at, "job", pic);
-    await tap("back", "back", "back", "back", "back"); await tap("ok"); await ev(`stand.hold("ok")`); await look(at, "note", pic); await tap("1", "2", "3", "4", "5"); await look(at, "digits", pic); await sleep(1500);
-    await ev(`stand.change({channels:[],categories:[],error:stand.long("${lang}")})`); await look(at, "error", pic);
+    const args = `"${lang}",${text},${JSON.stringify({ picture: kind, side: kind === "window" ? "right" : "left", lines: kind === "window" ? 25 : 18 })},${kind === "full"}`;
+    // Каждый шаг начинается заново и называет, что должно быть на экране: иначе проверялось бы не то.
+    const go = async (screen, must, keys, before = "") => { await ev(`stand.start(${args})`); if (before) await ev(before); for (const k of keys) await (k[0] === "+" ? ev(`stand.hold("${k.slice(1)}")`) : tap(k)); await look(at, screen, pic); if (!(await ev(`!!document.querySelector(".drm")&&(${must})`))) { bad++; found.set(`${screen}: не тот экран`, { n: 1, at, x: "не тот экран" }); } };
+    const on = (c, min = 1) => `[].filter.call(document.querySelectorAll("${c}"),e=>e.getClientRects().length).length>=${min}`, page = on(".d-row"), bar = `${on(".d-bar")}&&!(${on(".d-panel")})`;
+    await go("list", page, []); await go("list-long", page, ["down"]); await ev("stand.turn()"); await look(at, "list-turned", false); for (let i = 0; i < 12; i++) { await ev("stand.turn()"); } await look(at, "list-turned", false);
+    await go("list-end", page, ["up"]); await go("categories", page, ["blue"]); await go("info", bar, ["down", "ok"]);
+    await go("story", `${bar}&&${on(".d-story")}`, ["down", "ok", "info"]); await go("programme", page, ["down", "red"]); await go("programme-end", page, ["down", "red", "up", "chDown", "chDown", "chDown", "chDown", "chDown"]);
+    await go("winding", `${bar}&&${on(".d-b-line i")}`, ["ok", "red", "up", "up", "ok", "up"]); await go("records", page, ["down", "green"]);
+    await go("menu", page, ["ok", "yellow"]); await go("menu-end", page, ["ok", "yellow", "up"]); await go("failed", bar, ["ok"]); await ev(`stand.state({phase:"failed",error:stand.long("${lang}")})`); await look(at, "failed", pic);
+    await go("tracks", page, ["ok", "yellow", ...Array(9).fill("down"), "ok"]); await go("settings", page, ["yellow", "up", "up", "up", "up", "ok"]); await go("playlists", page, ["yellow", ...Array(5).fill("up"), "ok"]);
+    await go("keys", page, ["yellow", "up", "up", "up", "up", "ok", ...Array(9).fill("down"), "ok"]); await tap("ok"); await look(at, "job", pic);
+    await go("note", `${page}&&${on(".d-note")}`, ["down", "+ok"]); await go("note-over", on(".d-note"), ["ok", "back", "back"]); await go("digits", `${page}&&${on(".d-digits")}`, ["1", "2", "3", "4", "5"]);
+    await go("digits-over", `${on(".d-digits")}&&!(${on(".d-panel")})`, ["ok", "1", "2", "3", "4", "5"]);
+    await go("error", on(".d-empty"), [], `stand.change({channels:[],categories:[],error:stand.long("${lang}")})`);
   }
 }
 ws.close(); chrome.kill(); await sleep(500); try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* ещё занята */ }

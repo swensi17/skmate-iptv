@@ -46,6 +46,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   let top = -1;
   let picked: Line | null = null;
   let logos = true;
+  /** The rows of this page have logos: without them their room goes to the words. */
+  let art = true;
   let numbers = true;
   /** Letters in the longest number: five figures need more room than three. */
   let figures = 3;
@@ -79,7 +81,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const wide = Math.max(2.6, Math.round(figures * 6.4) / 10);
     l.num.style.width = `${wide}em`;
     l.logo.style.left = numbers ? `${wide + 0.4}em` : ".3em";
-    l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos ? 2.6 : 0)}em`;
+    l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos && art ? 2.6 : 0)}em`;
   };
   const write = (l: Line, i: number): void => {
     const inside = i < count;
@@ -92,7 +94,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     if (l.mark.className !== cls) l.mark.className = cls;
     flag(l.box, "on", row.on); flag(l.box, "head", row.head);
     const wide = row.part >= 0;
-    flag(l.box, "wide", wide); flag(l.box, "marked", !!(row.mark || row.chip));
+    flag(l.box, "wide", wide); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "dot", row.mark.length === 1);
     show(l.meter, wide);
     if (wide) l.done.style.width = `${Math.round(row.part * 100)}%`;
     l.want = logos ? row.logo : "";
@@ -147,11 +149,11 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       lines.forEach((l) => flag(l.box, "pick", false));
     },
     /** Another list, or the same one with other rows. */
-    set(n: number, cursor: number, words: string, plain: boolean): void {
+    set(n: number, cursor: number, words: string, plain: boolean, withArt = true): void {
       count = n;
       at = Math.max(0, Math.min(n - 1, cursor));
       const long = String(n).length;
-      if (numbers === plain || (!plain && long !== figures)) { numbers = !plain; figures = long; lines.forEach(place); }
+      if (numbers === plain || art !== withArt || (!plain && long !== figures)) { numbers = !plain; art = withArt; figures = long; lines.forEach(place); }
       text(empty, n === 0 ? words : "");
       draw(); mark();
     },

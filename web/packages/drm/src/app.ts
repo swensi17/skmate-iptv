@@ -7,7 +7,7 @@ import { keyName, makeKeys, type KeyName } from "./keys";
 import type { Ctx, Page } from "./page";
 import { makePrefs } from "./prefs";
 import { makeScreen } from "./screen";
-import { categoriesPage, categoryOf, channelAt, channelsPage, indexIn, sizeOf } from "./screens/channels";
+import { brief, categoriesPage, categoryOf, channelAt, channelsPage, indexIn, sizeOf } from "./screens/channels";
 import { menuPage, playlistsPage, tracksPage } from "./screens/menu";
 import { programmePage } from "./screens/programme";
 import { settingsPage } from "./screens/settings";
@@ -81,7 +81,13 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   };
   const current = (): DrmChannel | undefined => data.channels[place(host.play().id)];
 
-  const say = (words1: string): void => { text(note, words1); show(note, !!words1); if (words1) after("note", NOTE_MS, () => show(note, false)); };
+  /** Over a list a message stands in the line of keys and a number in the heading: neither covers a row. */
+  const aside = (): void => {
+    const over = !!screen.page;
+    flag(note, "over", over); flag(digits, "over", over);
+    note.style.height = over ? `${screen.foot + Math.round(0.3 * parseFloat(root.style.fontSize))}px` : "";
+  };
+  const say = (words1: string): void => { text(note, words1); aside(); show(note, !!words1); if (words1) after("note", NOTE_MS, () => show(note, false)); };
 
   // ---- The picture's info.
   const winding = (): boolean => wind !== null;
@@ -130,13 +136,13 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     shown: safe((a, b) => { const p = screen.page; if (p && p.ids) host.want(p.ids(a, b)); }),
     picture: (box) => host.picture(box),
   });
-  const open = (page: Page, at?: number): void => { if (!screen.page) hideBar(); screen.open(page, at); paintBar(); };
+  const open = (page: Page, at?: number): void => { if (wind) applyWind(); if (!screen.page) hideBar(); screen.open(page, at); aside(); paintBar(); };
   const ctx: Ctx = {
     host, prefs, words, place, note: say,
     open(page) { if (screen.page) under.push({ page: screen.page, at: screen.at }); open(page); },
     swap: (page) => open(page),
-    back() { const u = under.pop(); if (u) screen.open(u.page, u.at); else ctx.toPicture(); },
-    toPicture() { under = []; screen.close(); showBar(); },
+    back() { const u = under.pop(); if (u) { screen.open(u.page, u.at); aside(); } else ctx.toPicture(); },
+    toPicture() { under = []; screen.close(); aside(); showBar(); },
     redraw: (page, name) => screen.arrive(page || null, name || ""),
     row: () => screen.at,
     restyle() { style(); fitNow(); screen.hints(); },
@@ -153,6 +159,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     flag(room, "tall", h > w); flag(room, "inset", l + t + r + b > 0);
     screen.fit(prefs.get(), w, h, scale, l, t);
     bar.fit(h, em);
+    aside();
   };
   /** A list opened by a key: over the picture it is the first page, over a page it takes its place. */
   const show1 = (page: Page): void => { under = []; open(page); };
@@ -212,7 +219,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
         for (let i = 0; i < Math.min(2, sizeOf(ctx, recent)); i++) { const x = channelAt(ctx, recent, i); if (x && x.id !== p.id) { host.open(x.id, p.category); return; } }
         return;
       }
-      case "addFav": if (c) { const f = categoryOf(ctx, FAV); const had = !!f && f.key === FAV && indexIn(ctx, f, c.id) >= 0; host.favorite(c.id); say(`${c.name}: ${had ? words.unfavDone : words.favDone}`); } return;
+      case "addFav": if (c) { const f = categoryOf(ctx, FAV); const had = !!f && f.key === FAV && indexIn(ctx, f, c.id) >= 0; host.favorite(c.id); say(`${brief(c.name)}: ${had ? words.unfavDone : words.favDone}`); } return;
       case "pause": host.pause(!p.paused); showBar(p.paused ? undefined : 3600000); return;
       case "restart": if (p.archive) host.live(); else host.restart(); showBar(); return;
       case "aspect": host.zoom(safe(say)); return;
@@ -240,6 +247,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     typed = (typed + d).slice(-5);
     if (typed === "0") { typed = ""; return; }
     text(digits, typed);
+    aside();
     show(digits, true);
     after("digits", DIGITS_MS, tune);
   };
