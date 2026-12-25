@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { guideOpener, playlistOpener, resolveEnd } from "./guideTransport";
+import { guardedOpener, guideOpener, playlistOpener, resolveEnd } from "./guideTransport";
+import { installFetch } from "../platform/fetchXhr";
 
 const ok = (u: string) => ({ ok: true, url: u, status: 200, json: async () => ({ url: "http://cdn.example/guide.xml.gz" }) }) as unknown as Response;
 
@@ -53,5 +54,43 @@ describe("a guide address that is only a signpost", () => {
     ctl.abort();
     await expect(guideOpener("")("https://sign.example/guide-c.xml.gz", { signal: ctl.signal })).rejects.toThrow();
     expect(f).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("a guide on a TV whose fetch is made of XMLHttpRequest (Tizen 2.4, #4990)", () => {
+  /** Headers at once, then a piece every 20 ms; [pieces] of them make the file. */
+  const slow = (pieces: number, stopped: () => void) => class {
+    status = 0; statusText = ""; readyState = 0; response: ArrayBuffer | null = null; responseURL = ""; responseType = "";
+    onload: (() => void) | null = null; onerror: (() => void) | null = null; onprogress: (() => void) | null = null; onreadystatechange: (() => void) | null = null;
+    private timer: ReturnType<typeof setInterval> | undefined;
+    open() { /* no address needed */ }
+    setRequestHeader() { /* none */ }
+    getResponseHeader() { return null; }
+    abort() { clearInterval(this.timer); stopped(); }
+    send() {
+      let n = 0;
+      setTimeout(() => { this.status = 200; this.readyState = 2; this.onreadystatechange?.(); }, 5);
+      this.timer = setInterval(() => { this.onprogress?.(); if (++n < pieces) return; clearInterval(this.timer); this.readyState = 4; this.response = new Uint8Array([1, 2, 3]).buffer; this.onload?.(); }, 20);
+    }
+  };
+  const opener = (cancelled = () => false) => {
+    const w = {} as Window & { fetch?: unknown };
+    installFetch(w);
+    vi.stubGlobal("AbortController", undefined);
+    return guardedOpener(w.fetch as never, cancelled, 100, 5);
+  };
+  it("comes in whole though it takes longer than a server is given to answer", async () => {
+    vi.stubGlobal("XMLHttpRequest", slow(15, () => undefined)); // 300 ms of download, 100 ms to answer
+    const res = await opener()("http://epg.example/guide.xml.gz");
+    expect(new Uint8Array(await res.arrayBuffer())).toEqual(new Uint8Array([1, 2, 3]));
+  });
+  it("is stopped when it is no longer wanted, not left to run beside the next one", async () => {
+    let stops = 0, off = false;
+    vi.stubGlobal("XMLHttpRequest", slow(1000, () => { stops++; }));
+    const res = await opener(() => off)("http://epg.example/guide.xml.gz");
+    const body = res.arrayBuffer();
+    off = true;
+    await expect(body).rejects.toThrow("cancelled");
+    expect(stops).toBe(1);
   });
 });
