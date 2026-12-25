@@ -218,7 +218,8 @@
 .tp-ring b { position: absolute; left: 0; top: 0; width: 32px; line-height: 32px; text-align: center; font-size: 18px; font-weight: 800; color: var(--st-blue); }
 
 /* Under the picture: the focused channel (logo 68×48, number and name 24/700) and its day, rows 50 high. */
-.tp-under { position: absolute; left: 680px; }
+/* Down to the panel's own bottom margin; a longer description scrolls inside (ProgDetails). */
+.tp-under { position: absolute; left: 680px; bottom: 36px; overflow: hidden; }
 .tp-none { margin-top: 22px; font-size: 21px; font-weight: 500; color: rgba(255, 255, 255, .55); }
 
 /* The categories column: 440 at the left edge, #232629, a hairline on its right, padding 16 × 30, title 26/800. */

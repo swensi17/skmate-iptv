@@ -16,7 +16,7 @@
 .screen.sp { position: absolute; left: 0; top: 0; width: 1728px; height: 972px; padding: 0; display: flex; flex-direction: column;
   font-family: var(--st-font); color: var(--st-text); }
 .sp-head { flex: none; padding: 36px 162px 0; }
-.sp-title { font-size: calc(46px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -1px; line-height: 1.261; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sp-title { text-align: left; font-size: calc(46px * var(--fs-h, 1)); font-weight: 800; letter-spacing: -1px; line-height: 1.261; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sp-count { color: var(--st-accent); font-variant-numeric: tabular-nums; }
 .sp-search { display: flex; align-items: center; margin-top: 10px; }
 .sp-search > * + * { margin-left: 12px; }
@@ -62,7 +62,7 @@
 
 /* ===== Films and series ===== */
 /* The title on the clock's line (its centre at 60, as on the channels screen), then one row of tools, then the columns. */
-.screen.vod h2 { margin-top: -24px; margin-bottom: 20px; }
+.screen.vod h2 { text-align: left; margin-top: -24px; margin-bottom: 20px; }
 /* The space under the toolbar to the bottom of the 1728×972 stage. */
 .screen.vod .vod-columns { height: 768px; }
 .screen.vod .vod-cats { scrollbar-width: none; padding-bottom: 24px; }
@@ -72,19 +72,19 @@
 .screen.vod .vod-main .toolbar { flex: none; }
 /* A card of fixed size: poster 200×300, two lines of title, one of year and rating. 416 px in a 428 px row, so the
    focused card never covers the row below (it used to be ~435 px in a 430 px row). */
-/* Six cards to a row, the posters' outer edges on the toolbar's (the search's left, the category's right): the list
+/* Eight cards to a row, the posters' outer edges on the toolbar's (the search's left, the category's right): the list
    reaches 8 px past both sides, the cards' own padding, and the cards stand 8 px apart (by margins: old TVs have no
-   flex gap), 24 between the posters. At the 1600 of the stage a poster is 247 wide and 370 high (2:3). */
+   flex gap), 24 between the posters. At the 1600 of the stage a poster is 180 wide and 256 high, two whole rows in the list. */
 .screen.vod .vod-main .vlist { margin: 0 -8px; }
 /* No divider under the rows of posters (the lists' line under each row): it hung alone under the last one. */
 .screen.vod .vrow::after { display: none; }
-.screen.vod .poster-row { height: 498px; padding: 6px 0; gap: 0; box-sizing: border-box; }
-.screen.vod .poster-row .poster { width: calc((100% - 40px) / 6); height: 486px; overflow: hidden; box-sizing: border-box; }
+.screen.vod .poster-row { height: 384px; padding: 6px 0; gap: 0; box-sizing: border-box; }
+.screen.vod .poster-row .poster { width: calc((100% - 56px) / 8); height: 372px; overflow: hidden; box-sizing: border-box; }
 .screen.vod .poster-row .poster + .poster { margin-left: 8px; }
-.screen.vod .poster-row .poster-img { width: 100%; height: 370px; }
+.screen.vod .poster-row .poster-img { width: 100%; height: 256px; }
 /* The poster with its corners: the year large at the top left, the channel at the bottom right, each on a soft shade
    of its own so it reads over any picture. */
-.screen.vod .poster-frame { position: relative; display: block; flex: none; width: 100%; height: 370px; border-radius: var(--radius); overflow: hidden; }
+.screen.vod .poster-frame { position: relative; display: block; flex: none; width: 100%; height: 256px; border-radius: var(--radius); overflow: hidden; }
 .screen.vod .poster-year { position: absolute; left: 0; top: 0; padding: 10px 36px 22px 12px; font: 800 24px/1 var(--st-font); color: #fff;
   text-shadow: 0 2px 6px rgba(0, 0, 0, 0.85); background: radial-gradient(ellipse at 0 0, rgba(0, 0, 0, 0.6), transparent 70%); }
 .screen.vod .poster-channel { position: absolute; right: 0; bottom: 0; max-width: 100%; box-sizing: border-box; padding: 56px 12px 10px 30px;
@@ -95,7 +95,7 @@
   filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.95)); } /* one small shadow: a wide one was worked out for every card of the row */
 /* A cinema channel without a poster of its own: its logo whole, in the middle of a quiet plate. */
 .screen.vod .poster-img.logo { object-fit: contain; padding: 48px 28px; box-sizing: border-box; background: rgba(255, 255, 255, 0.06); }
-.screen.vod .poster-row .poster-img.logo { padding: 80px 36px; }
+.screen.vod .poster-row .poster-img.logo { padding: 54px 24px; }
 .screen.vod .poster-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-height: 24px; }
 .screen.vod .vod-continue { flex: none; }
 .screen.vod .vod-strip .poster { flex: none; }

@@ -35,7 +35,7 @@
 :root[data-theme="light"] .gd-syn { color: var(--st-body); }
 
 /* ===== The grid: day, ruler (y 434), rows from 482 ===== */
-.gd-day { position: absolute; left: 59.2px; top: 434px; width: 354px; font-size: 19px; font-weight: 700; line-height: 1.27; color: var(--st-blue);
+.gd-day { text-align: left; position: absolute; left: 59.2px; top: 434px; width: 354px; font-size: 19px; font-weight: 700; line-height: 1.27; color: var(--st-blue);
   white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gd-ruler { position: absolute; left: 421.2px; top: 434px; width: 1249.2px; height: 40px; }
 .gd-mark { position: absolute; left: 0; top: 4px; font-size: 18px; font-weight: 700; line-height: 22px; color: var(--st-muted);
