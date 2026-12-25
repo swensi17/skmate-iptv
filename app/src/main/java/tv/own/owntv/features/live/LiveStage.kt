@@ -198,6 +198,7 @@ internal fun LiveStageRow(
     )
     val lite = tv.own.owntv.ui.theme.DevicePerf.lite
     val archiveTag = if (tvBox && channel.catchup && trailing == null) channel.catchupDays else null
+    val corner = rowMark(rowHeight, playing, archiveTag)
     // Whether the row is lit, for the corner mark drawn over it (outside the row's own focus scope).
     var rowFocused by remember { mutableStateOf(false) }
     // An assistant may have drawn the inside of the row (the list's history sheet keeps its own end group).
@@ -247,7 +248,8 @@ internal fun LiveStageRow(
             }
             if (!logosOnly) Column(Modifier.weight(1f)) {
                 // The archive tag sits in the row's top corner: the name stops short of it.
-                val nameRoom = archiveTag?.let { archiveTagRoom(it, taken = ROW_NAME_END) } ?: 0.mpx
+                val markRoom = if (playing || watched) corner.nameRoom else 0
+                val nameRoom = archiveTag?.let { archiveTagRoom(it, ROW_NAME_END - markRoom) } ?: 0.mpx
                 Box(Modifier.padding(end = nameRoom)) {
                     rowName(type, textScale, name.name, focused)
                 }
@@ -301,15 +303,14 @@ internal fun LiveStageRow(
             val markTint =
                 if (rowFocused) stageTone(Color(0xFFE6F2EE), StageColors.FxLine) else tv.own.owntv.ui.theme.liveAccent
             tv.own.owntv.ui.components.PlayingMark(
-                Modifier.align(Alignment.CenterEnd).padding(end = WATCHED_MARK_INSET.mpx),
+                Modifier.align(Alignment.TopEnd).rowMarkPlace(corner, WATCHED_MARK_INSET, archiveTag),
                 tint = markTint,
             )
         }
         if (watched && !playing && cornerFree) {
             OwnTVIcon(
                 OwnTVIcon.HISTORY, StageColors.Dim,
-                Modifier.align(Alignment.BottomEnd).padding(end = WATCHED_MARK_INSET.mpx, bottom = WATCHED_MARK_INSET.mpx)
-                    .size(WATCHED_MARK.mpx),
+                Modifier.align(Alignment.TopEnd).rowMarkPlace(corner, WATCHED_MARK_INSET, archiveTag),
             )
         }
     }
@@ -438,8 +439,6 @@ internal fun archiveTagRoom(days: Int, taken: Int): androidx.compose.ui.unit.Dp 
     val clock = prefs.look != prefs.WORD
     return ChannelRowFit.archiveRoom(archiveTagLabel(days).orEmpty(), clock, taken, rowFontScale()).mpx
 }
-
-private const val WATCHED_MARK = 20
 
 /** A category's playlist name, in the narrower category list. */
 private const val CATEGORY_PLAYLIST_NAME_WIDTH = 84

@@ -79,6 +79,8 @@ import tv.own.owntv.features.live.channelRowHeight
 import tv.own.owntv.features.live.channelRowScale
 import tv.own.owntv.features.live.channelRowType
 import tv.own.owntv.features.live.chosenRowHeight
+import tv.own.owntv.features.live.rowMark
+import tv.own.owntv.features.live.rowMarkPlace
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.GuideStatusText
@@ -1218,6 +1220,8 @@ private fun ChannelLine(
     val ink = if (focused) c.focusInk else c.text
     val soft = if (focused) c.focusInk.copy(alpha = 0.62f) else c.faint
     val rowHeight = LocalChosenRowHeight.current
+    val tagDays = channel.catchupDays.takeIf { channel.catchup }
+    val corner = rowMark(rowHeight, playing = true, days = tagDays)
     val fit = channelRowScale(rowHeight)
     val programmeFirst = tv.own.owntv.ui.theme.ChannelViewPrefs.programmeFirst
     val type = channelRowType(programmeFirst, withProgramme = fit.programme && now != null)
@@ -1258,7 +1262,7 @@ private fun ChannelLine(
         // short of it, so it never lies over a word or the progress line.
         val markRoom = if (playing && countdown <= 0) PLAYING_MARK_ROOM.mpx else 0.mpx
         Column(Modifier.weight(1f).padding(end = markRoom), verticalArrangement = Arrangement.spacedBy((LINE_GAP * fit.text).mpx)) {
-            val nameEnd = CHANNEL_LINE_INSET + if (playing && countdown <= 0) PLAYING_MARK_ROOM else 0
+            val nameEnd = CHANNEL_LINE_INSET + if (playing && countdown <= 0) PLAYING_MARK_ROOM - corner.nameRoom else 0
             val tagRoom =
                 if (channel.catchup) tv.own.owntv.features.live.archiveTagRoom(channel.catchupDays, nameEnd) else 0.mpx
             Row(Modifier.padding(end = tagRoom), horizontalArrangement = Arrangement.spacedBy(10.mpx)) {
@@ -1302,7 +1306,7 @@ private fun ChannelLine(
     // focus ink on the lit row, where the blue would sink into the highlight.
     if (playing && countdown <= 0 && !logosOnly) {
         tv.own.owntv.ui.components.PlayingMark(
-            Modifier.align(Alignment.CenterEnd).padding(end = CHANNEL_LINE_INSET.mpx),
+            Modifier.align(Alignment.TopEnd).rowMarkPlace(corner, CHANNEL_LINE_INSET, tagDays),
             tint = if (focused) c.focusInk else tv.own.owntv.ui.theme.liveAccent,
         )
     }
