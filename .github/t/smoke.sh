@@ -36,7 +36,7 @@ if [ $PART = update ]; then
 fi
 adb install -r f/new.apk; adb logcat -c; start; sleep 14; until_ updated 'Канал 1' 15
 # Настройки › Вид экрана › Дизайн
-adb shell input tap 45 766; sleep 3; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
+for i in 1 2 3; do k 21 21; adb shell input tap 45 766; sleep 3; dump | grep -qE 'Вид экрана|Screen layout' && break; k 4; sleep 2; done; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
 for i in 1 2 3; do tap '^Дизайн'; sleep 1; dump > u.txt; grep -qE '^DRM|Категория: Все|не открылся' u.txt && break; [ $PART = noview ] && [ $i = 2 ] && break; done; shot design-set
 if [ $PART = noview ]; then
   k 4; sleep 4; read_; shot after-back; grep -qiE 'Список каналов' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн открылся без WebView"; }; k 4; sleep 3; seen_ back-to-skmate 'Ваши каналы|Настройки'; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
