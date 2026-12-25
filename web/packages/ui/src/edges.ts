@@ -127,6 +127,12 @@ export function installEdges(touch: () => boolean): () => void {
     rest = setTimeout(() => askFor(box), TOUCH_REST_MS);
   };
   const onAny = (e: Event) => askFor(e.target as Node);
+  // A panel slid to its place: the boxes in it, and the one around it. A row's own fade moves no edge.
+  const onMoved = (e: Event) => {
+    const el = e.target as HTMLElement, p = (e as TransitionEvent).propertyName;
+    if (!el || el.nodeType !== 1 || p && !/transform|height|top|bottom|width|padding|margin/.test(p)) return;
+    if (el.matches(EDGE_BOXES) || el.firstElementChild && el.querySelector(EDGE_BOXES)) askAll(); else askFor(el);
+  };
   const seen = new MutationObserver((records) => {
     for (const r of records) {
       askFor(r.target);
@@ -143,8 +149,8 @@ export function installEdges(touch: () => boolean): () => void {
   document.addEventListener("scroll", onScroll, true);
   document.addEventListener("focusin", onAny);
   document.addEventListener("load", onAny, true);
-  document.addEventListener("transitionend", askAll, true);
-  document.addEventListener("animationend", askAll, true);
+  document.addEventListener("transitionend", onMoved, true);
+  document.addEventListener("animationend", onMoved, true);
   window.addEventListener("resize", askAll);
   askAll();
   return () => {
@@ -154,8 +160,8 @@ export function installEdges(touch: () => boolean): () => void {
     document.removeEventListener("scroll", onScroll, true);
     document.removeEventListener("focusin", onAny);
     document.removeEventListener("load", onAny, true);
-    document.removeEventListener("transitionend", askAll, true);
-    document.removeEventListener("animationend", askAll, true);
+    document.removeEventListener("transitionend", onMoved, true);
+    document.removeEventListener("animationend", onMoved, true);
     window.removeEventListener("resize", askAll);
   };
 }
