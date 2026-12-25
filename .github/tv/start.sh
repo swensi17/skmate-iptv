@@ -27,9 +27,10 @@ prof(){ adb shell am force-stop $P; sleep 4; local C=$(adb shell cmd package res
 cp f/mapping.txt out/ 2>/dev/null
 for r in 1 2; do for v in v2.7.7 v2.9.19 new; do
   adb uninstall $P >/dev/null; adb install -r a/$v.apk | tail -1; adb shell cmd package compile -m speed-profile -f $P; start; sleep 15
-  timeout 600 python3 .github/tv/drive.py http://10.0.2.2:8000/pl.m3u > walk.txt; tail -1 walk.txt; sleep 25; shot $v
+  in=0; for t in 1 2 3; do adb shell 'settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0'; timeout 400 python3 .github/tv/drive.py http://10.0.2.2:8000/pl.m3u > out/walk-$r-$v.txt && { in=1; break; }; adb shell pm clear $P; start; sleep 15; done
+  tail -1 out/walk-$r-$v.txt; [ $in = 1 ] || { echo "$v never reached the channels"; exit 7; }; sleep 25; shot $v
   for i in 1 2 3 4 5 6; do once $v; done
   adb shell cmd package compile -m speed -f $P >/dev/null; for i in 1 2 3; do once $v-speed; done
-  [ $r = 1 ] && prof $v
+  shot $v-after; [ $r = 1 ] && prof $v
 done; done
 sort out/starts.txt | cut -d' ' -f1,2; exit 0
