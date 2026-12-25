@@ -45,7 +45,8 @@ interface TileProps {
 function Picture(p: { channel: Channel; audible: boolean; hidden: boolean; settings: Settings; onState: (state: "loading" | "playing" | "failed", retry: () => void) => void }) {
   const video = useRef<HTMLVideoElement>(null);
   const { state, retry } = usePlayback(video, p.channel, {
-    userAgent: p.settings.userAgent, engine: p.settings.engine, bufferSeconds: Math.min(p.settings.buffer, 30), openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart, live: true,
+    // Samsung's own player is one for the whole TV: the tiles would take it from each other.
+    userAgent: p.settings.userAgent, engine: p.settings.engine === "avplay" ? "auto" : p.settings.engine, bufferSeconds: Math.min(p.settings.buffer, 30), openTimeoutMs: p.settings.openTimeout * 1000, autoRestart: p.settings.autoRestart, live: true,
     ...(p.audible ? {} : { maxHeight: BACKGROUND_TILE_HEIGHT }),
   });
   useEffect(() => { p.onState(state, retry); }, [state]);

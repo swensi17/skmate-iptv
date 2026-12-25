@@ -27,6 +27,7 @@ interface AvPlay {
   setSelectTrack(type: string, index: number): void;
   getState?(): string;
   setStreamingProperty?(name: string, value: string): void;
+  setBufferingParam?(option: string, unit: string, amount: number): void;
 }
 
 function avplay(): AvPlay | null {
@@ -115,6 +116,9 @@ export class AvPlayEngine implements PlayerEngine {
   /** [stop] was called: a start still on its way must not touch the TV's one player, which the next channel uses. */
   private stopped = false;
   onBroken: ((why: string) => void) | undefined;
+
+  /** [startSeconds]: how much of the stream is loaded before the first picture; without it the TV's own amount (up to 10 s). */
+  constructor(private readonly startSeconds?: number) {}
   /** The place last read while it played, and whether the stream is over: some models then answer 0. */
   private at = 0;
   private over = false;
@@ -155,6 +159,8 @@ export class AvPlayEngine implements PlayerEngine {
         av.open(source.url);
         const agent = agentOf(source.headers);
         if (agent) { try { av.setStreamingProperty?.("USER_AGENT", agent); } catch { /* an older model: its own agent */ } }
+        // Only before prepare, and only the start: after a stall the TV loads as much as it always did.
+        if (this.startSeconds) { try { av.setBufferingParam?.("PLAYER_BUFFER_FOR_PLAY", "PLAYER_BUFFER_SIZE_IN_SECOND", this.startSeconds); } catch { /* refused: its own amount */ } }
         av.setListener({
           onerror: (e: unknown) => { if (plays) this.fail(String(e)); else reject(new PlayFailure(this.id, "error", String(e))); },
           // Short of data while it plays (it says so while opening too, when the spinner is there anyway).

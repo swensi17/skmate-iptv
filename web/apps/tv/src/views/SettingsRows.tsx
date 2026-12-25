@@ -473,6 +473,8 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   // The TV's own decoder (NATIVE) or the page's players; hls.js also tells the frame rate and bitrate (chat).
   const engines: Array<{ value: Settings["engine"]; label: string }> = [
     { value: "auto", label: t("sa_settings_auto") }, { value: "native", label: "NATIVE" }, { value: "hls", label: "HLS" }, { value: "mpegts", label: "MPEG-TS" },
+    // Samsung's own player: on some TVs (Tizen 2.4) channels open sooner on it than in the page (#4736).
+    ...(detectPlatform() === "tizen" ? [{ value: "avplay" as const, label: "AVPLAY (SAMSUNG)" }] : []),
   ];
   add({ key: "vp_engine", icon: "PLAY_CIRCLE", title: t("setEngine"), line: engines.find((o) => o.value === s.engine)?.label ?? t("sa_settings_auto"),
     editor: choice(engines.map((o) => ({ ...o, recommended: o.value === "auto" })), s.engine, (v) => set({ engine: v })) });

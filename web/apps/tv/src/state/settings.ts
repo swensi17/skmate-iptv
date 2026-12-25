@@ -4,7 +4,7 @@ import { applyLook, fontStack, setVar } from "./look";
 
 /** "black": the dark look on a full black ground (OLED screens). */
 export type ThemeSetting = "system" | "dark" | "light" | "black";
-export type EngineSetting = "auto" | "native" | "hls" | "mpegts";
+export type EngineSetting = "auto" | "native" | "hls" | "mpegts" | "avplay";
 export type AspectSetting = "fit" | "fill" | "cover";
 /** Seconds of video the web player keeps buffered: the live delay presets (10 / 30 / 60) or a custom 1–60. */
 export type BufferSetting = number;

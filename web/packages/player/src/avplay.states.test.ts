@@ -23,6 +23,7 @@ function tv() {
       if (b.some((n) => n < 0)) throw new Error("InvalidValuesError");
       x.rect = b.join(",");
     },
+    setBufferingParam(o: string, _u: string, n: number) { need(`buffer ${o} ${n}`, "IDLE"); },
     prepareAsync(ok: () => void) { need("prepare", "IDLE"); const go = () => { state = "READY"; ok(); }; if (x.hold) x.prepared.push(go); else go(); },
     play() { need("play", "READY", "PLAYING", "PAUSED"); state = "PLAYING"; },
     getState: () => state,
@@ -92,6 +93,31 @@ describe("the box of Samsung's picture", () => {
     const e = new AvPlayEngine();
     await e.start(screen(), { url: "u" });
     expect(t.calls.filter((c) => c.startsWith("method")).pop()).toBe("method FULL_SCREEN");
+    e.stop();
+  });
+});
+
+describe("how much is loaded before the picture", () => {
+  it("is the TV's own amount unless one is given", async () => {
+    const e = new AvPlayEngine();
+    await e.start(screen(), { url: "u" });
+    expect(t.calls.some((c) => c.startsWith("buffer"))).toBe(false);
+    e.stop();
+  });
+  it("is set between open and prepare, for the start alone", async () => {
+    const e = new AvPlayEngine(2);
+    await e.start(screen(), { url: "u" });
+    const at = t.calls.indexOf("buffer PLAYER_BUFFER_FOR_PLAY 2");
+    expect(at).toBeGreaterThan(t.calls.indexOf("open u"));
+    expect(at).toBeLessThan(t.calls.indexOf("prepare"));
+    expect(t.calls.filter((c) => c.startsWith("buffer"))).toHaveLength(1);
+    e.stop();
+  });
+  it("a TV that refuses it plays all the same", async () => {
+    t.av.setBufferingParam = () => { throw new Error("NotSupportedError"); };
+    const e = new AvPlayEngine(2);
+    await e.start(screen(), { url: "u" });
+    expect(t.state()).toBe("PLAYING");
     e.stop();
   });
 });
