@@ -1,9 +1,25 @@
 import http.server, socketserver, time, os
 T0=time.time(); LEN=60.0
+DUD={}; NULL=bytes([0x47,0x1f,0xff,0x10])+bytes([255])*184
 class H(http.server.BaseHTTPRequestHandler):
     def log_message(self,*a): pass
+    def dud(self,ms,t):
+        # The first connections bring [ms] of the channel and empty packets after it; one made 12 s later is whole.
+        d=open(f'c{ms//100%4}.ts','rb').read(); rate=len(d)/LEN; bad=t-DUD.setdefault(ms,t)<12; good=int(ms/1000*rate)//188*188
+        print(f'{t:.3f} dud {ms} {"bad" if bad else "whole"}',flush=True)
+        self.send_response(200); self.send_header('Content-Type','video/mp2t'); self.end_headers(); pos=0
+        try:
+            while True:
+                want=int((time.time()-t+.5)*rate)//188*188
+                if want>pos:
+                    if bad: b=d[pos:min(want,good)]; b+=NULL*((want-pos-len(b))//188)
+                    else: b=d[pos:want]
+                    self.wfile.write(b); pos=want
+                time.sleep(.02)
+        except OSError: print(f'{time.time():.3f} dud {ms} closed after {time.time()-t:.1f}',flush=True)
     def do_GET(self):
         t=time.time(); p=self.path.split('?')[0]
+        if p.startswith('/dud/'): self.dud(int(p[5:].split('.')[0]),t); return
         if not p.startswith('/live/'):
             try: b=open('.'+p,'rb').read()
             except OSError: self.send_error(404); return

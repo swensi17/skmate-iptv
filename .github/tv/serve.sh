@@ -6,5 +6,5 @@ python3 - <<'P'
 n=["Первый канал","Россия 1 HD","Матч ТВ","ТНТ4 HD"]
 open("pl.m3u","w").write("#EXTM3U\n"+"".join(f'#EXTINF:-1 tvg-id="c{i}" group-title="{"Общие" if i<200 else "Спорт"}",{n[i%4]} {i+1}\nhttp://10.0.2.2:8000/live/{i}.ts\n' for i in range(600)))
 P
-python3 ../.github/tv/rich.py; cp ../.github/tv/server.py .; nohup python3 server.py > srv.log 2>&1 &
+python3 ../.github/tv/rich.py; { echo '#EXTM3U'; for i in $(seq 300 200 2300); do printf '#EXTINF:-1 group-title="A",Dud %s\nhttp://10.0.2.2:8000/dud/%s.ts\n' $i $i; done; } > dud.m3u; cp ../.github/tv/server.py .; nohup python3 server.py > srv.log 2>&1 &
 sleep 2; ls -l
