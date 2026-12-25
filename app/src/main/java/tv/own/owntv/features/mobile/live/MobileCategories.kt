@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -33,6 +34,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
+import kotlinx.coroutines.flow.collectLatest
 import tv.own.owntv.R
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.live.LiveRailItem
@@ -73,7 +75,10 @@ internal fun MobileCategoryStrip(categories: MobileCategories, onSelect: (LiveKe
     var all by remember { mutableStateOf(false) }
     val row = rememberLazyListState()
     val index = categories.items.indexOfFirst { it.key == categories.selected }
-    LaunchedEffect(index) { if (index >= 0) row.animateScrollToItem(index) }
+    // Also when the width changes: a turned phone must not leave the chosen category out of sight.
+    LaunchedEffect(index) {
+        if (index >= 0) snapshotFlow { row.layoutInfo.viewportSize.width }.collectLatest { if (it > 0) row.animateScrollToItem(index) }
+    }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         MobileIconButton(OwnTVIcon.LIST, stringResource(R.string.content_category_browser_title), { all = true }, Modifier.padding(start = 4.dp))
         MobileStrip(
