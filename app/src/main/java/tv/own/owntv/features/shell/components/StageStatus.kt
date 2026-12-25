@@ -51,6 +51,7 @@ import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.theme.stageText
 import java.util.Date
+import tv.own.owntv.ui.theme.fontGrowth
 
 /** The Continue pill's content: the icon, the small action label ("Resume") and the title. */
 data class ContinuePill(val icon: OwnTVIcon, val iconFilled: Boolean, val action: String, val title: String, val onClick: () -> Unit)
@@ -194,7 +195,9 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
                 // The weather mark beside both lines, as tall as they are; date and degrees roll like the digits.
                 if (weatherInfo != null) WeatherConditionIcon(weatherInfo, Modifier.size(42.mpx))
                 Column(horizontalAlignment = Alignment.Start) {
-                    val sub: TextStyle = stageText(19, 600).copy(shadow = shadow)
+                    // Two lines beside one: at the largest font they grew down over the picture below.
+                    val held = minOf(1f, SUB_LINES_GROWTH / fontGrowth())
+                    val sub: TextStyle = stageText(SUB_LINES_TEXT * held, 600).copy(shadow = shadow)
                     RollingText(date, sub, dateColor)
                     if (weatherInfo != null) {
                         val degrees = if (fahrenheit) (weatherInfo.temperatureC * 9 / 5 + 32).toInt() else weatherInfo.temperatureC.toInt()
@@ -239,3 +242,7 @@ fun StageClock(weatherInfo: WeatherInfo?, fahrenheit: Boolean, colors: ClockColo
         }
     }
 }
+
+/** How far the date and the weather beside the clock grow with the font. */
+private const val SUB_LINES_GROWTH = 1.5f
+private const val SUB_LINES_TEXT = 19f

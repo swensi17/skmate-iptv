@@ -47,6 +47,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.parser.XtEpgEntry
+import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
@@ -481,8 +482,8 @@ internal fun transportKey(
                             }
                             true
                         }
-                        e.key == androidx.compose.ui.input.key.Key.DirectionLeft -> first
-                        e.key == androidx.compose.ui.input.key.Key.DirectionRight -> last
+                        e.sideKey == androidx.compose.ui.input.key.Key.DirectionLeft -> first
+                        e.sideKey == androidx.compose.ui.input.key.Key.DirectionRight -> last
                         else -> false
                     }
                 }

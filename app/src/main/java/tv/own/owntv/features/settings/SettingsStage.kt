@@ -63,6 +63,7 @@ import androidx.compose.ui.unit.em
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.shell.overMiniPlayer
+import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.longPressMenuGuard
@@ -1025,7 +1026,7 @@ fun StageSettingRow(
             .then(
                 if (onStep != null) {
                     Modifier.onPreviewKeyEvent { e ->
-                        val step = when (e.key) {
+                        val step = when (e.sideKey) {
                             Key.DirectionLeft -> -1
                             Key.DirectionRight -> 1
                             else -> 0
@@ -1045,40 +1046,48 @@ fun StageSettingRow(
             verticalAlignment = Alignment.CenterVertically,
         ) {
             OwnTVIcon(icon, StageColors.Muted, Modifier.size(textIcon(if (side) 38.mpx else 36.mpx)))
-            Column(Modifier.weight(1f)) {
-                Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
-                    Text(
-                        title,
-                        style = stageText(if (side) 26 else 21, if (side) 600 else 700),
-                        color = if (enabled) StageColors.Text else StageColors.Dim,
-                        maxLines = 1,
-                        overflow = marqueeOverflow(focused),
-                        modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
-                    )
-                    if (pinned) Box(Modifier.size(7.mpx).background(a.accent, CircleShape))
-                }
-                if (side) {
-                    // In the sheet the line under the title is the current value, as TV boxes show it.
-                    // The whole description under the title, on as many lines as it needs: no running text.
-                    val line = sideValueLine(value) ?: desc
-                    if (!line.isNullOrBlank()) Text(
-                        line, style = stageText(20, 500),
-                        color = if (focused) FocusedDesc else StageColors.Muted,
-                        maxLines = SIDE_DESC_LINES, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 3.mpx),
-                    )
-                } else if (!desc.isNullOrBlank()) {
-                    Text(
-                        desc, style = stageText(15.5f, 500),
-                        color = if (focused) FocusedDesc else StageColors.Muted,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.padding(top = 3.mpx),
-                    )
-                }
-            }
-            if (value != null && (!side || sideKeepsValue(value))) {
-                focusedBlue(focused) { SettingValueView(value, onStep) }
-            }
+            BesideOrUnder(
+                mayGoUnder = side,
+                modifier = Modifier.weight(1f),
+                text = {
+                    Column {
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
+                            Text(
+                                title,
+                                style = stageText(if (side) 26 else 21, if (side) 600 else 700),
+                                color = if (enabled) StageColors.Text else StageColors.Dim,
+                                maxLines = 1,
+                                overflow = marqueeOverflow(focused),
+                                modifier = Modifier.weight(1f, fill = false).focusMarquee(focused),
+                            )
+                            if (pinned) Box(Modifier.size(7.mpx).background(a.accent, CircleShape))
+                        }
+                        if (side) {
+                            // In the sheet the line under the title is the current value, as TV boxes show it.
+                            // The whole description under the title, on as many lines as it needs: no running text.
+                            val line = sideValueLine(value) ?: desc
+                            if (!line.isNullOrBlank()) Text(
+                                line, style = stageText(20, 500),
+                                color = if (focused) FocusedDesc else StageColors.Muted,
+                                maxLines = SIDE_DESC_LINES, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 3.mpx),
+                            )
+                        } else if (!desc.isNullOrBlank()) {
+                            Text(
+                                desc, style = stageText(15.5f, 500),
+                                color = if (focused) FocusedDesc else StageColors.Muted,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 3.mpx),
+                            )
+                        }
+                    }
+                },
+                value = {
+                    if (value != null && (!side || sideKeepsValue(value))) {
+                        Box { focusedBlue(focused) { SettingValueView(value, onStep) } }
+                    }
+                },
+            )
         }
     }
 }

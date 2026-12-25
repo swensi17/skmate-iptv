@@ -32,15 +32,15 @@ def back():
     full(); sh('input keyevent --longpress 4'); time.sleep(3); say('after a long Back the app is on screen:',on()); store('live_keys','')
 def form(tag):
     for i,p in enumerate(['^Плейлисты и EPG','^Плейлисты[|]']):
-        n=find(dump(),p,20)
+        d=dump(); n=None if d is None else find(d,p,20)
         if n is None: say('not found',p); continue
         tap(n); snap(f'{tag}-form-{i}')
-    key(23,wait=3); snap(f'{tag}-form-2'); n=find(dump(),'^Изменить|^Редактировать',10)
+    key(23,wait=3); snap(f'{tag}-form-2'); d=dump(); n=None if d is None else find(d,'^Изменить|^Редактировать',10)
     if n is None: say('no edit button'); return
     tap(n); time.sleep(4); snap(f'{tag}-edit'); key(20,20,20); snap(f'{tag}-edit-down'); time.sleep(8); snap(f'{tag}-edit-later')
 def mini():
     # the small player first, then the settings and the form it used to close: from the menu, and right from the channel
-    store('live_keys','OK=MINI_PLAYER'); full(); key(23,wait=5); snap('mini-on'); to_rail(6); key(23,wait=4); snap('mini-settings'); form('mini')
+    store('live_keys','OK=MINI_PLAYER'); full(); key(23,wait=5); snap('mini-on'); to_rail(6); key(23,wait=6); snap('mini-search'); store('live_keys','OK=MINI_PLAYER'); full(); key(23,wait=5); to_rail(7); key(23,wait=4); snap('mini-settings'); form('mini')
     for job in ('SETTINGS','PLAYLISTS'):
         store('live_keys','OK='+job); full(); key(23,wait=5); snap('from-'+job.lower()); form('from-'+job.lower())
     store('live_keys','')
@@ -48,6 +48,6 @@ def sound():
     store('live_keys','OK=AUDIO'); full(); key(23,wait=3); snap('sound'); key(*[20]*6,wait=.4); snap('sound-down'); store('live_keys','')
 if __name__=='__main__':
     still(True); sh('wm size 1920x1080; wm density 285'); zoom(112)
-    for f in (mini,): part(f)
+    for f in (lists,back,mini,sound): part(f)
     c=sh('logcat -d -b crash'); say('CRASH' if P in c else 'no crash'); P in c and open(OUT+'/crash.txt','w').write(c)
     open(OUT+'/bad.txt','w').write('\n'.join(bad)); say(len(bad),'cuts',bad)

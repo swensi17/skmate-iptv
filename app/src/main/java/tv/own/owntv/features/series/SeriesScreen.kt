@@ -53,7 +53,6 @@ import tv.own.owntv.features.shell.components.vodRuntime
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageEpisode
 import tv.own.owntv.ui.stage.StageGroupLabel
-import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageMenuChoice
 import tv.own.owntv.ui.stage.StageMenuHeader
 import tv.own.owntv.ui.stage.StageMenuItem
@@ -168,6 +167,8 @@ import tv.own.owntv.ui.components.rememberTargetId
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.format.rememberAirDateFormatter
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.towardsMenu
 
 @Composable
 fun SeriesScreen(
@@ -662,7 +663,7 @@ private fun SeriesGrid(
     // found nothing here may be in another category), but not while typing, where ◀ moves the cursor.
     var searchEditing by remember { mutableStateOf(false) }
     val searchLeft = Modifier.onPreviewKeyEvent { e ->
-        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft && !searchEditing && lockedKey == null) {
+        if (e.towardsMenu && !searchEditing && lockedKey == null) {
             if (cinematic) categoriesOpen = true else runCatching { railFocus.requestFocus() }
             true
         } else false
@@ -741,14 +742,14 @@ private fun SeriesGrid(
                         val columns = ((rowW + 26.mpx) / (posterW + 26.mpx)).toInt().coerceAtLeast(1)
                         // A fixed gap under the toolbar that scrolling posters never enter; the grid's own
                         // top padding is only the room the focused poster's lift and ring need.
-                        Spacer(Modifier.height(14.mpx))
+                        Spacer(Modifier.height(VodFit.GRID_GAP.mpx))
                         CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
                             ListGrid(
                                 state = effectiveGridState,
                                 columns = GridCells.Fixed(columns),
                                 horizontalArrangement = Arrangement.spacedBy(26.mpx),
                                 verticalArrangement = Arrangement.spacedBy(30.mpx),
-                                contentPadding = PaddingValues(start = fx(84), end = fx(64), top = 14.mpx, bottom = glowRoom),
+                                contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), glowRoom),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
                                 items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
@@ -771,7 +772,7 @@ private fun SeriesGrid(
                                             .onFocusChanged { if (it.isFocused) onShowFocus(show) }
                                             .onPreviewKeyEvent { e ->
                                                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                                when (e.key) {
+                                                when (e.sideKey) {
                                                     Key.Menu -> { openMenu(show, index); true }
                                                     // ◀ from the first column opens the categories.
                                                     Key.DirectionLeft -> index % columns == 0 && run { categoriesOpen = true; true }
@@ -889,7 +890,7 @@ private fun SeriesGrid(
                                         .onFocusChanged { if (it.isFocused) onShowFocus(show) }
                                         .onPreviewKeyEvent { e ->
                                             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                            when (e.key) {
+                                            when (e.sideKey) {
                                                 Key.Menu -> { openMenu(show, index); true }
                                                 Key.DirectionLeft -> !locked && run { runCatching { railFocus.requestFocus() }; true }
                                                 // Step by row number: a held key outran the paged list and stopped (playbook 2).

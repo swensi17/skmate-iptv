@@ -228,10 +228,11 @@ fun SearchScreen(
 
     // A channel shows Live TV's preview: the same guide lookup, and the same 700 ms settle before playing.
     LaunchedEffect(activeChannel?.id, previewOn) {
-        val ch = activeChannel
-        if (ch == null) { liveVm.stopPreview(); return@LaunchedEffect }
+        val pane = SearchPane.of(activeChannel != null, paneFree = previewEnabled, previewSetting = livePreviewSetting)
+        if (pane == SearchPane.STOP) liveVm.stopPreview()
+        val ch = activeChannel ?: return@LaunchedEffect
         liveVm.onChannelFocused(ch)
-        if (!previewOn) return@LaunchedEffect
+        if (pane != SearchPane.PLAY) return@LaunchedEffect
         delay(700)
         liveVm.playPreview(ch)
     }

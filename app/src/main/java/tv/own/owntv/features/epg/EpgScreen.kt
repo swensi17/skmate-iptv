@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -47,7 +46,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -82,7 +80,6 @@ import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.pageTo
 import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.stage.StageButton
-import tv.own.owntv.ui.stage.shownColor
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
@@ -238,7 +235,6 @@ fun EpgScreen(
     val leadMinutes by vm.reminderLeadMinutes.collectAsStateWithLifecycle()
     val railItems by liveVm.railItems.collectAsStateWithLifecycle()
     val liveSelected by liveVm.selectedKey.collectAsStateWithLifecycle()
-    val playlistMarks by liveVm.playlistMarks.collectAsStateWithLifecycle()
     val livePreviewSetting by liveVm.livePreviewEnabled.collectAsStateWithLifecycle()
     val previewChannel by liveVm.previewChannel.collectAsStateWithLifecycle()
     val previewArmed by liveVm.previewArmed.collectAsStateWithLifecycle()
@@ -708,7 +704,8 @@ fun EpgScreen(
                         ListColumn(
                             state = rowListState,
                             modifier = Modifier
-                                .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx)
+                                // The last row keeps its distance from the screen's edge wherever the list stands.
+                                .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx, bottom = 24.mpx)
                                 .fillMaxSize()
                                 .onFocusChanged { gridHasFocus = it.hasFocus }
                                 .guidePaging(
@@ -727,7 +724,6 @@ fun EpgScreen(
                                 .focusProperties { onEnter = { runCatching { rowFocus(focusedRow.coerceIn(0, state.channels.size - 1)).requestFocus() } } }
                                 .focusGroup(),
                             verticalArrangement = Arrangement.spacedBy(GuideGridDefaults.RowGap),
-                            contentPadding = PaddingValues(bottom = 24.mpx),
                         ) {
                             itemsIndexed(state.channels, key = { _, ch -> ch.id }) { index, channel ->
                                 val focus = guideRowFocusArgs(index, focusedRow, cursorTime, inCellMode, gridHasFocus)
@@ -735,7 +731,6 @@ fun EpgScreen(
                                     vm = vm,
                                     channel = channel,
                                     name = rowName(channel),
-                                    dot = playlistMarks[channel.sourceId]?.shownColor,
                                     labelWidth = labelW,
                                     numberWidth = numberWidth,
                                     windowStart = state.windowStart,
@@ -962,7 +957,6 @@ private fun GuideRow(
     vm: EpgViewModel,
     channel: ChannelEntity,
     name: String,
-    dot: Color?,
     labelWidth: androidx.compose.ui.unit.Dp,
     numberWidth: androidx.compose.ui.unit.Dp,
     windowStart: Long,
@@ -1017,7 +1011,7 @@ private fun GuideRow(
         }
     }
     Row(Modifier.fillMaxWidth().height(roomFor(GuideGridDefaults.RowHeight, 22.mpxSp)), verticalAlignment = Alignment.CenterVertically) {
-        GuideChannelLabel(channel, name, dot, selected = selectedRow, numberWidth = numberWidth, modifier = Modifier.width(labelWidth))
+        GuideChannelLabel(channel, name, selected = selectedRow, numberWidth = numberWidth, width = labelWidth)
         Box(
             Modifier
                 .weight(1f)
