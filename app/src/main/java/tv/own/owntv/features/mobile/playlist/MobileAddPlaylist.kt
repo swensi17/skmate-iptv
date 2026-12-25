@@ -176,8 +176,11 @@ private fun ImportRunning(view: ImportView.Running, onBackground: () -> Unit, on
 }
 
 @Composable
-private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) = ImportPage(stringResource(R.string.setup_all_set), listOf(view.summary, view.rest)) {
-    MobileButton(stringResource(R.string.setup_continue), onDone, Modifier.fillMaxWidth())
+private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) {
+    val rest = if (view.more) stringResource(R.string.mobile_import_rest) else null
+    ImportPage(stringResource(R.string.setup_all_set), listOf(view.summary, rest)) {
+        MobileButton(stringResource(R.string.setup_continue), onDone, Modifier.fillMaxWidth())
+    }
 }
 
 @Composable

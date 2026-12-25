@@ -112,8 +112,8 @@ def player():
     corner(76,28*D); shot('land-list'); key(4); time.sleep(4)
     sh(f'input tap {int(w*.85)} {h//2}; input tap {int(w*.85)} {h//2}'); time.sleep(.3); shot('double'); key(4); time.sleep(2); shot('land-page'); turn(0); turn(1); shot('turned'); turn(0); alive('player'); key(4); time.sleep(3); both('mini'); tap('@common_nav_movies',3); shot('mini-movies'); tap('@search_channels',3)
 def guide():
-    tap('Матч ТВ 3',8); tap('@common_nav_guide_short',4); shot('guide'); swipe(.5,.6,.5,.95,600); 
-    x=find('Новости',last=True); 
+    tap('Матч ТВ 3',8); tap('@common_nav_guide_short',4); shot('guide'); tap('@content_epg_yesterday',3); 
+    x=find('Х/ф «Осенний марафон»',last=True); 
     if x: b=x[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(2); shot('programme'); tap('@content_epg_watch_start',10); shot('archive'); w,h=size(); sh(f'input tap {w//2} {int(h*.18)}'); time.sleep(1); shot('archive-controls')
     alive('archive'); key(4); time.sleep(2); tap('@content_close',2,must=False)
     b=find('Россия 1 HD 2')

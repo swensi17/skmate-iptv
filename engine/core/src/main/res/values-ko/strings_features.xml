@@ -521,6 +521,7 @@
     <string name="settings_logo_source_playlist">재생목록</string>
     <string name="settings_logo_source_guide">편성표</string>
     <string name="mobile_playlist_link">재생목록 링크</string>
+    <string name="mobile_import_rest">영화와 시리즈는 백그라운드에서 계속 불러오는 중입니다. 채널은 지금 볼 수 있습니다.</string>
     <string name="mobile_file_not_playlist">이 파일은 재생목록이 아닙니다</string>
     <string name="mobile_xtream_line">서버, 사용자 이름, 비밀번호</string>
     <string name="mobile_stalker_line">포털 주소와 MAC 주소</string>

@@ -4,7 +4,7 @@ on:
     branches: [ proverka-mobile ]
 permissions:
   contents: read
-concurrency: { group: mobile-screens, cancel-in-progress: true }
+concurrency: { group: mobile-screens-short, cancel-in-progress: true }
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -34,10 +34,7 @@ jobs:
         p: [ a, b ]
         d:
           - { k: small, l: ru, t: dark, api: 34 }
-          - { k: normal, l: en, t: light, api: 34 }
           - { k: normal, l: ar, t: dark, api: 34 }
-          - { k: tablet, l: ru, t: light, api: 34 }
-          - { k: small, l: ru, t: light, api: 26 }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7

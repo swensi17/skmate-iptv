@@ -32,7 +32,7 @@ class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(s):
         p=s.path.split('?')[0]
         if p=='/player_api.php':
-            d=json.dumps(xt(urllib.parse.parse_qs(s.path.split('?')[1]))).encode(); s.send_response(200); s.send_header('Content-Type','application/json'); s.send_header('Content-Length',str(len(d))); s.end_headers(); s.wfile.write(d); return
+            d=json.dumps(xt(urllib.parse.parse_qs(s.path.split('?')[1]))).encode(); s.send_response(200); s.send_header('Content-Type','application/json'); s.send_header('Content-Length',str(len(d))); s.end_headers(); s.wfile.write(d); s.wfile.flush(); time.sleep(.3); return
         if p=='/xmltv.php': s.path='/epg.xml'; return super().do_GET()
         if p.startswith('/live/'): s.send_response(302); s.send_header('Location',B+'/s/live.m3u8'); s.end_headers(); return
         if p.endswith('.mp4'):

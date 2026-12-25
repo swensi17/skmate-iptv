@@ -545,6 +545,7 @@
     <string name="settings_logo_source_playlist">প্লেলিস্ট থেকে</string>
     <string name="settings_logo_source_guide">টিভি গাইড থেকে</string>
     <string name="mobile_playlist_link">প্লেলিস্টের লিঙ্ক</string>
+    <string name="mobile_import_rest">সিনেমা ও সিরিজ এখনও ব্যাকগ্রাউন্ডে লোড হচ্ছে। চ্যানেল এখনই দেখা যাবে।</string>
     <string name="mobile_file_not_playlist">এই ফাইলটি প্লেলিস্ট নয়</string>
     <string name="mobile_xtream_line">সার্ভার, ব্যবহারকারীর নাম ও পাসওয়ার্ড</string>
     <string name="mobile_stalker_line">পোর্টালের ঠিকানা ও MAC ঠিকানা</string>
