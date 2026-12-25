@@ -1,5 +1,6 @@
 package tv.own.owntv.features.customize
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.stageText
 import androidx.compose.foundation.layout.heightIn
@@ -7,7 +8,6 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -64,7 +64,7 @@ fun MoveToCategoryDialog(
             )
         },
     ) {
-        LazyColumn(
+        ListColumn(
             verticalArrangement = Arrangement.spacedBy(4.mpx),
             // Do not trap the list's vertical exit: Down from its last destination must
             // reach the keep-in-origin toggle and the footer buttons. The popup already

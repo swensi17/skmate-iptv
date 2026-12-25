@@ -1,5 +1,6 @@
 package tv.own.owntv.features.epg
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
@@ -24,11 +25,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
@@ -801,7 +800,7 @@ internal fun GuideReviewPopup(
                     style = stageText(18, 400), color = StageColors.Muted,
                     modifier = Modifier.padding(bottom = 18.mpx),
                 )
-                LazyColumn(
+                ListColumn(
                     state = listState,
                     modifier = Modifier
                         .fillMaxWidth()

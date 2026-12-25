@@ -11,7 +11,6 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -38,6 +37,8 @@ import tv.own.owntv.features.settings.StageSettingsHeading
 import tv.own.owntv.features.settings.StageSettingsNote
 import tv.own.owntv.features.settings.settingHelp
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.mpx
 
 /** The pages of Settings → Sports: the main page and the ones its rows open. */
@@ -272,7 +273,7 @@ private fun LeaguePicker(vm: SportsSettingsViewModel, c: SportsConfig, rowsFocus
     androidx.compose.foundation.layout.Row(modifier, horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(18.mpx)) {
         androidx.compose.foundation.layout.Column(
             Modifier.width(380.mpx).fillMaxHeight().focusRequester(rowsFocus).focusGroup()
-                .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx),
+                .listScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.mpx),
         ) {
             sports.forEachIndexed { i, s ->
@@ -306,7 +307,7 @@ private fun LeaguePicker(vm: SportsSettingsViewModel, c: SportsConfig, rowsFocus
                     left
                 }
                 .focusGroup()
-                .verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx),
+                .listScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.mpx),
         ) {
             // The chosen leagues first, in the user's order, then the rest in catalogue order.
@@ -364,7 +365,7 @@ private fun MovePopup(list: MoveList, title: String, onDone: () -> Unit, onCance
                 onClick = { list.commit(order.map { list.keys[it] }); onDone() })
         },
     ) {
-        androidx.compose.foundation.lazy.LazyColumn(
+        ListColumn(
             Modifier.weight(1f, fill = false).fillMaxWidth(),
             verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(6.mpx),
         ) {

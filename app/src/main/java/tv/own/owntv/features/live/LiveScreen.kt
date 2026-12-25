@@ -1,5 +1,7 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.sdui.sduiZone
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -7,7 +9,6 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -21,7 +22,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -1238,7 +1238,7 @@ fun LiveScreen(
                         )
                     } else
                     androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec) {
-                    LazyColumn(
+                    ListColumn(
                         state = effectiveListState,
                         verticalArrangement = Arrangement.spacedBy(8.mpx),
                         modifier = Modifier.fillMaxSize().let { tv.own.owntv.ui.stage.wholeRows(it, shownRowH ?: baseRow, rowGap) }
@@ -2031,7 +2031,7 @@ private fun ChannelContextMenu(
                 Modifier
                     .padding(vertical = 40.mpx)
                     .width(640.mpx)
-                    .verticalScroll(rememberScrollState())
+                    .listScroll(rememberScrollState())
                     .trapAllFocusExit()
                     .focusGroup(),
             ) {
@@ -2130,7 +2130,9 @@ private fun CatchupDialog(
                     Text(stringResource(R.string.content_catchup_empty), style = tv.own.owntv.ui.theme.stageText(18, 500), color = tv.own.owntv.ui.theme.StageColors.Muted)
                 }
             } else {
-                LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+                ListColumn(
+                    Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx),
+                ) {
                     // The guide often covers fewer days than the archive: any moment of it by day and time.
                     if (jumpWindowSec > 0) item(key = "exact") { ExactTimeOption { manualTime = true } }
                     items(progs, key = { it.id }) { p ->
@@ -2206,7 +2208,7 @@ internal fun EpgMatchDialog(
                         style = tv.own.owntv.ui.theme.stageText(18, 500), color = tv.own.owntv.ui.theme.StageColors.Muted,
                         modifier = Modifier.padding(horizontal = 14.mpx, vertical = 12.mpx),
                     )
-                    else -> LazyColumn(Modifier.fillMaxWidth().height(400.mpx)) {
+                    else -> ListColumn(Modifier.fillMaxWidth().height(400.mpx)) {
                         items(list, key = { it.epgChannelId }) { epg ->
                             tv.own.owntv.ui.stage.StageMenuItem(
                                 text = epg.displayName ?: epg.epgChannelId,

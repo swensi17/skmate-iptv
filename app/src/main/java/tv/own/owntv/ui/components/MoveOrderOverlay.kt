@@ -3,7 +3,6 @@ package tv.own.owntv.ui.components
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -29,6 +28,7 @@ import kotlinx.coroutines.delay
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StagePopup
 import tv.own.owntv.ui.stage.StagePopupIcon
@@ -130,7 +130,7 @@ fun MoveOrderOverlay(
             )
         },
     ) {
-        LazyColumn(
+        ListColumn(
             state = listState,
             modifier = Modifier.weight(1f, fill = false).fillMaxWidth().padding(top = 18.mpx)
                 .onFocusChanged { listFocused = it.hasFocus },

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -51,12 +50,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
-import androidx.tv.material3.Text
 import kotlinx.coroutines.launch
 import tv.own.owntv.R
 import tv.own.owntv.features.settings.SettingValue
 import tv.own.owntv.features.settings.StageSettingRow
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.PartText as Text
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.solidCard
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -151,7 +151,7 @@ private val HelpTopics = listOf(
 internal fun helpPage(entry: FocusRequester) {
     var open by remember { mutableStateOf<HelpItem?>(null) }
     val requesters = remember { HelpTopics.flatMap { it.items }.associateWith { FocusRequester() } }
-    Column(Modifier.fillMaxSize().focusGroup().verticalScroll(rememberScrollState()).padding(bottom = BOTTOM.mpx)) {
+    Column(Modifier.fillMaxSize().focusGroup().listScroll(rememberScrollState()).padding(bottom = BOTTOM.mpx)) {
         val collator = remember { java.text.Collator.getInstance() }
         HelpTopics.forEachIndexed { t, topic ->
             topicTitle(stringResource(topic.label), first = t == 0)
@@ -240,7 +240,7 @@ private fun helpCard(question: String, about: String, answer: String, onClose: (
             ) {
                 cardHeader(question, close, onClose)
                 Column(
-                    Modifier.weight(1f, fill = false).verticalScroll(scroll),
+                    Modifier.weight(1f, fill = false).listScroll(scroll),
                     verticalArrangement = Arrangement.spacedBy(LINE_GAP.mpx),
                 ) {
                     // What it is first, in one paragraph; then where to go, the steps and points, and the conclusion.

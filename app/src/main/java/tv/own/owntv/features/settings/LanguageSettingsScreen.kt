@@ -7,7 +7,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -29,6 +28,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocale
 import tv.own.owntv.core.i18n.SupportedLocales
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -124,7 +124,7 @@ private fun FirstRunLanguagePopup(
             viewModel.setLocale(tag)
             close()
         }
-        LazyColumn(
+        ListColumn(
             state = listState,
             modifier = Modifier.fillMaxWidth().weight(1f, fill = false),
         ) {

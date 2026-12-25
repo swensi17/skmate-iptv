@@ -5,7 +5,6 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import android.graphics.Bitmap
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -18,6 +17,8 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
+import tv.own.owntv.ui.stage.PartText as Text
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.stageTone
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -42,7 +43,6 @@ import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.em
-import androidx.tv.material3.Text
 import kotlinx.coroutines.flow.Flow
 import tv.own.owntv.R
 import tv.own.owntv.core.companion.CompanionLink
@@ -210,7 +210,7 @@ private fun RemoteWindow(
     Column(
         // Scrolls when a large font or a phone on its side leaves too little height.
         modifier.fillMaxSize().background(Color.Black.copy(alpha = REMOTE_SCRIM))
-            .verticalScroll(rememberScrollState()).padding(24.mpx),
+            .listScroll(rememberScrollState()).padding(24.mpx),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

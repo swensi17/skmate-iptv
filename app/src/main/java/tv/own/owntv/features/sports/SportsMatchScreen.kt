@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.stage.roomFor
@@ -19,7 +20,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -164,7 +164,10 @@ fun SportsMatchScreen(
                         )
                     }
                 }
-            LazyColumn(Modifier.fillMaxWidth().weight(1f).padding(bottom = 84.mpx).focusGroup(), contentPadding = PaddingValues(bottom = 24.mpx)) {
+            ListColumn(
+                Modifier.fillMaxWidth().weight(1f).padding(bottom = 84.mpx).focusGroup(),
+                contentPadding = PaddingValues(bottom = 24.mpx),
+            ) {
                 item {
                     ScoreHeader(m, state.summary, hidden = state.config.spoilerFree && !revealed, onReveal = { revealed = true })
                 }
@@ -244,7 +247,7 @@ fun SportsMatchScreen(
                 }
                 FilterChips(state.filter, onOpenFilters)
                 // Ends above the key hints at the bottom of the screen, which would otherwise cover the last rows.
-                LazyColumn(Modifier.weight(1f).padding(top = 6.mpx, bottom = 84.mpx).focusRestorer().focusGroup()) {
+                ListColumn(Modifier.weight(1f).padding(top = 6.mpx, bottom = 84.mpx).focusRestorer().focusGroup()) {
                     items(shown, key = { it.channel.id }) { o ->
                         ChannelRow(
                             o, m,

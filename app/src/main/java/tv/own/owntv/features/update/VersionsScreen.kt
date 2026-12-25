@@ -7,7 +7,6 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -38,6 +37,7 @@ import tv.own.owntv.features.settings.StageFullPage
 import tv.own.owntv.features.settings.StageSettingRow
 import tv.own.owntv.features.settings.StageSettingsNote
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpx
 
 private const val PLAN_STEPS = 5
@@ -123,7 +123,7 @@ private fun VersionRows(
 ) {
     val dates = DateFormat.getMediumDateFormat(LocalContext.current)
     val here = stringResource(R.string.versions_installed)
-    LazyColumn(
+    ListColumn(
         (if (place.last == null) modifier.focusRequester(place.focus) else modifier).focusGroup(),
         state = place.state,
         verticalArrangement = Arrangement.spacedBy(6.mpx),

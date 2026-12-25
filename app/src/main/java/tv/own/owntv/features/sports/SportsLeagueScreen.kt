@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -35,6 +34,7 @@ import tv.own.owntv.core.sports.SportsCatalog
 import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.core.sports.model.MatchState
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageRow
 import tv.own.owntv.ui.stage.StageTab
 import tv.own.owntv.ui.stage.roomFor
@@ -100,7 +100,7 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
                 LeagueTab.RESULTS -> state.matches.filter { it.state == MatchState.POST }
             }
             if (tab == LeagueTab.TABLE) {
-                LazyColumn(Modifier.width(960.mpx).fillMaxSize(), contentPadding = PaddingValues(bottom = 60.mpx)) {
+                ListColumn(Modifier.width(960.mpx).fillMaxSize(), contentPadding = PaddingValues(bottom = 60.mpx)) {
                     item { StandingsHeader() }
                     state.table?.groups?.forEach { g ->
                         if ((state.table.groups.size) > 1) item { Text(g.name, style = stageText(19, 800), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(12.mpx)) }
@@ -110,7 +110,7 @@ fun SportsLeagueScreen(vm: SportsViewModel, onOpenMatch: (Match) -> Unit, onBack
             }
             Column(Modifier.weight(1f)) {
                 Text(stringResource(R.string.sports_this_matchday), style = stageText(25.5f, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 18.mpx, bottom = 9.mpx))
-                LazyColumn(Modifier.fillMaxSize().focusGroup(), contentPadding = PaddingValues(bottom = 60.mpx)) {
+                ListColumn(Modifier.fillMaxSize().focusGroup(), contentPadding = PaddingValues(bottom = 60.mpx)) {
                     items(matches, key = { it.key }) { m -> LeagueMatchRow(m, state.config.spoilerFree) { onOpenMatch(m) } }
                 }
             }

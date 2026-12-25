@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.bringIntoViewRequester
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -62,6 +61,7 @@ import tv.own.owntv.ui.components.nearestFit
 import tv.own.owntv.ui.components.pageTo
 import tv.own.owntv.ui.components.pageView
 import tv.own.owntv.ui.components.withPoster
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -319,7 +319,7 @@ internal fun LiveGuideSide(
                     )
                 }
             }
-            else -> LazyColumn(
+            else -> ListColumn(
                 Modifier.fillMaxWidth().weight(1f).padding(top = 18.mpx),
                 state = list,
                 contentPadding = PaddingValues(start = 12.mpx, end = 12.mpx, bottom = 40.mpx),
@@ -396,7 +396,7 @@ internal fun LiveGuideSide(
             textAlign = androidx.compose.ui.text.style.TextAlign.Center,
         )
         androidx.compose.foundation.layout.Box(Modifier.weight(1f)) {
-        LazyColumn(
+        ListColumn(
             Modifier.fillMaxSize(),
             state = daysList,
             verticalArrangement = Arrangement.spacedBy(6.mpx),

@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import tv.own.owntv.ui.stage.drawInnerRing
 import androidx.compose.runtime.Composable
@@ -70,6 +69,7 @@ import tv.own.owntv.ui.components.rememberAppliedIcon
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.drawBoxShadow
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -352,7 +352,7 @@ fun StageRail(
             // last of them nor the profile is squeezed out.
             if (tvBox) Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
                 Column(
-                    Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                    Modifier.listScroll(androidx.compose.foundation.rememberScrollState()),
                     horizontalAlignment = if (open) Alignment.Start else Alignment.CenterHorizontally,
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
                 ) { sections() }

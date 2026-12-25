@@ -85,12 +85,11 @@ import tv.own.owntv.ui.theme.liveAccent
 private const val TABLET_WIDTH_DP = 600
 
 /** A hand-held phone: narrow on its shortest side and not a TV. */
+internal fun Configuration.isPhone(): Boolean =
+    uiMode and Configuration.UI_MODE_TYPE_MASK != Configuration.UI_MODE_TYPE_TELEVISION && smallestScreenWidthDp < TABLET_WIDTH_DP
+
 @Composable
-internal fun isPhoneDevice(): Boolean {
-    val config = LocalContext.current.applicationContext.resources.configuration
-    val television = config.uiMode and Configuration.UI_MODE_TYPE_MASK == Configuration.UI_MODE_TYPE_TELEVISION
-    return !television && config.smallestScreenWidthDp < TABLET_WIDTH_DP
-}
+internal fun isPhoneDevice(): Boolean = LocalContext.current.applicationContext.resources.configuration.isPhone()
 
 /**
  * The phone's first page: the wordmark and the language, a picture, what the app is, and the two ways on

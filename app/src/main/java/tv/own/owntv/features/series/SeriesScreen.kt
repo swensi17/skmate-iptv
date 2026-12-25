@@ -2,6 +2,8 @@
 
 package tv.own.owntv.features.series
 
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.features.shell.components.VOD_SEARCH_W
 import tv.own.owntv.features.shell.components.VOD_TOOL_H
@@ -83,12 +85,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 // Aliased: the grid and list versions share a name, and both are used in this file.
 import androidx.compose.foundation.lazy.grid.itemsIndexed as gridItemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -735,7 +735,7 @@ private fun SeriesGrid(
                         // top padding is only the room the focused poster's lift and ring need.
                         Spacer(Modifier.height(14.mpx))
                         CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                            LazyVerticalGrid(
+                            ListGrid(
                                 state = effectiveGridState,
                                 columns = GridCells.Fixed(columns),
                                 horizontalArrangement = Arrangement.spacedBy(26.mpx),
@@ -852,7 +852,7 @@ private fun SeriesGrid(
                 } else if (viewMode == SettingsRepository.VodViewMode.LIST) {
                     Spacer(Modifier.height(20.mpx))
                     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                        LazyColumn(
+                        ListColumn(
                             state = effectiveListState,
                             verticalArrangement = Arrangement.spacedBy(6.mpx),
                             contentPadding = PaddingValues(start = glowRoom, end = glowRoom, bottom = 16.mpx),
@@ -901,7 +901,7 @@ private fun SeriesGrid(
                     // A fixed gap under the toolbar that scrolled posters never enter (as Cinematic).
                     Spacer(Modifier.height(20.mpx))
                     CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                        LazyVerticalGrid(
+                        ListGrid(
                             state = effectiveGridState,
                             columns = GridCells.Fixed(columns),
                             horizontalArrangement = Arrangement.spacedBy(20.mpx),
@@ -1661,7 +1661,7 @@ private fun EpisodeView(
                 val columns = ((rowW + 26.mpx) / 362.mpx).toInt().coerceAtLeast(1)
                 val tileW = (rowW - 26.mpx * (columns - 1)) / columns
                 CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                    LazyVerticalGrid(
+                    ListGrid(
                         state = epGridState,
                         columns = GridCells.Fixed(columns),
                         horizontalArrangement = Arrangement.spacedBy(26.mpx),
@@ -1692,7 +1692,7 @@ private fun EpisodeView(
             else -> {
                 // `.dl` rows 1790 × 138, 12 apart, the still 224 × 126.
                 CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
-                    LazyColumn(
+                    ListColumn(
                         state = epListState,
                         verticalArrangement = Arrangement.spacedBy(12.mpx),
                         contentPadding = PaddingValues(start = fx(68), end = fx(62), top = 20.mpx, bottom = 40.mpx),

@@ -11,7 +11,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -48,6 +47,7 @@ import tv.own.owntv.features.shell.components.surroundModeLabel
 import tv.own.owntv.core.player.SurroundMode
 import tv.own.owntv.core.player.TrackLanguages
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.theme.AppFontFamily
 import tv.own.owntv.core.ui.findActivity
@@ -2655,7 +2655,10 @@ internal fun PickerDialog(
             )
             Spacer(Modifier.height(14.mpx))
         }
-        LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), state = list, verticalArrangement = Arrangement.spacedBy(4.mpx)) {
+        ListColumn(
+            Modifier.fillMaxWidth().weight(1f, fill = false), state = list,
+            verticalArrangement = Arrangement.spacedBy(4.mpx),
+        ) {
             itemsIndexed(shown, key = { _, o -> o.first }) { index, (value, label) ->
                 val isSel = value == selected
                 Column {
