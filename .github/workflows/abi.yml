@@ -1,0 +1,21 @@
+name: Abi install
+on:
+  push:
+    branches: [ proverka-mobile ]
+permissions: { contents: read }
+jobs:
+  install:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1); export PATH=$PATH:$ANDROID_HOME/platform-tools; IMG='system-images;android-34;google_apis;x86_64'
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n ph -k "$IMG" -d pixel --force
+          nohup $ANDROID_HOME/emulator/emulator -avd ph -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+          for f in SkMate-IPTV.apk SkMate-IPTV-v2.9.19-arm64.apk; do curl -fsSLO https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/$f; done
+          timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15
+          echo "ABI $(adb shell getprop ro.product.cpu.abilist)"
+          for f in SkMate-IPTV.apk SkMate-IPTV-v2.9.19-arm64.apk; do echo "ABI $f: $(adb install $f 2>&1 | tail -1)"; done
+          adb shell monkey -p uz.skmate.iptv -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15; echo "ABI pid $(adb shell pidof uz.skmate.iptv)"; adb shell dumpsys package uz.skmate.iptv | grep -i primaryCpuAbi | sed 's/^/ABI /'
