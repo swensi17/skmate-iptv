@@ -99,7 +99,7 @@ export function makeAndroidHost(send: (text: string) => void, on: { key(k: KeyNa
     zoom(done) { onZoom = { n: ++n, done }; out({ t: "zoom", n }); },
     tracks(kind, done) { onTracks = { n: ++n, done }; out({ t: "tracks", n, kind }); },
     pickTrack: (kind, id) => out({ t: "pickTrack", kind, id }),
-    picture: (box) => out({ t: "picture", box, width: window.innerWidth, height: window.innerHeight }),
+    picture: (box) => out({ t: "picture", box, width: window.innerWidth, height: window.innerHeight }), bare: (on) => out({ t: "bare", on }),
     favorite: (id) => out({ t: "favorite", id }), playlist: (id) => out({ t: "playlist", id }), reload: () => out({ t: "reload" }),
     loadPrefs: () => prefs, savePrefs(text) { prefs = text; out({ t: "prefs", text }); },
     language: () => (hello ? hello.language : "en"),

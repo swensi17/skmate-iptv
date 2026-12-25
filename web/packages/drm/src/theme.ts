@@ -29,9 +29,11 @@ const FIXED = `
 .drm .d-logo{position:absolute;left:3em;width:2.2em;height:78%;top:11%;background:center center no-repeat;background-size:contain}
 .drm .d-text{position:absolute;top:0;right:.4em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.wide .d-text{right:3.6em}
+.drm .d-row.marked .d-text{right:3.4em}
+.drm .d-row.wide.marked .d-text{right:4.5em}
 .drm .d-row.on .d-name{font-weight:700}
 .drm .d-mark{position:absolute;right:.4em;top:0}
-.drm .d-row.wide .d-mark{right:3.6em;background:none}
+.drm .d-row.wide .d-mark{right:3.6em}
 .drm .d-mark.d-key{top:18%;height:.9em;width:.7em;min-width:.7em;margin:0}
 .drm .d-meter{position:absolute;right:.4em;top:42%;width:2.8em;height:.24em}
 .drm .d-meter b{position:absolute;left:0;top:0;height:100%;width:0}
@@ -62,7 +64,7 @@ const FIXED = `
 .drm .d-b-size{margin-top:.6em;font-size:.72em;line-height:1.5}
 .drm .d-story{position:absolute;left:0;right:0;bottom:6.6em;max-height:16em;padding:1em 1.4em .8em 7.4em;overflow:hidden;font-size:1em;line-height:1.42;white-space:pre-line;color:#eee}
 .drm .d-digits{position:absolute;right:1.2em;top:.8em;padding:.2em .7em;font-size:2em;font-weight:700;background:rgba(0,0,0,.75)}
-.drm .d-note{position:absolute;left:50%;top:42%;width:32em;margin-left:-16em;padding:.9em 1.2em;text-align:center;background:rgba(0,0,0,.8)}
+.drm .d-note{position:absolute;z-index:1;left:50%;top:42%;width:32em;margin-left:-16em;padding:.9em 1.2em;text-align:center;background:rgba(0,0,0,.8)}
 `;
 
 /** The parts that follow the settings. */
@@ -78,7 +80,6 @@ export function look(p: Palette, dim: number, side: "left" | "right"): string {
 .drm .d-row.pick{background:${p.pick}}
 .drm .d-meter,.drm .d-b-line{background:${p.rest}}
 .drm .d-meter b,.drm .d-b-line b{background:${p.bar}}
-.drm .d-mark{color:${p.title};background:#000}
-.drm .d-row.pick .d-mark{background:${p.pick}}
+.drm .d-mark{color:${p.title}}
 `;
 }

@@ -32,7 +32,7 @@ export type ToApp =
   | { t: "ready" } | { t: "failed"; message: string }
   | { t: "open"; id: string; category: string } | { t: "openAt"; id: string; at: number; exact: boolean } | { t: "live" }
   | { t: "pause"; on: boolean } | { t: "restart" } | { t: "zoom"; n: number } | { t: "tracks"; n: number; kind: DrmTrackKind } | { t: "pickTrack"; kind: DrmTrackKind; id: string | null }
-  | { t: "picture"; box: DrmBox | null; width: number; height: number }
+  | { t: "picture"; box: DrmBox | null; width: number; height: number } | { t: "bare"; on: boolean }
   | { t: "want"; ids: string[] } | { t: "day"; id: string } | { t: "details"; n: number; id: string; start: number; title: string }
   | { t: "favorite"; id: string } | { t: "playlist"; id: string } | { t: "reload" } | { t: "prefs"; text: string }
   | { t: "settings"; page: "all" | "playlists" } | { t: "leave" } | { t: "exit" };

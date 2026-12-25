@@ -11,7 +11,7 @@ async function one(label, dist, design, extra = "") {
     await sleep(9000); // первый раз список скачан и сохранён
     await a.send("Emulation.setCPUThrottlingRate", { rate: SLOW }); await a.ev("window.__first=0"); await a.reload(); for (let i = 0; i < 200 && !(await a.ev("window.__first||0")); i++) await sleep(200);
     const first = await a.ev("window.__first"); await sleep(12000);
-    const cursor = () => a.ev(drm ? `Number((document.querySelector(".pick .d-num")||{}).textContent||0)` : `Number(((document.activeElement.textContent||"").match(/Канал (\\d+?)(?= HD|\\1|\\D|$)/)||[])[1]||0)`);
+    const cursor = () => a.ev(drm ? `Number((document.querySelector(".pick .d-num")||{}).textContent||0)` : `(function(){var s=((document.activeElement.textContent||"").match(/Канал (\\d+)/)||[])[1]||"0",h=s.slice(0,s.length/2);return Number(s.length%2===0&&s===h+h?h:s)})()`);
     if (!drm) for (let i = 0; i < 4 && !(await cursor()); i++) { await a.key("ArrowRight"); await sleep(600); }
     const c0 = await cursor();
     await a.ev("__k.length=0"); for (let i = 0; i < 12; i++) { await a.key("ArrowDown"); await sleep(250); } const key = JSON.parse(await a.ev("JSON.stringify(__k)")); const c1 = await cursor();
@@ -26,7 +26,7 @@ async function one(label, dist, design, extra = "") {
       await a.key(drm ? "Enter" : "ArrowRight"); await sleep(2000); const o = await a.ev("__o"); if (o) opens.push(o);
     }
     const nodes = await a.ev("document.getElementsByTagName('*').length");
-    (out[label] = out[label] || []).push({ first, key: med(key), key95: p95(key), worst: Math.max(...fr), fps: fr.length / (fr.reduce((x, y) => x + y, 0) / 1000), steps: c2 - c1, open: med(opens), nodes, c: [c0, c1, c2], opens: opens.length });
+    (out[label] = out[label] || []).push({ first, key: med(key), key95: p95(key), worst: Math.max(...fr), late: fr.filter((x) => x > 25).length, fps: fr.length / (fr.reduce((x, y) => x + y, 0) / 1000), steps: c2 - c1, open: med(opens), nodes, c: [c0, c1, c2], opens: opens.length });
   } catch (e) { console.log(label, "FAIL", e.message); } finally { await a.close(); }
 }
 // node speed.mjs <сборка> <повтор>: порядок дизайнов меняется от повтора к повтору

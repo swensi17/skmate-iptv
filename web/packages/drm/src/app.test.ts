@@ -147,6 +147,15 @@ describe("the remote", () => {
     steps("Settings"); tap("ok"); steps("SkMate design"); f.log.length = 0; tap("ok");
     expect(f.log).toContain("leave");
   });
+  it("tells the app when the picture is all there is", () => {
+    const h = fake(); const bare: boolean[] = [];
+    start({ ...h.host, bare: (on) => bare.push(on) });
+    tap("ok"); expect(bare).toEqual([]);
+    vi.advanceTimersByTime(20000); expect(bare).toEqual([true]);
+    tap("5"); expect(bare).toEqual([true, false]);
+    vi.advanceTimersByTime(20000); expect(bare).toEqual([true, false, true]);
+    tap("ok"); expect(bare).toEqual([true, false, true, false]);
+  });
   it("asks before leaving: two Backs, or one held", () => {
     const f = fake();
     start(f.host);

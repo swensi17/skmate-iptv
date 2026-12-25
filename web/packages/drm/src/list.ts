@@ -20,7 +20,7 @@ interface Line { box: HTMLElement; num: HTMLElement; logo: HTMLElement; body: HT
 const LOGO_REST_MS = 160;
 
 /** Rows a held key writes in one frame when it turns a page: the whole page at once is a dropped frame on a TV. */
-const AT_ONCE = 6;
+const AT_ONCE = 2;
 
 /** The page a place is on begins here. */
 export const pageOf = (at: number, lines: number): number => Math.floor(Math.max(0, at) / lines) * lines;
@@ -81,7 +81,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     if (l.mark.className !== cls) l.mark.className = cls;
     flag(l.box, "on", row.on); flag(l.box, "head", row.head);
     const wide = row.part >= 0;
-    flag(l.box, "wide", wide);
+    flag(l.box, "wide", wide); flag(l.box, "marked", !!(row.mark || row.chip));
     show(l.meter, wide);
     if (wide) l.done.style.width = `${Math.round(row.part * 100)}%`;
     l.want = logos ? row.logo : "";

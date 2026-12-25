@@ -69,6 +69,16 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "speed-${{ matrix.of }}-${{ matrix.turn }}", path: out }
+  prof:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - run: tar xzf built.tgz; node .github/t/prof.mjs
   sum:
     needs: speed
     if: always()
