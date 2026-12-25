@@ -195,7 +195,19 @@ def big():
     if FONT!=1: return
     sh('settings put system font_scale 1.5'); time.sleep(5); launch(); time.sleep(4); both('font150'); tap('@common_nav_settings',3); shot('font150-settings'); tap('@search_channels',2); tap('Матч ТВ 3',8); shot('font150-player'); turn(1); w,h=size(); sh(f'input tap {w//2} {h//2}'); time.sleep(1); shot('font150-land'); turn(0); key(4); key(4)
     sh('settings put system font_scale 1.0'); time.sleep(3)
-for f in ((first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
+def rows():
+    r=[x[0] for x in nodes() if re.match(r'^(Первый|Россия|Матч ТВ|ТНТ4|Очень длинное назв|Нет сигнала)',x[0]) and x[2][1]>100*D]
+    return (r[0][-12:]+' .. '+r[-1][-12:]) if r else 'НЕТ СТРОК'
+def scrolls():
+    """Держит ли список место: верх и низ после каждого пролистывания, с поиском перед ним и без."""
+    for k in range(6):
+        chip('Общие'); chip('Спорт')
+        if k%2: tap('@common_nav_search',3); edit(0,'41'); key(4); key(4); time.sleep(2)
+        print('ROUND',k,'поиск' if k%2 else 'без поиска','|',rows(),flush=True)
+        for i in range(5):
+            swipe(.5,.65,.5,.25,300); print('  ',k,i,rows(),flush=True)
+        time.sleep(4); print('  ',k,'позже',rows(),flush=True); shot(f'scroll{k}',False)
+for f in ((first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-3000:]))
