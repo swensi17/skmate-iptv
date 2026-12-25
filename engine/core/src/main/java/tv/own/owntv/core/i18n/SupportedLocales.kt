@@ -102,7 +102,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 87,
+            coverage = 88,
         ),
         SupportedLocale(
             id = "pt-PT",
@@ -158,7 +158,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 87,
+            coverage = 88,
         ),
         SupportedLocale(
             id = "da",
@@ -186,7 +186,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 87,
+            coverage = 88,
         ),
         SupportedLocale(
             id = "fr",
@@ -284,7 +284,7 @@ object SupportedLocales {
             tier = 1,
             packaged = true,
             pickerVisible = true,
-            coverage = 87,
+            coverage = 88,
         ),
         SupportedLocale(
             id = "ru",
