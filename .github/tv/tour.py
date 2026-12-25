@@ -62,6 +62,7 @@ CONF={'a':[('ru1080','1920x1080',285,1.0,'ru',112),('ru1080big','1920x1080',285,
  'd':[('ml1080','1920x1080',285,1.3,'ml',112),('ru526','1280x526',139,1.0,'ru',150)]}
 RTL=False
 if __name__=='__main__':
+    still(True)
     for t,size,dens,font,loc,z in CONF[sys.argv[1]]:
         sh(f'wm size {size}; wm density {dens}; settings put system font_scale {font}')
         lang(loc.split('-')[0])

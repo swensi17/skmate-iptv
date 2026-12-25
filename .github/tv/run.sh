@@ -17,7 +17,7 @@ start(){ adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >
 rec(){ adb shell screenrecord --size 1280x720 --bit-rate 8000000 --time-limit $2 /sdcard/$1.mp4 & sleep 2; }
 got(){ wait %1 2>/dev/null; wait; sleep 1; adb pull -q /sdcard/$1.mp4 out/ >/dev/null 2>&1; adb shell rm /sdcard/$1.mp4; python3 .github/tv/motion.py out/$1.mp4 | tee -a out/motion.txt; }
 timeout 500 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 20
-adb shell wm density 285; adb install f/new.apk; adb shell cmd package compile -m speed-profile -f $P; adb logcat -G 16M; adb shell settings put secure show_ime_with_hard_keyboard 0; start; sleep 20; shot start
+adb shell wm density 285; adb shell 'settings put global animator_duration_scale 0; settings put global transition_animation_scale 0; settings put global window_animation_scale 0'; adb install f/new.apk; adb shell cmd package compile -m speed-profile -f $P; adb logcat -G 16M; adb shell settings put secure show_ime_with_hard_keyboard 0; start; sleep 20; shot start
 python3 .github/tv/drive.py http://10.0.2.2:8000/pl.m3u; echo "walk $?"; sleep 8; shot live
 adb shell pidof $P || { echo dead; adb logcat -d | tail -400 > out/log.txt; exit 1; }
 adb logcat -c
@@ -51,8 +51,8 @@ with open('big.m3u','w') as f:
     for i in range(n): f.write(f'#EXTINF:-1 tvg-id=\"c{i}\" group-title=\"G{i%60}\",Channel {i}\\nhttp://10.0.2.2:8000/live/{i%600}.ts\\n')
     for i in range(v): f.write(f'#EXTINF:-1 group-title=\"Films {i%40}\",Film {i} (2020)\\nhttp://10.0.2.2:8000/movie/{i}.mkv\\n')
 "
-  adb shell am force-stop $P; adb shell pm clear $P; adb push big.m3u /sdcard/Download/big.m3u; adb shell pm grant $P android.permission.READ_EXTERNAL_STORAGE; adb logcat -c; start; sleep 12
-  tapw '^Принять'; sleep 5; tapw 'Добавить плейлист'; sleep 2; tapw '^Вручную'; k 20 20 23; sleep 2; adb shell input text '/sdcard/Download/big.m3u'; sleep 2; k 66; sleep 1; adb shell dumpsys input_method | grep -q 'mInputShown=true' && k 4
+  adb shell am force-stop $P; adb shell pm clear $P; adb push big.m3u /sdcard/Download/big.m3u; adb shell pm grant $P android.permission.READ_EXTERNAL_STORAGE; adb logcat -c; adb shell settings put global animator_duration_scale 0; start; sleep 12
+  timeout 400 python3 .github/tv/drive.py /sdcard/Download/big.m3u stop
   shot file-form; tap 'Начать импорт'; for i in $(seq 60); do adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; T=$(adb shell date +%H:%M:%S | tr -d '\r'); adb exec-out cat /sdcard/u.xml > u.xml; X=$(python3 -c "
 import re;s=open('u.xml',encoding='utf8',errors='ignore').read();print(' | '.join(t for t in re.findall(r' text=\"([^\"]+)\"',s) if not t.isdigit())[:150])"); echo "file $T $X" | tee -a out/numbers.txt; grep -q 'Всё готово' u.xml && break; sleep 1; done
   shot file-done; tapw '^Продолжить'; sleep 5; shot file-live; adb logcat -d > out/log-file.txt; grep -aE 'M3U phase|sync end|sync wrapper|userData relink|Restored|attached guide|CatalogSync' out/log-file.txt | cut -c1-200 | tee -a out/numbers.txt

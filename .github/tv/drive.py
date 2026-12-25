@@ -2,12 +2,15 @@
 import re,subprocess,sys,time,xml.etree.ElementTree as ET
 P='uz.skmate.iptv'
 def adb(*a,out=False):
-    r=subprocess.run(['adb',*a],capture_output=True); return r.stdout if out else r.returncode
+    try: r=subprocess.run(['adb',*a],capture_output=True,timeout=60)
+    except subprocess.TimeoutExpired: print('adb late',a,flush=True); return b'' if out else 1
+    return r.stdout if out else r.returncode
+def still(on): v=0 if on else 1; sh(f'settings put global animator_duration_scale {v}; settings put global transition_animation_scale {v}; settings put global window_animation_scale {v}')
 def sh(c): return adb('shell',c,out=True).decode('utf8','replace').strip()
 def key(*c,wait=1.0):
     for x in c: sh(f'input keyevent {x}'); time.sleep(wait)
 def dump(name='u.xml'):
-    for _ in range(4):
+    for _ in range(2):
         sh('rm -f /sdcard/u.xml; uiautomator dump /sdcard/u.xml'); b=adb('exec-out','cat /sdcard/u.xml',out=True)
         if b.startswith(b'<?xml'):
             open(name,'wb').write(b)
@@ -28,7 +31,7 @@ def walk(url):
     tries=0; last=None; same=0
     for step in range(60):
         root=dump()
-        if root is None: continue
+        if root is None: print('step',step,'moving, OK',flush=True); key(23,wait=3); continue
         texts=[label(n) for n in root.iter('node') if label(n)!='|']; now=' / '.join(texts)[:400]; print('step',step,now,flush=True)
         same=same+1 if now==last else 0; last=now
         go=find(root,'^Начать импорт'); later=find(root,'Больше не напоминать')
@@ -44,6 +47,7 @@ def walk(url):
                     if tries%3==0: key(23)
                 time.sleep(1); sh(f"input text '{url}'"); time.sleep(2); key(66)
                 if b'mInputShown=true' in adb('shell','dumpsys input_method',out=True): key(4)
+            elif len(sys.argv)>2: return True
             else:
                 tap(go)
                 if same>1: key(20,20,20,20,23)
@@ -57,4 +61,5 @@ def walk(url):
                 tap(n); break
         else: key(20)
     return False
-if __name__=='__main__': sys.exit(0 if walk(sys.argv[1]) else 1)
+if __name__=='__main__':
+    ok=walk(sys.argv[1]); still(False); sys.exit(0 if ok else 1)
