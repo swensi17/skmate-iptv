@@ -1,3 +1,5 @@
+import { runGate } from "./runGate";
+
 /**
  * Nothing is shown cut in half at the top or bottom of a list or a panel: a row that does not fit is not drawn at all,
  * a long text ends at a whole line. One rule for every scrolling box of the app ([EDGE_BOXES]) at any size of screen and
@@ -111,6 +113,13 @@ export function installEdges(touch: () => boolean): () => void {
     due.clear();
   };
   const ask = () => { if (!frame) frame = requestAnimationFrame(run); };
+  // An arrow is held: the rows run by, and a slow TV has nothing to spare. All is trimmed once it is let go.
+  let later: (() => void) | null = null;
+  const running = (): boolean => {
+    if (!runGate.isRunning()) return false;
+    if (!later) later = runGate.wait(() => { later = null; askAll(); });
+    return true;
+  };
   const boxOf = (n: Node | null): HTMLElement | null => {
     const el = (n && n.nodeType === 1 ? n : n?.parentElement) as HTMLElement | null;
     return el?.closest ? el.closest<HTMLElement>(EDGE_BOXES) : null;
@@ -121,21 +130,25 @@ export function installEdges(touch: () => boolean): () => void {
   const onScroll = (e: Event) => {
     const box = e.target as HTMLElement;
     if (!box || box.nodeType !== 1 || !box.matches(EDGE_BOXES)) return;
-    if (!touch()) { askFor(box); return; }
+    if (!touch()) { if (!running()) askFor(box); return; }
     clear(box);
     clearTimeout(rest);
     rest = setTimeout(() => askFor(box), TOUCH_REST_MS);
   };
-  const onAny = (e: Event) => askFor(e.target as Node);
+  const onAny = (e: Event) => { if (!running()) askFor(e.target as Node); };
   // A panel slid to its place: the boxes in it, and the one around it. A row's own fade moves no edge.
   const onMoved = (e: Event) => {
+    if (running()) return;
     const el = e.target as HTMLElement, p = (e as TransitionEvent).propertyName;
     if (!el || el.nodeType !== 1 || p && !/transform|height|top|bottom|width|padding|margin/.test(p)) return;
     if (el.matches(EDGE_BOXES) || el.firstElementChild && el.querySelector(EDGE_BOXES)) askAll(); else askFor(el);
   };
   const seen = new MutationObserver((records) => {
+    if (running()) return;
+    let last: Node | null = null;
     for (const r of records) {
-      askFor(r.target);
+      if (r.target !== last) askFor(r.target);
+      last = r.target;
       for (let i = 0; i < r.addedNodes.length; i++) {
         const n = r.addedNodes[i] as HTMLElement;
         if (n.nodeType === 1 && n.firstElementChild && n.querySelector(EDGE_BOXES)) { askAll(); return; }
@@ -157,6 +170,7 @@ export function installEdges(touch: () => boolean): () => void {
     seen.disconnect(); root.disconnect();
     if (frame) cancelAnimationFrame(frame);
     clearTimeout(rest);
+    later?.();
     document.removeEventListener("scroll", onScroll, true);
     document.removeEventListener("focusin", onAny);
     document.removeEventListener("load", onAny, true);

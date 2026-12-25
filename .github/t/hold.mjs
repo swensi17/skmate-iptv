@@ -18,6 +18,6 @@ async function run(v, dist, tag, ua, cpu) {
     await a.shot(`out/hold-${tag}-${v}.jpg`); if (a.errors.length) console.log("ERR", tag, v, a.errors[0].slice(0, 200));
   } finally { await a.close(); }
 }
-for (let round = 0; round < 3; round++) for (const cpu of [10, 25]) for (const v of ["v18", "v19", "new"]) { await run(v, `../${v}/dist`, `webos6x${cpu}`, "webos6", cpu); await run(v, `../${v}/dist-old`, `tizen24x${cpu}`, "tizen24", cpu); }
+for (let round = 0; round < 3; round++) for (const cpu of [25]) for (const v of ["v18", "v19", "new"]) { await run(v, `../${v}/dist`, `webos6x${cpu}`, "webos6", cpu); await run(v, `../${v}/dist-old`, `tizen24x${cpu}`, "tizen24", cpu); }
 for (const [k, o] of Object.entries(res)) console.log("## HOLD", k, "rows/s", med(o.rows), "frame p95 ms", med(o.p95), "worst ms", med(o.worst), "work per row ms", med(o.work), "n", o.rows.length);
 process.exit(0);

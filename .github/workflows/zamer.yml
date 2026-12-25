@@ -16,7 +16,7 @@ jobs:
       - run: |
           sudo apt-get install -y -q ffmpeg >/dev/null || true
           ffmpeg -loglevel error -f lavfi -i testsrc=size=320x180:rate=2 -t 3600 -c:v libvpx -deadline realtime -cpu-used 8 -b:v 40k -g 10 .github/t/long.webm; ls -la .github/t
-          B="v18:84dc63ba v19:e7b2108b"; grep -q bounds .github/t/what && B=; for x in $B new:7520ba6fb20766ce05a5c215adda0e0e64ce053f; do git worktree add -q ../${x%%:*} ${x##*:}; (cd ../${x%%:*}/web && npm ci --silent && npm run build >/dev/null && npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../); done; ls ..
+          B="v18:84dc63ba v19:e7b2108b"; grep -q bounds .github/t/what && B=; for x in $B new:9b1b2336e5d14cfae72af6037408955cc74ea676; do git worktree add -q ../${x%%:*} ${x##*:}; (cd ../${x%%:*}/web && npm ci --silent && npm run build >/dev/null && npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../); done; ls ..
       - run: |
           nproc; W=$(cat .github/t/what); if [ $W != bounds ]; then node .github/t/$W.mjs; exit; fi
           P=(); for i in 0 1 2; do PART=$i/3 node .github/t/bounds.mjs > b$i.log 2>&1 & P+=($!); done; R=0; for p in ${P[@]}; do wait $p || R=1; done; cat b*.log; exit $R
