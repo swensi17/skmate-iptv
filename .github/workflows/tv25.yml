@@ -92,6 +92,6 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() && (needs.apk.result == 'success' || contains(github.event.head_commit.message, 'apk=')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { v: [ cut-feat, cut-ru1080, cut-ru1080big, cut-de720, cut-de720big, cut-ar576, cut-ar1080big, cut-ml1080, cut-ru526 ] } }
+    strategy: { fail-fast: false, matrix: { v: [ cut-feat ] } }
     env: *env
     steps: *steps

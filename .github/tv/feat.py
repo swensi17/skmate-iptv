@@ -31,16 +31,17 @@ def back():
     store('live_keys','BACK=CHANNEL_LIST'); full(); snap('back-0'); key(4,wait=2); snap('back-1'); key(4,wait=2); snap('back-2'); key(4,wait=3); snap('back-3'); say('app on screen',on())
     full(); sh('input keyevent --longpress 4'); time.sleep(3); say('after a long Back the app is on screen:',on()); store('live_keys','')
 def mini():
-    full(); key(4,wait=3); to_rail(6); key(23,wait=4); snap('mini-settings')
-    for i,p in enumerate(['^Плейлисты|^Источники|Плейлист','^Плейлист','^Изменить|Изменить источник|^Редактировать']):
+    # the small player over another section first, then the form it used to close
+    full(); key(4,wait=3); to_rail(2); key(23,wait=6); snap('mini-films'); to_rail(6); key(23,wait=4); snap('mini-settings')
+    for i,p in enumerate(['^Плейлисты и EPG','^Плейлисты[|]']):
         n=find(dump(),p,20)
-        if n is None: say('not found',p); continue
+        if n is None: say('not found',p); return
         tap(n); snap(f'mini-form-{i}')
-    key(20,20,20); snap('mini-form-down')
+    key(23,wait=3); snap('mini-form-2'); n=find(dump(),'^Изменить|^Редактировать',10)
+    if n is None: say('no edit button'); return
+    tap(n); time.sleep(4); snap('mini-edit'); key(20,20,20); snap('mini-edit-down'); time.sleep(8); snap('mini-edit-later')
 def sound():
-    full(); key(82,wait=2); n=find(dump(),'^Звук',10); 
-    if n is not None: tap(n)
-    snap('sound')
+    store('live_keys','OK=AUDIO'); full(); key(23,wait=3); snap('sound'); key(*[20]*6,wait=.4); snap('sound-down'); store('live_keys','')
 if __name__=='__main__':
     still(True); sh('wm size 1920x1080; wm density 285'); zoom(112)
     for f in (lists,back,mini,sound): part(f)
