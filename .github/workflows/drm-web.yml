@@ -1,3 +1,4 @@
+# сведённая сборка
 name: DRM web
 on:
   push:
