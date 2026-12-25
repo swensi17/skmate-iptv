@@ -101,8 +101,6 @@ export interface DrmHost {
   pickTrack(kind: DrmTrackKind, id: string | null): void;
   /** Where the picture goes; null for the whole screen. */
   picture(box: DrmBox | null): void;
-  /** Nothing of the design is over the picture (true), or something is again: a layer above the video costs a TV box frames. */
-  bare?(on: boolean): void;
 
   favorite(id: string): void;
   playlist(id: string): void;
