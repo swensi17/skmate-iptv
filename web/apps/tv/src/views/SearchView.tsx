@@ -21,6 +21,7 @@ import { capitalize } from "../text";
 import { clock } from "../time";
 import { GroupIcon } from "./GroupIcon";
 import { DaysTag } from "./DaysTag";
+import { useGatedImage } from "./gatedImage";
 import { channelNumbers } from "../state/channelNumbers";
 import { leftLabel } from "./Left";
 import { categoryList } from "./LiveView";
@@ -502,21 +503,16 @@ function Caption() {
   );
 }
 
+/** The film's poster on the right; nothing until it is here. */
+function BigPoster({ src }: { src?: string | undefined }) {
+  const pic = useGatedImage(src, true);
+  return !pic.failed && pic.ready ? <img class="sr-poster-big" src={pic.from} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} /> : null;
+}
+
 function Plate({ src, icon }: { src?: string | undefined; icon: "live_tv" | "movies" | "series" }) {
-  const [broken, setBroken] = useState<string | null>(null);
-  /** The picture this plate is loading now: only its own place among the loads is given back. */
-  const loading = useRef<string | null>(null);
-  // A picture starts loading only once the list has stood still (see logoGate); until then the plate's glyph holds the place.
-  const [armed, setArmed] = useState<string | null>(null);
-  useEffect(() => {
-    if (!src) return;
-    const cancel = logoGate.request(src, () => { loading.current = src; setArmed(src); }, () => { loading.current = null; setBroken(src); });
-    return () => { cancel(); if (loading.current === src) { loading.current = null; logoGate.done(src, false); } };
-  }, [src]);
-  const ready = !!src && (armed === src || logoGate.isSeen(src));
-  const finish = (ok: boolean) => { loading.current = null; logoGate.done(src as string, ok); };
-  return src && ready && broken !== src
-    ? <img src={src} alt="" decoding="async" onLoad={() => finish(true)} onError={() => { finish(false); setBroken(src); }} />
+  const pic = useGatedImage(src);
+  return !pic.failed && pic.ready
+    ? <img src={pic.from} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} />
     : <Icon name={icon} size={icon === "live_tv" ? 42 : 22} />;
 }
 
@@ -612,7 +608,7 @@ function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings
     return (
       <aside class="sr-panel">
         <div class="sr-frame vod">
-          {item.poster ? <img key={item.poster} class="sr-poster-big" src={item.poster} alt="" decoding="async" onError={(e) => { e.currentTarget.style.display = "none"; }} /> : null}
+          <BigPoster key={item.poster} src={item.poster} />
           <span class="sr-shade" />
           <div class="sr-vod-title">{item.name}</div>
         </div>
