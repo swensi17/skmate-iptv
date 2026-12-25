@@ -1,0 +1,86 @@
+name: TV25
+on:
+  push:
+    branches: [ proverka-tv25 ]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: i18n
+        if: always()
+        run: |
+          python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap; a=$?
+          python3 tools/i18n/check_text_overflow.py || a=1; python3 tools/i18n/check_number_locale.py || a=1
+          cd engine; python3 tools/i18n/validate_strings.py --report text | tail -5 || a=1; python3 tools/i18n/gen_supported_locales.py check || a=1
+          python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap || a=1; python3 tools/i18n/test_i18n_tools.py 2>&1 | tail -3 || a=1; exit $a
+      - name: Engine tests
+        if: always()
+        run: chmod +x gradlew; ./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest --continue
+      - name: App tests
+        if: always()
+        run: ./gradlew :app:testStandardDebugUnitTest --continue
+      - name: Lint
+        if: always()
+        run: ./gradlew :app:lintStandardDebug; ./gradlew -p engine :core:lintDebug :player-core:lintDebug
+      - uses: actions/upload-artifact@v7
+        if: failure()
+        with: { name: reports, path: "**/build/reports/**" }
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: '21' }
+      - uses: gradle/actions/setup-gradle@v6
+      - name: Build
+        env:
+          VERSION_NAME: 2.9.20
+          VERSION_CODE: 20920
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+          SKMATE_TMDB_KEY: ${{ secrets.SKMATE_TMDB_KEY }}
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/r.ks"; export KEYSTORE_FILE="$RUNNER_TEMP/r.ks"
+          chmod +x gradlew; ./gradlew -q :app:assembleX86_64Release; rm -f "$RUNNER_TEMP/r.ks"
+          mkdir keep; cp app/build/outputs/apk/x86_64/release/*.apk keep/new.apk; ls -l keep
+      - uses: actions/upload-artifact@v7
+        with: { name: apk, path: keep }
+  tv:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { v: [ v2.7.7, v2.9.19, new ] } }
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      ANDROID_AVD_HOME: /home/runner/avd
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        if: matrix.v == 'new'
+        with: { name: apk, path: f }
+      - run: |
+          mkdir -p f; [ "${{ matrix.v }}" = new ] || gh release download ${{ matrix.v }} -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; ls -l f
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy > /dev/null; bash .github/tv/serve.sh
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG='system-images;android-28;google_apis;x86_64'
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=4096\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+      - name: Run
+        run: bash .github/tv/run.sh ${{ matrix.v }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "tv-${{ matrix.v }}", path: "out/*" }
