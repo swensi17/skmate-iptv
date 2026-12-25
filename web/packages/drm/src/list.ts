@@ -26,6 +26,9 @@ const LOGO_REST_MS = 160;
 /** Rows a held key writes in one frame when it turns a page: the whole page at once is a dropped frame on a TV. */
 const AT_ONCE = 2;
 
+/** Arabic, Indian and Thai letters reach far under the line: in a dense row they are a little smaller, or their feet are cut. */
+const DEEP = /[\u0600-\u0eff]/;
+
 /** The page a place is on begins here. */
 export const pageOf = (at: number, lines: number): number => Math.floor(Math.max(0, at) / lines) * lines;
 
@@ -93,6 +96,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     text(l.num, row.num); text(l.name, row.name); text(l.sub, row.sub ? `  ${row.sub}` : ""); text(l.mark, row.chip ? "\u00a0" : row.mark);
     const cls = row.chip ? `d-mark d-key k-${row.chip}` : "d-mark";
     if (l.mark.className !== cls) l.mark.className = cls;
+    flag(l.box, "deep", DEEP.test(row.name) || DEEP.test(row.sub));
     flag(l.box, "on", row.on); flag(l.box, "head", row.head);
     const wide = row.part >= 0;
     flag(l.box, "wide", wide); flag(l.box, "marked", !!row.chip || row.mark.length > 1); flag(l.box, "dot", row.mark.length === 1);

@@ -30,6 +30,8 @@ const FIXED = `
 .drm .d-row{position:absolute;left:0;right:.9em;white-space:nowrap;overflow:hidden;contain:strict}
 .drm .d-row.wide .d-name{float:left;width:36%;padding-right:.6em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.wide .d-sub{display:block;font-size:1.14em;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.drm .d-row.deep .d-name{font-size:.88em}
+.drm .d-row.wide.deep .d-sub{font-size:1em}
 .drm .d-row.head{opacity:.75}
 .drm .d-num{position:absolute;left:0;top:0;width:2.6em;text-align:right}
 .drm .d-logo{position:absolute;left:3em;width:1.8em;height:84%;top:8%;background:center center no-repeat;background-size:contain}

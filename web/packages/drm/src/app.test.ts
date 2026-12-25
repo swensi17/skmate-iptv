@@ -204,6 +204,13 @@ describe("the remote", () => {
     tap("info", "info"); expect(picked(r)).toBe("Channel 3");
     tap("info", "red"); expect(title(r)).toMatch(/^Programme/); expect(r.all("big")).toHaveLength(0);
   });
+  it("draws letters that reach far under the line a little smaller", () => {
+    const f = fake();
+    const r = start(f.host);
+    expect(r.all("deep")).toHaveLength(0);
+    f.set({ channels: [{ id: "c0", name: "ചാനൽ", days: 0 }, { id: "c1", name: "Channel", days: 0 }] });
+    expect(r.all("deep")).toHaveLength(1);
+  });
   it("asks before leaving: two Backs, or one held", () => {
     const f = fake();
     start(f.host);
