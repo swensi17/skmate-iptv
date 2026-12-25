@@ -34,7 +34,7 @@ jobs:
           - { n: engine-tests, run: "./gradlew -p engine :core:testDebugUnitTest :player-core:testDebugUnitTest" }
           - { n: app-lint, run: "./gradlew lintStandardDebug" }
           - { n: engine-lint, run: "./gradlew -p engine :core:lintDebug :player-core:lintDebug" }
-          - { n: licences, run: "./gradlew :app:licenseeAndroidStandardRelease && python3 tools/licenses/gen_third_party.py check" }
+          - { n: licences, run: "./gradlew :app:licenseeAndroidStandardRelease && python3 tools/licenses/gen_third_party.py check || { python3 tools/licenses/gen_third_party.py; git diff THIRD_PARTY_LICENSES.md; exit 1; }" }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-java@v6

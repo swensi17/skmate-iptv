@@ -12,10 +12,12 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.lifecycle.Lifecycle
@@ -69,10 +71,9 @@ internal fun DrmScreen(here: Boolean, liveVm: LiveViewModel, shell: DrmShell, ac
     val context = LocalContext.current
     val settings = koinInject<SettingsRepository>()
     val scope = rememberCoroutineScope()
+    val sorry = rememberUpdatedState(stringResource(R.string.settings_design_failed))
     val session = remember {
-        DrmSession(context, settings, scope) {
-            TvNotices.show(context.getString(R.string.settings_design_failed), null, NOTICE_MS)
-        }
+        DrmSession(context, settings, scope) { TvNotices.show(sorry.value, null, NOTICE_MS) }
     }
     SideEffect {
         session.shell.value = shell
