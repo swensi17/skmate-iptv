@@ -16,6 +16,13 @@ class BufferingWatchTest {
         assertEquals(21, firstStuck(60, percent = { 40f }, shown = { 12 }))
     }
 
+    /** Said again a second later, it moved the reconnect a second further each time, and the channel never opened. */
+    @Test
+    fun `the reconnect it asks for is left to happen`() {
+        val said = (1..60).filter { watch.isStuck(it * 1_000L, loading = true, percent = 40f, shown = 12) }
+        assertEquals(listOf(21, 41), said)
+    }
+
     @Test
     fun `a slow connection is left alone`() {
         assertNull(firstStuck(90, percent = { it / 3f }, shown = { 12 }))
