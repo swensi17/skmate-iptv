@@ -38,6 +38,9 @@ else
   k 21; seen_ categories 'История'; k 19 19 19 23; seen_ favourites-list 'Категория: Избранное'; grep -qE 'Канал 4' u.txt && echo '  ok   канал 4 в избранном' || { bad=$((bad+1)); echo '  FAIL канала 4 нет в избранном'; }; k 21; sleep 1; k 20 20 20 23; k 4; sleep 1; k 183; seen_ programme 'Программа. Канал 4'; k 19 19 23; seen "архив открыт" 'utc='; sleep 3; shot archive; sleep 6; frames "архив"
   k 184; seen_ records 'Записи архива'; k 4; k 185; seen_ menu 'Выход'
   k 19 19 19 23; sleep 2; seen_ app-settings 'Быстрые настройки'; k 4; sleep 2; seen_ after-settings 'Все настройки'; k 4 4
+  # Низкие и маленькие экраны, крупный текст системы: снимки смотрим глазами, список должен открыться
+  for z in "1280x720 1.0" "1280x526 1.0" "1024x576 1.3" "1920x1080 1.45"; do set -- $z; adb shell wm size $1; adb shell settings put system font_scale $2; sleep 7; read_; grep -qE 'Список каналов' u.txt || { k 23; sleep 2; }; seen_ "size-$1-$2" 'Список каналов'; k 185; sleep 1; shot "size-$1-$2-menu"; k 4 4; k 165; shot "size-$1-$2-info"; k 4; done
+  adb shell wm size reset; adb shell settings put system font_scale 1.0; sleep 5
   adb shell am force-stop $P; start; sleep 6; seen "после перезапуска играет" '/live/3\.'; k 165; seen_ restart 'Канал 4' 4; sleep 6; frames "после перезапуска"
   k 185; seen_ menu2 'Выход'; k 19 19 23; sleep 5; shot left; read_; grep -qE 'Выход|Дизайн SkMate' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн не ушёл"; }; frames "в SkMate"
   k 4; sleep 2; seen_ skmate-list 'Ваши каналы|осталось'; adb shell am force-stop $P; start; sleep 12; shot restart-skmate; read_; grep -qE 'Список каналов' u.txt && { bad=$((bad+1)); echo "  FAIL после перезапуска снова DRM"; }
