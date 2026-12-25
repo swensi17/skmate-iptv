@@ -69,7 +69,6 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.live.LiveCategories
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.core.live.ProviderTags
-import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.live.liveCategoryEntries
 import tv.own.owntv.features.live.liveEpgShiftLabel
 import tv.own.owntv.features.shell.sideKey
@@ -81,6 +80,7 @@ import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.stageFocusLook
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageTool
+import tv.own.owntv.ui.stage.wholeRowsOnly
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.textColumn
@@ -354,11 +354,14 @@ fun EpgScreen(
             val info = rowListState.layoutInfo
             val row = info.visibleItemsInfo.firstOrNull { it.index == i }
             val step = ((info.visibleItemsInfo.firstOrNull()?.size ?: 0) + info.mainAxisItemSpacing).toFloat()
-            val delta = when {
-                row == null -> if (i > (info.visibleItemsInfo.lastOrNull()?.index ?: 0)) step else -step
-                row.offset - step < info.viewportStartOffset -> row.offset - step - info.viewportStartOffset
-                row.offset + row.size + step > info.viewportEndOffset -> row.offset + row.size + step - info.viewportEndOffset
-                else -> 0f
+            val delta = if (row == null) {
+                if (i > (info.visibleItemsInfo.lastOrNull()?.index ?: 0)) step else -step
+            } else {
+                guideScroll.over(info.mainAxisItemSpacing.toFloat()).calculateScrollDistance(
+                    offset = (row.offset - info.viewportStartOffset).toFloat(),
+                    size = row.size.toFloat(),
+                    containerSize = (info.viewportEndOffset - info.viewportStartOffset).toFloat(),
+                )
             }
             if (delta != 0f) runCatching { rowListState.scrollBy(delta) }
             if (rowListState.layoutInfo.visibleItemsInfo.none { it.index == i }) runCatching { rowListState.scrollToItem(i) }
@@ -698,13 +701,14 @@ fun EpgScreen(
                         windowStart = state.windowStart, windowEnd = state.windowEnd, now = liveNow, scrollPx = readScrollPx,
                         modifier = Modifier.padding(start = gx).width(timelineW).height(rulerH),
                     )
-                    CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec) {
+                    CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides guideScroll) {
                         ListColumn(
                             state = rowListState,
                             modifier = Modifier
                                 // The last row keeps its distance from the screen's edge wherever the list stands.
                                 .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx, bottom = 24.mpx)
                                 .fillMaxSize()
+                                .wholeRowsOnly(guideRowHeight(), GuideGridDefaults.RowGap)
                                 .onFocusChanged { gridHasFocus = it.hasFocus }
                                 .guidePaging(
                                     focused = { gridHasFocus },
@@ -766,9 +770,6 @@ fun EpgScreen(
                                 )
                             }
                         }
-                    }
-                    if (tv.own.owntv.features.shell.TvBoxNav) {
-                        GuideSoftEdge(Modifier.padding(start = gx, top = rulerH + 8.mpx))
                     }
                     if (liveNow in state.windowStart..state.windowEnd) {
                         val at = { pxAt(liveNow) - scrollPx }
@@ -989,7 +990,7 @@ private fun GuideRow(
             withFrameMillis { marqueeClock.longValue = it - start }
         }
     }
-    Row(Modifier.fillMaxWidth().height(roomFor(GuideGridDefaults.RowHeight, 22.mpxSp)), verticalAlignment = Alignment.CenterVertically) {
+    Row(Modifier.fillMaxWidth().height(guideRowHeight()), verticalAlignment = Alignment.CenterVertically) {
         GuideChannelLabel(channel, name, selected = selectedRow, numberWidth = numberWidth, width = labelWidth)
         Box(
             Modifier

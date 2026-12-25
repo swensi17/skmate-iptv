@@ -114,19 +114,29 @@ private fun WithRowRoom(arrangement: Arrangement.Vertical, list: @Composable () 
         list()
     } else {
         val gap = with(LocalDensity.current) { arrangement.spacing.toPx() }
-        CompositionLocalProvider(LocalBringIntoViewSpec provides remember(gap) { EdgeScroll(gap) }, list)
+        CompositionLocalProvider(LocalBringIntoViewSpec provides remember(gap, spec) { spec.over(gap) }, list)
     }
 }
 
 /**
  * Scrolls only as far as the focused item needs, plus one row of room (the TV default pins it a third down). [gap]:
- * what stands between two rows.
+ * what stands between two rows. [even]: every row is as high as the others and the list is a whole number of them, so
+ * it always stops on a row: where three do not fit, there is no room to keep, and half a row of it hid two.
  */
-internal class EdgeScroll(private val gap: Float = 0f) : BringIntoViewSpec {
+internal class EdgeScroll(private val gap: Float = 0f, private val even: Boolean = false) : BringIntoViewSpec {
+    fun over(gap: Float) = EdgeScroll(gap, even)
+
+    /** How much is kept in sight past the focused row. */
+    fun room(size: Float, containerSize: Float): Float {
+        val row = size + gap
+        val free = (containerSize - size).coerceAtLeast(0f) / 2f
+        return if (even) row.takeIf { it <= free + 1f } ?: 0f else row.coerceAtMost(free)
+    }
+
     override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
         // One row of room kept ahead of the highlight, so the next row is already laid out: a held
         // ▲/▼ otherwise outran the list at the edge and stopped.
-        val room = (size + gap).coerceAtMost((containerSize - size).coerceAtLeast(0f) / 2f)
+        val room = room(size, containerSize)
         val lead = offset - room
         val trailing = offset + size + room - containerSize
         return when {
