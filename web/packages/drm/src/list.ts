@@ -78,7 +78,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   const place = (l: Line): void => {
     // From the left: the number, the logo, the words; what is not shown gives its room away.
-    const wide = Math.max(2.6, Math.round(figures * 6.4) / 10);
+    const wide = Math.max(2.6, Math.round(figures * 7) / 10);
     l.num.style.width = `${wide}em`;
     show(l.logo, logos && art);
     l.logo.style.left = numbers ? `${wide + 0.4}em` : ".3em";
@@ -152,7 +152,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     set(n: number, cursor: number, words: string, plain: boolean, withArt = true): void {
       count = n;
       at = Math.max(0, Math.min(n - 1, cursor));
-      const long = String(n).length;
+      // A list without logos has times or dates there: "08:00", "25.12".
+      const long = withArt ? String(n).length : 5;
       if (numbers === plain || art !== withArt || (!plain && long !== figures)) { numbers = !plain; art = withArt; figures = long; lines.forEach(place); }
       text(empty, n === 0 ? words : "");
       draw(); mark();

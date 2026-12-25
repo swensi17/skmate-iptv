@@ -8,7 +8,9 @@ const LANGS = ["ru", "de", "ar", "ml"].filter((x) => !only || x === only), TEXTS
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const [made] = await build({ configFile: false, logLevel: "warn", root: here, build: { write: false, minify: false, lib: { entry: path.join(here, "src/testing/stand.ts"), formats: ["iife"], name: "SkStand" } } });
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "skdrm-"));
-fs.writeFileSync(path.join(dir, "p.html"), `<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;overflow:hidden;background:#246}</style><body><script>${made.output[0].code.replace(/<\/script/g, "<\\/script")}</script>`);
+// Шрифт приложения шире Roboto, который рисует страницу на Android: проверяются оба (текст 120 % идёт в Roboto).
+const font = fs.readFileSync(path.join(here, "../ui/src/fonts/plus_jakarta_sans_variable.ttf")).toString("base64");
+fs.writeFileSync(path.join(dir, "p.html"), `<!DOCTYPE html><meta charset="utf-8"><style id="font">@font-face{font-family:"Plus Jakarta Sans";font-weight:200 800;src:url(data:font/ttf;base64,${font})}</style><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;height:100%;overflow:hidden;background:#246}</style><body><script>${made.output[0].code.replace(/<\/script/g, "<\\/script")}</script>`);
 if (out) fs.mkdirSync(out, { recursive: true });
 const chrome = spawn(process.env.CHROME || "google-chrome", ["--headless=new", "--no-sandbox", "--remote-debugging-port=0", `--user-data-dir=${dir}/u`, "--no-first-run", `file://${dir.replace(/\\/g, "/").replace(/^(?=\w:)/, "/")}/p.html`], { stdio: "ignore" });
 let port; for (let i = 0; i < 300 && !port; i++) { await sleep(100); try { port = fs.readFileSync(path.join(dir, "u/DevToolsActivePort"), "utf8").split("\n")[0]; } catch { /* ещё нет */ } }
@@ -32,6 +34,7 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
     // Каждый шаг начинается заново и называет, что должно быть на экране: иначе проверялось бы не то.
     const go = async (screen, must, keys, before = "") => { await ev(`stand.start(${args})`); if (before) await ev(before); for (const k of keys) await (k[0] === "+" ? ev(`stand.hold("${k.slice(1)}")`) : tap(k)); await look(at, screen, pic); if (!(await ev(`!!document.querySelector(".drm")&&(${must})`))) { bad++; found.set(`${screen}: не тот экран`, { n: 1, at, x: "не тот экран" }); } };
     const on = (c, min = 1) => `[].filter.call(document.querySelectorAll("${c}"),e=>e.getClientRects().length).length>=${min}`, page = on(".d-row"), bar = `${on(".d-bar")}&&!(${on(".d-panel")})`;
+    await ev(`(function(){document.getElementById("font").disabled=${text === 1.2};return document.fonts.load("700 20px 'Plus Jakarta Sans'").then(function(l){return l.length})})()`).then((n) => { if (text !== 1.2 && !n) throw new Error("шрифт не загружен"); });
     await go("list", page, []); await go("list-long", page, ["down"]); await ev("stand.turn()"); await look(at, "list-turned", false); for (let i = 0; i < 12; i++) { await ev("stand.turn()"); } await look(at, "list-turned", false);
     await go("list-end", page, ["up"]); await go("categories", page, ["blue"]); await go("info", bar, ["down", "ok"]);
     await go("story", `${bar}&&${on(".d-story")}`, ["down", "ok", "info"]); await go("programme", page, ["down", "red"]); await go("programme-end", page, ["down", "red", "up", "chDown", "chDown", "chDown", "chDown", "chDown"]);
