@@ -11,6 +11,11 @@ import org.videolan.libvlc.LibVLC
 object SharedLibVlc {
     @Volatile private var instance: LibVLC? = null
 
+    @Volatile private var fonts: VlcFonts? = null
+
+    /** libVLC can draw at once; false while the TV's fonts are read for the first time ([VlcFonts]). */
+    val fontsReady: Boolean get() = fonts?.ready ?: true
+
     /** The background build in progress, so a channel that cannot wait for it can hurry it. */
     @Volatile private var warming: Thread? = null
 
@@ -34,12 +39,14 @@ object SharedLibVlc {
     fun warmUp(context: Context) {
         val app = context.applicationContext
         val waitMs = if (tv.own.owntv.core.player.PlayerBudget.of(app).lowSpec) WEAK_BOX_WAIT_MS else 0L
+        val list = VlcFonts.under(app.getDir(HOME_DIR, Context.MODE_PRIVATE)).also { fonts = it }
         val thread = Thread({
-            runCatching {
+            val vlc = runCatching {
                 if (waitMs > 0) Thread.sleep(waitMs)
                 build(app)
             }
             warming = null
+            list.prepare { vlc.getOrThrow().buildFontCache() }
         }, THREAD_NAME)
         thread.priority = Thread.MIN_PRIORITY
         warming = thread
@@ -58,5 +65,8 @@ object SharedLibVlc {
     )
 
     private const val THREAD_NAME = "vlc-warmup"
+
+    /** The folder LibVLC takes for its home. */
+    private const val HOME_DIR = "vlc"
     private const val WEAK_BOX_WAIT_MS = 4_000L
 }
