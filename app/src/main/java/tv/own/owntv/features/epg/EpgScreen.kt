@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -708,7 +707,8 @@ fun EpgScreen(
                         ListColumn(
                             state = rowListState,
                             modifier = Modifier
-                                .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx)
+                                // The last row keeps its distance from the screen's edge wherever the list stands.
+                                .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx, bottom = 24.mpx)
                                 .fillMaxSize()
                                 .onFocusChanged { gridHasFocus = it.hasFocus }
                                 .guidePaging(
@@ -727,7 +727,6 @@ fun EpgScreen(
                                 .focusProperties { onEnter = { runCatching { rowFocus(focusedRow.coerceIn(0, state.channels.size - 1)).requestFocus() } } }
                                 .focusGroup(),
                             verticalArrangement = Arrangement.spacedBy(GuideGridDefaults.RowGap),
-                            contentPadding = PaddingValues(bottom = 24.mpx),
                         ) {
                             itemsIndexed(state.channels, key = { _, ch -> ch.id }) { index, channel ->
                                 val focus = guideRowFocusArgs(index, focusedRow, cursorTime, inCellMode, gridHasFocus)

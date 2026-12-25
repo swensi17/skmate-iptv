@@ -22,9 +22,13 @@ internal data class VodFit(val hero: Float, val poster: Float) {
         /** Over the headline: the page's own title. */
         const val HEADER = 122f
 
-        /** The toolbar with the gaps under it, then under a poster its title's gap and the room of the focus ring. */
-        private const val TOOLS = VOD_TOOL_H + 28f
-        private const val UNDER_POSTER = 12f + 24f
+        /** Under the toolbar, and then over the posters: what the chosen one's lift and ring take. */
+        const val GRID_GAP = 8f
+        const val RING = 20f
+
+        /** The toolbar with those gaps, then under a poster its title's gap, the lift and the screen's edge. */
+        private const val TOOLS = VOD_TOOL_H + GRID_GAP + RING
+        private const val UNDER_POSTER = 12f + 32f
         private const val TITLE_LINE = 17f * 1.35f
         private const val LEAST_HERO = 90f
         private const val LEAST_POSTER = 150f

@@ -76,11 +76,11 @@
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt">
         <error line="3" column="1" source="standard:import-ordering" />
-        <error line="288" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="376" column="5" source="standard:spacing-between-declarations-with-comments" />
-        <error line="585" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="807" column="1" source="standard:no-blank-line-before-rbrace" />
-        <error line="1035" column="29" source="standard:keyword-spacing" />
+        <error line="287" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="375" column="5" source="standard:spacing-between-declarations-with-comments" />
+        <error line="584" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="806" column="1" source="standard:no-blank-line-before-rbrace" />
+        <error line="1034" column="29" source="standard:keyword-spacing" />
     </file>
     <file name="app/src/main/java/tv/own/owntv/features/epg/EpgViewModel.kt">
         <error line="5" column="1" source="standard:import-ordering" />

@@ -741,14 +741,14 @@ private fun SeriesGrid(
                         val columns = ((rowW + 26.mpx) / (posterW + 26.mpx)).toInt().coerceAtLeast(1)
                         // A fixed gap under the toolbar that scrolling posters never enter; the grid's own
                         // top padding is only the room the focused poster's lift and ring need.
-                        Spacer(Modifier.height(14.mpx))
+                        Spacer(Modifier.height(VodFit.GRID_GAP.mpx))
                         CompositionLocalProvider(LocalBringIntoViewSpec provides edgeScrollSpec) {
                             ListGrid(
                                 state = effectiveGridState,
                                 columns = GridCells.Fixed(columns),
                                 horizontalArrangement = Arrangement.spacedBy(26.mpx),
                                 verticalArrangement = Arrangement.spacedBy(30.mpx),
-                                contentPadding = PaddingValues(start = fx(84), end = fx(64), top = 14.mpx, bottom = glowRoom),
+                                contentPadding = PaddingValues(fx(84), VodFit.RING.mpx, fx(64), glowRoom),
                                 modifier = Modifier.fillMaxWidth().weight(1f),
                             ) {
                                 items(count = series.itemCount, key = series.rowKey { it.id }, contentType = series.rowType("series")) { index ->
