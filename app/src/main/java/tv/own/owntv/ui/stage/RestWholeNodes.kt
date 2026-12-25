@@ -102,7 +102,7 @@ private class RestWholeNode(var moves: () -> Boolean, var rows: (() -> List<Stri
         val parts = parts()
         val kept = parts.filter { it.focused }.flatMap { it.strips(requireLayoutCoordinates()) }
         val all = rows?.invoke() ?: parts.flatMap { it.strips(requireLayoutCoordinates()) }
-        val window = wholeWindow(size.height, all, kept)
+        val window = wholeWindow(size.height, all, kept, alone = rows != null)
         if (window.top <= 0f && window.bottom >= size.height) {
             drawContent()
         } else {

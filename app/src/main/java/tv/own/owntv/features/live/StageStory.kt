@@ -6,12 +6,12 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.tv.material3.Text
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.timeLeftText
+import tv.own.owntv.ui.stage.PartText
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.theme.stageText
@@ -45,7 +45,7 @@ internal fun momentWithin(programme: XtEpgEntry, recordedAt: Long?, now: Long): 
 /** Whose programme the text under the picture is about, over its title. */
 @Composable
 internal fun storyChannelLine(name: String, color: Color) {
-    Text(
+    PartText(
         name, style = stageText(STORY_CHANNEL, STORY_CHANNEL_WEIGHT), color = color,
         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(bottom = 6.mpx),
     )
@@ -55,7 +55,7 @@ internal fun storyChannelLine(name: String, color: Color) {
 @Composable
 internal fun stageTimeLeft(programme: XtEpgEntry, recordedAt: Long?) {
     val at = momentWithin(programme, recordedAt, LiveClock.now.longValue) ?: return
-    Text(
+    PartText(
         timeLeftText(minutesLeft(programme, at)),
         style = stageText(TIME_LEFT, TIME_LEFT_WEIGHT), color = StageColors.Muted,
         maxLines = 1, overflow = TextOverflow.Ellipsis,
