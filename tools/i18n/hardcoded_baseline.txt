@@ -16,8 +16,6 @@
 1	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	PLAYLIST
 1	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	hid:${entry.key}
 1	app/src/main/java/tv/own/owntv/features/customize/MoveToCategoryDialog.kt	new
-1	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	bare
-1	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	on
 1	app/src/main/java/tv/own/owntv/features/live/LiveScreen.kt	liveListSqueeze
 1	app/src/main/java/tv/own/owntv/features/live/LiveStage.kt	Mbps
 1	app/src/main/java/tv/own/owntv/features/more/MoreScreen.kt	\0
