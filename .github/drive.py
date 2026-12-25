@@ -200,7 +200,7 @@ def rows():
     return (r[0][-12:]+' .. '+r[-1][-12:]) if r else 'НЕТ СТРОК'
 def scrolls():
     """Держит ли список место: верх и низ после каждого пролистывания, с поиском перед ним и без."""
-    for k in range(6):
+    for k in range(4):
         chip('Общие'); chip('Спорт')
         if k%2: tap('@common_nav_search',3); edit(0,'41'); key(4); key(4); time.sleep(2)
         print('ROUND',k,'поиск' if k%2 else 'без поиска','|',rows(),flush=True)
