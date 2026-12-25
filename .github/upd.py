@@ -29,12 +29,19 @@ def alive():
 os.system('adb install f/base.apk'); sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(25); shot('base','01'); tap('^Принять',5)
 if not tap('Добавить плейлист'): k(23); time.sleep(3)
 shot('base','02'); tap('^Вручн',4); shot('base','03')
-tap('^URL-адрес',3); shot('base','03b')
-sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); shot('base','04'); k(66); time.sleep(1); shot('base','04b')
+def box(t): return list(map(int,re.findall(r'-?\d+',re.search(r'bounds="([^"]*)"',t)[1])))
+def on(label):
+    n=re.findall(r'<node [^>]*>',dump()); u=[box(t) for t in n if re.search(r' text="'+label,t)]; f=[box(t) for t in n if 'focused="true"' in t]
+    print('фокус',f,'поле',u,flush=True)
+    return any(b[0]<=(a[0]+a[2])//2<=b[2] and b[1]<=(a[1]+a[3])//2<=b[3] and b[3]-b[1]<400 for a in u for b in f)
+for _ in range(6):
+    k(20)
+    if on('URL-адрес'): break
+k(23); time.sleep(2); shot('base','03b'); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); shot('base','04'); k(66); time.sleep(1); print('адрес введён','pl.m3u' in dump(),flush=True); shot('base','04b')
 if 'mInputShown=true' in sh('dumpsys input_method'): k(4)
 if not tap('Начать импорт',25): sh('input swipe 360 900 360 400 300'); time.sleep(1); tap('Начать импорт',25)
 shot('base','05'); tap('^Продолжить',10); shot('base','06')
-tap('^Понял',3); before=dump(); shot('base','06b'); had='Первый канал 1' in before
+tap('^Понял',3); before=next((x for x in (dump() for _ in range(8)) if 'Первый канал' in x),''); shot('base','06b'); had=bool(before)
 db=lambda: sh(f'run-as {P} ls') or sh(f'ls -l /data/data/{P}/databases /data/data/{P}/files/datastore')
 v=lambda: re.findall(r'versionName=(\S+)|firstInstallTime=(.*)',sh(f'dumpsys package {P}'))
 rep=['каналы были до обновления: '+str(had),'было',str(v()),db()]; sh(f'am force-stop {P}'); r=subprocess.run(['adb','install','-r','f/new.apk'],capture_output=True); rep+=['установка: '+(r.stdout+r.stderr).decode()[-120:]]
