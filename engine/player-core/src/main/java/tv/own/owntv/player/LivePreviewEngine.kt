@@ -633,7 +633,7 @@ class LivePreviewEngine(
         if (!keepPicture) _state.value = State.LOADING
         lastShown = 0; lastRead = 0L; stuckChecks = 0; sawLife = false; bufferedOnce = false; shownThisOpen = false
         bufferedAt = 0L
-        progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f
+        progressAt = SystemClock.elapsedRealtime(); bufferedPercent = 0f; bufferingWatch.reset()
         vlcPositionMs = 0L; heldPositionMs = null
         vlcLengthMs = 0L; vlcSeekable = false; main.removeCallbacks(seekRun)
         loss.reset(); steadyAt = 0L
@@ -1151,6 +1151,7 @@ class LivePreviewEngine(
 
     /** When the stream last moved: more of the buffer filled, more bytes, more pictures. */
     private var progressAt = 0L
+    private val bufferingWatch = BufferingWatch()
     private var bufferedPercent = 0f
 
     /** A picture came on screen since the last open (the first one, or a reconnect). */
@@ -1274,6 +1275,11 @@ class LivePreviewEngine(
         noteRates(read, shown)
         noteDecoder(snap)
         lastShown = shown; lastRead = read
+        val loading = !onExo && pictured && drawn && _buffering.value
+        if (bufferingWatch.isStuck(SystemClock.elapsedRealtime(), loading, bufferedPercent, shown)) {
+            lost("the buffer stands still")
+            return
+        }
         if (framesLost(snap, url)) {
             LiveDiagnosticsLog.event("libVLC keeps losing pictures on this box — the channel moves to the system player")
             systemMemory.remember(url)
