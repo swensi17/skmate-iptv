@@ -1288,6 +1288,9 @@
     <plurals name="settings_nav_hide_after_seconds">
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> 秒</item>
     </plurals>
+    <string name="settings_design">デザイン</string>
+    <string name="settings_design_description">チャンネルとプレーヤーの見た目です。DRM は映像の上に出るシンプルな一覧で、そのメニューから元に戻せます。</string>
+    <string name="settings_design_failed">DRM デザインを開けなかったため SkMate に戻しました</string>
     <string name="settings_live_layout">ライブTVのレイアウト</string>
     <string name="settings_live_layout_description">カテゴリをシートで表示、または常に表示</string>
     <string name="settings_live_layout_stage">ステージ</string>

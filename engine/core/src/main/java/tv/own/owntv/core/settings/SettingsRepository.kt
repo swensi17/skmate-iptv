@@ -563,6 +563,8 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val VOD_LAYOUT = stringPreferencesKey("vod_layout")
         val LIVE_LAYOUT = stringPreferencesKey("live_layout")
         val LIVE_VIEW = stringPreferencesKey("live_view")
+        val DESIGN = stringPreferencesKey("design")
+        val DRM_PREFS = stringPreferencesKey("drm_prefs")
         val REMINDER_MODE = stringPreferencesKey("reminder_mode")
         val REMINDER_LEAD_MIN = intPreferencesKey("reminder_lead_min")
         val GUIDE_VIEW = stringPreferencesKey("guide_view")
@@ -1473,6 +1475,21 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     }
     suspend fun setLiveView(view: LiveView) {
         context.dataStore.edit { it[Keys.LIVE_VIEW] = view.name }
+    }
+
+    /** The look of the channels and the player: the app's own, or the light one in the manner of DRM-play. */
+    enum class Design { SKMATE, DRM }
+    val design: Flow<Design> = prefsFlow { prefs ->
+        prefs[Keys.DESIGN]?.let { runCatching { Design.valueOf(it) }.getOrNull() } ?: Design.SKMATE
+    }
+    suspend fun setDesign(design: Design) {
+        context.dataStore.edit { it[Keys.DESIGN] = design.name }
+    }
+
+    /** The DRM design's own settings, one text it reads and writes itself; null until something is changed. */
+    val drmPrefs: Flow<String?> = prefsFlow { it[Keys.DRM_PREFS] }
+    suspend fun setDrmPrefs(text: String) {
+        context.dataStore.edit { it[Keys.DRM_PREFS] = text }
     }
 
     /**
@@ -3472,7 +3489,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.MAIN_FONT_FAMILY, Keys.POPUP_FONT_FAMILY,
             Keys.PREF_AUDIO_LANG, Keys.PREF_SUB_LANG, Keys.SUB_SEARCH_LANGS, Keys.SORT_LIVE, Keys.SORT_GUIDE, Keys.SORT_MOVIES,
             Keys.SORT_SERIES, Keys.RESUME_MODE, Keys.TIMESHIFT_RESUME_MODE, Keys.CATCHUP_TZ, Keys.CATCHUP_PLAYER, Keys.ANIMATION_LEVEL, Keys.VOD_VIEW_MODE, Keys.GUIDE_VIEW,
-            Keys.EPISODE_VIEW_MODE, Keys.VOD_LAYOUT, Keys.LIVE_LAYOUT, Keys.LIVE_VIEW, Keys.REMINDER_MODE,
+            Keys.EPISODE_VIEW_MODE, Keys.VOD_LAYOUT, Keys.LIVE_LAYOUT, Keys.LIVE_VIEW, Keys.DESIGN, Keys.DRM_PREFS, Keys.REMINDER_MODE,
             Keys.WEATHER_LOCATION, Keys.RECENT_SEARCHES,
             Keys.CLOCK_TIME_COLOR, Keys.CLOCK_DATE_COLOR, Keys.CLOCK_WEATHER_COLOR,
             // Global proxy — non-secret fields only. The proxy password (Keys.PROXY_PASS) is NEVER part of
