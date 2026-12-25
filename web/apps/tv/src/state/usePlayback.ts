@@ -27,6 +27,8 @@ export function zapSettle(sinceLast: number, tizen: boolean): number {
   return tizen ? 500 : ZAP_SETTLE_MS;
 }
 let lastTuneAt = 0;
+/** What Samsung's own player loads of a live channel before its picture on the oldest TVs (Tizen 2.4, #4736): the rest comes while it plays. */
+const OLD_START_SECONDS = 2;
 /** A channel that took this long to show its picture is written to the journal, with where the time went (#4331). */
 export const SLOW_OPEN_MS = 3_000;
 /** "5.2s: waited 0.5, native 4.0, hlsjs 0.7": the pause before opening, then each player tried, in seconds. */
@@ -180,7 +182,7 @@ export function usePlayback(
     // Why an engine gave up goes to the console: the one line that tells a codec problem from a dead stream.
     // Only Samsung's own player sends it: elsewhere a set agent would only push the stream off the TV's decoder.
     const headers = withAgent(source0.headers, detectPlatform() === "tizen" ? o.userAgent : undefined);
-    const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}) });
+    const engines = defaultEngines({ preference: o.engine, agentFirst: agentOf(headers) !== null, hlsFirst: hlsFirstHere(), bufferSeconds: o.bufferSeconds, liveBehindSeconds: o.liveBehindSeconds, ...(o.maxHeight ? { maxHeight: o.maxHeight } : {}), ...(o.silent ? { silent: true } : {}), ...(OLD_TV && o.live ? { avStartSeconds: OLD_START_SECONDS } : {}) });
     // On "Auto" the player that opened this stream last time goes first (no wait for the others to give up).
     const auto = (o.engine ?? "auto") === "auto" && !o.liveBehindSeconds && !o.maxHeight;
     const asked = Date.now();
