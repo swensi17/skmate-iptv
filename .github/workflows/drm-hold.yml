@@ -4,7 +4,7 @@ permissions: { contents: read, actions: read }
 jobs:
   hold:
     runs-on: ubuntu-latest
-    strategy: { fail-fast: false, matrix: { v: [ asis, rows, list, skmate ] } }
+    strategy: { fail-fast: false, matrix: { v: [ asis, noscroll, nologo, nopick ] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
