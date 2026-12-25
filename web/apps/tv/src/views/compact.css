@@ -183,6 +183,10 @@ button.gc-item > svg { flex: none; margin-left: 8px; color: var(--st-muted); }
 :root[data-layout="compact"] .st-sheet .set-mq { white-space: normal; overflow-wrap: anywhere; }
 :root[data-layout="compact"] .st-sheet .set-mq > .set-mq-in { display: inline; transform: none !important; animation: none; }
 :root[data-layout="compact"] .st-sheet .st-setting-end { margin-left: 10px; max-width: 45%; }
+/* A long value between − and + gives way, the + stays on the screen (the line under the title tells it whole). */
+:root[data-layout="compact"] .st-sheet .st-stepper { flex: 0 1 auto; min-width: 0; max-width: 100%; }
+:root[data-layout="compact"] .st-sheet .st-step { flex: none; }
+:root[data-layout="compact"] .st-sheet .st-step-value { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; font-size: 16px; }
 :root[data-layout="compact"] .st-sheet .set-hex { font-size: 13px; }
 :root[data-layout="compact"] .st-sheet .set-tags { max-width: 100%; }
 :root[data-layout="compact"] .st-sheet .set-tags .st-tag { min-width: 0; max-width: 100%; white-space: normal; text-align: center; overflow-wrap: anywhere; }
