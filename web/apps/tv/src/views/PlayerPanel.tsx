@@ -134,7 +134,8 @@ export function PlayerPanel(p: {
   /** The 3-2-1 on a row ran out: it plays in the corner, the panel stays. */
   onPreview: (c: Channel, list: readonly Channel[]) => void;
   /** Back: the panel closes. */
-  onDismiss: () => void;
+  /** [byBack]: closed with the Back key, not by an arrow or the cross. */
+  onDismiss: (byBack?: boolean) => void;
   onGo: (to: Go) => void;
   onSettings: () => void;
   /** Settings › channel list loops: ▼ on the last channel goes to the first. */
@@ -400,7 +401,7 @@ export function PlayerPanel(p: {
         setFocused(list.find((c) => c.id === p.playing.id) ?? focused);
         return;
       }
-      if (back) { p.onDismiss(); return; }
+      if (back) { p.onDismiss(true); return; }
       if (left) { if (history) p.onDismiss(); else { setCatFocus(catKey); setCatsOpen(true); } return; }
       // ▶ in the list: the channel's programme with the archive's days, as on the channels screen (#735).
       if (right && !e.repeat && focused) {
@@ -474,7 +475,7 @@ export function PlayerPanel(p: {
           <div class="tp-hole" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }} />
           {p.loading ? <div class="tp-spin" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }}><div class="spinner"><Ticks /></div></div> : null}
           <div class={`tp-list tp-shift${catsOpen ? " narrow" : ""}`} style={{ transform: `translateX(${inset}px)` }}>
-            <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={p.onDismiss}><Icon name="close" size={22} /></button> : null}</div>
+            <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={() => p.onDismiss()}><Icon name="close" size={22} /></button> : null}</div>
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
@@ -585,7 +586,7 @@ const PanelRow = memoRow(function PanelRow(p: {
   const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
   const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
-    <button class={`st-row tp-row${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
+    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
       {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
       <span class="tp-row-text">
