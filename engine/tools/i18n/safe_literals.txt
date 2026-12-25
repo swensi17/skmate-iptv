@@ -7337,6 +7337,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stalled
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}
+1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the buffer stands still
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the channel was held ready
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the sound came ${lateMs}ms before the picture, start step $openedStep
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the stream has a length, finished: ${finished ?: "?"}
