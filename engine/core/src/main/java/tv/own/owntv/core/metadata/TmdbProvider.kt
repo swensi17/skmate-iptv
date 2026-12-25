@@ -13,13 +13,16 @@ import java.net.URLEncoder
  * tier-agnostic.
  *
  * Only small JSON calls go through here. Images load directly from image.tmdb.org (no key), never via the
- * provider, so a proxy/Worker never sees heavy image traffic.
+ * provider, so a proxy/Worker never sees heavy image traffic ([TmdbPictureFallback] has their way round).
  */
 class TmdbProvider(
     private val http: HttpClient,
     private val settings: SettingsRepository,
     private val clientId: OwnTVClientId,
     private val budget: MetadataBudget,
+    private val ways: TmdbWays,
+    /** Waits seconds, not the playlist's patience: a closed address has to give way to the next one. */
+    private val quick: HttpClient,
     /** The app's own language ("ru"), for calls when no metadata language is set: descriptions then come in it. */
     private val uiLanguage: () -> String = { "" },
 ) : MetadataProvider {
@@ -36,7 +39,11 @@ class TmdbProvider(
         val headers: Map<String, String> = emptyMap(),
         /** True only for the shared default Worker — the one tier whose usage is rationed. */
         val metered: Boolean = false,
+        /** TMDB itself with the app's own key: goes through SkMate's server where TMDB is closed. */
+        val mayGoRound: Boolean = false,
     )
+
+    private val api by lazy { TmdbApi(ways.api) { quick.getText(it) } }
 
     /** Precedence: self-host URL > user key > default Worker. */
     private suspend fun resolveEndpoint(): Endpoint {
@@ -49,7 +56,7 @@ class TmdbProvider(
             // user calling TMDB with their own key must never carry the maintainer's shared secret.
             // The app's own key, when the build carries one: TMDB directly, still within the per-install allowance.
             MetadataConfig.Tier.DEFAULT_WORKER if CoreBuildInfo.tmdbKey.isNotBlank() -> Endpoint(
-                TMDB_DIRECT_BASE, apiKey = CoreBuildInfo.tmdbKey, language = lang, metered = true,
+                TMDB_DIRECT_BASE, apiKey = CoreBuildInfo.tmdbKey, language = lang, metered = true, mayGoRound = true,
             )
             MetadataConfig.Tier.DEFAULT_WORKER -> Endpoint(
                 baseUrl = defaultWorkerBase(),
@@ -95,7 +102,7 @@ class TmdbProvider(
         // is the single choke point every metered call passes through, so one line here answers "what
         // actually consumed my allowance". Compiled out of shipping builds.
         if (CoreBuildInfo.devTools && ep.metered) Log.i(SPEND_TAG, "spend: $label")
-        return runCatching { http.getText(url, headers = ep.headers) }
+        return runCatching { if (ep.mayGoRound) api.text(url) else http.getText(url, headers = ep.headers) }
             .onFailure { Log.w(TAG, "TMDB $label failed: ${it.message}") }
             .getOrNull()
     }

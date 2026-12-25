@@ -125,9 +125,13 @@ val dataModule = module {
     // Per-install allowance for the shared default Worker (40/min, 150/hr, 400/day). Own key and
     // self-hosted server are never metered.
     single { tv.own.owntv.core.metadata.MetadataBudget(androidContext()) }
+    single { tv.own.owntv.core.metadata.TmdbWays(androidContext()) }
     single<tv.own.owntv.core.metadata.MetadataProvider> {
         val locales = get<tv.own.owntv.core.i18n.LocaleStore>()
-        tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get()) {
+        val quick = tv.own.owntv.core.network.HttpClient(
+            get<OkHttpClient>().newBuilder().connectTimeout(5, TimeUnit.SECONDS).readTimeout(7, TimeUnit.SECONDS).build(),
+        )
+        tv.own.owntv.core.metadata.TmdbProvider(get(), get(), get(), get(), get(), quick) {
             locales.currentTag.value.ifBlank { java.util.Locale.getDefault().language }
         }
     }
