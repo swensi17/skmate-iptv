@@ -51,9 +51,12 @@ object ReleaseList {
             publishedAtMs = dateOf(o.optString("published_at")),
             apkUrl = url,
             bytes = file.optLong("size"),
-            sha256 = SHA256.find(file.optString("digest"))?.groupValues?.get(1),
+            sha256 = sumOf(file),
         )
     }
+
+    /** GitHub's own sum of an asset, null if it gives none. */
+    internal fun sumOf(asset: JSONObject): String? = SHA256.find(asset.optString("digest"))?.groupValues?.get(1)
 
     private fun dateOf(iso: String): Long = runCatching {
         val format = SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss", Locale.ROOT)

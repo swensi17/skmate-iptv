@@ -6818,6 +6818,7 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	w
 1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	.apk
 2	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	arm64
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	phone
 3	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseApk.kt	x86_64
 1	empty	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	\0
 1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	${BrandName.NAME.replace(' ', '-')}-v${release.version}.apk
@@ -6850,6 +6851,8 @@
 1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	tag_name
 1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	v
 1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	yyyy-MM-dd'T'HH:mm:ss
+1	empty	core/src/main/java/tv/own/owntv/core/update/UpdateFile.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateFile.kt	SHA-256
 1	empty	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	\0
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	$keepStem.
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	$keepStem.apk
@@ -6873,7 +6876,7 @@
 1	mime	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	application/vnd.github+json
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	assets
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	body
-1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	browser_download_url
+2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	browser_download_url
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	bytes=$offset-
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	could not keep the download
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	http
@@ -6882,6 +6885,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	install refused status=$status message=$message
 1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	name
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	not newer than the installed build
+1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	not the published file (${apk.length()} bytes)
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	owntv-update
 1	uri	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	package:
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	relaunch-after-update
