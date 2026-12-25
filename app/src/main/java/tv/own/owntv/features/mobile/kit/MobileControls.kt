@@ -72,7 +72,7 @@ internal fun MobileIconButton(
 ) {
     val flip = mirrored && LocalLayoutDirection.current == LayoutDirection.Rtl
     Box(
-        modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = felt(MobileTouch.PRESS, onClick))
+        modifier.size(48.dp).clip(CircleShape).clickable(role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
@@ -95,7 +95,7 @@ internal fun MobileButton(
         modifier.wholeRow().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
             .then(if (filled) Modifier.background(accent) else Modifier.border(1.5.dp, accent, RoundedCornerShape(24.dp)))
             .graphicsLayer { alpha = if (enabled) 1f else DISABLED }
-            .clickable(enabled = enabled, role = Role.Button, onClick = felt(MobileTouch.PRESS, onClick))
+            .clickable(enabled = enabled, role = Role.Button, onClick = felt(MobileHaptics.PRESS, onClick))
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.Center,
@@ -162,7 +162,7 @@ private const val PROBLEM_MS = 5_000L
 @Composable
 internal fun MobileProblem(text: String, art: MobileArt, modifier: Modifier = Modifier, onGone: () -> Unit) {
     val gone by rememberUpdatedState(onGone)
-    FeelOnce(MobileTouch.FAIL)
+    FeelOnce(MobileHaptics.FAIL)
     LaunchedEffect(text) {
         delay(PROBLEM_MS)
         gone()

@@ -43,7 +43,7 @@ internal fun MobileRow(
     icon: OwnTVIcon? = null,
     lead: (@Composable () -> Unit)? = null,
     titleColor: Color = StageColors.Text,
-    touch: MobileTouch = MobileTouch.TICK,
+    touch: MobileHaptics = MobileHaptics.TICK,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     Row(

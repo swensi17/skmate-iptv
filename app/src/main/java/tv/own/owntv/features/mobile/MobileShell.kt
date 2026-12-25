@@ -42,9 +42,9 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.mobile.kit.MobileFullPage
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileTopBar
-import tv.own.owntv.features.mobile.kit.MobileTouch
 import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.live.MobileChannels
 import tv.own.owntv.features.mobile.live.MobileProgramme
@@ -130,12 +130,12 @@ private fun ShellBack(nav: MobileNav, tabs: List<MainSection>, tab: MainSection,
             nav.top != null -> nav.back()
             tab != tabs.first() -> onSelect(tabs.first())
             now - pressedAt < EXIT_WINDOW_MS -> {
-                feel(MobileTouch.DONE)
+                feel(MobileHaptics.DONE)
                 onExit()
             }
             else -> {
                 pressedAt = now
-                feel(MobileTouch.PRESS)
+                feel(MobileHaptics.PRESS)
                 TvNotices.show(again, millis = EXIT_WINDOW_MS)
             }
         }

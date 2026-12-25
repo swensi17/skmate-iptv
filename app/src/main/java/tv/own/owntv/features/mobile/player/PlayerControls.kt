@@ -47,8 +47,8 @@ import tv.own.owntv.features.mobile.kit.FeelOnce
 import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileArtwork
 import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileIconButton
-import tv.own.owntv.features.mobile.kit.MobileTouch
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.onMobileAccent
@@ -173,7 +173,7 @@ private fun PlayerError(playback: MobilePlayback, modifier: Modifier) {
     val error by engine.error.collectAsStateWithLifecycle()
     val info by engine.errorInfo.collectAsStateWithLifecycle()
     val failure = error ?: return
-    FeelOnce(MobileTouch.FAIL)
+    FeelOnce(MobileHaptics.FAIL)
     val big = LocalDensity.current.fontScale
     BoxWithConstraints(modifier) {
         // The small picture of an upright phone keeps its room for the words and the button.

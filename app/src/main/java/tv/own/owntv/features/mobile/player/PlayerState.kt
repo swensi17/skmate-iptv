@@ -11,7 +11,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
 import kotlin.math.roundToInt
 import tv.own.owntv.features.mobile.MobilePlayback
-import tv.own.owntv.features.mobile.kit.MobileTouch
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -30,7 +30,7 @@ internal enum class PlayerSheet { MORE, AUDIO, SUBTITLES, ZOOM, SPEED, QUALITY, 
 internal class PlayerState(
     private val playback: MobilePlayback,
     private val screen: ScreenControl,
-    private val feel: (MobileTouch) -> Unit,
+    private val feel: (MobileHaptics) -> Unit,
 ) : PlayerTouchTarget {
     var controls by mutableStateOf(true)
         private set
@@ -61,7 +61,7 @@ internal class PlayerState(
     private var felt: Int? = null
 
     /** A finger that moves a level or the time feels its steps, as on a wheel. */
-    private fun notch(at: Int, touch: MobileTouch = MobileTouch.TICK) {
+    private fun notch(at: Int, touch: MobileHaptics = MobileHaptics.TICK) {
         if (felt != null && felt != at) feel(touch)
         felt = at
     }
@@ -92,7 +92,7 @@ internal class PlayerState(
     override fun tap() = showControls(!controls)
 
     override fun doubleTap(where: PlayerTap) {
-        feel(MobileTouch.PRESS)
+        feel(MobileHaptics.PRESS)
         when (where) {
             PlayerTap.PLAY_PAUSE -> engine.togglePlayPause()
             PlayerTap.BACK -> step(-1)
@@ -147,8 +147,8 @@ internal class PlayerState(
                 notch((delta / WIND_NOTCH_MS).toInt())
             }
             // Felt where letting go already does it.
-            PlayerDrag.CHANNEL -> notch(PlayerGestures.channelStep(moved.y, height), MobileTouch.PRESS)
-            PlayerDrag.MINIMISE -> notch(if (PlayerGestures.minimises(moved.y, height)) 1 else 0, MobileTouch.PRESS)
+            PlayerDrag.CHANNEL -> notch(PlayerGestures.channelStep(moved.y, height), MobileHaptics.PRESS)
+            PlayerDrag.MINIMISE -> notch(if (PlayerGestures.minimises(moved.y, height)) 1 else 0, MobileHaptics.PRESS)
         }
     }
 
@@ -171,7 +171,7 @@ internal class PlayerState(
     }
 
     override fun pinch(fills: Boolean) {
-        feel(MobileTouch.PRESS)
+        feel(MobileHaptics.PRESS)
         val mode = if (fills) ZoomMode.FILL else ZoomMode.FIT
         engine.setZoomModeByUser(mode)
         hint = PlayerHint.Zoom(mode)
