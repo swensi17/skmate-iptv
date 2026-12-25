@@ -734,6 +734,7 @@ fun PlayerHud(
             }
             val liveKeysApply = isLive && error == null && !inert && dialog == HudDialog.NONE && !digitsActive
             if (liveKeysApply) {
+                if (!controlsVisible && backJobRuns(e, liveKeys) { hudJobs(abilities()) }) return@onPreviewKeyEvent true
                 val liveKey = liveKeyOf(e.key)
                 // With the controls up the arrows move through them; OK alone keeps the viewer's job on the
                 // TV-box info line, which every new channel shows for a moment (its tiles still pause).

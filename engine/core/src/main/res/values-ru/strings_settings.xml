@@ -2231,4 +2231,8 @@
     <string name="versions_restore">5. Вернуть всё на место</string>
     <string name="versions_restore_desc">На первом экране выберите резервную копию и укажите <xliff:g id="file">%1$s</xliff:g> в папке Download. Разрешите доступ к файлам, если спросит. Настройки, которых в той версии ещё нет, пропускаются.</string>
     <string name="versions_storage_failed">Не удалось записать в папку Download.</string>
+    <string name="settings_programme_first">Название передачи крупнее</string>
+    <string name="settings_programme_first_desc">Передача крупным шрифтом, канал мелким. В обоих списках каналов</string>
+    <string name="settings_live_key_action_leave">Выйти из плеера</string>
+    <string name="settings_live_key_back_desc">Второе нажатие подряд всегда выходит из плеера, а удержание закрывает приложение.</string>
 </resources>

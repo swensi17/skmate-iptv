@@ -1846,4 +1846,18 @@
     <string name="versions_restore">5. সব ফিরিয়ে আনুন</string>
     <string name="versions_restore_desc">প্রথম স্ক্রিনে ব্যাকআপ বাছুন, তারপর Download ফোল্ডারে <xliff:g id="file">%1$s</xliff:g>। চাইলে ফাইলের অনুমতি দিন। নতুনতর সেটিং বাদ যায়।</string>
     <string name="versions_storage_failed">Download ফোল্ডারে লেখা যায়নি।</string>
+    <string name="live_screen_title">আপনার চ্যানেল</string>
+    <string name="content_preview_pick_channel">এখানে প্রিভিউ দেখতে একটি চ্যানেল বেছে নিন</string>
+    <string name="content_no_guide">এই চ্যানেলের টিভি গাইড নেই</string>
+    <string name="content_no_guide_short">টিভি গাইড নেই</string>
+    <string name="content_guide_loading">টিভি গাইড লোড হচ্ছে…</string>
+    <string name="shell_press_back_again">বেরিয়ে যেতে আবার ব্যাক চাপুন</string>
+    <string name="player_error_title_signal">চ্যানেলটি সাড়া দিচ্ছে না</string>
+    <string name="player_error_title_internet">ইন্টারনেট নেই</string>
+    <string name="settings_live_player_choice">লাইভ টিভি প্লেয়ার</string>
+    <string name="update_install">ইনস্টল করুন</string>
+    <string name="settings_programme_first">অনুষ্ঠানের নাম বড়</string>
+    <string name="settings_programme_first_desc">অনুষ্ঠান বড় অক্ষরে, চ্যানেল ছোট অক্ষরে। চ্যানেলের দুই তালিকাতেই</string>
+    <string name="settings_live_key_action_leave">প্লেয়ার থেকে বের হন</string>
+    <string name="settings_live_key_back_desc">পরপর দ্বিতীয়বার চাপলে সবসময় প্লেয়ার থেকে বের হয়, আর চেপে ধরে রাখলে অ্যাপ বন্ধ হয়।</string>
 </resources>

@@ -1886,4 +1886,19 @@
     <string name="versions_restore">5. Trazer tudo de volta</string>
     <string name="versions_restore_desc">Na primeira tela, escolha um backup e depois <xliff:g id="file">%1$s</xliff:g> na pasta Download. Permita o acesso aos arquivos se for pedido. Configurações mais novas são ignoradas.</string>
     <string name="versions_storage_failed">Não foi possível gravar na pasta Download.</string>
+    <string name="live_screen_title">Seus canais</string>
+    <string name="content_preview_pick_channel">Escolha um canal para vê-lo aqui</string>
+    <string name="content_no_guide">Este canal não tem guia de TV</string>
+    <string name="content_no_guide_short">Sem guia de TV</string>
+    <string name="content_guide_loading">Carregando o guia de TV…</string>
+    <string name="shell_press_back_again">Pressione Voltar novamente para sair</string>
+    <string name="live_more_title">Mais</string>
+    <string name="player_error_title_signal">O canal não responde</string>
+    <string name="player_error_title_internet">Sem internet</string>
+    <string name="settings_live_player_choice">Player de TV ao vivo</string>
+    <string name="update_install">Instalar</string>
+    <string name="settings_programme_first">Título do programa maior</string>
+    <string name="settings_programme_first_desc">O programa em letras grandes, o canal em pequenas. Nas duas listas de canais</string>
+    <string name="settings_live_key_action_leave">Sair do player</string>
+    <string name="settings_live_key_back_desc">Pressionar duas vezes seguidas sempre sai do player, e manter pressionado fecha o app.</string>
 </resources>

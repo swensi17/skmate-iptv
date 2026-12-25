@@ -1847,4 +1847,19 @@
     <string name="versions_restore">5. Alles terugzetten</string>
     <string name="versions_restore_desc">Kies op het eerste scherm een back-up en dan <xliff:g id="file">%1$s</xliff:g> in de map Download. Sta toegang tot bestanden toe als dat wordt gevraagd. Nieuwere instellingen worden overgeslagen.</string>
     <string name="versions_storage_failed">Kon niet schrijven naar de map Download.</string>
+    <string name="live_screen_title">Uw zenders</string>
+    <string name="content_preview_pick_channel">Kies een zender om die hier te bekijken</string>
+    <string name="content_no_guide">Geen tv-gids voor deze zender</string>
+    <string name="content_no_guide_short">Geen tv-gids</string>
+    <string name="content_guide_loading">Tv-gids laden…</string>
+    <string name="shell_press_back_again">Druk nogmaals op Terug om af te sluiten</string>
+    <string name="live_more_title">Meer</string>
+    <string name="player_error_title_signal">De zender reageert niet</string>
+    <string name="player_error_title_internet">Geen internet</string>
+    <string name="settings_live_player_choice">Speler voor live-tv</string>
+    <string name="update_install">Installeren</string>
+    <string name="settings_programme_first">Grotere programmatitel</string>
+    <string name="settings_programme_first_desc">Het programma in grote letters, de zender in kleine. In beide zenderlijsten</string>
+    <string name="settings_live_key_action_leave">Speler verlaten</string>
+    <string name="settings_live_key_back_desc">Twee keer achter elkaar drukken verlaat altijd de speler en ingedrukt houden sluit de app.</string>
 </resources>

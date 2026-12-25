@@ -1846,4 +1846,18 @@
     <string name="versions_restore">5. Minden visszaállítása</string>
     <string name="versions_restore_desc">Az első képernyőn válaszd a mentést, majd a Download mappában ezt: <xliff:g id="file">%1$s</xliff:g>. Engedélyezd a fájlok elérését, ha kéri. Az újabb beállítások kimaradnak.</string>
     <string name="versions_storage_failed">Nem sikerült írni a Download mappába.</string>
+    <string name="live_screen_title">Az Ön csatornái</string>
+    <string name="content_preview_pick_channel">Válasszon csatornát, és itt megjelenik</string>
+    <string name="content_no_guide">Ehhez a csatornához nincs műsorújság</string>
+    <string name="content_no_guide_short">Nincs műsorújság</string>
+    <string name="content_guide_loading">Műsorújság betöltése…</string>
+    <string name="shell_press_back_again">Kilépéshez nyomja meg újra a Vissza gombot</string>
+    <string name="player_error_title_signal">A csatorna nem válaszol</string>
+    <string name="player_error_title_internet">Nincs internetkapcsolat</string>
+    <string name="settings_live_player_choice">Élő tévé lejátszója</string>
+    <string name="update_install">Telepítés</string>
+    <string name="settings_programme_first">Nagyobb műsorcím</string>
+    <string name="settings_programme_first_desc">A műsor nagy betűkkel, a csatorna kicsikkel. Mindkét csatornalistában</string>
+    <string name="settings_live_key_action_leave">Kilépés a lejátszóból</string>
+    <string name="settings_live_key_back_desc">A közvetlenül megismételt gombnyomás mindig kilép a lejátszóból, a nyomva tartás bezárja az alkalmazást.</string>
 </resources>

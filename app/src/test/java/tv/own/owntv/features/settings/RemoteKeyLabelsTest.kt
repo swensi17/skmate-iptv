@@ -25,5 +25,8 @@ class RemoteKeyLabelsTest {
         assertFalse(LiveKeyAction.AS_PRESS in liveKeyChoices(LiveKey.OK))
         assertFalse(LiveKeyAction.VOLUME_UP in liveKeyChoices(LiveKey.OK_LONG))
         assertTrue(LiveKeyAction.REWIND in liveKeyChoices(LiveKey.LEFT_LONG))
+        assertEquals(LiveKeyAction.LEAVE, liveKeyChoices(LiveKey.BACK).first())
+        assertTrue(LiveKeyAction.CHANNEL_LIST in liveKeyChoices(LiveKey.BACK))
+        assertFalse(LiveKeyAction.LEAVE in liveKeyChoices(LiveKey.OK))
     }
 }

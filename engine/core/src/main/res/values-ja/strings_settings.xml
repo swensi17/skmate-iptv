@@ -1808,4 +1808,18 @@
     <string name="versions_restore">5. すべてを元に戻す</string>
     <string name="versions_restore_desc">最初の画面でバックアップを選び、Downloadフォルダの<xliff:g id="file">%1$s</xliff:g>を指定します。求められたらファイルへのアクセスを許可してください。新しい設定項目は省かれます。</string>
     <string name="versions_storage_failed">Downloadフォルダに書き込めませんでした。</string>
+    <string name="live_screen_title">チャンネル一覧</string>
+    <string name="content_preview_pick_channel">チャンネルを選ぶとここに表示されます</string>
+    <string name="content_no_guide">このチャンネルの番組表はありません</string>
+    <string name="content_no_guide_short">番組表なし</string>
+    <string name="content_guide_loading">番組表を読み込んでいます…</string>
+    <string name="shell_press_back_again">もう一度「戻る」を押すと終了します</string>
+    <string name="player_error_title_signal">チャンネルが応答しません</string>
+    <string name="player_error_title_internet">インターネットに接続されていません</string>
+    <string name="settings_live_player_choice">ライブTVのプレーヤー</string>
+    <string name="update_install">インストール</string>
+    <string name="settings_programme_first">番組名を大きく</string>
+    <string name="settings_programme_first_desc">番組名を大きく、チャンネル名を小さく表示します。両方のチャンネル一覧に適用されます</string>
+    <string name="settings_live_key_action_leave">プレーヤーを閉じる</string>
+    <string name="settings_live_key_back_desc">続けてもう一度押すと必ずプレーヤーを閉じ、長押しするとアプリを終了します。</string>
 </resources>

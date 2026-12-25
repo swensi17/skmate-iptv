@@ -2030,4 +2030,9 @@
     <string name="versions_restore">5. Her şeyi geri getir</string>
     <string name="versions_restore_desc">İlk ekranda yedeği seçin ve Download klasöründeki <xliff:g id="file">%1$s</xliff:g> dosyasını gösterin. Sorulursa dosya erişimine izin verin. Daha yeni ayarlar atlanır.</string>
     <string name="versions_storage_failed">Download klasörüne yazılamadı.</string>
+    <string name="settings_live_player_choice">Canlı TV oynatıcısı</string>
+    <string name="settings_programme_first">Program adı daha büyük</string>
+    <string name="settings_programme_first_desc">Program büyük, kanal küçük yazıyla. Her iki kanal listesinde de</string>
+    <string name="settings_live_key_action_leave">Oynatıcıdan çık</string>
+    <string name="settings_live_key_back_desc">Art arda ikinci basış her zaman oynatıcıdan çıkar, basılı tutmak uygulamayı kapatır.</string>
 </resources>

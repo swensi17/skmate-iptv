@@ -2002,4 +2002,18 @@
     <string name="versions_restore">5. استعادة كل شيء</string>
     <string name="versions_restore_desc">في الشاشة الأولى اختر نسخة احتياطية ثم <xliff:g id="file">%1$s</xliff:g> في مجلد Download. اسمح بالوصول إلى الملفات إن طُلب ذلك. الإعدادات الأحدث يتم تخطيها.</string>
     <string name="versions_storage_failed">تعذّرت الكتابة في مجلد Download.</string>
+    <string name="live_screen_title">قنواتك</string>
+    <string name="content_preview_pick_channel">اختر قناة لمعاينتها هنا</string>
+    <string name="content_no_guide">لا يوجد دليل برامج لهذه القناة</string>
+    <string name="content_no_guide_short">لا يوجد دليل برامج</string>
+    <string name="content_guide_loading">جارٍ تحميل دليل البرامج…</string>
+    <string name="shell_press_back_again">اضغط «رجوع» مرة أخرى للخروج</string>
+    <string name="player_error_title_signal">القناة لا تستجيب</string>
+    <string name="player_error_title_internet">لا يوجد اتصال بالإنترنت</string>
+    <string name="settings_live_player_choice">مشغّل البث المباشر</string>
+    <string name="update_install">تثبيت</string>
+    <string name="settings_programme_first">اسم البرنامج أكبر</string>
+    <string name="settings_programme_first_desc">البرنامج بخط كبير والقناة بخط صغير، في قائمتي القنوات</string>
+    <string name="settings_live_key_action_leave">الخروج من المشغّل</string>
+    <string name="settings_live_key_back_desc">الضغط مرة ثانية على التوالي يُخرجك دائمًا من المشغّل، والضغط المطوّل يغلق التطبيق.</string>
 </resources>

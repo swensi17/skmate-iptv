@@ -1741,4 +1741,19 @@
     <string name="versions_restore">5. Recuperarlo todo</string>
     <string name="versions_restore_desc">En la primera pantalla elige una copia y después <xliff:g id="file">%1$s</xliff:g> en la carpeta Download. Permite el acceso a los archivos si lo pide. Los ajustes más nuevos se omiten.</string>
     <string name="versions_storage_failed">No se pudo escribir en la carpeta Download.</string>
+    <string name="live_screen_title">Tus canales</string>
+    <string name="content_preview_pick_channel">Elige un canal para verlo aquí</string>
+    <string name="content_no_guide">Este canal no tiene guía de TV</string>
+    <string name="content_no_guide_short">Sin guía de TV</string>
+    <string name="content_guide_loading">Cargando la guía de TV…</string>
+    <string name="shell_press_back_again">Presiona Atrás otra vez para salir</string>
+    <string name="live_more_title">Más</string>
+    <string name="player_error_title_signal">El canal no responde</string>
+    <string name="player_error_title_internet">Sin conexión a internet</string>
+    <string name="settings_live_player_choice">Reproductor de TV en vivo</string>
+    <string name="update_install">Instalar</string>
+    <string name="settings_programme_first">Título del programa más grande</string>
+    <string name="settings_programme_first_desc">El programa en letra grande y el canal en pequeña. En las dos listas de canales</string>
+    <string name="settings_live_key_action_leave">Salir del reproductor</string>
+    <string name="settings_live_key_back_desc">Presionarlo dos veces seguidas siempre sale del reproductor y mantenerlo presionado cierra la app.</string>
 </resources>
