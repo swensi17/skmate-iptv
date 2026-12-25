@@ -2,6 +2,7 @@
 
 /** The same in every language: names, codecs, formats, addresses. */
 export const SAME_EVERYWHERE: readonly string[] = [
+  "http://…/playlist.m3u",
   "SkMate IPTV",
   "M3U / M3U8",
   "Xtream Codes",

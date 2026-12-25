@@ -35,7 +35,7 @@ type Item = Movie | Show;
 export function Poster({ src, name, logo }: { src?: string; name: string; logo?: boolean }) {
   const pic = useGatedImage(src, true);
   if (!pic.failed && !pic.ready) return <span class="poster-img wait" aria-hidden="true" />;
-  if (!pic.failed) return <img class={`poster-img${logo ? " logo" : ""}`} src={src} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} />;
+  if (!pic.failed) return <img class={`poster-img${logo ? " logo" : ""}`} src={pic.from} alt="" decoding="async" onLoad={() => pic.finish(true)} onError={() => pic.finish(false)} />;
   return <span class="poster-img badge" style={{ "--h": String(hueOf(name)) }} aria-hidden="true">{monogram(name)}</span>;
 }
 

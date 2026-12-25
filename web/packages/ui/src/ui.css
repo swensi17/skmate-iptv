@@ -423,7 +423,7 @@ label.st-field { cursor: text; }
 
 /* Virtual list: only the drawn rows exist, each slides to its place under a fixed window. */
 /* A row the edge of its list would cut in half (edges.ts). */
-.edge-cut { opacity: 0 !important; pointer-events: none; }
+.edge-cut { opacity: 0 !important; transition: none !important; pointer-events: none; }
 .vlist { position: relative; overflow: hidden; }
 .vinner { position: relative; height: 100%; transition: transform 140ms cubic-bezier(.2, 0, 0, 1); will-change: transform; }
 .vrow { position: absolute; left: 0; top: 0; right: 0; }
