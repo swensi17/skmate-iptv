@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">angedockt pip Mini-Player Größe Position skalieren Prozent Ecke verschieben ausschalten deaktivieren ausblenden</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr Standard-Dynamikumfang blass dunkel Bild</string>
     <string name="settings_search_keywords_afr">afr Bildwiederholfrequenz hz Ruckeln 24fps 25fps 50hz 60hz Anzeigemodus anpassen</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 Receiver Audio</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 Receiver Audio passthrough bitstream ac3 hdmi Verstärker Soundbar</string>
     <string name="settings_search_keywords_autoplay">automatische Wiedergabe Serien Staffel</string>
     <string name="settings_search_keywords_catchup">Archiv Zeitzone Versatz Catch-up externer Player vlc mx</string>
     <string name="settings_search_keywords_video">Decoder Untertitel Synchronisierung</string>

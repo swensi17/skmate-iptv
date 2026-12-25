@@ -1385,7 +1385,13 @@ fun SettingsScreen(
                 SettingsSearchEntry(
                     tv.own.owntv.features.settings.videoRowPath(ref.key),
                     stringResource(ref.titleRes),
-                    if (ref.section == tv.own.owntv.features.settings.SECTION_SOUND || ref.key == "vp_audio_lang") audioKeywords else videoKeywords,
+                    when {
+                        // Who looks for it has an amplifier in mind, not a volume.
+                        ref.key == "vp_passthrough" -> stringResource(R.string.settings_search_keywords_surround)
+                        ref.key == "vp_audio_lang" -> audioKeywords
+                        ref.section == tv.own.owntv.features.settings.SECTION_SOUND -> audioKeywords
+                        else -> videoKeywords
+                    },
                     ref.icon,
                     TileTone.TERTIARY,
                     chip = binding?.chip,

@@ -360,7 +360,7 @@
     <string name="settings_search_keywords_mini">إرساء pip مشغّل مصغّر حجم موضع مقياس نسبة زاوية نقل إيقاف تعطيل إخفاء</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr نطاق ديناميكي قياسي صورة باهتة داكنة</string>
     <string name="settings_search_keywords_afr">afr تحديث معدل هرتز تقطع 24fps 25fps 50hz 60hz وضع عرض مطابقة</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 جهاز استقبال صوت</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 جهاز استقبال صوت passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">تشغيل تلقائي مسلسل موسم</string>
     <string name="settings_search_keywords_catchup">أرشيف منطقة زمنية إزاحة مشاهدة البث الفائت مشغّل خارجي vlc mx</string>
     <string name="settings_search_keywords_video">وحدة فك الترميز ترجمة مزامنة</string>

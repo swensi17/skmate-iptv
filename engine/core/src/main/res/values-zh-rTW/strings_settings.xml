@@ -350,7 +350,7 @@
     <string name="settings_search_keywords_mini">停駐 子母畫面 迷你播放器 大小 位置 縮放 百分比 角落 移動 關閉 停用 隱藏</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr 標準動態範圍 泛白 過暗 畫面</string>
     <string name="settings_search_keywords_afr">AFR 更新率 Hz 畫面抖動 24fps 25fps 50Hz 60Hz 顯示模式 配合</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 接收器 音訊</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 接收器 音訊 passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">自動播放 影集 季</string>
     <string name="settings_search_keywords_catchup">封存 時區 時差 回看 外部播放器 VLC MX</string>
     <string name="settings_search_keywords_video">解碼器 字幕 同步</string>

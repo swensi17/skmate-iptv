@@ -357,7 +357,7 @@
     <string name="settings_search_keywords_mini">закреплённый PiP мини-плеер размер положение масштаб проценты угол перемещение выключить отключить убрать</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr стандартный динамический диапазон блёклое тёмное изображение</string>
     <string name="settings_search_keywords_afr">AFR частота обновления Гц рывки 24кадр/с 25кадр/с 50Гц 60Гц режим экрана согласование</string>
-    <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ресивер звук</string>
+    <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ресивер звук passthrough bitstream ac3 hdmi усилитель саундбар пробросить</string>
     <string name="settings_search_keywords_autoplay">автовоспроизведение сериал сезон</string>
     <string name="settings_search_keywords_catchup">архив часовой пояс смещение catchup внешний плеер vlc mx</string>
     <string name="settings_search_keywords_video">декодер субтитры синхронизация</string>

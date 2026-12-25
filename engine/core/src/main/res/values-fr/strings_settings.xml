@@ -354,7 +354,7 @@
     <string name="settings_search_keywords_mini">ancré pip mini-lecteur taille position échelle pourcentage coin déplacer désactiver éteindre masquer</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr plage dynamique standard image délavée sombre</string>
     <string name="settings_search_keywords_afr">afr rafraîchissement fréquence hz saccades 24fps 25fps 50hz 60hz affichage mode adaptation</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 récepteur audio</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 récepteur audio passthrough bitstream ac3 hdmi amplificateur barre de son</string>
     <string name="settings_search_keywords_autoplay">lecture automatique séries saison</string>
     <string name="settings_search_keywords_catchup">archive fuseau horaire décalage rattrapage lecteur externe vlc mx</string>
     <string name="settings_search_keywords_video">décodeur sous-titres synchronisation</string>

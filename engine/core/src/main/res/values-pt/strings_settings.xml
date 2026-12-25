@@ -354,7 +354,7 @@
     <string name="settings_search_keywords_mini">encaixado pip minirreprodutor tamanho posição escala porcentagem canto mover desligar desativar ocultar</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr faixa dinâmica padrão imagem desbotada escura</string>
     <string name="settings_search_keywords_afr">afr taxa de atualização hz trepidação 24fps 25fps 50hz 60hz modo de exibição ajustar</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 receiver áudio</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 receiver áudio passthrough bitstream ac3 hdmi amplificador soundbar</string>
     <string name="settings_search_keywords_autoplay">reprodução automática séries temporada</string>
     <string name="settings_search_keywords_catchup">arquivo fuso horário deslocamento programação retroativa reprodutor externo vlc mx</string>
     <string name="settings_search_keywords_video">decodificador legendas sincronização</string>

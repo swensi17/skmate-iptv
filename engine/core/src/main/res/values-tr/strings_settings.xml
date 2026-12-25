@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">sabitlenmiş pip mini oynatıcı boyut konum ölçek yüzde köşe taşı kapat devre dışı gizle</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standart dinamik aralık soluk karanlık görüntü</string>
     <string name="settings_search_keywords_afr">afr yenileme hızı hz titreme 24fps 25fps 50hz 60hz ekran modu eşleştirme</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 alıcı ses</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 alıcı ses passthrough bitstream ac3 hdmi amplifikatör soundbar</string>
     <string name="settings_search_keywords_autoplay">otomatik oynatma dizi sezon</string>
     <string name="settings_search_keywords_catchup">arşiv saat dilimi zaman farkı geri izleme harici oynatıcı vlc mx</string>
     <string name="settings_search_keywords_video">kod çözücü altyazılar eşitleme</string>

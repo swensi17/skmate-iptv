@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">forankret pip miniafspiller størrelse placering skalering procent hjørne flyt slå fra deaktiver skjul</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standard dynamisk område udvasket mørkt billede</string>
     <string name="settings_search_keywords_afr">afr opdateringshastighed hz hakken 24fps 25fps 50hz 60hz skærmtilstand tilpas</string>
-    <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 receiver lyd</string>
+    <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 receiver lyd passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">automatisk afspilning serier sæson</string>
     <string name="settings_search_keywords_catchup">arkiv tidszone forskydning tv-arkiv ekstern afspiller vlc mx</string>
     <string name="settings_search_keywords_video">dekoder undertekster synkronisering</string>

@@ -427,7 +427,7 @@
     <string name="settings_search_keywords_mini">ainguratua pip miniplayer tamaina kokalekua eskala ehunekoa izkina mugitu docked size position scale percent corner move desaktibatu itzali ezkutatu turn off</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr barruti dinamiko estandarra irudi margula iluna</string>
     <string name="settings_search_keywords_afr">afr freskatze-maiztasuna hz dardara 24fps 25fps 50hz 60hz pantaila modua parekatu refresh rate judder display mode match</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 hartzailea audioa receiver audio</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 hartzailea audioa receiver audio passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">erreprodukzio automatikoa telesailak denboraldia autoplay series season</string>
     <string name="settings_search_keywords_catchup">artxiboa ordu-zona desplazamendua berrikusi kanpoko erreproduzigailua vlc mx archive timezone offset catchup external player</string>
     <string name="settings_search_keywords_video">deskodetzailea azpitituluak sinkronizazioa decoder subtitles sync</string>

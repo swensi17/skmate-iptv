@@ -354,7 +354,7 @@
     <string name="settings_search_keywords_mini">acoplado pip minirreproductor tamaño posición escala porcentaje esquina mover desactivar apagar ocultar</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr rango dinámico estándar imagen apagada oscura</string>
     <string name="settings_search_keywords_afr">afr refresco frecuencia hz tirones 24fps 25fps 50hz 60hz pantalla modo ajustar</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 receptor audio</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 receptor audio passthrough bitstream ac3 hdmi amplificador barra de sonido</string>
     <string name="settings_search_keywords_autoplay">reproducción automática series temporada</string>
     <string name="settings_search_keywords_catchup">archivo zona horaria desfase en diferido reproductor externo VLC MX</string>
     <string name="settings_search_keywords_video">descodificador subtítulos sincronización</string>

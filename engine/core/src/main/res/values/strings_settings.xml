@@ -773,7 +773,7 @@
     <!-- Translators: Hidden keyword bag for the Auto frame rate settings. 'afr' is Auto Frame Rate. Translate as individual search terms. -->
     <string name="settings_search_keywords_afr">afr refresh rate hz judder 24fps 25fps 50hz 60hz display mode match</string>
     <!-- Translators: Hidden keyword bag for the Surround sound settings. 'dolby' and 'dts' are brand names. Translate as individual search terms. -->
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 receiver audio</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 receiver audio passthrough bitstream ac3 hdmi amplifier soundbar</string>
     <!-- Translators: Hidden keyword bag for the Auto-play settings. Translate as individual search terms. -->
     <string name="settings_search_keywords_autoplay">autoplay series season</string>
     <!-- Translators: Hidden keyword bag for the Catch-up settings. 'vlc' and 'mx' are player brand names. Translate as individual search terms. -->

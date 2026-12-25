@@ -356,7 +356,7 @@
     <string name="settings_search_keywords_mini">ukotvený pip minipřehrávač velikost umístění měřítko procenta roh přesunout vypnout zakázat skrýt</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standardní dynamický rozsah vybledlý tmavý obraz</string>
     <string name="settings_search_keywords_afr">afr obnovovací frekvence hz trhání 24fps 25fps 50hz 60hz režim obrazovky přizpůsobit</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 přijímač zvuk</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 přijímač zvuk passthrough bitstream ac3 hdmi zesilovač soundbar</string>
     <string name="settings_search_keywords_autoplay">automatické přehrávání seriály řada</string>
     <string name="settings_search_keywords_catchup">archiv časové pásmo posun TV archiv externí přehrávač vlc mx</string>
     <string name="settings_search_keywords_video">dekodér titulky synchronizace</string>

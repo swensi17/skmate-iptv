@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">ডক-করা pip মিনি-প্লেয়ার আকার অবস্থান স্কেল শতাংশ কোণ সরান বন্ধ করুন লুকান</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr স্ট্যান্ডার্ড ডাইনামিক রেঞ্জ ফ্যাকাশে অন্ধকার ছবি</string>
     <string name="settings_search_keywords_afr">afr রিফ্রেশ রেট hz জাডার 24fps 25fps 50hz 60hz ডিসপ্লে মোড মিল</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 রিসিভার অডিও</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 রিসিভার অডিও passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">স্বয়ংক্রিয়-চালনা সিরিজ সিজন</string>
     <string name="settings_search_keywords_catchup">আর্কাইভ সময়-অঞ্চল অফসেট ক্যাচ-আপ বাহ্যিক প্লেয়ার vlc mx</string>
     <string name="settings_search_keywords_video">ডিকোডার সাবটাইটেল সিঙ্ক</string>
