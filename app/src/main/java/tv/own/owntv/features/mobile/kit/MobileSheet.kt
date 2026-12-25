@@ -51,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import androidx.tv.material3.Text
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
@@ -111,9 +112,13 @@ internal fun MobileSheet(
         properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
     ) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        val view = LocalView.current
+        val light = LocalStagePalette.current.isLight
         SideEffect {
             window?.setDimAmount(0f)
             window?.setWindowAnimations(0)
+            // The sheet lies under the system's buttons: they take its colours, not the dimmed page's.
+            window?.let { WindowCompat.getInsetsController(it, view).isAppearanceLightNavigationBars = light }
         }
         BoxWithConstraints(Modifier.fillMaxSize()) {
             Box(

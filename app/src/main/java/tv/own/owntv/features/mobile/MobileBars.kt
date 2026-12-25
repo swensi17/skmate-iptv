@@ -20,19 +20,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
@@ -57,10 +61,24 @@ private fun MainSection.title(): Int = if (this == MainSection.LIVE_TV) R.string
 @Composable
 internal fun MainSection.mobileTitle(): String = stringResource(title())
 
+/** The ground of the bars; it goes on under the system's own bars. */
+internal val barColor: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = StageColors.Ink.copy(alpha = 0.05f)
+
+private const val WIDEST_TABS = 1.3f
+
+/** Wider with a larger system font, or the longest name would not fit. */
+internal val sideTabsWidth: Dp
+    @Composable
+    @ReadOnlyComposable
+    get() = 88.dp * LocalDensity.current.fontScale.coerceIn(1f, WIDEST_TABS)
+
 /** The sections under the thumb. */
 @Composable
 internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f))) {
+    Row(Modifier.fillMaxWidth()) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.weight(1f)) }
     }
 }
@@ -69,7 +87,7 @@ internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect
 @Composable
 internal fun SideTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
     Column(
-        Modifier.width(88.dp).fillMaxHeight().background(StageColors.Ink.copy(alpha = 0.05f)).verticalScroll(rememberScrollState()),
+        Modifier.width(sideTabsWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
     ) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.fillMaxWidth()) }
@@ -100,7 +118,7 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
     val titles = playback.titles()
     DisposableEffect(Unit) { onDispose { onSlot(null) } }
     Row(
-        Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.09f)).clickable(onClick = playback::restore).padding(end = 4.dp),
+        Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f)).clickable(onClick = playback::restore).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
