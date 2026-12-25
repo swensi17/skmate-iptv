@@ -25,6 +25,7 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileField
 import tv.own.owntv.features.mobile.kit.MobileFullPage
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSwitch
@@ -78,7 +79,7 @@ private fun NewProfile(vm: SetupViewModel, onBack: () -> Unit, onCreate: (String
                 stringResource(R.string.profiles_optional_pin), pin, { pin = pinDigits(it) }, Modifier.padding(horizontal = 16.dp),
                 example = stringResource(R.string.profiles_pin_digits), keyboard = KeyboardType.NumberPassword, password = true, last = true,
             )
-            MobileRow(stringResource(R.string.profiles_kids), { kids = !kids }, line = stringResource(R.string.profiles_kids_description)) {
+            MobileRow(stringResource(R.string.profiles_kids), { kids = !kids }, line = stringResource(R.string.profiles_kids_description), touch = if (kids) MobileHaptics.OFF else MobileHaptics.ON) {
                 MobileSwitch(kids)
             }
             MobileButton(

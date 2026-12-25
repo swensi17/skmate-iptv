@@ -38,6 +38,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ProfileEntity
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.WholeRows
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.profiles.ProfilesViewModel
 import tv.own.owntv.ui.components.OwnTVAvatar
@@ -92,7 +93,7 @@ internal fun MobileProfileGate(onEnter: (Long) -> Unit, onAddProfile: () -> Unit
 @Composable
 private fun Tile(name: String, line: String?, onClick: () -> Unit, picture: @Composable () -> Unit) {
     Column(
-        Modifier.wholeRow().clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
+        Modifier.wholeRow().clip(RoundedCornerShape(16.dp)).clickable(onClick = felt(action = onClick)).padding(12.dp), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.clip(CircleShape)) { picture() }
         Text(

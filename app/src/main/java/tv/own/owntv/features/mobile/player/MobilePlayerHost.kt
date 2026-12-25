@@ -39,6 +39,7 @@ import tv.own.owntv.device.DeviceKind
 import tv.own.owntv.features.live.LiveRevivalEffect
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.engine
+import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.kit.swallowTouches
 import tv.own.owntv.features.shell.PlayerMode
 import tv.own.owntv.ui.components.TimeshiftResumeDialog
@@ -66,7 +67,8 @@ internal fun MobilePlayerHost(playback: MobilePlayback, miniSlot: Rect?) {
         FullScreenEffect(full = false, turn = false, screen)
         return
     }
-    val state = remember(playback) { PlayerState(playback, screen) }
+    val feel = rememberTouch()
+    val state = remember(playback, feel) { PlayerState(playback, screen, feel) }
     BoxWithConstraints(Modifier.fillMaxSize()) {
         val mini = playback.mode == PlayerMode.MINI
         val layout = playerLayout(maxWidth.value, maxHeight.value, mini, playback.expanded, pip)

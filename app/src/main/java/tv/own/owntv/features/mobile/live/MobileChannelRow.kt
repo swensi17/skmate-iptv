@@ -37,6 +37,7 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.ui.components.ChannelLogoTile
@@ -70,7 +71,7 @@ internal fun MobileChannelRow(
     Row(
         modifier.wholeRow().fillMaxWidth().heightIn(min = 68.dp).clip(RoundedCornerShape(16.dp))
             .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
-            .combinedClickable(onLongClick = onMenu, onClick = onOpen)
+            .combinedClickable(onLongClick = onMenu, onClick = felt(action = onOpen))
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

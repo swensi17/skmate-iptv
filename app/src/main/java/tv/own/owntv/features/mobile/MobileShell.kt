@@ -42,8 +42,10 @@ import tv.own.owntv.core.database.entity.SourceEntity
 import tv.own.owntv.core.launcher.LauncherDeepLink
 import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.mobile.kit.MobileFullPage
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileTopBar
+import tv.own.owntv.features.mobile.kit.rememberTouch
 import tv.own.owntv.features.mobile.live.MobileChannels
 import tv.own.owntv.features.mobile.live.MobileProgramme
 import tv.own.owntv.features.mobile.player.MobilePlayerHost
@@ -120,15 +122,20 @@ internal fun MobileShell(
 @Composable
 private fun ShellBack(nav: MobileNav, tabs: List<MainSection>, tab: MainSection, onSelect: (MainSection) -> Unit, onExit: () -> Unit) {
     val again = stringResource(R.string.shell_press_back_again)
+    val feel = rememberTouch()
     var pressedAt by remember { mutableLongStateOf(0L) }
     BackHandler {
         val now = System.currentTimeMillis()
         when {
             nav.top != null -> nav.back()
             tab != tabs.first() -> onSelect(tabs.first())
-            now - pressedAt < EXIT_WINDOW_MS -> onExit()
+            now - pressedAt < EXIT_WINDOW_MS -> {
+                feel(MobileHaptics.DONE)
+                onExit()
+            }
             else -> {
                 pressedAt = now
+                feel(MobileHaptics.PRESS)
                 TvNotices.show(again, millis = EXIT_WINDOW_MS)
             }
         }
