@@ -212,7 +212,7 @@ describe("a page turned by a held key", () => {
     vi.stubGlobal("requestAnimationFrame", (cb: () => void) => frames.push(cb));
     const r = new FakeElement("div");
     const list = makeList(r as unknown as HTMLElement, (i, row) => { row.name = `n${i}`; row.logo = `l${i}`; });
-    list.size(18, 900, true); list.set(100, 17, "", false);
+    list.size(18, 900 / 18, { x: 0, y: 0, w: 900, h: 900 }, true); list.set(100, 17, "", false);
     return { list, names: () => r.all("d-name").map((e) => e.textContent), logos: () => r.all("d-logo")[0]!.style.backgroundImage, draw: () => { while (frames.length) frames.shift()!(); } };
   };
   it("is written over a few frames, the cursor's end first", () => {
@@ -236,5 +236,19 @@ describe("a page turned by a held key", () => {
     expect(names()[17]).toBe("n53");
     draw();
     expect([names()[0], names()[17]]).toEqual(["n36", "n53"]);
+  });
+});
+
+describe("a page over the winding", () => {
+  it("takes the info's place at once", () => {
+    const f = fake();
+    const r = start(f.host);
+    tap("ok");
+    f.host.openAt("c0", Date.now() - HOUR, true);
+    tap("left");
+    expect(r.all("d-bar").length).toBe(1);
+    tap("yellow");
+    expect(r.all("d-panel").length).toBe(1);
+    expect(r.all("d-bar").length).toBe(0);
   });
 });

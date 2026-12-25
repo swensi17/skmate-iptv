@@ -18,6 +18,8 @@ export interface Page {
   start(): number;
   /** Said when there is nothing in it. */
   empty(): string;
+  /** Its rows have logos. */
+  logos?: boolean;
   /** No column of numbers. */
   plain?: boolean;
   fill(i: number, row: Row): void;

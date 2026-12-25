@@ -2,11 +2,12 @@ import { actionOf, type Action } from "./actions";
 import { makeBar } from "./bar";
 import { ALL, FAV, RECENT, type DrmChannel, type DrmData, type DrmHost, type DrmNow, type DrmProgramme } from "./contract";
 import { el, flag, show, text } from "./dom";
+import { emOf } from "./fit";
 import { keyName, makeKeys, type KeyName } from "./keys";
 import type { Ctx, Page } from "./page";
 import { makePrefs } from "./prefs";
 import { makeScreen } from "./screen";
-import { categoriesPage, categoryOf, channelAt, channelsPage, indexIn, sizeOf } from "./screens/channels";
+import { brief, categoriesPage, categoryOf, channelAt, channelsPage, indexIn, sizeOf } from "./screens/channels";
 import { menuPage, playlistsPage, tracksPage } from "./screens/menu";
 import { programmePage } from "./screens/programme";
 import { settingsPage } from "./screens/settings";
@@ -33,9 +34,14 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const sheet = el("", document.head as unknown as HTMLElement, "style");
   const root = el("drm", parent);
   root.setAttribute("data-drm", "");
-  const bar = makeBar(root);
-  const digits = el("d-digits", root);
-  const note = el("d-note", root);
+  // The places are the same in every language; the words in them go their own way.
+  root.setAttribute("dir", "ltr");
+  const before = el("d-safe a", root), behind = el("d-safe b", root);
+  const room = el("d-room", root);
+  const bar = makeBar(room);
+  const digits = el("d-digits", room);
+  const note = el("d-note", room);
+  note.setAttribute("dir", "auto");
   show(digits, false); show(note, false);
   let stopped = false;
   let suspended = false;
@@ -75,7 +81,13 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   };
   const current = (): DrmChannel | undefined => data.channels[place(host.play().id)];
 
-  const say = (words1: string): void => { text(note, words1); show(note, !!words1); if (words1) after("note", NOTE_MS, () => show(note, false)); };
+  /** Over a list a message stands in the line of keys and a number in the heading: neither covers a row. */
+  const aside = (): void => {
+    const over = !!screen.page;
+    flag(note, "over", over); flag(digits, "over", over);
+    note.style.height = over ? `${screen.foot + Math.round(0.3 * parseFloat(root.style.fontSize))}px` : "";
+  };
+  const say = (words1: string): void => { text(note, words1); aside(); show(note, !!words1); if (words1) after("note", NOTE_MS, () => show(note, false)); };
 
   // ---- The picture's info.
   const winding = (): boolean => wind !== null;
@@ -118,25 +130,37 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const hideBar = (): void => { barTill = 0; story = false; bar.story(null); paintBar(); };
 
   // ---- Pages.
-  const screen = makeScreen(root, words, {
+  const screen = makeScreen(room, words, {
     ok: safe((i) => { if (screen.page) screen.page.ok(i); }),
     hint: safe((k) => press(k, false)),
     shown: safe((a, b) => { const p = screen.page; if (p && p.ids) host.want(p.ids(a, b)); }),
     picture: (box) => host.picture(box),
   });
-  const open = (page: Page, at?: number): void => { if (!screen.page) hideBar(); screen.open(page, at); };
+  const open = (page: Page, at?: number): void => { if (wind) applyWind(); if (!screen.page) hideBar(); screen.open(page, at); aside(); paintBar(); };
   const ctx: Ctx = {
     host, prefs, words, place, note: say,
     open(page) { if (screen.page) under.push({ page: screen.page, at: screen.at }); open(page); },
     swap: (page) => open(page),
-    back() { const u = under.pop(); if (u) screen.open(u.page, u.at); else ctx.toPicture(); },
-    toPicture() { under = []; screen.close(); showBar(); },
+    back() { const u = under.pop(); if (u) { screen.open(u.page, u.at); aside(); } else ctx.toPicture(); },
+    toPicture() { under = []; screen.close(); aside(); showBar(); },
     redraw: (page, name) => screen.arrive(page || null, name || ""),
     row: () => screen.at,
-    restyle() { style(); screen.fit(prefs.get()); screen.hints(); },
+    restyle() { style(); fitNow(); screen.hints(); },
     run: (a) => run(a),
   };
-  const style = (): void => { const p = prefs.get(); sheet.textContent = look(COLOURS[p.palette] || (COLOURS[0] as (typeof COLOURS)[0]), p.dim, p.side); };
+  const style = (): void => { const p = prefs.get(); sheet.textContent = look(COLOURS[p.palette] || (COLOURS[0] as (typeof COLOURS)[0]), p.dim); };
+  /** The window, less what a phone's notch and home line take, with the letters as large as the app's. */
+  const fitNow = (): void => {
+    const l = before.offsetWidth, t = before.offsetHeight, r = behind.offsetWidth, b = behind.offsetHeight;
+    const w = (root.clientWidth || 1920) - l - r, h = (root.clientHeight || 1080) - t - b, scale = host.text ? host.text() : 1;
+    const s = room.style, em = emOf(w, h, scale);
+    s.left = `${l}px`; s.top = `${t}px`; s.right = `${r}px`; s.bottom = `${b}px`;
+    root.style.fontSize = `${em}px`;
+    flag(room, "tall", h > w); flag(room, "inset", l + t + r + b > 0);
+    screen.fit(prefs.get(), w, h, scale, l, t);
+    bar.fit(h, em);
+    aside();
+  };
   /** A list opened by a key: over the picture it is the first page, over a page it takes its place. */
   const show1 = (page: Page): void => { under = []; open(page); };
 
@@ -195,7 +219,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
         for (let i = 0; i < Math.min(2, sizeOf(ctx, recent)); i++) { const x = channelAt(ctx, recent, i); if (x && x.id !== p.id) { host.open(x.id, p.category); return; } }
         return;
       }
-      case "addFav": if (c) { const f = categoryOf(ctx, FAV); const had = !!f && f.key === FAV && indexIn(ctx, f, c.id) >= 0; host.favorite(c.id); say(`${c.name}: ${had ? words.unfavDone : words.favDone}`); } return;
+      case "addFav": if (c) { const f = categoryOf(ctx, FAV); const had = !!f && f.key === FAV && indexIn(ctx, f, c.id) >= 0; host.favorite(c.id); say(`${brief(c.name)}: ${had ? words.unfavDone : words.favDone}`); } return;
       case "pause": host.pause(!p.paused); showBar(p.paused ? undefined : 3600000); return;
       case "restart": if (p.archive) host.live(); else host.restart(); showBar(); return;
       case "aspect": host.zoom(safe(say)); return;
@@ -223,6 +247,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     typed = (typed + d).slice(-5);
     if (typed === "0") { typed = ""; return; }
     text(digits, typed);
+    aside();
     show(digits, true);
     after("digits", DIGITS_MS, tune);
   };
@@ -325,6 +350,8 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
       screen.reload();
       begin();
       paintBar();
+    } else if (what === "look") {
+      fitNow();
     } else if (what === "guide") {
       after("guide", 60, () => { screen.refresh(); paintBar(); });
     } else sync();
@@ -339,7 +366,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     if (down) keys.down(k, e.repeat); else keys.up(k);
   };
   const kd = onKey(true), ku = onKey(false);
-  const fit = safe(() => screen.fit(prefs.get()));
+  const fit = safe(fitNow);
   const wheel = (e: WheelEvent): void => { if (!suspended && screen.page) screen.move(e.deltaY > 0 ? 3 : -3, true); };
   root.addEventListener("click", safe((e: MouseEvent) => { if (!suspended && !screen.page && e.target instanceof Node && root.contains(e.target)) run("list"); }));
   root.addEventListener("wheel", safe(wheel) as (e: WheelEvent) => void);
@@ -371,7 +398,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   };
   safe(() => {
     style();
-    screen.fit(prefs.get());
+    fitNow();
     if (host.play().id === null) { show1(channelsPage(ctx, ALL)); fresh = true; }
     sync();
     begin();

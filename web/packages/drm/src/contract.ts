@@ -67,7 +67,7 @@ export type DrmTrackKind = "audio" | "subs";
 /** Whole pixels of the page. */
 export interface DrmBox { x: number; y: number; w: number; h: number }
 
-export type DrmEvent = "data" | "guide" | "play";
+export type DrmEvent = "data" | "guide" | "play" | "look";
 
 export interface DrmHost {
   data(): DrmData;
@@ -111,6 +111,8 @@ export interface DrmHost {
   loadPrefs(): string | null;
   savePrefs(text: string): void;
   language(): string;
+  /** The app's text size: 1 is the usual one, larger gives larger letters and fewer rows. "look" tells it changed. */
+  text?(): number;
   /** The remote has red, green, yellow and blue keys. */
   colours: boolean;
 

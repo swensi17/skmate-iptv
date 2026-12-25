@@ -1,0 +1,75 @@
+/**
+ * Where everything stands, worked out from the window alone, so a test can go through every size. One rule for every
+ * list: its height is a whole number of rows, and what is beside it ends on the same line. Nothing is ever cut.
+ */
+export interface FitWants {
+  /** The room inside the screen's safe edges, whole pixels. */
+  w: number; h: number;
+  /** The app's text size: 1 is the usual one. */
+  text: number;
+  /** Rows the viewer asked for. */
+  lines: number;
+  window: boolean;
+  side: "left" | "right";
+}
+export interface Place { x: number; y: number; w: number; h: number }
+export interface Fit {
+  em: number;
+  /** Higher than wide: the words stand under the list, not beside it. */
+  tall: boolean;
+  rows: number; row: number;
+  list: Place; side: Place; box: Place | null;
+  /** From the last row to the line of keys: the same wherever the list ends. */
+  gap: number;
+}
+
+/**
+ * Smaller letters are not read; low windows get fewer rows instead. An Android TV says 960x540 for its 1920x1080 and
+ * must hold all 25 rows; a window lower or narrower than that is a phone in the hand, where a point is a point.
+ */
+const least = (w: number, h: number): { em: number; row: number } => (Math.min(w, h) < 500 ? { em: 13, row: 22 } : { em: 12, row: 19 });
+const TEXT_MAX = 1.8;
+
+export function emOf(w: number, h: number, text: number): number {
+  const plain = Math.max(least(w, h).em, Math.min(h / 45, w / 26));
+  return Math.min(plain * Math.max(1, Math.min(TEXT_MAX, text || 1)), Math.max(least(w, h).em, w / 22));
+}
+
+/** [foot]: the height of the line of keys, which may take two lines in a narrow window. */
+export function fitAll(o: FitWants, foot: number): Fit {
+  const em = emOf(o.w, o.h, o.text);
+  const text = Math.max(1, Math.min(TEXT_MAX, o.text || 1));
+  const px = (n: number): number => Math.round(n * em);
+  const tall = o.h > o.w;
+  const low = least(o.w, o.h).row;
+  const edge = px(0.8), top = px(2.35);
+  const area = Math.max(low, o.h - top - foot - px(0.5));
+  const inner = o.w - 2 * edge;
+  const row1 = Math.max(low, Math.floor(1.58 * em));
+  const count = (room: number): number => Math.max(1, Math.min(Math.round(o.lines / text), Math.floor(room / row1)));
+  if (tall) {
+    let y = top, box: Place | null = null;
+    if (o.window) {
+      const h = Math.min(Math.round((inner * 9) / 16), Math.round(area * 0.32)), w = Math.min(inner, Math.round((h * 16) / 9));
+      box = { x: Math.round((o.w - w) / 2), y, w, h };
+      y += h + px(0.5);
+    }
+    const words = Math.round(area * (o.window ? 0.24 : 0.32)), gap = px(0.6);
+    const room = top + area - y - words - gap;
+    const rows = count(room), row = Math.floor(room / rows);
+    const sy = y + rows * row + gap;
+    return { em, tall, rows, row, list: { x: edge, y, w: inner, h: rows * row }, side: { x: edge, y: sy, w: inner, h: top + area - sy }, box, gap: px(0.2) };
+  }
+  const rows = count(area), row = Math.floor(area / rows), high = rows * row;
+  const lw = Math.round(o.w * 0.58), sw = Math.min(Math.round(o.w * 0.386), inner - lw - px(0.8));
+  const left = o.side === "left";
+  const sx = left ? o.w - edge - sw : edge;
+  let box: Place | null = null, sy = top;
+  if (o.window) {
+    // The window gives way to the words under it where the screen is low.
+    const h = Math.min(Math.round((sw * 9) / 16), Math.round(high * 0.6)), w = Math.min(sw, Math.round((h * 16) / 9));
+    box = { x: left ? o.w - edge - w : edge, y: top, w, h };
+    sy = top + h + px(0.4);
+  }
+  return { em, tall, rows, row, list: { x: left ? edge : o.w - edge - lw, y: top, w: lw, h: high }, side: { x: sx, y: sy, w: sw, h: top + high - sy }, box, gap: px(0.2) };
+}

@@ -25,7 +25,8 @@ export type FromApp =
   | { t: "tracks"; n: number; list: DrmTrack[] }
   | { t: "zoom"; n: number; name: string }
   | { t: "key"; key: KeyName; down: boolean; repeat: boolean }
-  | { t: "suspend"; on: boolean };
+  /** [text]: the app's text size, 1 is the usual one. */
+  | { t: "suspend"; on: boolean; text?: number };
 
 /** From the page to the app. */
 export type ToApp =

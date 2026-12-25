@@ -1,9 +1,11 @@
 import type { DrmBox } from "./contract";
-import { clock, el, show, text } from "./dom";
+import { clock, el, flag, show, text } from "./dom";
+import { fitAll, type Fit, type FitWants } from "./fit";
 import type { KeyName } from "./keys";
 import { makeList } from "./list";
 import type { Hint, Page, Side } from "./page";
 import type { Prefs } from "./prefs";
+import { makeReader } from "./reader";
 import type { WordKey, Words } from "./strings";
 
 /** The words beside the list wait this long for the cursor to rest. */
@@ -31,10 +33,15 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const side = el("d-side", panel);
   const sTitle = el("d-s-title", side);
   const sTime = el("d-s-time", side);
-  const sPoster = el("d-s-poster", side);
-  const sText = el("d-s-text", side);
+  const sText = makeReader(side, "d-s-text");
   const sNext = el("d-s-next", side);
   const foot = el("d-foot", panel);
+  [title, sTitle, sNext].forEach((x) => x.setAttribute("dir", "auto"));
+  let wants: FitWants | null = null;
+  let logos = true;
+  let fit: Fit | null = null;
+  let footHigh = -1;
+  let corner = { x: 0, y: 0 };
   let rest: ReturnType<typeof setTimeout> | null = null;
   let turn = 0;
   let box: DrmBox | null = null;
@@ -52,13 +59,37 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       const mine = ++turn;
       const put = (s: Side): void => {
         if (mine !== turn) return;
-        text(sTitle, s.title); text(sTime, s.time || ""); text(sText, s.text || ""); text(sNext, s.next || "");
-        show(sPoster, !!s.poster);
-        sPoster.style.backgroundImage = s.poster ? `url("${s.poster}")` : "none";
+        text(sTitle, s.title); text(sTime, s.time || ""); text(sNext, s.next || "");
+        show(sTime, !!s.time); show(sNext, !!s.next);
+        sText.set(s.text || "", s.poster);
+        settle();
       };
       if (list.count > 0) page.side(list.at, put); else put({ title: "" });
     };
     if (now) run(); else rest = setTimeout(run, SIDE_REST_MS);
+  };
+  /** The words beside the list end where it ends: whole lines, the rest on the text's next page. */
+  const settle = (): void => {
+    if (!fit) return;
+    const em = fit.em, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
+    const next = sNext.offsetHeight;
+    if (next > 0 && taken + next > fit.side.h) { show(sNext, false); sText.fit(fit.side.h - taken, Math.round(1.24 * em), 9.2 * em); return; }
+    sText.fit(fit.side.h - taken - next, Math.round(1.24 * em), 9.2 * em);
+  };
+  const at = (e: HTMLElement, p: { x: number; y: number; w: number; h: number }): void => { const s = e.style; s.left = `${p.x}px`; s.top = `${p.y}px`; s.width = `${p.w}px`; s.height = `${p.h}px`; };
+  /** Everything into its place; the line of keys is measured, it takes a second line where the first is short. */
+  const arrange = (always: boolean): void => {
+    if (!wants) return;
+    const high = foot.offsetHeight;
+    if (!always && high === footHigh) return;
+    footHigh = high;
+    fit = fitAll(wants, high);
+    list.size(fit.rows, fit.row, fit.list, logos);
+    at(side, fit.side);
+    flag(side, "low", fit.side.h < 9 * fit.em);
+    show(hole, !!fit.box);
+    if (fit.box) at(hole, fit.box);
+    box = fit.box ? { x: fit.box.x + corner.x, y: fit.box.y + corner.y, w: fit.box.w, h: fit.box.h } : null;
   };
   const seen = (): void => {
     const [a, b] = list.range();
@@ -79,7 +110,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const rows = (cursor: number): void => {
     if (!page) return;
     text(title, page.title());
-    list.set(page.count(), cursor, page.empty(), !!page.plain);
+    list.set(page.count(), cursor, page.empty(), !!page.plain, !!page.logos);
     range = "";
     seen();
   };
@@ -91,6 +122,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     const i = list.rowAt(e.clientY - list.root.getBoundingClientRect().top);
     if (i >= 0 && i !== list.at) { list.move(i); tell(false); }
   });
+  side.addEventListener("wheel", (e) => { e.stopPropagation(); sText.turn(e.deltaY > 0 ? 1 : -1); });
   list.root.addEventListener("click", (e) => {
     e.stopPropagation();
     const i = list.rowAt(e.clientY - list.root.getBoundingClientRect().top);
@@ -100,33 +132,33 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
   const self = {
     get page(): Page | null { return page; },
     get at(): number { return list.at; },
+    /** How high the line of keys is: a message takes its place, never a row's. */
+    get foot(): number { return footHigh; },
     get count(): number { return list.count; },
     /** The sizes for this window and these settings. */
-    fit(p: Prefs): void {
-      const h = root.clientHeight || 1080, w = root.clientWidth || 1920, em = h / 45;
-      root.style.fontSize = `${em}px`;
-      list.size(p.lines, Math.floor(h - 4.7 * em), p.logos);
-      const bw = Math.round(w * 0.386), bh = Math.round((bw * 9) / 16);
-      box = p.picture === "window" ? { x: Math.round(p.side === "left" ? w - 0.8 * em - bw : 0.8 * em), y: Math.round(2.35 * em), w: bw, h: bh } : null;
-      show(hole, !!box);
-      panel.className = box ? "d-panel" : "d-panel see";
-      side.style.top = box ? `${box.y + box.h + Math.round(0.4 * em)}px` : "";
-      if (box) { const s = hole.style; s.left = `${box.x}px`; s.top = `${box.y}px`; s.width = `${box.w}px`; s.height = `${box.h}px`; }
-      if (page) { rows(list.at); calls.picture(box); }
+    fit(p: Prefs, w: number, h: number, scale: number, x: number, y: number): void {
+      wants = { w, h, text: scale, lines: p.lines, window: p.picture === "window", side: p.side };
+      logos = p.logos; corner = { x, y };
+      panel.className = wants.window ? "d-panel" : "d-panel see";
+      arrange(true);
+      if (page) { rows(list.at); settle(); calls.picture(box); }
     },
     open(next: Page, cursor?: number): void {
       const was = page;
       page = next;
-      rows(cursor === undefined ? next.start() : cursor);
+      if (!was) show(panel, true);
       drawHints(next.hints());
+      arrange(false);
+      rows(cursor === undefined ? next.start() : cursor);
       tell(true);
       self.tick();
-      if (!was) { show(panel, true); calls.picture(box); }
+      if (!was) calls.picture(box);
     },
     close(): void {
       if (!page) return;
       page = null;
       turn++;
+      sText.stop();
       if (rest !== null) clearTimeout(rest);
       show(panel, false);
       calls.picture(null);
@@ -158,9 +190,9 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       if (list.count === 0) { rows(page.start()); tell(true); } else self.reload(name || on);
     },
     refresh(): void { if (page) { list.refresh(); tell(false); } },
-    hints(): void { if (page) drawHints(page.hints()); },
+    hints(): void { if (page) { const n = list.lines; drawHints(page.hints()); arrange(false); if (n !== list.lines) rows(list.at); } },
     tick(): void { if (page) text(time, clock(Date.now(), true)); },
-    stop(): void { list.stop(); if (rest !== null) clearTimeout(rest); },
+    stop(): void { list.stop(); sText.stop(); if (rest !== null) clearTimeout(rest); },
   };
   return self;
 }

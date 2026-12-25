@@ -4,6 +4,9 @@ import { clock, share } from "../dom";
 import type { Ctx, Hint, Page, Side } from "../page";
 import { programmePage } from "./programme";
 
+/** A name in a message: what is said about it must fit on the same line. */
+export const brief = (name: string): string => (name.length > 22 ? `${name.slice(0, 21)}…` : name);
+
 export const categoryOf = (ctx: Ctx, key: string): DrmCategory | undefined => {
   const list = ctx.host.data().categories;
   const by = (k: string) => list.filter((c) => c.key === k)[0];
@@ -50,6 +53,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
   const toCategories = (): void => ctx.swap(categoriesPage(ctx, key));
   const programme = (i: number): void => { const c = at(i); if (c) ctx.open(programmePage(ctx, c, false)); };
   return {
+    logos: true,
     title: () => { const c = cat(); return `${ctx.words.channels}. ${ctx.words.category}: ${c ? c.label : ""}`; },
     count: () => sizeOf(ctx, cat()),
     start: () => Math.max(0, indexIn(ctx, cat(), from || ctx.host.play().id)),
@@ -86,7 +90,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
       const fav = categoryOf(ctx, FAV);
       const had = !!fav && fav.key === FAV && indexIn(ctx, fav, c.id) >= 0;
       ctx.host.favorite(c.id);
-      ctx.note(`${c.name}: ${had ? ctx.words.unfavDone : ctx.words.favDone}`);
+      ctx.note(`${brief(c.name)}: ${had ? ctx.words.unfavDone : ctx.words.favDone}`);
     },
     left: toCategories,
     right: programme,
