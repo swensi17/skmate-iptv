@@ -16,8 +16,8 @@ jobs:
       - run: |
           sudo apt-get install -y -q ffmpeg >/dev/null || true
           ffmpeg -loglevel error -f lavfi -i testsrc=size=320x180:rate=2 -t 3600 -c:v libvpx -deadline realtime -cpu-used 8 -b:v 40k -g 10 .github/t/long.webm; ls -la .github/t
-          for x in v18:84dc63ba v19:e7b2108b new:35a9f0d082579123d0e4d1decc0bd34f08ff3e96; do git worktree add -q ../${x%%:*} ${x##*:}; (cd ../${x%%:*}/web && npm ci --silent && npm run build >/dev/null && npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../); done; ls ..
-      - run: node .github/t/bench.mjs
+          for x in v18:84dc63ba v19:e7b2108b new:80e7a708bd3f3c4f9dc3a6d64fb129fadaf936fb; do git worktree add -q ../${x%%:*} ${x##*:}; (cd ../${x%%:*}/web && npm ci --silent && npm run build >/dev/null && npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../); done; ls ..
+      - run: node .github/t/$(cat .github/t/what).mjs
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: bench, path: out }

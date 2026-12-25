@@ -5,9 +5,9 @@ const D = ".github/t/";
 const f = (t) => new Date(t).toISOString().replace(/[-:T]/g, "").slice(0, 14) + " +0000";
 export async function lab(o = {}) {
   const n = { pl: 0, g: 0, live: [] }, N = o.channels ?? 300, delay = o.delay ?? 300;
-  let guide = ""; if (o.guide !== false) { const t0 = Math.floor(Date.now() / 36e5) * 36e5; guide = "<tv>"; const G = Math.min(N, 60);
+  let guide = ""; if (o.guide !== false) { const t0 = Math.floor(Date.now() / 36e5) * 36e5; guide = "<tv>"; const G = Math.min(N, o.guideChannels ?? 60);
     for (let i = 0; i < G; i++) guide += `<channel id="c${i}"><display-name>Канал номер ${i} HD</display-name></channel>`;
-    for (let i = 0; i < G; i++) for (let h = -72; h < 24; h++) guide += `<programme start="${f(t0 + h * 36e5)}" stop="${f(t0 + (h + 1) * 36e5)}" channel="c${i}"><title>${i % 3 ? "Передача" : "Фильм"} ${i}-${h}</title><desc>Описание передачи ${i}-${h}, о чём она и кто в ней снимался. Подробности дальше.</desc></programme>`; guide += "</tv>"; }
+    for (let i = 0; i < G; i++) for (let h = -72; h < 24; h++) guide += `<programme start="${f(t0 + h * 36e5)}" stop="${f(t0 + (h + 1) * 36e5)}" channel="c${i}"><title>${i % 3 ? "Передача" : "Фильм"} ${i}-${h}</title>${o.noDesc ? "" : `<desc>Описание передачи ${i}-${h}, о чём она и кто в ней снимался. Подробности дальше.</desc>`}</programme>`; guide += "</tv>"; }
   const be = http.createServer((q, s) => { const h = { "Access-Control-Allow-Origin": "*" }, p = q.url.split("?")[0];
     if (p === "/pl.m3u") { n.pl++; s.writeHead(200, h); return s.end(o.playlist ?? `#EXTM3U url-tvg="http://127.0.0.1:8791/g.xml"\n` + Array.from({ length: N }, (_, i) => `#EXTINF:-1 tvg-id="c${i}" group-title="Группа ${i % 8}" catchup="shift" tvg-rec="3",Канал номер ${i} HD\nhttp://127.0.0.1:8791/live/${i}`).join("\n")); }
     if (p === "/g.xml") { n.g++; s.writeHead(200, h); return s.end(guide); }

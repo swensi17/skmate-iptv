@@ -18,6 +18,7 @@ import { ChannelLogo } from "./ChannelLogo";
 import { CountdownRing, useDwell, useTick } from "./PlayerChrome";
 import { useProgrammeArt, type ArtSettings, type ProgrammeArt } from "../state/tmdb";
 import { PosterViewer, ProgDetails } from "./ProgrammeArt";
+import { hasLines } from "./dayLines";
 import { GuideSide } from "./GuideSide";
 import { categoryList, rememberLivePlace } from "./LiveView";
 import { GroupIcon } from "./GroupIcon";
@@ -404,7 +405,7 @@ export function PlayerPanel(p: {
       // ▶ in the list: the channel's programme with the archive's days, as on the channels screen (#735).
       if (right && !e.repeat && focused) {
         // No programme for this channel: ▶ goes straight to the card beside, not into an empty column (Android 2.7.2).
-        if (data.of(focused.id).length === 0) { focusFirst(document, "tc-0"); return; }
+        if (!hasLines(focused, data.of(focused.id))) { focusFirst(document, "tc-0"); return; }
         if (cols) setColActive(true); else setGuideCh(focused);
       }
     };
@@ -451,7 +452,7 @@ export function PlayerPanel(p: {
           onHide={(hide) => { const ids = rowsAround("pc-", menuCh.id); hide(); setMenuCh(null); setTimeout(() => focusSurvivor(ids), 30); }}
           onMove={movable ? () => { setMovingCh(menuCh); setMenuCh(null); } : undefined}
           onWatch={() => { setMenuCh(null); watchLive(menuCh); }}
-          onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (data.of(c.id).length === 0) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}
+          onSchedule={() => { const c = menuCh; setMenuCh(null); setTimeout(() => { if (!hasLines(c, data.of(c.id))) { focusFirst(document, `pc-${c.id}`); return; } if (cols) setColActive(true); else setGuideCh(c); }, 30); }}
         />
       ) : null}
       {movingCh ? createPortal(

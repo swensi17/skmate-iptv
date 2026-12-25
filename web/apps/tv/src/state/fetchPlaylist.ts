@@ -1,3 +1,5 @@
+import { readGuide } from "@skmate/epg";
+
 export type FetchFailure = "network" | "http" | "invalid" | "timeout" | "cors";
 
 export class PlaylistError extends Error {
@@ -36,6 +38,16 @@ function onWebPage(): boolean {
   return typeof location !== "undefined" && /^https?:$/.test(location.protocol);
 }
 
+const GZ_RX = /\.gz(?:[?#]|$)/i;
+
+/** A playlist kept as gzip (`.m3u.gz`), as Android takes it; bytes that are not packed are read as they are. */
+async function unpacked(bytes: Uint8Array): Promise<string> {
+  let text = "";
+  const whole = { body: null, arrayBuffer: () => Promise.resolve(bytes.buffer) } as unknown as Response;
+  try { await readGuide(whole, (t) => { text += t; }); } catch { throw new PlaylistError("invalid"); }
+  return text;
+}
+
 /** An engine that hands a file over whole says nothing on the way: it is waited for this many times longer. */
 const WHOLE = 6;
 
@@ -53,16 +65,28 @@ async function readText(url: string, fetchFn: typeof fetch, silentMs: number): P
   const res = await alive(fetchFn(url, ctl ? { signal: ctl.signal } : undefined), silentMs);
   if (!res.ok) throw new PlaylistError("http", String(res.status));
   let text = "";
-  if (!res.body || typeof res.body.getReader !== "function" || typeof TextDecoder === "undefined") text = await alive(res.text(), silentMs * WHOLE);
+  if (!res.body || typeof res.body.getReader !== "function" || typeof TextDecoder === "undefined") {
+    // Handed over whole, a packed list is told by its address alone: read as text its bytes are lost.
+    text = GZ_RX.test(url) ? await unpacked(new Uint8Array(await alive(res.arrayBuffer(), silentMs * WHOLE))) : await alive(res.text(), silentMs * WHOLE);
+  }
   else {
     const reader = res.body.getReader();
     const decoder = new TextDecoder("utf-8");
+    let packed: Uint8Array[] | null = null, first = true;
     for (;;) {
       const { done, value } = await alive(reader.read(), silentMs);
       if (done) break;
-      if (value) text += decoder.decode(value, { stream: true });
+      if (!value) continue;
+      if (first && value[0] === 0x1f && value[1] === 0x8b) packed = [];
+      first = false;
+      if (packed) packed.push(value); else text += decoder.decode(value, { stream: true });
     }
-    text += decoder.decode();
+    if (packed) {
+      const all = new Uint8Array(packed.reduce((n, b) => n + b.length, 0));
+      let at = 0;
+      for (const b of packed) { all.set(b, at); at += b.length; }
+      text = await unpacked(all);
+    } else text += decoder.decode();
   }
   if (!looksLikeM3U(text)) throw new PlaylistError("invalid");
   return text;

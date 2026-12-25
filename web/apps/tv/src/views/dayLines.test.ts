@@ -1,12 +1,21 @@
 import { describe, expect, it } from "vitest";
 import type { Programme } from "@skmate/epg";
-import { archiveLines, windowOf, withHours } from "./dayLines";
+import { archiveLines, hasLines, windowOf, withHours } from "./dayLines";
 import { cursorRow } from "./guideCursor";
 
 const H = 3_600_000;
 const midnight = new Date(2026, 11, 22).getTime();
 const p = (from: number, to: number, title = "x"): Programme => ({ start: midnight + from * H, stop: midnight + to * H, title });
 const at = (l: Programme[]) => l.map((x) => [(x.start - midnight) / H, (x.stop - midnight) / H, x.title]);
+
+describe("hasLines", () => {
+  const c = { id: "a", name: "A", url: "http://h/a/index.m3u8", group: "" };
+  it("a channel without a guide is walked into when it keeps an archive (#4747)", () => {
+    expect(hasLines({ ...c, catchupDays: 3, catchupType: "shift" }, [])).toBe(true);
+    expect(hasLines(c, [])).toBe(false);
+    expect(hasLines(c, [p(0, 1)])).toBe(true);
+  });
+});
 
 describe("withHours", () => {
   it("a day the guide has nothing for: its hours", () => {

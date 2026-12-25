@@ -70,3 +70,7 @@ export function archiveLines(c: Channel, items: readonly Programme[], from: numb
   const oldest = nextHour(now - archiveDays(c) * DAY);
   return withHours(kept, Math.max(from, oldest), Math.min(to, now), title, read);
 }
+
+/** Whether [c] has a programme column to walk into: its guide, or the hours of its archive when the guide has nothing (#4747). */
+export const hasLines = (c: Channel, items: readonly Programme[]): boolean =>
+  items.length > 0 || (archiveDays(c) > 0 && archiveUrl(c, Date.now() - 2 * HOUR, Date.now() - HOUR) !== null);
