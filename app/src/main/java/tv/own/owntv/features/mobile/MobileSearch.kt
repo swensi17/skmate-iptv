@@ -26,6 +26,7 @@ import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.content.SearchResults
 import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileGroup
@@ -64,7 +65,7 @@ internal fun MobileSearch(playback: MobilePlayback, nav: MobileNav) {
                     if (recent.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_recent)) }
                     items(recent) { MobileRow(it, { vm.setQuery(it) }, icon = OwnTVIcon.HISTORY) }
                 }
-                results.isEmpty -> if (busy) MobileLoading() else MobileEmpty(stringResource(R.string.search_nothing_found, query))
+                results.isEmpty -> if (busy) MobileLoading() else MobileEmpty(stringResource(R.string.search_nothing_found, query), MobileArt.SEARCH)
                 else -> Results(results, playback, onOpen = { vm.rememberCurrentQuery(); nav.open(it) }, onPlayed = vm::rememberCurrentQuery) { menuFor = it }
             }
         }

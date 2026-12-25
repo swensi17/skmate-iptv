@@ -8,6 +8,7 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
@@ -29,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -41,6 +43,8 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.R
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.engine
+import tv.own.owntv.features.mobile.kit.MobileArt
+import tv.own.owntv.features.mobile.kit.MobileArtwork
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
@@ -167,12 +171,22 @@ private fun PlayerError(playback: MobilePlayback, modifier: Modifier) {
     val error by engine.error.collectAsStateWithLifecycle()
     val info by engine.errorInfo.collectAsStateWithLifecycle()
     val failure = error ?: return
-    Column(modifier.padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(
-            errorHeadline(failure, info?.reason, playback.live), style = MobileType.Body, color = Color.White,
-            textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
-        )
-        MobileButton(stringResource(R.string.common_retry), engine::retry, Modifier.padding(top = 12.dp), icon = OwnTVIcon.REFRESH)
+    val big = LocalDensity.current.fontScale
+    BoxWithConstraints(modifier) {
+        // The small picture of an upright phone keeps its room for the words and the button.
+        val art = when {
+            maxHeight >= 300.dp * big -> 144.dp
+            maxHeight >= 195.dp * big -> 64.dp
+            else -> null
+        }
+        Column(Modifier.align(Alignment.Center).padding(horizontal = 24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            if (art != null) Box(Modifier.padding(bottom = 8.dp)) { MobileArtwork(MobileArt.SIGNAL, art, overPicture = true) }
+            Text(
+                errorHeadline(failure, info?.reason, playback.live), style = MobileType.Body, color = Color.White,
+                textAlign = TextAlign.Center, maxLines = 4, overflow = TextOverflow.Ellipsis,
+            )
+            MobileButton(stringResource(R.string.common_retry), engine::retry, Modifier.padding(top = 12.dp), icon = OwnTVIcon.REFRESH)
+        }
     }
 }
 

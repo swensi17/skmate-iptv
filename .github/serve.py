@@ -7,6 +7,7 @@ os.makedirs('w/s',exist_ok=True); os.chdir('w')
 m=f'#EXTM3U url-tvg="{B}/epg.xml"\n'
 for i in range(40):
     m+=f'#EXTINF:-1 tvg-id="c{i}" catchup="default" catchup-days="3" catchup-source="{B}/arc.mp4?utc=${{start}}" group-title="{G(i)}",{N[i%5]} {i+1}\n{B}/s/live.m3u8?c={i}\n'
+m+=f'#EXTINF:-1 group-title="Спорт",Нет сигнала\n{B}/dead.m3u8\n'
 for i in range(12): m+=f'#EXTINF:-1 group-title="Фильмы {i%2+1}",Осенний марафон {i+1} (19{70+i})\n{B}/movie/{i}.mp4\n'
 for i in range(6): m+=f'#EXTINF:-1 group-title="Сериалы",Следствие ведут S01E0{i+1}\n{B}/series/{i}.mp4\n'
 open('pl.m3u','w').write(m)

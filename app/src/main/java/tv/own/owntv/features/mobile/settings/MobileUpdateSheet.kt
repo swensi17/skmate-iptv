@@ -2,6 +2,7 @@
 
 package tv.own.owntv.features.mobile.settings
 
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,8 +12,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
@@ -21,11 +24,14 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.update.UpdateManager
+import tv.own.owntv.features.mobile.kit.MobileArt
+import tv.own.owntv.features.mobile.kit.MobileArtwork
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSheet
 import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.update.renderReleaseNotes
 import tv.own.owntv.features.update.updateFailureText
@@ -39,7 +45,12 @@ internal fun MobileUpdateSheet(checkOnOpen: Boolean, onDismiss: () -> Unit) {
     LaunchedEffect(Unit) { if (checkOnOpen) manager.check() }
     MobileSheet(stringResource(R.string.update_title), onDismiss) { close ->
         MobileScroll(Modifier.weight(1f, fill = false), Modifier.padding(horizontal = 16.dp)) {
-            Text(state.line(manager.currentVersion), style = MobileType.Body, color = StageColors.Text)
+            val failed = state is UpdateManager.State.Failed
+            if (failed) Box(Modifier.fillMaxWidth().padding(bottom = 12.dp), contentAlignment = Alignment.Center) { MobileArtwork(MobileArt.UPDATE, if (lowWindow) 96.dp else 168.dp) }
+            Text(
+                state.line(manager.currentVersion), Modifier.fillMaxWidth(), style = MobileType.Body, color = StageColors.Text,
+                textAlign = if (failed) TextAlign.Center else TextAlign.Start,
+            )
             val notes = (state as? UpdateManager.State.Available)?.info?.notes.orEmpty()
             if (notes.isNotBlank()) {
                 MobileText(renderReleaseNotes(notes, StageColors.Text), MobileType.Body, StageColors.Muted, Modifier.padding(top = 12.dp))

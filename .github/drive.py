@@ -91,7 +91,7 @@ sh(f'wm size {SIZE[0]}'); sh(f'wm density {SIZE[1]}'); turn(0)
 sh(f'settings put system font_scale {FONT}'); sh('settings put global window_animation_scale 0'); sh('settings put secure immersive_mode_confirmations confirmed')
 sh('cmd uimode night '+('yes' if theme=='dark' else 'no'))
 A=part=='a'
-see=both if A else (lambda n: None)
+see=both if part=='c' else (lambda n: None)
 def edit(k,text):
     e=[x for x in nodes() if x[3].endswith('EditText')]
     if len(e)<=k: notes.append(f'нет поля {k}'); return
@@ -176,6 +176,18 @@ def file():
         time.sleep(1)
     else: notes.append('окно добавления файла не закрылось')
     print('файл: окно закрылось за',round(time.time()-t,1)); shot('file-done',False); time.sleep(8); shot('file-later'); alive('file'); key(4)
+def errors():
+    """Пустые страницы и ошибки: рисунок и слова по середине."""
+    tap('@common_nav_series',5); both('no-series'); tap('@common_nav_movies',4); chip(S['content_category_favorites']) if 'content_category_favorites' in S else None; shot('no-films')
+    tap('@search_channels',4); tap('@recording_title',4); both('no-recordings'); key(4); time.sleep(2)
+    tap('@common_nav_search',3); edit(0,'qqqzzz'); time.sleep(4); keyboard(); both('no-search'); key(4); time.sleep(2)
+    chip('Спорт'); tap('@common_nav_search',3); edit(0,'41'); key(4); key(4); time.sleep(2)
+    for _ in range(7):
+        if find1('Нет сигнала'): break
+        swipe(.5,.65,.5,.25,300)
+    tap('Нет сигнала',25); shot('dead'); turn(1); time.sleep(2); shot('dead-land'); turn(0); key(4); time.sleep(2); tap('@content_close',2,must=False)
+    tap('@common_nav_settings',3); tap('@settings_playlists',4); tap('@setup_add_playlist',3); tap('@setup_from_clipboard',2); shot('no-clip',False); time.sleep(7)
+    tap('@mobile_playlist_link'); edit(0,'http://10.0.2.2:8000/none.m3u'); keyboard(); tap('@setup_start_import',14); both('bad-link'); alive('errors')
 def find1(w): return any(w in (x[0],x[1]) for x in nodes())
 def pip():
     tap('@search_channels',4); chip('Каналы 1'); both('logos'); chip('Общие'); tap('Первый канал 1',10); key(3); time.sleep(4); shot('pip'); launch(); time.sleep(5); shot('pip-back'); alive('pip'); key(4)
@@ -183,7 +195,7 @@ def big():
     if FONT!=1: return
     sh('settings put system font_scale 1.5'); time.sleep(5); launch(); time.sleep(4); both('font150'); tap('@common_nav_settings',3); shot('font150-settings'); tap('@search_channels',2); tap('Матч ТВ 3',8); shot('font150-player'); turn(1); w,h=size(); sh(f'input tap {w//2} {h//2}'); time.sleep(1); shot('font150-land'); turn(0); key(4); key(4)
     sh('settings put system font_scale 1.0'); time.sleep(3)
-for f in ((first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
+for f in ((first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-3000:]))
 if P in crash: notes.append('падение: '+crash[:1500])

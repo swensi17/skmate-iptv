@@ -3,7 +3,6 @@
 package tv.own.owntv.features.mobile
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -12,6 +11,7 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
@@ -111,7 +111,8 @@ internal fun MobileShell(
             BackHandler(onBack = playback::closeProgramme)
             MobileFullPage(channel.name, playback::closeProgramme) { MobileProgramme(channel, playback, Modifier.fillMaxSize()) }
         }
-        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (playback.mode == PlayerMode.MINI) 144.dp else 72.dp))
+        MobileNotices(Modifier.align(Alignment.BottomCenter).windowInsetsPadding(WindowInsets.safeDrawing).padding(bottom = if (playback.mode == PlayerMode.MINI) 152.dp else 80.dp))
+        MobileFailures(Modifier.align(Alignment.Center).windowInsetsPadding(WindowInsets.safeDrawing))
     }
     StartupUpdate(shell, quiet = playback.mode != PlayerMode.FULLSCREEN && nav.top == null)
 }
@@ -157,7 +158,7 @@ private fun Frame(
     Row(Modifier.fillMaxSize()) {
         if (side) {
             val edges = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)
-            Box(Modifier.background(barColor).windowInsetsPadding(edges)) {
+            Box(Modifier.fillMaxHeight().windowInsetsPadding(edges), contentAlignment = Alignment.Center) {
                 SideTabs(tabs, tab, onSelect)
             }
         }
@@ -171,7 +172,7 @@ private fun Frame(
             }
             if (bottom) {
                 val edges = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
-                Column(Modifier.background(barColor).windowInsetsPadding(edges)) {
+                Column(Modifier.windowInsetsPadding(edges).padding(horizontal = 10.dp, vertical = 4.dp).mobilePanel()) {
                     if (strip) MiniStrip(playback, onSlot)
                     if (!side && !typing) BottomTabs(tabs, tab, onSelect)
                 }

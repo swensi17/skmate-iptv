@@ -3,20 +3,19 @@
 package tv.own.owntv.features.mobile
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -25,8 +24,10 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.platform.LocalDensity
@@ -34,6 +35,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -52,6 +54,7 @@ import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.mobile.player.titles
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 
 private fun MainSection.icon(): OwnTVIcon = when (this) {
@@ -66,11 +69,25 @@ private fun MainSection.title(): Int = if (this == MainSection.LIVE_TV) R.string
 @Composable
 internal fun MainSection.mobileTitle(): String = stringResource(title())
 
-/** The ground of the bars; it goes on under the system's own bars. */
-internal val barColor: Color
-    @Composable
-    @ReadOnlyComposable
-    get() = StageColors.Ink.copy(alpha = 0.05f)
+/** Each section keeps a colour of its own. */
+@Suppress("MagicNumber")
+private fun MainSection.hue(): Color = when (this) {
+    MainSection.MOVIES -> Color(0xFFF2A01E)
+    MainSection.SERIES -> Color(0xFF9A6BF2)
+    MainSection.SETTINGS -> Color(0xFF22B08A)
+    else -> Color(0xFF2E9BF5)
+}
+
+private val PanelShape = RoundedCornerShape(26.dp)
+
+/** The plate the sections and the strip of the player lie on, apart from the edges of the window. */
+@Composable
+internal fun Modifier.mobilePanel(): Modifier {
+    val palette = LocalStagePalette.current
+    val fill = if (palette.isLight) Color.White else palette.ink.copy(alpha = 0.09f).compositeOver(palette.page)
+    return shadow(if (palette.isLight) 8.dp else 0.dp, PanelShape).clip(PanelShape).background(fill)
+        .border(1.dp, palette.ink.copy(alpha = 0.07f), PanelShape)
+}
 
 private const val WIDEST_TABS = 1.3f
 
@@ -83,7 +100,7 @@ internal val sideTabsWidth: Dp
 /** The sections under the thumb. */
 @Composable
 internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
-    Row(Modifier.fillMaxWidth()) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.weight(1f)) }
     }
 }
@@ -91,24 +108,30 @@ internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect
 /** The same sections at the side, where a window is wider than it is tall. */
 @Composable
 internal fun SideTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
-    MobileScroll(Modifier.width(sideTabsWidth).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
+    MobileScroll(Modifier.width(sideTabsWidth).padding(horizontal = 6.dp).mobilePanel().padding(vertical = 4.dp)) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.fillMaxWidth()) }
     }
 }
 
 @Composable
 private fun Tab(section: MainSection, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val ink = if (selected) mobileAccent else StageColors.Muted
+    val hue = section.hue()
+    val size = if (selected) 32.dp else 28.dp
     Column(
         modifier.wholeRow().heightIn(min = 60.dp).clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }
             .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        Box(
-            Modifier.size(width = 56.dp, height = 30.dp).clip(CircleShape).background(if (selected) ink.copy(alpha = 0.16f) else Color.Transparent),
-            contentAlignment = Alignment.Center,
-        ) { OwnTVIcon(section.icon(), ink, Modifier.size(22.dp)) }
-        MobileFitText(section.mobileTitle(), MobileType.Label, ink, Modifier.padding(top = 4.dp), least = 7.sp, align = TextAlign.Center)
+        // One height for both sizes: the names stay on one line.
+        Box(Modifier.height(32.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(size).background(hue.copy(alpha = if (selected) 0.3f else 0.16f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
+                OwnTVIcon(section.icon(), hue, Modifier.size(if (selected) 24.dp else 20.dp))
+            }
+        }
+        MobileFitText(
+            section.mobileTitle(), if (selected) MobileType.Label.copy(fontWeight = FontWeight.Bold) else MobileType.Label,
+            if (selected) mobileAccent else StageColors.Muted, Modifier.padding(top = 3.dp), least = 7.sp, align = TextAlign.Center,
+        )
     }
 }
 
@@ -123,11 +146,11 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
     val low = lowWindow
     DisposableEffect(Unit) { onDispose { onSlot(null) } }
     Row(
-        Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f)).clickable(onClick = playback::restore).padding(end = 4.dp),
+        Modifier.fillMaxWidth().clickable(onClick = playback::restore).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
-            Modifier.padding(horizontal = 8.dp, vertical = if (low) 4.dp else 8.dp).height(if (low) 44.dp else 56.dp).aspectRatio(PICTURE_RATIO)
+            Modifier.padding(horizontal = 12.dp, vertical = if (low) 4.dp else 8.dp).height(if (low) 44.dp else 56.dp).aspectRatio(PICTURE_RATIO)
                 .clip(RoundedCornerShape(8.dp)).onGloballyPositioned { onSlot(it.boundsInRoot()) },
         )
         Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {

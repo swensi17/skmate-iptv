@@ -18,6 +18,7 @@ import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.features.mobile.MobileNav
 import tv.own.owntv.features.mobile.MobileRoute
+import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileCheckRow
 import tv.own.owntv.features.mobile.kit.MobileConfirm
 import tv.own.owntv.features.mobile.kit.MobileEmpty
@@ -48,7 +49,7 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
     ) {
         val list = sources ?: return@MobileFullPage
         if (list.isEmpty()) {
-            MobileEmpty(stringResource(R.string.settings_sources_empty), action = stringResource(R.string.setup_add_playlist), onAction = add)
+            MobileEmpty(stringResource(R.string.settings_sources_empty), MobileArt.PLAYLIST, action = stringResource(R.string.setup_add_playlist), onAction = add)
             return@MobileFullPage
         }
         MobileList {

@@ -21,6 +21,8 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
+import tv.own.owntv.features.mobile.kit.MobileArt
+import tv.own.owntv.features.mobile.kit.MobileProblem
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.ui.components.TvNotices
 
@@ -34,7 +36,7 @@ internal fun MobileNotices(modifier: Modifier = Modifier) {
         modifier.widthIn(max = 480.dp).padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(8.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        TvNotices.items.forEach { notice ->
+        TvNotices.items.filter { it.kind != FAILURE }.forEach { notice ->
             key(notice.id) {
                 LaunchedEffect(Unit) {
                     delay(notice.millis)
@@ -50,4 +52,15 @@ internal fun MobileNotices(modifier: Modifier = Modifier) {
             }
         }
     }
+}
+
+private const val FAILURE = "mobile-failure"
+
+/** Something did not work out: said in the middle of the window, see [MobileFailures]. */
+internal fun showFailure(text: String) = TvNotices.show(text, kind = FAILURE)
+
+@Composable
+internal fun MobileFailures(modifier: Modifier = Modifier) {
+    val notice = TvNotices.items.firstOrNull { it.kind == FAILURE } ?: return
+    key(notice.id) { MobileProblem(notice.title, MobileArt.ARCHIVE, modifier) { TvNotices.items.remove(notice) } }
 }

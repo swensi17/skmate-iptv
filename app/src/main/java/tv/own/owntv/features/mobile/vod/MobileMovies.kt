@@ -15,6 +15,7 @@ import tv.own.owntv.core.database.entity.MovieEntity
 import tv.own.owntv.core.database.entity.PlaybackProgressEntity
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.live.MobileCategories
 
 @Composable
@@ -31,7 +32,7 @@ internal fun MobileMovies(playback: MobilePlayback, wide: Boolean, onOpen: (Movi
     MobilePosterSection(
         movies, MobileCategories(rail, counts, selected, R.string.content_category_all_movies), vm::select, wide,
         empty = if (query.isBlank()) stringResource(R.string.content_no_movies_here) else stringResource(R.string.content_no_movies_found, query),
-        listKey = selected to query, id = { it.id },
+        art = if (query.isBlank()) MobileArt.FILMS else MobileArt.SEARCH, listKey = selected to query, id = { it.id },
         card = { movie ->
             PosterCard(
                 if ((movie.year ?: movie.parsedYear) == null) movie.name else nameWithoutYear(movie.name), movie.posterUrl?.takeIf { it.isNotBlank() } ?: cached[movie.id], (movie.year ?: movie.parsedYear)?.toString(),
