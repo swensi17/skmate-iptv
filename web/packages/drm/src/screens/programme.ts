@@ -1,7 +1,7 @@
 import type { DrmChannel, DrmProgramme } from "../contract";
 import { clock, day } from "../dom";
 import type { Ctx, Page } from "../page";
-import { tell } from "./channels";
+import { hint, tell } from "./channels";
 
 type Item = { day: string } | { p: DrmProgramme };
 const isDay = (x: Item | undefined): x is { day: string } => !!x && (x as { day?: string }).day !== undefined;
@@ -55,7 +55,7 @@ export function programmePage(ctx: Ctx, c: DrmChannel, onlyRecords: boolean): Pa
       row.on = p.start <= now && now < p.stop;
     },
     side(i, put) { const p = programme(i); if (p) tell(ctx, c.id, p, programme(i + 1), c.name, put); else put({ title: c.name }); },
-    hints: () => [{ keys: ["ok"], text: ctx.words.watch }, { keys: ["left"], text: ctx.words.channels }, { keys: ["back"], text: ctx.words.close }],
+    hints: () => [{ keys: ["back"], text: ctx.words.close }, hint(ctx, "info", ctx.words.about), { keys: ["ok"], text: ctx.words.watch }, { keys: ["left"], text: ctx.words.channels }],
     ok: (i) => watch(i, false),
     hold: (i) => watch(i, true),
     left: () => ctx.back(),

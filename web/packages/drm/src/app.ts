@@ -262,6 +262,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const back = (): void => {
     if (typed) { typed = ""; drop("digits"); show(digits, false); return; }
     if (wind) { wind = null; drop("wind"); hideBar(); return; }
+    if (screen.telling) { screen.describe(false); return; }
     if (screen.page) {
       // Nothing plays under the first list: Back there is on the way out.
       if (under.length === 0 && host.play().phase === "idle") leaveOrAsk();
@@ -280,6 +281,14 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
 
   const onPage = (page: Page, k: KeyName, held: boolean): void => {
     const s = prefs.get(), i = screen.at;
+    if (screen.telling) {
+      if (k === "up" || k === "chUp") { screen.leafWords(-1); return; }
+      if (k === "down" || k === "chDown") { screen.leafWords(1); return; }
+      if (held) return;
+      const same = k === "ok" || k === "left" || k === "right" || actionOf(s.keys, k) === "info";
+      screen.describe(false);
+      if (same) return;
+    }
     if (k === "up" || k === "down") { screen.move(k === "up" ? -1 : 1, held); return; }
     if (k === "ok") { if (typed) tune(); else page.ok(i); return; }
     if (k === "chUp" || k === "rewind" || k === "prev") { screen.leaf(-1); return; }
@@ -293,6 +302,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     if (held) return;
     if (k >= "0" && k <= "9") { if (!page.plain) digit(k); return; }
     const a = actionOf(s.keys, k);
+    if (a === "info" && !page.plain) { screen.describe(true); return; }
     if (page.act && page.act(a, i)) return;
     if (a === "chNext" || a === "chPrev" || a === "info" || a === "back1" || a === "ahead1") return;
     run(a);
@@ -376,7 +386,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   };
   const kd = onKey(true), ku = onKey(false);
   const fit = safe(fitNow);
-  const wheel = (e: WheelEvent): void => { if (!suspended && screen.page) screen.move(e.deltaY > 0 ? 3 : -3, true); };
+  const wheel = (e: WheelEvent): void => { if (suspended || !screen.page) return; if (screen.telling) screen.leafWords(e.deltaY > 0 ? 1 : -1); else screen.move(e.deltaY > 0 ? 3 : -3, true); };
   root.addEventListener("click", safe((e: MouseEvent) => { if (!suspended && !screen.page && e.target instanceof Node && root.contains(e.target)) run("list"); }));
   root.addEventListener("wheel", safe(wheel) as (e: WheelEvent) => void);
   if (listen) { window.addEventListener("keydown", kd, true); window.addEventListener("keyup", ku, true); }

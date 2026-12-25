@@ -72,7 +72,7 @@ describe("the remote", () => {
   });
   it("turns pages with CH and steps round the ends", () => {
     const r = start(fake().host);
-    tap("chDown"); expect(picked(r)).toBe("Channel 19");
+    tap("chDown"); expect(picked(r)).toBe("Channel 26");
     tap("chUp", "up"); expect(picked(r)).toBe("Channel 100");
     tap("down"); expect(picked(r)).toBe("Channel 1");
   });
@@ -184,6 +184,26 @@ describe("the remote", () => {
       tap("back");
     }
   });
+  it("opens like DRM-play: the picture in a window, twenty-five rows, and more of them with smaller letters", () => {
+    let size = 1;
+    const f = fake(100, { text: () => size });
+    const r = start(f.host);
+    expect(f.log).toContain("box");
+    expect(r.all("d-row")).toHaveLength(25);
+    size = 0.8; f.tell("look"); expect(r.all("d-row").length).toBeGreaterThan(25);
+    size = 1.4; f.tell("look"); expect(r.all("d-row").length).toBeLessThan(20);
+  });
+  it("shows a row's description in the list's place on INFO and goes back to the same row", () => {
+    const f = fake();
+    const r = start(f.host);
+    tap("down", "down", "info");
+    expect(r.all("big")).toHaveLength(1); expect(r.all("d-row")).toHaveLength(0);
+    expect(r.all("d-s-title")[0]!.textContent).toBe("Show 0");
+    tap("down"); expect(r.all("big")).toHaveLength(1);
+    tap("back"); expect(r.all("big")).toHaveLength(0); expect(picked(r)).toBe("Channel 3");
+    tap("info", "info"); expect(picked(r)).toBe("Channel 3");
+    tap("info", "red"); expect(title(r)).toMatch(/^Programme/); expect(r.all("big")).toHaveLength(0);
+  });
   it("asks before leaving: two Backs, or one held", () => {
     const f = fake();
     start(f.host);
@@ -237,9 +257,9 @@ describe("what comes from the app", () => {
   });
   it("draws one page of rows however long the list is", () => {
     const r = start(fake(10000).host);
-    expect(r.all("d-row")).toHaveLength(18);
+    expect(r.all("d-row")).toHaveLength(25);
     tap("up"); expect(picked(r)).toBe("Channel 10000");
-    expect(r.all("d-row").length).toBeLessThanOrEqual(18);
+    expect(r.all("d-row").length).toBeLessThanOrEqual(25);
   });
 });
 

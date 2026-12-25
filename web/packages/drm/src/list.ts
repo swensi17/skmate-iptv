@@ -82,7 +82,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     l.num.style.width = `${wide}em`;
     show(l.logo, logos && art);
     l.logo.style.left = numbers ? `${wide + 0.4}em` : ".3em";
-    l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos && art ? 2.6 : 0)}em`;
+    l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos && art ? 2.1 : 0)}em`;
   };
   const write = (l: Line, i: number): void => {
     const inside = i < count;
@@ -142,7 +142,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       while (lines.length > n) { const l = lines.pop() as Line; root.removeChild(l.box); }
       lines.forEach((l, k) => {
         const s = l.box.style;
-        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${Math.round(h * 0.6)}px`;
+        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${Math.round(h * 0.7)}px`;
         place(l);
       });
       picked = null;

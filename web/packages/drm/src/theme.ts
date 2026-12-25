@@ -5,9 +5,9 @@
  */
 export interface Palette { title: string; line: string; pick: string; bar: string; rest: string }
 export const COLOURS: readonly Palette[] = [
-  { title: "#9fe3df", line: "#4f9c98", pick: "#33555f", bar: "#6fd0ca", rest: "#30484c" },
+  { title: "#b4ec72", line: "#4f7f3c", pick: "#474a68", bar: "#8fd45a", rest: "#34413a" },
   { title: "#ffd75e", line: "#a98a2c", pick: "#3f5578", bar: "#ffcb3d", rest: "#31456b" },
-  { title: "#a9e59a", line: "#5c9a4e", pick: "#3b5a3a", bar: "#86d873", rest: "#32472f" },
+  { title: "#9fe3df", line: "#4f9c98", pick: "#33555f", bar: "#6fd0ca", rest: "#30484c" },
   { title: "#d7d7d7", line: "#7d7d7d", pick: "#4c4c55", bar: "#e4e4e4", rest: "#444" },
 ];
 
@@ -24,14 +24,15 @@ const FIXED = `
 .drm .d-head{position:absolute;left:.8em;right:.8em;top:.35em;height:1.75em;border-bottom:.06em solid;font-size:1em;white-space:nowrap}
 .drm .d-title{position:absolute;left:0;right:7em;top:0;line-height:1.65em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-clock{position:absolute;right:0;top:0;line-height:1.65em}
+.drm .d-clock b{font-weight:500}
+.drm .d-clock span{font-size:.75em}
 .drm .d-list,.drm .d-side{position:absolute;overflow:hidden}
 .drm .d-row{position:absolute;left:0;right:.9em;white-space:nowrap;overflow:hidden;contain:strict}
-.drm .d-row.pick .d-name{color:#fff}
 .drm .d-row.wide .d-name{float:left;width:36%;padding-right:.6em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.wide .d-sub{display:block;font-size:1.14em;font-weight:700;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.head{opacity:.75}
 .drm .d-num{position:absolute;left:0;top:0;width:2.6em;text-align:right}
-.drm .d-logo{position:absolute;left:3em;width:2.2em;height:78%;top:11%;background:center center no-repeat;background-size:contain}
+.drm .d-logo{position:absolute;left:3em;width:1.8em;height:84%;top:8%;background:center center no-repeat;background-size:contain}
 .drm .d-text{position:absolute;top:0;right:.4em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.marked .d-text{right:4.2em}
 .drm .d-row.dot .d-text{right:1.3em}
@@ -47,11 +48,15 @@ const FIXED = `
 .drm .d-mark.d-key{top:18%;height:.9em;width:.7em;min-width:.7em;margin:0}
 .drm .d-meter{position:absolute;right:.4em;top:42%;width:2.8em;height:.24em}
 .drm .d-meter b{position:absolute;left:0;top:0;height:100%;width:0}
-.drm .d-scroll{position:absolute;right:0;top:0;width:.3em;height:100%;background:rgba(255,255,255,.14)}
+.drm .d-scroll{position:absolute;right:0;top:0;width:.42em;height:100%;border:.06em solid rgba(255,255,255,.4)}
 .drm .d-scroll b{position:absolute;left:0;width:100%;background:rgba(255,255,255,.75)}
 .drm .d-empty{position:absolute;left:1em;right:1em;top:1em;white-space:normal;word-wrap:break-word}
 .drm .d-s-title{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;font-size:1.05em;font-weight:700;line-height:1.4em;max-height:2.8em;overflow:hidden;word-wrap:break-word}
 .drm .low .d-s-title{-webkit-line-clamp:1;max-height:1.4em}
+.drm .d-side.under .d-s-title{padding-top:.2em;font-size:1.25em;text-align:center;max-height:3em}
+.drm .d-side.under.low .d-s-title{max-height:1.6em}
+.drm .d-side.under .d-s-time{text-align:center}
+.drm .d-side.big{font-size:1.25em}
 .drm .d-s-time{padding-top:.2em;font-size:.86em;line-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drm .d-s-poster{float:left;width:6em;height:9em;margin:.2em .8em 0 0;background:center center no-repeat;background-size:cover}
 .drm .d-read-v{position:relative;overflow:hidden}
@@ -106,6 +111,7 @@ export function look(p: Palette, dim: number): string {
 .drm .d-head,.drm .d-foot{border-color:${p.line}}
 .drm .d-sub,.drm .d-s-title,.drm .d-s-next b,.drm .d-row.head .d-name{color:${p.title}}
 .drm .d-row.pick{background:${p.pick}}
+.drm .d-row.pick .d-name{color:${p.title}}
 .drm .d-meter,.drm .d-b-line{background:${p.rest}}
 .drm .d-meter b,.drm .d-b-line b{background:${p.bar}}
 .drm .d-mark{color:${p.title}}

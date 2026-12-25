@@ -3,7 +3,7 @@ fs.mkdirSync("out", { recursive: true });
 const TV = await provider(120); let bad = 0;
 const dead = ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"];
 const UA = { tizen: "Mozilla/5.0 (SMART-TV; LINUX; Tizen 4.0) AppleWebKit/538.1 (KHTML, like Gecko) Version/4.0 TV Safari/538.1", webos: "Mozilla/5.0 (Web0S; Linux/SmartTV) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/53.0.2785.34 Safari/537.36 WebAppManager" };
-const CODE = { red: 403, green: 404, yellow: 405, blue: 406 };
+const CODE = { red: 403, green: 404, yellow: 405, blue: 406, info: 457 };
 async function walk(name, dist, ua, extra = "") {
   const a = await open({ dist, seed: seed(TV.url, {}, extra), args: dead, ua });
   const col = async (k) => { for (const type of ["rawKeyDown", "keyUp"]) await a.send("Input.dispatchKeyEvent", { type, key: "Unidentified", windowsVirtualKeyCode: CODE[k] }); };
@@ -39,7 +39,8 @@ async function walk(name, dist, ua, extra = "") {
     await until("канал играет", plays, 25000); await until("полоса с названием", async () => /Канал 4/.test(await text(".d-b-name"))); await shot("3-info");
     await press("Enter"); await until("список поверх видео", title(/Список каналов/)); await sleep(500);
     if (!(await plays())) { bad++; console.log("  FAIL видео не играет под списком"); } await shot("4-list-over");
-    await press("PageDown", "PageDown"); await until("страницы листаются", async () => /Канал 40/.test(await text(".pick"))); await shot("5-page");
+    await press("info"); await until("описание", () => a.ev(`!!document.querySelector(".d-side.big")`)); await shot("4b-about"); await press("Escape"); await sleep(300);
+    await press("PageDown", "PageDown"); await until("страницы листаются", async () => /Канал 54/.test(await text(".pick"))); await shot("5-page");
     await press("PageUp", "PageUp"); await a.key("Enter", 900); await until("избранное добавлено", async () => /избранн/i.test(await text(".d-note")));
     await press("ArrowLeft"); await until("категории", title(/Категории/)); await shot("6-categories");
     await press("ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp", "ArrowUp"); for (let i = 0; i < 9 && !/Избранн/.test(await text(".pick")); i++) await press("ArrowDown");
@@ -54,7 +55,7 @@ async function walk(name, dist, ua, extra = "") {
     await press("yellow"); await until("меню", title(/Меню/)); await shot("11-menu"); await pick(/^\s*Настройки\s*$/); 
     await press("Enter"); await until("настройки drm", title(/Настройки/)); await shot("12-settings");
     await press("Enter"); await press("Enter"); await sleep(300); await shot("12b-lines"); await press("ArrowLeft", "ArrowLeft");
-    await press("ArrowDown", "Enter"); await sleep(700); await until("окно вместо полного экрана", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width<innerWidth/2})()`)); await shot("13-window"); await press("Enter");
+    await until("видео в окне рядом со списком", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width<innerWidth/2})()`)); await press("ArrowDown", "Enter"); await sleep(700); await until("видео на весь экран под списком", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width>innerWidth/2})()`)); await shot("13-full"); await press("Enter");
     await pick(/Дизайн SkMate/); await press("Enter"); await until("обычный дизайн вернулся", async () => (await design()) === "skmate" && !(await a.ev(`!!document.querySelector(".drm")`))); await sleep(2500); await shot("14-skmate");
     const back = Number(/utc=(\d+)/.exec(TV.seen[TV.seen.length - 1])?.[1]); if (Math.abs(back - at) < 120) console.log("  ok   место в архиве", back - at, "с"); else { bad++; console.log("  FAIL место в архиве", at, back); }
     await until("после возврата играет", plays, 15000);

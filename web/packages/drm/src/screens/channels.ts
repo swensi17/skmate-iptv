@@ -74,8 +74,8 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
       tell(ctx, c.id, n ? n.now : null, n ? n.next : null, c.name, put);
     },
     hints: () => [
-      hint(ctx, "categories", ctx.words.categories, "left"), hint(ctx, "programme", ctx.words.programme, "right"),
-      hint(ctx, "menu", ctx.words.menu), { keys: ["back"], text: ctx.words.close },
+      { keys: ["back"], text: ctx.words.close }, hint(ctx, "info", ctx.words.about),
+      hint(ctx, "categories", ctx.words.categories, "left"), hint(ctx, "programme", ctx.words.programme, "right"), hint(ctx, "menu", ctx.words.menu),
     ],
     ok(i) {
       const c = at(i);
@@ -128,7 +128,7 @@ export function categoriesPage(ctx: Ctx, key: string): Page {
       for (let k = 0; c && k < 12; k++) { const ch = channelAt(ctx, c, k); if (ch) names.push(ch.name); }
       put({ title: c ? c.label : "", text: names.join("\n") });
     },
-    hints: () => [{ keys: ["ok", "right"], text: ctx.words.channels }, hint(ctx, "menu", ctx.words.menu), { keys: ["back"], text: ctx.words.close }],
+    hints: () => [{ keys: ["back"], text: ctx.words.close }, { keys: ["ok", "right"], text: ctx.words.channels }, hint(ctx, "menu", ctx.words.menu)],
     ok: enter,
     right: enter,
     left: () => ctx.run("menu"),

@@ -17,7 +17,7 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [1024, 576], [1280, 526], [915,
     const page = await a.ev("innerWidth+'x'+innerHeight+' '+matchMedia('(pointer: coarse)').matches"); console.log("  окно", at, page); if (!page.startsWith(`${w}x${h} `)) { bad++; console.log("  FAIL окно не той ширины", at, page); }
     await a.ev(CUT); await look("list", rows);
     await a.key("ArrowDown"); await a.key("Enter"); await look("info", `document.querySelector(".d-bar").getClientRects().length>0`);
-    await a.key("Enter"); await look("list-over", rows); await col(403); await look("programme", rows); await col(405); await look("menu", rows);
+    await a.key("Enter"); await look("list-over", rows); await col(457); await look("about", `!!document.querySelector(".d-side.big")`); await col(457); await look("list-again", rows); await col(403); await look("programme", rows); await col(405); await look("menu", rows);
     await a.key("ArrowUp"); await look("menu-end", rows); if (a.errors.length) { bad++; console.log("  FAIL ошибки", a.errors[0]); }
   } catch (e) { bad++; console.log("  FAIL", at, e.message); } finally { await a.close(); }
 }
