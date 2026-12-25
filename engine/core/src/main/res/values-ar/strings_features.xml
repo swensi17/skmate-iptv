@@ -636,6 +636,7 @@
     <string name="settings_logo_source_playlist">من قائمة التشغيل</string>
     <string name="settings_logo_source_guide">من دليل البرامج</string>
     <string name="mobile_playlist_link">رابط قائمة التشغيل</string>
+    <string name="mobile_import_rest">لا تزال الأفلام والمسلسلات تُحمَّل في الخلفية. يمكنك مشاهدة القنوات الآن.</string>
     <string name="mobile_file_not_playlist">هذا الملف ليس قائمة تشغيل</string>
     <string name="mobile_xtream_line">الخادم واسم المستخدم وكلمة المرور</string>
     <string name="mobile_stalker_line">عنوان البوابة وعنوان MAC</string>

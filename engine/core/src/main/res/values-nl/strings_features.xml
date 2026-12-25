@@ -544,6 +544,7 @@
     <string name="settings_logo_source_playlist">Uit de afspeellijst</string>
     <string name="settings_logo_source_guide">Uit de tv-gids</string>
     <string name="mobile_playlist_link">Link naar afspeellijst</string>
+    <string name="mobile_import_rest">Films en series worden nog op de achtergrond geladen. Je kunt al zenders kijken.</string>
     <string name="mobile_file_not_playlist">Dit bestand is geen afspeellijst</string>
     <string name="mobile_xtream_line">Server, gebruikersnaam en wachtwoord</string>
     <string name="mobile_stalker_line">Portaladres en MAC-adres</string>

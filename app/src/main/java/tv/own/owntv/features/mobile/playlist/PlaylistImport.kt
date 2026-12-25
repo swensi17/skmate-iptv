@@ -15,14 +15,15 @@ import tv.own.owntv.features.setup.displayText
 import tv.own.owntv.ui.components.detailText
 import tv.own.owntv.ui.components.displayText
 import tv.own.owntv.ui.components.primaryText
-import tv.own.owntv.ui.components.remainderText
 import tv.own.owntv.ui.components.summaryText
 
 /** Where an import is, in the words the page shows. */
 internal sealed interface ImportView {
     data object Idle : ImportView
     data class Running(val line: String?, val detail: String?) : ImportView
-    data class Done(val summary: String?, val rest: String?) : ImportView
+
+    /** [more]: films and shows go on loading after the channels. */
+    data class Done(val summary: String?, val more: Boolean) : ImportView
     data class Failed(val reason: String) : ImportView
 }
 
@@ -49,7 +50,7 @@ internal class SettingsImport(private val vm: SettingsViewModel) : PlaylistImpor
         return when (val s = state) {
             SettingsViewModel.ImportState.Idle -> ImportView.Idle
             SettingsViewModel.ImportState.Running -> ImportView.Running(display?.primaryText(), display?.detailText())
-            is SettingsViewModel.ImportState.Success -> ImportView.Done(s.counts.summaryText(), s.remainder.remainderText())
+            is SettingsViewModel.ImportState.Success -> ImportView.Done(s.counts.summaryText(), s.remainder.hasAny)
             is SettingsViewModel.ImportState.Failed -> ImportView.Failed(s.failure.displayText())
         }
     }
@@ -81,7 +82,7 @@ internal class SetupImport(private val vm: SetupViewModel) : PlaylistImport {
             SourceImporter.ImportState.Idle -> ImportView.Idle
             SourceImporter.ImportState.Running, is SourceImporter.ImportState.NeedPassword ->
                 ImportView.Running(display?.primaryText(), display?.detailText())
-            is SourceImporter.ImportState.Success -> ImportView.Done(s.counts?.summaryText(), s.remainder.remainderText())
+            is SourceImporter.ImportState.Success -> ImportView.Done(s.counts?.summaryText(), s.remainder.hasAny)
             is SourceImporter.ImportState.Failed -> ImportView.Failed(s.failure.displayText())
         }
     }

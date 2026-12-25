@@ -566,6 +566,7 @@
     <string name="settings_logo_source_playlist">De la playlist</string>
     <string name="settings_logo_source_guide">Du guide TV</string>
     <string name="mobile_playlist_link">Lien de la playlist</string>
+    <string name="mobile_import_rest">Les films et séries se chargent encore en arrière-plan. Vous pouvez déjà regarder les chaînes.</string>
     <string name="mobile_file_not_playlist">Ce fichier n\'est pas une playlist</string>
     <string name="mobile_xtream_line">Serveur, nom d\'utilisateur et mot de passe</string>
     <string name="mobile_stalker_line">Adresse du portail et adresse MAC</string>

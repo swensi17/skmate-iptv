@@ -543,6 +543,7 @@
     <string name="settings_logo_source_playlist">Aus der Playlist</string>
     <string name="settings_logo_source_guide">Aus der Programmübersicht</string>
     <string name="mobile_playlist_link">Link zur Playlist</string>
+    <string name="mobile_import_rest">Filme und Serien werden noch im Hintergrund geladen. Sender können Sie schon ansehen.</string>
     <string name="mobile_file_not_playlist">Diese Datei ist keine Playlist</string>
     <string name="mobile_xtream_line">Server, Benutzername und Passwort</string>
     <string name="mobile_stalker_line">Portaladresse und MAC-Adresse</string>

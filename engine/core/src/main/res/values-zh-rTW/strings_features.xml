@@ -521,6 +521,7 @@
     <string name="settings_logo_source_playlist">來自播放清單</string>
     <string name="settings_logo_source_guide">來自節目表</string>
     <string name="mobile_playlist_link">播放清單連結</string>
+    <string name="mobile_import_rest">電影和影集仍在背景載入，頻道現在就可以觀看。</string>
     <string name="mobile_file_not_playlist">此檔案不是播放清單</string>
     <string name="mobile_xtream_line">伺服器、使用者名稱和密碼</string>
     <string name="mobile_stalker_line">入口網站位址和 MAC 位址</string>
