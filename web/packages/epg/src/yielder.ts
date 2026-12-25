@@ -54,6 +54,3 @@ export function breathe(): Promise<void> | void {
   if (ALONE || clock() - sliceStart < SLICE_MS && clock() - lastInput >= QUIET_MS) return undefined;
   return yieldNow();
 }
-
-/** Tests: a key was pressed now. */
-export function noteInput(at: number = clock()): void { lastInput = at; }

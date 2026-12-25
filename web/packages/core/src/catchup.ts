@@ -37,7 +37,6 @@ let defaultZone: ArchiveZone | undefined;
 
 /** Sets the zone every archive address is written in unless the caller names one; undefined goes back to UTC. */
 export function setArchiveZone(zone: ArchiveZone | undefined): void { defaultZone = zone; }
-export function archiveZone(): ArchiveZone | undefined { return defaultZone; }
 
 /** Settings › archive time zone (Android `CatchupTimezone`): automatic, the device's, or a fixed UTC offset. */
 export type ArchiveZoneMode = "auto" | "device" | "manual";

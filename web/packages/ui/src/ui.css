@@ -314,7 +314,6 @@ label.st-field { cursor: text; }
 /* ===== Text ===== */
 .st-section { padding: 26px 30px 10px; font-size: 24px; font-weight: 800; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .st-section.first { padding-top: 6px; }
-.st-muted { color: var(--st-muted); }
 
 /* ===== Controls ===== */
 /* StageSwitch: 56×32; the knob slides and the track's colour fades (a layer's opacity, not a colour transition). */

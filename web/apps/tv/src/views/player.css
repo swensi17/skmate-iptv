@@ -387,12 +387,8 @@
 .tp-card-time > * + * { margin-left: 12px; }
 .tp-card-bar { flex: 1; height: 4px; border-radius: 2px; background: rgba(255, 255, 255, .18); }
 .tp-card-bar i { display: block; height: 100%; border-radius: 2px; background: #fff; }
-.tp-card-desc { margin-top: 12px; font-size: 18px; line-height: 1.45; color: rgba(255, 255, 255, .78); }
 .tp-cols .tp-under { padding: 0; box-sizing: border-box; }
 .tp-cols .tp-card { width: 100%; box-sizing: border-box; }
-.tp-card-body { margin-top: 12px; overflow: hidden; }
-.tp-card-poster { float: left; width: 130px; margin: 0 16px 6px 0; }
-.tp-card-body .tp-card-desc { margin-top: 0; text-align: justify; overflow-wrap: break-word; word-wrap: break-word; }
 
 /* 2.7.1: the remote in the programme: the list shrinks to big logos (with the archive mark), the programme takes the
    room up to the picture, whose size never changes. */
