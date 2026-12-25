@@ -9,7 +9,6 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
@@ -19,6 +18,7 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -124,42 +125,11 @@ internal fun MobileSwitch(on: Boolean) {
     }
 }
 
-/** One line of a list or a menu: an icon, a title with a line under it, and what stands at its end. */
-@Composable
-internal fun MobileRow(
-    title: String,
-    onClick: (() -> Unit)?,
-    modifier: Modifier = Modifier,
-    line: String? = null,
-    icon: OwnTVIcon? = null,
-    titleColor: Color = StageColors.Text,
-    end: @Composable RowScope.() -> Unit = {},
-) {
-    Row(
-        modifier.wholeRow().fillMaxWidth().heightIn(min = 56.dp)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
-            .padding(horizontal = 16.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        if (icon != null) OwnTVIcon(icon, titleColor, Modifier.padding(end = 16.dp).size(22.dp))
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MobileType.Row, color = titleColor)
-            if (!line.isNullOrBlank()) {
-                Text(line, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(top = 2.dp))
-            }
-        }
-        end()
-    }
-}
-
-/** The name of a group of rows. */
-@Composable
-internal fun MobileGroup(title: String) {
-    Text(
-        title, style = MobileType.Button, color = mobileAccent,
-        modifier = Modifier.wholeRow().fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 6.dp),
-    )
-}
+/** A window too low for the usual sizes: a phone on its side. */
+internal val lowWindow: Boolean
+    @Composable
+    @ReadOnlyComposable
+    get() = LocalWindowInfo.current.containerDpSize.height < 480.dp
 
 /** Nothing here: a sentence in the middle and, when there is one, what to do about it. */
 @Composable
@@ -170,15 +140,6 @@ internal fun MobileEmpty(text: String, modifier: Modifier = Modifier, action: St
     ) {
         Text(text, style = MobileType.Body, color = StageColors.Muted, textAlign = TextAlign.Center)
         if (action != null) MobileButton(action, onAction, Modifier.padding(top = 20.dp))
-    }
-}
-
-/** A row of a choice, with a check on the one in use. */
-@Composable
-internal fun MobileCheckRow(label: String, selected: Boolean, line: String? = null, onClick: () -> Unit) {
-    val accent = mobileAccent
-    MobileRow(label, onClick, line = line, titleColor = if (selected) accent else StageColors.Text) {
-        if (selected) OwnTVIcon(OwnTVIcon.CHECK, accent, Modifier.size(22.dp))
     }
 }
 

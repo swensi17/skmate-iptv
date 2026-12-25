@@ -2,10 +2,17 @@
 
 package tv.own.owntv.features.mobile.settings
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
@@ -15,24 +22,39 @@ import tv.own.owntv.core.theme.ThemeMode
 import tv.own.owntv.device.Device
 import tv.own.owntv.device.DeviceMode
 import tv.own.owntv.device.label
-import tv.own.owntv.features.mobile.kit.MobileGroup
+import tv.own.owntv.features.mobile.kit.MobileCard
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.ui.brand.SkMateBlue
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.isGrey
+import tv.own.owntv.ui.theme.primary
 
 @Composable
 internal fun AppearanceSettings(vm: SettingsViewModel) {
-    MobileGroup(stringResource(R.string.settings_group_appearance))
-    ChoiceRow(stringResource(R.string.settings_theme), vm.themeMode, ThemeMode.entries, { stringResource(it.label()) }, vm::setThemeMode)
-    ChoiceRow(stringResource(R.string.settings_accent), vm.accent, AccentColor.entries, { stringResource(it.label()) }) {
-        // A colour of the viewer's own stands over the presets until it is cleared.
-        vm.setCustomAccent("")
-        vm.setAccent(it)
+    MobileCard(stringResource(R.string.settings_group_appearance)) {
+        ChoiceRow(
+            OwnTVIcon.THEME, stringResource(R.string.settings_theme), vm.themeMode, ThemeMode.entries, { stringResource(it.label()) }, onPick = vm::setThemeMode,
+        )
+        ChoiceRow(OwnTVIcon.PALETTE, stringResource(R.string.settings_accent), vm.accent, AccentColor.entries, { stringResource(it.label()) }, { AccentMark(it) }) {
+            // A colour of the viewer's own stands over the presets until it is cleared.
+            vm.setCustomAccent("")
+            vm.setAccent(it)
+        }
+        LanguageRow()
+        val context = LocalContext.current
+        PickRow(OwnTVIcon.PHONE, stringResource(R.string.settings_device_mode), Device.mode, DeviceMode.entries, { stringResource(it.label()) }) {
+            Device.choose(context, it)
+        }
     }
-    LanguageRow()
-    val context = LocalContext.current
-    PickRow(stringResource(R.string.settings_device_mode), Device.mode, DeviceMode.entries, { stringResource(it.label()) }) {
-        Device.choose(context, it)
-    }
+}
+
+/** The colour itself says more than its name. The neutral one is drawn in the brand's blue, as everywhere on a phone. */
+@Composable
+private fun AccentMark(accent: AccentColor) {
+    val color = accent.primary(isDark = !LocalStagePalette.current.isLight).let { if (it.isGrey()) SkMateBlue else it }
+    Box(Modifier.padding(end = 14.dp).size(22.dp).background(color, CircleShape))
 }
 
 @Composable
@@ -40,9 +62,10 @@ private fun LanguageRow() {
     val language: LanguageSettingsViewModel = koinViewModel()
     val tag by language.currentTag.collectAsStateWithLifecycle()
     PickRow(
-        stringResource(R.string.settings_language), tag, listOf(SupportedLocales.SYSTEM_DEFAULT_TAG) + language.pickerRows.map { it.languageTag },
+        OwnTVIcon.LANGUAGE, stringResource(R.string.settings_language), tag,
+        listOf(SupportedLocales.SYSTEM_DEFAULT_TAG) + language.pickerRows.map { it.languageTag },
         { code -> language.pickerRows.firstOrNull { it.languageTag == code }?.endonym ?: stringResource(R.string.settings_language_system_default) },
-        language::setLocale,
+        onPick = language::setLocale,
     )
 }
 

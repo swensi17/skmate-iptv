@@ -20,9 +20,15 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import tv.own.owntv.R
@@ -72,22 +78,28 @@ internal fun MobileChannelRow(
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    channelTitle(channel, state.number), style = MobileType.Row, maxLines = nameLines, overflow = TextOverflow.Ellipsis,
+                    channelTitle(channel, state.number, state.playing), style = MobileType.Row, maxLines = nameLines, overflow = TextOverflow.Ellipsis,
                     color = if (state.playing) accent else StageColors.Text, modifier = Modifier.weight(1f, fill = false),
                 )
                 if (state.favourite) OwnTVIcon(OwnTVIcon.STAR, accent, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
                 if (channel.catchup) OwnTVIcon(OwnTVIcon.CATCHUP, StageColors.Dim, Modifier.padding(start = 6.dp).size(14.dp))
                 if (state.recording) OwnTVIcon(OwnTVIcon.REC, StageColors.Danger, Modifier.padding(start = 6.dp).size(14.dp), filled = true)
             }
-            state.now?.let { NowLine(it, state.nowMs) }
+            state.now?.let { NowLine(it, state.nowMs, state.playing) }
         }
         MobileIconButton(OwnTVIcon.MORE, stringResource(R.string.content_key_menu), onMenu, tint = StageColors.Muted)
     }
 }
 
-private fun channelTitle(channel: ChannelEntity, number: Boolean): String {
-    val n = channel.number
-    return if (number && n != null && n > 0) "$n  ${channel.name}" else channel.name
+/** The number stands back, the name is what is looked for. */
+@Composable
+private fun channelTitle(channel: ChannelEntity, number: Boolean, playing: Boolean): AnnotatedString {
+    val n = channel.number?.takeIf { number && it > 0 } ?: return AnnotatedString(channel.name)
+    val quiet = if (playing) mobileAccent else StageColors.Dim
+    return buildAnnotatedString {
+        withStyle(SpanStyle(color = quiet, fontWeight = FontWeight.Normal)) { append("$n  ") }
+        append(channel.name)
+    }
 }
 
 @Composable
@@ -97,22 +109,22 @@ internal fun MobileChannelLogo(channel: ChannelEntity, modifier: Modifier = Modi
     }
 }
 
-/** What is on now, and how much of it has passed. */
+/** What is on now, and how much of it has passed. In the accent only for the channel being watched, or the whole list shouts. */
 @Composable
-internal fun NowLine(now: XtEpgEntry, nowMs: Long) {
+internal fun NowLine(now: XtEpgEntry, nowMs: Long, playing: Boolean) {
     Text(
         now.title, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
         modifier = Modifier.padding(top = 2.dp),
     )
-    MobileProgress(programmeShare(now.startMs, now.stopMs, nowMs), Modifier.padding(top = 5.dp, end = 8.dp))
+    MobileProgress(programmeShare(now.startMs, now.stopMs, nowMs), Modifier.padding(top = 5.dp, end = 8.dp), if (playing) mobileAccent else StageColors.Dim)
 }
 
 internal fun programmeShare(startMs: Long, stopMs: Long, nowMs: Long): Float =
     if (stopMs <= startMs) 0f else ((nowMs - startMs).toFloat() / (stopMs - startMs)).coerceIn(0f, 1f)
 
 @Composable
-internal fun MobileProgress(share: Float, modifier: Modifier = Modifier) {
+internal fun MobileProgress(share: Float, modifier: Modifier = Modifier, color: Color = mobileAccent) {
     Box(modifier.fillMaxWidth().height(3.dp).clip(CircleShape).background(StageColors.Ink.copy(alpha = 0.12f))) {
-        Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).fillMaxHeight().background(mobileAccent, CircleShape))
+        Box(Modifier.fillMaxWidth(share.coerceIn(0f, 1f)).fillMaxHeight().background(color, CircleShape))
     }
 }

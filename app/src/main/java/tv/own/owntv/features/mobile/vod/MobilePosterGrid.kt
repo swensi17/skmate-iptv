@@ -31,7 +31,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.paging.LoadState
@@ -55,6 +54,11 @@ import tv.own.owntv.features.mobile.live.categoriesWidth
 import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
+
+private val YearAtEnd = Regex("""\s*[(\[](?:19|20)\d\d[)\]]\s*$""")
+
+/** The name as it stands over a line with the year: not a second time with it. */
+internal fun nameWithoutYear(name: String): String = name.replace(YearAtEnd, "").ifBlank { name }
 
 /** One film or show as the grid draws it. */
 internal data class PosterCard(
@@ -147,7 +151,7 @@ private const val CAPTION_GAP = 12f
 internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 2) {
     Column(modifier.wholeRow().clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = onClick)) {
         Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO)) {
-            PosterArt(card.poster, card.title, Modifier.fillMaxSize())
+            PosterArt(card.poster, Modifier.fillMaxSize())
             if (card.favourite) {
                 OwnTVIcon(OwnTVIcon.FAVORITE, mobileAccent, Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp), filled = true)
             }
@@ -172,14 +176,11 @@ private fun RatingMark(rating: Double, modifier: Modifier) {
     )
 }
 
-/** A poster, over the title that shows while (or when) there is no picture. */
+/** A poster, over a sign that shows while (or when) there is no picture: the name stands beside it anyway. */
 @Composable
-internal fun PosterArt(url: String?, title: String, modifier: Modifier = Modifier) {
+internal fun PosterArt(url: String?, modifier: Modifier = Modifier) {
     Box(modifier.clip(RoundedCornerShape(12.dp)).background(StageColors.Ink.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
-        Text(
-            title, style = MobileType.Line, color = StageColors.Muted, textAlign = TextAlign.Center, maxLines = 5,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(8.dp),
-        )
+        OwnTVIcon(OwnTVIcon.MOVIES, StageColors.Dim, Modifier.size(32.dp))
         if (!url.isNullOrBlank()) AsyncImage(url, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
     }
 }

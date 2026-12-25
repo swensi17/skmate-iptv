@@ -21,7 +21,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -34,6 +33,7 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.shell.components.vodRating
@@ -54,7 +54,6 @@ internal data class VodAbout(
 )
 
 private const val POSTER_RATIO = 2f / 3f
-private val LowWindow = 480.dp
 
 /** The page of a film or a show: its picture, what it is about, and under it whatever [more] adds. */
 @Composable
@@ -101,7 +100,7 @@ internal fun VodPage(
 
 @Composable
 private fun Header(about: VodAbout) {
-    val low = LocalWindowInfo.current.containerDpSize.height < LowWindow
+    val low = lowWindow
     Box(Modifier.wholeRow().fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         if (about.backdrop != null) {
             Box(Modifier.matchParentSize()) {
@@ -113,9 +112,9 @@ private fun Header(about: VodAbout) {
         Row(
             Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            PosterArt(about.poster, about.title, Modifier.width(if (low) 72.dp else 116.dp).aspectRatio(POSTER_RATIO))
+            PosterArt(about.poster, Modifier.width(if (low) 72.dp else 116.dp).aspectRatio(POSTER_RATIO))
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
-                Text(about.title, style = MobileType.Title, color = StageColors.Text, maxLines = 5, overflow = TextOverflow.Ellipsis)
+                Text(if (about.year == null) about.title else nameWithoutYear(about.title), style = MobileType.Title, color = StageColors.Text, maxLines = 5, overflow = TextOverflow.Ellipsis)
                 val facts = listOfNotNull(
                     about.year?.toString(),
                     about.minutes?.let { stringResource(R.string.player_duration_minutes, it) },

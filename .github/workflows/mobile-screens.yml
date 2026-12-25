@@ -5,7 +5,7 @@ on:
 permissions:
   contents: read
   actions: read
-concurrency: { group: mobile-screens, cancel-in-progress: true }
+concurrency: { group: mobile-screens-look, cancel-in-progress: true }
 jobs:
   apk:
     runs-on: ubuntu-latest

@@ -37,6 +37,7 @@ import tv.own.owntv.core.companion.CompanionController
 import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.features.mobile.kit.MobileCard
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileRow
@@ -116,37 +117,39 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
         MobileLoading()
         return
     }
-    MobileScroll(Modifier.fillMaxSize()) {
-        MobileRow(
-            stringResource(R.string.mobile_playlist_link), { onType(SourceType.M3U) }, line = stringResource(R.string.setup_m3u), icon = OwnTVIcon.PLAYLIST,
-        )
-        MobileRow(
-            stringResource(R.string.setup_from_clipboard),
-            {
-                scope.launch {
-                    val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
-                    val address = when (val found = ClipboardPlaylist.read(text)) {
-                        is ClipboardPlaylist.Link -> found.url
-                        is ClipboardPlaylist.Text -> withContext(Dispatchers.IO) { companion.savePlaylistText(found.content) }
-                        null -> null
+    MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
+        MobileCard {
+            MobileRow(
+                stringResource(R.string.mobile_playlist_link), { onType(SourceType.M3U) }, line = stringResource(R.string.setup_m3u), icon = OwnTVIcon.PLAYLIST,
+            )
+            MobileRow(
+                stringResource(R.string.setup_from_clipboard),
+                {
+                    scope.launch {
+                        val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+                        val address = when (val found = ClipboardPlaylist.read(text)) {
+                            is ClipboardPlaylist.Link -> found.url
+                            is ClipboardPlaylist.Text -> withContext(Dispatchers.IO) { companion.savePlaylistText(found.content) }
+                            null -> null
+                        }
+                        noLink = address == null
+                        address?.let(onReady)
                     }
-                    noLink = address == null
-                    address?.let(onReady)
-                }
-            },
-            line = if (noLink) stringResource(R.string.setup_clipboard_no_link) else null, icon = OwnTVIcon.LIST,
-        )
-        MobileRow(
-            stringResource(R.string.setup_local_file), { runCatching { pick.launch(arrayOf("*/*")) }.onFailure { badFile = true } },
-            line = stringResource(if (badFile) R.string.mobile_file_not_playlist else R.string.setup_local_file_hint_mobile), icon = OwnTVIcon.FOLDER,
-        )
-        MobileRow(
-            stringResource(R.string.setup_xtream), { onType(SourceType.XTREAM) }, line = stringResource(R.string.mobile_xtream_line), icon = OwnTVIcon.PERSON,
-        )
-        MobileRow(
-            stringResource(R.string.setup_stalker_mac), { onType(SourceType.STALKER) }, line = stringResource(R.string.mobile_stalker_line),
-            icon = OwnTVIcon.NETWORK,
-        )
+                },
+                line = if (noLink) stringResource(R.string.setup_clipboard_no_link) else null, icon = OwnTVIcon.LIST,
+            )
+            MobileRow(
+                stringResource(R.string.setup_local_file), { runCatching { pick.launch(arrayOf("*/*")) }.onFailure { badFile = true } },
+                line = stringResource(if (badFile) R.string.mobile_file_not_playlist else R.string.setup_local_file_hint_mobile), icon = OwnTVIcon.FOLDER,
+            )
+            MobileRow(
+                stringResource(R.string.setup_xtream), { onType(SourceType.XTREAM) }, line = stringResource(R.string.mobile_xtream_line), icon = OwnTVIcon.PERSON,
+            )
+            MobileRow(
+                stringResource(R.string.setup_stalker_mac), { onType(SourceType.STALKER) }, line = stringResource(R.string.mobile_stalker_line),
+                icon = OwnTVIcon.NETWORK,
+            )
+        }
     }
 }
 
