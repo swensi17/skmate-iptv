@@ -137,7 +137,7 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
       let to = list.at + d;
       // Past an end: a press goes round to the other one, a held key stops there.
       if (to < 0) to = held ? 0 : n - 1; else if (to >= n) to = held ? n - 1 : 0;
-      list.move(to); seen(); tell(false);
+      list.move(to, held); seen(); tell(false);
     },
     leaf(d: number): void {
       const n = list.lines;

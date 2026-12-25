@@ -19,6 +19,9 @@ interface Line { box: HTMLElement; num: HTMLElement; logo: HTMLElement; body: HT
 /** A logo is asked for once the page has stood this long: a held key turns pages without fetching any. */
 const LOGO_REST_MS = 160;
 
+/** Rows a held key writes in one frame when it turns a page: the whole page at once is a dropped frame on a TV. */
+const AT_ONCE = 6;
+
 /** The page a place is on begins here. */
 export const pageOf = (at: number, lines: number): number => Math.floor(Math.max(0, at) / lines) * lines;
 
@@ -40,6 +43,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   let logos = true;
   let numbers = true;
   let timer: ReturnType<typeof setTimeout> | null = null;
+  /** The page being written in pieces; another one takes its place. */
+  let writing = 0;
 
   const line = (): Line => {
     const box = el("d-row", root);
@@ -82,10 +87,25 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     l.want = logos ? row.logo : "";
     if (l.want !== l.src) { l.src = ""; l.logo.style.backgroundImage = "none"; }
   };
-  const draw = (): void => {
+  /** The rows of the page, from the end the cursor comes in at: [some] of them now, the rest over the next frames. */
+  const rows = (some: number): void => {
+    const mine = ++writing;
+    const all = lines.slice(), first = top, down = at - top < all.length / 2;
+    let done = 0;
+    const piece = (): void => {
+      if (mine !== writing) return;
+      for (let i = 0; i < some && done < all.length; i++, done++) {
+        const k = down ? done : all.length - 1 - done;
+        write(all[k] as Line, first + k);
+      }
+      if (done < all.length) requestAnimationFrame(piece);
+    };
+    piece();
+  };
+  const draw = (held = false): void => {
     const n = lines.length || 1;
     top = pageOf(at, n);
-    lines.forEach((l, k) => write(l, top + k));
+    rows(held ? AT_ONCE : n);
     if (timer !== null) clearTimeout(timer);
     timer = setTimeout(loadLogos, LOGO_REST_MS);
     show(scroll, count > n);
@@ -123,10 +143,10 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       text(empty, n === 0 ? words : "");
       draw(); mark();
     },
-    move(to: number): void {
+    move(to: number, held = false): void {
       if (count === 0) return;
       at = Math.max(0, Math.min(count - 1, to));
-      if (pageOf(at, lines.length) !== top) draw();
+      if (pageOf(at, lines.length) !== top) draw(held);
       mark();
     },
     /** The rows on the screen again, in place: their programmes came in. */
@@ -138,7 +158,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     range(): [number, number] { return [top, Math.min(count, top + lines.length) - 1]; },
     /** The row under [y] pixels from the list's top (a pointer). */
     rowAt(y: number): number { const h = lines[0] ? lines[0].box.offsetHeight : 1; const i = top + Math.floor(y / h); return i < count ? i : -1; },
-    stop(): void { if (timer !== null) clearTimeout(timer); },
+    stop(): void { writing++; if (timer !== null) clearTimeout(timer); },
   };
 }
 export type List = ReturnType<typeof makeList>;

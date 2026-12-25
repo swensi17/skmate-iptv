@@ -22,7 +22,7 @@ const FIXED = `
 .drm .d-clock{position:absolute;right:0;top:0}
 .drm .d-list{position:absolute;top:2.35em;bottom:2.35em;width:58%;overflow:hidden}
 .drm .d-side{position:absolute;top:2.35em;bottom:2.35em;width:38.6%;overflow:hidden}
-.drm .d-row{position:absolute;left:0;right:.9em;white-space:nowrap;overflow:hidden}
+.drm .d-row{position:absolute;left:0;right:.9em;white-space:nowrap;overflow:hidden;contain:strict}
 .drm .d-row.pick .d-name{color:#fff}
 .drm .d-row.head{opacity:.75}
 .drm .d-num{position:absolute;left:0;top:0;width:2.6em;text-align:right}

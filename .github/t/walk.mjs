@@ -10,7 +10,8 @@ async function walk(name, dist, ua, extra = "") {
   const text = (c) => a.ev(`[].slice.call(document.querySelectorAll(${JSON.stringify(c)})).filter(e=>e.offsetParent!==null).map(e=>e.textContent).join("|")`);
   const until = async (what, f, ms = 15000) => { const t = Date.now(); let v; while (Date.now() - t < ms) { v = await f(); if (v) { console.log("  ok  ", what); return true; } await sleep(150); } bad++; console.log("  FAIL", what, "| title", await text(".d-title"), "| rows", (await text(".d-name")).slice(0, 200), "| body", (await a.ev("document.body.innerText")).slice(0, 200)); await a.shot(`out/${name}-FAIL${bad}.jpg`); return false; };
   const press = async (...k) => { for (const x of k) { if (CODE[x]) await col(x); else await a.key(x); await sleep(180); } };
-  const shot = (n) => a.shot(`out/${name}-${n}.jpg`);
+  // Снимок и заодно: оболочка телевизора не накрыла экран своим «не запустился» (ждёт 20 секунд)
+  const shot = async (n) => { if (/не запустился|did not start/.test(await a.ev("document.body.textContent")) || !(await a.ev(`!!document.getElementById("app").firstChild`))) { bad++; console.log("  FAIL оболочка считает приложение незапущенным на", n); } await a.shot(`out/${name}-${n}.jpg`); };
   const title = (re) => async () => re.test(await text(".d-title"));
   const design = () => a.ev(`JSON.parse(localStorage.getItem("skmate.settings.v1")).design||"skmate"`);
   const vid = () => a.ev(`(function(){var v=document.querySelector("video");return v?JSON.stringify([v.currentTime,v.videoWidth,v.paused]):""})()`);
@@ -36,7 +37,7 @@ async function walk(name, dist, ua, extra = "") {
     await until("список каналов", title(/Категория: Все/)); await sleep(700); await shot("2-list");
     await press("ArrowDown", "ArrowDown", "ArrowDown", "Enter");
     await until("канал играет", plays, 25000); await until("полоса с названием", async () => /Канал 4/.test(await text(".d-b-name"))); await shot("3-info");
-    await press("Enter"); await until("список поверх видео", title(/Каналы/)); await sleep(500);
+    await press("Enter"); await until("список поверх видео", title(/Список каналов/)); await sleep(500);
     if (!(await plays())) { bad++; console.log("  FAIL видео не играет под списком"); } await shot("4-list-over");
     await press("PageDown", "PageDown"); await until("страницы листаются", async () => /Канал 40/.test(await text(".pick"))); await shot("5-page");
     await press("PageUp", "PageUp"); await a.key("Enter", 900); await until("избранное добавлено", async () => /избранн/i.test(await text(".d-note")));
@@ -54,7 +55,7 @@ async function walk(name, dist, ua, extra = "") {
     await press("Enter"); await until("настройки drm", title(/Настройки/)); await shot("12-settings");
     await press("Enter"); await press("Enter"); await sleep(300); await shot("12b-lines"); await press("ArrowLeft", "ArrowLeft");
     await press("ArrowDown", "Enter"); await sleep(700); await until("окно вместо полного экрана", () => a.ev(`(function(){var v=document.querySelector("video");return v.getBoundingClientRect().width<innerWidth/2})()`)); await shot("13-window"); await press("Enter");
-    await pick(/SkMate/); await press("Enter"); await until("обычный дизайн вернулся", async () => (await design()) === "skmate" && !(await a.ev(`!!document.querySelector(".drm")`))); await sleep(2500); await shot("14-skmate");
+    await pick(/Дизайн SkMate/); await press("Enter"); await until("обычный дизайн вернулся", async () => (await design()) === "skmate" && !(await a.ev(`!!document.querySelector(".drm")`))); await sleep(2500); await shot("14-skmate");
     const back = Number(/utc=(\d+)/.exec(TV.seen[TV.seen.length - 1])?.[1]); if (Math.abs(back - at) < 120) console.log("  ok   место в архиве", back - at, "с"); else { bad++; console.log("  FAIL место в архиве", at, back); }
     await until("после возврата играет", plays, 15000);
     // Снова DRM через хранилище и перезапуск

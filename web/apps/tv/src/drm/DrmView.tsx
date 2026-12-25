@@ -122,5 +122,7 @@ export function DrmView(p: DrmViewProps) {
   useEffect(() => { emit.current("data"); }, [p.channels, p.favorites, p.recents, p.playlists, p.activeId, p.loading, p.error, p.settings]);
   useEffect(() => { emit.current("guide"); }, [p.guide, p.now]);
   useEffect(() => { app.current?.suspend(p.suspended); }, [p.suspended]);
-  return null;
+  // The design draws outside #app. The shell of the TV packages looks into #app after 20 seconds and takes an empty
+  // one for an app that did not start: it covers the screen with a note about it.
+  return <i hidden />;
 }

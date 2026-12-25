@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount, type DrmApp } from "./app";
 import { ALL, FAV, type DrmData, type DrmEvent, type DrmHost, type DrmPlay, type DrmProgramme } from "./contract";
 import type { KeyName } from "./keys";
+import { makeList } from "./list";
 import { FakeElement, fakePage } from "./testing/page";
 
 const HOUR = 3600000;
@@ -202,5 +203,32 @@ describe("what comes from the app", () => {
     expect(r.all("d-row")).toHaveLength(18);
     tap("up"); expect(picked(r)).toBe("Channel 10000");
     expect(r.all("d-row").length).toBeLessThanOrEqual(18);
+  });
+});
+
+describe("a page turned by a held key", () => {
+  const setup = () => {
+    const frames: Array<() => void> = [];
+    vi.stubGlobal("requestAnimationFrame", (cb: () => void) => frames.push(cb));
+    const r = new FakeElement("div");
+    const list = makeList(r as unknown as HTMLElement, (i, row) => { row.name = `n${i}`; });
+    list.size(18, 900, false); list.set(100, 17, "", false);
+    return { list, names: () => r.all("d-name").map((e) => e.textContent), draw: () => { while (frames.length) frames.shift()!(); } };
+  };
+  it("is written over a few frames, the cursor's end first", () => {
+    const { list, names, draw } = setup();
+    list.move(18, true);
+    expect([names()[0], names()[17]]).toEqual(["n18", "n17"]);
+    draw();
+    expect(names()).toEqual(Array.from({ length: 18 }, (_, i) => `n${18 + i}`));
+    list.move(17, true);
+    expect([names()[0], names()[17]]).toEqual(["n18", "n17"]);
+  });
+  it("gives way to the next page, and a single press writes it whole", () => {
+    const { list, names, draw } = setup();
+    list.move(18, true); list.move(40);
+    expect(names()[17]).toBe("n53");
+    draw();
+    expect([names()[0], names()[17]]).toEqual(["n36", "n53"]);
   });
 });
