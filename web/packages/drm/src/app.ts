@@ -51,7 +51,6 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   /** The list the design opened with, not touched yet: a channel the app starts by itself takes its place. */
   let fresh = false;
   let playing: string | null = null;
-  let bare = false;
   const timers: Record<string, ReturnType<typeof setTimeout> | undefined> = {};
 
   const fail = (e: unknown): void => {
@@ -76,19 +75,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   };
   const current = (): DrmChannel | undefined => data.channels[place(host.play().id)];
 
-  /** What stands on the screen changed: the app hears when the picture is all that is left, and when it is not. */
-  const seen = (): void => {
-    const only = (): boolean => started && !screen.page && !barOn() && !typed && !noted;
-    const put = (on: boolean): void => { if (on !== bare) { bare = on; if (host.bare) host.bare(on); } };
-    // Something to show is told at once; an empty screen only when it lasts.
-    if (only()) after("bare", 300, () => put(only())); else put(false);
-  };
-  let noted = false;
-  const say = (words1: string): void => {
-    const put = (on: boolean): void => { noted = on; show(note, on); seen(); };
-    text(note, words1); put(!!words1);
-    if (words1) after("note", NOTE_MS, () => put(false));
-  };
+  const say = (words1: string): void => { text(note, words1); show(note, !!words1); if (words1) after("note", NOTE_MS, () => show(note, false)); };
 
   // ---- The picture's info.
   const winding = (): boolean => wind !== null;
@@ -111,7 +98,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     });
   };
   const barOn = (): boolean => !screen.page && (barTill > Date.now() || winding() || story);
-  const paintBar = (): void => { const on = barOn(); bar.show(on); if (on) drawBar(); seen(); };
+  const paintBar = (): void => { const on = barOn(); bar.show(on); if (on) drawBar(); };
   const showBar = (ms: number = prefs.get().info * 1000): void => {
     barTill = Date.now() + ms;
     paintBar();
@@ -137,7 +124,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     shown: safe((a, b) => { const p = screen.page; if (p && p.ids) host.want(p.ids(a, b)); }),
     picture: (box) => host.picture(box),
   });
-  const open = (page: Page, at?: number): void => { if (!screen.page) hideBar(); screen.open(page, at); seen(); };
+  const open = (page: Page, at?: number): void => { if (!screen.page) hideBar(); screen.open(page, at); };
   const ctx: Ctx = {
     host, prefs, words, place, note: say,
     open(page) { if (screen.page) under.push({ page: screen.page, at: screen.at }); open(page); },
@@ -225,7 +212,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     drop("digits");
     const n = Number(typed);
     typed = "";
-    show(digits, false); seen();
+    show(digits, false);
     if (!n) return;
     if (screen.page) { screen.jump(n - 1); return; }
     const p = host.play(), cat = categoryOf(ctx, p.category);
@@ -236,7 +223,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     typed = (typed + d).slice(-5);
     if (typed === "0") { typed = ""; return; }
     text(digits, typed);
-    show(digits, true); seen();
+    show(digits, true);
     after("digits", DIGITS_MS, tune);
   };
 
@@ -246,7 +233,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     say(words.pressBack);
   };
   const back = (): void => {
-    if (typed) { typed = ""; drop("digits"); show(digits, false); seen(); return; }
+    if (typed) { typed = ""; drop("digits"); show(digits, false); return; }
     if (wind) { wind = null; drop("wind"); hideBar(); return; }
     if (screen.page) {
       // Nothing plays under the first list: Back there is on the way out.
