@@ -29,12 +29,14 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
@@ -65,6 +67,14 @@ internal val barColor: Color
     @ReadOnlyComposable
     get() = StageColors.Ink.copy(alpha = 0.05f)
 
+private const val WIDEST_TABS = 1.3f
+
+/** Wider with a larger system font, or the longest name would not fit. */
+internal val sideTabsWidth: Dp
+    @Composable
+    @ReadOnlyComposable
+    get() = 88.dp * LocalDensity.current.fontScale.coerceIn(1f, WIDEST_TABS)
+
 /** The sections under the thumb. */
 @Composable
 internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
@@ -77,7 +87,7 @@ internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect
 @Composable
 internal fun SideTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
     Column(
-        Modifier.width(88.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
+        Modifier.width(sideTabsWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
     ) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.fillMaxWidth()) }

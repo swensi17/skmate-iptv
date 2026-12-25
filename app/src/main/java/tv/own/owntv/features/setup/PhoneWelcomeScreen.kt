@@ -56,6 +56,8 @@ import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -104,19 +106,26 @@ internal fun PhoneWelcomeScreen(onAddPlaylist: () -> Unit, onSettings: () -> Uni
                 Spacer(Modifier.weight(1f))
                 LanguageButton(onClick = { choosingLanguage = true })
             }
-            Column(
-                Modifier.weight(1f).fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                TvPicture(tvWidth)
+            val intro = @Composable { modifier: Modifier, align: TextAlign ->
                 Text(
                     stringResource(R.string.setup_phone_intro),
                     style = phoneText(body, FontWeight.Normal).copy(lineHeight = body * 1.5f),
-                    color = StageColors.Muted,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(max = 420.dp).padding(top = tvWidth * 0.12f),
+                    color = StageColors.Muted, textAlign = align, modifier = modifier.widthIn(max = 420.dp),
                 )
+            }
+            if (landscape) {
+                // Too low for one under the other: the words stand beside the picture.
+                Row(
+                    Modifier.weight(1f).fillMaxWidth(), Arrangement.spacedBy(24.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
+                ) {
+                    TvPicture(tvWidth)
+                    intro(Modifier.weight(1f, fill = false), TextAlign.Start)
+                }
+            } else {
+                Column(Modifier.weight(1f).fillMaxWidth(), Arrangement.Center, Alignment.CenterHorizontally) {
+                    TvPicture(tvWidth)
+                    intro(Modifier.padding(top = tvWidth * 0.12f), TextAlign.Center)
+                }
             }
             Column(Modifier.widthIn(max = 480.dp).fillMaxWidth()) {
                 PillButton(stringResource(R.string.setup_add_playlist), filled = true, onClick = onAddPlaylist)
@@ -137,7 +146,11 @@ private fun LanguageButton(onClick: () -> Unit) {
     LaunchedEffect(Unit) {
         viewModel.startInFirstRunLanguage()
     }
-    Box(Modifier.size(48.dp).clip(CircleShape).clickable(onClick = onClick), contentAlignment = Alignment.Center) {
+    val label = stringResource(R.string.settings_language)
+    Box(
+        Modifier.size(48.dp).clip(CircleShape).clickable(onClickLabel = label, onClick = onClick).semantics { contentDescription = label },
+        contentAlignment = Alignment.Center,
+    ) {
         OwnTVIcon(OwnTVIcon.LANGUAGE, StageColors.Text, Modifier.size(26.dp))
     }
 }

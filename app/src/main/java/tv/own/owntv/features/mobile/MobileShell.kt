@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
@@ -31,6 +32,7 @@ import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
@@ -134,7 +136,10 @@ private fun Frame(
     content: @Composable (wide: Boolean) -> Unit,
 ) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val side = maxWidth > maxHeight
-    val wide = maxWidth >= TwoColumnsFrom
+    // Two columns only where the list keeps enough room beside the tabs and the system's buttons.
+    val edgeInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
+    val taken = edgeInsets.calculateLeftPadding(LayoutDirection.Ltr) + edgeInsets.calculateRightPadding(LayoutDirection.Ltr)
+    val wide = maxWidth - taken - (if (side) sideTabsWidth else 0.dp) >= TwoColumnsFrom
     // Typing leaves the window to the list: the tabs and the strip come back with the keyboard gone.
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val strip = playback.mode == PlayerMode.MINI && !typing
