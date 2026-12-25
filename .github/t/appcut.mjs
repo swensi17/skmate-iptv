@@ -14,6 +14,7 @@ for (const [w, h] of [[1920, 1080], [1280, 720], [1024, 576], [1280, 526], [915,
   const rows = `document.querySelectorAll(".d-row.pick").length>0`;
   try {
     for (let i = 0; i < 60 && !(await a.ev(rows)); i++) await sleep(300);
+    const page = await a.ev("innerWidth+'x'+innerHeight+' '+matchMedia('(pointer: coarse)').matches"); console.log("  окно", at, page); if (!page.startsWith(`${w}x${h} `)) { bad++; console.log("  FAIL окно не той ширины", at, page); }
     await a.ev(CUT); await look("list", rows);
     await a.key("ArrowDown"); await a.key("Enter"); await look("info", `document.querySelector(".d-bar").getClientRects().length>0`);
     await a.key("Enter"); await look("list-over", rows); await col(403); await look("programme", rows); await col(405); await look("menu", rows);

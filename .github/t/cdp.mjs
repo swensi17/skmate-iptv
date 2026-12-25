@@ -27,7 +27,7 @@ export async function open({ dist, width = 1920, height = 1080, dpr = 1, mobile 
   const key = async (k, holdMs = 0) => { const e = { key: k, code: k, windowsVirtualKeyCode: CODES[k] ?? k.toUpperCase().charCodeAt(0), ...(k === "Enter" ? { text: "\r" } : {}) }; await send("Input.dispatchKeyEvent", { type: "keyDown", ...e }); for (let t = 0; t < holdMs; t += 40) { await sleep(40); await send("Input.dispatchKeyEvent", { type: "keyDown", autoRepeat: true, ...e }); } await send("Input.dispatchKeyEvent", { type: "keyUp", ...e }); };
   const shot = async (file) => { const r = await send("Page.captureScreenshot", { format: "jpeg", quality: 80 }); fs.writeFileSync(file, Buffer.from(r.data, "base64")); };
   await send("Runtime.enable"); await send("Page.enable"); if (ua) await send("Emulation.setUserAgentOverride", { userAgent: ua });
-  await size(width, height, dpr, mobile); if (seed) await send("Page.addScriptToEvaluateOnNewDocument", { source: seed });
+  await size(width, height, dpr, mobile); if (mobile) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 }); if (seed) await send("Page.addScriptToEvaluateOnNewDocument", { source: seed });
   await send("Page.navigate", { url }); await sleep(2500);
   const close = async () => { try { await Promise.race([send("Browser.close"), sleep(2000)]); } catch { /* gone */ } p.kill(); srv.close(); srv.closeAllConnections?.(); await sleep(500); try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* still held */ } };
   return { ev, key, shot, size, send, errors, trace, reload: () => send("Page.reload"), close };
