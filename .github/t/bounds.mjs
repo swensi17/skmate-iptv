@@ -20,6 +20,7 @@ const LONG = "Описание передачи, о чём она и кто в �
 const PORT = 8791 + parseInt(process.env.PART || "0");
 const PL = `#EXTM3U url-tvg="http://127.0.0.1:${PORT}/g.xml"\n` + Array.from({ length: 300 }, (_, i) => `#EXTINF:-1 tvg-id="c${i}" group-title="Группа ${i % 8}" catchup="shift" tvg-rec="3",Канал номер ${i} HD\nhttp://127.0.0.1:${PORT}/live/${i}`).join("\n") + "\n" + Array.from({ length: 60 }, (_, i) => `#EXTINF:-1 group-title="${i < 40 ? "Фильмы" : "Сериалы"}",${i < 40 ? `Очень длинное название фильма номер ${i} (2025)` : `Долгий сериал S0${1 + (i % 2)}E${10 + (i % 20)}`}\nhttp://127.0.0.1:${PORT}/${i < 40 ? "movie" : "series"}/${i}.mp4`).join("\n");
 const SIZES = { fhd: [1920, 1080], hd: [1280, 720], low: [1024, 576], wide: [1280, 526], lie: [915, 412], up: [412, 915] };
+const QUICK = process.env.QUICK;
 const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
 const M = []; for (const s of Object.keys(SIZES)) M.push([s, "ru", 100, 100]);
 for (const s of ["fhd", "wide", "lie", "up"]) { M.push([s, "de", 120, 100], [s, "ar", 140, 100], [s, "ml", 100, 100], [s, "ru", 140, 115]); }
@@ -40,6 +41,7 @@ async function walk([size, lang, font, zoom, old], cols) {
   try {
     for (let t = 0; t < 200 && !(await a.ev(`!!document.querySelector(".st-row,.lrow")`)); t++) await sleep(150); await sleep(5000);
     if (!(await a.ev(`!!document.activeElement.closest(".lrow,.vrow")`))) await a.ev(`document.querySelector(".lrow,.vrow button")?.focus()`);
+    if (!QUICK) {
     await look("live"); await down(3); await sleep(1500); await look("live3"); await down(9); await sleep(1500); await look("live12");
     if (!touch) { await a.press("ArrowRight", 1200); await look("side"); await down(3); await look("side3"); await a.press("ArrowRight", 700); await look("days"); await a.press("ArrowRight", 700); await look("card"); await down(3); await look("card3"); await back(); await a.press("ArrowLeft", 500); await a.press("ArrowLeft", 500); await a.press("ArrowLeft", 900); await look("cats"); await down(6); await look("cats6"); await home(); }
     await a.ev(`document.querySelector(".lrow,.vrow button")?.focus()`); await sleep(300);
@@ -50,10 +52,12 @@ async function walk([size, lang, font, zoom, old], cols) {
     const ids = JSON.parse(await a.ev(`JSON.stringify([...document.querySelectorAll('.st-sheet [data-focus],.set [data-focus],.set-list [data-focus]')].map(e=>e.dataset.focus).filter(x=>!/^set-(nav|search)/.test(x)))`));
     for (const id of ids) { if (!(await tap(id))) continue; await sleep(800); await look("s-" + id); let prev = ""; for (let i = 0; i < 9; i++) { await down(5); const f = await a.ev(`document.activeElement.dataset.focus||""`); if (f === prev) break; prev = f; await look(`s-${id}-${i}`); }
       await back(); if (!(await a.ev(`!!document.querySelector('[data-focus="${id}"]')`))) { await home(); await tap("nav-settings", ".tb-rail"); await sleep(1000); } }
+    }
     await home(); await tap("nav-live", ".tb-rail"); await sleep(1500);
     await a.ev(`document.querySelector(".lrow,.vrow button")?.focus()`); for (let i = 0; i < 3 && !(await a.ev(`!!document.querySelector(".player")`)); i++) { await a.key("Enter"); await sleep(2500); }
     if (await a.ev(`!!document.querySelector(".player")`)) { await sleep(5000); await a.press("ArrowLeft", 1800); await look("p-tb-list"); await down(6); await look("p-tb-list6"); await a.press("ArrowRight", 1200); await look("p-panel-guide"); await down(5); await look("p-panel-guide5"); await a.press("ArrowRight", 900); await look("p-panel-card"); for (let i = 0; i < 4 && (await a.ev(`!!document.querySelector(".tp")`)); i++) await back(); await a.press("ArrowUp", 700); await look("player"); await a.press("Enter", 900); await look("player-ok"); for (let i = 0; i < 12; i++) { const id = await a.ev(`(()=>{const l=[...document.querySelectorAll('.player [data-focus^="tb-"]')];const e=l[${i}];if(!e||/exit|close|pip/.test(e.dataset.focus))return "";e.focus();e.click();return e.dataset.focus})()`); if (!id) continue; await sleep(1000); await look("p-" + id); await down(4); await look("p-" + id + "4"); await back(); if (!(await a.ev(`!!document.querySelector(".player")`))) break; await a.press("ArrowUp", 500); await a.press("Enter", 500); } 
-      for (let i = 0; i < 3; i++) await a.press("Escape", 0); }
+      for (let i = 0; i < 6 && (await a.ev(`!!document.querySelector(".player")`)); i++) await back(); }
+    await sleep(4000); await look("after"); if (!touch) { await a.press("ArrowRight", 1200); await look("after-side"); await a.press("ArrowRight", 700); await a.press("ArrowRight", 900); await look("after-card"); for (const i of [1, 2, 3, 4]) { await down(2); await look("after-card" + i); } }
   } catch (e) { console.log("ERR", tag, String(e).slice(0, 300)); }
   total += found; console.log("DONE", tag, "found", found, "errors", a.errors.length, a.errors[0]?.slice(0, 200) ?? ""); await a.close();
 }

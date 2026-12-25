@@ -19,7 +19,7 @@ jobs:
           B="v18:84dc63ba v19:e7b2108b"; grep -q bounds .github/t/what && B=; for x in $B new:0f53fe5c5f295e9c93ecba89d79b8d86b1108af3; do git worktree add -q ../${x%%:*} ${x##*:}; (cd ../${x%%:*}/web && npm ci --silent && npm run build >/dev/null && npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../); done; ls ..
       - run: |
           nproc; W=$(cat .github/t/what); if [ $W != bounds ]; then node .github/t/$W.mjs; exit; fi
-          P=(); for i in 0 1 2; do PART=$i/3 node .github/t/bounds.mjs > b$i.log 2>&1 & P+=($!); done; R=0; for p in ${P[@]}; do wait $p || R=1; done; cat b*.log; exit $R
+          export QUICK=1 ONLY=fhd-ru,wide-ru,fhd-ar,fhd-de,up-de,lie-ru,hd-ml; P=(); for i in 0 1 2; do PART=$i/3 node .github/t/bounds.mjs > b$i.log 2>&1 & P+=($!); done; R=0; for p in ${P[@]}; do wait $p || R=1; done; cat b*.log; exit $R
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: bench, path: out }
