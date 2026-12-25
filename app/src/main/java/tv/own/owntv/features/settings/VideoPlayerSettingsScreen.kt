@@ -256,7 +256,7 @@ internal val VIDEO_QUICK_ROWS: List<VideoQuickRef> = listOf(
     VideoQuickRef("vp_channel_numbers", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_channel_numbers, R.string.settings_channel_numbers_description),
     VideoQuickRef("vp_cyclic_scroll", SECTION_LISTS, OwnTVIcon.LIST, R.string.settings_cyclic_scroll, R.string.settings_cyclic_scroll_desc),
     VideoQuickRef(
-        "vp_programme_first", SECTION_LISTS, OwnTVIcon.LIST,
+        "vp_list_programme_first", SECTION_LISTS, OwnTVIcon.LIST,
         R.string.settings_programme_first, R.string.settings_programme_first_desc,
     ),
     VideoQuickRef("vp_live_preview", SECTION_LISTS, OwnTVIcon.LIVE_TV, R.string.settings_quick_live_preview, R.string.settings_live_preview_description),
@@ -555,7 +555,7 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             val on by vm.cyclicScroll.collectAsStateWithLifecycle()
             toggle(onOff(on), on) { vm.setCyclicScroll(!on) }
         }
-        "vp_programme_first" -> {
+        "vp_list_programme_first" -> {
             val view = tv.own.owntv.ui.theme.ChannelViewPrefs
             toggle(onOff(view.programmeFirst), view.programmeFirst) { view.switchProgrammeFirst() }
         }
@@ -1746,7 +1746,7 @@ internal fun VideoPlayerGroupRows(
             onClick = { view.nextRows() },
         )
         KeyedSettingRow(
-            quickKey = "vp_programme_first",
+            quickKey = "vp_list_programme_first",
             icon = OwnTVIcon.LIST,
             title = stringResource(R.string.settings_programme_first),
             desc = stringResource(R.string.settings_programme_first_desc),
