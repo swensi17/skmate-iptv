@@ -4,6 +4,7 @@ import { useEffect, useRef } from "preact/hooks";
 const NOTES_STEP = 200;
 import { Button, focusFirst, Popup, useOwnBack } from "@skmate/ui";
 import { t } from "../i18n";
+import { shellOutdated } from "../state/shellUpdates";
 import type { Release } from "../state/updates";
 import type { UpdateState } from "../state/useUpdates";
 import { Spinner } from "./Spinner";
@@ -82,13 +83,17 @@ export function UpdateDialog(p: { release: Release; installing: boolean; progres
   );
 }
 
+/** Where the TV packages are. */
+const PACKAGE_URL = "github.com/swensi17/skmate-tv";
+
 /** What stood in the way, in words; the shell's own words small under them, for a photo sent to us. */
 function Failed({ state: s }: { state: Extract<UpdateState, { kind: "failed" }> }) {
-  const why = s.fault === "space" ? t("epgErrSpace") : s.fault === "net" ? t("epgErrNet") : s.fault === "check" ? t("updWhyBroken") : s.fault === "start" ? t("updWhyStart") : null;
+  const why = s.fault === "space" ? t("epgErrSpace") : s.fault === "net" ? t("epgErrNet") : s.fault === "check" ? t("updWhyBroken") : s.fault === "slow" ? t("updWhySlow") : s.fault === "start" ? t("updWhyStart") : null;
   return (
     <div class="set-update-text error">
       <div>{t("updFailed", { version: s.release.version })}</div>
       {why ? <div>{why}</div> : null}
+      {shellOutdated() && s.fault !== "net" && s.fault !== "space" ? <div>{t("updOldPackage", { url: PACKAGE_URL })}</div> : null}
       {s.detail ? <div class="set-update-detail">{s.detail}</div> : null}
     </div>
   );

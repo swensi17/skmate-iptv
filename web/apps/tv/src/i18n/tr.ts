@@ -235,6 +235,8 @@ export const tr: Record<keyof typeof en, string> = {
   updFailed: "{version} sürümü yüklenemedi: uygulamayı yeniden başlatın",
   updWhyStart: "Yeni sürüm indirildi ama başlamadı",
   updWhyBroken: "Güncelleme dosyaları bozuk geldi, tekrar deneyin",
+  updWhySlow: "TV yeni sürümü yavaş okudu, tekrar deneyin",
+  updOldPackage: "İşe yaramazsa en yeni paketi bir kez eskisinin üzerine kurun; oynatma listeleri ve ayarlar kalır. Paket: {url}",
   bkBad: "Bu bir SkMate kopyası değil",
   leftMin: "{m} dk kaldı",
   leftHour: "{h} sa {m} dk kaldı",

@@ -22,6 +22,15 @@ export function shellSources(old: boolean): string[] {
 /** The shell's record of the builds it keeps (shell.js STATE). */
 export const shellStateKey = (old: boolean): string => (old ? "skmate.ota.old.v1" : "skmate.ota.v1");
 
+/** The builds that are not to come back by themselves: the viewer went back from them (rollback.ts), or they crash this TV. */
+export const LEFT = "skmate.ota.left";
+
+/** A shell that loses no build to a slow start or an early closing (package 2.9.20 and later). */
+export const shellKeeps = (): boolean => typeof window !== "undefined" && !!(window as unknown as { __skmateShell?: { KEEPS?: number } }).__skmateShell?.KEEPS;
+
+/** The TV package's shell is of those that lose builds: an update does not reach it, only a newer package does. */
+export const shellOutdated = (): boolean => typeof window !== "undefined" && !!(window as unknown as { __skmateShell?: unknown }).__skmateShell && !shellKeeps();
+
 /** The release a signed update.json offers to this line, or null. The signature is the shell's to check: here it only says what there is. */
 export function parseShellManifest(text: string, old: boolean): ShellRelease | null {
   try {
@@ -41,20 +50,21 @@ export function parseShellManifest(text: string, old: boolean): ShellRelease | n
 /** The build the shell has fetched and will start next time (its candidate, else the one in use), or 0. */
 export function shellKept(store: Pick<Storage, "getItem"> | null, old: boolean): number {
   try {
-    const s = JSON.parse(store?.getItem(shellStateKey(old)) ?? "null") as { candidate?: { build?: number } | null; current?: { build?: number } | null } | null;
-    return Math.max(s?.candidate?.build ?? 0, s?.current?.build ?? 0);
+    const s = JSON.parse(store?.getItem(shellStateKey(old)) ?? "null") as ShellState | null;
+    const whole = (b: { build?: number } | null | undefined) => (b?.build && b.build !== s?.broken?.build ? b.build : 0);
+    return Math.max(whole(s?.candidate), whole(s?.current));
   } catch {
     return 0;
   }
 }
 
-interface ShellState { candidate?: { build?: number } | null; current?: { build?: number } | null; tries?: number; bad?: number[] }
+interface ShellState { candidate?: { build?: number } | null; current?: { build?: number } | null; tries?: number; bad?: number[]; broken?: { build?: number } }
 
 /** The shell will not start [build] by itself any more: it failed once, or was closed twice before it held. */
-export function shellBlocked(build: number, store: Pick<Storage, "getItem"> | null, old: boolean): boolean {
+export function shellBlocked(build: number, store: Pick<Storage, "getItem"> | null, old: boolean, keeps = shellKeeps()): boolean {
   try {
     const s = JSON.parse(store?.getItem(shellStateKey(old)) ?? "null") as ShellState | null;
-    return !!s && ((s.bad ?? []).includes(build) || (s.candidate?.build === build && (s.tries ?? 0) >= 2));
+    return !!s && ((s.bad ?? []).includes(build) || (!keeps && s.candidate?.build === build && (s.tries ?? 0) >= 2));
   } catch { return false; }
 }
 
@@ -62,6 +72,8 @@ export function shellBlocked(build: number, store: Pick<Storage, "getItem"> | nu
 export function shellUnblock(build: number, store: Pick<Storage, "getItem" | "setItem"> | null, old: boolean): void {
   if (!shellBlocked(build, store, old)) return;
   try {
+    const left = JSON.parse(store?.getItem(LEFT) ?? "[]") as number[];
+    if (Array.isArray(left) && left.indexOf(build) >= 0) store?.setItem(LEFT, JSON.stringify(left.filter((b) => b !== build)));
     const s = JSON.parse(store?.getItem(shellStateKey(old)) ?? "null") as ShellState;
     store?.setItem(shellStateKey(old), JSON.stringify({ ...s, bad: (s.bad ?? []).filter((b) => b !== build), tries: 0, candidate: s.candidate?.build === build ? null : s.candidate ?? null }));
   } catch { /* storage off */ }
