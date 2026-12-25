@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
@@ -52,7 +51,6 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
@@ -61,7 +59,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlin.math.roundToInt
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
@@ -75,6 +72,7 @@ import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.features.live.liveCategoryEntries
 import tv.own.owntv.features.live.liveEpgShiftLabel
+import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.pageTo
@@ -769,32 +767,13 @@ fun EpgScreen(
                             }
                         }
                     }
-                    // TV-box look: a soft edge where the tiles go under the channel column, one still gradient over them.
                     if (tv.own.owntv.features.shell.TvBoxNav) {
-                        val page = tv.own.owntv.ui.theme.LocalStagePalette.current.page
-                        Box(
-                            Modifier
-                                .padding(start = gx, top = rulerH + 8.mpx)
-                                .width(GUIDE_FADE_W.mpx)
-                                .fillMaxHeight()
-                                .background(androidx.compose.ui.graphics.Brush.horizontalGradient(listOf(page, page.copy(alpha = 0f)))),
-                        )
+                        GuideSoftEdge(Modifier.padding(start = gx, top = rulerH + 8.mpx))
                     }
-                    // The now-line, 3 px with its glow, over every row.
                     if (liveNow in state.windowStart..state.windowEnd) {
-                        val timelinePxWidth = with(density) { timelineW.toPx() }
-                        Box(
-                            Modifier
-                                .padding(start = gx - 1.5.mpx, top = rulerH - 2.mpx)
-                                .offset { IntOffset((pxAt(liveNow) - scrollPx).roundToInt(), 0) }
-                                .graphicsLayer {
-                                    val x = pxAt(liveNow) - scrollPx
-                                    alpha = if (x >= 0f && x <= timelinePxWidth) 1f else 0f
-                                }
-                                .width(3.mpx)
-                                .fillMaxHeight()
-                                .guideNowLine(if (tv.own.owntv.features.shell.TvBoxNav) tv.own.owntv.ui.theme.liveAccent else stageAccent.accent),
-                        )
+                        val at = { pxAt(liveNow) - scrollPx }
+                        val hours = Modifier.padding(start = gx, top = rulerH - 2.mpx).width(timelineW)
+                        GuideNowLine(at, hours.whileOnScreen(at))
                     }
                 }
             }
@@ -1030,16 +1009,14 @@ private fun GuideRow(
                             true
                         }
                         Key.Menu -> { if (down) onMenu(programmeAt(progs, cursorTime)); true }
-                        // Physical by design: the timeline runs left to right in every language.
-                        // Row stage: ◀ leaves for the menu, ▶ steps into the programmes.
-                        Key.DirectionLeft -> if (!cellMode) false else {
-                            if (down) onCursor(cursorStep(progs, cursorTime, -1, windowStart, windowEnd))
-                            true
-                        }
-                        Key.DirectionRight -> {
-                            if (down && !cellMode) onEnterCell()
-                            else if (down) onCursor(cursorStep(progs, cursorTime, +1, windowStart, windowEnd))
-                            true
+                        // Row stage: the side of the menu leaves for it, the other steps into the programmes.
+                        // Inside a row the keys are physical: the timeline runs left to right in every language.
+                        Key.DirectionLeft, Key.DirectionRight -> {
+                            val inside = cellMode || e.sideKey == Key.DirectionRight
+                            val step = if (e.key == Key.DirectionLeft) -1 else +1
+                            if (down && cellMode) onCursor(cursorStep(progs, cursorTime, step, windowStart, windowEnd))
+                            if (down && !cellMode && inside) onEnterCell()
+                            inside
                         }
                         Key.DirectionUp -> if (down) onStep(-1) else true
                         Key.DirectionDown -> if (down) onStep(+1) else true
@@ -1136,9 +1113,6 @@ private const val CHANNEL_REST_MS = 200L
 /** Frames with nobody reading the running title's clock before it rests, and for how long. */
 private const val MARQUEE_QUIET_FRAMES = 10
 private const val MARQUEE_REST_MS = 250L
-
-/** How wide the soft edge at the channel column is. */
-private const val GUIDE_FADE_W = 36
 
 /** The bar a guide row shows while its programmes are read. */
 private const val GUIDE_SKELETON_PAD = 6

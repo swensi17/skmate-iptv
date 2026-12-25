@@ -81,6 +81,7 @@ import tv.own.owntv.features.live.rowMarkPlace
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.features.shell.ReadingSide
 import tv.own.owntv.features.shell.awayFromMenu
+import tv.own.owntv.features.shell.leftOf
 import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.ui.components.ChannelLogoTile
@@ -381,14 +382,16 @@ fun TvBoxChannelPanel(
                         // so the picture is seen shrinking, not jumping inside a fixed frame.
                         val t = dockProgress()
                         fun lerp(a: Float, b: Float) = a + (b - a) * t
-                        val left = lerp(0f, (TvBoxDock.Left + guideShift).toPx())
+                        val across = lerp(size.width, dockW.toPx())
+                        val start = lerp(0f, (TvBoxDock.Left + guideShift).toPx())
+                        val left = layoutDirection.leftOf(start, across, size.width)
                         val top = lerp(0f, TvBoxDock.Top.toPx())
                         // Softly rounded: the panel covers the picture's square corners.
                         val radius = CornerRadius(TvBoxDock.Radius.toPx() * t)
                         shape.reset()
                         shape.fillType = androidx.compose.ui.graphics.PathFillType.EvenOdd
                         shape.addRect(androidx.compose.ui.geometry.Rect(Offset.Zero, size))
-                        val right = left + lerp(size.width, dockW.toPx())
+                        val right = left + across
                         val bottom = top + lerp(size.height, (dockW * 9f / 16f).toPx())
                         shape.addRoundRect(androidx.compose.ui.geometry.RoundRect(left, top, right, bottom, radius))
                         // Opaque, the same grey as the guide column: one colour across the panel, no seam between.

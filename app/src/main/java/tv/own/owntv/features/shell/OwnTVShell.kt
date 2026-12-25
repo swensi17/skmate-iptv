@@ -1669,10 +1669,8 @@ fun OwnTVShell(
                         Box(
                             Modifier
                                 .fillMaxSize()
-                                .graphicsLayer {
-                                    translationX = (1f - sheetProgress) * size.width
-                                    alpha = sheetProgress.coerceIn(0f, 1f)
-                                }
+                                .slidOverEnd { 1f - sheetProgress }
+                                .graphicsLayer { alpha = sheetProgress.coerceIn(0f, 1f) }
                                 .then(if (sheetOn) Modifier else Modifier.focusProperties { canFocus = false })
                                 // ◀ the sheet's rows leave alone opens the side menu, as from any screen; found by a
                                 // focus search it landed behind the sheet, where nothing showed it.

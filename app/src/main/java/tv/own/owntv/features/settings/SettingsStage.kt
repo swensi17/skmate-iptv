@@ -62,8 +62,10 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
+import tv.own.owntv.features.shell.leftOf
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.slidOverEnd
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.longPressMenuGuard
@@ -543,7 +545,7 @@ fun SettingsSheet(
                 detectTapGestures { backDispatcher?.onBackPressed() }
             },
         )
-        val slide = Modifier.graphicsLayer { translationX = panelIn.value * size.width }
+        val slide = Modifier.slidOverEnd { panelIn.value }
         Box(Modifier.align(Alignment.CenterEnd).then(slide).sheetEdge()) {
             // Always the dark grey sheet, whatever the app's theme, with SkMate blue for switches.
             CompositionLocalProvider(
@@ -595,23 +597,24 @@ fun SettingsSheet(
     }
 }
 
-/** Keeps the sheet apart from the screen under it: a soft shadow left of its edge and a thin light line on it. */
+/** Keeps the sheet apart from the screen under it: a soft shadow beside its edge and a thin light line on it. */
 private fun Modifier.sheetEdge(): Modifier = drawWithCache {
     val reach = SHEET_SHADOW.mpx.toPx()
     val line = 1.mpx.toPx().coerceAtLeast(1f)
     val shade = androidx.compose.ui.graphics.Brush.horizontalGradient(
         listOf(Color.Transparent, Color(SHEET_SHADE)),
-        startX = -reach,
-        endX = 0f,
+        startX = layoutDirection.leftOf(-reach, 0f, size.width),
+        endX = layoutDirection.leftOf(0f, 0f, size.width),
     )
     onDrawWithContent {
         val area = androidx.compose.ui.geometry.Size(reach, size.height)
-        drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(-reach, 0f), size = area)
+        val beside = layoutDirection.leftOf(-reach, reach, size.width)
+        drawRect(shade, topLeft = androidx.compose.ui.geometry.Offset(beside, 0f), size = area)
         drawContent()
         val inset = SHEET_RADIUS.mpx.toPx()
         drawRect(
             Color.White.copy(alpha = SHEET_LINE_ALPHA),
-            topLeft = androidx.compose.ui.geometry.Offset(0f, inset),
+            topLeft = androidx.compose.ui.geometry.Offset(layoutDirection.leftOf(0f, line, size.width), inset),
             size = androidx.compose.ui.geometry.Size(line, size.height - inset * 2),
         )
     }

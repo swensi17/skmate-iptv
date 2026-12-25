@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -14,7 +15,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import tv.own.owntv.ui.theme.mpx
-import androidx.compose.foundation.layout.offset
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
@@ -66,7 +66,10 @@ fun StagePlaylistMenu(
                     enabled = false,
                     highlighted = true,
                     modifier = Modifier
-                        .offset { androidx.compose.ui.unit.IntOffset(pillBounds.left.toInt(), pillBounds.top.toInt()) }
+                        .align(androidx.compose.ui.AbsoluteAlignment.TopLeft)
+                        .absoluteOffset {
+                            androidx.compose.ui.unit.IntOffset(pillBounds.left.toInt(), pillBounds.top.toInt())
+                        }
                         .width(pillBounds.width.toDp()),
                 )
             }

@@ -444,7 +444,7 @@ private fun TileStripCanvas(
     val recRed = Color(0xFFFF5B5B)
     Canvas(Modifier.fillMaxSize()) {
         val scroll = scrollPx()
-        clipRect(left = 0f, top = 0f, right = size.width + 40 * px, bottom = size.height) {
+        clipRect(left = 0f, top = 0f, right = tilesEnd(size.width, 40 * px, layoutDirection), bottom = size.height) {
             val viewW = size.width
             val h = size.height
             val r = CornerRadius(TILE_RADIUS * px)
