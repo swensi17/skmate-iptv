@@ -7107,7 +7107,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/AudioOutputPolicy.kt	·
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_fields_checked
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_heavy_stream
-1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_software_decode_2
+1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_software_decode_3
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	.m3u8
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	User-Agent
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	[?&](username|password|mac)=
@@ -8009,6 +8009,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/SegmentPrefetcher.kt	prefetch start host=${e.uri.host}
 2	log	player-core/src/main/java/tv/own/owntv/player/SegmentPrefetcher.kt	segment too large to hold
 1	technical	player-core/src/main/java/tv/own/owntv/player/SegmentPrefetcher.kt	segment-prefetch
+1	technical	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	vlc
 1	technical	player-core/src/main/java/tv/own/owntv/player/SharedLibVlc.kt	vlc-warmup
 1	empty	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	\0
 1	technical	player-core/src/main/java/tv/own/owntv/player/SmartBuffer.kt	${roundUpToMib(bytes) / MIB}MiB
@@ -8116,6 +8117,9 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleShift.kt	webvtt
 2	technical	player-core/src/main/java/tv/own/owntv/player/SurfaceFrameRate.kt	DEPRECATION
 1	technical	player-core/src/main/java/tv/own/owntv/player/VideoQuality.kt	video/
+1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache-
+1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	.cache/fontconfig
+1	technical	player-core/src/main/java/tv/own/owntv/player/VlcFonts.kt	subtitle fonts read in ${ms}ms: ${done.getOrDefault(false)}
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost failed: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/VolumeBoost.kt	volume boost unavailable: ${it.javaClass.simpleName}
 1	log	player-core/src/main/java/tv/own/owntv/player/ZapTiming.kt	(zap key press to first frame ${it}ms)

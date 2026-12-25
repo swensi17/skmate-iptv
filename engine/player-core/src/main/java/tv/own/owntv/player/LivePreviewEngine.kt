@@ -648,7 +648,7 @@ class LivePreviewEngine(
     private fun wantsSystemPlayer(url: String): Boolean = url !in SYSTEM_REFUSED && when (LivePlayerChoice.effective(context, url)) {
         LivePlayerChoice.VLC -> false
         LivePlayerChoice.SYSTEM -> true
-        LivePlayerChoice.AUTO -> tunnelOn || url in systemMemory
+        LivePlayerChoice.AUTO -> AutoPlayer.system(tunnelOn, url in systemMemory, SharedLibVlc.fontsReady)
     }
 
     // Tunneled playback, the viewer's choice and off by default. libVLC cannot tunnel, so while it is on the
@@ -1250,7 +1250,9 @@ class LivePreviewEngine(
         val frozen = drawn && !noVideo && dataFlows && shown == lastShown && !_buffering.value
         if (frozen && pictured && _isPlaying.value) stuckChecks++ else if (pictured || shown != lastShown) stuckChecks = 0
         // One that never came has its own allowance: a stream may bring its first whole picture only seconds in.
-        if (drawn && !noVideo && dataFlows && shown == lastShown && openingFor() > FIRST_PICTURE_MS && !pictured) stuckChecks++
+        // While libVLC still reads the fonts no picture can come, and the decoder is not to blame.
+        val late = openingFor() > FIRST_PICTURE_MS && (onExo || SharedLibVlc.fontsReady)
+        if (drawn && !noVideo && dataFlows && shown == lastShown && late && !pictured) stuckChecks++
         // Kept for the next launches only once that decoder has shown the picture the other did not.
         if (pictured && !onExo && softwareTried && url in SOFTWARE_URLS && url !in softwareMemory) softwareMemory.remember(url)
         noteRates(read, shown)

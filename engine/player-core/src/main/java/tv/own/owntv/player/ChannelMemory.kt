@@ -44,7 +44,8 @@ internal class ChannelMemory private constructor(context: Context, name: String)
         fun fieldsChecked(context: Context) = ChannelMemory(context, FIELDS_CHECKED_PREFS)
         fun heavy(context: Context) = ChannelMemory(context, HEAVY_PREFS)
 
-        private const val SOFTWARE_PREFS = "live_software_decode_2"
+        /** Begun anew: the first channel after an installation was put here for a slow font list, not its decoder. */
+        private const val SOFTWARE_PREFS = "live_software_decode_3"
         private const val SYSTEM_PLAYER_PREFS = "live_system_player"
         private const val FIELDS_CHECKED_PREFS = "live_fields_checked"
         private const val HEAVY_PREFS = "live_heavy_stream"
