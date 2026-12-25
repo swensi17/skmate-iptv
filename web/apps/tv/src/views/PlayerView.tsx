@@ -2,7 +2,7 @@ import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
 import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
-import { leftArchive, programmeAt, scrubUrl } from "../state/leftArchive";
+import { leftArchive, programmeAt, recordedAt, scrubUrl } from "../state/leftArchive";
 import { SeekTimeline } from "./SeekTimeline";
 import { FiniteWatch } from "../state/finite";
 import { Marquee } from "./ChannelRow";
@@ -411,7 +411,11 @@ export function PlayerView(p: Props) {
   // Where the archive is being watched, once a minute: the same programme opened again carries on from there.
   const watchedMinute = scrubFrom !== undefined && !run ? Math.floor(watching / 60_000) : null;
   useEffect(() => { if (watchedMinute !== null) keepArchivePlace(channel.id, watchedMinute * 60_000); }, [watchedMinute, channel.id]);
-  const at = programmeAt(programmes, watching);
+  const at = archive && scrubFrom !== undefined ? recordedAt(programmes, watching, archive.programme, channel.name, (a, b) => guide.data.loaded(a, b)) : programmeAt(programmes, watching);
+  // Only the hours round now are kept in memory: the ones round the recorded moment are asked for, and again after a
+  // panel that looked at another day.
+  const recordedHour = archive && scrubFrom !== undefined && panel === null ? Math.floor(watching / 3_600_000) : null;
+  useEffect(() => { if (recordedHour !== null) guide.data.need((recordedHour - 4) * 3_600_000, (recordedHour + 6) * 3_600_000); }, [recordedHour, channel.id, guide.data]);
 
   const wake = (busy = hud.current.step !== "info") => {
     clearTimeout(hideTimer.current);

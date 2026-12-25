@@ -10,6 +10,17 @@ export function programmeAt(list: readonly Programme[], at: number): { now: Prog
   return { now: null, next: list.find((x) => x.start > at) ?? null };
 }
 
+/**
+ * What a recording shows at [at]: the guide's programme, or while the guide in memory does not reach that far back, the
+ * one that was opened ([opened]). What follows is told only with every hour up to it read: the first programme that
+ * happened to be in memory, hours or days later, stood there as the next one (#4747).
+ */
+export function recordedAt(list: readonly Programme[], at: number, opened: Programme, own: string, loaded: (from: number, to: number) => boolean): { now: Programme | null; next: Programme | null } {
+  const found = programmeAt(list, at);
+  const now = found.now ?? (opened.start <= at && at < opened.stop && opened.title !== own ? opened : null);
+  return { now, next: found.next && loaded(at, found.next.start) ? found.next : null };
+}
+
 /** The archive address that starts at [at]: the programme on air from there (startOverUrl), or a past one. */
 export function scrubUrl(channel: Channel, list: readonly Programme[], at: number, now: number): { url: string; programme: Programme } | null {
   const p = programmeAt(list, at).now ?? { start: at, stop: Math.min(now, at + 3_600_000), title: channel.name };
