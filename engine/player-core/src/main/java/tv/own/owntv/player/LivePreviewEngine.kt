@@ -188,8 +188,6 @@ class LivePreviewEngine(
     }
     private val _videoFps = MutableStateFlow<Float?>(null)
     val videoFps: StateFlow<Float?> = _videoFps.asStateFlow()
-    /** Bumped when the video surface must be rebuilt; libVLC never needs it, kept for the surface composables. */
-    val surfaceGeneration: StateFlow<Int> = MutableStateFlow(0)
     val cues: StateFlow<List<androidx.media3.common.text.Cue>> = MutableStateFlow(emptyList())
     val subtitleOn: StateFlow<Boolean> = MutableStateFlow(false)
     val audioUnsupported: StateFlow<Boolean> = MutableStateFlow(false)
@@ -333,7 +331,31 @@ class LivePreviewEngine(
             // and matrix itself: green pictures on some Amlogic boxes, different colours from box to box.
             vout.attachViews(VideoLayoutListener)
             if (surfaceW > 0 && surfaceH > 0) applyWindowNow(p, surfaceW, surfaceH)
+            if (!onExo && startedGen == openGen) wakeVideo(p, openGen, SystemClock.elapsedRealtime())
         }
+    }
+
+    /** The video outputs libVLC has open, as it last said. */
+    @Volatile private var vouts = 0
+
+    /**
+     * Losing its surface, libVLC switches the video track off; given a new one, it switches the track back on only if
+     * the old video output has closed by then. A decoder slow to stop (MediaTek TVs) closes it later, and the channel
+     * went on with its sound and no picture. So the track is looked at until it is on again, and switched on here as
+     * soon as the old output is gone.
+     */
+    private fun wakeVideo(p: MediaPlayer, gen: Int, since: Long) {
+        if (gen != openGen || player !== p || surface == null || !p.hasMedia()) return
+        val waited = SystemClock.elapsedRealtime() - since
+        when (VideoWake.step(p.videoTrack, p.videoTracksCount, vouts, waited)) {
+            VideoWake.Step.DONE -> return
+            VideoWake.Step.ENABLE -> {
+                LiveDiagnosticsLog.event("preview: video track left off, on again after ${waited}ms")
+                p.setVideoTrackEnabled(true)
+            }
+            VideoWake.Step.WAIT -> Unit
+        }
+        ctl.postDelayed({ runCatching { wakeVideo(p, gen, since) } }, VideoWake.LOOK_MS)
     }
 
     fun setAutoFrameRateEnabled(@Suppress("UNUSED_PARAMETER") enabled: Boolean) {}
@@ -857,6 +879,7 @@ class LivePreviewEngine(
     }
 
     private fun onEvent(e: MediaPlayer.Event) {
+        if (e.type == MediaPlayer.Event.Vout) vouts = e.voutCount
         if (startedGen != openGen) return // still the channel being left
         if (onExo) return // libVLC stopping while the system player has the channel
         when (e.type) {
@@ -1173,10 +1196,12 @@ class LivePreviewEngine(
         receivingNow = dataFlows
         // Pictures decoded in this open, not only a video output made: some hardware decoders make one and never decode.
         val pictured = hasPlayed && shown > 0
-        val frozen = !noVideo && dataFlows && shown == lastShown && !_buffering.value
+        // With nothing to draw on (sound only, the picture put away) no picture is decoded, and that is no failure.
+        val drawn = surface != null
+        val frozen = drawn && !noVideo && dataFlows && shown == lastShown && !_buffering.value
         if (frozen && pictured && _isPlaying.value) stuckChecks++ else if (pictured || shown != lastShown) stuckChecks = 0
         // One that never came has its own allowance: a stream may bring its first whole picture only seconds in.
-        if (!noVideo && dataFlows && shown == lastShown && openingFor() > FIRST_PICTURE_MS && !pictured) stuckChecks++
+        if (drawn && !noVideo && dataFlows && shown == lastShown && openingFor() > FIRST_PICTURE_MS && !pictured) stuckChecks++
         // Kept for the next launches only once that decoder has shown the picture the other did not.
         if (pictured && !onExo && softwareTried && url in SOFTWARE_URLS && url !in softwareMemory) softwareMemory.remember(url)
         noteRates(read, shown)

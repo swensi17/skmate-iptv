@@ -1436,6 +1436,8 @@ fun OwnTVShell(
                 }
             },
     ) {
+    // First, so everything else is drawn over it: the live picture shows through windows cut in the screens above.
+    tv.own.owntv.player.LiveVideoStage(liveVm.previewEngine)
     // The side menu, one definition for the browse screens and for the one called up over a full-screen picture.
     val railMenu: @Composable (onSelect: (MainSection) -> Unit, enterContent: (() -> Boolean)?) -> Unit = { onSelect, enterContent ->
             tv.own.owntv.features.shell.components.StageRail(

@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
@@ -429,7 +430,6 @@ internal fun archiveTagRoom(days: Int, taken: Int): androidx.compose.ui.unit.Dp 
 }
 
 private const val WATCHED_MARK = 20
-private const val FULL_HD_WIDTH = 1920
 
 /** A category's playlist name, in the narrower category list. */
 private const val CATEGORY_PLAYLIST_NAME_WIDTH = 84
@@ -575,7 +575,11 @@ internal fun LiveStagePane(
             else -> Unit
         }
     }
-    val skeleton = showVideo && channel != null && readyFor != channel.id && mpvPlayer == null &&
+    // Back from full screen on the same stream: its picture goes on in the pane, with nothing to wait for.
+    val shown by previewEngine.pictureShown.collectAsStateWithLifecycle()
+    val goesOn = shown && sawLoadingFor != channel?.id && previewEngine.currentUrl == channel?.streamUrl &&
+        previewState == tv.own.owntv.player.LivePreviewEngine.State.PLAYING
+    val skeleton = showVideo && channel != null && readyFor != channel.id && mpvPlayer == null && !goesOn &&
         previewState != tv.own.owntv.player.LivePreviewEngine.State.ERROR
     val surfaceAlpha by androidx.compose.animation.core.animateFloatAsState(if (skeleton) 0f else 1f, androidx.compose.animation.core.tween(if (skeleton) 0 else tv.own.owntv.ui.theme.MotionPrefs.dur(260)), label = "previewSurface")
     val videoR = 28.mpx
@@ -586,6 +590,10 @@ internal fun LiveStagePane(
     val paneScroll = androidx.compose.foundation.rememberScrollState()
     val paneScope = androidx.compose.runtime.rememberCoroutineScope()
     LaunchedEffect(channel?.id) { paneScroll.scrollTo(0) }
+    // The fade draws the pane on a layer of its own, where no window to the video can be cut: only once the picture
+    // has gone up out of sight.
+    var pictureH by remember { androidx.compose.runtime.mutableIntStateOf(0) }
+    val pictureGone by remember { androidx.compose.runtime.derivedStateOf { paneScroll.value > pictureH } }
     // The last place the preview was is kept when this screen goes: full screen shrinks back into it.
     androidx.compose.runtime.CompositionLocalProvider(
         androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec,
@@ -595,7 +603,7 @@ internal fun LiveStagePane(
             Modifier
         ).then(
             if (tvBox) {
-                Modifier.paneTopFade(paneScroll.value > 0).verticalScroll(paneScroll)
+                Modifier.paneTopFade(pictureGone).verticalScroll(paneScroll)
             } else {
                 Modifier
             },
@@ -605,6 +613,7 @@ internal fun LiveStagePane(
             Modifier
                 .fillMaxWidth()
                 .aspectRatio(16f / 9f)
+                .onSizeChanged { pictureH = it.height }
                 .then(
                     if (tv.own.owntv.features.shell.TvBoxNav) {
                         Modifier.onGloballyPositioned { tv.own.owntv.features.shell.components.TvBoxPanels.previewRect = it.boundsInRoot() }
@@ -644,15 +653,11 @@ internal fun LiveStagePane(
                 ) { OwnTVIcon(OwnTVIcon.LIVE_TV, tint = StageColors.Dim, modifier = Modifier.size(84.mpx)) }
             }
             if (mpvPlayer != null && showVideo) tv.own.owntv.player.MpvVideoSurface(player = mpvPlayer, modifier = Modifier.fillMaxSize(), autoFrameRate = false)
-            // A TextureView, drawn with the rest of the screen: a SurfaceView is a hole the display fills on its own,
-            // and on MediaTek TVs every menu or settings sheet sliding over it flashed it black for a moment.
+            // A window on the shell's own video surface, the one full screen shows: the channel goes on from one to
+            // the other on the same decoder, and the TV's own hardware draws it here too.
             else if (playing) {
-                // Through the GPU a 4K picture freezes on a weak TV while its sound goes on: it gets the hardware path.
-                val size by previewEngine.videoSize.collectAsStateWithLifecycle()
                 tv.own.owntv.player.ExoPreviewSurface(
-                    engine = previewEngine,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = surfaceAlpha },
-                    useTextureView = (size?.first ?: 0) <= FULL_HD_WIDTH,
+                    engine = previewEngine, modifier = Modifier.fillMaxSize(), fade = { surfaceAlpha },
                 )
             }
             if (skeleton) {

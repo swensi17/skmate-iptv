@@ -1495,9 +1495,11 @@
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	AFR: video ${fps}fps matches no mode -> display default
 1	compiler	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	DEPRECATION
 1	log	app/src/main/java/tv/own/owntv/player/FrameRateController.kt	FrameRate
+2	technical	app/src/main/java/tv/own/owntv/player/LiveVideoStage.kt	FunctionNaming
 1	empty	app/src/main/java/tv/own/owntv/player/MiniPlayer.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/player/MiniPlayer.kt	miniControls
-1	technical	app/src/main/java/tv/own/owntv/player/MpvVideoSurface.kt	FunctionNaming
+4	technical	app/src/main/java/tv/own/owntv/player/MpvVideoSurface.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/player/MpvVideoSurface.kt	LongParameterList
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerCornerClock.kt	FunctionNaming
 8	empty	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/player/PlayerHud.kt	$k: $v
