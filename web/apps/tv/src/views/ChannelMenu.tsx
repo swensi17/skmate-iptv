@@ -66,7 +66,7 @@ function useLayerKeys(root: { current: HTMLElement | null }, onBack: () => void)
 /** How far a channel's guide may be moved, in hours (Android: the channel menu's "EPG time shift"). */
 const SHIFT_HOURS = [-12, -10, -8, -6, -5, -4, -3, -2, -1, 1, 2, 3, 4, 5, 6, 8, 10, 12];
 /** "+3 ч" in the app's language: the hours of its own "3 ч 05 мин". */
-export const hoursLabel = (min: number) => `${min > 0 ? "+" : "−"}${(t("gssHoursMinutes", { h: Math.abs(min) / 60, m: "|" }).split("|")[0] ?? "").trim()}`;
+export const hoursLabel = (min: number) => `${min > 0 ? "+" : min < 0 ? "−" : ""}${(t("gssHoursMinutes", { h: Math.abs(min) / 60, m: "|" }).split("|")[0] ?? "").trim()}`;
 
 /**
  * The menu of one channel, opened by a long OK on its row (Android live/LiveScreen.kt ChannelContextMenu): a menu card
@@ -160,8 +160,9 @@ export function ChannelMenu(p: {
           </div>
         ) : step === "shift" ? (
           <div class="st-menu-list ch-menu-list">
-            {item("cms-0", "CLOCK", t("cmCommon"), () => done({ shiftMin: undefined }), undefined, !own.shiftMin)}
-            {SHIFT_HOURS.map((h) => item(`cms-${h}`, "CLOCK", hoursLabel(h * 60), () => done({ shiftMin: h * 60 }), undefined, own.shiftMin === h * 60))}
+            {item("cms-0", "CLOCK", t("cmCommon"), () => done({ shiftMin: undefined }), p.channel.guideShiftMin ? hoursLabel(p.channel.guideShiftMin) : undefined, own.shiftMin === undefined)}
+            {/* The playlist moves this channel by itself (tvg-shift): not at all is then a choice too. */}
+            {(p.channel.guideShiftMin ? [0, ...SHIFT_HOURS] : SHIFT_HOURS).map((h) => item(`cms-h${h}`, "CLOCK", hoursLabel(h * 60), () => done({ shiftMin: h * 60 }), undefined, own.shiftMin === h * 60))}
           </div>
         ) : step === "clear" ? (
           <div class="st-menu-list ch-menu-list">
@@ -189,7 +190,7 @@ export function ChannelMenu(p: {
             {item("cm-adult", "LOCK", t("cmAdult"), toggleAdult, undefined, adult)}
             <div class="st-menu-group">{t("cmGuideData")}</div>
             {item("cm-match", "EPG", t("cmMatchEpg"), () => setStep("epg"), epgFromName ?? t("cmAuto"))}
-            {item("cm-shift", "CLOCK", t("cmEpgShift"), () => setStep("shift"), own.shiftMin ? hoursLabel(own.shiftMin) : t("cmCommon"))}
+            {item("cm-shift", "CLOCK", t("cmEpgShift"), () => setStep("shift"), own.shiftMin !== undefined ? hoursLabel(own.shiftMin) : t("cmCommon"))}
             {recent.has(p.channel) ? (
               <>
                 <div class="st-menu-group">{t("groupRecent")}</div>

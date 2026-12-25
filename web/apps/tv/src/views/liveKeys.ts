@@ -4,12 +4,18 @@
  * (`ok`, `up`, `down`, `left`, `right`); a key left alone does what it always did.
  */
 export type LiveKeyName = "ok" | "up" | "down" | "left" | "right";
-export type LiveJob = "info" | "list" | "history" | "next" | "previous" | "last" | "rewind" | "forward" | "pause" | "describe" | "restart" | "archive" | "guide" | "nothing";
+export type LiveJob = "info" | "list" | "history" | "next" | "previous" | "last" | "rewind" | "forward" | "pause" | "describe" | "restart" | "archive" | "guide" | "nothing"
+  | "live" | "settings" | "favorite" | "audio" | "subtitles" | "aspect" | "multiview" | "sleep" | "exit";
+
+/** The jobs that press a button of the player (state/playerTiles.ts). */
+export const LIVE_JOB_TILES: Partial<Record<LiveJob, string>> = {
+  settings: "tb-settings", favorite: "tb-fav", audio: "tb-audio", subtitles: "tb-subs", aspect: "tb-aspect", multiview: "tb-mv", sleep: "tb-sleep", exit: "tb-exit",
+};
 
 /** LiveKeyMap.defaultFor: OK info, ▲ next channel, ▼ previous channel, ◀ the list, ▶ the history. */
 export const LIVE_KEY_DEFAULT: Record<LiveKeyName, LiveJob> = { ok: "info", up: "next", down: "previous", left: "list", right: "history" };
 
-const BY_LABEL: Record<string, LiveJob> = {
+export const BY_LABEL: Record<string, LiveJob> = {
   sa_settings_live_key_action_info: "info",
   sa_settings_live_key_action_list: "list",
   sa_settings_live_key_action_history: "history",
@@ -24,6 +30,16 @@ const BY_LABEL: Record<string, LiveJob> = {
   sa_settings_live_key_action_archive: "archive",
   sa_settings_live_key_action_guide: "guide",
   sa_settings_live_key_action_nothing: "nothing",
+  // Named as the buttons they press.
+  tbGoLive: "live",
+  navSettings: "settings",
+  tbFavorite: "favorite",
+  pfAudio: "audio",
+  pfSubtitles: "subtitles",
+  tbAspect: "aspect",
+  tbMultiview: "multiview",
+  tbSleep: "sleep",
+  sa_common_exit: "exit",
 };
 
 /** What the viewer chose for [key] (the key's usual job when nothing, or something unknown, is stored). */

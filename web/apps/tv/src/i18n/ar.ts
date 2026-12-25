@@ -840,6 +840,7 @@ export const ar: Record<keyof typeof en, string> = {
   ptShow: "إظهار",
   ptReset: "إعادة الضبط الافتراضي",
   ptWhenChoice: "يظهر عندما تتوفر في القناة خيارات للاختيار",
+  recentLimit: "عدد القنوات المعروضة",
   jrTitle: "السجل والتقرير",
   jrDesc: "آخر الأخطاء، إرسال للمطوّر",
   jrSend: "إرسال التقرير",

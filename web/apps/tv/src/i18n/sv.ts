@@ -840,6 +840,7 @@ export const sv: Record<keyof typeof en, string> = {
   ptShow: "Visa",
   ptReset: "Återställ till standard",
   ptWhenChoice: "Visas när kanalen har något att välja mellan",
+  recentLimit: "Hur många som visas",
   jrTitle: "Logg och rapport",
   jrDesc: "Senaste fel, skicka till utvecklaren",
   jrSend: "Skicka rapport",

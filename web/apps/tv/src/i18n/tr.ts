@@ -840,6 +840,7 @@ export const tr: Record<keyof typeof en, string> = {
   ptShow: "Göster",
   ptReset: "Varsayılana döndür",
   ptWhenChoice: "Kanalda seçilecek bir şey olduğunda görünür",
+  recentLimit: "Kaç tane gösterilsin",
   jrTitle: "Günlük ve rapor",
   jrDesc: "Son hatalar, geliştiriciye gönder",
   jrSend: "Raporu gönder",

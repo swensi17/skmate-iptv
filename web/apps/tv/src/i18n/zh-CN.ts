@@ -840,6 +840,7 @@ export const zhCN: Record<keyof typeof en, string> = {
   ptShow: "显示",
   ptReset: "恢复默认",
   ptWhenChoice: "频道有可选项时显示",
+  recentLimit: "显示数量",
   jrTitle: "日志与报告",
   jrDesc: "最近的错误，发送给开发者",
   jrSend: "发送报告",

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { GuideData } from "@skmate/epg";
 import type { Channel } from "@skmate/core";
-import { followEdits, applyEdits, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits } from "./channelEdits";
+import { followEdits, applyEdits, laterShift, editGuide, editKey, isAdultFor, loadEdits, patchEdit, saveEdits } from "./channelEdits";
 
 const ch = (id: string, name: string): Channel => ({ id, name, url: `http://x/${id}`, group: "" });
 const a = ch("a", "Первый"), b = ch("b", "Первый +2"), c = ch("c", "Россия");
@@ -27,6 +27,15 @@ describe("channel edits", () => {
     const store = { getItem: (k: string) => m.get(k) ?? null, setItem: (k: string, v: string) => { m.set(k, v); } };
     saveEdits({ x: { name: "  N  ", logo: "javascript:alert(1)", shiftMin: 30, hidden: true }, y: {} } as never, store);
     expect(loadEdits(store)).toEqual({ x: { name: "N", hidden: true, shiftMin: 30 } });
+  });
+  it("follows the playlist's own tvg-shift until the viewer sets another", () => {
+    const p = { start: 1_000_000, stop: 2_000_000, title: "T" };
+    const data = new GuideData(new Map([["a", "g1"], ["b", "g1"]]), new Map([["g1", [p]]]));
+    const plus2 = { ...b, guideShiftMin: 120 };
+    expect(editGuide(data, [a, plus2], {}).of("b")[0]!.start).toBe(1_000_000 + 7_200_000);
+    expect(editGuide(data, [a, plus2], {}).of("a")[0]!.start).toBe(1_000_000);
+    expect(laterShift({}, [a, plus2])).toBe(120);
+    expect(editGuide(data, [a, plus2], patchEdit({}, editKey(b), { shiftMin: 0 })).of("b")[0]!.start).toBe(1_000_000);
   });
   it("shows another channel's guide and moves one channel's guide", () => {
     const p = { start: 1_000_000, stop: 2_000_000, title: "T" };

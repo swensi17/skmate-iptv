@@ -840,6 +840,7 @@ export const en: Record<keyof typeof ru, string> = {
   ptShow: "Show",
   ptReset: "Reset to default",
   ptWhenChoice: "Appears when the channel has something to choose from",
+  recentLimit: "How many to show",
   jrTitle: "Journal and report",
   jrDesc: "Latest errors, send to the developer",
   jrSend: "Send report",

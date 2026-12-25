@@ -18,8 +18,8 @@ import { useLogoTint } from "./logoTint";
 import { fetchRenditions, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
-import { detectPlatform, remoteKey, type RemoteKey } from "../platform";
-import { liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
+import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
+import { LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
 
 const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen";
 /** A TV whose own player opens recordings: Samsung or LG. */
@@ -817,6 +817,8 @@ export function PlayerView(p: Props) {
     { id: "tb-sleep", icon: "clock", label: t("tbSleep"), run: () => setDialog("sleep"), active: sleepAt !== null },
     ...(full ? [{ id: "tb-full", icon: (full.on ? "fullscreen_exit" : "fullscreen") as IconName, label: t(full.on ? "fullScreenExit" : "fullScreen"), run: full.toggle }] : []),
     { id: "tb-aspect", icon: "aspect", label: t("tbAspect"), run: () => setDialog("aspect") },
+    // Straight out of the app, without the menu first (Android 26f5da32).
+    ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
   ];
   const arranged = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
   const tiles = arranged.length > 0 ? arranged : allTiles;
@@ -867,26 +869,6 @@ export function PlayerView(p: Props) {
   useEffect(() => { if (shown && step === "seek" && !inert) setTimeout(() => focusFirst(document, keepKey(channel.id) ?? "tp-bar"), 16); }, [shown, step, inert]);
   const runTile = (x: TileDef) => { lastTile.current = x.id; x.run(); };
 
-  /** A job from Settings › remote keys (SettingsPages KEY_ACTIONS). */
-  const runKey = (action: string, rep: number) => {
-    switch (action.replace("sa_settings_live_key_action_", "")) {
-      case "info": show("tiles"); return;
-      case "list": openPanel("channels"); return;
-      case "history": openPanel("history"); return;
-      case "next": zap(1, rep); return; // the next number (#764)
-      case "previous": zap(-1, rep); return;
-      case "last": goPrevious(); return;
-      case "rewind": if (canWind) scrub(true, rep); return;
-      case "forward": if (canWind) scrub(false, rep); return;
-      case "pause": playPause(); show("info"); return;
-      case "describe": setDialog("about"); return;
-      case "guide": hide(); p.onGo("guide"); return; // the guide itself, on this channel (#4061)
-      case "archive": setPanelArchive(true); openPanel("channels"); return; // the channel's programme with its archive (#951)
-      case "restart": retry(); return; // the stream opened again now, not after the player notices it froze (#1665)
-      default: return; // nothing
-    }
-  };
-
   // ---- Remote keys. Capture phase: the player decides first; a panel, a dialog or the sheet takes its own. ----
   const okDownOn = useRef<string | null>(null);
   const lastKeyDown = useRef(false);
@@ -900,7 +882,7 @@ export function PlayerView(p: Props) {
       next: () => zap(1, rep),
       previous: () => zap(-1, rep),
       last: goPrevious,
-      pause: () => { playPause(); wake(); },
+      pause: () => { playPause(); show("info"); },
       // 2.7.2 "Description": the programme on air, its whole text.
       describe: () => setDialog("about"),
       // Opens the stream again at once, for a picture stuck before the player gives up on it by itself.
@@ -909,10 +891,13 @@ export function PlayerView(p: Props) {
       archive: () => { setPanelArchive(true); openPanel("channels"); },
       // "TV guide": the guide itself, on the channel being watched, as on Android (the channel's programme is the job above).
       guide: () => { hide(); p.onGo("guide"); },
+      live: () => { if (archive || offsetAt(Date.now()) > 1) toLive(); show("info"); },
       nothing: () => undefined,
       ...(canWind ? { rewind: () => scrub(true, rep, liveRewindStepOf(settings)), forward: () => scrub(false, rep, liveRewindStepOf(settings)) } : {}),
     };
-    const run = can[job];
+    // The rest are the buttons under the picture: there when the button is (a second sound track, several channels at once).
+    const tile = LIVE_JOB_TILES[job];
+    const run = can[job] ?? (tile ? allTiles.find((x) => x.id === tile)?.run : undefined);
     if (!run) return false;
     if (first || liveJobRepeats(job)) run();
     return true;
@@ -998,7 +983,7 @@ export function PlayerView(p: Props) {
         swallow(e);
         // Settings › remote keys (#696): a key given its own job does that, whatever is usual.
         const own = k === "ok" || k === "up" || k === "down" || k === "left" || k === "right" ? settings.liveKeys[k] : undefined;
-        if (own) { if (!e.repeat || own.endsWith("rewind") || own.endsWith("forward")) runKey(own, rep); return; }
+        if (own && runLiveJob(liveKeyJob(settings.liveKeys, k as LiveKeyName), !e.repeat, rep)) return;
         // ▲ ▼ change channel, a recording included (Android: canZap && isLive, the channel being live content).
         if (k === "up") { zap(1, rep); return; }
         if (k === "down") { zap(-1, rep); return; }

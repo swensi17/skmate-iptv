@@ -840,6 +840,7 @@ export const nl: Record<keyof typeof en, string> = {
   ptShow: "Tonen",
   ptReset: "Standaard herstellen",
   ptWhenChoice: "Verschijnt als de zender iets te kiezen heeft",
+  recentLimit: "Hoeveel tonen",
   jrTitle: "Logboek en rapport",
   jrDesc: "Laatste fouten, naar de ontwikkelaar sturen",
   jrSend: "Rapport sturen",

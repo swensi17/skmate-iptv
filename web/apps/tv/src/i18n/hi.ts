@@ -840,6 +840,7 @@ export const hi: Record<keyof typeof en, string> = {
   ptShow: "दिखाएँ",
   ptReset: "डिफ़ॉल्ट पर लौटाएँ",
   ptWhenChoice: "चैनल में चुनने के लिए कुछ होने पर दिखता है",
+  recentLimit: "कितने दिखाएँ",
   jrTitle: "लॉग और रिपोर्ट",
   jrDesc: "हाल की त्रुटियाँ, डेवलपर को भेजें",
   jrSend: "रिपोर्ट भेजें",

@@ -24,6 +24,8 @@ export interface Channel {
   catchupSource?: string;
   /** `catchup-correction` in minutes: the entry's own, else the `#EXTM3U` line's. */
   catchupCorrectionMin?: number;
+  /** `tvg-shift` in minutes, the entry's own, else the `#EXTM3U` line's: a "+2" copy shows its network's guide so much later. */
+  guideShiftMin?: number;
   /** Lines like `#EXTVLCOPT:http-user-agent=…` that precede the URL. */
   headers?: Record<string, string>;
   /** A film or an episode of a series rather than a channel (see [mediaOf]); absent for live TV. */
@@ -133,6 +135,12 @@ function correctionMinutes(hours: string | undefined): number | undefined {
   return Number.isFinite(h) ? Math.round(h * 60) : undefined;
 }
 
+/** `tvg-shift`, written as the correction is; more than a day either way is a mistake in the list. */
+function shiftMinutes(hours: string | undefined): number | undefined {
+  const m = correctionMinutes(hours);
+  return m !== undefined && Math.abs(m) <= 24 * 60 ? m : undefined;
+}
+
 /** The parser's running state: lets one playlist be read in time slices (see parseM3UChunked) or in one go. */
 export interface M3UState {
   text: string;
@@ -147,6 +155,7 @@ export interface M3UState {
   infoAttrs: Record<string, string>;
   headers: Record<string, string>;
   headerCorrection: number | undefined;
+  headerShift: number | undefined;
   /**
    * The archive the `#EXTM3U` line gives every entry (`catchup`, `catchup-days`, `catchup-source`, `tvg-rec`,
    * `timeshift`): Televizo-style playlists say it once there, and the archive was then missing on every channel.
@@ -175,7 +184,7 @@ export function plainPlaylist(text: string): string {
 
 export function m3uStart(text: string): M3UState {
   const t = plainPlaylist(text);
-  return { text: t, pos: 0, channels: [], info: null, group: "", nextGroup: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, headerCatchup: {}, seen: new Map() };
+  return { text: t, pos: 0, channels: [], info: null, group: "", nextGroup: "", infoAttrs: {}, headers: {}, headerCorrection: undefined, headerShift: undefined, headerCatchup: {}, seen: new Map() };
 }
 
 function m3uLine(st: M3UState, raw: string): void {
@@ -184,6 +193,7 @@ function m3uLine(st: M3UState, raw: string): void {
   if (line.startsWith("#EXTM3U")) {
     const h = attrs(line);
     st.headerCorrection = correctionMinutes(h["catchup-correction"]);
+    st.headerShift = shiftMinutes(h["tvg-shift"]);
     st.headerCatchup = {};
     for (const k of CATCHUP_KEYS) if (h[k] !== undefined) st.headerCatchup[k] = h[k] as string;
   } else if (line.startsWith("#EXTINF:")) {
@@ -229,6 +239,8 @@ function m3uLine(st: M3UState, raw: string): void {
     if (a["catchup-source"]) channel.catchupSource = a["catchup-source"];
     const correction = correctionMinutes(a["catchup-correction"]) ?? st.headerCorrection;
     if (correction) channel.catchupCorrectionMin = correction;
+    const shift = shiftMinutes(a["tvg-shift"]) ?? st.headerShift;
+    if (shift) channel.guideShiftMin = shift;
     if (Object.keys(st.headers).length > 0) channel.headers = st.headers;
     const media = mediaOf(a["type"], a["tvg-type"], line);
     if (media) channel.media = media;
