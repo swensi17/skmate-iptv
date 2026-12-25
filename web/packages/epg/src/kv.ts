@@ -78,6 +78,8 @@ export class MemoryKv implements GuideKv {
 }
 
 const STORE = "kv";
+/** The engine lets go of a store nobody has open two seconds after the last one closed it. */
+const ROOM_BACK_MS = 3_000;
 
 const opened = (v: unknown): unknown => (v instanceof Uint8Array ? unpackRecord(v) : v);
 
@@ -89,7 +91,8 @@ class IdbKv implements GuideKv {
   /**
    * Rows deleted one by one leave their space taken: Chromium's store frees it only when it tidies itself, and at a full
    * quota it never gets to. A Samsung with 13 MB stood at "13.7 MB used" with not one row in it, so no guide was ever
-   * kept and the whole download ran again, beside the remote, at every start. Deleting the database does free it.
+   * kept and the whole download ran again, beside the remote, at every start. Deleting the database does free it, once
+   * nothing of the app holds any database open: see [reset].
    */
   async makeRoom(): Promise<boolean> {
     if (!noRoom(await room())) return false;
@@ -97,6 +100,11 @@ class IdbKv implements GuideKv {
     return true;
   }
 
+  /**
+   * All databases of an app lie in one store, which gives the room of a deleted one back only after its last connection
+   * has been closed for a moment. Opened again at once, the store stayed as full as before (1 of 45 MB could be written),
+   * and the guide was given up for a week (webOS 7 after an update, #4851).
+   */
   async reset(): Promise<void> {
     this.db.close();
     await new Promise<void>((resolve) => {
@@ -108,6 +116,7 @@ class IdbKv implements GuideKv {
         req.onerror = done;
       } catch { done(); }
     });
+    await new Promise<void>((resolve) => { setTimeout(resolve, ROOM_BACK_MS); });
     const next = await openDb(this.name, 20_000);
     if (!next) throw new Error("guide store did not open again");
     this.db = next;
