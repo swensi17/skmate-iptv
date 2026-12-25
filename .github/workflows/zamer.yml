@@ -1,0 +1,30 @@
+name: Bench
+on:
+  push:
+    branches: [ proverka-dec25sravn ]
+permissions:
+  contents: read
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: [ wizard, c0, c1, c2, c3 ] }
+    steps:
+      - uses: actions/checkout@v7
+        with: { fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: |
+          ffmpeg -version >/dev/null 2>&1 || sudo apt-get install -y -q ffmpeg >/dev/null
+          ffmpeg -loglevel error -f lavfi -i testsrc=size=320x180:rate=2 -t 3600 -c:v libvpx -deadline realtime -cpu-used 8 -b:v 40k -g 10 .github/t/long.webm &
+          for x in was:ec67f4e7 new:f0e5759fa6055e758612f9fe8dcaa35f76502898; do [ $x = new:BASE ] && [ ${{ matrix.part }} != wizard ] && continue
+          (git worktree add -q ../${x%%:*} ${x##*:}; cd ../${x%%:*}/web; npm ci --silent; npm run build >/dev/null; npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../); done; wait
+      - run: |
+          P=${{ matrix.part }}; if [ $P = wizard ]; then node .github/t/wizard.mjs; exit; fi
+          C=(low-ru-100-100 fhd-ar-140-100-3col up-ar-140-100 wide-de-120-100,lie-ar-140-100)
+          DIST=../was/dist OLD=../was/dist-old ONLY=${C[${P#c}]} PART=0/1 node .github/t/bounds.mjs || true
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "walk-${{ matrix.part }}", path: out }
