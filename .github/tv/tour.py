@@ -54,10 +54,12 @@ def tour(t):
         tap(gear[-1] if gear else c[-1]); time.sleep(3)
         for i in range(12):
             key(23,wait=2); shot(f'{t}-set{i:02d}'); key(*[20]*12,wait=.35); shot(f'{t}-set{i:02d}-down'); key(4); key(20)
-CONF={'a':[('ru1080','1920x1080',320,1.0,'ru-RU',100),('ru1080big','1920x1080',320,1.3,'ru-RU',150)],
- 'b':[('de720','1280x720',213,1.0,'de-DE',100),('de720big','1280x720',213,2.0,'de-DE',120)],
- 'c':[('ar576','1024x576',160,1.0,'ar-EG',100),('ar1080big','1920x1080',320,1.3,'ar-EG',125)],
- 'd':[('ml1080','1920x1080',320,1.3,'ml-IN',100),('ru526','1280x526',213,1.0,'ru-RU',100)]}
+# The box's density is 320 for 1080 lines, and there Android says "TV". This emulator says "phone" below 600 dp, so its
+# density is a little lower and the app's own zoom makes up for it: the same pixels.
+CONF={'a':[('ru1080','1920x1080',285,1.0,'ru',112),('ru1080big','1920x1080',285,1.3,'ru',150)],
+ 'b':[('de720','1280x720',190,1.0,'de',112),('de720big','1280x720',190,2.0,'de',135)],
+ 'c':[('ar576','1024x576',152,1.0,'ar',112),('ar1080big','1920x1080',285,1.3,'ar',140)],
+ 'd':[('ml1080','1920x1080',285,1.3,'ml',112),('ru526','1280x526',139,1.0,'ru',150)]}
 RTL=False
 if __name__=='__main__':
     for t,size,dens,font,loc,z in CONF[sys.argv[1]]:

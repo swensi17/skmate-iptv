@@ -1,6 +1,6 @@
 set -u; P=uz.skmate.iptv; mkdir -p out
 timeout 500 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15
-. .github/tv/tvmode.sh
+adb root; sleep 4; adb wait-for-device; adb shell wm density 285; adb shell settings put secure show_ime_with_hard_keyboard 0
 adb logcat -G 8M
 adb install f/new.apk; adb shell cmd package compile -m speed-profile -f $P
 adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null; sleep 20
