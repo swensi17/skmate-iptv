@@ -5,21 +5,26 @@ on:
 permissions:
   contents: read
 jobs:
-  bench:
+  walk:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix: { part: [ was, 0, 1, 2, 3 ] }
     steps:
       - uses: actions/checkout@v7
         with: { fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: |
-          sudo apt-get install -y -q ffmpeg >/dev/null || true
-          ffmpeg -loglevel error -f lavfi -i testsrc=size=320x180:rate=2 -t 3600 -c:v libvpx -deadline realtime -cpu-used 8 -b:v 40k -g 10 .github/t/long.webm; ls -la .github/t
-          B="v18:84dc63ba v19:e7b2108b"; grep -q bounds .github/t/what && B=was:ec67f4e7; for x in $B new:f0e5759fa6055e758612f9fe8dcaa35f76502898; do git worktree add -q ../${x%%:*} ${x##*:}; (cd ../${x%%:*}/web && npm ci --silent && npm run build >/dev/null && npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../); done; ls ..
+          ffmpeg -version >/dev/null 2>&1 || sudo apt-get install -y -q ffmpeg >/dev/null
+          ffmpeg -loglevel error -f lavfi -i testsrc=size=320x180:rate=2 -t 3600 -c:v libvpx -deadline realtime -cpu-used 8 -b:v 40k -g 10 .github/t/long.webm &
+          R=new:f0e5759fa6055e758612f9fe8dcaa35f76502898; [ ${{ matrix.part }} = was ] && R=was:ec67f4e7
+          git worktree add -q ../${R%%:*} ${R##*:}; cd ../${R%%:*}/web; npm ci --silent; npm run build >/dev/null; npm run build:old >/dev/null; mv apps/tv/dist apps/tv/dist-old ../; wait
       - run: |
-          nproc; W=$(cat .github/t/what); if [ $W != bounds ]; then node .github/t/$W.mjs; exit; fi
-          P=(); for i in 0 1 2; do PART=$i/3 node .github/t/bounds.mjs > b$i.log 2>&1 & P+=($!); done; (DIST=../was/dist OLD=../was/dist-old ONLY=100-100-old PART=0/1 node .github/t/bounds.mjs | sed "s/^/WAS /" > w.txt 2>&1 || true); R=0; for p in ${P[@]}; do wait $p || R=1; done; cat w.txt b*.log; exit $R
+          P=${{ matrix.part }}
+          if [ $P = was ]; then DIST=../was/dist OLD=../was/dist-old ONLY=100-100-old PART=0/1 node .github/t/bounds.mjs || true; exit 0; fi
+          PART=$P/8 node .github/t/bounds.mjs > a.log 2>&1 & X=$!; PART=$((P+4))/8 node .github/t/bounds.mjs > b.log 2>&1 & Y=$!; R=0; wait $X || R=1; wait $Y || R=1; cat a.log b.log; exit $R
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: bench, path: out }
+        with: { name: "walk-${{ matrix.part }}", path: out }
