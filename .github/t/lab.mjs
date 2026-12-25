@@ -12,10 +12,10 @@ const SHELLS = Object.fromEntries((SH || "s12,s15,s17,s18,s19" + (KIND === "new"
 const src = KIND === "was" ? path.join(HERE, "was") : path.join(WEB, "apps/tv/src/state");
 async function care(build, old) {
   const entry = fs.existsSync(path.join(src, "otaCare.ts")) ? `import{installOtaCare}from"./otaCare";` : "";
-  const r = await esbuild.build({ stdin: { contents: `import{installTrialEnd}from"./otaStore";${entry}installTrialEnd();${entry ? "installOtaCare();" : ""}`, resolveDir: src, loader: "ts" }, bundle: true, write: false, format: "iife", target: "es2017", define: { __APP_BUILD__: String(build), __OLD_TV__: String(old), __APP_VERSION__: '"x"' } });
+  const r = await esbuild.build({ stdin: { contents: `${entry ? entry + "installOtaCare();" : 'import{installTrialEnd}from"./otaStore";installTrialEnd();'}`, resolveDir: src, loader: "ts" }, bundle: true, write: false, format: "iife", target: "es2017", define: { __APP_BUILD__: String(build), __OLD_TV__: String(old), __APP_VERSION__: '"x"' } });
   return r.outputFiles[0].text;
 }
-const POLY = `(function(){function S(){}S.prototype={resolve:function(i){return i},createContext:function(u){return{url:u}},import:function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=function(){window.__threw?no(new Error("threw")):ok()};s.onerror=function(){no(new Error("import"))};document.body.appendChild(s)})}};window.System=new S();System.constructor=S;})();`;
+const POLY = `(function(){function S(){}S.prototype={resolve:function(i){return i},createContext:function(u){return{url:u}},import:function(u){return new Promise(function(ok,no){var s=document.createElement("script");s.src=u;s.onload=function(){var x=window.__threw;window.__threw=0;x?no(new Error("threw")):ok()};s.onerror=function(){no(new Error("import"))};document.body.appendChild(s)})}};window.System=new S();System.constructor=S;})();`;
 const sha = (b) => createHash("sha256").update(b).digest("hex");
 const files = {}; // url path -> bytes
 async function make(build, version, old, o = {}) {
