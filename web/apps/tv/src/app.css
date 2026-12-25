@@ -145,14 +145,12 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .block.arch::before { content: ""; position: absolute; left: 12px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; border: 2px solid currentColor; opacity: .7; }
 .block:focus { background: var(--focus-fill); color: var(--focus-text); box-shadow: none; }
 .gd-title { font-size: 32px; font-weight: 700; }
-.srcrow { display: flex; align-items: center; gap: 16px; padding: 8px 28px; }
 .srow-title.small { font-size: 22px; font-weight: 700; display: block; }
 
 /* Thin lines between the rows and between the columns, as in the phone version. */
 .vrow::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 1px; background: var(--line); pointer-events: none; }
 .live .groups { padding-right: 16px; border-right: 1px solid var(--line); }
 .live .list { padding-right: 16px; border-right: 1px solid var(--line); }
-.greeting { margin: 6px 0 0 2px; font-size: 22px; color: var(--muted); }
 .welcome { width: 900px; }
 .welcome .field { width: 100%; }
 .rail { padding-top: 0; }
@@ -170,21 +168,10 @@ h2 { margin: 0 0 24px; font-size: 40px; font-weight: 700; }
 .menu-row.two { height: 92px; }
 .menu-row .grow { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 .drawer-ver { margin-left: auto; font-size: 36px; font-weight: 700; color: var(--dim); }
-.irow { display: flex; justify-content: space-between; align-items: center; min-height: 72px; padding: 0 28px; border-radius: var(--radius); font-size: 26px; outline: none; transition: background-color 120ms linear, color 120ms linear; }
-.irow:focus { background: var(--focus-fill); color: var(--focus-text); }
-.irow-title { font-weight: 600; }
-.irow-value { color: var(--muted); font-weight: 500; }
-.irow:focus .irow-value { color: var(--focus-text); opacity: .7; }
 .thanks { display: flex; align-items: center; gap: 14px; margin: 8px 12px 0; }
 .heart { color: var(--muted); display: inline-flex; }
-.link-row { display: flex; align-items: center; gap: 22px; width: 100%; padding: 14px 20px; border: 0; border-radius: var(--radius); background: none; color: var(--text); text-align: left; font-family: var(--font); outline: none; cursor: pointer; border-bottom: 1px solid var(--line); transition: background-color 120ms linear, color 120ms linear; }
-.link-row:focus { background: var(--focus-fill); color: var(--focus-text); border-bottom-color: transparent; }
 .social-mark { width: 52px; height: 52px; flex: none; display: inline-flex; }
 .link-text { display: flex; flex-direction: column; gap: 2px; }
-.link-name { font-size: 28px; font-weight: 700; }
-.link-what { font-size: 20px; font-weight: 700; letter-spacing: .4px; color: var(--dim); }
-.link-addr { font-size: 22px; font-weight: 500; color: var(--muted); }
-.link-row:focus .link-what, .link-row:focus .link-addr { color: var(--focus-text); opacity: .7; }
 .about-license { margin: 22px 20px 6px; font-size: 20px; color: var(--muted); }
 .about-note { margin: 10px 20px; font-size: 20px; line-height: 1.4; color: var(--muted); }
 .dialog.qr { width: 560px; }
@@ -440,12 +427,6 @@ nav.rail.open ~ .content { transform: translateX(400px); }
 nav.rail { background: var(--control); }
 
 /* Adding a playlist: each value is a row (what it is · what is filled in), OK opens the entry panel. */
-.src-fields { display: flex; flex-direction: column; gap: 4px; margin: 16px 0 8px; max-width: 1200px; }
-.src-field { background: var(--control); }
-.src-value { font-size: 22px; font-weight: 600; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.srow:focus .src-value { color: var(--focus-text); }
-.src-actions { display: flex; gap: 12px; margin: 16px 0 8px; }
-.src-actions .btn.primary { min-width: 280px; }
 
 /* Settings, Playlists: your playlists as rows (a tick on the one in use, where it comes from), small edit and
    delete buttons beside each, then a separate "Add a playlist" block. */
