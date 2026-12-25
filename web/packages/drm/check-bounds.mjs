@@ -42,7 +42,7 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
     await go("menu", page, ["ok", "yellow"]); await go("menu-end", page, ["ok", "yellow", "up"]); await go("failed", bar, ["ok"]); await ev(`stand.state({phase:"failed",error:stand.long("${lang}")})`); await look(at, "failed", pic);
     await go("tracks", page, ["ok", "yellow", ...Array(9).fill("down"), "ok"]); await go("settings", page, ["yellow", "up", "up", "up", "up", "ok"]); await go("playlists", page, ["yellow", ...Array(5).fill("up"), "ok"]);
     await go("keys", page, ["yellow", "up", "up", "up", "up", "ok", ...Array(9).fill("down"), "ok"]); await tap("ok"); await look(at, "job", pic);
-    await go("note", `${page}&&${on(".d-note")}`, ["down", "+ok"]); await go("note-over", on(".d-note"), ["ok", "back", "back"]); await go("digits", `${page}&&${on(".d-digits")}`, ["1", "2", "3", "4", "5"]);
+    await go("note", `${page}&&${on(".d-note")}`, ["down", "+ok"]); await go("note-over", on(".d-note"), ["ok", "back", "back", "back"]); await go("digits", `${page}&&${on(".d-digits")}`, ["1", "2", "3", "4", "5"]);
     await go("digits-over", `${on(".d-digits")}&&!(${on(".d-panel")})`, ["ok", "1", "2", "3", "4", "5"]);
     await go("error", on(".d-empty"), [], `stand.change({channels:[],categories:[],error:stand.long("${lang}")})`);
   }

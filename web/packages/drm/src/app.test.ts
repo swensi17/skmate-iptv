@@ -147,6 +147,43 @@ describe("the remote", () => {
     steps("Settings"); tap("ok"); steps("SkMate design"); f.log.length = 0; tap("ok");
     expect(f.log).toContain("leave");
   });
+  it("goes from the picture to the list over it by Back, then closes it and asks about leaving", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.host.open("c4", ALL);
+    vi.advanceTimersByTime(6000);
+    tap("back"); expect(title(r)).toMatch(/^Channel/); expect(picked(r)).toBe("Channel 5");
+    vi.advanceTimersByTime(4000);
+    tap("back"); expect(title(r)).toBeNull(); expect(f.log).not.toContain("exit");
+    expect(r.all("d-note")).toHaveLength(1);
+    // Not pressed again in time: the picture goes on, and Back is the list again.
+    vi.advanceTimersByTime(4000);
+    tap("back"); expect(title(r)).toMatch(/^Channel/); expect(f.log).not.toContain("exit");
+    tap("back", "back"); expect(f.log).toContain("exit");
+  });
+  it("only closes a list opened by OK, and gets out of an error into the list", () => {
+    const f = fake();
+    const r = start(f.host);
+    const play = f.host.play;
+    f.host.open("c4", ALL);
+    tap("ok", "back"); expect(title(r)).toBeNull(); expect(r.all("d-note")).toHaveLength(0);
+    f.host.play = () => ({ ...play(), phase: "failed", error: "No" }); f.tell("play");
+    tap("back"); expect(title(r)).toMatch(/^Channel/);
+    expect(f.log).not.toContain("exit");
+  });
+  it("makes the letters of every list larger with the app's text size, over the picture too", () => {
+    let size = 1;
+    const f = fake(100, { text: () => size });
+    const r = start(f.host);
+    f.host.open("c4", ALL);
+    const high = () => parseFloat(r.all("d-row")[0]!.style.fontSize || "0");
+    for (const open of ["ok", "blue", "red", "green", "yellow"] as KeyName[]) {
+      size = 1; f.tell("look"); tap(open); const usual = high();
+      size = 1.1; f.tell("look"); const more = high();
+      size = 1.4; f.tell("look"); expect(more).toBeGreaterThan(usual); expect(high()).toBeGreaterThan(more);
+      tap("back");
+    }
+  });
   it("asks before leaving: two Backs, or one held", () => {
     const f = fake();
     start(f.host);

@@ -63,6 +63,8 @@ async function walk(name, dist, ua, extra = "") {
     await until("после перезапуска drm и последний канал", async () => await a.ev(`!!document.querySelector(".drm")`) && /Канал 4/.test(await text(".d-b-name")), 25000); await until("играет", plays, 20000); await shot("15-restart");
     await press("ArrowLeft"); await pick(/Все настройки/); await press("Enter"); await until("все настройки поверх", () => a.ev(`!!document.querySelector(".st-sheet-body")`)); await sleep(600); await shot("16-all-settings");
     await press("ArrowDown"); await press("Escape"); await sleep(700); if (/Меню/.test(await text(".d-title"))) console.log("  ok   возврат из настроек"); else { bad++; console.log("  FAIL возврат из настроек", await text(".d-title")); }
+    await press("Escape"); await sleep(6500); await press("Escape"); await until("назад открыл список поверх видео", title(/Список каналов/)); if (!(await plays())) { bad++; console.log("  FAIL видео встало"); } await sleep(500); await shot("17-back-list");
+    await press("Escape"); await until("назад закрыл список и спросил", async () => !!(await text(".d-note")) && !(await a.ev(`document.querySelector(".d-panel").getClientRects().length>0`))); await shot("18-back-ask");
     console.log("  errors", a.errors.length, a.errors.slice(0, 3)); if (a.errors.length) bad++;
   } catch (e) { bad++; console.log("  FAIL", e.message); await shot("throw"); } finally { await a.close(); }
 }
