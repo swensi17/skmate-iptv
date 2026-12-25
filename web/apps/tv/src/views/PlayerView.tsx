@@ -1,7 +1,7 @@
 import { knowSegment, liveLagKnown, measureLiveLag } from "../state/liveLag";
 import { note } from "../state/journal";
 import { approachStep, behindAt, freshTick, openedAt, REACH_MARGIN_S, archiveSeekTarget, archiveStepSec, fracIn, heldZapDue, HOLD_GAP_MS, holdStepSec, liveRewindStepOf, programmeMarks, QUICK_PRESS_MS, seekWindow as seekSpan } from "./archiveSeek";
-import { keepArchivePlace, sameAddress, SCRUB_FROM } from "../state/archiveResume";
+import { keepArchivePlace, INSIDE_WAIT_MS, insidePiece, sameAddress, SCRUB_FROM } from "../state/archiveResume";
 import { leftArchive, programmeAt, recordedAt, scrubUrl } from "../state/leftArchive";
 import { SeekTimeline } from "./SeekTimeline";
 import { FiniteWatch } from "../state/finite";
@@ -44,7 +44,7 @@ import { PlayerPanel, type DockRect, type Go, type PanelTab } from "./PlayerPane
 import { aboutText, ProgrammePoster } from "./ProgrammeArt";
 import { engineLabel, LiveFacts, StreamCorner, useStreamFacts } from "./StreamCorner";
 import { useProgrammeArt, type ArtSettings } from "../state/tmdb";
-import { arrangeTiles } from "../state/playerTiles";
+import { arrangeTiles, canPip as canPipHere } from "../state/playerTiles";
 import { isVolumeKey } from "../platform/volumeKeys";
 import "./player.css";
 
@@ -473,8 +473,19 @@ export function PlayerView(p: Props) {
   };
   /** A place picked outright (a programme's start, a finger on the bar): the run of presses before it is over. */
   const jumpTo = (target: number) => { putRun(null); applyScrub(target); };
+  /** The moment [target] lies in the recording on screen, and the TV says it can be wound to. */
+  const inside = (target: number): boolean => {
+    const el = video.current;
+    if (!archive || scrubFrom === undefined || !el || el.ended) return false;
+    const ranges: Array<[number, number]> = [];
+    try { for (let i = 0; i < el.seekable.length; i++) ranges.push([el.seekable.start(i), el.seekable.end(i)]); } catch { return false; }
+    return insidePiece((target - scrubFrom) / 1000, ranges);
+  };
+  const insideTimer = useRef<ReturnType<typeof setTimeout>>();
+  useEffect(() => () => clearTimeout(insideTimer.current), [channel.id, archive?.url]);
   const applyScrub = (target: number, pieceOver = false) => {
     clearTimeout(applyTimer.current);
+    clearTimeout(insideTimer.current);
     const now = Date.now();
     if (target >= now - LIVE_EDGE_S * 1000) { toLive(); return; }
     const back = `${Math.round((now - target) / 60_000)} min back`;
@@ -492,6 +503,20 @@ export function PlayerView(p: Props) {
         target += 60_000;
         if (target >= now - LIVE_EDGE_S * 1000) { toLive(); return; }
         found = scrubUrl(channel, programmes, target, now);
+      }
+      // Another minute of the recording that plays: wound to, not opened anew.
+      if (found && el && !pieceOver && inside(target)) {
+        const goal = (target - (scrubFrom as number)) / 1000, there = found;
+        el.currentTime = goal;
+        if (el.paused || el.ended) void el.play()?.catch?.(() => undefined);
+        placeNow.current = goal * 1000; setPosition(placeNow.current);
+        insideTimer.current = setTimeout(() => {
+          const at = el.currentTime;
+          if (!el.seeking && el.readyState >= 2 && at >= goal - 15 && at <= goal + INSIDE_WAIT_MS / 1000 + 15) return;
+          note("seek", "not wound inside the recording: opened anew");
+          SCRUB_FROM.set(there.url, openedAt(there.url, target)); p.onArchive(there.programme, there.url);
+        }, INSIDE_WAIT_MS);
+        return;
       }
       // How the moment was opened, for a report: the programme on air from its start, or a past one; the address's form only.
       note("seek", `${back}: ${found ? (found.programme.stop > now ? "programme on air" : "archive") : "no archive address"}, catchup ${channel.catchupType ?? "auto"}${found ? `, ${addressForm(found.url)}` : ""}`);
@@ -580,7 +605,7 @@ export function PlayerView(p: Props) {
     clearTimeout(applyTimer.current);
     // The lag may have been read while the presses came to rest.
     const late = () => (runLag.current === null ? 0 : liveLagKnown(channel.url) - runLag.current);
-    applyTimer.current = setTimeout(() => (toOff === 0 ? toLive() : applyScrub(base + moved * 1000 - late())), SCRUB_APPLY_MS);
+    applyTimer.current = setTimeout(() => (toOff === 0 ? toLive() : applyScrub(base + moved * 1000 - late())), toOff !== 0 && inside(base + moved * 1000) ? FILM_APPLY_MS : SCRUB_APPLY_MS);
     show("seek");
   };
   // Another channel before the presses came to rest: the moment picked was the channel before's, and its archive opened
@@ -729,7 +754,7 @@ export function PlayerView(p: Props) {
     if (recording) stopRecording(recId);
     else startRecording(recId, channel.url, now ? `${channel.name} ${now.title}` : channel.name, channel.headers ?? {}, now?.stop ?? null);
   };
-  const canPip = typeof document !== "undefined" && (document as unknown as { pictureInPictureEnabled?: boolean }).pictureInPictureEnabled === true;
+  const canPip = canPipHere();
   const pip = () => { video.current?.requestPictureInPicture().catch(() => undefined); };
   const favorite = isFavorite(p.favorites, channel);
 
@@ -1357,7 +1382,7 @@ export function PlayerView(p: Props) {
             else { setPendingAudio(x); setEngineOverride("hls"); } // the TV's decoder cannot switch: hls.js can
           }} />
       ) : null}
-      {dialog === "about" ? <AboutProgramme channel={channel} at={watching} onClose={() => setDialog(null)} /> : null}
+      {dialog === "about" ? <AboutProgramme channel={channel} at={watching} cur={at.now} next={at.next} story={about} onClose={() => setDialog(null)} /> : null}
       {dialog === "sleep" ? (
         <SleepDialog
           leftMs={sleepAt !== null ? sleepAt - Date.now() : null}
@@ -1405,9 +1430,12 @@ function RecentCard({ card, now }: { card: RowCard; now: number }) {
  * The whole description of what is on (#683, #695): the title in full, its time and what is left, the description and
  * what follows. Opened by a remote key given that job, or by OK on the info; OK or Back close it.
  */
-function AboutProgramme({ channel, at, onClose }: { channel: Channel; at: number; onClose: () => void }) {
+function AboutProgramme({ channel, at, cur, next, story, onClose }: {
+  channel: Channel; at: number; cur: Programme | null; next: Programme | null;
+  /** What the film is about (TMDB), for a guide that tells nothing: the info had it, this window did not (#4873). */
+  story: string; onClose: () => void;
+}) {
   const guide = useContext(GuideContext);
-  const { now: cur, next } = guide.data.nowNext(channel.id, at);
   const [desc, setDesc] = useState<string | undefined>(cur?.desc);
   useEffect(() => {
     let live = true;
@@ -1427,14 +1455,14 @@ function AboutProgramme({ channel, at, onClose }: { channel: Channel; at: number
     document.addEventListener("keydown", onKey, true);
     return () => document.removeEventListener("keydown", onKey, true);
   }, []);
-  const left = cur ? Math.max(0, Math.round((cur.stop - Date.now()) / 60_000)) : 0;
+  const left = cur ? Math.max(0, Math.round((cur.stop - at) / 60_000)) : 0;
   return (
     <div class="pv-about" data-modal role="dialog" aria-label={cur?.title ?? channel.name}>
       <div class="pv-about-card">
         <div class="pv-about-ch"><span class="pv-about-logo"><ChannelLogo channel={channel} /></span><span class="pv-about-name">{channel.name}</span></div>
         <div class="pv-about-title">{cur ? cur.title : t("tbNoGuide")}</div>
         {cur ? <div class="pv-about-time">{t("tbRange", { a: clock(cur.start), b: clock(cur.stop) })} · {t("tbMinutes", { n: left })}</div> : null}
-        {desc ? <div class="pv-about-desc" ref={text}>{desc}</div> : null}
+        {desc || story ? <div class="pv-about-desc" ref={text}>{desc || story}</div> : null}
         {next ? <div class="pv-about-next">{t("tbRange", { a: clock(next.start), b: clock(next.stop) })} {next.title}</div> : null}
         <button class="st-focusable pv-about-close" data-focus="about-close" onClick={onClose}><Icon name="close" size={22} /></button>
       </div>

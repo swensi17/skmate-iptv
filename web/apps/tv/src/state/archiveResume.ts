@@ -45,6 +45,19 @@ export function resumeMoment(channelId: string, programme: { start: number; stop
  */
 export const SCRUB_FROM = new Map<string, number>();
 
+/** This close to the end of what can be wound to, the piece is opened anew: it would run out at once. */
+const INSIDE_END_S = 5;
+/** A recording wound inside itself that shows nothing for so long is opened anew at the moment asked for. */
+export const INSIDE_WAIT_MS = 4_000;
+/**
+ * Whether the moment [goal] seconds into the recording on screen can be wound to there. Opened anew for every rewind, it
+ * cost the wait for the presses to end, a request and a buffer each time, though the TV held the whole programme already
+ * (LG, #4859).
+ */
+export function insidePiece(goal: number, ranges: ReadonlyArray<readonly [number, number]>): boolean {
+  return goal >= 0 && ranges.some(([from, to]) => goal >= from && goal <= to - INSIDE_END_S);
+}
+
 /**
  * What to do when the moment asked for has the very address that plays now (a programme's start over again, a rewind within
  * an Xtream minute): opening it "again" changed nothing. [goal] and [now] are seconds into the piece.
