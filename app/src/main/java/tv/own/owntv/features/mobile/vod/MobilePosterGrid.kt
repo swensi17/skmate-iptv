@@ -39,6 +39,7 @@ import androidx.paging.compose.itemKey
 import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileType
@@ -80,13 +81,14 @@ internal fun <T : Any> MobilePosterSection(
     onSelect: (LiveKey) -> Unit,
     wide: Boolean,
     empty: String,
+    art: MobileArt,
     listKey: Any,
     id: (T) -> Long,
     card: (T) -> PosterCard,
     onOpen: (T) -> Unit,
     onVisible: (List<T>) -> Unit,
 ) {
-    val grid: @Composable (Modifier) -> Unit = { modifier -> PosterGrid(items, empty, listKey, id, card, onOpen, onVisible, modifier) }
+    val grid: @Composable (Modifier) -> Unit = { modifier -> PosterGrid(items, empty, art, listKey, id, card, onOpen, onVisible, modifier) }
     if (wide) {
         Row(Modifier.fillMaxSize()) {
             MobileCategoryList(categories, onSelect, Modifier.width(categoriesWidth))
@@ -104,6 +106,7 @@ internal fun <T : Any> MobilePosterSection(
 private fun <T : Any> PosterGrid(
     items: LazyPagingItems<T>,
     empty: String,
+    art: MobileArt,
     listKey: Any,
     id: (T) -> Long,
     card: (T) -> PosterCard,
@@ -112,7 +115,7 @@ private fun <T : Any> PosterGrid(
     modifier: Modifier,
 ) {
     if (items.itemCount == 0) {
-        if (items.loadState.refresh is LoadState.Loading) MobileLoading(modifier) else MobileEmpty(empty, modifier)
+        if (items.loadState.refresh is LoadState.Loading) MobileLoading(modifier) else MobileEmpty(empty, art, modifier)
         return
     }
     val state = remember(listKey) { LazyGridState() }

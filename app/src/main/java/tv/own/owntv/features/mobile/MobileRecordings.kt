@@ -18,6 +18,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.RecordingEntity
 import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.core.recording.RecordingRules
+import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileConfirm
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileFullPage
@@ -50,7 +51,7 @@ internal fun MobileRecordings(playback: MobilePlayback, onBack: () -> Unit) {
                     }
                 }
             }
-            loaded -> MobileEmpty(stringResource(R.string.recording_empty))
+            loaded -> MobileEmpty(stringResource(R.string.recording_empty), MobileArt.RECORDINGS)
             else -> MobileLoading()
         }
     }

@@ -42,6 +42,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileList
@@ -72,7 +73,7 @@ internal fun MobileProgramme(channel: ChannelEntity, playback: MobilePlayback, m
     val loaded = days
     when {
         loaded == null -> MobileLoading(modifier)
-        loaded.isEmpty() -> MobileEmpty(stringResource(R.string.content_no_guide), modifier)
+        loaded.isEmpty() -> MobileEmpty(stringResource(R.string.content_no_guide), MobileArt.GUIDE, modifier)
         else -> ProgrammeList(channel, loaded, epg, playback, zone, modifier)
     }
 }

@@ -6,10 +6,11 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
@@ -18,24 +19,32 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
+import kotlinx.coroutines.delay
 import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.LocalStagePalette
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.liveAccent
 
@@ -89,7 +98,7 @@ internal fun MobileButton(
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
             .padding(horizontal = 20.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.Center,
+        horizontalArrangement = Arrangement.Center,
     ) {
         if (icon != null) OwnTVIcon(icon, ink, Modifier.padding(end = 8.dp).size(20.dp), filled = true)
         Text(label, style = MobileType.Button, color = ink, textAlign = TextAlign.Center)
@@ -131,21 +140,47 @@ internal val lowWindow: Boolean
     @ReadOnlyComposable
     get() = LocalWindowInfo.current.containerDpSize.height < 480.dp
 
-/** Nothing here: a sentence in the middle and, when there is one, what to do about it. */
+/** Nothing here, or it failed: a drawing and a sentence in the middle and, when there is one, what to do about it. */
 @Composable
-internal fun MobileEmpty(text: String, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
+internal fun MobileEmpty(text: String, art: MobileArt, modifier: Modifier = Modifier, action: String? = null, onAction: () -> Unit = {}) {
+    val low = lowWindow
     Column(
-        modifier.fillMaxWidth().padding(horizontal = 32.dp, vertical = 48.dp),
+        modifier.fillMaxSize().padding(horizontal = 32.dp, vertical = if (low) 4.dp else 24.dp),
+        verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        // On its side with large letters the words and the button need all of the height.
+        if (!low || LocalDensity.current.fontScale < ROOMY_TYPE) MobileArtwork(art, if (low) 96.dp else 168.dp)
+        Text(text, Modifier.padding(top = if (low) 4.dp else 16.dp).widthIn(max = 420.dp), style = MobileType.Body, color = StageColors.Muted, textAlign = TextAlign.Center)
+        if (action != null) MobileButton(action, onAction, Modifier.padding(top = if (low) 8.dp else 20.dp))
+    }
+}
+
+private const val ROOMY_TYPE = 1.2f
+private const val PROBLEM_MS = 5_000L
+
+/** A failure said over the page, in its middle. It leaves by itself or at a touch. */
+@Composable
+internal fun MobileProblem(text: String, art: MobileArt, modifier: Modifier = Modifier, onGone: () -> Unit) {
+    val gone by rememberUpdatedState(onGone)
+    LaunchedEffect(text) {
+        delay(PROBLEM_MS)
+        gone()
+    }
+    val palette = LocalStagePalette.current
+    val shape = RoundedCornerShape(24.dp)
+    Column(
+        modifier.padding(24.dp).widthIn(max = 320.dp).shadow(12.dp, shape).clip(shape).background(palette.page).border(1.dp, palette.ink.copy(alpha = 0.1f), shape)
+            .clickable(onClick = onGone).padding(20.dp).semantics { liveRegion = LiveRegionMode.Assertive },
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Text(text, style = MobileType.Body, color = StageColors.Muted, textAlign = TextAlign.Center)
-        if (action != null) MobileButton(action, onAction, Modifier.padding(top = 20.dp))
+        MobileArtwork(art, if (lowWindow) 96.dp else 144.dp)
+        Text(text, Modifier.padding(top = 12.dp), style = MobileType.Body, color = StageColors.Text, textAlign = TextAlign.Center)
     }
 }
 
 @Composable
 internal fun MobileLoading(modifier: Modifier = Modifier) {
-    Box(modifier.fillMaxWidth().padding(48.dp), contentAlignment = Alignment.Center) {
+    Box(modifier.fillMaxSize().padding(48.dp), contentAlignment = Alignment.Center) {
         tv.own.owntv.ui.components.OwnTVSpinner(sizeDp = 40)
     }
 }

@@ -37,6 +37,7 @@ import tv.own.owntv.core.database.entity.SeriesEntity
 import tv.own.owntv.core.metadata.MetadataImages
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileList
@@ -65,7 +66,7 @@ internal fun MobileSeries(playback: MobilePlayback, wide: Boolean, onOpen: (Seri
     MobilePosterSection(
         series, MobileCategories(rail, counts, selected, R.string.content_category_all_series), vm::select, wide,
         empty = if (query.isBlank()) stringResource(R.string.content_no_series_here) else stringResource(R.string.content_no_series_found, query),
-        listKey = selected to query, id = { it.id },
+        art = if (query.isBlank()) MobileArt.SHOWS else MobileArt.SEARCH, listKey = selected to query, id = { it.id },
         card = { show ->
             PosterCard(
                 if ((show.year ?: show.parsedYear) == null) show.name else nameWithoutYear(show.name), show.posterUrl?.takeIf { it.isNotBlank() } ?: cached[show.id], (show.year ?: show.parsedYear)?.toString(),
@@ -146,7 +147,7 @@ private fun LazyListScope.episodeRows(state: EpisodeListState, vm: SeriesViewMod
     val seasons = state.episodes.map { it.seasonNumber }.distinct().sorted()
     if (state.episodes.isEmpty()) {
         item {
-            if (state.loading) MobileLoading() else MobileEmpty(state.failure ?: stringResource(R.string.content_no_episodes))
+            if (state.loading) MobileLoading() else MobileEmpty(state.failure ?: stringResource(R.string.content_no_episodes), if (state.failure != null) MobileArt.LINK else MobileArt.SHOWS)
         }
         return
     }

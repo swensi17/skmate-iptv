@@ -32,6 +32,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.MobileArt
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
@@ -52,7 +53,7 @@ internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, onProgramme
     val categories = MobileCategories(rail, counts, selected, R.string.content_category_all_channels)
     if (!hasSources) {
         MobileEmpty(
-            stringResource(R.string.content_epg_add_playlist_first), action = stringResource(R.string.setup_add_playlist), onAction = onAddPlaylist,
+            stringResource(R.string.content_epg_add_playlist_first), MobileArt.PLAYLIST, action = stringResource(R.string.setup_add_playlist), onAction = onAddPlaylist,
         )
         return
     }
@@ -93,7 +94,7 @@ private fun ChannelList(
     NowPlayingEffect(vm, channels, state, nowMs)
     val refresh = channels.loadState.refresh
     if (channels.itemCount == 0) {
-        if (refresh is LoadState.Loading) MobileLoading(modifier) else MobileEmpty(emptyText(query), modifier)
+        if (refresh is LoadState.Loading) MobileLoading(modifier) else MobileEmpty(emptyText(query), if (query.isBlank()) MobileArt.CHANNELS else MobileArt.SEARCH, modifier)
         return
     }
     MobileList(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {

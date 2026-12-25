@@ -35,7 +35,6 @@ import tv.own.owntv.core.settings.StartupMode
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.movies.CinemaCatalog
 import tv.own.owntv.features.remote.RemoteShellRequests
-import tv.own.owntv.ui.components.TvNotices
 
 private const val GUIDE_AFTER_MS = 1_200L
 
@@ -53,7 +52,7 @@ internal fun BackgroundWork(playback: MobilePlayback, playlists: List<SourceEnti
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { live.onAppResumed() }
     val unavailable = stringResource(R.string.content_epg_catchup_unavailable)
-    LaunchedEffect(live) { live.catchupUnavailable.collect { TvNotices.show(unavailable) } }
+    LaunchedEffect(live) { live.catchupUnavailable.collect { showFailure(unavailable) } }
     // An external player that could not take the channel: it plays here instead.
     LaunchedEffect(live) { live.internalFallback.collect { playback.started(MainSection.LIVE_TV) } }
     LaunchedEffect(live) { RemoteShellRequests.play.collect { playback.fromOutside(it) } }
@@ -133,7 +132,7 @@ internal fun StartupAction(playback: MobilePlayback, onSelect: (MainSection) -> 
                         ref.itemId.takeIf { it > 0 }?.let { LauncherDeepLink.Live(sourceId = ref.sourceId, itemId = it) },
                     ).firstNotNullOfOrNull { links.resolveLaunch(profile, it) as? LauncherLaunch.Live }?.channel
                 }
-                if (channel != null) playback.fromOutside(channel) else TvNotices.show(gone)
+                if (channel != null) playback.fromOutside(channel) else showFailure(gone)
             }
         }
     }

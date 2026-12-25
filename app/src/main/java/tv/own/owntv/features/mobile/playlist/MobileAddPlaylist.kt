@@ -7,6 +7,8 @@ import android.net.Uri
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,14 +38,18 @@ import tv.own.owntv.core.companion.ClipboardPlaylist
 import tv.own.owntv.core.companion.CompanionController
 import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.features.mobile.kit.MobileArt
+import tv.own.owntv.features.mobile.kit.MobileArtwork
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileCard
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileLoading
+import tv.own.owntv.features.mobile.kit.MobileProblem
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.lowWindow
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
 import tv.own.owntv.ui.components.TvNotices
@@ -99,8 +105,9 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
     val context = LocalContext.current
     val companion = koinInject<CompanionController>()
     val clipboard = LocalClipboard.current
-    var noLink by remember { mutableStateOf(false) }
-    var badFile by remember { mutableStateOf(false) }
+    val noLink = stringResource(R.string.setup_clipboard_no_link)
+    val badFile = stringResource(R.string.mobile_file_not_playlist)
+    var problem by remember { mutableStateOf<String?>(null) }
     var reading by remember { mutableStateOf(false) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
@@ -108,7 +115,7 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
             reading = true
             val address = withContext(Dispatchers.IO) { context.readPlaylist(uri)?.let(companion::savePlaylistText) }
             reading = false
-            badFile = address == null
+            problem = if (address == null) badFile else null
             address?.let(onReady)
         }
     }
@@ -132,15 +139,15 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
                             is ClipboardPlaylist.Text -> withContext(Dispatchers.IO) { companion.savePlaylistText(found.content) }
                             null -> null
                         }
-                        noLink = address == null
+                        problem = if (address == null) noLink else null
                         address?.let(onReady)
                     }
                 },
-                line = if (noLink) stringResource(R.string.setup_clipboard_no_link) else null, icon = OwnTVIcon.LIST,
+                icon = OwnTVIcon.LIST,
             )
             MobileRow(
-                stringResource(R.string.setup_local_file), { runCatching { pick.launch(arrayOf("*/*")) }.onFailure { badFile = true } },
-                line = stringResource(if (badFile) R.string.mobile_file_not_playlist else R.string.setup_local_file_hint_mobile), icon = OwnTVIcon.FOLDER,
+                stringResource(R.string.setup_local_file), { runCatching { pick.launch(arrayOf("*/*")) }.onFailure { problem = badFile } },
+                line = stringResource(R.string.setup_local_file_hint_mobile), icon = OwnTVIcon.FOLDER,
             )
             MobileRow(
                 stringResource(R.string.setup_xtream), { onType(SourceType.XTREAM) }, line = stringResource(R.string.mobile_xtream_line), icon = OwnTVIcon.PERSON,
@@ -151,6 +158,7 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
             )
         }
     }
+    problem?.let { text -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { MobileProblem(text, MobileArt.LINK) { problem = null } } }
 }
 
 /** The text of a picked file when it is a playlist; anything else (a film, a picture) is not read through. */
@@ -168,8 +176,9 @@ private fun Context.readPlaylist(uri: Uri): String? = runCatching {
 private const val HEAD_CHARS = 4_096
 
 @Composable
-private fun ImportPage(title: String, lines: List<String?>, spinner: Boolean = false, buttons: @Composable () -> Unit) {
-    MobileScroll(Modifier.fillMaxSize(), Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+private fun ImportPage(title: String, lines: List<String?>, spinner: Boolean = false, art: MobileArt? = null, buttons: @Composable () -> Unit) {
+    MobileScroll(Modifier.fillMaxSize(), Modifier.fillMaxSize().padding(24.dp), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
+        if (art != null) Box(Modifier.padding(bottom = 16.dp)) { MobileArtwork(art, if (lowWindow) 96.dp else 168.dp) }
         if (spinner) OwnTVSpinner(Modifier.padding(bottom = 16.dp), sizeDp = 40)
         Text(title, style = MobileType.Title, color = StageColors.Text, textAlign = TextAlign.Center)
         lines.filterNotNull().filter { it.isNotBlank() }.distinct().forEach {
@@ -204,6 +213,6 @@ private const val DONE_MS = 7_000L
 
 @Composable
 private fun ImportFailed(view: ImportView.Failed, onRetry: () -> Unit) =
-    ImportPage(stringResource(R.string.settings_sources_import_failed), listOf(view.reason)) {
+    ImportPage(stringResource(R.string.settings_sources_import_failed), listOf(view.reason), art = MobileArt.LINK) {
         MobileButton(stringResource(R.string.settings_sources_try_again), onRetry, Modifier.fillMaxWidth())
     }
