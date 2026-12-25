@@ -1,0 +1,57 @@
+import { describe, expect, it } from "vitest";
+import { ACTIONS, actionOf, DEFAULT_KEYS, FREE_KEYS } from "./actions";
+import { keyName, makeKeys } from "./keys";
+import { pageOf } from "./list";
+import { defaults, parsePrefs } from "./prefs";
+import { clampMoment, heldStep } from "./seek";
+import { WORDS } from "./strings/keys";
+import { wordsFor } from "./strings";
+import { TABLE } from "./strings/table";
+
+describe("keys", () => {
+  it("reads the remotes of LG, Samsung and Android", () => {
+    const by = (keyCode: number, key = "") => keyName({ keyCode, key });
+    expect([by(461), by(10009), by(27, "Escape")]).toEqual(["back", "back", "back"]);
+    expect([by(33), by(427), by(34), by(428)]).toEqual(["chUp", "chUp", "chDown", "chDown"]);
+    expect([by(403), by(404), by(405), by(406)]).toEqual(["red", "green", "yellow", "blue"]);
+    expect([by(48), by(105), by(65, "a")]).toEqual(["0", "9", null]);
+  });
+  it("drops the repeats a slow screen has not drawn yet", () => {
+    const got: string[] = [];
+    let frame: (() => void) | null = null;
+    const k = makeKeys({ press: (n) => got.push(n), hold: () => undefined }, (cb) => { frame = cb; }, () => 1, () => undefined);
+    k.down("down", false); k.down("down", true); k.down("down", true); k.down("down", true);
+    expect(got).toHaveLength(2);
+    frame!(); k.down("down", true);
+    expect(got).toHaveLength(3);
+  });
+  it("never loses the way back: OK and Back cannot be given away", () => {
+    expect(actionOf({ ok: "none", back: "list" }, "ok")).toBe("list");
+    expect(FREE_KEYS).not.toContain("ok"); expect(FREE_KEYS).not.toContain("back");
+    Object.values(DEFAULT_KEYS).forEach((a) => expect(ACTIONS).toContain(a));
+  });
+});
+describe("settings", () => {
+  it("reads what it wrote and repairs what it cannot read", () => {
+    const p = { ...defaults(), lines: 22, palette: 2 };
+    expect(parsePrefs(JSON.stringify(p))).toEqual(p);
+    expect(parsePrefs("{broken")).toEqual(defaults());
+    expect(parsePrefs('{"lines":999,"palette":77,"keys":{"red":"fly"}}')).toEqual(defaults());
+    expect(parsePrefs(null)).toEqual(defaults());
+  });
+});
+describe("pages and winding", () => {
+  it("finds the page of a row", () => { expect([pageOf(0, 18), pageOf(17, 18), pageOf(18, 18), pageOf(9999, 18)]).toEqual([0, 0, 18, 9990]); });
+  it("goes faster the longer the key is held and stays inside the archive", () => {
+    expect(heldStep(15, 0)).toBe(15); expect(heldStep(15, 8)).toBeGreaterThan(15); expect(heldStep(-15, 50)).toBeLessThan(-60);
+    const now = 1e12;
+    expect(clampMoment(now + 5, now, 7)).toBe(now);
+    expect(clampMoment(0, now, 7)).toBeGreaterThan(now - 7 * 86400000);
+  });
+});
+describe("words", () => {
+  it("has every word in every language", () => {
+    expect(Object.keys(TABLE).length).toBe(24);
+    Object.keys(TABLE).forEach((l) => { const w = wordsFor(l); WORDS.forEach((k) => expect(w[k], `${l} ${k}`).toBeTruthy()); });
+  });
+});

@@ -1327,6 +1327,8 @@ export const tr: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "Canlı TV düzeni",
   sa_settings_live_layout_stage: "Sahne",
   sa_settings_live_opens_in: "Canlı TV açılış görünümü",
+  designTitle: "Tasarım",
+  designFailed: "DRM tasarımı açılmadı, SkMate etkin",
   sa_settings_live_preroll_follow: "Genel ayarı kullan",
   sa_settings_live_preroll_overrides_one: "{1} ayar",
   sa_settings_live_preroll_overrides_few: "{1} ayar",

@@ -1,0 +1,206 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { mount, type DrmApp } from "./app";
+import { ALL, FAV, type DrmData, type DrmEvent, type DrmHost, type DrmPlay, type DrmProgramme } from "./contract";
+import type { KeyName } from "./keys";
+import { FakeElement, fakePage } from "./testing/page";
+
+const HOUR = 3600000;
+let page: ReturnType<typeof fakePage>;
+let app: DrmApp | null = null;
+
+/** A host that only remembers what it was told. */
+function fake(n = 100, over: Partial<DrmHost> = {}) {
+  const log: string[] = [];
+  let on: Array<(e: DrmEvent) => void> = [];
+  let play: DrmPlay = { phase: "idle", id: null, category: ALL, paused: false, archive: null };
+  let prefs: string | null = null;
+  let favs = [2];
+  let data: DrmData;
+  const make = () => { data = {
+    channels: Array.from({ length: n }, (_, i) => ({ id: `c${i}`, name: `Channel ${i + 1}`, days: i % 2 ? 0 : 7 })),
+    categories: [{ key: FAV, label: "Fav", items: favs }, { key: ALL, label: "All", items: null }, { key: "G", label: "Group", items: [4, 5, 6] }],
+    playlists: [{ id: "p", name: "P", active: true }], loading: false,
+  }; };
+  make();
+  const tell = (e: DrmEvent) => on.forEach((f) => f(e));
+  const now = Date.now();
+  const show = (i: number): DrmProgramme => ({ start: Math.floor(now / HOUR) * HOUR + i * HOUR, stop: Math.floor(now / HOUR) * HOUR + (i + 1) * HOUR, title: `Show ${i}`, archive: i <= 0 });
+  const host: DrmHost = {
+    data: () => data, play: () => play, moment: () => (play.archive ? play.archive.start + 600000 : Date.now()),
+    on(f) { on.push(f); return () => { on = on.filter((x) => x !== f); }; },
+    now: () => ({ now: show(0), next: show(1) }), want: () => undefined,
+    day: (_id, done) => done([-3, -2, -1, 0, 1, 2].map(show)), details: (_i, _p, done) => done({ text: "Story" }),
+    last: () => null,
+    open(id, category) { log.push(`open ${id} ${category}`); play = { phase: "playing", id, category, paused: false, archive: null }; tell("play"); },
+    openAt(id, at) { log.push(`at ${id} ${Math.round((at - now) / 60000)}`); play = { ...play, phase: "playing", id, archive: show(Math.floor((at - show(0).start) / HOUR)) }; tell("play"); return true; },
+    live() { log.push("live"); play = { ...play, archive: null }; tell("play"); },
+    pause(p) { log.push(`pause ${p}`); play = { ...play, paused: p }; tell("play"); },
+    restart: () => { log.push("restart"); }, zoom: (done) => done("Zoomed"), tracks: (_k, done) => done([{ id: "1", label: "Eng", on: true }, { id: "2", label: "Rus", on: false }]),
+    pickTrack: (k, id) => { log.push(`track ${k} ${id}`); }, picture: (b) => { log.push(b ? "box" : "full"); },
+    favorite(id) { log.push(`fav ${id}`); favs = favs.concat([Number(id.slice(1))]); make(); tell("data"); },
+    playlist: (id) => { log.push(`playlist ${id}`); }, reload: () => { log.push("reload"); }, loadPrefs: () => prefs, savePrefs: (s) => { prefs = s; },
+    language: () => "en", colours: true, settings: (p) => { log.push(`settings ${p}`); }, leave: () => { log.push("leave"); }, exit: () => { log.push("exit"); },
+    ready: () => { log.push("ready"); }, failed: (m) => { log.push(`failed ${m}`); }, ...over,
+  };
+  return { host, log, tell, set: (d: Partial<DrmData>) => { data = { ...data, ...d }; tell("data"); }, prefs: () => prefs };
+}
+const start = (h: DrmHost): FakeElement => { app = mount(page.body as unknown as HTMLElement, h); return page.body.children[page.body.children.length - 1] as FakeElement; };
+const tap = (...keys: KeyName[]) => keys.forEach((k) => { app!.key(k, true, false); app!.key(k, false, false); });
+const picked = (r: FakeElement) => r.all("pick").map((x) => x.all("d-name")[0]!.textContent)[0];
+const title = (r: FakeElement) => (r.all("d-title")[0] ? r.all("d-title")[0]!.textContent : null);
+
+beforeEach(() => {
+  vi.useFakeTimers({ now: new Date(2026, 5, 10, 12, 30) });
+  page = fakePage();
+  vi.stubGlobal("document", page.doc); vi.stubGlobal("window", page.win); vi.stubGlobal("Node", FakeElement);
+});
+afterEach(() => { app?.stop(); app = null; vi.unstubAllGlobals(); vi.useRealTimers(); });
+
+describe("the remote", () => {
+  it("opens with the list, plays what OK picks and shows its info", () => {
+    const f = fake();
+    const r = start(f.host);
+    expect(f.log).toContain("ready");
+    expect(title(r)).toBe("Channels. Category: All");
+    tap("down", "down", "ok");
+    expect(f.log).toContain("open c2 ~all");
+    expect(title(r)).toBe(null);
+    expect(r.all("d-b-name")[0]!.textContent).toContain("Channel 3");
+    vi.advanceTimersByTime(6000);
+    expect(r.all("d-bar")).toHaveLength(0);
+  });
+  it("turns pages with CH and steps round the ends", () => {
+    const r = start(fake().host);
+    tap("chDown"); expect(picked(r)).toBe("Channel 19");
+    tap("chUp", "up"); expect(picked(r)).toBe("Channel 100");
+    tap("down"); expect(picked(r)).toBe("Channel 1");
+  });
+  it("stops at the end while the key is held", () => {
+    const r = start(fake(5).host);
+    app!.key("down", true, false);
+    for (let i = 0; i < 20; i++) { app!.key("down", true, true); vi.advanceTimersByTime(40); }
+    expect(picked(r)).toBe("Channel 5");
+  });
+  it("walks the category with up and down over the picture", () => {
+    const f = fake();
+    start(f.host);
+    f.host.open("c6", "G");
+    tap("up"); expect(f.log[f.log.length - 1]).toBe("open c4 G");
+    tap("down"); expect(f.log[f.log.length - 1]).toBe("open c6 G");
+  });
+  it("tunes by number, at once with OK", () => {
+    const f = fake();
+    start(f.host).all("d-digits");
+    f.host.open("c0", ALL);
+    tap("1", "2", "ok"); expect(f.log[f.log.length - 1]).toBe("open c11 ~all");
+    tap("7"); vi.advanceTimersByTime(1700); expect(f.log[f.log.length - 1]).toBe("open c6 ~all");
+  });
+  it("goes categories, channels, programme, a recording, and back to live", () => {
+    const f = fake();
+    const r = start(f.host);
+    tap("left"); expect(title(r)).toBe("Categories");
+    tap("down", "ok"); expect(title(r)).toBe("Channels. Category: Group");
+    tap("ok"); expect(f.log).toContain("open c4 G");
+    tap("red"); expect(title(r)).toBe("Programme. Channel 5"); expect(picked(r)).toBe("Show 0");
+    tap("up", "ok"); expect(f.log).toContain("at c4 -90");
+    expect(title(r)).toBe(null);
+    tap("back"); tap("back"); expect(f.log[f.log.length - 1]).toBe("live");
+  });
+  it("winds a recording: presses add up and are opened once", () => {
+    const f = fake();
+    start(f.host);
+    f.host.open("c4", ALL); f.host.openAt("c4", Date.now() - 90 * 60000, true);
+    f.log.length = 0;
+    tap("right", "right", "up");
+    expect(f.log).toEqual([]);
+    vi.advanceTimersByTime(1400);
+    expect(f.log).toHaveLength(1);
+    expect(f.log[0]).toMatch(/^at c4 -/);
+    f.log.length = 0;
+    tap("left", "back"); vi.advanceTimersByTime(2000);
+    expect(f.log).toEqual([]);
+  });
+  it("puts a channel into the favourites on a held OK and does not open it", () => {
+    const f = fake();
+    start(f.host);
+    app!.key("ok", true, false); vi.advanceTimersByTime(700); app!.key("ok", false, false);
+    expect(f.log).toContain("fav c0");
+    expect(f.log.some((x) => x.startsWith("open"))).toBe(false);
+  });
+  it("remembers another job for a key", () => {
+    const f = fake();
+    f.host.savePrefs(JSON.stringify({ keys: { up: "aspect" } }));
+    const r = start(f.host);
+    f.host.open("c0", ALL);
+    tap("up");
+    expect(r.all("d-note")[0]!.textContent).toBe("Zoomed");
+  });
+  it("leaves for SkMate from the menu and from the design's settings", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.host.open("c0", ALL);
+    tap("left"); expect(title(r)).toBe("Menu");
+    const steps = (word: string) => { for (let i = 0; i < 40 && picked(r) !== word; i++) tap("down"); };
+    steps("SkMate design"); tap("ok");
+    expect(f.log).toContain("leave");
+    steps("Settings"); tap("ok"); steps("SkMate design"); f.log.length = 0; tap("ok");
+    expect(f.log).toContain("leave");
+  });
+  it("asks before leaving: two Backs, or one held", () => {
+    const f = fake();
+    start(f.host);
+    tap("back"); expect(f.log).not.toContain("exit");
+    tap("back"); expect(f.log).toContain("exit");
+    f.log.length = 0;
+    app!.key("back", true, false); vi.advanceTimersByTime(1100);
+    expect(f.log).toContain("exit");
+  });
+});
+
+describe("what comes from the app", () => {
+  it("starts with the last channel once the list is in", () => {
+    const f = fake(10, { last: () => ({ id: "c5", category: "G" }) });
+    f.set({ loading: true });
+    const r = start(f.host);
+    expect(f.log).not.toContain("open c5 G");
+    f.set({ loading: false });
+    expect(f.log).toContain("open c5 G");
+    expect(title(r)).toBe(null);
+  });
+  it("gives way to a channel the app starts itself, but never closes a list in use", () => {
+    const f = fake();
+    let r = start(f.host);
+    f.host.open("c1", ALL); expect(title(r)).toBe(null);
+    app!.stop();
+    const g = fake();
+    r = start(g.host);
+    tap("down"); g.host.open("c1", ALL);
+    expect(title(r)).toBe("Channels. Category: All");
+  });
+  it("keeps the cursor on its channel when the list changes", () => {
+    const f = fake();
+    const r = start(f.host);
+    tap("down", "down");
+    f.set({ channels: [{ id: "new", name: "New", days: 0 }].concat(f.host.data().channels.slice() as never) });
+    expect(picked(r)).toBe("Channel 3");
+  });
+  it("hears nothing while a window of the app is open", () => {
+    const r = start(fake().host);
+    app!.suspend(true); tap("down"); app!.suspend(false);
+    expect(picked(r)).toBe("Channel 1");
+  });
+  it("hands back to the ordinary design on a fault and leaves nothing behind", () => {
+    const f = fake(10, { now: () => { throw new Error("boom"); } });
+    start(f.host);
+    expect(f.log.some((x) => x.startsWith("failed Error: boom"))).toBe(true);
+    expect(page.body.children).toHaveLength(0);
+    expect(page.head.children).toHaveLength(0);
+    expect(page.win.heardBy("keydown") + page.win.heardBy("keyup") + page.win.heardBy("resize")).toBe(0);
+  });
+  it("draws one page of rows however long the list is", () => {
+    const r = start(fake(10000).host);
+    expect(r.all("d-row")).toHaveLength(18);
+    tap("up"); expect(picked(r)).toBe("Channel 10000");
+    expect(r.all("d-row").length).toBeLessThanOrEqual(18);
+  });
+});

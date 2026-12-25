@@ -1327,6 +1327,8 @@ export const ja: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "ライブTVのレイアウト",
   sa_settings_live_layout_stage: "ステージ",
   sa_settings_live_opens_in: "ライブTVの初期表示",
+  designTitle: "デザイン",
+  designFailed: "DRM デザインを開けなかったため SkMate に戻しました",
   sa_settings_live_preroll_follow: "設定に従う",
   sa_settings_live_preroll_overrides_one: "{1}件",
   sa_settings_live_preroll_overrides_few: "{1}件",

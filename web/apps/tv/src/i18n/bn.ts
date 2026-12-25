@@ -1327,6 +1327,8 @@ export const bn: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "লাইভ টিভির বিন্যাস",
   sa_settings_live_layout_stage: "স্টেজ",
   sa_settings_live_opens_in: "লাইভ টিভি খোলে",
+  designTitle: "ডিজাইন",
+  designFailed: "DRM ডিজাইন খোলা যায়নি, SkMate চালু হয়েছে",
   sa_settings_live_preroll_follow: "সেটিং অনুসরণ করুন",
   sa_settings_live_preroll_overrides_one: "{1} সেট",
   sa_settings_live_preroll_overrides_few: "{1} সেট",

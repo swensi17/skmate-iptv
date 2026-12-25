@@ -185,7 +185,7 @@ export function allListFor(c: Channel | null, channels: readonly Channel[]): rea
 }
 
 /** What a category holds; null for "All channels" and a category that is not there. */
-const channelsOf = (g: string, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] | null =>
+export const channelsOf = (g: string, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): readonly Channel[] | null =>
   g === FAV ? orderChannels(channels.filter((x) => isFavorite(favorites, x)), loadChannelOrder()[FAV])
     : g === RECENT ? recents : g === ARCHIVE ? channels.filter((x) => (x.catchupDays ?? 0) > 0) : g && g !== ALL ? groupList(channels, g) : null;
 

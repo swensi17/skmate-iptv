@@ -131,6 +131,8 @@ export interface Settings {
   navLength: number;
   liveLayout: "stage" | "separate";
   liveOpensIn: "list" | "guide";
+  /** The whole look: SkMate, or the light one in the manner of the DRM-play player (src/drm). */
+  design: "skmate" | "drm";
   /** Remote buttons (stored). */
   chNav: boolean;
   /** Rows a CH+ / rewind and a CH- / fast-forward page in a list (Android chNavUpSkip / chNavDownSkip, 1..1000, default 10). */
@@ -274,7 +276,7 @@ export const DEFAULTS: Settings = {
   accent: "ink", accentHex: "", focusColor: "", focusWidth: 1,
   bgMode: 0, bgLook: 0, bgDim: 40, bgBlur: 40, bgGlow: true, glassOn: true, glassOpacity: 50,
   fontFamily: "PLUS_JAKARTA_SANS", fontSize: 100, logoSize: 100, popupFontSize: 100, popupSize: 100, motionSpeed: "normal",
-  weatherOn: true, weatherPlace: "", tempUnit: "c", navStyle: "docked", navSize: 0, navLength: 0, liveLayout: "stage", liveOpensIn: "list",
+  weatherOn: true, weatherPlace: "", tempUnit: "c", navStyle: "docked", navSize: 0, navLength: 0, liveLayout: "stage", liveOpensIn: "list", design: "skmate",
   // Android SettingsRepository: remember_cat_live / remember_last_live on, films and series off.
   chNav: true, chNavUp: 10, chNavDown: 10, seekStep: 10, liveLeftRightRewinds: false, liveRewindStep: 30, panelDwell: false, liveKeys: {}, browseLastCat: [true, false, false], browseLastItem: [true, false, false],
   extLive: false, extMovies: false, extSeries: false,

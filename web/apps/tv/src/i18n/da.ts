@@ -1327,6 +1327,8 @@ export const da: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "Layout for Live-tv",
   sa_settings_live_layout_stage: "Scene",
   sa_settings_live_opens_in: "Live-tv åbner i",
+  designTitle: "Udseende",
+  designFailed: "DRM-designet kunne ikke åbnes, SkMate er slået til",
   sa_settings_live_preroll_follow: "Følg indstillingen",
   sa_settings_live_preroll_overrides_one: "{1} overstyring",
   sa_settings_live_preroll_overrides_few: "{1} overstyringer",
