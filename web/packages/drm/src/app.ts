@@ -1,0 +1,394 @@
+import { actionOf, type Action } from "./actions";
+import { makeBar } from "./bar";
+import { ALL, FAV, RECENT, type DrmChannel, type DrmData, type DrmHost, type DrmNow, type DrmProgramme } from "./contract";
+import { el, flag, show, text } from "./dom";
+import { keyName, makeKeys, type KeyName } from "./keys";
+import type { Ctx, Page } from "./page";
+import { makePrefs } from "./prefs";
+import { makeScreen } from "./screen";
+import { categoriesPage, categoryOf, channelAt, channelsPage, indexIn, sizeOf } from "./screens/channels";
+import { menuPage, playlistsPage, tracksPage } from "./screens/menu";
+import { programmePage } from "./screens/programme";
+import { settingsPage } from "./screens/settings";
+import { clampMoment, DIGIT_SEEK, heldStep, LIVE_EDGE_MS, SEEK_REST_MS } from "./seek";
+import { wordsFor } from "./strings";
+import { COLOURS, look } from "./theme";
+
+const DIGITS_MS = 1600;
+const NOTE_MS = 3500;
+const EXIT_MS = 2500;
+
+export interface DrmApp {
+  /** A key by its name, for an app that reads the remote itself. */
+  key(name: KeyName, down: boolean, repeat: boolean): void;
+  /** Something of the app stands over the design: the keys are not the design's. */
+  suspend(on: boolean): void;
+  stop(): void;
+}
+
+/** Puts the design into [parent] and runs it on [host]. */
+export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp {
+  const words = wordsFor(host.language());
+  const prefs = makePrefs(host);
+  const sheet = el("", document.head as unknown as HTMLElement, "style");
+  const root = el("drm", parent);
+  root.setAttribute("data-drm", "");
+  const bar = makeBar(root);
+  const digits = el("d-digits", root);
+  const note = el("d-note", root);
+  show(digits, false); show(note, false);
+  let stopped = false;
+  let suspended = false;
+  /** Pages under the open one, with the row each was left on. */
+  let under: Array<{ page: Page; at: number }> = [];
+  let barTill = 0;
+  let story = false;
+  let typed = "";
+  let wind: { to: number; repeats: number } | null = null;
+  let list: { id: string; items: readonly DrmProgramme[] } | null = null;
+  let backAt = 0;
+  let started = false;
+  /** The list the design opened with, not touched yet: a channel the app starts by itself takes its place. */
+  let fresh = false;
+  let playing: string | null = null;
+  let bare = false;
+  const timers: Record<string, ReturnType<typeof setTimeout> | undefined> = {};
+
+  const fail = (e: unknown): void => {
+    if (stopped) return;
+    const m = e instanceof Error ? `${e.name}: ${e.message}` : String(e);
+    app.stop();
+    host.failed(m);
+  };
+  /** Everything that comes from outside runs through here: a fault takes the viewer back to the ordinary design. */
+  const safe = <A extends unknown[]>(f: (...a: A) => void) => (...a: A): void => { if (stopped) return; try { f(...a); } catch (e) { fail(e); } };
+  const after = (name: string, ms: number, f: () => void): void => { clearTimeout(timers[name]); timers[name] = setTimeout(safe(f), ms); };
+  const drop = (name: string): void => clearTimeout(timers[name]);
+
+  // ---- The places of the channels, worked out once a list.
+  let data: DrmData = host.data();
+  let places: Record<string, number> | null = null;
+  const place = (id: string | null): number => {
+    if (id === null) return -1;
+    if (!places) { const m: Record<string, number> = {}; data.channels.forEach((c, i) => { m[`$${c.id}`] = i; }); places = m; }
+    const i = places[`$${id}`];
+    return i === undefined ? -1 : i;
+  };
+  const current = (): DrmChannel | undefined => data.channels[place(host.play().id)];
+
+  /** What stands on the screen changed: the app hears when the picture is all that is left, and when it is not. */
+  const seen = (): void => {
+    const only = (): boolean => started && !screen.page && !barOn() && !typed && !noted;
+    const put = (on: boolean): void => { if (on !== bare) { bare = on; if (host.bare) host.bare(on); } };
+    // Something to show is told at once; an empty screen only when it lasts.
+    if (only()) after("bare", 300, () => put(only())); else put(false);
+  };
+  let noted = false;
+  const say = (words1: string): void => {
+    const put = (on: boolean): void => { noted = on; show(note, on); seen(); };
+    text(note, words1); put(!!words1);
+    if (words1) after("note", NOTE_MS, () => put(false));
+  };
+
+  // ---- The picture's info.
+  const winding = (): boolean => wind !== null;
+  const drawBar = (): void => {
+    const p = host.play(), c = current();
+    const moment = wind ? wind.to : host.moment();
+    let guide: DrmNow | undefined = c ? host.now(c.id) : undefined;
+    let play = p;
+    if (wind && list && c && list.id === c.id) {
+      // The programme the winding has reached, not the one on the picture.
+      const at = list.items.filter((x) => x.start <= moment && moment < x.stop)[0] || null;
+      play = Object.assign({}, p, { archive: at });
+      if (!at) guide = undefined;
+    }
+    const cat = categoryOf(ctx, p.category);
+    const i = c ? indexIn(ctx, cat, c.id) : -1;
+    bar.draw({
+      num: i >= 0 ? String(i + 1) : "", name: c ? c.name : "", logo: c && prefs.get().logos ? c.logo || "" : "", play, guide, moment, winding: winding(),
+      state: wind ? "" : p.phase === "failed" ? p.error || words.failed : p.phase === "loading" ? words.loading : p.paused ? words.pause : "",
+    });
+  };
+  const barOn = (): boolean => !screen.page && (barTill > Date.now() || winding() || story);
+  const paintBar = (): void => { const on = barOn(); bar.show(on); if (on) drawBar(); seen(); };
+  const showBar = (ms: number = prefs.get().info * 1000): void => {
+    barTill = Date.now() + ms;
+    paintBar();
+    after("bar", ms + 30, paintBar);
+  };
+  const tellStory = (on: boolean): void => {
+    story = on;
+    const c = current();
+    if (!on || !c) { story = false; bar.story(null); paintBar(); return; }
+    const n = host.now(c.id);
+    const p = host.play().archive || (n ? n.now : null);
+    paintBar();
+    if (!p) { bar.story(words.noGuide); return; }
+    bar.story(p.title);
+    host.details(c.id, p, safe((d) => { if (story) bar.story(d.text ? `${p.title}\n${d.text}` : p.title); }));
+  };
+  const hideBar = (): void => { barTill = 0; story = false; bar.story(null); paintBar(); };
+
+  // ---- Pages.
+  const screen = makeScreen(root, words, {
+    ok: safe((i) => { if (screen.page) screen.page.ok(i); }),
+    hint: safe((k) => press(k, false)),
+    shown: safe((a, b) => { const p = screen.page; if (p && p.ids) host.want(p.ids(a, b)); }),
+    picture: (box) => host.picture(box),
+  });
+  const open = (page: Page, at?: number): void => { if (!screen.page) hideBar(); screen.open(page, at); seen(); };
+  const ctx: Ctx = {
+    host, prefs, words, place, note: say,
+    open(page) { if (screen.page) under.push({ page: screen.page, at: screen.at }); open(page); },
+    swap: (page) => open(page),
+    back() { const u = under.pop(); if (u) screen.open(u.page, u.at); else ctx.toPicture(); },
+    toPicture() { under = []; screen.close(); showBar(); },
+    redraw: (page, name) => screen.arrive(page || null, name || ""),
+    row: () => screen.at,
+    restyle() { style(); screen.fit(prefs.get()); screen.hints(); },
+    run: (a) => run(a),
+  };
+  const style = (): void => { const p = prefs.get(); sheet.textContent = look(COLOURS[p.palette] || (COLOURS[0] as (typeof COLOURS)[0]), p.dim, p.side); };
+  /** A list opened by a key: over the picture it is the first page, over a page it takes its place. */
+  const show1 = (page: Page): void => { under = []; open(page); };
+
+  // ---- What the keys do.
+  const step = (d: number): void => {
+    const p = host.play(), cat = categoryOf(ctx, p.category);
+    const n = sizeOf(ctx, cat);
+    if (n === 0) return;
+    const at = indexIn(ctx, cat, p.id);
+    const next = channelAt(ctx, cat, at < 0 ? 0 : (at + d + n) % n);
+    if (next) host.open(next.id, cat ? cat.key : ALL);
+  };
+  const applyWind = (): void => {
+    drop("wind");
+    const w = wind, c = current();
+    wind = null;
+    if (!w || !c) return;
+    if (w.to >= Date.now() - LIVE_EDGE_MS) { if (host.play().archive) host.live(); } else if (!host.openAt(c.id, w.to, true)) say(words.noArchive);
+    showBar();
+  };
+  const windBy = (seconds: number, held: boolean): void => {
+    const c = current();
+    if (!c) return;
+    if (c.days <= 0) { say(words.noArchive); return; }
+    if (!list || list.id !== c.id) { const id = c.id; list = { id, items: [] }; host.day(id, safe((items) => { list = { id, items }; if (wind) paintBar(); })); }
+    const repeats = held && wind ? wind.repeats + 1 : 0;
+    wind = { to: clampMoment((wind ? wind.to : host.moment()) + heldStep(seconds, repeats) * 1000, Date.now(), c.days), repeats };
+    paintBar();
+    after("wind", SEEK_REST_MS, applyWind);
+  };
+  const channelPage = (records: boolean): void => { const c = current(); if (c) show1(programmePage(ctx, c, records)); else say(words.empty); };
+  const run = (a: Action, held = false): void => {
+    const p = host.play();
+    switch (a) {
+      case "none": return;
+      case "list": show1(channelsPage(ctx, p.category)); return;
+      case "categories": show1(categoriesPage(ctx, p.category)); return;
+      case "favorites": show1(channelsPage(ctx, FAV)); return;
+      case "recents": show1(channelsPage(ctx, RECENT)); return;
+      case "programme": channelPage(false); return;
+      case "records": channelPage(true); return;
+      case "menu": show1(menuPage(ctx)); return;
+      case "playlists": ctx.open(playlistsPage(ctx)); return;
+      case "settings": ctx.open(settingsPage(ctx)); return;
+      case "audio": case "subs": ctx.open(tracksPage(ctx, a)); return;
+      default:
+    }
+    // The rest works on the picture: an open page gives way to it.
+    if (screen.page) ctx.toPicture();
+    const c = current();
+    switch (a) {
+      case "info": if (story) hideBar(); else if (barTill > Date.now()) tellStory(true); else showBar(30000); return;
+      case "lastChannel": {
+        const recent = categoryOf(ctx, RECENT);
+        if (!recent || recent.key !== RECENT) return;
+        for (let i = 0; i < Math.min(2, sizeOf(ctx, recent)); i++) { const x = channelAt(ctx, recent, i); if (x && x.id !== p.id) { host.open(x.id, p.category); return; } }
+        return;
+      }
+      case "addFav": if (c) { const f = categoryOf(ctx, FAV); const had = !!f && f.key === FAV && indexIn(ctx, f, c.id) >= 0; host.favorite(c.id); say(`${c.name}: ${had ? words.unfavDone : words.favDone}`); } return;
+      case "pause": host.pause(!p.paused); showBar(p.paused ? undefined : 3600000); return;
+      case "restart": if (p.archive) host.live(); else host.restart(); showBar(); return;
+      case "aspect": host.zoom(safe(say)); return;
+      case "back1": windBy(-60, held); return;
+      case "ahead1": windBy(60, held); return;
+      case "chNext": step(1); return;
+      case "chPrev": step(-1); return;
+      default:
+    }
+  };
+
+  // ---- Digits: a channel by its number in the open list.
+  const tune = (): void => {
+    drop("digits");
+    const n = Number(typed);
+    typed = "";
+    show(digits, false); seen();
+    if (!n) return;
+    if (screen.page) { screen.jump(n - 1); return; }
+    const p = host.play(), cat = categoryOf(ctx, p.category);
+    const c = n <= sizeOf(ctx, cat) ? channelAt(ctx, cat, n - 1) : undefined;
+    if (c) host.open(c.id, cat ? cat.key : ALL);
+  };
+  const digit = (d: string): void => {
+    typed = (typed + d).slice(-5);
+    if (typed === "0") { typed = ""; return; }
+    text(digits, typed);
+    show(digits, true); seen();
+    after("digits", DIGITS_MS, tune);
+  };
+
+  const leaveOrAsk = (): void => {
+    if (Date.now() - backAt < EXIT_MS) { host.exit(); return; }
+    backAt = Date.now();
+    say(words.pressBack);
+  };
+  const back = (): void => {
+    if (typed) { typed = ""; drop("digits"); show(digits, false); seen(); return; }
+    if (wind) { wind = null; drop("wind"); hideBar(); return; }
+    if (screen.page) {
+      // Nothing plays under the first list: Back there is on the way out.
+      if (under.length === 0 && host.play().phase === "idle") leaveOrAsk(); else ctx.back();
+      return;
+    }
+    if (story || barTill > Date.now()) { hideBar(); return; }
+    if (host.play().archive) { host.live(); showBar(); return; }
+    leaveOrAsk();
+  };
+
+  const onPage = (page: Page, k: KeyName, held: boolean): void => {
+    const s = prefs.get(), i = screen.at;
+    if (k === "up" || k === "down") { screen.move(k === "up" ? -1 : 1, held); return; }
+    if (k === "ok") { if (typed) tune(); else page.ok(i); return; }
+    if (k === "chUp" || k === "rewind" || k === "prev") { screen.leaf(-1); return; }
+    if (k === "chDown" || k === "forward" || k === "next") { screen.leaf(1); return; }
+    if (k === "left" || k === "right") {
+      if (page.plain !== true && s.arrows === "page") { screen.leaf(k === "left" ? -1 : 1); return; }
+      if (held) return;
+      if (k === "left" && page.left) page.left(i); else if (k === "right" && page.right) page.right(i);
+      return;
+    }
+    if (held) return;
+    if (k >= "0" && k <= "9") { if (!page.plain) digit(k); return; }
+    const a = actionOf(s.keys, k);
+    if (page.act && page.act(a, i)) return;
+    if (a === "chNext" || a === "chPrev" || a === "info" || a === "back1" || a === "ahead1") return;
+    run(a);
+  };
+  const press = (k: KeyName, held: boolean): void => {
+    fresh = false;
+    if (k === "back") { back(); return; }
+    const page = screen.page;
+    if (page) { onPage(page, k, held); return; }
+    const p = host.play();
+    if (wind && k === "ok") { applyWind(); return; }
+    if (k === "ok" && typed) { tune(); return; }
+    if (p.archive) {
+      if (k === "left" || k === "right") { windBy(k === "left" ? -15 : 15, held); return; }
+      if (k === "up" || k === "down") { windBy(k === "up" ? 60 : -60, held); return; }
+      if (DIGIT_SEEK[k] !== undefined) { windBy(DIGIT_SEEK[k] as number, held); return; }
+      if (k === "0") { run("pause"); return; }
+      if (k === "8") { host.live(); showBar(); return; }
+      if (k === "2" || k === "5") {
+        const to = k === "2" ? (host.moment() - p.archive.start > 15000 ? p.archive.start : p.archive.start - 1000) : p.archive.stop + 1000;
+        wind = { to, repeats: 0 };
+        applyWind();
+        return;
+      }
+    }
+    if (k === "ok" && p.phase === "idle") { run("list"); return; }
+    if (k >= "0" && k <= "9") { if (!held) digit(k); return; }
+    const a = actionOf(prefs.get().keys, k);
+    if (held && a !== "chNext" && a !== "chPrev" && a !== "back1" && a !== "ahead1") return;
+    run(a, held);
+  };
+  const frame = (cb: () => void): void => { (window.requestAnimationFrame || ((f: () => void) => setTimeout(f, 16)))(() => { setTimeout(cb, 0); }); };
+  const keys = makeKeys({
+    press: safe(press),
+    hold: safe((k) => {
+      if (k === "back") { host.exit(); return; }
+      const page = screen.page;
+      if (page && page.hold) page.hold(screen.at); else if (page) page.ok(screen.at); else if (current()) run("addFav");
+    }),
+  }, frame);
+
+  // ---- What the app tells.
+  const sync = (): void => {
+    const p = host.play();
+    flag(root, "on", p.id !== null && p.phase === "playing");
+    if (p.id !== null && fresh) { fresh = false; under = []; screen.close(); }
+    if (p.id !== playing) { playing = p.id; wind = null; story = false; bar.story(null); if (p.id && !screen.page) showBar(); if (p.id) host.want([p.id]); }
+    // An error stays on the screen until something is done about it.
+    if (p.phase === "failed" || p.paused) barTill = Date.now() + 3600000; else if (barTill > Date.now() + 60000) barTill = Date.now() + prefs.get().info * 1000;
+    paintBar();
+  };
+  const begin = (): void => {
+    if (started || data.channels.length === 0 || data.loading) return;
+    started = true;
+    if (host.play().id !== null) return;
+    const last = host.last();
+    if (last && place(last.id) >= 0) { host.open(last.id, last.category); ctx.toPicture(); }
+  };
+  const off = host.on(safe((what) => {
+    if (what === "data") {
+      data = host.data();
+      places = null;
+      screen.reload();
+      begin();
+      paintBar();
+    } else if (what === "guide") {
+      after("guide", 60, () => { screen.refresh(); paintBar(); });
+    } else sync();
+  }));
+
+  const onKey = (down: boolean) => (e: KeyboardEvent): void => {
+    if (suspended || stopped) return;
+    const k = keyName(e);
+    if (!k) return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    if (down) keys.down(k, e.repeat); else keys.up(k);
+  };
+  const kd = onKey(true), ku = onKey(false);
+  const fit = safe(() => screen.fit(prefs.get()));
+  const wheel = (e: WheelEvent): void => { if (!suspended && screen.page) screen.move(e.deltaY > 0 ? 3 : -3, true); };
+  root.addEventListener("click", safe((e: MouseEvent) => { if (!suspended && !screen.page && e.target instanceof Node && root.contains(e.target)) run("list"); }));
+  root.addEventListener("wheel", safe(wheel) as (e: WheelEvent) => void);
+  if (listen) { window.addEventListener("keydown", kd, true); window.addEventListener("keyup", ku, true); }
+  window.addEventListener("resize", fit);
+  let beat = 0;
+  const ticker = setInterval(safe(() => {
+    if (document.hidden) return;
+    screen.tick();
+    if (barOn()) { if (host.play().archive || winding()) drawBar(); else bar.tick(); }
+    if (++beat % 30 === 0) { screen.refresh(); paintBar(); }
+  }), 1000);
+
+  const app: DrmApp = {
+    key: (k, down, repeat) => { if (suspended || stopped) return; if (down) keys.down(k, repeat); else keys.up(k); },
+    suspend(on) { if (on === suspended) return; suspended = on; keys.reset(); },
+    stop() {
+      if (stopped) return;
+      stopped = true;
+      off();
+      clearInterval(ticker);
+      Object.keys(timers).forEach(drop);
+      keys.reset();
+      screen.stop();
+      window.removeEventListener("keydown", kd, true); window.removeEventListener("keyup", ku, true); window.removeEventListener("resize", fit);
+      if (root.parentNode) root.parentNode.removeChild(root);
+      if (sheet.parentNode) sheet.parentNode.removeChild(sheet);
+    },
+  };
+  safe(() => {
+    style();
+    screen.fit(prefs.get());
+    if (host.play().id === null) { show1(channelsPage(ctx, ALL)); fresh = true; }
+    sync();
+    begin();
+    host.ready();
+  })();
+  return app;
+}

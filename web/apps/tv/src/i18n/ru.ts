@@ -1325,6 +1325,8 @@ export const ru = {
   sa_settings_live_layout: "Оформление Прямого эфира",
   sa_settings_live_layout_stage: "Сцена",
   sa_settings_live_opens_in: "Прямой эфир открывается в виде",
+  designTitle: "Дизайн",
+  designFailed: "Дизайн DRM не открылся, включён SkMate",
   sa_settings_live_preroll_follow: "Как в настройках",
   sa_settings_live_preroll_overrides_one: "{1} набор",
   sa_settings_live_preroll_overrides_few: "{1} набора",
