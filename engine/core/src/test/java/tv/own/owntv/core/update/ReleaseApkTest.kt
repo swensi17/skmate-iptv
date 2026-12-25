@@ -24,6 +24,16 @@ class ReleaseApkTest {
         assertEquals("u/x86", pickReleaseApk(split, ReleaseAbi.X86_64))
     }
 
+    /** GitHub lists the files of a release by name; the one for phones must not become the update of a 32-bit TV. */
+    @Test fun the_phone_file_changes_no_update() {
+        val listed = (split + ("SkMate-Phone-arm64.apk" to "u/phone")).sortedBy { it.first }
+        assertEquals("u/arm", pickReleaseApk(listed, ReleaseAbi.ARM))
+        assertEquals("u/arm64", pickReleaseApk(listed, ReleaseAbi.ARM64))
+        assertEquals("u/x86", pickReleaseApk(listed, ReleaseAbi.X86_64))
+        // What versions up to 2.4.2 take.
+        assertEquals("u/arm", listed.first { it.first.endsWith(".apk") && !it.first.contains("x86_64") }.second)
+    }
+
     @Test fun arm64_falls_back_to_arm_on_an_older_release() {
         assertEquals("o/arm", pickReleaseApk(old, ReleaseAbi.ARM64))
     }

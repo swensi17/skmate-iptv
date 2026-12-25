@@ -172,6 +172,7 @@
 | 设备 | 系统 | 文件 |
 |---|---|---|
 | Android TV、Google TV 电视和盒子 | Android 7.0 及以上 | [APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
+| 手机和平板（alpha 版） | Android 7.0 及以上，64 位 | [手机版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk) |
 | Amazon Fire TV | Fire OS 6 及以上 | [同一 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-IPTV.apk) |
 | 三星智能电视 | Tizen 2.4 及以上（2016 年及以后的型号） | [.wgt](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-tizen.wgt) |
 | LG 智能电视 | webOS 1.0 及以上 | [.ipk](https://github.com/swensi17/skmate-tv/releases/latest/download/SkMate-IPTV-webos.ipk) |
@@ -186,6 +187,10 @@
 2. 在电视上用 **Downloader** 应用打开该链接。
 3. 允许从该来源安装并安装 APK。
 4. 在应用内或用手机扫码添加播放列表。
+
+手机和平板（alpha 版）请使用单独的文件：**https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk**
+
+**提示“应用未安装”？** 手机和平板请安装[手机版 APK](https://github.com/swensi17/skmate-iptv/releases/latest/download/SkMate-Phone-arm64.apk)：许多新机型只支持 64 位应用。如果已装有其他来源的 SkMate，请先卸载，之后需要重新添加播放列表。需要 Android 7.0 或更高版本。
 
 支持 Android TV / Google TV 7.0+、Fire TV 以及 Android 机顶盒（arm64-v8a、armeabi-v7a）。
 
