@@ -19,6 +19,8 @@ const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => { w
 let id = 0; const wait = new Map(); ws.onmessage = (m) => { const d = JSON.parse(m.data); wait.get(d.id)?.(d.result ?? d); wait.delete(d.id); };
 const send = (method, params = {}) => new Promise((r) => { wait.set(++id, r); ws.send(JSON.stringify({ id, method, params })); });
 const ev = async (expression) => { const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? "eval"); return r.result?.value; };
+// Браузер отвечает раньше, чем страница загрузится.
+for (let i = 0; !(await ev(`document.readyState==="complete"&&!!document.getElementById("font")&&typeof stand==="object"`)); i++) { if (i > 100) throw new Error("страница не загрузилась"); await sleep(100); }
 let bad = 0, seen = 0; const found = new Map();
 const tap = (...k) => ev(`stand.tap(${k.map((x) => JSON.stringify(x)).join()})`);
 async function look(where, screen, shot) {
