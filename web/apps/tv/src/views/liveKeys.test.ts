@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
-import { liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob } from "./liveKeys";
+import { KEY_ACTIONS } from "./SettingsPages";
+import { PLAYER_TILES } from "../state/playerTiles";
+import { BY_LABEL, LIVE_JOB_TILES, liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob } from "./liveKeys";
 
 describe("live keys (Settings > Remote buttons)", () => {
   it("a key left alone does its usual job (Android: OK info, up next, down previous, left list, right history)", () => {
@@ -20,6 +22,12 @@ describe("live keys (Settings > Remote buttons)", () => {
     expect(liveKeyIsCustom(map, "ok")).toBe(true);
     expect(liveKeyIsCustom(map, "up")).toBe(false); // the usual job chosen again is not custom
     expect(liveKeyJob(map, "left")).toBe("list");
+  });
+  it("every action offered is one the player knows, and a button's action names a button there is (#4736, #4737)", () => {
+    expect(KEY_ACTIONS.filter((k) => !BY_LABEL[k])).toEqual([]);
+    expect(Object.keys(BY_LABEL).filter((k) => !(KEY_ACTIONS as string[]).includes(k))).toEqual([]);
+    expect(Object.values(LIVE_JOB_TILES).filter((id) => !PLAYER_TILES.some((x) => x.id === id))).toEqual([]);
+    expect(liveKeyJob({ down: "navSettings" }, "down")).toBe("settings");
   });
   it("applies with the controls hidden, and on the info for OK and the sideways arrows only", () => {
     expect(liveKeyFree(false, "info", "up")).toBe(true);
