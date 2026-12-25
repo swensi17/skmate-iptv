@@ -105,6 +105,8 @@ import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
 import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.core.live.ProviderTags
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.towardsMenu
 
 /** Live TV: the channel list, the stage beside it and the categories as a sheet or a column. */
 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
@@ -899,6 +901,7 @@ fun LiveScreen(
         // The categories push the list aside and it gives up their width, so the picture keeps its place.
         val pushed = if (tvBox) listPush else 0.dp
         val listWidth = (if (previewShown) listW else row - (listX - margin)) - listSqueeze - pushed
+        val rowParts = rowPartsFor(listW - if (tvBox && categoriesOpen) sheetW else 0.dp)
         SideEffect { guideInListPlace = !threeColumns && guideChannel != null }
         tv.own.owntv.features.shell.MiniPlayerKeepsClear(tvBox && categoriesOpen, sheetW)
 
@@ -1079,10 +1082,7 @@ fun LiveScreen(
                             .onFocusChanged { if (it.hasFocus && previewEnabled && !tv.own.owntv.features.shell.TvBoxNav) vm.stopPreview() }
                             // ◀ Categories from the search field too, as from the rows (not while typing — a search that found nothing here may be in another category).
                             .onPreviewKeyEvent { e ->
-                                if (e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown &&
-                                    e.key == androidx.compose.ui.input.key.Key.DirectionLeft &&
-                                    !searchEditing && lockedKey == null
-                                ) {
+                                if (e.towardsMenu && !searchEditing && lockedKey == null) {
                                     if (separate) runCatching { railFocus.requestFocus() } else categoriesOpen = true
                                     true
                                 } else false
@@ -1234,6 +1234,7 @@ fun LiveScreen(
                     androidx.compose.runtime.CompositionLocalProvider(
                         androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec,
                         LocalNarrowRows provides (tvBox && categoriesOpen),
+                        LocalRowParts provides rowParts,
                     ) {
                     ListColumn(
                         state = effectiveListState,
@@ -1296,7 +1297,7 @@ fun LiveScreen(
                                             }
                                             return@onPreviewKeyEvent true
                                         }
-                                        when (e.key) {
+                                        when (e.sideKey) {
                                             // The remote's Menu key opens the same menu as holding OK.
                                             androidx.compose.ui.input.key.Key.Menu -> { contextChannel = channel; contextChannelId = channel.id; true }
                                             // ◀ Categories: the sheet (Stage) or the column (Separate); pinned lists have none.
@@ -2277,7 +2278,7 @@ internal fun EpgOffsetDialog(
             radius = 18.mpx,
             focusStyle = tv.own.owntv.ui.stage.StageFocus.FX,
             modifier = Modifier.fillMaxWidth().height(tv.own.owntv.ui.stage.roomFor(84.mpx, 36.mpxSp)).focusRequester(valueFocus).onPreviewKeyEvent { e ->
-                val d = when (e.key) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
+                val d = when (e.sideKey) { Key.DirectionLeft -> -1; Key.DirectionRight -> 1; else -> 0 }
                 if (d != 0 && e.type == KeyEventType.KeyDown) minutes = (minutes + d * 30).coerceIn(-12 * 60, 14 * 60)
                 d != 0
             },

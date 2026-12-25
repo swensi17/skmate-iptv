@@ -12,7 +12,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
@@ -46,7 +45,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.draw.drawWithCache
-import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
@@ -58,7 +56,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
@@ -82,6 +79,10 @@ import tv.own.owntv.features.live.chosenRowHeight
 import tv.own.owntv.features.live.rowMark
 import tv.own.owntv.features.live.rowMarkPlace
 import tv.own.owntv.features.live.tableRule
+import tv.own.owntv.features.shell.ReadingSide
+import tv.own.owntv.features.shell.awayFromMenu
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -433,7 +434,7 @@ fun TvBoxChannelPanel(
                     )
                     .onPreviewKeyEvent { e ->
                         if (!active) false
-                        else if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) {
+                        else if (e.towardsMenu) {
                             if (onOpenCategories != null) onOpenCategories() else onDismiss()
                             true
                         } else if (e.type == KeyEventType.KeyDown && (
@@ -448,7 +449,7 @@ fun TvBoxChannelPanel(
                                 wrapTick++
                             }
                             true
-                        } else if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) {
+                        } else if (e.awayFromMenu) {
                             // A list still loading has no channel to show the guide of: the key waits.
                             focused?.let { sideFor = it; inSide = true; sideRefocus++ }
                             true
@@ -597,7 +598,7 @@ fun TvBoxChannelPanel(
                             // Fades in and moves the guide down smoothly when the poster arrives, instead of a jump.
                             Box(if (smooth) Modifier.animateItem() else Modifier) {
                                 panelProgrammeArt(a, c.text, Soft, posterFocus, onFocused = { showFrom(0) }) { key ->
-                                    when (key) {
+                                    when (sideKey(key, ReadingSide.fromRight)) {
                                         Key.DirectionLeft -> { runCatching { firstFocus.requestFocus() }; true }
                                         // ▼ goes to the line right under the poster: what is on, or, once earlier
                                         // programmes were brought in above it, the first of them. The on-air line is
@@ -891,7 +892,7 @@ internal fun Modifier.cardStop(cf: CardFocus?, first: Boolean = false, onOk: (()
         .onFocusChanged { on = it.isFocused }
         .onPreviewKeyEvent { e ->
             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-            when (e.key) {
+            when (e.sideKey) {
                 Key.DirectionLeft -> { cf.onBack(); true }
                 Key.DirectionRight -> true
                 Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> { onOk?.invoke(); onOk != null }
@@ -1131,7 +1132,7 @@ private fun scheduleLine(
             .onFocusChanged { if (it.isFocused) onFocused() }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (e.key) {
+                when (e.sideKey) {
                     Key.DirectionLeft -> { toList(); true }
                     Key.DirectionRight -> true
                     Key.DirectionUp -> onUpAtTop?.let { it(); true } ?: false

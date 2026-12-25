@@ -51,20 +51,16 @@ import tv.own.owntv.ui.components.rowKey
 import tv.own.owntv.ui.components.rowType
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.ListGrid
-import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StagePoster
 import tv.own.owntv.ui.stage.StageSearchField
 import tv.own.owntv.ui.stage.StageSegmented
 import tv.own.owntv.ui.stage.StageTool
-import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
-import tv.own.owntv.ui.theme.stageText
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.Spacer
@@ -106,7 +102,6 @@ import kotlinx.coroutines.launch
 import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.customize.categoryRestoreSummary
 import tv.own.owntv.core.customize.CategoryRestorePlan
@@ -138,6 +133,8 @@ import tv.own.owntv.ui.components.rememberTargetId
 import androidx.compose.foundation.layout.width
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.shell.sideKey
+import tv.own.owntv.features.shell.towardsMenu
 
 @Composable
 fun MoviesScreen(
@@ -600,7 +597,7 @@ fun MoviesScreen(
     // found nothing here may be in another category), but not while typing, where ◀ moves the cursor.
     var searchEditing by remember { mutableStateOf(false) }
     val searchLeft = Modifier.onPreviewKeyEvent { e ->
-        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft && !searchEditing && lockedKey == null) {
+        if (e.towardsMenu && !searchEditing && lockedKey == null) {
             if (cinematic) categoriesOpen = true else runCatching { railFocus.requestFocus() }
             true
         } else false
@@ -712,7 +709,7 @@ fun MoviesScreen(
                                             .onFocusChanged { if (it.isFocused) onMovieFocus(movie) }
                                             .onPreviewKeyEvent { e ->
                                                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                                when (e.key) {
+                                                when (e.sideKey) {
                                                     Key.Menu -> { openMenu(movie, index); true }
                                                     // ◀ from the first column opens the categories.
                                                     Key.DirectionLeft -> index % columns == 0 && run { categoriesOpen = true; true }
@@ -832,7 +829,7 @@ fun MoviesScreen(
                                         .onFocusChanged { if (it.isFocused) onMovieFocus(movie) }
                                         .onPreviewKeyEvent { e ->
                                             if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                                            when (e.key) {
+                                            when (e.sideKey) {
                                                 Key.Menu -> { openMenu(movie, index); true }
                                                 Key.DirectionLeft -> !locked && run { runCatching { railFocus.requestFocus() }; true }
                                                 // Step by row number: a held key outran the paged list and stopped (playbook 2).

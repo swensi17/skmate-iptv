@@ -1677,9 +1677,7 @@ fun OwnTVShell(
                                 // ◀ the sheet's rows leave alone opens the side menu, as from any screen; found by a
                                 // focus search it landed behind the sheet, where nothing showed it.
                                 .onKeyEvent { e ->
-                                    if (TvBoxNav && sheetOn && e.type == androidx.compose.ui.input.key.KeyEventType.KeyDown &&
-                                        e.key == androidx.compose.ui.input.key.Key.DirectionLeft
-                                    ) { focusRail(); true } else false
+                                    if (TvBoxNav && sheetOn && e.towardsMenu) { focusRail(); true } else false
                                 },
                         ) {
                             tv.own.owntv.features.sdui.SduiHostBox(

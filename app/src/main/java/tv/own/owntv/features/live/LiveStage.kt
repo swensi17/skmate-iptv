@@ -16,8 +16,6 @@ import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import androidx.compose.foundation.background
 import tv.own.owntv.features.shell.components.cardStop
-import androidx.compose.foundation.focusable
-import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.border
 import androidx.compose.foundation.focusGroup
@@ -90,6 +88,8 @@ import tv.own.owntv.core.live.ProviderTags
 import tv.own.owntv.core.parser.EpgDetails
 import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.home.timeLeftText
+import tv.own.owntv.features.shell.awayFromMenu
+import tv.own.owntv.features.shell.towardsMenu
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.ChannelSpinner
 import tv.own.owntv.ui.components.trapVerticalFocusExit
@@ -229,7 +229,8 @@ internal fun LiveStageRow(
                     LogoCell(channel.number, now?.let { progressOf(it) }) { LivePlate(channel.displayLogoUrl, LOGO_ONLY_W.mpx, LOGO_ONLY_H.mpx) }
                 }
             }
-            if (showNumber && !logosOnly) {
+            val parts = LocalRowParts.current
+            if (showNumber && parts.number && !logosOnly) {
                 Text(
                     channel.number?.toString().orEmpty(),
                     // TV-box look: from the left, so the numbers start on the search field's line.
@@ -242,7 +243,7 @@ internal fun LiveStageRow(
                     modifier = Modifier.width((ROW_NUMBER_WIDTH * fontScale).mpx),
                 )
             }
-            if (!logosOnly) {
+            if (!logosOnly && parts.logo) {
                 val logoScale = tv.own.owntv.features.shell.components.TvBoxPanels.logoScale * scale
                 LivePlate(channel.displayLogoUrl, tv.own.owntv.features.shell.components.ROW_LOGO_W.mpx * logoScale, tv.own.owntv.features.shell.components.ROW_LOGO_H.mpx * logoScale)
             }
@@ -442,8 +443,6 @@ internal fun archiveTagRoom(days: Int, taken: Int): androidx.compose.ui.unit.Dp 
 
 /** A category's playlist name, in the narrower category list. */
 private const val CATEGORY_PLAYLIST_NAME_WIDTH = 84
-
-private const val ROW_END_MIN = 48
 
 /** From a name's end to the row's edge: the row's end group, the gap before it and the row's own padding. */
 private const val ROW_NAME_END = ROW_END_MIN + 18 + 20
@@ -829,7 +828,7 @@ internal fun LiveStagePane(
                     LiveScheduleItem(
                         next, accentTime = true, onClick = { onOpenProgramme(next) },
                         modifier = Modifier.focusRequester(scheduleFocus).onPreviewKeyEvent { e ->
-                            if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionLeft) { onBackToList(); true } else false
+                            if (e.towardsMenu) { onBackToList(); true } else false
                         },
                     )
                     // ▼ on the last line stays there: it went on out of the pane, which then slid back down.
@@ -1055,7 +1054,7 @@ internal fun LiveCategories(
     // Where the fixed entries end and the provider groups begin (the "GROUPS · DE" heading).
     val firstGroup = entries.indexOfFirst { it.item.key is tv.own.owntv.core.live.LiveKey.Folder || it.item.key is tv.own.owntv.core.live.LiveKey.Custom }
     val rightKey = Modifier.onPreviewKeyEvent { e ->
-        if (e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight) { onNavigateRight(); true } else false
+        if (e.awayFromMenu) { onNavigateRight(); true } else false
     }
     val a = stageAccent
     // TV-box look: focus resting on a group counts down 3, 2, 1 beside it and then opens it, no OK needed.
@@ -1397,8 +1396,6 @@ private fun RowProgress(now: XtEpgEntry, focused: Boolean, tvBox: Boolean, lite:
 }
 
 private const val ROW_NUMBER_TEXT = 22
-
-private const val ROW_NUMBER_WIDTH = 50
 
 /** The flat progress bar's height ([StageProgress]), kept as room on rows that do not draw it. */
 private const val ROW_PROGRESS_HEIGHT = 4

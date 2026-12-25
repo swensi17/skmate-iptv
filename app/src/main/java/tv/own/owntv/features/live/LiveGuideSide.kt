@@ -3,7 +3,6 @@ package tv.own.owntv.features.live
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -27,7 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -55,6 +53,8 @@ import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.live.EpgNowNext
 import tv.own.owntv.features.epg.guidePaging
+import tv.own.owntv.features.shell.awayFromMenu
+import tv.own.owntv.features.shell.sideKey
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.nearestFit
@@ -275,9 +275,9 @@ internal fun LiveGuideSide(
             .onPreviewKeyEvent { e ->
                 when {
                     e.type != KeyEventType.KeyDown -> false
-                    e.key == Key.DirectionLeft -> { (onLeft ?: onClose)(); true }
+                    e.sideKey == Key.DirectionLeft -> { (onLeft ?: onClose)(); true }
                     // With no programme there is nothing to the right: the focus stays instead of getting lost.
-                    else -> e.key == Key.DirectionRight && loaded?.isEmpty() == true
+                    else -> e.sideKey == Key.DirectionRight && loaded?.isEmpty() == true
                 }
             }
             .padding(top = 36.mpx),
@@ -542,7 +542,7 @@ private fun dayCell(
             .onFocusChanged { if (it.isFocused) onFocused() }
             .onPreviewKeyEvent { e ->
                 if (e.type != KeyEventType.KeyDown) return@onPreviewKeyEvent false
-                when (e.key) {
+                when (e.sideKey) {
                     Key.DirectionLeft -> { onEnter(); true }
                     Key.DirectionRight -> { onRight?.invoke(); true }
                     // The column's ends are walls: ▲ on the first day, ▼ on the last, never leave it for the picture.
@@ -612,7 +612,7 @@ private fun sideLine(
             .onPreviewKeyEvent { e ->
                 val ok = e.key == Key.DirectionCenter || e.key == Key.Enter || e.key == Key.NumPadEnter
                 when {
-                    e.type == KeyEventType.KeyDown && e.key == Key.DirectionRight -> onRight?.let { it(); true } ?: true
+                    e.awayFromMenu -> onRight?.let { it(); true } ?: true
                     // The guide's ends are walls: focus never leaves it upward or downward for the picture beside.
                     e.type == KeyEventType.KeyDown && e.key == Key.DirectionUp && firstLine -> true
                     e.type == KeyEventType.KeyDown && e.key == Key.DirectionDown && lastLine -> true

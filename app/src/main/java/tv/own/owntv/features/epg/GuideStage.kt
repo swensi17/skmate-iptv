@@ -25,7 +25,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -75,6 +74,7 @@ import tv.own.owntv.features.home.durationText
 import tv.own.owntv.features.live.LivePlate
 import tv.own.owntv.features.live.LocalNarrowRows
 import tv.own.owntv.features.live.archiveTagRoom
+import tv.own.owntv.features.live.guidePartsFor
 import tv.own.owntv.features.shell.components.clearOfClock
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -298,55 +298,56 @@ internal fun rulerFirstSlot(scrollPx: Int, pxPerMs: Float, leadMs: Long, slotMs:
     kotlin.math.floor((scrollPx / pxPerMs - leadMs) / slotMs).toInt().coerceAtLeast(0)
 
 /**
- * A channel's label column: the playlist's 7 px dot, the number (38 wide, 17/700 dim), the
- * logo on a 58×40 plate, the name 17/700, and the Rewind mark when the channel has catch-up (as in
- * the channel lists). The row the focus is in has its number, name and mark in accent.
+ * A channel's label column: the number (20/700 dim), the logo 64 × 44, the name 21 running to its end on the chosen
+ * row, and the archive as the same blue corner tag as in the channel lists, its days alone: the column is narrow. The
+ * row the focus is in has its number and name in accent. At a large font the name keeps its letters and the number,
+ * then the logo, give way.
  */
+@Suppress("FunctionNaming")
 @Composable
-internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?, selected: Boolean, numberWidth: Dp, modifier: Modifier = Modifier) {
-    val tvBox = tv.own.owntv.features.shell.TvBoxNav
-    val a = if (tvBox) stageAccent.copy(accent = tv.own.owntv.ui.theme.liveAccent) else stageAccent
-    // TV-box look: a wider column, number 20, logo 64×44, the name 21 and running to its end on the chosen row; the
-    // archive is the same blue corner tag as in the channel lists, its days alone: the column is narrow.
+internal fun GuideChannelLabel(
+    channel: ChannelEntity,
+    name: String,
+    selected: Boolean,
+    numberWidth: Dp,
+    width: Dp,
+) {
+    val accent = tv.own.owntv.ui.theme.liveAccent
     CompositionLocalProvider(LocalNarrowRows provides true) {
-    val tagRoom = if (tvBox && channel.catchup) archiveTagRoom(channel.catchupDays, taken = GUIDE_NAME_END) else 0.mpx
-    Box(modifier) {
-    Row(
-        Modifier.padding(start = 8.mpx, end = if (tvBox) GUIDE_NAME_END.mpx else 0.mpx),
-        horizontalArrangement = Arrangement.spacedBy(if (tvBox) 12.mpx else 10.mpx),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // TV-box look: no coloured playlist dots before the numbers.
-        if (!tvBox) {
-            Box(Modifier.size(7.mpx).background(dot ?: Color.Transparent, RoundedCornerShape(50)))
+        val tagRoom = if (channel.catchup) archiveTagRoom(channel.catchupDays, taken = GUIDE_NAME_END) else 0.mpx
+        val parts = guidePartsFor(width, numberWidth, tagRoom)
+        Box(Modifier.width(width)) {
+            Row(
+                Modifier.padding(start = 8.mpx, end = GUIDE_NAME_END.mpx),
+                horizontalArrangement = Arrangement.spacedBy(12.mpx),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (parts.number) {
+                    Text(
+                        channel.number?.toString().orEmpty(),
+                        style = stageText(20, 700).copy(fontFeatureSettings = Tabular),
+                        color = if (selected) accent else StageColors.Dim,
+                        // Always whole: the column fits the longest number in the list; only the name is cut.
+                        maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                        modifier = Modifier.width(numberWidth),
+                    )
+                }
+                if (parts.logo) {
+                    LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = 10.mpx)
+                    Spacer(Modifier.width(2.mpx))
+                }
+                Text(
+                    name, style = stageText(21, 700), color = if (selected) accent else StageColors.Text, maxLines = 1,
+                    overflow = tv.own.owntv.ui.components.marqueeOverflow(selected),
+                    modifier = Modifier.weight(1f).padding(end = tagRoom).focusMarquee(selected),
+                )
+            }
+            if (channel.catchup) {
+                tv.own.owntv.features.live.ArchiveCornerTag(
+                    channel.catchupDays, Modifier.align(Alignment.TopEnd), small = true,
+                )
+            }
         }
-        Text(
-            channel.number?.toString().orEmpty(),
-            style = stageText(if (tvBox) 20 else 17, 700).copy(fontFeatureSettings = Tabular), color = if (selected) a.accent else StageColors.Dim,
-            // Always whole: the column fits the longest number in the list; only the name is cut.
-            maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis, modifier = Modifier.width(numberWidth),
-        )
-        if (tvBox) {
-            LivePlate(channel.displayLogoUrl, 64.mpx, 44.mpx, radius = 10.mpx)
-            Spacer(Modifier.width(2.mpx))
-            Text(
-                name, style = stageText(21, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1,
-                overflow = tv.own.owntv.ui.components.marqueeOverflow(selected),
-                modifier = Modifier.weight(1f)
-                    .padding(end = tagRoom).focusMarquee(selected),
-            )
-        } else {
-            LivePlate(channel.displayLogoUrl, 58.mpx, 40.mpx, radius = 10.mpx)
-            Text(name, style = stageText(17, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (channel.catchup) OwnTVIcon(OwnTVIcon.REWIND, if (selected) a.accent else StageColors.Dim, Modifier.padding(end = 8.mpx).size(20.mpx))
-        }
-    }
-    if (tvBox && channel.catchup) {
-        tv.own.owntv.features.live.ArchiveCornerTag(
-            channel.catchupDays, Modifier.align(Alignment.TopEnd), small = true,
-        )
-    }
-    }
     }
 }
 
