@@ -33,5 +33,14 @@ adb shell dumpsys gfxinfo $P reset >/dev/null; for r in 1 2 3; do for i in $(seq
 sleep 5; adb shell dumpsys meminfo $P | grep -E 'TOTAL|Native Heap|Dalvik Heap|Graphics' | tee -a out/numbers.txt; shot list
 # cold start
 for i in 1 2 3 4 5 6; do adb shell am force-stop $P; sleep 4; C=$(adb shell cmd package resolve-activity --brief -c android.intent.category.LEANBACK_LAUNCHER $P | tail -1 | tr -d '\r'); adb shell am start -W -n $C | grep -E 'TotalTime' | sed "s/^/start $i: /" | tee -a out/numbers.txt; sleep 14; done; shot cold
+# the same switching with a playlist that allows two connections: the next channel is held ready
+if [ "$V" = new ]; then
+  adb shell am force-stop $P; adb root; sleep 3; adb wait-for-device; D=/data/data/$P/databases; mkdir -p db
+  for f in owntv.db owntv.db-wal owntv.db-shm; do adb pull -q $D/$f db/ >/dev/null 2>&1; done
+  python3 -c "import sqlite3;c=sqlite3.connect('db/owntv.db');c.execute('update sources set maxConnections=2');c.commit();print(c.execute('select id,maxConnections from sources').fetchall());c.execute('pragma wal_checkpoint(truncate)');c.close()"
+  O=$(adb shell stat -c %U:%G $D/owntv.db | tr -d '\r'); adb push -q db/owntv.db $D/owntv.db >/dev/null; adb shell "rm -f $D/owntv.db-wal $D/owntv.db-shm; chown $O $D/owntv.db; restorecon $D/owntv.db"
+  adb logcat -c; start; sleep 15; shot two; k 20; sleep 6; k 23; sleep 8; shot two-full
+  rec zap2 45; for i in 1 2 3 4 5; do k 19; sleep 6; done; got zap2; shot zap2; k 4; sleep 4; adb logcat -d > out/log-two.txt; cp w/srv.log out/
+fi
 adb logcat -d -b crash > out/crash.txt; adb logcat -d | tail -3000 > out/log.txt; grep -q "$P" out/crash.txt && { head -40 out/crash.txt; exit 3; }; grep "ANR in $P" out/log.txt out/log-play.txt && exit 4
 cat out/numbers.txt out/motion.txt; exit 0
