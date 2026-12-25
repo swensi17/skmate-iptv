@@ -79,7 +79,6 @@
     <ID>CyclomaticComplexMethod:FileExplorer.kt$@Composable private fun FileExplorerPage( title: String, fileExtensions: Set&lt;String&gt;?, onPick: (File) -&gt; Unit, onDismiss: () -&gt; Unit, emptyText: String, )</ID>
     <ID>CyclomaticComplexMethod:FrameRateController.kt$@Composable fun AutoFrameRateEffect( fps: Float?, enabled: Boolean, film: PlaybackEngine? = null, videoSize: Pair&lt;Int, Int&gt;? = null, matchResolution: Boolean = false, holdSecs: Int = 0, )</ID>
     <ID>CyclomaticComplexMethod:FrameRateController.kt$FrameRateController$internal fun chooseMode( modes: List&lt;ModeSpec&gt;, current: ModeSpec, baseWidth: Int, baseHeight: Int, seamlessRates: List&lt;Float&gt;, seamlessOnly: Boolean, fps: Float, video: Pair&lt;Int, Int&gt;?, ): Chosen?</ID>
-    <ID>CyclomaticComplexMethod:GenreColor.kt$ChannelGenre.Companion$private fun keywords(g: ChannelGenre): List&lt;String&gt;</ID>
     <ID>CyclomaticComplexMethod:GuideCore.kt$@Composable @OptIn(ExperimentalLayoutApi::class) internal fun ProgrammeDetailDialog( channelName: String, programme: EpgProgrammeEntity, loadDescription: suspend (Long) -&gt; String?, canCatchup: Boolean, isFavorite: Boolean, onToggleFavorite: () -&gt; Unit, onWatch: () -&gt; Unit, onPlayCatchup: () -&gt; Unit, onDismiss: () -&gt; Unit, // Where "Watch from start" sends the archive. ASK shows a chooser popup on top of this dialog; // INTERNAL/EXTERNAL go straight there. Defaulted so non-catch-up callers can ignore it. catchupPlayer: SettingsRepository.CatchupPlayer = SettingsRepository.CatchupPlayer.INTERNAL, onPlayCatchupExternal: () -&gt; Unit = {}, // Denser variant for the Live TV catch-up picker, which opens this on top of an already-small // popup chain — full-size chrome dwarfed the picker it came from. Guide keeps the roomy layout. compact: Boolean = false, // --- Recording. All defaulted, so the Live TV catch-up picker — which opens // this dialog on top of the player and has no business scheduling anything — is unchanged. /** Whether Record can be offered at all: still to come, or on a catch-up channel and already aired. */ canRecord: Boolean = false, /** The recording already covering this programme, which decides what the button says. */ recording: RecordingEntity? = null, /** The title of a recording this one would contend with, shown as a warning before committing. */ clashWith: String? = null, onRecord: () -&gt; Unit = {}, onStopRecording: () -&gt; Unit = {}, onCancelRecording: () -&gt; Unit = {}, /** Non-null when a standing "record every showing" rule already covers this title. */ seriesRuleActive: Boolean = false, onRecordSeries: () -&gt; Unit = {}, onStopSeries: () -&gt; Unit = {}, )</ID>
     <ID>CyclomaticComplexMethod:GuideCore.kt$@Composable internal fun ProgrammeStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, catchupIds: Set&lt;Long&gt;, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, /** How far the timeline is scrolled, shared by every row and the ruler. Read only while drawing. */ scrollPx: () -&gt; Int, /** The whole row stands on the TV-box's light focus bar: dark text and dark washes, or white text vanishes on it. */ onLightBar: Boolean = false, /** Time for the lit tile's running title (TV-box look), read only while drawing; 0 = still. */ marqueeMs: () -&gt; Long = { 0L }, )</ID>
     <ID>CyclomaticComplexMethod:GuideCore.kt$@Composable private fun TileStripCanvas( programmes: List&lt;EpgProgrammeEntity&gt;, windowStart: Long, windowEnd: Long, now: Long, focusTime: Long?, recordingStarts: Set&lt;Long&gt;, reminderStarts: Set&lt;Long&gt;, scrollPx: () -&gt; Int, marqueeMs: () -&gt; Long, emptyText: String, )</ID>
@@ -631,14 +630,12 @@
     <ID>FunctionNaming:SetupWizard.kt$@Composable private fun ProfileStep( existing: List&lt;tv.own.owntv.core.database.entity.ProfileEntity&gt;, onCreate: (name: String, avatarId: Int, isKids: Boolean, pin: String?, picture: java.io.File?) -&gt; Unit, onBack: () -&gt; Unit, )</ID>
     <ID>FunctionNaming:SetupWizard.kt$@Composable private fun WelcomeStep(onNext: () -&gt; Unit)</ID>
     <ID>FunctionNaming:SetupWizard.kt$@Composable private fun WelcomeTv()</ID>
-    <ID>FunctionNaming:SkMateWordmark.kt$@Composable fun SkMateWordmark(modifier: Modifier = Modifier, size: Int = 30)</ID>
     <ID>FunctionNaming:SocialIcons.kt$@Composable fun SocialIcon(icon: SocialIcon, tint: Color, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SolidAmbientBackdrop.kt$@Composable fun SolidAmbientBackdrop( glowEnabled: Boolean, pulseEnabled: Boolean, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SportsBoard.kt$@Composable internal fun SportsBoard( items: List&lt;GuideSportItem&gt;, loading: Boolean, now: Long, searchFocus: FocusRequester, /** False while a stream plays over the board; coming back, focus returns to the card that was opened. */ active: Boolean, onPlay: (GuideSportItem) -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>FunctionNaming:SportsBoard.kt$@Composable private fun BoardCard(item: GuideSportItem, now: Long, modifier: Modifier = Modifier, onClick: () -&gt; Unit)</ID>
     <ID>FunctionNaming:SportsBoard.kt$@Composable private fun BoardEmpty(loading: Boolean, filtered: Boolean)</ID>
     <ID>FunctionNaming:SportsBoard.kt$@Composable private fun BoardTitle(count: Int)</ID>
-    <ID>FunctionNaming:SportsBoard.kt$@Composable private fun FilterRow(modifier: Modifier = Modifier, content: LazyListScope.() -&gt; Unit)</ID>
     <ID>FunctionNaming:SportsBoard.kt$@Composable private fun Text48(text: String, color: Color)</ID>
     <ID>FunctionNaming:SportsFilterPanel.kt$@Composable private fun FilterChip(text: String, on: Boolean, onClick: () -&gt; Unit, onOnly: () -&gt; Unit, modifier: Modifier = Modifier)</ID>
     <ID>FunctionNaming:SportsFilterPanel.kt$@Composable private fun Label(text: String, locale: java.util.Locale)</ID>
@@ -858,7 +855,6 @@
     <ID>LongMethod:EpgViewModel.kt$EpgViewModel$private suspend fun runLoad()</ID>
     <ID>LongMethod:FileExplorer.kt$@Composable private fun FileExplorerPage( title: String, fileExtensions: Set&lt;String&gt;?, onPick: (File) -&gt; Unit, onDismiss: () -&gt; Unit, emptyText: String, )</ID>
     <ID>LongMethod:FontSettingsScreen.kt$@Composable fun FontSettingsScreen( current: FontCustomization, onSet: (FontCustomization) -&gt; Unit, familyLabel: @Composable (AppFontFamily) -&gt; String, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
-    <ID>LongMethod:GenreColor.kt$ChannelGenre.Companion$private fun keywords(g: ChannelGenre): List&lt;String&gt;</ID>
     <ID>LongMethod:GlassEffectPage.kt$@Composable internal fun GlassBackgroundPage( background: BackgroundConfig, glassOn: Boolean, alphaPercent: Int, onSetStyle: (BackgroundStyle) -&gt; Unit, onOpenPicture: () -&gt; Unit, onSetLook: (PictureLook) -&gt; Unit, onSetDim: (Int) -&gt; Unit, onSetBlur: (Int) -&gt; Unit, onSetAccentLight: (Boolean) -&gt; Unit, onToggleGlass: () -&gt; Unit, onSetAlpha: (Int) -&gt; Unit, onReset: () -&gt; Unit, onBack: () -&gt; Unit, modifier: Modifier = Modifier, )</ID>
     <ID>LongMethod:GlassEffectPage.kt$@Composable private fun GlassBackgroundPreview()</ID>
     <ID>LongMethod:GuideCore.kt$@Composable @OptIn(ExperimentalLayoutApi::class) internal fun ProgrammeDetailDialog( channelName: String, programme: EpgProgrammeEntity, loadDescription: suspend (Long) -&gt; String?, canCatchup: Boolean, isFavorite: Boolean, onToggleFavorite: () -&gt; Unit, onWatch: () -&gt; Unit, onPlayCatchup: () -&gt; Unit, onDismiss: () -&gt; Unit, // Where "Watch from start" sends the archive. ASK shows a chooser popup on top of this dialog; // INTERNAL/EXTERNAL go straight there. Defaulted so non-catch-up callers can ignore it. catchupPlayer: SettingsRepository.CatchupPlayer = SettingsRepository.CatchupPlayer.INTERNAL, onPlayCatchupExternal: () -&gt; Unit = {}, // Denser variant for the Live TV catch-up picker, which opens this on top of an already-small // popup chain — full-size chrome dwarfed the picker it came from. Guide keeps the roomy layout. compact: Boolean = false, // --- Recording. All defaulted, so the Live TV catch-up picker — which opens // this dialog on top of the player and has no business scheduling anything — is unchanged. /** Whether Record can be offered at all: still to come, or on a catch-up channel and already aired. */ canRecord: Boolean = false, /** The recording already covering this programme, which decides what the button says. */ recording: RecordingEntity? = null, /** The title of a recording this one would contend with, shown as a warning before committing. */ clashWith: String? = null, onRecord: () -&gt; Unit = {}, onStopRecording: () -&gt; Unit = {}, onCancelRecording: () -&gt; Unit = {}, /** Non-null when a standing "record every showing" rule already covers this title. */ seriesRuleActive: Boolean = false, onRecordSeries: () -&gt; Unit = {}, onStopSeries: () -&gt; Unit = {}, )</ID>
@@ -1552,24 +1548,6 @@
     <ID>MagicNumber:FrameRateController.kt$FrameRateController$50f</ID>
     <ID>MagicNumber:FrameRateController.kt$FrameRateController$59.94f</ID>
     <ID>MagicNumber:FrameRateController.kt$FrameRateController$60f</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.ACTION$0xFFFF7043</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.ADULT$0xFF78909C</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.ANIME$0xFFD500F9</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.COMEDY$0xFFFFEE58</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.DOCUMENTARY$0xFF26A69A</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.DRAMA$0xFF5C6BC0</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.ENTERTAINMENT$0xFF7C4DFF</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.HORROR$0xFFB71C1C</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.KIDS$0xFFFFB300</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.MOVIES$0xFFAB47BC</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.MUSIC$0xFF42A5F5</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.NEWS$0xFFEF5350</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.OTHER$0xFF9E9E9E</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.RELIGIOUS$0xFF8D6E63</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.ROMANCE$0xFFEC407A</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.SCIFI$0xFF00BCD4</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.SERIES$0xFF3D5AFE</ID>
-    <ID>MagicNumber:GenreColor.kt$ChannelGenre.SPORT$0xFF4CAF50</ID>
     <ID>MagicNumber:GlassEffectPage.kt$0xFF05080A</ID>
     <ID>MagicNumber:GlassEffectPage.kt$10</ID>
     <ID>MagicNumber:GlassEffectPage.kt$100</ID>
@@ -2404,8 +2382,6 @@
     <ID>MagicNumber:ShellViewModel.kt$ShellViewModel$30</ID>
     <ID>MagicNumber:ShellViewModel.kt$ShellViewModel$5_000</ID>
     <ID>MagicNumber:ShellViewModel.kt$ShellViewModel$60_000L</ID>
-    <ID>MagicNumber:SkMateWordmark.kt$0xFF0086FC</ID>
-    <ID>MagicNumber:SkMateWordmark.kt$900</ID>
     <ID>MagicNumber:SkyPhase.kt$SkyPhase.Companion$10f</ID>
     <ID>MagicNumber:SkyPhase.kt$SkyPhase.Companion$11f</ID>
     <ID>MagicNumber:SkyPhase.kt$SkyPhase.Companion$12f</ID>
@@ -3068,7 +3044,6 @@
     <ID>MagicNumber:WizardFrame.kt$800</ID>
     <ID>MatchingDeclarationName:EpgSyncPrompt.kt$EpgSyncUi</ID>
     <ID>MatchingDeclarationName:ErrorIllustration.kt$ErrorArt</ID>
-    <ID>MatchingDeclarationName:GenreColor.kt$ChannelGenre</ID>
     <ID>MatchingDeclarationName:GuideCore.kt$GuideGridDefaults</ID>
     <ID>MatchingDeclarationName:InAppToast.kt$InAppToastState</ID>
     <ID>MatchingDeclarationName:MediaDetailsScreen.kt$MediaDetailsUi</ID>
@@ -5860,7 +5835,6 @@
     <ID>ReturnCount:FrameRateController.kt$FrameRateController$fun apply(activity: Activity, fps: Float, videoSize: Pair&lt;Int, Int&gt;? = null, matchResolution: Boolean = false)</ID>
     <ID>ReturnCount:FrameRateController.kt$FrameRateController$fun betterRefreshRateFor(activity: Activity, fps: Float): Float?</ID>
     <ID>ReturnCount:FrameRateController.kt$FrameRateController$private fun pickMode(activity: Activity, fps: Float, videoSize: Pair&lt;Int, Int&gt;? = null): Choice?</ID>
-    <ID>ReturnCount:GenreColor.kt$ChannelGenre.Companion$fun fromCategory(categoryName: String?): ChannelGenre</ID>
     <ID>ReturnCount:GlobalSearchProvider.kt$GlobalSearchProvider$override fun query(uri: Uri, projection: Array&lt;out String&gt;?, selection: String?, selectionArgs: Array&lt;out String&gt;?, sortOrder: String?): Cursor</ID>
     <ID>ReturnCount:HomeScreen.kt$@Composable internal fun relativeLastWatchedLabel(lastEngagementAt: Long, nowMs: Long): String</ID>
     <ID>ReturnCount:HomeScreen.kt$@OptIn(ExperimentalFoundationApi::class) @Composable fun HomeScreen( vm: HomeViewModel, onPlayMovie: (movieId: Long, positionMs: Long) -&gt; Unit, onPlayEpisode: (seriesId: Long, episodeId: Long, positionMs: Long) -&gt; Unit, onPlayChannel: (channelId: Long, zapChannels: List&lt;ChannelEntity&gt;) -&gt; Unit, onActivateTrending: (TrendingHomeItem, onUnavailable: () -&gt; Unit) -&gt; Unit, onOpenMovie: (MovieEntity) -&gt; Unit, onOpenSeries: (SeriesEntity) -&gt; Unit, onOpenTrendingSearch: (String) -&gt; Unit, onChildFocused: () -&gt; Unit, restoreFocus: Boolean = false, restoreTrendingSearchFocus: Boolean = false, onRestored: () -&gt; Unit = {}, previewEnabled: Boolean = true, firstRowFocusRequester: FocusRequester? = null, /** The content's left edge: beside the resting capsule (150), or 64 inside a docked rail's reserve. */ contentStart: Dp = 150.mpx, /** * Hands the shell Home's own way in, for ▶ out of the rail: the control that last had focus, or Play. * (A plain request on the content area drills to the nearest card instead.) Null on leaving. */ onEntryHook: (((() -&gt; Boolean)?) -&gt; Unit)? = null, /** Sports Hub: ▶ on a Live sports card opens its match page. */ onOpenMatch: (tv.own.owntv.core.sports.model.Match) -&gt; Unit = {}, modifier: Modifier = Modifier, sportsVm: tv.own.owntv.features.sports.SportsViewModel = org.koin.androidx.compose.koinViewModel(), )</ID>
@@ -6008,7 +5982,6 @@
     <ID>UnusedPrivateMember:BackupScreen.kt$@Composable private fun BackupTool(text: String, icon: OwnTVIcon, modifier: Modifier = Modifier, onClick: () -&gt; Unit)</ID>
     <ID>UnusedPrivateMember:LocalSyncScreen.kt$@Composable private fun SyncTile( icon: OwnTVIcon, title: String, body: String, onClick: () -&gt; Unit, modifier: Modifier = Modifier, trailing: @Composable () -&gt; Unit, )</ID>
     <ID>UnusedPrivateMember:SettingsStage.kt$@Composable private fun sheetHeaderFill(): Color</ID>
-    <ID>UnusedPrivateMember:SportsBoard.kt$@Composable private fun FilterRow(modifier: Modifier = Modifier, content: LazyListScope.() -&gt; Unit)</ID>
     <ID>UnusedPrivateProperty:EpgViewModel.kt$EpgViewModel$private val connectivity: ConnectivityObserver</ID>
     <ID>UnusedPrivateProperty:HelpPage.kt$private const val SEMI = 600</ID>
     <ID>UnusedPrivateProperty:MorePages.kt$val updateState by manager.state.collectAsStateWithLifecycle()</ID>

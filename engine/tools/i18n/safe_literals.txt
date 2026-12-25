@@ -3249,9 +3249,6 @@
 2	json	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	order
 2	preference-key	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	recentLiveMode
 2	json	core/src/main/java/tv/own/owntv/core/model/HomeRow.kt	trendingStyle
-1	log	core/src/main/java/tv/own/owntv/core/network/BoundedDns.kt	${HttpClient.redactHost(hostname)}: no DNS answer in time
-1	log	core/src/main/java/tv/own/owntv/core/network/BoundedDns.kt	dns ${HttpClient.redactHost(hostname)} failed (${failure.javaClass.simpleName}) — using its last known addresses
-1	technical	core/src/main/java/tv/own/owntv/core/network/BoundedDns.kt	owntv-dns
 1	url	core/src/main/java/tv/own/owntv/core/network/DnsConfig.kt	$base${if ('?' in base) '&' else '?'}dns=$query
 1	technical	core/src/main/java/tv/own/owntv/core/network/DnsConfig.kt	${cfg.dohUrl}|${cfg.host}:${cfg.port}|$hostname
 2	technical	core/src/main/java/tv/own/owntv/core/network/DnsConfig.kt	Accept
@@ -7182,36 +7179,6 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	Hero preview produced no frame in ${NO_FRAME_TIMEOUT_MS}ms — falling back to the poster
 1	log	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	HeroPreviewEngine
 1	technical	player-core/src/main/java/tv/own/owntv/player/HeroPreviewEngine.kt	User-Agent
-5	empty	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	\0
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	#extm3u
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	(?i)/(?:live|movie|series|vod|timeshift)/([^/]+)/([^/]+)/
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	***
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.key
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.m3u8
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.m4s
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.mp4
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	.ts
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	<!doctype
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	<[^>]*>
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	<html
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	[
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	\\s+
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	empty
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	ftyp
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	hls-manifest
-2	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	html
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	id3/audio
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	json
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	key
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	matroska
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	mp4
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	mpeg-ps
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	mpeg-ts
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	playlist
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	segment
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	stream
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	unknown
-1	technical	player-core/src/main/java/tv/own/owntv/player/HttpDiagnostics.kt	{
 4	empty	player-core/src/main/java/tv/own/owntv/player/LiveDiagnosticsLog.kt	\0
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveDiagnosticsLog.kt	${timeFmt.format(LocalDateTime.now())} $message
 1	log	player-core/src/main/java/tv/own/owntv/player/LiveDiagnosticsLog.kt	MM-dd HH:mm:ss.SSS
@@ -7969,8 +7936,6 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	480p
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	4K
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	720p
-1	log	player-core/src/main/java/tv/own/owntv/player/ResponseDeadline.kt	no response headers within ${deadlineMs}ms
-1	technical	player-core/src/main/java/tv/own/owntv/player/ResponseDeadline.kt	owntv-response-deadline
 1	log	player-core/src/main/java/tv/own/owntv/player/ScreenOff.kt	ScreenOff
 1	log	player-core/src/main/java/tv/own/owntv/player/ScreenOff.kt	lockNow failed
 1	technical	player-core/src/main/java/tv/own/owntv/player/SdrVariants.kt	#
