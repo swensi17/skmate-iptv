@@ -134,6 +134,28 @@ class LivePreviewEngine(
     /** The channel playing now is on the system player; libVLC has let go of the surface. */
     private var onExo = false
 
+    /** The shift of the sound against the picture. The system player keeps the sound to its own clock. */
+    private val audioDelay = LiveAudioDelay.of(
+        scope = kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.SupervisorJob() + kotlinx.coroutines.Dispatchers.Main),
+        context = context, settings = settings, prefs = playbackPrefs, onChange = ::applyAudioDelay,
+    )
+
+    private fun applyAudioDelay() {
+        if (!onExo) player?.let { p -> ctlPost { applyAudioDelayNow(p) } }
+    }
+
+    /** On the control thread: libVLC forgets the shift with every new media. */
+    private fun applyAudioDelayNow(p: MediaPlayer) {
+        val us = audioDelay.totalUs
+        if (p.audioDelay != us) p.setAudioDelay(us)
+    }
+
+    override val audioDelayMs: StateFlow<Int> get() = audioDelay.ms
+    override val audioDelayRemembered: StateFlow<Boolean> get() = audioDelay.isRemembered
+    override fun audioDelayAvailable(): Boolean = !onExo
+    override fun adjustAudioDelay(deltaMs: Int) = audioDelay.adjust(deltaMs)
+    override fun toggleRememberAudioDelay() = audioDelay.toggleRemember()
+
     private val lowSpec: Boolean by lazy { tv.own.owntv.core.player.PlayerBudget.of(context).lowSpec }
     private val weakCpu: Boolean by lazy { tv.own.owntv.core.player.PlayerBudget.of(context).weakCpu }
 
@@ -428,6 +450,7 @@ class LivePreviewEngine(
         this.manifestType = manifestType
         _currentMeta.value = meta
         recallAudio(meta.trackKey ?: meta.contentKey)
+        audioDelay.open(meta.contentKey)
         // The same archive or saved copy opened further on after a drop keeps what is known about it: how long it has
         // been away, and the decoder it needed.
         if (!continues) {
@@ -1094,6 +1117,7 @@ class LivePreviewEngine(
         _audioCount.value = audioTracks.size
         applyAudioFromSystem(p)
         applyRememberedAudio(p)
+        applyAudioDelayNow(p)
         _subCount.value = textTracks.size
         applyRememberedSubtitles(p)
     }
