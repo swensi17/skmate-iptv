@@ -80,6 +80,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     // From the left: the number, the logo, the words; what is not shown gives its room away.
     const wide = Math.max(2.6, Math.round(figures * 6.4) / 10);
     l.num.style.width = `${wide}em`;
+    show(l.logo, logos && art);
     l.logo.style.left = numbers ? `${wide + 0.4}em` : ".3em";
     l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos && art ? 2.6 : 0)}em`;
   };
@@ -142,7 +143,6 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       lines.forEach((l, k) => {
         const s = l.box.style;
         s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${Math.round(h * 0.6)}px`;
-        show(l.logo, logos);
         place(l);
       });
       picked = null;
