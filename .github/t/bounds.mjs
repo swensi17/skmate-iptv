@@ -1,0 +1,60 @@
+// Walks every screen at every size and reports text lines, rows and pictures cut by an edge. BOUNDS n
+import fs from "node:fs"; import { lab, sleep } from "./lab.mjs"; fs.mkdirSync("out", { recursive: true });
+const DIST = process.env.DIST || "../new/dist", OLD = process.env.OLD || "../new/dist-old";
+export const AUDIT = `(()=>{const out=[],vw=innerWidth,vh=innerHeight,seen=new Set();
+const cs=new Map(),S=(e)=>{let s=cs.get(e);if(!s){s=getComputedStyle(e);cs.set(e,s)}return s};
+const vis=(e)=>{for(let x=e;x&&x!==document.documentElement;x=x.parentElement){const s=S(x);if(s.visibility==="hidden"&&x===e||s.display==="none"||+s.opacity<0.06)return false}return true};
+const clip=(e)=>{let t=0,b=vh,l=0,r=vw,bb="screen",rb="screen",tb="screen",sx=false,ell=false;for(let x=e;x&&x!==document.body;x=x.parentElement){const s=S(x);if(s.position==="fixed")break;const oy=s.overflowY!=="visible",ox=s.overflowX!=="visible";if(!oy&&!ox)continue;const q=x.getBoundingClientRect(),k=x.offsetHeight?q.height/x.offsetHeight:1,kw=x.offsetWidth?q.width/x.offsetWidth:1;const m=/inset\\(\\S+ \\S+ ([\\d.]+)px/.exec(s.clipPath||"");const cb=m?+m[1]*k:0;
+ if(oy){const T=q.top+parseFloat(s.borderTopWidth)*k,B=q.bottom-parseFloat(s.borderBottomWidth)*k-cb;if(T>t){t=T;tb=x.className||x.tagName}if(B<b){b=B;bb=x.className||x.tagName}}
+ if(ox){if(s.textOverflow==="ellipsis")ell=true;if(/auto|scroll/.test(s.overflowX)&&x.scrollWidth>x.clientWidth+1)sx=true;const L=q.left,R=q.right;if(L>l)l=L;if(R<r){r=R;rb=x.className||x.tagName}}}return{t,b,l,r,bb,rb,tb,sx,ell}};
+const name=(e)=>{const p=[];for(let x=e;x&&x!==document.body&&p.length<3;x=x.parentElement)if(typeof x.className==="string"&&x.className)p.push(x.className.split(" ").slice(0,2).join("."));return p.join("<")};
+const add=(k,e,where,txt,by)=>{const key=k+"|"+name(e)+"|"+String(where).slice(0,40);if(seen.has(key))return;seen.add(key);out.push(key+"|"+by+"|"+txt.replace(/\\s+/g," ").trim().slice(0,40))};
+const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;while(n=w.nextNode()){if(!n.data.trim())continue;const e=n.parentElement;if(!e||/SCRIPT|STYLE/.test(e.tagName)||!vis(e))continue;const r=document.createRange();r.selectNodeContents(n);const c=clip(e);
+ for(const q of r.getClientRects()){if(q.width<2||q.height<4)continue;if(q.right<=c.l+1||q.left>=c.r-1)continue;const T=q.top+q.height*0.22,B=q.bottom-q.height*0.2,h=B-T;const v=Math.min(B,c.b)-Math.max(T,c.t);
+  if(v>1&&v<h-1.2)add(B>c.b?"LOW":"TOP",e,B>c.b?c.bb:c.tb,n.data,Math.round(h-v)+"/"+Math.round(h));
+  else if(v>1&&!c.ell&&!c.sx&&(q.right>c.r+2||q.left<c.l-2))add("SIDE",e,c.rb,n.data,Math.round(Math.max(q.right-c.r,c.l-q.left)));
+  if(v>h-1.2&&q.left>=c.l-2&&q.right<=c.r+2){const x=q.left+q.width/2,y=(T+B)/2,o=document.elementFromPoint(x,y);if(o&&!o.contains(e)&&!e.contains(o)&&!e.closest(".sr-only")){const m=o.closest("[data-modal],.st-menu-layer,.st-panel,.st-sheet,.st-dialog-layer,.player,.st-scrim");if(!m||m.contains(e))add("OVER",e,o.className||o.tagName,n.data,"")}}}}
+for(const e of document.querySelectorAll("button,[data-focus],img,.logo-tile")){if(!vis(e))continue;const q=e.getBoundingClientRect();if(q.height<8||q.width<8)continue;const c=clip(e.parentElement);if(q.right<=c.l+1||q.left>=c.r-1||q.height>c.b-c.t)continue;const v=Math.min(q.bottom,c.b)-Math.max(q.top,c.t);if(v>3&&v<q.height-3)add(q.bottom>c.b?"BLOCK-LOW":"BLOCK-TOP",e,q.bottom>c.b?c.bb:c.tb,e.innerText||"",Math.round(q.height-v)+"/"+Math.round(q.height))}
+return JSON.stringify(out)})()`;
+const LONG = "Описание передачи, о чём она и кто в ней снимался: длинный рассказ на много строк, чтобы было видно, как он кончается внизу экрана. ".repeat(9);
+const SIZES = { fhd: [1920, 1080], hd: [1280, 720], low: [1024, 576], wide: [1280, 526], lie: [915, 412], up: [412, 915] };
+const only = process.env.ONLY ? process.env.ONLY.split(",") : null;
+const M = []; for (const s of Object.keys(SIZES)) M.push([s, "ru", 100, 100]);
+for (const s of ["fhd", "wide", "lie", "up"]) { M.push([s, "de", 120, 100], [s, "ar", 140, 100], [s, "ml", 100, 100], [s, "ru", 140, 115]); }
+M.push(["fhd", "ru", 100, 100, "old"], ["fhd", "ru", 140, 100, "old"], ["hd", "ml", 140, 100], ["low", "de", 140, 100]);
+let total = 0; const all = new Map();
+async function walk([size, lang, font, zoom, old], cols) {
+  const [width, height] = SIZES[size], touch = size === "lie" || size === "up", tag = `${size}-${lang}-${font}-${zoom}${old ? "-old" : ""}${cols ? "-3col" : ""}`;
+  if (only && !only.some((x) => tag.includes(x))) return;
+  const a = await lab({ dist: old ? OLD : DIST, ua: touch || size === "wide" ? "browser" : old ? "tizen24" : "webos7", width, height, desc: LONG, query: touch ? "?layout=compact" : "?layout=tv", set: { language: lang, fontSize: font, popupFontSize: font, uiScale: zoom, threeColumns: !!cols, preview: true, playerRecents: true } });
+  let found = 0;
+  const look = async (where) => { await sleep(700); let r; try { r = JSON.parse(await a.ev(AUDIT)); } catch (e) { console.log("ERR", tag, where, String(e).slice(0, 200)); return; }
+    if (r.length) { found += r.length; if (!fs.existsSync(`out/${tag}-${where}.jpg`)) await a.shot(`out/${tag}-${where}.jpg`); } else if (/^(fhd|wide|up)-ru/.test(tag)) await a.shot(`out/${tag}-${where}.jpg`);
+    for (const x of r) { const p = x.split("|"), k = p.slice(0, 3).join("|"); const o = all.get(k) ?? { n: 0, at: new Set(), ex: p.slice(3).join("|") }; o.n++; o.at.add(`${tag}:${where}`); all.set(k, o); } };
+  const tap = (f, box = "") => a.ev(`(()=>{const e=document.querySelector('${box} [data-focus="${f}"]');if(!e)return false;e.focus();e.click();return true})()`);
+  const down = async (n, k = "ArrowDown") => { for (let i = 0; i < n; i++) { await a.key(k); await sleep(90); } };
+  const back = async (n = 1) => { for (let i = 0; i < n; i++) { await a.key("Escape"); await sleep(600); } };
+  const home = async () => { for (let i = 0; i < 5 && (await a.ev(`!!document.querySelector(".player,[data-modal],.st-sheet")`)); i++) await back(); };
+  try {
+    for (let t = 0; t < 200 && !(await a.ev(`!!document.querySelector(".st-row,.lrow")`)); t++) await sleep(150); await sleep(5000);
+    if (!(await a.ev(`!!document.activeElement.closest(".lrow,.vrow")`))) await a.ev(`document.querySelector(".lrow,.vrow button")?.focus()`);
+    await look("live"); await down(3); await sleep(1500); await look("live3"); await down(9); await sleep(1500); await look("live12");
+    if (!touch) { await a.press("ArrowRight", 1200); await look("side"); await down(3); await look("side3"); await a.press("ArrowRight", 700); await look("days"); await a.press("ArrowRight", 700); await look("card"); await down(3); await look("card3"); await back(); await a.press("ArrowLeft", 500); await a.press("ArrowLeft", 500); await a.press("ArrowLeft", 900); await look("cats"); await down(6); await look("cats6"); await home(); }
+    await a.ev(`document.querySelector(".lrow,.vrow button")?.focus()`); await sleep(300);
+    await a.key("Enter", 900); await sleep(900); await look("menu"); await down(7); await look("menu7"); await back(); await home();
+    for (const s of ["guide", "search", "movies", "series", "sport"]) { if (!(await tap("nav-" + s, ".tb-rail"))) continue; await sleep(2500); await look(s); await down(4); await look(s + "4"); await home(); }
+    if (await tap("nav-profile", ".tb-rail")) { await sleep(1200); await look("profile"); await back(); }
+    await tap("nav-settings", ".tb-rail"); await sleep(1500); await look("set"); await down(8); await look("set8");
+    const ids = JSON.parse(await a.ev(`JSON.stringify([...document.querySelectorAll('.st-sheet [data-focus],.set [data-focus],.set-list [data-focus]')].map(e=>e.dataset.focus).filter(x=>!/^set-(nav|search)/.test(x)))`));
+    for (const id of ids) { if (!(await tap(id))) continue; await sleep(800); await look("s-" + id); let prev = ""; for (let i = 0; i < 9; i++) { await down(5); const f = await a.ev(`document.activeElement.dataset.focus||""`); if (f === prev) break; prev = f; await look(`s-${id}-${i}`); }
+      await back(); if (!(await a.ev(`!!document.querySelector('[data-focus="${id}"]')`))) { await home(); await tap("nav-settings", ".tb-rail"); await sleep(1000); } }
+    await home(); await tap("nav-live", ".tb-rail"); await sleep(1500);
+    await a.ev(`document.querySelector(".lrow,.vrow button")?.focus()`); for (let i = 0; i < 3 && !(await a.ev(`!!document.querySelector(".player")`)); i++) { await a.key("Enter"); await sleep(2500); }
+    if (await a.ev(`!!document.querySelector(".player")`)) { await a.press("ArrowUp", 700); await look("player"); await a.press("Enter", 900); await look("player-ok"); for (let i = 0; i < 12; i++) { const id = await a.ev(`(()=>{const l=[...document.querySelectorAll('.player [data-focus^="tb-"]')];const e=l[${i}];if(!e||/exit|close|pip/.test(e.dataset.focus))return "";e.focus();e.click();return e.dataset.focus})()`); if (!id) continue; await sleep(1000); await look("p-" + id); await down(4); await look("p-" + id + "4"); await back(); if (!(await a.ev(`!!document.querySelector(".player")`))) break; await a.press("ArrowUp", 500); await a.press("Enter", 500); } 
+      for (let i = 0; i < 3; i++) await a.press("Escape", 0); }
+  } catch (e) { console.log("ERR", tag, String(e).slice(0, 300)); }
+  total += found; console.log("DONE", tag, "found", found, "errors", a.errors.length, a.errors[0]?.slice(0, 200) ?? ""); await a.close();
+}
+for (const m of M) { await walk(m); if (m[0] !== "up" && m[0] !== "lie" && !m[4]) await walk(m, true); }
+for (const [k, o] of [...all].sort((x, y) => y[1].n - x[1].n)) console.log("CUT", o.n, k, "|", o.ex, "|", [...o.at].slice(0, 4).join(" "));
+console.log("BOUNDS", total); process.exit(total ? 1 : 0);
