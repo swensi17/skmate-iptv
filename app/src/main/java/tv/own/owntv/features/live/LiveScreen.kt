@@ -657,7 +657,7 @@ fun LiveScreen(
     // The programme stands in the channels' place (the usual look after ▶): the list is hidden meanwhile.
     var guideInListPlace by remember { mutableStateOf(false) }
     // The programme under the cursor in the programme column: the stage beside tells about it.
-    var guidePicked by remember { mutableStateOf<tv.own.owntv.core.parser.XtEpgEntry?>(null) }
+    var guidePicked by remember { mutableStateOf<PickedProgramme?>(null) }
     LaunchedEffect(guideChannel?.id) { guidePicked = null }
     var guideRefocus by remember { mutableIntStateOf(0) }
     var guidePoster by remember { mutableStateOf<tv.own.owntv.core.metadata.ProgrammeArt?>(null) }
@@ -1382,7 +1382,7 @@ fun LiveScreen(
                     contextChannel = target
                     contextChannelId = target.id
                 },
-                onLine = { if (it != null) guidePicked = it },
+                onLine = { p -> if (p != null) guideChannel?.let { guidePicked = PickedProgramme(it, p) } },
                 // Only beside the list: in the list's place there is no card to step to, and the remote stayed on
                 // the hidden list under a programme that has nothing in it.
                 onRightEdge = if (threeColumns) {
@@ -1414,8 +1414,8 @@ fun LiveScreen(
             }
 
             if (previewShown) {
-                // The programme on the pane, its poster ready for OK.
-                val stageArt = tv.own.owntv.ui.components.rememberProgrammeArt((guidePicked ?: nowNext?.now)?.title)
+                val story = stageStory(guidePicked, guideChannel?.id, previewChannel?.id, nowNext)
+                val stageArt = tv.own.owntv.ui.components.rememberProgrammeArt(story.guide?.now?.title)
                 // Counted again only when the list or the channel changes, not on every step through the list.
                 val stagePlace by remember(channels, previewChannel?.id) {
                     androidx.compose.runtime.derivedStateOf {
@@ -1424,6 +1424,7 @@ fun LiveScreen(
                 }
                 androidx.compose.runtime.CompositionLocalProvider(
                     LocalWatchedArchive provides watchedArchive.takeIf { archiveInPane },
+                    LocalStoryChannel provides story.otherChannel,
                 ) {
                 LiveStagePane(
                     // With numbering by group on, the picture shows the place in the list, like the row beside it.
@@ -1435,8 +1436,7 @@ fun LiveScreen(
                         previewChannel
                     },
                     channelName = previewChannel?.let { ProviderTags.parse(it.name).name },
-                    nowNext = guidePicked?.takeIf { guideChannel != null && guideChannel?.id == previewChannel?.id }
-                        ?.let { tv.own.owntv.core.live.EpgNowNext(it, null) } ?: nowNext,
+                    nowNext = story.guide,
                     previewEngine = vm.previewEngine,
                     mpvPlayer = vm.player.takeIf { previewChannel?.id != null && previewOnMpv == previewChannel?.id },
                     showVideo = effectivePreview,

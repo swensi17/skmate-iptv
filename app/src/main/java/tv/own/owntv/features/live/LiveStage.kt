@@ -733,6 +733,11 @@ internal fun LiveStagePane(
                 else NoGuideCard()
             }
             if (now != null) {
+                val other = LocalStoryChannel.current
+                other?.let {
+                    // The picture stays on its own channel: the text says whose programme this is.
+                    storyChannelLine(it, StageColors.Muted)
+                }
                 Text(now.title, style = stageText(42, 800, (-0.5).mpxSp), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(
                     detailsLine(now, nowNext.nowDetails),
@@ -740,14 +745,10 @@ internal fun LiveStagePane(
                     modifier = Modifier.padding(top = 8.mpx, bottom = 16.mpx),
                 )
                 // No bar here: the channel's own row has one.
-                val at = recordedAt?.takeIf { it in now.startMs until now.stopMs } ?: LiveClock.now.longValue
-                Text(
-                    timeLeftText(minutesLeft(now, at)),
-                    style = stageText(17, 400).copy(fontFeatureSettings = Tabular), color = StageColors.Muted,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
-                )
+                stageTimeLeft(now, recordedAt.takeIf { other == null })
                 // The archive by day lives behind ▶; a channel that has one says so, or nobody finds it.
-                if (tvBox && channel?.catchup == true && !besideGuide) {
+                val offersArchive = channel?.catchup == true && other == null
+                if (tvBox && offersArchive && !besideGuide) {
                     Text(
                         stringResource(R.string.content_hint_archive_days),
                         style = stageText(17, 600), color = stageAccent.accent,

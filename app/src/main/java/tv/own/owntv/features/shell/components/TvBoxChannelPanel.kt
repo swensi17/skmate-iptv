@@ -498,6 +498,8 @@ fun TvBoxChannelPanel(
                         ),
                     ) {
                     if (threeColumns || picked != null) {
+                        val other = tv.own.owntv.features.live.otherChannelName(head, currentId)
+                        other?.let { tv.own.owntv.features.live.storyChannelLine(it, Soft) }
                         programmeCard(cardP, at, formatTime)
                     } else {
                         guideCompanion(numberedHead ?: head, art, onAir, at, formatTime)
