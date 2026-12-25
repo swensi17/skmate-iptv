@@ -86,7 +86,7 @@ const FIXED = `
 .drm .tall .d-b-right{left:4.6em;right:.8em;bottom:.3em;width:auto}
 .drm .tall .d-b-size{position:absolute;right:0;bottom:0;white-space:nowrap}
 .drm .tall .d-story{bottom:8em;padding:1em .8em .8em}
-.drm .d-digits{position:absolute;right:1.2em;top:.8em;padding:.2em .7em;font-size:2em;font-weight:700;background:rgba(0,0,0,.75)}
+.drm .d-digits{position:absolute;z-index:1;right:1.2em;top:.8em;padding:.2em .7em;font-size:2em;font-weight:700;background:rgba(0,0,0,.75)}
 .drm .d-note{position:absolute;z-index:1;left:50%;top:42%;width:32em;margin-left:-16em;padding:.9em 1.2em;text-align:center;word-wrap:break-word;background:rgba(0,0,0,.8)}
 .drm .tall .d-note{left:.8em;right:.8em;width:auto;margin-left:0}
 .drm .d-note.over{left:0;right:0;top:auto;bottom:0;width:auto;margin-left:0;padding:.36em .8em 0;overflow:hidden;background:#000;line-height:1.5em;white-space:nowrap;text-overflow:ellipsis}

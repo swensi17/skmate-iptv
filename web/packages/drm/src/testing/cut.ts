@@ -58,7 +58,10 @@ export function cut(root: Element): string[] {
   parts.forEach((a, i) => parts.slice(i + 1).forEach((b) => { const m = meets(a.getBoundingClientRect(), b.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(b)}`, a); }));
   // A message or a typed number over a list: never on a row or on the words beside it.
   root.querySelectorAll(".d-note,.d-digits").forEach((n) => {
-    if (seenAt(n)) root.querySelectorAll(".d-row,.d-side,.d-clock").forEach((e) => { if (!seenAt(e)) return; const m = meets(n.getBoundingClientRect(), e.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(e)}`, n); });
+    if (!seenAt(n)) return;
+    const b = n.getBoundingClientRect(), top = document.elementFromPoint((b.left + b.right) / 2, (b.top + b.bottom) / 2);
+    if (top !== n) say("is under something", n);
+    root.querySelectorAll(".d-row,.d-side,.d-clock").forEach((e) => { if (!seenAt(e)) return; const m = meets(n.getBoundingClientRect(), e.getBoundingClientRect()); if (m.right - m.left > 1 && m.bottom - m.top > 1) say(`lies on ${name(e)}`, n); });
   });
   root.querySelectorAll(".d-row").forEach((row) => {
     if (!seenAt(row)) return;
