@@ -222,7 +222,7 @@
     <string name="settings_surround_sound">环绕声</string>
     <string name="settings_surround_description_mobile">为连接到此设备的真正 5.1/7.1 接收器将 Dolby/DTS 解码为环绕声（5.1/7.1）。使用内置扬声器、耳机或立体声音箱时请保持关闭 — 多声道可能导致音频滞后于视频。如果出现不同步，请在播放器的“音频”菜单 →“音视频同步”中进行微调。</string>
     <string name="settings_audio_passthrough">Dolby/DTS 直通</string>
-    <string name="settings_audio_passthrough_description">开启：当电视、回音壁或功放表示可以播放时，Dolby 和 DTS 不经解码直接发送（ExoPlayer）。关闭：由应用解码，在环绕声允许时仍为环绕声。mpv 始终解码。夜间模式或音量均衡开启时不使用。</string>
+    <string name="settings_audio_passthrough_description">开启：当电视、回音壁或功放表示可以播放时，Dolby 和 DTS 不经解码直接发送。适用于频道、电影和剧集。此时音量在电视或功放上调节。如果没有声音，请关闭。夜间模式或音量均衡开启时不使用。</string>
     <string name="settings_ffmpeg_audio">ExoPlayer 使用 FFmpeg 音频解码</string>
     <string name="settings_ffmpeg_audio_description">开启：ExoPlayer 还能解码设备没有解码器的音频，例如 DTS、TrueHD 或 MP2。设备自带的解码器仍然优先。关闭：ExoPlayer 只使用设备的解码器。mpv 始终使用 FFmpeg 解码。更改后 SkMate IPTV 将重启。</string>
     <string name="settings_line_ffmpeg_audio">用于设备无法解码的音频</string>

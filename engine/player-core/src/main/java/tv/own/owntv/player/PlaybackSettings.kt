@@ -68,6 +68,8 @@ data class PlaybackSettings(
     val vodReconnects: Int,
     /** Passthrough (ExoPlayer), night mode, volume levelling. See [AudioDynamics]. */
     val audioPassthrough: Boolean,
+    /** Dolby and DTS wanted undecoded: films start on the player that can. See [DirectAudio]. */
+    val audioDirect: Boolean,
     val nightMode: Boolean,
     val volumeLevelling: Boolean,
     /** Quality limits (0 = none; see [VideoQuality.cap]) and tunneled playback. */
@@ -104,7 +106,7 @@ data class PlaybackSettings(
                 s.vodBufferSecs, s.vodNetworkTimeoutSecs, s.vodReconnects,
                 s.audioPassthrough, s.nightMode, s.volumeLevelling,
                 s.maxVideoHeight, s.mobileDataMaxVideoHeight, s.tunneledPlayback, s.backgroundPlayback,
-                s.softwareDecodeAbove1080p, s.outputAudioDelays,
+                s.softwareDecodeAbove1080p, s.outputAudioDelays, s.audioDirect,
             )
             return combine(sources) { v ->
                 PlaybackSettings(
@@ -143,6 +145,7 @@ data class PlaybackSettings(
                     backgroundPlayback = v[32] as Boolean,
                     softwareDecodeAbove1080p = v[33] as Boolean,
                     outputAudioDelays = v[34] as OutputAudioDelays,
+                    audioDirect = v[35] as Boolean,
                 )
             }.stateIn(CoroutineScope(SupervisorJob() + Dispatchers.Default), SharingStarted.Eagerly, null)
         }

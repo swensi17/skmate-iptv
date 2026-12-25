@@ -181,9 +181,7 @@ private val RemovedVideoRows = setOf(
     "vp_preroll", "vp_preroll_sources",
     "vp_timeshift", "vp_timeshift_window", "vp_timeshift_resume", "vp_live_left_right", "vp_seek_step", "vp_rewind_step",
     // The sound rows are shown again: films, series, the archive and recordings read all of them, and channels read the
-    // sync ([SoundRowsNote] says so above them). Passthrough stays out: only ExoPlayer reads it, and channels on it are
-    // always stereo, so it would work for nothing but a film handed over for its picture subtitles.
-    "vp_passthrough",
+    // sync and the undecoded output ([SoundRowsNote] says so above them).
     "vp_measured_stats",
 )
 
@@ -590,8 +588,8 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
             link(surroundModeLabel(mode), mode != SurroundMode.STEREO)
         }
         "vp_passthrough" -> {
-            val on by vm.audioPassthrough.collectAsStateWithLifecycle()
-            toggle(onOff(on), on) { vm.setAudioPassthrough(!on) }
+            val on by vm.audioDirect.collectAsStateWithLifecycle()
+            toggle(onOff(on), on) { vm.setAudioDirect(!on) }
         }
         "vp_night_mode" -> {
             val on by vm.nightMode.collectAsStateWithLifecycle()
@@ -815,7 +813,7 @@ internal fun VideoPlayerGroupRows(
     val multiviewTiles by vm.multiviewTiles.collectAsStateWithLifecycle()
     val multiviewWarningAccepted by vm.multiviewWarningAccepted.collectAsStateWithLifecycle()
     val surroundMode by vm.surroundMode.collectAsStateWithLifecycle()
-    val audioPassthrough by vm.audioPassthrough.collectAsStateWithLifecycle()
+    val audioDirect by vm.audioDirect.collectAsStateWithLifecycle()
     val nightMode by vm.nightMode.collectAsStateWithLifecycle()
     val volumeLevelling by vm.volumeLevelling.collectAsStateWithLifecycle()
     val maxVideoHeight by vm.maxVideoHeight.collectAsStateWithLifecycle()
@@ -1563,8 +1561,8 @@ internal fun VideoPlayerGroupRows(
             icon = OwnTVIcon.AUDIO,
             title = stringResource(R.string.settings_audio_passthrough),
             desc = stringResource(R.string.settings_audio_passthrough_description),
-            value = SettingValue.Switch(audioPassthrough),
-            onClick = { vm.setAudioPassthrough(!audioPassthrough) },
+            value = SettingValue.Switch(audioDirect),
+            onClick = { vm.setAudioDirect(!audioDirect) },
         )
         // Shows what this process runs with; a change is saved only together with the restart it needs.
         KeyedSettingRow(

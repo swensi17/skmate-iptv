@@ -222,7 +222,7 @@
     <string name="settings_surround_sound">서라운드 사운드</string>
     <string name="settings_surround_description_mobile">이 기기에 연결된 실제 5.1/7.1 리시버를 사용할 때 Dolby/DTS를 서라운드(5.1/7.1)로 디코딩합니다. 내장 스피커, 헤드폰 또는 스테레오 사운드바를 사용한다면 끄세요. 다채널 오디오가 영상보다 지연될 수 있습니다. 싱크가 어긋나면 플레이어의 오디오 메뉴 → A/V 동기화에서 미세 조정하세요.</string>
     <string name="settings_audio_passthrough">Dolby/DTS 패스스루</string>
-    <string name="settings_audio_passthrough_description">켬: TV, 사운드바 또는 리시버가 재생할 수 있다고 알리면 Dolby와 DTS를 디코딩하지 않고 보냅니다(ExoPlayer). 끔: 앱이 디코딩하며, 서라운드 사운드이(가) 허용하면 여전히 서라운드로 재생합니다. mpv는 항상 디코딩합니다. 야간 모드 또는 볼륨 평준화이(가) 켜져 있는 동안에는 사용되지 않습니다.</string>
+    <string name="settings_audio_passthrough_description">켬: TV, 사운드바 또는 리시버가 재생할 수 있다고 알리면 Dolby와 DTS를 디코딩하지 않고 보냅니다. 채널, 영화, 시리즈에서 작동합니다. 이때 음량은 TV나 앰프에서 조절합니다. 소리가 나지 않으면 끄세요. 야간 모드 또는 볼륨 평준화이(가) 켜져 있는 동안에는 사용되지 않습니다.</string>
     <string name="settings_ffmpeg_audio">ExoPlayer용 FFmpeg 오디오</string>
     <string name="settings_ffmpeg_audio_description">켬: ExoPlayer가 기기에 디코더가 없는 오디오(DTS, TrueHD, MP2 등)도 디코딩할 수 있습니다. 기기 자체 디코더가 계속 우선합니다. 끔: ExoPlayer는 기기의 디코더만 사용합니다. mpv는 항상 FFmpeg로 디코딩합니다. 변경하면 SkMate IPTV가 다시 시작됩니다.</string>
     <string name="settings_line_ffmpeg_audio">기기가 디코딩할 수 없는 오디오용</string>
