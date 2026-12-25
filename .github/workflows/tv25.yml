@@ -84,7 +84,7 @@ jobs:
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=4096\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
           nohup $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
       - name: Run
-        run: case ${{ matrix.v }} in start) mkdir a; mv f/new.apk a/; for v in v2.7.7 v2.9.19; do gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O a/$v.apk; done; bash .github/tv/start.sh start;; up-*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#up-};; upr-v*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#upr-} plain,room,spoilt;; upr-*) bash .github/tv/upd.sh new;; cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
+        run: case ${{ matrix.v }} in start) mkdir a; mv f/new.apk a/; for v in v2.7.7 v2.9.19; do gh release download $v -R ${{ github.repository }} -p '*x86_64.apk' -O a/$v.apk; done; bash .github/tv/start.sh start;; up-*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#up-};; upr-v*) x=${{ matrix.v }}; bash .github/tv/upd.sh ${x#upr-} open,late;; upr-*) bash .github/tv/upd.sh new open,late;; cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "tv-${{ matrix.v }}", path: "out/*" }
@@ -93,6 +93,6 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, 'без экрана') && !cancelled() && (needs.apk.result == 'success' || contains(github.event.head_commit.message, 'apk=')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
-    strategy: { fail-fast: false, matrix: { v: [ cut-minioff, cut-minioff19 ] } }
+    strategy: { fail-fast: false, matrix: { v: [ upr-v2.9.19, upr-new ] } }
     env: *env
     steps: *steps

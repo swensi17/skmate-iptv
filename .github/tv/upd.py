@@ -72,6 +72,20 @@ def c_room():
     free=int(sh('df -k /data | tail -1').split()[3]); mode(); size=os.path.getsize(f'up/{TO}.apk')//1024; sh(f'fallocate -l {(free-int(size*1.4))*1024} /data/local/tmp/fill'); say('  free KB',sh('df -k /data | tail -1').split()[3],'file KB',size)
     card(); t=see('Недостаточно|места',60); shot('room'); say('  shown',t,'free KB',sh('df -k /data | tail -1').split()[3]); ok('room: says how much is needed',t is not None,t); works('no room'); sh('rm -f /data/local/tmp/fill'); time.sleep(2)
     ok('room: try again',press('^Попробовать ещё раз')); time.sleep(3); accept() or (press('^Установить',60) and accept()); after()
+def fill(size,much=1.4):
+    free=int(sh('df -k /data | tail -1').split()[3]); sh(f'fallocate -l {(free-int(size*much))*1024} /data/local/tmp/fill'); say('  free KB',sh('df -k /data | tail -1').split()[3],'file KB',size)
+def why(n):
+    say('  pid',sh(f'pidof {P}') or 'none','| on top',sh('dumpsys activity activities | grep -m1 ResumedActivity')); say('  crash:',sh('logcat -d -b crash')[-1500:] or 'none')
+    open(f'{OUT}/{n}-full.log','w',encoding='utf8').write(adb('logcat','-d','-b','main,system,crash,events',out=True).decode('utf8','ignore')[-900000:])
+def c_open():
+    # nothing but opening the app while the memory is nearly full
+    mode(version=FROM); size=os.path.getsize(f'up/{TO}.apk')//1024; adb('logcat','-c'); fill(size); start(); time.sleep(20); shot('open'); why('open'); ok('open: the app is on screen',P in sh('dumpsys activity activities | grep -m1 ResumedActivity'))
+    say('  start says',sh(f'am start -W -n {P}/tv.own.owntv.MainActivity')); time.sleep(10); shot('open2'); why('open2'); sh('rm -f /data/local/tmp/fill')
+def c_late():
+    # the card is on screen already, then the room is gone
+    mode(); size=os.path.getsize(f'up/{TO}.apk')//1024; start(); see('^Обновить сейчас',60); adb('logcat','-c'); fill(size); press('^Обновить сейчас'); t=see('Недостаточно|места',60); shot('late'); say('  shown',t); why('late')
+    ok('late: says how much is needed',t is not None,t); works('no room'); sh('rm -f /data/local/tmp/fill'); time.sleep(2); shot('late-freed')
+    ok('late: try again',press('^Попробовать ещё раз')); time.sleep(3); accept() or (press('^Установить',60) and accept()); after()
 def c_refuse():
     mode(); card(); press('^Установить',90); ok('refuse: cancelled',press('^cancel[|]',60)); time.sleep(3); shot('refuse-back'); works('refused'); n=len(served())
     r=press('^Установить',20)
