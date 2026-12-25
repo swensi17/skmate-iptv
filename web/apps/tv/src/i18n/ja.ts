@@ -1469,4 +1469,11 @@ export const ja: Record<keyof typeof en, string> = {
   cmAdult: "アダルトチャンネル (18+)",
   themeBlack: "ブラック (OLED)",
   allPlaylists: "すべてのプレイリスト",
+  bigProgTitle: "番組名を大きく",
+  bigProgDesc: "番組名を大きく、チャンネル名を小さく表示します。両方のチャンネル一覧に適用",
+  backUsual: "チャンネル一覧へ",
+  backHint: "続けて2回押すとプレーヤーを終了します",
+  plReasonMixed: "ブラウザーがこのチャンネルをブロックしています。アドレスが安全ではありません (http)。SkMate IPTV アプリでは再生できます",
+  surroundTitle: "アンプへの5.1音声",
+  surroundDesc: "音声はテレビ本体が出力します。テレビの音声設定でデジタル出力を Auto か Pass Through にしてください",
 };

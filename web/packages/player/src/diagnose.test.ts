@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { classifyFailure, probeFailure, reasonForStatus } from "./diagnose";
+import { classifyFailure, probeFailure, reasonForStatus, secureTwin } from "./diagnose";
 import { audioToSelect, type TrackOption } from "./tracks";
 import { codecName, nextFacts, standardFps } from "./facts";
 
@@ -74,5 +74,15 @@ describe("stream facts (TvBoxStreamCorner 2.5.4)", () => {
     expect(b.kbps).toBe(4000);
     expect(b.fps).toBe(25);
     expect(b.codec).toBe("H.264");
+  });
+});
+
+describe("a plain http stream on the https site", () => {
+  it("is asked for over https there, and only there", () => {
+    expect(secureTwin("http://p.example/live/1.m3u8", "https:")).toBe("https://p.example/live/1.m3u8");
+    expect(secureTwin("http://p.example/live/1.m3u8", "http:")).toBeNull();
+    expect(secureTwin("http://p.example/live/1.m3u8", "file:")).toBeNull();
+    expect(secureTwin("https://p.example/live/1.m3u8", "https:")).toBeNull();
+    expect(secureTwin("http://127.0.0.1:8080/x.ts", "https:")).toBeNull();
   });
 });

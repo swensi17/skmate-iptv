@@ -1469,4 +1469,11 @@ export const zhCN: Record<keyof typeof en, string> = {
   cmAdult: "成人频道 (18+)",
   themeBlack: "纯黑 (OLED)",
   allPlaylists: "所有播放列表",
+  bigProgTitle: "节目名称更大",
+  bigProgDesc: "节目用大字，频道用小字，两个频道列表都适用",
+  backUsual: "到频道列表",
+  backHint: "连按两次可退出播放器",
+  plReasonMixed: "浏览器阻止了此频道：其地址不安全 (http)。在 SkMate IPTV 应用中可以播放",
+  surroundTitle: "5.1 声音输出到功放",
+  surroundDesc: "声音由电视自身输出。请在电视的声音设置中将数字输出设为 Auto 或 Pass Through",
 };

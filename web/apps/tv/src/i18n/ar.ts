@@ -1469,4 +1469,11 @@ export const ar: Record<keyof typeof en, string> = {
   cmAdult: "قناة للبالغين (18+)",
   themeBlack: "أسود (OLED)",
   allPlaylists: "كل قوائم التشغيل",
+  bigProgTitle: "عنوان البرنامج أكبر",
+  bigProgDesc: "البرنامج بخط كبير والقناة بخط صغير، في قائمتي القنوات",
+  backUsual: "إلى قائمة القنوات",
+  backHint: "اضغط مرتين متتاليتين للخروج من المشغل",
+  plReasonMixed: "المتصفح يحظر هذه القناة لأن عنوانها غير آمن (http). تعمل في تطبيق SkMate IPTV",
+  surroundTitle: "صوت 5.1 إلى مكبر الصوت",
+  surroundDesc: "التلفزيون نفسه يرسل الصوت. في إعدادات صوت التلفزيون اضبط الخرج الرقمي على Auto أو Pass Through",
 };
