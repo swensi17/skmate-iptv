@@ -134,7 +134,8 @@ export function PlayerPanel(p: {
   /** The 3-2-1 on a row ran out: it plays in the corner, the panel stays. */
   onPreview: (c: Channel, list: readonly Channel[]) => void;
   /** Back: the panel closes. */
-  onDismiss: () => void;
+  /** [byBack]: closed with the Back key, not by an arrow or the cross. */
+  onDismiss: (byBack?: boolean) => void;
   onGo: (to: Go) => void;
   onSettings: () => void;
   /** Settings › channel list loops: ▼ on the last channel goes to the first. */
@@ -400,7 +401,7 @@ export function PlayerPanel(p: {
         setFocused(list.find((c) => c.id === p.playing.id) ?? focused);
         return;
       }
-      if (back) { p.onDismiss(); return; }
+      if (back) { p.onDismiss(true); return; }
       if (left) { if (history) p.onDismiss(); else { setCatFocus(catKey); setCatsOpen(true); } return; }
       // ▶ in the list: the channel's programme with the archive's days, as on the channels screen (#735).
       if (right && !e.repeat && focused) {
@@ -474,7 +475,7 @@ export function PlayerPanel(p: {
           <div class="tp-hole" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }} />
           {p.loading ? <div class="tp-spin" style={{ left: `${dock.x}px`, top: `${dock.y}px`, width: `${dock.w}px`, height: `${dock.h}px` }}><div class="spinner"><Ticks /></div></div> : null}
           <div class={`tp-list tp-shift${catsOpen ? " narrow" : ""}`} style={{ transform: `translateX(${inset}px)` }}>
-            <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={p.onDismiss}><Icon name="close" size={22} /></button> : null}</div>
+            <div class="tp-title">{title}{phone() ? <button class="tp-close" aria-label={t("sa_settings_close")} onClick={() => p.onDismiss()}><Icon name="close" size={22} /></button> : null}</div>
             <div class="tp-rows">
               {list.length === 0 ? <div class="tp-none">{t("recentEmpty")}</div> : (
                 <VirtualList
