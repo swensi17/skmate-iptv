@@ -1,6 +1,6 @@
-// Одно и то же обоим дизайнам: 10 000 каналов, процессор в 6 раз медленнее, по 5 повторов вперемежку.
+// Одно и то же обоим дизайнам: 10 000 каналов, процессор в 6 раз медленнее, один повтор обоих дизайнов на одной машине; повторы идут отдельными заданиями, сводит sum.mjs.
 import { open, sleep } from "./cdp.mjs"; import { provider, seed } from "./tv.mjs"; import fs from "node:fs";
-const N = 10000, SLOW = 6, REPEATS = 5; const TV = await provider(N); const dead = ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"];
+const N = 10000, SLOW = 6; const TV = await provider(N); const dead = ["--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE 127.0.0.1"];
 const PROBE = `window.__k=[];window.__f=[];window.addEventListener("keydown",function(e){var t=performance.now();requestAnimationFrame(function(){setTimeout(function(){__k.push(performance.now()-t)},0)})},true);`;
 const med = (l) => { const s = [...l].sort((a, b) => a - b); return s.length ? s[s.length >> 1] : NaN; }; const p95 = (l) => { const s = [...l].sort((a, b) => a - b); return s.length ? s[Math.min(s.length - 1, Math.floor(s.length * .95))] : NaN; };
 const out = {};
@@ -30,7 +30,8 @@ async function one(label, dist, design, extra = "") {
     (out[label] = out[label] || []).push({ first, key: med(key), key95: p95(key), worst: Math.max(...fr), fps: fr.length / (fr.reduce((x, y) => x + y, 0) / 1000), steps: c2 - c1, open: med(opens), nodes, c: [c0, c1, c2], opens: opens.length });
   } catch (e) { console.log(label, "FAIL", e.message); } finally { await a.close(); }
 }
-for (let r = 0; r < REPEATS; r++) for (const [b, dist, extra] of [["обычная сборка", "web/apps/tv/dist", ""], ["old", "pk/wgt", `S("skmate.shell.old","1");`]]) for (const d of ["skmate", "drm"]) await one(`${b}, ${d}`, dist, d, extra);
-let md = `| | запуск до списка, мс | кнопка, мс | кнопка p95 | удержание: худший кадр | кадров/с | строк за 4 с | открыть список | узлов |\n|---|---|---|---|---|---|---|---|---|\n`;
-for (const [k, l] of Object.entries(out)) { const m = (f) => Math.round(med(l.map((x) => x[f]))); md += `| ${k} (${l.length}) | ${m("first")} | ${m("key")} | ${m("key95")} | ${m("worst")} | ${m("fps")} | ${m("steps")} | ${m("open")} | ${m("nodes")} |\n`; }
-console.log(md); console.log(JSON.stringify(out)); fs.writeFileSync("out/speed.md", md); fs.writeFileSync("out/speed.json", JSON.stringify(out, null, 1)); TV.close(); process.exit(0);
+// node speed.mjs <сборка> <повтор>: порядок дизайнов меняется от повтора к повтору
+const [which, turn] = [process.argv[2], Number(process.argv[3])]; fs.mkdirSync("out", { recursive: true });
+const [b, dist, extra] = which === "old" ? ["old", "pk/wgt", `S("skmate.shell.old","1");`] : ["обычная сборка", "web/apps/tv/dist", ""];
+for (const d of turn % 2 ? ["skmate", "drm"] : ["drm", "skmate"]) await one(`${b}, ${d}`, dist, d, extra);
+console.log(JSON.stringify(out)); fs.writeFileSync(`out/speed-${which}-${turn}.json`, JSON.stringify(out)); TV.close(); process.exit(Object.keys(out).length === 2 ? 0 : 1);

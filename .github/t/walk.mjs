@@ -70,6 +70,10 @@ async function broken(name, dist, ua, extra) {
   const a = await open({ dist, seed: seed(TV.url, { design: "drm" }, extra + `;`) + `;var ce=document.createElement.bind(document);document.createElement=function(t){var e=ce(t);if(t==="div")Object.defineProperty(e,"className",{set:function(v){if(v==="drm")throw new Error("нет такого");e.setAttribute("class",v)},get:function(){return e.getAttribute("class")||""},configurable:true});return e};`, args: dead, ua });
   await sleep(6000); const d = await a.ev(`JSON.parse(localStorage.getItem("skmate.settings.v1")).design`), t = await a.ev("document.body.innerText"); const good = d === "skmate" && /Канал 1/.test(t); if (!good) bad++; console.log("##", name, "сбой дизайна:", good ? "ok, вернулся SkMate" : `FAIL ${d} ${t.slice(0, 100)}`); await a.shot(`out/${name}-broken.jpg`); await a.close();
 }
-await walk("tizen", "pk/wgt", UA.tizen); await walk("webos", "web/release/webos", UA.webos); await walk("old", "pk/wgt", "", `S("skmate.shell.old","1");`); await walk("browser", "web/apps/tv/dist", "");
-await broken("browser", "web/apps/tv/dist", "", ""); await broken("old", "pk/wgt", "", `S("skmate.shell.old","1");`);
+const OLD = `S("skmate.shell.old","1");`, WHICH = process.argv[2];
+const PARTS = {
+  tizen: () => walk("tizen", "pk/wgt", UA.tizen), webos: () => walk("webos", "web/release/webos", UA.webos), old: () => walk("old", "pk/wgt", "", OLD), browser: () => walk("browser", "web/apps/tv/dist", ""),
+  broken: async () => { await broken("browser", "web/apps/tv/dist", "", ""); await broken("old", "pk/wgt", "", OLD); },
+};
+for (const k of WHICH ? [WHICH] : Object.keys(PARTS)) await PARTS[k]();
 TV.close(); console.log("bad", bad); process.exit(bad ? 1 : 0);
