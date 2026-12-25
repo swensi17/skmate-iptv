@@ -212,7 +212,7 @@ describe("a page turned by a held key", () => {
     vi.stubGlobal("requestAnimationFrame", (cb: () => void) => frames.push(cb));
     const r = new FakeElement("div");
     const list = makeList(r as unknown as HTMLElement, (i, row) => { row.name = `n${i}`; row.logo = `l${i}`; });
-    list.size(18, 900, true); list.set(100, 17, "", false);
+    list.size(18, 900 / 18, { x: 0, y: 0, w: 900, h: 900 }, true); list.set(100, 17, "", false);
     return { list, names: () => r.all("d-name").map((e) => e.textContent), logos: () => r.all("d-logo")[0]!.style.backgroundImage, draw: () => { while (frames.length) frames.shift()!(); } };
   };
   it("is written over a few frames, the cursor's end first", () => {

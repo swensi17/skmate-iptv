@@ -7,7 +7,8 @@ export class FakeElement {
   className = "";
   own = "";
   onclick: Fn | null = null;
-  clientHeight = 1080; clientWidth = 1920; offsetHeight = 50;
+  clientHeight = 1080; clientWidth = 1920; offsetWidth = 0;
+  get offsetHeight() { return this.className.includes("d-safe") || this.style.display === "none" ? 0 : 50; }
   private heard: Record<string, Fn[]> = {};
   constructor(readonly tag: string) {}
   get classList() {

@@ -40,6 +40,7 @@ export interface WebActions {
   loadPrefs(): string | null;
   savePrefs(text: string): void;
   language(): string;
+  text(): number;
   colours: boolean;
 }
 
@@ -142,7 +143,7 @@ export function makeWebHost(state: () => WebState, picture: () => Picture | null
     pickTrack: (kind, id) => picture()?.pickTrack(kind, id),
     picture: act.box,
     favorite(id) { const c = channel(id); if (c) act.favorite(c); },
-    playlist: act.playlist, reload: act.reload, loadPrefs: act.loadPrefs, savePrefs: act.savePrefs, language: act.language, colours: act.colours,
+    playlist: act.playlist, reload: act.reload, loadPrefs: act.loadPrefs, savePrefs: act.savePrefs, language: act.language, text: act.text, colours: act.colours,
     settings: act.settings, leave: act.leave, exit: act.exit, ready: act.ready, failed: act.failed,
   };
   return { host, emit(what) { if (what === "guide") ask(); listeners.forEach((f) => f(what)); } };

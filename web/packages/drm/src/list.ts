@@ -1,4 +1,5 @@
 import { el, flag, show, text } from "./dom";
+import type { Place } from "./fit";
 
 /** What one row shows. The same object is filled again for every row: no garbage while a key is held. */
 export interface Row {
@@ -35,6 +36,7 @@ export const pageOf = (at: number, lines: number): number => Math.floor(Math.max
 export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => void) {
   const root = el("d-list", parent);
   const empty = el("d-empty", root);
+  empty.setAttribute("dir", "auto");
   const scroll = el("d-scroll", root);
   const thumb = el("", scroll, "b");
   const row = emptyRow();
@@ -45,6 +47,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   let picked: Line | null = null;
   let logos = true;
   let numbers = true;
+  /** Letters in the longest number: five figures need more room than three. */
+  let figures = 3;
   let timer: ReturnType<typeof setTimeout> | null = null;
   /** The page being written in pieces; another one takes its place. */
   let writing = 0;
@@ -54,6 +58,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     const num = el("d-num", box);
     const logo = el("d-logo", box);
     const body = el("d-text", box);
+    body.setAttribute("dir", "auto");
     const name = el("d-name", body, "span");
     const sub = el("d-sub", body, "span");
     const mark = el("d-mark", box);
@@ -71,8 +76,10 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   const place = (l: Line): void => {
     // From the left: the number, the logo, the words; what is not shown gives its room away.
-    l.logo.style.left = numbers ? "3em" : ".3em";
-    l.body.style.left = `${(numbers ? 3 : 0.5) + (logos ? 2.6 : 0)}em`;
+    const wide = Math.max(2.6, Math.round(figures * 6.4) / 10);
+    l.num.style.width = `${wide}em`;
+    l.logo.style.left = numbers ? `${wide + 0.4}em` : ".3em";
+    l.body.style.left = `${(numbers ? wide + 0.4 : 0.5) + (logos ? 2.6 : 0)}em`;
   };
   const write = (l: Line, i: number): void => {
     const inside = i < count;
@@ -123,10 +130,11 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   return {
     root,
-    /** [n] rows on a page of [height] whole pixels. */
-    size(n: number, height: number, withLogos: boolean): void {
+    /** [n] rows of [h] whole pixels: the list is exactly as high as they are. */
+    size(n: number, h: number, where: Place, withLogos: boolean): void {
       logos = withLogos;
-      const h = Math.floor(height / n);
+      const r = root.style;
+      r.left = `${where.x}px`; r.top = `${where.y}px`; r.width = `${where.w}px`; r.height = `${where.h}px`;
       while (lines.length < n) lines.push(line());
       while (lines.length > n) { const l = lines.pop() as Line; root.removeChild(l.box); }
       lines.forEach((l, k) => {
@@ -142,7 +150,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
     set(n: number, cursor: number, words: string, plain: boolean): void {
       count = n;
       at = Math.max(0, Math.min(n - 1, cursor));
-      if (numbers === plain) { numbers = !plain; lines.forEach(place); }
+      const long = String(n).length;
+      if (numbers === plain || (!plain && long !== figures)) { numbers = !plain; figures = long; lines.forEach(place); }
       text(empty, n === 0 ? words : "");
       draw(); mark();
     },

@@ -2,7 +2,7 @@ name: DRM web
 on:
   push:
     branches: [ proverka-drm ]
-    paths: [ "web/packages/**", "web/apps/**", ".github/t/walk.mjs", ".github/t/speed.mjs", ".github/workflows/drm-web.yml" ]
+    paths: [ ".github/workflows/drm-web.yml" ]
 permissions:
   contents: read
 jobs:
