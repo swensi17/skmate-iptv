@@ -75,7 +75,7 @@ def rewind():
 D=int(SIZE[1])/160
 def at(x,y,wait=1): sh(f'input tap {int(x)} {int(y)}'); time.sleep(wait)
 def chip(name):
-    rewind()
+    if lang!='ar' or 1: rewind()
     for _ in range(6):
         w,h=size(); a=[x[2] for x in nodes() if x[0]==name and x[2][0]<w-40 and x[2][2]-x[2][0]>10]
         if a: at((a[0][0]+min(a[0][2],w))/2,(a[0][1]+a[0][3])/2,3); return
@@ -110,11 +110,11 @@ def player():
         w,h=size(); q=subprocess.Popen(['adb','shell',f'input swipe {int(a[0]*w)} {int(a[1]*h)} {int(a[2]*w)} {int(a[3]*h)} 3000']); time.sleep(1.6); shot('g-'+nm); q.wait(); time.sleep(4)
     print(level()); w,h=size(); sh(f'input tap {w//2} {h//2}'); time.sleep(1); shot('land-controls'); time.sleep(4); corner(28,28*D); shot('land-more'); key(4); time.sleep(4)
     corner(76,28*D); shot('land-list'); key(4); time.sleep(4)
-    sh(f'input tap {int(w*.85)} {h//2}; input tap {int(w*.85)} {h//2}'); time.sleep(.3); shot('double'); key(4); time.sleep(2); shot('land-page'); turn(0); alive('player'); key(4); time.sleep(3); both('mini'); tap('@common_nav_movies',3); shot('mini-movies'); tap('@search_channels',3)
+    sh(f'input tap {int(w*.85)} {h//2}; input tap {int(w*.85)} {h//2}'); time.sleep(.3); shot('double'); key(4); time.sleep(2); shot('land-page'); turn(0); turn(1); shot('turned'); turn(0); alive('player'); key(4); time.sleep(3); both('mini'); tap('@common_nav_movies',3); shot('mini-movies'); tap('@search_channels',3)
 def guide():
     tap('Матч ТВ 3',8); tap('@common_nav_guide_short',4); shot('guide'); swipe(.5,.6,.5,.95,600); 
-    x=find('Очень длинное название передачи'); 
-    if x: b=x[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(2); shot('programme'); tap('@content_play',10,must=False); shot('archive'); w,h=size(); sh(f'input tap {w//2} {int(h*.18)}'); time.sleep(1); shot('archive-controls')
+    x=find('Новости',last=True); 
+    if x: b=x[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(2); shot('programme'); tap('@content_epg_watch_start',10); shot('archive'); w,h=size(); sh(f'input tap {w//2} {int(h*.18)}'); time.sleep(1); shot('archive-controls')
     alive('archive'); key(4); time.sleep(2); tap('@content_close',2,must=False)
     b=find('Россия 1 HD 2')
     if b: y=(b[2][1]+b[2][3])//2; X=(b[2][0]+b[2][2])//2; sh(f'input swipe {X} {y} {X} {y} 900'); time.sleep(2); shot('menu'); tap('@recording_record' if 'recording_record' in S else 'Записать',4,must=False); shot('record')

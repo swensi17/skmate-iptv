@@ -46,4 +46,5 @@ class H(http.server.SimpleHTTPRequestHandler):
             except OSError: pass
         else: super().do_GET()
     do_HEAD=do_GET
+http.server.ThreadingHTTPServer.request_queue_size=128
 http.server.ThreadingHTTPServer(('',8000),H).serve_forever()

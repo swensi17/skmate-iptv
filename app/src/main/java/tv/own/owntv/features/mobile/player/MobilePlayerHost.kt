@@ -73,10 +73,9 @@ internal fun MobilePlayerHost(playback: MobilePlayback, miniSlot: Rect?) {
         val insets = WindowInsets.safeDrawing.asPaddingValues()
         val place = placeOf(layout, maxWidth, maxHeight, insets, miniSlot)
         FeedState(playback, state, layout == PlayerLayout.FULL)
-        FullScreenEffect(
-            full = layout == PlayerLayout.FULL && !pip,
-            turn = playback.expanded && !mini && Device.kind == DeviceKind.PHONE, screen,
-        )
+        val turn = playback.expanded && !mini && Device.kind == DeviceKind.PHONE
+        FullScreenEffect(full = layout == PlayerLayout.FULL && !pip, turn = turn, screen)
+        HeldSidewaysEffect(watch = turn) { playback.expanded = false }
         if (layout != PlayerLayout.MINI) {
             Box(Modifier.fillMaxSize().background(if (layout == PlayerLayout.FULL) Color.Black else LocalStagePalette.current.page).swallowTouches())
         }

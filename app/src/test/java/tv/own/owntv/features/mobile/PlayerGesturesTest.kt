@@ -2,8 +2,11 @@
 
 package tv.own.owntv.features.mobile
 
+import android.view.OrientationEventListener
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.features.mobile.player.PlayerDrag
 import tv.own.owntv.features.mobile.player.PlayerGestures
@@ -21,6 +24,12 @@ class PlayerGesturesTest {
         assertEquals(PlayerDrag.VOLUME, drag(900f, 250f, 2f, 20f))
         assertEquals(PlayerDrag.CHANNEL, drag(500f, 250f, 2f, -20f))
         assertNull("a film has no next channel", drag(500f, 250f, 2f, -20f, canZap = false))
+    }
+
+    @Test fun `a phone held sideways either way keeps the picture turned by itself`() {
+        listOf(90, 270, 75, 285).forEach { assertTrue("$it", PlayerGestures.heldSideways(it)) }
+        val upright = listOf(0, 180, 359, 45, OrientationEventListener.ORIENTATION_UNKNOWN)
+        upright.forEach { assertFalse("$it", PlayerGestures.heldSideways(it)) }
     }
 
     @Test fun `sideways winds from anywhere`() {

@@ -37,6 +37,9 @@ internal object PlayerGestures {
 
     private const val ZOOM_IN_FROM = 1.12f
     private const val ZOOM_OUT_FROM = 0.89f
+    private const val QUARTER_TURN = 90
+    private const val TILT = 20
+    private const val HALF_TURN = 180
     private const val THIRD = 1f / 3f
 
     /** Which gesture starts at ([x], [y]) moving by ([dx], [dy]); null when it belongs to the system. */
@@ -96,6 +99,9 @@ internal object PlayerGestures {
         scale <= ZOOM_OUT_FROM -> false
         else -> null
     }
+
+    /** [degrees] from upright, as the sensor tells it; lying flat it tells -1. */
+    fun heldSideways(degrees: Int): Boolean = degrees >= 0 && abs(degrees % HALF_TURN - QUARTER_TURN) <= TILT
 
     /** A 0..1 level on the device's own scale of volume steps. */
     fun volumeStep(level: Float, max: Int): Int = (level * max).roundToInt().coerceIn(0, max)
