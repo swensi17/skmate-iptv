@@ -840,6 +840,7 @@ export const ja: Record<keyof typeof en, string> = {
   ptShow: "表示",
   ptReset: "初期設定に戻す",
   ptWhenChoice: "チャンネルに選択肢があるときに表示されます",
+  recentLimit: "表示する数",
   jrTitle: "ログとレポート",
   jrDesc: "最新のエラー、開発者へ送信",
   jrSend: "レポートを送信",

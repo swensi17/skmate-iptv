@@ -74,6 +74,14 @@ describe("catch-up days", () => {
   });
 });
 
+describe("tvg-shift", () => {
+  it("is the entry's own, else the first line's; more than a day is a mistake", () => {
+    const ch = parseM3U('#EXTM3U tvg-shift="1"\n#EXTINF:-1 tvg-shift="+2",A\nhttp://a\n#EXTINF:-1,B\nhttp://b\n#EXTINF:-1 tvg-shift="0",C\nhttp://c\n#EXTINF:-1 tvg-shift="7200",D\nhttp://d');
+    expect(ch.map((c) => c.guideShiftMin)).toEqual([120, 60, undefined, 60]);
+    expect(parseM3U('#EXTINF:-1 tvg-shift="-1.5",A\nhttp://a')[0]?.guideShiftMin).toBe(-90);
+  });
+});
+
 describe("archive on the #EXTM3U line (Televizo-style playlists)", () => {
   it("is every entry's archive unless the entry says its own", () => {
     const ch = parseM3U([

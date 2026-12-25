@@ -840,6 +840,7 @@ export const bn: Record<keyof typeof en, string> = {
   ptShow: "দেখান",
   ptReset: "ডিফল্টে ফেরান",
   ptWhenChoice: "চ্যানেলে বেছে নেওয়ার মতো কিছু থাকলে দেখা যায়",
+  recentLimit: "কতগুলো দেখানো হবে",
   jrTitle: "লগ ও রিপোর্ট",
   jrDesc: "সাম্প্রতিক ত্রুটি, ডেভেলপারকে পাঠান",
   jrSend: "রিপোর্ট পাঠান",

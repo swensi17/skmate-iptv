@@ -18,7 +18,7 @@ import { useLogoTint } from "./logoTint";
 import { fetchRenditions, defaultZoom, itemPrefs, showAudioTile, type TrackOption, showSubtitleTile, streamWarmer, WARM_NEXT_MS, type ZoomMode } from "@skmate/player";
 import { focusFirst, haptic, Icon, isBack, Presence, type IconName } from "@skmate/ui";
 import { t } from "../i18n";
-import { detectPlatform, remoteKey, type RemoteKey } from "../platform";
+import { canExit, detectPlatform, exitApp, remoteKey, type RemoteKey } from "../platform";
 import { liveJobRepeats, liveKeyFree, liveKeyIsCustom, liveKeyJob, type LiveJob, type LiveKeyName } from "./liveKeys";
 
 const onTizen = typeof navigator !== "undefined" && detectPlatform() === "tizen";
@@ -817,6 +817,8 @@ export function PlayerView(p: Props) {
     { id: "tb-sleep", icon: "clock", label: t("tbSleep"), run: () => setDialog("sleep"), active: sleepAt !== null },
     ...(full ? [{ id: "tb-full", icon: (full.on ? "fullscreen_exit" : "fullscreen") as IconName, label: t(full.on ? "fullScreenExit" : "fullScreen"), run: full.toggle }] : []),
     { id: "tb-aspect", icon: "aspect", label: t("tbAspect"), run: () => setDialog("aspect") },
+    // Straight out of the app, without the menu first (Android 26f5da32).
+    ...(canExit() ? [{ id: "tb-exit", icon: "power" as IconName, label: t("sa_common_exit"), run: () => { hide(); p.onExit(); exitApp(); } }] : []),
   ];
   const arranged = arrangeTiles(allTiles, settings.playerTiles ?? [], settings.playerTilesOff ?? []);
   const tiles = arranged.length > 0 ? arranged : allTiles;

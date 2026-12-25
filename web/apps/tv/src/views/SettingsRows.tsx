@@ -371,6 +371,9 @@ export function buildRows(c: RowsCtx, close: () => void): Record<string, RowDef>
   const logoFrom: Array<Choice<Settings["logoSource"]>> = [{ value: "auto", label: t("sa_settings_auto"), recommended: true }, { value: "playlist", label: t("setLogoSourcePlaylist") }, { value: "guide", label: t("setLogoSourceGuide") }];
   add({ key: "logo_source", icon: "IMAGE", title: t("setLogoSource"), line: logoFrom.find((o) => o.value === s.logoSource)?.label ?? t("sa_settings_auto"),
     editor: () => <><div class="set-editor-sub">{t("setLogoSourceDesc")}</div>{choice(logoFrom, s.logoSource, (v) => set({ logoSource: v }))()}</> });
+  const limits: Array<Choice<number>> = [10, 20, 30].map((n) => ({ value: n, label: String(n) }));
+  limits.push({ value: 0, label: t("gssAll"), recommended: true });
+  add({ key: "recent_limit", icon: "HISTORY", title: t("recentLimit"), line: s.recentLimit > 0 ? String(s.recentLimit) : t("gssAll"), editor: choice(limits, s.recentLimit, (v) => set({ recentLimit: v })) });
   // The list itself, not only where it is shown: the way to clear it was in a channel's menu alone, and nobody found it (#4620).
   add({ key: "recent_clear", icon: "HISTORY", title: t("recentClear"), line: c.recents > 0 ? String(c.recents) : t("recentEmpty"), disabled: c.recents === 0, pin: false,
     ok: () => c.ask({ title: t("recentClear"), body: t("groupRecent"), confirm: t("recentClear"), onConfirm: c.clearRecents }) });
@@ -892,7 +895,7 @@ export const GROUP_ITEMS: Record<string, Item[]> = {
     { h: "sa_settings_part_lists" }, "tab_PANEL_WIDTH", "browsing_lists", "tab_CONTENT_MENUS", "tab_WEATHER",
     { h: "sa_settings_part_categories" }, "cat_all", "cat_archive",
     { h: "sa_settings_part_channels_list" }, "vp_channel_numbers", "vp_number_on_logo", "vp_days_look", "vp_days_color", "vp_number_per_group", "vp_live_preview", "vp_open_now", "vp_panel_dwell", "vp_preview_audio", "vp_preview_size", "vp_columns", "vp_channel_view", "vp_channel_rows", "vp_list_wrap",
-    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_clear"],
+    { h: "groupRecent" }, "cat_recent", "vp_recents", "recent_limit", "recent_clear"],
   content: ["tab_CUSTOMIZE", "tab_SPORTS"],
   player: [{ h: "sa_settings_vp_cat_player", first: true }, "vp_engine", "vp_external", "vp_mini", "vp_vod_buffer",
     { h: "sa_settings_vp_cat_controls" }, "vp_tiles_edit", "vp_clock", "clock_corner", "clock_size", "clock_weight", "clock_bg", "clock_color", "clock_alpha", "vp_info_clock", "vp_info_clock_place", "vp_info_first", "vp_info_stream", "vp_info_story", "vp_info_text", "vp_info_hide"],

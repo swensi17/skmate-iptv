@@ -18,9 +18,9 @@ describe("player buttons", () => {
     expect(moveTile([], "tb-guide", -1)[0]).toBe("tb-guide");
   });
   it("offers on a TV only what the player there can show (#4861)", () => {
-    const tv = tilesHere(false, false);
+    const tv = tilesHere(false, false, true);
     expect(["tb-rec", "tb-full", "tb-mini"].filter((id) => tv.includes(id))).toEqual([]);
-    expect(tilesHere(true, true)).toEqual(fullOrder([]));
+    expect(tilesHere(true, true, true)).toEqual(fullOrder([]));
     // One press moves a button past the ones that are not offered.
     const seen = (l: string[]) => l.filter((id) => tv.includes(id));
     expect(seen(moveTile([], "tb-audio", -1, tv)).indexOf("tb-audio")).toBe(seen(fullOrder([])).indexOf("tb-audio") - 1);

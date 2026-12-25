@@ -840,6 +840,7 @@ export const da: Record<keyof typeof en, string> = {
   ptShow: "Vis",
   ptReset: "Nulstil til standard",
   ptWhenChoice: "Vises, når kanalen har noget at vælge imellem",
+  recentLimit: "Hvor mange der vises",
   jrTitle: "Log og rapport",
   jrDesc: "Seneste fejl, send til udvikleren",
   jrSend: "Send rapport",

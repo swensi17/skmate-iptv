@@ -840,6 +840,7 @@ export const eu: Record<keyof typeof en, string> = {
   ptShow: "Erakutsi",
   ptReset: "Berrezarri lehenespena",
   ptWhenChoice: "Kanalak aukeratzeko zerbait duenean agertzen da",
+  recentLimit: "Zenbat erakutsi",
   jrTitle: "Egunkaria eta txostena",
   jrDesc: "Azken akatsak, garatzaileari bidali",
   jrSend: "Bidali txostena",

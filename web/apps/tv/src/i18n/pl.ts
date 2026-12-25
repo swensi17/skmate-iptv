@@ -840,6 +840,7 @@ export const pl: Record<keyof typeof en, string> = {
   ptShow: "Pokaż",
   ptReset: "Przywróć domyślne",
   ptWhenChoice: "Pojawia się, gdy kanał daje wybór",
+  recentLimit: "Ile pokazywać",
   jrTitle: "Dziennik i raport",
   jrDesc: "Ostatnie błędy, wyślij deweloperowi",
   jrSend: "Wyślij raport",

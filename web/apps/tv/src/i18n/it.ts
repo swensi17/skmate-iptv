@@ -840,6 +840,7 @@ export const it: Record<keyof typeof en, string> = {
   ptShow: "Mostra",
   ptReset: "Ripristina predefiniti",
   ptWhenChoice: "Appare quando il canale offre una scelta",
+  recentLimit: "Quanti mostrarne",
   jrTitle: "Registro e rapporto",
   jrDesc: "Ultimi errori, invia allo sviluppatore",
   jrSend: "Invia rapporto",

@@ -840,6 +840,7 @@ export const zhTW: Record<keyof typeof en, string> = {
   ptShow: "顯示",
   ptReset: "恢復預設",
   ptWhenChoice: "頻道有可選項目時顯示",
+  recentLimit: "顯示數量",
   jrTitle: "記錄與報告",
   jrDesc: "最近的錯誤，傳送給開發者",
   jrSend: "傳送報告",

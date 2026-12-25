@@ -840,6 +840,7 @@ export const fr: Record<keyof typeof en, string> = {
   ptShow: "Afficher",
   ptReset: "Rétablir par défaut",
   ptWhenChoice: "Apparaît quand la chaîne propose un choix",
+  recentLimit: "Nombre à afficher",
   jrTitle: "Journal et rapport",
   jrDesc: "Dernières erreurs, envoi au développeur",
   jrSend: "Envoyer le rapport",

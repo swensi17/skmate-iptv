@@ -840,6 +840,7 @@ export const cs: Record<keyof typeof en, string> = {
   ptShow: "Zobrazit",
   ptReset: "Obnovit výchozí",
   ptWhenChoice: "Zobrazí se, když má kanál z čeho vybírat",
+  recentLimit: "Kolik zobrazit",
   jrTitle: "Protokol a hlášení",
   jrDesc: "Poslední chyby, odeslat vývojáři",
   jrSend: "Odeslat hlášení",

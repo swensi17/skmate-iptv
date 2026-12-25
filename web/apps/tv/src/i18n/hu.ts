@@ -840,6 +840,7 @@ export const hu: Record<keyof typeof en, string> = {
   ptShow: "Megjelenítés",
   ptReset: "Alaphelyzet",
   ptWhenChoice: "Akkor jelenik meg, ha a csatornán van miből választani",
+  recentLimit: "Hány jelenjen meg",
   jrTitle: "Napló és jelentés",
   jrDesc: "Utolsó hibák, küldés a fejlesztőnek",
   jrSend: "Jelentés küldése",

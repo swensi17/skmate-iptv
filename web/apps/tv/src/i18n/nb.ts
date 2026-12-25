@@ -840,6 +840,7 @@ export const nb: Record<keyof typeof en, string> = {
   ptShow: "Vis",
   ptReset: "Tilbakestill til standard",
   ptWhenChoice: "Vises når kanalen har noe å velge mellom",
+  recentLimit: "Hvor mange som vises",
   jrTitle: "Logg og rapport",
   jrDesc: "Siste feil, send til utvikleren",
   jrSend: "Send rapport",
