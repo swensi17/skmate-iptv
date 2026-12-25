@@ -1,7 +1,6 @@
 package tv.own.owntv.features.epg
 
 import tv.own.owntv.ui.stage.ListColumn
-import tv.own.owntv.ui.theme.textColumn
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -29,6 +28,7 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -73,6 +73,9 @@ import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.home.durationText
 import tv.own.owntv.features.live.LivePlate
+import tv.own.owntv.features.live.LocalNarrowRows
+import tv.own.owntv.features.live.archiveTagRoom
+import tv.own.owntv.features.shell.components.clearOfClock
 import tv.own.owntv.features.shell.overMiniPlayer
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
@@ -200,7 +203,10 @@ internal fun GuideProgrammeBlock(
     val a = stageAccent
     Column(modifier) {
         if (eyebrow != null) {
-            Row(horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                Modifier.fillMaxWidth().clearOfClock(),
+                horizontalArrangement = Arrangement.spacedBy(10.mpx), verticalAlignment = Alignment.CenterVertically,
+            ) {
                 OwnTVIcon(OwnTVIcon.CLOCK, a.accent, Modifier.size(18.mpx))
                 Text(eyebrow, style = stageText(18, 700, 0.02.em), color = a.accent, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
@@ -208,7 +214,7 @@ internal fun GuideProgrammeBlock(
         if (title != null) {
             Text(
                 title, style = tv.own.owntv.ui.theme.headlineText(60, 800, (-1.5).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(top = 10.mpx, bottom = 6.mpx),
+                modifier = Modifier.padding(top = 10.mpx, bottom = 6.mpx).fillMaxWidth().clearOfClock(),
             )
         }
         if (details != null) Text(details, style = stageText(19, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -301,10 +307,12 @@ internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?
     val tvBox = tv.own.owntv.features.shell.TvBoxNav
     val a = if (tvBox) stageAccent.copy(accent = tv.own.owntv.ui.theme.liveAccent) else stageAccent
     // TV-box look: a wider column, number 20, logo 64×44, the name 21 and running to its end on the chosen row; the
-    // archive is the same blue corner tag as in the channel lists.
+    // archive is the same blue corner tag as in the channel lists, its days alone: the column is narrow.
+    CompositionLocalProvider(LocalNarrowRows provides true) {
+    val tagRoom = if (tvBox && channel.catchup) archiveTagRoom(channel.catchupDays, taken = GUIDE_NAME_END) else 0.mpx
     Box(modifier) {
     Row(
-        Modifier.padding(start = 8.mpx, end = if (tvBox) 12.mpx else 0.mpx),
+        Modifier.padding(start = 8.mpx, end = if (tvBox) GUIDE_NAME_END.mpx else 0.mpx),
         horizontalArrangement = Arrangement.spacedBy(if (tvBox) 12.mpx else 10.mpx),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -325,7 +333,7 @@ internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?
                 name, style = stageText(21, 700), color = if (selected) a.accent else StageColors.Text, maxLines = 1,
                 overflow = tv.own.owntv.ui.components.marqueeOverflow(selected),
                 modifier = Modifier.weight(1f)
-                    .padding(end = if (channel.catchup) GUIDE_TAG_ROOM.textColumn() else 0.mpx).focusMarquee(selected),
+                    .padding(end = tagRoom).focusMarquee(selected),
             )
         } else {
             LivePlate(channel.displayLogoUrl, 58.mpx, 40.mpx, radius = 10.mpx)
@@ -339,10 +347,11 @@ internal fun GuideChannelLabel(channel: ChannelEntity, name: String, dot: Color?
         )
     }
     }
+    }
 }
 
-/** The name stops this far from the column's end, where the archive tag sits. */
-private const val GUIDE_TAG_ROOM = 52
+/** From a name's end to the column's edge. */
+private const val GUIDE_NAME_END = 12
 
 /** The 3 px accent now-line with its glow, over the rows. */
 internal fun Modifier.guideNowLine(accent: Color): Modifier = drawBehind {

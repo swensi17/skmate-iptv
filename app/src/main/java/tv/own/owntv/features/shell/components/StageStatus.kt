@@ -2,6 +2,7 @@ package tv.own.owntv.features.shell.components
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.width
@@ -114,7 +115,7 @@ fun StageStatusCluster(
             )
         }
         }
-        StageClock(weatherInfo, weatherFahrenheit, clockColors)
+        Box(Modifier.marksClock()) { StageClock(weatherInfo, weatherFahrenheit, clockColors) }
     }
 }
 

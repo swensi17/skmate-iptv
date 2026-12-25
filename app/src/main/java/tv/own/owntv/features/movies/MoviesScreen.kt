@@ -26,7 +26,9 @@ import tv.own.owntv.features.shell.components.VodGroupOrganise
 import tv.own.owntv.features.shell.components.VodGroupWatch
 import tv.own.owntv.features.shell.components.VodHeader
 import tv.own.owntv.features.shell.components.VodEmptyState
+import tv.own.owntv.features.shell.components.VodFit
 import tv.own.owntv.features.shell.components.VodHero
+import tv.own.owntv.features.shell.components.vodFit
 import tv.own.owntv.features.shell.components.VodListRow
 import tv.own.owntv.features.shell.components.VodOptionsMenu
 import tv.own.owntv.features.shell.components.VodPosterArt
@@ -616,7 +618,10 @@ fun MoviesScreen(
         val screenW = maxWidth
         fun fx(px: Int) = screenW * (px / 1920f)
         if (cinematic) {
-            val heroH = if (panelShares != null) maxHeight * (cinematicDetailsPct / 100f) else 464.mpx
+            val fit = vodFit(maxHeight, if (panelShares != null) maxHeight * (cinematicDetailsPct / 100f) else 464.mpx)
+            val heroH = fit.hero.mpx
+            val posterH = fit.poster.mpx
+            val posterW = posterH / VodFit.POSTER_RATIO
             // An empty library has no hero: the toolbar sits under the header and the empty block takes the
             // middle of the screen, not a strip under a blank backdrop.
             val empty = movies.itemCount == 0 && movies.loadState.refresh !is androidx.paging.LoadState.Loading
@@ -630,7 +635,10 @@ fun MoviesScreen(
                     modifier = Modifier.padding(start = fx(84), top = if (tv.own.owntv.features.shell.TvBoxNav) 28.mpx else 52.mpx)
                         .width(fx(900)),
                 )
-                titleInfo?.let { VodHero(it, Modifier.padding(start = fx(84), top = 122.mpx).width(fx(1000)).height(heroH)) }
+                titleInfo?.takeIf { fit.hero > 0f }?.let {
+                    val place = Modifier.padding(start = fx(84), top = 122.mpx)
+                    VodHero(it, heroH, place.width(fx(1000)).height(heroH))
+                }
                 Column(Modifier.padding(top = toolTop).fillMaxSize().then(paneModifier)) {
                     Row(
                         Modifier.padding(start = fx(68), end = fx(64)).fillMaxWidth()
@@ -668,7 +676,7 @@ fun MoviesScreen(
                         // (a grid, not a single row). Glow room on every side.
                         val glowRoom = 24.mpx
                         val rowW = screenW - fx(84) - fx(64)
-                        val columns = ((rowW + 26.mpx) / 222.mpx).toInt().coerceAtLeast(1)
+                        val columns = ((rowW + 26.mpx) / (posterW + 26.mpx)).toInt().coerceAtLeast(1)
                         // A fixed gap under the toolbar that scrolling posters never enter; the grid's own
                         // top padding is only the room the focused poster's lift and ring need.
                         Spacer(Modifier.height(14.mpx))
@@ -688,7 +696,7 @@ fun MoviesScreen(
                                     StagePoster(
                                         title = movie.name,
                                         rating = movie.rating?.takeIf { it > 0 }?.let(::vodRating),
-                                        width = 196.mpx, height = 294.mpx,
+                                        width = posterW, height = posterH,
                                         progress = prog?.takeIf { it.durationMs > 0 }?.let { it.positionMs.toFloat() / it.durationMs },
                                         watched = done,
                                         onClick = { startMovie(movie) },

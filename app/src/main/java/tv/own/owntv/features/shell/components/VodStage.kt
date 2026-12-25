@@ -229,11 +229,12 @@ internal fun VodCinematicBackdrop(url: String?, series: Boolean, modifier: Modif
  * fails to load), the meta line, a two-line synopsis and six cast photos. Display only — focus never
  * leaves the poster row.
  */
+@Suppress("FunctionNaming")
 @Composable
-internal fun VodHero(info: VodTitleInfo, modifier: Modifier = Modifier) {
-    Column(modifier.clipToBounds()) {
+internal fun VodHero(info: VodTitleInfo, height: Dp, modifier: Modifier = Modifier) {
+    WholeColumn(modifier) {
         var logoFailed by remember(info.logoUrl) { mutableStateOf(false) }
-        Box(Modifier.fillMaxWidth().height(170.mpx), contentAlignment = Alignment.BottomStart) {
+        Box(Modifier.fillMaxWidth().height(minOf(170.mpx, height)), contentAlignment = Alignment.BottomStart) {
             if (!info.logoUrl.isNullOrBlank() && !logoFailed) {
                 StageTitleArt(
                     url = info.logoUrl,

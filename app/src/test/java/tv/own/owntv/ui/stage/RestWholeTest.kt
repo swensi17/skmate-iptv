@@ -43,6 +43,13 @@ class RestWholeTest {
         assertEquals(Strip(0f, 200f), wholeWindow(350f, cards))
     }
 
+    @Test
+    fun `beside a picture a cut title waits even when no other line is whole`() {
+        val title = listOf(Strip(320f, 370f))
+        assertEquals(Strip(0f, 320f), wholeWindow(350f, title, alone = false))
+        assertEquals("the only rows there are stay", Strip(0f, 350f), wholeWindow(350f, title))
+    }
+
     /** Every vertical list goes through the parts that show whole rows, so a new screen cannot bring a cut row back. */
     @Test
     fun `no screen has a plain vertical list`() {
