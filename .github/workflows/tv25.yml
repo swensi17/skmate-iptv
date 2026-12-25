@@ -6,6 +6,7 @@ permissions:
   contents: read
 jobs:
   checks:
+    if: ${{ !contains(github.event.head_commit.message, 'только старое') }}
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:
@@ -33,6 +34,7 @@ jobs:
         if: failure()
         with: { name: reports, path: "**/build/reports/**" }
   apk:
+    if: ${{ !contains(github.event.head_commit.message, 'только старое') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:

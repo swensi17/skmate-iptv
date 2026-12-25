@@ -15,8 +15,9 @@ start(){ adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >
 rec(){ adb shell screenrecord --size 1280x720 --bit-rate 8000000 --time-limit $2 /sdcard/$1.mp4 & sleep 2; }
 got(){ wait %1 2>/dev/null; wait; sleep 1; adb pull -q /sdcard/$1.mp4 out/ >/dev/null 2>&1; adb shell rm /sdcard/$1.mp4; python3 .github/tv/motion.py out/$1.mp4 | tee -a out/motion.txt; }
 timeout 500 adb wait-for-device; for i in $(seq 200); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 20
-adb install f/new.apk; adb shell cmd package compile -m speed-profile -f $P; adb logcat -G 16M; start; sleep 20; shot start; tap '^Принять'; sleep 5; tap 'Добавить плейлист'; grep -q 'Вручную' u.xml || { sleep 5; tap 'Добавить плейлист'; }; shot chooser
-tap '^Вручную'; shot form; adb shell settings put secure show_ime_with_hard_keyboard 0
+adb install f/new.apk; adb shell cmd package compile -m speed-profile -f $P; adb logcat -G 16M; start; sleep 20; shot start; tap '^Принять'; sleep 5
+if [ "$V" = v2.7.7 ]; then tap '^Начать'; tap '^Продолжить'; tap 'Новый профиль'; tap '^Создать профиль$'; shot chooser; tap '^Ввести здесь'
+else tap 'Добавить плейлист'; grep -q 'Вручную' u.xml || { sleep 5; tap 'Добавить плейлист'; }; shot chooser; tap '^Вручную'; fi; shot form; adb shell settings put secure show_ime_with_hard_keyboard 0
 k 20 20 23; sleep 2; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 2; shot typed; k 66; sleep 1; adb shell dumpsys input_method | grep -q 'mInputShown=true' && k 4
 tap 'Начать импорт'; sleep 3; adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml | grep -q 'Начать импорт' && { k 20 20 20 20 23; }; sleep 15; shot imported; tap '^Продолжить'; sleep 6; tap 'Больше не напоминать'; sleep 2; shot live
 adb shell pidof $P || { echo dead; adb logcat -d | tail -400 > out/log.txt; exit 1; }
