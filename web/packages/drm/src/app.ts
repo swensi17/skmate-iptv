@@ -391,6 +391,9 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   root.addEventListener("wheel", safe(wheel) as (e: WheelEvent) => void);
   if (listen) { window.addEventListener("keydown", kd, true); window.addEventListener("keyup", ku, true); }
   window.addEventListener("resize", fit);
+  // The app's letters may load after the design is drawn, and they are wider than the ones it was measured with.
+  const fonts = (document as unknown as { fonts?: Partial<EventTarget> }).fonts;
+  if (fonts && fonts.addEventListener) fonts.addEventListener("loadingdone", fit);
   let beat = 0;
   const ticker = setInterval(safe(() => {
     if (document.hidden) return;
@@ -411,6 +414,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
       keys.reset();
       screen.stop();
       window.removeEventListener("keydown", kd, true); window.removeEventListener("keyup", ku, true); window.removeEventListener("resize", fit);
+      if (fonts && fonts.removeEventListener) fonts.removeEventListener("loadingdone", fit);
       if (root.parentNode) root.parentNode.removeChild(root);
       if (sheet.parentNode) sheet.parentNode.removeChild(sheet);
     },

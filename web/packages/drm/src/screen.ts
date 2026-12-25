@@ -218,7 +218,15 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     /** Another page of the words. */
     leafWords(d: number): void { sText.turn(d); },
     hints(): void { if (page && !telling) { const n = list.lines; drawHints(page.hints()); arrange(false); if (n !== list.lines) rows(list.at); } },
-    tick(): void { if (!page) return; const now = clock(Date.now(), true); text(time, now.slice(0, 5)); text(seconds, now.slice(5)); },
+    tick(): void {
+      if (!page) return;
+      // The letters came late or changed: the keys may take another line now.
+      const was = footHigh;
+      arrange(false);
+      if (was !== footHigh) { rows(list.at); settle(); }
+      const now = clock(Date.now(), true);
+      text(time, now.slice(0, 5)); text(seconds, now.slice(5));
+    },
     stop(): void { list.stop(); sText.stop(); if (rest !== null) clearTimeout(rest); },
   };
   return self;
