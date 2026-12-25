@@ -1469,4 +1469,11 @@ export const nb: Record<keyof typeof en, string> = {
   cmAdult: "Kanal for voksne (18+)",
   themeBlack: "Svart (OLED)",
   allPlaylists: "Alle spillelister",
+  bigProgTitle: "Større programtittel",
+  bigProgDesc: "Programmet med stor skrift, kanalen med liten. I begge kanallistene",
+  backUsual: "Til kanallisten",
+  backHint: "Trykk to ganger på rad for å forlate spilleren",
+  plReasonMixed: "Nettleseren blokkerer kanalen: adressen er ikke sikker (http). Den virker i appen SkMate IPTV",
+  surroundTitle: "5.1-lyd til forsterkeren",
+  surroundDesc: "TV-en sender lyden selv. Sett den digitale utgangen til Auto eller Pass Through i TV-ens lydinnstillinger",
 };

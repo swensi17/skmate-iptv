@@ -1469,4 +1469,11 @@ export const nl: Record<keyof typeof en, string> = {
   cmAdult: "Zender voor volwassenen (18+)",
   themeBlack: "Zwart (OLED)",
   allPlaylists: "Alle afspeellijsten",
+  bigProgTitle: "Programmatitel groter",
+  bigProgDesc: "Het programma groot, de zender klein. In beide zenderlijsten",
+  backUsual: "Naar de zenderlijst",
+  backHint: "Druk twee keer achter elkaar om de speler te verlaten",
+  plReasonMixed: "De browser blokkeert deze zender: het adres is niet beveiligd (http). In de app SkMate IPTV werkt hij",
+  surroundTitle: "5.1-geluid naar de receiver",
+  surroundDesc: "De tv stuurt het geluid zelf. Zet de digitale uitgang in de geluidsinstellingen van de tv op Auto of Pass Through",
 };

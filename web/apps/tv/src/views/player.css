@@ -202,6 +202,10 @@
 .tp-row-name .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .tp-row.playing .tp-row-name .t { color: var(--st-blue); }
 .tp-row-prog { margin-top: 5px; font-size: 21px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .55); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Settings › larger programme title, as in the list of the channels screen. */
+:root[data-big-prog] .tp-row.has-prog .tp-row-name { font-size: 21px; font-weight: 500; }
+:root[data-big-prog] .tp-row.has-prog .tp-row-prog { font-size: 24px; font-weight: 700; color: #fff; }
+:root[data-big-prog] .st-row.tp-row.has-prog:focus .tp-row-prog { color: #121212; }
 .tp-row-bar { position: relative; height: 4px; margin-top: 5px; border-radius: 2px; background: rgba(255, 255, 255, .16); overflow: hidden; }
 .tp-row-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 2px; background: #fff; }
 .tp-row-end { flex: none; margin-left: 16px; display: flex; align-items: center; color: var(--st-blue); font-size: 18px; font-weight: 500; }
@@ -509,6 +513,8 @@
 :root[data-layout="compact"] .tp-row-name { font-size: 16px; }
 :root[data-layout="compact"] .tp-row-name .n { margin-right: 6px; }
 :root[data-layout="compact"] .tp-row-prog { margin-top: 3px; font-size: 13px; }
+:root[data-layout="compact"][data-big-prog] .tp-row.has-prog .tp-row-name { font-size: 13px; }
+:root[data-layout="compact"][data-big-prog] .tp-row.has-prog .tp-row-prog { font-size: 16px; }
 :root[data-layout="compact"] .tp-row-end { margin-left: 10px; font-size: 13px; }
 /* Phone shutters: the top one (back, clock) slides down from the top edge, the bottom one (info, timeline, tiles)
    up from the bottom edge, and back out the same ways. On a TV the top wrapper is inert and the button hidden. */

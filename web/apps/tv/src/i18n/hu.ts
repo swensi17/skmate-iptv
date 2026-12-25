@@ -1469,4 +1469,11 @@ export const hu: Record<keyof typeof en, string> = {
   cmAdult: "Felnőtt csatorna (18+)",
   themeBlack: "Fekete (OLED)",
   allPlaylists: "Minden lejátszási lista",
+  bigProgTitle: "Nagyobb műsorcím",
+  bigProgDesc: "A műsor nagy, a csatorna kis betűvel. Mindkét csatornalistában",
+  backUsual: "A csatornalistához",
+  backHint: "Nyomja meg kétszer egymás után a lejátszó elhagyásához",
+  plReasonMixed: "A böngésző letiltja ezt a csatornát: a címe nem biztonságos (http). A SkMate IPTV alkalmazásban működik",
+  surroundTitle: "5.1 hang az erősítőre",
+  surroundDesc: "A hangot maga a tévé küldi. A tévé hangbeállításaiban a digitális kimenet legyen Auto vagy Pass Through",
 };
