@@ -543,4 +543,15 @@
     <string name="settings_logo_source_description">Zein logo erakutsi lehenik. Kanal batek hor logorik ez badu, beste iturburutik hartzen du. Zuk aukeratutako logoak beti mantentzen dira</string>
     <string name="settings_logo_source_playlist">Zerrendatik</string>
     <string name="settings_logo_source_guide">TB gidatik</string>
+    <string name="mobile_playlist_link">Zerrendaren esteka</string>
+    <string name="mobile_import_rest">Filmak eta serieak atzeko planoan kargatzen ari dira oraindik. Kanalak ikus ditzakezu dagoeneko.</string>
+    <string name="mobile_alpha">alfa</string>
+    <string name="mobile_file_not_playlist">Fitxategi hau ez da erreprodukzio-zerrenda bat</string>
+    <string name="mobile_xtream_line">Zerbitzaria, erabiltzaile-izena eta pasahitza</string>
+    <string name="mobile_stalker_line">Atariaren helbidea eta MAC helbidea</string>
+    <string name="mobile_startup_last_section">Azken atala</string>
+    <string name="settings_device_mode">Gailu mota</string>
+    <string name="settings_device_mode_description">Zein interfaze erakutsi: urrutiko agintearentzat edo ukimenerako</string>
+    <string name="settings_device_tv">Telebista</string>
+    <string name="settings_device_phone">Telefonoa edo tableta</string>
 </resources>

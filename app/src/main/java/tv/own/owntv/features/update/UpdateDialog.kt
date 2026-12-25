@@ -156,7 +156,7 @@ fun UpdateDialog(onDismiss: () -> Unit, checkOnOpen: Boolean = false) {
  * bold heading lines, `- ` bullets become "• ", and inline `**bold**` spans render bold. Everything else
  * is shown as-is. Not a full Markdown parser.
  */
-private fun renderReleaseNotes(notes: String, headingColor: Color): AnnotatedString = buildAnnotatedString {
+internal fun renderReleaseNotes(notes: String, headingColor: Color): AnnotatedString = buildAnnotatedString {
     val lines = notes.replace("\r\n", "\n").trim().split("\n")
     lines.forEachIndexed { index, raw ->
         if (index > 0) append("\n")

@@ -544,4 +544,15 @@
     <string name="settings_logo_source_description">কোন লোগো আগে দেখানো হবে। সেখানে লোগো না থাকলে অন্যটি থেকে নেওয়া হয়। আপনার নিজের বেছে নেওয়া লোগো সবসময় থাকে</string>
     <string name="settings_logo_source_playlist">প্লেলিস্ট থেকে</string>
     <string name="settings_logo_source_guide">টিভি গাইড থেকে</string>
+    <string name="mobile_playlist_link">প্লেলিস্টের লিঙ্ক</string>
+    <string name="mobile_import_rest">সিনেমা ও সিরিজ এখনও ব্যাকগ্রাউন্ডে লোড হচ্ছে। চ্যানেল এখনই দেখা যাবে।</string>
+    <string name="mobile_alpha">আলফা</string>
+    <string name="mobile_file_not_playlist">এই ফাইলটি প্লেলিস্ট নয়</string>
+    <string name="mobile_xtream_line">সার্ভার, ব্যবহারকারীর নাম ও পাসওয়ার্ড</string>
+    <string name="mobile_stalker_line">পোর্টালের ঠিকানা ও MAC ঠিকানা</string>
+    <string name="mobile_startup_last_section">শেষ বিভাগ</string>
+    <string name="settings_device_mode">ডিভাইসের ধরন</string>
+    <string name="settings_device_mode_description">কোন ইন্টারফেস দেখাবে: রিমোট না স্পর্শের জন্য</string>
+    <string name="settings_device_tv">টিভি</string>
+    <string name="settings_device_phone">ফোন বা ট্যাবলেট</string>
 </resources>

@@ -42,7 +42,7 @@ import tv.own.owntv.ui.theme.stageText
 const val TERMS_VERSION = 1
 
 /** The terms, section by section: a heading (none for the opening) and its text. */
-private val TermsSections = listOf(
+internal val TermsSections = listOf(
     null to R.string.terms_intro,
     R.string.terms_h_player to R.string.terms_player,
     R.string.terms_h_content to R.string.terms_content,

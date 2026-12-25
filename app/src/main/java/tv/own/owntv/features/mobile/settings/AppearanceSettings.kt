@@ -1,0 +1,86 @@
+@file:Suppress("FunctionNaming", "MaxLineLength")
+
+package tv.own.owntv.features.mobile.settings
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.koin.androidx.compose.koinViewModel
+import tv.own.owntv.R
+import tv.own.owntv.core.i18n.SupportedLocales
+import tv.own.owntv.core.theme.AccentColor
+import tv.own.owntv.core.theme.ThemeMode
+import tv.own.owntv.device.Device
+import tv.own.owntv.device.DeviceMode
+import tv.own.owntv.device.label
+import tv.own.owntv.features.mobile.kit.MobileCard
+import tv.own.owntv.features.settings.LanguageSettingsViewModel
+import tv.own.owntv.features.settings.SettingsViewModel
+import tv.own.owntv.ui.brand.SkMateBlue
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.isGrey
+import tv.own.owntv.ui.theme.primary
+
+@Composable
+internal fun AppearanceSettings(vm: SettingsViewModel) {
+    MobileCard(stringResource(R.string.settings_group_appearance)) {
+        ChoiceRow(
+            OwnTVIcon.THEME, stringResource(R.string.settings_theme), vm.themeMode, ThemeMode.entries, { stringResource(it.label()) }, onPick = vm::setThemeMode,
+        )
+        ChoiceRow(OwnTVIcon.PALETTE, stringResource(R.string.settings_accent), vm.accent, AccentColor.entries, { stringResource(it.label()) }, { AccentMark(it) }) {
+            // A colour of the viewer's own stands over the presets until it is cleared.
+            vm.setCustomAccent("")
+            vm.setAccent(it)
+        }
+        LanguageRow()
+        val context = LocalContext.current
+        PickRow(OwnTVIcon.PHONE, stringResource(R.string.settings_device_mode), Device.mode, DeviceMode.entries, { stringResource(it.label()) }) {
+            Device.choose(context, it)
+        }
+    }
+}
+
+/** The colour itself says more than its name. The neutral one is drawn in the brand's blue, as everywhere on a phone. */
+@Composable
+private fun AccentMark(accent: AccentColor) {
+    val color = accent.primary(isDark = !LocalStagePalette.current.isLight).let { if (it.isGrey()) SkMateBlue else it }
+    Box(Modifier.padding(end = 14.dp).size(22.dp).background(color, CircleShape))
+}
+
+@Composable
+private fun LanguageRow() {
+    val language: LanguageSettingsViewModel = koinViewModel()
+    val tag by language.currentTag.collectAsStateWithLifecycle()
+    PickRow(
+        OwnTVIcon.LANGUAGE, stringResource(R.string.settings_language), tag,
+        listOf(SupportedLocales.SYSTEM_DEFAULT_TAG) + language.pickerRows.map { it.languageTag },
+        { code -> language.pickerRows.firstOrNull { it.languageTag == code }?.endonym ?: stringResource(R.string.settings_language_system_default) },
+        onPick = language::setLocale,
+    )
+}
+
+private fun ThemeMode.label(): Int = when (this) {
+    ThemeMode.SYSTEM -> R.string.settings_theme_system
+    ThemeMode.DARK -> R.string.settings_theme_dark
+    ThemeMode.LIGHT -> R.string.settings_theme_light
+    ThemeMode.OLED -> R.string.settings_theme_oled
+}
+
+private fun AccentColor.label(): Int = when (this) {
+    AccentColor.TEAL -> R.string.settings_accent_teal
+    AccentColor.BLUE -> R.string.settings_accent_blue
+    AccentColor.VIOLET -> R.string.settings_accent_violet
+    AccentColor.GREEN -> R.string.settings_accent_green
+    AccentColor.AMBER -> R.string.settings_accent_amber
+    AccentColor.INK -> R.string.settings_accent_ink
+}

@@ -7,7 +7,7 @@ import androidx.compose.runtime.setValue
 
 /**
  * What Home does to a channel on full screen: by default it stops, as on a television; with the switch on it
- * shrinks into a corner of the screen (Picture-in-Picture) and plays on.
+ * shrinks into a corner of the screen (Picture-in-Picture) and plays on. On a phone it does so from the start.
  */
 object HomePrefs {
     var corner by mutableStateOf(false)
@@ -17,7 +17,7 @@ object HomePrefs {
 
     fun init(context: Context) {
         val p = context.getSharedPreferences(FILE, Context.MODE_PRIVATE).also { prefs = it }
-        corner = p.getBoolean(KEY_CORNER, false)
+        corner = p.getBoolean(KEY_CORNER, tv.own.owntv.device.Device.mobile)
     }
 
     fun toggle() {

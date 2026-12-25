@@ -9,17 +9,15 @@ import androidx.compose.ui.focus.FocusState
 import androidx.compose.ui.graphics.drawscope.ContentDrawScope
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.layout.LayoutCoordinates
-import androidx.compose.ui.node.CompositionLocalConsumerModifierNode
 import androidx.compose.ui.node.DrawModifierNode
 import androidx.compose.ui.node.ModifierNodeElement
 import androidx.compose.ui.node.TraversableNode
 import androidx.compose.ui.node.TraversableNode.Companion.TraverseDescendantsAction
-import androidx.compose.ui.node.currentValueOf
 import androidx.compose.ui.node.requireLayoutCoordinates
 import androidx.compose.ui.node.traverseDescendants
 import androidx.compose.ui.platform.InspectorInfo
-import androidx.compose.ui.platform.LocalContext
-import tv.own.owntv.features.setup.isPhone
+import tv.own.owntv.device.Device
+import tv.own.owntv.device.DeviceKind
 
 /** A row, a heading or a card of a scrolling list, which is shown whole or not at all ([restWhole]). */
 internal fun Modifier.wholePart(lines: TextLines? = null): Modifier = this then WholePartElement(lines)
@@ -91,11 +89,10 @@ private class RestWholeElement(
 
 private class RestWholeNode(var moves: () -> Boolean, var rows: (() -> List<Strip>)?) :
     Modifier.Node(),
-    DrawModifierNode,
-    CompositionLocalConsumerModifierNode {
+    DrawModifierNode {
 
     override fun ContentDrawScope.draw() {
-        if (moves() || currentValueOf(LocalContext).applicationContext.resources.configuration.isPhone()) {
+        if (moves() || Device.kind == DeviceKind.PHONE) {
             drawContent()
             return
         }
