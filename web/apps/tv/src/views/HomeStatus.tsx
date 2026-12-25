@@ -1,4 +1,5 @@
 import type { JSX } from "preact";
+import { rollPieces } from "./rollPieces";
 import { useEffect, useRef, useState } from "preact/hooks";
 import { t } from "../i18n";
 import { clock } from "../time";
@@ -192,10 +193,11 @@ function Rolling({ text, class: cls, style }: { text: string; class: string; sty
   const prev = useRef(text);
   const was = prev.current;
   useEffect(() => { prev.current = text; }, [text]);
+  const old = rollPieces(was);
   return (
     <span class={cls} style={style}>
-      {Array.from(text).map((ch, i) => {
-        const changed = was !== text && Array.from(was)[i] !== ch;
+      {rollPieces(text).map((ch, i) => {
+        const changed = was !== text && old[i] !== ch;
         // A changed character gets a new key, so its element is new and its roll-in animation runs once.
         return <span key={changed ? `${i}:${ch}:${text}` : `${i}:${ch}`} class={changed ? "roll" : undefined}>{ch}</span>;
       })}
