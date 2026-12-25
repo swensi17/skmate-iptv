@@ -29,7 +29,7 @@ describe("the record left for an old shell", () => {
   it("2.7.1-2.9.16: the version before is next, not the package's, and it brings the build back", () => {
     const after = fail(kept, 3);
     expect(pick(after)).toBe(2);
-    const healed = heal(after, 2, [], {});
+    const healed = heal(after, 2, [], {}, [3]);
     expect(healed.bad).toEqual([]);
     expect(pick(taken(healed, b(2)))).toBe(3);
   });
@@ -47,9 +47,15 @@ describe("the record left for an old shell", () => {
   });
   it("lifts the marks a few times only, and never from a build the viewer left", () => {
     const heals: Record<string, number> = {};
-    for (let i = 0; i < HEAL_MAX; i++) expect(heal(state({ bad: [3] }), 2, [], heals).bad).toEqual([]);
-    expect(heal(state({ bad: [3] }), 2, [], heals).bad).toEqual([3]);
-    expect(heal(state({ bad: [3] }), 2, [3], {}).bad).toEqual([3]);
+    for (let i = 0; i < HEAL_MAX; i++) expect(heal(state({ bad: [3] }), 2, [], heals, [3]).bad).toEqual([]);
+    expect(heal(state({ bad: [3] }), 2, [], heals, [3]).bad).toEqual([3]);
+    expect(heal(state({ bad: [3] }), 2, [3], {}, [3]).bad).toEqual([3]);
+  });
+  it("a build never drawn here is not brought back again and again: each try is a start of the package's version", () => {
+    const heals: Record<string, number> = {};
+    expect(heal(state({ bad: [4] }), 3, [], heals).bad).toEqual([]); // 2.7.1-2.9.16 mark a slow start the same way: once more
+    expect(heal(state({ bad: [4] }), 3, [], heals).bad).toEqual([4]);
+    expect(heal(state({ bad: [4] }), 3, [], {}, [], true).bad).toEqual([4]); // 2.9.17-2.9.19 know the difference
   });
   it("a new build closed twice before it held is started again", () => {
     expect(heal(state({ current: b(2), candidate: b(3), tries: 2 }), 2, [], {}).tries).toBe(0);
