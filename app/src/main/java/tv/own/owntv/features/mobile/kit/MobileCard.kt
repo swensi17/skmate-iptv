@@ -21,7 +21,7 @@ internal fun MobileCard(title: String? = null, modifier: Modifier = Modifier, ro
     Column(modifier.widthIn(max = 720.dp).fillMaxWidth().padding(start = 12.dp, end = 12.dp, top = if (title == null) 8.dp else 0.dp)) {
         if (title != null) MobileGroup(title)
         Column(
-            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(StageColors.Ink.copy(alpha = 0.05f)).padding(vertical = 4.dp),
+            Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(StageColors.Ink.copy(alpha = 0.04f)),
             content = rows,
         )
     }
