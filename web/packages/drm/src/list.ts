@@ -133,8 +133,8 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
   };
   return {
     root,
-    /** [n] rows of [h] whole pixels: the list is exactly as high as they are. */
-    size(n: number, h: number, where: Place, withLogos: boolean): void {
+    /** [n] rows of [h] whole pixels: the list is exactly as high as they are. [letters]: their share of a row. */
+    size(n: number, h: number, where: Place, withLogos: boolean, letters = 0.7): void {
       logos = withLogos;
       const r = root.style;
       r.left = `${where.x}px`; r.top = `${where.y}px`; r.width = `${where.w}px`; r.height = `${where.h}px`;
@@ -142,7 +142,7 @@ export function makeList(parent: HTMLElement, fill: (i: number, row: Row) => voi
       while (lines.length > n) { const l = lines.pop() as Line; root.removeChild(l.box); }
       lines.forEach((l, k) => {
         const s = l.box.style;
-        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${Math.round(h * 0.7)}px`;
+        s.top = `${k * h}px`; s.height = `${h}px`; s.lineHeight = `${h}px`; s.fontSize = `${Math.round(h * letters)}px`;
         place(l);
       });
       picked = null;

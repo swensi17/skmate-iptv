@@ -30,7 +30,7 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
   await send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: 1, mobile: false });
   for (const text of TEXTS) for (const kind of ["full", "window"]) {
     const at = `${lang} ${w}x${h} ${text * 100}% ${kind}`, pic = kind === "full" || (text === 1 && w > h);
-    const args = `"${lang}",${text},${JSON.stringify({ picture: kind, side: kind === "window" ? "right" : "left", lines: kind === "window" ? 25 : 18 })},${kind === "full"}`;
+    const args = `"${lang}",${text},${JSON.stringify({ picture: kind, side: kind === "window" ? "right" : "left", lines: kind === "window" ? 25 : 18 })},${kind === "window" || text !== 1.2}`;
     // Каждый шаг начинается заново и называет, что должно быть на экране: иначе проверялось бы не то.
     const go = async (screen, must, keys, before = "") => { await ev(`stand.start(${args})`); if (before) await ev(before); for (const k of keys) await (k[0] === "+" ? ev(`stand.hold("${k.slice(1)}")`) : tap(k)); await look(at, screen, pic); if (!(await ev(`!!document.querySelector(".drm")&&(${must})`))) { bad++; found.set(`${screen}: не тот экран`, { n: 1, at, x: "не тот экран" }); } };
     const on = (c, min = 1) => `[].filter.call(document.querySelectorAll("${c}"),e=>e.getClientRects().length).length>=${min}`, page = on(".d-row"), bar = `${on(".d-bar")}&&!(${on(".d-panel")})`;

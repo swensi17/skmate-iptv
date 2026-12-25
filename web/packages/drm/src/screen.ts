@@ -1,6 +1,6 @@
 import type { DrmBox } from "./contract";
 import { clock, el, flag, show, text } from "./dom";
-import { fitAll, type Fit, type FitWants } from "./fit";
+import { fitAll, type Fit, type FitWants, type Place } from "./fit";
 import type { KeyName } from "./keys";
 import { makeList } from "./list";
 import type { Hint, Page, Side } from "./page";
@@ -73,10 +73,12 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     };
     if (now) run(); else rest = setTimeout(run, SIDE_REST_MS);
   };
+  /** The words' own place, or the list's; on an upright screen the two together. */
+  const wordsAt = (f: Fit): Place => (!telling ? f.side : f.tall ? { x: f.list.x, y: f.list.y, w: f.list.w, h: f.side.y + f.side.h - f.list.y } : f.list);
   /** The words beside the list end where it ends: whole lines, the rest on the text's next page. */
   const settle = (): void => {
     if (!fit) return;
-    const em = telling ? fit.em * BIG : fit.em, h = (telling ? fit.list : fit.side).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
+    const em = telling ? fit.em * BIG : fit.em, h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
     const next = sNext.offsetHeight;
     if (next > 0 && taken + next > h) { show(sNext, false); sText.fit(h - taken, Math.round(1.24 * em), 9.2 * em); return; }
     sText.fit(h - taken - next, Math.round(1.24 * em), 9.2 * em);
@@ -90,8 +92,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     footHigh = high;
     fit = fitAll(wants, high);
     // Large letters on an upright phone: the words need the logos' room.
-    list.size(fit.rows, fit.row, fit.list, logos && !(fit.tall && wants.text >= 1.25));
-    const words1 = telling ? fit.list : fit.side;
+    list.size(fit.rows, fit.row, fit.list, logos && !(fit.tall && wants.text >= 1.25), fit.tall ? 0.6 : 0.7);
+    const words1 = wordsAt(fit);
     at(side, words1);
     flag(side, "low", words1.h < 9 * fit.em);
     flag(side, "under", !!fit.box && !fit.tall && !telling);
