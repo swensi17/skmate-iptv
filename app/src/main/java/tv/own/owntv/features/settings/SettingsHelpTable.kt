@@ -157,6 +157,7 @@ internal val SETTING_HELP: Map<String, Int> = mapOf(
     "ui_zoom" to R.string.settings_help_zoom,
     "animations" to R.string.settings_help_animations,
     "tab_WEATHER" to R.string.settings_help_weather,
+    "design" to R.string.settings_design_description,
     "navigation" to R.string.settings_help_navigation,
     "live_layout" to R.string.settings_help_live_layout,
     "live_opens_in" to R.string.settings_live_opens_in_description,

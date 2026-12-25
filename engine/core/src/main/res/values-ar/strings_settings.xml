@@ -1423,6 +1423,9 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> ثانية</item>
     </plurals>
+    <string name="settings_design">التصميم</string>
+    <string name="settings_design_description">مظهر القنوات والمشغّل. تصميم DRM قائمة بسيطة فوق الصورة، والعودة منه عبر قائمته.</string>
+    <string name="settings_design_failed">تعذّر فتح تصميم DRM، تم تشغيل SkMate</string>
     <string name="settings_live_layout">تخطيط البث التلفزيوني المباشر</string>
     <string name="settings_live_layout_description">الفئات كلوحة منبثقة أو ظاهرة دائمًا</string>
     <string name="settings_live_layout_stage">المسرح</string>

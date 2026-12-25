@@ -75,6 +75,9 @@ open class MainActivity : ComponentActivity() {
 
     /** Esc on a keyboard (or the emulator's) is Back, as on the remote. */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
+    /** The DRM design reads the remote itself while it is on the screen: whatever holds focus, a key is its own first. */
+    internal var keyDoor: ((android.view.KeyEvent) -> Boolean)? = null
+
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         if (event.action == android.view.KeyEvent.ACTION_DOWN) sleepReceiver.onKey()
         // Back held down (about a second of key repeats) closes the app outright, in every layout; onStop then
@@ -88,6 +91,7 @@ open class MainActivity : ComponentActivity() {
         }
         if (menuPressedFiveTimes(event)) return true
         if (dropRepeatThatOutrunsScreen(event)) return true
+        if (keyDoor?.invoke(event) == true) return true
         if (event.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE) {
             return super.dispatchKeyEvent(
                 android.view.KeyEvent(event.downTime, event.eventTime, event.action, android.view.KeyEvent.KEYCODE_BACK, event.repeatCount),

@@ -389,6 +389,12 @@ fun OwnTVShell(
     }
     // Channels kept from the Live list (the second way into the grid). Pressing play on any channel is
     // what says "now": the grid opens with them already in it, and the selection is spent.
+    val design by settingsRepo.design.collectAsStateWithLifecycle(tv.own.owntv.core.settings.SettingsRepository.Design.SKMATE)
+    val drmDesign = design == tv.own.owntv.core.settings.SettingsRepository.Design.DRM
+    // The DRM design stands in the place of the channels screen and of the player's own controls.
+    val drmHere = drmDesign && multiview == null && selectedSection == MainSection.LIVE_TV &&
+        (playerMode == PlayerMode.NONE || (playerMode == PlayerMode.FULLSCREEN && zapSource == MainSection.LIVE_TV))
+    var drmBox by remember { mutableStateOf<tv.own.owntv.features.drm.DrmBox?>(null) }
     val multiviewSelection by liveVm.multiviewSelection.collectAsStateWithLifecycle()
     val zapChannels by liveVm.zapChannels.collectAsStateWithLifecycle()
     val zapListTitle by liveVm.zapListTitle.collectAsStateWithLifecycle()
@@ -671,7 +677,7 @@ fun OwnTVShell(
     // under it: decided in the same frame full screen opens, so the list never drops out for a frame.
     var fullSettled by remember { mutableStateOf(false) }
     LaunchedEffect(playerMode) { if (playerMode != PlayerMode.FULLSCREEN) fullSettled = false }
-    val growsFromPreview = tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer &&
+    val growsFromPreview = !drmHere && tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer &&
         tv.own.owntv.features.shell.components.TvBoxPanels.previewRect != null
     val growingFull = TvBoxNav && playerMode == PlayerMode.FULLSCREEN && !fullSettled && growsFromPreview
     val exitPlayerNow = {
@@ -881,7 +887,7 @@ fun OwnTVShell(
 
     // Settings are reached through More, so Back goes there; opened from the picture, it goes back to the picture.
     val leaveSettings = {
-        if (!returnToPicture()) { restoreFocus = true; onSelectSection(MainSection.MORE) }
+        if (!returnToPicture()) { restoreFocus = true; onSelectSection(if (drmDesign) MainSection.LIVE_TV else MainSection.MORE) }
     }
 
     // Switch the current stream to audio-only and surface the now-playing bar in the top bar. Stop the
@@ -1469,7 +1475,7 @@ fun OwnTVShell(
       // on a weak box.
       val browseUnder = playerMode == PlayerMode.FULLSCREEN && !growingFull && !collapsingFull
       val keepBrowse = TvBoxNav && selectedSection == MainSection.LIVE_TV && multiview == null
-      if (!browseUnder || keepBrowse) {
+      if ((!browseUnder || keepBrowse) && !drmHere) {
         // Out of sight it gives up Back as well: a side panel or the categories left open must not take the
         // press meant for the player.
         val realBack = androidx.activity.compose.LocalOnBackPressedDispatcherOwner.current
@@ -2157,7 +2163,7 @@ fun OwnTVShell(
         // Back), by laying the picture out at the in-between size — a SurfaceView ignores layer scaling.
         // Smooth (the default): the picture opens out of the preview like a curtain, black while it moves (see
         // ExoPreviewSurface), the picture shown once in place. Instant when the user turned it off.
-        val growFrom = if (TvBoxNav && isFull && tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer) tv.own.owntv.features.shell.components.TvBoxPanels.previewRect else null
+        val growFrom = if (TvBoxNav && isFull && !drmHere && tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer) tv.own.owntv.features.shell.components.TvBoxPanels.previewRect else null
         val grow = remember(isFull) { androidx.compose.animation.core.Animatable(if (growFrom != null) 0f else 1f) }
         LaunchedEffect(grow) {
             grow.animateTo(
@@ -2215,12 +2221,13 @@ fun OwnTVShell(
             val videoDock = rememberVideoDock(
                 docked, docked && showCategoryBrowser, playerDock, panelInset,
             ) { menuPush }
+            val pictureAt = drmBox?.takeIf { drmHere }?.let(tv.own.owntv.features.drm::drmPictureAt) ?: videoDock
             // "Promote Preview": a Live channel playing on ExoPlayer renders the ExoPlayer surface — in BOTH
             // full-screen AND the docked mini-player (same call site = the surface persists across dock/
             // expand, so playback never blips). Everything else (mpv) renders mpv's surface.
             if (liveOnExo) {
                 tv.own.owntv.player.ExoPreviewSurface(
-                    engine = liveVm.previewEngine, modifier = videoDock, revealKey = docked,
+                    engine = liveVm.previewEngine, modifier = pictureAt, revealKey = docked,
                     // The picture keeps showing while it grows to full screen and shrinks back: covering it black
                     // on every step read as the channel dropping out at each open and close.
                     coverOnResize = !(growingFull || collapsingFull),
@@ -2228,7 +2235,7 @@ fun OwnTVShell(
                 )
             } else {
                 MpvVideoSurface(
-                    player = player, modifier = videoDock, autoFrameRate = isFull && autoFrameRate,
+                    player = player, modifier = pictureAt, autoFrameRate = isFull && autoFrameRate,
                     afrMatchResolution = afrMatchResolution, afrHoldSecs = afrPauseSecs,
                 )
             }
@@ -2291,7 +2298,7 @@ fun OwnTVShell(
                     tv.own.owntv.player.PlayerCornerClock(Modifier.fillMaxSize().sduiZone("clock"), playerClockStyle)
                 }
             }
-            if (isFull && !autoFrameRate && !afrPrompted) {
+            if (isFull && !drmHere && !autoFrameRate && !afrPrompted) {
                 // Frame rate of whichever engine is on screen. On the mpv side this is what the direct
                 // path judders on; on Exo it now survives "Measured stream stats" being off.
                 val activeFps by if (liveOnExo) {
@@ -2360,7 +2367,7 @@ fun OwnTVShell(
                     }
                 }
                 // In the system's Picture-in-Picture window the picture stands alone: no controls in the corner.
-                if (!pipActive) {
+                if (!pipActive && !drmHere) {
                   // The viewer may switch the recently watched row off: the tools then open straight away.
                   val repository = koinInject<tv.own.owntv.core.settings.SettingsRepository>()
                   val showRecents by repository.playerRecents.collectAsStateWithLifecycle(true)
@@ -2708,6 +2715,28 @@ fun OwnTVShell(
         }
       } // the player is one screen, always dark
       }
+    if (drmDesign && multiview == null && (selectedSection == MainSection.LIVE_TV || selectedSection in PictureReturn.overPicture)) {
+        tv.own.owntv.features.drm.DrmScreen(
+            here = drmHere && tv.own.owntv.MainActivity.from(context)?.inPip != true,
+            liveVm = liveVm,
+            shell = tv.own.owntv.features.drm.rememberDrmShell(playlists, activePlaylistId, playerMode == PlayerMode.FULLSCREEN),
+            actions = tv.own.owntv.features.drm.DrmActions(
+                watch = { openFullscreen(MainSection.LIVE_TV) },
+                picture = { drmBox = it },
+                playlist = { id -> if (playerMode != PlayerMode.NONE) exitPlayerNow(); onSelectPlaylist(id) },
+                reload = { shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists }) },
+                settings = { toPlaylists ->
+                    if (playerMode == PlayerMode.FULLSCREEN) leavePictureFor(MainSection.SETTINGS)
+                    settingsStart = if (toPlaylists) tv.own.owntv.features.shell.components.SettingsStart.sources() else null
+                    contentFocusPending = true
+                    onSelectSection(MainSection.SETTINGS)
+                },
+                left = { restoreFocus = true; if (playerMode == PlayerMode.NONE) contentFocusPending = true },
+                exit = onExitApp,
+            ),
+            modifier = Modifier.fillMaxSize(),
+        )
+    }
 
     // Programme reminders: when one comes up, ask to switch, switch, or only say so (the
     // Programme reminders setting) — over whatever is on screen, the player included.

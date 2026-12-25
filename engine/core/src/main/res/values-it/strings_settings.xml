@@ -1342,6 +1342,9 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> secondi</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> secondi</item>
     </plurals>
+    <string name="settings_design">Aspetto</string>
+    <string name="settings_design_description">L’aspetto dei canali e del player. DRM è un elenco semplice sopra l’immagine; si torna indietro dal suo menu.</string>
+    <string name="settings_design_failed">L’aspetto DRM non si è aperto, è attivo SkMate</string>
     <string name="settings_live_layout">Layout di TV in diretta</string>
     <string name="settings_live_layout_description">Categorie in un pannello o sempre sullo schermo</string>
     <string name="settings_live_layout_stage">Palco</string>

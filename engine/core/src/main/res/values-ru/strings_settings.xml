@@ -1371,6 +1371,9 @@
         <item quantity="many"><xliff:g id="count">%1$d</xliff:g> секунд</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> секунд</item>
     </plurals>
+    <string name="settings_design">Дизайн</string>
+    <string name="settings_design_description">Вид каналов и плеера. DRM это простой список поверх картинки, вернуться можно из его меню.</string>
+    <string name="settings_design_failed">Дизайн DRM не открылся, включён SkMate</string>
     <string name="settings_live_layout">Оформление Прямого эфира</string>
     <string name="settings_live_layout_description">Категории в выдвижной панели или всегда на экране</string>
     <string name="settings_live_layout_stage">Сцена</string>
