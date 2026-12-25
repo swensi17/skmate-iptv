@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { readBytes, shellFault, turned } from "./ownInstall";
-import { stood, type OtaState } from "./otaStore";
 
 const stream = (pieces: number[], everyMs: number, thenSilent = false) => (async () => {
   let i = 0;
@@ -29,14 +28,6 @@ describe("the app's own fetch of a build", () => {
   });
   it("says why the shell could not", () => {
     const of = (v: string | null) => shellFault({ getItem: () => v })?.fault ?? null;
-    expect([of(null), of("QuotaExceededError "), of("start script blob:x"), of("Error check a.js"), of("Error no answer")]).toEqual([null, "space", "start", "check", "net"]);
+    expect([of(null), of("QuotaExceededError "), of("start script blob:x"), of("Error check a.js"), of("Error no answer"), of("slow store silent")]).toEqual([null, "space", "start", "check", "net", "slow"]);
   });
-});
-
-describe("a new build closed by its viewer", () => {
-  const s: OtaState = { current: { build: 1, version: "1" }, previous: null, candidate: { build: 2, version: "2" }, tries: 1, bad: [] };
-  it("is taken for good, the one before it stays the way back", () => {
-    expect(stood(s, 2)).toMatchObject({ current: { build: 2 }, previous: { build: 1 }, candidate: null, tries: 0 });
-  });
-  it("only when it is the one running", () => { expect(stood(s, 1)).toBe(s); });
 });

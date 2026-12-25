@@ -54,40 +54,21 @@ export async function keepBuilds(db: IDBDatabase, keep: readonly number[]): Prom
   return n;
 }
 
+/** The version kept only to go back to leaves the record, wherever it stands (otaCare.ts), before its files go. */
+export function forgetBefore(): void {
+  const s = readOta(localStorage);
+  const older = (b: BuildRef | null) => !!b && b.build !== __APP_BUILD__ && b.build < __APP_BUILD__;
+  if (!older(s.previous) && !older(s.candidate)) return;
+  if (older(s.previous)) s.previous = null;
+  if (older(s.candidate)) { s.candidate = null; s.tries = 0; }
+  localStorage.setItem(shellStateKey(OLD_LINE), JSON.stringify(s));
+}
+
 /** Lets go of the builds nobody will start; with [previousToo] also the one kept only to go back to (the package still holds its own). */
 export async function dropOldBuilds(previousToo: boolean): Promise<number> {
   if (typeof window === "undefined" || typeof indexedDB === "undefined" || !(window as unknown as { __skmateShell?: unknown }).__skmateShell) return 0;
+  if (previousToo) forgetBefore();
   const s = readOta(localStorage);
-  if (previousToo && s.previous) { s.previous = null; localStorage.setItem(shellStateKey(OLD_LINE), JSON.stringify(s)); }
   const db = await openOta();
   try { return await keepBuilds(db, [s.current?.build, s.previous?.build, s.candidate?.build, __APP_BUILD__].filter((b): b is number => typeof b === "number")); } finally { db.close(); }
-}
-
-/** How long a new build must have run for a viewer's own closing to count as "it works". */
-const STOOD_MS = 5000;
-
-/** [s] once its candidate [build] has shown itself working (shell.js promote); the same state otherwise. */
-export function stood(s: OtaState, build: number): OtaState {
-  if (s.candidate?.build !== build) return s;
-  return { current: s.candidate, previous: s.current ?? s.previous, candidate: null, tries: 0, bad: s.bad, told: false };
-}
-
-/**
- * The shell takes a new build for good only after 20 s, and gives it up when it was closed twice before that: a quick look
- * at one channel, twice, and the update was "not installed". A viewer who closes a drawn app is not a crash (which tells
- * the page nothing): the build is taken for good then too.
- */
-export function installTrialEnd(): void {
-  if (typeof window === "undefined" || !(window as unknown as { __skmateShell?: unknown }).__skmateShell) return;
-  const since = Date.now();
-  const end = () => {
-    if (Date.now() - since < STOOD_MS || !document.getElementById("app")?.firstChild) return;
-    try {
-      const s = readOta(localStorage);
-      const next = stood(s, __APP_BUILD__);
-      if (next !== s) localStorage.setItem(shellStateKey(OLD_LINE), JSON.stringify(next));
-    } catch { /* storage off */ }
-  };
-  document.addEventListener("visibilitychange", () => { if (document.hidden) end(); });
-  window.addEventListener("pagehide", end);
 }

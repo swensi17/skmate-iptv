@@ -1,6 +1,6 @@
 import { clearCaches } from "./backup";
 import { note } from "./journal";
-import { keepBuilds, OLD_LINE, openOta, otaTx, readOta } from "./otaStore";
+import { forgetBefore, keepBuilds, OLD_LINE, openOta, otaTx, readOta } from "./otaStore";
 import { shellSources, shellStateKey } from "./shellUpdates";
 
 /*
@@ -15,7 +15,7 @@ import { shellSources, shellStateKey } from "./shellUpdates";
  */
 
 /** Why a build could not be installed: no answer, no room, files that came broken, or it came and did not start. */
-export type InstallFault = "net" | "space" | "check" | "start";
+export type InstallFault = "net" | "space" | "check" | "start" | "slow";
 export class InstallError extends Error { constructor(readonly fault: InstallFault, detail: string) { super(detail); this.name = "InstallError"; } }
 
 interface Manifest { version: string; build: number; minShell?: number; line?: string; path: string; files: Record<string, { size: number; sha256: string }> }
@@ -70,7 +70,7 @@ async function makeRoom(db: IDBDatabase, build: number, step: number): Promise<v
   if (step === 0) {
     const s = readOta(localStorage);
     await keepBuilds(db, [__APP_BUILD__, build, s.current?.build ?? 0]);
-    if (s.previous && s.previous.build !== __APP_BUILD__) { s.previous = null; localStorage.setItem(shellStateKey(OLD_LINE), JSON.stringify(s)); }
+    forgetBefore();
     note("update", "no room: older builds let go");
     return;
   }
@@ -130,9 +130,12 @@ async function run(build: number, progress: (share: number) => void, keepGuide: 
       }
     }
   };
+  const anew = (readOta(localStorage).broken as { build?: number } | undefined)?.build === man.build;
   const has = async (name: string): Promise<boolean> => {
     const b = await otaTx<unknown>(db, "readonly", (st) => st.get(`${man.build}/${name}`)).catch(() => null);
-    return b instanceof Blob && b.size === man.files[name]?.size;
+    if (!(b instanceof Blob) || b.size !== man.files[name]?.size) return false;
+    // Files the shell could not read back are looked into, not only counted.
+    return !anew || new Response(b).arrayBuffer().then((buf) => s.shell.sha256(buf) === man.files[name]?.sha256, () => false);
   };
   try {
     // Twice over: the shell sweeps away what it does not know of 20 s after a start, so all is looked at once more.
@@ -165,7 +168,10 @@ async function run(build: number, progress: (share: number) => void, keepGuide: 
   const write = () => {
     const now = readOta(localStorage);
     if ((now.candidate?.build ?? 0) >= man.build && now.tries < 2) return; // the shell got there meanwhile
-    localStorage.setItem(shellStateKey(OLD_LINE), JSON.stringify({ ...now, bad: now.bad.filter((b) => b !== man.build), candidate: { build: man.build, version: man.version }, tries: 0 }));
+    const whole = { ...now };
+    if (anew) delete whole.broken;
+    if (anew && now.current?.build === man.build) { localStorage.setItem(shellStateKey(OLD_LINE), JSON.stringify(whole)); return; }
+    localStorage.setItem(shellStateKey(OLD_LINE), JSON.stringify({ ...whole, bad: now.bad.filter((b) => b !== man.build), candidate: { build: man.build, version: man.version }, tries: 0 }));
   };
   try { write(); } catch { clearCaches(localStorage); write(); }
   try { localStorage.removeItem("skmate.ota.error"); } catch { /* none */ }
@@ -177,5 +183,5 @@ export function shellFault(store: Pick<Storage, "getItem"> | null): { fault: Ins
   let e: string | null = null;
   try { e = store?.getItem("skmate.ota.error") ?? null; } catch { /* storage off */ }
   if (!e) return null;
-  return { fault: /quota/i.test(e) ? "space" : /^start /.test(e) ? "start" : /^(Error )?check /.test(e) ? "check" : "net", detail: e };
+  return { fault: /quota/i.test(e) ? "space" : /^slow /.test(e) ? "slow" : /^start /.test(e) ? "start" : /^(Error )?check /.test(e) ? "check" : "net", detail: e };
 }

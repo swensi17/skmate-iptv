@@ -235,6 +235,8 @@ export const fr: Record<keyof typeof en, string> = {
   updFailed: "Échec de l'installation de la {version} : relancez l'appli",
   updWhyStart: "La nouvelle version a été téléchargée, mais n'a pas démarré",
   updWhyBroken: "Les fichiers de mise à jour sont arrivés endommagés, réessayez",
+  updWhySlow: "Le téléviseur a lu la nouvelle version trop lentement, réessayez",
+  updOldPackage: "Si cela ne suffit pas, installez une fois le dernier paquet par-dessus l’ancien ; playlists et réglages sont conservés. Paquet : {url}",
   bkBad: "Ce n'est pas une copie SkMate",
   leftMin: "encore {m} min",
   leftHour: "encore {h} h {m} min",
