@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableLongStateOf
@@ -30,6 +31,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.LayoutDirection
@@ -84,6 +86,9 @@ internal fun MobileShell(
     val tabs = mobileTabs(visible)
     val tab = tabs.tabFor(selected)
     var slot by remember { mutableStateOf<Rect?>(null) }
+    // The player opens over a page that may still be typed in: its keyboard goes away with it.
+    val focus = LocalFocusManager.current
+    LaunchedEffect(playback.mode, playback.guideOf) { if (playback.mode == PlayerMode.FULLSCREEN || playback.guideOf != null) focus.clearFocus() }
     val select = { section: MainSection -> nav.clear(); shell.selectSection(section) }
     BackgroundWork(playback, playlists)
     StartupAction(playback, select)

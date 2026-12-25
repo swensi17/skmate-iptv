@@ -281,7 +281,7 @@ private fun LanguageRow(name: String, line: String, selected: Boolean, onClick: 
 
 /** A TV outline with a play sign on a stand, drawn in the accent colour and scaled to [width]. */
 @Composable
-private fun TvPicture(width: Dp) {
+private fun TvPicture(width: Dp) = Column(horizontalAlignment = Alignment.CenterHorizontally) {
     val accent = liveAccent
     val stroke = width * 0.032f
     Box(
