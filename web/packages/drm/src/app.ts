@@ -53,6 +53,8 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   let wind: { to: number; repeats: number } | null = null;
   let list: { id: string; items: readonly DrmProgramme[] } | null = null;
   let backAt = 0;
+  /** The first list was opened by Back: the next Back is on the way out. */
+  let leaving = false;
   let started = false;
   /** The list the design opened with, not touched yet: a channel the app starts by itself takes its place. */
   let fresh = false;
@@ -142,7 +144,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     open(page) { if (screen.page) under.push({ page: screen.page, at: screen.at }); open(page); },
     swap: (page) => open(page),
     back() { const u = under.pop(); if (u) { screen.open(u.page, u.at); aside(); } else ctx.toPicture(); },
-    toPicture() { under = []; screen.close(); aside(); showBar(); },
+    toPicture() { leaving = false; under = []; screen.close(); aside(); showBar(); },
     redraw: (page, name) => screen.arrive(page || null, name || ""),
     row: () => screen.at,
     restyle() { style(); fitNow(); screen.hints(); },
@@ -162,7 +164,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     aside();
   };
   /** A list opened by a key: over the picture it is the first page, over a page it takes its place. */
-  const show1 = (page: Page): void => { under = []; open(page); };
+  const show1 = (page: Page): void => { leaving = false; under = []; open(page); };
 
   // ---- What the keys do.
   const step = (d: number): void => {
@@ -262,12 +264,18 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     if (wind) { wind = null; drop("wind"); hideBar(); return; }
     if (screen.page) {
       // Nothing plays under the first list: Back there is on the way out.
-      if (under.length === 0 && host.play().phase === "idle") leaveOrAsk(); else ctx.back();
+      if (under.length === 0 && host.play().phase === "idle") leaveOrAsk();
+      else if (under.length === 0 && leaving) { leaving = false; screen.close(); aside(); leaveOrAsk(); }
+      else ctx.back();
       return;
     }
-    if (story || barTill > Date.now()) { hideBar(); return; }
+    if (backAt && Date.now() - backAt < EXIT_MS) { leaveOrAsk(); return; }
+    // An error's words stay up for good: Back goes past them.
+    if (story || (barTill > Date.now() && host.play().phase !== "failed")) { hideBar(); return; }
     if (host.play().archive) { host.live(); showBar(); return; }
-    leaveOrAsk();
+    // From the picture Back leads to the list over it; Back once more closes the list and asks about leaving.
+    run("list");
+    leaving = true;
   };
 
   const onPage = (page: Page, k: KeyName, held: boolean): void => {
@@ -292,6 +300,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const press = (k: KeyName, held: boolean): void => {
     fresh = false;
     if (k === "back") { back(); return; }
+    backAt = 0;
     const page = screen.page;
     if (page) { onPage(page, k, held); return; }
     const p = host.play();

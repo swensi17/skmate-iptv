@@ -84,7 +84,8 @@ export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) 
     if (!always && high === footHigh) return;
     footHigh = high;
     fit = fitAll(wants, high);
-    list.size(fit.rows, fit.row, fit.list, logos);
+    // Large letters on an upright phone: the words need the logos' room.
+    list.size(fit.rows, fit.row, fit.list, logos && !(fit.tall && wants.text >= 1.25));
     at(side, fit.side);
     flag(side, "low", fit.side.h < 9 * fit.em);
     show(hole, !!fit.box);
