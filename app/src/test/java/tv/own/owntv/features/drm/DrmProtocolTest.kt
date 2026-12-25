@@ -60,7 +60,6 @@ class DrmProtocolTest {
             DrmAsk.OpenAt(12, 1_700_000_000_000, true),
             DrmAsk.of("""{"t":"openAt","id":"12","at":1700000000000,"exact":true}"""),
         )
-        assertEquals(DrmAsk.Bare(true), DrmAsk.of("""{"t":"bare","on":true}"""))
         assertEquals(DrmAsk.PickTrack(false, null), DrmAsk.of("""{"t":"pickTrack","kind":"subs","id":null}"""))
         assertEquals(DrmAsk.Picture(null), DrmAsk.of("""{"t":"picture","box":null,"width":960,"height":540}"""))
         assertEquals(

@@ -32,10 +32,6 @@ internal class DrmSession(
         private set
     var ready by mutableStateOf(false)
         private set
-
-    /** Only the picture is on the screen: a view above it costs a weak box its straight way to the display. */
-    var bare by mutableStateOf(false)
-        private set
     private val start = DrmStart(context.applicationContext)
 
     fun open(vm: LiveViewModel) {
@@ -44,7 +40,6 @@ internal class DrmSession(
             ready = ::up,
             failed = ::fail,
             leave = ::leave,
-            bare = { bare = it },
         )
         val feed = DrmFeed(vm, settings, shell, DrmWords(context), scope, hands)
         // A box without a working WebView throws right here.

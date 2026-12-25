@@ -90,12 +90,11 @@ internal fun DrmScreen(here: Boolean, liveVm: LiveViewModel, shell: DrmShell, ac
 
     // Nothing plays: the page stands on black, not over the screens of the app.
     Box(Modifier.fillMaxSize().then(if (here && !shell.playing) Modifier.background(Color.Black) else Modifier)) {
-        val seen = here && !(session.bare && shell.playing)
         session.page?.let { web ->
             AndroidView(
                 factory = { web },
                 modifier = Modifier.fillMaxSize(),
-                update = { it.visibility = if (seen) View.VISIBLE else View.INVISIBLE },
+                update = { it.visibility = if (here) View.VISIBLE else View.INVISIBLE },
             )
         }
     }
