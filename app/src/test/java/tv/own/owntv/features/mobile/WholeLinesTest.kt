@@ -33,6 +33,15 @@ class WholeLinesTest {
     }
 
     @Test
+    fun `at its end the list stays with the last row in sight`() {
+        // Eight rows of 60 in a window of 200, moved to the end: the first one in sight is cut.
+        val rows = List(8) { RowSpan(200f - 8 * 60f + it * 60f, 60f) }
+        assertTrue(rows.any { it.crossesStart(200f) })
+        assertEquals(0f, rows.restBy(200f, end = true))
+        assertFalse(rows.last().isCut(200f))
+    }
+
+    @Test
     fun `after settling only whole rows are left at the start`() {
         val moved = List(8) { RowSpan(-45f + it * 60f, 60f) }
         val by = moved.restBy(200f)
