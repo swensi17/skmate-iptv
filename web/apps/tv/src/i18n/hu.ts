@@ -235,6 +235,8 @@ export const hu: Record<keyof typeof en, string> = {
   updFailed: "A(z) {version} verzió nem települt: indítsd újra az alkalmazást",
   updWhyStart: "Az új verzió letöltődött, de nem indult el",
   updWhyBroken: "A frissítés fájljai sérülten érkeztek, próbáld újra",
+  updWhySlow: "A tévé túl lassan olvasta be az új verziót, próbáld újra",
+  updOldPackage: "Ha ez nem segít, telepítsd egyszer a legújabb csomagot a régire; a lejátszási listák és a beállítások megmaradnak. Csomag: {url}",
   bkBad: "Ez nem SkMate mentés",
   leftMin: "még {m} perc",
   leftHour: "még {h} ó {m} perc",

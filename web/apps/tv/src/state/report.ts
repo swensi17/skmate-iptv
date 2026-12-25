@@ -1,3 +1,4 @@
+import { shellOutdated } from "./shellUpdates";
 import { detectPlatform } from "../platform";
 import { localBytes } from "./memory";
 import { reportText, type Facts } from "./journal";
@@ -19,14 +20,20 @@ function otaError(): string {
   return e ? `, failed: ${e}` : "";
 }
 
+/** The version installed as a package, and whether its shell is one of those that lose builds. */
+function packaged(): string {
+  const w = window as unknown as { __SKMATE_EMBEDDED__?: { version?: string } };
+  return `${w.__SKMATE_EMBEDDED__?.version ?? "-"}${shellOutdated() ? ", old shell" : ""}, marks lifted ${localStorage.getItem("skmate.ota.heals") ?? "-"}`;
+}
+
 /** The package shell's record of the builds it keeps: what runs, what is waiting, what was dropped. */
 function otaLine(): string | null {
   try {
     for (const k of ["skmate.ota.v1", "skmate.ota.old.v1"]) {
       const raw = localStorage.getItem(k);
       if (!raw) continue;
-      const s = JSON.parse(raw) as { current?: { build?: number; version?: string } | null; candidate?: { build?: number; version?: string } | null; tries?: number; bad?: unknown[]; failed?: { n?: number }; missed?: { n?: number } };
-      return `update: ${k.includes("old") ? "old " : ""}current ${s.current?.version ?? "-"}, kept ${s.candidate?.version ?? "-"}, tries ${s.tries ?? 0}, dropped ${Array.isArray(s.bad) ? s.bad.length : 0}${s.failed?.n ? `, failed starts ${s.failed.n}` : ""}${s.missed?.n ? `, unread ${s.missed.n}` : ""}${otaError()}`;
+      const s = JSON.parse(raw) as { current?: { build?: number; version?: string } | null; candidate?: { build?: number; version?: string } | null; tries?: number; bad?: unknown[]; failed?: { n?: number }; missed?: { n?: number }; broken?: unknown };
+      return `update: ${k.includes("old") ? "old " : ""}current ${s.current?.version ?? "-"}, kept ${s.candidate?.version ?? "-"}, tries ${s.tries ?? 0}, dropped ${Array.isArray(s.bad) ? s.bad.length : 0}${s.failed?.n ? `, failed starts ${s.failed.n}` : ""}${s.missed?.n ? `, unread ${s.missed.n}` : ""}${s.broken ? ", broken files" : ""}, package ${packaged()}${otaError()}`;
     }
   } catch { /* unreadable */ }
   return null;

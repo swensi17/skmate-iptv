@@ -235,6 +235,8 @@ export const cs: Record<keyof typeof en, string> = {
   updFailed: "Verzi {version} nelze nainstalovat: restartujte aplikaci",
   updWhyStart: "Nová verze se stáhla, ale nespustila se",
   updWhyBroken: "Soubory aktualizace dorazily poškozené, zkuste to znovu",
+  updWhySlow: "Televizor četl novou verzi příliš dlouho, zkuste to znovu",
+  updOldPackage: "Pokud to nepomůže, nainstalujte jednou nejnovější balíček přes starý; playlisty i nastavení zůstanou. Balíček: {url}",
   bkBad: "Toto není kopie SkMate",
   leftMin: "zbývá {m} min",
   leftHour: "zbývá {h} h {m} min",

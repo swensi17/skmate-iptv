@@ -235,6 +235,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   updFailed: "无法安装版本 {version}：请重启应用",
   updWhyStart: "新版本已下载，但未能启动",
   updWhyBroken: "更新文件已损坏，请重试",
+  updWhySlow: "电视读取新版本过慢，请重试",
+  updOldPackage: "如仍无效，请将最新安装包覆盖安装一次，播放列表和设置会保留。安装包：{url}",
   bkBad: "这不是 SkMate 备份文件",
   leftMin: "剩余 {m} 分钟",
   leftHour: "剩余 {h} 小时 {m} 分钟",

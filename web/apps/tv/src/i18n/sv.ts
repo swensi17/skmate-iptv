@@ -235,6 +235,8 @@ export const sv: Record<keyof typeof en, string> = {
   updFailed: "Kunde inte installera version {version}: starta om appen",
   updWhyStart: "Den nya versionen laddades ner men startade inte",
   updWhyBroken: "Uppdateringsfilerna kom fram skadade, försök igen",
+  updWhySlow: "TV:n läste den nya versionen för långsamt, försök igen",
+  updOldPackage: "Hjälper det inte, installera det senaste paketet en gång över det gamla; spellistor och inställningar finns kvar. Paket: {url}",
   bkBad: "Det här är ingen SkMate-kopia",
   leftMin: "{m} min kvar",
   leftHour: "{h} h {m} min kvar",

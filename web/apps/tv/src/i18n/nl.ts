@@ -235,6 +235,8 @@ export const nl: Record<keyof typeof en, string> = {
   updFailed: "Versie {version} niet geïnstalleerd: herstart de app",
   updWhyStart: "De nieuwe versie is gedownload, maar startte niet",
   updWhyBroken: "De updatebestanden kwamen beschadigd aan, probeer het opnieuw",
+  updWhySlow: "De tv las de nieuwe versie te traag, probeer het opnieuw",
+  updOldPackage: "Helpt dat niet, installeer dan één keer het nieuwste pakket over het oude; afspeellijsten en instellingen blijven. Pakket: {url}",
   bkBad: "Dit is geen SkMate-kopie",
   leftMin: "nog {m} min",
   leftHour: "nog {h} u {m} min",

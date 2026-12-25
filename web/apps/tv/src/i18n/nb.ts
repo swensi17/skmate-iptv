@@ -235,6 +235,8 @@ export const nb: Record<keyof typeof en, string> = {
   updFailed: "Kunne ikke installere versjon {version}: start appen på nytt",
   updWhyStart: "Den nye versjonen ble lastet ned, men startet ikke",
   updWhyBroken: "Oppdateringsfilene kom skadet frem, prøv igjen",
+  updWhySlow: "TV-en brukte for lang tid på å lese den nye versjonen, prøv igjen",
+  updOldPackage: "Hjelper det ikke, installer den nyeste pakken én gang over den gamle; spillelister og innstillinger beholdes. Pakke: {url}",
   bkBad: "Dette er ikke en SkMate-kopi",
   leftMin: "{m} min igjen",
   leftHour: "{h} t {m} min igjen",
