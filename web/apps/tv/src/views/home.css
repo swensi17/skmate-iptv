@@ -390,6 +390,7 @@ button.home-cat:focus, button.home-cat:focus > .st-icon, button.home-cat:focus .
 /* The catch-up tag sits in the row's top right corner: the channel's name stops short of it. */
 .lrow.has-days .lrow-name { padding-right: var(--days-room, 70px); box-sizing: border-box; }
 /* The categories beside the list leave a name little room: the tag is the clock and the number then. */
+:root[data-layout="compact"] .with-pane .st-archive.days .days-word, .guide-on .st-archive.days .days-word, .tp-guide-on .st-archive.days .days-word,
 :root:not([data-layout="compact"]) .pushed .st-archive.days .days-word { display: none; }
 :root:not([data-layout="compact"]) .pushed .lrow.has-days .lrow-name { padding-right: 62px; }
 /* Three columns off (2.7.2): ▶ puts the programme in the list's place, the preview stays where it is. */

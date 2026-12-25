@@ -1,6 +1,6 @@
 import type { ComponentChildren } from "preact";
 import { t } from "../i18n";
-import { useEffect, useState } from "preact/hooks";
+import { useEffect, useRef, useState } from "preact/hooks";
 import { largePosterUrl, type ProgrammeArt } from "../state/tmdb";
 
 /*
@@ -126,6 +126,18 @@ export function splitCredits(text: string): { story: string; credits: Credit[] }
   return { story: story.replace(/\s{2,}/g, " ").trim(), credits };
 }
 
+/** Moves a text longer than its box by a part of the box, before the arrow leaves it; false when its end is in sight. */
+function scrollLong(el: HTMLElement, down: boolean): boolean {
+  const box = el.closest<HTMLElement>(".tp-under, .hp-pane");
+  if (!box) return false;
+  const a = el.getBoundingClientRect(), b = box.getBoundingClientRect(), k = box.offsetHeight ? b.height / box.offsetHeight : 1;
+  const rest = (down ? a.bottom - b.bottom : b.top - a.top) / k;
+  if (rest < 4) return false;
+  const was = box.scrollTop;
+  box.scrollTop += (down ? 1 : -1) * Math.min(rest + 8, box.clientHeight * 0.6);
+  return box.scrollTop !== was;
+}
+
 /**
  * The programme card's details, one for the channels screen and the player (Android 2.7.2): the story with the poster
  * beside it, one stop; then the ratings and each credit, a stop each with a soft plate. ◀ leaves to the programme,
@@ -134,7 +146,12 @@ export function splitCredits(text: string): { story: string; credits: Credit[] }
 export function ProgDetails(p: { text: string; posterUrl?: string | null; prefix: string; onLeave?: () => void; onPoster?: () => void; width?: number }) {
   const { rest, ratings } = splitRatings(p.text);
   const { story, credits } = splitCredits(rest);
+  // Another programme in the card over the player: its text is read from the start.
+  const root = useRef<HTMLDivElement>(null);
+  useEffect(() => { const box = root.current?.closest<HTMLElement>(".tp-under"); if (box && box.scrollTop > 0) box.scrollTop = 0; }, [p.text]);
   const onKey = (first: boolean) => (e: KeyboardEvent) => {
+    const down = e.key === "ArrowDown" || e.keyCode === 40;
+    if ((down || e.key === "ArrowUp" || e.keyCode === 38) && scrollLong(e.currentTarget as HTMLElement, down)) { e.preventDefault(); e.stopPropagation(); return; }
     if (e.key === "ArrowLeft" || e.keyCode === 37) { e.preventDefault(); e.stopPropagation(); p.onLeave?.(); return; }
     if (first && (e.key === "Enter" || e.keyCode === 13) && p.onPoster) { e.preventDefault(); e.stopPropagation(); p.onPoster(); }
   };
@@ -149,7 +166,7 @@ export function ProgDetails(p: { text: string; posterUrl?: string | null; prefix
     );
   };
   return (
-    <div class="card-stops" lang={lang}>
+    <div class="card-stops" lang={lang} ref={root}>
       {story || p.posterUrl ? stop(
         <div class="around">
           {p.posterUrl ? <div class="around-poster" style={{ width: `${p.width ?? 120}px` }}><ProgrammePoster url={p.posterUrl} width={p.width ?? 120} /></div> : null}
