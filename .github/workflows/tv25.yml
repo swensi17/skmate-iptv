@@ -68,11 +68,11 @@ jobs:
     steps: &steps
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
-        if: matrix.v == 'new'
+        if: matrix.v == 'new' || startsWith(matrix.v, 'cut')
         with: { name: apk, path: f }
       - run: |
-          mkdir -p f; [ "${{ matrix.v }}" = new ] || gh release download ${{ matrix.v }} -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; ls -l f
-          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy > /dev/null; bash .github/tv/serve.sh
+          mkdir -p f; [ -f f/new.apk ] || gh release download ${{ matrix.v }} -R ${{ github.repository }} -p '*x86_64.apk' -O f/new.apk; ls -l f
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q ffmpeg python3-numpy python3-opencv > /dev/null; bash .github/tv/serve.sh
       - name: Emulator
         run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
@@ -80,16 +80,16 @@ jobs:
           yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
           echo no | $SM/avdmanager create avd -n tv -k "$IMG" --force
           printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=4096\n' >> $ANDROID_AVD_HOME/tv.avd/config.ini
-          nohup $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+          nohup $ANDROID_HOME/emulator/emulator -avd tv -no-window -no-audio -no-boot-anim -no-snapshot -writable-system -gpu swiftshader_indirect > emu.log 2>&1 &
       - name: Run
-        run: bash .github/tv/run.sh ${{ matrix.v }}
+        run: case ${{ matrix.v }} in cut-*) x=${{ matrix.v }}; bash .github/tv/cut.sh ${x#cut-};; *) bash .github/tv/run.sh ${{ matrix.v }};; esac
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "tv-${{ matrix.v }}", path: "out/*" }
   tv:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { v: [ new ] } }
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { v: [ new, cut-a, cut-b, cut-c, cut-d ] } }
     env: *env
     steps: *steps
