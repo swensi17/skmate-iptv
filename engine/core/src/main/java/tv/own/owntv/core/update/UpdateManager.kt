@@ -37,7 +37,8 @@ class UpdateManager(
     private val client: OkHttpClient,
     private val settings: tv.own.owntv.core.settings.SettingsRepository,
 ) {
-    data class UpdateInfo(val version: String, val notes: String, val apkUrl: String)
+    /** [sha256]: the published sum of the file at [apkUrl], null where the release gives none. */
+    data class UpdateInfo(val version: String, val notes: String, val apkUrl: String, val sha256: String? = null)
 
     sealed interface Failure {
         data class CheckHttp(val code: Int) : Failure
@@ -143,12 +144,14 @@ class UpdateManager(
                         .filter { it.second.isNotBlank() }
                     val apkUrl = pickReleaseApk(names, ReleaseAbi.current())
                         ?: throw NoCompatibleApkException()
-                    val info = UpdateInfo(version, notes, apkUrl)
+                    val sum = (0 until assets.length()).mapNotNull { assets.optJSONObject(it) }
+                        .firstOrNull { it.optString("browser_download_url") == apkUrl }?.let(ReleaseList::sumOf)
+                    val info = UpdateInfo(version, notes, apkUrl, sum)
                     settings.recordUpdateCheck(System.currentTimeMillis())
                     if (isNewer(version, currentVersion)) {
                         // Already downloaded on an earlier run (the viewer pressed Later): no second download.
                         val kept = apkFor(version)
-                        _state.value = if (kept.isFile && runCatching { verifyApk(kept) }.isSuccess) State.Ready(info) else State.Available(info)
+                        _state.value = if (kept.isFile && runCatching { verifyApk(kept, sum) }.isSuccess) State.Ready(info) else State.Available(info)
                         dropOtherDownloads(keepStem = stemFor(version))
                         // The viewer pressed Update before the TV was switched off or the app was closed: carry on
                         // from the bytes already on disk instead of asking again.
@@ -169,7 +172,7 @@ class UpdateManager(
     fun offer(release: AppRelease) {
         val now = _state.value
         if (now is State.Checking || now is State.Downloading || now is State.Installing) return
-        val info = UpdateInfo(release.version, notes = "", apkUrl = release.apkUrl)
+        val info = UpdateInfo(release.version, notes = "", apkUrl = release.apkUrl, sha256 = release.sha256)
         if ((now as? State.Ready)?.info?.version != info.version) _state.value = State.Available(info)
     }
 
@@ -249,7 +252,7 @@ class UpdateManager(
                     restarted = true
                 }
                 try {
-                    verifyApk(part)
+                    verifyApk(part, info.sha256)
                 } catch (e: Throwable) {
                     // Only a file that arrived whole and is wrong is thrown away.
                     part.delete(); meta.delete(); acceptedFor(info.version).delete()
@@ -381,7 +384,8 @@ class UpdateManager(
      * APK is otherwise only rejected by the installer itself, which reports nothing to us and shows
      * the user a bare "App not installed" — the failure this whole guard exists to explain.
      */
-    private fun verifyApk(apk: File) {
+    private fun verifyApk(apk: File, sha256: String?) {
+        if (!isPublishedFile(apk, sha256)) throw DamagedDownloadException("not the published file (${apk.length()} bytes)")
         val info = context.packageManager.getPackageArchiveInfo(apk.absolutePath, 0)
             ?: throw DamagedDownloadException("unparseable APK (${apk.length()} bytes)")
         if (info.packageName != context.packageName) {
@@ -457,6 +461,18 @@ class UpdateManager(
         } catch (e: IOException) {
             throw InstallException(e)
         }
+        try {
+            write(installer, sessionId, apk, onProgress)
+        } catch (e: IOException) {
+            // A half-written session keeps its copy of the file on a TV that has no room as it is.
+            runCatching { installer.abandonSession(sessionId) }
+            throw InstallException(e)
+        }
+        // The file stays until the new version has started (the next check removes it), so a declined
+        // system prompt can be answered again with Install, without a second download.
+    }
+
+    private fun write(installer: PackageInstaller, sessionId: Int, apk: File, onProgress: (Int) -> Unit) {
         installer.openSession(sessionId).use { session ->
             session.openWrite(SESSION_ENTRY, 0, apk.length()).use { output ->
                 val total = apk.length().coerceAtLeast(1L)
@@ -481,8 +497,6 @@ class UpdateManager(
             relaunchMark(context).writeText("1")
             session.commit(PendingIntent.getBroadcast(context, 0, intent, flags).intentSender)
         }
-        // The file stays until the new version has started (the next check removes it), so a declined
-        // system prompt can be answered again with Install, without a second download.
     }
 
     /** Registered once, for the app's lifetime: the confirmation round trip outlives any one call. */
