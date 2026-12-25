@@ -26,6 +26,7 @@ import tv.own.owntv.features.mobile.kit.MobileField
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSwitch
+import tv.own.owntv.features.mobile.kit.MobileTouch
 import tv.own.owntv.features.setup.playlistAutoRefreshLabel
 
 /** The fields of one kind of playlist. The rarely needed ones stand under "More". */
@@ -92,8 +93,8 @@ private fun PasswordField(draft: PlaylistDraft, editing: Boolean, onChange: (Pla
 private fun MoreRows(draft: PlaylistDraft, onChange: (PlaylistDraft) -> Unit) {
     var choosing by remember { mutableStateOf(false) }
     if (draft.type != SourceType.M3U && draft.type != SourceType.LOCAL_BACKUP) {
-        MobileRow(stringResource(R.string.setup_movies), { onChange(draft.copy(movies = !draft.movies)) }) { MobileSwitch(draft.movies) }
-        MobileRow(stringResource(R.string.setup_series), { onChange(draft.copy(series = !draft.series)) }) { MobileSwitch(draft.series) }
+        MobileRow(stringResource(R.string.setup_movies), { onChange(draft.copy(movies = !draft.movies)) }, touch = if (draft.movies) MobileTouch.OFF else MobileTouch.ON) { MobileSwitch(draft.movies) }
+        MobileRow(stringResource(R.string.setup_series), { onChange(draft.copy(series = !draft.series)) }, touch = if (draft.series) MobileTouch.OFF else MobileTouch.ON) { MobileSwitch(draft.series) }
     }
     MobileRow(stringResource(R.string.setup_auto_refresh), { choosing = true }, line = playlistAutoRefreshLabel(draft.refresh))
     if (choosing) {

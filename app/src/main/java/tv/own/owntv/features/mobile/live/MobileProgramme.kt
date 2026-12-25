@@ -49,6 +49,7 @@ import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -159,7 +160,7 @@ private fun ProgrammeRow(
     Row(
         Modifier.wholeRow().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
             .then(if (onAir) Modifier.background(accent.copy(alpha = 0.12f)) else Modifier)
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
+            .clickable(onClick = felt(action = onClick)).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(time, style = MobileType.Line, color = if (onAir) accent else StageColors.Muted, modifier = Modifier.widthIn(min = 52.dp).padding(end = 8.dp))

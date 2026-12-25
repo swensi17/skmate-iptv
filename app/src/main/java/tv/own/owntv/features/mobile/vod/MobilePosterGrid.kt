@@ -44,6 +44,7 @@ import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.WholeRows
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.posterColumns
 import tv.own.owntv.features.mobile.kit.wholeRow
@@ -152,7 +153,7 @@ private const val CAPTION_GAP = 12f
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 2) {
-    Column(modifier.wholeRow().clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = onClick)) {
+    Column(modifier.wholeRow().clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = felt(action = onClick))) {
         Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO)) {
             PosterArt(card.poster, Modifier.fillMaxSize())
             if (card.favourite) {

@@ -13,12 +13,13 @@ import tv.own.owntv.features.mobile.kit.MobileChevron
 import tv.own.owntv.features.mobile.kit.MobileChoiceSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSwitch
+import tv.own.owntv.features.mobile.kit.MobileTouch
 import tv.own.owntv.ui.components.OwnTVIcon
 
 /** A setting that is on or off. */
 @Composable
 internal fun SwitchRow(icon: OwnTVIcon, title: String, on: Boolean, line: String? = null, onChange: (Boolean) -> Unit) =
-    MobileRow(title, { onChange(!on) }, line = line, icon = icon) { MobileSwitch(on) }
+    MobileRow(title, { onChange(!on) }, line = line, icon = icon, touch = if (on) MobileTouch.OFF else MobileTouch.ON) { MobileSwitch(on) }
 
 @Composable
 internal fun SwitchRow(icon: OwnTVIcon, title: String, value: StateFlow<Boolean>, line: String? = null, onChange: (Boolean) -> Unit) {

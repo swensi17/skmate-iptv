@@ -9,7 +9,9 @@ import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.geometry.Offset
+import kotlin.math.roundToInt
 import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.MobileTouch
 import tv.own.owntv.player.PlaybackEngine
 import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -25,7 +27,11 @@ internal enum class PlayerSheet { MORE, AUDIO, SUBTITLES, ZOOM, SPEED, QUALITY, 
 
 /** The buttons, sheets and hints over the picture, and what the touches on it do. */
 @Stable
-internal class PlayerState(private val playback: MobilePlayback, private val screen: ScreenControl) : PlayerTouchTarget {
+internal class PlayerState(
+    private val playback: MobilePlayback,
+    private val screen: ScreenControl,
+    private val feel: (MobileTouch) -> Unit,
+) : PlayerTouchTarget {
     var controls by mutableStateOf(true)
         private set
     var sheet by mutableStateOf<PlayerSheet?>(null)
@@ -51,6 +57,25 @@ internal class PlayerState(private val playback: MobilePlayback, private val scr
     private var startLevel = 0f
     private var startMs by mutableLongStateOf(0L)
 
+    /** Where a moving finger was last felt, see [notch]. */
+    private var felt: Int? = null
+
+    /** A finger that moves a level or the time feels its steps, as on a wheel. */
+    private fun notch(at: Int, touch: MobileTouch = MobileTouch.TICK) {
+        if (felt != null && felt != at) feel(touch)
+        felt = at
+    }
+
+    /** The time line under the finger, at [share] of its length. */
+    fun aim(share: Float) {
+        touch()
+        notch((share * LINE_NOTCHES).roundToInt())
+    }
+
+    fun landed() {
+        felt = null
+    }
+
     fun touch() {
         touched++
     }
@@ -67,6 +92,7 @@ internal class PlayerState(private val playback: MobilePlayback, private val scr
     override fun tap() = showControls(!controls)
 
     override fun doubleTap(where: PlayerTap) {
+        feel(MobileTouch.PRESS)
         when (where) {
             PlayerTap.PLAY_PAUSE -> engine.togglePlayPause()
             PlayerTap.BACK -> step(-1)
@@ -92,6 +118,7 @@ internal class PlayerState(private val playback: MobilePlayback, private val scr
     }
 
     override fun dragStart(drag: PlayerDrag) {
+        felt = null
         when (drag) {
             PlayerDrag.BRIGHTNESS -> startLevel = screen.brightness
             PlayerDrag.VOLUME -> startLevel = screen.volume
@@ -104,19 +131,24 @@ internal class PlayerState(private val playback: MobilePlayback, private val scr
             PlayerDrag.BRIGHTNESS -> {
                 val level = PlayerGestures.level(startLevel, moved.y, height)
                 screen.brightness = level
+                notch((level * LEVEL_NOTCHES).roundToInt())
                 hint = PlayerHint.Level(OwnTVIcon.SUN, level)
             }
             PlayerDrag.VOLUME -> {
                 val level = PlayerGestures.level(startLevel, moved.y, height)
                 screen.volume = level
+                notch((level * LEVEL_NOTCHES).roundToInt())
                 hint = PlayerHint.Level(if (level <= 0f) OwnTVIcon.VOLUME_MUTE else OwnTVIcon.VOLUME_HIGH, level)
             }
             PlayerDrag.SEEK -> if (engine.seekable || rewinds) {
                 val delta = PlayerGestures.seekMs(moved.x, width, engine.duration.value)
                 val target = if (engine.seekable) PlayerGestures.seekTarget(startMs, delta, engine.duration.value) else null
                 hint = PlayerHint.Wind(delta, target)
+                notch((delta / WIND_NOTCH_MS).toInt())
             }
-            PlayerDrag.CHANNEL, PlayerDrag.MINIMISE -> Unit
+            // Felt where letting go already does it.
+            PlayerDrag.CHANNEL -> notch(PlayerGestures.channelStep(moved.y, height), MobileTouch.PRESS)
+            PlayerDrag.MINIMISE -> notch(if (PlayerGestures.minimises(moved.y, height)) 1 else 0, MobileTouch.PRESS)
         }
     }
 
@@ -139,6 +171,7 @@ internal class PlayerState(private val playback: MobilePlayback, private val scr
     }
 
     override fun pinch(fills: Boolean) {
+        feel(MobileTouch.PRESS)
         val mode = if (fills) ZoomMode.FILL else ZoomMode.FIT
         engine.setZoomModeByUser(mode)
         hint = PlayerHint.Zoom(mode)
@@ -147,5 +180,8 @@ internal class PlayerState(private val playback: MobilePlayback, private val scr
 
     private companion object {
         const val MS = 1_000L
+        const val LEVEL_NOTCHES = 10
+        const val LINE_NOTCHES = 20
+        const val WIND_NOTCH_MS = 10_000L
     }
 }

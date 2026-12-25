@@ -67,10 +67,11 @@ private fun FilmLine(playback: MobilePlayback, state: PlayerState, duration: Lon
         Text(formatTimestamp((share * duration).toLong()), style = MobileType.Line, color = Color.White)
         Scrubber(
             share, ((position + buffered).toFloat() / duration), Modifier.weight(1f).padding(horizontal = 10.dp),
-            onAim = { aimed = it; state.touch() },
+            onAim = { aimed = it; state.aim(it) },
             onLand = { landed ->
                 engine.seekBy((landed * duration).toLong() - engine.position.value)
                 aimed = null
+                state.landed()
             },
         )
         Text(formatTimestamp(duration), style = MobileType.Line, color = Color.White)
@@ -96,10 +97,11 @@ private fun LiveLine(live: LiveViewModel, state: PlayerState, modifier: Modifier
         }
         Scrubber(
             share, 0f, Modifier.weight(1f).padding(horizontal = 10.dp),
-            onAim = { aimed = it; state.touch() },
+            onAim = { aimed = it; state.aim(it) },
             onLand = { landed ->
                 live.scrubLive(((1f - landed) * span).toInt() - (live.timeshiftOffsetSec.value ?: 0))
                 aimed = null
+                state.landed()
             },
         )
         if (behind > 0) MobileChip(stringResource(R.string.player_go_live), selected = true, onClick = live::goToLive)

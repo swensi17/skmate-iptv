@@ -44,6 +44,7 @@ import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.mobile.live.MobileCategories
@@ -173,7 +174,7 @@ private fun EpisodeRow(episode: EpisodeEntity, progress: Float, done: Boolean, n
     Row(
         Modifier.wholeRow().widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp))
             .then(if (next) Modifier.background(accent.copy(alpha = 0.12f)) else Modifier)
-            .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp),
+            .clickable(onClick = felt(action = onClick)).padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(

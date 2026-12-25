@@ -48,8 +48,8 @@ import tv.own.owntv.features.mobile.kit.MobileFitText
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.lowWindow
-import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.mobile.player.titles
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -67,15 +67,6 @@ private fun MainSection.title(): Int = if (this == MainSection.LIVE_TV) R.string
 
 @Composable
 internal fun MainSection.mobileTitle(): String = stringResource(title())
-
-/** Each section keeps a colour of its own. */
-@Suppress("MagicNumber")
-private fun MainSection.hue(): Color = when (this) {
-    MainSection.MOVIES -> Color(0xFFF2A01E)
-    MainSection.SERIES -> Color(0xFF9A6BF2)
-    MainSection.SETTINGS -> Color(0xFF22B08A)
-    else -> Color(0xFF2E9BF5)
-}
 
 private val PanelShape = RoundedCornerShape(26.dp)
 
@@ -114,21 +105,16 @@ internal fun SideTabs(tabs: List<MainSection>, selected: MainSection, onSelect: 
 
 @Composable
 private fun Tab(section: MainSection, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
-    val hue = section.hue()
-    val size = if (selected) 32.dp else 28.dp
+    // The section open is lit, the rest are dimmed: nothing else marks it.
+    val ink = if (selected) StageColors.Text else StageColors.Muted
     Column(
-        modifier.wholeRow().heightIn(min = 60.dp).clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }
+        modifier.wholeRow().heightIn(min = 60.dp).clickable(role = Role.Tab, onClick = felt(action = onClick)).semantics { this.selected = selected }
             .padding(horizontal = 2.dp, vertical = 6.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
-        // One height for both sizes: the names stay on one line.
-        Box(Modifier.height(32.dp), contentAlignment = Alignment.Center) {
-            Box(Modifier.size(size).background(hue.copy(alpha = if (selected) 0.3f else 0.16f), RoundedCornerShape(10.dp)), contentAlignment = Alignment.Center) {
-                OwnTVIcon(section.icon(), hue, Modifier.size(if (selected) 24.dp else 20.dp))
-            }
-        }
+        OwnTVIcon(section.icon(), ink, Modifier.size(26.dp))
         MobileFitText(
-            section.mobileTitle(), MobileType.Label, if (selected) mobileAccent else StageColors.Muted, Modifier.padding(top = 3.dp), least = 6.sp, align = TextAlign.Center,
+            section.mobileTitle(), MobileType.Label, ink, Modifier.padding(top = 5.dp), least = 6.sp, align = TextAlign.Center,
         )
     }
 }
@@ -144,7 +130,7 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
     val low = lowWindow
     DisposableEffect(Unit) { onDispose { onSlot(null) } }
     Row(
-        Modifier.fillMaxWidth().clickable(onClick = playback::restore).padding(end = 4.dp),
+        Modifier.fillMaxWidth().clickable(onClick = felt(action = playback::restore)).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(
