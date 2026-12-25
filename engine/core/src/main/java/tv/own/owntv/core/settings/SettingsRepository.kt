@@ -431,6 +431,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
         val VOD_NETWORK_TIMEOUT_SECS = intPreferencesKey("vod_network_timeout_secs")
         val VOD_RECONNECTS = intPreferencesKey("vod_reconnects")
         val AUDIO_PASSTHROUGH = booleanPreferencesKey("audio_passthrough")
+        val AUDIO_DIRECT = booleanPreferencesKey("audio_direct")
         val NIGHT_MODE = booleanPreferencesKey("night_mode")
         val VOLUME_LEVELLING = booleanPreferencesKey("volume_levelling")
         val MAX_VIDEO_HEIGHT = intPreferencesKey("max_video_height")
@@ -1857,8 +1858,15 @@ class SettingsRepository(private val context: Context, private val localeStore: 
      *  play it (on, as before). Off: decoded in the app. mpv always decodes. */
     val audioPassthrough: Flow<Boolean> = prefsFlow { it[Keys.AUDIO_PASSTHROUGH] ?: true }
 
-    suspend fun setAudioPassthrough(enabled: Boolean) {
-        context.dataStore.edit { it[Keys.AUDIO_PASSTHROUGH] = enabled }
+    /** The viewer's own "straight to the amplifier": channels and films alike, where the output takes the format.
+     *  Off until turned on; [audioPassthrough] is what a film did before anybody chose. */
+    val audioDirect: Flow<Boolean> = prefsFlow { it[Keys.AUDIO_DIRECT] ?: false }
+
+    suspend fun setAudioDirect(enabled: Boolean) {
+        context.dataStore.edit {
+            it[Keys.AUDIO_DIRECT] = enabled
+            it[Keys.AUDIO_PASSTHROUGH] = enabled
+        }
     }
 
     /** Night mode: loud passages are turned down and quiet ones up. Off by default. */
@@ -3561,7 +3569,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
             Keys.AUDIO_PER_CHANNEL,
             Keys.MULTIVIEW_ENABLED, Keys.MULTIVIEW_WARNING_ACCEPTED,
             Keys.RECORDING_RESERVE_CONNECTION, Keys.RECORD_WHAT_IM_WATCHING, Keys.RECORDING_OVER_MOBILE_DATA,
-            Keys.AUDIO_PASSTHROUGH, Keys.NIGHT_MODE, Keys.VOLUME_LEVELLING, Keys.TUNNELED_PLAYBACK,
+            Keys.AUDIO_PASSTHROUGH, Keys.AUDIO_DIRECT, Keys.NIGHT_MODE, Keys.VOLUME_LEVELLING, Keys.TUNNELED_PLAYBACK,
             Keys.TIMESHIFT_ENABLED,
         )
         val floats = listOf(Keys.SUB_SCALE, Keys.SUB_SCALE_MPV, Keys.SUB_SCALE_EXO)
@@ -3641,7 +3649,7 @@ class SettingsRepository(private val context: Context, private val localeStore: 
     private val deviceSpecificSettings: Set<String> = listOf(
         Keys.LIVE_ENGINE, Keys.VOD_ENGINE, Keys.VOD_PREFER_EXO, Keys.HW_DECODING, Keys.SOFTWARE_DECODE_ABOVE_1080P, Keys.AUTO_FRAME_RATE,
         Keys.AFR_PAUSE_SECS, Keys.AFR_MATCH_RESOLUTION,
-        Keys.PREFER_SDR, Keys.SURROUND_MODE, Keys.SURROUND_SOUND, Keys.AUDIO_PASSTHROUGH,
+        Keys.PREFER_SDR, Keys.SURROUND_MODE, Keys.SURROUND_SOUND, Keys.AUDIO_PASSTHROUGH, Keys.AUDIO_DIRECT,
         Keys.TUNNELED_PLAYBACK,
     ).map { it.name }.toSet()
 

@@ -222,7 +222,7 @@
     <string name="settings_surround_sound">サラウンドサウンド</string>
     <string name="settings_surround_description_mobile">このデバイスに接続した実際の5.1/7.1対応レシーバー向けにDolby/DTSをサラウンド（5.1/7.1）へデコードします。内蔵スピーカー、ヘッドホン、ステレオサウンドバーではオフのままにしてください。マルチチャンネル音声が映像より遅れることがあります。ずれが生じる場合は、プレーヤーの「音声」メニュー→「A/V同期」で微調整してください。</string>
     <string name="settings_audio_passthrough">Dolby/DTS パススルー</string>
-    <string name="settings_audio_passthrough_description">オン：テレビ、サウンドバー、AV アンプが再生できると通知した場合、Dolby と DTS をデコードせずに送ります（ExoPlayer）。オフ：アプリでデコードします。「サラウンドサウンド」が許可していればサラウンドのままです。mpv は常にデコードします。「ナイトモード」または「音量の平準化」がオンの間は使われません。</string>
+    <string name="settings_audio_passthrough_description">オン：テレビ、サウンドバー、AV アンプが再生できると通知した場合、Dolby と DTS をデコードせずに送ります。チャンネル、映画、シリーズで使えます。音量はテレビまたはアンプ側で調整します。音が出ない場合はオフにしてください。「ナイトモード」または「音量の平準化」がオンの間は使われません。</string>
     <string name="settings_ffmpeg_audio">ExoPlayer の FFmpeg 音声デコード</string>
     <string name="settings_ffmpeg_audio_description">オン：ExoPlayer は、デバイスにデコーダーがない音声（DTS、TrueHD、MP2 など）もデコードできます。デバイス自身のデコーダーが引き続き優先されます。オフ：ExoPlayer はデバイスのデコーダーだけを使います。mpv は常に FFmpeg でデコードします。変更すると SkMate IPTV が再起動します。</string>
     <string name="settings_line_ffmpeg_audio">デバイスがデコードできない音声用</string>

@@ -4023,6 +4023,7 @@
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	app_icon
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_delay_by_output
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_delay_ms
+1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_direct
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_on_mobile_data
 1	preference-key	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_on_screen_off
 1	technical	core/src/main/java/tv/own/owntv/core/settings/SettingsRepository.kt	audio_passthrough
@@ -7127,6 +7128,9 @@
 1	protocol	player-core/src/main/java/tv/own/owntv/player/DecoderNames.kt	omx.
 1	protocol	player-core/src/main/java/tv/own/owntv/player/DecoderNames.kt	omx.ffmpeg.
 1	protocol	player-core/src/main/java/tv/own/owntv/player/DecoderNames.kt	omx.google.
+1	technical	player-core/src/main/java/tv/own/owntv/player/DirectAudio.kt	decoded
+1	technical	player-core/src/main/java/tv/own/owntv/player/DirectAudio.kt	encoded:$flags
+1	technical	player-core/src/main/java/tv/own/owntv/player/DirectAudio.kt	sound: ${now ?: "decoded"}
 1	log	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	OwnTV-FfmpegAudio
 2	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	aac
 1	technical	player-core/src/main/java/tv/own/owntv/player/ExoAudioGate.kt	ac-3

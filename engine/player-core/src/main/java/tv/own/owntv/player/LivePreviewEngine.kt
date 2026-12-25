@@ -129,7 +129,8 @@ class LivePreviewEngine(
 
     /** The system player, built the first time a channel needs it. */
     private var exoBackend: LiveExoBackend? = null
-    private fun exo(): LiveExoBackend = exoBackend ?: LiveExoBackend(context, streamingHttp, exoEvents).also { exoBackend = it }
+    private fun exo(): LiveExoBackend = (exoBackend ?: LiveExoBackend(context, streamingHttp, exoEvents).also { exoBackend = it })
+        .also { it.direct = directWanted }
 
     /** The channel playing now is on the system player; libVLC has let go of the surface. */
     private var onExo = false
@@ -244,6 +245,10 @@ class LivePreviewEngine(
     var onAudioFallback: (() -> Unit)? = null
 
     private var muted = false
+
+    /** Dolby and DTS straight to the amplifier, as the viewer asked ([DirectAudio]). */
+    @Volatile private var directWanted = false
+    private val soundRoute = LiveSoundRoute(context)
     private var userAgent: String? = null
     private var headers: String? = null
     @Volatile private var liveBufferSecs: Int? = null
@@ -289,6 +294,14 @@ class LivePreviewEngine(
         // fallback never fires: the setting is the viewer's way out and must reach live, not only films.
         settingsScope.launch { settings.hwDecoding.collect { hardwareOff = !it } }
         settingsScope.launch { settings.tunneledPlayback.collect { tunnelWanted = it } }
+        settingsScope.launch {
+            kotlinx.coroutines.flow.combine(settings.audioDirect, settings.nightMode, settings.volumeLevelling) { direct, night, level ->
+                AudioDynamics.passthroughAllowed(direct, night, level)
+            }.collect { direct ->
+                directWanted = direct
+                main.post { routeSound() }
+            }
+        }
     }
 
     // ---- surfaces -----------------------------------------------------------------------------------------
@@ -558,6 +571,7 @@ class LivePreviewEngine(
             // the queue and the play() call.
             val mediaSetAt = SystemClock.elapsedRealtime()
             p.volume = vol
+            soundRoute.apply(p, directWanted && !muted)
             // Through the interface thread's queue: an error or an end the channel being left had already put
             // there is read before this and dropped, not taken for the new channel's.
             main.post {
@@ -1679,6 +1693,12 @@ class LivePreviewEngine(
         muted = m
         val vol = if (m) 0 else _volume.value
         if (onExo) exoBackend?.setVolume(vol / PERCENT) else player?.let { p -> ctlPost { p.volume = vol } }
+        if (directWanted) routeSound()
+    }
+
+    /** The channel playing now follows the switch at once on libVLC; the system player from the next channel on. */
+    private fun routeSound() {
+        if (!onExo) player?.let { p -> ctlPost { soundRoute.apply(p, directWanted && !muted) } }
     }
 
     fun setLiveBufferSecs(secs: Int?) { liveBufferSecs = secs }

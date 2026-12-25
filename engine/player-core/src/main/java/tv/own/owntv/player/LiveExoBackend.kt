@@ -74,6 +74,9 @@ internal class LiveExoBackend(
     private var bufferMs = DEFAULT_BUFFER_MS
     private var lowSpec = false
 
+    /** Dolby and DTS go undecoded where the output takes them ([DirectAudio]); set before [open]. */
+    var direct = false
+
     /** The stream was opened as HLS after the progressive readers did not recognise it. */
     private var triedHls = false
     private val bytes = AtomicLong(0L)
@@ -172,7 +175,7 @@ internal class LiveExoBackend(
         val p = player ?: return
         this.surface = surface
         if (surface != null) p.setVideoSurface(surface) else p.clearVideoSurface()
-        p.volume = volume
+        setVolume(volume)
         prepare(p, mimeHint)
     }
 
@@ -193,7 +196,7 @@ internal class LiveExoBackend(
         this.bufferMs = bufferMs
         this.lowSpec = lowSpec
         // The buffer is set when the player is built: one kept for another depth would start the channel with it.
-        val identity = listOf(userAgent, headers, softwareFirst, bufferMs, lowSpec, tunneled)
+        val identity = listOf(userAgent, headers, softwareFirst, bufferMs, lowSpec, tunneled, direct)
         if (builtFor != identity) { player?.release(); player = null }
         if (player == null) { player = build(softwareFirst, tunneled); builtFor = identity }
     }
@@ -240,8 +243,8 @@ internal class LiveExoBackend(
         return ExoPlayer.Builder(context)
             // The renderers every player here shares (the decode-path workarounds live there). Stereo PCM and no
             // passthrough, as libVLC plays live: a soundbar that takes Dolby on one channel and not the next would
-            // otherwise fall silent on a zap.
-            .setRenderersFactory(ownTVRenderers(context, forceStereo = true, softwareFirst = softwareFirst, passthrough = false))
+            // otherwise fall silent on a zap. The viewer can ask for it all the same ([direct]).
+            .setRenderersFactory(ownTVRenderers(context, forceStereo = !direct, softwareFirst = softwareFirst, passthrough = direct))
             .setLoadControl(load)
             // Picture and sound go through the TV's hardware together; where a renderer cannot, it plays as usual.
             .setTrackSelector(DefaultTrackSelector(context).apply { setParameters(buildUponParameters().setTunnelingEnabled(tunneled)) })
@@ -272,7 +275,14 @@ internal class LiveExoBackend(
         player?.clearVideoSurface(s)
     }
 
-    fun setVolume(v: Float) { player?.volume = v }
+    fun setVolume(v: Float) {
+        val p = player ?: return
+        p.volume = v
+        // Undecoded sound has no volume to turn down: muted, its track is left out instead.
+        val off = direct && v == 0f
+        if (off == (C.TRACK_TYPE_AUDIO in p.trackSelectionParameters.disabledTrackTypes)) return
+        p.trackSelectionParameters = p.trackSelectionParameters.buildUpon().setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, off).build()
+    }
 
     /** How far the live picture trails the stream's own clock, as ExoPlayer measures it; null when it cannot say. */
     fun liveOffsetMs(): Long? = player?.currentLiveOffset?.takeIf { it != C.TIME_UNSET && it >= 0 }
