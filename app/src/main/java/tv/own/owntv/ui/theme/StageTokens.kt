@@ -286,7 +286,7 @@ internal fun headlineText(size: Number, weight: Int, letterSpacing: TextUnit = T
     stageText(size.toFloat() / fontGrowth(), weight, letterSpacing)
 
 /** SkMate's brand blue. */
-private val SkMateBlue = Color(0xFF0086FC)
+internal val SkMateBlue = Color(0xFF0086FC)
 
 /**
  * The app's live colour (on-air tags, progress, the playing channel, focus rings): the user's chosen accent,

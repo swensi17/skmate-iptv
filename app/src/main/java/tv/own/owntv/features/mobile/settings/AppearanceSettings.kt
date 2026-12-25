@@ -25,9 +25,9 @@ import tv.own.owntv.device.label
 import tv.own.owntv.features.mobile.kit.MobileCard
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.features.settings.SettingsViewModel
-import tv.own.owntv.ui.brand.SkMateBlue
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.SkMateBlue
 import tv.own.owntv.ui.theme.isGrey
 import tv.own.owntv.ui.theme.primary
 
