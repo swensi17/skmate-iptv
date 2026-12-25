@@ -55,6 +55,20 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "walk-${{ matrix.of }}", path: out }
+  appcut:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { size: [ 1920x1080, 1280x720, 1024x576, 1280x526, 915x412, 412x915 ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: web/package-lock.json }
+      - uses: actions/download-artifact@v7
+        with: { name: built }
+      - run: sudo apt-get install -y -qq fonts-noto-core >/dev/null; tar xzf built.tgz; (cd web; npm ci >/dev/null); node .github/t/appcut.mjs ${{ matrix.size }}
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "appcut-${{ matrix.size }}", path: out }
   speed:
     needs: build
     runs-on: ubuntu-latest
