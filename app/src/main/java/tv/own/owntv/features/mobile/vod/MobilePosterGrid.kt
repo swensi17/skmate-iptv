@@ -1,0 +1,165 @@
+@file:Suppress("FunctionNaming", "LongParameterList")
+
+package tv.own.owntv.features.mobile.vod
+
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.background
+import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.itemKey
+import androidx.tv.material3.Text
+import coil3.compose.AsyncImage
+import tv.own.owntv.core.live.LiveKey
+import tv.own.owntv.features.mobile.kit.MobileEmpty
+import tv.own.owntv.features.mobile.kit.MobileLoading
+import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.live.MobileCategories
+import tv.own.owntv.features.mobile.live.MobileCategoryList
+import tv.own.owntv.features.mobile.live.MobileCategoryStrip
+import tv.own.owntv.features.mobile.live.MobileProgress
+import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.theme.StageColors
+
+/** One film or show as the grid draws it. */
+internal data class PosterCard(
+    val title: String,
+    val poster: String?,
+    val line: String? = null,
+    val rating: Double? = null,
+    val progress: Float = 0f,
+    val favourite: Boolean = false,
+)
+
+private const val POSTER_RATIO = 2f / 3f
+
+/** A section of posters: its categories (beside the grid on a wide window) and the grid itself. */
+@Composable
+internal fun <T : Any> MobilePosterSection(
+    items: LazyPagingItems<T>,
+    categories: MobileCategories,
+    onSelect: (LiveKey) -> Unit,
+    wide: Boolean,
+    empty: String,
+    listKey: Any,
+    id: (T) -> Long,
+    card: (T) -> PosterCard,
+    onOpen: (T) -> Unit,
+    onVisible: (List<T>) -> Unit,
+) {
+    val grid: @Composable (Modifier) -> Unit = { modifier -> PosterGrid(items, empty, listKey, id, card, onOpen, onVisible, modifier) }
+    if (wide) {
+        Row(Modifier.fillMaxSize()) {
+            MobileCategoryList(categories, onSelect, Modifier.width(260.dp))
+            grid(Modifier.weight(1f))
+        }
+    } else {
+        Column(Modifier.fillMaxSize()) {
+            MobileCategoryStrip(categories, onSelect, Modifier.padding(vertical = 4.dp))
+            grid(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun <T : Any> PosterGrid(
+    items: LazyPagingItems<T>,
+    empty: String,
+    listKey: Any,
+    id: (T) -> Long,
+    card: (T) -> PosterCard,
+    onOpen: (T) -> Unit,
+    onVisible: (List<T>) -> Unit,
+    modifier: Modifier,
+) {
+    if (items.itemCount == 0) {
+        if (items.loadState.refresh is LoadState.Loading) MobileLoading(modifier) else MobileEmpty(empty, modifier)
+        return
+    }
+    val state = remember(listKey) { LazyGridState() }
+    LaunchedEffect(state, items) {
+        snapshotFlow { state.isScrollInProgress to state.layoutInfo.visibleItemsInfo.map { it.index } }.collect { (moving, shown) ->
+            if (!moving) onVisible(shown.mapNotNull { if (it < items.itemCount) items.peek(it) else null })
+        }
+    }
+    LazyVerticalGrid(
+        GridCells.Adaptive(104.dp), modifier.fillMaxSize(), state,
+        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        items(items.itemCount, key = items.itemKey { id(it) }) { index ->
+            val item = items[index] ?: return@items
+            MobilePoster(card(item), { onOpen(item) })
+        }
+    }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(modifier.clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = onClick)) {
+        Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO)) {
+            PosterArt(card.poster, card.title, Modifier.fillMaxSize())
+            if (card.favourite) {
+                OwnTVIcon(OwnTVIcon.FAVORITE, mobileAccent, Modifier.align(Alignment.TopEnd).padding(8.dp).size(18.dp), filled = true)
+            }
+            card.rating?.takeIf { it > 0 }?.let { RatingMark(it, Modifier.align(Alignment.TopStart).padding(6.dp)) }
+            if (card.progress > 0f) MobileProgress(card.progress, Modifier.align(Alignment.BottomCenter).padding(8.dp))
+        }
+        Text(
+            card.title, style = MobileType.Line, color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp),
+        )
+        card.line?.let {
+            Text(it, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp))
+        }
+    }
+}
+
+@Composable
+private fun RatingMark(rating: Double, modifier: Modifier) {
+    Text(
+        String.format(java.util.Locale.getDefault(), "%.1f", rating), style = MobileType.Label, color = Color.White,
+        modifier = modifier.background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
+    )
+}
+
+/** A poster, over the title that shows while (or when) there is no picture. */
+@Composable
+internal fun PosterArt(url: String?, title: String, modifier: Modifier = Modifier) {
+    Box(modifier.clip(RoundedCornerShape(12.dp)).background(StageColors.Ink.copy(alpha = 0.08f)), contentAlignment = Alignment.Center) {
+        Text(
+            title, style = MobileType.Line, color = StageColors.Muted, textAlign = TextAlign.Center, maxLines = 5,
+            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(8.dp),
+        )
+        if (!url.isNullOrBlank()) AsyncImage(url, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+    }
+}

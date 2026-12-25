@@ -520,4 +520,13 @@
     <string name="settings_logo_source_description">优先显示哪里的台标。那里没有台标的频道会使用另一来源的台标。您自己设置的台标始终保留</string>
     <string name="settings_logo_source_playlist">来自播放列表</string>
     <string name="settings_logo_source_guide">来自节目指南</string>
+    <string name="mobile_playlist_link">播放列表链接</string>
+    <string name="mobile_file_not_playlist">此文件不是播放列表</string>
+    <string name="mobile_xtream_line">服务器、用户名和密码</string>
+    <string name="mobile_stalker_line">门户地址和 MAC 地址</string>
+    <string name="mobile_startup_last_section">上次的栏目</string>
+    <string name="settings_device_mode">设备类型</string>
+    <string name="settings_device_mode_description">显示哪种界面：遥控器或触摸</string>
+    <string name="settings_device_tv">电视</string>
+    <string name="settings_device_phone">手机或平板</string>
 </resources>

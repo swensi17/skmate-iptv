@@ -565,4 +565,13 @@
     <string name="settings_logo_source_description">Quels logos afficher en premier. Une chaîne qui n’en a pas prend celui de l’autre source. Les logos que vous avez choisis restent toujours</string>
     <string name="settings_logo_source_playlist">De la playlist</string>
     <string name="settings_logo_source_guide">Du guide TV</string>
+    <string name="mobile_playlist_link">Lien de la playlist</string>
+    <string name="mobile_file_not_playlist">Ce fichier n\'est pas une playlist</string>
+    <string name="mobile_xtream_line">Serveur, nom d\'utilisateur et mot de passe</string>
+    <string name="mobile_stalker_line">Adresse du portail et adresse MAC</string>
+    <string name="mobile_startup_last_section">La dernière section</string>
+    <string name="settings_device_mode">Type d\'appareil</string>
+    <string name="settings_device_mode_description">Interface à afficher : pour télécommande ou tactile</string>
+    <string name="settings_device_tv">Téléviseur</string>
+    <string name="settings_device_phone">Téléphone ou tablette</string>
 </resources>

@@ -878,6 +878,12 @@ fun SettingsScreen(
             onClick = { tv.own.owntv.autostart.AutoStart.toggle(appContext) },
         ),
         closeOnSleepRow(settingsVm),
+        tv.own.owntv.features.settings.deviceModeChoice()?.let { choice ->
+            RootRow(
+                "device_mode", TileTone.SECONDARY, OwnTVIcon.PHONE, title = choice.title, desc = choice.line,
+                chip = choice.value, onClick = choice.next,
+            )
+        },
         RootRow(
             tabRowKey(SettingsTab.STORAGE), TileTone.SECONDARY, OwnTVIcon.FOLDER,
             title = stringResource(R.string.storage_title), desc = stringResource(R.string.storage_desc),

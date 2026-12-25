@@ -520,4 +520,13 @@
     <string name="settings_logo_source_description">먼저 표시할 로고입니다. 그곳에 로고가 없는 채널은 다른 출처의 로고를 사용합니다. 직접 지정한 로고는 항상 유지됩니다</string>
     <string name="settings_logo_source_playlist">재생목록</string>
     <string name="settings_logo_source_guide">편성표</string>
+    <string name="mobile_playlist_link">재생목록 링크</string>
+    <string name="mobile_file_not_playlist">이 파일은 재생목록이 아닙니다</string>
+    <string name="mobile_xtream_line">서버, 사용자 이름, 비밀번호</string>
+    <string name="mobile_stalker_line">포털 주소와 MAC 주소</string>
+    <string name="mobile_startup_last_section">마지막 섹션</string>
+    <string name="settings_device_mode">기기 유형</string>
+    <string name="settings_device_mode_description">표시할 화면: 리모컨용 또는 터치용</string>
+    <string name="settings_device_tv">TV</string>
+    <string name="settings_device_phone">휴대전화 또는 태블릿</string>
 </resources>

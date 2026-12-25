@@ -1,0 +1,199 @@
+@file:Suppress("FunctionNaming")
+
+package tv.own.owntv.features.mobile.kit
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
+import androidx.compose.animation.core.animate
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.gestures.draggable
+import androidx.compose.foundation.gestures.rememberDraggableState
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.tv.material3.Text
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.launch
+import tv.own.owntv.ui.theme.LocalStagePalette
+import tv.own.owntv.ui.theme.MotionPrefs
+import tv.own.owntv.ui.theme.StageColors
+
+/** The motion of one sheet: how much of it is shown, and how far a finger has pulled it down. */
+private class SheetMotion(private val scope: CoroutineScope, private val onGone: () -> Unit) {
+    val shown = Animatable(0f)
+    var height by mutableIntStateOf(0)
+    var pulled by mutableFloatStateOf(0f)
+    private var closing = false
+
+    suspend fun open() = shown.animateTo(1f, tween(MotionPrefs.dur(IN_MS), easing = LinearOutSlowInEasing))
+
+    fun close(then: () -> Unit = {}) {
+        if (closing) return
+        closing = true
+        scope.launch {
+            shown.animateTo(0f, tween(MotionPrefs.dur(OUT_MS), easing = FastOutLinearInEasing))
+            onGone()
+            then()
+        }
+    }
+
+    suspend fun letGo(velocity: Float) {
+        if (pulled > height * CLOSE_SHARE || velocity > FLING_PX) close()
+        else animate(pulled, 0f, animationSpec = tween(MotionPrefs.dur(OUT_MS))) { v, _ -> pulled = v }
+    }
+
+    private companion object {
+        const val IN_MS = 260
+        const val OUT_MS = 180
+        const val CLOSE_SHARE = 0.25f
+        const val FLING_PX = 1500f
+    }
+}
+
+private const val SCRIM = 0.5f
+private const val HEIGHT_SHARE = 0.85f
+
+/**
+ * A sheet from the bottom edge over a dimmed page. Tapping outside, Back or a pull down closes it.
+ * [content] gets `close`: it slides the sheet away first and only then does what was picked.
+ */
+@Composable
+internal fun MobileSheet(
+    title: String?,
+    onDismiss: () -> Unit,
+    content: @Composable ColumnScope.(close: (() -> Unit) -> Unit) -> Unit,
+) {
+    val scope = rememberCoroutineScope()
+    val motion = remember { SheetMotion(scope, onDismiss) }
+    LaunchedEffect(motion.height > 0) { if (motion.height > 0) motion.open() }
+    Dialog(
+        onDismissRequest = { motion.close() },
+        properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+    ) {
+        val window = (LocalView.current.parent as? DialogWindowProvider)?.window
+        SideEffect {
+            window?.setDimAmount(0f)
+            window?.setWindowAnimations(0)
+        }
+        BoxWithConstraints(Modifier.fillMaxSize()) {
+            Box(
+                Modifier.fillMaxSize().graphicsLayer { alpha = motion.shown.value }
+                    .background(Color.Black.copy(alpha = SCRIM))
+                    .clickable(remember { MutableInteractionSource() }, indication = null) { motion.close() },
+            )
+            val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
+            Column(
+                Modifier.align(Alignment.BottomCenter).imePadding().widthIn(max = 560.dp).fillMaxWidth()
+                    .heightIn(max = maxHeight * HEIGHT_SHARE)
+                    .onSizeChanged { motion.height = it.height }
+                    .graphicsLayer {
+                        alpha = if (motion.height == 0) 0f else 1f
+                        translationY = (1f - motion.shown.value) * motion.height + motion.pulled
+                    }
+                    .clip(shape).background(LocalStagePalette.current.page).background(StageColors.Ink.copy(alpha = 0.04f))
+                    .clickable(remember { MutableInteractionSource() }, indication = null) {}
+                    .navigationBarsPadding(),
+            ) {
+                SheetHandle(title, motion)
+                content { then -> motion.close(then) }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SheetHandle(title: String?, motion: SheetMotion) {
+    Column(
+        Modifier.fillMaxWidth().draggable(
+            rememberDraggableState { d -> motion.pulled = (motion.pulled + d).coerceAtLeast(0f) },
+            Orientation.Vertical,
+            onDragStopped = { velocity -> motion.letGo(velocity) },
+        ).padding(top = 10.dp, bottom = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(width = 36.dp, height = 4.dp).background(StageColors.Muted.copy(alpha = 0.4f), CircleShape))
+        if (title != null) {
+            Text(
+                title, style = MobileType.Heading, color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
+            )
+        }
+    }
+}
+
+/** A sheet that is one scrolling list. */
+@Composable
+internal fun MobileListSheet(
+    title: String?,
+    onDismiss: () -> Unit,
+    rows: LazyListScope.(close: (() -> Unit) -> Unit) -> Unit,
+) = MobileSheet(title, onDismiss) { close ->
+    LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) { rows(close) }
+}
+
+/** Pick one of [options]; the current one is marked. */
+@Composable
+internal fun <T> MobileChoiceSheet(
+    title: String,
+    options: List<Pair<T, String>>,
+    selected: T?,
+    onPick: (T) -> Unit,
+    onDismiss: () -> Unit,
+) = MobileListSheet(title, onDismiss) { close ->
+    items(options.size) { i ->
+        val (value, label) = options[i]
+        MobileCheckRow(label, value == selected) { close { onPick(value) } }
+    }
+}
+
+/** A question with one thing to agree to. */
+@Composable
+internal fun MobileConfirm(title: String, text: String?, action: String, onConfirm: () -> Unit, onDismiss: () -> Unit) =
+    MobileSheet(title, onDismiss) { close ->
+        if (text != null) Text(text, style = MobileType.Body, color = StageColors.Muted, modifier = Modifier.padding(horizontal = 16.dp))
+        MobileButton(action, { close(onConfirm) }, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp))
+        MobileButton(
+            androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.common_cancel), { close {} },
+            Modifier.fillMaxWidth().padding(16.dp), filled = false,
+        )
+    }

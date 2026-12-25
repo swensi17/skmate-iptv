@@ -544,4 +544,13 @@
     <string name="settings_logo_source_description">ആദ്യം കാണിക്കേണ്ട ലോഗോകൾ. അവിടെ ലോഗോ ഇല്ലാത്ത ചാനൽ മറ്റേ ഉറവിടത്തിൽ നിന്ന് എടുക്കും. നിങ്ങൾ തിരഞ്ഞെടുത്ത ലോഗോകൾ എപ്പോഴും നിലനിൽക്കും</string>
     <string name="settings_logo_source_playlist">പ്ലേലിസ്റ്റിൽ നിന്ന്</string>
     <string name="settings_logo_source_guide">ടിവി ഗൈഡിൽ നിന്ന്</string>
+    <string name="mobile_playlist_link">പ്ലേലിസ്റ്റിന്റെ ലിങ്ക്</string>
+    <string name="mobile_file_not_playlist">ഈ ഫയൽ ഒരു പ്ലേലിസ്റ്റ് അല്ല</string>
+    <string name="mobile_xtream_line">സെർവർ, ഉപയോക്തൃനാമം, പാസ്‌വേഡ്</string>
+    <string name="mobile_stalker_line">പോർട്ടൽ വിലാസവും MAC വിലാസവും</string>
+    <string name="mobile_startup_last_section">അവസാന വിഭാഗം</string>
+    <string name="settings_device_mode">ഉപകരണ തരം</string>
+    <string name="settings_device_mode_description">ഏത് ഇന്റർഫേസ് കാണിക്കണം: റിമോട്ടിനോ സ്പർശനത്തിനോ</string>
+    <string name="settings_device_tv">ടിവി</string>
+    <string name="settings_device_phone">ഫോൺ അല്ലെങ്കിൽ ടാബ്‌ലെറ്റ്</string>
 </resources>

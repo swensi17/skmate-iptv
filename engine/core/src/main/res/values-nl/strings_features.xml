@@ -543,4 +543,13 @@
     <string name="settings_logo_source_description">Welke logo’s eerst worden getoond. Een zender zonder logo daar krijgt het uit de andere bron. Zelf gekozen logo’s blijven altijd</string>
     <string name="settings_logo_source_playlist">Uit de afspeellijst</string>
     <string name="settings_logo_source_guide">Uit de tv-gids</string>
+    <string name="mobile_playlist_link">Link naar afspeellijst</string>
+    <string name="mobile_file_not_playlist">Dit bestand is geen afspeellijst</string>
+    <string name="mobile_xtream_line">Server, gebruikersnaam en wachtwoord</string>
+    <string name="mobile_stalker_line">Portaladres en MAC-adres</string>
+    <string name="mobile_startup_last_section">Het laatste onderdeel</string>
+    <string name="settings_device_mode">Apparaattype</string>
+    <string name="settings_device_mode_description">Welke interface wordt getoond: voor afstandsbediening of aanraking</string>
+    <string name="settings_device_tv">Tv</string>
+    <string name="settings_device_phone">Telefoon of tablet</string>
 </resources>

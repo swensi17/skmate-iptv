@@ -1,0 +1,186 @@
+@file:Suppress("FunctionNaming", "LongParameterList")
+
+package tv.own.owntv.features.mobile.playlist
+
+import android.content.Context
+import android.net.Uri
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.dp
+import androidx.tv.material3.Text
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
+import tv.own.owntv.R
+import tv.own.owntv.core.companion.ClipboardPlaylist
+import tv.own.owntv.core.companion.CompanionController
+import tv.own.owntv.core.model.SourceType
+import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.features.mobile.kit.MobileFullPage
+import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.ui.components.OwnTVIcon
+import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.theme.StageColors
+
+/**
+ * Adding a playlist: pick where it comes from, fill in what it needs, watch it load. [onDone] leaves with the
+ * playlist added, [onBackground] while it is still loading; [onBack] without one.
+ */
+@Composable
+internal fun MobileAddPlaylist(import: PlaylistImport, onDone: () -> Unit, onBackground: () -> Unit, onBack: () -> Unit) {
+    var draft by remember { mutableStateOf<PlaylistDraft?>(null) }
+    val view = import.view()
+    val names = defaultNames()
+    val start = { filled: PlaylistDraft -> import.start(filled.copy(name = filled.name.ifBlank { names.getValue(filled.type) }, address = PlaylistInput.typed(filled.address))) }
+    val back = {
+        when {
+            view is ImportView.Done -> onDone()
+            view != ImportView.Idle -> { import.cancel(); import.reset() }
+            draft != null -> draft = null
+            else -> onBack()
+        }
+    }
+    BackHandler(onBack = back)
+    val form = draft
+    MobileFullPage(stringResource(R.string.setup_add_playlist), back) {
+        when (view) {
+            is ImportView.Running -> ImportRunning(view, onBackground, back)
+            is ImportView.Done -> ImportDone(view, onDone)
+            is ImportView.Failed -> ImportFailed(view) { import.reset() }
+            ImportView.Idle -> if (form == null) {
+                PlaylistWays(onType = { draft = PlaylistDraft(type = it) }, onReady = { start(PlaylistDraft(address = it)) })
+            } else {
+                PlaylistForm(form, editing = false, onChange = { draft = it }, onSubmit = { start(form) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun defaultNames(): Map<SourceType, String> {
+    val list = stringResource(R.string.setup_name_default_playlist)
+    return mapOf(
+        SourceType.M3U to list, SourceType.LOCAL_BACKUP to list,
+        SourceType.XTREAM to stringResource(R.string.setup_default_iptv), SourceType.STALKER to stringResource(R.string.setup_default_portal),
+    )
+}
+
+/** Where the playlist comes from. [onReady] gets an address that can be loaded at once. */
+@Composable
+private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit) {
+    val scope = rememberCoroutineScope()
+    val context = LocalContext.current
+    val companion = koinInject<CompanionController>()
+    val clipboard = LocalClipboard.current
+    var noLink by remember { mutableStateOf(false) }
+    var badFile by remember { mutableStateOf(false) }
+    val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val address = withContext(Dispatchers.IO) { context.readPlaylist(uri)?.let(companion::savePlaylistText) }
+            badFile = address == null
+            address?.let(onReady)
+        }
+    }
+    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+        MobileRow(
+            stringResource(R.string.mobile_playlist_link), { onType(SourceType.M3U) }, line = stringResource(R.string.setup_m3u), icon = OwnTVIcon.PLAYLIST,
+        )
+        MobileRow(
+            stringResource(R.string.setup_from_clipboard),
+            {
+                scope.launch {
+                    val text = clipboard.getClipEntry()?.clipData?.takeIf { it.itemCount > 0 }?.getItemAt(0)?.coerceToText(context)?.toString()
+                    val address = when (val found = ClipboardPlaylist.read(text)) {
+                        is ClipboardPlaylist.Link -> found.url
+                        is ClipboardPlaylist.Text -> withContext(Dispatchers.IO) { companion.savePlaylistText(found.content) }
+                        null -> null
+                    }
+                    noLink = address == null
+                    address?.let(onReady)
+                }
+            },
+            line = if (noLink) stringResource(R.string.setup_clipboard_no_link) else null, icon = OwnTVIcon.LIST,
+        )
+        MobileRow(
+            stringResource(R.string.setup_local_file), { runCatching { pick.launch(arrayOf("*/*")) }.onFailure { badFile = true } },
+            line = stringResource(if (badFile) R.string.mobile_file_not_playlist else R.string.setup_local_file_hint_mobile), icon = OwnTVIcon.FOLDER,
+        )
+        MobileRow(
+            stringResource(R.string.setup_xtream), { onType(SourceType.XTREAM) }, line = stringResource(R.string.mobile_xtream_line), icon = OwnTVIcon.PERSON,
+        )
+        MobileRow(
+            stringResource(R.string.setup_stalker_mac), { onType(SourceType.STALKER) }, line = stringResource(R.string.mobile_stalker_line),
+            icon = OwnTVIcon.NETWORK,
+        )
+    }
+}
+
+/** The text of a picked file when it is a playlist; anything else (a film, a picture) is not read through. */
+private fun Context.readPlaylist(uri: Uri): String? = runCatching {
+    contentResolver.openInputStream(uri)?.bufferedReader()?.use { reader ->
+        reader.mark(HEAD_CHARS)
+        val head = CharArray(HEAD_CHARS)
+        val read = reader.read(head)
+        if (read <= 0 || !String(head, 0, read).contains("#EXT")) return null
+        reader.reset()
+        reader.readText()
+    }
+}.getOrNull()
+
+private const val HEAD_CHARS = 4_096
+
+@Composable
+private fun ImportPage(title: String, lines: List<String?>, spinner: Boolean = false, buttons: @Composable () -> Unit) {
+    Column(
+        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        if (spinner) OwnTVSpinner(Modifier.padding(vertical = 24.dp), sizeDp = 44)
+        Text(title, style = MobileType.Title, color = StageColors.Text, textAlign = TextAlign.Center)
+        lines.filterNotNull().filter { it.isNotBlank() }.distinct().forEach {
+            Text(it, style = MobileType.Body, color = StageColors.Muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+        }
+        Column(Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(top = 28.dp)) { buttons() }
+    }
+}
+
+@Composable
+private fun ImportRunning(view: ImportView.Running, onBackground: () -> Unit, onCancel: () -> Unit) = ImportPage(
+    stringResource(R.string.settings_sources_importing), listOf(view.line, view.detail, stringResource(R.string.setup_watching_during_import)), spinner = true,
+) {
+    MobileButton(stringResource(R.string.setup_run_in_background), onBackground, Modifier.fillMaxWidth())
+    MobileButton(stringResource(R.string.common_cancel), onCancel, Modifier.fillMaxWidth().padding(top = 12.dp), filled = false)
+}
+
+@Composable
+private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) = ImportPage(stringResource(R.string.setup_all_set), listOf(view.summary)) {
+    MobileButton(stringResource(R.string.setup_continue), onDone, Modifier.fillMaxWidth())
+}
+
+@Composable
+private fun ImportFailed(view: ImportView.Failed, onRetry: () -> Unit) =
+    ImportPage(stringResource(R.string.settings_sources_import_failed), listOf(view.reason)) {
+        MobileButton(stringResource(R.string.settings_sources_try_again), onRetry, Modifier.fillMaxWidth())
+    }

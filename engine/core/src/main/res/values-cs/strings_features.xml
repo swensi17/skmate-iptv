@@ -589,4 +589,13 @@
     <string name="settings_logo_source_description">Která loga zobrazit přednostně. Kanál, který tam logo nemá, si ho vezme z druhého zdroje. Vámi nastavená loga vždy zůstanou</string>
     <string name="settings_logo_source_playlist">Z playlistu</string>
     <string name="settings_logo_source_guide">Z TV programu</string>
+    <string name="mobile_playlist_link">Odkaz na playlist</string>
+    <string name="mobile_file_not_playlist">Tento soubor není playlist</string>
+    <string name="mobile_xtream_line">Server, uživatelské jméno a heslo</string>
+    <string name="mobile_stalker_line">Adresa portálu a MAC adresa</string>
+    <string name="mobile_startup_last_section">Poslední sekce</string>
+    <string name="settings_device_mode">Typ zařízení</string>
+    <string name="settings_device_mode_description">Které rozhraní zobrazit: pro ovladač, nebo pro dotyk</string>
+    <string name="settings_device_tv">Televize</string>
+    <string name="settings_device_phone">Telefon nebo tablet</string>
 </resources>

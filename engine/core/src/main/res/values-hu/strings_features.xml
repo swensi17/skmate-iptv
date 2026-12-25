@@ -543,4 +543,13 @@
     <string name="settings_logo_source_description">Mely logók jelenjenek meg először. Ha ott nincs, a csatorna a másik forrásból kapja. A saját logóid mindig megmaradnak</string>
     <string name="settings_logo_source_playlist">A lejátszási listából</string>
     <string name="settings_logo_source_guide">A műsorújságból</string>
+    <string name="mobile_playlist_link">Lejátszási lista linkje</string>
+    <string name="mobile_file_not_playlist">Ez a fájl nem lejátszási lista</string>
+    <string name="mobile_xtream_line">Szerver, felhasználónév és jelszó</string>
+    <string name="mobile_stalker_line">Portál címe és MAC-cím</string>
+    <string name="mobile_startup_last_section">Az utolsó szakasz</string>
+    <string name="settings_device_mode">Eszköz típusa</string>
+    <string name="settings_device_mode_description">Melyik felület jelenjen meg: távirányítóhoz vagy érintéshez</string>
+    <string name="settings_device_tv">TV</string>
+    <string name="settings_device_phone">Telefon vagy táblagép</string>
 </resources>

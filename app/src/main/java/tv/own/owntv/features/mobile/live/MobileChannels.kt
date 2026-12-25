@@ -1,0 +1,150 @@
+@file:Suppress("FunctionNaming", "LongParameterList")
+
+package tv.own.owntv.features.mobile.live
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import tv.own.owntv.R
+import tv.own.owntv.core.database.entity.ChannelEntity
+import tv.own.owntv.features.live.LiveViewModel
+import tv.own.owntv.features.mobile.MobilePlayback
+import tv.own.owntv.features.mobile.kit.MobileEmpty
+import tv.own.owntv.features.mobile.kit.MobileLoading
+
+private const val MINUTE_MS = 60_000L
+private const val AHEAD = 12
+
+/** The channels of the chosen category. On a wide window the categories stand beside them. */
+@Composable
+internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, onProgramme: (ChannelEntity) -> Unit, onAddPlaylist: () -> Unit) {
+    val vm = playback.models.live
+    val rail by vm.railItems.collectAsStateWithLifecycle()
+    val counts by vm.railCounts.collectAsStateWithLifecycle()
+    val selected by vm.selectedKey.collectAsStateWithLifecycle()
+    val hasSources by vm.hasLiveSources.collectAsStateWithLifecycle()
+    val query by vm.searchQuery.collectAsStateWithLifecycle()
+    val channels = vm.channels.collectAsLazyPagingItems()
+    val categories = MobileCategories(rail, counts, selected, R.string.content_category_all_channels)
+    if (!hasSources) {
+        MobileEmpty(
+            stringResource(R.string.content_epg_add_playlist_first), action = stringResource(R.string.setup_add_playlist), onAction = onAddPlaylist,
+        )
+        return
+    }
+    val list: @Composable (Modifier) -> Unit = { modifier ->
+        ChannelList(vm, playback, channels, query, listKey = selected to query, onProgramme, modifier)
+    }
+    if (wide) {
+        Row(Modifier.fillMaxSize()) {
+            MobileCategoryList(categories, vm::select, Modifier.width(260.dp))
+            list(Modifier.weight(1f))
+        }
+    } else {
+        Column(Modifier.fillMaxSize()) {
+            MobileCategoryStrip(categories, vm::select, Modifier.padding(vertical = 4.dp))
+            list(Modifier.weight(1f))
+        }
+    }
+}
+
+@Composable
+private fun ChannelList(
+    vm: LiveViewModel,
+    playback: MobilePlayback,
+    channels: LazyPagingItems<ChannelEntity>,
+    query: String,
+    listKey: Any,
+    onProgramme: (ChannelEntity) -> Unit,
+    modifier: Modifier,
+) {
+    val now by vm.nowProgrammes.collectAsStateWithLifecycle()
+    val playing by vm.previewChannel.collectAsStateWithLifecycle()
+    val favourites by vm.favoriteIds.collectAsStateWithLifecycle()
+    val recording by vm.recordingChannelIds.collectAsStateWithLifecycle()
+    val numbers by vm.showChannelNumbers.collectAsStateWithLifecycle()
+    val nowMs = rememberMinute()
+    var menuFor by remember { mutableStateOf<ChannelEntity?>(null) }
+    val state = remember(listKey) { LazyListState() }
+    NowPlayingEffect(vm, channels, state, nowMs)
+    val refresh = channels.loadState.refresh
+    if (channels.itemCount == 0) {
+        if (refresh is LoadState.Loading) MobileLoading(modifier) else MobileEmpty(emptyText(query), modifier)
+        return
+    }
+    LazyColumn(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
+        items(channels.itemCount, key = channels.itemKey { it.id }) { index ->
+            val channel = channels[index] ?: return@items
+            MobileChannelRow(
+                channel,
+                ChannelRowState(
+                    now = now[channel.id], nowMs = nowMs, playing = playback.shown && playback.live && playing?.id == channel.id,
+                    favourite = channel.id in favourites, recording = channel.id in recording, number = numbers,
+                ),
+                onOpen = { playback.channel(channel, channels.itemSnapshotList.items) },
+                onMenu = { menuFor = channel },
+            )
+        }
+    }
+    menuFor?.let { channel ->
+        MobileChannelMenu(channel, playback, onProgramme = onProgramme, onDismiss = { menuFor = null })
+    }
+}
+
+@Composable
+private fun emptyText(query: String): String =
+    if (query.isBlank()) stringResource(R.string.content_no_channels_here) else stringResource(R.string.content_no_channels_found, query)
+
+/** Asks for the programmes of the rows on screen (and a few below), once the list rests, and again every minute. */
+@Composable
+private fun NowPlayingEffect(vm: LiveViewModel, channels: LazyPagingItems<ChannelEntity>, state: LazyListState, minute: Long) {
+    fun visible(): List<ChannelEntity> {
+        val rows = state.layoutInfo.visibleItemsInfo
+        val first = rows.firstOrNull()?.index ?: return emptyList()
+        val last = (rows.last().index + AHEAD).coerceAtMost(channels.itemCount - 1)
+        return (first..last).mapNotNull { if (it < channels.itemCount) channels.peek(it) else null }
+    }
+    LaunchedEffect(state, channels) {
+        snapshotFlow { Triple(state.isScrollInProgress, state.firstVisibleItemIndex, channels.itemCount) }
+            .distinctUntilChanged()
+            .collect { (scrolling, _, count) -> if (!scrolling && count > 0) vm.ensureNowPlaying(visible()) }
+    }
+    LaunchedEffect(minute) { visible().takeIf { it.isNotEmpty() }?.let(vm::refreshNowPlaying) }
+}
+
+/** The time, stepping once a minute, as the progress under a programme needs it. */
+@Composable
+internal fun rememberMinute(): Long {
+    var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) {
+            delay(MINUTE_MS - System.currentTimeMillis() % MINUTE_MS)
+            now = System.currentTimeMillis()
+        }
+    }
+    return now
+}
