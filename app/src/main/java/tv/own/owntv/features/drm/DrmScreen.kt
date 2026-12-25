@@ -17,6 +17,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.viewinterop.AndroidView
@@ -83,7 +84,10 @@ internal fun DrmScreen(here: Boolean, liveVm: LiveViewModel, shell: DrmShell, ac
         session.open(liveVm)
         onDispose { session.close() }
     }
-    LaunchedEffect(here, session.ready) { if (session.ready) session.page?.say(DrmRemote.suspend(!here)) }
+    val text = LocalDensity.current.fontScale
+    LaunchedEffect(here, text, session.ready) {
+        if (session.ready) session.page?.say(DrmRemote.suspend(!here, text))
+    }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.page?.onPause() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { session.page?.onResume() }
     DrmKeys(here, session)

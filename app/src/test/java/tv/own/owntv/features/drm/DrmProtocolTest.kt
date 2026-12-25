@@ -90,6 +90,11 @@ class DrmProtocolTest {
             .forEach { assertNull(drmKeyOf(it)) }
     }
 
+    @Test fun `the page hears the app's text size`() {
+        val said = DrmRemote.suspend(false, 1.5f)
+        assertTrue(said, said.contains("\"text\":1.5") && said.contains("\"on\":false"))
+    }
+
     @Test fun `a recording without a guide stands in its hour`() {
         val p = drmHourOf(3_600_000L * 5 + 1_234)
         assertEquals(3_600_000L * 5, p.start)

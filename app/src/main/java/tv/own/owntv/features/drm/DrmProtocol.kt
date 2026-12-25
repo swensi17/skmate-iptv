@@ -105,8 +105,9 @@ internal object DrmRemote {
     fun key(name: String, down: Boolean, repeat: Boolean): String =
         message("key").put("key", name).put("down", down).put("repeat", repeat).toString()
 
-    /** A screen of the app stands over the page: it hears no keys. */
-    fun suspend(on: Boolean): String = message("suspend").put("on", on).toString()
+    /** [on]: a screen of the app stands over the page, it hears no keys. [text]: the app's text size, 1 is the usual. */
+    fun suspend(on: Boolean, text: Float): String =
+        message("suspend").put("on", on).put("text", text.toDouble()).toString()
 }
 
 private fun message(type: String) = JSONObject().put("t", type)
