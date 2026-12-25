@@ -12,9 +12,8 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -39,10 +38,14 @@ import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileFullPage
+import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.MobileScroll
+import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVSpinner
+import tv.own.owntv.ui.components.TvNotices
 import tv.own.owntv.ui.theme.StageColors
 
 /**
@@ -97,15 +100,23 @@ private fun PlaylistWays(onType: (SourceType) -> Unit, onReady: (String) -> Unit
     val clipboard = LocalClipboard.current
     var noLink by remember { mutableStateOf(false) }
     var badFile by remember { mutableStateOf(false) }
+    var reading by remember { mutableStateOf(false) }
     val pick = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
         scope.launch {
+            reading = true
             val address = withContext(Dispatchers.IO) { context.readPlaylist(uri)?.let(companion::savePlaylistText) }
+            reading = false
             badFile = address == null
             address?.let(onReady)
         }
     }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState())) {
+    // A long playlist is read for a while: something must turn meanwhile.
+    if (reading) {
+        MobileLoading()
+        return
+    }
+    MobileScroll(Modifier.fillMaxSize()) {
         MobileRow(
             stringResource(R.string.mobile_playlist_link), { onType(SourceType.M3U) }, line = stringResource(R.string.setup_m3u), icon = OwnTVIcon.PLAYLIST,
         )
@@ -155,13 +166,11 @@ private const val HEAD_CHARS = 4_096
 
 @Composable
 private fun ImportPage(title: String, lines: List<String?>, spinner: Boolean = false, buttons: @Composable () -> Unit) {
-    Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
+    MobileScroll(Modifier.fillMaxSize(), Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         if (spinner) OwnTVSpinner(Modifier.padding(vertical = 24.dp), sizeDp = 44)
         Text(title, style = MobileType.Title, color = StageColors.Text, textAlign = TextAlign.Center)
         lines.filterNotNull().filter { it.isNotBlank() }.distinct().forEach {
-            Text(it, style = MobileType.Body, color = StageColors.Muted, textAlign = TextAlign.Center, modifier = Modifier.padding(top = 10.dp))
+            MobileText(it, MobileType.Body, StageColors.Muted, Modifier.padding(top = 10.dp), TextAlign.Center)
         }
         Column(Modifier.widthIn(max = 420.dp).fillMaxWidth().padding(top = 28.dp)) { buttons() }
     }
@@ -175,13 +184,20 @@ private fun ImportRunning(view: ImportView.Running, onBackground: () -> Unit, on
     MobileButton(stringResource(R.string.common_cancel), onCancel, Modifier.fillMaxWidth().padding(top = 12.dp), filled = false)
 }
 
+/** Nothing to press: the page leaves for the channels at once, what was found is said over them. */
 @Composable
 private fun ImportDone(view: ImportView.Done, onDone: () -> Unit) {
+    val title = stringResource(R.string.setup_all_set)
     val rest = if (view.more) stringResource(R.string.mobile_import_rest) else null
-    ImportPage(stringResource(R.string.setup_all_set), listOf(view.summary, rest)) {
-        MobileButton(stringResource(R.string.setup_continue), onDone, Modifier.fillMaxWidth())
+    val found = listOfNotNull(view.summary, rest).joinToString("\n").ifBlank { null }
+    LaunchedEffect(Unit) {
+        TvNotices.show(title, found, millis = DONE_MS)
+        onDone()
     }
+    MobileLoading()
 }
+
+private const val DONE_MS = 7_000L
 
 @Composable
 private fun ImportFailed(view: ImportView.Failed, onRetry: () -> Unit) =

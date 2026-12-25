@@ -2,7 +2,6 @@
 
 package tv.own.owntv.features.mobile.playlist
 
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -24,6 +23,7 @@ import tv.own.owntv.features.mobile.kit.MobileConfirm
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.settings.EpgSyncUi
@@ -51,7 +51,7 @@ internal fun MobilePlaylists(vm: SettingsViewModel, nav: MobileNav) {
             MobileEmpty(stringResource(R.string.settings_sources_empty), action = stringResource(R.string.setup_add_playlist), onAction = add)
             return@MobileFullPage
         }
-        LazyColumn {
+        MobileList {
             items(list, key = { it.id }) { source ->
                 val sync by remember(source.id) { vm.syncState(source.id) }.collectAsStateWithLifecycle(null)
                 val busy = source.id in deleting || sync?.isActive == true

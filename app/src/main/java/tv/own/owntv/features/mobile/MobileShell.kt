@@ -65,6 +65,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.TvNotices
 
 private val TwoColumnsFrom = 600.dp
+private const val WIDEST_TYPE = 1.5f
 private const val EXIT_WINDOW_MS = 2_500L
 
 /** The app on a phone or a tablet: the sections, the pages opened over them and the player over both. */
@@ -144,7 +145,7 @@ private fun Frame(
     // Two columns only where the list keeps enough room beside the tabs and the system's buttons.
     val edgeInsets = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal).asPaddingValues()
     val taken = edgeInsets.calculateLeftPadding(LayoutDirection.Ltr) + edgeInsets.calculateRightPadding(LayoutDirection.Ltr)
-    val wide = maxWidth - taken - (if (side) sideTabsWidth else 0.dp) >= TwoColumnsFrom
+    val wide = maxWidth - taken - (if (side) sideTabsWidth else 0.dp) >= TwoColumnsFrom * LocalDensity.current.fontScale.coerceIn(1f, WIDEST_TYPE)
     // Typing leaves the window to the list: the tabs and the strip come back with the keyboard gone.
     val typing = WindowInsets.ime.getBottom(LocalDensity.current) > 0
     val strip = playback.mode == PlayerMode.MINI && !typing

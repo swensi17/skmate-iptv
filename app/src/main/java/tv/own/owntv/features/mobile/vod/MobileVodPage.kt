@@ -15,13 +15,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,8 +31,11 @@ import tv.own.owntv.R
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileList
+import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.formatTimestamp
@@ -51,6 +54,7 @@ internal data class VodAbout(
 )
 
 private const val POSTER_RATIO = 2f / 3f
+private val LowWindow = 480.dp
 
 /** The page of a film or a show: its picture, what it is about, and under it whatever [more] adds. */
 @Composable
@@ -79,14 +83,14 @@ internal fun VodPage(
             )
         },
     ) {
-        LazyColumn(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
+        MobileList(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             item { Header(about) }
             item { Box(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { actions() } }
             if (!about.plot.isNullOrBlank()) {
                 item {
-                    Text(
-                        about.plot, style = MobileType.Body, color = StageColors.Body,
-                        modifier = Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+                    MobileText(
+                        about.plot, MobileType.Body, StageColors.Body,
+                        Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
                     )
                 }
             }
@@ -97,7 +101,8 @@ internal fun VodPage(
 
 @Composable
 private fun Header(about: VodAbout) {
-    Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
+    val low = LocalWindowInfo.current.containerDpSize.height < LowWindow
+    Box(Modifier.wholeRow().fillMaxWidth(), contentAlignment = Alignment.BottomCenter) {
         if (about.backdrop != null) {
             Box(Modifier.matchParentSize()) {
                 AsyncImage(about.backdrop, contentDescription = null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
@@ -108,7 +113,7 @@ private fun Header(about: VodAbout) {
         Row(
             Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically,
         ) {
-            PosterArt(about.poster, about.title, Modifier.width(116.dp).aspectRatio(POSTER_RATIO))
+            PosterArt(about.poster, about.title, Modifier.width(if (low) 72.dp else 116.dp).aspectRatio(POSTER_RATIO))
             Column(Modifier.weight(1f).padding(start = 16.dp)) {
                 Text(about.title, style = MobileType.Title, color = StageColors.Text, maxLines = 5, overflow = TextOverflow.Ellipsis)
                 val facts = listOfNotNull(

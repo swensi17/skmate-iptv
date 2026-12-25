@@ -3,7 +3,6 @@
 package tv.own.owntv.features.mobile
 
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,6 +23,7 @@ import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileGroup
 import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.recordings.recordingGroups
@@ -42,7 +42,7 @@ internal fun MobileRecordings(playback: MobilePlayback, onBack: () -> Unit) {
     val groups = recordingGroups(rows)
     MobileFullPage(stringResource(R.string.recording_title), onBack) {
         when {
-            groups.isNotEmpty() -> LazyColumn {
+            groups.isNotEmpty() -> MobileList {
                 groups.forEach { (title, list) ->
                     item(key = "g$title") { MobileGroup(stringResource(title)) }
                     items(list, key = { it.id }) { recording ->

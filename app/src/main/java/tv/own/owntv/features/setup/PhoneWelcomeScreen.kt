@@ -31,11 +31,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
@@ -65,6 +66,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -75,6 +77,8 @@ import kotlinx.coroutines.launch
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
 import tv.own.owntv.core.i18n.SupportedLocales
+import tv.own.owntv.features.mobile.kit.MobileList
+import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.settings.LanguageSettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalMainFontFamily
@@ -107,10 +111,11 @@ internal fun PhoneWelcomeScreen(onAddPlaylist: () -> Unit, onSettings: () -> Uni
                 LanguageButton(onClick = { choosingLanguage = true })
             }
             val intro = @Composable { modifier: Modifier, align: TextAlign ->
-                Text(
-                    stringResource(R.string.setup_phone_intro),
-                    style = phoneText(body, FontWeight.Normal).copy(lineHeight = body * 1.5f),
-                    color = StageColors.Muted, textAlign = align, modifier = modifier.widthIn(max = 420.dp),
+                // Shrinks before it is cut: with the largest system font there is little room beside the buttons.
+                BasicText(
+                    stringResource(R.string.setup_phone_intro), modifier.widthIn(max = 420.dp),
+                    phoneText(body, FontWeight.Normal).copy(lineHeight = 1.5.em, color = StageColors.Muted, textAlign = align),
+                    autoSize = TextAutoSize.StepBased(minFontSize = 9.sp, maxFontSize = body, stepSize = 0.5.sp),
                 )
             }
             if (landscape) {
@@ -235,7 +240,7 @@ private fun PhoneLanguageSheet(onDismiss: () -> Unit) {
                         color = StageColors.Text, modifier = Modifier.fillMaxWidth().padding(start = 20.dp, top = 14.dp, bottom = 8.dp),
                     )
                 }
-                LazyColumn(state = list, modifier = Modifier.fillMaxWidth().weight(1f, fill = false)) {
+                MobileList(Modifier.fillMaxWidth().weight(1f, fill = false), list) {
                     item(key = SupportedLocales.SYSTEM_DEFAULT_TAG) {
                         LanguageRow(
                             stringResource(R.string.settings_language_system_default),
@@ -263,7 +268,7 @@ private const val FLING_PX = 1500f
 private fun LanguageRow(name: String, line: String, selected: Boolean, onClick: () -> Unit) {
     val accent = liveAccent
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
+        Modifier.wholeRow().fillMaxWidth().heightIn(min = 60.dp).clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

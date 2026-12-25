@@ -25,11 +25,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
@@ -94,6 +94,10 @@ private class SheetMotion(private val scope: CoroutineScope, private val onGone:
 private const val SCRIM = 0.5f
 private const val HEIGHT_SHARE = 0.85f
 
+/** A phone on its side is low: the sheet takes all but the clock. */
+private const val LOW_SHARE = 0.93f
+private val LowWindow = 480.dp
+
 /**
  * A sheet from the bottom edge over a dimmed page. Tapping outside, Back or a pull down closes it.
  * [content] gets `close`: it slides the sheet away first and only then does what was picked.
@@ -129,7 +133,7 @@ internal fun MobileSheet(
             val shape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
             Column(
                 Modifier.align(Alignment.BottomCenter).imePadding().widthIn(max = 560.dp).fillMaxWidth()
-                    .heightIn(max = maxHeight * HEIGHT_SHARE)
+                    .heightIn(max = maxHeight * if (maxHeight < LowWindow) LOW_SHARE else HEIGHT_SHARE)
                     .onSizeChanged { motion.height = it.height }
                     .graphicsLayer {
                         alpha = if (motion.height == 0) 0f else 1f
@@ -140,7 +144,8 @@ internal fun MobileSheet(
                     .navigationBarsPadding(),
             ) {
                 SheetHandle(title, motion)
-                content { then -> motion.close(then) }
+                // A sheet opened from a row is a window of its own, not a part of that row's list.
+                CompositionLocalProvider(LocalRowsArea provides null) { content { then -> motion.close(then) } }
             }
         }
     }
@@ -159,7 +164,7 @@ private fun SheetHandle(title: String?, motion: SheetMotion) {
         Box(Modifier.size(width = 36.dp, height = 4.dp).background(StageColors.Muted.copy(alpha = 0.4f), CircleShape))
         if (title != null) {
             Text(
-                title, style = MobileType.Heading, color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                title, style = MobileType.Heading, color = StageColors.Text, maxLines = 4, overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 12.dp),
             )
         }
@@ -173,7 +178,7 @@ internal fun MobileListSheet(
     onDismiss: () -> Unit,
     rows: LazyListScope.(close: (() -> Unit) -> Unit) -> Unit,
 ) = MobileSheet(title, onDismiss) { close ->
-    LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false)) { rows(close) }
+    MobileList(Modifier.fillMaxWidth().weight(1f, fill = false)) { rows(close) }
 }
 
 /** Pick one of [options]; the current one is marked. */
@@ -195,7 +200,9 @@ internal fun <T> MobileChoiceSheet(
 @Composable
 internal fun MobileConfirm(title: String, text: String?, action: String, onConfirm: () -> Unit, onDismiss: () -> Unit) =
     MobileSheet(title, onDismiss) { close ->
-        if (text != null) Text(text, style = MobileType.Body, color = StageColors.Muted, modifier = Modifier.padding(horizontal = 16.dp))
+        if (text != null) {
+            MobileScroll(Modifier.weight(1f, fill = false)) { MobileText(text, MobileType.Body, StageColors.Muted, Modifier.padding(horizontal = 16.dp)) }
+        }
         MobileButton(action, { close(onConfirm) }, Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp))
         MobileButton(
             androidx.compose.ui.res.stringResource(tv.own.owntv.R.string.common_cancel), { close {} },

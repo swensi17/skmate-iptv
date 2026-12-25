@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -34,6 +33,7 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.features.live.LiveViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileEmpty
+import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
 
 private const val MINUTE_MS = 60_000L
@@ -61,7 +61,7 @@ internal fun MobileChannels(playback: MobilePlayback, wide: Boolean, onProgramme
     }
     if (wide) {
         Row(Modifier.fillMaxSize()) {
-            MobileCategoryList(categories, vm::select, Modifier.width(260.dp))
+            MobileCategoryList(categories, vm::select, Modifier.width(categoriesWidth))
             list(Modifier.weight(1f))
         }
     } else {
@@ -96,7 +96,7 @@ private fun ChannelList(
         if (refresh is LoadState.Loading) MobileLoading(modifier) else MobileEmpty(emptyText(query), modifier)
         return
     }
-    LazyColumn(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
+    MobileList(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
         items(channels.itemCount, key = channels.itemKey { it.id }) { index ->
             val channel = channels[index] ?: return@items
             MobileChannelRow(

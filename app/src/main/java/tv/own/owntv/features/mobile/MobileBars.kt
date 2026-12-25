@@ -15,9 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.ReadOnlyComposable
@@ -38,13 +36,17 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.nav.MainSection
+import tv.own.owntv.features.mobile.kit.MobileFitText
 import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.mobile.player.titles
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -86,10 +88,7 @@ internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect
 /** The same sections at the side, where a window is wider than it is tall. */
 @Composable
 internal fun SideTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
-    Column(
-        Modifier.width(sideTabsWidth).fillMaxHeight().verticalScroll(rememberScrollState()),
-        verticalArrangement = Arrangement.Center,
-    ) {
+    MobileScroll(Modifier.width(sideTabsWidth).fillMaxHeight(), verticalArrangement = Arrangement.Center) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.fillMaxWidth()) }
     }
 }
@@ -98,15 +97,12 @@ internal fun SideTabs(tabs: List<MainSection>, selected: MainSection, onSelect: 
 private fun Tab(section: MainSection, selected: Boolean, onClick: () -> Unit, modifier: Modifier) {
     val ink = if (selected) mobileAccent else StageColors.Muted
     Column(
-        modifier.heightIn(min = 60.dp).clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }
+        modifier.wholeRow().heightIn(min = 60.dp).clickable(role = Role.Tab, onClick = onClick).semantics { this.selected = selected }
             .padding(horizontal = 2.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.Center,
     ) {
         OwnTVIcon(section.icon(), ink, Modifier.size(24.dp))
-        Text(
-            section.mobileTitle(), style = MobileType.Label, color = ink, textAlign = TextAlign.Center, maxLines = 1,
-            overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 4.dp),
-        )
+        MobileFitText(section.mobileTitle(), MobileType.Label, ink, Modifier.padding(top = 4.dp), least = 7.sp, align = TextAlign.Center)
     }
 }
 

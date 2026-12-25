@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -81,7 +82,7 @@ internal fun MobileButton(
     val accent = mobileAccent
     val ink = if (filled) onMobileAccent else accent
     Row(
-        modifier.heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
+        modifier.wholeRow().heightIn(min = 48.dp).clip(RoundedCornerShape(24.dp))
             .then(if (filled) Modifier.background(accent) else Modifier.border(1.5.dp, accent, RoundedCornerShape(24.dp)))
             .graphicsLayer { alpha = if (enabled) 1f else DISABLED }
             .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
@@ -100,7 +101,7 @@ private const val DISABLED = 0.45f
 internal fun MobileChip(label: String, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val accent = mobileAccent
     Box(
-        modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(20.dp))
+        modifier.wholeRow().heightIn(min = 40.dp).widthIn(max = 280.dp).clip(RoundedCornerShape(20.dp))
             .background(if (selected) accent else StageColors.Ink.copy(alpha = 0.07f))
             .clickable(role = Role.Tab, onClick = onClick).padding(horizontal = 14.dp, vertical = 8.dp),
         contentAlignment = Alignment.Center,
@@ -132,23 +133,19 @@ internal fun MobileRow(
     line: String? = null,
     icon: OwnTVIcon? = null,
     titleColor: Color = StageColors.Text,
-    lineMax: Int = 3,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
-        modifier.fillMaxWidth().heightIn(min = 56.dp)
+        modifier.wholeRow().fillMaxWidth().heightIn(min = 56.dp)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (icon != null) OwnTVIcon(icon, titleColor, Modifier.padding(end = 16.dp).size(22.dp))
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MobileType.Row, color = titleColor, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MobileType.Row, color = titleColor)
             if (!line.isNullOrBlank()) {
-                Text(
-                    line, style = MobileType.Line, color = StageColors.Muted, maxLines = lineMax,
-                    overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp),
-                )
+                Text(line, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(top = 2.dp))
             }
         }
         end()
@@ -160,7 +157,7 @@ internal fun MobileRow(
 internal fun MobileGroup(title: String) {
     Text(
         title, style = MobileType.Button, color = mobileAccent,
-        modifier = Modifier.fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 6.dp),
+        modifier = Modifier.wholeRow().fillMaxWidth().padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 6.dp),
     )
 }
 

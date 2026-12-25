@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -26,6 +24,7 @@ import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileChoiceSheet
 import tv.own.owntv.features.mobile.kit.MobileField
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSwitch
 import tv.own.owntv.features.setup.playlistAutoRefreshLabel
 
@@ -33,7 +32,7 @@ import tv.own.owntv.features.setup.playlistAutoRefreshLabel
 @Composable
 internal fun PlaylistForm(draft: PlaylistDraft, editing: Boolean, onChange: (PlaylistDraft) -> Unit, onSubmit: () -> Unit) {
     var more by remember { mutableStateOf(editing) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+    MobileScroll(Modifier.fillMaxSize(), Modifier.padding(bottom = 24.dp)) {
         Column(Modifier.widthIn(max = 560.dp).padding(horizontal = 16.dp)) {
             AddressFields(draft, editing, onChange)
             MobileField(stringResource(R.string.setup_source_name_optional), draft.name, { onChange(draft.copy(name = it)) }, last = !more)

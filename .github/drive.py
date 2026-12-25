@@ -1,7 +1,8 @@
 """Проход по приложению на телефоне: шаги, касания по тексту (строки берутся из ресурсов), снимки."""
 import subprocess,re,sys,time,glob,os
+import xml.etree.ElementTree as ET
 from PIL import Image
-kind,lang,theme,part=sys.argv[1:5]
+kind,lang,theme,part=sys.argv[1:5]; FONT=float(sys.argv[5]) if len(sys.argv)>5 else 1.0; OLD=len(sys.argv)>6
 SIZE={'small':('720x1280','320'),'normal':('1080x2340','420'),'tablet':('1600x2560','320')}[kind]
 os.makedirs('out',exist_ok=True); n=0; P='uz.skmate.iptv'; notes=[]
 def sh(c,t=60):
@@ -25,12 +26,39 @@ def nodes(s=None):
         g=lambda a:(re.search(r' '+a+r'="([^"]*)"',t) or [0,''])[1]
         b=list(map(int,re.findall(r'-?\d+',g('bounds')))); r.append((g('text').replace('&amp;','&').replace('&#39;',"'"),g('content-desc').replace('&amp;','&').replace('&#39;',"'"),b,g('class')))
     return r
-def shot(name):
+def shot(name,edges=True):
     global n; n+=1; f=f'out/{n:02d}-{name}'
     open('t.png','wb').write(subprocess.run(['adb','exec-out','screencap','-p'],capture_output=True).stdout)
     try: i=Image.open('t.png').convert('RGB'); i.thumbnail((1000,1000)); i.save(f+'.jpg',quality=80)
     except Exception as e: print('нет снимка',e)
     print('shot',f,flush=True)
+    if edges and not name.startswith(('g-','film','full','double','pip','turned','land-page','archive','episode')): bounds(name)
+def bounds(name):
+    """Обход видимого: срезанный текст, строка на краю списка, текст поверх текста."""
+    try: root=ET.fromstring(dump())
+    except Exception: notes.append(f'границы {name}: нет дерева'); return
+    d=int(SIZE[1])/160; bad=[]; texts=[]
+    def walk(e,box):
+        b=list(map(int,re.findall(r'-?\d+',e.get('bounds') or '0 0 0 0'))); t=e.get('text') or ''; c=e.get('class') or ''
+        mine=e.get('package')==P; w,h=b[2]-b[0],b[3]-b[1]; tap=e.get('clickable')=='true'
+        if mine and w>0 and h>0:
+            if t and h<7*d: bad.append(f'срезан текст «{t[:30]}» {b}')
+            if t and 'EditText' not in c: texts.append((t,b))
+            if box and (tap or (t and len(t)<=90)):
+                k,q=box
+                if k=='V' and h<q[3]-q[1]:
+                    if b[3]>=q[3]: bad.append(f'строка у нижнего края «{(t or label(e))[:30]}» {b} окно {q}')
+                    if b[1]<=q[1] and tap and h<38*d: bad.append(f'строка у верхнего края «{(t or label(e))[:30]}» {b} окно {q}')
+                if k=='H' and w<q[2]-q[0] and (b[2]>=q[2] or b[0]<=q[0]): bad.append(f'срезано сбоку «{(t or label(e))[:30]}» {b} окно {q}')
+        if e.get('scrollable')=='true': box=('H' if 'Horizontal' in c else 'V',b)
+        for x in e: walk(x,box)
+    def label(e): return next((x.get('text') or x.get('content-desc') for x in e.iter() if x.get('text') or x.get('content-desc')),'')
+    walk(root,None)
+    for i,(t,a) in enumerate(texts):
+        for u,b in texts[i+1:]:
+            x=min(a[2],b[2])-max(a[0],b[0]); y=min(a[3],b[3])-max(a[1],b[1])
+            if x>4*d and y>5*d: bad.append(f'«{t[:25]}» поверх «{u[:25]}»')
+    for x in bad[:6]: notes.append(f'границы {name}: {x}'); print('BAD',name,x,flush=True)
 def find(what,cls=None,last=False):
     w=S[what[1:]] if what.startswith('@') else what
     for tries in range(3):
@@ -60,7 +88,7 @@ def step(f):
     try: f()
     except Exception as e: notes.append(f'{f.__name__}: {e!r}'); print('ERR',f.__name__,repr(e),flush=True)
 sh(f'wm size {SIZE[0]}'); sh(f'wm density {SIZE[1]}'); turn(0)
-sh('settings put global window_animation_scale 0'); sh('settings put secure immersive_mode_confirmations confirmed')
+sh(f'settings put system font_scale {FONT}'); sh('settings put global window_animation_scale 0'); sh('settings put secure immersive_mode_confirmations confirmed')
 sh('cmd uimode night '+('yes' if theme=='dark' else 'no'))
 A=part=='a'
 see=both if A else (lambda n: None)
@@ -71,7 +99,8 @@ def edit(k,text):
 def keyboard():
     if 'mInputShown=true' in sh('dumpsys input_method'): key(4)
 def rewind():
-    for _ in range(3): swipe(.3,.19,.95,.19,200) if lang!='ar' else swipe(.7,.19,.05,.19,200)
+    y=122*D/size()[1]
+    for _ in range(3): swipe(.3,y,.95,y,200) if lang!='ar' else swipe(.7,y,.05,y,200)
 D=int(SIZE[1])/160
 def at(x,y,wait=1): sh(f'input tap {int(x)} {int(y)}'); time.sleep(wait)
 def chip(name):
@@ -79,7 +108,7 @@ def chip(name):
     for _ in range(6):
         w,h=size(); a=[x[2] for x in nodes() if x[0]==name and x[2][0]<w-40 and x[2][2]-x[2][0]>10]
         if a: at((a[0][0]+min(a[0][2],w))/2,(a[0][1]+a[0][3])/2,3); return
-        swipe(.8,.19,.45,.19,300) if lang!='ar' else swipe(.2,.19,.55,.19,300)
+        y=122*D/h; swipe(.8,y,.45,y,300) if lang!='ar' else swipe(.2,y,.55,y,300)
     notes.append('нет категории '+name)
 def corner(dx,dy,wait=2):
     """Кнопка поверх видео по месту: показать управление и сразу нажать (dx от правого края, dy сверху)."""
@@ -91,16 +120,21 @@ def scroll_to(name):
 def first():
     launch(); time.sleep(18); see('terms'); tap('@terms_accept',5)
     if lang!='ru':
-        tap('@settings_language',3); shot('languages'); want={'en':'English','ar':'العربية'}[lang]
-        for _ in range(8):
+        tap('@settings_language',3); shot('languages'); want={'en':'English','ar':'العربية','de':'Deutsch','ml':'മലയാളം'}[lang]
+        for _ in range(10):
             if any(x[0]==want for x in nodes()): break
-            swipe(.5,.5,.5,.9,200) if _<4 else swipe(.5,.85,.5,.55,300)
-        tap(want,4); S.clear(); S.update(BASE); S.update(strings({'en':'','ar':'-ar'}[lang]))
+            swipe(.5,.5,.5,.9,200) if _<5 else swipe(.5,.85,.5,.55,300)
+        tap(want,4); S.clear(); S.update(BASE); S.update(strings({'en':'','ar':'-ar','de':'-de','ml':'-ml'}[lang]))
     see('welcome'); tap('@setup_add_playlist',4); see('ways')
     tap('@mobile_playlist_link'); edit(0,'http://10.0.2.2:8000/pl.m3u'); shot('typed'); keyboard()
-    tap('@setup_start_import',15); shot('imported'); tap('@setup_continue',12); alive('import')
+    tap('@setup_start_import',8); shot('imported',False); time.sleep(9); tap('@setup_continue',8,must=OLD); alive('import')
+def nudge(name):
+    """Пролистать на неровное расстояние и отпустить: список должен встать на край строки."""
+    swipe(.5,.72,.5,.57,700); time.sleep(1.5); shot(name+'-moved'); swipe(.5,.72,.5,.41,900); time.sleep(1.5); shot(name+'-moved2')
 def channels():
-    both('channels'); chip('Спорт'); shot('category'); tap('@common_nav_search',3); shot('search-empty'); edit(0,'4'); time.sleep(3); keyboard(); both('search'); key(4); time.sleep(2)
+    both('channels'); nudge('channels'); turn(1); nudge('channels-land'); turn(0)
+    for _ in range(3): swipe(.5,.4,.5,.9,200)
+    tap('@content_category_browser_title',3); both('categories'); key(4); chip('Спорт'); shot('category'); tap('@common_nav_search',3); shot('search-empty'); edit(0,'4'); time.sleep(3); keyboard(); both('search'); key(4); time.sleep(2)
     chip('Общие')
 def level(): return 'громкость '+str(re.findall(r'streamVolume:(\d+)',sh('dumpsys audio | grep -A12 "STREAM_MUSIC:"'))[:1])
 def player():
@@ -112,27 +146,44 @@ def player():
     corner(76,28*D); shot('land-list'); key(4); time.sleep(4)
     sh(f'input tap {int(w*.85)} {h//2}; input tap {int(w*.85)} {h//2}'); time.sleep(.3); shot('double'); key(4); time.sleep(2); shot('land-page'); turn(0); turn(1); shot('turned'); turn(0); alive('player'); key(4); time.sleep(3); both('mini'); tap('@common_nav_movies',3); shot('mini-movies'); tap('@search_channels',3)
 def guide():
-    tap('Матч ТВ 3',8); tap('@common_nav_guide_short',4); shot('guide'); tap('@content_epg_yesterday',3); 
+    tap('Матч ТВ 3',8); tap('@common_nav_guide_short',4); shot('guide'); nudge('guide'); tap('@content_epg_yesterday',3); 
     x=find('Х/ф «Осенний марафон»',last=True); 
     if x: b=x[2]; sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(2); shot('programme'); tap('@content_epg_watch_start',10); shot('archive'); w,h=size(); sh(f'input tap {w//2} {int(h*.18)}'); time.sleep(1); shot('archive-controls')
     alive('archive'); key(4); time.sleep(2); tap('@content_close',2,must=False)
     b=find('Россия 1 HD 2')
     if b: y=(b[2][1]+b[2][3])//2; X=(b[2][0]+b[2][2])//2; sh(f'input swipe {X} {y} {X} {y} 900'); time.sleep(2); shot('menu'); tap('@recording_record' if 'recording_record' in S else 'Записать',4,must=False); shot('record')
 def films():
-    tap('@common_nav_movies',4); shot('movies'); tap('Осенний марафон 1',4); both('movie'); tap('@content_play',10); shot('film'); turn(1); w,h=size(); sh(f'input tap {w//2} {h//2}'); time.sleep(1); shot('film-land'); turn(0); key(4); time.sleep(2); shot('film-mini'); key(4)
+    tap('@common_nav_movies',4); both('movies'); nudge('movies'); [swipe(.5,.4,.5,.9,200) for _ in range(2)]; tap('Осенний марафон 1',4); both('movie'); tap('@content_play',10); shot('film'); turn(1); w,h=size(); sh(f'input tap {w//2} {h//2}'); time.sleep(1); shot('film-land'); turn(0); key(4); time.sleep(2); shot('film-mini'); key(4)
 def settings():
     tap('@common_nav_settings',3); both('settings')
     for i in range(2,5): swipe(.5,.65,.5,.2,300); time.sleep(1); shot(f'settings{i}')
-    for _ in range(5): swipe(.5,.3,.5,.85,200)
+    turn(1)
+    for i in range(5,9): swipe(.6,.8,.6,.3,400); time.sleep(1); shot(f'settings{i}-land')
+    turn(0)
+    for _ in range(9): swipe(.5,.3,.5,.85,200)
     tap('@settings_theme',2); shot('theme'); key(4)
-    tap('@settings_playlists',4); shot('playlists'); tap('@setup_add_playlist',3); tap('@setup_xtream',3); edit(0,'http://10.0.2.2:8000'); keyboard(); edit(1,'u'); keyboard(); edit(2,'p'); shot('xtream'); keyboard(); scroll_to(S['setup_start_import']); tap('@setup_start_import',20); shot('xtream-done'); tap('@setup_continue',4)
+    tap('@settings_playlists',4); shot('playlists'); tap('@setup_add_playlist',3); tap('@setup_xtream',3); both('xtream-form'); edit(0,'http://10.0.2.2:8000'); keyboard(); edit(1,'u'); keyboard(); edit(2,'p'); shot('xtream'); keyboard(); scroll_to(S['setup_start_import']); tap('@setup_start_import',6); shot('xtream-done',False); time.sleep(12); tap('@setup_continue',4,must=OLD); shot('xtream-after')
     key(4); tap('@common_nav_series',5); both('series'); tap('Сериал с длинным названием 1',6); both('show'); tap('Серия 2',10); shot('episode'); key(4); time.sleep(2); key(4); tap('@common_nav_movies',4); shot('posters'); chip('Кино 1'); shot('posters-cat'); tap('Кино с постером 1',5); shot('poster-movie'); key(4); alive('xtream')
+def file():
+    """#4881, #4886: плейлист из файла, окно добавления закрывается само."""
+    subprocess.run(['adb','push','w/pl.m3u','/sdcard/Download/spisok.m3u']); sh('am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Download/spisok.m3u')
+    tap('@common_nav_settings',3); tap('@settings_playlists',4); tap('@setup_add_playlist',3); tap('@setup_local_file',5); shot('picker',False)
+    if not find('spisok'):
+        sh('input tap 60 120'); time.sleep(2); tap('Downloads',3,must=False) or tap('Загрузки',3,must=False); shot('picker2',False)
+    t=time.time(); tap('spisok',1); shot('file-1',False)
+    for _ in range(20):
+        if find1(S['settings_playlists']) and not find1(S['setup_local_file']): break
+        time.sleep(1)
+    else: notes.append('окно добавления файла не закрылось')
+    print('файл: окно закрылось за',round(time.time()-t,1)); shot('file-done',False); time.sleep(8); shot('file-later'); alive('file'); key(4)
+def find1(w): return any(w in (x[0],x[1]) for x in nodes())
 def pip():
     tap('@search_channels',4); chip('Каналы 1'); both('logos'); chip('Общие'); tap('Первый канал 1',10); key(3); time.sleep(4); shot('pip'); launch(); time.sleep(5); shot('pip-back'); alive('pip'); key(4)
 def big():
+    if FONT!=1: return
     sh('settings put system font_scale 1.5'); time.sleep(5); launch(); time.sleep(4); both('font150'); tap('@common_nav_settings',3); shot('font150-settings'); tap('@search_channels',2); tap('Матч ТВ 3',8); shot('font150-player'); turn(1); w,h=size(); sh(f'input tap {w//2} {h//2}'); time.sleep(1); shot('font150-land'); turn(0); key(4); key(4)
     sh('settings put system font_scale 1.0'); time.sleep(3)
-for f in ((first,channels,player,guide) if A else (first,films,settings,pip,big)): step(f); alive(f.__name__)
+for f in ((first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)
 log=subprocess.run(['adb','logcat','-d'],capture_output=True).stdout.decode('utf8','replace'); open('out/log.txt','w').write('\n'.join([l for l in log.splitlines() if re.search('AndroidRuntime|ANR in|FATAL|OwnTV|skmate|SyncManager|ImportFinalizer|SQLite',l) and 'OwnTVHome' not in l][-3000:]))
 if P in crash: notes.append('падение: '+crash[:1500])

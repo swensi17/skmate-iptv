@@ -16,6 +16,7 @@ import androidx.compose.ui.unit.dp
 import tv.own.owntv.R
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileField
+import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSheet
 
 internal const val PIN_MIN = 4
@@ -28,10 +29,12 @@ internal fun pinDigits(typed: String): String = typed.filter { it in '0'..'9' }.
 internal fun PinSheet(title: String, problem: String?, onSubmit: (String) -> Unit, onDismiss: () -> Unit) {
     var pin by remember { mutableStateOf("") }
     MobileSheet(title, onDismiss) {
-        MobileField(
-            stringResource(R.string.profiles_pin), pin, { pin = pinDigits(it) }, Modifier.padding(horizontal = 16.dp),
-            keyboard = KeyboardType.NumberPassword, password = true, last = true, problem = problem,
-        )
+        MobileScroll(Modifier.weight(1f, fill = false)) {
+            MobileField(
+                stringResource(R.string.profiles_pin), pin, { pin = pinDigits(it) }, Modifier.padding(horizontal = 16.dp),
+                keyboard = KeyboardType.NumberPassword, password = true, last = true, problem = problem,
+            )
+        }
         MobileButton(stringResource(R.string.common_ok), { onSubmit(pin) }, Modifier.fillMaxWidth().padding(16.dp), enabled = pin.length >= PIN_MIN)
     }
 }

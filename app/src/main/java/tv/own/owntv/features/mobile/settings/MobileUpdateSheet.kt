@@ -5,8 +5,6 @@ package tv.own.owntv.features.mobile.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -24,7 +22,9 @@ import tv.own.owntv.R
 import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.core.update.UpdateManager
 import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSheet
+import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.shell.ShellViewModel
 import tv.own.owntv.features.update.renderReleaseNotes
@@ -38,13 +38,11 @@ internal fun MobileUpdateSheet(checkOnOpen: Boolean, onDismiss: () -> Unit) {
     val state by manager.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { if (checkOnOpen) manager.check() }
     MobileSheet(stringResource(R.string.update_title), onDismiss) { close ->
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()).padding(horizontal = 16.dp)) {
+        MobileScroll(Modifier.weight(1f, fill = false), Modifier.padding(horizontal = 16.dp)) {
             Text(state.line(manager.currentVersion), style = MobileType.Body, color = StageColors.Text)
             val notes = (state as? UpdateManager.State.Available)?.info?.notes.orEmpty()
             if (notes.isNotBlank()) {
-                Text(
-                    renderReleaseNotes(notes, StageColors.Text), style = MobileType.Body, color = StageColors.Muted, modifier = Modifier.padding(top = 12.dp),
-                )
+                MobileText(renderReleaseNotes(notes, StageColors.Text), MobileType.Body, StageColors.Muted, Modifier.padding(top = 12.dp))
             }
         }
         val action: Pair<Int, () -> Unit>? = when (state) {

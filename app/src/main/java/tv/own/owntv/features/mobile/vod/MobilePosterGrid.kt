@@ -7,6 +7,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -29,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,11 +43,15 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.WholeRows
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.posterColumns
+import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.mobile.live.MobileCategories
 import tv.own.owntv.features.mobile.live.MobileCategoryList
 import tv.own.owntv.features.mobile.live.MobileCategoryStrip
 import tv.own.owntv.features.mobile.live.MobileProgress
+import tv.own.owntv.features.mobile.live.categoriesWidth
 import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -79,7 +85,7 @@ internal fun <T : Any> MobilePosterSection(
     val grid: @Composable (Modifier) -> Unit = { modifier -> PosterGrid(items, empty, listKey, id, card, onOpen, onVisible, modifier) }
     if (wide) {
         Row(Modifier.fillMaxSize()) {
-            MobileCategoryList(categories, onSelect, Modifier.width(260.dp))
+            MobileCategoryList(categories, onSelect, Modifier.width(categoriesWidth))
             grid(Modifier.weight(1f))
         }
     } else {
@@ -111,22 +117,35 @@ private fun <T : Any> PosterGrid(
             if (!moving) onVisible(shown.mapNotNull { if (it < items.itemCount) items.peek(it) else null })
         }
     }
-    LazyVerticalGrid(
-        GridCells.Adaptive(104.dp), modifier.fillMaxSize(), state,
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        items(items.itemCount, key = items.itemKey { id(it) }) { index ->
-            val item = items[index] ?: return@items
-            MobilePoster(card(item), { onOpen(item) })
+    BoxWithConstraints(modifier.fillMaxSize()) {
+        // In a low window the poster keeps to one line of its name, or no poster would fit whole.
+        val low = maxHeight < LowGrid
+        val text = with(LocalDensity.current) { MobileType.Line.lineHeight.toDp() * (if (low) 1 else 2) + (if (low) 0.dp else MobileType.Label.lineHeight.toDp()) }
+        val columns = posterColumns(maxWidth.value - SIDES, maxHeight.value - SIDES / 2, text.value + CAPTION_GAP, GAP)
+        WholeRows(state) {
+            LazyVerticalGrid(
+                GridCells.Fixed(columns), Modifier.fillMaxSize(), state,
+                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(GAP.dp), verticalArrangement = Arrangement.spacedBy(16.dp),
+            ) {
+                items(items.itemCount, key = items.itemKey { id(it) }) { index ->
+                    val item = items[index] ?: return@items
+                    MobilePoster(card(item).let { if (low) it.copy(line = null) else it }, { onOpen(item) }, titleLines = if (low) 1 else 2)
+                }
+            }
         }
     }
 }
 
+private val LowGrid = 280.dp
+private const val SIDES = 32f
+private const val GAP = 12f
+private const val CAPTION_GAP = 12f
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier) {
-    Column(modifier.clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = onClick)) {
+internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modifier = Modifier, titleLines: Int = 2) {
+    Column(modifier.wholeRow().clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = onClick)) {
         Box(Modifier.fillMaxWidth().aspectRatio(POSTER_RATIO)) {
             PosterArt(card.poster, card.title, Modifier.fillMaxSize())
             if (card.favourite) {
@@ -136,7 +155,7 @@ internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modif
             if (card.progress > 0f) MobileProgress(card.progress, Modifier.align(Alignment.BottomCenter).padding(8.dp))
         }
         Text(
-            card.title, style = MobileType.Line, color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis,
+            card.title, style = MobileType.Line, color = StageColors.Text, maxLines = titleLines, overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp),
         )
         card.line?.let {
