@@ -16,6 +16,8 @@ import { LEFT, shellKeeps, shellStateKey } from "./shellUpdates";
  */
 const HEALS = "skmate.ota.heals";
 const STARTS = "skmate.ota.starts";
+/** The builds that were drawn on this TV: they work here, a mark against one is the shell's haste. */
+const DRAWN = "skmate.ota.drawn";
 /** Times the marks against one build are lifted. */
 export const HEAL_MAX = 3;
 /** Starts in a row that ended with no word from the page before the build held: it crashes the TV. */
@@ -25,12 +27,17 @@ const SHELL_DONE_MS = 22_000;
 
 type Heals = Record<string, number>;
 
-/** The marks against newer builds lifted; [heals] counts them. The same state when there is nothing to lift. */
-export function heal(s: OtaState, me: number, left: readonly number[], heals: Heals): OtaState {
+/**
+ * The marks against newer builds lifted; [heals] counts them. The same state when there is nothing to lift. A build never
+ * drawn here may be one that cannot start, and every try of it is a start of the package's version: the shells that tell
+ * a slow start from a broken one ([forgives]) are believed, the ones before them are asked once more.
+ */
+export function heal(s: OtaState, me: number, left: readonly number[], heals: Heals, drawn: readonly number[] = [], forgives = false): OtaState {
+  const most = (b: number) => (b === me || drawn.indexOf(b) >= 0 ? HEAL_MAX : forgives ? 0 : 1);
   // Closed twice before it held, a new build was never started again.
   const shut = s.candidate && s.candidate.build > me && s.tries >= 2 && s.bad.indexOf(s.candidate.build) < 0 && (heals[s.candidate.build] ?? 0) < HEAL_MAX ? s.candidate.build : 0;
   if (shut) { heals[shut] = (heals[shut] ?? 0) + 1; s = { ...s, tries: 0 }; }
-  const lift = s.bad.filter((b) => b >= me && left.indexOf(b) < 0 && (heals[b] ?? 0) < HEAL_MAX);
+  const lift = s.bad.filter((b) => b >= me && left.indexOf(b) < 0 && (heals[b] ?? 0) < most(b));
   if (lift.length === 0) return s;
   for (const b of lift) heals[b] = (heals[b] ?? 0) + 1;
   const next: OtaState = { ...s, bad: s.bad.filter((b) => lift.indexOf(b) < 0) };
@@ -93,14 +100,15 @@ export function installOtaCare(): void {
       return;
     }
     const heals = json<Heals>(HEALS, {});
-    const lifted = heal(s, me.build, json<number[]>(LEFT, []), heals);
+    const lifted = heal(s, me.build, json<number[]>(LEFT, []), heals, json<number[]>(DRAWN, []), !!w.__skmateShell.miss);
     if (lifted !== s) { localStorage.setItem(HEALS, JSON.stringify(heals)); save(lifted); note("update", `marks lifted: ${s.bad.join(",")}`); }
   } catch { /* storage off */ }
+  const seen = () => { try { const d = json<number[]>(DRAWN, []); if (d.indexOf(me.build) < 0) localStorage.setItem(DRAWN, JSON.stringify(d.slice(-8).concat(me.build))); } catch { /* full */ } };
   const take = () => { try { const s = readOta(localStorage); if (s.current?.build !== me.build && drawn()) save(taken(s, me)); } catch { /* full */ } };
   let settled = false;
   const settle = () => { try { settled = true; save(doubled(taken(readOta(localStorage), me), me, own, !!w.__skmateShell?.miss)); } catch { /* full */ } };
   const quiet = json<OtaState | null>(shellStateKey(OLD_LINE), null)?.current?.build === me.build;
-  const look = () => { if (!drawn()) { setTimeout(look, 100); return; } take(); if (quiet) settle(); };
+  const look = () => { if (!drawn()) { setTimeout(look, 100); return; } seen(); take(); if (quiet) settle(); };
   look();
   setTimeout(() => { calm(); settle(); }, SHELL_DONE_MS);
   const end = () => { if (!drawn()) return; calm(); if (settled || quiet) settle(); else take(); };
