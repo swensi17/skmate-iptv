@@ -126,7 +126,7 @@ class LiveEpgReader(
                 // the same title in Next AND at the head of Later, and Now came from whichever feed's
                 // block started last. Now is read from the same resolved rows, so it is the
                 // higher-priority feed's programme too.
-                val rows = epgSourceStore.priority().resolve(epgDao.upcomingOnce(epgKey, at, UPCOMING_LIMIT))
+                val rows = epgSourceStore.priority().resolve(epgDao.upcomingOnce(epgKey, at, UPCOMING_LIMIT), at)
                 val nowProg = rows.onAirAt(at)
                 val future = rows.filter { it.startMs > (nowProg?.startMs ?: 0) }
                 val nextProg = future.firstOrNull()
@@ -304,7 +304,7 @@ class LiveEpgReader(
                 .groupBy { it.epgChannelId }
             for ((channelId, epgKey, _) in group) {
                 rowsByKey[epgKey]
-                    ?.let { priority.resolve(it) }
+                    ?.let { priority.resolve(it, at) }
                     ?.firstOrNull { at in it.startMs until it.stopMs }
                     ?.let { result[channelId] = XtEpgEntry(it.title, null, it.startMs + delta, it.stopMs + delta) }
             }
@@ -374,12 +374,13 @@ class LiveEpgReader(
         // instant and move what comes back, or the card would disagree with the archive it describes.
         val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
         val at = EpgShift.toStored(atMs, shift)
-        val rows = epgSourceStore.priority().resolve(epgDao.upcomingOnce(epgKey, at, UPCOMING_LIMIT))
-        val playing = rows.onAirAt(at)
-        val then = rows.firstOrNull { it.startMs > (playing?.startMs ?: 0) }
-        if (playing == null && then == null) return@withContext null
-        fun EpgProgrammeEntity.shifted() = EpgShift.apply(this, shift).toXt()
-        EpgNowNext(playing?.shifted(), then?.shifted())
+        val now = EpgShift.toStored(System.currentTimeMillis(), shift)
+        // Titles and times only, days of them; the two that are shown are then read whole.
+        val rows = epgDao.programmeSummariesForChannel(epgKey, at, ArchiveSlot.readUntil(now))
+        val slot = ArchiveSlot.of(rows, epgSourceStore.priority(), at, now)
+        if (slot.playing == null && slot.then == null) return@withContext null
+        suspend fun EpgProgrammeEntity.whole() = EpgShift.apply(epgDao.programmeById(id) ?: this, shift).toXt()
+        EpgNowNext(slot.playing?.whole(), slot.then?.whole())
     }
 
     /** Recent (already-aired) programmes for a catch-up channel, newest first — drives the Live TV
@@ -404,9 +405,9 @@ class LiveEpgReader(
         val shift = EpgShift.minutesFor(cust, ch, globalShiftMinutes)
         val at = EpgShift.toStored(now, shift)
         val from = at - windowMs
-        val to = at + 60 * 60 * 1000
+        val to = at + GUIDE_AHEAD_MS // the same guide has to answer here and for the archive on screen
         val rows = if (descriptions) epgDao.programmesForChannel(epgKey, from, to) else epgDao.programmeSummariesForChannel(epgKey, from, to)
-        epgSourceStore.priority().resolve(rows)
+        epgSourceStore.priority().resolve(rows, at)
             .filter { it.startMs <= at }           // already started → catch-up applies
             .sortedByDescending { it.startMs }      // most recent first
             // The whole archive window, not the last 80 rows: on a channel of short programmes 80 was about eight
@@ -451,10 +452,6 @@ class LiveEpgReader(
     // The "Match EPG" picker used to be answered from here, filtered to the profile's own sources.
     // It is now [tv.own.owntv.core.epg.GuideCandidates], which filters by no source at all — the same
     // rule every guide read already followed, and the half of it that was missing.
-
-    /** The programme airing at [at] in start-ordered rows: the latest to have started, if two overlap. */
-    private fun List<EpgProgrammeEntity>.onAirAt(at: Long): EpgProgrammeEntity? =
-        lastOrNull { it.startMs <= at && it.stopMs > at }
 
     private fun EpgProgrammeEntity.toXt() =
         XtEpgEntry(title = title, description = description, startMs = startMs, stopMs = stopMs)
