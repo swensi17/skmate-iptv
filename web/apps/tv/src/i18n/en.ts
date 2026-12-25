@@ -1334,7 +1334,7 @@ export const en: Record<keyof typeof ru, string> = {
   sa_setup_xtream: "Xtream",
   sa_setup_stalker_mac: "Stalker (MAC)",
   sa_setup_playlist_url_local_file: "Playlist URL or local file",
-  sa_setup_playlist_example: "http://\\…/playlist.m3u",
+  sa_setup_playlist_example: "http://…/playlist.m3u",
   sa_setup_server_url: "Server URL",
   sa_setup_server_example: "http://host:port",
   sa_setup_username: "Username",
