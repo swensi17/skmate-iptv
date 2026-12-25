@@ -1042,6 +1042,8 @@ export const es: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "Diseño de TV en directo",
   sa_settings_live_layout_stage: "Escenario",
   sa_settings_live_opens_in: "TV en directo se abre en",
+  designTitle: "Diseño",
+  designFailed: "El diseño DRM no se abrió, se activó SkMate",
   sa_settings_live_preroll_follow: "Seguir el ajuste",
   sa_settings_live_preroll_overrides_one: "{1} conjunto",
   sa_settings_live_preroll_overrides_few: "{1} conjuntos",

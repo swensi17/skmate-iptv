@@ -1042,6 +1042,8 @@ export const zhCN: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "直播电视布局",
   sa_settings_live_layout_stage: "舞台",
   sa_settings_live_opens_in: "直播电视打开方式",
+  designTitle: "界面设计",
+  designFailed: "DRM 界面未能打开，已切换到 SkMate",
   sa_settings_live_preroll_follow: "跟随全局设置",
   sa_settings_live_preroll_overrides_one: "{1} 项设置",
   sa_settings_live_preroll_overrides_few: "{1} 项设置",

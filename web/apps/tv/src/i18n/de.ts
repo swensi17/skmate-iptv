@@ -1042,6 +1042,8 @@ export const de: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "Layout für Live-TV",
   sa_settings_live_layout_stage: "Bühne",
   sa_settings_live_opens_in: "Live-TV öffnet in",
+  designTitle: "Oberfläche",
+  designFailed: "Die DRM-Oberfläche ließ sich nicht öffnen, SkMate ist aktiv",
   sa_settings_live_preroll_follow: "Einstellung übernehmen",
   sa_settings_live_preroll_overrides_one: "{1} Playlist angepasst",
   sa_settings_live_preroll_overrides_few: "{1} Playlists angepasst",

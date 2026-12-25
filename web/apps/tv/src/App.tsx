@@ -68,6 +68,7 @@ import { forgetPlace, loadPlace, savePlace } from "./state/place";
 import { mayStartPlaying, startStood, START_SAFE_MS } from "./state/bootGuard";
 import { note as journalNote } from "./state/journal";
 import { warmNameIndex } from "./state/nameIndex";
+import { DrmGate } from "./drm/DrmGate";
 
 type Section = "live" | "movies" | "series" | "guide" | "sport" | "search";
 const SECTIONS: readonly Section[] = ["live", "movies", "series", "guide", "sport", "search"];
@@ -343,6 +344,8 @@ export function App() {
   // (it opened live, the place lost: #4620). Any other channel opened, or this one asked for live, forgets it.
   const [left, setLeft] = useState<LeftArchive | null>(null);
   const moment = useRef<(() => number | null) | null>(null);
+  const drmOn = useRef(false);
+  const drmFrom = useRef<number | null>(null);
   const openLeft = (list: readonly Channel[], at: number) => {
     const back = left && leftArchive(left.channel, editedGuide.of(left.channel.id), at);
     if (!left || !back) { if (left) open(left.channel, list); return; }
@@ -965,6 +968,40 @@ export function App() {
       </UiContext.Provider>
     );
   }
+
+  // The DRM design (Settings › Screen view › Design): the same state drawn by packages/drm, loaded only when chosen.
+  if (settings.design === "drm" && book && !redo) {
+    if (!drmOn.current) { drmOn.current = true; drmFrom.current = playing?.archive ? moment.current?.() ?? null : null; }
+    return (
+      <UiContext.Provider value={ui}>
+      <GuideContext.Provider value={guideValue}><EditsContext.Provider value={editsApi}><RecentContext.Provider value={recentApi}>
+      <DrmGate
+        key={`${settings.language}.${langReady}`} channels={channels} favorites={favorites} recents={recents} activeId={pl.active?.id ?? null}
+        playlists={pl.store.list.length > 1 ? [{ id: ALL_PLAYLISTS, name: t("allPlaylists") }, ...pl.store.list] : pl.store.list}
+        loading={!pl.loaded || pl.status.kind === "loading"} error={pl.status.kind === "error" ? pl.status.message : undefined}
+        guide={editedGuide} now={guide.now} settings={liveSettings} playing={playing} playlistId={playlistId} from={drmFrom.current}
+        startsLast={() => settings.startup !== "last" && settings.startup !== "channel" && mayStartPlaying()}
+        suspended={sheet || prompt !== null || upcoming !== null || asking}
+        act={{
+          play: open, live: () => setPlaying((cur) => (cur ? { list: cur.list, index: cur.index } : cur)), favorite: toggleFavorite,
+          archive: (c, programme, url) => setPlaying((cur) => {
+            const list = cur && cur.list.indexOf(c) >= 0 ? cur.list : channels;
+            return { list, index: Math.max(0, list.findIndex((x) => x.id === c.id)), archive: { programme, url } };
+          }),
+          playlist: pl.select, reload: () => { pl.refresh(); }, settings: (page) => openSheet(page === "playlists" ? "playlists" : null, "screen"),
+          leave: () => setSettings((cur) => ({ ...cur, design: "skmate" })), exit: () => { exitApp(); }, ready: () => { setTimeout(startStood, START_SAFE_MS); },
+          failed: () => { setSettings((cur) => ({ ...cur, design: "skmate" })); setFlash({ icon: "warning", text: t("designFailed") }); },
+        }}
+      />
+      {settingsLayer}
+      {programmeDialog}
+      {overPicture}
+      {questions}
+      </RecentContext.Provider></EditsContext.Provider></GuideContext.Provider>
+      </UiContext.Provider>
+    );
+  }
+  drmOn.current = false;
 
   if (playing) {
     const current = playing.list[playing.index] as Channel;

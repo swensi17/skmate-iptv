@@ -1,0 +1,234 @@
+import type { DrmBox } from "./contract";
+import { clock, el, flag, show, text } from "./dom";
+import { fitAll, type Fit, type FitWants, type Place } from "./fit";
+import type { KeyName } from "./keys";
+import { makeList } from "./list";
+import type { Hint, Page, Side } from "./page";
+import type { Prefs } from "./prefs";
+import { makeReader } from "./reader";
+import type { WordKey, Words } from "./strings";
+
+/** The words beside the list wait this long for the cursor to rest. */
+const SIDE_REST_MS = 140;
+/** The words in the list's place are this much larger: theme.ts, .d-side.big. */
+const BIG = 1.25;
+const COLOUR = { red: 1, green: 1, yellow: 1, blue: 1 } as Record<string, number>;
+const SIGN: Record<string, string> = { left: "‹", right: "›" };
+
+export interface ScreenCalls {
+  ok(i: number): void;
+  hint(k: KeyName): void;
+  /** The rows on the page changed. */
+  shown(from: number, to: number): void;
+  picture(box: DrmBox | null): void;
+}
+
+/** The one frame every list is shown in: a heading with the clock, the list, the words beside it, the keys at the foot. */
+export function makeScreen(root: HTMLElement, words: Words, calls: ScreenCalls) {
+  const panel = el("d-panel see", root);
+  const hole = el("d-hole", panel);
+  const head = el("d-head", panel);
+  const title = el("d-title", head);
+  const clockBox = el("d-clock", head);
+  const time = el("", clockBox, "b"), seconds = el("", clockBox, "span");
+  let page: Page | null = null;
+  const list = makeList(panel, (i, row) => { if (page) page.fill(i, row); });
+  const side = el("d-side", panel);
+  const sTitle = el("d-s-title", side);
+  const sTime = el("d-s-time", side);
+  const sText = makeReader(side, "d-s-text");
+  const sNext = el("d-s-next", side);
+  const foot = el("d-foot", panel);
+  [title, sTitle, sNext].forEach((x) => x.setAttribute("dir", "auto"));
+  let wants: FitWants | null = null;
+  let logos = true;
+  /** The words stand where the list was, in larger letters. */
+  let telling = false;
+  let fit: Fit | null = null;
+  let footHigh = -1;
+  let corner = { x: 0, y: 0 };
+  let rest: ReturnType<typeof setTimeout> | null = null;
+  let turn = 0;
+  let box: DrmBox | null = null;
+  let range = "";
+  /** What the cursor stands on, by name: asked while the list is still the one drawn. */
+  let on = "";
+  show(panel, false);
+
+  const tell = (now: boolean): void => {
+    on = page && page.nameOf && list.count > 0 ? page.nameOf(list.at) : "";
+    if (rest !== null) clearTimeout(rest);
+    const run = (): void => {
+      rest = null;
+      if (!page) return;
+      const mine = ++turn;
+      const put = (s: Side): void => {
+        if (mine !== turn) return;
+        text(sTitle, s.title); text(sTime, s.time || ""); text(sNext, s.next || "");
+        show(sTime, !!s.time); show(sNext, !!s.next);
+        sText.set(s.text || "", s.poster);
+        settle();
+      };
+      if (list.count > 0) page.side(list.at, put); else put({ title: "" });
+    };
+    if (now) run(); else rest = setTimeout(run, SIDE_REST_MS);
+  };
+  /** The words' own place, or the list's; on an upright screen the two together. */
+  const wordsAt = (f: Fit): Place => (!telling ? f.side : f.tall ? { x: f.list.x, y: f.list.y, w: f.list.w, h: f.side.y + f.side.h - f.list.y } : f.list);
+  /** The words beside the list end where it ends: whole lines, the rest on the text's next page. */
+  const settle = (): void => {
+    if (!fit) return;
+    const em = telling ? fit.em * BIG : fit.em, h = wordsAt(fit).h, taken = sTitle.offsetHeight + sTime.offsetHeight + Math.round(0.4 * em);
+    const next = sNext.offsetHeight;
+    if (next > 0 && taken + next > h) { show(sNext, false); sText.fit(h - taken, Math.round(1.24 * em), 9.2 * em); return; }
+    sText.fit(h - taken - next, Math.round(1.24 * em), 9.2 * em);
+  };
+  const at = (e: HTMLElement, p: { x: number; y: number; w: number; h: number }): void => { const s = e.style; s.left = `${p.x}px`; s.top = `${p.y}px`; s.width = `${p.w}px`; s.height = `${p.h}px`; };
+  /** Everything into its place; the line of keys is measured, it takes a second line where the first is short. */
+  const arrange = (always: boolean): void => {
+    if (!wants) return;
+    const high = foot.offsetHeight;
+    if (!always && high === footHigh) return;
+    footHigh = high;
+    fit = fitAll(wants, high);
+    // Large letters on an upright phone: the words need the logos' room.
+    list.size(fit.rows, fit.row, fit.list, logos && !(fit.tall && wants.text >= 1.25), fit.tall ? 0.6 : 0.7);
+    const words1 = wordsAt(fit);
+    at(side, words1);
+    flag(side, "low", words1.h < 9 * fit.em);
+    flag(side, "under", !!fit.box && !fit.tall && !telling);
+    flag(side, "big", telling);
+    show(list.root, !telling);
+    show(hole, !!fit.box);
+    if (fit.box) at(hole, fit.box);
+    box = fit.box ? { x: fit.box.x + corner.x, y: fit.box.y + corner.y, w: fit.box.w, h: fit.box.h } : null;
+  };
+  const seen = (): void => {
+    const [a, b] = list.range();
+    const key = `${a}-${b}-${list.count}`;
+    if (key === range) return;
+    range = key;
+    if (b >= a) calls.shown(a, b);
+  };
+  const drawHints = (hints: Hint[]): void => {
+    foot.innerHTML = "";
+    hints.forEach((h) => {
+      const x = el("d-hint", foot, "span");
+      h.keys.forEach((k) => text(el(`d-key${COLOUR[k] ? ` k-${k}` : ""}`, x, "span"), COLOUR[k] ? "\u00a0" : SIGN[k] || words[`key_${k}` as WordKey] || ""));
+      x.appendChild(document.createTextNode(h.text));
+      x.onclick = (e) => { e.stopPropagation(); if (h.keys[0]) calls.hint(h.keys[0]); };
+    });
+  };
+  const rows = (cursor: number): void => {
+    if (!page) return;
+    text(title, page.title());
+    list.set(page.count(), cursor, page.empty(), !!page.plain, !!page.logos);
+    range = "";
+    seen();
+  };
+  // The pointer of an LG remote (or a mouse): a row under it is the cursor, a click is OK.
+  let px = -1, py = -1;
+  list.root.addEventListener("mousemove", (e) => {
+    if (e.clientX === px && e.clientY === py) return; // the page moved under a still pointer
+    px = e.clientX; py = e.clientY;
+    const i = list.rowAt(e.clientY - list.root.getBoundingClientRect().top);
+    if (i >= 0 && i !== list.at) { list.move(i); tell(false); }
+  });
+  side.addEventListener("wheel", (e) => { e.stopPropagation(); sText.turn(e.deltaY > 0 ? 1 : -1); });
+  list.root.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const i = list.rowAt(e.clientY - list.root.getBoundingClientRect().top);
+    if (list.count === 0) calls.ok(0); else if (i >= 0) { list.move(i); calls.ok(i); }
+  });
+
+  const self = {
+    get page(): Page | null { return page; },
+    get at(): number { return list.at; },
+    /** How high the line of keys is: a message takes its place, never a row's. */
+    get foot(): number { return footHigh; },
+    get count(): number { return list.count; },
+    /** The sizes for this window and these settings. */
+    fit(p: Prefs, w: number, h: number, scale: number, x: number, y: number): void {
+      wants = { w, h, text: scale, lines: p.lines, window: p.picture === "window", side: p.side };
+      logos = p.logos; corner = { x, y };
+      panel.className = wants.window ? "d-panel" : "d-panel see";
+      arrange(true);
+      if (page) { rows(list.at); settle(); calls.picture(box); }
+    },
+    open(next: Page, cursor?: number): void {
+      const again = telling;
+      telling = false;
+      const was = page;
+      page = next;
+      if (!was) show(panel, true);
+      drawHints(next.hints());
+      arrange(again);
+      rows(cursor === undefined ? next.start() : cursor);
+      tell(true);
+      self.tick();
+      if (!was) calls.picture(box);
+    },
+    close(): void {
+      if (!page) return;
+      page = null;
+      if (telling) { telling = false; arrange(true); }
+      turn++;
+      sText.stop();
+      if (rest !== null) clearTimeout(rest);
+      show(panel, false);
+      calls.picture(null);
+    },
+    move(d: number, held: boolean): void {
+      const n = list.count;
+      if (n === 0) return;
+      let to = list.at + d;
+      // Past an end: a press goes round to the other one, a held key stops there.
+      if (to < 0) to = held ? 0 : n - 1; else if (to >= n) to = held ? n - 1 : 0;
+      list.move(to, held); seen(); tell(false);
+    },
+    leaf(d: number): void {
+      const n = list.lines;
+      list.move(d > 0 ? Math.min(list.count - 1, list.at + n) : Math.max(0, list.at - n));
+      seen(); tell(false);
+    },
+    jump(i: number): void { list.move(i); seen(); tell(false); },
+    /** Rows changed under the cursor: it stays on the same thing where that is still there. */
+    reload(name = on): void {
+      if (!page) return;
+      const i = name && page.find ? page.find(name) : -1;
+      rows(i >= 0 ? i : list.at);
+      tell(true);
+    },
+    /** [p]'s rows came or changed: the first ones open where the page wants to, later ones keep the cursor. */
+    arrive(p: Page | null, name: string): void {
+      if (!page || (p && p !== page)) return;
+      if (list.count === 0) { rows(page.start()); tell(true); } else self.reload(name || on);
+    },
+    refresh(): void { if (page) { list.refresh(); tell(false); } },
+    get telling(): boolean { return telling; },
+    /** The words of the row in the list's place, and back. */
+    describe(on: boolean): void {
+      if (!page || telling === on || (on && list.count === 0)) return;
+      telling = on;
+      drawHints(on ? [{ keys: ["info", "back"], text: words.close }] : page.hints());
+      arrange(true);
+      rows(list.at);
+      tell(true);
+    },
+    /** Another page of the words. */
+    leafWords(d: number): void { sText.turn(d); },
+    hints(): void { if (page && !telling) { const n = list.lines; drawHints(page.hints()); arrange(false); if (n !== list.lines) rows(list.at); } },
+    tick(): void {
+      if (!page) return;
+      // The letters came late or changed: the keys may take another line now.
+      const was = footHigh;
+      arrange(false);
+      if (was !== footHigh) { rows(list.at); settle(); }
+      const now = clock(Date.now(), true);
+      text(time, now.slice(0, 5)); text(seconds, now.slice(5));
+    },
+    stop(): void { list.stop(); sText.stop(); if (rest !== null) clearTimeout(rest); },
+  };
+  return self;
+}
+export type Screen = ReturnType<typeof makeScreen>;

@@ -1042,6 +1042,8 @@ export const pt: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "Layout de TV ao vivo",
   sa_settings_live_layout_stage: "Palco",
   sa_settings_live_opens_in: "TV ao vivo abre em",
+  designTitle: "Visual",
+  designFailed: "O visual DRM não abriu, SkMate foi ativado",
   sa_settings_live_preroll_follow: "Seguir a configuração",
   sa_settings_live_preroll_overrides_one: "{1} conjunto",
   sa_settings_live_preroll_overrides_few: "{1} conjuntos",

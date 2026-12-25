@@ -6,3 +6,4 @@ export const loadMultiviewScreen = () => import("./MultiviewScreen").then((m) =>
 export const loadVodDetails = () => import("./VodDetails").then((m) => m.VodDetails);
 export const loadVodPlayer = () => import("./VodPlayer").then((m) => m.VodPlayer);
 export const loadVodView = () => import("./VodView").then((m) => m.VodView);
+export const loadDrmView = () => import("../drm/DrmView").then((m) => m.DrmView);

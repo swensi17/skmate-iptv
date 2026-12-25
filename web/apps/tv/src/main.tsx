@@ -43,7 +43,7 @@ registerRemoteKeys(detectPlatform());
 installIconMarks(); // every icon in the Solar set, as on Android
 installLayout(window, document, OLD_TV); // data-layout / data-input on <html>; before fitStage, which stands down in the compact layout
 fitStage();
-installEdges(isCompact); // no list or text is cut in half at its edge
+installEdges(isCompact, OLD_TV ? 150 : 0); // no list or text is cut in half at its edge
 installAndroidBack();
 installWebBack();
 installPointer();
