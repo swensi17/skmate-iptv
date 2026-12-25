@@ -8,10 +8,16 @@ jobs:
   ota:
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy: { fail-fast: false, matrix: { shell: [ cur,s12,s17,s18,s19 ] } }
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - run: cd web && npm ci --silent
-      - run: WEB=$PWD/web CHROME=google-chrome JOBS=12 node .github/t/lab.mjs new ${{ matrix.shell }} 
+      - run: |
+          cd web; openssl genpkey -algorithm ed25519 -out /tmp/k.pem; export SKMATE_OTA_KEY=/tmp/k.pem
+          one() { npm run build >/dev/null && npm run build:old >/dev/null && node scripts/package-tv.mjs; }
+          one; mv release/webos /tmp/pkg; sleep 2; one; mkdir /tmp/next; cp -r apps/tv/dist /tmp/next/site; cp -r apps/tv/dist-old /tmp/next/old; ls /tmp/pkg /tmp/next/site
+          cd ..; WEB=$PWD/web PKG=/tmp/pkg NEXT=/tmp/next/site CHROME=google-chrome JOBS=4 node .github/t/real.mjs new cur,s12,s17,s18,s19
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: real, path: out }
