@@ -12,13 +12,12 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -26,8 +25,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import tv.own.owntv.R
@@ -36,10 +37,13 @@ import tv.own.owntv.features.live.LiveRailItem
 import tv.own.owntv.features.live.displayLabel
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileSearchField
 import tv.own.owntv.features.mobile.kit.MobileSheet
+import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.localizedInteger
 import tv.own.owntv.ui.theme.StageColors
@@ -52,6 +56,14 @@ internal data class MobileCategories(
     @param:StringRes val allLabel: Int,
 )
 
+private const val WIDEST = 1.4f
+
+/** The column of categories beside a list; it grows with the system font. */
+internal val categoriesWidth: Dp
+    @Composable
+    @ReadOnlyComposable
+    get() = 260.dp * LocalDensity.current.fontScale.coerceIn(1f, WIDEST)
+
 /** The strip of categories over a list; its first button opens all of them with a search. */
 @Composable
 internal fun MobileCategoryStrip(categories: MobileCategories, onSelect: (LiveKey) -> Unit, modifier: Modifier = Modifier) {
@@ -61,7 +73,7 @@ internal fun MobileCategoryStrip(categories: MobileCategories, onSelect: (LiveKe
     LaunchedEffect(index) { if (index >= 0) row.animateScrollToItem(index) }
     Row(modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         MobileIconButton(OwnTVIcon.LIST, stringResource(R.string.content_category_browser_title), { all = true }, Modifier.padding(start = 4.dp))
-        LazyRow(
+        MobileStrip(
             state = row, modifier = Modifier.weight(1f),
             contentPadding = PaddingValues(start = 4.dp, end = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -90,7 +102,7 @@ internal fun MobileCategoryList(categories: MobileCategories, onSelect: (LiveKey
             query, { query = it }, Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
             hint = stringResource(R.string.content_search_categories),
         )
-        LazyColumn(state = rememberLazyListState((start - 2).coerceAtLeast(0)), contentPadding = PaddingValues(8.dp)) {
+        MobileList(state = rememberLazyListState((start - 2).coerceAtLeast(0)), contentPadding = PaddingValues(8.dp)) {
             items(shown, key = { it.first.key.toString() }) { (item, label) ->
                 CategoryRow(label, item.providerName, categories.counts[item.key], item.key == categories.selected) { onSelect(item.key) }
             }
@@ -102,7 +114,7 @@ internal fun MobileCategoryList(categories: MobileCategories, onSelect: (LiveKey
 private fun CategoryRow(label: String, provider: String?, count: Int?, selected: Boolean, onClick: () -> Unit) {
     val accent = mobileAccent
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.wholeRow().fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .then(if (selected) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
             .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -110,7 +122,7 @@ private fun CategoryRow(label: String, provider: String?, count: Int?, selected:
         Column(Modifier.weight(1f)) {
             Text(
                 label, style = MobileType.Body, color = if (selected) accent else StageColors.Text,
-                maxLines = 2, overflow = TextOverflow.Ellipsis,
+                maxLines = 3, overflow = TextOverflow.Ellipsis,
             )
             if (provider != null) {
                 Text(provider, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)

@@ -7,8 +7,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -28,6 +26,7 @@ import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileField
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSwitch
 import tv.own.owntv.features.mobile.playlist.MobileAddPlaylist
 import tv.own.owntv.features.mobile.playlist.SetupImport
@@ -70,7 +69,7 @@ private fun NewProfile(vm: SetupViewModel, onBack: () -> Unit, onCreate: (String
     val taken = existing.any { it.name.trim().equals(name.trim(), ignoreCase = true) }
     BackHandler(onBack = onBack)
     MobileFullPage(stringResource(R.string.profiles_new), onBack) {
-        Column(Modifier.widthIn(max = 560.dp).verticalScroll(rememberScrollState())) {
+        MobileScroll(Modifier.widthIn(max = 560.dp)) {
             MobileField(
                 stringResource(R.string.profiles_name), name, { name = it }, Modifier.padding(horizontal = 16.dp),
                 problem = if (taken) stringResource(R.string.profiles_name_taken) else null,
@@ -96,7 +95,7 @@ private fun ExistingPlaylists(vm: SetupViewModel, onAdd: () -> Unit, onDone: () 
     val sources by produceState<List<SourceEntity>>(emptyList()) { value = runCatching { vm.availableExistingSources() }.getOrDefault(emptyList()) }
     BackHandler(onBack = onDone)
     MobileFullPage(stringResource(R.string.settings_playlists), onDone) {
-        Column(Modifier.verticalScroll(rememberScrollState())) {
+        MobileScroll {
             MobileRow(stringResource(R.string.setup_add_playlist), onAdd, icon = OwnTVIcon.ADD)
             if (sources.isNotEmpty()) {
                 MobileRow(

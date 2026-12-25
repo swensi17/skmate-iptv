@@ -20,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -31,6 +32,7 @@ import tv.own.owntv.core.parser.XtEpgEntry
 import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.ui.components.ChannelLogoTile
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -45,6 +47,8 @@ internal data class ChannelRowState(
     val number: Boolean,
 )
 
+private const val LARGE_TYPE = 1.15f
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun MobileChannelRow(
@@ -55,8 +59,10 @@ internal fun MobileChannelRow(
     modifier: Modifier = Modifier,
 ) {
     val accent = mobileAccent
+    // Large type leaves half a name on one line.
+    val nameLines = if (LocalDensity.current.fontScale > LARGE_TYPE) 2 else 1
     Row(
-        modifier.fillMaxWidth().heightIn(min = 68.dp).clip(RoundedCornerShape(16.dp))
+        modifier.wholeRow().fillMaxWidth().heightIn(min = 68.dp).clip(RoundedCornerShape(16.dp))
             .then(if (state.playing) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
             .combinedClickable(onLongClick = onMenu, onClick = onOpen)
             .padding(start = 8.dp, top = 6.dp, bottom = 6.dp),
@@ -66,7 +72,7 @@ internal fun MobileChannelRow(
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Text(
-                    channelTitle(channel, state.number), style = MobileType.Row, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    channelTitle(channel, state.number), style = MobileType.Row, maxLines = nameLines, overflow = TextOverflow.Ellipsis,
                     color = if (state.playing) accent else StageColors.Text, modifier = Modifier.weight(1f, fill = false),
                 )
                 if (state.favourite) OwnTVIcon(OwnTVIcon.STAR, accent, Modifier.padding(start = 6.dp).size(14.dp), filled = true)

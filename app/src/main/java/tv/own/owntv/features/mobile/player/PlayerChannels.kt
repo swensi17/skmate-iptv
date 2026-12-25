@@ -19,7 +19,6 @@ import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.runtime.Composable
@@ -40,6 +39,7 @@ import tv.own.owntv.R
 import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.live.ChannelRowState
 import tv.own.owntv.features.mobile.live.MobileChannelMenu
@@ -74,7 +74,7 @@ internal fun PlayerChannelList(playback: MobilePlayback, onProgramme: (ChannelEn
             live.ensureNowPlaying(channels.subList(first.coerceAtMost(channels.size), last.coerceAtMost(channels.size)))
         }
     }
-    LazyColumn(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
+    MobileList(modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
         itemsIndexed(channels, key = { _, c -> c.id }) { _, channel ->
             MobileChannelRow(
                 channel,

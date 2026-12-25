@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -41,9 +39,12 @@ import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileEmpty
+import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
+import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.features.mobile.live.MobileCategories
 import tv.own.owntv.features.mobile.live.MobileProgress
 import tv.own.owntv.features.series.SeriesViewModel
@@ -116,7 +117,7 @@ internal fun MobileEpisodes(playback: MobilePlayback, modifier: Modifier = Modif
     val vm = playback.models.series
     val state = episodeListState(vm)
     val scope = rememberCoroutineScope()
-    LazyColumn(modifier.fillMaxWidth()) { episodeRows(state, vm) { ep -> scope.launch { playback.episode(ep, vm.startOf(ep)) } } }
+    MobileList(modifier.fillMaxWidth()) { episodeRows(state, vm) { ep -> scope.launch { playback.episode(ep, vm.startOf(ep)) } } }
 }
 
 private data class EpisodeListState(
@@ -152,7 +153,7 @@ private fun LazyListScope.episodeRows(state: EpisodeListState, vm: SeriesViewMod
     val season = if (state.season in seasons) state.season else seasons.first()
     if (seasons.size > 1) {
         item {
-            LazyRow(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            MobileStrip(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 items(seasons) { MobileChip(stringResource(R.string.content_season, it), it == season, { vm.selectSeason(it) }) }
             }
         }
@@ -166,7 +167,7 @@ private fun LazyListScope.episodeRows(state: EpisodeListState, vm: SeriesViewMod
 private fun EpisodeRow(episode: EpisodeEntity, progress: Float, done: Boolean, next: Boolean, onClick: () -> Unit) {
     val accent = mobileAccent
     Row(
-        Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.wholeRow().widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 8.dp).heightIn(min = 60.dp).clip(RoundedCornerShape(12.dp))
             .then(if (next) Modifier.background(accent.copy(alpha = 0.12f)) else Modifier)
             .clickable(onClick = onClick).padding(horizontal = 8.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -176,7 +177,7 @@ private fun EpisodeRow(episode: EpisodeEntity, progress: Float, done: Boolean, n
             modifier = Modifier.widthIn(min = 36.dp).padding(end = 8.dp),
         )
         Column(Modifier.weight(1f)) {
-            Text(episode.name, style = MobileType.Body, color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(episode.name, style = MobileType.Body, color = StageColors.Text, maxLines = 3, overflow = TextOverflow.Ellipsis)
             episode.plot?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MobileType.Line, color = StageColors.Muted, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 2.dp))
             }

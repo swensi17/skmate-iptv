@@ -5,8 +5,6 @@ package tv.own.owntv.features.mobile.settings
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +25,7 @@ import tv.own.owntv.features.mobile.kit.MobileConfirm
 import tv.own.owntv.features.mobile.kit.MobileGroup
 import tv.own.owntv.features.mobile.kit.MobileListSheet
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.start.PinSheet
 import tv.own.owntv.features.settings.SettingsViewModel
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -35,7 +34,7 @@ import tv.own.owntv.ui.components.OwnTVIcon
 @Composable
 internal fun MobileSettings(vm: SettingsViewModel, live: LiveViewModel, nav: MobileNav, onSwitchProfile: () -> Unit) {
     var updating by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 24.dp)) {
+    MobileScroll(Modifier.fillMaxSize(), Modifier.padding(bottom = 24.dp)) {
         MobileRow(stringResource(R.string.settings_playlists), { nav.open(MobileRoute.Playlists) }, icon = OwnTVIcon.PLAYLIST)
         MobileRow(stringResource(R.string.recording_title), { nav.open(MobileRoute.Recordings) }, icon = OwnTVIcon.REC)
         MobileRow(stringResource(R.string.more_profile_switch), onSwitchProfile, icon = OwnTVIcon.PERSON)

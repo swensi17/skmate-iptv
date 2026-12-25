@@ -8,9 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,6 +19,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -31,9 +30,11 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileGroup
+import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileSearchField
+import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.live.ChannelRowState
 import tv.own.owntv.features.mobile.live.MobileChannelMenu
 import tv.own.owntv.features.mobile.live.MobileChannelRow
@@ -59,7 +60,7 @@ internal fun MobileSearch(playback: MobilePlayback, nav: MobileNav) {
         Column(Modifier.fillMaxSize()) {
             MobileSearchField(query, vm::setQuery, Modifier.padding(horizontal = 16.dp, vertical = 4.dp).focusRequester(focus))
             when {
-                !SearchViewModel.isSearchable(query) -> LazyColumn {
+                !SearchViewModel.isSearchable(query) -> MobileList {
                     if (recent.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_recent)) }
                     items(recent) { MobileRow(it, { vm.setQuery(it) }, icon = OwnTVIcon.HISTORY) }
                 }
@@ -86,7 +87,7 @@ private fun Results(
     val minute = rememberMinute()
     val channels = results.channels.map { it.channel }
     LaunchedEffect(channels) { if (channels.isNotEmpty()) live.ensureNowPlaying(channels) }
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
+    MobileList(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 16.dp)) {
         if (channels.isNotEmpty()) item { MobileGroup(stringResource(R.string.search_channels)) }
         items(channels, key = { "c${it.id}" }) { channel ->
             MobileChannelRow(
@@ -110,12 +111,16 @@ private fun Results(
     }
 }
 
+private val LowWindow = 480.dp
+
 private fun <T> LazyListScope.posters(title: Int, items: List<T>, id: (T) -> Long, card: (T) -> PosterCard, onOpen: (T) -> Unit) {
     if (items.isEmpty()) return
     item { MobileGroup(stringResource(title)) }
     item {
-        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            items(items, key = { id(it) }) { MobilePoster(card(it), { onOpen(it) }, Modifier.width(112.dp)) }
+        // On a phone held sideways a poster of the usual size would never be in sight whole.
+        val low = LocalWindowInfo.current.containerDpSize.height < LowWindow
+        MobileStrip(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            items(items, key = { id(it) }) { MobilePoster(card(it), { onOpen(it) }, Modifier.width(if (low) 72.dp else 112.dp)) }
         }
     }
 }

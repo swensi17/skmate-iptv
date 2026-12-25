@@ -25,8 +25,8 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -44,7 +44,7 @@ internal fun MobileField(
     last: Boolean = false,
     problem: String? = null,
 ) {
-    Column(modifier.fillMaxWidth().padding(vertical = 6.dp)) {
+    Column(modifier.wholeRow().fillMaxWidth().padding(vertical = 6.dp)) {
         Text(label, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(bottom = 6.dp))
         BasicTextField(
             value = value,
@@ -74,11 +74,13 @@ private fun FieldBox(empty: Boolean, example: String, field: @Composable () -> U
         contentAlignment = Alignment.CenterStart,
     ) {
         if (empty) {
-            Text(example, style = MobileType.Row, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            MobileFitText(example, MobileType.Row, StageColors.Dim, least = HINT_LEAST)
         }
         field()
     }
 }
+
+private val HINT_LEAST = 10.sp
 
 @Composable
 internal fun MobileSearchField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String? = null) {
@@ -101,10 +103,7 @@ internal fun MobileSearchField(value: String, onChange: (String) -> Unit, modifi
                 OwnTVIcon(OwnTVIcon.SEARCH, StageColors.Muted, Modifier.padding(end = 10.dp).size(20.dp))
                 Box(Modifier.weight(1f).padding(vertical = 10.dp), contentAlignment = Alignment.CenterStart) {
                     if (value.isEmpty()) {
-                        Text(
-                            hint ?: stringResource(R.string.common_search_hint), style = MobileType.Row,
-                            color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis,
-                        )
+                        MobileFitText(hint ?: stringResource(R.string.common_search_hint), MobileType.Row, StageColors.Dim, least = HINT_LEAST)
                     }
                     field()
                 }

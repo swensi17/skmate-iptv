@@ -15,12 +15,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.tv.material3.Text
+import androidx.compose.ui.unit.sp
 import tv.own.owntv.R
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -34,9 +34,8 @@ internal fun MobileTopBar(title: String, modifier: Modifier = Modifier, onBack: 
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (onBack != null) MobileIconButton(OwnTVIcon.BACK, stringResource(R.string.common_back), onBack, mirrored = true)
-        Text(
-            title, style = if (onBack == null) MobileType.Title else MobileType.Heading, color = StageColors.Text,
-            maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f).padding(horizontal = 4.dp),
+        MobileFitText(
+            title, if (onBack == null) MobileType.Title else MobileType.Heading, StageColors.Text, Modifier.weight(1f).padding(horizontal = 4.dp), least = 13.sp,
         )
         actions()
     }
@@ -50,6 +49,7 @@ internal fun MobileFullPage(title: String, onBack: () -> Unit, actions: @Composa
             .windowInsetsPadding(WindowInsets.safeDrawing),
     ) {
         MobileTopBar(title, onBack = onBack, actions = actions)
-        Box(Modifier.weight(1f)) { content() }
+        // Its own page: the list it was opened from has no say in it.
+        Box(Modifier.weight(1f)) { CompositionLocalProvider(LocalRowsArea provides null, content = content) }
     }
 }

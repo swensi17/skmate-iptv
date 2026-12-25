@@ -14,8 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -46,9 +44,12 @@ import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileEmpty
+import tv.own.owntv.features.mobile.kit.MobileList
 import tv.own.owntv.features.mobile.kit.MobileLoading
+import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
@@ -101,7 +102,7 @@ private fun ProgrammeList(
 private fun DayStrip(days: List<ProgrammeDay>, chosen: LocalDate, today: LocalDate, zone: ZoneId, onPick: (LocalDate) -> Unit) {
     val format = rememberBestDateFormatter("EEEd")
     val first = remember { days.indexOfFirst { it.date == chosen }.coerceAtLeast(0) }
-    LazyRow(
+    MobileStrip(
         state = rememberLazyListState((first - 1).coerceAtLeast(0)),
         contentPadding = PaddingValues(horizontal = 16.dp, vertical = 6.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -126,7 +127,7 @@ private fun ProgrammeRows(channel: ChannelEntity, day: ProgrammeDay, now: Long, 
     // Read so that a reminder or a recording set in the sheet shows on its row at once.
     val reminders by epg.reminderRows.collectAsStateWithLifecycle()
     val recordings by epg.recordingRows.collectAsStateWithLifecycle()
-    LazyColumn(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
+    MobileList(Modifier.fillMaxSize(), state = state, contentPadding = PaddingValues(horizontal = 8.dp, vertical = 4.dp)) {
         itemsIndexed(day.programmes, key = { _, p -> p.startMs }) { _, p ->
             val marks = remember(p, reminders, recordings) {
                 (epg.reminderFor(channel, p) != null) to (epg.recordingFor(channel, p) != null)
@@ -155,14 +156,14 @@ private fun ProgrammeRow(
         else -> StageColors.Text
     }
     Row(
-        Modifier.heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
+        Modifier.wholeRow().heightIn(min = 52.dp).clip(RoundedCornerShape(12.dp))
             .then(if (onAir) Modifier.background(accent.copy(alpha = 0.12f)) else Modifier)
             .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(time, style = MobileType.Line, color = if (onAir) accent else StageColors.Muted, modifier = Modifier.widthIn(min = 52.dp).padding(end = 8.dp))
         Column(Modifier.weight(1f)) {
-            Text(programme.title, style = MobileType.Body, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(programme.title, style = MobileType.Body, color = ink, maxLines = 3, overflow = TextOverflow.Ellipsis)
             if (onAir) MobileProgress(programmeShare(programme.startMs, programme.stopMs, now), Modifier.padding(top = 6.dp))
         }
         if (reminded) OwnTVIcon(OwnTVIcon.BELL, accent, Modifier.padding(start = 8.dp).size(18.dp))

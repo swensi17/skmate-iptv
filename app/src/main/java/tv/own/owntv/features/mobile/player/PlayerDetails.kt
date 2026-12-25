@@ -8,8 +8,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -27,6 +25,8 @@ import tv.own.owntv.core.nav.MainSection
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileChip
 import tv.own.owntv.features.mobile.kit.MobileIconButton
+import tv.own.owntv.features.mobile.kit.MobileScroll
+import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.live.MobileProgramme
@@ -104,9 +104,6 @@ private fun MovieDetails(playback: MobilePlayback) {
     val selected by playback.models.movies.selectedMovie.collectAsStateWithLifecycle()
     val about = meta?.cache?.overview?.takeIf { selected?.id == movie?.id } ?: movie?.plot
     if (!about.isNullOrBlank()) {
-        Text(
-            about, style = MobileType.Body, color = StageColors.Body,
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(16.dp),
-        )
+        MobileScroll { MobileText(about, MobileType.Body, StageColors.Body, Modifier.padding(16.dp)) }
     }
 }

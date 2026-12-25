@@ -2,11 +2,8 @@
 
 package tv.own.owntv.features.mobile.live
 
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -23,7 +20,9 @@ import tv.own.owntv.core.model.RecordingStatus
 import tv.own.owntv.features.epg.EpgViewModel
 import tv.own.owntv.features.mobile.MobilePlayback
 import tv.own.owntv.features.mobile.kit.MobileRow
+import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSheet
+import tv.own.owntv.features.mobile.kit.MobileText
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.format.rememberSystemTimeFormatter
@@ -44,13 +43,13 @@ internal fun MobileProgrammeSheet(
         if (value.isNullOrBlank()) value = runCatching { epg.programmeFull(programme.id)?.description }.getOrNull()
     }
     MobileSheet(programme.title, onDismiss) { close ->
-        Column(Modifier.fillMaxWidth().weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+        MobileScroll(Modifier.fillMaxWidth().weight(1f, fill = false)) {
             Text(
                 stringResource(R.string.content_live_time_range, time(programme.startMs), time(programme.stopMs)),
                 style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(horizontal = 16.dp),
             )
             if (!about.isNullOrBlank()) {
-                Text(about.orEmpty(), style = MobileType.Body, color = StageColors.Body, modifier = Modifier.padding(16.dp))
+                MobileText(about.orEmpty(), MobileType.Body, StageColors.Body, Modifier.padding(16.dp))
             }
             if (programme.startMs <= now && programme.stopMs > now) {
                 MobileRow(stringResource(R.string.content_epg_watch_channel), { close { playback.switchTo(channel) } }, icon = OwnTVIcon.PLAY)
