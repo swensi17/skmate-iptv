@@ -35,7 +35,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -100,7 +99,7 @@ internal val sideTabsWidth: Dp
 /** The sections under the thumb. */
 @Composable
 internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
-    Row(Modifier.fillMaxWidth().padding(horizontal = 6.dp)) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp)) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.weight(1f)) }
     }
 }
@@ -109,7 +108,7 @@ internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect
 @Composable
 internal fun SideTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
     MobileScroll(Modifier.width(sideTabsWidth).padding(horizontal = 6.dp).mobilePanel().padding(vertical = 4.dp)) {
-        tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.fillMaxWidth()) }
+        tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.fillMaxWidth().padding(horizontal = 4.dp)) }
     }
 }
 
@@ -129,8 +128,7 @@ private fun Tab(section: MainSection, selected: Boolean, onClick: () -> Unit, mo
             }
         }
         MobileFitText(
-            section.mobileTitle(), if (selected) MobileType.Label.copy(fontWeight = FontWeight.Bold) else MobileType.Label,
-            if (selected) mobileAccent else StageColors.Muted, Modifier.padding(top = 3.dp), least = 7.sp, align = TextAlign.Center,
+            section.mobileTitle(), MobileType.Label, if (selected) mobileAccent else StageColors.Muted, Modifier.padding(top = 3.dp), least = 6.sp, align = TextAlign.Center,
         )
     }
 }
@@ -153,7 +151,7 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
             Modifier.padding(horizontal = 12.dp, vertical = if (low) 4.dp else 8.dp).height(if (low) 44.dp else 56.dp).aspectRatio(PICTURE_RATIO)
                 .clip(RoundedCornerShape(8.dp)).onGloballyPositioned { onSlot(it.boundsInRoot()) },
         )
-        Column(Modifier.weight(1f).padding(horizontal = 4.dp)) {
+        Column(Modifier.weight(1f).padding(horizontal = 4.dp, vertical = 4.dp)) {
             Text(titles.title, style = MobileType.Row, color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
             titles.line?.let { Text(it, style = MobileType.Line, color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
