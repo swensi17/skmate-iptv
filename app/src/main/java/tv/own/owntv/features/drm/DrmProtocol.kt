@@ -130,6 +130,9 @@ internal sealed interface DrmAsk {
 
     /** Where the picture goes, as shares of the page; null for the whole screen. */
     data class Picture(val box: DrmBox?) : DrmAsk
+
+    /** Nothing of the page is over the picture, or something is again. */
+    data class Bare(val on: Boolean) : DrmAsk
     data class Want(val channels: List<Long>) : DrmAsk
     data class Day(val channel: Long) : DrmAsk
     data class Details(val n: Int, val channel: Long, val start: Long) : DrmAsk
@@ -157,6 +160,7 @@ internal sealed interface DrmAsk {
             "tracks" to { o -> Tracks(o.getInt("n"), audio(o)) },
             "pickTrack" to { o -> PickTrack(audio(o), if (o.isNull("id")) null else o.getString("id").toInt()) },
             "picture" to { o -> Picture(if (o.isNull("box")) null else box(o)) },
+            "bare" to { o -> Bare(o.getBoolean("on")) },
             "want" to { o -> Want(ids(o.getJSONArray("ids"))) },
             "day" to { o -> Day(id(o)) },
             "details" to { o -> Details(o.getInt("n"), id(o), o.getLong("start")) },

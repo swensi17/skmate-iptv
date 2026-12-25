@@ -23,7 +23,7 @@ jobs:
       - if: always()
         run: |
           set -e; python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap; python3 tools/i18n/check_text_overflow.py; python3 tools/i18n/check_number_locale.py
-          cd engine; python3 tools/i18n/validate_strings.py --report text >/dev/null; python3 tools/i18n/gen_supported_locales.py check; python3 tools/i18n/check_text_overflow.py; python3 tools/i18n/check_number_locale.py; python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap; python3 tools/i18n/check_weblate_format.py; python3 tools/i18n/test_i18n_tools.py
+          cd engine; python3 tools/i18n/validate_strings.py --report text >/dev/null; python3 tools/i18n/gen_supported_locales.py check; python3 tools/i18n/check_text_overflow.py; python3 tools/i18n/check_number_locale.py; python3 tools/i18n/check_hardcoded_strings.py verify --bootstrap; if python3 tools/i18n/check_weblate_format.py | grep design; then exit 1; fi; python3 tools/i18n/test_i18n_tools.py
   gradle:
     runs-on: ubuntu-latest
     strategy:

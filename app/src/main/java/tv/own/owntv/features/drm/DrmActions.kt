@@ -27,6 +27,7 @@ internal class DrmHands(
     val ready: () -> Unit,
     val failed: (String) -> Unit,
     val leave: () -> Unit,
+    val bare: (Boolean) -> Unit,
 )
 
 /** What the shell knows and the design shows. */

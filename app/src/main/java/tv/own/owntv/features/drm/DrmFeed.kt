@@ -55,6 +55,7 @@ internal class DrmFeed(
             DrmAsk.Ready -> act.ready()
             is DrmAsk.Failed -> act.failed(ask.message)
             DrmAsk.Leave -> act.leave()
+            is DrmAsk.Bare -> act.bare(ask.on)
             is DrmAsk.Picture -> act.actions().picture(ask.box)
             is DrmAsk.Playlist -> act.actions().playlist(ask.id)
             DrmAsk.Reload -> act.actions().reload()
