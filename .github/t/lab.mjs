@@ -26,21 +26,21 @@ async function make(build, version, old, o = {}) {
   for (const n in f) { const b = Buffer.from(f[n]); files[`/${dir}${n}`] = b; m.files[n] = { size: b.length, sha256: sha(b) }; }
   const payload = JSON.stringify(m); return { m, signed: JSON.stringify({ payload, sig: sign(null, Buffer.from(payload), privateKey).toString("base64") }) };
 }
-const PKG = process.env.PKG, NEXT = process.env.NEXT; const html = fs.readFileSync(path.join(PKG, "index.html"), "utf8").replace(/<script src="\$WEBAPIS[^>]*><\/script>/, "");
-const B = {}; for (const [k, f] of [["n", "update.json"], ["o", "update-old.json"]]) { const t = fs.readFileSync(path.join(NEXT, f), "utf8"); const m = JSON.parse(JSON.parse(t).payload); const signed = JSON.stringify({ payload: JSON.parse(t).payload, sig: sign(null, Buffer.from(JSON.parse(t).payload), privateKey).toString("base64") }); B[k] = { b: { m, signed } }; }
-const TYPES = { js: "text/javascript", css: "text/css", svg: "image/svg+xml", json: "application/json" };
+const B = {};
+for (const old of [false, true]) { const k = old ? "o" : "n"; B[k] = { pkg: await make(100, "2.9.15", old), a: await make(200, "2.9.19", old), b: await make(300, "2.9.20", old), dead: await make(400, "2.9.21", old, { dead: true }) }; }
 const site = new Map(); // context name -> { offer, cut }
 const srv = http.createServer((q, s) => {
   const u = new URL(q.url, "http://x"); const [, ctx, shell, line, ...rest] = u.pathname.split("/"); const p = "/" + rest.join("/"); const c = site.get(ctx) ?? {}; const send = (b, t) => { s.writeHead(200, { "Content-Type": t, "Cache-Control": "no-store" }); s.end(b); };
-  if (p === "/index.html") return send(html, "text/html");
+  if (p === "/index.html") { const emb = (x) => JSON.stringify({ ...x.m, files: Object.fromEntries(Object.keys(x.m.files).map((n) => [n, 1])) }); return send(`<!doctype html><body><div id="app"></div><script>window.__SKMATE_EMBEDDED__=${emb(B.n.pkg)};window.__SKMATE_EMBEDDED_OLD__=${emb(B.o.pkg)};</script><script src="nacl.min.js"></script><script src="shell.js"></script></body>`, "text/html"); }
   if (p === "/shell.js") return send(SHELLS[shell], "text/javascript"); if (p === "/nacl.min.js") return send(NACL, "text/javascript");
   if (/update(-old)?\.json$/.test(p)) return c.offer ? send(B[line][c.offer].signed, "application/json") : (s.writeHead(404), s.end());
-  const f = [path.join(PKG, p), path.join(NEXT, p.replace(/^\/old\//, "/../old/"))].find((x) => fs.existsSync(x) && fs.statSync(x).isFile()); if (!f) { s.writeHead(404); return s.end(); }
-  send(fs.readFileSync(f), TYPES[f.split(".").pop()] ?? "application/octet-stream");
+  const b = files[p]; if (!b) { s.writeHead(404); return s.end(); }
+  if (c.cut !== undefined && !/-100\./.test(p) && c.cut-- <= 0) { q.socket.destroy(); return; }
+  send(b, p.endsWith("js") ? "text/javascript" : p.endsWith("css") ? "text/css" : "image/png");
 });
 await new Promise((r) => srv.listen(0, "127.0.0.1", r)); const PORT = srv.address().port;
 const dir = fs.mkdtempSync(path.join(os.tmpdir(), "skota-"));
-const p = spawn(CHROME, ["--headless=new", "--no-sandbox", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--disable-gpu", "--host-resolver-rules=MAP * 127.0.0.1:9, EXCLUDE 127.0.0.1", "about:blank"], { stdio: "ignore" });
+const p = spawn(CHROME, ["--headless=new", "--no-sandbox", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run", "--disable-background-timer-throttling", "--disable-renderer-backgrounding", "--disable-backgrounding-occluded-windows", "--disable-gpu", "about:blank"], { stdio: "ignore" });
 let info; for (let i = 0; i < 200 && !info; i++) { await sleep(100); try { info = fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n"); } catch { /* not yet */ } }
 const ws = new WebSocket(`ws://127.0.0.1:${info[0]}${info[1]}`); await new Promise((r) => { ws.onopen = r; });
 let id = 0; const wait = new Map(); ws.onmessage = (e) => { const d = JSON.parse(e.data); if (d.id) { wait.get(d.id)?.(d.result ?? d); wait.delete(d.id); } };
@@ -62,19 +62,32 @@ class TV {
     await cmd("Page.enable", {}, this.s); const set = `try{localStorage.setItem("skmate.ota.source",location.href.replace(/index.html.*/,"update${this.line === "o" ? "-old" : ""}.json"));localStorage.setItem("skmate.ota.checkAfter","700");${this.line === "o" ? 'localStorage.setItem("skmate.shell.old","1");' : ""}localStorage.setItem("mine","kept");localStorage.setItem("lab",${JSON.stringify(JSON.stringify(lab))})}catch(e){}`;
     await cmd("Page.addScriptToEvaluateOnNewDocument", { source: set + SLOW }, this.s); await cmd("Page.navigate", { url: url + "index.html" }, this.s); this.t = Date.now(); }
   async ev(x) { const r = await cmd("Runtime.evaluate", { expression: x, awaitPromise: true, returnByValue: true }, this.s); return r.result?.value; }
-  async run(max = 90000) { const t = Date.now(); let v; while (!(v = await this.ev(`(document.getElementById('app').firstChild?([].some.call(document.scripts,function(s){return /^blob:/.test(s.src)})?300:100):0)`)) && Date.now() - t < max) await sleep(150); this.log.push(`${v}@${((Date.now() - this.t) / 1000).toFixed(0)}s`); return v; }
+  async run(max = 90000) { const t = Date.now(); let v; while (!(v = await this.ev("window.__RUN||0")) && Date.now() - t < max) await sleep(150); this.log.push(`${v}@${((Date.now() - this.t) / 1000).toFixed(0)}s`); return v; }
   state() { return this.ev(`localStorage.getItem("${this.line === "o" ? "skmate.ota.old.v1" : "skmate.ota.v1"}")`).then((x) => JSON.parse(x || "null")); }
   until(ms) { return sleep(Math.max(0, this.t + ms - Date.now())); }
   async off(kill = false) { if (kill) { void cmd("Page.crash", {}, this.s); await sleep(300); } else { await cmd("Page.navigate", { url: "about:blank" }, this.s); await sleep(200); } await cmd("Target.closeTarget", { targetId: this.target }); await sleep(kill ? 700 : 200); }
   async full(lab) { await this.on(lab); const v = await this.run(); await sleep(23000); await this.off(); return v; }
-  async fetched(build) { for (let i = 0; i < 600; i++) { const s = await this.state(); if (Math.max(s?.candidate?.build ?? 0, s?.current?.build ?? 0) >= build) return true; await sleep(200); } return false; }
+  async fetched(build) { for (let i = 0; i < 100; i++) { const s = await this.state(); if (Math.max(s?.candidate?.build ?? 0, s?.current?.build ?? 0) >= build) return true; await sleep(200); } return false; }
   // package 100 -> 200 held -> 300 held, as over two releases
   async lived() { this.site.offer = "a"; await this.on(); await this.run(); await this.fetched(200); await this.off(); await this.full(); this.site.offer = "b"; await this.on(); await this.run(); await this.fetched(300); await sleep(500); await this.off(); await this.full(); await this.full(); this.log = []; }
   // the app is asked how it stands after a quiet start
   async plain(lab) { await this.on(lab); const v = await this.run(); await this.until(1500 + (Date.now() - this.t)); await this.off(); return v; }
 }
-const SCEN = { real: async (tv) => { const N = B[tv.line].b.m.build; tv.site.offer = "b"; await tv.on(); await tv.run(); tv.log.push(`fetched:${await tv.fetched(N)}`); await sleep(500); await tv.off(); await tv.on(); await tv.run(); await sleep(27000); const st = await tv.state(); tv.log.push(`cur=N:${st.current?.build === N} prev=N:${st.previous?.build === N}`);
-  const r = await cmd("Page.captureScreenshot", { format: "jpeg", quality: 70 }, tv.s); fs.mkdirSync("out", { recursive: true }); fs.writeFileSync(`out/${tv.name}.jpg`, Buffer.from(r.data, "base64")); await tv.off(); await tv.full({ read: 5000 }); await tv.full({ read: 20000 }); await tv.full(); for (let i = 0; i < 2; i++) { await tv.on(); await tv.run(); await sleep(1500); await tv.off(true); } await tv.full(); return tv.log; } };
+const SCEN = {
+  read5: async (tv) => { await tv.lived(); await tv.full({ read: 5000 }); await tv.plain(); return tv.log; },
+  read20: async (tv) => { await tv.lived(); await tv.full({ read: 20000 }); await tv.full(); await tv.plain(); return tv.log; },
+  read60: async (tv) => { await tv.lived(); await tv.full({ read: 60000 }); await tv.full(); await tv.plain(); return tv.log; },
+  open20: async (tv) => { await tv.lived(); await tv.full({ open: 20000 }); await tv.full(); await tv.plain(); return tv.log; },
+  hang: async (tv) => { await tv.lived(); await tv.full({ hang: 1 }); await tv.full(); await tv.plain(); return tv.log; },
+  ...Object.fromEntries([3, 10, 19].flatMap((s) => [["shut" + s, false], ["kill" + s, true]].map(([n, k]) => [n, async (tv) => { // a new build closed s seconds after its start, twice
+    tv.site.offer = "a"; await tv.on(); await tv.run(); await tv.fetched(200); await tv.off(); await tv.full(); await tv.full(); tv.site.offer = "b"; await tv.on(); await tv.run(); await tv.fetched(300); await sleep(300); await tv.off(); tv.log = [];
+    for (let i = 0; i < 2; i++) { await tv.on(); await tv.run(); await tv.until(s * 1000); await tv.off(k); } await tv.full(); await tv.plain(); return tv.log; }]))),
+  room: async (tv) => { tv.site.offer = "a"; await tv.on(); await tv.run(); await tv.fetched(200); await tv.off(); await tv.full(); await tv.full(); tv.log = []; tv.site.offer = "b"; await tv.on({ quota: 300 }); await tv.run(); await sleep(24000); await tv.off(); await tv.plain({ quota: 300 }); await tv.on(); await tv.run(); await tv.fetched(300); await sleep(300); await tv.off(); await tv.plain(); return tv.log; },
+  cut: async (tv) => { tv.site.offer = "a"; await tv.on(); await tv.run(); await tv.fetched(200); await tv.off(); await tv.full(); tv.log = []; tv.site.offer = "b"; tv.site.cut = 9; await tv.on(); await tv.run(); await sleep(24000); await tv.off(); tv.site.cut = undefined; await tv.on(); await tv.run(); await tv.fetched(300); await sleep(300); await tv.off(); await tv.plain(); return tv.log; },
+  gone: async (tv) => { await tv.lived(); await tv.on(); await tv.run(); await tv.ev(`new Promise(function(ok){var r=indexedDB.open("skmate-ota",1);r.onsuccess=function(){var t=r.result.transaction("files","readwrite");t.objectStore("files").delete("300/c3-300.js");t.oncomplete=function(){r.result.close();ok(1)}}})`); await tv.off(); tv.log = []; await tv.full(); await tv.full(); await tv.plain(); return tv.log; },
+  dead: async (tv) => { await tv.lived(); tv.site.offer = "dead"; await tv.on(); await tv.run(); await tv.fetched(400); await sleep(300); await tv.off(); tv.log = []; for (let i = 0; i < 8; i++) await tv.full(); return tv.log; },
+  twenty: async (tv) => { await tv.lived(); for (let i = 0; i < 20; i++) await (i === 7 ? tv.full({ read: 20000 }) : tv.plain()); return tv.log; },
+};
 const names = (SC || Object.keys(SCEN).join(",")).split(","), LINES = (process.env.LINES ?? "n,o").split(",");
 const jobs = []; for (const sh of Object.keys(SHELLS)) for (const l of LINES) for (const n of names) jobs.push([sh, l, n]);
 const out = []; let k = 0;
