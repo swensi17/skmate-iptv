@@ -28,18 +28,20 @@ def alive():
     d=dump(); return d
 os.system('adb install f/base.apk'); sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(25); shot('base','01'); tap('^Принять',5)
 if not tap('Добавить плейлист'): k(23); time.sleep(3)
-shot('base','02'); tap('^Вручную|Ссылка|URL',3); shot('base','03')
+shot('base','02'); tap('^Вручн',4); shot('base','03')
 e=[t for t in re.findall(r'<node [^>]*>',dump()) if 'EditText' in t]
 if e: b=list(map(int,re.findall(r'-?\d+',re.search(r'bounds="([^"]*)"',e[0])[1]))); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}')
 else: k(20,20,23)
 time.sleep(2); sh('input text http://10.0.2.2:8000/pl.m3u'); time.sleep(1); shot('base','04')
 if 'mInputShown=true' in sh('dumpsys input_method'): k(4)
-tap('Начать импорт',25); shot('base','05'); tap('^Продолжить',10); shot('base','06')
+if not tap('Начать импорт',25): sh('input swipe 360 900 360 400 300'); time.sleep(1); tap('Начать импорт',25)
+shot('base','05'); tap('^Продолжить',10); shot('base','06')
+tap('^Понял',3); before=dump(); shot('base','06b'); had='Первый канал 1' in before
 db=lambda: sh(f'run-as {P} ls') or sh(f'ls -l /data/data/{P}/databases /data/data/{P}/files/datastore')
 v=lambda: re.findall(r'versionName=(\S+)|firstInstallTime=(.*)',sh(f'dumpsys package {P}'))
-rep=['было',str(v()),db()]; sh(f'am force-stop {P}'); r=subprocess.run(['adb','install','-r','f/new.apk'],capture_output=True); rep+=['установка: '+(r.stdout+r.stderr).decode()[-120:]]
+rep=['каналы были до обновления: '+str(had),'было',str(v()),db()]; sh(f'am force-stop {P}'); r=subprocess.run(['adb','install','-r','f/new.apk'],capture_output=True); rep+=['установка: '+(r.stdout+r.stderr).decode()[-120:]]
 sh(f'monkey -p {P} -c android.intent.category.LAUNCHER 1'); time.sleep(20); shot('new','07'); d=dump(); rep+=['стало',str(v()),db()]
-ok=('Каналы' in d and 'Первый канал 1' in d and 'Добавить плейлист' not in d); rep.append('плейлист и каналы на месте' if ok else 'НЕ НА МЕСТЕ')
+ok=(had and 'Каналы' in d and 'Первый канал 1' in d and 'Добавить плейлист' not in d); rep.append('плейлист и каналы на месте' if ok else 'НЕ НА МЕСТЕ')
 tap('^\\|?Настройки',4); shot('new','08'); [sh('input swipe 400 1000 400 200 200') for _ in range(9)]; time.sleep(2); shot('new','09')
 c=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); bad=P in c; rep.append('падение '+c[:1500] if bad else 'падений нет')
 open('out/report.txt','w').write('\n'.join(rep)); print('\n'.join(rep)); sys.exit(0 if ok and not bad and r.returncode==0 else 1)
