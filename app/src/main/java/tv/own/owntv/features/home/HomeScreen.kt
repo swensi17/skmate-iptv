@@ -1,5 +1,6 @@
 package tv.own.owntv.features.home
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.core.epg.displayLogoUrl
 import tv.own.owntv.ui.stage.backdropLeftWash
@@ -29,7 +30,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentHeight
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -394,7 +394,7 @@ fun HomeScreen(
         restedTrending?.let { TrendingBackdrop(it, folded = inRows, modifier = Modifier.align(Alignment.TopEnd)) }
         posterItem?.let { TrendingBackdrop(it, folded = true, modifier = Modifier.align(Alignment.TopEnd)) }
         CompositionLocalProvider(LocalBringIntoViewSpec provides homeBringIntoViewSpec) {
-            LazyColumn(
+            ListColumn(
                 modifier = Modifier
                     .fillMaxSize()
                     .onFocusChanged { pageHasFocus[0] = it.hasFocus; if (it.hasFocus) onChildFocused() }

@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -48,6 +47,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import tv.own.owntv.R
 import tv.own.owntv.core.storage.StorageAccess
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageSurface
@@ -302,7 +302,7 @@ private fun PlaceList(places: List<Place>, focusFirst: Boolean, cameFrom: File?,
     val focus = remember(places, target) { FocusRequester() }
     LaunchedEffect(places, focusFirst) { if (focusFirst) { delay(FOCUS_DELAY_MS); runCatching { focus.requestFocus() } } }
     val context = LocalContext.current
-    LazyColumn(Modifier.fillMaxWidth().focusGroup(), verticalArrangement = Arrangement.spacedBy(4.mpx)) {
+    ListColumn(Modifier.fillMaxWidth().focusGroup(), verticalArrangement = Arrangement.spacedBy(4.mpx)) {
         itemsIndexed(places) { i, place ->
             val free = if (place.volume) {
                 runCatching { android.text.format.Formatter.formatShortFileSize(context, place.dir.usableSpace) }.getOrNull()
@@ -326,7 +326,7 @@ private fun FolderList(folder: Folder, focusFirst: Boolean, cameFrom: File?, onO
         delay(FOCUS_DELAY_MS)
         runCatching { focus.requestFocus() }
     }
-    LazyColumn(Modifier.fillMaxWidth().focusGroup(), state = state, verticalArrangement = Arrangement.spacedBy(4.mpx)) {
+    ListColumn(Modifier.fillMaxWidth().focusGroup(), state = state, verticalArrangement = Arrangement.spacedBy(4.mpx)) {
         itemsIndexed(folder.folders, key = { _, f -> f.absolutePath }) { i, f ->
             ExplorerRow(OwnTVIcon.FOLDER, f.name, folderWord, if (i == target) Modifier.focusRequester(focus) else Modifier) { onOpen(f) }
         }

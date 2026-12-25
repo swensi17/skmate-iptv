@@ -26,7 +26,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Stable
@@ -61,7 +60,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.features.live.edgeScrollSpec
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -69,6 +67,8 @@ import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.longPressMenuGuard
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageSearchField
@@ -76,6 +76,7 @@ import tv.own.owntv.ui.stage.StageStepper
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageSwitch
 import tv.own.owntv.ui.stage.StageTag
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.sheetBleed
 import tv.own.owntv.ui.stage.stageGlass
@@ -357,7 +358,7 @@ fun StageSettingsPage(
                         .fillMaxHeight()
                         .focusRequester(rowsFocus)
                         .focusGroup()
-                        .verticalScroll(scroll)
+                        .listScroll(scroll)
                         .padding(bottom = 40.mpx),
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
                     content = rows,
@@ -424,7 +425,7 @@ private fun SettingsSidePage(
                         .fillMaxSize()
                         .focusRequester(rowsFocus)
                         .focusGroup()
-                        .verticalScroll(scroll)
+                        .listScroll(scroll)
                         .padding(start = 0.mpx, end = 0.mpx, top = 12.mpx, bottom = 40.mpx),
                     verticalArrangement = Arrangement.spacedBy(0.mpx),
                     content = rows,
@@ -449,7 +450,7 @@ private fun SettingsSidePage(
                         .fillMaxSize()
                         .background(sheetFill())
                         .focusGroup()
-                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                        .listScroll(androidx.compose.foundation.rememberScrollState())
                         .padding(start = SheetEditorInset, end = SheetEditorInset, top = 20.mpx, bottom = 40.mpx),
                 ) {
                     // Lists of choices reach past this padding to the sheet's edges, as the sheet's own rows do.
@@ -774,7 +775,7 @@ fun androidx.compose.foundation.layout.ColumnScope.PanelChoices(picker: PanelPic
                 modifier = Modifier.fillMaxWidth().padding(bottom = 10.mpx).focusRequester(search),
             )
         }
-        androidx.compose.foundation.lazy.LazyColumn(
+        ListColumn(
             Modifier.weight(1f, fill = false), state = list,
             // In the sheet the rows touch, as the sheet's own rows do.
             verticalArrangement = Arrangement.spacedBy(choiceGap(sheet)),
@@ -1356,7 +1357,7 @@ fun StageFormPage(
                         .weight(1f, fill = false)
                         .focusRequester(rowsFocus)
                         .focusGroup()
-                        .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                        .listScroll(androidx.compose.foundation.rememberScrollState())
                         .padding(bottom = 24.mpx),
                     verticalArrangement = Arrangement.spacedBy(6.mpx),
                 ) {

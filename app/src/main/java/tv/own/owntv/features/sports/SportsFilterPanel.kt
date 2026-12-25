@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
@@ -24,16 +23,17 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.sports.MinQuality
 import tv.own.owntv.core.sports.WatchFilter
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageRow
 import tv.own.owntv.ui.stage.StageSwitch
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
@@ -64,7 +64,7 @@ fun SportsFilterPanel(state: MatchPageState, onFilter: (WatchFilter) -> Unit, on
                     .stageGlass(33.mpx, overContent = true)
                     .trapAllFocusExit()
                     .focusGroup()
-                    .verticalScroll(rememberScrollState())
+                    .listScroll(rememberScrollState())
                     .padding(horizontal = 42.mpx, vertical = 36.mpx),
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {

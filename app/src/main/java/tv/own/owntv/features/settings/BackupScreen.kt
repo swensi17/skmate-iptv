@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
@@ -34,7 +33,6 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import org.koin.androidx.compose.koinViewModel
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.backup.BackupManager
 import tv.own.owntv.core.backup.SavedCopies
@@ -49,8 +47,10 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageTile
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.StageColors
@@ -175,7 +175,7 @@ fun BackupScreen(
             }
             .focusGroup()
             // The cards and the saved copies are taller than the sheet at a large font.
-            .verticalScroll(rememberScrollState()),
+            .listScroll(rememberScrollState()),
     ) {
         if (!tv.own.owntv.ui.theme.LocalInSettingsSheet.current) Text(stringResource(R.string.settings_backup_title), style = stageText(42, 800, (-1).mpxSp), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
         val last = lastBackup

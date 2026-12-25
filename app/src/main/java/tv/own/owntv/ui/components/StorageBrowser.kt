@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -34,6 +33,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import androidx.tv.material3.Text
 import tv.own.owntv.R
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.core.storage.StorageAccess
 import java.io.File
@@ -167,7 +167,9 @@ private fun StorageBrowserContent(
             }
 
             // Cap the list to the screen (minus dialog chrome) so the footer buttons stay reachable.
-            LazyColumn(Modifier.heightIn(max = 520.mpx).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+            ListColumn(
+                Modifier.heightIn(max = 520.mpx).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(2.mpx),
+            ) {
                 if (dir == null) {
                     if (!hasAccess) {
                         item {

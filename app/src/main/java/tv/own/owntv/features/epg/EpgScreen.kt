@@ -1,5 +1,6 @@
 package tv.own.owntv.features.epg
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.roomFor
 import androidx.activity.compose.BackHandler
@@ -23,7 +24,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.gestures.scrollBy
@@ -705,7 +705,7 @@ fun EpgScreen(
                         modifier = Modifier.padding(start = gx).width(timelineW).height(rulerH),
                     )
                     CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec) {
-                        LazyColumn(
+                        ListColumn(
                             state = rowListState,
                             modifier = Modifier
                                 .padding(start = fx(48), end = fx(64), top = rulerH + 8.mpx)

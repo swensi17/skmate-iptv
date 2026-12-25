@@ -22,7 +22,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,19 +46,20 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
-import androidx.tv.material3.Text
 import tv.own.owntv.R
 import tv.own.owntv.core.theme.AccentColor
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.hsvToHex
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageButton
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.stage.StageFocus
 import tv.own.owntv.ui.stage.StageTag
 import tv.own.owntv.ui.stage.drawOuterRing
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.stage.textIcon
@@ -173,7 +173,7 @@ fun StageColorPopup(
                     .padding(top = 40.mpx)
                     .width(1100.mpx)
                     .stageGlass(30.mpx, overContent = true)
-                    .verticalScroll(rememberScrollState())
+                    .listScroll(rememberScrollState())
                     .padding(30.mpx),
                 verticalArrangement = Arrangement.spacedBy(26.mpx),
             ) {

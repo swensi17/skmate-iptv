@@ -1,7 +1,6 @@
 package tv.own.owntv.features.live
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
@@ -11,6 +10,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.stringResource
 import tv.own.owntv.core.live.CatchupJumps
 import tv.own.owntv.R
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpx
 import tv.own.owntv.ui.format.rememberBestDateFormatter
 
@@ -39,7 +39,7 @@ internal fun CatchupJumpRows(
     val zone = remember { java.util.TimeZone.getDefault() }
     val timeOnly = rememberBestDateFormatter("Hm")
     val withDay = rememberBestDateFormatter("EEEHm")
-    LazyColumn(modifier, verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+    ListColumn(modifier, verticalArrangement = Arrangement.spacedBy(2.mpx)) {
         items(offsetsSec, key = { it }) { offset ->
             val at = CatchupJumps.instantFor(offset, nowMs)
             tv.own.owntv.ui.stage.StagePopupOption(

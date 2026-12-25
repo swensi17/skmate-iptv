@@ -1,5 +1,6 @@
 package tv.own.owntv.features.search
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.headlineText
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.stageTone
@@ -24,7 +25,6 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -413,7 +413,7 @@ fun SearchScreen(
 
         if (showingResults && !shown.isEmpty) {
             val sep = dotSeparator()
-            LazyColumn(
+            ListColumn(
                 state = listState,
                 modifier = Modifier
                     .padding(start = listX, top = if (searching) ResultsTop else 192.mpx, bottom = 80.mpx)

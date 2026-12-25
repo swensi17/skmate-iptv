@@ -1,5 +1,6 @@
 package tv.own.owntv.features.live
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.OnAirChip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -7,6 +8,8 @@ import androidx.compose.foundation.layout.widthIn
 import tv.own.owntv.ui.components.GuideStatusText
 import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
+import tv.own.owntv.ui.stage.PartText
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
@@ -31,7 +34,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.ui.draw.drawWithContent
 import tv.own.owntv.ui.components.reportOkHeld
 import androidx.compose.foundation.lazy.LazyListState
@@ -50,7 +52,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.draw.clip
@@ -603,7 +604,7 @@ internal fun LiveStagePane(
             Modifier
         ).then(
             if (tvBox) {
-                Modifier.paneTopFade(pictureGone).verticalScroll(paneScroll)
+                Modifier.paneTopFade(pictureGone).listScroll(paneScroll)
             } else {
                 Modifier
             },
@@ -738,8 +739,11 @@ internal fun LiveStagePane(
                     // The picture stays on its own channel: the text says whose programme this is.
                     storyChannelLine(it, StageColors.Muted)
                 }
-                Text(now.title, style = stageText(42, 800, (-0.5).mpxSp), color = StageColors.Text, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(
+                PartText(
+                    now.title, style = stageText(42, 800, (-0.5).mpxSp), color = StageColors.Text, maxLines = 2,
+                    overflow = TextOverflow.Ellipsis,
+                )
+                PartText(
                     detailsLine(now, nowNext.nowDetails),
                     style = stageText(19, 400), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.padding(top = 8.mpx, bottom = 16.mpx),
@@ -749,7 +753,7 @@ internal fun LiveStagePane(
                 // The archive by day lives behind ▶; a channel that has one says so, or nobody finds it.
                 val offersArchive = channel?.catchup == true && other == null
                 if (tvBox && offersArchive && !besideGuide) {
-                    Text(
+                    PartText(
                         stringResource(R.string.content_hint_archive_days),
                         style = stageText(17, 600), color = stageAccent.accent,
                         maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = 12.mpx),
@@ -772,7 +776,7 @@ internal fun LiveStagePane(
                     }
                 } else {
                     story?.let {
-                        Text(
+                        PartText(
                             it, style = stageText(19, 400).copy(lineHeight = (19 * 1.55f).mpxSp, textAlign = TextAlign.Justify, hyphens = androidx.compose.ui.text.style.Hyphens.Auto, lineBreak = androidx.compose.ui.text.style.LineBreak.Paragraph), color = stageTone(Color(0xFFCCD6D2), StageColors.Body),
                             maxLines = Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
                             // No poster: the text itself takes the cursor that ▶ brings over.
@@ -805,7 +809,7 @@ internal fun LiveStagePane(
                                 }
                             } else {
                                 Modifier.heightIn(max = 240.mpx)
-                                    .verticalScroll(androidx.compose.foundation.rememberScrollState())
+                                    .listScroll(androidx.compose.foundation.rememberScrollState())
                             },
                         )
                         .focusGroup(),
@@ -884,22 +888,8 @@ private fun Modifier.paneTopFade(on: Boolean): Modifier = if (!on) this else thi
 private const val TV_BOX_MORE_ROWS = 14
 private const val PANE_FADE = 36
 
-/** Scroll only as far as the focused item, plus one row of room, needs (the TV default pins it a third down). */
-@OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
-internal val edgeScrollSpec = object : androidx.compose.foundation.gestures.BringIntoViewSpec {
-    override fun calculateScrollDistance(offset: Float, size: Float, containerSize: Float): Float {
-        // One row of room kept ahead of the highlight, so the next row is already laid out: a held
-        // ▲/▼ otherwise outran the list at the edge and stopped.
-        val room = size.coerceAtMost((containerSize - size).coerceAtLeast(0f) / 2f)
-        val lead = offset - room
-        val trailing = offset + size + room - containerSize
-        return when {
-            lead >= 0f && trailing <= 0f -> 0f
-            lead < 0f || size > containerSize -> lead
-            else -> trailing
-        }
-    }
-}
+/** Scroll only as far as the focused item, plus one row of room, needs. */
+internal val edgeScrollSpec = tv.own.owntv.ui.stage.EdgeScroll()
 
 /** A category as the Stage sheet / column shows it: the rail item, its parsed name and its count. */
 internal data class LiveCategoryEntry(
@@ -1120,7 +1110,7 @@ internal fun LiveCategories(
             androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec,
             tv.own.owntv.ui.stage.LocalEdgeToEdgeRows provides edgeRows,
         ) {
-        LazyColumn(
+        ListColumn(
             state = listState,
             modifier = Modifier
                 .fillMaxWidth()

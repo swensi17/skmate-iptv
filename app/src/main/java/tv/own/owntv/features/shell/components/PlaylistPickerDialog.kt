@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.StageColors
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
@@ -7,7 +8,6 @@ import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
@@ -84,7 +84,7 @@ fun StagePlaylistMenu(
             )
             // The list scrolls under a fixed heading: without it the menu ran off the bottom of the screen
             // at about 17 playlists, and the rest could not be reached (#6).
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            Column(Modifier.weight(1f, fill = false).listScroll(rememberScrollState())) {
                 tv.own.owntv.ui.stage.StageMenuItem(
                     text = stringResource(R.string.content_all_playlists),
                     icon = tv.own.owntv.ui.components.OwnTVIcon.LAYERS,

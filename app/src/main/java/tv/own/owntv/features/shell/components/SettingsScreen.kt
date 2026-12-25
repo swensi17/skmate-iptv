@@ -1,5 +1,6 @@
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.ui.stage.roomFor
 import tv.own.owntv.ui.theme.StageColors
@@ -31,7 +32,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -1777,7 +1777,7 @@ private fun androidx.compose.foundation.layout.ColumnScope.StartupChannelList(
         )
         return
     }
-    LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+    ListColumn(Modifier.fillMaxWidth().weight(1f, fill = false), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
         items(channels, key = { it.id }) { channel ->
             val isSelected = selected?.let { ref ->
                 ref.sourceId == channel.sourceId &&

@@ -1,12 +1,14 @@
 package tv.own.owntv.features.more
 
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.PartText as Text
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.features.live.tableRule
 import tv.own.owntv.ui.theme.stageTone
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
@@ -26,7 +28,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -57,7 +58,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.em
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -311,7 +311,7 @@ private fun SettingsGroupList(entry: FocusRequester, onOpenGroup: (Int) -> Unit,
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { groupListScroll = scroll.value } }
     tv.own.owntv.features.settings.SettingsSheet(title = stringResource(R.string.common_nav_settings), scrim = true, fromStart = back != null, slideIn = !returning) {
         Column(
-            Modifier.fillMaxWidth().weight(1f).focusGroup().verticalScroll(scroll)
+            Modifier.fillMaxWidth().weight(1f).focusGroup().listScroll(scroll)
                 .padding(start = 0.mpx, end = 0.mpx, top = 12.mpx, bottom = 40.mpx),
             verticalArrangement = Arrangement.spacedBy(0.mpx),
         ) {
@@ -545,7 +545,7 @@ internal fun HistoryPage(
             EmptyNote(stringResource(R.string.more_history_empty))
             return@Column
         }
-        LazyColumn(Modifier.padding(top = 26.mpx).fillMaxSize(), contentPadding = PaddingValues(bottom = 40.mpx)) {
+        ListColumn(Modifier.padding(top = 26.mpx).fillMaxSize(), contentPadding = PaddingValues(bottom = 40.mpx)) {
             items(rows, key = { it.type.name + it.id }) { e ->
                 val left = when {
                     e.durationMs > 0 && e.positionMs > 0 -> timeLeftText(((e.durationMs - e.positionMs).coerceAtLeast(0L) + 59_999L) / 60_000L)
@@ -617,7 +617,7 @@ internal fun AboutPage(vm: MoreCountsViewModel, entry: FocusRequester) {
     val line: @Composable () -> Unit = {
         Box(Modifier.fillMaxWidth().padding(horizontal = AboutInset).height(1.mpx).background(StageColors.Text.copy(alpha = 0.12f)))
     }
-    Column(Modifier.fillMaxSize().focusGroup().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx)) {
+    Column(Modifier.fillMaxSize().focusGroup().listScroll(androidx.compose.foundation.rememberScrollState()).padding(bottom = 40.mpx)) {
         // The thanks with an outlined heart after it (the version sits beside the page title, see MoreScreen).
         Row(Modifier.padding(start = AboutInset, end = AboutInset), horizontalArrangement = Arrangement.spacedBy(12.mpx), verticalAlignment = Alignment.CenterVertically) {
             Text(stringResource(R.string.about_thanks_title), style = stageText(30, 800), color = StageColors.Text, maxLines = 2, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))

@@ -1,5 +1,6 @@
 package tv.own.owntv.features.sports
 
+import tv.own.owntv.ui.stage.ListGrid
 import tv.own.owntv.ui.stage.roomFor
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.animateIntAsState
@@ -20,7 +21,6 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items as gridItems
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -172,7 +172,7 @@ internal fun SportsBoard(
                 }
             }
             }
-            LazyVerticalGrid(
+            ListGrid(
                 columns = GridCells.Fixed(2),
                 state = memory.grid,
                 modifier = Modifier.weight(1f).fillMaxWidth().focusGroup(),

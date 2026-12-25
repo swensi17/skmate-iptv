@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.components.peekRow
 import tv.own.owntv.ui.components.rowAt
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageProgress
 import tv.own.owntv.ui.stage.StageSurface
 import tv.own.owntv.ui.theme.StageColors
@@ -75,7 +75,7 @@ internal class TileActions(
 internal fun LiveTileGrid(state: LazyListState, set: TileSet, actions: TileActions, modifier: Modifier = Modifier) {
     val cols = set.columns
     val rowCount = (set.items.itemCount + cols - 1) / cols
-    LazyColumn(
+    ListColumn(
         state = state,
         modifier = modifier.fillMaxSize(),
         verticalArrangement = Arrangement.spacedBy(TILE_GAP.mpx),

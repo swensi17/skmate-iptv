@@ -10,7 +10,6 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -36,6 +35,7 @@ import tv.own.owntv.core.sports.MatchNotifications
 import tv.own.owntv.core.sports.model.Match
 import tv.own.owntv.ui.components.OwnTVPopup
 import tv.own.owntv.ui.components.trapAllFocusExit
+import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.StageKeyHints
 import tv.own.owntv.ui.stage.StageTag
 import tv.own.owntv.ui.theme.StageColors
@@ -113,7 +113,7 @@ fun OtherChannelsPanel(session: SportsSession, playingId: Long?, onSwitch: (Spor
                 if (langs.isNotEmpty()) {
                     Row(Modifier.padding(top = 15.mpx)) { StageTag(langs.joinToString(", ")) }
                 }
-                LazyColumn(Modifier.weight(1f).padding(top = 15.mpx)) {
+                ListColumn(Modifier.weight(1f).padding(top = 15.mpx)) {
                     items(session.options.size) { i ->
                         val o = session.options[i]
                         val playing = o.channel.id == playingId

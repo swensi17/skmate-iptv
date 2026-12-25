@@ -61,7 +61,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.ui.unit.em
 import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -209,7 +208,7 @@ fun StageSurface(
         (focusStyle == StageFocus.FX || focusStyle == StageFocus.FILLED || focusStyle == StageFocus.PRIMARY)
     val whiteShape = if (pill) focusShape(radius) else androidx.compose.foundation.shape.RoundedCornerShape(WhiteFocusRadius)
     Box(
-        modifier = modifier
+        modifier = Modifier.wholePart().then(modifier)
             .stageLift(focused, focusStyle)
             .then(
                 when {
@@ -749,7 +748,7 @@ fun StageRow(
 @Composable
 fun StageMenu(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     MenuCard(modifier) {
-        Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), content = content)
+        Column(Modifier.weight(1f, fill = false).listScroll(rememberScrollState()), content = content)
     }
 }
 
@@ -762,7 +761,7 @@ fun StageLazyMenu(
     content: androidx.compose.foundation.lazy.LazyListScope.() -> Unit,
 ) {
     MenuCard(modifier) {
-        androidx.compose.foundation.lazy.LazyColumn(Modifier.weight(1f, fill = false), state = state, content = content)
+        ListColumn(Modifier.weight(1f, fill = false), state = state, content = content)
     }
 }
 
@@ -811,10 +810,16 @@ fun StageMenuHeader(title: String, subtitle: String?, leading: (@Composable () -
     ) {
         leading?.invoke()
         Column {
-            Text(title, style = stageText(23, 800), color = StageColors.Text, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            PartText(
+                title, style = stageText(23, 800), color = StageColors.Text, maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
             if (subtitle != null) {
                 Spacer(Modifier.height(2.mpx))
-                Text(subtitle, style = stageText(15, 500), color = StageColors.Muted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                PartText(
+                    subtitle, style = stageText(15, 500), color = StageColors.Muted, maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
             }
         }
     }
@@ -828,7 +833,7 @@ fun StageMenuHeader(title: String, subtitle: String?, leading: (@Composable () -
 fun StageGroupLabel(text: String, sheet: Boolean = false) {
     // TV-box look: a hairline above each group of a menu, so its parts read apart.
     // Read like the settings' section headings ("Тема и цвета"): sentence case, a readable size, not tiny capitals.
-    Text(
+    PartText(
         text.lowercase().replaceFirstChar { it.titlecase() },
         style = stageText(GROUP_LABEL_SIZE, 700),
         color = StageColors.Muted,

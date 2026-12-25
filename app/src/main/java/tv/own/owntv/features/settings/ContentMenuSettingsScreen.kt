@@ -19,6 +19,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.foundation.layout.heightIn
+import tv.own.owntv.ui.stage.PartText as Text
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.sheetRowInset
 import tv.own.owntv.ui.stage.sheetBleed
 import androidx.compose.ui.focus.FocusRequester
@@ -31,11 +33,9 @@ import androidx.compose.ui.input.key.type
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.tv.material3.Text
 import kotlinx.coroutines.flow.first
 import org.koin.androidx.compose.koinViewModel
 import tv.own.owntv.R
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.res.pluralStringResource
@@ -204,7 +204,7 @@ private fun ArrangeMenuOverlay(
                 color = tv.own.owntv.ui.theme.StageColors.Muted,
                 modifier = Modifier.padding(start = HINT_START.mpx, end = HINT_START.mpx, bottom = 10.mpx),
             )
-            Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
+            Column(Modifier.weight(1f, fill = false).listScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(2.mpx)) {
             keys.forEachIndexed { index, key ->
                 val ref = refs.first { it.key == key }
                 ArrangeMenuRow(

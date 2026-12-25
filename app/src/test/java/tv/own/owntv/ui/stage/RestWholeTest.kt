@@ -1,0 +1,60 @@
+package tv.own.owntv.ui.stage
+
+import java.io.File
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class RestWholeTest {
+
+    private fun rows(first: Float, height: Float, count: Int, gap: Float = 0f): List<Strip> =
+        List(count) { Strip(first + it * (height + gap), first + it * (height + gap) + height) }
+
+    @Test
+    fun `a row cut by the bottom edge is not drawn`() {
+        assertEquals(Strip(0f, 300f), wholeWindow(350f, rows(0f, 100f, 4)))
+    }
+
+    @Test
+    fun `rows that fill the window exactly all stay`() {
+        assertEquals(Strip(0f, 400f), wholeWindow(400f, rows(0f, 100f, 4)))
+        assertEquals("half a pixel of rounding is no cut", Strip(0f, 399.5f), wholeWindow(399.5f, rows(0f, 100f, 4)))
+    }
+
+    @Test
+    fun `a row cut by the top edge is not drawn either`() {
+        assertEquals(Strip(60f, 360f), wholeWindow(400f, rows(-40f, 100f, 5)))
+    }
+
+    @Test
+    fun `the row with the cursor is drawn even when it sticks out`() {
+        val all = rows(0f, 100f, 4)
+        assertEquals(Strip(0f, 350f), wholeWindow(350f, all, kept = listOf(Strip(310f, 390f))))
+    }
+
+    @Test
+    fun `a picture taller than the window is shown as far as it goes`() {
+        assertEquals(Strip(0f, 350f), wholeWindow(350f, listOf(Strip(0f, 900f))))
+    }
+
+    @Test
+    fun `beside a cut card the shorter one goes with it`() {
+        val cards = listOf(Strip(0f, 100f), Strip(250f, 400f), Strip(200f, 300f))
+        assertEquals(Strip(0f, 200f), wholeWindow(350f, cards))
+    }
+
+    /** Every vertical list goes through the parts that show whole rows, so a new screen cannot bring a cut row back. */
+    @Test
+    fun `no screen has a plain vertical list`() {
+        val root = File("src/main/java/tv/own/owntv")
+        assertTrue(root.isDirectory)
+        val own = setOf("ListParts.kt", "PhoneWelcomeScreen.kt", "SduiRenderer.kt", "TvBoxFit.kt")
+        val plain = Regex("""\bLazyColumn\s*[({]|\bLazyVerticalGrid\s*\(|\bverticalScroll\s*\(""")
+        val found = root.walk().filter { it.extension == "kt" && it.name !in own }.flatMap { file ->
+            file.readLines().map(String::trim)
+                .filter { !it.startsWith("//") && !it.startsWith("*") && plain.containsMatchIn(it) }
+                .map { "${file.name}: $it" }
+        }.toList()
+        assertEquals(emptyList<String>(), found)
+    }
+}

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -30,9 +29,10 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.em
-import androidx.tv.material3.Text
 import tv.own.owntv.R
+import tv.own.owntv.ui.stage.PartText as Text
 import tv.own.owntv.ui.stage.StageButton
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.stage.stageGlass
 import tv.own.owntv.ui.theme.StageColors
 import tv.own.owntv.ui.theme.mpx
@@ -80,7 +80,7 @@ fun SetTmdbNameDialog(
                     .width(760.mpx)
                     .heightIn(max = room.coerceAtLeast(120.mpx))
                     .stageGlass(30.mpx, overContent = true)
-                    .verticalScroll(rememberScrollState())
+                    .listScroll(rememberScrollState())
                     .padding(horizontal = 36.mpx, vertical = 32.mpx),
             ) {
                 Text(

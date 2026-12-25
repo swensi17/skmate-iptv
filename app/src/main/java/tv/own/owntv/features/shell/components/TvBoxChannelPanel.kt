@@ -2,6 +2,9 @@
 
 package tv.own.owntv.features.shell.components
 
+import tv.own.owntv.ui.stage.ListColumn
+import tv.own.owntv.ui.stage.PartText
+import tv.own.owntv.ui.stage.listScroll
 import tv.own.owntv.ui.theme.mpxSp
 import androidx.compose.runtime.derivedStateOf
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -9,7 +12,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.background
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.animateScrollBy
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -29,7 +31,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -452,7 +453,7 @@ fun TvBoxChannelPanel(
                 @OptIn(androidx.compose.foundation.ExperimentalFoundationApi::class)
                 val lineHeight = channelLineHeight()
                 androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides tv.own.owntv.features.live.edgeScrollSpec) {
-                LazyColumn(
+                ListColumn(
                     state = listState,
                     modifier = Modifier.fillMaxWidth().weight(1f).padding(top = 14.mpx)
                         .let { tv.own.owntv.ui.stage.wholeRows(it, lineHeight, CHANNEL_ROW_GAP.mpx) },
@@ -515,7 +516,7 @@ fun TvBoxChannelPanel(
                 val cardP = picked ?: onAir
                 val cardArt = tv.own.owntv.ui.components.rememberProgrammeArt(cardP?.title)
                 val cardScroll = androidx.compose.foundation.rememberScrollState()
-                Column(Modifier.fillMaxWidth().verticalScroll(cardScroll)) {
+                Column(Modifier.fillMaxWidth().listScroll(cardScroll)) {
                     androidx.compose.runtime.CompositionLocalProvider(
                         LocalCardFocus provides CardFocus(
                             cardFocus,
@@ -572,7 +573,7 @@ fun TvBoxChannelPanel(
                     if (aired != null) onPlayArchive?.invoke(head, aired)
                     else if (now in line.startMs until line.stopMs) onWatchLive(head)
                 }
-                LazyColumn(Modifier.fillMaxSize(), state = scheduleState) {
+                ListColumn(Modifier.fillMaxSize(), state = scheduleState) {
                     item(key = "head") { panelHeader(numberedHead ?: head, c.text, Soft) }
                     posterArt?.let { a ->
                         item(key = "art") {
@@ -766,8 +767,15 @@ internal fun aroundPoster(
         // Too narrow for a poster and text side by side (the categories open beside): text only, plainly set.
         if (maxWidth < AROUND_MIN_WIDTH.mpx) {
             Column(verticalArrangement = Arrangement.spacedBy(ART_TITLE_GAP.mpx)) {
-                title?.let { Text(it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                if (story.isNotEmpty()) Text(story, style = stageText(ART_TEXT, MEDIUM), color = soft, modifier = Modifier.cardStop(cf, first = true))
+                title?.let {
+                    PartText(
+                        it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                if (story.isNotEmpty()) PartText(
+                    story, style = stageText(ART_TEXT, MEDIUM), color = soft,
+                    modifier = Modifier.cardStop(cf, first = true),
+                )
             }
             return@BoxWithConstraints
         }
@@ -790,15 +798,19 @@ internal fun aroundPoster(
                 androidx.compose.foundation.layout.Box(Modifier.width(posterW.mpx)) { poster() }
                 // Exactly the width the text was measured at: wider or narrower, a last word fell onto a line alone.
                 Column(Modifier.width(with(density) { besideW.toDp() }), verticalArrangement = Arrangement.spacedBy(ART_TITLE_GAP.mpx)) {
-                    title?.let { Text(it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis) }
-                    if (beside.isNotEmpty()) Text(beside, style = aboutStyle, color = soft)
+                    title?.let {
+                        PartText(
+                            it, style = titleStyle, color = ink, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (beside.isNotEmpty()) PartText(beside, style = aboutStyle, color = soft)
                 }
             }
-            if (below.isNotEmpty()) Text(below, style = aboutStyle, color = soft, modifier = Modifier.cardStop(cf))
+            if (below.isNotEmpty()) PartText(below, style = aboutStyle, color = soft, modifier = Modifier.cardStop(cf))
             val (ratings, roles) = remember(credits) { credits.partition { it.first in RatingSources } }
             if (ratings.isNotEmpty()) {
                 // One line, as on the TVs: "Оценки: Кинопоиск 5,7  IMDb 6,1", each score in its colour.
-                Text(
+                PartText(
                     androidx.compose.ui.text.buildAnnotatedString {
                         pushStyle(androidx.compose.ui.text.SpanStyle(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
                         append(androidx.compose.ui.res.stringResource(R.string.content_ratings_label))
@@ -822,7 +834,7 @@ internal fun aroundPoster(
             }
             roles.forEach { (role, names) ->
                 val score: Float? = null
-                Text(
+                PartText(
                     androidx.compose.ui.text.buildAnnotatedString {
                         pushStyle(androidx.compose.ui.text.SpanStyle(color = ink, fontWeight = androidx.compose.ui.text.font.FontWeight.Bold))
                         append(role)
