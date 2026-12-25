@@ -4,6 +4,7 @@ import org.koin.android.ext.koin.androidContext
 import org.koin.dsl.module
 import tv.own.owntv.player.HeroPreviewEngine
 import tv.own.owntv.player.OwnTVPlayer
+import tv.own.owntv.player.PlaybackSession.FocusPolicy
 import tv.own.owntv.player.livePreviewEngine
 import tv.own.owntv.player.ownTVPlayer
 
@@ -38,7 +39,7 @@ val playerModule = module {
     single {
         tv.own.owntv.device.Device.init(androidContext())
         val mobile = tv.own.owntv.device.Device.mobile
-        val focus = tv.own.owntv.player.PlaybackSession.FocusPolicy.run { if (mobile) PAUSE else DUCK }
+        val focus = if (mobile) FocusPolicy.PAUSE else FocusPolicy.DUCK
         tv.own.owntv.player.PlaybackSession(androidContext(), focus, pauseWhenOutputDisconnects = mobile)
     }
     // Ends itself when the session detaches; what "stop" means is assigned by the shell.

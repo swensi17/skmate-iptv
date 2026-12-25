@@ -30,7 +30,7 @@ internal fun AppearanceSettings(vm: SettingsViewModel) {
     }
     LanguageRow()
     val context = LocalContext.current
-    ChoiceRow(stringResource(R.string.settings_device_mode), Device.mode, DeviceMode.entries, { stringResource(it.label()) }) {
+    PickRow(stringResource(R.string.settings_device_mode), Device.mode, DeviceMode.entries, { stringResource(it.label()) }) {
         Device.choose(context, it)
     }
 }
@@ -39,7 +39,7 @@ internal fun AppearanceSettings(vm: SettingsViewModel) {
 private fun LanguageRow() {
     val language: LanguageSettingsViewModel = koinViewModel()
     val tag by language.currentTag.collectAsStateWithLifecycle()
-    ChoiceRow(
+    PickRow(
         stringResource(R.string.settings_language), tag, listOf(SupportedLocales.SYSTEM_DEFAULT_TAG) + language.pickerRows.map { it.languageTag },
         { code -> language.pickerRows.firstOrNull { it.languageTag == code }?.endonym ?: stringResource(R.string.settings_language_system_default) },
         language::setLocale,

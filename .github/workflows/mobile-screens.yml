@@ -65,3 +65,35 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "phone-${{ matrix.k }}-${{ matrix.l }}-${{ matrix.api }}", path: "out/*" }
+  tv:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    env: { ANDROID_AVD_HOME: /home/runner/avd }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: apk, path: f }
+      - name: Stream
+        run: |
+          sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s
+          ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -t 300 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -b:v 800k -c:a aac -movflags +faststart w/film.mp4
+          nohup ffmpeg -loglevel error -re -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -c:v libx264 -preset ultrafast -profile:v baseline -g 50 -b:v 1500k -c:a aac -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/live.m3u8 > ff.log 2>&1 &
+          nohup python3 .github/serve.py > srv.log 2>&1 &
+      - name: Emulator
+        run: |
+          sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG='system-images;android-28;google_apis;x86_64'
+          yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
+          echo no | $SM/avdmanager create avd -n ph -k "$IMG" --force
+          printf 'hw.lcd.width=1920\nhw.lcd.height=1080\nhw.lcd.density=320\nhw.keyboard=yes\nhw.dPad=yes\nhw.ramSize=3072\nhw.screen=no-touch\nhw.battery=no\nhw.accelerometer=no\n' >> $ANDROID_AVD_HOME/ph.avd/config.ini
+          nohup $ANDROID_HOME/emulator/emulator -avd ph -no-window -no-audio -no-boot-anim -no-snapshot -gpu swiftshader_indirect > emu.log 2>&1 &
+      - name: Run
+        env: { GH_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+        run: |
+          mv f/*.apk f/new.apk; gh release download v2.9.19 -R ${{ github.repository }} -p '*x86_64.apk' -O f/base.apk; pip install -q pillow
+          timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 20
+          python3 .github/tv.py
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: tv, path: "out/*" }

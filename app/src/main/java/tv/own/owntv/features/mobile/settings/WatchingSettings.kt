@@ -42,7 +42,7 @@ internal fun WatchingSettings(vm: SettingsViewModel) {
 private fun StartupRow(vm: SettingsViewModel) {
     val now by vm.startupMode.collectAsStateWithLifecycle()
     val options = StartupMode.entries.filter { it != StartupMode.SPECIFIC_CHANNEL || it == now }
-    ChoiceRow(stringResource(R.string.settings_app_startup), now, options, { stringResource(it.label()) }, vm::setStartupMode)
+    PickRow(stringResource(R.string.settings_app_startup), now, options, { stringResource(it.label()) }, vm::setStartupMode)
 }
 
 private fun StartupMode.label(): Int = when (this) {

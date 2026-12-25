@@ -35,6 +35,7 @@ import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.core.companion.ClipboardPlaylist
 import tv.own.owntv.core.companion.CompanionController
+import tv.own.owntv.core.companion.PlaylistInput
 import tv.own.owntv.core.model.SourceType
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileFullPage

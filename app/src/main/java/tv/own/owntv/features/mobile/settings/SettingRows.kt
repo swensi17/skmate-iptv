@@ -26,7 +26,7 @@ internal fun SwitchRow(title: String, value: StateFlow<Boolean>, line: String? =
 
 /** A setting picked from a list; the row says what is picked now. */
 @Composable
-internal fun <T> ChoiceRow(title: String, value: T, options: List<T>, label: @Composable (T) -> String, onPick: (T) -> Unit) {
+internal fun <T> PickRow(title: String, value: T, options: List<T>, label: @Composable (T) -> String, onPick: (T) -> Unit) {
     var open by remember { mutableStateOf(false) }
     MobileRow(title, { open = true }, line = label(value))
     if (open) MobileChoiceSheet(title, options.map { it to label(it) }, value, onPick) { open = false }
@@ -35,5 +35,5 @@ internal fun <T> ChoiceRow(title: String, value: T, options: List<T>, label: @Co
 @Composable
 internal fun <T> ChoiceRow(title: String, value: StateFlow<T>, options: List<T>, label: @Composable (T) -> String, onPick: (T) -> Unit) {
     val now by value.collectAsStateWithLifecycle()
-    ChoiceRow(title, now, options, label, onPick)
+    PickRow(title, now, options, label, onPick)
 }
