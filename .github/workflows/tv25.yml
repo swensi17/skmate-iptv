@@ -55,15 +55,15 @@ jobs:
           mkdir keep; cp app/build/outputs/apk/x86_64/release/*.apk keep/new.apk; ls -l keep
       - uses: actions/upload-artifact@v7
         with: { name: apk, path: keep }
-  tv:
-    needs: apk
+  tvold:
+    if: ${{ !contains(github.event.head_commit.message, 'только новое') }}
     runs-on: ubuntu-latest
     timeout-minutes: 50
-    strategy: { fail-fast: false, matrix: { v: [ v2.7.7, v2.9.19, new ] } }
-    env:
+    strategy: { fail-fast: false, matrix: { v: [ v2.7.7, v2.9.19 ] } }
+    env: &env
       GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       ANDROID_AVD_HOME: /home/runner/avd
-    steps:
+    steps: &steps
       - uses: actions/checkout@v7
       - uses: actions/download-artifact@v8
         if: matrix.v == 'new'
@@ -84,3 +84,10 @@ jobs:
       - uses: actions/upload-artifact@v7
         if: always()
         with: { name: "tv-${{ matrix.v }}", path: "out/*" }
+  tv:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 50
+    strategy: { fail-fast: false, matrix: { v: [ new ] } }
+    env: *env
+    steps: *steps
