@@ -1598,7 +1598,7 @@ fun OwnTVShell(
                                     } else 0.dp,
                                 )
                                 // TV-box style the open menu pushes the screen to the right, as one strip.
-                                .graphicsLayer { translationX = menuPush.toPx() }
+                                .pushedFromStart { menuPush }
                                 // ◀ with nothing further left in the content goes back to the rail, however the
                                 // content was entered. The D-pad search alone missed it whenever the open rail
                                 // overlapped the content's left edge, which left Back as the only way out.
@@ -2582,7 +2582,7 @@ fun OwnTVShell(
                 // Left — the playing channel's own provider category.
                 if (showChannelList && isLiveChannel) {
                     if (TvBoxNav) {
-                      Box(Modifier.graphicsLayer { translationX = menuPush.toPx() }) {
+                      Box(Modifier.pushedFromStart { menuPush }) {
                       PanelEnter(fromX = -48f) {
                         TvBoxPlayerPanels(
                             liveVm = liveVm,

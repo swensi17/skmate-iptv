@@ -651,6 +651,9 @@ private fun GroupHeading(text: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** From a result's text to the row's edge: the gap before the end group and the row's own padding. */
+private const val SEARCH_ROW_END = 36
+
 /** `.srow`: 84 high, 18 padding and gap; art, title 21/700, a 16 px muted line, then tags and the playlist mark. Focused = FX. */
 @Composable
 private fun SearchRow(
@@ -670,9 +673,14 @@ private fun SearchRow(
             leading()
             Column(Modifier.weight(1f)) {
                 // The focused row's lines run to their end when they do not fit.
+                // The archive tag sits in the row's top corner: the title stops short of it.
+                val taken = SEARCH_ROW_END + if (mark != null) PLAYLIST_NAME_WIDTH else 0
+                val tagRoom = archive?.let { tv.own.owntv.features.live.archiveTagRoom(it, taken) } ?: 0.mpx
                 Text(
-                    title, style = stageText(21, 700), color = if (focused) StageColors.FxText else StageColors.Text, maxLines = 1,
-                    overflow = marqueeOverflow(focused), modifier = Modifier.focusMarquee(focused),
+                    title, style = stageText(21, 700), maxLines = 1,
+                    color = if (focused) StageColors.FxText else StageColors.Text,
+                    overflow = marqueeOverflow(focused),
+                    modifier = Modifier.padding(end = tagRoom).focusMarquee(focused),
                 )
                 Spacer(Modifier.height(4.mpx))
                 Text(

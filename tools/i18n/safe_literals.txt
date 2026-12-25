@@ -1172,6 +1172,8 @@
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	—
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/GlassEffectPage.kt	◀ ▶
 1	empty	app/src/main/java/tv/own/owntv/features/shell/components/MediaDetailsScreen.kt	\0
+2	technical	app/src/main/java/tv/own/owntv/features/shell/components/RollingLetters.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/shell/components/RollingLetters.kt	clockDigit
 23	empty	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	\0
 2	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#%06X
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/SettingsScreen.kt	#F5B400
@@ -1299,7 +1301,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/StageRail.kt	UNUSED_PARAMETER
 2	empty	app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt	\0
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt	EEEdMMM
-1	technical	app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt	clockDigit
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt	tnum
 1	technical	app/src/main/java/tv/own/owntv/features/shell/components/StageStatus.kt	·
 4	regex	app/src/main/java/tv/own/owntv/features/shell/components/TvBoxChannelPanel.kt	\0

@@ -2,6 +2,7 @@ package tv.own.owntv.features.live
 
 import tv.own.owntv.ui.stage.ListColumn
 import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.features.shell.pushedFromStart
 import tv.own.owntv.ui.theme.mpxSp
 import tv.own.owntv.features.sdui.sduiZone
 import kotlinx.coroutines.flow.distinctUntilChangedBy
@@ -951,7 +952,7 @@ fun LiveScreen(
                 .onFocusChanged { if (tvBox && it.hasFocus && categoriesOpen) categoriesOpen = false }
                 .then(
                     when {
-                        tvBox -> Modifier.graphicsLayer { translationX = listPush.toPx() }
+                        tvBox -> Modifier.pushedFromStart { listPush }
                         categoriesOpen -> Modifier.graphicsLayer { alpha = 0.4f }
                         else -> Modifier
                     },
@@ -1237,7 +1238,10 @@ fun LiveScreen(
                             ),
                         )
                     } else
-                    androidx.compose.runtime.CompositionLocalProvider(androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec) {
+                    androidx.compose.runtime.CompositionLocalProvider(
+                        androidx.compose.foundation.gestures.LocalBringIntoViewSpec provides edgeScrollSpec,
+                        LocalNarrowRows provides (tvBox && categoriesOpen),
+                    ) {
                     ListColumn(
                         state = effectiveListState,
                         verticalArrangement = Arrangement.spacedBy(8.mpx),

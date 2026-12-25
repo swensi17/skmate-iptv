@@ -218,11 +218,12 @@ internal fun PanelEnter(fromX: Float = 0f, fromY: Float = 0f, startAlpha: Float 
         progress.animateTo(1f, androidx.compose.animation.core.tween(duration, easing = androidx.compose.animation.core.FastOutSlowInEasing))
     }
     val density = androidx.compose.ui.platform.LocalDensity.current.density
+    val side = androidx.compose.ui.platform.LocalLayoutDirection.current.sign()
     Box(
         Modifier.fillMaxSize().graphicsLayer {
             val left = 1f - progress.value
             alpha = startAlpha + (1f - startAlpha) * progress.value
-            translationX = left * fromX * density
+            translationX = left * fromX * side * density
             translationY = left * fromY * density
         },
     ) { content() }

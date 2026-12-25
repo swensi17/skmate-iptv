@@ -10,6 +10,7 @@ import tv.own.owntv.ui.components.focusMarquee
 import tv.own.owntv.ui.components.marqueeOverflow
 import tv.own.owntv.ui.stage.PartText
 import tv.own.owntv.ui.stage.listScroll
+import tv.own.owntv.features.shell.sign
 import tv.own.owntv.ui.stage.textIcon
 import tv.own.owntv.ui.theme.stageTone
 import tv.own.owntv.ui.theme.stageShadow
@@ -406,15 +407,21 @@ internal fun ArchiveCornerTag(days: Int, modifier: Modifier = Modifier, small: B
     }
 }
 
+/** The channel rows stand beside the open categories, where there is little room for a name. */
+internal val LocalNarrowRows = androidx.compose.runtime.compositionLocalOf { false }
+
 /** What the archive mark says: "Archive 7", or only the days beside the clock. */
 @Composable
 private fun archiveTagLabel(days: Int): String? {
+    val prefs = tv.own.owntv.ui.theme.ArchiveTagPrefs
     val word = stringResource(R.string.content_catchup)
-    return when {
-        tv.own.owntv.ui.theme.ArchiveTagPrefs.look == tv.own.owntv.ui.theme.ArchiveTagPrefs.CLOCK ->
-            days.takeIf { it > 0 }?.toString()
-        days > 0 -> "$word $days"
-        else -> word
+    val full = if (days > 0) "$word $days" else word
+    // Where the word would take the channel's name away, the clock says it alone.
+    val tight = LocalNarrowRows.current || ChannelRowFit.tagTooLong(full, rowFontScale())
+    return if (prefs.look == prefs.CLOCK || (tight && prefs.look != prefs.WORD)) {
+        days.takeIf { it > 0 }?.toString()
+    } else {
+        full
     }
 }
 
@@ -593,6 +600,7 @@ internal fun LiveStagePane(
     LaunchedEffect(channel?.id) { paneScroll.scrollTo(0) }
     // The fade draws the pane on a layer of its own, where no window to the video can be cut: only once the picture
     // has gone up out of sight.
+    val side = androidx.compose.ui.platform.LocalLayoutDirection.current.sign()
     var pictureH by remember { androidx.compose.runtime.mutableIntStateOf(0) }
     val pictureGone by remember { androidx.compose.runtime.derivedStateOf { paneScroll.value > pictureH } }
     // The last place the preview was is kept when this screen goes: full screen shrinks back into it.
@@ -604,7 +612,7 @@ internal fun LiveStagePane(
             Modifier
         ).then(
             if (tvBox) {
-                Modifier.paneTopFade(pictureGone).listScroll(paneScroll)
+                Modifier.padding(bottom = PANE_FOOT.mpx).paneTopFade(pictureGone).listScroll(paneScroll)
             } else {
                 Modifier
             },
@@ -623,11 +631,12 @@ internal fun LiveStagePane(
                 .then(
                     if (aside > 0f) {
                         Modifier.graphicsLayer {
-                            translationX = -PANE_ASIDE_X.mpx.toPx() * aside
+                            translationX = -PANE_ASIDE_X.mpx.toPx() * aside * side
                             val k = 1f - (1f - asideScale) * aside
                             scaleX = k
                             scaleY = k
-                            transformOrigin = androidx.compose.ui.graphics.TransformOrigin(1f, 0f)
+                            transformOrigin =
+                                androidx.compose.ui.graphics.TransformOrigin(if (side > 0f) 1f else 0f, 0f)
                         }
                     } else Modifier,
                 )
@@ -1432,3 +1441,6 @@ private const val EDGE_SEARCH_SIDE = 28
 
 /** How far the picture steps left while the settings sheet (the right 37 % of the screen) is over it. */
 private const val PANE_ASIDE_X = 648
+
+/** The text under the picture ends this far above the screen's edge, as the panels beside it do. */
+private const val PANE_FOOT = 24
