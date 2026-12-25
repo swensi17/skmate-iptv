@@ -42,7 +42,7 @@ internal fun <T> PickRow(
         mark?.invoke(value)
         MobileChevron()
     }
-    if (open) MobileChoiceSheet(title, options.map { it to label(it) }, value, onPick, mark) { open = false }
+    if (open) MobileChoiceSheet(title, options.map { it to label(it) }, value, onPick, { open = false }, mark)
 }
 
 @Composable
