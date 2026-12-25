@@ -5,10 +5,9 @@
  */
 interface Init { method?: string; headers?: Record<string, string>; body?: string | null; signal?: { aborted: boolean; addEventListener?: (t: string, f: () => void) => void } | null }
 
-function makeResponse(xhr: XMLHttpRequest, url: string) {
-  const raw = xhr.response as ArrayBuffer | null;
-  const bytes = raw ? new Uint8Array(raw) : new Uint8Array(0);
-  const text = () => {
+function makeResponse(xhr: XMLHttpRequest, url: string, whole: Promise<ArrayBuffer | null>) {
+  const text = (raw: ArrayBuffer | null) => {
+    const bytes = raw ? new Uint8Array(raw) : new Uint8Array(0);
     if (typeof TextDecoder !== "undefined") return new TextDecoder("utf-8").decode(bytes);
     let s = "";
     for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode.apply(null, Array.prototype.slice.call(bytes, i, i + 8192) as number[]);
@@ -17,10 +16,10 @@ function makeResponse(xhr: XMLHttpRequest, url: string) {
   return {
     ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, statusText: xhr.statusText, url: xhr.responseURL || url, body: null, redirected: false,
     headers: { get: (n: string) => xhr.getResponseHeader(n), has: (n: string) => xhr.getResponseHeader(n) !== null },
-    text: () => Promise.resolve(text()),
-    json: () => Promise.resolve(text()).then((t) => JSON.parse(t) as unknown),
+    text: () => whole.then(text),
+    json: () => whole.then(text).then((t) => JSON.parse(t) as unknown),
     // The received buffer itself, not a copy: a guide is tens of megabytes.
-    arrayBuffer: () => Promise.resolve(raw ?? new ArrayBuffer(0)),
+    arrayBuffer: () => whole.then((raw) => raw ?? new ArrayBuffer(0)),
     clone() { return this; },
   };
 }
@@ -92,8 +91,18 @@ export function installPlainFallback(w: Window & { fetch?: unknown } = window, p
 }
 
 const SILENT_MS = 25_000;
+/**
+ * Answers as fetch does, once the headers are in; the file is waited for by text() and the like. It used to answer with
+ * the whole file only, and who gives a server 20 or 45 s to answer (the playlist, the guide, the update) threw away every
+ * file that took longer: on Tizen 2.4 a big guide never came in (Pavel, #4990).
+ */
 function xhrFetch(input: string | { url: string }, init: Init = {}): Promise<ReturnType<typeof makeResponse>> {
-  return new Promise((resolve, reject) => {
+  return new Promise((resolve, refuse) => {
+    let fill: (b: ArrayBuffer | null) => void = () => undefined;
+    let broke: (e: Error) => void = () => undefined;
+    const whole = new Promise<ArrayBuffer | null>((ok, no) => { fill = ok; broke = no; });
+    whole.catch(() => undefined); // a body nobody reads
+    const reject = (e: Error) => { broke(e); refuse(e); };
     const url = typeof input === "string" ? input : input.url;
     const xhr = new XMLHttpRequest();
     xhr.open(init.method || "GET", url, true);
@@ -109,7 +118,9 @@ function xhrFetch(input: string | { url: string }, init: Init = {}): Promise<Ret
       if (init.signal.aborted) { reject(abortErr()); return; }
       init.signal.addEventListener?.("abort", () => { clearTimeout(silent); xhr.abort(); reject(abortErr()); });
     }
-    xhr.onload = () => { clearTimeout(silent); resolve(makeResponse(xhr, url)); };
+    const answer = () => resolve(makeResponse(xhr, url, whole));
+    xhr.onreadystatechange = () => { if (xhr.readyState === 2 && xhr.status > 0) answer(); };
+    xhr.onload = () => { clearTimeout(silent); fill(xhr.response as ArrayBuffer | null); answer(); };
     xhr.onerror = () => { clearTimeout(silent); reject(new TypeError("Network request failed")); };
     xhr.send(init.body ?? null);
   });
