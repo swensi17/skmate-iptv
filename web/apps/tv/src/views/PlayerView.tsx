@@ -995,7 +995,8 @@ export function PlayerView(p: Props) {
         // Nothing on screen: Back goes out to the channels screen, as in 2.9.5 and on Android; ◀ is the panel over
         // the picture. Both opening the panel left viewers with no way to their own list (#3967, #4005).
         // Given a job of its own (#4927), it does that; twice in a row it leaves all the same.
-        if (hidden) { if (archive || film !== null || backLeaves(settings.liveKeys, backBefore.current, Date.now()) || !runLiveJob(liveKeyJob(settings.liveKeys, "back"), true, 0)) p.onExit(); }
+        const twice = liveKeyIsCustom(settings.liveKeys, "back") && backLeaves(settings.liveKeys, backBefore.current, Date.now());
+        if (hidden || twice) { if (archive || film !== null || backLeaves(settings.liveKeys, backBefore.current, Date.now()) || !runLiveJob(liveKeyJob(settings.liveKeys, "back"), true, 0)) p.onExit(); }
         else if (step === "seek") show("info");
         else hide(); // the info, and the row under it: everything goes at once (2.6.0)
         return;

@@ -100,4 +100,62 @@ describe("the way to TMDB", () => {
     expect(entriesNow().map((e) => e.text)).toContain("search: no answer, straight nor through skmate");
     expect(posterLine()).toContain("asked 1, found 0");
   });
+
+  // A closed address mostly says nothing at all: neither an answer nor an error (#4939).
+  describe("where TMDB only hangs", () => {
+    const never = new Promise<never>(() => {});
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it("a picture comes from the server a second later, the next ones at once", async () => {
+      const { loadPicture, viaServer } = await import("./tmdbVia");
+      asked = [];
+      vi.stubGlobal("Image", class {
+        onload: (() => void) | null = null; onerror: (() => void) | null = null;
+        set src(u: string) { if (!u) return; asked.push(u); if (u.indexOf("nutrokstore") > 0) setTimeout(() => this.onload?.(), 300); }
+      });
+      let at = 0;
+      const t0 = Date.now();
+      const first = loadPicture(TMDB).then((w) => { at = Date.now() - t0; return w; });
+      await vi.advanceTimersByTimeAsync(1_600);
+      expect(await first).toBe(OURS);
+      expect(at).toBeLessThanOrEqual(1_500);
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(viaServer("pictures")).toBe(true);
+      asked = [];
+      void loadPicture(TMDB.replace("aaaaaaaa1", "aaaaaaaa9"));
+      await vi.advanceTimersByTimeAsync(400);
+      expect(asked).toEqual([OURS.replace("aaaaaaaa1", "aaaaaaaa9")]);
+    });
+
+    it("the search too, and a merely slow TMDB is not taken for closed", async () => {
+      const { searchTmdb, viaServer } = await import("./tmdbVia");
+      let straight: Promise<unknown> = new Promise((r) => setTimeout(() => r(json(200)), 1_900));
+      vi.stubGlobal("fetch", (u: string) => (u.indexOf("nutrokstore") > 0 ? new Promise((r) => setTimeout(() => r(json(200)), 300)) : straight));
+      const slow = searchTmdb("movie?query=x");
+      await vi.advanceTimersByTimeAsync(6_000);
+      expect((await slow)?.status).toBe(200);
+      expect(viaServer("search")).toBe(false);
+      straight = never;
+      const hung = searchTmdb("movie?query=y");
+      await vi.advanceTimersByTimeAsync(1_600);
+      expect((await hung)?.status).toBe(200);
+      await vi.advanceTimersByTimeAsync(3_000);
+      expect(viaServer("search")).toBe(true);
+    });
+
+    it("a poster that failed is asked again in a minute", async () => {
+      const { loadPoster } = await import("./tmdb");
+      let ok = false;
+      pictures(() => ok);
+      const t0 = Date.now();
+      const lost = loadPoster(TMDB, t0);
+      await vi.advanceTimersByTimeAsync(10);
+      expect(await lost).toBe(null);
+      ok = true;
+      const again = loadPoster(TMDB, t0 + 61_000);
+      await vi.advanceTimersByTimeAsync(10);
+      expect(await again).toBe(TMDB);
+    });
+  });
 });

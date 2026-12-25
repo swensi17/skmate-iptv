@@ -16,10 +16,57 @@ const SERVER = "nutrokstore.xyz/skmate/tmdb/";
 const SIZES = ["w92", "w154", "w185", "w300", "w342", "w500", "w780", "w1280"];
 /** The straight way is tried again after a day: a VPN, another provider or DNS opens it. */
 const KEEP_MS = 24 * 3_600_000;
-/** A closed address may just hang: so long is waited before the next way. */
+/** A closed address may just hang: so long each way is waited for. */
 export const WAIT_MS = 7_000;
-/** The first way of two waits less: with both hosts hanging a poster took 15 s, longer than anyone stays on a programme. */
-export const FIRST_WAIT_MS = 3_500;
+/** The first way is silent this long: the second one starts beside it, and the one that answers first is taken. */
+export const HEDGE_MS = 1_200;
+/** The first way that has not answered by now is taken for closed, and the next pictures go the other way at once. */
+export const CLOSED_MS = 3_500;
+
+/** One try of a way: what it gave (null: nothing), and how to drop it (a hanging address holds a connection). */
+interface Try<T> { came: Promise<T | null>; drop?: () => void }
+
+/**
+ * The first answer of [ways]. The next way starts when the one before failed, or has been silent for [HEDGE_MS]: an
+ * address a provider closed often gives no error at all, and used to be waited for alone (#4939). [learned] hears that
+ * a later way is the one that works, once the first has failed or been silent for [CLOSED_MS].
+ */
+export function firstOf<T>(ways: readonly string[], start: (way: string) => Try<T>, learned?: (way: string) => void): Promise<{ way: string; got: T } | null> {
+  return new Promise((done) => {
+    const out: boolean[] = [];
+    let begun = 0, over = false, firstSilent = true;
+    let drop: (() => void) | undefined;
+    const begin = () => {
+      const i = begun;
+      if (over || i >= ways.length) return;
+      begun++;
+      const t = start(ways[i] as string);
+      if (i === 0) drop = t.drop;
+      const next = setTimeout(begin, HEDGE_MS);
+      const give = setTimeout(() => end(null), WAIT_MS);
+      const end = (got: T | null) => {
+        clearTimeout(give);
+        clearTimeout(next);
+        if (i === 0) firstSilent = false;
+        if (out[i] !== undefined) return;
+        out[i] = got !== null;
+        if (over) return;
+        if (got === null) {
+          if (begun < ways.length) begin();
+          else if (out.length === ways.length && ways.every((_, n) => out[n] === false)) { over = true; done(null); }
+          return;
+        }
+        over = true;
+        done({ way: ways[i] as string, got });
+        if (i === 0) return;
+        if (out[0] === false) learned?.(ways[i] as string);
+        else setTimeout(() => { if (firstSilent || out[0] === false) { learned?.(ways[i] as string); drop?.(); } }, Math.max(0, CLOSED_MS - HEDGE_MS));
+      };
+      t.came.then(end, () => end(null));
+    };
+    begin();
+  });
+}
 
 /** A TV that may not know the server's certificate asks it over plain HTTP, as the update and the reports do. */
 const server = (): string => (typeof navigator !== "undefined" && typeof location !== "undefined" && location.protocol !== "https:" && mayLackLetsEncrypt(navigator.userAgent) ? "http://" : "https://") + SERVER;
@@ -86,46 +133,72 @@ export function usePostersClosed(check?: () => void): boolean {
   return v;
 }
 
-/** TMDB's search, [tail] = "movie?query=…": straight, else through the server. Null when neither answers. */
+/** TMDB's search, [tail] = "movie?query=…": straight or through the server. Null when neither answers. */
 export async function searchTmdb(tail: string, now: number = Date.now()): Promise<Response | null> {
-  const ways: Array<"straight" | "server"> = viaServer("search", now) ? ["server", "straight"] : ["straight", "server"];
-  for (const way of ways) {
-    const res = await inTime(way === ways[0] ? FIRST_WAIT_MS : WAIT_MS, fetch((way === "server" ? `${server()}3/search/` : SEARCH) + tail));
+  const own = SEARCH + tail, other = `${server()}3/search/${tail}`;
+  const res = await firstOf(viaServer("search", now) ? [other, own] : [own, other], (way) => ({
     // 403 and 451 are how a closed country is answered; any other status is TMDB's own word (a wrong key, the limit).
     // A page is no answer: the shop's own from a server without this one, or a provider's "closed" with a 200 (a TV app
     // is let read it), which was taken for TMDB's word and the server never asked.
-    if (!res || res.status === 403 || res.status === 451 || res.status >= 500) continue;
-    if (!/json/i.test(res.headers.get("content-type") ?? "")) continue;
-    if (res.ok) remember("search", way === "server", now);
-    return res;
-  }
-  return null;
+    came: fetch(way).then((r) => (r.status === 403 || r.status === 451 || r.status >= 500 || !/json/i.test(r.headers.get("content-type") ?? "") ? null : r)),
+  }), (way) => remember("search", way === other, now));
+  return res ? res.got : null;
 }
 
-function inTime(wait: number, work: Promise<Response>): Promise<Response | null> {
-  return new Promise((done) => {
-    const id = setTimeout(() => done(null), wait);
-    work.then((r) => { clearTimeout(id); done(r); }, () => { clearTimeout(id); done(null); });
+/** Pictures asked now, and the address each one came by in this run. */
+const asking = new Map<string, Promise<string | null>>();
+const cameBy = new Map<string, string>();
+const KEPT = 600;
+
+/** The address the picture [url] is known to come by; undefined for a picture of TMDB not loaded yet. */
+export function knownWay(url: string): string | undefined {
+  return serverPicture(straight(url)) ? cameBy.get(url) : url;
+}
+
+/** Loads the picture [url] by the way that answers first; null when neither does. */
+export function loadPicture(url: string, now: number = Date.now()): Promise<string | null> {
+  const known = cameBy.get(url);
+  if (known) return Promise.resolve(known);
+  const running = asking.get(url);
+  if (running) return running;
+  const work = firstOf(pictureWays(url, now), (way) => {
+    const img = new Image();
+    return {
+      came: new Promise<true | null>((done) => { img.onload = () => done(true); img.onerror = () => done(null); img.src = way; }),
+      drop: () => { img.onload = img.onerror = null; img.src = ""; },
+    };
+  }, (way) => pictureCame(way, now)).then((r) => {
+    asking.delete(url);
+    if (!r) return null;
+    if (cameBy.size >= KEPT) cameBy.clear();
+    cameBy.set(url, r.way);
+    return r.way;
   });
+  asking.set(url, work);
+  return work;
+}
+
+const ASKED = "data-tmdb-via";
+/** Sends a picture of TMDB that does not come to SkMate's server; false when it has nowhere else to go. */
+export function otherWay(img: HTMLImageElement): boolean {
+  const other = serverPicture(img.src);
+  if (!other) return false;
+  img.setAttribute(ASKED, "1");
+  img.src = other;
+  return true;
 }
 
 /**
- * Every other picture on the page (the films and series of a playlist, a cinema channel's film): one of TMDB that does
- * not load is asked from the server, before its own screen hears of the failure and draws letters instead.
+ * Any other picture on the page (a channel's logo): one of TMDB that does not load is asked from the server, before its own screen hears of the failure and draws letters instead.
  */
 export function installPictureFallback(d: Document = document): void {
-  const asked = "data-tmdb-via";
   d.addEventListener("error", (e) => {
     const img = e.target as HTMLImageElement | null;
     if (!img || img.tagName !== "IMG" || !/tmdb|themoviedb/.test(img.src)) return;
-    const other = serverPicture(img.src);
-    if (!other) return;
-    e.stopImmediatePropagation();
-    img.setAttribute(asked, "1");
-    img.src = other;
+    if (otherWay(img)) e.stopImmediatePropagation();
   }, true);
   d.addEventListener("load", (e) => {
     const img = e.target as HTMLImageElement | null;
-    if (img && img.tagName === "IMG" && img.getAttribute(asked) && straight(img.src) !== img.src) pictureCame(img.src);
+    if (img && img.tagName === "IMG" && img.getAttribute(ASKED) && straight(img.src) !== img.src) pictureCame(img.src);
   }, true);
 }
