@@ -21,6 +21,10 @@ def zoom(pct):
     e=b'\x0a'+bytes([len(k)])+k+b'\x12'+bytes([len(v)])+v; e=b'\x0a'+bytes([len(e)])+e
     f=f'/data/data/{P}/files/datastore/owntv_settings.preferences_pb'; sh(f'am force-stop {P}'); time.sleep(1)
     o=sh(f'stat -c %U:%G {f}'); b=adb('exec-out',f'cat {f}',out=True); open('z.pb','wb').write(b+e); adb('push','z.pb',f); sh(f'chown {o} {f}; restorecon {f}')
+def lang(tag):
+    d=f'/data/data/{P}/shared_prefs'; sh(f'am force-stop {P}'); o=sh(f'stat -c %U:%G {d}')
+    open('l.xml','w').write(f"<?xml version='1.0' encoding='utf-8' standalone='yes' ?>\n<map>\n    <string name=\"ui_language\">{tag}</string>\n</map>\n")
+    adb('push','l.xml',d+'/owntv_locale.xml'); sh(f'chown {o} {d}/owntv_locale.xml; chmod 660 {d}/owntv_locale.xml; restorecon {d}/owntv_locale.xml')
 def rail(root):
     W=max(box(n)[2] for n in root.iter('node')); best=[]
     for edge in (lambda b:b[2]<W*0.17,lambda b:b[0]>W*0.83):
@@ -58,8 +62,8 @@ RTL=False
 if __name__=='__main__':
     for t,size,dens,font,loc,z in CONF[sys.argv[1]]:
         sh(f'wm size {size}; wm density {dens}; settings put system font_scale {font}')
-        if sh('getprop persist.sys.locale')!=loc: sh(f'setprop persist.sys.locale {loc}; setprop sys.boot_completed 0; stop; sleep 3; start'); boot()
-        RTL=loc.startswith('ar'); adb('root'); time.sleep(3); zoom(z); print('==',t,flush=True)
+        lang(loc.split('-')[0])
+        RTL=loc.startswith('ar'); zoom(z); print('==',t,flush=True)
         try: tour(t)
         except Exception as e: print('stopped',t,repr(e))
         c=sh('logcat -d -b crash'); 

@@ -25,7 +25,7 @@ def tap(n):
     b=box(n); sh(f'input tap {(b[0]+b[2])//2} {(b[1]+b[3])//2}'); time.sleep(3)
 ORDER=['Больше не напоминать','^Принять','^Продолжить','^Начать$','^Начать настр','^Создать профиль','^Новый профиль','^Вручную','^Ввести здесь','Добавить плейлист','^Начать']
 def walk(url):
-    typed=False; last=None; same=0
+    tries=0; last=None; same=0
     for step in range(60):
         root=dump()
         if root is None: continue
@@ -35,17 +35,21 @@ def walk(url):
         if later is not None: tap(later); continue
         if find(root,'^(Ваши каналы|Все каналы|Канал.*)\\|') is not None and go is None and find(root,'^Продолжить') is None: print('in'); return True
         if go is not None:
-            f=find(root,'^URL|^M3U-ссылка|^Адрес')
-            if url not in ' '.join(texts) and f is not None:
-                tap(f); 
-                if 'EditText' not in ET.tostring(root,encoding='unicode'): key(23)
-                sh(f"input text '{url}'"); time.sleep(2); key(66)
+            if url not in ' '.join(texts):
+                tries+=1
+                if tries%3==1: key(20,20,23)
+                else:
+                    f=find(root,'^URL|^M3U|^Адрес')
+                    if f is not None: tap(f)
+                    if tries%3==0: key(23)
+                time.sleep(1); sh(f"input text '{url}'"); time.sleep(2); key(66)
                 if b'mInputShown=true' in adb('shell','dumpsys input_method',out=True): key(4)
             else:
                 tap(go)
                 if same>1: key(20,20,20,20,23)
             continue
         if find(root,'^Продолжить в фон',1) is not None: time.sleep(4); continue
+        if find(root,'^Открыть файл на телевизоре') is not None: key(4); continue
         for p in ORDER:
             n=find(root,p,24)
             if n is not None:
