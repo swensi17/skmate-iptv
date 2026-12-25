@@ -53,8 +53,11 @@ def accept():
         time.sleep(2)
     return got and ver()==TO
 def after():
-    ok(case+': the new version is in',ver()==TO,ver()); d=data(); s,lost=same(BASE,d); ok(case+': data and settings are there',s,lost)
-    adb('logcat','-c'); start(); time.sleep(16); shot(case+'-new'); r=dump(); ok(case+': it opens on the channels',r is not None and find(r,'^(Ваши каналы|Все каналы)') is not None)
+    ok(case+': the new version is in',ver()==TO,ver())
+    if ver()==TO:
+        say('  on top',sh('dumpsys activity activities | grep -m1 ResumedActivity')); opened=press('^(open|открыть)[|]',25); time.sleep(14); shot(case+'-opened'); say('  after Open:',opened,see('^(Ваши каналы|Все каналы)',20))
+    d=data(); s,lost=same(BASE,d); ok(case+': data and settings are there',s,lost)
+    adb('logcat','-c'); start(); time.sleep(16); shot(case+'-new'); say('  on top',sh('dumpsys activity activities | grep -m1 ResumedActivity')); ok(case+': it opens on the channels',see('^(Ваши каналы|Все каналы)',20) is not None)
     ok(case+': no crash',P not in sh('logcat -d -b crash'))
 def works(name): ok(f'{case}: {name}, the old version is still here',ver()==FROM,ver())
 def card(): start(); r=press('^Обновить сейчас',60); return r
@@ -67,7 +70,7 @@ def c_stop():
     ok('stop: goes on by itself',press('^Установить',90)); s=served()[n:]; ok('stop: from where it was',any(' from 0 ' not in x for x in s),s); accept(); after()
 def c_room():
     free=int(sh('df -k /data | tail -1').split()[3]); mode(); size=os.path.getsize(f'up/{TO}.apk')//1024; sh(f'fallocate -l {(free-int(size*1.4))*1024} /data/local/tmp/fill'); say('  free KB',sh('df -k /data | tail -1').split()[3],'file KB',size)
-    card(); t=see('Недостаточно|места',60); shot('room'); ok('room: says how much is needed',t is not None,t); works('no room'); sh('rm -f /data/local/tmp/fill'); time.sleep(2)
+    card(); t=see('Недостаточно|места',60); shot('room'); say('  shown',t,'free KB',sh('df -k /data | tail -1').split()[3]); ok('room: says how much is needed',t is not None,t); works('no room'); sh('rm -f /data/local/tmp/fill'); time.sleep(2)
     ok('room: try again',press('^Попробовать ещё раз')); time.sleep(3); accept() or (press('^Установить',60) and accept()); after()
 def c_refuse():
     mode(); card(); press('^Установить',90); ok('refuse: cancelled',press('^cancel[|]',60)); time.sleep(3); shot('refuse-back'); works('refused'); n=len(served())
@@ -85,14 +88,14 @@ def c_spoilt():
     shot('spoilt'); say('  shown:',see('^(Обновление скачалось|App not installed|There was a problem)',10)); works('a spoilt file'); press('^(done|ok|close)[|]',8); n=len(served()); mode()
     for go in range(3):
         r=dump(); again=r is not None and find(r,'^Попробовать ещё раз')
-        if again: tap(again); time.sleep(3)
+        if again is not None: tap(again); time.sleep(3)
         elif press('^Установить',45) is False: stop(); start(); continue
         if accept(): break
         press('^(done|ok|close)[|]',8); stop(); start()
     ok('spoilt: a good file replaces it',ver()==TO,'downloads',len(served())-n); 
     if ver()==TO: after()
 def c_empty(): mode(cut=.000001); card(); see('Не удалось|пуст',60); shot('empty'); works('nothing came'); mode(); press('^Попробовать ещё раз'); time.sleep(3); accept() or (press('^Установить',60) and accept()); after()
-still(True); adb('install',OLD); sh(f'cmd package compile -m speed-profile -f {P}'); start(); time.sleep(20)
+still(True); sh('settings put global hide_error_dialogs 1; pm disable-user --user 0 com.google.android.apps.photos'); adb('install',OLD); sh(f'cmd package compile -m speed-profile -f {P}'); start(); time.sleep(20)
 w=subprocess.run(['python3','.github/tv/drive.py','http://10.0.2.2:8000/rich.m3u'],capture_output=True,text=True); say('walk',w.returncode,w.stdout[-200:]); still(True); time.sleep(40)
 from feat import store
 store('ui_zoom_percent',95); store('live_keys','OK=CHANNEL_LIST'); store('font_size_percent',100); stop(); sh(f'rm -rf {D}/files/updates; tar -cf /data/local/tmp/base.tar -C /data/data {P}'); BASE=data(); say('from',ver(),'tables',{k:v for k,v in BASE[0].items() if v})

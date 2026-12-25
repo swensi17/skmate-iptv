@@ -12,7 +12,12 @@ class H(http.server.BaseHTTPRequestHandler):
             while True:
                 want=int((time.time()-t+.5)*rate)//188*188
                 if want>pos:
-                    if bad: b=d[pos:min(want,good)]; b+=NULL*((want-pos-len(b))//188)
+                    if bad and ms%200==0:
+                        # Picture and sound go on, the clock (PCR) is gone: the bytes count, the buffer cannot fill.
+                        b=bytearray(d[pos%len(d):pos%len(d)+want-pos])
+                        for k in range(0,len(b),188):
+                            if pos+k>=good and b[k+3]&0x20 and b[k+4]>0 and b[k+5]&0x10: b[k+5]&=0xEF
+                    elif bad: b=d[pos:min(want,good)]; b+=NULL*((want-pos-len(b))//188)
                     else: b=d[pos:want]
                     self.wfile.write(b); pos=want
                 time.sleep(.02)

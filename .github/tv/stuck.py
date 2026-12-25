@@ -5,7 +5,7 @@ LOG=open(OUT+'/stuck.txt','w',encoding='utf8')
 def say(*a): print(*a,flush=True); print(*a,file=LOG,flush=True)
 def pic(): return cv2.imdecode(np.frombuffer(adb('exec-out','screencap -p',out=True),np.uint8),1)
 still(True); adb('logcat','-c'); start(); key(20,wait=.5); t0=time.time(); key(23,wait=.2); key(23,wait=.2)
-for n,ms in enumerate(range(500,2400,200)):
+for n,ms in enumerate(range(600,2300,200)):
     if n: t0=time.time(); key(166,wait=.2)
     last=None; run=0; moved=None; k=0
     while time.time()-t0<75:
