@@ -404,7 +404,7 @@
     <string name="settings_search_keywords_mini">dokkolt pip mini lejátszó méret pozíció méretezés százalék sarok mozgatás kikapcsolás letiltás elrejtés</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr normál dinamikatartomány fakó sötét kép</string>
     <string name="settings_search_keywords_afr">afr frissítési frekvencia hz remegés 24fps 25fps 50hz 60hz megjelenítési mód igazítás</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 vevő hang</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 vevő hang passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">automatikus lejátszás sorozat évad</string>
     <string name="settings_search_keywords_catchup">archívum időzóna eltolás visszanézés külső lejátszó vlc mx</string>
     <string name="settings_search_keywords_video">dekóder feliratok szinkron</string>

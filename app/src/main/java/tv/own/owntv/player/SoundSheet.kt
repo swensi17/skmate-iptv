@@ -6,14 +6,22 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.tv.material3.Text
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import org.koin.compose.koinInject
 import tv.own.owntv.R
+import tv.own.owntv.core.settings.SettingsRepository
 import tv.own.owntv.ui.stage.StagePopupCheck
 import tv.own.owntv.ui.stage.StagePopupOption
 import tv.own.owntv.ui.theme.StageColors
@@ -39,13 +47,14 @@ private const val TRACK_POLL_MS = 300L
 private const val TRACK_POLL_TRIES = 20
 
 /** The rows the Sound sheet shows under its list of tracks. */
-internal enum class SoundRow { VOLUME, SYNC, REMEMBER_SYNC, NO_SYNC_NOTE }
+internal enum class SoundRow { VOLUME, SYNC, REMEMBER_SYNC, NO_SYNC_NOTE, DIRECT }
 
 /**
  * [live]: a channel's row of buttons has no Volume of its own, as a film's has, so the sheet carries it.
  * [syncAvailable]: the engine playing now can shift the sound; where it cannot, a line says so instead of a dead row.
+ * [amplifier]: something that takes Dolby or DTS undecoded is connected, so sending them so can be chosen here.
  */
-internal fun soundRows(live: Boolean, syncAvailable: Boolean): List<SoundRow> = buildList {
+internal fun soundRows(live: Boolean, syncAvailable: Boolean, amplifier: Boolean): List<SoundRow> = buildList {
     if (live) add(SoundRow.VOLUME)
     if (syncAvailable) {
         add(SoundRow.SYNC)
@@ -53,6 +62,7 @@ internal fun soundRows(live: Boolean, syncAvailable: Boolean): List<SoundRow> = 
     } else {
         add(SoundRow.NO_SYNC_NOTE)
     }
+    if (amplifier) add(SoundRow.DIRECT)
 }
 
 /** The sound of what is playing: its track, the volume of a channel and the shift against the picture. */
@@ -63,17 +73,23 @@ internal fun SoundSheet(player: PlaybackEngine, live: Boolean, onDismiss: () -> 
     val volume by player.volume.collectAsStateWithLifecycle()
     val sync by player.audioDelayMs.collectAsStateWithLifecycle()
     val remembered by player.audioDelayRemembered.collectAsStateWithLifecycle()
+    val settings = koinInject<SettingsRepository>()
+    val direct by settings.audioDirect.collectAsStateWithLifecycle(false)
+    val context = LocalContext.current
+    val amplifier by produceState(false) { value = withContext(Dispatchers.IO) { amplifierConnected(context) } }
+    val scope = rememberCoroutineScope()
     TrackDialog(
         stringResource(R.string.player_audio_track), tracks,
         onSelect = { player.selectAudio(it.mpvId); onDismiss() }, onOff = null,
         onDismiss = onDismiss,
         extras = {
-            soundRows(live, player.audioDelayAvailable()).forEach { row ->
+            soundRows(live, player.audioDelayAvailable(), amplifier || direct).forEach { row ->
                 when (row) {
                     SoundRow.VOLUME -> volumeRow(player, volume)
                     SoundRow.SYNC -> syncRow(player, sync)
                     SoundRow.REMEMBER_SYNC -> rememberSyncRow(player, remembered)
                     SoundRow.NO_SYNC_NOTE -> noSyncNote()
+                    SoundRow.DIRECT -> directRow(direct) { scope.launch { settings.setAudioDirect(!direct) } }
                 }
             }
         },
@@ -126,6 +142,14 @@ private fun LazyListScope.rememberSyncRow(player: PlaybackEngine, on: Boolean) =
     StagePopupOption(
         title = stringResource(R.string.player_av_sync_remember),
         onClick = player::toggleRememberAudioDelay,
+        leading = { f -> StagePopupCheck(on, f) },
+    )
+}
+
+private fun LazyListScope.directRow(on: Boolean, onClick: () -> Unit) = item {
+    StagePopupOption(
+        title = stringResource(R.string.settings_audio_passthrough),
+        onClick = onClick,
         leading = { f -> StagePopupCheck(on, f) },
     )
 }

@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">ഡോക്ക് ചെയ്തത് pip മിനി പ്ലെയർ വലുപ്പം സ്ഥാനം സ്കെയിൽ ശതമാനം മൂല നീക്കുക ഓഫ് ചെയ്യുക മറയ്ക്കുക</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr സ്റ്റാൻഡേർഡ് ഡൈനാമിക് റേഞ്ച് മങ്ങിയ ഇരുണ്ട ചിത്രം</string>
     <string name="settings_search_keywords_afr">afr പുതുക്കൽ നിരക്ക് hz ജഡർ 24fps 25fps 50hz 60hz ഡിസ്പ്ലേ മോഡ് പൊരുത്തപ്പെടുത്തൽ</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 റിസീവർ ഓഡിയോ</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 റിസീവർ ഓഡിയോ passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">സ്വയംപ്ലേ സീരീസ് സീസൺ</string>
     <string name="settings_search_keywords_catchup">ആർക്കൈവ് സമയമേഖല വ്യത്യാസം ക്യാച്ച്-അപ്പ് ബാഹ്യ പ്ലെയർ vlc mx</string>
     <string name="settings_search_keywords_video">ഡീകോഡർ സബ്‌ടൈറ്റിലുകൾ സമന്വയിപ്പിക്കൽ</string>

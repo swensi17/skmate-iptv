@@ -29,12 +29,17 @@ internal object DirectAudio {
         return if (flags == 0L) null else "encoded:$flags"
     }
 
+    fun takesAny(context: Context): Boolean = ENCODINGS.keys.any { outputTakes(context, it) }
+
     /** Whether the output in use now (HDMI, ARC) takes [mime] undecoded. */
     fun outputTakes(context: Context, mime: String): Boolean = runCatching {
         AudioCapabilities.getCapabilities(context, OWNTV_MEDIA_AUDIO, null, emptyList())
             .isPassthroughPlaybackSupported(Format.Builder().setSampleMimeType(mime).build(), OWNTV_MEDIA_AUDIO)
     }.getOrDefault(false)
 }
+
+/** Something that decodes Dolby or DTS itself (a receiver, a soundbar, the TV) is on the output in use now. */
+fun amplifierConnected(context: Context): Boolean = DirectAudio.takesAny(context)
 
 /** Which way libVLC's sound goes. Called on the control thread: asking the output is a call to another process. */
 @OptIn(UnstableApi::class)

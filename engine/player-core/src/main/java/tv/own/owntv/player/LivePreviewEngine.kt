@@ -298,8 +298,10 @@ class LivePreviewEngine(
             kotlinx.coroutines.flow.combine(settings.audioDirect, settings.nightMode, settings.volumeLevelling) { direct, night, level ->
                 AudioDynamics.passthroughAllowed(direct, night, level)
             }.collect { direct ->
+                val changed = directWanted != direct
                 directWanted = direct
-                main.post { routeSound() }
+                // The system player's way out is set as it is built: the channel on it opens anew to change it.
+                main.post { if (changed && onExo) retry() else routeSound() }
             }
         }
     }
@@ -1696,7 +1698,7 @@ class LivePreviewEngine(
         if (directWanted) routeSound()
     }
 
-    /** The channel playing now follows the switch at once on libVLC; the system player from the next channel on. */
+    /** The channel playing now follows the switch at once on libVLC. */
     private fun routeSound() {
         if (!onExo) player?.let { p -> ctlPost { soundRoute.apply(p, directWanted && !muted) } }
     }

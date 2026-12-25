@@ -356,7 +356,7 @@
     <string name="settings_search_keywords_mini">zadokowany pip miniodtwarzacz rozmiar położenie skala procent róg przesuń wyłączyć wyłącz ukryj</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standardowy zakres dynamiki wyblakły ciemny obraz</string>
     <string name="settings_search_keywords_afr">afr odświeżanie częstotliwość hz szarpanie 24fps 25fps 50hz 60hz ekran tryb dopasowanie</string>
-    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 amplituner dźwięk</string>
+    <string name="settings_search_keywords_surround">dolby dts 5.1 7.1 amplituner dźwięk passthrough bitstream ac3 hdmi wzmacniacz soundbar</string>
     <string name="settings_search_keywords_autoplay">autoodtwarzanie seriale sezon</string>
     <string name="settings_search_keywords_catchup">archiwum strefa czasowa przesunięcie oglądanie wstecz odtwarzacz zewnętrzny vlc mx</string>
     <string name="settings_search_keywords_video">dekoder napisy synchronizacja</string>

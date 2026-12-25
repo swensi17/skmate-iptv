@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">vastgezet pip minispeler grootte positie schaal percentage hoek verplaatsen uitschakelen uitzetten verbergen</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr standaard dynamisch bereik flets donker beeld</string>
     <string name="settings_search_keywords_afr">afr vernieuwingsfrequentie hz schokken 24fps 25fps 50hz 60hz weergavemodus afstemmen</string>
-    <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ontvanger audio</string>
+    <string name="settings_search_keywords_surround">dolby DTS 5.1 7.1 ontvanger audio passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">automatisch afspelen series seizoen</string>
     <string name="settings_search_keywords_catchup">archief tijdzone afwijking terugkijken externe speler vlc mx</string>
     <string name="settings_search_keywords_video">decoder ondertiteling synchronisatie</string>

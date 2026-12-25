@@ -352,7 +352,7 @@
     <string name="settings_search_keywords_mini">डॉक किया हुआ PiP मिनी-प्लेयर आकार स्थिति स्केल प्रतिशत कोना खिसकाएँ बंद करें छिपाएँ</string>
     <string name="settings_search_keywords_prefer_sdr">hdr sdr स्टैंडर्ड डायनामिक रेंज फीकी गहरी तस्वीर</string>
     <string name="settings_search_keywords_afr">AFR रीफ़्रेश दर Hz जडर 24fps 25fps 50Hz 60Hz डिस्प्ले मोड मिलान</string>
-    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 रिसीवर ऑडियो</string>
+    <string name="settings_search_keywords_surround">Dolby DTS 5.1 7.1 रिसीवर ऑडियो passthrough bitstream ac3 hdmi</string>
     <string name="settings_search_keywords_autoplay">अपने-आप चलाएँ सीरीज़ सीज़न</string>
     <string name="settings_search_keywords_catchup">आर्काइव समय क्षेत्र ऑफ़सेट कैच-अप बाहरी प्लेयर VLC MX</string>
     <string name="settings_search_keywords_video">डिकोडर सबटाइटल सिंक</string>
