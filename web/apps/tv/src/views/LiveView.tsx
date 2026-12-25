@@ -3,6 +3,7 @@ import { HiddenChannels } from "./ChannelMenu";
 import { EditsContext } from "../state/EditsContext";
 import { createOkHold } from "../okHold";
 import { LoadingState } from "./Spinner";
+import { hasLines } from "./dayLines";
 import { GuideSide } from "./GuideSide";
 import { useFocusInside } from "./focusInside";
 import type { ArtSettings } from "../state/tmdb";
@@ -788,7 +789,7 @@ export function LiveView(p: Props) {
     if (key(e, "ArrowRight", 39)) {
       stop(e);
       // No programme for this channel: ▶ goes straight to the card beside, not into an empty column (Android 2.7.2).
-      if (focusedRef.current && !catsOpen && guide.data.of(focusedRef.current.id).length === 0) { focusFirst(document, "hp-0"); return; }
+      if (focusedRef.current && !catsOpen && !hasLines(focusedRef.current, guide.data.of(focusedRef.current.id))) { focusFirst(document, "hp-0"); return; }
       if (focusedRef.current && !catsOpen) { clearTimeout(guideFollow.current); setGuideCh(focusedRef.current); setGuideActive(true); }
       return;
     }
