@@ -1,4 +1,5 @@
 import { t } from "../i18n";
+import { OLD_TV } from "../platform/oldTv";
 import { StageIcon } from "./GroupIcon";
 import { daysText } from "./Left";
 
@@ -10,6 +11,8 @@ const measured: Record<string, string> = {};
  * 140 %): measured once for each and kept as --days-room (home.css, player.css, screens.css), so a scrolling list reads no layout.
  */
 function fitName(el: HTMLElement | null): void {
+  // No CSS variables there: nobody reads the answer, and the measuring laid the whole list out before it was shown.
+  if (OLD_TV) return;
   const row = el?.parentElement;
   if (!el || !row || !row.classList.contains("has-days") || row.closest(".guide-on, .tp-guide-on, .pushed")) return;
   const list = row.classList.contains("tp-row") ? "--days-room-tp" : row.classList.contains("sr-row") ? "--days-room-sr" : "--days-room";

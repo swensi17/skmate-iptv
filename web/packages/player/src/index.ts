@@ -44,6 +44,8 @@ export interface EngineOptions {
   agentFirst?: boolean;
   /** The picture has to stay silent (the preview with its sound off): Samsung's own player cannot be muted, so it is left out. */
   silent?: boolean;
+  /** Seconds Samsung's own player loads before the first picture (a live channel on the oldest TVs); its own amount without it. */
+  avStartSeconds?: number;
 }
 
 /** The engines in the order they are tried. By default the TV's own decoder first, then hls.js for `.m3u8`, then mpegts.js for raw `.ts`. */
@@ -59,6 +61,7 @@ function enginesFor(options: EngineOptions): PlayerEngine[] {
   // A capped picture is only possible on hls.js: it goes first, the TV's own decoder takes what hls.js cannot open.
   if (options.maxHeight && (options.preference ?? "auto") === "auto") return [hls, native, new MpegTsEngine()];
   const mpegts = new MpegTsEngine();
+  const samsung = new AvPlayEngine(options.avStartSeconds);
   const auto = options.hlsFirst ? [hls, native, mpegts] : [native, hls, mpegts];
   // A chosen player goes first and the others follow: each takes only its own kind of address (MPEG-TS a raw `.ts`
   // stream, hls.js an `.m3u8`), so a choice of one alone left most channels black ("MPEG-TS does not work at all",
@@ -68,11 +71,11 @@ function enginesFor(options: EngineOptions): PlayerEngine[] {
     case "native": return first(native);
     case "hls": return first(hls);
     case "mpegts": return first(mpegts);
-    // Samsung's player, asked for to choose the sound of a raw stream; the TV's decoder if it cannot open it.
-    case "avplay": return [new AvPlayEngine(), native];
+    // Samsung's player: chosen in the settings (Tizen), or asked for to choose the sound of a raw stream.
+    case "avplay": return first(samsung);
     // Samsung's own player is the last resort on every Tizen, not only the oldest: a stream the page's decoders refuse
     // often still plays in the TV's own pipeline (it takes HLS and raw TS with no work in the page). Elsewhere it
     // takes nothing (supports() is false off Tizen), so it costs nothing there.
-    default: return options.agentFirst ? [new AvPlayEngine(), ...auto] : [...auto, new AvPlayEngine()];
+    default: return options.agentFirst ? [samsung, ...auto] : [...auto, samsung];
   }
 }

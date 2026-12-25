@@ -102,17 +102,24 @@ export function trimEdges(box: HTMLElement): number {
   return list.length;
 }
 
-/** Keeps every box of [EDGE_BOXES] trimmed: after a scroll, a change of its contents, of the window or of the text size. */
-export function installEdges(touch: () => boolean): () => void {
+/** Keeps every box of [EDGE_BOXES] trimmed: after a scroll, a change of its contents, of the window or of the text size.
+ * [restMs]: the oldest TVs show the answer to a key first and trim that much later: measuring in
+ * the same frame held the list back.
+ */
+export function installEdges(touch: () => boolean, restMs = 0): () => void {
   const due = new Set<HTMLElement>();
   let all = false, frame = 0;
+  let calm: ReturnType<typeof setTimeout> | undefined;
   const run = () => {
-    frame = 0;
+    frame = 0; calm = undefined;
     if (all) { all = false; const l = document.querySelectorAll<HTMLElement>(EDGE_BOXES); for (let i = 0; i < l.length; i++) due.add(l[i]!); }
     due.forEach((box) => { if (document.documentElement.contains(box)) trimEdges(box); });
     due.clear();
   };
-  const ask = () => { if (!frame) frame = requestAnimationFrame(run); };
+  const ask = () => {
+    if (restMs > 0) { if (!calm) calm = setTimeout(run, restMs); }
+    else if (!frame) frame = requestAnimationFrame(run);
+  };
   // An arrow is held: the rows run by, and a slow TV has nothing to spare. All is trimmed once it is let go.
   let later: (() => void) | null = null;
   const running = (): boolean => {
@@ -170,6 +177,7 @@ export function installEdges(touch: () => boolean): () => void {
     seen.disconnect(); root.disconnect();
     if (frame) cancelAnimationFrame(frame);
     clearTimeout(rest);
+    clearTimeout(calm);
     later?.();
     document.removeEventListener("scroll", onScroll, true);
     document.removeEventListener("focusin", onAny);
