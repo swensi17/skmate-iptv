@@ -17,5 +17,5 @@ jobs:
           for f in SkMate-IPTV.apk SkMate-IPTV-v2.9.19-arm64.apk; do curl -fsSLO https://github.com/swensi17/skmate-iptv/releases/download/v2.9.19/$f; done
           timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 15
           echo "ABI $(adb shell getprop ro.product.cpu.abilist)"
-          for f in SkMate-IPTV.apk SkMate-IPTV-v2.9.19-arm64.apk; do echo "ABI $f: $(adb install $f 2>&1 | tail -1)"; done
+          for f in SkMate-IPTV.apk SkMate-IPTV-v2.9.19-arm64.apk; do echo "ABI $f: $(adb install $f 2>&1 | tr '\n' ' ')"; done
           adb shell monkey -p uz.skmate.iptv -c android.intent.category.LAUNCHER 1 >/dev/null; sleep 15; echo "ABI pid $(adb shell pidof uz.skmate.iptv)"; adb shell dumpsys package uz.skmate.iptv | grep -i primaryCpuAbi | sed 's/^/ABI /'
