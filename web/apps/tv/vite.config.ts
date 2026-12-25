@@ -3,7 +3,7 @@ import preact from "@preact/preset-vite";
 import legacy from "@vitejs/plugin-legacy";
 import type { Plugin } from "vite";
 import { Readable } from "node:stream";
-import { readFileSync, statSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
 import { homedir } from "node:os";
@@ -148,6 +148,18 @@ function tmdbKey(): string {
 // The oldest target is webOS 4 (Chromium 53) and Tizen 4 (Chromium 56): a legacy bundle goes next to the modern one.
 const inlineVars = nodeRequire("./postcss/inline-vars.cjs") as (o: { files: string[] }) => { postcssPlugin: string };
 
+/** The class names the app's own <button>s are written with (postcss/button-align.cjs). */
+function buttonClasses(): string[] {
+  const { buttonClasses: of } = nodeRequire("./postcss/button-align.cjs") as { buttonClasses: (text: string) => Set<string> };
+  const out = new Set<string>();
+  const walk = (dir: string) => { for (const e of readdirSync(dir, { withFileTypes: true })) {
+    const p = `${dir}/${e.name}`;
+    if (e.isDirectory()) walk(p); else if (/(?<!\.test)\.tsx$/.test(e.name)) of(readFileSync(p, "utf8")).forEach((c) => out.add(c));
+  } };
+  walk(here("./src")); walk(here("../../packages/ui/src"));
+  return Array.from(out);
+}
+
 /*
  * `vite build --mode old`: the package for the oldest Samsung TVs (Tizen 2.4, 2016), into dist-old. Their browser
  * knows neither ES2015 nor CSS custom properties: the one bundle is plain ES5 with polyfills, every var() has a plain
@@ -165,7 +177,7 @@ export default defineConfig(({ mode }) => {
     ? legacy({ targets: ["ie >= 11"], renderModernChunks: false })
     // Only here: the light build has no linked stylesheet, the copy inside its entry is the only one (2.9.16 went out without it).
     : [legacy({ targets: ["chrome >= 53", "safari >= 10"] }), singleStylesheet()]],
-  css: { postcss: { plugins: old ? [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/light-tv.cjs"))(), inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] }), nodeRequire(here("./postcss/webkit-prefix.cjs"))()] : [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/scale-fonts.cjs"))()] } },
+  css: { postcss: { plugins: old ? [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/light-tv.cjs"))(), inlineVars({ files: [here("../../packages/ui/src/tokens.css"), here("../../packages/ui/src/ui.css"), here("./src/app.css")] }), nodeRequire(here("./postcss/button-align.cjs"))({ classes: buttonClasses(), base: /packages\/ui\/src\/ui\.css$/ }), nodeRequire(here("./postcss/webkit-prefix.cjs"))()] : [nodeRequire(here("./postcss/motion-off.cjs"))(), legacyCssPlugin, nodeRequire(here("./postcss/scale-fonts.cjs"))()] } },
   // esbuild minifies the CSS for the oldest engine too: it must not fold the fallbacks back (top/right/bottom/left
   // into `inset`, for one).
   build: old
