@@ -24,7 +24,8 @@ tap '^Принять|^Accept|^Agree'; sleep 2; tap 'Добавить плейл�
 adb shell settings put secure show_ime_with_hard_keyboard 1; k 20 20 23; sleep 2; adb shell input text 'http://10.0.2.2:8000/pl.m3u'; sleep 1; k 66; sleep 1; adb shell dumpsys input_method | grep -q 'mInputShown=true' && k 4
 tap 'Начать импорт|Start import'; sleep 2; dump | grep -qE 'Начать импорт|Start import' && k 20 20 20 20 23; sleep 8; shot imported; tap '^Продолжить|^Continue'; sleep 4; tap 'Больше не напоминать|not remind'; until_ skmate 'Канал 1' 15
 # Настройки › Вид экрана › Дизайн
-adb shell input tap 45 766; sleep 3; shot settings; tap 'Вид экрана|Screen layout'; until_ design-row '^Дизайн' 5; tap '^Дизайн'; sleep 1; shot design-set
+adb shell input tap 45 766; sleep 3; shot settings; for i in 1 2 3 4; do tap '^Вид экрана|Screen layout'; dump > u.txt; grep -qE '^Дизайн' u.txt && break; done; until_ design-row '^Дизайн' 5
+for i in 1 2 3; do tap '^Дизайн'; sleep 1; dump > u.txt; grep -qE '^DRM|Категория: Все|не открылся' u.txt && break; [ $PART = noview ] && [ $i = 2 ] && break; done; shot design-set
 for i in 1 2 3 4; do dump > u.txt; grep -qE 'Категория: Все' u.txt && break; [ $PART = noview ] && break; k 4; sleep 1; done
 if [ $PART = noview ]; then
   k 4 4; sleep 3; until_ back-to-skmate 'Канал 1' 10; adb shell pidof $P >/dev/null || { bad=$((bad+1)); echo "  FAIL нет процесса"; }
