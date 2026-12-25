@@ -7283,6 +7283,7 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stalled
 1	technical	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stop() — intentional
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	stream coding: ${if (scan == FieldCoding.Scan.FIELDS) "fields (1080i)" else "frames"}
+1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the channel was held ready
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the sound came ${lateMs}ms before the picture, start step $openedStep
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the stream has a length, finished: ${finished ?: "?"}
 1	log	player-core/src/main/java/tv/own/owntv/player/LivePreviewEngine.kt	the video ended, from its start again
@@ -7930,6 +7931,17 @@
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	timed out
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	timeout
 1	log	player-core/src/main/java/tv/own/owntv/player/PlayerDiagnostics.kt	unrecognized file format
+1	protocol	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	127.0.0.1
+1	url	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	://
+1	protocol	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	HTTP/1.1 200 OK Content-Type: video/mp2t Cache-Control: no-cache Connection: close
+1	protocol	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	User-Agent
+1	regex	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	\\.(m3u8?|mpd|mp4|mkv)$
+1	url	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	http
+1	url	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	http://$HOST:
+1	url	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	http://$HOST:${server.localPort}/$token.ts
+1	technical	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	ready-channel
+1	technical	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	ready-close
+1	technical	player-core/src/main/java/tv/own/owntv/player/ReadyChannel.kt	ready-player
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	${height}p
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	1080p
 1	technical	player-core/src/main/java/tv/own/owntv/player/ResolutionLabel.kt	1440p
@@ -8001,6 +8013,7 @@
 1	technical	player-core/src/main/java/tv/own/owntv/player/StreamInfo.kt	$width×$height
 1	technical	player-core/src/main/java/tv/own/owntv/player/StreamInfo.kt	5.1
 1	technical	player-core/src/main/java/tv/own/owntv/player/StreamInfo.kt	7.1
+1	technical	player-core/src/main/java/tv/own/owntv/player/StreamTail.kt	PLATFORM_CLASS_MAPPED_TO_KOTLIN
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Dancing Script
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Lora
 1	technical	player-core/src/main/java/tv/own/owntv/player/SubtitleFonts.kt	Playfair Display
