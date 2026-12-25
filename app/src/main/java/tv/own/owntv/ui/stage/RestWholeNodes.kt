@@ -94,14 +94,8 @@ private class RestWholeNode(var moves: () -> Boolean, var rows: (() -> List<Stri
     DrawModifierNode,
     CompositionLocalConsumerModifierNode {
 
-    private var phone = false
-
-    override fun onAttach() {
-        phone = currentValueOf(LocalContext).applicationContext.resources.configuration.isPhone()
-    }
-
     override fun ContentDrawScope.draw() {
-        if (moves() || phone) {
+        if (moves() || currentValueOf(LocalContext).applicationContext.resources.configuration.isPhone()) {
             drawContent()
             return
         }
