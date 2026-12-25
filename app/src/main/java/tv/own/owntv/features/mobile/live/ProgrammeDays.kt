@@ -1,9 +1,11 @@
+@file:Suppress("MatchingDeclarationName", "MaxLineLength")
+
 package tv.own.owntv.features.mobile.live
 
-import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 
 /** One day of a channel's guide. */
 internal data class ProgrammeDay(val date: LocalDate, val programmes: List<EpgProgrammeEntity>)

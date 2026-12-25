@@ -1,3 +1,5 @@
+@file:Suppress("LongParameterList")
+
 package tv.own.owntv.features.mobile
 
 import org.junit.Assert.assertEquals

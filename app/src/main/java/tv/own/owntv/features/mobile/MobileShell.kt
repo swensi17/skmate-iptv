@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "LongParameterList")
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
 
 package tv.own.owntv.features.mobile
 

@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming")
+@file:Suppress("FunctionNaming", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.playlist
 
@@ -57,7 +57,7 @@ internal fun PlaylistForm(draft: PlaylistDraft, editing: Boolean, onChange: (Pla
 
 @Composable
 private fun AddressFields(draft: PlaylistDraft, editing: Boolean, onChange: (PlaylistDraft) -> Unit) {
-    val address = { it: String -> onChange(draft.copy(address = it.trim())) }
+    val address = { typed: String -> onChange(draft.copy(address = typed.trim())) }
     when (draft.type) {
         SourceType.XTREAM -> {
             MobileField(

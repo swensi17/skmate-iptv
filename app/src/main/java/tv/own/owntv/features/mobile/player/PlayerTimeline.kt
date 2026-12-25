@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "LongParameterList")
+@file:Suppress("FunctionNaming", "LongParameterList", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.player
 
@@ -121,9 +121,8 @@ private fun Scrubber(share: Float, buffered: Float, modifier: Modifier, onAim: (
                 var at = (down.position.x / size.width).coerceIn(0f, 1f)
                 aim(at)
                 while (true) {
-                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id } ?: break
+                    val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id && it.pressed } ?: break
                     change.consume()
-                    if (!change.pressed) break
                     at = (change.position.x / size.width).coerceIn(0f, 1f)
                     aim(at)
                 }

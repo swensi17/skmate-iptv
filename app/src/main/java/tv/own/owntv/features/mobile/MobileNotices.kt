@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming")
+@file:Suppress("FunctionNaming", "MaxLineLength")
 
 package tv.own.owntv.features.mobile
 
@@ -24,6 +24,7 @@ import kotlinx.coroutines.delay
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.ui.components.TvNotices
 
+@Suppress("MagicNumber")
 private val Fill = Color(0xF2202226)
 
 /** The app's short messages, the same ones the TV shows in its corner. */

@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "LongParameterList")
+@file:Suppress("FunctionNaming", "LongParameterList", "MatchingDeclarationName", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.vod
 
@@ -41,11 +41,12 @@ import tv.own.owntv.core.live.LiveKey
 import tv.own.owntv.features.mobile.kit.MobileEmpty
 import tv.own.owntv.features.mobile.kit.MobileLoading
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.live.MobileCategories
 import tv.own.owntv.features.mobile.live.MobileCategoryList
 import tv.own.owntv.features.mobile.live.MobileCategoryStrip
 import tv.own.owntv.features.mobile.live.MobileProgress
-import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
 
@@ -139,7 +140,7 @@ internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modif
             modifier = Modifier.padding(top = 6.dp, start = 2.dp, end = 2.dp),
         )
         card.line?.let {
-            Text(it, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, modifier = Modifier.padding(horizontal = 2.dp, vertical = 2.dp))
+            Text(it, style = MobileType.Label, color = StageColors.Dim, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(2.dp))
         }
     }
 }
@@ -147,7 +148,7 @@ internal fun MobilePoster(card: PosterCard, onClick: () -> Unit, modifier: Modif
 @Composable
 private fun RatingMark(rating: Double, modifier: Modifier) {
     Text(
-        String.format(java.util.Locale.getDefault(), "%.1f", rating), style = MobileType.Label, color = Color.White,
+        vodRating(rating), style = MobileType.Label, color = Color.White,
         modifier = modifier.background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(6.dp)).padding(horizontal = 6.dp, vertical = 2.dp),
     )
 }

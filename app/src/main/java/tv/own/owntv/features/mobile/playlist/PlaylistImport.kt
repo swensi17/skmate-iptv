@@ -1,3 +1,5 @@
+@file:Suppress("MaxLineLength")
+
 package tv.own.owntv.features.mobile.playlist
 
 import androidx.compose.runtime.Composable

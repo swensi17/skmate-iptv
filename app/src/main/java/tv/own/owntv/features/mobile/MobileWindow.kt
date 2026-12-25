@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "DEPRECATION")
+@file:Suppress("FunctionNaming", "DEPRECATION", "MaxLineLength")
 
 package tv.own.owntv.features.mobile
 

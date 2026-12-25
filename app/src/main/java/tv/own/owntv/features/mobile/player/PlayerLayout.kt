@@ -1,3 +1,5 @@
+@file:Suppress("MaxLineLength")
+
 package tv.own.owntv.features.mobile.player
 
 /** How the player shares the window with everything else. */

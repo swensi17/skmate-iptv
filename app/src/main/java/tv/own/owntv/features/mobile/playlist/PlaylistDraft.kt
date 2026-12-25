@@ -1,3 +1,5 @@
+@file:Suppress("MaxLineLength")
+
 package tv.own.owntv.features.mobile.playlist
 
 import tv.own.owntv.core.database.entity.SourceEntity

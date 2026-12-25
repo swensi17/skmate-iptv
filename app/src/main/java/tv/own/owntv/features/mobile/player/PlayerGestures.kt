@@ -1,3 +1,5 @@
+@file:Suppress("MaxLineLength")
+
 package tv.own.owntv.features.mobile.player
 
 import kotlin.math.abs

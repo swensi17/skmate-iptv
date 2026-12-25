@@ -1,3 +1,5 @@
+@file:Suppress("TooManyFunctions", "MaxLineLength")
+
 package tv.own.owntv.features.mobile
 
 import androidx.compose.runtime.Composable

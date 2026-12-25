@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming")
+@file:Suppress("FunctionNaming", "MagicNumber", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.settings
 

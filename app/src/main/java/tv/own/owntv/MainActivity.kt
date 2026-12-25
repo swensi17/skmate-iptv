@@ -701,7 +701,8 @@ open class MainActivity : ComponentActivity() {
 
                         // A phone on Android 15 draws the app under its bars and the camera hole: the menu and the
                         // clock stood there. Nothing to keep clear on a TV, nor on older phones.
-                        val kept = if (mobile) WindowInsets(0) else WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                        val tvInsets = WindowInsets.systemBars.union(WindowInsets.displayCutout)
+                        val kept = if (mobile) WindowInsets(0) else tvInsets
                         if (mobile) tv.own.owntv.features.mobile.MobileWindow()
                         Box(modifier = Modifier.fillMaxSize().windowInsetsPadding(kept)) {
                         val profile = activeProfileId
@@ -729,7 +730,11 @@ open class MainActivity : ComponentActivity() {
                             mobile && shown < SCREEN_GATE -> tv.own.owntv.features.mobile.start.MobileOnboarding(
                                 firstRun = profile < 0L && !addingProfile,
                                 onDone = { id ->
-                                    if (addingProfile) gateSession.completeAddingProfile(id) else gateSession.authenticateProfile(id)
+                                    if (addingProfile) {
+                                        gateSession.completeAddingProfile(id)
+                                    } else {
+                                        gateSession.authenticateProfile(id)
+                                    }
                                 },
                                 onCancel = { gateSession.cancelAddingProfile() },
                             )
@@ -738,7 +743,8 @@ open class MainActivity : ComponentActivity() {
                                 onAddProfile = { gateSession.startAddingProfile() },
                             )
                             mobile && shellReady -> tv.own.owntv.features.mobile.MobileShell(
-                                shell = viewModel, selected = selectedSection, visible = visibleSections, playlists = playlists, profile = activeProfileId,
+                                shell = viewModel, selected = selectedSection, visible = visibleSections,
+                                playlists = playlists, profile = activeProfileId,
                                 link = pendingDeepLink, onLinkConsumed = { pendingDeepLink = null },
                                 onSwitchProfile = { gateSession.requestSwitchProfile() }, onExit = { finish() },
                             )

@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming")
+@file:Suppress("FunctionNaming", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.vod
 

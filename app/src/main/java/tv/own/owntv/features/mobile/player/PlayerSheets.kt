@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming")
+@file:Suppress("FunctionNaming", "MagicNumber", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.player
 
@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.res.stringResource
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import kotlin.math.abs
 import org.koin.compose.koinInject
 import tv.own.owntv.R
 import tv.own.owntv.features.mobile.MobilePlayback
@@ -22,7 +23,6 @@ import tv.own.owntv.player.TrackOption
 import tv.own.owntv.player.ZoomMode
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.displayLabel
-import kotlin.math.abs
 
 private val Speeds = listOf(0.5, 0.75, 1.0, 1.25, 1.5, 2.0)
 private const val SAME_SPEED = 0.01

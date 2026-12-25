@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName", "MaxLineLength")
+
 package tv.own.owntv.features.mobile.player
 
 import androidx.compose.foundation.gestures.awaitEachGesture
@@ -107,9 +109,7 @@ private suspend fun AwaitPointerEventScope.followDrag(down: PointerInputChange, 
     var moved = Offset.Zero
     target.dragStart(move.drag)
     while (true) {
-        val event = awaitPointerEvent()
-        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-        if (!change.pressed) break
+        val change = awaitPointerEvent().changes.firstOrNull { it.id == down.id && it.pressed } ?: break
         if (change.positionChanged()) {
             moved = change.position - move.from
             target.drag(move.drag, moved, width, height)

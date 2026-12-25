@@ -1,13 +1,15 @@
+@file:Suppress("MaxLineLength")
+
 package tv.own.owntv.features.mobile
 
+import java.time.LocalDate
+import java.time.ZoneOffset
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import tv.own.owntv.core.database.entity.EpgProgrammeEntity
 import tv.own.owntv.features.mobile.live.openingDay
 import tv.own.owntv.features.mobile.live.openingRow
 import tv.own.owntv.features.mobile.live.programmeDays
-import java.time.LocalDate
-import java.time.ZoneOffset
 
 class ProgrammeDaysTest {
     private val hour = 3_600_000L

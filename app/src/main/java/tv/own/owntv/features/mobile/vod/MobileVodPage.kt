@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming", "LongParameterList")
+@file:Suppress("FunctionNaming", "LongParameterList", "MatchingDeclarationName", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.vod
 
@@ -33,6 +33,7 @@ import tv.own.owntv.features.mobile.kit.MobileIconButton
 import tv.own.owntv.features.mobile.kit.MobileTopBar
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
+import tv.own.owntv.features.shell.components.vodRating
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.components.formatTimestamp
 import tv.own.owntv.ui.theme.LocalStagePalette
@@ -111,7 +112,7 @@ private fun Header(about: VodAbout) {
                 val facts = listOfNotNull(
                     about.year?.toString(),
                     about.minutes?.let { stringResource(R.string.player_duration_minutes, it) },
-                    about.rating?.let { "\u2605 " + String.format(java.util.Locale.getDefault(), "%.1f", it) },
+                    about.rating?.let { "\u2605 " + vodRating(it) },
                 ).joinToString("  \u00b7  ")
                 if (facts.isNotEmpty()) {
                     Text(facts, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(top = 8.dp))

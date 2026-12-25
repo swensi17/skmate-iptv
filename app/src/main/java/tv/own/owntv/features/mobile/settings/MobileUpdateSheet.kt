@@ -1,4 +1,4 @@
-@file:Suppress("FunctionNaming")
+@file:Suppress("FunctionNaming", "MaxLineLength")
 
 package tv.own.owntv.features.mobile.settings
 
@@ -93,7 +93,8 @@ internal fun StartupUpdate(shell: ShellViewModel, quiet: Boolean) {
         asked = true
         manager.check()
     }
-    if (asked && quiet && (state is UpdateManager.State.Available || state is UpdateManager.State.Ready)) {
+    val offered = state is UpdateManager.State.Available || state is UpdateManager.State.Ready
+    if (asked && quiet && offered) {
         MobileUpdateSheet(checkOnOpen = false) { asked = false }
     }
 }
