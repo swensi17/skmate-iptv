@@ -124,6 +124,9 @@ class LivePreviewEngine(
         }
     }
 
+    /** The connection of the channel held ready is needed elsewhere: a recording or another tile has begun. */
+    fun dropReady() = readyChannel.cancel()
+
     /** The system player, built the first time a channel needs it. */
     private var exoBackend: LiveExoBackend? = null
     private fun exo(): LiveExoBackend = exoBackend ?: LiveExoBackend(context, streamingHttp, exoEvents).also { exoBackend = it }
@@ -1579,6 +1582,7 @@ class LivePreviewEngine(
      * watched is not: stopped here, it left a black screen with no word until the next channel.
      */
     fun onMemoryPressure() {
+        main.post { dropReady() }
         if (fullScreen) return
         LiveDiagnosticsLog.event("memory pressure: the preview lets go")
         main.post { stop() }
