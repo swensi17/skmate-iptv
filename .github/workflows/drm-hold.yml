@@ -1,0 +1,14 @@
+name: DRM hold
+on: { push: { branches: [ proverka-drm ], paths: [ ".github/t/hold.mjs", ".github/workflows/drm-hold.yml" ] } }
+permissions: { contents: read, actions: read }
+jobs:
+  hold:
+    runs-on: ubuntu-latest
+    strategy: { fail-fast: false, matrix: { v: [ asis, rows, list, skmate ] } }
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - uses: actions/download-artifact@v7
+        with: { name: built, run-id: 51778962557, github-token: "${{ github.token }}" }
+      - run: tar xzf built.tgz; node .github/t/hold.mjs ${{ matrix.v }}
