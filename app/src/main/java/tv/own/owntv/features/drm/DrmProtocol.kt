@@ -43,14 +43,17 @@ internal object DrmSay {
 
     fun hello(language: String, prefs: String?, last: Long?, category: String): String {
         val seen = last?.let { JSONObject().put("id", it.toString()).put("category", category) }
-        return message("hello").put("language", language).put("prefs", prefs.orNull()).put("last", seen.orNull()).toString()
+        return message("hello").put("language", language).put("prefs", prefs.orNull()).put("last", seen.orNull())
+            .toString()
     }
 
     /** The whole list in parts; the page shows it once [lists] follows. */
     fun channels(list: List<ChannelEntity>, logo: (ChannelEntity) -> String?): List<String> {
         val parts = list.chunked(PART).ifEmpty { listOf(emptyList()) }
         return parts.mapIndexed { n, some ->
-            val rows = some.array { JSONArray().put(it.id.toString()).put(it.name).put(logo(it).orEmpty()).put(it.archiveDays) }
+            val rows = some.array {
+                JSONArray().put(it.id.toString()).put(it.name).put(logo(it).orEmpty()).put(it.archiveDays)
+            }
             message("channels").put("from", n * PART).put("total", list.size).put("list", rows).toString()
         }
     }
@@ -59,28 +62,34 @@ internal object DrmSay {
         val rail = categories.array { c ->
             JSONObject().put("key", c.key).put("label", c.label).put("items", c.items?.array { it }.orNull())
         }
-        val own = playlists.array { JSONObject().put("id", it.id.toString()).put("name", it.name).put("active", it.active) }
+        val own = playlists.array {
+            JSONObject().put("id", it.id.toString()).put("name", it.name).put("active", it.active)
+        }
         return message("lists").put("categories", rail).put("playlists", own).put("loading", loading).toString()
     }
 
     /** [moment]: the time on the screen; [at]: when it was so. */
     fun play(p: DrmPlay, moment: Long, at: Long): String {
         // A null value takes its key out: size and error are there only when known.
-        val play = JSONObject().put("phase", p.phase).put("id", p.channel?.toString().orNull()).put("category", p.category)
-            .put("paused", p.paused).put("archive", p.archive?.json().orNull()).put("size", p.size).put("error", p.error)
+        val play = JSONObject().put("phase", p.phase).put("id", p.channel?.toString().orNull())
+            .put("category", p.category).put("paused", p.paused).put("archive", p.archive?.json().orNull())
+            .put("size", p.size).put("error", p.error)
         return message("play").put("play", play).put("moment", moment).put("at", at).toString()
     }
 
     fun now(list: Map<Long, Pair<DrmProgramme?, DrmProgramme?>>): String {
         val rows = JSONObject()
-        list.forEach { (id, n) -> rows.put(id.toString(), JSONArray().put(n.first?.json().orNull()).put(n.second?.json().orNull())) }
+        list.forEach { (id, n) ->
+            rows.put(id.toString(), JSONArray().put(n.first?.json().orNull()).put(n.second?.json().orNull()))
+        }
         return message("now").put("list", rows).toString()
     }
 
     fun day(channel: Long, list: List<DrmProgramme>): String =
         message("day").put("id", channel.toString()).put("list", list.array { it.json() }).toString()
 
-    fun details(n: Int, text: String?): String = message("details").put("n", n).put("text", text?.ifBlank { null }).toString()
+    fun details(n: Int, text: String?): String =
+        message("details").put("n", n).put("text", text?.ifBlank { null }).toString()
 
     /** Id, name and whether it is the one playing. */
     fun tracks(n: Int, list: List<Triple<String, String, Boolean>>): String {
@@ -89,10 +98,14 @@ internal object DrmSay {
     }
 
     fun zoom(n: Int, name: String): String = message("zoom").put("n", n).put("name", name).toString()
+}
 
+/** What the remote says to the page. */
+internal object DrmRemote {
     fun key(name: String, down: Boolean, repeat: Boolean): String =
         message("key").put("key", name).put("down", down).put("repeat", repeat).toString()
 
+    /** A screen of the app stands over the page: it hears no keys. */
     fun suspend(on: Boolean): String = message("suspend").put("on", on).toString()
 }
 
@@ -156,20 +169,24 @@ internal sealed interface DrmAsk {
             "exit" to { _ -> Exit },
         )
 
-        fun of(text: String): DrmAsk? = runCatching { JSONObject(text).let { READERS[it.getString("t")]?.invoke(it) } }.getOrNull()
+        fun of(text: String): DrmAsk? = runCatching {
+            JSONObject(text).let { READERS[it.getString("t")]?.invoke(it) }
+        }.getOrNull()
 
         private fun id(o: JSONObject): Long = o.getString("id").toLong()
 
         private fun audio(o: JSONObject): Boolean = o.getString("kind") == "audio"
 
-        private fun ids(list: JSONArray): List<Long> = (0 until minOf(list.length(), WANT_MAX)).map { list.getString(it).toLong() }
+        private fun ids(list: JSONArray): List<Long> =
+            (0 until minOf(list.length(), WANT_MAX)).map { list.getString(it).toLong() }
 
         private fun box(o: JSONObject): DrmBox? {
             val b = o.getJSONObject("box")
             val w = o.getDouble("width")
             val h = o.getDouble("height")
             fun share(name: String, of: Double) = (b.getDouble(name) / of).toFloat().coerceIn(0f, 1f)
-            return DrmBox(share("x", w), share("y", h), share("w", w), share("h", h)).takeIf { it.width > 0f && it.height > 0f }
+            return DrmBox(share("x", w), share("y", h), share("w", w), share("h", h))
+                .takeIf { it.width > 0f && it.height > 0f }
         }
     }
 }

@@ -33,6 +33,13 @@ import tv.own.owntv.ui.components.TvNotices
 
 private const val NOTICE_MS = 6_000L
 
+/** Whether the viewer chose this design. */
+@Composable
+internal fun rememberDrmChosen(settings: SettingsRepository): Boolean {
+    val design by settings.design.collectAsStateWithLifecycle(SettingsRepository.Design.SKMATE)
+    return design == SettingsRepository.Design.DRM
+}
+
 /** The playlists as the design lists them; [playing]: the picture is on the whole screen. */
 @Composable
 internal fun rememberDrmShell(playlists: List<SourceEntity>, active: Long, playing: Boolean): DrmShell {
@@ -47,8 +54,9 @@ internal fun rememberDrmShell(playlists: List<SourceEntity>, active: Long, playi
 internal fun drmPictureAt(box: DrmBox): Modifier = Modifier.layout { measurable, constraints ->
     val w = constraints.maxWidth
     val h = constraints.maxHeight
-    val size = Constraints.fixed((box.width * w).roundToInt().coerceAtLeast(1), (box.height * h).roundToInt().coerceAtLeast(1))
-    val placed = measurable.measure(size)
+    val wide = (box.width * w).roundToInt().coerceAtLeast(1)
+    val high = (box.height * h).roundToInt().coerceAtLeast(1)
+    val placed = measurable.measure(Constraints.fixed(wide, high))
     layout(w, h) { placed.place((box.left * w).roundToInt(), (box.top * h).roundToInt()) }
 }
 
@@ -62,7 +70,9 @@ internal fun DrmScreen(here: Boolean, liveVm: LiveViewModel, shell: DrmShell, ac
     val settings = koinInject<SettingsRepository>()
     val scope = rememberCoroutineScope()
     val session = remember {
-        DrmSession(context, settings, scope) { TvNotices.show(context.getString(R.string.settings_design_failed), null, NOTICE_MS) }
+        DrmSession(context, settings, scope) {
+            TvNotices.show(context.getString(R.string.settings_design_failed), null, NOTICE_MS)
+        }
     }
     SideEffect {
         session.shell.value = shell
@@ -72,7 +82,7 @@ internal fun DrmScreen(here: Boolean, liveVm: LiveViewModel, shell: DrmShell, ac
         session.open(liveVm)
         onDispose { session.close() }
     }
-    LaunchedEffect(here, session.ready) { if (session.ready) session.page?.say(DrmSay.suspend(!here)) }
+    LaunchedEffect(here, session.ready) { if (session.ready) session.page?.say(DrmRemote.suspend(!here)) }
     LifecycleEventEffect(Lifecycle.Event.ON_STOP) { session.page?.onPause() }
     LifecycleEventEffect(Lifecycle.Event.ON_START) { session.page?.onResume() }
     DrmKeys(here, session)

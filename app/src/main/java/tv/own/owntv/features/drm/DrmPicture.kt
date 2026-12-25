@@ -27,7 +27,11 @@ private const val HOUR_MS = 3_600_000L
 internal fun drmHourOf(at: Long): DrmProgramme = (at - at % HOUR_MS).let { DrmProgramme(it, it + HOUR_MS, "", true) }
 
 /** What the app's player shows, in the page's words, and the page's buttons for it. */
-internal class DrmPicture(private val vm: LiveViewModel, private val shell: StateFlow<DrmShell>, private val words: DrmWords) {
+internal class DrmPicture(
+    private val vm: LiveViewModel,
+    private val shell: StateFlow<DrmShell>,
+    private val words: DrmWords,
+) {
     private data class Frame(val on: Boolean, val buffering: Boolean, val error: PlaybackFailure?, val size: String?) {
         /** Not moving although nothing keeps it. */
         val still get() = !on && !buffering && error == null
@@ -51,11 +55,13 @@ internal class DrmPicture(private val vm: LiveViewModel, private val shell: Stat
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun run(scope: CoroutineScope, say: (String) -> Unit) {
         val frames = vm.liveOnExo.flatMapLatest { exo -> framesOf(if (exo) vm.previewEngine else mpv) }
-        val recorded = combine(vm.watchingWallMs.map { it != null }.distinctUntilChanged(), vm.archiveNowNext) { on, epg ->
+        val behind = vm.watchingWallMs.map { it != null }.distinctUntilChanged()
+        val recorded = combine(behind, vm.archiveNowNext) { on, epg ->
             if (on) epg?.now?.let { DrmProgramme(it.startMs, it.stopMs, it.title, true) } ?: UNKNOWN else null
         }
-        val here = combine(vm.previewChannel, shell.map { it.playing }.distinctUntilChanged()) { ch, on -> ch?.id?.takeIf { on } }
-        val state = combine(here, frames, recorded, category) { id, frame, archive, from -> playOf(id, frame, archive, from) }
+        val whole = shell.map { it.playing }.distinctUntilChanged()
+        val here = combine(vm.previewChannel, whole) { ch, on -> ch?.id?.takeIf { on } }
+        val state = combine(here, frames, recorded, category, ::playOf)
         // A pause nobody asked for is believed after a moment: between two streams the engine stands still too.
         val settled = state.distinctUntilChanged().transformLatest { p ->
             if (p.paused && !held.value) delay(PAUSE_SURE_MS)
@@ -71,7 +77,8 @@ internal class DrmPicture(private val vm: LiveViewModel, private val shell: Stat
 
     private fun Told.counted() = if (play.paused) moment else moment + System.currentTimeMillis() - at
 
-    private fun framesOf(e: PlaybackEngine): Flow<Frame> = combine(e.isPlaying, e.buffering, e.error, e.videoRes, ::Frame)
+    private fun framesOf(e: PlaybackEngine): Flow<Frame> =
+        combine(e.isPlaying, e.buffering, e.error, e.videoRes, ::Frame)
 
     private fun playOf(id: Long?, frame: Frame, archive: DrmProgramme?, from: String): DrmPlay {
         if (id == null || frame.on) started = id

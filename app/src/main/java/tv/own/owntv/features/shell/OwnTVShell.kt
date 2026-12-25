@@ -389,10 +389,10 @@ fun OwnTVShell(
     }
     // Channels kept from the Live list (the second way into the grid). Pressing play on any channel is
     // what says "now": the grid opens with them already in it, and the selection is spent.
-    val design by settingsRepo.design.collectAsStateWithLifecycle(tv.own.owntv.core.settings.SettingsRepository.Design.SKMATE)
-    val drmDesign = design == tv.own.owntv.core.settings.SettingsRepository.Design.DRM
+    val drmDesign = tv.own.owntv.features.drm.rememberDrmChosen(settingsRepo)
     // The DRM design stands in the place of the channels screen and of the player's own controls.
-    val drmPlayer = playerMode == PlayerMode.NONE || (playerMode == PlayerMode.FULLSCREEN && zapSource == MainSection.LIVE_TV)
+    val liveWhole = playerMode == PlayerMode.FULLSCREEN && zapSource == MainSection.LIVE_TV
+    val drmPlayer = playerMode == PlayerMode.NONE || liveWhole
     val drmHere = drmDesign && drmPlayer && multiview == null && selectedSection == MainSection.LIVE_TV
     var drmBox by remember { mutableStateOf<tv.own.owntv.features.drm.DrmBox?>(null) }
     val multiviewSelection by liveVm.multiviewSelection.collectAsStateWithLifecycle()
@@ -887,7 +887,10 @@ fun OwnTVShell(
 
     // Settings are reached through More, so Back goes there; opened from the picture, it goes back to the picture.
     val leaveSettings = {
-        if (!returnToPicture()) { restoreFocus = true; onSelectSection(if (drmDesign) MainSection.LIVE_TV else MainSection.MORE) }
+        if (!returnToPicture()) {
+            restoreFocus = true
+            onSelectSection(if (drmDesign) MainSection.LIVE_TV else MainSection.MORE)
+        }
     }
 
     // Switch the current stream to audio-only and surface the now-playing bar in the top bar. Stop the
@@ -2163,7 +2166,8 @@ fun OwnTVShell(
         // Back), by laying the picture out at the in-between size — a SurfaceView ignores layer scaling.
         // Smooth (the default): the picture opens out of the preview like a curtain, black while it moves (see
         // ExoPreviewSurface), the picture shown once in place. Instant when the user turned it off.
-        val growFrom = if (TvBoxNav && isFull && !drmHere && tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer) tv.own.owntv.features.shell.components.TvBoxPanels.previewRect else null
+        val ownPlayer = isFull && !drmHere
+        val growFrom = if (TvBoxNav && ownPlayer && tv.own.owntv.ui.theme.MotionPrefs.smoothPlayer) tv.own.owntv.features.shell.components.TvBoxPanels.previewRect else null
         val grow = remember(isFull) { androidx.compose.animation.core.Animatable(if (growFrom != null) 0f else 1f) }
         LaunchedEffect(grow) {
             grow.animateTo(
@@ -2298,7 +2302,7 @@ fun OwnTVShell(
                     tv.own.owntv.player.PlayerCornerClock(Modifier.fillMaxSize().sduiZone("clock"), playerClockStyle)
                 }
             }
-            if (isFull && !drmHere && !autoFrameRate && !afrPrompted) {
+            if (ownPlayer && !autoFrameRate && !afrPrompted) {
                 // Frame rate of whichever engine is on screen. On the mpv side this is what the direct
                 // path judders on; on Exo it now survives "Measured stream stats" being off.
                 val activeFps by if (liveOnExo) {
@@ -2720,7 +2724,7 @@ fun OwnTVShell(
         tv.own.owntv.features.drm.DrmScreen(
             here = drmHere && tv.own.owntv.MainActivity.from(context)?.inPip != true,
             liveVm = liveVm,
-            shell = tv.own.owntv.features.drm.rememberDrmShell(playlists, activePlaylistId, playerMode == PlayerMode.FULLSCREEN),
+            shell = tv.own.owntv.features.drm.rememberDrmShell(playlists, activePlaylistId, liveWhole),
             actions = object : tv.own.owntv.features.drm.DrmActions {
                 override fun watch() = openFullscreen(MainSection.LIVE_TV)
                 override fun picture(box: tv.own.owntv.features.drm.DrmBox?) { drmBox = box }
@@ -2728,10 +2732,12 @@ fun OwnTVShell(
                     if (playerMode != PlayerMode.NONE) exitPlayerNow()
                     onSelectPlaylist(id)
                 }
-                override fun reload() = shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists })
+                override fun reload() =
+                    shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists })
                 override fun settings(playlists: Boolean) {
                     if (playerMode == PlayerMode.FULLSCREEN) leavePictureFor(MainSection.SETTINGS)
-                    settingsStart = if (playlists) tv.own.owntv.features.shell.components.SettingsStart.sources() else null
+                    settingsStart =
+                        if (playlists) tv.own.owntv.features.shell.components.SettingsStart.sources() else null
                     contentFocusPending = true
                     onSelectSection(MainSection.SETTINGS)
                 }

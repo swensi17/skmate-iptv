@@ -1914,7 +1914,7 @@ private fun VodLayoutDialog(
     )
 }
 
-/** The Layout group's first row: the app's own look, or the DRM one. OK turns it over, as the wide row's segments do. */
+/** The Layout group's first row: the app's own look, or the DRM one. OK turns it over, as the segments do. */
 @Composable
 private fun designRootRow(settingsVm: SettingsViewModel): RootRow {
     val design by settingsVm.design.collectAsStateWithLifecycle()
@@ -1936,8 +1936,10 @@ private fun designSearchEntry(settingsVm: SettingsViewModel): SettingsSearchEntr
     )
 }
 
-private fun designLabelRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int =
-    if (design == tv.own.owntv.core.settings.SettingsRepository.Design.DRM) R.string.settings_design_drm else R.string.settings_design_skmate
+private fun designLabelRes(design: tv.own.owntv.core.settings.SettingsRepository.Design): Int = when (design) {
+    tv.own.owntv.core.settings.SettingsRepository.Design.SKMATE -> R.string.settings_design_skmate
+    tv.own.owntv.core.settings.SettingsRepository.Design.DRM -> R.string.settings_design_drm
+}
 
 @Composable
 private fun designExtra(vm: SettingsViewModel): RowExtra {

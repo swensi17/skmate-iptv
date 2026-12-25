@@ -1939,12 +1939,13 @@ class LiveViewModel(
     /** Goes off when [wholeLists] would answer differently: another playlist, group, order, name or channel. */
     internal val listsChanged: Flow<Any> = combine(
         ctx, railItems, custResolved, combine(sortMode, orderedContexts, ::Pair),
-        ctx.flatMapLatest { channelDao.observeCountsByCategory(it.sourceIds.ifEmpty { listOf(-1L) }) }.distinctUntilChanged(),
+        ctx.flatMapLatest { channelDao.observeCountsByCategory(it.sourceIds.ifEmpty { listOf(-1L) }) }
+            .distinctUntilChanged(),
     ) { c, rail, rules, sort, counts -> listOf(c, rail, rules, sort, counts) }
 
     internal val guideChanged: StateFlow<Int> = epgRefresh.asStateFlow()
 
-    /** Every category of the channels screen with all its channels, in the screen's own order and under its own rules. */
+    /** Every category of the channels screen with all its channels, in the screen's own order and by its rules. */
     internal suspend fun wholeLists(): List<Pair<LiveRailItem, List<ChannelEntity>>> {
         val c = ctx.value
         if (c.profileId < 0) return emptyList()
@@ -1970,7 +1971,8 @@ class LiveViewModel(
         }
     }
 
-    internal suspend fun nowAndNext(list: List<ChannelEntity>) = epgReader.nowAndNextFor(list, customLoaded(), epgOffset.value)
+    internal suspend fun nowAndNext(list: List<ChannelEntity>) =
+        epgReader.nowAndNextFor(list, customLoaded(), epgOffset.value)
 
     internal suspend fun programmesAround(ch: ChannelEntity) =
         epgReader.programmesAround(ch, customLoaded(), epgOffset.value, backMs = catchupWindowOf(ch) * MS_PER_SECOND)

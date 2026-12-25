@@ -76,15 +76,6 @@
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~archive
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~fav
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~recent
-1	empty	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	\0
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	failed
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	idle
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	loading
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	playing
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	~all
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	~archive
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	~fav
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	~recent
 1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	$ORIGIN/assets/drm/index.html
 1	url	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	/assets/
 1	compiler	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	Asked by Android 6 and older
@@ -106,7 +97,7 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	active
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	archive
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	at
-2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	audio
+1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	audio
 3	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	back
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	blue
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	box
@@ -135,7 +126,7 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	info
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	items
 3	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	key
-2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	kind
+1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	kind
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	label
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	language
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	last
@@ -180,7 +171,7 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	start
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	stop
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	suspend
-12	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	t
+2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	t
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	text
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	total
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	tracks
@@ -192,11 +183,6 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	y
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	yellow
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	zoom
-1	log	app/src/main/java/tv/own/owntv/features/drm/DrmScreen.kt	DrmDesign
-1	log	app/src/main/java/tv/own/owntv/features/drm/DrmScreen.kt	back to the app's own design: $why
-1	log	app/src/main/java/tv/own/owntv/features/drm/DrmScreen.kt	could not be made
-1	log	app/src/main/java/tv/own/owntv/features/drm/DrmScreen.kt	no WebView
-1	log	app/src/main/java/tv/own/owntv/features/drm/DrmScreen.kt	not ready in time
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	DrmDesign
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	back to the app's own design: $why
 1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	could not be made

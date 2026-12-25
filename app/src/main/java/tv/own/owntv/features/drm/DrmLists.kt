@@ -18,7 +18,11 @@ import tv.own.owntv.features.live.LiveViewModel
 private const val REST_MS = 250L
 
 /** The channels and the categories for the page. The channels, the heavy part, go again only when they changed. */
-internal class DrmLists(private val vm: LiveViewModel, private val shell: StateFlow<DrmShell>, private val words: DrmWords) {
+internal class DrmLists(
+    private val vm: LiveViewModel,
+    private val shell: StateFlow<DrmShell>,
+    private val words: DrmWords,
+) {
     class Rail(val key: LiveKey, val list: List<ChannelEntity>)
 
     private data class Row(val id: Long, val name: String, val logo: String?, val days: Int)

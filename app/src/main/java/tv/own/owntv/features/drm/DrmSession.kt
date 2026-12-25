@@ -50,7 +50,7 @@ internal class DrmSession(
 
     fun key(e: KeyEvent): Boolean {
         val name = drmKeyOf(e.keyCode) ?: return false
-        page?.say(DrmSay.key(name, e.action == KeyEvent.ACTION_DOWN, e.repeatCount > 0))
+        page?.say(DrmRemote.key(name, e.action == KeyEvent.ACTION_DOWN, e.repeatCount > 0))
         return true
     }
 

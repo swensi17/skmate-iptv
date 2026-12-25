@@ -12,7 +12,10 @@ import tv.own.owntv.core.database.entity.ChannelEntity
 
 class DrmProtocolTest {
     private fun channel(id: Long, catchup: Boolean = false, days: Int = 0) =
-        ChannelEntity(id = id, sourceId = 1, name = "Канал $id", streamUrl = "http://x/$id", catchup = catchup, catchupDays = days)
+        ChannelEntity(
+            id = id, sourceId = 1, name = "Канал $id", streamUrl = "http://x/$id",
+            catchup = catchup, catchupDays = days,
+        )
 
     @Test fun `a long list goes in parts that add up to all of it`() {
         val parts = DrmSay.channels((1L..1_201L).map { channel(it) }) { null }.map(::JSONObject)
@@ -35,7 +38,8 @@ class DrmProtocolTest {
     }
 
     @Test fun `every channel is null, a category its places`() {
-        val text = DrmSay.lists(listOf(DrmCategory("~all", "Все", null), DrmCategory("FOLDER:3", "Кино", listOf(2, 0))), listOf(DrmPlaylist(7, "Мой", true)), false)
+        val rail = listOf(DrmCategory("~all", "Все", null), DrmCategory("FOLDER:3", "Кино", listOf(2, 0)))
+        val text = DrmSay.lists(rail, listOf(DrmPlaylist(7, "Мой", true)), false)
         val cats = JSONObject(text).getJSONArray("categories")
         assertTrue(cats.getJSONObject(0).isNull("items"))
         assertEquals("[2,0]", cats.getJSONObject(1).getJSONArray("items").toString())
@@ -52,7 +56,10 @@ class DrmProtocolTest {
 
     @Test fun `the page's requests are read`() {
         assertEquals(DrmAsk.Open(12, "FOLDER:3"), DrmAsk.of("""{"t":"open","id":"12","category":"FOLDER:3"}"""))
-        assertEquals(DrmAsk.OpenAt(12, 1_700_000_000_000, true), DrmAsk.of("""{"t":"openAt","id":"12","at":1700000000000,"exact":true}"""))
+        assertEquals(
+            DrmAsk.OpenAt(12, 1_700_000_000_000, true),
+            DrmAsk.of("""{"t":"openAt","id":"12","at":1700000000000,"exact":true}"""),
+        )
         assertEquals(DrmAsk.PickTrack(false, null), DrmAsk.of("""{"t":"pickTrack","kind":"subs","id":null}"""))
         assertEquals(DrmAsk.Picture(null), DrmAsk.of("""{"t":"picture","box":null,"width":960,"height":540}"""))
         assertEquals(
@@ -62,7 +69,10 @@ class DrmProtocolTest {
     }
 
     @Test fun `anything else is not a request`() {
-        listOf("", "null", "[]", "{}", """{"t":"eval","code":"1"}""", """{"t":"open"}""", """{"t":"open","id":"x","category":"a"}""").forEach {
+        listOf(
+            "", "null", "[]", "{}", """{"t":"eval","code":"1"}""", """{"t":"open"}""",
+            """{"t":"open","id":"x","category":"a"}""",
+        ).forEach {
             assertNull(it, DrmAsk.of(it))
         }
         assertNull(DrmAsk.of("""{"t":"prefs","text":"${"a".repeat(30_000)}"}"""))
@@ -76,7 +86,8 @@ class DrmProtocolTest {
         assertEquals("red", drmKeyOf(KeyEvent.KEYCODE_PROG_RED))
         assertEquals("7", drmKeyOf(KeyEvent.KEYCODE_7))
         assertEquals("0", drmKeyOf(KeyEvent.KEYCODE_NUMPAD_0))
-        listOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_POWER, KeyEvent.KEYCODE_A).forEach { assertNull(drmKeyOf(it)) }
+        listOf(KeyEvent.KEYCODE_VOLUME_UP, KeyEvent.KEYCODE_HOME, KeyEvent.KEYCODE_POWER, KeyEvent.KEYCODE_A)
+            .forEach { assertNull(drmKeyOf(it)) }
     }
 
     @Test fun `a recording without a guide stands in its hour`() {
@@ -91,6 +102,7 @@ class DrmProtocolTest {
         assertTrue(page.contains("default-src 'none'"))
         assertFalse(page.contains("connect-src"))
         val code = File("src/main/assets/drm/drm.js").readText()
-        listOf("=>", "`", "fetch(", "XMLHttpRequest", "eval(").forEach { assertFalse("drm.js has $it", code.contains(it)) }
+        listOf("=>", "`", "fetch(", "XMLHttpRequest", "eval(")
+            .forEach { assertFalse("drm.js has $it", code.contains(it)) }
     }
 }

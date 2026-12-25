@@ -50,7 +50,8 @@ internal class DrmGuide(private val vm: LiveViewModel, private val channel: (Lon
     }
 
     /** The programme of [ch] that was on at [at], as the archive plays it. */
-    suspend fun programmeAt(ch: ChannelEntity, at: Long): EpgProgrammeEntity? = dayOf(ch).lastOrNull { at in it.startMs until it.stopMs }
+    suspend fun programmeAt(ch: ChannelEntity, at: Long): EpgProgrammeEntity? =
+        dayOf(ch).lastOrNull { at in it.startMs until it.stopMs }
 
     private suspend fun dayOf(ch: ChannelEntity): List<EpgProgrammeEntity> =
         day?.takeIf { it.first == ch.id }?.second ?: vm.programmesAround(ch).also { day = ch.id to it }

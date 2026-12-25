@@ -49,11 +49,12 @@ internal class DrmPage(
             allowContentAccess = false
             setGeolocationEnabled(false)
             javaScriptCanOpenWindowsAutomatically = false
-            textZoom = 100
+            textZoom = PLAIN_ZOOM
             // Half the logos of a playlist are plain http; the page's own policy lets pictures in and nothing else.
             mixedContentMode = WebSettings.MIXED_CONTENT_ALWAYS_ALLOW
         }
-        webViewClient = Client(WebViewAssetLoader.Builder().addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(context)).build())
+        val assets = WebViewAssetLoader.AssetsPathHandler(context)
+        webViewClient = Client(WebViewAssetLoader.Builder().addPathHandler("/assets/", assets).build())
         loadUrl(PAGE)
     }
 
@@ -123,7 +124,11 @@ internal class DrmPage(
         const val ORIGIN = "https://$HOST"
         const val PAGE = "$ORIGIN/assets/drm/index.html"
         const val HANDSHAKE = "skmate-drm"
+        const val FORBIDDEN = 403
 
-        fun refused() = WebResourceResponse("text/plain", "utf-8", 403, "Refused", emptyMap(), null)
+        /** The system's text size does not reach the page: its rows are counted to fit. */
+        const val PLAIN_ZOOM = 100
+
+        fun refused() = WebResourceResponse("text/plain", "utf-8", FORBIDDEN, "Refused", emptyMap(), null)
     }
 }
