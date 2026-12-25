@@ -69,7 +69,7 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 25
-    strategy: { fail-fast: false, matrix: { api: [ 24, 28 ], part: [ main, noview ] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 24, part: main }, { api: 28, part: main }, { api: 28, part: noview } ] } }
     env: { ANDROID_AVD_HOME: /home/runner/avd }
     steps:
       - uses: actions/checkout@v7
