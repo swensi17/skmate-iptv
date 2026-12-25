@@ -23,18 +23,9 @@ async function panel(v, dist, tag, cpu) {
     if (a.errors.length) console.log("errors", v, a.errors.slice(0, 2));
   } finally { await a.close(); }
 }
-for (let r = 0; r < 3; r++) for (const v of V) { await panel(v, `../${v}/dist`, "main", 20); await panel(v, `../${v}/dist-old`, "old", 20); }
-for (const [k, r] of Object.entries(res)) console.log("PANEL", k, Object.entries(r).map(([n, x]) => `${n}=${med(x)}`).join(" "), "all", r.open.map(Math.round).join(","));
-// C. Winding inside a recording: the last press to the picture there.
-for (let r = 0; r < 3; r++) for (const v of ["v19", "new"]) { const a = await lab({ dist: `../${v}/dist`, ua: "webos7", cpu: 4, set: { liveKeys: { left: "sa_settings_live_key_action_rewind", right: "sa_settings_live_key_action_forward" } } });
-  try { await toPlayer(a); for (let i = 0; i < 14; i++) await a.press("ArrowLeft", 120); await sleep(11000);
-    const st = () => a.ev(`JSON.stringify([...document.querySelectorAll("video")].map(x=>[Math.round(x.currentTime),Math.round(x.duration),x.readyState,x.src.slice(-60)]))`); console.log("SEEK", v, "before", await st(), await a.ev(PLAYER));
-    await a.ev(`window.__s=[];document.addEventListener("playing",()=>__s.push(["playing",performance.now()]),true);document.addEventListener("seeked",()=>__s.push(["seeked",performance.now()]),true)`);
-    for (let k = 0; k < 3; k++) { await a.ev(`__s.length=0`); const n0 = a.n.live.length; await a.press("ArrowRight", 120); await a.press("ArrowRight", 0); const t0 = await a.ev("performance.now()"); await sleep(6000); const s = JSON.parse(await a.ev("JSON.stringify(__s)")); console.log("SEEK", v, r, k, "ms", s.length ? Math.round(s[0][1] - t0) : null, s.map((x) => x[0]).join(","), "requests", a.n.live.length - n0, await st()); await sleep(6000); }
-    if (r === 0) await a.shot(`out/seek-${v}.jpg`); } finally { await a.close(); } }
 // D. What the app itself adds before the first frame (Tizen 2.4, the light build): OK or a zap to the request for the stream.
-for (const v of ["v19", "new"]) { const a = await lab({ dist: `../${v}/dist-old`, ua: "tizen24", cpu: 6, delay: 0 }); try { await wait(a, `!!document.querySelector(".st-row")`, 30000); await sleep(6000);
+for (const rate of [6, 20]) for (const v of ["v18", "v19", "new"]) { const a = await lab({ dist: `../${v}/dist-old`, ua: "tizen24", cpu: 6, delay: 0 }); try { await wait(a, `!!document.querySelector(".st-row")`, 30000); await sleep(6000); await a.send("Emulation.setCPUThrottlingRate", { rate });
   await a.ev(`window.__s=[];for(const n of ["loadstart","loadedmetadata","loadeddata","playing"])document.addEventListener(n,(e)=>__s.push(n+"@"+Date.now()),true)`);
-  const go = async (k, name) => { await a.ev("__s.length=0"); const n0 = a.n.live.length, t0 = Date.now(); await a.key(k); await sleep(5000); console.log("FIRST", v, name, "requests", a.n.live.slice(n0).map((x) => x[0] - t0 + ":" + x[1].slice(-22)).join(" "), "|", (await a.ev("__s.join(' ')")).split(" ").filter(Boolean).map((x) => { const [n, t] = x.split("@"); return n + ":" + (t - t0); }).join(" ")); };
-  for (let i = 0; i < 3; i++) await a.press("ArrowDown", 300); await go("Enter", "ok1"); if (!(await a.ev(PLAYER))) await go("Enter", "ok2"); for (let i = 0; i < 4; i++) await go("ArrowUp", "zap" + i); } finally { await a.close(); } }
+  const go = async (k, name) => { await a.ev("__s.length=0"); const n0 = a.n.live.length, t0 = Date.now(); await a.key(k); await sleep(5000); console.log("FIRST", rate, v, name, "requests", a.n.live.slice(n0).map((x) => x[0] - t0 + ":" + x[1].slice(-22)).join(" "), "|", (await a.ev("__s.join(' ')")).split(" ").filter(Boolean).map((x) => { const [n, t] = x.split("@"); return n + ":" + (t - t0); }).join(" ")); };
+  for (let i = 0; i < 3; i++) await a.press("ArrowDown", 300); await go("Enter", "ok1"); if (!(await a.ev(PLAYER))) await go("Enter", "ok2"); for (let i = 0; i < 6; i++) await go("ArrowUp", "zap" + i); } finally { await a.close(); } }
 process.exit(0);
