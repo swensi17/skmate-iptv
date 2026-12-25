@@ -31,6 +31,8 @@ export interface Settings {
   openAtOnce: boolean;
   /** ▼ past the last channel goes on to the first, ▲ past the first to the last. */
   listWrap: boolean;
+  /** The programme in the channel lists in the large type, the channel's name in the small one (#4890). */
+  bigProgram: boolean;
   /** The guide that comes by itself (playlist, provider, shared), as on Android. */
   epgAuto: boolean;
   /** The shared guides that fill channels without a programme (it999): on unless switched off in the EPG catalog. */
@@ -266,7 +268,7 @@ export interface Settings {
 const KEY = "skmate.settings.v1";
 export const DEFAULTS: Settings = {
   theme: "system", motion: "auto", language: "auto", engine: "auto", aspect: "fit", buffer: 30,
-  openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false, openAtOnce: true, listWrap: false,
+  openTimeout: 12, osdSeconds: 5, showEngine: true, autoRestart: true, preview: false, openAtOnce: true, listWrap: false, bigProgram: false,
   epgAuto: true, epgShared: true, epgEvery: 12, plEvery: -1, epgSources: [], proxy: "",
   rowSize: 84, uiScale: 100, showLogos: true, showNumbers: true, numberOnLogo: true, numberPerGroup: false, showProgram: true, interests: [], autoUpdate: false,
   reminderMode: "ask", reminderLead: 5, externalPlayer: "off", multiview: false, multiviewTiles: 2, multiviewWarned: false,
@@ -500,6 +502,7 @@ export function applyAll(s: Settings, throttled: boolean): void {
   setChNavConfig({ enabled: s.chNav, up: s.chNavUp, down: s.chNavDown });
   // settings functions (Android): fonts, popup size, animation speed, focus highlight colour (state/look.ts).
   applyLook(s);
+  if (s.bigProgram) root.setAttribute("data-big-prog", ""); else root.removeAttribute("data-big-prog");
   setVar(root, "--st-font", fontStack(s.fontFamily));
   // Settings › logo size: the list rows' channel logos (channels screen and player panel), one value for both.
   const k = Math.max(70, Math.min(130, s.logoSize || 100)) / 100;

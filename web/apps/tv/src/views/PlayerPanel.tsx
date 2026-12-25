@@ -585,7 +585,7 @@ const PanelRow = memoRow(function PanelRow(p: {
   const settled = useSettled(); // a skeleton under a held ▲ ▼ (see runGate)
   const on = ui.program && settled ? data.nowNext(c.id, p.now) : { now: null, next: null, progress: 0 };
   return (
-    <button class={`st-row tp-row${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
+    <button class={`st-row tp-row${ui.program && (on.now || on.next || !settled) ? " has-prog" : ""}${(c.catchupDays ?? 0) > 0 ? " has-days" : ""}${p.playing ? " playing" : ""}${p.opened ? " opened" : ""}${i === 0 ? " st-row-first" : ""}${plMark ? " pl-marked" : ""}`} data-focus={`pc-${c.id}`} onFocus={p.onFocus} onClick={p.onClick}>
       {/* The number on the logo's top right corner, as on the channels screen (one look for both lists). */}
       {ui.logos ? <span class="tp-row-logo">{settled ? <ChannelLogo channel={c} /> : <span class="logo-tile wait" />}{ui.numbers && ui.onLogo !== false ? <span class="lrow-num">{p.number}</span> : null}</span> : null}
       <span class="tp-row-text">

@@ -138,6 +138,10 @@ button.lrow { position: relative; display: flex; align-items: center; width: 100
 .lrow-prog { margin-top: 2px; font-size: calc(20px * var(--lt, 1) * var(--fs-l, 1)); font-weight: 400; color: var(--st-muted); }
 .lrow:focus .lrow-prog { color: var(--st-fx-line); }
 .mq-tail { opacity: 0.6; }
+/* Settings › larger programme title (#4890): the two lines trade their sizes and weights, their places stay. */
+:root[data-big-prog] .home-rows:not(.lrow-short) .lrow.has-prog .lrow-name { font-size: calc(20px * var(--lt, 1) * var(--fs-l, 1)); font-weight: 500; }
+:root[data-big-prog] .home-rows:not(.lrow-short) .lrow.has-prog .lrow-prog { font-size: calc(26px * var(--lt, 1) * var(--fs-l, 1)); font-weight: 700; color: var(--st-text); }
+:root[data-big-prog] .home-rows:not(.lrow-short) .lrow.has-prog:focus .lrow-prog { color: #121212; }
 /* Arabic, Persian: the dot stays between the programme and the time left. */
 html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 .mq-run { text-overflow: clip; }
@@ -219,6 +223,8 @@ html[data-rtl] #app .mq-tail { unicode-bidi: isolate; }
 .hp-skeleton { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: #1a1c1f; transition: opacity 260ms var(--st-ease); }
 .hp-skeleton.gone { opacity: 0; }
 .hp-card .spinner.hp-spin { width: 65px; height: 65px; margin: -32.5px 0 0 -32.5px; opacity: 0.85; }
+/* The site over https cannot open a plain http channel: said on the card, in place of an empty one. */
+.hp-blocked { position: absolute; left: 26px; right: 26px; top: 62px; z-index: 1; font-size: 20px; font-weight: 600; line-height: 1.35; color: #fff; text-align: center; }
 .hp-shade { position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: linear-gradient(to bottom, rgba(0, 0, 0, 0) 58%, rgba(0, 0, 0, 0.72) 100%); }
 .hp-facts { position: absolute; left: 20px; top: 18px; display: flex; }
 .hp-fact { display: flex; padding: 3px 6px; border: 1px solid rgba(255, 255, 255, 0.7); border-radius: 5px; background: rgba(0, 0, 0, 0.18);
@@ -404,6 +410,9 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 .ltile-name { font-size: calc(18px * var(--ts, 1) * var(--tt, 1)); font-weight: 700; line-height: 1.25; }
 .ltile-prog { margin-top: 2px; font-size: calc(16px * var(--ts, 1) * var(--tt, 1)); line-height: 1.3; color: var(--st-muted); }
 .ltile:focus .ltile-prog { color: rgba(18, 18, 18, .62); }
+:root[data-big-prog] .ltile.has-prog .ltile-name { font-size: calc(16px * var(--ts, 1) * var(--tt, 1)); font-weight: 500; }
+:root[data-big-prog] .ltile.has-prog .ltile-prog { font-size: calc(18px * var(--ts, 1) * var(--tt, 1)); font-weight: 700; line-height: 1.25; color: var(--st-text); }
+:root[data-big-prog] .ltile.has-prog:focus .ltile-prog { color: #121212; }
 /* On the white plate everything is named dark: the loading box and the TV glyph were white on white, and an old TV
    browser (webOS 4) must not leave the name its unfocused light. */
 .ltile:focus .ltile-name { color: #121212; }
@@ -534,6 +543,9 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .lrow-logo > .logo-tile { width: 64px; height: 44px; }
 :root[data-layout="compact"] .lrow-name { font-size: var(--fs-body); line-height: 1.25; }
 :root[data-layout="compact"] .lrow-prog { margin-top: 1px; font-size: 14px; line-height: 1.25; }
+:root[data-layout="compact"][data-big-prog] .home-rows:not(.lrow-short) .lrow.has-prog .lrow-name { font-size: 14px; }
+:root[data-layout="compact"][data-big-prog] .home-rows:not(.lrow-short) .lrow.has-prog .lrow-prog { font-size: var(--fs-body); }
+:root[data-layout="compact"][data-big-prog][data-input="touch"] .home-rows:not(.lrow-short) .lrow.has-prog:focus .lrow-prog { color: var(--st-text); }
 :root[data-layout="compact"] .lrow-bar { height: 3px; margin-top: 5px; border-radius: 2px; background: rgba(var(--st-ink-rgb), 0.14); }
 :root[data-layout="compact"] .lrow-bar > i { border-radius: 2px; }
 :root[data-layout="compact"] .lrow-end { margin-left: 10px; }
@@ -601,6 +613,7 @@ button.ltile:focus { background: var(--st-focus-plate, #fff); color: #121212; }
 :root[data-layout="compact"] .hp-ring { border-radius: var(--r-card); }
 :root[data-layout="compact"] .hp-logo { width: 80px; height: 80px; margin: -40px 0 0 -40px; }
 :root[data-layout="compact"] .hp-logo > .logo-tile.none > svg { width: 40px; height: 40px; }
+:root[data-layout="compact"] .hp-blocked { left: 14px; right: 14px; top: 34px; font-size: 14px; }
 :root[data-layout="compact"] .hp-card .spinner.hp-spin { width: 40px; height: 40px; margin: -20px 0 0 -20px; }
 :root[data-layout="compact"] .hp-facts { left: 12px; top: 10px; }
 :root[data-layout="compact"] .hp-fact { font-size: 12px; }
