@@ -3,6 +3,7 @@
 package tv.own.owntv.features.mobile
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -140,7 +141,8 @@ private fun Frame(
     val bottom = strip || (!side && !typing)
     Row(Modifier.fillMaxSize()) {
         if (side) {
-            Box(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical))) {
+            val edges = WindowInsets.safeDrawing.only(WindowInsetsSides.Start + WindowInsetsSides.Vertical)
+            Box(Modifier.background(barColor).windowInsetsPadding(edges)) {
                 SideTabs(tabs, tab, onSelect)
             }
         }
@@ -153,7 +155,8 @@ private fun Frame(
                 nav.top?.let { route -> key(route) { Page(route, playback, nav) } }
             }
             if (bottom) {
-                Column(Modifier.windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom))) {
+                val edges = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom)
+                Column(Modifier.background(barColor).windowInsetsPadding(edges)) {
                     if (strip) MiniStrip(playback, onSlot)
                     if (!side && !typing) BottomTabs(tabs, tab, onSelect)
                 }

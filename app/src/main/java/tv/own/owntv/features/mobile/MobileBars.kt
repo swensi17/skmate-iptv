@@ -20,11 +20,13 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.res.stringResource
@@ -57,10 +59,16 @@ private fun MainSection.title(): Int = if (this == MainSection.LIVE_TV) R.string
 @Composable
 internal fun MainSection.mobileTitle(): String = stringResource(title())
 
+/** The ground of the bars; it goes on under the system's own bars. */
+internal val barColor: Color
+    @Composable
+    @ReadOnlyComposable
+    get() = StageColors.Ink.copy(alpha = 0.05f)
+
 /** The sections under the thumb. */
 @Composable
 internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
-    Row(Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f))) {
+    Row(Modifier.fillMaxWidth()) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.weight(1f)) }
     }
 }
@@ -69,7 +77,7 @@ internal fun BottomTabs(tabs: List<MainSection>, selected: MainSection, onSelect
 @Composable
 internal fun SideTabs(tabs: List<MainSection>, selected: MainSection, onSelect: (MainSection) -> Unit) {
     Column(
-        Modifier.width(88.dp).fillMaxHeight().background(StageColors.Ink.copy(alpha = 0.05f)).verticalScroll(rememberScrollState()),
+        Modifier.width(88.dp).fillMaxHeight().verticalScroll(rememberScrollState()),
         verticalArrangement = Arrangement.Center,
     ) {
         tabs.forEach { Tab(it, it == selected, { onSelect(it) }, Modifier.fillMaxWidth()) }
@@ -100,7 +108,7 @@ internal fun MiniStrip(playback: MobilePlayback, onSlot: (Rect?) -> Unit) {
     val titles = playback.titles()
     DisposableEffect(Unit) { onDispose { onSlot(null) } }
     Row(
-        Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.09f)).clickable(onClick = playback::restore).padding(end = 4.dp),
+        Modifier.fillMaxWidth().background(StageColors.Ink.copy(alpha = 0.05f)).clickable(onClick = playback::restore).padding(end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Box(

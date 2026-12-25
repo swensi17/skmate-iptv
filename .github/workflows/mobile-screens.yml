@@ -31,7 +31,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        include:
+        p: [ a, b ]
+        d:
           - { k: small, l: ru, t: dark, api: 34 }
           - { k: normal, l: en, t: light, api: 34 }
           - { k: normal, l: ar, t: dark, api: 34 }
@@ -46,12 +47,13 @@ jobs:
         run: |
           sudo apt-get install -y -q ffmpeg > /dev/null; mkdir -p w/s
           ffmpeg -loglevel error -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -t 300 -c:v libx264 -preset ultrafast -pix_fmt yuv420p -g 50 -b:v 800k -c:a aac -movflags +faststart w/film.mp4
+          ffmpeg -loglevel error -f lavfi -i mandelbrot=size=400x600 -frames:v 1 w/p.jpg
           nohup ffmpeg -loglevel error -re -f lavfi -i testsrc2=size=1280x720:rate=25 -f lavfi -i sine=440 -c:v libx264 -preset ultrafast -profile:v baseline -g 50 -b:v 1500k -c:a aac -f hls -hls_time 2 -hls_list_size 8 -hls_flags delete_segments w/s/live.m3u8 > ff.log 2>&1 &
           nohup python3 .github/serve.py > srv.log 2>&1 &
       - name: Emulator
         run: |
           sudo chmod 666 /dev/kvm; SM=$(ls -d $ANDROID_HOME/cmdline-tools/*/bin | tail -1)
-          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG='system-images;android-${{ matrix.api }};google_apis;x86_64'
+          echo "$ANDROID_HOME/platform-tools" >> $GITHUB_PATH; IMG='system-images;android-${{ matrix.d.api }};google_apis;x86_64'
           yes | $SM/sdkmanager emulator platform-tools "$IMG" > /dev/null; mkdir -p $ANDROID_AVD_HOME
           echo no | $SM/avdmanager create avd -n ph -k "$IMG" -d pixel --force
           printf 'hw.keyboard=no\nhw.ramSize=3072\n' >> $ANDROID_AVD_HOME/ph.avd/config.ini
@@ -60,12 +62,12 @@ jobs:
         run: |
           boot(){ timeout 400 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; }
           boot; sleep 15; adb root; sleep 5; adb wait-for-device
-          adb shell setprop persist.sys.locale ${{ matrix.l == 'en' && 'en-US' || matrix.l }}; adb shell setprop sys.boot_completed 0; adb shell stop; sleep 2; adb shell start; boot; sleep 20
-          adb install f/*.apk; python3 .github/drive.py ${{ matrix.k }} ${{ matrix.l }} ${{ matrix.t }}
+          adb install f/*.apk; pip install -q pillow; python3 .github/drive.py ${{ matrix.d.k }} ${{ matrix.d.l }} ${{ matrix.d.t }} ${{ matrix.p }}
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "phone-${{ matrix.k }}-${{ matrix.l }}-${{ matrix.api }}", path: "out/*" }
+        with: { name: "phone-${{ matrix.d.k }}-${{ matrix.d.l }}-${{ matrix.d.api }}-${{ matrix.p }}", path: "out/*" }
   tv:
+    if: contains(github.event.head_commit.message, 'тв')
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 50

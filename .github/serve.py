@@ -16,9 +16,25 @@ for i in range(40): x+=f'<channel id="c{i}"><display-name>{N[i%5]} {i+1}</displa
 for i in range(40):
     for k in range(144): x+=f'<programme start="{f(t0+k*1800)}" stop="{f(t0+k*1800+1800)}" channel="c{i}"><title>{P[(k+i)%4]}</title><desc>Описание передачи, несколько строк текста, чтобы увидеть, как он ложится на узкий экран и не обрезается ли.</desc></programme>'
 open('epg.xml','w').write(x+'</tv>')
+import json,urllib.parse
+def xt(q):
+    a=q.get('action',[''])[0]; cat=lambda p:[{'category_id':str(i),'category_name':f'{p} {i}'} for i in (1,2)]
+    if a=='get_live_categories': return cat('Каналы')
+    if a=='get_vod_categories': return cat('Кино')
+    if a=='get_series_categories': return cat('Сериалы')
+    if a=='get_live_streams': return [{'num':i+1,'name':f'Xtream канал {i+1}','stream_id':900+i,'stream_icon':B+'/p.jpg','category_id':str(i%2+1),'tv_archive':1,'tv_archive_duration':3} for i in range(12)]
+    if a=='get_vod_streams': return [{'num':i+1,'name':f'Кино с постером {i+1}','stream_id':700+i,'stream_icon':B+'/p.jpg','rating':'7.4','category_id':str(i%2+1),'container_extension':'mp4','plot':'Сюжет фильма '*12} for i in range(9)]
+    if a=='get_series': return [{'num':i+1,'name':f'Сериал с длинным названием {i+1}','series_id':500+i,'cover':B+'/p.jpg','plot':'Описание сериала '*12,'rating':'8.1','category_id':str(i%2+1),'year':'2024'} for i in range(7)]
+    if a=='get_series_info': return {'seasons':[],'info':{'name':'Сериал','plot':'Описание'},'episodes':{str(n):[{'id':str(n*100+e),'episode_num':e,'title':f'Серия {e}: очень длинное название серии для проверки','container_extension':'mp4','season':n,'info':{'duration_secs':300}} for e in range(1,9)] for n in (1,2)}}
+    if a: return []
+    return {'user_info':{'username':'u','password':'p','auth':1,'status':'Active','exp_date':str(int(time.time())+9e6).split('.')[0],'max_connections':'3','active_cons':'0','is_trial':'0','allowed_output_formats':['m3u8','ts']},'server_info':{'url':'10.0.2.2','port':'8000','server_protocol':'http','timezone':'UTC','timestamp_now':int(time.time()),'time_now':time.strftime('%Y-%m-%d %H:%M:%S',time.gmtime())}}
 class H(http.server.SimpleHTTPRequestHandler):
     def do_GET(s):
         p=s.path.split('?')[0]
+        if p=='/player_api.php':
+            d=json.dumps(xt(urllib.parse.parse_qs(s.path.split('?')[1]))).encode(); s.send_response(200); s.send_header('Content-Type','application/json'); s.send_header('Content-Length',str(len(d))); s.end_headers(); s.wfile.write(d); return
+        if p=='/xmltv.php': s.path='/epg.xml'; return super().do_GET()
+        if p.startswith('/live/'): s.send_response(302); s.send_header('Location',B+'/s/live.m3u8'); s.end_headers(); return
         if p.endswith('.mp4'):
             d=open('film.mp4','rb').read(); r=s.headers.get('Range'); a=0; e=len(d)-1
             if r:

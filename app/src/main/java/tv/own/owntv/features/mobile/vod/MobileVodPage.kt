@@ -29,8 +29,8 @@ import androidx.tv.material3.Text
 import coil3.compose.AsyncImage
 import tv.own.owntv.R
 import tv.own.owntv.features.mobile.kit.MobileButton
+import tv.own.owntv.features.mobile.kit.MobileFullPage
 import tv.own.owntv.features.mobile.kit.MobileIconButton
-import tv.own.owntv.features.mobile.kit.MobileTopBar
 import tv.own.owntv.features.mobile.kit.MobileType
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.shell.components.vodRating
@@ -64,8 +64,9 @@ internal fun VodPage(
     actions: @Composable () -> Unit = {},
     more: LazyListScope.() -> Unit = {},
 ) {
-    Column(Modifier.fillMaxSize()) {
-        MobileTopBar("", onBack = onBack) {
+    MobileFullPage(
+        "", onBack,
+        actions = {
             if (watched != null) {
                 MobileIconButton(
                     OwnTVIcon.CHECK, stringResource(if (watched) R.string.content_mark_unwatched else R.string.content_mark_watched), onWatched,
@@ -76,7 +77,8 @@ internal fun VodPage(
                 OwnTVIcon.FAVORITE, stringResource(if (favourite) R.string.content_remove_favourite else R.string.content_add_favourite), onFavourite,
                 tint = if (favourite) mobileAccent else StageColors.Muted, filled = favourite,
             )
-        }
+        },
+    ) {
         LazyColumn(Modifier.fillMaxSize(), horizontalAlignment = Alignment.CenterHorizontally) {
             item { Header(about) }
             item { Box(Modifier.widthIn(max = 720.dp).fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) { actions() } }
