@@ -1040,6 +1040,8 @@ export const sv: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "Layout för Live-tv",
   sa_settings_live_layout_stage: "Scen",
   sa_settings_live_opens_in: "Live-tv öppnas i",
+  designTitle: "Utseende",
+  designFailed: "DRM-utseendet öppnades inte, SkMate är på",
   sa_settings_live_preroll_follow: "Följ inställningen",
   sa_settings_live_preroll_overrides_one: "{1} uppsättning",
   sa_settings_live_preroll_overrides_few: "{1} uppsättningar",

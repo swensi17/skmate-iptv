@@ -1040,6 +1040,8 @@ export const fr: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "Disposition de la TV en direct",
   sa_settings_live_layout_stage: "Scène",
   sa_settings_live_opens_in: "TV en direct s’ouvre en",
+  designTitle: "Apparence",
+  designFailed: "L’apparence DRM ne s’est pas ouverte, SkMate est activé",
   sa_settings_live_preroll_follow: "Suivre le paramètre",
   sa_settings_live_preroll_overrides_one: "{1} réglage personnalisé",
   sa_settings_live_preroll_overrides_few: "{1} réglages personnalisés",

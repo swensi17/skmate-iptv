@@ -1040,6 +1040,8 @@ export const ko: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "실시간 TV 레이아웃",
   sa_settings_live_layout_stage: "스테이지",
   sa_settings_live_opens_in: "실시간 TV 시작 화면",
+  designTitle: "디자인",
+  designFailed: "DRM 디자인을 열지 못해 SkMate로 전환했습니다",
   sa_settings_live_preroll_follow: "설정 따르기",
   sa_settings_live_preroll_overrides_one: "{1}개 설정됨",
   sa_settings_live_preroll_overrides_few: "{1}개 설정됨",

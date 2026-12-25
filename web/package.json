@@ -12,7 +12,7 @@
     "dev": "npm -w @skmate/tv run dev",
     "build": "npm -w @skmate/tv run build",
     "test": "vitest run",
-    "typecheck": "tsc -b packages/core packages/epg packages/player packages/ui apps/tv",
+    "typecheck": "tsc -b packages/core packages/epg packages/player packages/ui packages/drm apps/tv",
     "check": "npm run typecheck && npm test",
     "package": "npm run build:old && node scripts/package-tv.mjs",
     "build:old": "npm -w @skmate/tv run build:old"

@@ -1,0 +1,62 @@
+import type { Action } from "./actions";
+import type { DrmHost } from "./contract";
+import type { KeyName } from "./keys";
+import type { Row } from "./list";
+import type { PrefsStore } from "./prefs";
+import type { Words } from "./strings";
+
+/** The words beside the list, about the row the cursor rests on. */
+export interface Side { title: string; time?: string; text?: string; poster?: string; next?: string }
+/** [keys] are drawn as the remote's buttons; a click on the hint presses the first. */
+export interface Hint { keys: KeyName[]; text: string }
+
+/** One list on the screen. The frame around it (screen.ts) is one and the same for all: a page only says what is in it. */
+export interface Page {
+  title(): string;
+  count(): number;
+  /** Where the cursor stands when the page opens. */
+  start(): number;
+  /** Said when there is nothing in it. */
+  empty(): string;
+  /** Its rows have logos. */
+  logos?: boolean;
+  /** No column of numbers. */
+  plain?: boolean;
+  fill(i: number, row: Row): void;
+  side(i: number, put: (s: Side) => void): void;
+  hints(): Hint[];
+  ok(i: number): void;
+  hold?(i: number): void;
+  left?(i: number): void;
+  right?(i: number): void;
+  /** A key's job done the page's own way; false leaves it to the design. */
+  act?(a: Action, i: number): boolean;
+  /** Channels whose programmes the rows show. */
+  ids?(from: number, to: number): string[];
+  /** The row's lasting name, and where it is now: the cursor stays on it when the list changes under it. */
+  nameOf?(i: number): string;
+  find?(name: string): number;
+}
+
+/** What pages use of the design. */
+export interface Ctx {
+  host: DrmHost;
+  prefs: PrefsStore;
+  words: Words;
+  /** Another page over this one. */
+  open(page: Page): void;
+  /** In place of this one. */
+  swap(page: Page): void;
+  back(): void;
+  toPicture(): void;
+  note(text: string): void;
+  /** The page's rows changed. */
+  redraw(page?: Page, name?: string): void;
+  /** The row the cursor is on. */
+  row(): number;
+  /** The look or the rows' size changed. */
+  restyle(): void;
+  run(a: Action): void;
+  /** The place of a channel in the whole list; -1 when it is gone. */
+  place(id: string | null): number;
+}

@@ -109,7 +109,7 @@ export function ErrorArt(p: { kind: "signal" | "internet" }) {
 
 /** The error screen: picture, one headline saying why, Retry. [quiet]: behind an open panel, only the faded mark. */
 /** The reason's sentence (Android PlayerFailureReason.messageRes). */
-const REASON_TEXT: Record<FailureReason, Key> = {
+export const REASON_TEXT: Record<FailureReason, Key> = {
   http509: "plReason509", oneSession: "plReasonOneSession", http403: "plReason403", http401: "plReason401", http404: "plReason404",
   mixed: "plReasonMixed", http400: "plReason400", ssl: "plReasonSsl", format: "plReasonFormat", network: "plReasonNetwork",
 };
@@ -241,7 +241,7 @@ export function CornerClock(p: { size: number; weight: number; bg: number; color
 export type Aspect = ZoomMode;
 
 /** The six zoom modes' names (OwnTVPlayer.kt ZoomMode labels). */
-const ZOOM_LABELS: Record<ZoomMode, Key> = {
+export const ZOOM_LABELS: Record<ZoomMode, Key> = {
   fit: "sa_player_zoom_fit_screen", crop: "sa_player_zoom_fill_crop", "135": "zoom135", stretch: "sa_player_zoom_stretch",
   original: "sa_player_zoom_original", "16_9": "sa_player_zoom_force_16_9", "4_3": "sa_player_zoom_force_4_3", "2_39": "sa_player_zoom_force_2_39",
 };

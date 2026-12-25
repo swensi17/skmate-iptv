@@ -1040,6 +1040,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "電視直播版面",
   sa_settings_live_layout_stage: "舞台",
   sa_settings_live_opens_in: "電視直播開啟方式",
+  designTitle: "介面設計",
+  designFailed: "DRM 介面無法開啟，已切換至 SkMate",
   sa_settings_live_preroll_follow: "沿用設定",
   sa_settings_live_preroll_overrides_one: "{1} 個播放清單",
   sa_settings_live_preroll_overrides_few: "{1} 個播放清單",

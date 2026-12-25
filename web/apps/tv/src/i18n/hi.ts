@@ -1040,6 +1040,8 @@ export const hi: Record<keyof typeof en, string> = {
   sa_settings_live_layout: "लाइव टीवी का लेआउट",
   sa_settings_live_layout_stage: "स्टेज",
   sa_settings_live_opens_in: "लाइव टीवी इसमें खुलता है",
+  designTitle: "डिज़ाइन",
+  designFailed: "DRM डिज़ाइन नहीं खुला, SkMate चालू है",
   sa_settings_live_preroll_follow: "सेटिंग का पालन करें",
   sa_settings_live_preroll_overrides_one: "{1} सेट",
   sa_settings_live_preroll_overrides_few: "{1} सेट",

@@ -2,6 +2,7 @@
  * The light build (Tizen 2.4, 2016): the screens are in the one bundle. A chunk fetched later through SystemJS on that
  * engine may never come, and the settings or the search would stay empty without a word.
  */
+import { DrmView } from "../drm/DrmView";
 import { MultiviewScreen } from "./MultiviewScreen";
 import { SearchView } from "./SearchView";
 import { SettingsSheet } from "./SettingsSheet";
@@ -17,3 +18,4 @@ export const loadMultiviewScreen = () => Promise.resolve(MultiviewScreen);
 export const loadVodDetails = () => Promise.resolve(VodDetails);
 export const loadVodPlayer = () => Promise.resolve(VodPlayer);
 export const loadVodView = () => Promise.resolve(VodView);
+export const loadDrmView = () => Promise.resolve(DrmView);
