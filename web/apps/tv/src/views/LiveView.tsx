@@ -191,11 +191,13 @@ const channelsOf = (g: string, channels: readonly Channel[], favorites: Readonly
 
 /**
  * The player is left: the channels screen opens on the channel that was playing, also after zapping and after a start
- * that went straight to a channel (#4139: the cursor was on the first row). The category stays while it holds it.
+ * that went straight to a channel (#4139: the cursor was on the first row). The category stays while it shows it; a
+ * channel of a hidden group is not in "All channels" either, and the cursor fell to the first row there too (#4857): then
+ * the list that does show it, the favourites or the ones watched, comes in its place.
  */
 export function leavePlace(c: Channel, channels: readonly Channel[], favorites: ReadonlySet<string>, recents: readonly Channel[]): void {
-  const held = memory.group === ALL || channelsOf(memory.group, channels, favorites, recents)?.some((x) => x.id === c.id);
-  if (!held) memory.group = ALL;
+  const shows = (g: string) => (g === ALL ? allListFor(null, channels) : channelsOf(g, channels, favorites, recents))?.some((x) => x.id === c.id);
+  if (!shows(memory.group)) memory.group = [ALL, FAV, RECENT].find(shows) ?? ALL;
   memory.channel = c.id;
   pendingKey = null;
   pinnedId = c.id;
@@ -243,8 +245,12 @@ export function rememberLivePlace(group: string, channelId: string): void {
   memory.group = group;
   playGroup = group;
   memory.channel = channelId;
+  memory.query = ""; // a word typed before would leave the channel out of the list
   saveLast();
 }
+
+/** Where the channels screen opens next (tests). */
+export const livePlace = (): Readonly<typeof memory> => memory;
 
 export function primeLive(o: { favorites: boolean; rememberGroup: boolean; rememberItem: boolean }): void {
   if (primed) return; // once per start: a shell drawn again must not send the screen back to where it began
