@@ -21,11 +21,17 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.style.Hyphens
+import androidx.compose.ui.text.style.LineBreak
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.tv.material3.Text
 import tv.own.owntv.ui.components.OwnTVIcon
 import tv.own.owntv.ui.theme.StageColors
+
+/** A word wider than the row breaks by syllables, not at its last letter. */
+private val LongWords = TextStyle(hyphens = Hyphens.Auto, lineBreak = LineBreak.Paragraph)
 
 /** One line of a list or a menu: an icon, a title with a line under it, and what stands at its end. */
 @Composable
@@ -48,7 +54,7 @@ internal fun MobileRow(
         if (icon != null) RowIcon(icon, titleColor)
         lead?.invoke()
         Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(title, style = MobileType.Row, color = titleColor)
+            Text(title, style = MobileType.Row.merge(LongWords), color = titleColor)
             if (!line.isNullOrBlank()) {
                 Text(line, style = MobileType.Line, color = StageColors.Muted, modifier = Modifier.padding(top = 2.dp))
             }
