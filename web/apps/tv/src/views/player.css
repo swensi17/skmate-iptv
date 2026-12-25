@@ -190,7 +190,7 @@
 /* A row: 92 high (4 between), padding 16, logo 72×52, focus the dark bar #3A3F45 with white text. */
 .tp-row { display: flex; align-items: center; width: 100%; padding: 0 28px; color: #fff; font-family: inherit; text-align: left; outline: none; cursor: pointer; }
 /* Focus: the shared row's light plate (ui.css .st-row); the row's faint ink turns dark on it. */
-.st-row.tp-row:focus .tp-row-name .n, .st-row.tp-row:focus .tp-row-prog, .st-row.tp-row:focus .tp-row-arch, .st-row.tp-row:focus .tp-row-end.time { color: rgba(18, 18, 18, .62); }
+.st-row.tp-row:focus .tp-row-name .n, .st-row.tp-row:focus .tp-row-prog, .st-row.tp-row:focus .tp-row-end.time { color: rgba(18, 18, 18, .62); }
 .st-row.tp-row:focus .tp-row-bar { background: rgba(18, 18, 18, .16); }
 .st-row.tp-row:focus .tp-row-bar i { background: #121212; }
 .tp-row-logo { position: relative; flex: none; width: var(--st-row-logo-w, 100px); height: var(--st-row-logo-h, 66px); display: flex; align-items: center; justify-content: center; }
@@ -215,10 +215,6 @@
 
 /* Under the picture: the focused channel (logo 68×48, number and name 24/700) and its day, rows 50 high. */
 .tp-under { position: absolute; left: 680px; }
-.tp-head { display: flex; align-items: center; font-size: 24px; font-weight: 700; white-space: nowrap; }
-.tp-head .tp-row-logo { width: 68px; height: 48px; }
-.tp-head .n { margin-left: 16px; color: rgba(255, 255, 255, .8); }
-.tp-head .t { min-width: 0; margin-left: 16px; overflow: hidden; text-overflow: ellipsis; }
 .tp-none { margin-top: 22px; font-size: 21px; font-weight: 500; color: rgba(255, 255, 255, .55); }
 
 /* The categories column: 440 at the left edge, #232629, a hairline on its right, padding 16 × 30, title 26/800. */
@@ -284,37 +280,7 @@
 
 /* ---------- player 2.5.4 (Android): archive and poster in the panel, stream facts, the error's reason ---------- */
 
-/* af69acf: a channel with an archive says so beside its name (18, the row's faint ink). */
-.tp-row-arch { flex: none; display: flex; align-items: center; margin-left: 10px; color: rgba(255, 255, 255, .55); }
 
-/* Under the picture: the name, the poster and the guide in one list that slides up as the guide is walked. */
-.tp-under-clip { position: relative; overflow: hidden; }
-.tp-under-plane { position: absolute; left: 0; top: 0; right: 0; transition: transform 220ms cubic-bezier(.4, 0, .2, 1); }
-.tp-under .tp-head { height: 48px; }
-.tp-under .tp-none { position: absolute; left: 0; }
-.tp-under-fade { position: absolute; left: 0; top: 0; right: 0; height: 28px; background: linear-gradient(rgba(35, 38, 41, .95), rgba(35, 38, 41, 0)); pointer-events: none; }
-/* panelProgrammeArt: 18 above; the poster (96 × 144) in a 3 ring, 16 beside it the title (22/700) and the story to its foot. */
-.tp-art { display: flex; height: 150px; padding-top: 18px; }
-.tp-art-poster { flex: none; padding: 3px; border: 0; border-radius: 13px; background: none; box-shadow: none; outline: none; cursor: pointer; }
-.tp-art-poster.foc, .tp-art-poster:focus { box-shadow: inset 0 0 0 3px #fff; }
-.tp-art-text { flex: 1 1 0%; min-width: 0; height: 150px; margin-left: 16px; display: flex; flex-direction: column; }
-.tp-art-title { flex: none; font-size: 22px; font-weight: 700; line-height: 1.3; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tp-art-about { flex: 1 1 0%; min-height: 0; margin-top: 6px; font-weight: 500; line-height: 1.3; color: rgba(255, 255, 255, .8); overflow: hidden; }
-/* scheduleLine: 50 high, 12 in, 20 between; the white bar when focused; blue on air, faint once over. */
-.tp-l { position: absolute; left: 0; right: 0; display: flex; align-items: center; height: 50px; padding: 0 12px; box-sizing: border-box; border: 0; border-radius: 4px;
-  background: none; color: #fff; font-family: inherit; font-size: 21px; text-align: left; white-space: nowrap; outline: none; cursor: pointer; }
-.tp-l > * + * { margin-left: 20px; }
-.tp-l.past { color: rgba(255, 255, 255, .55); }
-.tp-l.on { color: var(--st-blue); }
-.tp-l.foc, .tp-l:focus { background: #3a3f45; color: #fff; }
-.tp-l svg { flex: none; }
-.tp-l-time { flex: none; font-weight: 600; font-feature-settings: "tnum"; }
-.tp-l-title { flex: 1 1 0%; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; }
-.tp-l.on .tp-l-title { font-weight: 700; }
-.tp-l-bar { flex: none; position: relative; width: 200px; height: 6px; border-radius: 3px; overflow: hidden; }
-.tp-l-bar::before { content: ""; position: absolute; left: 0; top: 0; right: 0; bottom: 0; background: currentColor; opacity: .22; }
-.tp-l-bar i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; background: currentColor; }
-.tp-l-left { flex: none; font-size: 19px; font-weight: 600; }
 
 /* ProgrammeArtView: the poster at 2:3, rounded 10 on a faint plate, fading in as it arrives (220 ms). */
 .pa-poster { position: relative; display: block; border-radius: 10px; overflow: hidden; background: rgba(255, 255, 255, .06); }

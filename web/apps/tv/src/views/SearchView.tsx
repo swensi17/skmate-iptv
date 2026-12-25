@@ -21,6 +21,7 @@ import { capitalize } from "../text";
 import { clock } from "../time";
 import { GroupIcon } from "./GroupIcon";
 import { DaysTag } from "./DaysTag";
+import { channelNumbers } from "../state/channelNumbers";
 import { leftLabel } from "./Left";
 import { categoryList } from "./LiveView";
 import { PreviewVideo } from "./PreviewPane";
@@ -167,7 +168,7 @@ export function SearchView({ channels, favorites, onOpen, onArchive, vod, onOpen
     })();
     return () => { live = false; };
   }, [channelIndex, recent, searching, compact]);
-  const globalNumbers = useMemo(() => { const m = new Map<string, number>(); channels.forEach((c, i) => m.set(c.id, i + 1)); return m; }, [channels]);
+  const globalNumbers = channelNumbers(channels);
   const perGroup = settings?.numberPerGroup === true;
   const programmes = useMemo(() => new ProgrammeSearch(data, channels), [data, channels]);
   // The whole stored guide too, not only the hours in memory: a series later in the week or in the archive (#752).
@@ -523,7 +524,7 @@ function Plate({ src, icon }: { src?: string | undefined; icon: "live_tv" | "mov
 /** No results yet: one object, so the lists below keep their identity between draws. */
 const NONE = { live: [] as Channel[], tv: [] as ProgrammeHit[], movies: [] as Movie[], series: [] as Show[] };
 
-const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideData; numberOf: Map<string, number>; marks: ReadonlyMap<string, PlaylistMark>; on: boolean; onOpen: () => void; onAll: () => void }) {
+const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now: number; data: GuideData; numberOf: ReadonlyMap<string, number>; marks: ReadonlyMap<string, PlaylistMark>; on: boolean; onOpen: () => void; onAll: () => void }) {
   const { logos } = useContext(GuideContext);
   const e = p.entry;
   if (e.k === "head") return <div class={`sr-group${p.first ? " first" : ""}`}>{e.text}</div>;
@@ -574,7 +575,7 @@ const ResultRow = memo(function ResultRow(p: { entry: Entry; first: boolean; now
 });
 
 /** The right side: Live TV's preview pane for a channel (picture, what is on, how far), the poster panel for a film. */
-function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings?: Settings | undefined; numberOf: Map<string, number>; onOpen: () => void; onBack: () => void }) {
+function Panel(p: { entry: Entry; now: number; playing: Channel | null; settings?: Settings | undefined; numberOf: ReadonlyMap<string, number>; onOpen: () => void; onBack: () => void }) {
   const { data, logos } = useContext(GuideContext);
   const e = p.entry;
   if (e.k === "ch" || e.k === "pr") {
