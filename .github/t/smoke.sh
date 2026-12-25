@@ -34,8 +34,8 @@ if [ $PART = noview ]; then
 else
   for i in 1 2 3 4; do read_; grep -qE 'Список каналов' u.txt && break; k 4; sleep 2; done
   seen_ drm-list 'Список каналов'; k 20 20 20; shot cursor; k 23; seen "канал открыт" '/live/3\.'; sleep 2; shot info; sleep 7; frames "канал 4"
-  k 23; seen_ list-over 'Список каналов'; adb emu event send EV_KEY:KEY_ENTER:1 >/dev/null; sleep 1.2; adb emu event send EV_KEY:KEY_ENTER:0 >/dev/null; seen_ favourite 'избранном'
-  k 21; seen_ categories 'Недавно просмотренные'; k 4; sleep 1; k 183; seen_ programme 'Программа. Канал 4'; k 19 19 23; seen "архив открыт" 'utc='; sleep 3; shot archive; sleep 6; frames "архив"
+  k 23; seen_ list-over 'Список каналов'; adb emu event send EV_KEY:KEY_ENTER:1 >/dev/null; sleep 1.2; adb emu event send EV_KEY:KEY_ENTER:0 >/dev/null; adb exec-out screencap -p > out/favourite-note.png; tesseract out/favourite-note.png - -l rus --psm 11 2>/dev/null | grep -qi 'избранном' && echo '  ok   сообщение об избранном' || echo '  нет сообщения на снимке'
+  k 21; seen_ categories 'История'; k 19 19 19 23; seen_ favourites-list 'Категория: Избранное'; grep -qE 'Канал 4' u.txt && echo '  ok   канал 4 в избранном' || { bad=$((bad+1)); echo '  FAIL канала 4 нет в избранном'; }; k 21; sleep 1; k 20 20 20 23; k 4; sleep 1; k 183; seen_ programme 'Программа. Канал 4'; k 19 19 23; seen "архив открыт" 'utc='; sleep 3; shot archive; sleep 6; frames "архив"
   k 184; seen_ records 'Записи архива'; k 4; k 185; seen_ menu 'Выход'
   k 19 19 19 23; sleep 2; seen_ app-settings 'Быстрые настройки'; k 4; sleep 2; seen_ after-settings 'Все настройки'; k 4 4
   adb shell am force-stop $P; start; sleep 6; seen "после перезапуска играет" '/live/3\.'; k 165; seen_ restart 'Канал 4' 4; sleep 6; frames "после перезапуска"
