@@ -17,7 +17,7 @@ Q
 start(){ for i in 1 2 3 4 5 6 7 8; do adb shell am start -W -a android.intent.action.MAIN -c android.intent.category.LEANBACK_LAUNCHER -p $P >/dev/null 2>&1 || true; adb shell monkey -p $P -c android.intent.category.LEANBACK_LAUNCHER 1 >/dev/null 2>&1; sleep 4; adb shell dumpsys window windows | grep -E "mCurrentFocus|mFocusedApp" | grep -q $P && return 0; sleep 5; done; echo "  FAIL приложение не запустилось"; bad=$((bad+1)); }
 seen(){ local re=$2; for i in $(seq 15); do tail -1 seen.txt | grep -qE "$re" && { echo "  ok   $1"; return 0; }; sleep 1; done; bad=$((bad+1)); echo "  FAIL $1 | $(tail -2 seen.txt)"; }
 frames(){ adb exec-out screencap -p > a.png; sleep 1; adb exec-out screencap -p > b.png; cmp -s a.png b.png && { bad=$((bad+1)); echo "  FAIL $1: картинка стоит"; } || echo "  ok   $1: картинка идёт"; }
-timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; sleep 8
+timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq 60); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window windows 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
 adb shell dumpsys webviewupdate | head -8; adb shell pm list packages | grep -i webview
 [ $PART = noview ] && for w in com.google.android.webview com.android.webview com.android.chrome; do adb shell pm uninstall --user 0 $w; adb shell pm disable-user --user 0 $w; done; [ $PART = noview ] && { adb root; sleep 3; adb wait-for-device; adb shell pm list packages | grep -iE "webview|chrome"; }
 for i in 1 2 3 4 5 6; do adb install -r f/new.apk && break; sleep 10; done; adb shell pm path $P | grep -q package || { echo "нет приложения"; exit 1; }; adb logcat -c; start; sleep 8
@@ -34,11 +34,11 @@ if [ $PART = noview ]; then
 else
   for i in 1 2 3 4; do read_; grep -qE 'Список каналов' u.txt && break; k 4; sleep 2; done
   seen_ drm-list 'Список каналов'; k 20 20 20; shot cursor; k 23; seen "канал открыт" '/live/3\.'; sleep 2; shot info; sleep 7; frames "канал 4"
-  k 23; seen_ list-over 'Список каналов'; adb shell input keyevent --longpress 23; seen_ favourite 'избранном'
+  k 23; seen_ list-over 'Список каналов'; adb emu event send EV_KEY:KEY_ENTER:1 >/dev/null; sleep 1.2; adb emu event send EV_KEY:KEY_ENTER:0 >/dev/null; seen_ favourite 'избранном'
   k 21; seen_ categories 'Недавно просмотренные'; k 4; sleep 1; k 183; seen_ programme 'Программа. Канал 4'; k 19 19 23; seen "архив открыт" 'utc='; sleep 3; shot archive; sleep 6; frames "архив"
   k 184; seen_ records 'Записи архива'; k 4; k 185; seen_ menu 'Выход'
   k 19 19 19 23; sleep 2; seen_ app-settings 'Быстрые настройки'; k 4; sleep 2; seen_ after-settings 'Все настройки'; k 4 4
-  adb shell am force-stop $P; start; sleep 6; seen "после перезапуска играет" '/live/3\.'; seen_ restart 'Канал 4' 12; sleep 6; frames "после перезапуска"
+  adb shell am force-stop $P; start; sleep 6; seen "после перезапуска играет" '/live/3\.'; k 165; seen_ restart 'Канал 4' 4; sleep 6; frames "после перезапуска"
   k 185; seen_ menu2 'Выход'; k 19 19 23; sleep 5; shot left; read_; grep -qE 'Выход|Дизайн SkMate' u.txt && { bad=$((bad+1)); echo "  FAIL дизайн не ушёл"; }; frames "в SkMate"
   k 4; sleep 2; seen_ skmate-list 'Ваши каналы|осталось'; adb shell am force-stop $P; start; sleep 12; shot restart-skmate; read_; grep -qE 'Список каналов' u.txt && { bad=$((bad+1)); echo "  FAIL после перезапуска снова DRM"; }
 fi
