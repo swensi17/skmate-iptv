@@ -72,6 +72,10 @@
 1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	confirm
 1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	first
 1	technical	app/src/main/java/tv/own/owntv/features/customize/CustomizeScreen.kt	▶
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~all
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~archive
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~fav
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmActions.kt	~recent
 1	empty	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	\0
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	failed
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmFeed.kt	idle
@@ -94,17 +98,22 @@
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	skmate-drm
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	text/plain
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmPage.kt	utf-8
+2	empty	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	\0
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	failed
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	idle
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	loading
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmPicture.kt	playing
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	active
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	archive
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	at
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	audio
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	back
+3	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	back
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	blue
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	box
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	categories
 3	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	category
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	chDown
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	chUp
+2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	chDown
+2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	chUp
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	channels
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	day
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	details
@@ -143,7 +152,7 @@
 2	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	name
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	next
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	now
-1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	ok
+4	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	ok
 3	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	on
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	open
 1	protocol	app/src/main/java/tv/own/owntv/features/drm/DrmProtocol.kt	openAt
@@ -188,6 +197,11 @@
 1	log	app/src/main/java/tv/own/owntv/features/drm/DrmScreen.kt	could not be made
 1	log	app/src/main/java/tv/own/owntv/features/drm/DrmScreen.kt	no WebView
 1	log	app/src/main/java/tv/own/owntv/features/drm/DrmScreen.kt	not ready in time
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	DrmDesign
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	back to the app's own design: $why
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	could not be made
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	no WebView
+1	technical	app/src/main/java/tv/own/owntv/features/drm/DrmSession.kt	not ready in time
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	cut_starts
 1	preference-key	app/src/main/java/tv/own/owntv/features/drm/DrmStart.kt	drm_design
 1	technical	app/src/main/java/tv/own/owntv/features/epg/EpgScreen.kt	\0

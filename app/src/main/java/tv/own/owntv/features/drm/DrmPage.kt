@@ -27,7 +27,7 @@ import androidx.webkit.WebViewAssetLoader
 @SuppressLint("SetJavaScriptEnabled", "ViewConstructor")
 internal class DrmPage(
     context: Context,
-    private val connected: () -> Unit,
+    private val connected: (DrmPage) -> Unit,
     private val heard: (DrmAsk) -> Unit,
     private val broken: (String) -> Unit,
 ) : WebView(context) {
@@ -88,7 +88,7 @@ internal class DrmPage(
             main,
         )
         postWebMessage(WebMessage(HANDSHAKE, arrayOf(theirs)), ORIGIN.toUri())
-        connected()
+        connected(this)
     }
 
     private inner class Client(private val files: WebViewAssetLoader) : WebViewClient() {

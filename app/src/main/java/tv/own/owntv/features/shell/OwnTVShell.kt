@@ -392,8 +392,8 @@ fun OwnTVShell(
     val design by settingsRepo.design.collectAsStateWithLifecycle(tv.own.owntv.core.settings.SettingsRepository.Design.SKMATE)
     val drmDesign = design == tv.own.owntv.core.settings.SettingsRepository.Design.DRM
     // The DRM design stands in the place of the channels screen and of the player's own controls.
-    val drmHere = drmDesign && multiview == null && selectedSection == MainSection.LIVE_TV &&
-        (playerMode == PlayerMode.NONE || (playerMode == PlayerMode.FULLSCREEN && zapSource == MainSection.LIVE_TV))
+    val drmPlayer = playerMode == PlayerMode.NONE || (playerMode == PlayerMode.FULLSCREEN && zapSource == MainSection.LIVE_TV)
+    val drmHere = drmDesign && drmPlayer && multiview == null && selectedSection == MainSection.LIVE_TV
     var drmBox by remember { mutableStateOf<tv.own.owntv.features.drm.DrmBox?>(null) }
     val multiviewSelection by liveVm.multiviewSelection.collectAsStateWithLifecycle()
     val zapChannels by liveVm.zapChannels.collectAsStateWithLifecycle()
@@ -2221,7 +2221,7 @@ fun OwnTVShell(
             val videoDock = rememberVideoDock(
                 docked, docked && showCategoryBrowser, playerDock, panelInset,
             ) { menuPush }
-            val pictureAt = drmBox?.takeIf { drmHere }?.let(tv.own.owntv.features.drm::drmPictureAt) ?: videoDock
+            val pictureAt = drmBox?.takeIf { drmHere }?.let { tv.own.owntv.features.drm.drmPictureAt(it) } ?: videoDock
             // "Promote Preview": a Live channel playing on ExoPlayer renders the ExoPlayer surface — in BOTH
             // full-screen AND the docked mini-player (same call site = the surface persists across dock/
             // expand, so playback never blips). Everything else (mpv) renders mpv's surface.
@@ -2715,26 +2715,32 @@ fun OwnTVShell(
         }
       } // the player is one screen, always dark
       }
-    if (drmDesign && multiview == null && (selectedSection == MainSection.LIVE_TV || selectedSection in PictureReturn.overPicture)) {
+    val drmStays = selectedSection == MainSection.LIVE_TV || selectedSection in PictureReturn.overPicture
+    if (drmDesign && drmStays && multiview == null) {
         tv.own.owntv.features.drm.DrmScreen(
             here = drmHere && tv.own.owntv.MainActivity.from(context)?.inPip != true,
             liveVm = liveVm,
             shell = tv.own.owntv.features.drm.rememberDrmShell(playlists, activePlaylistId, playerMode == PlayerMode.FULLSCREEN),
-            actions = tv.own.owntv.features.drm.DrmActions(
-                watch = { openFullscreen(MainSection.LIVE_TV) },
-                picture = { drmBox = it },
-                playlist = { id -> if (playerMode != PlayerMode.NONE) exitPlayerNow(); onSelectPlaylist(id) },
-                reload = { shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists }) },
-                settings = { toPlaylists ->
+            actions = object : tv.own.owntv.features.drm.DrmActions {
+                override fun watch() = openFullscreen(MainSection.LIVE_TV)
+                override fun picture(box: tv.own.owntv.features.drm.DrmBox?) { drmBox = box }
+                override fun playlist(id: Long) {
+                    if (playerMode != PlayerMode.NONE) exitPlayerNow()
+                    onSelectPlaylist(id)
+                }
+                override fun reload() = shellVm.resync(playlists.filter { it.id == activePlaylistId }.ifEmpty { playlists })
+                override fun settings(playlists: Boolean) {
                     if (playerMode == PlayerMode.FULLSCREEN) leavePictureFor(MainSection.SETTINGS)
-                    settingsStart = if (toPlaylists) tv.own.owntv.features.shell.components.SettingsStart.sources() else null
+                    settingsStart = if (playlists) tv.own.owntv.features.shell.components.SettingsStart.sources() else null
                     contentFocusPending = true
                     onSelectSection(MainSection.SETTINGS)
-                },
-                left = { restoreFocus = true; if (playerMode == PlayerMode.NONE) contentFocusPending = true },
-                exit = onExitApp,
-            ),
-            modifier = Modifier.fillMaxSize(),
+                }
+                override fun left() {
+                    restoreFocus = true
+                    if (playerMode == PlayerMode.NONE) contentFocusPending = true
+                }
+                override fun exit() = onExitApp()
+            },
         )
     }
 

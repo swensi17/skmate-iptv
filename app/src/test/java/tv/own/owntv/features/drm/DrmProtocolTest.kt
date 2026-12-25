@@ -1,6 +1,7 @@
 package tv.own.owntv.features.drm
 
 import android.view.KeyEvent
+import java.io.File
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -8,7 +9,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import tv.own.owntv.core.database.entity.ChannelEntity
-import java.io.File
 
 class DrmProtocolTest {
     private fun channel(id: Long, catchup: Boolean = false, days: Int = 0) =
@@ -80,7 +80,7 @@ class DrmProtocolTest {
     }
 
     @Test fun `a recording without a guide stands in its hour`() {
-        val p = DrmFeed.hourOf(3_600_000L * 5 + 1_234)
+        val p = drmHourOf(3_600_000L * 5 + 1_234)
         assertEquals(3_600_000L * 5, p.start)
         assertEquals(3_600_000L * 6, p.stop)
     }
