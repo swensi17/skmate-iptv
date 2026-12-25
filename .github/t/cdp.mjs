@@ -15,11 +15,11 @@ export async function open({ dist, width = 1920, height = 1080, dpr = 1, mobile 
   await new Promise((r) => srv.listen(0, "127.0.0.1", r));
   const url = `http://127.0.0.1:${srv.address().port}/index.html`, dir = fs.mkdtempSync(path.join(os.tmpdir(), "skcdp-"));
   const p = spawn(CHROME, ["--headless=new", "--no-sandbox", "--remote-debugging-port=0", `--user-data-dir=${dir}`, "--no-first-run", "--mute-audio", "--autoplay-policy=no-user-gesture-required", ...args, "about:blank"], { stdio: "ignore" });
-  let port; for (let i = 0; i < 100 && !port; i++) { await sleep(100); try { port = fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch { /* not yet */ } }
+  let port; for (let i = 0; i < 450 && !port; i++) { await sleep(100); try { port = fs.readFileSync(path.join(dir, "DevToolsActivePort"), "utf8").split("\n")[0]; } catch { /* not yet */ } }
   const tab = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((t) => t.type === "page");
   const ws = new WebSocket(tab.webSocketDebuggerUrl); await new Promise((r) => { ws.onopen = r; });
-  let id = 0; const wait = new Map(), errors = [];
-  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { wait.get(d.id)?.(d); wait.delete(d.id); } else if (d.method === "Runtime.exceptionThrown") errors.push(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text); };
+  let id = 0; const wait = new Map(), errors = [], trace = [];
+  ws.onmessage = (m) => { const d = JSON.parse(m.data); if (d.id) { wait.get(d.id)?.(d); wait.delete(d.id); } else if (d.method === "Tracing.dataCollected") trace.push(...d.params.value); else if (d.method === "Tracing.tracingComplete") trace.done = true; else if (d.method === "Runtime.exceptionThrown") errors.push(d.params.exceptionDetails.exception?.description ?? d.params.exceptionDetails.text); };
   const send = (method, params = {}) => new Promise((r) => { wait.set(++id, (d) => r(d.result ?? d)); ws.send(JSON.stringify({ id, method, params })); });
   const size = (w, h, d = 1, m = false) => send("Emulation.setDeviceMetricsOverride", { width: w, height: h, deviceScaleFactor: d, mobile: m });
   const ev = async (expression) => { const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? "eval"); return r.result?.value; };
@@ -27,8 +27,8 @@ export async function open({ dist, width = 1920, height = 1080, dpr = 1, mobile 
   const key = async (k, holdMs = 0) => { const e = { key: k, code: k, windowsVirtualKeyCode: CODES[k] ?? k.toUpperCase().charCodeAt(0), ...(k === "Enter" ? { text: "\r" } : {}) }; await send("Input.dispatchKeyEvent", { type: "keyDown", ...e }); for (let t = 0; t < holdMs; t += 40) { await sleep(40); await send("Input.dispatchKeyEvent", { type: "keyDown", autoRepeat: true, ...e }); } await send("Input.dispatchKeyEvent", { type: "keyUp", ...e }); };
   const shot = async (file) => { const r = await send("Page.captureScreenshot", { format: "jpeg", quality: 80 }); fs.writeFileSync(file, Buffer.from(r.data, "base64")); };
   await send("Runtime.enable"); await send("Page.enable"); if (ua) await send("Emulation.setUserAgentOverride", { userAgent: ua });
-  await size(width, height, dpr, mobile); if (seed) await send("Page.addScriptToEvaluateOnNewDocument", { source: seed });
+  await size(width, height, dpr, mobile); if (mobile) await send("Emulation.setTouchEmulationEnabled", { enabled: true, maxTouchPoints: 5 }); if (seed) await send("Page.addScriptToEvaluateOnNewDocument", { source: seed });
   await send("Page.navigate", { url }); await sleep(2500);
   const close = async () => { try { await Promise.race([send("Browser.close"), sleep(2000)]); } catch { /* gone */ } p.kill(); srv.close(); srv.closeAllConnections?.(); await sleep(500); try { fs.rmSync(dir, { recursive: true, force: true }); } catch { /* still held */ } };
-  return { ev, key, shot, size, send, errors, reload: () => send("Page.reload"), close };
+  return { ev, key, shot, size, send, errors, trace, reload: () => send("Page.reload"), close };
 }
