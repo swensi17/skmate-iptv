@@ -235,6 +235,8 @@ export const zhTW: Record<keyof typeof en, string> = {
   updFailed: "無法安裝 {version} 版：請重新啟動應用程式",
   updWhyStart: "新版本已下載，但未能啟動",
   updWhyBroken: "更新檔案已損毀，請重試",
+  updWhySlow: "電視讀取新版本過慢，請再試一次",
+  updOldPackage: "如仍無效，請將最新安裝包覆蓋安裝一次，播放清單和設定會保留。安裝包：{url}",
   bkBad: "這不是 SkMate 備份檔",
   leftMin: "剩餘 {m} 分鐘",
   leftHour: "剩餘 {h} 小時 {m} 分鐘",

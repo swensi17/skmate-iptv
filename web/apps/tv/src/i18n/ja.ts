@@ -235,6 +235,8 @@ export const ja: Record<keyof typeof en, string> = {
   updFailed: "バージョン {version} をインストールできません: アプリを再起動してください",
   updWhyStart: "新しいバージョンはダウンロードされましたが、起動しませんでした",
   updWhyBroken: "更新ファイルが破損していました。もう一度お試しください",
+  updWhySlow: "テレビが新しいバージョンの読み込みに時間がかかりました。もう一度お試しください",
+  updOldPackage: "解決しない場合は、最新のパッケージを一度だけ上書きインストールしてください。プレイリストと設定は残ります。パッケージ: {url}",
   bkBad: "SkMate のコピーではありません",
   leftMin: "残り {m} 分",
   leftHour: "残り {h} 時間 {m} 分",

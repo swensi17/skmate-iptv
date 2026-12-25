@@ -107,8 +107,8 @@ html.sw-open .loading { display: none; }
 /* ---------- Rows (StageSettingRow / StageFieldRow, side = false) ---------- */
 
 .sw-row { display: flex; align-items: center; width: 100%; height: 84px; padding: 0 22px; background: none; color: var(--st-text); text-align: left; }
-.sw-row-icon { flex: none; width: calc(36px * var(--ic, 1)); height: calc(36px * var(--ic, 1)); margin-right: 18px; color: var(--st-muted); }
-.sw-row-icon > svg, .sw-field-icon > svg { display: block; }
+.sw-row-icon { flex: none; width: calc(44px * var(--ic, 1)); height: calc(44px * var(--ic, 1)); margin-right: 18px; color: var(--st-muted); }
+.sw-row-icon > svg, .sw-field-icon > svg { display: block; width: 100%; height: 100%; }
 .sw-row-body { flex: 1 1 0%; min-width: 0; }
 .sw-row-title { display: block; font-size: 21px; font-weight: 700; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw-row-line { display: block; margin-top: 3px; font-size: 15.5px; font-weight: 500; color: var(--st-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -119,7 +119,7 @@ html.sw-open .loading { display: none; }
 .sw-chevron { display: flex; color: var(--st-muted); }
 
 .sw-field { height: 90px; }
-.sw-field-icon { flex: none; width: calc(32px * var(--ic, 1)); height: calc(32px * var(--ic, 1)); margin-right: 18px; color: var(--st-muted); }
+.sw-field-icon { flex: none; width: calc(38px * var(--ic, 1)); height: calc(38px * var(--ic, 1)); margin-right: 18px; color: var(--st-muted); }
 .sw-field-value { display: block; margin-top: 3px; font-size: 19px; font-weight: 600; color: var(--st-text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sw-row:focus .sw-field-value, .sw-row.st-lit .sw-field-value { color: var(--st-fx-line); }
 .sw-field-ph { display: block; margin-top: 3px; font-size: 19px; font-weight: 500; color: var(--st-dim); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

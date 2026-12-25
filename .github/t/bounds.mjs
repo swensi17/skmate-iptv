@@ -1,7 +1,7 @@
 // Walks every screen at every size and reports text lines, rows and pictures cut by an edge. BOUNDS n
 import fs from "node:fs"; import { lab, sleep } from "./lab.mjs"; fs.mkdirSync("out", { recursive: true });
 const DIST = process.env.DIST || "../new/dist", OLD = process.env.OLD || "../new/dist-old";
-export const AUDIT = `(()=>{const st=document.createElement("style");st.textContent="*{pointer-events:auto!important}.edge-cut,.sr-only,[aria-hidden=true]{pointer-events:none!important}";document.head.appendChild(st);const out=[],vw=innerWidth,vh=innerHeight,seen=new Set();
+export const AUDIT = `(()=>{const st=document.createElement("style");st.textContent="*{pointer-events:auto!important}.edge-cut,.sr-only,[aria-hidden=true]{pointer-events:none!important}";document.head.appendChild(st);const k0=innerWidth>1000?innerWidth/1728:1,out=[],vw=innerWidth,vh=innerHeight,seen=new Set();
 const cs=new Map(),S=(e)=>{let s=cs.get(e);if(!s){s=getComputedStyle(e);cs.set(e,s)}return s};
 const vis=(e)=>{for(let x=e;x&&x!==document.documentElement;x=x.parentElement){const s=S(x);if(s.visibility==="hidden"&&x===e||s.display==="none"||+s.opacity<0.06)return false}return true};
 const clip=(e)=>{let t=0,b=vh,l=0,r=vw,bb="screen",rb="screen",tb="screen",sx=false,ell=false;for(let x=e;x&&x!==document.body;x=x.parentElement){const s=S(x);const m=/inset\\(([-\\d.]+)px \\S+ ([-\\d.]+)px/.exec(s.clipPath||"");if(m){const q=x.getBoundingClientRect(),k=x.offsetHeight?q.height/x.offsetHeight:1;if(+m[1]>0)t=Math.max(t,q.top+m[1]*k);if(+m[2]>0)b=Math.min(b,q.bottom-m[2]*k)}if(s.position==="fixed")break;const oy=s.overflowY!=="visible",ox=s.overflowX!=="visible";if(!oy&&!ox)continue;const q=x.getBoundingClientRect(),k=x.offsetHeight?q.height/x.offsetHeight:1,kw=x.offsetWidth?q.width/x.offsetWidth:1;
@@ -15,6 +15,7 @@ const w=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT);let n;whil
   else if(v>1&&!c.ell&&!c.sx&&(q.right>c.r+2||q.left<c.l-2))add("SIDE",e,c.rb,n.data,Math.round(Math.max(q.right-c.r,c.l-q.left)));
   if(v>h-1.2&&q.left>=c.l-2&&q.right<=c.r+2){const x=q.left+q.width/2,y=(T+B)/2,o=document.elementFromPoint(x,y);if(o&&!o.closest(".vlist-top")&&!o.contains(e)&&!e.contains(o)&&!e.closest(".sr-only")){const m=o.closest("[data-modal],.st-menu-layer,.st-panel,.st-sheet,.st-dialog-layer,.player,.st-scrim");if(!m||m.contains(e))add("OVER",e,o.className||o.tagName,n.data,"")}}}}
 for(const e of document.querySelectorAll("button,[data-focus],img,.logo-tile")){if(!vis(e))continue;const q=e.getBoundingClientRect();if(q.height<8||q.width<8)continue;const c=clip(e.parentElement);if(q.right<=c.l+1||q.left>=c.r-1||q.height>c.b-c.t)continue;const v=Math.min(q.bottom,c.b)-Math.max(q.top,c.t);if(v>3&&v<q.height-3)add(q.bottom>c.b?"BLOCK-LOW":"BLOCK-TOP",e,q.bottom>c.b?c.bb:c.tb,e.innerText||"",Math.round(q.height-v)+"/"+Math.round(q.height))}
+for(const g of document.querySelectorAll("button svg,[data-focus] svg,.st-field svg")){if(!vis(g))continue;const b=g.closest("button,[data-focus],.st-field");const q=g.getBoundingClientRect();if(!b||q.width<10||q.width>70)continue;const B=b.getBoundingClientRect();if(q.left-B.left>B.width*0.3)continue;let t=1e9,l=-1e9,any=false;const w2=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let m;while(m=w2.nextNode()){if(!m.data.trim()||!vis(m.parentElement))continue;const r=document.createRange();r.selectNodeContents(m);const z=r.getBoundingClientRect();if(z.width<2||z.left<q.right-1||z.left>q.right+60)continue;any=true;t=Math.min(t,z.top);l=Math.max(l,z.bottom)}if(!any)continue;const off=Math.round(((q.top+q.bottom)/2-(t+l)/2)/k0*10)/10;if(Math.abs(off)>4)add("ICON",g.parentElement,"off",b.textContent,off)}
 st.remove();return JSON.stringify(out)})()`;
 const LONG = "Описание передачи, о чём она и кто в ней снимался: длинный рассказ на много строк, чтобы было видно, как он кончается внизу экрана. ".repeat(9);
 const PORT = 8791 + parseInt(process.env.PART || "0");
@@ -39,7 +40,7 @@ async function walk([size, lang, font, zoom, old], cols) {
   const back = async (n = 1) => { for (let i = 0; i < n; i++) { await a.key("Escape"); await sleep(600); } };
   const home = async () => { for (let i = 0; i < 5 && (await a.ev(`!!document.querySelector(".player,[data-modal],.st-sheet")`)); i++) await back(); };
   try {
-    for (let t = 0; t < 200 && !(await a.ev(`!!document.querySelector(".st-row,.lrow")`)); t++) await sleep(150); await sleep(5000);
+    for (let t = 0; t < 200 && !(await a.ev(`!!document.querySelector(".st-row,.lrow")`)); t++) await sleep(150); await sleep(5000); if (old) await a.ev(`(()=>{const s=document.createElement("style");s.textContent="button{align-items:flex-start!important}";document.head.appendChild(s)})()`);
     if (!(await a.ev(`!!document.activeElement.closest(".lrow,.vrow")`))) await a.ev(`document.querySelector(".lrow,.vrow button")?.focus()`);
     if (!QUICK) {
     await look("live"); await down(3); await sleep(1500); await look("live3"); await down(9); await sleep(1500); await look("live12");

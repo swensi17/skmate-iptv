@@ -142,7 +142,7 @@ export function useUpdates(policy: UpdatePolicy, busy: boolean) {
       // "not installed" at every start for half an hour, LG G4).
       if (underShell()) tried = shellBlocked(rel.build, local(), OLD_LINE) || (shellKept(local(), OLD_LINE) >= rel.build && installedRecently());
       else if (installedRecently()) tried = true;
-      settle(tried ? { kind: "failed", release: rel, ...(underShell() ? { fault: "start" as const, detail: shellFault(local())?.detail ?? "" } : {}) } : { kind: "found", release: rel });
+      settle(tried ? { kind: "failed", release: rel, ...(underShell() ? { fault: shellFault(local())?.fault === "slow" ? "slow" as const : "start" as const, detail: shellFault(local())?.detail ?? "" } : {}) } : { kind: "found", release: rel });
     } finally {
       running.current = false;
       loud.current = false;

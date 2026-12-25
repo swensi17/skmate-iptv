@@ -235,6 +235,8 @@ export const eu: Record<keyof typeof en, string> = {
   updFailed: "Ezin izan da {version} bertsioa instalatu: berrabiarazi aplikazioa",
   updWhyStart: "Bertsio berria deskargatu da, baina ez da abiarazi",
   updWhyBroken: "Eguneratzearen fitxategiak hondatuta iritsi dira, saiatu berriro",
+  updWhySlow: "Telebistak motel irakurri du bertsio berria, saiatu berriro",
+  updOldPackage: "Laguntzen ez badu, instalatu behin pakete berriena zaharraren gainean; zerrendak eta ezarpenak gordeko dira. Paketea: {url}",
   bkBad: "Hau ez da SkMate kopia bat",
   leftMin: "{m} min falta dira",
   leftHour: "{h} h {m} min falta dira",

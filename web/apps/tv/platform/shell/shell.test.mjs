@@ -9,11 +9,15 @@ const sh = g.__skmateShell;
 const blank = { current: null, previous: null, candidate: null, tries: 0, bad: [] };
 
 describe("the TV shell (updates over the air, 2.7.1)", () => {
-  it("starts a new candidate twice at most, else the one that held", () => {
-    const s = { ...blank, current: { build: 1, version: "2.7.1" }, candidate: { build: 2, version: "2.7.2" } };
-    expect(sh.pick(s)).toEqual({ build: s.candidate, trial: true });
-    expect(sh.pick({ ...s, tries: 2 })).toEqual({ build: s.current, trial: false });
-    expect(sh.pick(blank)).toBeNull();
+  const builds = (s, own = 0) => sh.order(s, own).map((x) => x.build.build);
+  it("tries the new build, the one in use and the one before it, and only then the package's own", () => {
+    const s = { ...blank, current: { build: 2 }, previous: { build: 1 }, candidate: { build: 3 } };
+    expect(builds(s)).toEqual([3, 2, 1]);
+    expect(sh.order(s, 0)[0].trial).toBe(true);
+    expect(builds(s, 1)).toEqual([3, 2]);
+    expect(builds({ ...s, tries: 4 })).toEqual([2, 1]);
+    expect(builds({ ...s, bad: [3] })).toEqual([2, 1]);
+    expect(builds(blank)).toEqual([]);
   });
   it("a candidate that held becomes the one in use, the old one the way back", () => {
     const s = sh.promote({ ...blank, current: { build: 1 }, candidate: { build: 2 } });
@@ -21,25 +25,36 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
     expect(s.previous).toEqual({ build: 1 });
     expect(s.candidate).toBeNull();
   });
-  it("a build that failed is never taken again; the one before it runs", () => {
-    const s = sh.fail({ ...blank, current: { build: 2 }, previous: { build: 1 } }, 2);
-    expect(s.current).toEqual({ build: 1 });
-    expect(s.bad).toEqual([2]);
-    expect(sh.pick(s)?.build).toEqual({ build: 1 });
+  it("a build with broken files keeps its place, waits for its files and comes back whole", () => {
+    let s = sh.broke({ ...blank, current: { build: 2 }, previous: { build: 1 } }, 2);
+    expect(builds(s)).toEqual([1]);
+    const m = { build: 2, version: "2", files: { a: {} }, entry: "a", polyfills: "a" };
+    expect(sh.wanted(m, s, 1)).toBe(true);
+    s = sh.fetched(s, m);
+    expect(s).toMatchObject({ current: { build: 2 }, candidate: null, bad: [] });
+    expect(builds(s)).toEqual([2, 1]);
+    expect(sh.wanted(m, s, 1)).toBe(false);
   });
-  it("a build that ran for weeks is not given up for one failed start", () => {
-    let s = sh.strike({ ...blank, current: { build: 2 }, previous: { build: 1 } }, 2);
-    expect(s).toMatchObject({ current: { build: 2 }, previous: { build: 1 }, bad: [] });
-    expect(sh.pick(s)?.build).toEqual({ build: 2 });
-    s = sh.strike(s, 2);
-    expect(s).toMatchObject({ current: { build: 1 }, bad: [2] });
-  });
-  it("a new build whose first start failed has one more, and is given up after it", () => {
-    let s = sh.strike({ ...blank, candidate: { build: 2 }, tries: 1 }, 2);
-    expect(sh.pick(s)).toEqual({ build: { build: 2 }, trial: true });
-    s = sh.strike({ ...s, tries: 2 }, 2);
-    expect(s).toMatchObject({ candidate: null, bad: [2] });
+  it("a build that does not start is tried again, fetched anew, and given up only after four starts", () => {
+    let s = { ...blank, current: { build: 1 }, candidate: { build: 2 } };
+    s = sh.strike(s, 2); expect(builds(s)).toEqual([2, 1]);
+    s = sh.strike(s, 2); expect(builds(s)).toEqual([1]); expect(s.bad).toEqual([]);
+    s = sh.fetched(s, { build: 2, version: "2" });
+    s = sh.strike(s, 2); expect(builds(s)).toEqual([2, 1]);
+    s = sh.strike(s, 2); expect(s).toMatchObject({ current: { build: 1 }, candidate: null, bad: [2] });
     expect(sh.wanted({ build: 3, files: { a: {} }, entry: "a", polyfills: "a" }, s, 1)).toBe(true); // the next release still comes
+  });
+  it("lifts what an older shell held against its builds, once", () => {
+    const old = { current: { build: 3 }, previous: { build: 3 }, candidate: { build: 2 }, tries: 2, bad: [3], missed: { build: 3, n: 2 } };
+    const s = sh.tidy(old, true);
+    expect(s).toMatchObject({ current: { build: 3 }, previous: { build: 2 }, candidate: null, tries: 0, bad: [] });
+    expect(sh.tidy({ ...s, bad: [3] }, false).bad).toEqual([3]);
+  });
+  it("waits for a slow store while it goes on, and gives up a silent one", async () => {
+    const steps = (n, ms) => (beat) => new Promise((ok) => { let i = 0; const t = setInterval(() => { beat(); if (++i === n) { clearInterval(t); ok("read"); } }, ms); });
+    await expect(sh.patient(steps(8, 20), 60, 5000)).resolves.toBe("read"); // 160 ms in all, never silent for 60
+    await expect(sh.patient(steps(3, 100), 40, 5000)).rejects.toMatchObject({ slow: true });
+    await expect(sh.patient(steps(50, 20), 60, 150)).rejects.toMatchObject({ slow: true });
   });
   it("records the new build also when copies of playlists fill the storage", () => {
     const kept = new Map([["skmate.cache.1", "x".repeat(900)], ["skmate.settings.v1", "own"]]);
@@ -54,21 +69,6 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
   });
   it("writes only the files not kept yet at the end", () => {
     expect(sh.unkept({ "a.js": 1, "b.js": 2, "@manifest": 3 }, { "a.js": 1 })).toEqual({ "b.js": 2, "@manifest": 3 });
-  });
-  it("a kept copy that could not be read is fetched again, and given up only after three starts", () => {
-    let s = { ...blank, current: { build: 1 }, candidate: { build: 2 } };
-    s = sh.miss(s, 2);
-    expect(s).toMatchObject({ candidate: null, current: { build: 1 }, bad: [] });
-    s = sh.miss({ ...s, candidate: { build: 2 } }, 2);
-    expect(s.bad).toEqual([]);
-    s = sh.miss({ ...s, candidate: { build: 2 } }, 2);
-    expect(s.bad).toEqual([2]);
-  });
-  it("a candidate closed twice before it held does not block its own update", () => {
-    const m = { build: 5, version: "2.7.2", files: { "a.js": {} }, entry: "a.js", polyfills: "p.js" };
-    const s = { ...blank, candidate: { build: 5 } };
-    expect(sh.wanted(m, s, 4)).toBe(false);
-    expect(sh.wanted(m, { ...s, tries: 2 }, 4)).toBe(true);
   });
   it("goes on with a fetch cut off earlier: files already kept are not asked for again", async () => {
     const data = new TextEncoder().encode("two");
@@ -109,7 +109,7 @@ describe("the TV shell (updates over the air, 2.7.1)", () => {
     expect(sh.wanted({ ...m, line: "old" }, blank, 4)).toBe(false); // the light line's build, on the full line
   });
   it("gives up on a kept build that never answers, so the package's own build starts", async () => {
-    await expect(sh.inTime(new Promise(() => undefined), 20)).rejects.toThrow("did not answer");
+    await expect(sh.inTime(new Promise(() => undefined), 20)).rejects.toThrow("no answer");
     await expect(sh.inTime(Promise.resolve(7), 20)).resolves.toBe(7);
   });
   it("makes room and tries once more when the storage refuses a new build", async () => {
