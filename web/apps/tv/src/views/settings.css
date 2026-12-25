@@ -147,6 +147,7 @@
 .set-card.plain { margin-bottom: 0; }
 .set-card.plain:not(:focus) { background: none; }
 .set-card-icon { flex: none; display: flex; margin-right: 20px; color: var(--st-text); }
+.set-card-icon > svg { display: block; width: 42px; height: 42px; }
 .set-card-icon.muted { color: var(--st-muted); }
 .set-card-text { flex: 1 1 0%; min-width: 0; display: block; }
 .set-card-title { display: block; font-size: 26px; font-weight: 800; line-height: 1.25; color: var(--st-text);
@@ -343,7 +344,7 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 /* The Settings list's new marks (DuoMark): thin outlines, so a little larger than a plain mark, in the same 32 px
    column so the names stay on their line. */
 .st-sheet .st-line > .duo-box { display: flex; align-items: center; justify-content: center; overflow: visible; }
-.st-sheet .st-line > .duo-box > .duo { flex: none; width: 40px; height: 40px; }
+.st-sheet .st-line > .duo-box > .duo { flex: none; width: 46px; height: 46px; }
 :root[data-layout="compact"] .st-sheet .st-line > .duo-box > .duo { width: 28px; height: 28px; }
 :root[data-layout="compact"] .st-sheet .st-line-icon.duo-box svg { width: 28px; height: 28px; }
 
@@ -363,7 +364,8 @@ button.hlp-close:focus { background: #fff; color: #16181d; outline: none; }
 :root[data-layout="compact"] .cw-btn + .cw-btn { margin-left: 8px; }
 
 /* «Кнопки плеера»: the button's own icon before its name. */
-.set-ticon { flex: none; display: flex; width: 34px; height: 34px; margin-right: 18px; color: var(--st-muted); }
+.set-ticon > svg, .set-ticon > .st-icon { display: block; width: 100%; height: 100%; }
+.set-ticon { flex: none; display: flex; width: 42px; height: 42px; margin-right: 18px; color: var(--st-muted); }
 .set-choice:focus .set-ticon { color: var(--st-text); }
 
 /* One heading size: an editor's title is the page title's size. */
