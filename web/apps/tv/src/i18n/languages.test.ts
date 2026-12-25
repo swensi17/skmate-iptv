@@ -11,6 +11,11 @@ const tables = Object.entries(modules)
   .filter(([path]) => /\/[a-z]{2}(-[A-Z]{2})?\.ts$/.test(path) && !path.endsWith("/en.ts"))
   .map(([path, mod]) => [path.slice(2), Object.values(mod)[0] as Record<string, string>] as const);
 
+it("no text shows a stray backslash", () => {
+  const bad = [["en.ts", en as Record<string, string>] as const, ...tables].flatMap(([file, t]) => Object.keys(t).filter((k) => t[k]!.includes("\\")).map((k) => `${file} ${k}`));
+  expect(bad).toEqual([]);
+});
+
 describe.each(tables)("%s", (_file, table) => {
   it("is complete and keeps every placeholder", () => {
     expect(Object.keys(table).sort()).toEqual(Object.keys(en).sort());

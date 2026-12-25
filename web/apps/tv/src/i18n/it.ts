@@ -1317,8 +1317,8 @@ export const it: Record<keyof typeof en, string> = {
   // player 2.5.4 (Android)
   plReason509: "Il fornitore ha bloccato la connessione: troppi flussi simultanei (HTTP 509)",
   plReasonOneSession: "Il provider consente una sola sessione alla volta",
-  plReason403: "Il fornitore ha negato l\\'accesso (HTTP 403): credenziali, abbonamento o blocco dell\\'IP",
-  plReason401: "Il fornitore ha rifiutato l\\'accesso (HTTP 401)",
+  plReason403: "Il fornitore ha negato l'accesso (HTTP 403): credenziali, abbonamento o blocco dell'IP",
+  plReason401: "Il fornitore ha rifiutato l'accesso (HTTP 401)",
   plReason404: "Flusso non trovato presso il fornitore (HTTP 404)",
   plReason400: "Il fornitore ha rifiutato la richiesta (HTTP 400): collegamento non valido o scaduto",
   plReasonSsl: "Il certificato SSL del fornitore non è valido o è scaduto",
@@ -1469,4 +1469,11 @@ export const it: Record<keyof typeof en, string> = {
   cmAdult: "Canale per adulti (18+)",
   themeBlack: "Nero (OLED)",
   allPlaylists: "Tutte le playlist",
+  bigProgTitle: "Titolo del programma più grande",
+  bigProgDesc: "Il programma in grande, il canale in piccolo. In entrambi gli elenchi dei canali",
+  backUsual: "All'elenco dei canali",
+  backHint: "Premi due volte di seguito per uscire dal lettore",
+  plReasonMixed: "Il browser blocca questo canale: il suo indirizzo non è sicuro (http). Funziona nell'app SkMate IPTV",
+  surroundTitle: "Audio 5.1 all'amplificatore",
+  surroundDesc: "L'audio lo invia il televisore. Nelle sue impostazioni audio imposta l'uscita digitale su Auto o Pass Through",
 };

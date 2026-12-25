@@ -1469,4 +1469,11 @@ export const pl: Record<keyof typeof en, string> = {
   cmAdult: "Kanał dla dorosłych (18+)",
   themeBlack: "Czarny (OLED)",
   allPlaylists: "Wszystkie playlisty",
+  bigProgTitle: "Większy tytuł programu",
+  bigProgDesc: "Program dużą czcionką, kanał małą. Na obu listach kanałów",
+  backUsual: "Do listy kanałów",
+  backHint: "Naciśnij dwa razy z rzędu, aby wyjść z odtwarzacza",
+  plReasonMixed: "Przeglądarka blokuje ten kanał: jego adres nie jest bezpieczny (http). Działa w aplikacji SkMate IPTV",
+  surroundTitle: "Dźwięk 5.1 do amplitunera",
+  surroundDesc: "Dźwięk wysyła sam telewizor. W jego ustawieniach dźwięku ustaw wyjście cyfrowe na Auto lub Pass Through",
 };

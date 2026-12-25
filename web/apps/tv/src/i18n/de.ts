@@ -1469,4 +1469,11 @@ export const de: Record<keyof typeof en, string> = {
   cmAdult: "Sender für Erwachsene (18+)",
   themeBlack: "Schwarz (OLED)",
   allPlaylists: "Alle Playlists",
+  bigProgTitle: "Sendungstitel größer",
+  bigProgDesc: "Sendung groß, Sender klein. In beiden Senderlisten",
+  backUsual: "Zur Senderliste",
+  backHint: "Zweimal hintereinander drücken, um den Player zu verlassen",
+  plReasonMixed: "Der Browser blockiert diesen Sender: Die Adresse ist nicht sicher (http). In der App SkMate IPTV läuft er",
+  surroundTitle: "5.1-Ton an den Receiver",
+  surroundDesc: "Den Ton gibt der Fernseher selbst aus. Digitalausgang in den Toneinstellungen des Fernsehers auf Auto oder Pass Through stellen",
 };

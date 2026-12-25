@@ -1469,4 +1469,11 @@ export const pt: Record<keyof typeof en, string> = {
   cmAdult: "Canal adulto (18+)",
   themeBlack: "Preto (OLED)",
   allPlaylists: "Todas as playlists",
+  bigProgTitle: "Título do programa maior",
+  bigProgDesc: "O programa em letra grande, o canal em pequena. Nas duas listas de canais",
+  backUsual: "Para a lista de canais",
+  backHint: "Prima duas vezes seguidas para sair do leitor",
+  plReasonMixed: "O navegador bloqueia este canal: o endereço não é seguro (http). Funciona na aplicação SkMate IPTV",
+  surroundTitle: "Som 5.1 para o recetor",
+  surroundDesc: "É a própria TV que envia o som. Nas definições de som da TV, ponha a saída digital em Auto ou Pass Through",
 };

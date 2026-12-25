@@ -1469,4 +1469,11 @@ export const hi: Record<keyof typeof en, string> = {
   cmAdult: "वयस्क चैनल (18+)",
   themeBlack: "काला (OLED)",
   allPlaylists: "सभी प्लेलिस्ट",
+  bigProgTitle: "कार्यक्रम का नाम बड़ा",
+  bigProgDesc: "कार्यक्रम बड़े अक्षरों में, चैनल छोटे में। दोनों चैनल सूचियों में",
+  backUsual: "चैनल सूची पर",
+  backHint: "प्लेयर से बाहर जाने के लिए लगातार दो बार दबाएँ",
+  plReasonMixed: "ब्राउज़र इस चैनल को रोकता है: इसका पता सुरक्षित नहीं है (http)। SkMate IPTV ऐप में यह चलेगा",
+  surroundTitle: "एम्पलीफ़ायर पर 5.1 ध्वनि",
+  surroundDesc: "ध्वनि टीवी खुद भेजता है। टीवी की ध्वनि सेटिंग में डिजिटल आउटपुट को Auto या Pass Through पर रखें",
 };

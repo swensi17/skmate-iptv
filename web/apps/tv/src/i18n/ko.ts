@@ -1469,4 +1469,11 @@ export const ko: Record<keyof typeof en, string> = {
   cmAdult: "성인 채널 (18+)",
   themeBlack: "블랙 (OLED)",
   allPlaylists: "모든 재생목록",
+  bigProgTitle: "프로그램 제목 크게",
+  bigProgDesc: "프로그램은 큰 글씨, 채널은 작은 글씨로 표시합니다. 두 채널 목록 모두 적용",
+  backUsual: "채널 목록으로",
+  backHint: "연속으로 두 번 누르면 플레이어를 나갑니다",
+  plReasonMixed: "브라우저가 이 채널을 차단합니다. 주소가 안전하지 않습니다 (http). SkMate IPTV 앱에서는 재생됩니다",
+  surroundTitle: "앰프로 5.1 사운드",
+  surroundDesc: "소리는 TV가 직접 내보냅니다. TV의 소리 설정에서 디지털 출력을 Auto 또는 Pass Through로 설정하세요",
 };
