@@ -413,6 +413,9 @@ dependencies {
     // Compat splash screen — branded cold start instead of a blank window.
     implementation(libs.androidx.core.splashscreen)
 
+    // Serves the DRM design's page to its WebView straight out of the assets.
+    implementation(libs.androidx.webkit)
+
     // The recorded startup journey. Regenerate with
     // `./gradlew :app:generateBaselineProfile` whenever the startup path changes. `mergeIntoMain`
     // collapses the per-variant tasks into that single one; it records against :app's x86_64 flavor

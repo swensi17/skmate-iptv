@@ -73,6 +73,9 @@ private const val BG_TAG = "BgImage"
 
 open class MainActivity : ComponentActivity() {
 
+    /** The DRM design reads the remote itself while it is on the screen: a key is its own, whatever holds the focus. */
+    internal var keyDoor: ((android.view.KeyEvent) -> Boolean)? = null
+
     /** Esc on a keyboard (or the emulator's) is Back, as on the remote. */
     @Suppress("RestrictedApi") // androidx.core marks the override restricted; the app is not in that library group
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
@@ -87,7 +90,7 @@ open class MainActivity : ComponentActivity() {
             return true
         }
         if (menuPressedFiveTimes(event)) return true
-        if (dropRepeatThatOutrunsScreen(event)) return true
+        if (dropRepeatThatOutrunsScreen(event) || keyDoor?.invoke(event) == true) return true
         if (event.keyCode == android.view.KeyEvent.KEYCODE_ESCAPE) {
             return super.dispatchKeyEvent(
                 android.view.KeyEvent(event.downTime, event.eventTime, event.action, android.view.KeyEvent.KEYCODE_BACK, event.repeatCount),

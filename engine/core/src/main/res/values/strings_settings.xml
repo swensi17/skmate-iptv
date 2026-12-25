@@ -2472,6 +2472,12 @@
         <item quantity="one"><xliff:g id="count">%1$d</xliff:g> second</item>
         <item quantity="other"><xliff:g id="count">%1$d</xliff:g> seconds</item>
     </plurals>
+    <!-- Translators: Settings row title: which of the two looks the channels and the player have. -->
+    <string name="settings_design">Design</string>
+    <!-- Translators: Description of the Design setting. DRM is the name of the second look and is not translated. -->
+    <string name="settings_design_description">How the channels and the player look. DRM is a plain list over the picture; the way back is in its menu.</string>
+    <!-- Translators: Notice: the DRM design could not start, the app opened in its own look. SkMate and DRM are names. -->
+    <string name="settings_design_failed">The DRM design did not open, SkMate is on</string>
     <!-- Translators: Settings row title: how the Live TV screen is laid out. -->
     <string name="settings_live_layout">Live TV layout</string>
     <!-- Translators: Subtitle of the Live TV layout setting. -->
