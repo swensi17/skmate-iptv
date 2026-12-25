@@ -47,6 +47,7 @@ import tv.own.owntv.features.mobile.kit.MobileSearchField
 import tv.own.owntv.features.mobile.kit.MobileSheet
 import tv.own.owntv.features.mobile.kit.MobileStrip
 import tv.own.owntv.features.mobile.kit.MobileType
+import tv.own.owntv.features.mobile.kit.felt
 import tv.own.owntv.features.mobile.kit.mobileAccent
 import tv.own.owntv.features.mobile.kit.wholeRow
 import tv.own.owntv.ui.components.OwnTVIcon
@@ -126,7 +127,7 @@ private fun CategoryRow(label: String, provider: String?, count: Int?, selected:
     Row(
         Modifier.wholeRow().fillMaxWidth().heightIn(min = 48.dp).clip(RoundedCornerShape(12.dp))
             .then(if (selected) Modifier.background(accent.copy(alpha = 0.14f)) else Modifier)
-            .clickable(onClick = onClick).padding(horizontal = 12.dp, vertical = 8.dp),
+            .clickable(onClick = felt(action = onClick)).padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {

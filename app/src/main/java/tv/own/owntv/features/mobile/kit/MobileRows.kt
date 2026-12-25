@@ -43,11 +43,12 @@ internal fun MobileRow(
     icon: OwnTVIcon? = null,
     lead: (@Composable () -> Unit)? = null,
     titleColor: Color = StageColors.Text,
+    touch: MobileHaptics = MobileHaptics.TICK,
     end: @Composable RowScope.() -> Unit = {},
 ) {
     Row(
         modifier.wholeRow().fillMaxWidth().heightIn(min = 56.dp)
-            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .then(if (onClick != null) Modifier.clickable(onClick = felt(touch, onClick)) else Modifier)
             .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

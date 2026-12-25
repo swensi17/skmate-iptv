@@ -361,7 +361,6 @@
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	isolated$panel
 1	log	app/src/main/java/tv/own/owntv/features/live/ZapTuneDelay.kt	rapid (previous press ${nowMs - (lastPressMs ?: nowMs)}ms ago)$panel
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/MobileBars.kt	FunctionNaming
-1	technical	app/src/main/java/tv/own/owntv/features/mobile/MobileBars.kt	MagicNumber
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/MobileBars.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/MobileNotices.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/MobileNotices.kt	MagicNumber
@@ -403,6 +402,9 @@
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileField.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileField.kt	LongParameterList
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileField.kt	MaxLineLength
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileHaptics.kt	FunctionNaming
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileHaptics.kt	InlinedApi
+1	technical	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileHaptics.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobilePage.kt	FunctionNaming
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobilePage.kt	MaxLineLength
 1	compiler	app/src/main/java/tv/own/owntv/features/mobile/kit/MobileRows.kt	FunctionNaming

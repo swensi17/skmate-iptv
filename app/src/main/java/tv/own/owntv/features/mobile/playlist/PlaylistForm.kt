@@ -23,6 +23,7 @@ import tv.own.owntv.core.settings.PlaylistRefresh
 import tv.own.owntv.features.mobile.kit.MobileButton
 import tv.own.owntv.features.mobile.kit.MobileChoiceSheet
 import tv.own.owntv.features.mobile.kit.MobileField
+import tv.own.owntv.features.mobile.kit.MobileHaptics
 import tv.own.owntv.features.mobile.kit.MobileRow
 import tv.own.owntv.features.mobile.kit.MobileScroll
 import tv.own.owntv.features.mobile.kit.MobileSwitch
@@ -92,8 +93,8 @@ private fun PasswordField(draft: PlaylistDraft, editing: Boolean, onChange: (Pla
 private fun MoreRows(draft: PlaylistDraft, onChange: (PlaylistDraft) -> Unit) {
     var choosing by remember { mutableStateOf(false) }
     if (draft.type != SourceType.M3U && draft.type != SourceType.LOCAL_BACKUP) {
-        MobileRow(stringResource(R.string.setup_movies), { onChange(draft.copy(movies = !draft.movies)) }) { MobileSwitch(draft.movies) }
-        MobileRow(stringResource(R.string.setup_series), { onChange(draft.copy(series = !draft.series)) }) { MobileSwitch(draft.series) }
+        MobileRow(stringResource(R.string.setup_movies), { onChange(draft.copy(movies = !draft.movies)) }, touch = if (draft.movies) MobileHaptics.OFF else MobileHaptics.ON) { MobileSwitch(draft.movies) }
+        MobileRow(stringResource(R.string.setup_series), { onChange(draft.copy(series = !draft.series)) }, touch = if (draft.series) MobileHaptics.OFF else MobileHaptics.ON) { MobileSwitch(draft.series) }
     }
     MobileRow(stringResource(R.string.setup_auto_refresh), { choosing = true }, line = playlistAutoRefreshLabel(draft.refresh))
     if (choosing) {
