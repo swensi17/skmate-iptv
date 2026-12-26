@@ -19,8 +19,8 @@ internal interface PlayerTouchTarget {
     val full: Boolean
     val canZap: Boolean
 
-    /** What plays can be wound back and forth. */
-    val winds: Boolean
+    /** A channel as it goes out, not its archive. */
+    val onAir: Boolean
 
     fun tap()
     fun doubleTap(where: PlayerTap)
@@ -73,7 +73,7 @@ private suspend fun AwaitPointerEventScope.awaitMove(down: PointerInputChange, t
             moved.getDistance() > viewConfiguration.touchSlop -> {
                 val drag = PlayerGestures.dragFor(
                     down.position.x, down.position.y, moved.x, moved.y,
-                    size.width.toFloat(), size.height.toFloat(), target.full, target.canZap, target.winds,
+                    size.width.toFloat(), size.height.toFloat(), target.full, target.canZap, target.onAir,
                 )
                 if (drag == null) {
                     Move.None

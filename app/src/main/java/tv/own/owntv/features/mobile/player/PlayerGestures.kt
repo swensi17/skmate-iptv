@@ -23,6 +23,9 @@ internal object PlayerGestures {
     /** Along the top and bottom edges a swipe belongs to the system (notifications, home). */
     private const val SYSTEM_EDGE_SHARE = 0.08f
 
+    /** Along the sides it is the system's Back. */
+    private const val BACK_EDGE_SHARE = 0.04f
+
     /** A full sweep of the picture's height goes through the whole range. */
     private const val LEVEL_PER_HEIGHT = 1.15f
 
@@ -47,18 +50,18 @@ internal object PlayerGestures {
     private const val THIRD = 1f / 3f
 
     /**
-     * Which gesture starts at ([x], [y]) moving by ([dx], [dy]); null when it belongs to the system. Over the small
-     * picture a channel is switched sideways: it is too low to do it upwards, and the time line is right there.
-     * On the whole screen sideways winds, where what plays [winds] at all.
+     * Which gesture starts at ([x], [y]) moving by ([dx], [dy]); null when it belongs to the system. A channel
+     * [onAir] is switched sideways and wound by its time line; a film or the archive is wound sideways.
      */
     @Suppress("LongParameterList", "CyclomaticComplexMethod")
-    fun dragFor(x: Float, y: Float, dx: Float, dy: Float, width: Float, height: Float, full: Boolean, canZap: Boolean, winds: Boolean): PlayerDrag? {
+    fun dragFor(x: Float, y: Float, dx: Float, dy: Float, width: Float, height: Float, full: Boolean, canZap: Boolean, onAir: Boolean): PlayerDrag? {
         if (width <= 0f || height <= 0f) return null
         val edge = if (full) height * SYSTEM_EDGE_SHARE else 0f
         val vertical = abs(dy) > abs(dx)
         return when {
             vertical && (y < edge || y > height - edge) -> null
-            !vertical -> if (canZap && (!full || !winds)) PlayerDrag.CHANNEL_SIDEWAYS else PlayerDrag.SEEK
+            !vertical && (x < width * BACK_EDGE_SHARE || x > width * (1f - BACK_EDGE_SHARE)) -> null
+            !vertical -> if (onAir) PlayerDrag.CHANNEL_SIDEWAYS else PlayerDrag.SEEK
             // Over the small picture of an upright phone down puts the player away and up opens it wide.
             !full -> if (dy > 0f) PlayerDrag.MINIMISE else PlayerDrag.EXPAND
             x < width * EDGE_SHARE -> PlayerDrag.BRIGHTNESS
@@ -95,8 +98,8 @@ internal object PlayerGestures {
     /** Swiped up: the next channel (1); down: the one before (-1); too short: 0. */
     fun channelStep(dy: Float, height: Float): Int = step(dy, height * CHANNEL_SHARE)
 
-    /** Swiped to the left: the next channel (1), as a page is turned; to the right: the one before (-1). */
-    fun sidewaysStep(dx: Float, width: Float): Int = step(dx, width * SIDEWAYS_SHARE)
+    /** Swiped to the right: the next channel (1), where its button is and where a film goes forward; to the left: the one before (-1). */
+    fun sidewaysStep(dx: Float, width: Float): Int = step(-dx, width * SIDEWAYS_SHARE)
 
     private fun step(moved: Float, enough: Float): Int = when {
         enough <= 0f || abs(moved) < enough -> 0

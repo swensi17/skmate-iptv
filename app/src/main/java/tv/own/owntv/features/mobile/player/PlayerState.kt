@@ -56,7 +56,7 @@ internal class PlayerState(
     var rewinds by mutableStateOf(false)
     override var canZap by mutableStateOf(false)
 
-    override val winds: Boolean get() = engine.seekable || rewinds
+    override var onAir by mutableStateOf(false)
 
     /** How far down a finger holds the player on the way to putting it away, in pixels. */
     var pull by mutableFloatStateOf(0f)

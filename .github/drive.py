@@ -248,7 +248,7 @@ def swipes():
     sw(mid,py,mid,py+h*.3,name='pull'); time.sleep(1); ok('вниз в мини',has('@content_close')); shot('mini')
     z=find('@content_close')[2]; my=(z[1]+z[3])/2; sw(mid,my,mid,my-h*.15); time.sleep(2); ok('мини вверх: открыт',not has('@common_nav_settings')); shot('mini-up',False)
     sw(mid,py,mid,py+h*.3); time.sleep(2); sw(w*.35,my,w*.95,my,name='mini'); ok('мини вбок: закрыт',not has('@content_close') and has('@common_nav_movies')); shot('mini-gone')
-    turn(1); time.sleep(2); shot('land'); tap('Матч ТВ 3',9,must=False); W,H=size(); shot('land-player',False); sw(W*.5,H*.3,W*.5,H*.75,name='land-zap'); time.sleep(4); corner(76,28*D); shot('land-list',False); sw(W*.5 if m>0 else W*.5,H*.5,W*.5+m*W*.35,H*.5,name='land-list'); shot('land-list-gone',False); turn(0); time.sleep(3); shot('end',False)
+    turn(1); time.sleep(2); shot('land'); tap('Матч ТВ 3',9,must=False); W,H=size(); shot('land-player',False); sw(W*.5,H*.3,W*.5,H*.75,name='land-zap'); time.sleep(4); sw(W*.7,H*.4,W*.35,H*.4,name='land-side'); time.sleep(4); corner(76,28*D); shot('land-list',False); sw(W*.5 if m>0 else W*.5,H*.5,W*.5+m*W*.35,H*.5,name='land-list'); shot('land-list-gone',False); turn(0); time.sleep(3); shot('end',False)
 for f in ((first,swipes) if part=='s' else (first,scrolls) if part=='d' else (first,errors) if part=='c' else (first,channels,player,guide) if A else (first,films,settings,file,pip,big)): step(f); alive(f.__name__)
 open('out/vibr.txt','w').write(sh('dumpsys vibrator_manager') or sh('dumpsys vibrator'))
 crash=subprocess.run(['adb','logcat','-d','-b','crash'],capture_output=True).stdout.decode('utf8','replace'); open('out/crash.txt','w').write(crash)

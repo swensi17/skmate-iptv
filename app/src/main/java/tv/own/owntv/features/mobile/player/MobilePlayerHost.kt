@@ -155,6 +155,7 @@ private fun FeedState(playback: MobilePlayback, state: PlayerState, full: Boolea
         state.full = full
         state.rewinds = playback.live && !archive && rewinds
         state.canZap = playback.live
+        state.onAir = playback.live && !archive
     }
     // The list over the picture belongs to the whole screen: elsewhere it already stands beside it.
     LaunchedEffect(full) { if (!full) state.channels = false }
