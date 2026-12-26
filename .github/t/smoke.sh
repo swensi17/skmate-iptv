@@ -1,5 +1,5 @@
 # smoke.sh <часть>: main | noview. Приложение ставится чистым, дальше только пульт.
-set -u; LIST=http://10.0.2.2:8000/pl.m3u; ENG=$1; APK=new; case $1 in zap-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl5.m3u;; long-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl4.m3u;; slow-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl3.m3u;; esac; [ $1 = arch ] && LIST=http://10.0.2.2:8000/pl2.m3u; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
+set -u; LIST=http://10.0.2.2:8000/pl.m3u; ENG=$1; APK=new; case $1 in pair-*) ENG=$(echo $1 | cut -d- -f2); APK=p21; LIST=http://10.0.2.2:8000/pl5.m3u;; zap-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl5.m3u;; long-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl4.m3u;; slow-*) ENG=$(echo $1 | cut -d- -f2); APK=$(echo $1 | cut -d- -f3); LIST=http://10.0.2.2:8000/pl3.m3u;; esac; [ $1 = arch ] && LIST=http://10.0.2.2:8000/pl2.m3u; [ $1 = zab ] && LIST=https://raw.githubusercontent.com/CrocoUser/zabava-project/refs/heads/main/zabava-full.m3u; P=uz.skmate.iptv; PART=$1; mkdir -p out; n=0; bad=0
 dump(){ adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb exec-out cat /sdcard/u.xml > u.xml 2>/dev/null; grep -oE '(text|content-desc)="[^"]+"' u.xml | cut -d'"' -f2 | sort -u; }
 read_(){ adb exec-out screencap -p > r.png; tesseract r.png - -l rus+eng --psm 11 2>/dev/null | grep -v '^ *$' > u.txt; }
 # SkMate Lite на экране: в обычном SkMate есть заголовок «Ваши каналы» и «Поиск: Все каналы»
@@ -24,7 +24,7 @@ frames(){ adb exec-out screencap -p > a.png; sleep 1; adb exec-out screencap -p 
 timeout 300 adb wait-for-device; for i in $(seq 150); do [ "$(adb shell getprop sys.boot_completed | tr -d '\r')" = 1 ] && break; sleep 2; done; ok=0; for i in $(seq 60); do if [ "$(adb shell getprop persist.sys.locale | tr -d '\r')" = ru-RU ] && adb shell pm path android 2>/dev/null | grep -q package && adb shell dumpsys window windows 2>/dev/null | grep -q mCurrentFocus; then ok=$((ok+1)); else ok=0; fi; [ $ok -ge 8 ] && break; sleep 3; done; echo "система спокойна: $ok"
 adb shell dumpsys webviewupdate | head -8; adb shell pm list packages | grep -i webview
 [ $PART = noview ] && for w in com.google.android.webview com.android.webview com.android.chrome; do adb shell pm uninstall --user 0 $w; adb shell pm disable-user --user 0 $w; done; [ $PART = noview ] && { adb root; sleep 3; adb wait-for-device; adb shell pm list packages | grep -iE "webview|chrome"; }
-FIRST=f/old.apk
+FIRST=f/old.apk; [[ $PART = zap-*-new ]] && FIRST=f/new.apk
 for i in 1 2 3 4 5 6; do adb install -r $FIRST && break; sleep 10; done; adb shell pm path $P | grep -q package || { echo "нет приложения"; exit 1; }; adb root >/dev/null; sleep 4; adb wait-for-device; U=$(adb shell stat -c %u /data/data/$P | tr -d '\r'); adb shell "mkdir -p /data/data/$P/shared_prefs; echo '<map><string name=\"mode\">TV</string></map>' > /data/data/$P/shared_prefs/device_mode.xml; chown -R $U:$U /data/data/$P/shared_prefs; chmod 771 /data/data/$P/shared_prefs; chmod 660 /data/data/$P/shared_prefs/device_mode.xml; restorecon -R /data/data/$P/shared_prefs; cat /data/data/$P/shared_prefs/device_mode.xml"
 adb logcat -c; start; sleep 8
 for i in $(seq 8); do dump | grep -q 'Принять\|Accept\|Agree' && break; sleep 2; done; shot first
@@ -49,6 +49,15 @@ if [[ $PART = long-* ]]; then
 elif [[ $PART = slow-* ]]; then
   tap '^Канал 1 '; open_; sleep 5; k 166; sleep 4; k 166; sleep 1; k 166; sleep 13; shot slow4; frames "медленный 4"
   k 166; sleep 14; shot slow5; frames "медленный 5"; k 166; sleep 20; shot slow6; frames "медленный 6"
+elif [[ $PART = pair-* ]]; then
+  # The same emulator, the versions in turn and back, so a slow machine is slow for all of them.
+  sleep 75
+  for v in p20 p21 new new p21 p20; do
+    adb shell am force-stop $P; adb install -r -d f/$v.apk >/dev/null 2>inst.txt || { cat inst.txt; bad=$((bad+1)); continue; }
+    adb shell cmd package compile -m speed-profile -f $P >/dev/null 2>&1; adb logcat -c; start; sleep 12; popups; [ $(plays) -gt 0 ] || { tap '^Канал 1 '; open_; }; sleep 3; k 23; sleep 5
+    for i in 1 2 3 4 5 6 7 8; do k 166; sleep 4.4; done
+    echo "ПАРА $ENG $v: $(adb logcat -d -s $TAG:I | grep -oE 'zap key press to first frame [0-9]+' | grep -oE '[0-9]+$' | tr '\n' ' ')"; shot "$v"
+  done
 elif [[ $PART = zap-* ]]; then
   say(){ echo "count STEP $1" >> srv.txt; }
   say window; tap '^Канал 1 '; open_; sleep 6; shot window; say full; k 23; sleep 5; shot full; say ordinary

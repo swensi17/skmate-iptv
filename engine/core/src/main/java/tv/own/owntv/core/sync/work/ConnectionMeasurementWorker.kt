@@ -4,6 +4,10 @@ import android.content.Context
 import android.util.Log
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import tv.own.owntv.core.database.dao.SourceDao
 import tv.own.owntv.core.live.ConnectionLimits
 import tv.own.owntv.core.live.OpenStreamRegistry
@@ -59,13 +63,23 @@ class ConnectionMeasurementWorker(
             return Result.success()
         }
 
-        if (watchSession.isWatching(sourceId) || openStreams.openOn(sourceId).total > 0 || timeshift.isSaving(sourceId)) {
+        if (inUse(sourceId)) {
             // Opening a probe stream now is what would cut the picture off. Come back later.
             Log.i(TAG, "measurement deferred sourceId=$sourceId — this playlist is in use")
             return Result.retry()
         }
 
-        runCatching { connectionLimits.measureAndStore(source) }
+        runCatching {
+            coroutineScope {
+                val measuring = async { connectionLimits.measureAndStore(source) }
+                // A channel opened meanwhile has the provider to itself: the measuring lets go of its streams.
+                val guard = launch {
+                    while (!inUse(sourceId)) delay(IN_USE_POLL_MS)
+                    measuring.cancel()
+                }
+                try { measuring.await() } finally { guard.cancel() }
+            }
+        }
             .onSuccess { Log.i(TAG, "measurement done sourceId=$sourceId streams=${it.streams} measured=${it.measured}") }
             // Never a failure the user can act on: a playlist that imports perfectly well must not
             // be reported as broken because a measurement could not be taken.
@@ -73,7 +87,11 @@ class ConnectionMeasurementWorker(
         return Result.success()
     }
 
+    private suspend fun inUse(sourceId: Long): Boolean =
+        watchSession.isWatching(sourceId) || openStreams.openOn(sourceId).total > 0 || timeshift.isSaving(sourceId)
+
     companion object {
+        private const val IN_USE_POLL_MS = 250L
         private const val TAG = "ConnectionMeasurement"
         const val KEY_SOURCE_ID = "sourceId"
         const val WORK_TAG = "connection-measurement"

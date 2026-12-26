@@ -2352,6 +2352,7 @@
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionLimits.kt	ConnectionLimits
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionLimits.kt	measured source ${source.id}: $result
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionLimits.kt	no playable channels for source ${source.id}
+1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionLimits.kt	source ${source.id} has personal addresses, not measured unasked
 1	log	core/src/main/java/tv/own/owntv/core/live/ConnectionLimits.kt	source ${source.id} publishes $reported connection(s) — not measuring
 1	protocol	core/src/main/java/tv/own/owntv/core/live/ConnectionProbe.kt	#
 1	protocol	core/src/main/java/tv/own/owntv/core/live/ConnectionProbe.kt	#EXT-X-STREAM-INF
@@ -2405,6 +2406,11 @@
 1	regex	core/src/main/java/tv/own/owntv/core/live/LiveSort.kt	WHERE c.sourceId IN ($marks) AND c.catchup = 1
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveSort.kt	c
 1	technical	core/src/main/java/tv/own/owntv/core/live/LiveSort.kt	watch_history
+1	regex	core/src/main/java/tv/own/owntv/core/live/PersonalAddress.kt	(?=.*\\d)[\\w-]{8,}|[A-Z][A-Z0-9]{5,}|.{24,}
+1	regex	core/src/main/java/tv/own/owntv/core/live/PersonalAddress.kt	[?&](username|password|mac|token|key|auth|hash|sid|uid|user|u|t)=
+1	regex	core/src/main/java/tv/own/owntv/core/live/PersonalAddress.kt	^/(live|movie|series|timeshift)/
+1	regex	core/src/main/java/tv/own/owntv/core/live/PersonalAddress.kt	^/[^/]+/[^/]+/\\d+(\\.\\w+)?$
+1	regex	core/src/main/java/tv/own/owntv/core/live/PersonalAddress.kt	^https?://([^/?#]+)(/[^?#]*)?(\\?[^#]*)?
 1	log	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	ProbeChannelSource
 1	url	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	http
 1	log	core/src/main/java/tv/own/owntv/core/live/ProbeChannelSource.kt	no probe channels for source ${source.id}: ${it.message}
@@ -7188,13 +7194,9 @@
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_fields_checked
 1	preference-key	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_heavy_stream
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelMemory.kt	live_software_decode_3
-1	regex	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	(?=.*\\d)[\\w-]{8,}|[A-Z][A-Z0-9]{5,}|.{24,}
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	.m3u8
 1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	User-Agent
-1	regex	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	[?&](username|password|mac|token|key|auth|hash|sid|uid|user|u|t)=
-1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	^/(live|movie|series|timeshift)/
-1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	^/[^/]+/[^/]+/\\d+\\.m3u8$
-1	technical	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	^https?://([^/?#]+)(/[^?#]*)(\\?[^#]*)?
+1	regex	player-core/src/main/java/tv/own/owntv/player/ChannelWarmer.kt	^https?://([^/?#]+)
 1	log	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	ContentFds
 1	log	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	cannot open a descriptor for a document — letting mpv fail it
 1	uri	player-core/src/main/java/tv/own/owntv/player/ContentFds.kt	content://
