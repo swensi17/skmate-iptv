@@ -9,19 +9,20 @@ function page() {
   const classes = new Set<string>();
   const heard: Record<string, (e: unknown) => void> = {};
   const css = { display: "block", visibility: "visible", opacity: "1" };
+  const marks: Record<string, string> = {}, own: Record<string, string> = {};
+  const frame = { parentElement: null, setAttribute: (n: string, v: string) => { marks[n] = v; }, removeAttribute: (n: string) => { delete marks[n]; } };
   const video = {
-    paused: false, ended: false, readyState: 4, videoWidth: 0, parentElement: null,
+    paused: false, ended: false, readyState: 4, videoWidth: 0, parentElement: frame, getAttribute: (n: string) => own[n] ?? null,
     getBoundingClientRect: () => ({ left: 0, top: 0, right: 1920, bottom: 1080, width: 1920, height: 1080 }),
   };
-  const objects: unknown[] = [];
   const root = {
     classList: { add: (c: string) => classes.add(c), remove: (c: string) => classes.delete(c), contains: (c: string) => classes.has(c) },
     style: { setProperty: () => undefined, removeProperty: () => undefined },
   } as unknown as HTMLElement;
-  vi.stubGlobal("document", { hidden: false, getElementsByTagName: (n: string) => (n === "video" ? [video] : objects), addEventListener: (n: string, f: (e: unknown) => void) => { heard[n] = f; } });
+  vi.stubGlobal("document", { hidden: false, getElementsByTagName: () => [video], addEventListener: (n: string, f: (e: unknown) => void) => { heard[n] = f; } });
   vi.stubGlobal("window", { innerWidth: 1920, innerHeight: 1080, getComputedStyle: () => css, addEventListener: () => undefined });
   installVideoPlane(root, false);
-  return { video, objects, css, on: () => classes.has("video-on"), say: (n: string) => heard[n]?.({}) };
+  return { video, own, marks, css, on: () => classes.has("video-on"), say: (n: string) => heard[n]?.({}) };
 }
 
 describe("installVideoPlane", () => {
@@ -41,19 +42,27 @@ describe("installVideoPlane", () => {
     expect(repaint).toHaveBeenCalledTimes(1);
   });
 
-  it("opens over Samsung's own player too: its object stands for the empty, hidden video", () => {
+  it("opens over Samsung's own player too: marked on the empty, hidden video", () => {
     const p = page();
     p.video.readyState = 0; // AVPlay plays, the page's element has nothing
-    let plays: string | null = null;
-    p.objects.push({ parentElement: null, getAttribute: (n: string) => (n === "data-plane" ? plays : null), getBoundingClientRect: p.video.getBoundingClientRect });
     p.say("playing");
     expect(p.on()).toBe(false); // still opening: the page stays closed
-    plays = "on";
+    p.own["data-plane"] = "on";
     p.say("playing");
     expect(p.on()).toBe(true);
-    p.objects.length = 0;
+    delete p.own["data-plane"];
     p.say("emptied");
     expect(p.on()).toBe(false);
+  });
+
+  it("the window it stands in is marked while the picture is there: its ground and logo go (#5053)", () => {
+    const p = page();
+    p.video.videoWidth = 1920;
+    p.say("playing");
+    expect(p.marks).toEqual({ "data-see": "on" });
+    p.video.paused = true;
+    p.say("pause");
+    expect(p.marks).toEqual({});
   });
 
   it("looks again at once at a picture that was still fading in", () => {

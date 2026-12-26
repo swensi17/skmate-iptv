@@ -77,7 +77,7 @@ export function avTrackOption(t: AvTrack, n: number, selected: boolean): TrackOp
   return { id: t.index, label: label || lang || `${n + 1}`, lang, selected };
 }
 
-/** The object carries this while its picture stands: the page is see-through over it (platform/videoPlane.ts). */
+/** The object and the page's (empty, hidden) video carry this while the picture stands: the page is see-through over it (platform/videoPlane.ts). */
 export const PLANE_ATTR = "data-plane";
 
 /** How often the picture is looked for after the start, and how many looks with none move on: place it again, give up. */
@@ -148,7 +148,11 @@ export class AvPlayEngine implements PlayerEngine {
     const obj = document.createElement("object");
     obj.setAttribute("type", "application/avplayer");
     obj.style.cssText = "position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;";
-    host.insertBefore(obj, video);
+    // A window (the preview, the guide): the stage it lies in is scaled and the window clips its corners, and an object
+    // in there is painted off its place, by the scale once more. It goes straight on the page, in the page's own pixels.
+    const page = typeof document.body !== "undefined" && document.body && !this.whole(video) ? document.body : null;
+    this.onPage = page !== null;
+    if (page) { obj.style.position = "fixed"; obj.style.zIndex = "-1"; page.appendChild(obj); } else host.insertBefore(obj, video);
     this.object = obj;
     video.style.visibility = "hidden";
     try { av.stop(); } catch { /* nothing played */ }
@@ -182,6 +186,10 @@ export class AvPlayEngine implements PlayerEngine {
             plays = true;
             // The picture lies on the plane under the page: from now on the page is see-through over it.
             obj.setAttribute(PLANE_ATTR, "on");
+            video.setAttribute?.(PLANE_ATTR, "on");
+            // Asked once more now that it plays: the box given before the stream was ready does not hold on every model.
+            this.rect = "";
+            this.place();
             this.mirror(video, av);
             this.timer = setInterval(() => { this.place(); if (!this.over) { const t = video.currentTime; if (t > 0) this.at = t; } }, 400); // the box moves (the panel's corner, full screen)
             resolve();
@@ -254,7 +262,10 @@ export class AvPlayEngine implements PlayerEngine {
     if (key === this.rect || box[2] < 1 || box[3] < 1) return; // no box yet: at the next look
     // The object goes with the picture (Samsung asks for it): the page is opened over the object's box.
     const host = obj.parentElement;
-    if (v && host) {
+    if (this.onPage) {
+      const st = obj.style;
+      st.left = `${r.left}px`; st.top = `${r.top}px`; st.width = `${r.width}px`; st.height = `${r.height}px`;
+    } else if (v && host) {
       const h = host.getBoundingClientRect();
       const s = host.offsetWidth > 0 && h.width > 0 ? h.width / host.offsetWidth : 1;
       const st = obj.style;
@@ -265,6 +276,13 @@ export class AvPlayEngine implements PlayerEngine {
     // A picture grown past the screen (a crop) is refused for its negative corner: then the part on the screen.
     const x = Math.max(0, box[0]), y = Math.max(0, box[1]);
     if (this.show(av, [x, y, Math.min(1920, box[0] + box[2]) - x, Math.min(1080, box[1] + box[3]) - y])) this.rect = key;
+  }
+
+  /** The object lies on the page itself, not beside the video. */
+  private onPage = false;
+  private whole(v: HTMLVideoElement): boolean {
+    const r = v.getBoundingClientRect();
+    return r.width < 1 || r.left <= 1 && r.top <= 1 && r.width >= (window.innerWidth || 1920) - 2;
   }
 
   private show(av: AvPlay, b: readonly [number, number, number, number]): boolean {
@@ -355,6 +373,7 @@ export class AvPlayEngine implements PlayerEngine {
     this.video = null;
     if (!v) return;
     v.style.visibility = "";
+    v.removeAttribute?.(PLANE_ATTR);
     v.dispatchEvent?.(new Event("emptied")); // the page closes over the plane at once
   }
 }
