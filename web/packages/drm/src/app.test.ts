@@ -120,6 +120,19 @@ describe("the remote", () => {
     tap("back"); f.host.open("c9", FAV);
     tap("ok"); expect(title(r)).toBe("Channels. Category: Fav"); expect(picked(r)).toBe("Channel 10");
   });
+  it("shows the description by one press, and says so when there is none (#5045)", () => {
+    const f = fake();
+    const r = start(f.host);
+    f.host.open("c0", ALL);
+    tap("right"); expect(r.all("d-story")[0]!.textContent).toContain("Story");
+    tap("right"); expect(r.all("d-story")).toHaveLength(0);
+    app!.stop();
+    const g = fake(9, { details: () => undefined });
+    const q = start(g.host);
+    g.host.open("c0", ALL);
+    tap("info"); vi.advanceTimersByTime(1600);
+    expect(q.all("d-story")[0]!.textContent).toContain("No description");
+  });
   it("tunes by number, at once with OK", () => {
     const f = fake();
     start(f.host).all("d-digits");

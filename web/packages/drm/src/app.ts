@@ -18,6 +18,7 @@ import { COLOURS, look } from "./theme";
 const DIGITS_MS = 1600;
 const NOTE_MS = 3500;
 const EXIT_MS = 2500;
+const ABOUT_MS = 1500;
 
 export interface DrmApp {
   /** A key by its name, for an app that reads the remote itself. */
@@ -126,8 +127,12 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     const p = host.play().archive || (n ? n.now : null);
     paintBar();
     if (!p) { bar.story(words.noGuide); return; }
+    const id = c.id;
+    let known = false;
     bar.story(p.title);
-    host.details(c.id, p, safe((d) => { if (story) bar.story(d.text ? `${p.title}\n${d.text}` : p.title); }));
+    // The app answers only when it has something: silence is said in words, not left as a bare title.
+    after("about", ABOUT_MS, () => { if (story && !known && host.play().id === id) bar.story(`${p.title}\n${words.noAbout}`); });
+    host.details(id, p, safe((d) => { if (story && d.text && host.play().id === id) { known = true; bar.story(`${p.title}\n${d.text}`); } }));
   };
   const hideBar = (): void => { barTill = 0; story = false; bar.story(null); paintBar(); };
 
@@ -214,7 +219,7 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
     if (screen.page) ctx.toPicture();
     const c = current();
     switch (a) {
-      case "info": if (story) hideBar(); else if (barTill > Date.now()) tellStory(true); else showBar(30000); return;
+      case "info": if (story) hideBar(); else tellStory(true); return;
       case "lastChannel": {
         const recent = categoryOf(ctx, RECENT);
         if (recent.key !== RECENT || sizeOf(ctx, recent) === 0) { say(words.empty); return; }
