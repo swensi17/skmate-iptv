@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "preact/hooks";
 import { focusFirst, Icon, Qr, useOwnBack, useReturnFocus } from "@skmate/ui";
 import { t } from "../i18n";
 import { desktop, type CompanionEvent, type CompanionPayload } from "../state/desktop";
-import { dropPhoneCode, patiently, PHONE_PAGE, phoneCode, relayWait } from "../state/phoneRelay";
+import { dropPhoneCode, patiently, PHONE_PAGE, phoneCode, relayWait, untilCode } from "../state/phoneRelay";
 import { SheetHead } from "./SheetHead";
 import { CodeCard } from "./CodeCard";
 
@@ -59,10 +59,11 @@ export function LinkDialog(p: { mode: "add" | "sync"; title: string; hints: stri
       try {
         for (;;) {
           soon();
-          const c = await phoneCode(fresh, stop?.signal);
+          // Asked again by itself while the window is open (#5407); the text and Retry are there meanwhile.
+          const c = await untilCode(() => phoneCode(fresh, stop?.signal), () => live, () => { clearTimeout(late); setFailed(true); });
           clearTimeout(late);
           fresh = false;
-          if (!live) return;
+          if (!live || !c) return;
           setFailed(false);
           // The key goes after the "#": a browser never sends that part to a server, so only the phone that scans this gets it.
           setLink({ urls: [`${PHONE_PAGE}?c=${c.code}${c.key ? `#k=${c.key}` : ""}`], pin: c.code, until: c.until, typed: c.typed });
