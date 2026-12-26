@@ -1139,7 +1139,10 @@ fun SettingsScreen(
             ) { saveScroll(); dialogReturn = searchFieldFocus; showGuideDays = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_sources), stringResource(R.string.settings_search_guide_logos), stringResource(R.string.settings_search_keywords_logos), OwnTVIcon.EPG, TileTone.SECONDARY) { open(SettingsTab.EPG) },
             SettingsSearchEntry(stringResource(R.string.settings_group_content_metadata), stringResource(R.string.settings_customize), stringResource(R.string.settings_search_keywords_customize), OwnTVIcon.SORT, TileTone.PRIMARY) { open(SettingsTab.CUSTOMIZE) },
-            designSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.DESIGN },
+            designSearchEntry(settingsVm) {
+                saveScroll(); dialogReturn = searchFieldFocus
+                stageSettings.open = StageSettingsDialog.DESIGN
+            },
             navigationSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showNavigation = true },
             liveLayoutSearchEntry(settingsVm) { saveScroll(); dialogReturn = searchFieldFocus; showLiveLayout = true },
             SettingsSearchEntry(stringResource(R.string.settings_group_layout), stringResource(R.string.settings_live_opens_in), stringResource(R.string.settings_search_keywords_live_opens_in), OwnTVIcon.LIVE_TV, TileTone.PRIMARY) { saveScroll(); dialogReturn = searchFieldFocus; stageSettings.open = StageSettingsDialog.LIVE_OPENS_IN },
@@ -1932,6 +1935,7 @@ private fun designSearchEntry(settingsVm: SettingsViewModel, onClick: () -> Unit
     )
 }
 
+@Suppress("FunctionNaming")
 @Composable
 private fun DesignDialog(settingsVm: SettingsViewModel, onLite: () -> Unit, onClose: () -> Unit) {
     val design by settingsVm.design.collectAsStateWithLifecycle()
