@@ -347,7 +347,7 @@ internal fun videoQuickBinding(key: String, vm: SettingsViewModel): VideoQuickBi
         "vp_vout" -> link(onOff(tv.own.owntv.player.VlcVideoOutput.openGl(LocalContext.current)))
         "vp_live_player" -> {
             val choice = tv.own.owntv.player.LivePlayerChoice.of(LocalContext.current)
-            link(stringResource(livePlayerLabel(choice)))
+            link(tv.own.owntv.features.live.livePlayerText(choice))
         }
         "vp_sw_above_1080p" -> {
             val on by vm.softwareDecodeAbove1080p.collectAsStateWithLifecycle()
@@ -1077,13 +1077,13 @@ internal fun VideoPlayerGroupRows(
         )
         KeyedSettingRow(
             quickKey = "vp_live_player",
-            choices = tv.own.owntv.player.LivePlayerChoice.entries.map { stringResource(livePlayerLabel(it)) },
+            choices = tv.own.owntv.player.LivePlayerChoice.entries.map { tv.own.owntv.features.live.livePlayerText(it) },
             chosen = livePlayer.ordinal,
             recommended = tv.own.owntv.player.LivePlayerChoice.AUTO.ordinal,
             icon = OwnTVIcon.PLAY,
             title = stringResource(R.string.settings_live_player_choice),
             desc = stringResource(R.string.settings_live_player_choice_description),
-            value = SettingValue.Choice(stringResource(livePlayerLabel(livePlayer))),
+            value = SettingValue.Choice(tv.own.owntv.features.live.livePlayerText(livePlayer)),
             modifier = Modifier.focusRequester(dialogRowFocus.getValue(Dialog.LIVE_PLAYER)),
             onClick = { savedScroll = scrollState.value; dialog = Dialog.LIVE_PLAYER },
         )
@@ -1876,7 +1876,7 @@ internal fun VideoPlayerGroupRows(
             PickerDialog(
                 title = stringResource(R.string.settings_live_player_choice),
                 options = tv.own.owntv.player.LivePlayerChoice.entries.map {
-                    it.name to stringResource(livePlayerLabel(it))
+                    it.name to tv.own.owntv.features.live.livePlayerText(it)
                 },
                 selected = livePlayer.name,
                 onSelect = {
@@ -3139,12 +3139,6 @@ private val CLOCK_COLORS = listOf(
     R.string.settings_clock_color_blue,
 )
 
-/** How the live player choice reads in its row and its picker. */
-private fun livePlayerLabel(choice: tv.own.owntv.player.LivePlayerChoice): Int = when (choice) {
-    tv.own.owntv.player.LivePlayerChoice.AUTO -> R.string.settings_auto
-    tv.own.owntv.player.LivePlayerChoice.VLC -> R.string.settings_live_player_vlc
-    tv.own.owntv.player.LivePlayerChoice.SYSTEM -> R.string.settings_live_player_system
-}
 
 /** Which installed player takes a stream sent outside the app; OK moves to the next, the first asks every time. */
 @Composable
