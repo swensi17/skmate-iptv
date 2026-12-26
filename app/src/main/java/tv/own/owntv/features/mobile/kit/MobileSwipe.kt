@@ -33,6 +33,8 @@ import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -173,12 +175,12 @@ internal fun SwipePages(before: Neighbour?, after: Neighbour?, modifier: Modifie
     LaunchedEffect(motion) { motion.enter() }
     Box(
         modifier.fillMaxSize().clipToBounds().onSizeChanged { android.util.Log.i("OwnTV-SW", "size $it"); motion.measured(it.width) }.then(
-            Modifier.androidx.compose.ui.input.pointer.pointerInput(Unit) {
+            Modifier.pointerInput(Unit) {
                 awaitPointerEventScope {
                     while (true) {
-                        val a = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Initial)
+                        val a = awaitPointerEvent(PointerEventPass.Initial)
                         val c0 = a.changes.joinToString { "${it.isConsumed}" }
-                        val e = awaitPointerEvent(androidx.compose.ui.input.pointer.PointerEventPass.Final)
+                        val e = awaitPointerEvent(PointerEventPass.Final)
                         android.util.Log.i("OwnTV-SW", "${a.type} in=$c0 out=" + e.changes.joinToString { "${it.position} ${it.isConsumed} t=${it.uptimeMillis} h=${it.historical.size}" } + " now=${android.os.SystemClock.uptimeMillis()}")
                     }
                 }
