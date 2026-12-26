@@ -79,7 +79,10 @@ internal class LiveExoBackend(
 
     /** The stream was opened as HLS after the progressive readers did not recognise it. */
     private var triedHls = false
-    private val bytes = AtomicLong(0L)
+
+    /** What this open has received. A new one for every open: the last bytes of the channel being left still arrive. */
+    @Volatile private var bytes = AtomicLong(0L)
+    val receivedBytes: Long get() = bytes.get()
 
     /** The video decoder ExoPlayer picked, for the problem report ("c2.amlogic.avc.decoder"). */
     var decoderName: String? = null
@@ -87,12 +90,12 @@ internal class LiveExoBackend(
 
     val active: Boolean get() = player != null && url != null
 
-    private val transfer = object : TransferListener {
+    private fun transferInto(count: AtomicLong) = object : TransferListener {
         override fun onTransferInitializing(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
         override fun onTransferStart(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
         override fun onTransferEnd(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean) = Unit
         override fun onBytesTransferred(source: DataSource, dataSpec: DataSpec, isNetwork: Boolean, bytesTransferred: Int) {
-            bytes.addAndGet(bytesTransferred.toLong())
+            count.addAndGet(bytesTransferred.toLong())
         }
     }
 
@@ -170,7 +173,7 @@ internal class LiveExoBackend(
         this.mime = mimeHint
         triedHls = mimeHint == MimeTypes.APPLICATION_M3U8
         decoderName = null
-        bytes.set(0L)
+        bytes = AtomicLong(0L)
         warm(userAgent, headers, bufferMs, softwareFirst, lowSpec, tunneled)
         val p = player ?: return
         this.surface = surface
@@ -217,7 +220,7 @@ internal class LiveExoBackend(
         val data = OkHttpDataSource.Factory(streamingHttp.client)
             .setUserAgent(userAgent)
             .setDefaultRequestProperties(headers)
-            .setTransferListener(transfer)
+            .setTransferListener(transferInto(bytes))
         return when (Util.inferContentTypeForUriAndMimeType(Uri.parse(url), mimeHint)) {
             C.CONTENT_TYPE_HLS -> HlsMediaSource.Factory(data)
                 .setExtractorFactory(DefaultHlsExtractorFactory(TS_FLAGS, true))
