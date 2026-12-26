@@ -2824,6 +2824,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	MULTIVIEW
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Multi-picture grid.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens Settings: always kept, so a layout can be undone from the player.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the app's search.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the channel list.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the programme guide.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Opens the volume panel.
@@ -2842,6 +2843,7 @@
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Reports the stream (shown only while Info is open).
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Return to the previously watched channel.
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	Run code: no CSS, JavaScript, HTML or scripts; pictures only as http(s) links.
+1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SEARCH
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SETTINGS
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SLEEP_TIMER
 1	technical	core/src/main/java/tv/own/owntv/core/mcp/McpUiTools.kt	SUBTITLES

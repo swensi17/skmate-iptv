@@ -1102,6 +1102,8 @@ fun PlayerHud(
                             tv.own.owntv.core.settings.PlayerTile.SLEEP_TIMER to TvBoxAction(stringResource(R.string.player_sleep_timer), OwnTVIcon.BEDTIME, { dialog = HudDialog.SLEEP_TIMER }),
                             tv.own.owntv.core.settings.PlayerTile.EXIT to
                                 TvBoxAction(
+                            tv.own.owntv.core.settings.PlayerTile.SEARCH to
+                                searchTile(remoteShortcuts) { controlsVisible = false },
                                     stringResource(R.string.common_exit), OwnTVIcon.POWER,
                                     { sheetFromTile = true; dialog = HudDialog.EXIT },
                                 ),

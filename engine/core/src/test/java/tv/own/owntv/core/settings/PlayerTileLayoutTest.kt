@@ -44,6 +44,16 @@ class PlayerTileLayoutTest {
     }
 
     @Test
+    fun searchCanBeTakenAwayAndMovedAndANewTileNeverStandsAfterAnExitThatIsLast() {
+        val saved = PlayerTileLayout.decode("GUIDE,ASPECT,EXIT")
+        assertEquals(PlayerTile.EXIT, saved.shown.last())
+        assertTrue(PlayerTile.SEARCH in saved.shown)
+        assertFalse(PlayerTile.SEARCH in PlayerTileLayout.decode(saved.toggled(PlayerTile.SEARCH).encode()).shown)
+        val first = PlayerTileLayout.DEFAULT.moved(PlayerTile.SEARCH, -PlayerTile.entries.size)
+        assertEquals(PlayerTile.SEARCH, PlayerTileLayout.decode(first.encode()).shown.first())
+    }
+
+    @Test
     fun anExtraTileStandsBeforeAnExitThatIsLast() {
         val usual = PlayerTileLayout.DEFAULT
         assertEquals(listOf("a", "extra", "exit"), usual.withExtra(listOf("a", "exit"), listOf("extra")))
