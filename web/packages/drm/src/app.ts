@@ -88,6 +88,9 @@ export function mount(parent: HTMLElement, host: DrmHost, listen = true): DrmApp
   const aside = (): void => {
     const over = !!screen.page;
     flag(note, "over", over); flag(digits, "over", over);
+    const a = over ? screen.across : null, edge = 0.8 * parseFloat(root.style.fontSize);
+    note.style.left = a ? `${a.x - edge}px` : ""; note.style.width = a ? `${a.w + 2 * edge}px` : "";
+    digits.style.right = a ? `${(root.clientWidth || 1920) - a.x - a.w + 5.6 * edge * 1.25}px` : "";
     note.style.height = over ? `${screen.foot + Math.round(0.3 * parseFloat(root.style.fontSize))}px` : "";
   };
   const say = (words1: string): void => { text(note, words1); aside(); show(note, !!words1); if (words1) after("note", NOTE_MS, () => show(note, false)); };

@@ -37,18 +37,19 @@ export function indexIn(ctx: Ctx, cat: DrmCategory | undefined, id: string | nul
 }
 
 /** A programme beside a list: its name, its times, how far it has gone, its story. */
-export function tell(ctx: Ctx, id: string, p: DrmProgramme | null, next: DrmProgramme | null, name: string, put: (s: Side) => void): void {
+export function tell(ctx: Ctx, id: string, p: DrmProgramme | null, next: readonly DrmProgramme[], name: string, put: (s: Side) => void): void {
   if (!p) { put({ title: name, text: ctx.words.noGuide }); return; }
+  const line = (x: DrmProgramme): string => `${clock(x.start)}  ${x.title}`;
   const now = Date.now();
   const all = Math.round((p.stop - p.start) / 60000);
   const gone = Math.round((now - p.start) / 60000);
   const side: Side = {
     title: p.title,
     time: `${clock(p.start)} - ${clock(p.stop)} (${p.start <= now && now < p.stop ? `${gone}/` : ""}${all} ${ctx.words.min})`,
-    next: next ? `${clock(next.start)}  ${next.title}` : "",
+    next: next.map(line),
   };
   put(side);
-  ctx.host.details(id, p, (d) => put(Object.assign({}, side, { text: d.text, poster: d.poster })));
+  ctx.host.details(id, p, (d) => put(Object.assign({}, side, { text: d.text, poster: d.poster }, d.next && d.next.length > next.length ? { next: d.next.map(line) } : {})));
 }
 
 /** The hints with the key each action really has now. */
@@ -82,7 +83,7 @@ export function channelsPage(ctx: Ctx, key: string, from?: string | null): Page 
       const c = at(i);
       if (!c) { put({ title: "" }); return; }
       const n = ctx.host.now(c.id);
-      tell(ctx, c.id, n ? n.now : null, n ? n.next : null, c.name, put);
+      tell(ctx, c.id, n ? n.now : null, n && n.next ? [n.next] : [], c.name, put);
     },
     hints: () => [
       { keys: ["back"], text: ctx.words.close }, hint(ctx, "info", ctx.words.about),

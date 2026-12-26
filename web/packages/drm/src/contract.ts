@@ -47,7 +47,8 @@ export interface DrmProgramme {
   archive?: boolean;
 }
 export interface DrmNow { now: DrmProgramme | null; next: DrmProgramme | null }
-export interface DrmDetails { text?: string; poster?: string }
+/** [next]: the programmes that follow, three at most, where the app has them at hand. */
+export interface DrmDetails { text?: string; poster?: string; next?: readonly DrmProgramme[] }
 
 export type DrmPhase = "idle" | "loading" | "playing" | "failed";
 export interface DrmPlay {

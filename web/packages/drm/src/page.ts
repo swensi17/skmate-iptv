@@ -6,7 +6,7 @@ import type { PrefsStore } from "./prefs";
 import type { Words } from "./strings";
 
 /** The words beside the list, about the row the cursor rests on. */
-export interface Side { title: string; time?: string; text?: string; poster?: string; next?: string }
+export interface Side { title: string; time?: string; text?: string; poster?: string; next?: string[] }
 /** [keys] are drawn as the remote's buttons; a click on the hint presses the first. */
 export interface Hint { keys: KeyName[]; text: string }
 

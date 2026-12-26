@@ -20,16 +20,17 @@ const FIXED = `
 .drm .d-safe.b{box-sizing:content-box;padding:0 env(safe-area-inset-right) env(safe-area-inset-bottom) 0}
 .drm .d-room{position:absolute;left:0;top:0;right:0;bottom:0}
 .drm .d-panel{position:absolute;left:0;top:0;width:100%;height:100%}
+.drm .d-back{position:absolute}
 .drm .d-hole{position:absolute;box-shadow:0 0 0 200em #000}
-.drm .d-head{position:absolute;left:.8em;right:.8em;top:.35em;height:1.75em;border-bottom:.06em solid;font-size:1em;white-space:nowrap}
+.drm .d-head{position:absolute;left:.8em;top:.35em;height:1.75em;border-bottom:.06em solid;font-size:1em;white-space:nowrap}
 .drm .d-title{position:absolute;left:0;right:7em;top:0;line-height:1.65em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-clock{position:absolute;right:0;top:0;line-height:1.65em}
 .drm .d-clock b{font-weight:500}
 .drm .d-clock span{font-size:.75em}
 .drm .d-list,.drm .d-side{position:absolute;overflow:hidden}
 .drm .d-row{position:absolute;left:0;right:.9em;white-space:nowrap;overflow:hidden;contain:strict}
-.drm .d-row.wide .d-name{float:left;width:36%;padding-right:.6em;overflow:hidden;text-overflow:ellipsis}
-.drm .d-row.wide .d-sub{display:block;font-size:1.14em;font-weight:700;overflow:hidden;text-overflow:ellipsis}
+.drm .d-row.wide .d-name{float:left;max-width:72%;padding-right:.7em;overflow:hidden;text-overflow:ellipsis}
+.drm .d-row.wide .d-sub{display:block;font-size:1.08em;font-weight:700;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.deep .d-name{font-size:.88em}
 .drm .d-row.wide.deep .d-sub{font-size:1em}
 .drm .d-row.head{opacity:.75}
@@ -38,17 +39,12 @@ const FIXED = `
 .drm .d-text{position:absolute;top:0;right:.4em;overflow:hidden;text-overflow:ellipsis}
 .drm .d-row.marked .d-text{right:4.2em}
 .drm .d-row.dot .d-text{right:1.3em}
-.drm .d-row.wide .d-text{right:4.5em}
-.drm .tall .d-meter{display:none}
-.drm .tall .d-row.wide .d-text{right:1.3em}
-.drm .tall .d-row.wide .d-name{width:auto;max-width:50%}
+.drm .tall .d-row.wide .d-name{max-width:50%}
 .drm .tall .d-row.wide .d-sub{font-size:1em}
-.drm .tall .d-row.wide .d-mark{right:.4em}
 .drm .d-row.on .d-name{font-weight:700}
 .drm .d-mark{position:absolute;right:.4em;top:0}
-.drm .d-row.wide .d-mark{right:3.6em}
 .drm .d-mark.d-key{top:18%;height:.9em;width:.7em;min-width:.7em;margin:0}
-.drm .d-meter{position:absolute;right:.4em;top:42%;width:2.8em;height:.24em}
+.drm .d-meter{position:absolute;right:.4em;bottom:0;height:.08em;min-height:2px}
 .drm .d-meter b{position:absolute;left:0;top:0;height:100%;width:0}
 .drm .d-scroll{position:absolute;right:0;top:0;width:.42em;height:100%;border:.06em solid rgba(255,255,255,.4)}
 .drm .d-scroll b{position:absolute;left:0;width:100%;background:rgba(255,255,255,.75)}
@@ -59,6 +55,7 @@ const FIXED = `
 .drm .d-side.under.low .d-s-title{max-height:1.6em}
 .drm .d-side.under .d-s-time{text-align:center}
 .drm .d-side.big{font-size:1.25em}
+.drm .d-side.mid{font-size:1.2em}
 .drm .d-s-time{padding-top:.2em;font-size:.86em;line-height:1.5em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drm .d-s-poster{float:left;width:6em;height:9em;margin:.2em .8em 0 0;background:center center no-repeat;background-size:cover}
 .drm .d-read-v{position:relative;overflow:hidden}
@@ -67,8 +64,9 @@ const FIXED = `
 .drm .d-s-text{margin-top:.4em;color:#e6e6e6}
 .drm .d-s-text .d-read-in,.drm .d-s-text .d-read-n{font-size:.86em}
 .drm .d-s-text .d-s-poster{font-size:1.16em}
-.drm .d-s-next{position:absolute;left:0;right:0;bottom:0;font-size:.86em;line-height:1.6em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.drm .d-foot{position:absolute;left:.8em;right:.8em;bottom:.3em;padding-top:.3em;border-top:.06em solid;font-size:1em;line-height:1.5em}
+.drm .d-s-next{position:absolute;left:0;right:0;bottom:0;font-size:.86em;line-height:1.6em}
+.drm .d-s-next div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.drm .d-foot{position:absolute;left:.8em;bottom:.3em;padding-top:.3em;border-top:.06em solid;font-size:1em;line-height:1.5em}
 .drm .d-hint{display:inline-block;vertical-align:top;max-width:100%;margin-right:1.2em;font-size:.9em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .drm .d-key{display:inline-block;min-width:1.5em;height:1.4em;line-height:1.35em;margin-right:.35em;padding:0 .35em;border-radius:.25em;background:#55585e;color:#fff;text-align:center;font-size:.86em}
 .drm .k-red,.drm .k-green,.drm .k-yellow,.drm .k-blue{min-width:.8em;width:.8em;padding:0}
@@ -107,7 +105,7 @@ const FIXED = `
 export function look(p: Palette, dim: number): string {
   const dark = `rgba(0,0,0,${dim / 100})`;
   return `${FIXED}
-.drm .d-panel.see{background:${dark}}
+.drm .d-panel.see,.drm .d-back{background:${dark}}
 .drm .d-bar,.drm .d-story{background:${dark}}
 .drm .inset .d-panel.see{box-shadow:0 0 0 200em ${dark}}.drm .inset .d-bar{box-shadow:0 4em 0 0 ${dark}}
 .drm .d-head,.drm .d-foot{border-color:${p.line}}

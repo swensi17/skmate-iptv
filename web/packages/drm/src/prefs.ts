@@ -15,6 +15,8 @@ export interface Prefs {
   /** Left and right in a list: to the categories and the programme, or a page back and on. */
   arrows: "go" | "page";
   logos: boolean;
+  /** The channels' numbers. */
+  numbers: boolean;
   /** What is on now, after the channel's name. */
   programme: boolean;
   /** Seconds the channel's info stays. */
@@ -22,12 +24,15 @@ export interface Prefs {
   keys: KeyMap;
 }
 
-export const LINES = [14, 16, 18, 20, 22, 25];
+/** What the design opened with in 2.9.20: whoever used it then and changed nothing keeps that look. */
+export const FIRST_LOOK = '{"lines":25,"picture":"window","side":"right"}';
+
+export const LINES = [10, 12, 14, 16, 18, 20, 22, 25];
 export const DIMS = [55, 65, 75, 85, 100];
 export const INFO_SECONDS = [3, 5, 8, 12];
 export const PALETTES = 4;
 
-export const defaults = (): Prefs => ({ lines: 25, picture: "window", side: "right", palette: 0, dim: 75, arrows: "go", logos: true, programme: true, info: 5, keys: {} });
+export const defaults = (): Prefs => ({ lines: 16, picture: "full", side: "left", palette: 0, dim: 75, arrows: "go", logos: true, numbers: true, programme: true, info: 5, keys: {} });
 
 const oneOf = <T>(v: unknown, list: readonly T[], or: T): T => (list.indexOf(v as T) >= 0 ? (v as T) : or);
 
@@ -42,12 +47,15 @@ export function parsePrefs(raw: string | null): Prefs {
   return {
     lines: oneOf(o.lines, LINES, d.lines), picture: oneOf(o.picture, ["full", "window"] as const, d.picture), side: oneOf(o.side, ["left", "right"] as const, d.side),
     palette: oneOf(o.palette, [0, 1, 2, 3], d.palette), dim: oneOf(o.dim, DIMS, d.dim), arrows: oneOf(o.arrows, ["go", "page"] as const, d.arrows),
-    logos: o.logos !== false, programme: o.programme !== false, info: oneOf(o.info, INFO_SECONDS, d.info), keys,
+    logos: o.logos !== false, numbers: o.numbers !== false, programme: o.programme !== false, info: oneOf(o.info, INFO_SECONDS, d.info), keys,
   };
 }
 
 export function makePrefs(host: Pick<DrmHost, "loadPrefs" | "savePrefs">) {
-  let now = parsePrefs(host.loadPrefs());
+  const kept = host.loadPrefs();
+  let now = parsePrefs(kept);
+  // Written down at once: a later version may open with another look, and this viewer has got used to this one.
+  if (kept === null) host.savePrefs(JSON.stringify(now));
   return {
     get: (): Prefs => now,
     set(patch: Partial<Prefs>): void {

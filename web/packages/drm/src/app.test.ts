@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { mount, type DrmApp } from "./app";
 import { ALL, FAV, type DrmData, type DrmEvent, type DrmHost, type DrmPlay, type DrmProgramme } from "./contract";
 import type { KeyName } from "./keys";
+import { FIRST_LOOK } from "./prefs";
 import { makeList } from "./list";
 import { FakeElement, fakePage } from "./testing/page";
 
@@ -72,7 +73,7 @@ describe("the remote", () => {
   });
   it("turns pages with CH and steps round the ends", () => {
     const r = start(fake().host);
-    tap("chDown"); expect(picked(r)).toBe("Channel 26");
+    tap("chDown"); expect(picked(r)).toBe("Channel 17");
     tap("chUp", "up"); expect(picked(r)).toBe("Channel 100");
     tap("down"); expect(picked(r)).toBe("Channel 1");
   });
@@ -243,9 +244,16 @@ describe("the remote", () => {
       tap("back");
     }
   });
-  it("opens like DRM-play: the picture in a window, twenty-five rows, and more of them with smaller letters", () => {
+  it("opens over a whole picture: the list in a column, and the look is written down for later versions", () => {
+    const f = fake();
+    const r = start(f.host);
+    expect(f.log).not.toContain("box");
+    expect(r.all("d-row")).toHaveLength(16); expect(r.all("d-back").length).toBeGreaterThan(0);
+    expect(JSON.parse(f.prefs() as string)).toMatchObject({ picture: "full", side: "left", lines: 16 });
+  });
+  it("keeps the look of 2.9.20: the picture in a window, twenty-five rows, and more of them with smaller letters", () => {
     let size = 1;
-    const f = fake(100, { text: () => size });
+    const f = fake(100, { text: () => size, loadPrefs: () => FIRST_LOOK });
     const r = start(f.host);
     expect(f.log).toContain("box");
     expect(r.all("d-row")).toHaveLength(25);
@@ -323,9 +331,9 @@ describe("what comes from the app", () => {
   });
   it("draws one page of rows however long the list is", () => {
     const r = start(fake(10000).host);
-    expect(r.all("d-row")).toHaveLength(25);
+    expect(r.all("d-row")).toHaveLength(16);
     tap("up"); expect(picked(r)).toBe("Channel 10000");
-    expect(r.all("d-row").length).toBeLessThanOrEqual(25);
+    expect(r.all("d-row").length).toBeLessThanOrEqual(16);
   });
 });
 
