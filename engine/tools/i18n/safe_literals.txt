@@ -6887,6 +6887,18 @@
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	ui_spec
 1	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	versions
 4	technical	core/src/main/java/tv/own/owntv/core/uispec/UiSpecStore.kt	{}
+3	empty	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	\0
+1	technical	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	Accept
+1	protocol	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	User-Agent
+1	technical	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	application/vnd.github+json
+1	technical	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	assets
+1	technical	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	body
+1	technical	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	browser_download_url
+1	technical	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	check: $code
+1	url	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	https://api.github.com/repos/$repo/releases/latest
+2	technical	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	name
+1	technical	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	tag_name
+1	technical	core/src/main/java/tv/own/owntv/core/update/LatestRelease.kt	v
 1	file-path	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	$stem ($it).$ending
 1	file-path	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	${Environment.DIRECTORY_DOWNLOADS}/
 1	compiler	core/src/main/java/tv/own/owntv/core/update/PublicDownloads.kt	DEPRECATION
@@ -6910,7 +6922,8 @@
 1	log	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	download: ${response.code}
 1	url	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	github.com/${CoreBuildInfo.releaseRepo}/releases/tag/v${release.version}
 1	url	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases?per_page=$PAGE
-1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	release-${release.version}.part
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	no published sum for ${chosen.version}
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	release-${chosen.version}.part
 1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	releases.etag
 1	file-path	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	releases.json
 1	log	core/src/main/java/tv/own/owntv/core/update/ReleaseArchive.kt	releases: ${response.code}
@@ -6929,6 +6942,27 @@
 1	json	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	tag_name
 1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	v
 1	technical	core/src/main/java/tv/own/owntv/core/update/ReleaseList.kt	yyyy-MM-dd'T'HH:mm:ss
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	$home.atom
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	$home.atom?after=v${some.last().version}
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	$home/download/v$version/$SUMS
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	$home/download/v$version/$name
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	$home/download/v$version/${nameOf(version, abi)}
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	$home/latest
+2	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	$home/tag/
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	${BrandName.NAME.replace(' ', '-')}-v$version-${abi.name.lowercase(java.util.Locale.ROOT)}.apk
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	<entry>\\s*<id>tag:github\\.com,2008:Repository/\\d+/([^<]+)</id>\\s*<updated>([^<]+)</updated>
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	Content-Length
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	Location
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	SHA256SUMS.txt
+1	protocol	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	User-Agent
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	^([0-9a-f]{64}) [ *](\\S+)\\r?$
+1	url	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	https://github.com/$repo/releases
+1	technical	core/src/main/java/tv/own/owntv/core/update/ReleasePages.kt	releases: ${response.code}
+2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateAnswer.kt	at
+2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateAnswer.kt	notes
+2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateAnswer.kt	sum
+2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateAnswer.kt	url
+2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateAnswer.kt	version
 1	empty	core/src/main/java/tv/own/owntv/core/update/UpdateFile.kt	\0
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateFile.kt	SHA-256
 1	empty	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	\0
@@ -6940,7 +6974,6 @@
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	.fileprovider
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	.meta
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	1
-1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	Accept
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	Content-Range
 2	compiler	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	DEPRECATION
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	ETag
@@ -6948,20 +6981,15 @@
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	Last-Modified
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	Range
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	UpdateManager
-2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	User-Agent
+1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	User-Agent
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	W/
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	application/vnd.android.package-archive
-1	mime	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	application/vnd.github+json
-1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	assets
-1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	body
-2	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	browser_download_url
 1	protocol	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	bytes=$offset-
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	could not keep the download
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	http
-1	url	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	https://api.github.com/repos/${CoreBuildInfo.releaseRepo}/releases/latest
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	install cancelled by user
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	install refused status=$status message=$message
-1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	name
+1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	no published sum for ${info.version}
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	not newer than the installed build
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	not the published file (${apk.length()} bytes)
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	owntv-update
@@ -6970,7 +6998,6 @@
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	short read: $written of $total bytes
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	signed with another key
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	signing certificates unreadable here (sdk ${android.os.Build.VERSION.SDK_INT}); the installer will check
-1	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	tag_name
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	the downloaded update is gone
 2	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	total
 1	uri	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	tv.own.owntv.UPDATE_INSTALL_STATUS
@@ -6980,10 +7007,10 @@
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	update install failed: ${error.message}
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	update installed
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	update-$safe
+1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	update-answer.json
 1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	update-test-url.txt
 1	file-path	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	updates
 2	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	url
-1	technical	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	v
 2	json	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	validator
 1	log	core/src/main/java/tv/own/owntv/core/update/UpdateManager.kt	wrong package ${info.packageName}
 1	technical	core/src/main/java/tv/own/owntv/core/util/CrashRecorder.kt	Crashed $stamp on thread "${thread.name}"
